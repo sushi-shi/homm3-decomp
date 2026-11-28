@@ -11304,10 +11304,12 @@ unsigned char type_random_map_generator::placeQuestGroup(
 static const int g_rmgQuestArtifactClass = 2;
 
 // Inline-budget note: retail keeps one type_random_map::getMapItem call inside
-// the expanded replaceObjectWithTreasure fallback. That nested site (depth 3)
-// is rejected only while the caller's front-end size stays near cb 623, so the
-// folded temporaries here (value, artifactPosition, position, selected) are
-// load-bearing. The tail ~type_random_map expansions then lose budget.
+// the expanded replaceObjectWithTreasure fallback. The caller's front-end size
+// (cb 620 here) sets that nested site's budget: cb 625 or more expands it, and
+// the by-value getPosition() cell read reaches cb 628 with a cell binding. The
+// success path's ~type_random_map expansion, which retail inlines, needs cb
+// 636..641 plus one more free top-level site after the fallback (replay of the
+// homm3 vc6 predict-inline trace); no natural spelling supplied that site.
 // t_quest_artifact::completePlacement calls this member with its wrapper.
 // The pending hut, prototype reference counts, artifact traits at 0x660b68,
 // and generator masks fix ownership and selection semantics. Failure
@@ -11318,12 +11320,17 @@ static const int g_rmgQuestArtifactClass = 2;
 // same helper used by the key-tent fallback.
 // Mac 0x25067c saves the chosen artifact before reusing the scan index for
 // prototypes; 0x2506f8..0x250730 preserves the getPosition/lookup copies.
-// Keep that artifact lifetime and the explicit position snapshot: VC6 then
-// reproduces the selection blocks and success-path map cleanup expansion.
-// Residual: the fallback expands getMapItem where retail retains its call,
-// with receiver/register differences beginning at the property replacement.
-// Constructed points, forwarded getValue, a reused availability counter,
-// a position-to-zone wrapper and a named linear map index did not close it.
+// Keep that artifact lifetime: VC6 then reproduces the selection blocks.
+// The origin binds its map cell first, read through m_position (the same
+// value getPosition returns), so the zone table loads after the cell address
+// as in retail and the refcount temporary takes ecx. Measured 91.93 -> 94.22
+// for the game and 98.40 -> 99.88 for h3maped (fast image build).
+// Failed probes: getPosition() in that binding (cb 628, 78.19); a named
+// TRmgPoint local (cb 634, 79.03); swapped point operands and a reference cell
+// binding leave the codegen unchanged.
+// Residual: the success-path ~type_random_map expansion, the retail ICF-folded
+// EH handler label, and register choices in the point, insert and allocator
+// temporaries.
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object)
@@ -11358,7 +11365,8 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     --object->m_properties->m_refCount;
     object->m_properties = properties;
     ++properties->m_refCount;
-    TRmgZone* origin = m_zones[getMapItem(object->getPosition())->m_zoneState.m_zone];
+    TRmgMapItem* item = getMapItem(object->m_position);
+    TRmgZone* origin = m_zones[item->m_zoneState.m_zone];
     TRmgTreasureGroup group;
     TObjectType* prototype = seerHut->m_properties->m_prototype;
     group.addObject(seerHut,
