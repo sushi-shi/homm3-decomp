@@ -1056,7 +1056,7 @@ int TCampaignStartCrossoverOption::getCount() const
 // All three callers are in this TU, supporting an ordinary source body;
 // keep the existing virtual getCrossoverPoolIndex as the public option interface.
 inline int TCampaignStartCrossoverOption::getCrossoverSlot(
-    const SCampaign& campaign, int which) const
+    SCampaign& campaign, int which) const
 {
     return campaign.m_mapScores[m_choices[which].m_scenario].m_index;
 }
@@ -1098,15 +1098,18 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
 // lookup and constructs the formatted string directly in the return slot.
 // A named string result adds two CodeWarrior copies absent from that body.
 // The old flattened source gave 86.04%, but omitted both Mac helpers.
-// 2026-11-28: the only call difference is ~CMapHeaderData's
-// vector<HeroId>::_Destroy, which retail expands (nested budget 32 against
-// cost 49). The replay fits it with findLatestCrossoverScenario at cost
-// 106..124 (now 141) or the root at cb 509..510; a free getCrossoverSlot
-// (cost 51 -> free) overshoots and moves eleven decisions. An element
-// reference (or pointer) in findLatest's loop, as Mac's single element
-// address suggests, gives cost 128 and is byte-flat here (budget 44); a
-// for-scoped index (131), nested ifs (135..138) and a continue guard (135)
-// are heavier. CampaignHeaderStruct::load wants the same _Destroy expanded.
+// 2026-11-28: retail expands ~CMapHeaderData's vector<HeroId>::_Destroy
+// here, which the replay admits with findLatestCrossoverScenario at cost
+// 106..124 (141 before) or the root at cb 509..510; a free getCrossoverSlot
+// overshoots and moves eleven decisions. Mac's scan addresses each score
+// element once (0x98b9c), so findLatest binds it to a reference; the scan
+// and the slot lookup take the mutable campaign every caller passes. Cost
+// 125 + getCrossoverSlot 50 reproduces retail's call set: 92.53 -> 95.31%.
+// Heavier: a for-scoped index (+3), nested ifs (+7..+10), a continue
+// guard (+7); const findLatest (+3). The residual is scheduling: the
+// source -1 store, the g_game reload, loadScenario's scenario pointer
+// through EAX and the g_generalText register. CampaignHeaderStruct::load
+// wants the same _Destroy expanded.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
@@ -2923,17 +2926,17 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
 // Windows caller expands the same loop. The provisional name describes
 // the returned score-table index.
 MAC_ADDRESS(0x098b7c, 0x74)
-int SCampaign::findLatestCrossoverScenario(int slot) const
+int SCampaign::findLatestCrossoverScenario(int slot)
 {
     unsigned int score;
     int source = -1;
-    for (score = 0; score < m_mapScores.size(); ++score)
-        if (m_mapScores[score].m_completed
-            && m_mapScores[score].m_index == slot
+    for (score = 0; score < m_mapScores.size(); ++score) {
+        MapScore& info = m_mapScores[score];
+        if (info.m_completed && info.m_index == slot
             && (source < 0
-                || m_mapScores[score].m_completeOrder
-                       >= m_mapScores[source].m_completeOrder))
+                || info.m_completeOrder >= m_mapScores[source].m_completeOrder))
             source = score;
+    }
     return source;
 }
 
