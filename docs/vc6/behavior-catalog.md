@@ -929,6 +929,36 @@ are folded one stage later, which can change argument push scheduling.
 - status: mechanism traced (driver stages, reader decision, probes)
 - probe: `c13_phase_flag_first_function` (identical first/second bodies)
 
+### C14. A phase-1 function can need the phase-0 assembly from source
+`game::setupDynamicStuff` (0x51bd50, 9692 bytes) stayed at 99.01 after its
+statements were right. `homm3 vc6 compile-m overview --function 0x51bd50
+--score` gave exactly two assemblies over every phase x offset state: the
+current phase-1 one (99.0124) and a phase-0 one (99.9929 at all 64 offsets)
+that already has retail's dwelling-loop allocation (`currTown` in esi, the
+CSE'd 64-bit building mask spilled) and frame size. Retail is phase 1 (its
+range and Dreamcast's overview.obj both open with the ten `terrain.h` mask
+initializers), so the phase-0 allocation is a statement-independent class
+that the retail source reached through variable births. Two ordinary source
+facts reach it byte-exactly: the two button cleanup loops count with the
+per-row `curButton` (rather than the shared `item`), and `int row = 0;` at
+the declaration (the first-assignment birth of regalloc.md 6c, which also
+fixes the two `[top + row]` SIB orders). Each alone stays at 99.99 / 99.02.
+Mapping the counters by meaning (`curButton`, `curTextButton`) does not work
+(99.01), so the mapping is a measured fact, not a naming rule.
+Other ways into the same class, none adopted because they invent variables:
+a named zero local used by one cleanup loop's init (any use if declared
+before the early-return test), or a fresh counter in only the first or last
+cleanup loop; the same variable in all three loops is a third class (98.63).
+Flat: handle shifts by local typedefs at thirteen statement positions (the
+function is offset-insensitive), declaration order of the scalars, and
+declaration initialisers over their subsets. Method: run compile-m first,
+then search source variants that reach the better class (a batch of
+isolated compiles through `source_families` machinery scores ~4 variants per
+12 seconds), and only then decide which variant is a natural spelling.
+- evidence: `src/overview.cpp` setupDynamicStuff comment; compile-m table
+- status: explained-lever (class reached; original spelling unproven)
+- probe: none (needs this function's pseudo population)
+
 ### C9. Measurement hygiene the corpus depends on (model-training caveats)
 objdiff fuzzy gives partial credit for a differing displacement (a 97%
 function can have every local mis-slotted); masked diffs hide immediates (the
