@@ -519,6 +519,11 @@ void TCampaignBrief::updateDifficultyButtons()
 // test. Those three accessors alone give 95.15% (budget 45); adding a
 // completed-map accessor on SCampaign 97.02% with the call still expanded,
 // and a scenario accessor on the header nothing further. Not adopted.
+// 2026-11-28 (after the scenario/difficulty/region-map accessors): a
+// getRegionColor() read is byte-flat and leaves two free sites wanted
+// anywhere after the map header; reading both m_available tests through a
+// TU-local accessor makes all 149 calls agree with retail but scores
+// 97.21%, so the remaining difference is allocation, not inlining.
 // Measured and rejected: offsets/colour with a scenario local (94.28),
 // offsets only (93.85), colour only (93.55), no colour local (87.85),
 // scenario before offsets (94.24), const or signed-char locals; pointer
