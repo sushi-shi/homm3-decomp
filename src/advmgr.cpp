@@ -2216,7 +2216,9 @@ static void setTombHelpText(
 // subexpression across the two GetText arms produces.  The if/else spelling
 // duplicates the load into each arm: measured 2026-09-06 at WATER_WHEEL +0x44
 // against retail (SetRolloverText 96.0784, QuickInfo 95.0826) where the
-// ternary lands at +7 (96.8953 / 95.8819).
+// ternary lands at +7 (96.8953 / 95.8819).  2026-11-28: with the WINDMILL
+// ternary the WATER_WHEEL ternary measures QuickInfo 95.11 and SetRolloverText
+// 95.55, so the if/else below is kept.
 DC_ADDRESS(0x00bc00, 0xac)
 MAC_ADDRESS(0x00bb48, 0x114)
 static void setWaterWheelHelpText(
@@ -2235,12 +2237,13 @@ static void setWaterWheelHelpText(
 
 // Retail's WINDMILL keeps TWO complete strcat expansions (+0x1e8a, 0xf4 B),
 // each loading gpGeneralText itself and into a DIFFERENT register (ecx then
-// eax), which reads as if/else rather than a ternary.  It is not: spelling
-// this arm if/else while WATER_WHEEL above stays a ternary costs three points
-// on each caller - SetRolloverText 96.8953 -> 93.8242, QuickInfo 95.8819 ->
-// 92.7502 (2026-09-06) - because the WAGON/WARRIOR_TOMB/WATER_WHEEL arms all
-// cross-jump INTO this arm's two blocks and the if/else form moves their entry
-// points.  The residual -30 B here is that merge depth, not the branch shape.
+// eax), which reads as if/else rather than a ternary.  The ternary spelling
+// measures best here with WATER_WHEEL as if/else (2026-11-28): QuickInfo
+// 98.21 -> 98.96 and SetRolloverText 98.14 -> 98.86 against the if/else that
+// commit 2bb943d19 introduced.  Base still reuses the dead cell register (ebx)
+// for amount where retail takes eax, so its visited load lands in eax (retail
+// ecx) and the WAGON/PYRAMID/WARRIOR_TOMB tails into these copies do not merge:
+// that register choice is the open residual.
 DC_ADDRESS(0x00bcac, 0xd8)
 MAC_ADDRESS(0x00bc5c, 0x114)
 static void setWindmillHelpText(
@@ -2250,10 +2253,10 @@ static void setWindmillHelpText(
     if (cell->m_isTrigger && cell->playerKnowsCell(g_netLocalGamePos)) {
         strcat(buffer, separator);
         unsigned long amount = cell->m_extraInfo >> 13;
-        if ((amount & 0xf) == 0)
-            strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
-        else
-            strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+        strcat(buffer,
+               (amount & 0xf) == 0
+                   ? g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT)
+                   : g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
     }
 }
 
@@ -6011,6 +6014,20 @@ void advManager::updateRadar(bool updateFlag, bool partialUpdate,
 // That is 34 cb units: root cb 7027, depth-2 budget 117 at getCell, and
 // zCell now stays a call under cell(0, 0, 0) and expands under cell(point)
 // as in retail (98.04%).
+//
+// setWindmillHelpText's visited/unvisited line is a ternary again (2026-11-28):
+// QuickInfo 98.21 -> 98.96 and SetRolloverText 98.14 -> 98.86. Base now builds
+// one shared strcat tail where retail keeps two copies; the open residual is
+// amount in ebx (base reuses the dead cell register) where retail takes eax,
+// which moves the visited load and loses the WAGON/PYRAMID/WARRIOR_TOMB tail
+// merges (about 25 instructions; the epilogue is one byte later in base).
+// Failed probes at that state (QuickInfo CUR): WATER_WHEEL ternary 98.13 alone
+// and 95.11 with the WINDMILL ternary; WAGON, WARRIOR_TOMB and PYRAMID ternaries
+// 95.11, 95.11 and 94.97; WATER_WHEEL inverted if/else 98.35; WINDMILL inverted
+// if/else 98.74; WINDMILL inline amount 98.90 (folds to test dword [ebx]) or
+// 98.22 as if/else; WINDMILL getWindmillAmount 98.15 as if/else. Byte-flat at
+// 98.96: amount as int, unsigned char, a split load and shift, a nested guard,
+// unsigned short gold, and the getWheelGold accessor.
 VA(0x004137c0, 0x25A0)
 DC_ADDRESS(0x015fdc, 0x2c50)
 MAC_ADDRESS(0x0145e8, 0x1fe0)  // linkorder
