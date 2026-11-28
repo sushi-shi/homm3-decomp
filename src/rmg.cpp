@@ -11417,14 +11417,29 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
 // loads the cell array before the zone list, as retail does. A folded
 // m_zones[getMapItem(...)] lookup or a zone-index local leaves those loads
 // reversed; reading the properties before the origin reorders the frame.
-// Residual (game): retail keeps the object in EDI and the colour in EBX,
-// the reverse of this build. The outline vector's destructor call is the
-// ICF-folded ~vector<widget*> label in retail.
+// The named objectProperties local (object->m_properties, read at the colour,
+// not in the origin binding) gives the m_prototype load its retail temporary
+// EAX and puts the index zeroing ahead of it, as in retail: 97.09 -> 97.23
+// for the game. The map editor's function instructions are unchanged; only
+// its EH label number moves, which the normalized game object canonicalizes
+// too. Editor score not re-measured here (its retail targets are absent and
+// a full build is not run).
+// Failed probes: getPosition() -> m_position in the origin lookup and a named
+// TRmgMapPosition local (game codegen unchanged); folded
+// m_zones[getMapItem(...)] (93.18, editor changed); a named TObjectType
+// prototype local (97.23 game, but the editor's colour leaves ESI); bare or
+// const colour declarations (codegen-neutral). Retail's origin order differs
+// from placeSeerHutForArtifact's: the cell base loads before the position
+// reads and the zone base before the cell scale.
+// Residual (game): retail keeps the object in EDI and the colour in EBX, the
+// reverse of this build, so its cell base takes EBX after the loop. The outline
+// vector's destructor call is the ICF-folded ~vector<widget*> label in retail.
 VA(0x0054B8C0, 0x385)
 MAC_ADDRESS(0x2508e8, 0x334) // anchor-callee 0x5338e0; retail-only
 unsigned char type_random_map_generator::placeKeyTentGuard(type_object* object, int maxValue)
 {
-    int color = object->m_properties->m_prototype->getExtra();
+    TRmgObjectPropertiesRef* objectProperties = object->m_properties;
+    int color = objectProperties->m_prototype->getExtra();
     unsigned int index;
     for (index = 0; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)
