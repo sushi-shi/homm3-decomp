@@ -6360,16 +6360,22 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
 // Editor residual: the third scan's lookup multiplies height by level
 // (0x4a4f34) where this build multiplies level by height; the generator's
 // forwarder and the map's own lookup are byte-equal at all three scans.
-// Game residual (92.63): retail homes the cell's zone index in ebx and the
-// row width in edi; here the width takes ebx and the index stays on the
-// stack, which permutes the rectangle registers through all three scans.
-// Swapping the position/nearby declarations, scoping nearby to the cell,
-// bounds declared at function scope (four positions), reordering the zone
-// lookup, a bool flag, radius before the flag and nesting the skips leave
-// both images flat; a separate clearance rectangle lowers the game to 92.55.
-// The former blocks around the three bounds groups were byte-inert and are
-// gone. Native
-// flat-cell tests cover the three scan phases and connection policies.
+// Game 100.00 (was 92.63): retail keeps the cell's zone index in ebx and the
+// row width in edi. The radius reset (a constant 1 that VC6 folds) follows the
+// connection guard checks in the other-zone branch; placed before the lookup,
+// the width takes ebx and the index stays on the stack, permuting the
+// rectangle registers through all three scans. The editor copy's raw bytes are
+// unchanged by this placement (its residual is the commuted imul above).
+// Mac 0x241874 resets radius (0x241a68) before its connection lookup call
+// (0x241a70); the retail Windows bytes are the authority for this order.
+// Failed game probes against the 92.63 baseline: moving the zone index, the
+// bounds, the radius or the nearby.m_z store (flat); moving found ahead of the
+// zone index or the bounds (91.72, 91.84); a bool flag (flat); the
+// repairWaterZoneBorders-style bounds blocks (92.57); a separate clearance
+// rectangle (92.55); scan-2 operand order (90.32); the guard as an else-if
+// (90.41); the progress null check or call removed (91.80, 90.97); getMapItem
+// overloads (flat). Native flat-cell tests cover the three scan phases and
+// connection policies.
 // Preserve the two separate connection-policy tests at 0x53fa3f..0x53fa58;
 // the ordinary findConnection helper and progress call remain canonical.
 VA(0x0053F880, 0x429)
@@ -6403,13 +6409,13 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                             if (item->getLandType() == eTerrainWater)
                                 found = 1;
                         } else if (otherZone != zoneIndex) {
-                            if (item->getLandType() != eTerrainWater)
-                                radius = 1;
                             TRmgZoneConnection* connection = zone->getTemplateZone()->findConnection(otherZone);
                             if (!connection || position.m_z == 1)
                                 found = 1;
                             if (connection && !connection->m_unguarded)
                                 found = 1;
+                            if (item->getLandType() != eTerrainWater)
+                                radius = 1;
                         }
                     }
                 }
