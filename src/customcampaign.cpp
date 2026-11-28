@@ -1098,6 +1098,15 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
 // lookup and constructs the formatted string directly in the return slot.
 // A named string result adds two CodeWarrior copies absent from that body.
 // The old flattened source gave 86.04%, but omitted both Mac helpers.
+// 2026-11-28: the only call difference is ~CMapHeaderData's
+// vector<HeroId>::_Destroy, which retail expands (nested budget 32 against
+// cost 49). The replay fits it with findLatestCrossoverScenario at cost
+// 106..124 (now 141) or the root at cb 509..510; a free getCrossoverSlot
+// (cost 51 -> free) overshoots and moves eleven decisions. An element
+// reference (or pointer) in findLatest's loop, as Mac's single element
+// address suggests, gives cost 128 and is byte-flat here (budget 44); a
+// for-scoped index (131), nested ifs (135..138) and a continue guard (135)
+// are heavier. CampaignHeaderStruct::load wants the same _Destroy expanded.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
