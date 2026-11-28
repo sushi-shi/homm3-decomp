@@ -3577,6 +3577,13 @@ void t_abstract_random_generator::readObjectPlacementRules()
 //      o # # # o  r = 2
 //      o # # P o  r = 1
 //      o o o o o  r = 0
+// The row and column counters are function-scope unsigned ints shared by the
+// cell scan and the footprint loops. This raises the game copy 91.6960 ->
+// 91.7438 and the h3maped copy 88.6247 -> 88.6538.
+// Failed probes: neighbor bounds hoisted into block-scoped locals with a
+// reference marks update (86.34); unsigned neighbor counters with static_cast
+// bounds (87.89); an 80-step declaration-order search found no order above
+// 91.7438, and equal-score orders are not adopted without retail evidence.
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
 VA_AT(h3maped, 0x0049e1bf, 0x50e)
@@ -3595,6 +3602,8 @@ int t_abstract_random_generator::scoreObjectPlacement(
     TRmgMapItem* item;
     unsigned char wasTouched;
     TRmgObjectPlacementRule* rule;
+    unsigned int row;
+    unsigned int column;
     int nearColumn;
     int nearRow;
     int lastRow;
@@ -3602,11 +3611,11 @@ int t_abstract_random_generator::scoreObjectPlacement(
     memset(terrainSeen, 0, sizeof(terrainSeen));
     memset(marks, 0, sizeof(marks));
     cell.m_z = position.m_z;
-    for (unsigned int row = 0; row < prototype->getHeight(); ++row) {
+    for (row = 0; row < prototype->getHeight(); ++row) {
         cell.m_y = position.getY() - row;
         if (cell.getY() < 0 || cell.getY() >= m_map.getHeight())
             continue;
-        for (unsigned int column = 0; column < prototype->getWidth(); ++column) {
+        for (column = 0; column < prototype->getWidth(); ++column) {
             cell.m_x = position.getX() - column;
             if (cell.getX() < 0 || cell.getX() >= m_map.getWidth())
                 continue;
@@ -3659,7 +3668,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
         cell.m_y = position.getY() - row + 1;
         if (cell.getY() < 0 || cell.getY() >= m_map.getHeight())
             continue;
-        for (unsigned int column = 0; column < prototype->getWidth() + 2;
+        for (column = 0; column < prototype->getWidth() + 2;
              ++column) {
             cell.m_x = position.getX() - column + 1;
             if (cell.getX() < 0 || cell.getX() >= m_map.getWidth())
