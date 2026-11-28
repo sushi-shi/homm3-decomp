@@ -2083,7 +2083,10 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         m_options = NULL;
         break;
     }
-    if (m_options)
+    // The guard reads the option through its accessor too, as the native
+    // callers do before each virtual operation; that one more inline site
+    // keeps the prerequisite push_back's insert out of line, as retail does.
+    if (getStartOptions())
         getStartOptions()->read(infile);
 }
 
@@ -3450,26 +3453,20 @@ VA_COMPGEN(0x0048e9e0, 0xB, STD_CONSTRUCT, TCampaignCrossoverChoice)
 
 // ScenarioStruct::read's prerequisite append retains single-element insert
 // in retail: ret 8, returned iterator and byte-sized copies distinguish it
-// from count insert (ret 12). The old 34.74% compared the wrong overload;
-// the single-element claim remains unpaired while VC6 expands that wrapper.
-// A 72-candidate batch compares push_back/single/count-one insertion, three
-// actual Boolean lifetimes, scoped/function-scope size buffers, and four
-// bitset constructor/proxy forms. Direct single insertion still does not
-// retain the parent; count-one insertion expands it into the reader and
-// naturally emits all three children below. Their 36/36/9-byte bodies match
-// retail exactly with no other TU score loss (reader 51.56930%). Restoring
-// push_back and direct bitset proxy assignment gives the best reader,
-// 84.92324%, and inlines these unchanged library bodies; their MAX stays 100%.
-VA_COMPGEN(0x0048bf00, 0x1AD, VECTOR_INSERT_SINGLE, unsigned_char)
+// from count insert (ret 12). Its element is bool: Mac appends through
+// MSL's packed vector<bool> insert (0x9d354), and VC6's std::vector<bool>
+// is the primary byte template. With that element and the option guard
+// read through getStartOptions(), push_back keeps this insert out of line
+// (nested budget 61 against cost 62) and emits its three children.
+VA_COMPGEN(0x0048bf00, 0x1AD, VECTOR_INSERT_SINGLE, bool)
 
-VA_COMPGEN(0x0048db40, 0x24, VECTOR_UCOPY, unsigned_char)
+VA_COMPGEN(0x0048db40, 0x24, VECTOR_UCOPY, bool)
 
-// rmg_terrain emits a byte-identical _Ufill, but that body already represents
-// its distinct retained 0x5b8060. Do not steal that enrollment or manufacture
-// another copy to hide this consumer's remaining emission debt.
-VA_COMPGEN(0x0048db70, 0x24, VECTOR_UFILL, unsigned_char)
+// rmg_terrain emits a byte-identical vector<unsigned char> _Ufill for its
+// own retained 0x5b8060.
+VA_COMPGEN(0x0048db70, 0x24, VECTOR_UFILL, bool)
 
-VA_COMPGEN(0x0048e9d0, 0x09, STD_CONSTRUCT, unsigned_char)
+VA_COMPGEN(0x0048e9d0, 0x09, STD_CONSTRUCT, bool)
 
 // --- the <fstream> facet block ---------------------------------------------
 
