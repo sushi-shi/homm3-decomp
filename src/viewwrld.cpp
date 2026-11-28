@@ -536,58 +536,60 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                  ++numObj) {
                 NewmapCell::TObjectCell* objCell =
                     &thisCell->m_objects[numObj];
-                if (objCell->m_layer != row)
-                    continue;
-
-                CObjectType* objType =
-                    &m_fullMap->m_objectTypes[
+                // DC 614 opens the layer test's arm and 667 closes eleven
+                // scopes: the object body nests under the matching-layer
+                // test (a layer `continue` scores 98.62%).
+                if (objCell->m_layer == row) {
+                    CObjectType* objType =
+                        &m_fullMap->m_objectTypes[
+                            m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
+                    CSprite* sprPtr = m_fullMap->m_sprites[
                         m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
-                CSprite* sprPtr = m_fullMap->m_sprites[
-                    m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
-                // Dreamcast line 620 performs this third CObject lookup as a
-                // standalone source statement. Its value is optimized out of
-                // Complete, but the statement is part of the original shape.
-                unsigned short objectTypeIndex =
-                    m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex;
+                    // Dreamcast line 620 performs this third CObject lookup as a
+                    // standalone source statement. Its value is optimized out of
+                    // Complete, but the statement is part of the original shape.
+                    unsigned short objectTypeIndex =
+                        m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex;
 
-                if (!explored
-                    && (!g_vwTerrains
-                        || !akAdvObjectTypeTraits[objType->m_objectType].m_isDecoration))
-                    continue;
+                    if (!explored
+                        && (!g_vwTerrains
+                            || !akAdvObjectTypeTraits[objType->m_objectType].m_isDecoration))
+                        continue;
 
-                if (!objType->m_drawCells[
-                        CObjectType::_getBitPos(objCell->m_cellX,
-                                                objCell->m_cellY)]
-                    || objType->m_suppressDraw)
-                    continue;
+                    if (!objType->m_drawCells[
+                            CObjectType::_getBitPos(objCell->m_cellX,
+                                                    objCell->m_cellY)]
+                        || objType->m_suppressDraw)
+                        continue;
 
-                drewSomething = 1;
-                if (hasFlag(objType->m_objectType)) {
-                    int triggerX;
-                    int triggerY;
-                    m_fullMap->m_objects[objCell->m_objectIndex].findTrigger(
-                        triggerX, triggerY);
-                    int owner = getFlaggedObjectOwner(
-                        getCell(type_point(triggerX, triggerY, z)));
+                    drewSomething = 1;
+                    if (hasFlag(objType->m_objectType)) {
+                        int triggerX;
+                        int triggerY;
+                        m_fullMap->m_objects[objCell->m_objectIndex].findTrigger(
+                            triggerX, triggerY);
+                        int owner = getFlaggedObjectOwner(
+                            getCell(type_point(triggerX, triggerY, z)));
 
-                    sprPtr->DrawAdvObjWithFlag(
-                        (m_animCtr
-                         + m_fullMap->m_objects[objCell->m_objectIndex]
-                               .m_animationOffset)
-                            % sprPtr->GetNumFrames(0),
-                        (objType->m_width - objCell->m_cellX - 1) * 32,
-                        (objType->m_height - objCell->m_cellY - 1) * 32,
-                        32, 32, g_memoryBuffer, 0, 0,
-                        g_systemPalette->Palette[64 + owner], false);
-                } else {
-                    sprPtr->DrawAdvObj(
-                        (m_animCtr
-                         + m_fullMap->m_objects[objCell->m_objectIndex]
-                               .m_animationOffset)
-                            % sprPtr->GetNumFrames(0),
-                        (objType->m_width - objCell->m_cellX - 1) * 32,
-                        (objType->m_height - objCell->m_cellY - 1) * 32,
-                        32, 32, g_memoryBuffer, 0, 0, false);
+                        sprPtr->DrawAdvObjWithFlag(
+                            (m_animCtr
+                             + m_fullMap->m_objects[objCell->m_objectIndex]
+                                   .m_animationOffset)
+                                % sprPtr->GetNumFrames(0),
+                            (objType->m_width - objCell->m_cellX - 1) * 32,
+                            (objType->m_height - objCell->m_cellY - 1) * 32,
+                            32, 32, g_memoryBuffer, 0, 0,
+                            g_systemPalette->Palette[64 + owner], false);
+                    } else {
+                        sprPtr->DrawAdvObj(
+                            (m_animCtr
+                             + m_fullMap->m_objects[objCell->m_objectIndex]
+                                   .m_animationOffset)
+                                % sprPtr->GetNumFrames(0),
+                            (objType->m_width - objCell->m_cellX - 1) * 32,
+                            (objType->m_height - objCell->m_cellY - 1) * 32,
+                            32, 32, g_memoryBuffer, 0, 0, false);
+                    }
                 }
             }
 

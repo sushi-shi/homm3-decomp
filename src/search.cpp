@@ -767,6 +767,12 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
                                pathfinding, searchType, nativeTerrain);
 
         // Retail retains separate obscureCell expansions for this exit and
+        // the exhausted queue because its loop keeps searchType in EDI (from
+        // enter_trigger's argument through testPossibleDirections) and loads
+        // currentHero into ESI for testPossibleDirections; this exit then
+        // passes ESI while the final call reloads [ebp+8]. Ours reads
+        // searchType from its home and passes currentHero in ECX, so both
+        // calls reload the parameter and VC6 merges them.
         // the exhausted queue; six natural guard forms leave VC6 sharing them.
         if (target.isValid() && getCell(target, false)->m_visited) {
             if (wasOnMap)

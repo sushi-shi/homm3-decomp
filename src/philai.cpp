@@ -1685,6 +1685,11 @@ static long getSchoolValue(const hero* ourHero, TSecondarySkill skill)
 // 0x113b0c). Direct reads across philai are byte-flat here (86.4960) but
 // lower aiValueOfEvent 96.69 -> 95.25 through its inlined valuation helpers;
 // no single site reverts that. Lead held for a combined aiValueOfEvent pass.
+// 2026-11-28: the residual is the shr scratch register (ECX for EDX) in the
+// Logistics and Eagle Eye divisions only; compile-m finds one assembly over
+// all 64 handle offsets. DC 3510 divides inside the Archery arm, but its
+// direct return scores 97.84 (Defense direct 93.84, both and no trailing
+// return 88.21): retail's Archery jump into Defense's /100 tail needs scaled.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
