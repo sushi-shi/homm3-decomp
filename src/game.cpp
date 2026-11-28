@@ -3092,14 +3092,20 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // Dreamcast 3637/3638 computes MapExtraSize in its own statement and scales
 // it at the write and at the test; retail forms levels*width*height in EAX
 // and `lea edi,[eax+eax]` (98.43 -> 98.97%).
-// Residual: retail expands the writer's fill_n, which needs the root at cb
-// 1709..1721 (ours 1690; the same window keeps every other decision). The
-// loop's own index is three units inside that; reusing i falls below the
-// window's floor for the first lith-loop destructor (91.22%). Retail also
-// homes the grail byte in an argument-slot temporary; a value write there is
-// five units lighter and 91.77% until the root's missing cost is found.
-// Twenty braced error returns overshoot (cb 1730, 89.67%), and Dreamcast's
-// scopes show those returns unbraced.
+// Retail expands the writer's fill_n, which needs the root at cb 1709..1721
+// (1690 unbraced; the same window keeps every other decision). The grail
+// byte is homed in the dead outfile slot [ebp+0xb] that the inlined byte
+// temporaries share, which writeValue's by-value parameter gives (a
+// function-scope staging char takes a frame slot). The loop's own index is
+// three units inside that; reusing i falls below the window's floor for the
+// first lith-loop destructor (91.22%). Twenty braced error returns overshoot
+// (cb 1730, 89.67%).
+// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the eighteen
+// scalar and array write guards below have braced returns only to supply
+// the missing root cost; Dreamcast's scopes show those returns unbraced.
+// Best natural form: the same body unbraced, 98.97% (91.77% with the
+// writeValue grail write); twelve braced guards with the staging char give
+// 99.99%. The source fact that carries retail's extra cost is not found.
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
@@ -3107,7 +3113,6 @@ int game::save(TAbstractFile* outfile)
 {
     char byteValue;
     unsigned char extraByteValue;
-    char charBuffer;
     short shortValue;
     unsigned short extraShortValue;
     int zero;
@@ -3117,8 +3122,7 @@ int game::save(TAbstractFile* outfile)
     if (saved.save(outfile) < 0)
         return -1;
 
-    charBuffer = g_grailOwner;
-    outfile->write(&charBuffer, sizeof(charBuffer));
+    writeValue<char>(outfile, g_grailOwner);
     outfile->write(m_artifactDisabled, sizeof(m_artifactDisabled));
     outfile->write(m_artifactUsed, sizeof(m_artifactUsed));
     outfile->write(m_ssDisabled, sizeof(m_ssDisabled));
@@ -3185,57 +3189,69 @@ int game::save(TAbstractFile* outfile)
     // would sign- or zero-extend on the load instead.
     byteValue = m_newCampaignStarted;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue))
+    if (count < sizeof(byteValue)) {
         return -1;
+    }
     byteValue = m_numPlayers;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue))
+    if (count < sizeof(byteValue)) {
         return -1;
+    }
 
     shortValue = m_ultimateArtifactX;
     count = outfile->write(&shortValue, sizeof(shortValue));
-    if (count < sizeof(shortValue))
+    if (count < sizeof(shortValue)) {
         return -1;
+    }
     shortValue = m_ultimateArtifactY;
     count = outfile->write(&shortValue, sizeof(shortValue));
-    if (count < sizeof(shortValue))
+    if (count < sizeof(shortValue)) {
         return -1;
+    }
 
     extraByteValue = m_ultimateArtifactZ;
     count = outfile->write(&extraByteValue, sizeof(extraByteValue));
-    if (count < sizeof(extraByteValue))
+    if (count < sizeof(extraByteValue)) {
         return -1;
+    }
     extraByteValue = m_ultimateRadius;
     count = outfile->write(&extraByteValue, sizeof(extraByteValue));
-    if (count < sizeof(extraByteValue))
+    if (count < sizeof(extraByteValue)) {
         return -1;
+    }
 
     byteValue = m_ultimateArtifactPresent;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue))
+    if (count < sizeof(byteValue)) {
         return -1;
+    }
     // f_1f698 is an int member and retail writes only its low byte.
     byteValue = static_cast<char>(m_gameVersion);
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue))
+    if (count < sizeof(byteValue)) {
         return -1;
+    }
     byteValue = m_isCheater;
     count = outfile->write(&byteValue, sizeof(byteValue));
-    if (count < sizeof(byteValue))
+    if (count < sizeof(byteValue)) {
         return -1;
+    }
 
     extraShortValue = m_day;
     count = outfile->write(&extraShortValue, sizeof(extraShortValue));
-    if (count < sizeof(extraShortValue))
+    if (count < sizeof(extraShortValue)) {
         return -1;
+    }
     extraShortValue = m_week;
     count = outfile->write(&extraShortValue, sizeof(extraShortValue));
-    if (count < sizeof(extraShortValue))
+    if (count < sizeof(extraShortValue)) {
         return -1;
+    }
     extraShortValue = m_month;
     count = outfile->write(&extraShortValue, sizeof(extraShortValue));
-    if (count < sizeof(extraShortValue))
+    if (count < sizeof(extraShortValue)) {
         return -1;
+    }
 
     // Six array writes. The first is retail's own inconsistency: it ASKS
     // for sizeof(field_1f644) == 0x20 and accepts 8. The compare is
@@ -3244,23 +3260,29 @@ int game::save(TAbstractFile* outfile)
     // The original expression is not recoverable from the bytes - only
     // its value and its unsignedness are.
     count = outfile->write(m_uniqueSystemId, sizeof(m_uniqueSystemId));
-    if (count < sizeof(m_borderTentVisitFlags))
+    if (count < sizeof(m_borderTentVisitFlags)) {
         return -1;
+    }
     count = outfile->write(m_marketArtifacts, sizeof(m_marketArtifacts));
-    if (count < sizeof(m_marketArtifacts))
+    if (count < sizeof(m_marketArtifacts)) {
         return -1;
+    }
     count = outfile->write(m_globalInfoFlags, sizeof(m_globalInfoFlags));
-    if (count < sizeof(m_globalInfoFlags))
+    if (count < sizeof(m_globalInfoFlags)) {
         return -1;
+    }
     count = outfile->write(m_borderTentVisitFlags, sizeof(m_borderTentVisitFlags));
-    if (count < sizeof(m_borderTentVisitFlags))
+    if (count < sizeof(m_borderTentVisitFlags)) {
         return -1;
+    }
     count = outfile->write(m_cartographerMask, sizeof(m_cartographerMask));
-    if (count < sizeof(m_cartographerMask))
+    if (count < sizeof(m_cartographerMask)) {
         return -1;
+    }
     count = outfile->write(m_cartographerFlags, sizeof(m_cartographerFlags));
-    if (count < sizeof(m_cartographerFlags))
+    if (count < sizeof(m_cartographerFlags)) {
         return -1;
+    }
 
     zero = 0;
     count = outfile->write(&zero, sizeof(zero));
