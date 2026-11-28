@@ -171,7 +171,7 @@ public:
     void completeCurrentMap(const TCampaignBrief::CampaignHeaderStruct* header);
     // Completion and pruning only query the supplied campaign header.
     void pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header);
-    int findLatestCrossoverScenario(int slot) const;
+    int findLatestCrossoverScenario(int slot);
     void playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header);
     void applyBriefingChoice(int option);
     void doPreLoadCustomization();
@@ -492,7 +492,7 @@ public:
     std::vector<TCampaignCrossoverChoice> m_choices;
 
 private:
-    int getCrossoverSlot(const SCampaign& campaign, int which) const;
+    int getCrossoverSlot(SCampaign& campaign, int which) const;
 };
 SIZE(TCampaignStartCrossoverOption, 0x14);
 

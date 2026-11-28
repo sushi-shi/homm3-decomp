@@ -215,7 +215,11 @@ DEQUE_PRIMITIVE_ELEMENT = {"C": "signed_char", "D": "char",
                            "E": "unsigned_char", "F": "short",
                            "G": "unsigned_short", "H": "int",
                            "I": "unsigned_int", "J": "long",
-                           "K": "unsigned_long"}
+                           "K": "unsigned_long",
+                           # bool is VC6's two-letter `_N`; only the
+                           # vector and scalar-construct matchers below
+                           # read it.
+                           "_N": "bool"}
 #: Class templates over ONE type argument whose destructor VC6 emits as a
 #: COMDAT, and whose `??1` mangling therefore keys to the shared
 #: `<template>_<template>@dtor` group for every instantiation at once (the
@@ -1294,7 +1298,7 @@ def _vector_owner(mangled: str):
     #: spells the type as a single letter with no `@` terminator - so the
     #: class regex below cannot reach it. Decoded like deque's.
     vector_primitive = re.match(
-        r"^\?\??\w*@?\?\$vector@([CDEFGHIJK])V\?\$allocator@", mangled)
+        r"^\?\??\w*@?\?\$vector@([CDEFGHIJK]|_N)V\?\$allocator@", mangled)
     vector_element = re.search(
         r"\?\$vector@(?:(?:P[AB][VU])|(?:V|U|W4))?"
         r"([A-Za-z_]\w*)@", mangled)
@@ -1693,7 +1697,7 @@ def _demangle_key(mangled: str):
     # destination and const-reference source to carry the same builtin type;
     # a conversion overload must not borrow this source claim's identity.
     construct_scalar = re.fullmatch(
-        r"\?_Construct@std@@Y[AI]XPA([CDEFGHIJK])AB\1@Z", mangled)
+        r"\?_Construct@std@@Y[AI]XPA([CDEFGHIJK]|_N)AB\1@Z", mangled)
     if construct_scalar:
         return (f"{DEQUE_PRIMITIVE_ELEMENT[construct_scalar.group(1)]}"
                 "@std_construct")

@@ -97,11 +97,13 @@ public:
         int m_mapDataSize;
 
     public:
-        // Byte elements: GetAvailableScenarios (0x488f00) walks _First at
-        // +0x1c with `cmp byte ptr [ebx+edx],0` on a unit stride, and the
-        // prologue pointer follows at +0x3c (a Dinkumware vector<bool>
-        // would push it to +0x40).
-        std::vector<unsigned char> m_prerequisites;
+        // Mac reads this plane through MSL's packed vector<bool> (0x9d354
+        // insert, 0x99fb8 test). VC6's std::vector<bool> is the primary
+        // template over one-byte bools (only vector<bool,
+        // allocator<unsigned int>> is the packed _Bvector), which is what
+        // GetAvailableScenarios (0x488f00) walks: byte elements at +0x1c
+        // and the prologue pointer at +0x3c.
+        std::vector<bool> m_prerequisites;
 
         std::string m_regionDesc;
 

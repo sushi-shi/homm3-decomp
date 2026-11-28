@@ -1056,7 +1056,7 @@ int TCampaignStartCrossoverOption::getCount() const
 // All three callers are in this TU, supporting an ordinary source body;
 // keep the existing virtual getCrossoverPoolIndex as the public option interface.
 inline int TCampaignStartCrossoverOption::getCrossoverSlot(
-    const SCampaign& campaign, int which) const
+    SCampaign& campaign, int which) const
 {
     return campaign.m_mapScores[m_choices[which].m_scenario].m_index;
 }
@@ -1098,6 +1098,18 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
 // lookup and constructs the formatted string directly in the return slot.
 // A named string result adds two CodeWarrior copies absent from that body.
 // The old flattened source gave 86.04%, but omitted both Mac helpers.
+// 2026-11-28: retail expands ~CMapHeaderData's vector<HeroId>::_Destroy
+// here, which the replay admits with findLatestCrossoverScenario at cost
+// 106..124 (141 before) or the root at cb 509..510; a free getCrossoverSlot
+// overshoots and moves eleven decisions. Mac's scan addresses each score
+// element once (0x98b9c), so findLatest binds it to a reference; the scan
+// and the slot lookup take the mutable campaign every caller passes. Cost
+// 125 + getCrossoverSlot 50 reproduces retail's call set: 92.53 -> 95.31%.
+// Heavier: a for-scoped index (+3), nested ifs (+7..+10), a continue
+// guard (+7); const findLatest (+3). The residual is scheduling: the
+// source -1 store, the g_game reload, loadScenario's scenario pointer
+// through EAX and the g_generalText register. CampaignHeaderStruct::load
+// wants the same _Destroy expanded.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(CampaignHeaderStruct::Load 0x488880), retail-only
 std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
@@ -2071,7 +2083,10 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         m_options = NULL;
         break;
     }
-    if (m_options)
+    // The guard reads the option through its accessor too, as the native
+    // callers do before each virtual operation; that one more inline site
+    // keeps the prerequisite push_back's insert out of line, as retail does.
+    if (getStartOptions())
         getStartOptions()->read(infile);
 }
 
@@ -2264,6 +2279,14 @@ static int getCampaignRegionCount(int regionMap)
 // fit. No native record shows a heavier reader.
 // 2026-11-28: staging the four header scalars through named buffers with
 // direct stream calls scores 82.01%; the value readers stay.
+// The two call differences are the ones getText and the briefing
+// constructor show around NewSMapHeader: retail keeps the header's second
+// string constructor out of line (nested budget here 82 against cost 44)
+// and expands ~CMapHeaderData's vector<HeroId>::_Destroy. The replay fits
+// both only with more spent before the header (readValue, c_str or string
+// operator= charged at every site) or the root at cb 765..780. Mac keeps
+// the scenario pointer as its own local in the map loop (stored at
+// 0x44c(r1) and reloaded), so that local stays.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
@@ -2914,17 +2937,17 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
 // Windows caller expands the same loop. The provisional name describes
 // the returned score-table index.
 MAC_ADDRESS(0x098b7c, 0x74)
-int SCampaign::findLatestCrossoverScenario(int slot) const
+int SCampaign::findLatestCrossoverScenario(int slot)
 {
     unsigned int score;
     int source = -1;
-    for (score = 0; score < m_mapScores.size(); ++score)
-        if (m_mapScores[score].m_completed
-            && m_mapScores[score].m_index == slot
+    for (score = 0; score < m_mapScores.size(); ++score) {
+        MapScore& info = m_mapScores[score];
+        if (info.m_completed && info.m_index == slot
             && (source < 0
-                || m_mapScores[score].m_completeOrder
-                       >= m_mapScores[source].m_completeOrder))
+                || info.m_completeOrder >= m_mapScores[source].m_completeOrder))
             source = score;
+    }
     return source;
 }
 
@@ -3438,26 +3461,20 @@ VA_COMPGEN(0x0048e9e0, 0xB, STD_CONSTRUCT, TCampaignCrossoverChoice)
 
 // ScenarioStruct::read's prerequisite append retains single-element insert
 // in retail: ret 8, returned iterator and byte-sized copies distinguish it
-// from count insert (ret 12). The old 34.74% compared the wrong overload;
-// the single-element claim remains unpaired while VC6 expands that wrapper.
-// A 72-candidate batch compares push_back/single/count-one insertion, three
-// actual Boolean lifetimes, scoped/function-scope size buffers, and four
-// bitset constructor/proxy forms. Direct single insertion still does not
-// retain the parent; count-one insertion expands it into the reader and
-// naturally emits all three children below. Their 36/36/9-byte bodies match
-// retail exactly with no other TU score loss (reader 51.56930%). Restoring
-// push_back and direct bitset proxy assignment gives the best reader,
-// 84.92324%, and inlines these unchanged library bodies; their MAX stays 100%.
-VA_COMPGEN(0x0048bf00, 0x1AD, VECTOR_INSERT_SINGLE, unsigned_char)
+// from count insert (ret 12). Its element is bool: Mac appends through
+// MSL's packed vector<bool> insert (0x9d354), and VC6's std::vector<bool>
+// is the primary byte template. With that element and the option guard
+// read through getStartOptions(), push_back keeps this insert out of line
+// (nested budget 61 against cost 62) and emits its three children.
+VA_COMPGEN(0x0048bf00, 0x1AD, VECTOR_INSERT_SINGLE, bool)
 
-VA_COMPGEN(0x0048db40, 0x24, VECTOR_UCOPY, unsigned_char)
+VA_COMPGEN(0x0048db40, 0x24, VECTOR_UCOPY, bool)
 
-// rmg_terrain emits a byte-identical _Ufill, but that body already represents
-// its distinct retained 0x5b8060. Do not steal that enrollment or manufacture
-// another copy to hide this consumer's remaining emission debt.
-VA_COMPGEN(0x0048db70, 0x24, VECTOR_UFILL, unsigned_char)
+// rmg_terrain emits a byte-identical vector<unsigned char> _Ufill for its
+// own retained 0x5b8060.
+VA_COMPGEN(0x0048db70, 0x24, VECTOR_UFILL, bool)
 
-VA_COMPGEN(0x0048e9d0, 0x09, STD_CONSTRUCT, unsigned_char)
+VA_COMPGEN(0x0048e9d0, 0x09, STD_CONSTRUCT, bool)
 
 // --- the <fstream> facet block ---------------------------------------------
 
