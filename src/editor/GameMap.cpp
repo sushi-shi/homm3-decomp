@@ -3532,8 +3532,11 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 // A specific hero is on the map once, where the map keeps it by its id.
 // A named TMapObjectRef leaves the residual unchanged; make_pair lowers the
 // match. Keep the value_type call.
-// Loki's class-traits accessor is preserved. Retail retains _registerLinkable
-// and expands the later bookkeeping get; those two inline decisions remain.
+// Loki's class-traits accessor is preserved. Reading the owner once gives
+// retail's branch structure and call sequence (78.50 -> 82.05). Residual:
+// retail retains _registerLinkable; the C2 trace refuses its nested map
+// insert (budget 1000 / 18 sites against cb 64), so the copy survives the
+// veto. The solver fits only a root cb of 614+ or a lighter insert.
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {
@@ -3543,10 +3546,10 @@ void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool
     _m_pBookkeeping->m_paHeroRef->insert(map<THeroID, TMapObjectRef>::value_type(heroID,
                                                                                  TMapObjectRef(bSecondLayer, objID)));
     _m_pBookkeeping->m_heroesOnMap.set(heroID, true);
-    if (pHero->getOwner() != ePlayerNone) {
-        _m_apPlayerBookkeeping[pHero->getOwner()]->m_paHeroID->insert(heroID);
-        _m_apPlayerBookkeeping[pHero->getOwner()]
-            ->m_aNumHeroesOfType[pHero->getClassTraits().m_townType]++;
+    TPlayer owner = pHero->getOwner();
+    if (owner != ePlayerNone) {
+        _m_apPlayerBookkeeping[owner]->m_paHeroID->insert(heroID);
+        _m_apPlayerBookkeeping[owner]->m_aNumHeroesOfType[pHero->getClassTraits().m_townType]++;
     }
 }
 
