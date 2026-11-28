@@ -4531,7 +4531,7 @@ townmgr	?handleGiftMsg@CTownNetMsgHandler@@UAEXPAVCNetMsg@@@Z	100.0000	100.0000	
 townmgr	?handleHallClick@townManager@@AAEXXZ	100.0000	100.0000	100.0000	0x1d30d0	tokens1:9ecf7b8f2dd8
 townmgr	?handleMageGuildClick@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1ce560	tokens1:e31ad98ce0d7
 townmgr	?initializeMagicSkills@type_university@@QAEPAU1@XZ	100.0000	100.0000	100.0000	0x1d2d80	tokens1:43f8f3500567
-townmgr	?main@townManager@@UAEHAAVmessage@@@Z	99.4635	99.4635	99.4635	0x1d3240	tokens1:97cff5242310
+townmgr	?main@townManager@@UAEHAAVmessage@@@Z	99.4635	99.4635	99.4635	0x1d3240	tokens1:3aec4703469f
 townmgr	?moveHeroFromGarrison@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1d5220	tokens1:6fc7d4ea8d1b
 townmgr	?moveHeroToGarrison@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1d5150	tokens1:927b1c7ff627
 townmgr	?newStrips@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1c6e10	tokens1:c71dd99c57ef
