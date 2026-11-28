@@ -136,7 +136,8 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // compared as a byte and widened for its field; container keys bind as
 // int without unsigned-to-int reference temporaries.
 // Bind each hero identity before extracting its ID and retain that receiver
-// through the name read, as in the native record loop.
+// through the name read, as in the native record loop. The map editor
+// twin's `signed char unused; stream >> unused;` scores 72.33% here.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {

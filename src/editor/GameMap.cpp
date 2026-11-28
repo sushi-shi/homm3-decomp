@@ -3136,6 +3136,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // Tested: `pTarget == NULL || dynamic_cast(..) == NULL`, split ifs, a bool
 // of that test, a hoisted target or quest local, an early return (92.85% or
 // lower); a ternary typed target (96.25%); one arm alone (90.76%).
+// The `pTarget == NULL || dynamic_cast(..) == NULL` form (92.85%) emits
+// retail's instructions exactly, with the quest location and zero in EDI/EBX
+// swapped; dynamic_cast of the lookup result alone has no null test (84.10%).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
@@ -3618,6 +3621,10 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 // Retail retains bitset<70>::operator!=; VC6 expands that wrapper into
 // operator== and the inverse branch. Named spell references/flags, explicit
 // member syntax and byte-valued flag writes did not recover the retained call.
+// The trace: operator!= (cb 30) is free; retail's veto needs its nested
+// operator== (cb 75) expanded, i.e. budget / sites >= 75 at that site. This
+// form gives 593 / 10; named spell and primary-skill references for the
+// writes reach 593 / 8 = 74, one short (82.83%).
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {

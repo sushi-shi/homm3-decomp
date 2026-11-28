@@ -2373,6 +2373,11 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 // libraries-profile object scrambles DrawCreatureImpl's kOpaqueRunCode to
 // +0xc, ahead of div4mask (+0xe, word AND). The .bss order is a symbol hash
 // (docs/vc6/data-layout.md), so the fix is the editor compiland's static set.
+// Each static's place is a function of its own decorated name: renaming one
+// moves only it, and a new global leaves the others' order. Retail needs
+// Draw's guard before kGeneralRLEMaxRunLength and DrawCreatureImpl's copy
+// after its guard; moving Draw's or DrawCreatureImpl's static to the top of
+// its function (scope ?1) reorders them but reaches neither.
 // A single row cursor. The three-quarter blend evaluates its div2mask term
 // first, as Loki's h3maped does; div4mask's placement (and so its AND
 // width) depends on EncodeGeneral's dynamically initialized kMaxRunLength in

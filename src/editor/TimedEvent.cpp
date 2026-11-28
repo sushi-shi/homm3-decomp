@@ -54,7 +54,8 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
 // player mask as an addressable byte: retail tests its stack slot each
 // iteration. Residual: VC6 retains zero in EBX rather than hoisting the
 // player-mask address; naming the loop bool is flat, and reading the players
-// through readValue holds the mask in a register instead.
+// through readValue holds the mask in a register instead. Passing the flag
+// reads to the bool setters without `!= 0` is byte-identical.
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)
 {

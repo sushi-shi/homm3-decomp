@@ -16,6 +16,14 @@ these rules.
   (see [inliner](inliner.md)). The retail order of a compiland's `.bss`
   therefore says nothing about its declarations; the retail addresses
   themselves give the neighbour of each object.
+- Within one compiland the order is a function of each symbol's own
+  decorated name (measured on the editors' cspriteframe.obj): renaming one
+  local static moves only that static, and adding an unrelated global
+  inserts it without reordering the rest. A local static's name carries its
+  scope number (`?kOpaqueRunCode@?8??Draw...`) and a guard's its `$S` count,
+  so moving a declaration to another scope moves it and its guard. No
+  simple polynomial, shift/xor, ELF or FNV hash modulo a bucket count up to
+  8191 fits the measured orders.
 
 ## Packing
 
