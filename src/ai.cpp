@@ -215,6 +215,11 @@ bool combatManager::failedSiege()
 // besiegedTownOnly, block-local surrenderCost/combatValue/fightValues,
 // raw isActive fields, a named attribute word, `== 0` spelling and a
 // braceless hasBuilding were byte-flat.
+// 2026-11-28 ratio spellings (compile-m: one assembly over all 64 handle
+// offsets, so TU state does not reach either residual): the quotient tested
+// inline 97.99, `return ratio < threshold` 79.02, a double ratio 98.74, a
+// long or float denominator local 98.49/98.25, a named float numerator
+// 98.93 (two statements, unlike DC 324).
 // Original ?AICheckRetreat@combatManager@@QAA_NXZ proves bool. Its sole
 // value forwarding into AI spellcaster::castSpell also has an original bool
 // parameter; byte return instructions and lowered debug primitives do not
