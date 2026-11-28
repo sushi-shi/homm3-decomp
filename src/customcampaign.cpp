@@ -2279,6 +2279,14 @@ static int getCampaignRegionCount(int regionMap)
 // fit. No native record shows a heavier reader.
 // 2026-11-28: staging the four header scalars through named buffers with
 // direct stream calls scores 82.01%; the value readers stay.
+// The two call differences are the ones getText and the briefing
+// constructor show around NewSMapHeader: retail keeps the header's second
+// string constructor out of line (nested budget here 82 against cost 44)
+// and expands ~CMapHeaderData's vector<HeroId>::_Destroy. The replay fits
+// both only with more spent before the header (readValue, c_str or string
+// operator= charged at every site) or the root at cb 765..780. Mac keeps
+// the scenario pointer as its own local in the map loop (stored at
+// 0x44c(r1) and reloaded), so that local stays.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
