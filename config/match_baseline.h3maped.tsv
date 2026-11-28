@@ -1720,7 +1720,7 @@ GameMap	?_onBasicHeroAdded@_TImpl@TGameMap@@QAEXPBVTBasicHero@@_NI@Z	100.0000	10
 GameMap	?_onGeneralObjectAdded@_TImpl@TGameMap@@QAEXABVTGameObject@@_NI@Z	100.0000	100.0000	100.0000	0x27762	tokens1:0b350e8e1526
 GameMap	?_onHeroPlaceholderAdded@_TImpl@TGameMap@@QAEXPBVTHeroPlaceholder@@_NI@Z	100.0000	100.0000	100.0000	0x2825d	tokens1:44f220bb0843
 GameMap	?_onHolyGrailAdded@_TImpl@TGameMap@@QAEXPBVTHolyGrail@@_NI@Z	100.0000	100.0000	100.0000	0x2870d	tokens1:e80d5776ebc5
-GameMap	?_onIdentifiedHeroAdded@_TImpl@TGameMap@@QAEXPBVTIdentifiedHero@@_NI@Z	78.5000	78.5000	78.5000	0x284d0	tokens1:02746a454aa3
+GameMap	?_onIdentifiedHeroAdded@_TImpl@TGameMap@@QAEXPBVTIdentifiedHero@@_NI@Z	82.0455	82.0455	82.0455	0x284d0	tokens1:8e016538ae80
 GameMap	?_onLinkableAdded@_TImpl@TGameMap@@QAEXPBVTLinkableObject@@_NI@Z	100.0000	100.0000	100.0000	0x27868	tokens1:53e12cb84fdc
 GameMap	?_onObjectAdded@_TImpl@TGameMap@@QAEXABVTGameObject@@_NIPAU?$TObjectTypeList@VTAbstractRandomlyAlignedGenerator@@U?$TObjectTypeList@VTLinkableObject@@U?$TObjectTypeList@VTQuestLocation@@UTNoObjectTypes@@@@@@@@@Z	100.0000	100.0000	100.0000	0x38e2a	-
 GameMap	?_onObjectAdded@_TImpl@TGameMap@@QAEXABVTGameObject@@_NIPAU?$TObjectTypeList@VTHeroPlaceholder@@U?$TObjectTypeList@VTRandomHero@@U?$TObjectTypeList@VTNonRandomHero@@U?$TObjectTypeList@VTPrison@@U?$TObjectTypeList@VTTown@@U?$TObjectTypeList@VTHolyGrail@@U?$TObjectTypeList@VTAbstractRandomlyAlignedGenerator@@U?$TObjectTypeList@VTLinkableObject@@U?$TObjectTypeList@VTQuestLocation@@UTNoObjectTypes@@@@@@@@@@@@@@@@@@@@@Z	100.0000	100.0000	100.0000	0x34073	-
@@ -3834,7 +3834,7 @@ MapView	?_backupObstacleMask@TMapView@@AAEXXZ	100.0000	100.0000	100.0000	0x8267f
 MapView	?_deleteAll@TMapView@@AAEXXZ	100.0000	100.0000	100.0000	0x8207b	tokens1:8d02ee5d70d7
 MapView	?_eraseBorderedObstacleArea@TMapView@@AAEXABVCRect@@@Z	100.0000	100.0000	100.0000	0x82982	tokens1:7a011e6710e0
 MapView	?_eraseObstacleArea@TMapView@@AAEXABVCRect@@@Z	100.0000	100.0000	100.0000	0x82923	tokens1:b3436a0f68d4
-MapView	?_layout@TMapView@@AAEXHH@Z	99.9000	99.9000	99.9000	0x82287	tokens1:4301d180e849
+MapView	?_layout@TMapView@@AAEXHH@Z	100.0000	100.0000	100.0000	0x82287	tokens1:2d61e5a68c17
 MapView	?_paintBorderedObstacleArea@TMapView@@AAEXABVCRect@@@Z	100.0000	100.0000	100.0000	0x82713	tokens1:111f9806f882
 MapView	?_paintObstacleArea@TMapView@@AAEXABVCRect@@@Z	100.0000	100.0000	100.0000	0x826c1	tokens1:e8d60f6f2d0c
 MapView	?_placeObjectImpl@TMapView@@AAEXV?$auto_ptr@VTGameObject@@@std@@II@Z	100.0000	100.0000	100.0000	0x820b6	tokens1:88b731750f9f
