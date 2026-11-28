@@ -202,7 +202,8 @@ int aiResourceCost(const playerData* player, const int* resources);
 long aiGetSpellValue(const hero* ourHero, SpellID spell);
 static bool considerHiring(long playerId, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
-// precede the bodies.
+// precede the bodies. netValueOfLocation is the exception: it has external
+// linkage, which retail's budget matches (see aiChooseDestination).
 static unsigned char canTakeTown(const hero* attackingHero,
                                  const town* defendingTown);
 static long findMagusHutValue(long playerId, unsigned char exploreMode);
@@ -212,7 +213,7 @@ static long findAllDestinations(hero* currentHero,
                                 long maxDistance, unsigned char hiringHero,
                                 unsigned char allowSpells,
                                 unsigned char exploreMode);
-static int netValueOfLocation(hero* currentHero,
+int netValueOfLocation(hero* currentHero,
                               HeroDestination& destination,
                               long* strategicMap,
                               struct pathCell* currentPathCell,
@@ -3072,7 +3073,7 @@ static void unblockLith(hero* currentHero,
             continue;
         if (g_game->m_worldMap.cell(point.m_x, point.m_y, point.m_z)->m_isTrigger)
             continue;
-        if (getMapExtra(point) & MAP_EXTRA_MONSTER)
+        if (getMapExtra(point.m_x, point.m_y, point.m_z) & MAP_EXTRA_MONSTER)
             continue;
         pathCell* currentPathCell =
             g_searchArray->getCell(point, false);
@@ -3091,6 +3092,23 @@ static void unblockLith(hero* currentHero,
         currentHero->obscureCell();
 }
 
+// 2026-11-28 (73.03 -> 83.37%): the C2 inline budget tree now matches retail
+// (`homm3 vc6 predict-inline` reports only the obscureCell tail merge below).
+// Two source facts were restored. netValueOfLocation has external linkage here:
+// DC lists it as a static procedure, but a static body defined after its caller
+// becomes a root candidate that takes one site from every budget division
+// (71.83% static, 83.37% external, at this state). unblockLith's direction loop
+// calls the three-coordinate GetMapExtra, as DC unblock_lith block B15 does
+// (80.44 -> 83.37%); the markStrategicMap wrapper call stays, since its
+// three-coordinate form gives 80.27%. Failed probes at 83.37%: non-static
+// unblockLith 64.63%, non-static markStrategicMap 41.50%, mapCells after
+// findAllDestinations 81.48%; static or non-static findAllDestinations,
+// bool wasOnMap / noTowns / isNearby, const wasOnMap, and declaration swaps
+// (start/destinations, cell before wasOnMap) are byte-flat.
+// Residual: retail keeps the byte wasOnMap in memory (EBX went to cell), so its
+// four obscureCell tails stay distinct while ours cross-jump three into one;
+// the ESI/EDI/EBX binding of the inline copies (behavior catalog B1) is the
+// remaining wall.
 // E:\gamedcs\ai_player.cpp:3645.  The DC decorated signature proves both
 // output operands are references; move_hero's retail /Gr call passes their
 // addresses in the same argument positions.  Retail corroborates the full
@@ -3572,7 +3590,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
 VA(0x0042f980, 0x2c9)
 DC_ADDRESS(0x033854, 0x1f6)
 MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
-static int netValueOfLocation(hero* currentHero, HeroDestination& destination,
+int netValueOfLocation(hero* currentHero, HeroDestination& destination,
                           long* strategicMap, pathCell* currentPathCell,
                           searchArray* currentSearchArray)
 {
