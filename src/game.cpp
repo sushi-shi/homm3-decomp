@@ -10299,6 +10299,10 @@ MAC_COMPGEN_ADDRESS(0x0e96d4, 0x64, VECTOR_DTOR, TRumour)
 
 VA_COMPGEN(0x004cf800, 0x67, BITSET_REFERENCE_ASSIGN, Bitset5)
 
+// Retail's only caller is randomizeEvents' witch-hut arm (call at
+// 0x4c2083). This build expands that constructor there (and calls _Tidy),
+// so no body is emitted and the row stays unpaired until randomizeEvents'
+// inline budget is recovered (see the notes beside it).
 VA_COMPGEN(0x004cf870, 0x53, BITSET_CTOR, Bitset28)
 
 VA_COMPGEN(0x004cf8d0, 0x1C, BITSET_COUNT, Bitset28)
