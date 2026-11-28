@@ -1736,6 +1736,15 @@ void army::markForEffect()
 // Mac 0x4d3e8, 0x4d488 and 0x4d4e4 load the same full-width side
 // returned by getOwningSide at each marking site. Residual: the EDI/EBX
 // reload order after the hydra call.
+// 2026-11-28: that reload is period-64 handle state, not this body. The
+// unit's only offset-sensitive row is this one (compile-m: retail at top
+// offsets 28, 36..44, 48..51, 58, 59). Typedefs placed just above checkLuck,
+// which move only its "goodluck.82m" literal, give 100% at +28, +41..44,
+// +58 and +59. The source was exact until 9dad4ba60 added the inferred
+// ScenarioStruct::getStartOptionPlayer to the game.h chain; removing that
+// accessor alone restores 100%, as does removing getDifficulty and
+// TQuestGuard::getQuest together. Replacing markForEffect with direct
+// markCreatureEffect calls scores 99.92.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates
