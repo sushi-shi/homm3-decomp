@@ -3136,6 +3136,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // Tested: `pTarget == NULL || dynamic_cast(..) == NULL`, split ifs, a bool
 // of that test, a hoisted target or quest local, an early return (92.85% or
 // lower); a ternary typed target (96.25%); one arm alone (90.76%).
+// The `pTarget == NULL || dynamic_cast(..) == NULL` form (92.85%) emits
+// retail's instructions exactly, with the quest location and zero in EDI/EBX
+// swapped; dynamic_cast of the lookup result alone has no null test (84.10%).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
@@ -3529,8 +3532,11 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 // A specific hero is on the map once, where the map keeps it by its id.
 // A named TMapObjectRef leaves the residual unchanged; make_pair lowers the
 // match. Keep the value_type call.
-// Loki's class-traits accessor is preserved. Retail retains _registerLinkable
-// and expands the later bookkeeping get; those two inline decisions remain.
+// Loki's class-traits accessor is preserved. Reading the owner once gives
+// retail's branch structure and call sequence (78.50 -> 82.05). Residual:
+// retail retains _registerLinkable; the C2 trace refuses its nested map
+// insert (budget 1000 / 18 sites against cb 64), so the copy survives the
+// veto. The solver fits only a root cb of 614+ or a lighter insert.
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {
@@ -3540,10 +3546,10 @@ void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool
     _m_pBookkeeping->m_paHeroRef->insert(map<THeroID, TMapObjectRef>::value_type(heroID,
                                                                                  TMapObjectRef(bSecondLayer, objID)));
     _m_pBookkeeping->m_heroesOnMap.set(heroID, true);
-    if (pHero->getOwner() != ePlayerNone) {
-        _m_apPlayerBookkeeping[pHero->getOwner()]->m_paHeroID->insert(heroID);
-        _m_apPlayerBookkeeping[pHero->getOwner()]
-            ->m_aNumHeroesOfType[pHero->getClassTraits().m_townType]++;
+    TPlayer owner = pHero->getOwner();
+    if (owner != ePlayerNone) {
+        _m_apPlayerBookkeeping[owner]->m_paHeroID->insert(heroID);
+        _m_apPlayerBookkeeping[owner]->m_aNumHeroesOfType[pHero->getClassTraits().m_townType]++;
     }
 }
 
@@ -3618,6 +3624,10 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 // Retail retains bitset<70>::operator!=; VC6 expands that wrapper into
 // operator== and the inverse branch. Named spell references/flags, explicit
 // member syntax and byte-valued flag writes did not recover the retained call.
+// The trace: operator!= (cb 30) is free; retail's veto needs its nested
+// operator== (cb 75) expanded, i.e. budget / sites >= 75 at that site. This
+// form gives 593 / 10; named spell and primary-skill references for the
+// writes reach 593 / 8 = 74, one short (82.83%).
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {

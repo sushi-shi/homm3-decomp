@@ -260,6 +260,15 @@ void TObstaclePlacerMap::eraseObject(unsigned int objID)
     _m_pMap->eraseObject(_m_bSecondLayer, objID);
 }
 
+// A window's screen rectangle. Retail's _layout reuses the rectangle's
+// stack for the size it keeps: the rectangle is a temporary of the call.
+CRect getWindowRect(const CWnd* pWnd)
+{
+    CRect rect;
+    pWnd->GetWindowRect(&rect);
+    return rect;
+}
+
 }  // namespace
 
 DATA(0x005a1eb8) TZoom TMapView::_s_zoom;
@@ -1204,14 +1213,10 @@ void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> 
     }
 }
 
-// Retail uses a 0x18-byte frame; this source uses 0x20. Naming only the
-// toolkit width or changing CSize construction does not recover the slot reuse.
 VA(0x00482287, 0x8a)
 void TMapView::_layout(int cx, int cy)
 {
-    CRect miniMapRect;
-    _m_pMiniMapWnd->GetWindowRect(&miniMapRect);
-    CSize miniMapSize = miniMapRect.Size();
+    CSize miniMapSize = getWindowRect(_m_pMiniMapWnd).Size();
     CSize toolkitSize = _m_pToolkitWnd->getMinSize();
     int paneWidth = max(miniMapSize.cx, toolkitSize.cx);
     _m_pMiniMapWnd->MoveWindow(cx - paneWidth, 0, 0, 0);

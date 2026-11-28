@@ -48,6 +48,11 @@ public:
         _m_pSprite = _lockSprite(_m_player);
     }
     // ~TObjectSpritePtr's body is the same and folds into this one.
+    // Residual (99.17%) is a label: retail calls the ICF-folded bare `ret`
+    // at 0x40ed06 (labelled type_object::releaseReservation). The fold of
+    // _unlockSprite onto it stays held while the other 28 bare-`ret` bodies
+    // (e.g. 0x4ac3de, createRiverToOutlet's riverDeltaOffsets cleanup) are
+    // unidentified twins.
     VA(0x0043fddf, 0xf)
     ~THeroFlagSpritePtr()
     {

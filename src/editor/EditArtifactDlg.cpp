@@ -104,7 +104,8 @@ void TEditArtifactDlg::_setArtifacts()
 // a call and the helper expands as in retail (probes splitting the count
 // increment from its test, 71-75%), so retail's body presents three more
 // inline sites than this one. Temporary end iterators (+1) and indexing the
-// traits twice (+1) do not reach it alone (85.21 / 78.62%).
+// traits twice (+1) do not reach it alone (85.21 / 78.62%); Loki's for(;;)
+// loop with temporary end iterators and a slot-class local scores 72.45%.
 VA(0x0040d9ae, 0x11b)
 bool TEditArtifactDlg::_isAllowed(TArtifact artifact, TArtifactSlot slot) const
 {

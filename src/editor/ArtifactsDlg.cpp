@@ -239,6 +239,10 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
     return insertedIndex;
 }
 
+// Residual: retail gives the slot its own home (-0x10) beside the erase
+// result (-0x8) where VC6 shares one. Loki's find_if loop with temporary end
+// iterators (as in _insertItem) is byte-identical; declaring the slot before
+// the artifact scores 88.24%.
 VA(0x0040510b, 0x113)
 void TArtifactsDlg::_removeItem(int index)
 {
@@ -364,6 +368,8 @@ void TArtifactsDlg::OnAddButton()
     }
 }
 
+// Residual: retail's frame is four bytes larger and swaps the new artifact
+// and slot homes; declaring the new slot first scores 86.39%.
 VA(0x00405681, 0xe5)
 void TArtifactsDlg::OnEditButton()
 {

@@ -286,15 +286,12 @@ DATA(0x004c6f40) TScenarioStartingBonusWriter bonusWriter;
 // The retained cleanup is the inline budget running out at the resource
 // arm's temporary: the artifact arm's single conditional read leaves the
 // caller lean enough, where an if/else assignment pair kept it inline.
-// Residual: VC6 gives this conditional a short result (movsx ax, then
-// movsx edi); retail widens each branch's read to int directly. Switching
-// on the read itself, an inline amount read, an unsigned skill index, a
-// typed creature local and a !get() test do not recover it. The inline trace
-// puts this form at cb 1025 (budget 38 at the resource arm's ~auto_ptr);
-// the if/else pair costs 1036 (60), and retail's refusals of that ~auto_ptr
-// and the return copy need cb <= 1028. An unsigned loop index (-3), no
-// final break and a typed creature local (-2 together) reach only 1031;
-// a size() loop bound, a named stack and a reversed test do not help.
+// Retail widens each branch of the artifact read to int directly (movsx
+// edi from either read); with uncast branches VC6 gives the conditional a
+// short result (movsx ax, then movsx edi). Casting each branch to int keeps
+// the conditional, whose inline cost (cb 1025) leaves the resource arm's
+// ~auto_ptr and the return copy out of line as retail does; the if/else
+// assignment pair widens correctly but costs cb 1036 and expands them.
 VA(0x004115a0, 0x540)
 auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, int version)
 {
@@ -321,7 +318,7 @@ auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, int ver
     }
     case eBonusArtifact: {
         int hero = readValue<short>(iStream);
-        int artifact = version >= 3 ? readValue<short>(iStream) : readValue<signed char>(iStream);
+        int artifact = version >= 3 ? static_cast<int>(readValue<short>(iStream)) : static_cast<int>(readValue<signed char>(iStream));
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusArtifact(hero, artifact));
         break;
     }
