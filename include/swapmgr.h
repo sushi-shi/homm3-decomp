@@ -54,8 +54,12 @@ enum ESwapSelectSide {
 };
 
 // Complete moved the four backpack controls two widget ids above the
-// Dreamcast build and added a second full-refresh id.  The two network ids
-// retain their protocol values across both revisions.
+// Dreamcast build. kSwapSplitLeft/Right are the two tsbtns.def split buttons
+// (onWidgetDeselect enters split mode). kSwapLeftArtifactUnderlay0 starts
+// the icons created beneath the paper-doll slots: while a dragged artifact
+// fits a slot, updateSlot shows the slot's artifact there and the highlight
+// frame in the slot itself; the right hero's band follows 19 ids later. The
+// two network ids retain their protocol values across both revisions.
 enum ESwapWidgetId {
     kSwapLeftQuestLog = 0x55,
     kSwapRightQuestLog = 0x56,
@@ -63,15 +67,17 @@ enum ESwapWidgetId {
     kSwapRightBackpackLeft = 0x64,
     kSwapLeftBackpackRight = 0x65,
     kSwapRightBackpackRight = 0x66,
-    kSwapRefreshLeft = 0x67,
-    kSwapRefreshRight = 0x68,
+    kSwapSplitLeft = 0x67,
+    kSwapSplitRight = 0x68,
+    kSwapLeftArtifactUnderlay0 = 0x96,
     kSwapReceiveFromAlly = 0x12e,
     kSwapTradeRequestDone = 0x7800,
 };
 
 // SetRolloverText's complete dispatch domain. The 215-byte retail selector
-// table proves each band; ordinal names are retained where the corresponding
-// TSwapWindow constructor body has not yet supplied a stronger widget role.
+// table proves each band; the TSwapWindow constructor supplies the widget
+// roles (the primary-skill icons sit between the two heroes). The ordinal
+// kSwapRolloverStat145 keeps its number: no constructor widget carries it.
 enum ESwapRolloverWidgetId {
     kSwapRolloverHeroLeft = 1,
     kSwapRolloverHeroRight,
@@ -149,8 +155,8 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightArmyCount4,
     kSwapRolloverRightArmyCount5,
     kSwapRolloverRightArmyCount6,
-    kSwapRolloverText0Left = 85,
-    kSwapRolloverText0Right,
+    kSwapRolloverQuestLogLeft = 85,
+    kSwapRolloverQuestLogRight,
     kSwapRolloverLeftBackpack0 = 89,
     kSwapRolloverLeftBackpack1,
     kSwapRolloverLeftBackpack2,
@@ -161,22 +167,22 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightBackpack2,
     kSwapRolloverRightBackpack3,
     kSwapRolloverRightBackpack4,
-    kSwapRolloverArmyMoveLeft = 103,
-    kSwapRolloverArmyMoveRight,
-    kSwapRolloverText27Left,
-    kSwapRolloverText27Right,
+    kSwapRolloverSplitLeft = 103,
+    kSwapRolloverSplitRight,
+    kSwapRolloverSpecialtyLeft,
+    kSwapRolloverSpecialtyRight,
     kSwapRolloverMoraleLeft,
     kSwapRolloverMoraleRight,
     kSwapRolloverLuckLeft,
     kSwapRolloverLuckRight,
-    kSwapRolloverText9Left,
-    kSwapRolloverText9Right,
-    kSwapRolloverText22Left,
-    kSwapRolloverText22Right,
-    kSwapRolloverStat115,
-    kSwapRolloverStat116,
-    kSwapRolloverStat117,
-    kSwapRolloverStat118,
+    kSwapRolloverExperienceLeft,
+    kSwapRolloverExperienceRight,
+    kSwapRolloverSpellPointsLeft,
+    kSwapRolloverSpellPointsRight,
+    kSwapRolloverPrimaryIcon0,
+    kSwapRolloverPrimaryIcon1,
+    kSwapRolloverPrimaryIcon2,
+    kSwapRolloverPrimaryIcon3,
     kSwapRolloverStat145 = 145,
     kSwapRolloverLeftSkill0 = 200,
     kSwapRolloverLeftSkill1,
@@ -195,10 +201,6 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightSkill6,
     kSwapRolloverRightSkill7,
     kSwapNoRefreshWidget = 300,
-};
-
-enum ESwapRolloverCreatureDomain {
-    kSwapRolloverCreatureLast = 0x96,
 };
 
 // Complete's campaign-only guard in handle_artifact_click. Retail fixes the
