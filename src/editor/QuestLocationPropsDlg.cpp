@@ -26,6 +26,7 @@
 #include "editor/GameResource.h"
 #include "editor/Hero.h"
 #include "editor/MapEditorText.h"
+#include "editor/TimedEvent.h"
 #include "editor/MapObjectRef.h"
 #include "editor/Monster.h"
 #include "editor/Player.h"
@@ -652,16 +653,16 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
     _m_questEdit.SetWindowText(getQuestDesc(_m_pQuest.get()));
     _m_monthEdit.LimitText(TDigits<99>::getDigits());
     _m_monthSpin.SetRange(1, 99);
-    _m_weekEdit.LimitText(TDigits<4>::getDigits());
-    _m_weekSpin.SetRange(1, 4);
-    _m_dayEdit.LimitText(TDigits<7>::getDigits());
-    _m_daySpin.SetRange(1, 7);
+    _m_weekEdit.LimitText(TDigits<kNumWeeksPerMonth>::getDigits());
+    _m_weekSpin.SetRange(1, kNumWeeksPerMonth);
+    _m_dayEdit.LimitText(TDigits<kNumDaysPerWeek>::getDigits());
+    _m_daySpin.SetRange(1, kNumDaysPerWeek);
     unsigned int deadline = _m_pNewLocation->getDeadline();
     if (deadline != -1) {
         _m_deadlineCheck.SetCheck(BST_CHECKED);
-        unsigned int day = deadline % 7 + 1;
-        unsigned int week = deadline / 7 % 4 + 1;
-        unsigned int month = deadline / 28 + 1;
+        unsigned int day = deadline % kNumDaysPerWeek + 1;
+        unsigned int week = deadline / kNumDaysPerWeek % kNumWeeksPerMonth + 1;
+        unsigned int month = deadline / kNumDaysPerMonth + 1;
         _m_monthEdit.SetWindowText(TFormattedString("%d", month));
         _m_weekEdit.SetWindowText(TFormattedString("%d", week));
         _m_dayEdit.SetWindowText(TFormattedString("%d", day));
@@ -724,12 +725,12 @@ void TQuestLocationPropsDlg::OnOK()
             int week = 0;
             _m_weekEdit.GetWindowText(text);
             sscanf(text, "%d", &week);
-            week = clamp(1, week, 4);
+            week = clamp(1, week, int(kNumWeeksPerMonth));
             int day = 0;
             _m_dayEdit.GetWindowText(text);
             sscanf(text, "%d", &day);
-            day = clamp(1, day, 7);
-            _m_pNewLocation->setDeadline((month - 1) * 28 + (week - 1) * 7 + day - 1);
+            day = clamp(1, day, int(kNumDaysPerWeek));
+            _m_pNewLocation->setDeadline((month - 1) * kNumDaysPerMonth + (week - 1) * kNumDaysPerWeek + day - 1);
         } else
             _m_pNewLocation->setDeadline(-1);
         for (unsigned int i = 0; i < TQuestLocation::s_kNumMessages; i++) {
@@ -825,8 +826,8 @@ void TQuestLocationPropsDlg::OnKillFocusWeekEdit()
     int week = 0;
     _m_weekEdit.GetWindowText(text);
     sscanf(text, "%d", &week);
-    if (week < 1 || week > 4U) {
-        week = clamp(1, week, 4);
+    if (week < 1 || week > kNumWeeksPerMonth) {
+        week = clamp(1, week, int(kNumWeeksPerMonth));
         text.Format("%d", week);
         _m_weekEdit.SetWindowText(text);
     }
@@ -839,8 +840,8 @@ void TQuestLocationPropsDlg::OnKillFocusDayEdit()
     int day = 0;
     _m_dayEdit.GetWindowText(text);
     sscanf(text, "%d", &day);
-    if (day < 1 || day > 7U) {
-        day = clamp(1, day, 7);
+    if (day < 1 || day > kNumDaysPerWeek) {
+        day = clamp(1, day, int(kNumDaysPerWeek));
         text.Format("%d", day);
         _m_dayEdit.SetWindowText(text);
     }
