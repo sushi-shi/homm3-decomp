@@ -33,6 +33,10 @@ enum TCampaignVersion {
     eCampaignVersionShadowOfDeath
 };
 
+// The new campaign and campaign properties dialogs' version radios start at
+// Armageddon's Blade: a radio's index plus this is its version.
+enum { kFirstRadioCampaignVersion = eCampaignVersionArmageddonsBlade };
+
 enum {
     kNumArmageddonsBladeCampaigns = 14,
     kNumShadowOfDeathCampaigns = 21
