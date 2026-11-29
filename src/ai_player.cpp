@@ -180,7 +180,6 @@ DATA(0x00692950) type_AI_player g_aiPlayers[NUM_PLAYERS];
 DATA(0x006604f8) float type_AI_player::s_attackComputerBonus = 0.5f;
 DATA(0x006604fc) float type_AI_player::s_attackHumanBonus = 0.5f;
 
-
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00660518) int g_heroLimits[5] = { 2, 3, 4, 5, 6 };
 DATA(0x0066052c) int g_globalLimits[5] = { 8, 11, 14, 17, 20 };
@@ -214,14 +213,14 @@ static long findAllDestinations(hero* currentHero,
                                 unsigned char allowSpells,
                                 unsigned char exploreMode);
 int netValueOfLocation(hero* currentHero,
-                              HeroDestination& destination,
-                              long* strategicMap,
-                              struct pathCell* currentPathCell,
-                              searchArray* currentSearchArray);
+                       HeroDestination& destination,
+                       long* strategicMap,
+                       struct pathCell* currentPathCell,
+                       searchArray* currentSearchArray);
 const std::bitset<TOWN_TYPE_COUNT>& getAngelicAllianceAlignments();
 int canBuy(const town* currTown, int buildingId);
 double getTradeRatio(EGameResource source, EGameResource dest,
-                       double efficiency);
+                     double efficiency);
 const unsigned int g_ctaShooter = 0x4;
 
 // Dreamcast names the 144 vector rows and Complete's initializer passes this
@@ -306,7 +305,7 @@ VA(0x004282b0, 0x157)
 DC_ADDRESS(0x02deac, 0xf2)
 MAC_ADDRESS(0x02b03c, 0x1ac)
 void type_town_threat_checker::markTowns(hero* enemyHero,
-                                          searchArray* currentSearchArray)
+                                         searchArray* currentSearchArray)
 {
     playerData& player = g_game->m_players[m_currentPlayerId];
 
@@ -355,6 +354,7 @@ void type_town_threat_checker::markTown(town* ourTown) const
 {
     ++ourTown->m_threateningHeroes;
 }
+
 class type_garrison_purchaser : public type_town_threat_checker {
 public:
 
@@ -894,6 +894,9 @@ void type_AI_player::calculateReserve()
 
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
+        // Reserves for the two most valuable stacks. Original bug: the
+        // bound size() - 2 is unsigned, so a town with a single stack
+        // wraps it and reserves nothing.
         for (short creature = static_cast<short>(creatures.size() - 1);
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
@@ -1039,8 +1042,8 @@ MAC_ADDRESS(0x02e1b4, 0x284)  // retail link order + arity
 // Original DC public IAA_NQBHJQAH... proves the header's const pointer
 // parameters; DC's CodeView records the definition's as const int* / int*.
 bool type_AI_player::checkTradeSupply(const int* cost, long number,
-                                        int* supply,
-                                        std::vector<long>& tradeQty)
+                                      int* supply,
+                                      std::vector<long>& tradeQty)
 {
     unsigned char tradeNeeded = 0;
     unsigned char supplyAvailable = 0;
@@ -1111,7 +1114,7 @@ MAC_ADDRESS(0x02e580, 0x424)  // retail link order + arity
 // DC's CodeView parameters (const int *cost, int *supply) show the
 // definition without them. The const definition measured 86.12%.
 bool type_AI_player::canTradeResources(const int* cost, int* supply,
-                                         std::vector<long>& tradeQty)
+                                       std::vector<long>& tradeQty)
 {
     // DC records long markets/market_value/on_hand, double efficiency and
     // vector<long> base_cost/unit_cost; preserve their types and the separate
@@ -1281,14 +1284,14 @@ void type_AI_player::doResourceTrade(int* supply)
 }
 
 static long valueOfDwelling(town* currentTown, short dwelling,
-                              bool* prohibited, int* extraCost);
+                            bool* prohibited, int* extraCost);
 static long valueOfDwellingUpgrade(town* currentTown, short dwelling,
-                               int* extraCost);
+                                   int* extraCost);
 static int valueOfCastleUpgrade(town* currentTown, int* extraCost);
 static long valueOfHorde(town* currentTown, type_building_id building,
-                           bool* prohibited, int* extraCost);
+                         bool* prohibited, int* extraCost);
 static long valueOfHordeUpgrade(town* currentTown, type_building_id building,
-                            bool* prohibited, int* extraCost);
+                                bool* prohibited, int* extraCost);
 static long valueOfHall(town* currentTown, type_building_id building);
 int aiResourceCost(const playerData* player, const int* resources);
 int canBuy(const town* currTown, int buildingId);
@@ -1312,8 +1315,8 @@ static long valueOfSilo(town* currentTown, playerData* player)
 DC_ADDRESS(0x02fdac, 0x29c)
 MAC_ADDRESS(0x02dacc, 0x290)
 static long valueOfBuilding(town* currentTown, type_building_id building,
-                              bool* prohibitedCreatures,
-                              int* extraCost)
+                            bool* prohibitedCreatures,
+                            int* extraCost)
 {
     playerData* player = &g_game->m_players[currentTown->m_owner];
     switch (building) {
@@ -1430,7 +1433,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
 DC_ADDRESS(0x030048, 0x106)
 MAC_ADDRESS(0x02dd5c, 0x10c)
 static __int64 getRequirements(const town* currentTown,
-                                type_building_id building)
+                               type_building_id building)
 {
     __int64 prerequisites = bitNumber[building];
     __int64 requirements = 0;
@@ -1455,7 +1458,7 @@ static __int64 getRequirements(const town* currentTown,
 DC_ADDRESS(0x030150, 0x74)
 MAC_ADDRESS(0x02de68, 0xf4)
 static void getFullCost(const town* currentTown, int* result,
-                          __int64 requirements)
+                        __int64 requirements)
 {
     for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
         if (requirements & bitNumber[k]) {
@@ -1474,7 +1477,7 @@ static void getFullCost(const town* currentTown, int* result,
 DC_ADDRESS(0x0302e0, 0x54)
 MAC_ADDRESS(0x02e098, 0x11c)
 static void markValues(long* fullValue, long totalValue,
-                        __int64 requirements)
+                       __int64 requirements)
 {
     for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
         if (requirements & bitNumber[k])
@@ -1517,8 +1520,7 @@ static void markValues(long* fullValue, long totalValue,
 // DC records build_mask and cost[7] at procedure scope. Retaining those
 // lifetimes is byte-flat at Windows 94.1381% and Mac 17.7083%; moving the
 // player initialization ahead of bestBuilding is also byte-flat, so its
-// recorded acquisition order is retained. The first residual swaps the
-// player/bestBuilding homes, followed by the build-mask temporary homes.
+// recorded acquisition order is retained.
 VA(0x0042ae00, 0x718)
 DC_ADDRESS(0x030d6c, 0x2c2)
 MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
@@ -1747,7 +1749,7 @@ static long valueOfHall(town* currentTown, type_building_id building)
     }
 }
 
-// E:\gamedcs\ai_player.cpp:1808.0x31092: the static
+// E:\gamedcs\ai_player.cpp:1808 (DC 0x31030..0x31092): the static
 // MaxBuyableCreatures(const long*, TCreatureType, int). Classic Mac retains
 // the same helper at code 0:0x2f178..0x2f20c (0x94 bytes): it calls
 // getMonsterCost at 0:0x2f1a0, loops exactly seven costs, divides positive
@@ -1788,7 +1790,7 @@ void type_AI_player::purchaseBuildings()
 
 // E:\gamedcs\ai_player.cpp:1850
 // Retail expands the purchaser ctor, do_swap, both set overloads,
-// TownAlreadyBuiltOn (towns[id].field_02) and is_human_ally in place while
+// TownAlreadyBuiltOn (m_builtThisTurn) and is_human_ally in place while
 // keeping set(town-ctor path)/do_purchase/get_purchase_value/AI_arrange_army
 // out of line. The dwelling scan walks bitNumber[DWELLING_0_ID..DWELLING_6_ID]
 // against get_buildable_mask and prices each candidate through the
@@ -1817,38 +1819,24 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
                           true, alliance);
 
     // DC ai_player.cpp:1869/1873 has two early exits; 1893 records short
-    // morale, and amount/funds/traits belong to function scope. Retail
-    // retains the player pointer, but no separate resources-pointer local:
-    // spelling player->resources directly restores EBX for garrison_hero,
-    // the TownAlreadyBuiltOn byte test, and the 42-block control flow.
-    // Function-scoped amount recovers the exact 0x94 frame and stack homes.
-    // Measured 2026-09-06: CUR 72.22 -> 76.57 (early exits), 76.84 (GetTeam),
-    // 97.95 (funds array), 98.18 (amount scope). The recovered two-argument
-    // set helper reaches 97.77; the three-argument control is archived.
-    // Residual: the single-candidate set expansion retains insert(pos,n,x)
-    // where retail calls insert(pos,x), plus mask-loop register scheduling.
-    // TownAlreadyBuiltOn, short morale, the other recorded local scopes,
-    // and the constructor's header/initializer form are byte-flat controls.
-    // Mac O3 agrees on all 22 retained calls; cleanup and register allocation
-    // remain different with the MSL-shaped vector declaration view. An empty
-    // explicit purchaser destructor leaves Mac bytes flat; modeling the MSL
-    // vector as implicit without its complete base destructor instead emits
-    // an unsupported base-destructor call, so neither probe is retained.
-    // DC line 1873 calls is_human_ally(player_number), which expands GetTeam
-    // then IsHumanTeam. The retained scan at Windows 0x42b9e0 / Mac 0x2d3e4
-    // is IsHumanTeam, not that wrapper. Restoring both canonical boundaries
-    // keeps Mac bytes/calls unchanged; VC6 currently retains a later _Destroy
-    // and scores 91.04% with the former function-scope union index.
-    // Replacing the single-candidate push_back with direct insert(end(),x)
-    // changes the call overload but leaves the Windows body byte-flat. An
-    // ordinary function-scope int index plus enum bestBuilding lowered Mac
-    // to 19.37% and delayed the bitNumber load. Giving the int index its
-    // natural for-loop scope restores VC6's final vector _Destroy expansion:
-    // 29/29 Windows call sites and 42/42 CFG blocks now agree with retail.
-    // Mac still has 22/22 ordered calls; its MSL vector destructor is a
-    // separately unresolved library relocation in the current matcher.
-    // Twelve mask/bit const, value/reference and operand-order controls do
-    // not improve the remaining four 64-bit-mask load-register differences.
+    // morale, and amount/funds/traits belong to function scope (amount's
+    // scope gives retail's 0x94 frame). Retail retains the player pointer
+    // but no separate resources-pointer local: spelling player->resources
+    // directly keeps EBX for garrison_hero and the TownAlreadyBuiltOn byte
+    // test. DC line 1873 calls
+    // is_human_ally(player_number), which expands GetTeam then IsHumanTeam;
+    // the retained scan at Windows 0x42b9e0 / Mac 0x2d3e4 is IsHumanTeam.
+    // The int building index keeps its natural for-loop scope, which gives
+    // VC6's final vector _Destroy expansion; a function-scope index with an
+    // enum bestBuilding delays the bitNumber load (and lowers Mac).
+    // Byte-flat controls: TownAlreadyBuiltOn, short morale, the other
+    // recorded local scopes, the constructor's header/initializer form, and
+    // insert(end(), x) for the single-candidate push_back.
+    // Mac O3 agrees on all 22 retained calls; its MSL vector destructor is an
+    // unresolved library relocation in the matcher. An empty explicit
+    // purchaser destructor leaves Mac flat, and modeling the MSL vector as
+    // implicit without its base destructor emits an unsupported call, so
+    // neither probe is retained.
     if (g_game->townAlreadyBuiltOn(currentTown->m_id))
         return;
     if (!g_game->m_setup.m_difficulty
@@ -2108,8 +2096,7 @@ long type_AI_creature_swapper::doBestSwap(bool canTakeAll)
 // proves the two short totals, optional subtraction, and zero floor.
 // DC declares an ordinary static helper with const hero receivers; retain it.
 // Forced inlining was byte-neutral in both standalone swaps but changed the
-// buy_creatures expansion (97.7723 versus 95.2939 without the override).
-// That caller residual must be recovered through its natural compiler state.
+// buy_creatures expansion, so it stays an ordinary static.
 DC_ADDRESS(0x0317d4, 0x34)
 MAC_ADDRESS(0x02fd40, 0x5c)
 static short calculateImprovement(
@@ -2129,9 +2116,9 @@ VA(0x0042c3b0, 0xe3)
 DC_ADDRESS(0x031808, 0x5c)
 MAC_ADDRESS(0x02fd9c, 0xc4)
 void type_AI_creature_swapper::doSwap(hero* currentHero,
-                                       armyGroup* sourceArmy,
-                                       hero* secondHero,
-                                       unsigned char newHasAngelicAlliance)
+                                      armyGroup* sourceArmy,
+                                      hero* secondHero,
+                                      unsigned char newHasAngelicAlliance)
 {
     m_hasAngelicAlliance = newHasAngelicAlliance;
     m_army = &currentHero->m_army;
@@ -2421,7 +2408,7 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     set(currentTown);
 }
 
-// E:\\gamedcs\\ai_player.cpp:2495. Both architectures default-construct
+// E:\gamedcs\ai_player.cpp:2495. Both architectures default-construct
 // the swapper base and creature vector, initialize the same scalar tail, and
 // push exactly one source carrying the supplied creature, amount and bool.
 VA(0x0042cf50, 0x25a)
@@ -2682,7 +2669,7 @@ void aiArrangeArmy(armyGroup& currentArmy)
 }
 
 static long splitArmy(armyGroup* currentArmy, short index, short limit,
-                       short openSlots);
+                      short openSlots);
 
 // Original: split_armies; ai_player.cpp:2817
 // This static ordinary helper owns only splitting and its early returns.
@@ -2727,6 +2714,8 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
             enemyMaxValue = value;
     }
 
+    // Original bug: split_army's limit is a short (DC signature), so the
+    // strongest enemy stack's value (five times it here) is cut to 16 bits.
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         TCreatureType type = currentArmy.m_armyTypes[slot];
@@ -2789,7 +2778,7 @@ VA(0x0042db20, 0x249)
 DC_ADDRESS(0x03285c, 0x36)
 MAC_ADDRESS(0x0314a0, 0x60)  // anchor-events DoCombat + canonical wrapper call sequence
 void aiArrangeArmyForCombat(hero* currentHero, const hero* enemyHero,
-                           const armyGroup& enemy)
+                            const armyGroup& enemy)
 {
     aiConsolidateArmy(currentHero->m_army);
     splitArmies(currentHero, enemyHero, enemy);
@@ -2800,7 +2789,7 @@ VA(0x0042dd70, 0xdc)
 DC_ADDRESS(0x0325bc, 0xb4)
 MAC_ADDRESS(0x031150, 0xf8)
 static long splitArmy(armyGroup* currentArmy, short index, short limit,
-                       short openSlots)
+                      short openSlots)
 {
     TCreatureType type = currentArmy->m_armyTypes[index];
     int pieces = akCreatureTypeTraits[type].AI_value
@@ -2881,9 +2870,10 @@ void aiMarkDangerZones(hero* currentHero, long* dangerZones)
 }
 
 // The three helpers below are source-visible in the Dreamcast line table but
-// folded into AI_choose_destination by retail VC6.  Their boundaries are
-// reconstruction facts: keeping them here preserves the same helper calls
-// without manufacturing retail-only out-of-line slots.
+// folded into their callers by retail VC6 (checkHolyGrail into
+// findAllDestinations, the other two into AI_choose_destination). Their
+// boundaries are reconstruction facts: keeping them here preserves the same
+// helper calls without manufacturing retail-only out-of-line slots.
 
 // E:\gamedcs\ai_player.cpp:3164 Dreamcast preserves this
 // static helper boundary, vector-reference parameter and local `point`;
@@ -2891,15 +2881,13 @@ void aiMarkDangerZones(hero* currentHero, long* dangerZones)
 // its sole caller. DC lines 3181/3205 call game::get_cell and construct the
 // typed artifact temporary for AI_get_value_of_artifact. Restoring those
 // boundaries plus the caller's two GetMapExtra(point) uses naturally retains
-// both retail calls (findAllDestinations +0x694/+0x73f), without either old
-// depth pin. Before the point-overload recovery, direct-map/no-pin measured
-// 93.7016%, and the typed temporary/no-artifact-pin measured 61.8460%.
+// both retail calls (findAllDestinations +0x694/+0x73f) without a depth pin.
 // DC's lexical scopes are all function-level if statements whose bodies are
 // lone exits: the helper is a chain of early returns, with `point` declared
 // after the first one (its constructor follows the guess test) and the
 // friendly-distance test as one expression. That flat form lets the caller
-// reload the guess word after the y store as retail does (96.94 -> 99.66%);
-// keeping the declaration inside an `if (guess >= 0)` block did not.
+// reload the guess word after the y store as retail does; keeping the
+// declaration inside an `if (guess >= 0)` block did not.
 DC_ADDRESS(0x032e30, 0x208)
 MAC_ADDRESS(0x031cc0, 0x2bc)
 static void checkHolyGrail(
@@ -3032,8 +3020,8 @@ static void markStrategicMap(
 DC_ADDRESS(0x033a4c, 0x2ac)
 MAC_ADDRESS(0x032ee4, 0x414)
 static void unblockLith(hero* currentHero,
-                                       HeroDestination& destination,
-                                       long& bestDistance)
+                        HeroDestination& destination,
+                        long& bestDistance)
 {
     // Complete snapshots the underlying byte directly (`mov cl,[hero+6] /
     // mov [ebp+0x17],cl` at 0x42e3f0); `is_on_map()`'s bool facade
@@ -3092,75 +3080,56 @@ static void unblockLith(hero* currentHero,
         currentHero->obscureCell();
 }
 
-// 2026-11-28 (73.03 -> 83.37%): the C2 inline budget tree now matches retail
-// (`homm3 vc6 predict-inline` reports only the obscureCell tail merge below).
-// Two source facts were restored. netValueOfLocation has external linkage here:
-// DC lists it as a static procedure, but a static body defined after its caller
-// becomes a root candidate that takes one site from every budget division
-// (71.83% static, 83.37% external, at this state). unblockLith's direction loop
-// calls the three-coordinate GetMapExtra, as DC unblock_lith block B15 does
-// (80.44 -> 83.37%); the markStrategicMap wrapper call stays, since its
-// three-coordinate form gives 80.27%. Failed probes at 83.37%: non-static
-// unblockLith 64.63%, non-static markStrategicMap 41.50%, mapCells after
-// findAllDestinations 81.48%; static or non-static findAllDestinations,
-// bool wasOnMap / noTowns / isNearby, const wasOnMap, and declaration swaps
-// (start/destinations, cell before wasOnMap) are byte-flat.
-// Residual: retail keeps the byte wasOnMap in memory (EBX went to cell), so its
-// four obscureCell tails stay distinct while ours cross-jump three into one;
-// the ESI/EDI/EBX binding of the inline copies (behavior catalog B1) is the
-// remaining wall.
-// E:\gamedcs\ai_player.cpp:3645.  The DC decorated signature proves both
-// output operands are references; move_hero's retail /Gr call passes their
-// addresses in the same argument positions.  Retail corroborates the full
-// helper/statement skeleton and folds mark_strategic_map plus unblock_lith.
-// MAX 82.9640%: ordinary static helpers, the original game::getCell call,
-// and searchArray's tagRECT assignment replace forced inlining and the
-// eight statement pins. With four separate bounds assignments, ordinary
-// helpers score 77.53057%, adding the game accessor 78.54367%, and removing
-// all pins is byte-identical. Restoring tagRECT raises that form to 82.96397%;
-// header and out-of-class aggregate assignments emit identical bytes.
-// Keep cppMin/cppMax arguments by reference: their old by-value arguments
-// produced dangling result references. This fix is byte-flat here.
-// The source schedule still requires markStrategicMap to read cell->type
-// before GetMapExtra, and Complete snapshots m_valid directly in unblockLith.
-// Residual: the initial unblockLith cleanup paths still merge. A combined
-// town-owner condition, a scope ending the initial cell before the direction
-// loop, and both together are byte-flat. No corresponding source rewrite
-// has yet recovered retail's fourth obscureCell call.
-// DC line 3746 also queries GetMapExtra(point) and divides a positive value
-// by ten when the current player's visibility bit is absent. Complete omits
-// that older penalty: retail's positive-value normalization arm and
-// Mac 0x33854..0x3387c go directly from movement-cost division to the minimum
-// value test. The audit's missing GetMapExtra here is a platform difference.
-// The zero-count destination vector is the native fill constructor, not a
+// E:\gamedcs\ai_player.cpp:3645. The DC decorated signature
+// ?AI_choose_destination@@YAHPAVhero@@JAAUHeroDestination@@AAJ_N3@Z proves
+// both output operands are references and both final flags bool, despite
+// their lowered byte debug records; move_hero's retail /Gr call passes the
+// references' addresses in the same argument positions. Retail corroborates
+// the full helper/statement skeleton and folds mark_strategic_map plus
+// unblock_lith.
+// Source facts kept here. Ordinary static helpers, the original
+// game::getCell call and searchArray's tagRECT assignment replace forced
+// inlining and eight statement pins (four separate bounds assignments are
+// lower; header and out-of-class aggregate assignments emit identical
+// bytes). cppMin/cppMax take their arguments by reference: by-value
+// arguments produced dangling result references (byte-flat here).
+// markStrategicMap reads cell->type before GetMapExtra, and unblockLith
+// snapshots m_valid directly. unblockLith's loop cell lookup is direct (DC
+// 0x33bd6 calls NewfullMap::cell(x, y, z) with no inline scope, while line
+// 3578 calls game::GetCell), and its direction loop calls the
+// three-coordinate GetMapExtra, as DC unblock_lith block B15 does; the
+// markStrategicMap wrapper call stays (its three-coordinate form is lower).
+// netValueOfLocation has external linkage: DC lists it as a static
+// procedure, but a static body defined after its caller becomes a root
+// inline candidate that takes one site from every budget division (71.83%
+// static against 83.37% external). DC line 3746 also queries
+// GetMapExtra(point) and divides a positive value by ten when the current
+// player's visibility bit is absent; Complete omits that older penalty:
+// retail's positive-value normalization arm and Mac 0x33854..0x3387c go
+// directly from movement-cost division to the minimum value test (the
+// audit's missing GetMapExtra here is a platform difference). The
+// zero-count destination vector is the native fill constructor, not a
 // default constructor (Mac 0x33328..0x3335c, DC constructor 0x38c3c).
-// Original ?AI_choose_destination@@YAHPAVhero@@JAAUHeroDestination@@AAJ_N3@Z
-// proves both final flags bool despite their lowered byte debug records.
-// 2026-10-06 C2 trace: unblockLith's nested budget is 45 after
-// markStrategicMap (cb 879) consumes the caller's 2186. isOnMap (24) and
-// getTown (45) are admitted, exhausting it before the direction loop's
-// game::getCell (58) and getMapExtra(point) (48). Retail instead calls
-// getTown and expands those two loop helpers. The loop's cell lookup is
-// direct: DC 0x33bd6 calls NewfullMap::cell(x, y, z) with no inline scope
-// (unlike DC 0x33be4's GetMapExtra(point) wrapper), while line 3578 calls
-// game::GetCell. Restoring only that direct lookup keeps getTown a call and
-// expands the final getCell as retail does (82.66%). Residual: unblockLith's
-// nested budget is 42; the loop's getMapExtra(point) (48) needs 48 while
-// getTown (45) must still be refused - not satisfiable under one shared budget.
-// 82.67 -> 71.98% (73.02% with the type_point bases): the Dreamcast static
-// linkage of netValueOfLocation (cc4341034) makes its later body a root
-// candidate (cb 501, refused), one more remaining site in every root
-// division. markStrategicMap's nested budget falls from 92 to 86, so its
-// getMapExtra(point) (48, after size's 42) is refused, while the main
-// loop's second operator== (84) now fits where retail calls it.
+// With these the C2 inline budget tree matches retail (`homm3 vc6
+// predict-inline` reports only the obscureCell tail merge below).
+// Failed probes at 83.37%: non-static unblockLith 64.63%, non-static
+// markStrategicMap 41.50%, mapCells after findAllDestinations 81.48%.
+// Byte-flat: static or non-static findAllDestinations, bool wasOnMap /
+// noTowns / isNearby, const wasOnMap, declaration swaps (start/destinations,
+// cell before wasOnMap), and in unblockLith a combined town-owner condition
+// or a scope ending the initial cell before the direction loop.
+// Residual: retail keeps the byte wasOnMap in memory (EBX went to cell), so
+// its four obscureCell tails stay distinct while ours cross-jump three into
+// one; the ESI/EDI/EBX binding of the inline copies (behavior catalog B1) is
+// the remaining wall.
 VA(0x0042e0b0, 0xb6e)
 DC_ADDRESS(0x033cf8, 0x46a)
 MAC_ADDRESS(0x0332f8, 0x71c)  // anchor-caller move_hero + order bracket
 int aiChooseDestination(hero* currentHero, long maxDistance,
-                          HeroDestination& bestPoint,
-                          long& bestRawValue,
-                          bool allowSpells,
-                          bool exploreMode)
+                        HeroDestination& bestPoint,
+                        long& bestRawValue,
+                        bool allowSpells,
+                        bool exploreMode)
 {
     long rawValue;
     long nearbyCost;
@@ -3291,7 +3260,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
 // Dreamcast call targets: for each retail carve row the cross-unit resolved
 // calls (homm3 sema disasm) form a set that matches a unique ai_player DC
 // callee-set through the RVA scramble. Reciprocal-best pairs; sizes carve-exact
-// from config/retail/functions.tsv; claimed @stub in RVA order (ORDER gate).
+// from config/retail/functions.tsv.
 //   0x2edd0 find_all_destinations - 7 shared (game::GetTownId, CheckDoMain,
 //           AI_value_of_event, hero::is_in_patrol_radius, ...), marginR=12.
 //   0x2f570 mark_destinations - searchArray ctor/dtor + is_in_patrol_radius +
@@ -3320,29 +3289,26 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
 // Dreamcast proves push_back itself; do not replace it with insert.
 // Forward prototypes: all three bodies sit later in RVA order.
 static long markDestinations(hero* currentHero, long maxDistance,
-                              searchArray* currentSearchArray,
-                              unsigned short* friendlyDistances,
-                              type_search_type searchType);
+                             searchArray* currentSearchArray,
+                             unsigned short* friendlyDistances,
+                             type_search_type searchType);
 long aiValueOfEvent(const hero* currentHero, type_point point,
-                       long& moveCost);
+                    long& moveCost);
 
-// Residual (99.6587%): all 81 CFG blocks agree. Left: the 5000000 Grail
-// immediate equals a retail code address and is delinked as a relocation,
-// and a register tie-break at the isInPatrolRadius push (retail eax, ours
-// ecx) that carries into animateBottomView's g_advManager load. DC lines
-// 3300/3359 call GetMapExtra(point), not pasted coordinate extraction; DC
-// 3300 is one if scope, so the trigger/explored test is one condition.
-// Retail loads g_mapWidth first for levelSize where markDestinations' W*H
-// loads g_mapHeight first, hence H*W here (+0.02). Byte-flat probes: a
-// while loop for j, function-scope cell/mapCell, nested trigger test.
+// DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
+// extraction; DC 3300 is one if scope, so the trigger/explored test is one
+// condition. Retail loads g_mapWidth first for levelSize where
+// markDestinations' W*H loads g_mapHeight first, hence H*W here. Byte-flat
+// probes: a while loop for j, function-scope cell/mapCell, a nested trigger
+// test.
 VA(0x0042edd0, 0x79b)
 DC_ADDRESS(0x033038, 0x3ca)
 MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
 static long findAllDestinations(hero* currentHero, searchArray* currentSearchArray,
-                                  std::vector<HeroDestination>& destinations,
-                                  long maxDistance, unsigned char hiringHero,
-                                  unsigned char allowSpells,
-                                  unsigned char exploreMode)
+                                std::vector<HeroDestination>& destinations,
+                                long maxDistance, unsigned char hiringHero,
+                                unsigned char allowSpells,
+                                unsigned char exploreMode)
 {
     HeroDestination point;
     long currentValue;
@@ -3443,31 +3409,6 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
     return currentValue;
 }
 
-// Residual (77.61%): all 30 blocks and every edge agree (25 exact blocks,
-// five size-only) after the ==0-arm swap and j-- reverse walk. The 0x98 vs
-// 0x9c frame and remaining ecx<->eax / edx<->ecx family are confined to the
-// two point builds and SeedPosition argument formation; why-reg reports the
-// schedule aligned, so local-renaming proposals are a measured handle-state
-// wall rather than permission to flatten a DC-proven helper.
-
-// 77.6134 -> 91.6997 (2026-09-05): EVERY type_point BUILT FROM THREE FRESH
-// COORDINATES IS A CONSTRUCTOR CALL, NOT THREE FIELD ASSIGNMENTS. A default
-// -constructed point followed by `.x =`/`.y =`/`.z =` makes VC6 apply the
-// bitfield xor-trick to each field separately (`xor ax, word ptr [mem] /
-// and eax, 0x3ff / xor eax, edi / and ah, -0x3d`); the constructor form lets
-// it merge the two fields that share the +2 unit into retail's single
-// clear-then-or (`mov edx, dword ptr [mem] / and edx, 0xffffc000 /
-// and ecx, 0x3ff / and eax, 0xf / xor edx, ecx / shl eax, 0xa / or edx, eax
-// / mov word ptr [mem], dx`). Three doses: danger_point +8.23, a fresh
-// `start` local for the hero's own seed +1.00, `friend_point` +4.86.
-// MEASURED AND REJECTED: `point = type_point(a, b, c)` into an existing
-// function-scope local scores 83.00 (a copy through a temporary, not the
-// merge); the constructor form on `target` scores 88.25, because retail
-// reassigns that one in the is_valid arm and so declares it uninitialised.
-// The two canonical getLocation calls raise Windows 91.1693% to 92.1885%; all
-// 30 CFG blocks retain their flow and all nine calls agree in order. The
-// remaining residual is a whole-body EBX/EDI transposition - retail keeps
-// `current_hero` in EBX and the packing temp in EDI, we do the reverse.
 // E:\gamedcs\ai_player.cpp:3044
 // Seeds the hero's own search, then for every OTHER hero of the current
 // player seeds a friendly allied search from that hero's path target (or
@@ -3475,32 +3416,33 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
 // plus the friend's remaining-target cost into the friendly-distance map,
 // clipped to that friend's patrol radius. Returns the danger under the
 // hero's feet.
-// DC lines 3060/3078 nest get_location in get_danger_value/SeedPosition;
-// Complete expands both into separate point temporaries at entry. DC line
-// 3053 names level_size; line 3054 calls GetNumMapLevels and multiplies by
-// it, then drops the product. Restoring that statement raises Windows
-// 92.35 -> 92.88% (the result is unused, so the indexed distance map keeps
-// its single-level stride).
-// DC reads the hero through get_location for the danger query and
-// the seed (lines 3060/3078), constructs the friend's cell point from its
-// coordinates (3102), and fills the function-scope point field by field
-// from the path target and then the position (3109..3115). Accessor
-// getTarget()/getLocation() for the friend cost Windows 91.17 -> 83.69%;
-// the DC form reaches 92.35%. Exact (100%) with four DC-backed facts: DC
-// 3141 and retail test the FRIEND's patrol radius (r9/esi), not the current
-// hero's; DC 3095/3096 are separate rows for the hero id and GetHero; DC
-// 3102 builds the friend's cell point as an unnamed get_cell argument; and
-// DC 3144 forms the distance-slot address before 3146's cost. Measured: the
-// receiver fix alone 95.58, plus the slot pointer 97.34, plus the unnamed
-// point 97.76; inlining movePoints 96.62; DC local names, point-first
-// declarations and a named friendPoint were flat or lower.
+// A type_point built from three fresh coordinates is a constructor call,
+// not three field assignments: the constructor lets VC6 merge the two
+// fields that share the +2 word into retail's single clear-then-or, where
+// field stores apply the bitfield xor-trick to each one. Rejected: assigning
+// `type_point(a, b, c)` into an existing local (a copy through a temporary),
+// and the constructor form on `point`, which retail reassigns in the
+// is_valid arm and so declares uninitialised.
+// DC lines 3060/3078 read the hero through get_location for the danger
+// query and the seed; Complete expands both into separate point temporaries
+// at entry. DC line 3053 names level_size; line 3054 calls GetNumMapLevels
+// and multiplies by it, then drops the product (the indexed distance map
+// keeps its single-level stride). DC 3102 builds the friend's cell point as
+// an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
+// function-scope point field by field from the path target, then the
+// position; getTarget()/getLocation() accessors for the friend are lower.
+// DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
+// current hero's; DC 3095/3096 are separate rows for the hero id and
+// GetHero; DC 3144 forms the distance-slot address before 3146's cost.
+// Lower or flat: inlining movePoints, DC local names, point-first
+// declarations and a named friendPoint.
 VA(0x0042f570, 0x40e)
 DC_ADDRESS(0x032a84, 0x3ac)
 MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
 static long markDestinations(hero* currentHero, long maxDistance,
-                              searchArray* currentSearchArray,
-                              unsigned short* friendlyDistances,
-                              type_search_type searchType)
+                             searchArray* currentSearchArray,
+                             unsigned short* friendlyDistances,
+                             type_search_type searchType)
 {
     long levelSize = g_mapWidth * g_mapHeight;
     // DC 3054 evaluates the whole-map cell count and discards it; the
@@ -3544,6 +3486,9 @@ static long markDestinations(hero* currentHero, long maxDistance,
             point.m_z = friendly->m_z;
             extraCost = 0;
         } else {
+            // Original bug: the test is the reverse of aiChooseDestination's
+            // remaining-distance tail. A target beyond this turn's movement
+            // adds nothing; a nearer one wraps the unsigned difference.
             extraCost = friendly->m_targetDistance;
             if (extraCost > friendly->m_movePoints)
                 extraCost = 0;
@@ -3591,8 +3536,8 @@ VA(0x0042f980, 0x2c9)
 DC_ADDRESS(0x033854, 0x1f6)
 MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
 int netValueOfLocation(hero* currentHero, HeroDestination& destination,
-                          long* strategicMap, pathCell* currentPathCell,
-                          searchArray* currentSearchArray)
+                       long* strategicMap, pathCell* currentPathCell,
+                       searchArray* currentSearchArray)
 {
     type_point point = destination;
     NewmapCell* cell = g_advManager->getCell(point);
@@ -3654,15 +3599,15 @@ void aiSetHeroBonuses(hero* ourHero);
 void aiBuildShip(const hero* ourHero, long x, long y, long z);
 
 static void buildPath(hero* currentHero, searchArray* currentSearchArray,
-                       std::vector<pathCell>& path,
-                       HeroDestination& destination);
+                      std::vector<pathCell>& path,
+                      HeroDestination& destination);
 static unsigned char checkMoveSpell(hero* currentHero,
-                                      std::vector<pathCell>& path,
-                                      long step, SpellID spell,
-                                      unsigned char alreadyActive);
+                                    std::vector<pathCell>& path,
+                                    long step, SpellID spell,
+                                    unsigned char alreadyActive);
 static unsigned char attemptTeleport(hero* currentHero,
-                                      std::vector<pathCell>& path,
-                                      long step);
+                                     std::vector<pathCell>& path,
+                                     long step);
 
 // Original: ConsiderHidingMouse; ai_player.cpp:3813
 // DC3815 calls IsVis/GetMoveShowIt;3819..3822 saves, enables, hides and
@@ -3755,8 +3700,8 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
 
 DC_ADDRESS(0x0343c4, 0x142)
 static void buildPath(hero* currentHero, searchArray* currentSearchArray,
-                       std::vector<pathCell>& path,
-                       HeroDestination& destination)
+                      std::vector<pathCell>& path,
+                      HeroDestination& destination)
 {
     path.clear();
     g_searchArray->buildPath(currentHero, 99999);
@@ -3786,9 +3731,9 @@ static void buildPath(hero* currentHero, searchArray* currentSearchArray,
 
 DC_ADDRESS(0x034508, 0x126)
 static unsigned char checkMoveSpell(hero* currentHero,
-                                      std::vector<pathCell>& path,
-                                      long step, SpellID spell,
-                                      unsigned char alreadyActive)
+                                    std::vector<pathCell>& path,
+                                    long step, SpellID spell,
+                                    unsigned char alreadyActive)
 {
     long i;
     for (i = step; i < path.size(); ++i) {
@@ -3831,8 +3776,8 @@ DATA(0x00660500) static long g_constThresholds[6] = {
 // directly leaves that argument in EAX. Keep the recorded DC local spellings.
 DC_ADDRESS(0x034630, 0x44a)
 static unsigned char attemptTeleport(hero* current_hero,
-                                      std::vector<pathCell>& path,
-                                      long step)
+                                     std::vector<pathCell>& path,
+                                     long step)
 {
     unsigned char atManaSource;
     unsigned char will_teleport;
@@ -3996,7 +3941,7 @@ VA(0x0042fee0, 0x6b8)
 DC_ADDRESS(0x034b08, 0x4b0)
 MAC_ADDRESS(0x0346d4, 0x938)  // anchor-caller move_hero + order bracket
 void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
-                    long& bestRawValue, bool exploreMode)
+                   long& bestRawValue, bool exploreMode)
 {
     long totalCost;
     std::vector<pathCell> path;
@@ -4130,15 +4075,15 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
 VA(0x00430610, 0x384)
 MAC_ADDRESS(0x033df8, 0x1a8)
 static void buildPath(hero* currentHero, searchArray* currentSearchArray,
-                       std::vector<pathCell>& path,
-                       HeroDestination& destination);
+                      std::vector<pathCell>& path,
+                      HeroDestination& destination);
 
 VA(0x004309a0, 0x103)
 MAC_ADDRESS(0x033fa0, 0x104)
 static unsigned char checkMoveSpell(hero* currentHero,
-                                      std::vector<pathCell>& path,
-                                      long step, SpellID spell,
-                                      unsigned char alreadyActive);
+                                    std::vector<pathCell>& path,
+                                    long step, SpellID spell,
+                                    unsigned char alreadyActive);
 
 // E:\gamedcs\ai_player.cpp:4000. The definition remains in the proven
 // source order above AI_AttemptMove; this redeclaration records VC6's later
@@ -4146,10 +4091,10 @@ static unsigned char checkMoveSpell(hero* currentHero,
 VA(0x00430ab0, 0x4c1)
 MAC_ADDRESS(0x0340a4, 0x574)  // caller/callee/body bridge
 static unsigned char attemptTeleport(hero* currentHero,
-                                      std::vector<pathCell>& path,
-                                      long step);
+                                     std::vector<pathCell>& path,
+                                     long step);
 
-// E:\\gamedcs\\ai_player.cpp:4457. Dreamcast proves two lexical artifact
+// E:\gamedcs\ai_player.cpp:4457. Dreamcast proves two lexical artifact
 // loops, with construction and valuation grouped in each statement, and the
 // source helper remains real even though Complete inlines both calls below.
 // The direct TArtifact construction preserves Dreamcast's proved field type.
@@ -4183,7 +4128,7 @@ static long totalArtifactValue(hero* candidate, long playerId)
 DC_ADDRESS(0x0357ec, 0x9c)
 MAC_ADDRESS(0x035e34, 0x84)
 static town* getShipyardTown(const playerData* player, long x, long y,
-                               long z)
+                             long z)
 {
     for (long i = 0; i < player->m_numTowns; ++i) {
         town* currentTown = g_game->getTown(player->m_townIds[i]);
@@ -4198,7 +4143,7 @@ static town* getShipyardTown(const playerData* player, long x, long y,
 DC_ADDRESS(0x035888, 0x86)
 MAC_ADDRESS(0x035eb8, 0xc4)
 static unsigned char getMapShipyard(const playerData* player, long x,
-                                      long y, long z)
+                                    long y, long z)
 {
     for (unsigned long i = 0; i < player->m_shipyards.size(); ++i) {
         if (player->m_shipyards[i].m_z == z) {
@@ -4302,6 +4247,8 @@ bool type_AI_player::hireHeroes()
         secondValue = totalArtifactValue(second, m_team);
     }
 
+    // Original bug: with the second recruit slot empty, secondValue is read
+    // uninitialised; a stale value above firstValue skips the first hero.
     if (first && secondValue <= firstValue) {
         if (!second || secondValue < firstValue)
             return considerHiring(m_team, first);
@@ -4559,8 +4506,7 @@ VA_COMPGEN(0x004324d0, 0x23, SCALAR_DELETING_DTOR, type_artifact_effect)
 // Native ai_player.cpp:5043 precedes the combat-derived constructor at
 // 5073; Mac 0x36bfc likewise precedes 0x36cc0. Keep the ordinary base body
 // visible before the derived constructors and their initialization caller.
-// This source-order recovery is byte-flat in the focused ai_player build;
-// initializeArtifactEffects still retains one extra combat constructor.
+// This source-order recovery is byte-flat.
 DC_ADDRESS(0x0361c8, 0x2c)
 MAC_ADDRESS(0x036bfc, 0xc)
 type_artifact_effect::type_artifact_effect()
@@ -4730,7 +4676,7 @@ VA(0x00432890, 0x1b2)
 DC_ADDRESS(0x03687c, 0x160)
 MAC_ADDRESS(0x037550, 0x1e4)
 long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
-                                     unsigned char exact) const
+                                    unsigned char exact) const
 {
     if (exact)
         return 0;
@@ -4826,7 +4772,7 @@ VA(0x00432c20, 0xf5)
 DC_ADDRESS(0x036e28, 0xbe)
 MAC_ADDRESS(0x037b10, 0x130)
 long type_tome_artifact::getValue(const hero* owner, unsigned char equipped,
-                                   unsigned char exact) const
+                                  unsigned char exact) const
 {
     if (exact)
         return 0;
@@ -4854,7 +4800,7 @@ VA(0x00432d20, 0x49)
 DC_ADDRESS(0x036f54, 0x96)
 MAC_ADDRESS(0x037c98, 0x64)
 long type_income_artifact::getValue(const hero* owner, unsigned char,
-                                     unsigned char) const
+                                    unsigned char) const
 {
     return static_cast<long>(
         m_amount * g_aiPlayers[owner->m_owner].getResourceValue(m_resource) * 3.0);
@@ -4864,8 +4810,8 @@ VA(0x00432d70, 0x219)
 DC_ADDRESS(0x03704c, 0x148)
 MAC_ADDRESS(0x037d54, 0x278)  // MAC_ABSTRACTION_FROM(tokens1:948ededbbe52,51.5823): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 long type_creature_growth_artifact::getValue(const hero* owner,
-                                               unsigned char,
-                                               unsigned char exact) const
+                                             unsigned char,
+                                             unsigned char exact) const
 {
     long value = 0;
     const playerData& player = g_game->m_players[owner->m_owner];
@@ -4909,7 +4855,7 @@ long type_creature_growth_artifact::getValue(const hero* owner,
 VA(0x00432f90, 0xe4)
 MAC_ADDRESS(0x038014, 0xd4)  // vtable-slot 0x63b750 + get_raw_spell_value, retail-only
 long type_spell_artifact::getValue(const hero* owner, unsigned char equipped,
-                                    unsigned char exact) const
+                                   unsigned char exact) const
 {
     if (exact)
         return 0;
@@ -4992,8 +4938,8 @@ long type_angelic_alliance_artifact::getValue(
 VA(0x004333a0, 0x174)
 MAC_ADDRESS(0x0384e0, 0x104)  // vtable slot 0x63b768, Mac 0:0x384e0
 long type_undead_king_cloak_artifact::getValue(const hero* owner,
-                                                unsigned char equipped,
-                                                unsigned char exact) const
+                                               unsigned char equipped,
+                                               unsigned char exact) const
 {
     if (owner->getSecondarySkill(eSecSkillNecromancy) == 0)
         return type_base_necromancy_artifact::getValue(
@@ -5179,7 +5125,7 @@ VA(0x004339e0, 0xb8)
 DC_ADDRESS(0x037464, 0xae)
 MAC_ADDRESS(0x038bc4, 0x130)
 long aiGetEquipValue(type_artifact artifact, const hero* ourHero,
-                        unsigned char exact)
+                     unsigned char exact)
 {
     int slot;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
@@ -5227,9 +5173,9 @@ long aiGetValueOfArtifact(const type_artifact& artifact, long playerId)
 static long removeNegativeArtifacts(hero* ourHero);
 static long getFullValue(const hero* ourHero);
 static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
-                                  long* baseValue, hero* sourceHero,
-                                  long sourceSlot, long* sourceValue,
-                                  long bestChange);
+                                 long* baseValue, hero* sourceHero,
+                                 long sourceSlot, long* sourceValue,
+                                 long bestChange);
 
 VA(0x00433b40, 0x6d)
 DC_ADDRESS(0x037a58, 0x74)
@@ -5260,6 +5206,8 @@ static long removeNegativeArtifacts(hero* ourHero)
     if (ourHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
 
+    // Quirk: this scan, addArtifact's and aiSwapArtifacts' stop at the
+    // spellbook, so Complete's fifth misc slot (after it) is never considered.
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
         if (artifact.m_artifactId != ARTIFACT_NONE) {
@@ -5333,9 +5281,9 @@ VA(0x00433e20, 0x1bf)
 DC_ADDRESS(0x037898, 0x1c0)
 MAC_ADDRESS(0x0390fc, 0x248)
 static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
-                                  long* baseValue, hero* sourceHero,
-                                  long sourceSlot, long* sourceValue,
-                                  long bestChange)
+                                 long* baseValue, hero* sourceHero,
+                                 long sourceSlot, long* sourceValue,
+                                 long bestChange)
 {
     if (ourHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
         return 0;
@@ -5533,7 +5481,7 @@ type_duration_artifact::type_duration_artifact(long newBonus)
 DC_ADDRESS(0x036838, 0x44)
 MAC_ADDRESS(0x037504, 0x4c)
 type_school_artifact::type_school_artifact(TSpellSchool newSchool,
-                                                   long newBonus)
+                                           long newBonus)
     : type_power_artifact(newBonus)
 {
     m_school = newSchool;
@@ -5622,7 +5570,8 @@ static void initializeArtifactEffects();
 // DC6014/6034/6039/6087..6090 and retail startup0x428070 prove the two
 // zero-fills and sentinel-table loops. Table contents come from the pinned
 // retail .data allocations0x660540/0x6605d8; bounds232 are the retail clear
-// extents. The one-use loop marks successive indices, as both images do.
+// extents. Original bug: the one-use loop marks successive indices 0..36,
+// not the listed object types, as both images do.
 // The startup dispatcher is already admitted as cinit79; this constructor
 // has no separately claimed retained retail body.
 DC_ADDRESS(0x037bbc, 0x7a)
@@ -5676,52 +5625,36 @@ void aiInitialize()
 }
 
 // Retail .rdata 0x63ac7c is a sentinel-delimited stream: artifact id,
-// effect-kind/arguments..., -1, repeated, and a final -1.  The switch and
+// effect-kind/arguments..., -1, repeated, and a final -1. The switch and
 // every argument-consumption site are directly visible in the separately
 // framed 0x434100 body. DC names the same helper and places a
-// vector::clear before the inner loop; restoring that statement raises this
-// body from 86.90% to 91.95%. Flattening the helper into AI_initialize
-// measured 84.09% only because the old retail inventory incorrectly
-// coalesced both functions, and is the boundary negative control.
-
-// 91.95 -> 95.16 (polish 49, lever A/C census): retail NEVER folds the two
-// stream reads of a two-argument arm into one pointer bump. The SCHOOL,
-// INCOME and CREATURE_GROWTH arms each show `mov reg,[esi] / add esi,4 /
-// call operator new / mov reg2,[esi] / add esi,4` (0x434dd1..0x434df6 for
-// CREATURE_GROWTH) - the first datum is read BEFORE `operator new` and
-// survives it in a callee-saved register, which only happens when the source
-// binds it to a named local ahead of the new-expression. Our single
-// `new T(*definition++, *definition++)` let CL merge both bumps into
-// `add esi,8` at +0x222/+0x2dd/+0x305. Naming the first read restores all
-// three sites and both esi bumps per arm.
-
-// 95.16 -> 97.45: constructor-body assignments make six field/vtable blocks
-// exact. Restoring type_base_necromancy_artifact, a no-data base named by the
-// recovered Complete type inventory, makes both necromancy construction paths
-// retain the same type_combat_artifact call as retail. The remaining two CFG
-// blocks are the opposite decision in the Complete-only Angelic Alliance arm:
-// retail expands that nested base while VC6 gives the current natural source
-// 56 budget units for a 63-unit callee. In-class and ordinary constructor
-// definitions are byte-flat; inline_depth(255) is also flat. No synthetic
-// force-inline or pragma is retained. A combat-artifact member initializer
-// moves its bonus store before the derived vptr, contradicting retained
-// Windows order (constructor 100 -> 96.12). Explicit base initialization
-// with the original body assignment is byte-flat for constructor and caller.
-// Six vector-reference/pointer and effect-local lifetime combinations emit
-// identical objects at 97.50%; these do not change the Alliance inline budget.
-
-// 97.47 -> 99.97: DC gives the artifact read (4938) and the clear (4941)
-// separate rows with no reference line between them, and push_back (5031)
-// reuses the CSE'd vector address. A TArtifact id local indexing the table
-// at clear and push_back makes the first block exact (retail folds the
-// table base into the first _Last load before lea). The typed local's cast
-// also raises caller cb 1362 -> 1364, which gives the Alliance arm the 63
-// nested units its combat base needs and leaves the undead-cloak arm at 49,
-// as retail. An int id is 95.23 (inline decision swaps to the cloak arm);
-// the TArtifact id plus a vector reference is 97.03 (first block regresses).
-// 99.97 -> 100: the last residual was only retail's labels for the
-// ICF-folded std::copy and vector::insert targets; refreshed delink fold
-// proofs (`delink --unit ai_player`) name them at this function's sites.
+// vector::clear before the inner loop. Flattening the helper into
+// AI_initialize is the boundary negative control (it fit only an old retail
+// inventory that coalesced both functions).
+// Retail never folds the two stream reads of a two-argument arm into one
+// pointer bump: the SCHOOL, INCOME and CREATURE_GROWTH arms read the first
+// datum before `operator new` and keep it in a callee-saved register
+// (0x434dd1..0x434df6 for CREATURE_GROWTH), so the source binds it to a
+// named local ahead of the new-expression; a single
+// `new T(*definition++, *definition++)` merges both bumps into `add esi,8`.
+// Constructor-body assignments reproduce retail's vtable-before-member
+// stores, and the no-data type_base_necromancy_artifact base (named by the
+// recovered Complete type inventory) gives both necromancy paths retail's
+// type_combat_artifact call. A combat-artifact member initializer moves the
+// bonus store before the derived vptr (constructor 100 -> 96.12); in-class
+// and ordinary constructor definitions and an explicit base initializer
+// with the body assignment are byte-flat.
+// DC gives the artifact read (4938) and the clear (4941) separate rows with
+// no reference line between them, and push_back (5031) reuses the CSE'd
+// vector address: a TArtifact id local indexing the table at clear and
+// push_back reproduces retail (the table base folds into the first _Last
+// load). Its typed cast also gives the Angelic Alliance arm the nested
+// inline budget its combat base needs, while the undead-cloak arm keeps
+// retail's decision. An int id swaps that decision to the cloak arm; the
+// TArtifact id plus a vector reference regresses the first block. Six
+// vector-reference/pointer and effect-local lifetime combinations emit
+// identical objects. No force-inline or pragma is retained
+// (inline_depth(255) is flat).
 VA(0x00434100, 0x490)
 DC_ADDRESS(0x035f08, 0x2be)
 MAC_ADDRESS(0x036748, 0x4b4)  // tail target/fresh frame + DC helper
