@@ -762,7 +762,7 @@ static hero* determineHeroToMove(int playerId, unsigned char* isLastHero)
                     && skillSum >= lowestSum)
                     continue;
             }
-            // DC assigns lowest_sum at1190 before selected_hero at1193;
+            // DC assigns lowest_sum at 1190 before selected_hero at 1193;
             // Complete's retained selector and its DoAI expansion both
             // store selectedHero first.
             selectedHero = currentHero;
@@ -1557,11 +1557,9 @@ int hero::getSeerSkillRewardValue(int skill, int level)
         this, TSecondarySkill(typedSkill), static_cast<unsigned char>(1));
 }
 
-// E:\gamedcs\philai.cpp:3469.  Retail 0x524690/1668 B: (ecx=hero, edx=skill,
-// stack=complex_choice) returning a long, opening on `skillLevel[skill]` and
-// walking the seven army slots - the DC get_skill_value shape exactly,
-// 1334 -> 1668 B.  AI_choose_secondary_skill (0x52bbd0) calls it twice, at the
-// two sites DC's own body has.
+// Map factors aiExamineMap fills and getSkillValue reads: per Pathfinding
+// level, the share of passable land whose terrain still costs more than
+// 100 at that level, and the water share of the passable cells.
 DATA(0x00681860)
 static double g_aiPathfindingMapFactor[3] = {1.0, 1.0, 1.0};
 DATA(0x00681878)
@@ -1592,104 +1590,50 @@ static long getSchoolValue(const hero* ourHero, TSecondarySkill skill)
     return schoolValue;
 }
 
-// Prior residual (78.1958%, ANATOMISED 2026-09-05 - the whole gap was TWO
-// cross-jumps we make and retail does not, plus their register fallout).
-// The two sides agree on everything structural: 48 conditional branches
-// each, the call census AGREES, and the 28-entry jump table pairs
-// index-for-index INCLUDING its repeat pattern (indices 3/12/21 share one
-// target, 6/9 share another, on both sides).  Retail has 44 `ret` sites to
-// our 43, and the missing one is named:
-//  - eSecSkillDefense (index 23).  Both sides compute `army_value * 7 / 100`
-//    for Offense (22) and Defense (23), and retail EMITS BOTH - 0x24 bytes
-//    each at fn+0x490 and fn+0x4b4 - because its two copies are NOT
-//    byte-identical: the `mov eax,0x51eb851f` is scheduled third in Offense
-//    and second in Defense, and the shift temporary is EDX in one and ECX in
-//    the other.  Our Offense arm is byte-identical to retail's Offense arm;
-//    our Defense arm is `lea ecx,[8*edi] / sub ecx,edi / jmp` into it.  That
-//    single merge is the missing `ret` and 0x16 of the gap.
-//  - eSecSkillIntelligence (index 24), 0x43 more.  Retail keeps the two
-//    GetPrimarySkill(3) expansions separate, loading `[esi+0x479]` INSIDE
-//    each arm (fn+0x4d8 and fn+0x4f5); we hoist that one byte load above the
-//    `test dl,dl`, which makes the !complex_choice tail byte-identical to the
-//    SchoolOfEarthMagic arm's and lets C2 cross-jump it away to fn+0x3c8.
-//    The hoist is what enables the merge - it is the same defect twice.
-// WHAT ACTUALLY BLOCKS RETAIL'S MERGES IS ONE SCRATCH REGISTER, and it is
-// systematic across this body.  Retail's two `army_value / 50` arms are
-// byte-identical except for the shift temporary - ECX at fn+0x13a (the
-// Leadership/Luck copy) and EDX at fn+0x406 (BattleTactics) - and its
-// Offense/Defense pair differs only in that register plus where the
-// `mov eax,0x51eb851f` is scheduled.  Nothing semantic separates any of
-// them; C2's first-fit allocator simply reached a different point in its
-// preference order at each site, and near-identical is enough to defeat the
-// cross-jumper.  Our compile picks the same register at both Offense and
-// Defense, so it merges them.  That makes this a `why-reg` residual wearing
-// a control-flow mask, and the knob is whatever moves the pseudo creation
-// count between the arms - not the arms' own spelling.
-// MEASURED, both directions, 2026-09-05:
-//  - Grouping the three identical `army_value / 20` cases
-//    (Scouting/Necromancy/Learning) at the LEARNING position REPRODUCES
-//    RETAIL'S PLACEMENT EXACTLY - the shared body moves from our fn+0x113
-//    (right after the index-2 arm) to fn+0x48f, between the index-20 and
-//    index-22 arms, which is retail's fn+0x475 to the block.  It still LOSES,
-//    78.1958 -> 77.7488, because the same renumbering makes C2 merge the
-//    BattleTactics arm into the Leadership/Luck copy as well: the ret count
-//    goes 43 -> 41 and index 19 starts sharing index 6/9's target, which
-//    retail does not do.  So the grouping is probably the right source shape
-//    and it is paying for a second-order register effect; whoever lands it
-//    must keep BattleTactics' arm distinct at the same time.
-//  - A named `long defense_value = army_value * 7;` in the Defense arm is
-//    byte-flat to the digit - VC6 folds it straight back.
-// MEASURED 2026-09-06, and this CLOSES the arm-level search. Grouping
-// Leadership+Luck at the LEADERSHIP position makes the `ret` census EXACT -
-// 48 branches and 44 rets on both sides, retail's own numbers - and costs
-// 2.06 (78.1958 -> 76.1400), because with the census right C2 then merges
-// Offense into Defense, which is the merge retail does not make. Every way
-// of separating those two arms FROM INSIDE THEM was then tried against the
-// grouped variant and every one is BYTE-FLAT to the digit, all four landing
-// on exactly 76.1400: a named `long scaled = army_value * 7;` in the Defense
-// arm, the same in the Offense arm, a `7L` literal, and `7 * army_value`
-// operand order (which is also byte-flat at 78.1958 ungrouped). Swapping the
-// two arms' source order costs 0.02 in both variants (78.1799 / 76.1220),
-// and decomposing one arm as `army_value / 100 * 7 + (army_value % 100) * 7
-// / 100` overshoots to 45 rets and 74.6100.
-// So the separation is NOT arm-addressable: retail's two copies differ only
-// in a scratch register and in where `mov eax,0x51eb851f` schedules, and
-// every source expression that computes `army_value * 7 / 100` lowers to the
-// same bytes - which is precisely why C2's cross-jumper merges them. The
-// knob is the pseudo-creation count UPSTREAM of the two arms, and it is not
-// reachable from either arm's own spelling. 78.1958 was the prior max.
-// 2026-09-07 upstream controls: Dreamcast philai.cpp:3491 computes the
-// creature-traits address before line 3492's troop-value multiplication.
-// Naming that pointer (or const reference) is byte-identical at 78.19582.
-// Promoting GetPrimarySkill's local to int gives 76.2231; promoting this
-// function's mastery local gives 74.4189; both give 69.9535. Keep the byte
-// locals. These controls do not explain the later arithmetic cross-jumps.
-// 2026-09-23: Mac getSkillValue has the same 28-entry jump table (112/112
-// bytes), all six calls, and the same 1964-byte linked size at -O3. Four
-// commutative GetPrimarySkill*getValueOfPower/Knowledge expressions emitted
-// reversed mullw operands; reversing their source order raised Mac 97.5915
-// -> 97.9769 and Windows 78.1958 -> 86.50. The Estates multiplication and
-// troop aiValue*count operand swaps were Mac byte-flat, so they were restored.
-// Naming the DC 3491 creature-traits reference corrects Mac loop register
-// ownership (98.0732); naming Estates' double getResourceValue result fixes
-// shared conversion scratch offsets (98.8439); placing the water factor first
-// fixes Navigation FPR ownership (99.1329). These last three edits leave
-// Windows at 86.50 after focused VC6 builds. The remaining Mac mismatch is
-// solely Estates GPR/FPR allocation; its simple operand swap and named owner,
-// estate amount, and product probes do not improve it. A signed-byte owner
-// local and a named AI-player reference both shift the shared conversion
-// scratch slots by -8 and spread Mac mismatches beyond the Estates block.
-// 2026-10-06: DC philai.obj never calls get_secondary_skill (hero.obj,
-// army.obj and ai_player.obj keep jsr calls), and get_skill_value/
-// wants_skill index skillLevel directly (dc 0x1135c6, 0x11382c..0x1139ac,
-// 0x113b0c). Direct reads across philai are byte-flat here (86.4960) but
-// lower aiValueOfEvent 96.69 -> 95.25 through its inlined valuation helpers;
-// no single site reverts that. Lead held for a combined aiValueOfEvent pass.
-// 2026-11-28: the residual is the shr scratch register (ECX for EDX) in the
-// Logistics and Eagle Eye divisions only; compile-m finds one assembly over
-// all 64 handle offsets. DC 3510 divides inside the Archery arm, but its
-// direct return scores 97.84 (Defense direct 93.84, both and no trailing
-// return 88.21): retail's Archery jump into Defense's /100 tail needs scaled.
+// E:\gamedcs\philai.cpp:3469. Retail 0x524690 (1668 bytes; DC 1334)
+// takes the hero in ECX, the skill in EDX and complexChoice on the stack,
+// opens on the hero's skill level and walks the seven army slots, as DC
+// get_skill_value does; AI_choose_secondary_skill (0x52bbd0) calls it at
+// DC's two sites. Retail and Mac share the 28-entry jump table with its
+// repeat pattern (indices 3/12/21 share one target, 6/9 another); Mac also
+// has all six calls and the same linked size at -O3.
+//
+// Residual (99.94%, 2026-11-28): the shr scratch register (ECX for EDX) in
+// the Logistics and Eagle Eye divisions only; compile-m finds one assembly
+// over all 64 handle offsets.
+//
+// Source facts the body keeps:
+// - Archery goes through `scaled` into Defense's `/ 100` tail, as retail
+//   jumps there. DC 3510 divides inside the Archery arm, but a direct
+//   return scores 97.84% (Defense direct 93.84%, both without the trailing
+//   return 88.21%).
+// - The four getPrimarySkill * getValueOfPower/Knowledge products keep
+//   Mac's mullw operand order (that order raised Windows 78.20 -> 86.50%
+//   and Mac 97.59 -> 97.98%).
+// - The DC 3491 creature-traits reference, Estates' double
+//   getResourceValue result and the water factor first in Navigation fix
+//   Mac register ownership and are Windows byte-flat.
+// - The level and getPrimarySkill locals stay bytes: int promotions lowered
+//   the function (76.22% and 74.42% from 78.20%).
+//
+// Probes that did not help, at earlier states:
+// - Offense/Defense `armyValue * 7 / 100`: retail emits both arms because
+//   they differ only in a scratch register and in where
+//   `mov eax,0x51eb851f` schedules. Every spelling of either arm (named
+//   temporaries, `7L`, operand order, a `/ 100 * 7 + % 100 * 7 / 100`
+//   split) lowers to the same bytes or overshoots, and C2 cross-jumps
+//   them. Grouping the identical Scouting/Necromancy/Learning cases at
+//   Learning reproduces retail's placement but merges BattleTactics into
+//   Leadership/Luck; grouping Leadership+Luck makes the ret census exact
+//   but merges Offense into Defense.
+// - DC philai.obj never calls get_secondary_skill: get_skill_value and
+//   wants_skill index skillLevel directly (dc 0x1135c6,
+//   0x11382c..0x1139ac, 0x113b0c). Direct reads across philai are flat
+//   here but lowered aiValueOfEvent 96.69 -> 95.25% through its inlined
+//   helpers; the lead waits for a combined aiValueOfEvent pass.
+// - Mac's last mismatch was Estates GPR/FPR allocation; an operand swap, a
+//   named owner, a signed-byte owner local and a named AI-player reference
+//   did not improve it.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -1869,8 +1813,8 @@ static unsigned char wantsSkill(const hero* ourHero, TSecondarySkill first,
         }
     }
 
-    openSlots = 8 - ourHero->m_skillCount;
-    for (i = 28; i-- > 0;) {
+    openSlots = kNumSecSkillsPerHero - ourHero->m_skillCount;
+    for (i = kNumSecSkills; i-- > 0;) {
         int skill = skillIndex[i];
         if (ourHero->getSecondarySkill(TSecondarySkill(skill)) == 0) {
             if (skill == first)
@@ -2379,7 +2323,7 @@ type_spellvalue::type_spellvalue(const hero* newHero)
         m_stackValue = 0;
     } else {
         m_stackValue = m_ourHero->m_army.getAIValue();
-        m_power = m_ourHero->getPrimarySkill(2);
+        m_power = m_ourHero->getPrimarySkill(ePriSkillPower);
         m_duration = m_power
             + m_ourHero->getSpellDurationBonus();
         m_mana = const_cast<hero*>(m_ourHero)->getMaxMana();
@@ -3208,10 +3152,10 @@ static long valueOfPyramid(const hero* currentHero, NewmapCell* cell)
     armyGroup guardians;
     long value = 0;
     long count = 0;
-    guardians.add(0x74, 0x28, -1);
-    guardians.add(0x75, 0x14, -1);
+    guardians.add(CREATURE_GOLD_GOLEM, 40, -1);
+    guardians.add(CREATURE_DIAMOND_GOLEM, 20, -1);
 
-    if (currentHero->getSecondarySkill(eSecSkillWisdom) >= 3) {
+    if (currentHero->getSecondarySkill(eSecSkillWisdom) >= eMasteryExpert) {
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
             if (akSpellTraits[spell].m_level == g_pyramidSpellLevel) {
                 if (!currentHero->spellIsAvailable(spell)) {
@@ -3956,7 +3900,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
             currentHero, 0x80, 400, moveCost);
     case OBELISK:
         return valueOfObelisk(cell, currentHero->m_owner);
-    // Windows maps object58 and60 to one arm at0x529134. Mac's
+    // Windows maps objects 58 and 60 to one arm at 0x529134. Mac's
     // data1+0x4b7dc table also shares their aiValueOfObservatory call.
     case OBSERVATORY:
     case PILLAR_OF_FIRE:
