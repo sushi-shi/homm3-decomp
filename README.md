@@ -57,7 +57,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           6,055 |   99.77% | last measured score                            |
+| CUR   |           6,053 |   99.77% | last measured score                            |
 | MAX   |           6,098 |   99.81% | best result for each function's current source |
 | HIST  |           6,098 |   99.87% | all-time peak across source revisions          |
 
@@ -86,19 +86,19 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3ccmped-match-score:start -->
 
-**GOG Complete campaign editor `h3ccmped.exe`: 99.63% matched (MAX)** — 1,598 / 1,609 functions exact (99.3%), weighted by size over 265,949 bytes of code.
+**GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)** — 1,599 / 1,609 functions exact (99.4%), weighted by size over 265,949 bytes of code.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           1,592 |   99.28% | last measured score                            |
-| MAX   |           1,598 |   99.63% | best result for each function's current source |
-| HIST  |           1,598 |   99.64% | all-time peak across source revisions          |
+| CUR   |           1,593 |   99.29% | last measured score                            |
+| MAX   |           1,599 |   99.64% | best result for each function's current source |
+| HIST  |           1,599 |   99.65% | all-time peak across source revisions          |
 
 MAX by module:
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |    44 | 1475 / 1486 (99.3%) |    99.58% |
+| `game`       |    44 | 1476 / 1486 (99.3%) |    99.59% |
 | `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
 | `codec`      |     3 |    41 / 41 (100.0%) |   100.00% |
 | `victor`     |     7 |    26 / 26 (100.0%) |   100.00% |
