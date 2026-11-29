@@ -242,7 +242,8 @@ void showProgressBar()
                         g_loadBar->GetHeight(),
                         g_windowManager->m_screenBitmap, 0, 0, false);
         drawProgressCount();
-        g_windowManager->updateScreen(0, 0, 800, 600);
+        g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                      WINDOW_SCREEN_HEIGHT);
     }
 }
 
@@ -538,7 +539,10 @@ void creditsWait()
     credits->FillRect(0, 0, credits->GetWidth(), credits->GetHeight(), 1);
     creditsFont->DrawBoundedString(g_credits[0], credits, 0, 0,
                                    credits->GetWidth(), credits->GetHeight(),
-                                   font::TColor(284), 5, -1);
+                                   font::TColor(284),
+                                   font::CENTER_JUSTIFIED
+                                       | font::VERT_CENTER_JUSTIFIED,
+                                   -1);
     g_inputManager->flush();
     if (videoNeedsUpdate())
         videoDrawRects();
@@ -587,7 +591,7 @@ void creditsWait()
                     if (endOffset < 435)
                         g_smallFont->DrawBoundedString(
                             g_credits[1], g_windowManager->m_screenBitmap, 460, 10,
-                            328, 580, font::CHAT, 8, -1);
+                            328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
                 } else {
                     done = 1;
                 }
@@ -756,7 +760,8 @@ static void playFramedVideo(int videoId, const char* frameName)
                 g_windowManager->m_screenBitmap, 0, 0, false);
     videoNextFrame();
     g_inputManager->flush();
-    g_windowManager->updateScreen(0, 0, 800, 600);
+    g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                  WINDOW_SCREEN_HEIGHT);
 
     while (1) {
         if (!videoPlaying())
@@ -1985,8 +1990,8 @@ int exitNormalDialog(message& msg)
         break;
     }
     msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = 10;
-    msg.m_codeX = 10;
+    msg.m_codeY = widget::WIDGET_END_DIALOG;
+    msg.m_codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -2146,8 +2151,8 @@ int eventWindowHandler(message& msg)
     if (g_dialogDeadline && GameTime::isPast(g_dialogDeadline)) {
         msg.m_id = MESSAGE_WIDGET;
         g_windowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
-        msg.m_codeY = 10;
-        msg.m_codeX = 10;
+        msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         g_dialogDeadline = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -2165,7 +2170,8 @@ int eventWindowHandler(message& msg)
                 second->setVisible(false);
                 getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
-                getCurrentNormalDialog()->drawWindow(true, -65535, 65535);
+                getCurrentNormalDialog()->drawWindow(
+                    true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
             break;
 
@@ -2180,7 +2186,8 @@ int eventWindowHandler(message& msg)
                 second->setVisible(true);
                 getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
-                getCurrentNormalDialog()->drawWindow(true, -65535, 65535);
+                getCurrentNormalDialog()->drawWindow(
+                    true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
             break;
 
@@ -2191,8 +2198,8 @@ int eventWindowHandler(message& msg)
             } else {
                 g_windowManager->m_dialogReturn = msg.m_codeY;
             }
-            msg.m_codeY = 10;
-            msg.m_codeX = 10;
+            msg.m_codeY = widget::WIDGET_END_DIALOG;
+            msg.m_codeX = widget::WIDGET_END_DIALOG;
             g_dialogDeadline = 0;
             return MESSAGE_DISPATCH_FORWARD;
         }
@@ -2201,8 +2208,8 @@ int eventWindowHandler(message& msg)
         case DIALOG_RETURN_ACCEPT:
         case DIALOG_RETURN_DECLINE:
             g_windowManager->m_dialogReturn = msg.m_codeY;
-            msg.m_codeY = 10;
-            msg.m_codeX = 10;
+            msg.m_codeY = widget::WIDGET_END_DIALOG;
+            msg.m_codeX = widget::WIDGET_END_DIALOG;
             g_dialogDeadline = 0;
             return MESSAGE_DISPATCH_FORWARD;
         }
@@ -2323,16 +2330,16 @@ static void checkPlayerLoss()
             } else {
                 const char* deadFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT];
                 sprintf(g_text, deadFormat, g_game->getPlayerName(i));
-                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, 10, i,
-                             -1, -1, -1, 5000, -1, 0);
+                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1,
+                             RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
             }
         } else if (player.m_numTowns == 0) {
             if (player.m_deathCountDown == -1) {
                 if (g_game->isLocalHuman(i) && i == g_netLocalGamePos) {
                     const char* warnFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT];
                     sprintf(g_text, warnFormat, g_game->getPlayerName(i));
-                    normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, 10, i,
-                                 -1, 0, -1, 0, -1, 0);
+                    normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1,
+                                 RES_COLOR, i, -1, 0, -1, 0, -1, 0);
                 }
                 player.m_deathCountDown = 7;
             } else if (player.m_deathCountDown == 0) {
@@ -2345,8 +2352,8 @@ static void checkPlayerLoss()
                     const char* otherFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT];
                     sprintf(g_text, otherFormat, g_game->getPlayerName(i));
                 }
-                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, 10, i,
-                             -1, 0, -1, 0, -1, 0);
+                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1,
+                             RES_COLOR, i, -1, 0, -1, 0, -1, 0);
             }
         } else {
             player.m_deathCountDown = -1;
@@ -2416,7 +2423,7 @@ void sendPlayerWon()
         CPlayerWonMsg msg(
             g_game->m_mapHeader.m_victoryCondition.m_playerWinner,
             g_game->m_mapHeader.m_victoryCondition);
-        transmitRemoteData(&msg, 127, false, true);
+        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         g_gameOver = 1;
     }
 }
@@ -2435,7 +2442,7 @@ void sendPlayerLost()
     if (g_remoteOn) {
         CPlayerLostMsg msg(g_game->m_mapHeader.m_lossCondition.m_playerLoser,
                            g_game->m_mapHeader.m_lossCondition);
-        transmitRemoteData(&msg, 127, false, true);
+        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         g_gameOver = 1;
     }
 }
@@ -2534,7 +2541,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
 
         }
@@ -2577,7 +2584,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2617,7 +2624,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2653,7 +2660,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2689,7 +2696,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2703,7 +2710,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                         g_game->getHero(victoryCondition.m_heroId)->m_name);
                 if (!remoteCheck)
                     sendPlayerWon();
-                normalDialog(g_text, 1, -1, -1, -1, 0,
+                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             }
         }
@@ -2730,7 +2737,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2766,7 +2773,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2817,7 +2824,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2847,7 +2854,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -2883,7 +2890,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
             if (!remoteCheck)
                 sendPlayerWon();
-            normalDialog(g_text, 1, -1, -1, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -3062,7 +3069,7 @@ void checkEndGame(int forceWin)
         displayLCWinLoss(g_game->m_mapHeader.m_lossCondition, gameWon,
                          gameLost, false);
     }
-    if (g_game->m_mapHeader.m_victoryCondition.m_type != -1
+    if (g_game->m_mapHeader.m_victoryCondition.m_type != VICTORY_CONDITION_NONE
         && !g_game->m_mapHeader.m_victoryCondition.m_allowNormalVictory)
         standardVictoryAllowed = 0;
     if (gameLost) {
@@ -3080,7 +3087,7 @@ void checkEndGame(int forceWin)
         g_defeatedAllPlayers = 1;
         if (g_remoteOn) {
             CNormalWinMsg winMsg(g_game->getLocalPlayerGamePos());
-            transmitRemoteData(&winMsg, 127, false, true);
+            transmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3131,13 +3138,13 @@ void game::showMoraleInfo(hero* thisHero, int mbType)
 
     if (morale > 0) {
         text = formatString(g_moraleInfo[3], g_moraleInfo[0]);
-        icon = 14;
+        icon = RES_GOOD_MORALE;
     } else if (morale == 0) {
         text = formatString(g_moraleInfo[3], g_moraleInfo[1]);
-        icon = 15;
+        icon = RES_NEUTRAL_MORALE;
     } else {
         text = formatString(g_moraleInfo[3], g_moraleInfo[2]);
-        icon = 16;
+        icon = RES_BAD_MORALE;
     }
 
     std::string modifiers = thisHero->getMoraleDescription();
@@ -3160,13 +3167,13 @@ void game::showLuckInfo(hero* thisHero, int mbType)
 
     if (luck > 0) {
         sprintf(g_text, g_luckInfo[3], g_luckInfo[0]);
-        icon = 11;
+        icon = RES_GOOD_LUCK;
     } else if (luck == 0) {
         sprintf(g_text, g_luckInfo[3], g_luckInfo[1]);
-        icon = 12;
+        icon = RES_NEUTRAL_LUCK;
     } else {
         sprintf(g_text, g_luckInfo[3], g_luckInfo[2]);
-        icon = 13;
+        icon = RES_BAD_LUCK;
     }
 
     std::string modifiers = thisHero->getLuckDescription();
@@ -3492,7 +3499,8 @@ void fileError(const char* buf)
     char temp[500];
 
     sprintf(temp, g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), buf);
-    normalDialog(temp, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(temp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                 -1, 0);
 }
 
 VA(0x004f3ab0, 0x374)
@@ -3518,8 +3526,12 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
     videoDrawCurrentFrame();
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
         x = i * 160;
-        currentFont->DrawBoundedString(labels[i], g_windowManager->m_screenBitmap,
-                                 x, 450, 160, 100, font::TColor(281), 5, -1);
+        currentFont->DrawBoundedString(labels[i],
+                                       g_windowManager->m_screenBitmap,
+                                       x, 450, 160, 100, font::TColor(281),
+                                       font::CENTER_JUSTIFIED
+                                           | font::VERT_CENTER_JUSTIFIED,
+                                       -1);
         switch (i) {
         case CONGRATS_COLUMN_DAYS:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
@@ -3541,9 +3553,13 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
             break;
         }
         currentFont->DrawBoundedString(temp, g_windowManager->m_screenBitmap,
-                                 x, 540, 160, 50, font::TColor(281), 5, -1);
+                                       x, 540, 160, 50, font::TColor(281),
+                                       font::CENTER_JUSTIFIED
+                                           | font::VERT_CENTER_JUSTIFIED,
+                                       -1);
     }
-    g_windowManager->updateScreen(0, 0, 800, 600);
+    g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                  WINDOW_SCREEN_HEIGHT);
     while (!smk && videoPlaying()) {
         pollSound();
         process1WindowsMessage();
@@ -3562,9 +3578,11 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
             if (videoNeedsUpdate()) {
                 for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
                     x = i * 160;
-                    currentFont->DrawBoundedString(labels[i],
-                                             g_windowManager->m_screenBitmap,
-                                             x, 450, 160, 100, font::TColor(281), 5, -1);
+                    currentFont->DrawBoundedString(
+                        labels[i], g_windowManager->m_screenBitmap, x, 450,
+                        160, 100, font::TColor(281),
+                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                        -1);
                     switch (i) {
                     case CONGRATS_COLUMN_DAYS:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,
@@ -3586,9 +3604,11 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                         strcpy(temp, rank);
                         break;
                     }
-                    currentFont->DrawBoundedString(temp,
-                                             g_windowManager->m_screenBitmap,
-                                             x, 540, 160, 50, font::TColor(281), 5, -1);
+                    currentFont->DrawBoundedString(
+                        temp, g_windowManager->m_screenBitmap, x, 540, 160,
+                        50, font::TColor(281),
+                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                        -1);
                 }
                 videoDrawRects();
             }
@@ -3596,7 +3616,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
             continue;
         }
         break;
-}
+    }
 
     currentFont->dispose();
 }
@@ -3954,10 +3974,10 @@ int getNextHumanPlayer(int start)
     // The incoming seat is mutated; there is no separate player local.
     int checked = 0;
     int originalStart = start;
-    start = (start + 1) % 8;
+    start = (start + 1) % NUM_PLAYERS;
 
     while (!g_game->isHuman(start) || g_game->m_playerDisabled[start]) {
-        start = (start + 1) % 8;
+        start = (start + 1) % NUM_PLAYERS;
         ++checked;
         if (checked >= NUM_PLAYERS) {
             return -1;
@@ -3979,7 +3999,8 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
             int nextPlayer = getNextHumanPlayer(dpGamePos);
             if (nextPlayer != -1) {
                 CPlayerDeadMsg deadMsg(dpGamePos);
-                transmitRemoteData(&deadMsg, 127, false, true);
+                transmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
+                                   true);
                 if (dpGamePos == g_netLocalGamePos) {
                     int i;
 
@@ -4024,7 +4045,7 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
             remoteCleanup();
         } else {
             CPlayerDeadMsg deadMsg(dpGamePos);
-            transmitRemoteData(&deadMsg, 127, false, true);
+            transmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
             handlePlayerDead(dpGamePos, showMsg);
         }
     }
@@ -4458,10 +4479,14 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
     dialogInfo.m_height = (boxHeight + 63) & ~63;
     dialogInfo.m_height = max(dialogInfo.m_height, 128);
     dialogInfo.m_textWidgetY += (dialogInfo.m_height - boxHeight) / 2;
-    if (dialogInfo.m_x == -1 || dialogInfo.m_x + dialogInfo.m_width >= 799)
-        dialogInfo.m_x = (800 - dialogInfo.m_width) / 2;
-    if (dialogInfo.m_y == -1 || dialogInfo.m_y + dialogInfo.m_height >= 599)
-        dialogInfo.m_y = (600 - dialogInfo.m_height) / 2;
+    // Quirk: the off-screen tests use the last pixel, so a box that ends
+    // one pixel short of the edge is re-centred too.
+    if (dialogInfo.m_x == -1
+        || dialogInfo.m_x + dialogInfo.m_width >= WINDOW_SCREEN_WIDTH - 1)
+        dialogInfo.m_x = (WINDOW_SCREEN_WIDTH - dialogInfo.m_width) / 2;
+    if (dialogInfo.m_y == -1
+        || dialogInfo.m_y + dialogInfo.m_height >= WINDOW_SCREEN_HEIGHT - 1)
+        dialogInfo.m_y = (WINDOW_SCREEN_HEIGHT - dialogInfo.m_height) / 2;
     if (numIcons == 0)
         return;
 
@@ -4662,7 +4687,8 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
 
     g_normalDialogWindow = new TDialogBox(
         dialogInfo.m_x, dialogInfo.m_y,
-        dialogInfo.m_width, dialogInfo.m_height, 0x12);
+        dialogInfo.m_width, dialogInfo.m_height,
+        WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED);
     if (!g_normalDialogWindow) {
         memError();
     }
@@ -4672,7 +4698,8 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
         for (int id = g_normalDialogWindow->m_beginId;
              id <= g_normalDialogWindow->m_endId; ++id) {
             g_normalDialogWindow->broadcastMessage(
-                MESSAGE_WIDGET, 13, id, g_game->getLocalPlayerGamePos());
+                MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
+                g_game->getLocalPlayerGamePos());
         }
     }
 
@@ -4921,7 +4948,7 @@ static int waitHandler(message& msg)
     pollSound();
     if (msg.m_id == MESSAGE_WIDGET
             && msg.m_codeX == widget::WIDGET_DESELECT
-            && msg.m_codeY >= 0x7800
+            && msg.m_codeY >= g_dialogReturnClose
             && msg.m_codeY <= DIALOG_RETURN_OK) {
         g_waitDialogActive = 0;
         g_windowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
