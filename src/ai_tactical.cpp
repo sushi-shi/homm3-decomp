@@ -31,15 +31,9 @@ static long getBreathBonus(long ourGroup, const army* ourArmy, long ourHex,
                            long troopCount, const army* enemy, long enemyHex,
                            const type_AI_combat_parameters& estimate);
 
-// The reference-returning min/max this TU's call sites were compiled
-// against. They resemble <xutility>'s `_cpp_min`/`_cpp_max` (the
-// <algorithm> min/max macros expand to those) but they are NOT the
-// header's declaration: XUTILITY:71-83 takes both operands as
-// `const _Ty&`, and that signature is byte-REFUTED here.
-
-// The by-value parameters are what retail's code proves, not a
-// convenience. A `const _Ty&` parameter binds an lvalue argument's own
-// address and emits no copy; retail copies BOTH operands into fresh
+// The min/max calls below are includes.h's by-value wrappers (DC
+// includes.h:97/114/117), not <xutility>'s `const _Ty&` templates directly.
+// Retail proves the by-value copies: it copies BOTH operands into fresh
 // slots even when both are lvalues:
 //   - get_fastest_speed 0x4249a1 (ai_combat) homes the enregistered
 //     accumulator AND `monsters[i].speed`, whose address is already in
@@ -47,8 +41,7 @@ static long getBreathBonus(long ourGroup, const army* ourArmy, long ourHex,
 //   - get_breath_bonus 0x436760 stores `damage` into a dead parameter
 //     slot INSIDE the `simulated` branch, at the call - a temporary,
 //     not a home.
-// Declared file-locally so the TU does not pull the STL surface in;
-// ai_combat.cpp carries the same pair.
+
 // Artifact 83, the id cast_spell (0x43c800) asks
 // hero::IsWieldingArtifact for on BOTH heroes before refusing every
 // spell above traits level 2 - Recanter's Cloak's rule and no other
@@ -89,13 +82,13 @@ static unsigned char spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
     case COMBAT_SPELL_RESTRICTION_ALL_EXPERT:
         return 1;
     case COMBAT_SPELL_RESTRICTION_WATER_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & (1 << 2)) != 0;
+        return (akSpellTraits[spell].m_schoolBits & eSchoolWater) != 0;
     case COMBAT_SPELL_RESTRICTION_FIRE_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & (1 << 1)) != 0;
+        return (akSpellTraits[spell].m_schoolBits & eSchoolFire) != 0;
     case COMBAT_SPELL_RESTRICTION_EARTH_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & (1 << 3)) != 0;
+        return (akSpellTraits[spell].m_schoolBits & eSchoolEarth) != 0;
     case COMBAT_SPELL_RESTRICTION_AIR_EXPERT:
-        return (akSpellTraits[spell].m_schoolBits & 1) != 0;
+        return (akSpellTraits[spell].m_schoolBits & eSchoolAir) != 0;
     }
     return 0;
 }
@@ -106,7 +99,7 @@ MAC_ADDRESS(0x03cca4, 0x28)
 double aiValueOfMorale(long morale, long change)
 {
     return valueOfLuckAndMorale(morale, change, g_aiGoodMoraleValue,
-                                   g_aiBadMoraleValue);
+                                g_aiBadMoraleValue);
 }
 
 VA(0x00435850, 0x102)
@@ -144,7 +137,7 @@ MAC_ADDRESS(0x03cccc, 0x28)
 double aiValueOfLuck(long luck, long change)
 {
     return valueOfLuckAndMorale(luck, change, g_aiGoodLuckValue,
-                                   g_aiBadLuckValue);
+                                g_aiBadLuckValue);
 }
 
 // DC ai_tactical.cpp:2183, dc 0x42aa8, is army's implicit copy constructor:
@@ -606,9 +599,10 @@ unsigned char type_AI_attack_hex_chooser::findAttackHex()
 {
     best_value = 0;
     best_hex = -1;
-    checkAdjacentHexes(enemy->m_gridIndex, 0, 6);
+    checkAdjacentHexes(enemy->m_gridIndex, 0, COMBAT_DIRECTION_COUNT);
     if (enemy->is(creatureDoubleWide))
-        checkAdjacentHexes(enemy->getSecondGridIndex(), 0, 6);
+        checkAdjacentHexes(enemy->getSecondGridIndex(), 0,
+                           COMBAT_DIRECTION_COUNT);
     if (attacker->is(creatureDoubleWide)) {
         long hex = enemy->m_gridIndex;
         long offset = -attacker->offsetToFront(-1);
@@ -618,7 +612,7 @@ unsigned char type_AI_attack_hex_chooser::findAttackHex()
         if (offset < 0) {
             long second = g_combatManager->m_adjacentCells[hex][4];
             if (g_combatManager->validHex(second))
-                checkAdjacentHexes(second, 3, 6);
+                checkAdjacentHexes(second, 3, COMBAT_DIRECTION_COUNT);
         } else {
             long second = g_combatManager->m_adjacentCells[hex][1];
             if (g_combatManager->validHex(second))
@@ -706,12 +700,11 @@ type_AI_spellcaster::type_AI_spellcaster(type_AI_spellcaster* parent,
 }
 
 // E:\gamedcs\ai_tactical.cpp:793
-
 // The body is the public caster's whole setup: the two heroes off
-// combat->heroes[], the combat manager's own move order and simulation
+// combat->m_heroes[], the combat manager's own move order and simulation
 // pass, this side's decided-fight check, both groups' AI targets, the
-// melee census, and finally the DEPUTY - a second caster for the other
-// side, owned by this one (owns_deputy = 1), whose constructor is
+// enemy census, and finally m_enemyCaster - a second caster for the other
+// side, owned by this one (m_ownsEnemyCaster = 1), whose constructor is
 // inlined here in full.
 
 // `1 - side` is a local, not a re-read of the member. The creature byte is
@@ -1063,7 +1056,7 @@ long type_AI_spellcaster::getBlessValue(const army* ourArmy, type_enchant_data c
 // `caster` reaches the body only through its duration.
 // No traits row at all - the mastery bonus never enters the price.
 
-// Retail's single reused x87 rounding bin is the only residual. Both
+// Retail reuses a single x87 rounding bin for the quotient. Both
 // int->double conversions of `combined / old_damage` round through
 // [ebp-0x2c]: the dividend is stored, loaded, the divisor is rounded into
 // the same slot, then fdiv reads it. An ordinary cast (static_cast or
@@ -1087,11 +1080,11 @@ long type_AI_spellcaster::getFrenzyValue(const army* ourArmy, type_enchant_data 
     bool ranged = ourArmy->canShoot(NULL);
     long our_hits = ourArmy->getTotalHitPoints(false);
     long enemy_hits = enemy->getTotalHitPoints(false);
-    long oldDamage = aiGetAttackDamage(*(ourArmy), our_hits, *(enemy), ranged, 0);
-    m_estimate.simulateAttack(*(ourArmy), our_hits, *(enemy), enemy_hits, ranged, 0);
+    long oldDamage = aiGetAttackDamage(*ourArmy, our_hits, *enemy, ranged, 0);
+    m_estimate.simulateAttack(*ourArmy, our_hits, *enemy, enemy_hits, ranged, 0);
     if (our_hits == 0)
         return 0;
-    long newDamage = aiGetAttackDamage(*(ourArmy), our_hits, *(enemy), ranged, 0);
+    long newDamage = aiGetAttackDamage(*ourArmy, our_hits, *enemy, ranged, 0);
     if (ranged && ourArmy->is(creatureTwoAttacks))
         newDamage /= 2;
     double combined;
@@ -1770,7 +1763,8 @@ MAC_ADDRESS(0x0420cc, 0x18c)
 long type_AI_spellcaster::getCancelValue(army* currentArmy, unsigned char badSpellsOnly) const
 {
     long value = 0;
-    for (long spell = 10; spell < kNumSpellsAndCreatureEffects; spell++) {
+    for (long spell = eSpellFirstCombatSpell;
+         spell < kNumSpellsAndCreatureEffects; spell++) {
         long duration = currentArmy->getSpellTime(spell);
         if (duration == 0)
             continue;
@@ -1949,7 +1943,7 @@ long type_AI_spellcaster::getTraitorValue(const army* enemy, const army* target)
     long enemyDamage = enemyHits;
     long targetHits = target->getTotalHitPoints(false);
     long targetDamage = targetHits;
-    m_estimate.simulateAttack(*(enemy), enemyHits, *(target), targetHits, ranged, 0);
+    m_estimate.simulateAttack(*enemy, enemyHits, *target, targetHits, ranged, 0);
     enemyDamage -= enemyHits;
     targetDamage -= targetHits;
     long value = enemy->getLossCombatValue(m_estimate.m_lowestAttack, m_estimate.m_lowestDefense,
@@ -2088,10 +2082,11 @@ void type_AI_spellcaster::considerEnchantment(type_spell_choice& choice, long gr
 // choose_melee_action what the stack is worth staying put (melee_only
 // 0) and what it would be worth allowed to relocate (melee_only 1), and
 // take the difference. The two calls leave combatManager's scratch
-// answer behind, which is why the body then reads field_3c / field_40 /
-// field_44 rather than anything it computed itself: 6 is the action
-// code that means "move there", field_44 is the hex chosen, and
-// field_40 is what lands in choice->field_18.
+// answer behind, which is why the body then reads m_nextAction,
+// m_nextActionGridIndex and m_nextActionExtra rather than anything it
+// computed itself: AI_ORDER_MOVE_AND_ATTACK is the order that relocates,
+// m_nextActionGridIndex is the hex chosen, and m_nextActionExtra is what
+// lands in choice.m_secondTargetHex.
 
 // Those calls also PERTURB the AI target state for both sides, so the
 // body latches a flag the first time it commits to one and re-runs
@@ -2152,15 +2147,15 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
 // DOUBLE-WIDE stack (creature bit 0) occupies two hexes and the lookup may
 // name the other one.
 
-// Two refusals shaped by the AI's own caution: a stack that has lost
-// less than three quarters of its troops is not worth healing unless
-// the fight is already decided, and BASIC Resurrection is refused
-// outright in a decided fight. A won fight (our live value ahead and
-// the odds ladder at its bottom rung) doubles the value.
+// Two refusals shaped by the AI's own caution: a stack the spell would
+// more than refill that has lost less than three quarters of its troops
+// is not worth healing unless the fight is already decided, and BASIC
+// Resurrection is refused outright in a decided fight. A won fight (our
+// live value ahead and the odds ladder at its bottom rung) doubles the
+// value.
 
-// The trailing choice->field_20 is consider_teleport's inlined
-// is_last_action once more, here with `field_1c` standing in for the
-// disabled triple.
+// The trailing choice.m_castNow is consider_teleport's test once more,
+// here with m_winLikely standing in for its isIncapacitated call.
 
 // DC lines 2674-2675 call get_current_army and is_last_action in one
 // short-circuit expression. The existing healable count is clamped through
@@ -2294,9 +2289,9 @@ void type_AI_spellcaster::considerSacrifice(type_spell_choice& choice) const
     const army* candidateHealedArmy = g_combatManager->m_armies[m_side];
     long count = g_combatManager->m_numArmies[m_side];
     for (; count-- > 0; ++candidateHealedArmy) {
-        long creatureSpell = m_isCreatureSpell != 0;
+        long creatureCast = m_isCreatureSpell != 0;
         if (!g_combatManager->validSpellTargetArmy(
-                choice.m_spell, m_side, candidateHealedArmy, true, creatureSpell))
+                choice.m_spell, m_side, candidateHealedArmy, true, creatureCast))
             continue;
 
         long candidateTargetHex = candidateHealedArmy->m_gridIndex;
@@ -2775,7 +2770,7 @@ long type_AI_spellcaster::getCaliphValue(const army* target) const
 {
     long total = 0;
     long count = 0;
-    for (long spell = 10; spell < hero::NUM_SPELLS; spell++) {
+    for (long spell = eSpellFirstCombatSpell; spell < hero::NUM_SPELLS; spell++) {
         if (!isValidCaliphSpell(spell, target))
             continue;
         TSkillMastery mastery = eMasteryAdvanced;
@@ -2848,10 +2843,10 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
 
 // E:\gamedcs\ai_tactical.cpp:3377
 // The scan itself: walk the OTHER side's stacks and answer "the fight
-// is already decided" in field_1c unless some enemy is still magic-
-// vulnerable (creature bit 21 clear), still alive, and still able to
-// act (creature bit 6 clear). The walk is the TU's `count-- > 0` pointer
-// form, as in consider_teleport.
+// is already decided" in m_winLikely unless some enemy is still mobile
+// (creatureImmobilized, bit 21, clear), still alive, and not a siege
+// weapon (creatureSiegeWeapon, bit 6, clear). The walk is the TU's
+// `count-- > 0` pointer form, as in consider_teleport.
 DC_ADDRESS(0x0425a8, 0x68)
 MAC_ADDRESS(0x046528, 0xb0)
 void type_AI_spellcaster::checkSimulation()
@@ -2895,13 +2890,14 @@ unsigned char type_AI_spellcaster::spellsNotRequired() const
 }
 
 // Four refusals before the pricing, and two of them corroborate
-// domains this tree already carries. `field_53c0 == 2` refuses every
-// spell above traits level 1 - which is Cursed Ground's published
-// rule and the same code cmbtmgr.h already records as refusing
-// creature casts. Either hero wearing artifact 83 refuses every spell
-// above level 2 - Recanter's Cloak. The other two are the spell's own
-// traits bits: bit 0 gates it at all, and bit 9 marks the spells that
-// still make sense while RETREATING.
+// domains this tree already carries. m_magicTerrain ==
+// COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS (2) refuses every spell
+// above traits level 1 - which is Cursed Ground's published rule and the
+// same code cmbtmgr.h records as refusing creature casts. Either hero
+// wearing artifact 83 refuses every spell above level 2 - Recanter's
+// Cloak. The other two are the spell's own traits bits: bit 0 gates it
+// at all, and bit 9 (0x200, the damage spells getProtectionValue also
+// selects) is all a RETREATING caster considers.
 // Original ?cast_spell@type_AI_spellcaster@@QAA_N_N@Z proves bool return and
 // bool retreating.
 VA(0x0043c800, 0x308)
@@ -2969,7 +2965,7 @@ bool type_AI_spellcaster::castSpell(bool retreating)
     }
     if (best.m_spell != SPELL_NONE) {
         if (best.m_castNow || retreating) {
-            g_combatManager->m_nextAction = 1;
+            g_combatManager->m_nextAction = AI_ORDER_CAST_SPELL;
             g_combatManager->m_nextActionExtra = best.m_spell;
             g_combatManager->m_nextActionGridIndex = best.m_target;
             g_combatManager->m_nextActionGridIndex2 = best.m_secondTargetHex;
