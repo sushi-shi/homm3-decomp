@@ -374,7 +374,6 @@ void combatManager::combatMessage(int command)
                     getEstimatedDamage(currentArmy, targetArmy, true,
                                          distance).c_str());
         } else {
-            // Text row 297.
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->getName(),
                     currentArmy->m_monInfo.numShots,
                     getEstimatedDamage(currentArmy, targetArmy, true,

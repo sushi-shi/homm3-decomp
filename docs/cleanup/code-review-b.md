@@ -153,3 +153,69 @@ An all-units game `homm3 build --fast` ran first, without these edits:
 4757/4830, no MAX change. Then the 21 touched units were rebuilt with
 `homm3 build --fast UNIT...`, still including the four deferred files: no
 per-function MAX change in any unit.
+
+## Batch 6
+
+New rule (from the integration of the other lane): a function whose CUR is
+below 100 counts as non-exact even when it is banked at MAX 100. Editing
+its tokens resets MAX to CUR, and the build does not report that. The
+local `names.py` skip list is now built from `cur < 100 or max < 100`. In
+this lane's units, the only such function that is not otherwise
+non-exact is `game::overview` (CUR 99.98, MAX 100). Every hand edit
+below was checked against that list.
+
+Read whole: adventuremapwindow, bottomviewsubwindow, smackmgr, findpath,
+and the rest of text. Partly read: drawing, up to `updateMouseGrid`.
+Not reached this batch: drawing (rest), army, armygrp, event_record,
+ai_combat, dxplay, wingraph, and the item-4 units (spells, overview,
+viewwrld, viewarmywindow, seerhut, philai).
+
+Adopted:
+- adventuremapwindow `open`: the immersion area uses `WINDOW_SCREEN_*`.
+- smackmgr:
+  - `MB_OK` for the four error boxes.
+  - The archive header reads use `sizeof` of their counts and of
+    `VideoHeaderStruct`/`SoundHeaderStruct` (both have SIZE asserts).
+  - A note that `m_smkAudioStem != ""` compares pointers and holds only
+    through literal pooling.
+  - A data note on the descriptor table's repeated rows: rows 43/44 are
+    both NeutralC, and row 98 is Evil2C where H3x2_HSb would fall.
+- findpath:
+  - `getTerrainCost`'s mastery stores use `eMasteryExpert`/`eMasteryInvalid`.
+  - `getSpellLevel(8)` becomes `SPELL_DIMENSION_DOOR` (3 sites), and the
+    comment explaining the literal is dropped (it is stale).
+  - Two data comments that sat on the wrong definitions are moved back,
+    and the truncated `calcTerrainCost` note is repaired.
+  - The `testPossibleDirections` residual paragraph is condensed (that
+    function is exact now).
+  - A bug note in `markTeleport`.
+- bottomviewsubwindow: the new-turn note moves from above the base
+  `animate()` to its constructor and is corrected (a four-slot table, and
+  named captions instead of text rows 64/65). The enemy-turn note gets back
+  its lost heading (bottomviewsubwindow.cpp:599), and "general text 631"
+  is replaced.
+- drawing: a stale "Text row 297" comment is removed.
+
+Original bugs marked:
+- `findpath.cpp` `markTeleport`: a two-hex enemy's front hex is marked
+  twice, and its second hex never.
+- `smackmgr.cpp` `openSmackerVideo`: the empty-stem test compares pointers.
+
+Not applied:
+- smackmgr `nextSmackerFrame` 0x320/0x258 and `videoDrawRects`' 800/600
+  (non-exact): `window.h` is not visible in smackmgr.cpp, and the first
+  try failed to compile.
+- drawing `getPrimarySkill(0)` (ballista attack): it is four lines from
+  the other lane's `getSpellTime` edit, so it is left to avoid a rebase
+  conflict.
+- findpath `lowerDoor` 0x5f/0x5e are the moat gate hexes, but naming them
+  through the table would add a load.
+- adventuremapwindow's `@carcass` blocks are stale (their bodies now
+  exist below), but the label tooling parses them.
+- bottomviewsubwindow widget ids 0x7d1..0x7db and 0x836/0x837 have no
+  enumerators; this is a header proposal.
+
+Validation: after the last edit, an all-units game fast build gave
+4757/4830 with no MAX change. The max-drops check gave "0 projected MAX
+drop(s)" for the game, h3maped (6208) and h3ccmped (1596); the editor
+images were not rebuilt in this batch (no editor edits).
