@@ -3208,3 +3208,54 @@ hero mask's bracket-assign proxy) and the prologue page's OnOK (a
 TScenarioPrologue operator!=). Still open with the same shape: the map
 header reader's string reads. TScenarioCrossover's constructor, read and
 write have no free-site solution: they need cost changes instead.
+
+## A shared inline's cost is a constraint from every TU that uses it (2026-11-28)
+
+`game::randomizeEvents` (0x4c0cc0, 93.69%) keeps five calls we expand
+(`setWagon(resource, amount)`; the witch hut's bitset<28> constructor,
+`operator[]` x2 and `reference::operator=`). With the root's 259 traced sites
+saved (`predict-inline --tu game --json`), `--load` replays each hypothesis in
+under a second and the exact fits are narrow windows, all of them an extra
+310..350 units spent before the witch hut (its nested budget must fall from
+302 to 42..82 and the wagon's from 95 to under 87):
+
+| lever | exact window | ours |
+|---|---|---|
+| root cb | 2734..2753 | 2907 |
+| `--add 235:K` free sites after the witch hut, with root cb | K=1 2778..2794, K=2 2824..2836, K=3 2870..2876, K>=4 none | 2907 |
+| `NewfullMap::cell(x, y, z)`, six d1 sites | 55..57 | 37 |
+| `~type_creature_bank` / `type_creature_bank()` / `vector<type_creature_bank>::push_back`, five d1 sites | 62..69 / 123..130 / 62..69 | 35 / 61 / 37 |
+
+Matching the decisions is the whole gap: with a dead carrier in `cell()` the
+function reaches 99.99% to 100.00%, its stream equal to retail's but for
+trailing padding, ICF-folded labels and (with a live carrier) one SIB operand
+order. The loop-head `z` in `edx` and the swapped `x`/`y` frame slots were
+consequences.
+
+Three reusable results from trying `cell()` as the carrier:
+
+- **A release-elided VERIFY is not codeless; a dead arm is.** Every `x`/`y`
+  read in `static_cast<void>(x < m_size && y < m_size)` keeps the argument as
+  a second use, so `cell(x - 1, y, z)` materializes a `lea` instead of folding
+  the `-1` into the displacement (98.13% against 99.99% for a member-only
+  check), and member reads of `m_size` hoist loads in functions such as
+  `advManager::getCell` (100 -> 94.46%) although no decision moved. A
+  constant-condition arm, `static_cast<void>(1 ? 0 : (x < m_size && y))`,
+  costs the same tuples and leaves the bytes: 100.00% here, no hero change,
+  only decision flips elsewhere.
+- **Cost is shared; decisions are per site.** The cost-56 `cell()` flips
+  `zCell` to a call in 15 `advManager` roots (nested budgets of 72 and 86
+  against `zCell`'s 59) that are exact at 37. Built across 24 units that call
+  `cell` or `getCell`, the neutral carrier (non-const overload only; the
+  const one adds nothing) takes 25 rows from exact (14 advmgr, 3 ai_player,
+  2 puzzlewindow, one each in game's own `claimShipyard`, mapcell, overview,
+  philai, events, town) and lifts one CUR (customcampaign
+  `initializeCrossoverHero` 96.16 -> 97.31); live carriers add artifact
+  losses (22 advmgr, 3 mapcell, 5 hero). Replay `--cost` on every including unit's trace
+  (`predict-inline --tu U --json`, then `--root` per symbol) before spending a
+  shared accessor's cost on one caller; a window that no other TU tolerates
+  says cell() is not that cost in retail.
+- **Nearby functions can pull the opposite way.** `validateVictoryLossConditions`
+  (same TU, no decision change at any cost) gains 98.16 -> 99.94 whenever a
+  live check reads all three coordinates and loses (96.26) when it reads only
+  `z`, so a score move in a sibling is not evidence for the carrier.
