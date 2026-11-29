@@ -244,7 +244,7 @@ VA(0x004b6388, 0x4b)
 void TRewardWriter::visit(const TSeersHut::TRewardArtifact& reward)
 {
     writeType(eRewardArtifact);
-    if (_m_version >= 1)
+    if (_m_version >= GAME_VERSION_AB)
         *_m_pOStream << static_cast<short>(reward.getArtifact());
     else
         *_m_pOStream << static_cast<signed char>(reward.getArtifact());
@@ -475,7 +475,7 @@ VA(0x004b6ccb, 0x7b)
 void TSeersHut::write(TRawOStream* pOStream, int version) const
 {
     assert(pOStream != NULL);
-    if (version < 1) {
+    if (version < GAME_VERSION_AB) {
         const TQuestBringArtifacts* pQuest = static_cast<const TQuestBringArtifacts*>(getPQuest());
         if (pQuest != NULL)
             *pOStream << static_cast<signed char>(*pQuest->getArtifacts().begin());

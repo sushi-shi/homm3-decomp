@@ -4,6 +4,7 @@
 #include "editor/stdafx.h"
 
 #include "va.h"
+#include "gameversion.h"
 #include "editor/Army.h"
 #include "editor/RawStream.h"
 
@@ -48,7 +49,7 @@ void TCreatureStack::read(TRawIStream* pIStream, int version)
 VA(0x00402295, 0x49)
 void TCreatureStack::write(TRawOStream* pOStream, int version) const
 {
-    if (version >= 1)
+    if (version >= GAME_VERSION_AB)
         *pOStream << static_cast<short>(_m_creatureType);
     else
         *pOStream << static_cast<unsigned char>(_m_creatureType);

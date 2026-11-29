@@ -277,7 +277,7 @@ void TBlackBox::write(TRawOStream* pOStream, int version) const
     *pOStream << static_cast<signed char>(_m_pContents->getArtifacts().size());
     for (const TArtifact* pArtifact = _m_pContents->getArtifacts().begin();
          pArtifact != _m_pContents->getArtifacts().end(); ++pArtifact)
-        if (version >= 1)
+        if (version >= GAME_VERSION_AB)
             *pOStream << static_cast<short>(*pArtifact);
         else
             *pOStream << static_cast<signed char>(*pArtifact);

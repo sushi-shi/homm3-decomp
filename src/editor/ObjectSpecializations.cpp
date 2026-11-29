@@ -387,7 +387,7 @@ void TGarrison::write(TRawOStream* pOStream, int version) const
 {
     TFlaggableObject::write(pOStream, version);
     _m_army.write(pOStream, version);
-    if (version >= 1)
+    if (version >= GAME_VERSION_AB)
         *pOStream << static_cast<signed char>(_m_bRemovableUnits);
     signed char aReserved[kNumGarrisonReserved];
     fill_n(aReserved, sizeof(aReserved), 0);
@@ -919,7 +919,7 @@ bool TWitchHut::isCustomized() const
 VA(0x0048f8a1, 0x62)
 void TWitchHut::write(TRawOStream* pOStream, int version) const
 {
-    if (version >= 1) {
+    if (version >= GAME_VERSION_AB) {
         unsigned char aByte[(kNumSecSkills + 7) / 8];
         std::fill_n(aByte, sizeof(aByte), 0);
         for (unsigned int i = 0; i < kNumSecSkills; i++)

@@ -29,7 +29,7 @@ TLinkableObject::TLinkableObject(const TObjectType& objType, TRawIStream* pIStre
 VA(0x0045927e, 0x17)
 void TLinkableObject::write(TRawOStream* pOStream, int version) const
 {
-    if (version >= 1)
+    if (version >= GAME_VERSION_AB)
         *pOStream << _m_linkID;
 }
 

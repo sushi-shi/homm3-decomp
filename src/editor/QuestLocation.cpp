@@ -136,7 +136,7 @@ void TQuestWriter::visit(const TQuestBringArtifacts& quest)
     writeValue<unsigned char>(*_m_pOStream, quest.getArtifacts().size());
     for (std::multiset<TArtifact>::const_iterator pArtifact = quest.getArtifacts().begin();
          pArtifact != quest.getArtifacts().end(); ++pArtifact)
-        if (_m_version >= 1)
+        if (_m_version >= GAME_VERSION_AB)
             writeValue<short>(*_m_pOStream, *pArtifact);
         else
             writeValue<unsigned char>(*_m_pOStream, *pArtifact);
