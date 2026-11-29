@@ -28,7 +28,8 @@ VA(0x0046e3b0, 0x1320)
 DC_ADDRESS(0x066c48, 0xd64)
 MAC_ADDRESS(0x07b3b0, 0x2068)
 TCombatOptionsWindow::TCombatOptionsWindow()
-    : heroWindow(159, 84, 481, 431, 0x12)
+    : heroWindow(159, 84, 481, 431,
+                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_prefsChanged = 0;
     g_combatOptionsWindow = this;
@@ -52,108 +53,116 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     for (int musicSlot = 0; musicSlot < 10; ++musicSlot)
         m_widgets.push_back(new iconWidget(
             29 + musicSlot * 19, 303, 18, 36,
-            musicSlot + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0, 0x10));
+            musicSlot + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0,
+            iconWidget::ICON_STYLE_PLAIN));
 
     for (int effectsSlot = 0; effectsSlot < 10; ++effectsSlot)
         m_widgets.push_back(new iconWidget(
             29 + effectsSlot * 19, 369, 18, 36,
             effectsSlot + EFFECTS_VOLUME_0_ID, "syslb.def",
-            0, 0, false, 0, 0x10));
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new button(
         28, 225, 62, 32, COMBAT_SPEED_0_ID, "sysopb9.def", 0, 1, false, 0, 2));
     m_widgets.push_back(new button(
-        92, 225, 62, 32, COMBAT_SPEED_0_ID + 1, "sysob10.def",
+        92, 225, 62, 32, COMBAT_SPEED_1_ID, "sysob10.def",
         0, 1, false, 0, 2));
     m_widgets.push_back(new button(
         156, 225, 62, 32, COMBAT_SPEED_2_ID, "sysob11.def", 0, 1, false, 0, 2));
 
     m_widgets.push_back(new iconWidget(
         246, 84, 32, 24, AUTO_CREATURES_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         246, 114, 32, 24, AUTO_SPELLS_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         246, 144, 32, 24, AUTO_CATAPULT_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         246, 174, 32, 24, AUTO_BALLISTA_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         246, 204, 32, 24, AUTO_FIRST_AID_TENT_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         246, 283, 32, 24, CREATURE_INFO_VERBOSE_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         246, 313, 32, 24, CREATURE_INFO_COMPACT_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
-        24, 55, 32, 24, SHOW_GRID_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        24, 55, 32, 24, SHOW_GRID_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         24, 88, 32, 24, MOVEMENT_SHADOW_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         24, 122, 32, 24, MOUSE_SHADOW_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         24, 154, 32, 24, ANIMATE_SPELLBOOK_ID, "sysopchk.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(
         26, 19, 432, 28, g_generalText->GetText(GENERAL_TEXT_COMBAT_OPTIONS), "bigfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 204, 193, 20, g_generalText->GetText(GENERAL_TEXT_ANIMATION_SPEED), "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 283, 193, 20, g_generalText->GetText(GENERAL_TEXT_MUSIC_VOLUME), "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 349, 193, 20, g_generalText->GetText(GENERAL_TEXT_EFFECTS_VOLUME), "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         248, 56, 211, 20, g_generalText->GetText(GENERAL_TEXT_AUTO_COMBAT_OPTIONS), "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         248, 255, 211, 20, g_generalText->GetText(GENERAL_TEXT_CREATURE_INFO), "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new textWidget(
         283, 84, 182, 24, g_generalText->GetText(GENERAL_TEXT_CREATURES), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         283, 114, 182, 24, g_generalText->GetText(GENERAL_TEXT_SPELLS), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         283, 144, 182, 24, g_generalText->GetText(GENERAL_TEXT_CATAPULT), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         283, 174, 182, 24, g_generalText->GetText(GENERAL_TEXT_COMBAT_BALLISTA_OPTION), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         283, 204, 182, 24, g_generalText->GetText(GENERAL_TEXT_FIRST_AID_TENT), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         283, 283, 182, 24, g_generalText->GetText(GENERAL_TEXT_ALL_STATISTICS), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         283, 313, 182, 24, g_generalText->GetText(GENERAL_TEXT_SPELLS_ONLY), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new textWidget(
         61, 55, 168, 24, g_generalText->GetText(GENERAL_TEXT_VIEW_HEX_GRID), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         61, 88, 168, 24, g_generalText->GetText(GENERAL_TEXT_MOVEMENT_SHADOW), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         61, 122, 168, 24, g_generalText->GetText(GENERAL_TEXT_CURSOR_SHADOW), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         61, 154, 168, 24, g_generalText->GetText(GENERAL_TEXT_SPELL_BOOK_ANIMATION), "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
         if (*it)
@@ -315,7 +324,7 @@ static int combatOptionsWindowHandler(message& msg)
                 int helpID = g_combatOptionsWindow->convertID2HelpID(id);
                 if (helpID >= 0)
                     normalDialog(g_combatOptionsHelp[helpID].m_rclick,
-                        4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }
     } else if (msg.m_id != MESSAGE_KEY_DOWN && msg.m_id == MESSAGE_WIDGET) {
@@ -398,7 +407,7 @@ static int combatOptionsWindowHandler(message& msg)
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
-                            1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         break;
                     }
                     g_config.m_musicVolume = id - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
@@ -432,7 +441,7 @@ static int combatOptionsWindowHandler(message& msg)
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
-                            1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         break;
                     }
                     g_config.m_soundVolume = id - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
@@ -613,7 +622,8 @@ MAC_ADDRESS(0x07dd74, 0x4c)
 static void updateCombatOptions(int firstUpdate)
 {
     if (!firstUpdate) {
-        g_combatOptionsWindow->drawWindow(true, 0xffff0001, 0xffff);
+        g_combatOptionsWindow->drawWindow(true,
+            WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
 }
 

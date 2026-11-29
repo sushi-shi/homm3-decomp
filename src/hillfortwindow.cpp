@@ -65,7 +65,7 @@ VA(0x004e75f0, 0x7E9)
 DC_ADDRESS(0x0d641c, 0x710)
 MAC_ADDRESS(0x10843c, 0xe20)
 THillFortWindow::THillFortWindow()
-    : heroWindow(0x32, 0x32, 0x28c, 0x15c, 2)
+    : heroWindow(0x32, 0x32, 0x28c, 0x15c, WINDOW_FLAG_SAVE_BACKGROUND)
 {
     g_hillFortWindow = this;
     hero* currentHero = g_game->getCurrHero();
@@ -450,8 +450,8 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
     switch (m_slot[which].m_state) {
     case UPGRADE_STATE_NONE:
         if (showMessage)
-            normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED], 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
     case UPGRADE_STATE_AFFORDABLE:
@@ -471,8 +471,8 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
 
     case UPGRADE_STATE_TOO_EXPENSIVE:
         if (showMessage)
-            normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE], 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     }
 }
@@ -486,12 +486,12 @@ void THillFortWindow::upgradeAll()
 {
     switch (m_upgradeAllButtonState) {
     case UPGRADE_STATE_NONE:
-        normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED], 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case UPGRADE_STATE_TOO_EXPENSIVE:
-        normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL], 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case UPGRADE_STATE_AFFORDABLE:
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
@@ -514,9 +514,11 @@ void THillFortWindow::handleClick(message& msg)
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 g_game->getCurrHero()->m_name, g_game->getCurrHero()->getClassName());
         if (rightClick)
-            normalDialog(g_text, 4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text,
+                NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         else
-            normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text,
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
     case CREATURE_NUM_1_ID:

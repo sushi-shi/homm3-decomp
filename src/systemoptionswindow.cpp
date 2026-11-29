@@ -47,7 +47,9 @@ VA(0x005b1790, 0x187C)
 DC_ADDRESS(0x15f588, 0x10ac)
 MAC_ADDRESS(0x1aa2ec, 0x2534)  // sole sysopbck.pcx reference + vtable block
 TSystemOptionsWindow::TSystemOptionsWindow()
-    : CAdvPopup(159, 56, 481, 487, 0x12), m_prefsChanged(0)
+    : CAdvPopup(159, 56, 481, 487,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+      m_prefsChanged(0)
 {
     m_quickCombatSave = g_config.m_quickCombat;
     m_widgets.reserve(NWIDGETS);
@@ -74,13 +76,13 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     for (int musicSlot = 0; musicSlot < 10; musicSlot++) {
         m_widgets.push_back(new iconWidget(
             29 + musicSlot * 19, 359, 18, 36, musicSlot + MUSIC_VOLUME_0_ID, "syslb.def",
-            0, 0, false, 0, 0x10));
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     for (int effectsSlot = 0; effectsSlot < 10; effectsSlot++) {
         m_widgets.push_back(new iconWidget(
             29 + effectsSlot * 19, 425, 18, 36, effectsSlot + EFFECTS_VOLUME_0_ID,
-            "syslb.def", 0, 0, false, 0, 0x10));
+            "syslb.def", 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     m_widgets.push_back(new button(28, 77, 46, 32,
@@ -111,58 +113,71 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         VIDEO_QUALITY_LOW, "sysob13.def", 0, 1, false, 0, 2));
 
     m_widgets.push_back(new iconWidget(246, 55, 32, 24,
-        SHOW_PATH_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        SHOW_PATH_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(246, 87, 32, 24,
-        MOVE_REMINDER_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        MOVE_REMINDER_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(246, 119, 32, 24,
-        QUICK_COMBAT_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        QUICK_COMBAT_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(246, 151, 32, 24,
-        VIDEO_SUBTITLES_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        VIDEO_SUBTITLES_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(246, 183, 32, 24,
-        TOWN_OUTLINES_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        TOWN_OUTLINES_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(246, 215, 32, 24,
-        ANIMATE_SPELLBOOK_ID, "sysopchk.def", 0, 0, false, 0, 0x10));
+        ANIMATE_SPELLBOOK_ID, "sysopchk.def", 0, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(
         26, 19, 432, 28, (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 56, 193, 20, (*g_generalText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 122, 193, 20, (*g_generalText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 188, 193, 20, (*g_generalText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 254, 193, 20, (*g_generalText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 339, 193, 20, (*g_generalText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         26, 406, 193, 20, (*g_generalText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
-        font::HEADING, -1, 5, 0, 8));
+        font::HEADING, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new textWidget(
         282, 55, 182, 24, (*g_generalText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         282, 87, 182, 24, (*g_generalText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         282, 119, 182, 24, (*g_generalText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         282, 151, 182, 24, (*g_generalText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         282, 183, 182, 24, (*g_generalText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         282, 215, 182, 24, (*g_generalText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, -1, 4, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // DC121 initializes the pointer iterator from begin, checks end at
     // each iteration, then DC123..126 register the widget or call MemError.
@@ -199,7 +214,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     for (widgetId = HERO_SPEED_WALK_ID; widgetId <= HERO_SPEED_JUMP_ID; ++widgetId)
         getWidget(widgetId)->sendMessage(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(g_config.m_walkSpeed[1] + MUSIC_TYPE_MIDI_ID)->sendMessage(
+    getWidget(g_config.m_walkSpeed[1] + (HERO_SPEED_WALK_ID - 1))->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     for (widgetId = AI_SPEED_CANTER_ID; widgetId <= AI_SPEED_NONE_ID; ++widgetId)
@@ -307,7 +322,7 @@ void TSystemOptionsWindow::doModal()
             g_game->getLocalPlayer()->m_quickCombat =
                 g_config.m_quickCombat;
             CCombatTypeMsg msg(g_config.m_quickCombat);
-            transmitRemoteData(&msg, 0x7f, false, true);
+            transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         writePrefs();
     }
@@ -343,8 +358,8 @@ int TSystemOptionsWindow::windowHandler(message& msg)
             int id = msg.m_codeY;
             int helpID = convertID2HelpID(id);
             if (helpID >= 0)
-                normalDialog(g_systemOptionsHelp[helpID].m_rclick, 4, -1, -1, -1, 0, -1,
-                             0, -1, 0, -1, 0);
+                normalDialog(g_systemOptionsHelp[helpID].m_rclick,
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }
     else if (msg.m_id != MESSAGE_DISPATCH_CONSUME)
@@ -375,7 +390,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                 {
                     normalDialog(
                         (*g_generalText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
-                        2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                         exitFlag = true;
                 }
@@ -425,11 +440,12 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case HERO_SPEED_GALLOP_ID:
                     case HERO_SPEED_JUMP_ID:
                     {
-                        g_config.m_walkSpeed[1] = id - MUSIC_TYPE_MIDI_ID;
+                        g_config.m_walkSpeed[1] = id - (HERO_SPEED_WALK_ID - 1);
                         for (int i = HERO_SPEED_WALK_ID; i <= HERO_SPEED_JUMP_ID; ++i)
                             getWidget(i)->sendMessage(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
-                        getWidget(g_config.m_walkSpeed[1] + MUSIC_TYPE_MIDI_ID)
+                        getWidget(g_config.m_walkSpeed[1]
+                                  + (HERO_SPEED_WALK_ID - 1))
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
@@ -473,7 +489,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;
                         }
                         g_config.m_musicVolume = id - MUSIC_VOLUME_0_ID;
@@ -630,7 +646,7 @@ void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
         broadcastMessage(msg);
     }
     if (!firstUpdate)
-        drawWindow(true, 0xffff0001, 0xffff);
+        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 // E:\gamedcs\systemoptionswindow.cpp:194

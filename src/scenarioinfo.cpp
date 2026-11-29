@@ -117,7 +117,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // DC 258 centers against SCREEN_WIDTH/HEIGHT; retail +0x2f/+0x31
     // pushes y=7 then x=18 for the fixed 800x600 screen.
     : CAdvPopup((WINDOW_SCREEN_WIDTH - 763) / 2,
-                (WINDOW_SCREEN_HEIGHT - 585) / 2, 763, 585, 2)
+                (WINDOW_SCREEN_HEIGHT - 585) / 2, 763, 585,
+                WINDOW_FLAG_SAVE_BACKGROUND)
 {
     // Exact. The last two button appends' nested vector::size expansions
     // are late-budget decisions (trace: caller cb 4346, retail window
@@ -194,7 +195,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     m_widgets.push_back(new textWidget(
         419, 39, 324, 30, mapHeader.m_mapName.c_str(),
-        "bigfont.fnt", font::HEADING_HIGHLIGHT, 100, 0, 0, 8));
+        "bigfont.fnt", font::HEADING_HIGHLIGHT, 100,
+        font::LEFT_JUSTIFIED, 0, 8));
     m_widgets.push_back(new CScrollTextWidget(
         mapHeader.m_mapDescription.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));
