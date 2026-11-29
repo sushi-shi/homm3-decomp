@@ -217,6 +217,9 @@ enum TArtifact {
     // (spellbook first, inhibition 0x7e).
     ARTIFACT_SPELLBOOK = 0x0,
     ARTIFACT_BADGE_OF_COURAGE = 0x31,
+    // Dreamcast eArtifactRecantersCloak (83): the AI casters refuse every
+    // spell above level 2 while either hero wears it.
+    ARTIFACT_RECANTERS_CLOAK = 0x53,
     ARTIFACT_SPIRIT_OF_OPPRESSION = 0x54,
     ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR = 0x55,
     // The two obstacle-penalty bows: combatManager::ShotIsThroughWall

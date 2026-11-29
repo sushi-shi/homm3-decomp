@@ -19,15 +19,9 @@
 class hero;
 
 // get_best_spell_value refuses to appraise any spell whose
-// TSpellTraits::level is above 2 while the caster wields artifact 0x53 -
-// i.e. the artifact that shuts level 3+ magic off. DC 83 is
-// eArtifactRecantersCloak and NH3API agrees; ai_combat.cpp reaches the
-// same identification from cast_spell and keeps its own TU-local
-// constant, for the reason its comment gives - adding enumerators to
-// armygrp.h/artifact.h measurably perturbs unrelated VC6 units through
-// the shared type environment. Unifying the two spellings is a separate,
-// measured decision.
-const int g_artifactRecantersCloak = 0x53;
+// TSpellTraits::level is above 2 while the caster wields Recanter's Cloak
+// (DC eArtifactRecantersCloak, NH3API agrees). philai.cpp reads this name.
+const int g_artifactRecantersCloak = ARTIFACT_RECANTERS_CLOAK;
 
 // TSpellTraits::field_c carries an AI VALUE-CLASS field in bits 15..20:
 // get_raw_spell_value switches on `field_c & 0x1f8000` and dispatches one

@@ -42,16 +42,6 @@ static long getBreathBonus(long ourGroup, const army* ourArmy, long ourHex,
 //     slot INSIDE the `simulated` branch, at the call - a temporary,
 //     not a home.
 
-// Artifact 83, the id cast_spell (0x43c800) asks
-// hero::IsWieldingArtifact for on BOTH heroes before refusing every
-// spell above traits level 2 - Recanter's Cloak's rule and no other
-// artifact's. TU-LOCAL for the reason ai_combat.cpp's identical
-// constant is (and this is the third TU to carry it): adding an
-// enumerator to armygrp.h's artifact roster measurably perturbs
-// unrelated units through the shared type environment, and this one
-// would also collide with ai_spellvalue.h's own file-scope constant in
-// every TU that takes both.
-const int g_artifactRecantersCloak = 0x53;
 
 // The AI's luck/morale weights. Retail LOADS all four from .rdata
 // instead of folding them into immediates, which is what pins them as
@@ -2894,9 +2884,8 @@ unsigned char type_AI_spellcaster::spellsNotRequired() const
 // COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS (2) refuses every spell
 // above traits level 1 - which is Cursed Ground's published rule and the
 // same code cmbtmgr.h records as refusing creature casts. Either hero
-// wearing artifact 83 refuses every spell above level 2 - Recanter's
-// Cloak. The other two are the spell's own traits bits: bit 0 gates it
-// at all, and bit 9 (0x200, the damage spells getProtectionValue also
+// wearing Recanter's Cloak refuses every spell above level 2. The other
+// two are the spell's own traits bits: bit 0 gates it at all, and bit 9 (0x200, the damage spells getProtectionValue also
 // selects) is all a RETREATING caster considers.
 // Original ?cast_spell@type_AI_spellcaster@@QAA_N_N@Z proves bool return and
 // bool retreating.
@@ -2910,10 +2899,10 @@ bool type_AI_spellcaster::castSpell(bool retreating)
     long duration = power;
     const armyGroup* enemyGroup = g_combatManager->m_armyGroups[m_enemySide];
     unsigned char inhibited = 0;
-    if (m_ourHero->isWieldingArtifact(g_artifactRecantersCloak))
+    if (m_ourHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
         inhibited = 1;
     if (m_enemyHero) {
-        if (m_enemyHero->isWieldingArtifact(g_artifactRecantersCloak))
+        if (m_enemyHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
             inhibited = 1;
     }
     unsigned char healingOnly = spellsNotRequired();
