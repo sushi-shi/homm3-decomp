@@ -93,10 +93,12 @@ enum EOverviewIconId {
 // the retail helper at 0x51e670. Dreamcast only exposes a forward reference
 // for this class; the member names below describe retail-proven roles.
 struct overview_item_record {
-    // this category; updateFlaggableIcon (0x51e670) also uses it as the icon
-    // frame, and doRollover selects the corresponding object description.
+    // The adventure-object type of this category; updateFlaggableIcon
+    // (0x51e670) also uses it as the icon frame, and doRollover selects the
+    // corresponding object description.
     int m_itemType;
-    // category, incremented during construction and formatted as "%i".
+    // How many of the player's flagged objects fall in this category,
+    // incremented during construction and formatted as "%i".
     int m_count;
 };
 SIZE(overview_item_record, 8);
@@ -118,12 +120,14 @@ private:
     void updateRollover(char* text);
     void doRollover(int codeY);
 
-    // records consumed by updateFlaggableIcon and the scrolling controls.
+    // The flaggable-object category records, consumed by
+    // updateFlaggableIcon and the scrolling controls.
     std::vector<overview_item_record> m_flaggableItems;
     // UpdateFlaggableIcon invokes textWidget's SetText virtual on every
     // element; retail therefore proves the derived pointer type, not the
     // earlier widget* placeholder.
-    // count labels here; updateFlaggableIcon updates/hides each label.
+    // The window keeps one count label per category record here;
+    // updateFlaggableIcon updates/hides each label.
     std::vector<textWidget*> m_flaggableCountWidgets;
 };
 SIZE(TOverviewWindow, 0x80);

@@ -460,3 +460,32 @@ only by these enumerator renames; its CUR held.
   TCastleWindow lever) remains.
 - Not reached: advmgr, game, kb; the shared sources; the item 2 header
   proposals; the header pass.
+
+## Batch 6 (same round)
+
+- townmgr read to the end (21a5ea6ca): misplaced function notes moved to
+  their functions, the fort page's text-cell roles moved to `g_castleInfo`,
+  gold/divide/building/version/dialog names in exact bodies. Correction to
+  batch 5: the mage guild lays out thirty cells per run; its two handlers
+  test only the first twenty-six.
+- `HeroExtra::m_customName`/`m_name` (+0x306/+0x308) renamed
+  `m_hasCustomBiography`/`m_biography`: they hold the map's custom
+  biography (readHeroData, readMapHeroSetups), hero::initialize copies them
+  into the hero's biography pair, and the Dreamcast HeroExtra has neither
+  (DC `bCustomName`/`Name` are the real name, our `m_hasCustomName`/
+  `m_nameBuffer`). `hero::m_hasCustomName`/`m_customName` (+0x3d9/+0x3da)
+  are the same biography pair but keep their names with a header note:
+  their uses include customcampaign's `initializeCrossoverHero` (CUR
+  96.16, MAX 100), where a token change would reset MAX.
+- `ARTIFACT_RECANTERS_CLOAK = 0x53` (DC `eArtifactRecantersCloak`) in
+  artifact_type.h; ai_tactical uses it directly and ai_spellvalue.h's
+  `g_artifactRecantersCloak` (read by philai.cpp) aliases it. ai_combat.cpp
+  and spells.cpp keep their file constants (second lane).
+- overview.h: four truncated member comments completed. The
+  `*_SECOND_ROW_FIRST_ID` -> `*_COUNT_FIRST_ID` rename needs 74 overview.cpp
+  case labels (second lane; its windowHandler is non-exact) and is left to
+  that lane.
+- Not done: the EHeroFlags batch, the item 2 list (recruit, winmgr,
+  smackmgr, spelldefs, hiscore, bottomviewsubwindow, armygrp, dxplay,
+  spelleffect_type), campaignbrief.h bonus ids, game.cpp, the shared
+  sources and the header pass.
