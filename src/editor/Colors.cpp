@@ -29,7 +29,7 @@ DATA(0x00531cb8) const char kPlayerPaletteName[] = "game.pal";
 
 namespace {
 DATA(0x0059a6f4) TTerrainColors aTerrainColorsImp[kNumTerrainTypes];
-DATA(0x0059a6e0) unsigned short aPlayerColorImp[9];
+DATA(0x0059a6e0) unsigned short aPlayerColorImp[kNumPlayerColors];
 }
 
 DATA(0x0057ce94) const TTerrainColors* akTerrainColors = aTerrainColorsImp;
@@ -50,7 +50,7 @@ void initColors()
     TPalette16* pPalette = ResourceManager::GetPalette(kPlayerPaletteName);
     if (!pPalette)
         throw TRuntimeError();
-    for (unsigned int i = 0; i < 9; i++)
+    for (unsigned int i = 0; i < kNumPlayerColors; i++)
         aPlayerColorImp[i] = pPalette->Palette[i + kFirstPlayerColorIndex];
     ResourceManager::Dispose(pPalette);
 }
