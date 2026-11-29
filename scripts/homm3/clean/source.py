@@ -817,7 +817,8 @@ def stranded(source: str, cleaned: str) -> list[tuple[int, str]]:
 # Output guard
 # --------------------------------------------------------------------------
 
-def validate_out_root(requested: Path, repo: Path) -> Path:
+def validate_out_root(requested: Path, repo: Path, marker_name: str = GENERATED_MARKER,
+                      marker_content: str = GENERATED_MARKER_CONTENT) -> Path:
     """Resolve an output root and fail closed before any recursive deletion.
 
     Repository-owned output belongs below build/. An existing destination is
@@ -839,9 +840,9 @@ def validate_out_root(requested: Path, repo: Path) -> Path:
             raise CleanError(f"output root exists and is not a directory: {out_root}")
         if (out_root / ".git").exists():
             raise CleanError(f"refusing to replace a Git worktree: {out_root}")
-        marker = out_root / GENERATED_MARKER
+        marker = out_root / marker_name
         if not (marker.is_file() and not marker.is_symlink()
-                and marker.read_text() == GENERATED_MARKER_CONTENT):
+                and marker.read_text() == marker_content):
             raise CleanError(f"refusing to replace unmarked output directory: {out_root}")
     return out_root
 
