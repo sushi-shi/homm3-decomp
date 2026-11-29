@@ -17,7 +17,8 @@ VA(0x004916f0, 0x164)
 DC_ADDRESS(0x0827f8, 0x140)
 MAC_ADDRESS(0x0a2b94, 0x160)
 TDimensionDoorWindow::TDimensionDoorWindow()
-    : CAdvPopup(0, 0, 800, 600, 1)
+    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+                WINDOW_FLAG_FIXED_LAYER)
 {
     m_widgets.reserve(2);
 
@@ -52,7 +53,6 @@ TDimensionDoorWindow::~TDimensionDoorWindow()
 // its hover test is `cell->type == BOAT && cell->is_trigger` instead of the
 // dimension-door passability mask, and it arms cursor 42 instead of 41.
 
-// FOUR SPELLINGS ARE LOAD-BEARING HERE:
 
 // E:\gamedcs\dimensiondoorwindow.cpp:100
 VA(0x00491900, 0x1B9)
@@ -152,7 +152,7 @@ MAC_ADDRESS(0x0a300c, 0x2c)  // vtable slot 14 + source order
 int TDimensionDoorWindow::exitDialog(message& msg)
 {
     msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = msg.m_codeY = 10;
+    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
     g_windowManager->m_dialogReturn = 0;
     return MESSAGE_DISPATCH_FORWARD;
 }
@@ -161,7 +161,8 @@ VA(0x00491af0, 0x164)
 DC_ADDRESS(0x082b9c, 0x114)
 MAC_ADDRESS(0x0a3038, 0x160)
 TSkuttleBoatWindow::TSkuttleBoatWindow()
-    : CAdvPopup(0, 0, 800, 600, 1)
+    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+                WINDOW_FLAG_FIXED_LAYER)
 {
     m_widgets.reserve(2);
 
@@ -280,7 +281,7 @@ MAC_ADDRESS(0x0a348c, 0x2c)  // vtable slot 14 + source order
 int TSkuttleBoatWindow::exitDialog(message& msg)
 {
     msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = msg.m_codeY = 10;
+    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
     g_windowManager->m_dialogReturn = 0;
     return MESSAGE_DISPATCH_FORWARD;
 }

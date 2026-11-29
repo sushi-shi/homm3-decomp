@@ -110,7 +110,7 @@ int army::flyTo(int destIndex, bool restoreFacing)
         addAura();
         if (m_facing != oldFacing && restoreFacing)
             this->turn(true);
-        playAnimation(2, 1, 0);
+        playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
         g_combatManager->testRaiseDoor();
     }
@@ -118,9 +118,9 @@ int army::flyTo(int destIndex, bool restoreFacing)
 }
 
 // The animation is a two-level loop: `steps` straight-line hops of
-// iFlightPixelSpan pixels each, and inside every hop one pass over the walk
+// m_flightPixelSpan pixels each, and inside every hop one pass over the walk
 // sequence's frames. The pixel geometry is the combat grid's own -
-// cells[hex].field_00/field_02 are the hex's screen x/y, and the flight
+// cells[hex].m_refX/m_refY are the hex's screen x/y, and the flight
 // distance is the plain euclidean one through `sqrt`.
 
 // THE PACING PAIR is GameTime::DelayTil followed by the struct.h inline
@@ -145,7 +145,7 @@ int army::fly(int destIndex)
         turn = 0;
 
     if (g_combatManager->shouldLowerDoor(this, destIndex)) {
-        m_currFrameType = 2;
+        m_currFrameType = cs_wait;
         m_currFrameIndex = 0;
         g_combatManager->drawFrame(true, false, false, 0, true, false);
         g_combatManager->lowerDoor();
@@ -179,11 +179,11 @@ int army::fly(int destIndex)
     if (!g_combatManager->isQuickCombat()) {
         m_isMoving = 1;
         playSample(PRE_WALK_SAMPLE);
-        playAnimation(20, -1, 0);
+        playAnimation(cs_prewalk, -1, 0);
         playSample(WALK_SAMPLE);
         g_combatManager->removeArmyFromGrid(*this);
 
-        m_currFrameType = 0;
+        m_currFrameType = cs_walk;
         int numFlapFrames = m_stdIcon->GetNumFrames(cs_walk);
         float x = static_cast<float>(startX);
         float y = static_cast<float>(startY);
@@ -231,8 +231,8 @@ int army::fly(int destIndex)
     if (!g_combatManager->isQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
         g_soundManager->stopSample(m_armySample[WALK_SAMPLE]->memSample.memHSample);
-        playAnimation(21, -1, 0);
-        playAnimation(2, 1, 0);
+        playAnimation(cs_postwalk, -1, 0);
+        playAnimation(cs_wait, 1, 0);
         m_isMoving = 0;
     }
 
@@ -253,7 +253,7 @@ int army::teleportTo(int destIndex, bool restoreFacing)
         addAura();
         if (m_facing != oldFacing && restoreFacing)
             this->turn(true);
-        playAnimation(2, 1, 0);
+        playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
         g_combatManager->testRaiseDoor();
     }
@@ -285,7 +285,7 @@ int army::teleport(int destIndex)
 
     if (!g_combatManager->isQuickCombat()) {
         playSample(PRE_WALK_SAMPLE);
-        playAnimation(20, -1, 0);
+        playAnimation(cs_prewalk, -1, 0);
     }
 
     g_combatManager->removeArmyFromGrid(*this);
@@ -294,11 +294,11 @@ int army::teleport(int destIndex)
 
     if (!g_combatManager->isQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
-        playAnimation(21, -1, 0);
+        playAnimation(cs_postwalk, -1, 0);
     }
 
     if (!g_combatManager->isQuickCombat())
-        playAnimation(2, 1, 0);
+        playAnimation(cs_wait, 1, 0);
 
     cancelSpellType(0);
     return 1;

@@ -28,7 +28,8 @@ VA(0x005c1ab0, 0x882)
 DC_ADDRESS(0x1690b0, 0x774)
 MAC_ADDRESS(0x1b7448, 0xfc4)
 TTownGateWindow::TTownGateWindow(bool adventureSpell)
-  : CAdvPopup(247, 65, 306, 469, 18),
+  : CAdvPopup(247, 65, 306, 469,
+              WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
     m_topTown(0), m_selectedTown(-1), m_adventureSpell(adventureSpell)
 {
     g_townGateWindow = this;
@@ -45,37 +46,37 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
         0, 0, m_width, m_height, BACKGROUND_ID, "TPGate.pcx", 0x800));
     m_widgets.push_back(new textWidget(
         0, 15, m_width, 30, title, "bigfont.fnt", font::HEADING,
-        TITLE_TEXT_ID, 1, 0, 8));
+        TITLE_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 125, 262, 20, selectTown, "smalfont.fnt", font::PRIMARY,
-        SELECT_TEXT_ID, 1, 0, 8));
+        SELECT_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 155, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_0_ID, 1, 0, 8));
+        TOWN_0_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 180, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_1_ID, 1, 0, 8));
+        TOWN_1_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 205, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_2_ID, 1, 0, 8));
+        TOWN_2_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 230, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_3_ID, 1, 0, 8));
+        TOWN_3_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 255, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_4_ID, 1, 0, 8));
+        TOWN_4_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 280, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_5_ID, 1, 0, 8));
+        TOWN_5_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 305, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_6_ID, 1, 0, 8));
+        TOWN_6_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 330, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_7_ID, 1, 0, 8));
+        TOWN_7_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         14, 355, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
-        TOWN_8_ID, 1, 0, 8));
+        TOWN_8_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new bitmapBorder(
         14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", 0x800));
 
@@ -93,9 +94,10 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
         277, 120, 16, 258, SLIDER_ID, 10, townGateSliderCallback,
         slider::BROWN, NUM_TOWN_ENTRIES, false));
     m_widgets.push_back(new button(
-        15, 402, 64, 30, 0x7802, "iOkay.def", 0, 1, false, 28, 2));
+        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, 28, 2));
     m_widgets.push_back(new button(
-        228, 402, 64, 30, 0x7801, "iCancel.def", 0, 1, false, 1, 2));
+        228, 402, 64, 30,
+        DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, 1, 2));
 
     for (std::vector<widget*>::iterator it = m_widgets.begin();
          it != m_widgets.end(); ++it) {
@@ -205,7 +207,7 @@ void TTownGateWindow::updateTownLocators()
     for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
         updateTownLocator(i);
 
-    drawWindow(true, 0xffff0001, 0xffff);
+    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 VA(0x005c2770, 0xC8)
@@ -280,5 +282,6 @@ static void townGateSliderCallback(int state, heroWindow* parentWindow)
 {
     g_townGateWindow->m_topTown = state;
     g_townGateWindow->updateTownLocators();
-    g_townGateWindow->drawWindow(true, 0xffff0001, 0xffff);
+    g_townGateWindow->drawWindow(true,
+        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }

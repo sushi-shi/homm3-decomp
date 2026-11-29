@@ -91,7 +91,8 @@ type_text_scroller::type_text_scroller(const char* text, int x, int y,
     for (int line = 0; line < visibleLines; line++) {
         lineWidget = new textWidget(
             this->m_x, lineY, m_width, textFont->fs.height,
-            m_textLines[line].c_str(), m_fontFilename, color, -1, 0, 0, 8);
+            m_textLines[line].c_str(), m_fontFilename, color, -1,
+            font::LEFT_JUSTIFIED, 0, 8);
         lineY += textFont->fs.height;
         m_lineImages.push_back(lineWidget);
     }

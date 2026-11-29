@@ -179,7 +179,7 @@ void executive::callManager(baseManager* newManager)
 
     try {
         if (saved == g_advManager) {
-            g_advManager->m_status = 2;
+            g_advManager->m_status = baseManager::STATUS_SUSPENDED;
             g_advManager->m_advWindow->sleepAllWidgets(1);
             g_advManager->m_heroLogoShowing = 0;
         } else {
@@ -197,7 +197,7 @@ void executive::callManager(baseManager* newManager)
             removeManager(newManager);
         } catch (...) {
             if (saved == g_advManager) {
-                g_advManager->m_status = 1;
+                g_advManager->m_status = baseManager::STATUS_ACTIVE;
                 g_advManager->m_advWindow->sleepAllWidgets(0);
             } else {
                 if (addManager(saved, -1))
@@ -206,7 +206,7 @@ void executive::callManager(baseManager* newManager)
             throw;
         }
         if (saved == g_advManager) {
-            g_advManager->m_status = 1;
+            g_advManager->m_status = baseManager::STATUS_ACTIVE;
             g_advManager->m_advWindow->sleepAllWidgets(0);
             g_advManager->redrawAdvScreen(1, 0);
             kbChangeMenu(g_dfltMenu);
@@ -246,7 +246,7 @@ void executive::mainLoop()
         if (!m_currentManager)
             return;
         while (m_currentManager && dispatch && !done) {
-            if (m_currentManager->m_status == 1
+            if (m_currentManager->m_status == baseManager::STATUS_ACTIVE
                     && (msg.m_id != MESSAGE_MOUSE_MOVE
                         || m_currentManager != g_windowManager)) {
                 switch (m_currentManager->main(msg)) {

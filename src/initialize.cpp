@@ -237,8 +237,7 @@ MAC_ADDRESS(0x10d828, 0xc4)
 // DC 579 tests the list entry; 581 advances the list before the two mask
 // updates attributed to 582/583. Mac 10d87c/10d880 likewise loads and
 // advances before both updates. Keep the consumed entry local to the loop
-// body. This source-order recovery is Windows-flat in initializeGameData
-// (90.1389%); its remaining indexed-address materialization is separate.
+// body.
 static void createRequirementMasks(const int* townBuildings, __int64* requirements, __int64& legalBuildings)
 {
     legalBuildings = 0;
