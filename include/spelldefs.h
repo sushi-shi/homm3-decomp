@@ -29,6 +29,13 @@ enum ESpellTargetFlags {
     SPELL_TARGET_MARK_AREA = 0x280
 };
 
+// TSpellTraits::m_flags bit the map loader turns into a disabled spell on
+// every map (game::loadMap's default m_spellDisabledInfo) and the random-map
+// generator and editors never offer. Name follows rmg.cpp's earlier local.
+enum ESpellTraitFlags {
+    SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000
+};
+
 unsigned char spellTargetsASingleArmy(int spell, int sslevel);
 unsigned char InitializeSpellTraitsTable();
 

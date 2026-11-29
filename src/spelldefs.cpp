@@ -215,13 +215,13 @@ static void initializeSpellTraits(
     traits.m_level = atoi(resource[2]);
     traits.m_schoolBits = 0;
     if (resource[3][0] && resource[3][0] != ' ')
-        traits.m_schoolBits |= 8;
+        traits.m_schoolBits |= eSchoolEarth;
     if (resource[4][0] && resource[4][0] != ' ')
-        traits.m_schoolBits |= 4;
+        traits.m_schoolBits |= eSchoolWater;
     if (resource[5][0] && resource[5][0] != ' ')
-        traits.m_schoolBits |= 2;
+        traits.m_schoolBits |= eSchoolFire;
     if (resource[6][0] && resource[6][0] != ' ')
-        traits.m_schoolBits |= 1;
+        traits.m_schoolBits |= eSchoolAir;
 
     int column = 7;
     int i;

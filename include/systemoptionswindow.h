@@ -85,7 +85,7 @@ public:
         AI_SPEED_JUMP_ID = 230,
         AI_SPEED_NONE_ID = 231,
         AI_SPEED_BLACKOUT_VALUE =
-            AI_SPEED_NONE_ID - HERO_SPEED_GALLOP_ID,
+            AI_SPEED_NONE_ID - (AI_SPEED_CANTER_ID - 2),
         WINDOW_SCROLL_SLOW = 232,
         WINDOW_SCROLL_MEDIUM = 233,
         WINDOW_SCROLL_FAST = 234,
@@ -100,6 +100,14 @@ public:
     };
 
     enum { NWIDGETS = 44 };
+
+    // The configuration's walk-speed ordinals are offsets from these bases:
+    // walk 1 .. jump 4 for heroes and canter 2 .. none 5 for the computer.
+    // Names invented; the handler and constructor are the only consumers.
+    enum EWalkSpeedBases {
+        HERO_SPEED_BASE_ID = HERO_SPEED_WALK_ID - 1,
+        AI_SPEED_BASE_ID = AI_SPEED_CANTER_ID - 2
+    };
 
 private:
     int convertID2HelpID(int id) const;

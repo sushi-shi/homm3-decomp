@@ -17,6 +17,13 @@
 // four, which is exactly the 4-byte error this pair caught.
 class TQuestLogWindow : public CAdvPopup {
 public:
+    // Complete shows sixteen quest rows (text widget ids 1..16; Dreamcast's
+    // loop had twelve) with the scroll slider as widget 17. Names invented.
+    enum {
+        QUEST_LOG_VISIBLE_ROWS = 16,
+        QUEST_LOG_SLIDER_ID = 17
+    };
+
     TQuestLogWindow();
     std::vector<int> m_seerHutLogList;
     // Scroll offset of the topmost listed quest: zeroed by the constructor,

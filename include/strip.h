@@ -25,6 +25,20 @@ enum EStripIconSet {
 //             icons 101+i, numbers 108+i, selectors 115+i
 //   pos != 0: portrait 124, owner selector 125,
 //             icons 126+i, numbers 133+i, selectors 140+i
+// Names invented from that layout; i is the army slot 0..6.
+enum EStripWidgetIds {
+    STRIP_TOP_OWNER_FRAME_ID = 100,
+    STRIP_TOP_ICON_ID = 101,
+    STRIP_TOP_NUMBER_ID = 108,
+    STRIP_TOP_SELECTOR_ID = 115,
+    STRIP_TOP_PORTRAIT_ID = 122,
+    STRIP_TOP_OWNER_SELECTOR_ID = 123,
+    STRIP_BOTTOM_PORTRAIT_ID = 124,
+    STRIP_BOTTOM_OWNER_SELECTOR_ID = 125,
+    STRIP_BOTTOM_ICON_ID = 126,
+    STRIP_BOTTOM_NUMBER_ID = 133,
+    STRIP_BOTTOM_SELECTOR_ID = 140
+};
 
 // PROVEN layout (retail ctor 0x5a9d20 stores every live member;
 // sizeof from the `new strip` sites in townmgr's span - push 0x78

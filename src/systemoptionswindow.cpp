@@ -214,14 +214,14 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     for (widgetId = HERO_SPEED_WALK_ID; widgetId <= HERO_SPEED_JUMP_ID; ++widgetId)
         getWidget(widgetId)->sendMessage(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(g_config.m_walkSpeed[1] + (HERO_SPEED_WALK_ID - 1))->sendMessage(
+    getWidget(g_config.m_walkSpeed[1] + HERO_SPEED_BASE_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     for (widgetId = AI_SPEED_CANTER_ID; widgetId <= AI_SPEED_NONE_ID; ++widgetId)
         getWidget(widgetId)->sendMessage(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     getWidget(g_config.m_walkSpeed[0]
-            + HERO_SPEED_GALLOP_ID)->sendMessage(
+            + AI_SPEED_BASE_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     getWidget(SHOW_PATH_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
@@ -440,12 +440,12 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case HERO_SPEED_GALLOP_ID:
                     case HERO_SPEED_JUMP_ID:
                     {
-                        g_config.m_walkSpeed[1] = id - (HERO_SPEED_WALK_ID - 1);
+                        g_config.m_walkSpeed[1] = id - HERO_SPEED_BASE_ID;
                         for (int i = HERO_SPEED_WALK_ID; i <= HERO_SPEED_JUMP_ID; ++i)
                             getWidget(i)->sendMessage(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
                         getWidget(g_config.m_walkSpeed[1]
-                                  + (HERO_SPEED_WALK_ID - 1))
+                                  + HERO_SPEED_BASE_ID)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
@@ -458,7 +458,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case AI_SPEED_JUMP_ID:
                     case AI_SPEED_NONE_ID:
                     {
-                        g_config.m_walkSpeed[0] = id - HERO_SPEED_GALLOP_ID;
+                        g_config.m_walkSpeed[0] = id - AI_SPEED_BASE_ID;
                         g_config.m_blackoutComputer =
                             g_config.m_walkSpeed[0] ==
                             AI_SPEED_BLACKOUT_VALUE;
@@ -466,7 +466,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             getWidget(i)->sendMessage(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
                         getWidget(g_config.m_walkSpeed[0] +
-                                  HERO_SPEED_GALLOP_ID)
+                                  AI_SPEED_BASE_ID)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;

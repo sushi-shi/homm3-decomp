@@ -85,8 +85,8 @@ TQuestLogWindow::TQuestLogWindow()
         font::CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new slider(
-        335, 112, 16, 343, 17, 10, questSliderCallback,
-        slider::BROWN, 16, false));
+        335, 112, 16, 343, QUEST_LOG_SLIDER_ID, 10, questSliderCallback,
+        slider::BROWN, QUEST_LOG_VISIBLE_ROWS, false));
     m_widgets.push_back(new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",
         0, 1, true, 28, 2));
@@ -161,7 +161,7 @@ DC_ADDRESS(0x116c78, 0x2a)
 MAC_ADDRESS(0x14a1f4, 0x4c)
 void TQuestLogWindow::updateQuestLocators()
 {
-    for (int i = 0; i < 16; ++i)
+    for (int i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
         updateQuestLocator(i);
 }
 
@@ -207,8 +207,9 @@ void doQuestLog(int player)
 
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
-    msg.m_codeY = 17;
-    msg.m_extra = g_questLogWindow->m_seerHutLogList.size() - 15;
+    msg.m_codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
+    msg.m_extra = g_questLogWindow->m_seerHutLogList.size()
+        - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
     g_questLogWindow->broadcastMessage(msg);
 
     g_questLogWindow->updateQuestLocators();
