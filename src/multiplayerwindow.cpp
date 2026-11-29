@@ -103,8 +103,7 @@ inline bool CHeroSessions::getSessionInfo(unsigned long index, char* sessName,
 // scalar-deleting-dtor->~dtor call edges. Retail lays these out in an order
 // that does NOT follow the Dreamcast emission order (the reference block above
 // keeps DC order), so they claim their retail RVAs in a dedicated ascending
-// block. Bodies left @stub - the classes are not yet modelled in the header.
-// The constructor uses g_multiSelectionHelp from row one (0x6a6578),
+// block. The constructor uses g_multiSelectionHelp from row one (0x6a6578),
 // and rows 22/24 for the slider and cancel button. initializeHelpText
 // fills the canonical 25-row table at 0x6a6570.
 
@@ -118,7 +117,7 @@ DATA(0x0069927c) int g_mpExtendedType;
 // Original DC name: gbWaitForRemoteReceive; DoNewGame / DoLoadGame.
 DATA(0x00699288) int g_waitForRemoteReceive;
 
-const long g_dplayErrorUserCancel = 0x88770118;
+const long g_dplayErrorUserCancel = DPERR_USERCANCEL;
 
 // The sole retail read at 0x50fade promotes the DirectPlay session from the
 // mandatory migrate-host flag to migrate-host|keep-alive. Dreamcast original:
@@ -392,8 +391,8 @@ void CHotSeatEdit::onKillFocus()
     static_cast<CHotSeatDlg*>(m_parentWindow)->onKillFocus(m_id);
 }
 
-// share CMPEdit's ring layout and inherited navigation slots. Preserve the
-// qualified base call instead of casting between unrelated class copies.
+// CHotSeatEdit and CMPInputEdit share CMPEdit's ring layout and inherited
+// navigation slots. Preserve the qualified base call instead of casting between unrelated class copies.
 VA(0x0050df60, 0xEE)
 DC_ADDRESS(0x0ffb0c, 0x32)
 MAC_ADDRESS(0x219d28, 0x12c)
@@ -417,13 +416,13 @@ VA(0x0050e050, 0xCFC)
 DC_ADDRESS(0x0ffb70, 0x898)
 MAC_ADDRESS(0x219ee8, 0xc3c)  // anchor-vtable 0x6400a0 + CHeroWindowEx base + DeleteFileA + 800x600 dims
 TMultiPlayerWindow::TMultiPlayerWindow()
-    : CHeroWindowEx(0, 0, 800, 600, 0)
+    : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     m_x = 173;
     m_y = 55;
     m_width = 454;
     m_height = 490;
-    m_type = 16;
+    m_type = WINDOW_FLAG_SHADOWED;
     g_multiPlayerWindow = this;
     m_hostJoinScreen = 0;
 
@@ -664,17 +663,21 @@ void TMultiPlayerWindow::update()
                                 g_multiPlayerWindow->m_gameState->GetHeight(),
                                 g_windowManager->m_screenBitmap, wx + 0x12,
                                 rowY, false, true);
-                int fontColor = isSelected ? 5 : 1;
+                int fontColor = isSelected ? font::WHITE_HIGHLIGHT
+                                           : font::PRIMARY;
                 g_smallFont->DrawBoundedString(
                     nameBuf, g_windowManager->m_screenBitmap, wx + 0x2b, rowY,
-                    0x80, 0x16, font::TColor(fontColor), 5, -1);
+                    0x80, 0x16, font::TColor(fontColor),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 g_smallFont->DrawBoundedString(
                     userBuf, g_windowManager->m_screenBitmap, wx + 0xad, rowY,
-                    0x80, 0x16, font::TColor(fontColor), 5, -1);
+                    0x80, 0x16, font::TColor(fontColor),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 sprintf(countBuf, "%d", numPlayers);
                 g_smallFont->DrawBoundedString(
                     countBuf, g_windowManager->m_screenBitmap, wx + 0x130,
-                    rowY, 0x1e, 0x16, font::TColor(fontColor), 5, -1);
+                    rowY, 0x1e, 0x16, font::TColor(fontColor),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
 
             if (shown > 0 && haveName && anySelected)
@@ -720,7 +723,10 @@ DC_ADDRESS(0x100c44, 0x5a)
 void TMultiPlayerWindow::RefreshSessions()
 {
     m_sessions->destroy();
-    g_dPlay->EnumSessions(m_sessions, m_sessionRefreshTimeout, 0x52);
+    g_dPlay->EnumSessions(
+        m_sessions, m_sessionRefreshTimeout,
+        DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
+            | DPENUMSESSIONS_PASSWORDREQUIRED);
     m_sessTimer = GameTime::get();
     m_gameSlider->updateResolution(
         m_sessions->getCount() - 12);
@@ -992,11 +998,11 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
             DATA_COMPGEN(0x006816e4, multiplayerSessionNameFormat, "%s%c%s"),
             sessName, 0xfa, g_config.m_networkDefaultName);
 
-    unsigned long flags = 4;
+    unsigned long flags = DPSESSION_MIGRATEHOST;
     if (g_sessionKeepAlive)
-        flags |= 0x40;
+        flags |= DPSESSION_KEEPALIVE;
     if (g_mpNetProtocol != MP_TCP)
-        flags |= 0x2000;
+        flags |= DPSESSION_DIRECTPLAYPROTOCOL;
 
     if (!g_dPlay->HostSession(fullName, flags, 8,
                              const_cast<char*>(password)))
@@ -1248,11 +1254,14 @@ bool TMultiPlayerWindow::onModemJoin()
     ShowCursor(1);
     m_sessions->destroy();
     for (int retry = 0; retry < 3; ++retry) {
-        g_dPlay->EnumSessions(m_sessions, 0, 0x42);
+        g_dPlay->EnumSessions(
+            m_sessions, 0,
+            DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (g_dPlay->getLastError() == g_dplayErrorUserCancel)
             break;
         if (!retry)
-            g_windowManager->updateScreen(0, 0, 800, 600);
+            g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                          WINDOW_SCREEN_HEIGHT);
         if (m_sessions->getCount() > 0)
             break;
     }
@@ -1294,13 +1303,15 @@ bool TMultiPlayerWindow::onDirectJoin()
     ShowCursor(1);
     for (int retry = 0; retry < 2; ++retry) {
         unsigned char enumFailed = !g_dPlay->EnumSessions(
-            m_sessions, m_sessionRefreshTimeout, 0x42);
+            m_sessions, m_sessionRefreshTimeout,
+            DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (g_dPlay->getLastError() == g_dplayErrorUserCancel)
             break;
         if (enumFailed)
             break;
         if (!retry)
-            g_windowManager->updateScreen(0, 0, 800, 600);
+            g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                          WINDOW_SCREEN_HEIGHT);
         if (m_sessions->getCount() > 0)
             break;
         if (!retry)
@@ -1378,7 +1389,7 @@ bool TMultiPlayerWindow::onJoin()
         return true;
 
     const char* errorText = g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR);
-    if (g_dPlay->getLastError() == static_cast<long>(0x88770154))
+    if (g_dPlay->getLastError() == DPERR_INVALIDPASSWORD)
         errorText = g_generalText->GetText(GENERAL_TEXT_INVALID_PASSWORD);
     normalDialog(errorText, NORMAL_DIALOG_DEFAULT, -1, -1,
                  -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1413,6 +1424,8 @@ unsigned char getIPAddress(char* ipAddress)
     if (gethostname(hostName, 255) == SOCKET_ERROR)
         return 0;
 
+    // Original bug: the failure returns above leave the socket open and
+    // WinSock started, and gethostbyname's result is used unchecked.
     hostent* host = gethostbyname(hostName);
     in_addr internetAddress;
     memcpy(&internetAddress, host->h_addr_list[0], sizeof(internetAddress));
@@ -1456,7 +1469,10 @@ bool TMultiPlayerWindow::onTCP()
     }
 
     m_sessions->destroy();
-    g_dPlay->EnumSessions(m_sessions, m_sessionRefreshTimeout, 0x52);
+    g_dPlay->EnumSessions(
+        m_sessions, m_sessionRefreshTimeout,
+        DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
+            | DPENUMSESSIONS_PASSWORDREQUIRED);
     m_sessTimer = GameTime::get();
     m_gameSlider->updateResolution(
         m_sessions->getCount() - 12);
@@ -1503,7 +1519,9 @@ bool TMultiPlayerWindow::OnSearch()
 
     CHourGlass hourGlass(true);
     m_sessions->destroy();
-    g_dPlay->EnumSessions(m_sessions, 5000, 0x42);
+    g_dPlay->EnumSessions(
+        m_sessions, 5000,
+        DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
 
     if (!m_sessions->getCount()) {
         normalDialog(
