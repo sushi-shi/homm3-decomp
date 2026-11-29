@@ -42,7 +42,8 @@ private:
     TGameMap& _m_map;
     THeroID _m_heroID;
     THeroPrototype _m_prototype;
-    int _m_numOKDisablers;
+    // THeroPropsSheet's counter (Loki spells it _m_disableOKCtr).
+    int _m_disableOKCtr;
     std::auto_ptr<THeroPrototypePropsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<THeroPrototypePropsBiographyPage> _m_pBiographyPage;
     std::auto_ptr<THeroPrototypePropsPriSkillsPage> _m_pPriSkillsPage;

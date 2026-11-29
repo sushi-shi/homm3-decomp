@@ -48,7 +48,8 @@ protected:
 private:
     TGameMap* _m_pMap;
     std::auto_ptr<TGameMap> _m_pNewMap;
-    int _m_numOKDisablers;
+    // THeroPropsSheet's counter (Loki spells it _m_disableOKCtr).
+    int _m_disableOKCtr;
     std::auto_ptr<TMapSpecsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<TMapSpecsPlayerSpecsPage> _m_pPlayerSpecsPage;
     std::auto_ptr<TMapSpecsTeamsPage> _m_pTeamsPage;

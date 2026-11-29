@@ -72,7 +72,8 @@ private:
     std::auto_ptr<THeroPropsArtifactsPage> _m_pArtifactsPage;
     std::auto_ptr<THeroPropsSpellsPage> _m_pSpellsPage;
     bool _m_bPagesAdded;
-    int _m_numOKDisablers;
+    // Loki spelling: onEnableOK asserts "_m_disableOKCtr > 0".
+    int _m_disableOKCtr;
 };
 
 class TRandomHeroPropsSheet : public THeroPropsSheet {

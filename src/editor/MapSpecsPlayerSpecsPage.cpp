@@ -143,8 +143,8 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
         }
     }
 
-    const TMapObjectRef& mainTownRef = _m_players[_m_curPlayer].getMainTownRef();
-    if (_m_players[_m_curPlayer].getBHasMainTown()) {
+    const TMapObjectRef& mainTownRef = _m_intPlayers[_m_curPlayer].getMainTownRef();
+    if (_m_intPlayers[_m_curPlayer].getBHasMainTown()) {
         _m_hasMainTownCheck.EnableWindow(TRUE);
         _m_hasMainTownCheck.SetCheck(BST_CHECKED);
         _m_mainTownCombo.EnableWindow(TRUE);
@@ -156,7 +156,7 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
             &_m_newMap.getLayer(mainTownRef.getBSecondLayer()).getObject(mainTownRef.getObjectID()));
         if (_m_abCanGenerateHero[_m_curPlayer] && pMainTown->getPVisitingHero() == NULL) {
             _m_generateHeroCheck.EnableWindow(TRUE);
-            _m_generateHeroCheck.SetCheck(_m_players[_m_curPlayer].getBGenerateHero());
+            _m_generateHeroCheck.SetCheck(_m_intPlayers[_m_curPlayer].getBGenerateHero());
             if (version < GAME_VERSION_AB)
                 _m_generateHeroCheck.EnableWindow(FALSE);
         } else {
@@ -172,19 +172,19 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
         _m_generateHeroCheck.SetCheck(BST_UNCHECKED);
     }
 
-    _m_humanPlayableCheck.SetCheck(_m_players[_m_curPlayer].getBHumanPlayable());
+    _m_humanPlayableCheck.SetCheck(_m_intPlayers[_m_curPlayer].getBHumanPlayable());
     _m_computerPlayableCheck.SetCheck(BST_INDETERMINATE);
     _m_behaviorStatic.EnableWindow(TRUE);
     _m_behaviorCombo.EnableWindow(TRUE);
     int index;
-    for (index = 0; _m_behaviorCombo.GetItemData(index) != _m_players[_m_curPlayer].getBehaviorType(); index++)
+    for (index = 0; _m_behaviorCombo.GetItemData(index) != _m_intPlayers[_m_curPlayer].getBehaviorType(); index++)
         ;
     _m_behaviorCombo.SetCurSel(index);
 
-    _m_customTownTypes = _m_players[_m_curPlayer].getTownTypes();
+    _m_customTownTypes = _m_intPlayers[_m_curPlayer].getTownTypes();
     _m_defaultTownTypes = _m_newMap.getDefaultTownTypes(_m_curPlayer);
-    _m_customizeCheck.SetCheck(_m_players[_m_curPlayer].getBCustomTownTypes());
-    _enableCustomTownTypes(_m_players[_m_curPlayer].getBCustomTownTypes());
+    _m_customizeCheck.SetCheck(_m_intPlayers[_m_curPlayer].getBCustomTownTypes());
+    _enableCustomTownTypes(_m_intPlayers[_m_curPlayer].getBCustomTownTypes());
     if (version < GAME_VERSION_SOD)
         _m_customizeCheck.EnableWindow(FALSE);
 }
@@ -194,7 +194,7 @@ void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
 {
     assert(_m_curPlayer != ePlayerNone);
     assert(_m_intPlayers[_m_curPlayer].getBPresent());
-    TPlayerInfo& playerInfo = _m_players[_m_curPlayer];
+    TPlayerInfo& playerInfo = _m_intPlayers[_m_curPlayer];
     playerInfo.setBHumanPlayable(_m_humanPlayableCheck.GetCheck() != 0);
     if (playerInfo.getBComputerPlayable())
         playerInfo.setBehaviorType(TPlayerInfo::TBehaviorType(_m_behaviorCombo.GetItemData(_m_behaviorCombo.GetCurSel())));
@@ -320,18 +320,18 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
         GetDlgItem(IDC_CONFLUX_CHECK)->ShowWindow(SW_HIDE);
 
     _m_bModified = false;
-    _m_players = _m_newMap.getPlayers();
+    _m_intPlayers = _m_newMap.getPlayers();
     unsigned int player = 0;
-    while (player < kNumPlayers && !_m_players[player].getBPresent())
+    while (player < kNumPlayers && !_m_intPlayers[player].getBPresent())
         player++;
     if (player < kNumPlayers) {
         _m_curPlayer = TPlayer(player);
         _m_numHumanPlayable = 0;
         _m_abCanGenerateHero = _m_newMap.getAvailableHeroOwnersMask();
         for (player = 0; player < kNumPlayers; player++) {
-            if (_m_players[player].getBHumanPlayable())
+            if (_m_intPlayers[player].getBHumanPlayable())
                 _m_numHumanPlayable++;
-            if (_m_players[player].getBGenerateHero())
+            if (_m_intPlayers[player].getBGenerateHero())
                 _m_abCanGenerateHero.set(player, true);
         }
     } else
@@ -341,7 +341,7 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
 
     if (_m_curPlayer != ePlayerNone) {
         for (player = 0; player < kNumPlayers; player++) {
-            if (_m_players[player].getBPresent()) {
+            if (_m_intPlayers[player].getBPresent()) {
                 int index = _m_playerCombo.AddString(akPlayerTraits[player].m_pName);
                 _m_playerCombo.SetItemData(index, player);
             }
@@ -369,7 +369,7 @@ void TMapSpecsPlayerSpecsPage::OnOK()
     CPropertyPage::OnOK();
     if (_m_curPlayer != ePlayerNone) {
         _retrievePlayerInfo();
-        _m_newMap.setPlayers(_m_players);
+        _m_newMap.setPlayers(_m_intPlayers);
     }
     _m_bModified = _m_bModified || !(_m_newMap.getPlayers() == _m_oldMap.getPlayers());
 }
@@ -427,12 +427,12 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
     if (!_m_humanPlayableCheck.GetCheck()) {
         if (--_m_numHumanPlayable == 0) {
             unsigned int player = 0;
-            while (!_m_players[player].getBPresent())
+            while (!_m_intPlayers[player].getBPresent())
                 player++;
             if (player == _m_curPlayer)
                 _m_humanPlayableCheck.SetCheck(BST_CHECKED);
             else
-                _m_players[player].setBHumanPlayable(true);
+                _m_intPlayers[player].setBHumanPlayable(true);
             _m_numHumanPlayable++;
         }
         if (!_m_humanPlayableCheck.GetCheck() && !_m_computerPlayableCheck.GetCheck()) {

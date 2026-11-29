@@ -82,7 +82,9 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;
-    TArray<TPlayerInfo, kNumPlayers> _m_players;
+    // Loki spelling: _setPlayerInfo asserts
+    // "_m_intPlayers[_m_curPlayer].getBPresent()".
+    TArray<TPlayerInfo, kNumPlayers> _m_intPlayers;
     TPlayer _m_curPlayer;
     unsigned int _m_numHumanPlayable;
     std::vector<TMapObjectRef> _m_aTownRef;

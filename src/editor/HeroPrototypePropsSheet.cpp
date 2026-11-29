@@ -19,7 +19,7 @@ THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& g
       _m_map(gameMap),
       _m_heroID(heroID),
       _m_prototype(gameMap.getHeroPrototype(heroID)),
-      _m_numOKDisablers(0)
+      _m_disableOKCtr(0)
 {
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
     const THeroPrototype& oldPrototype = _m_map.getHeroPrototype(_m_heroID);
@@ -82,7 +82,7 @@ bool THeroPrototypePropsSheet::wasModified() const
 VA(0x00457b9c, 0x1c)
 void THeroPrototypePropsSheet::onEnableOK()
 {
-    if (--_m_numOKDisablers == 0) {
+    if (--_m_disableOKCtr == 0) {
         CWnd* pOKButton = GetDlgItem(IDOK);
         pOKButton->EnableWindow(TRUE);
     }
@@ -91,7 +91,7 @@ void THeroPrototypePropsSheet::onEnableOK()
 VA(0x00457bb8, 0x24)
 void THeroPrototypePropsSheet::onDisableOK()
 {
-    if (_m_numOKDisablers++ == 0) {
+    if (_m_disableOKCtr++ == 0) {
         CWnd* pOKButton = GetDlgItem(IDOK);
         pOKButton->EnableWindow(FALSE);
     }

@@ -29,7 +29,7 @@ THeroPropsSheet::THeroPropsSheet(LPCTSTR pszCaption, CWnd* pParentWnd, const TGa
       _m_pNewMap(NULL),
       _m_pNewHero(NULL),
       _m_bPagesAdded(false),
-      _m_numOKDisablers(0)
+      _m_disableOKCtr(0)
 {
     assert(_m_pHero != NULL);
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
@@ -112,7 +112,7 @@ VA(0x00453fc7, 0x1c)
 void THeroPropsSheet::onEnableOK()
 {
     assert(_m_disableOKCtr > 0);
-    if (--_m_numOKDisablers == 0) {
+    if (--_m_disableOKCtr == 0) {
         CWnd* pOKButton = GetDlgItem(IDOK);
         pOKButton->EnableWindow(TRUE);
     }
@@ -121,7 +121,7 @@ void THeroPropsSheet::onEnableOK()
 VA(0x00453fe3, 0x24)
 void THeroPropsSheet::onDisableOK()
 {
-    if (_m_numOKDisablers++ == 0) {
+    if (_m_disableOKCtr++ == 0) {
         CWnd* pOKButton = GetDlgItem(IDOK);
         pOKButton->EnableWindow(FALSE);
     }

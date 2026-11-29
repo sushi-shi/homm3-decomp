@@ -26,7 +26,7 @@ VA(0x00475a1d, 0x902)
 TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int terrainStrength)
     : CPropertySheet(kMapSpecsSheetCaptionStr, pParentWnd),
       _m_pMap(pMap),
-      _m_numOKDisablers(0)
+      _m_disableOKCtr(0)
 {
     assert(_m_pMap != NULL);
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
@@ -146,12 +146,12 @@ int TMapSpecsSheet::DoModal()
 
 void TMapSpecsSheet::onEnableOK()
 {
-    if (--_m_numOKDisablers == 0)
+    if (--_m_disableOKCtr == 0)
         GetDlgItem(IDOK)->EnableWindow(TRUE);
 }
 
 void TMapSpecsSheet::onDisableOK()
 {
-    if (_m_numOKDisablers++ == 0)
+    if (_m_disableOKCtr++ == 0)
         GetDlgItem(IDOK)->EnableWindow(FALSE);
 }
