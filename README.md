@@ -25,7 +25,7 @@ MAX by module:
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3946 / 3997 (98.7%) |    99.72% |
+| `game`       |   123 | 3946 / 3997 (98.7%) |    99.73% |
 | `rmg`        |     6 |   346 / 370 (93.5%) |    99.32% |
 | `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
@@ -90,9 +90,9 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           1,584 |   99.19% | last measured score                            |
+| CUR   |           1,584 |   99.20% | last measured score                            |
 | MAX   |           1,590 |   99.55% | best result for each function's current source |
-| HIST  |           1,590 |   99.57% | all-time peak across source revisions          |
+| HIST  |           1,590 |   99.58% | all-time peak across source revisions          |
 
 MAX by module:
 
