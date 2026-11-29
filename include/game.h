@@ -180,9 +180,13 @@ public:
     unsigned char m_numInBackpack;  // +0x300 - no retail body reads it
     type_point m_location;  // +0x301 - unaligned, hence the band
     signed char m_patrolRadius;  // +0x305 - sign gates the patrol XY
-    unsigned char m_customName;  // +0x306
+    // The custom BIOGRAPHY: readHeroData and readMapHeroSetups read the
+    // flag and text from the map's biography slot, and hero::initialize
+    // copies them into the hero's biography pair (see hero::getBiography).
+    // Complete-only; the Dreamcast HeroExtra has neither.
+    unsigned char m_hasCustomBiography;  // +0x306
 #pragma pack(pop)
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_name;
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_biography;
     // +0x318 is the hero's SEX, not experience: hero::initialize gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
     // Experience is the dword at +0x1c above. Renamed 2026-08-20.

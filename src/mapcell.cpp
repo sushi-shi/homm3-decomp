@@ -3003,8 +3003,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (g_game->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         charBuffer = readValue<char>(infile);
         if (charBuffer) {
-            heroData->m_customName = 1;
-            heroData->m_name = readLengthPrefixedString(infile);
+            heroData->m_hasCustomBiography = 1;
+            heroData->m_biography = readLengthPrefixedString(infile);
         }
 
         charBuffer = readValue<char>(infile);

@@ -1091,9 +1091,9 @@ void hero::initialize(const HeroExtra* setup)
     if (setup->m_sex != -1)
         m_sex = setup->m_sex;
 
-    if (setup->m_customName) {
+    if (setup->m_hasCustomBiography) {
         m_hasCustomName = 1;
-        m_customName = setup->m_name;
+        m_customName = setup->m_biography;
     }
 
     if (setup->m_customExperience) {

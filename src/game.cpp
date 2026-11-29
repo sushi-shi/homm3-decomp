@@ -365,8 +365,8 @@ void HeroExtra::reset(int heroId)
     m_customArmies = 0;
     m_groupFormation = 0;
     m_customArtifacts = 0;
-    m_customName = 0;
-    m_name = std::string();
+    m_hasCustomBiography = 0;
+    m_biography = std::string();
     m_sex = -1;
     m_customSpells = 0;
     m_customPrimarySkills = 0;
@@ -5311,8 +5311,8 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_customName = 1;
-            heroRecord->m_name = readLengthPrefixedString(mapFile);
+            heroRecord->m_hasCustomBiography = 1;
+            heroRecord->m_biography = readLengthPrefixedString(mapFile);
         }
 
         int sex = readValue<signed char>(mapFile);

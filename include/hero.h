@@ -624,6 +624,11 @@ public:
     int m_sex;  // +0x3d5 (DC trait name)
 
 public:
+    // The custom BIOGRAPHY flag and text, despite the names: getBiography
+    // returns m_customName, and hero::initialize fills the pair from
+    // HeroExtra::m_hasCustomBiography/m_biography. The rename waits on
+    // TCampaignBrief::ScenarioStruct::initializeCrossoverHero, which uses
+    // both and is below CUR 100.
     unsigned char m_hasCustomName;  // +0x3d9
     // Dinkumware std::string object, not merely its internal +4 pointer.
     // hero::initialize assigns the shared empty string through the normal
