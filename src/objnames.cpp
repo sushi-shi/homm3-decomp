@@ -10,6 +10,7 @@
 #include "va.h"
 
 #include <string.h>
+#include <string>
 
 #include "objnames.h"
 #include "autoarrayptr.h"

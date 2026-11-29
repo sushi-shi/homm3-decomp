@@ -17,6 +17,8 @@
 // the lobby non-virtual member set, exactly as retail did.
 #include "va.h"
 
+#include <string>
+
 #include "dxplay.h"
 
 #include "dxplay_com.h"

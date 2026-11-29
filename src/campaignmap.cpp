@@ -4,6 +4,7 @@
 #include "va.h"
 
 #include <string.h>
+#include <string>
 
 #include "campaignmap.h"
 

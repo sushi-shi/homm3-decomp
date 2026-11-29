@@ -2,6 +2,7 @@
 #include "va.h"
 
 #include <string.h>
+#include <string>
 
 #include "basemgr.h"
 

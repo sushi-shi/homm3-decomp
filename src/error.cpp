@@ -9,6 +9,8 @@
 // around a call here; gzinflatebuf retains and calls 0x4d6b80.
 #include "va.h"
 
+#include <string>
+
 #include "exceptions.h"
 
 DATA(0x0063de60) const char TAllocationFailure::_s_kMessage[] =

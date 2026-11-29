@@ -1,6 +1,8 @@
 // 10 functions in link order.
 #include "va.h"
 
+#include <string>
+
 #include "subwindow.h"
 
 #include "bitmap16.h"

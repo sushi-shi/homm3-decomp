@@ -1,6 +1,8 @@
 // 7 functions in link order.
 #include "va.h"
 
+#include <string>
+
 #include "csequence.h"
 
 // Original: CSequence::CSequence; csequence.cpp:32
