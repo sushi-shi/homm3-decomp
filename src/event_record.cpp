@@ -838,9 +838,9 @@ void type_record_show_hero::replay(bool draw)
     m_currentHero->obscureCell();
     m_currentHero->m_owner = m_newOwner;
     if (m_onBoat)
-        m_currentHero->m_flags |= 0x40000;
+        m_currentHero->m_flags |= hero::HERO_FLAG_IN_BOAT;
     else
-        m_currentHero->m_flags &= ~0x40000;
+        m_currentHero->m_flags &= ~hero::HERO_FLAG_IN_BOAT;
 
     if (draw && (getMapExtra(m_location.m_x, m_location.m_y, m_location.m_z)
                  & g_mapVisibilityBit)) {
@@ -868,9 +868,9 @@ void type_record_show_hero::undo()
     m_currentHero->m_y = m_previousLocation.m_y;
     m_currentHero->m_z = m_previousLocation.m_z;
     if (m_previousBoat)
-        m_currentHero->m_flags |= 0x40000;
+        m_currentHero->m_flags |= hero::HERO_FLAG_IN_BOAT;
     else
-        m_currentHero->m_flags &= ~0x40000;
+        m_currentHero->m_flags &= ~hero::HERO_FLAG_IN_BOAT;
 }
 
 // E:\gamedcs\event_record.cpp:842

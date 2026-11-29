@@ -265,7 +265,7 @@ void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
-    if (currHero->m_flags & 0x40000) {
+    if (currHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = g_game->getHeroBoat(currHero->m_id, true);
         NewmapCell* heroCell = getCell(currHero->getLocation());
 
@@ -327,7 +327,7 @@ void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
-    if (currHero->m_flags & 0x40000) {
+    if (currHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = g_game->getHeroBoat(currHero->m_id, true);
         NewmapCell* heroCell = getCell(currHero->getLocation());
 
