@@ -50,9 +50,10 @@ public:
     // ~TObjectSpritePtr's body is the same and folds into this one.
     // Residual (99.17%) is a label: retail calls the ICF-folded bare `ret`
     // at 0x40ed06 (labelled type_object::releaseReservation). The fold of
-    // _unlockSprite onto it stays held while the other 28 bare-`ret` bodies
-    // (e.g. 0x4ac3de, createRiverToOutlet's riverDeltaOffsets cleanup) are
-    // unidentified twins.
+    // _unlockSprite onto it stays held while ten of the other 28 bare-`ret`
+    // bodies are unidentified twins: 0x4ac3de (createRiverToOutlet's
+    // riverDeltaOffsets cleanup, registered at 0x4ac168), 0x4cde2a, 0x4f5e3f
+    // and seven unnamed bodies in the MFC range 0x518548..0x51bda5.
     VA(0x0043fddf, 0xf)
     ~THeroFlagSpritePtr()
     {
