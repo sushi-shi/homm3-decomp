@@ -42,8 +42,9 @@ public:
         t_create_failure() : std::runtime_error(std::string()) {}
     };
 
-    t_enclosure(const RECT* rect, long a, unsigned long b, unsigned long c,
-                unsigned char d, unsigned char e);
+    t_enclosure(const RECT* rect, long wallStiffness, unsigned long wallWidth,
+                unsigned long wallSaturation, unsigned char innerWalls,
+                unsigned char outerWalls);
     ~t_enclosure();
 
     std::auto_ptr<CImmEnclosure> m_enclosure;
@@ -221,17 +222,27 @@ unsigned char playImmEffect(const char* effectName, int count)
 // One tracked enclosure. `new CImmEnclosure` lands in the auto_ptr member
 // straight from the new-expression; the rectangle is copied into a local
 // and offset by the window origin BEFORE Initialize sees it, and the same
-// offset copy is what goes into the map.
+// offset copy is what goes into the map. The three wall properties apply to
+// both wall pairs (top/bottom, left/right); the two flags select the inner
+// and outer walls of the stiffness mask. Parameter names follow the IFC
+// 2.0.3 CImmEnclosure::Initialize(LPCRECT, ...) formals they feed.
 VA(0x004b6a50, 0x185)
-force_feedback::t_enclosure::t_enclosure(const RECT* rect, long a,
-                                         unsigned long b, unsigned long c,
-                                         unsigned char d, unsigned char e)
+force_feedback::t_enclosure::t_enclosure(const RECT* rect, long wallStiffness,
+                                         unsigned long wallWidth,
+                                         unsigned long wallSaturation,
+                                         unsigned char innerWalls,
+                                         unsigned char outerWalls)
     : m_enclosure(new CImmEnclosure)
 {
     RECT bounds = *rect;
     OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
-    if (!m_enclosure->Initialize(g_immDevice, &bounds, a, a, b, b, c, c,
-                                 (d ? 0x66 : 0) | (e ? 0x99 : 0), 0, NULL, 0, 0))
+    if (!m_enclosure->Initialize(g_immDevice, &bounds,
+                                 wallStiffness, wallStiffness,
+                                 wallWidth, wallWidth,
+                                 wallSaturation, wallSaturation,
+                                 (innerWalls ? FEELIT_FSTIFF_INNERANYWALL : 0)
+                                 | (outerWalls ? FEELIT_FSTIFF_OUTERANYWALL : 0),
+                                 FEELIT_FCLIP_NONE, NULL, 0, 0))
         throw t_create_failure();
     g_immEffectEntries.insert(std::make_pair(m_enclosure.get(), bounds));
 }
@@ -243,10 +254,14 @@ VA_COMPGEN(0x004b6c60, 0x157, IMPLICIT_COPY_CTOR, t_create_failure)
 // The holder TAdventureMapWindow owns at +0x9c; the EH frame is the
 // enclosure new-expression's.
 VA(0x004b6dc0, 0x74)
-TImmMouseEffect::TImmMouseEffect(const RECT* rect, long a, unsigned long b,
-                                 unsigned long c, unsigned char d,
-                                 unsigned char e)
-    : m_impl(new force_feedback::t_enclosure(rect, a, b, c, d, e))
+TImmMouseEffect::TImmMouseEffect(const RECT* rect, long wallStiffness,
+                                 unsigned long wallWidth,
+                                 unsigned long wallSaturation,
+                                 unsigned char innerWalls,
+                                 unsigned char outerWalls)
+    : m_impl(new force_feedback::t_enclosure(rect, wallStiffness, wallWidth,
+                                             wallSaturation, innerWalls,
+                                             outerWalls))
 {
 }
 

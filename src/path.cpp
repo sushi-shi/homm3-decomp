@@ -19,7 +19,7 @@ int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char moveUnlimi
     else
         moves = 99;
     // Dreamcast path.cpp:36/40 names these two army header helpers.
-    if (getSpellTime(72))
+    if (getSpellTime(SPELL_BIND))
         moves = 0;
     int group = getControllingSide();
     return g_searchArray->findCombatPath(this, group, fpTargetCellIndex,
@@ -47,7 +47,8 @@ unsigned army::getAttackMask(int currIndex, int criteria, int literalTargetIndex
     int testCellIndex;
     unsigned char twoHex = static_cast<unsigned char>(is(creatureDoubleWide));
     unsigned bit = 1;
-    unsigned mask = twoHex ? 0 : 0xc0;
+    unsigned mask = twoHex ? 0
+        : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int dirs = twoHex ? 8 : 6;
     for (int i = 0; i < dirs; i++) {
         if (!validAttack(currIndex, i, criteria, literalTargetIndex, &testCellIndex))
@@ -67,18 +68,22 @@ int army::validAttack(int currIndex, int direction, int criteria, int literalInd
     int other = currIndex;
     if (is(creatureDoubleWide)) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
-            *testCellIndex = getAdjacentCellIndex(currIndex, m_facing ? 0 : 5);
+            *testCellIndex = getAdjacentCellIndex(currIndex,
+                m_facing ? COMBAT_DIRECTION_0 : COMBAT_DIRECTION_5);
         } else if (direction == COMBAT_DIRECTION_WIDE_LOWER) {
-            *testCellIndex = getAdjacentCellIndex(currIndex, m_facing ? 2 : 3);
+            *testCellIndex = getAdjacentCellIndex(currIndex,
+                m_facing ? COMBAT_DIRECTION_2 : COMBAT_DIRECTION_3);
         } else {
             switch (m_facing) {
                 case FACING_ATTACKER:
-                    if (direction >= 3)
-                        other = getAdjacentCellIndex(currIndex, 4);
+                    if (direction >= COMBAT_DIRECTION_3)
+                        other = getAdjacentCellIndex(currIndex,
+                                                     COMBAT_DIRECTION_4);
                     break;
                 case FACING_DEFENDER:
-                    if (direction <= 2)
-                        other = getAdjacentCellIndex(currIndex, 1);
+                    if (direction <= COMBAT_DIRECTION_2)
+                        other = getAdjacentCellIndex(currIndex,
+                                                     COMBAT_DIRECTION_1);
                     break;
             }
             if (other == -1)
@@ -118,9 +123,11 @@ int army::getAdjacentCellIndex(int currIndex, int direction) const
     if (!combatManager::validHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
-        direction = (m_facing == 1) ? 5 : 0;
+        direction = (m_facing == FACING_DEFENDER)
+            ? COMBAT_DIRECTION_5 : COMBAT_DIRECTION_0;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
-        direction = (m_facing == 1) ? 3 : 2;
+        direction = (m_facing == FACING_DEFENDER)
+            ? COMBAT_DIRECTION_3 : COMBAT_DIRECTION_2;
     return g_combatManager->m_adjacentCells[currIndex][direction];
 }
 
@@ -132,10 +139,12 @@ long army::getAdjacentHex(long hex, long direction) const
     // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
     // adjustment.
     if (is(creatureDoubleWide)) {
-        if (m_facing == 0) {
-            if (direction >= 3)
+        if (m_facing == FACING_ATTACKER) {
+            if (direction >= COMBAT_DIRECTION_3)
                 hex += offsetToFront(-1);
-        } else if ((direction >= 0 && direction <= 2) || direction >= COMBAT_DIRECTION_COUNT) {
+        } else if ((direction >= COMBAT_DIRECTION_0
+                    && direction <= COMBAT_DIRECTION_2)
+                   || direction >= COMBAT_DIRECTION_COUNT) {
             hex += offsetToFront(-1);
         }
     }
@@ -150,9 +159,9 @@ int getAdjacentCellIndexNoArmy(int currIndex, int direction)
     if (!combatManager::validHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
-        direction = 5;
+        direction = COMBAT_DIRECTION_5;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
-        direction = 3;
+        direction = COMBAT_DIRECTION_3;
     return g_combatManager->m_adjacentCells[currIndex][direction];
 }
 
@@ -162,7 +171,7 @@ MAC_ADDRESS(0x13d354, 0x40)
 int oppositeDirection(int direction)
 {
     if (direction < COMBAT_DIRECTION_COUNT)
-        return (direction + 3) % 6;
+        return (direction + 3) % COMBAT_DIRECTION_COUNT;
     return direction == COMBAT_DIRECTION_WIDE_UPPER
                ? COMBAT_DIRECTION_WIDE_LOWER : COMBAT_DIRECTION_WIDE_UPPER;
 }

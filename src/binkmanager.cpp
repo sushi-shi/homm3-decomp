@@ -135,7 +135,7 @@ void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
 
     if (g_videoDescriptors[id].m_smkAudioStem != "") {
         g_playingBink.m_bink2 = BinkManager::getBinkFilePtr(
-            g_videoDescriptors[id].m_smkAudioStem, 0x400000);
+            g_videoDescriptors[id].m_smkAudioStem, BINKNOSKIP);
         if (!g_playingBink.m_bink2) {
             BinkManager::closeBink();
             return;
@@ -144,7 +144,7 @@ void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
 
     g_playingBink.m_bink = BinkManager::getBinkFilePtr(
         g_videoDescriptors[id].m_smkStem,
-        g_videoDescriptors[id].m_noFrameSkip ? 0x400000 : 0);
+        g_videoDescriptors[id].m_noFrameSkip ? BINKNOSKIP : 0);
     if (!g_playingBink.m_bink) {
         BinkManager::closeBink();
         return;
@@ -232,8 +232,9 @@ void BinkManager::nextBinkFrame()
                 video = g_playingBink.m_bink2;
                 if (g_videoDescriptors[g_playingBink.m_id].m_fadeInSecondTrack) {
                     BinkDoFrame(video);
-    BinkCopyToBuffer(video, g_playingBink.m_screen, g_playingBink.m_pitch, g_playingBink.m_height, 0, 0,
-                      g_surfaceType);
+                    BinkCopyToBuffer(video, g_playingBink.m_screen,
+                        g_playingBink.m_pitch, g_playingBink.m_height, 0, 0,
+                        g_surfaceType);
                     g_windowManager->fadeScreen(0, 4, 0);
                 }
             } else {

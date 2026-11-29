@@ -52,22 +52,23 @@ static void customCampaignSliderHandler(int state, heroWindow* window);
 VA(0x004827b0, 0x727)
 MAC_ADDRESS(0x21ed2c, 0x82c)
 TCustomCampaignWindow::TCustomCampaignWindow()
-    : CHeroWindowEx(0, 0, 800, 600, 0)
+    : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     int widgetId = 200;
 
     bitmapBorder* border = new bitmapBorder(
-        0, 0, 800, 600, widgetId++,
+        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, widgetId++,
         DATA_COMPGEN(0x00675594, customCampaignBackground, "CamCust.pcx"),
         0x800);
     m_widgets.push_back(border);
-    border->m_image->Draw(0, 0, 800, 600, g_windowManager->m_screenBitmap, 0, 0,
-                        false);
+    border->m_image->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+                          g_windowManager->m_screenBitmap, 0, 0, false);
 
     textWidget* title = new textWidget(
         25, 23, 366, 22,
         DATA_COMPGEN(0x00675580, customCampaignTitle, "Select a Campaign"),
-        "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, 1, 0, 8);
+        "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(title);
 
     type_func_button* beginButton = new type_func_button(
@@ -84,8 +85,8 @@ TCustomCampaignWindow::TCustomCampaignWindow()
     m_widgets.push_back(backButton);
 
     m_selectedName = new textWidget(422, 46, 324, 30, "", "bigfont.fnt",
-                                  font::HEADING_HIGHLIGHT, widgetId++, 0, 0,
-                                  8);
+                                  font::HEADING_HIGHLIGHT, widgetId++,
+                                  font::LEFT_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_selectedName);
 
     m_description = new type_text_scroller("", 423, 107, 323, 393,
@@ -96,12 +97,12 @@ TCustomCampaignWindow::TCustomCampaignWindow()
     for (int i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
         m_nameWidgets[i] = new textWidget(58, 122 + i * 25, 317, 25, "",
                                         "smalfont.fnt", font::WHITE, 100 + i,
-                                        1, 0, 8);
+                                        font::CENTER_JUSTIFIED, 0, 8);
         m_nameWidgets[i]->hide();
         m_widgets.push_back(m_nameWidgets[i]);
         m_countWidgets[i] = new textWidget(26, 122 + i * 25, 30, 23, "",
                                          "smalfont.fnt", font::WHITE, 118 + i,
-                                         2, 0, 8);
+                                         font::RIGHT_JUSTIFIED, 0, 8);
         m_countWidgets[i]->hide();
         m_widgets.push_back(m_countWidgets[i]);
     }
@@ -208,6 +209,7 @@ void TCustomCampaignWindow::updateList()
             m_nameWidgets[i]->setColor(font::WHITE_HIGHLIGHT);
             m_countWidgets[i]->setColor(font::WHITE_HIGHLIGHT);
         } else {
+            // Both arms give the map count the highlight colour.
             m_nameWidgets[i]->setColor(font::WHITE);
             m_countWidgets[i]->setColor(font::WHITE_HIGHLIGHT);
         }
@@ -252,7 +254,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
     }
     m_lastClickTime = GameTime::get();
     updateList();
-    drawWindow(true, 0xffff0001, 0xffff);
+    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     return 1;
 }
 
@@ -283,12 +285,13 @@ VA(0x00483880, 0x3C)
 MAC_ADDRESS(0x21fc2c, 0x7c)
 static int customCampaignBeginHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT && !(msg.m_qualifier & 0x200)) {
+    if (msg.m_codeX == widget::WIDGET_DESELECT
+        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
         if (static_cast<TCustomCampaignWindow*>(msg.m_window)
                 ->acceptSelection()) {
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeY = 1;
-            msg.m_codeX = 10;
+            msg.m_codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         }
     }
@@ -299,10 +302,11 @@ VA(0x004838c0, 0x2E)
 MAC_ADDRESS(0x21fca8, 0x40)
 static int customCampaignBackHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT && !(msg.m_qualifier & 0x200)) {
+    if (msg.m_codeX == widget::WIDGET_DESELECT
+        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeY = 0;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -316,7 +320,8 @@ static void customCampaignSliderHandler(int state, heroWindow* window)
         static_cast<TCustomCampaignWindow*>(window);
     campaignWindow->m_firstVisible = state;
     campaignWindow->updateList();
-    campaignWindow->drawWindow(true, 0xffff0001, 0xffff);
+    campaignWindow->drawWindow(true,
+        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 // Dinkumware's _Insertion_sort_1 for the Complete-only custom-campaign list

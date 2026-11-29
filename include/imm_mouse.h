@@ -19,8 +19,9 @@
 // RTTI-proven local initializer are defined in forcefeedback.cpp.
 class TImmMouseEffect {
 public:
-    TImmMouseEffect(const RECT* rect, long a, unsigned long b,
-                    unsigned long c, unsigned char d, unsigned char e);
+    TImmMouseEffect(const RECT* rect, long wallStiffness,
+                    unsigned long wallWidth, unsigned long wallSaturation,
+                    unsigned char innerWalls, unsigned char outerWalls);
     ~TImmMouseEffect();
     unsigned char start();
     void stop();

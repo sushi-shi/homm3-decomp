@@ -265,6 +265,10 @@ void game::getVictoryConditionText(char* text)
             int monsterZ = victory.m_monsterZ;
             int size = m_mapHeader.m_size;
             int direction;
+            // Original bug: the north (0) and south (4) tests repeat the x
+            // conditions already taken above instead of testing y, so they
+            // are unreachable and a monster in the top or bottom middle
+            // third is described as being in the centre (8).
             if (static_cast<double>(monsterX) < static_cast<double>(size) * 0.33
                 && static_cast<double>(monsterY) < static_cast<double>(size) * 0.33)
                 direction = 7;
