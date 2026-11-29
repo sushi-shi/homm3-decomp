@@ -7427,6 +7427,15 @@ unsigned char type_random_map_generator::createShipyardConnection(
 // expand the first guard's map lookup (88.05); empty(), direct range erase,
 // a ternary guard value and an unscoped destination bounds copy are flat or
 // lower.
+// Inline replay (2026-11-29): clear()'s erase needs 68..213 less budget at
+// its site; spending that before clear() keeps push_back's insert, both
+// placeGuard lookups and the final destructor as retail has them. A static
+// chooseRandomPrototype(vector&) for the gate pick does this (game 99.52%,
+// all 23 calls agree), but the map editor's /O1 veto rejects its body (16/9)
+// and keeps a call its retail image lacks, so it is not adopted. A bounds
+// intersection helper drops the root cb to 1387 and refuses the final
+// destructor (95.21%); by-reference cppMax/cppMin (Mac's field-address
+// selects) give 96.06%; a by-value getBounds() is flat.
 VA(0x00542080, 0x8AA)
 MAC_ADDRESS(0x244c08, 0xa1c)
 unsigned char type_random_map_generator::createSubterraneanGate(
