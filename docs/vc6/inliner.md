@@ -1282,6 +1282,90 @@ delegation; its original source spelling remains provisional because the
 DC corpus has no RMG compiland. Caller-specific residuals and prior peaks
 remain recorded rather than being hidden by an inline directive.
 
+### The by-value accessor's cost decides two retained map calls
+
+`type_random_map::getMapItem(TRmgMapPosition)` keeps the same 39 standalone
+bytes (the editor's copy 0x20) in every spelling, but its front-end cost cb
+(`homm3 vc6 cb rmg --fn getMapItem`) moves each caller's budget trajectory. A
+direct `return &m_mapItems[...]` costs 53, a cast of the index 54, a named
+`int index`, `TRmgMapItem* item`, base-pointer or row local 58, an unsigned or
+const index 59 and a second pointer local 63.
+
+`CreateSubterraneanGate` (0x542080) retains two lookups inside its two
+`PlaceGuard` expansions. With cb 53 the trace gives them nested budgets of 60
+and 54, so both expand: two retail calls are missing, the frame is 8 bytes
+under retail's 0x6c and the game scores 87.79%. With cb 58 the eight earlier
+lookups consume five more each, the budgets fall to 55 and 56 and both stay
+calls, as in retail: 100% in the game and the map editor (`int index`: 100% and
+99.70%; the cast, cb 54, 98.21% and 100%; the editor's gate is also exact at
+53). Shifting handles by 1..16 declarations
+ahead of the class leaves the direct-return gate at 87.79%, so this is the
+accessor's cost, not period-64 state.
+
+The same cost is not free elsewhere. The game's `ConnectZones` and
+`FloodWaterZoneDistances` and the editor's `PlaceObjectInZone` and
+`TryPlacePrimaryTown` are exact at 53 and lose CUR at 54 and above with MAX
+held (game 96.86% and 94.24%, editor 98.05% and 98.80%), while the game's
+`CreateGroundConnection` and seer hut and the editor's town, island and seer
+hut passes gain. A row-first split, and delegating to the three-coordinate
+overload (cb 41), score 100%/95.6% and 91.1%/97.5% (game/editor). No single
+cost keeps all of these exact. The source keeps the direct return (cb 53) and
+the four exact callers; with a single terrain test the gate measures 98.00%
+in the game. A budget difference in the gate or in those callers' recovered
+source, not found yet, would lift the conflict.
+
+### What reaches retail's two guard lookups in the gate (2026-11-28)
+
+Measured on the source-slot form of the gate (98.00% in the game). The
+committed source uses the `getTemplateZone()` source index and a named unsigned
+selection instead, which measures 98.51% in the game and 99.71% in the editor;
+the cost brackets below have not been replayed on that form.
+
+Current source (single terrain test, direct getMapItem): the gate's cost is
+1483 (budget 2966), `placeGuard` (cost 120) is reached at budget 640 and 425
+with 3 and 2 sites remaining, and its lookups see nested budgets 57 and 50
+against cost 53. Retail keeps both as calls and inlines the shipyard's
+(nested 61) in the same `placeGuard`. Replaying the whole unit at each lookup
+cost, all eight expansions agree with retail for costs 56..58 with the single
+test and only at 58 with the repeated test (cost 1493: the gate refuses both
+from 58, the shipyard's nested 58 is refused from 59). 58 is the cost of the
+named-index, pointer, base-pointer and row-local spellings above. The game
+score is 98.00% with one call missing and the terrain load; with the repeated
+terrain test alone (cost 1493) both lookups expand (87.79%).
+
+Replay of the /Ob2 trace (`predict-inline --tu rmg --json`, every rmg root, not
+compiled unless stated) for what closes the gate without touching getMapItem:
+
+- **Root cost alone**: 1432..1461 for the single test (22..51 fewer tuples).
+  The lower bound is the candidates `push_back`'s single-element insert
+  (cost 64), which needs a nested budget of 64. A by-value
+  `TRmgZoneBounds::intersect` helper (cost 98) in place of the scoped
+  snapshot and four max/min lines was compiled: cost 1418, both lookups stay
+  calls, the insert stays a call too (99.31% game).
+- **One more free candidate site after the second `placeGuard`** (nested
+  budget `/ remaining`: 4 sites instead of 3 at the first call). Compiled with
+  an unused accessor call as a diagnostic: 99.79% with the single test,
+  100.00% game and 100.00% editor with the repeated test. Two extra sites
+  starve the insert (63 < 64). Retail's unwind map has one state, so a hidden
+  site cannot be an object with a destructor; nothing evidences the site.
+- **`placeGuard` cost 164..172** (120 now) satisfies the gate and shipyard, but
+  `createGroundConnection`'s second expansion then loses its `size()` unless
+  that function's budget is 45 higher (its cap is 143 as it stands).
+- **A callee's cost, every other rmg root unchanged in the game replay**:
+  `setObstacleFill` 84..116 (73 now), `setPathClearance` 95..108 (73),
+  type_object constructor 118..123 (96), `TRmgMapPosition::operator-=` 87..114
+  (43), `getTriggerLoc` 44..52 (22), `TPoint::x/y` 44..71 (24). The editor was
+  not replayed for these and none has an evidenced spelling.
+- **getMapItem at 54 and above** needs `connectZones` +4 tuples at 54 but +42 at
+  58, and `floodWaterZoneDistances` +42..+55 (it sits on the 1000 floor, so
+  extra tuples add budget only past cost 500); each has a decision with
+  margin 0 at 53, the signature of a source tuned to the threshold.
+
+The editor's gate (`/O1 /Ob2` with the post-substitution veto) is exact with
+the repeated test alone and, since it vetoes its `placeGuard` expansions, is
+indifferent to the lookup cost: it constrains only the register load. The
+editor's `placeObjectInZone` and `tryPlacePrimaryTown` do depend on the cost.
+
 ### A grid copy boundary changes neighboring STL decisions
 
 The retained river-painter constructor at `0x55ee50` copies both components
