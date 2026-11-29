@@ -768,6 +768,10 @@ DATA(0x00642e90) static const int g_blacksmithMachines[TOWN_TYPE_COUNT] = {
     CREATURE_AMMO_CART, CREATURE_FIRST_AID_TENT, CREATURE_BALLISTA,
     CREATURE_AMMO_CART, CREATURE_FIRST_AID_TENT, CREATURE_BALLISTA
 };
+// Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
+// runs directly before g_blacksmithArtifacts' (0x5c2e20): VC6 emits a unit's
+// dynamic initializers in definition order, so this definition precedes it.
+DATA(0x006aa660) armyGroup g_creatureArmies[8];
 // Original: blacksmithArtifactType (const type_artifact[] in Dreamcast).
 // Retail CRT initializer 0x5c2e20 constructs these nine records, in town
 // order, with the ordinary artifact constructor's -1 extra field.
@@ -2759,7 +2763,6 @@ TThievesGuildWindow::~TThievesGuildWindow()
 // rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
 DATA(0x006aa9b8) int g_heroWidgetMap[8];
 DATA(0x006aa634) int g_creatureWidgetMap1[8];
-DATA(0x006aa660) armyGroup g_creatureArmies[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
 DATA(0x006aa820) char g_infoText[400];
 
