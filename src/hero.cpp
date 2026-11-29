@@ -1672,7 +1672,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
 
     if (m_flags & HERO_FLAG_IN_BOAT) {
         g_game->getHeroBoat(m_id, true)->m_allocated = 0;
-        m_flags &= 0xfffbffff;
+        m_flags &= ~HERO_FLAG_IN_BOAT;
     }
 
     type_obscuring_object::restoreCell();

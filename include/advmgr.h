@@ -229,7 +229,6 @@ extern unsigned long g_forceSwitchMusic;
 class philAI;
 extern philAI* g_philAI;
 
-
 // Retail .bss 0x6972b8, kb.cpp's game-over latch, also published by
 // kb.h as gbGameOver; advManager::Main tests it twice - once on entry
 // and once after the dispatch - and turns a set latch into the

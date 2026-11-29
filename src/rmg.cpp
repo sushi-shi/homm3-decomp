@@ -10665,7 +10665,7 @@ unsigned char type_random_map_generator::generate()
     return 1;
 }
 
-// The shared artifact enum has no enumerator for the Vial of Dragon Blood.
+// The generator's name for the Vial of Dragon Blood, the first SoD artifact.
 static const int g_rmgArtifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
 
 // Complete's random-map pipeline calls this routine immediately before the
