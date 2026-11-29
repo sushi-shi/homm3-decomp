@@ -286,6 +286,9 @@ public:
 
     int getPlayer() const { return m_player; }
     const std::vector<std::auto_ptr<TScenarioStartingBonus> >& getBonuses() const { return m_bonuses; }
+    // Inferred helper; no native record. setMap's building-bonus loop
+    // counts through it, which leaves that size() out of line as retail does.
+    unsigned int getNumBonuses() const { return m_bonuses.size(); }
     void setPlayer(int player) { m_player = player; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
