@@ -149,10 +149,13 @@ BOOL TScenarioPropsCrossoverPage::OnInitDialog()
     return TRUE;
 }
 
-// Both native equality sites expand all three canonical bitset comparisons.
-// The first site compares the page's scenario crossover on the left (89.74%);
-// residual is this/temporary register assignment (ebx/edi). Probes: swapping the
-// second site, if(!modified) form and bool == false form all scored lower.
+// Both equality sites expand all three bitset comparisons. Exact with the
+// two-argument TScenarioCrossover operator== and the freshly read crossover
+// on the left of the first comparison. Measured over operator form (member,
+// two-argument, each with and without operator!=) and both operand orders at
+// both sites: member forms 84.13..89.74%; two-argument with the scenario's
+// crossover on the left 98.80%; the second site swapped 99.98%. An
+// operator!= over the same operator== is byte-identical.
 VA(0x0042a810, 0x140)
 void TScenarioPropsCrossoverPage::OnOK()
 {
@@ -160,7 +163,7 @@ void TScenarioPropsCrossoverPage::OnOK()
     if (_m_newScenario.getMap() != NULL) {
         TScenarioCrossover crossover;
         _getCrossover(crossover);
-        if (!(_m_newScenario.getCrossover() == crossover))
+        if (!(crossover == _m_newScenario.getCrossover()))
             _m_newScenario.setCrossover(crossover);
     }
     _m_bModified = _m_bModified || !(_m_newScenario.getCrossover() == _m_oldScenario.getCrossover());

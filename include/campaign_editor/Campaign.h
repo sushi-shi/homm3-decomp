@@ -512,10 +512,13 @@ public:
     void setCreatures(const std::bitset<kNumCreatures>& creatures) { m_creatures = creatures; }
     void setArtifacts(const std::bitset<kNumArtifacts>& artifacts) { m_artifacts = artifacts; }
 
-    bool operator==(const TScenarioCrossover& other) const
+    // A two-argument operator: the crossover page's OnOK is exact with it
+    // (89.74% as a member). VC6 walks the right operand's words through the
+    // left one's pointer in the member form and the other way round here.
+    friend bool operator==(const TScenarioCrossover& lhs, const TScenarioCrossover& rhs)
     {
-        return m_retained == other.m_retained && m_creatures == other.m_creatures
-               && m_artifacts == other.m_artifacts;
+        return lhs.m_retained == rhs.m_retained && lhs.m_creatures == rhs.m_creatures
+               && lhs.m_artifacts == rhs.m_artifacts;
     }
 
 private:
