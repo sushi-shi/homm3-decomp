@@ -128,7 +128,7 @@ const TZoomTraits akZoomTraits[kNumZooms] = {
 namespace {
 
 DATA(0x005438b0)
-const char* const akGroundTilesetName[10] = {
+const char* const akGroundTilesetName[kNumTerrainTypes] = {
     "dirttl.def",
     "sandtl.def",
     "grastl.def",
@@ -196,7 +196,7 @@ const TGroundTilesetTraits::TTileTraits akRockTileTraits[48] = {
 };
 
 DATA(0x005a4ef8)
-TGroundTilesetTraits aGroundTilesetTraitsImp[10] = {
+TGroundTilesetTraits aGroundTilesetTraitsImp[kNumTerrainTypes] = {
     TGroundTilesetTraits(false, 46, akDirtTileTraits),
     TGroundTilesetTraits(false, 24, akSandTileTraits),
     TGroundTilesetTraits(false, 79, akGenericTileTraits),
@@ -240,8 +240,8 @@ void loadTilesets()
     DATA_COMPGEN_GUARD(0x005a4ee8, tilesetSpritesGuard, apAutoGroundTilesetSprite)
 
     VA_COMPGEN(0x004be6d2, 0x14, STATIC_DTOR, apAutoGroundTilesetSprite)
-    DATA(0x005a4e98) static TResourcePtr<CSprite> apAutoGroundTilesetSprite[10];
-    for (tilesetNum = 0; tilesetNum < 10; tilesetNum++) {
+    DATA(0x005a4e98) static TResourcePtr<CSprite> apAutoGroundTilesetSprite[kNumTerrainTypes];
+    for (tilesetNum = 0; tilesetNum < kNumTerrainTypes; tilesetNum++) {
         apAutoGroundTilesetSprite[tilesetNum] =
             TResourcePtr<CSprite>(ResourceManager::GetSprite(akGroundTilesetName[tilesetNum]));
         if (!apAutoGroundTilesetSprite[tilesetNum].get())

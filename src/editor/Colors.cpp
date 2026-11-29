@@ -8,6 +8,7 @@
 #include "csprite.h"
 #include "palette.h"
 #include "resourcemanager.h"
+#include "terrain_type.h"
 #include "editor/Colors.h"
 #include "editor/Tile.h"
 
@@ -27,7 +28,7 @@ const unsigned char kFirstPlayerColorIndex = 63;
 DATA(0x00531cb8) const char kPlayerPaletteName[] = "game.pal";
 
 namespace {
-DATA(0x0059a6f4) TTerrainColors aTerrainColorsImp[10];
+DATA(0x0059a6f4) TTerrainColors aTerrainColorsImp[kNumTerrainTypes];
 DATA(0x0059a6e0) unsigned short aPlayerColorImp[9];
 }
 
@@ -39,7 +40,7 @@ DATA(0x0057ce98) const unsigned short* akPlayerColor = aPlayerColorImp;
 VA(0x0040cba4, 0x86)
 void initColors()
 {
-    for (unsigned int tilesetNum = 0; tilesetNum < 10; tilesetNum++) {
+    for (unsigned int tilesetNum = 0; tilesetNum < kNumTerrainTypes; tilesetNum++) {
         assert(akGroundTilesetTraits[tilesetNum].m_pSprite != NULL);
         const unsigned short* aColors = akGroundTilesetTraits[tilesetNum].m_pSprite->GetPalette();
         assert(aColors != NULL);
