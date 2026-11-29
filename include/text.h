@@ -13,6 +13,9 @@ enum ECreditsTextIndex {
 
 extern const char* g_abbSecondarySkillLevels[3];
 extern const char* g_statNames[4];
+// The fort page's lines: 0..5 one per cost column (the six hotspot bands
+// 0x39..0x68 divide by eight onto them), 6 the format the exit button
+// prints the fort's own name with.
 extern const char* g_castleInfo[7];
 // The town screen's command and rollover lines (0x6a5d84..0x6a5e0c); every
 // reader is in townmgr.cpp. Slot roles from their readers: 0 the divide

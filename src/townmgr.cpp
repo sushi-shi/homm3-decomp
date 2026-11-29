@@ -3346,11 +3346,12 @@ TMageGuildWindow::~TMageGuildWindow()
     ResourceManager::del_Spr_from_Cache();
 }
 
-// The mage guild page's rollover line. The page lays its twenty-six spell
+// The mage guild page's rollover line. The page lays its thirty spell
 // cells out twice - the scroll frames on one widget run and the scrolls
 // themselves on another, which is the split SetupMage fills - so the id
 // arrives on either run and the body folds both onto one 0-based index
-// before dividing it into a guild level and a slot.
+// before dividing it into a guild level and a slot. Only the first
+// twenty-six cells of each run (ids 10..35 and 40..65) are tested.
 VA(0x005ce1c0, 0x1AB)
 DC_ADDRESS(0x171020, 0xf8)
 MAC_ADDRESS(0x1c8ed0, 0x21c)
@@ -4195,7 +4196,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     broadcastMessage(msg);
 
     hero* visitor = g_game->getHero(g_townManager->m_townToView->m_visitingHeroId);
-    if (g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[6] < cost
+    if (g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[GOLD] < cost
         || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].m_artifactId)) {
         msg.m_codeX = widget::WIDGET_SET_STATUS;
         msg.m_codeY = BUY_BUTTON_ID;
@@ -4423,7 +4424,7 @@ TShipWindow::TShipWindow(int type)
         getWidget(BUY_BUTTON_ID)->enable(0);
     setWinText(this, 12);
 
-    if (!(g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[6] >= 1000
+    if (!(g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[GOLD] >= 1000
         && g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[0] >= 10)) {
         // Built inline rather than through heroWindow's Widget*Status
         // pair; only codeX and extra are re-stored for the second broadcast.
@@ -4630,8 +4631,8 @@ static char* getBuildingInfo(const town* thisTown, int buildingId, unsigned char
         else
             strcpy(buffer, g_buildingInfoNeutral[buildingId]);
     } else if (buildingId < DWELLING_0_ID) {
-        strcpy(buffer, g_buildingInfoSpecial[type][buildingId - 17]);
-        if (type == 1 && extended) {
+        strcpy(buffer, g_buildingInfoSpecial[type][buildingId - SPECIAL_BUILDING_ID]);
+        if (type == TOWN_RAMPART && extended) {
             if (buildingId == EXTRA_0_ID) {
                 strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 strcat(buffer, g_buildingInfoSpecial[1][0]);
@@ -4650,7 +4651,7 @@ static char* getBuildingInfo(const town* thisTown, int buildingId, unsigned char
             }
         }
     } else {
-        strcpy(g_infoText, g_dwellingInfo[type][buildingId - 30]);
+        strcpy(g_infoText, g_dwellingInfo[type][buildingId - DWELLING_0_ID]);
         return g_infoText;
     }
 
@@ -4669,7 +4670,8 @@ MAC_ADDRESS(0x1cfaf8, 0xd4)
 void townManager::showBuildingInfo(int buildingId, unsigned char rightClick)
 {
     std::string info(getBuildingInfo(m_townToView, buildingId, 1, 1));
-    normalDialog(info.c_str(), rightClick ? 4 : 1, -1, -1,
+    normalDialog(info.c_str(),
+                 rightClick ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT, -1, -1,
                  m_townToView->m_type + 0x16, buildingId,
                  -1, 0, -1, 0, -1, 0);
 }
@@ -4754,13 +4756,13 @@ void townManager::doSkeletonTransformer()
 // other case falls through to the hall page.
 
 // Accepting the offer does NOT open the hall. The confirm arm consumes
-// the artifact, builds 26 and returns - the grail-win check tail-calls
-// CheckEndGame(0) and both arms leave through the plain epilogue, so
+// the artifact, builds the Grail and returns - the grail-win check
+// tail-calls checkEndGame(0) and both arms leave through the plain epilogue, so
 // DoHall is unreachable from inside it. Only the refuse arm, the
 // already-built arm and the not-a-grail-carrier arm reach the page.
 
 // The town that cannot legally take the Grail gets a different message
-// and gets it ONCE: gpGame's byte at +0x90 is the shown-once latch, read
+// and gets it ONCE: g_game->m_grailAsked is the shown-once latch, read
 // before the dialog and set after it.
 VA(0x005d30d0, 0x168)
 DC_ADDRESS(0x174da0, 0x1be)
@@ -4796,16 +4798,6 @@ void townManager::handleHallClick()
     doHall();
 }
 
-// The town page's command dispatch over commands 0..9 (6 unused). Every
-// arm ends in townManager::ResetStrips; the selection arm broadcasts and
-// stops.
-
-// `lastHover` is cleared after the switch on every path that reaches it,
-// including the arms that refuse on IsLocalHuman; the three arms that
-// find no strip at all `return` outright and skip even that.
-
-// MoveHeroToGarrison remains an ordinary townManager member, inlined here.
-
 // ExitTownManager (original spelling) is an ordinary
 // free function called by both Main head checks. Retail merges its two
 // expansions into the return-2 block at 0x5d32c7; absence of a retained
@@ -4818,9 +4810,9 @@ int exitTownManager(message& msg)
 {
     g_windowManager->m_dialogReturn = TTownScreenWindow::EXIT_BUTTON_ID;
     msg.m_id = MESSAGE_EXECUTIVE;
-    msg.m_codeX = 1;
+    msg.m_codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
     msg.m_codeY = 0xa;
-    return 2;
+    return MESSAGE_DISPATCH_FORWARD;
 }
 
 // Original: townManager::SwapHeroes, townmgr.cpp:6778.
@@ -4854,7 +4846,8 @@ void townManager::drawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
         ZeroMemory(m_townWindow->m_zBuffer,
-                   WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT * 2);
+                   WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
+                       * sizeof(m_townWindow->m_zBuffer[0]));
     m_panorama->draw2();
     pollSound();
     for (int i = 0; i < m_townObjectCount; i++) {
@@ -5574,6 +5567,15 @@ building_popup:
     return 1;
 }
 
+// The town page's command dispatch over commands 0..9 (6 unused). Every
+// arm ends in townManager::resetStrips; the selection arm broadcasts and
+// stops.
+
+// `lastHover` is cleared after the switch on every path that reaches it,
+// including the arms that refuse on isLocalHuman; the three arms that
+// find no strip at all `return` outright and skip even that.
+
+// moveHeroToGarrison remains an ordinary townManager member, inlined here.
 VA(0x005d4c10, 0x53C)
 DC_ADDRESS(0x176634, 0x552)
 MAC_ADDRESS(0x1d1aa4, 0x5d8)
@@ -5593,11 +5595,13 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
         m_heroStrip->draw(CREATURE_NONE);
         if (m_srcStrip->m_owner == g_netLocalGamePos && m_currIndex > -1)
             g_windowManager->broadcastMessage(
-                MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x9a,
+                MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
+                TTownScreenWindow::DIVIDE_ID,
                 widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
         else
             g_windowManager->broadcastMessage(
-                MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x9a,
+                MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
+                TTownScreenWindow::DIVIDE_ID,
                 widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
         break;
 
@@ -5727,8 +5731,7 @@ void townManager::moveHeroToGarrison()
 
     if (!player->addGarrisonHero(m_townToView)) {
         // General text 276 - the refusal this page prints when the
-        // garrison will not take the hero. Spelled as the bare index,
-        // as the other unnamed general-text consumers in the tree are.
+        // garrison will not take the hero.
         normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_NO_ROOM),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -5741,11 +5744,12 @@ void townManager::moveHeroToGarrison()
     newStrips();
 }
 
-// SwapHeroes' mirror image, and the row DoCommand's arm 8 reaches: the
-// garrison hero comes OUT onto the town square. It refuses twice - the
-// acting player is already at the eight-hero cap, or the garrison would
-// be left with no troops at all - and only then calls
-// town::remove_garrison_hero and rebuilds the two strips.
+// moveHeroToGarrison's mirror image, and the row doCommand's
+// TOWN_COMMAND_MOVE_HERO_FROM_GARRISON arm reaches: the garrison hero comes
+// OUT onto the town square. It refuses twice - the acting player is already
+// at the eight-hero cap, or the garrison would be left with no troops at
+// all - and only then calls town::removeGarrisonHero and rebuilds the two
+// strips.
 VA(0x005d5220, 0x1E7)
 DC_ADDRESS(0x176cf8, 0x1b8)
 MAC_ADDRESS(0x1d21f8, 0x1d4)
@@ -5838,7 +5842,7 @@ void townManager::resetStrips()
     m_destIndex = -2;
     m_srcIndex = -2;
     g_windowManager->broadcastMessage(
-        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x9a,
+        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TTownScreenWindow::DIVIDE_ID,
         widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
@@ -5919,77 +5923,12 @@ TBuyBuildWindow::~TBuyBuildWindow()
     ResourceManager::del_Spr_from_Cache();
 }
 
-// The buy-a-building transaction: put up TBuyBuildWindow, price the
-// building, run the dialog and debit the player. The cost is two parallel
-// arrays the town fills - one resource id and one amount per row - and
-// the dialog shows an amount/icon pair per row, laid out from two stack
-// tables giving the pixel x and y of the i-th of n rows. One to four rows
-// sit on a single line (y 340); five, six and seven wrap onto two (303
-// and 377), which is what makes the tables int[7][7].
-
-// Located by arity: `ret 0xc` plus the ecx spill is thiscall with three
-// arguments, matching the Dreamcast roster's four-parameter declarator,
-// where the carve rows around it are `ret 8`/`ret 4`/`ret 4`.
-// Corroborated by the TBuyBuildWindow(0xca, 0x28, buildingId)
-// construction, town::get_build_cost's out-pair, the DoQuickView arm on
-// the third argument and the tail debiting gpCurrentPlayer->resources.
-// The Dreamcast call census (dc-xref-graph 0x1793b4) agrees term for
-// term: MemError x3, BroadcastMessage x7, push_back/AddWidget x2 each,
-// one textWidget, one iconWidget, one get_build_cost, one DoQuickView.
-
-// Two callee spellings there are the Dreamcast's, not retail's: DC reads
-// the icon width through CSprite::GetWidth and releases the sprite
-// through ResourceManager::Dispose(CSprite*). Retail emits the member
-// read and the slot-1 virtual call written here; neither DC wrapper is
-// declared in this tree, and adding either would widen csprite.h's
-// closure for every TU that includes it. The width is still read ONCE,
-// into a local ahead of the loop, because that is what retail's single
-// `mov ecx,[eax+0x30]` before the counted loop proves - and the row count
-// is an `int`, not the `short` get_build_cost returns: retail sign-
-// extends once (`movsx ebx,ax`) and stores four bytes, which is what
-// took this body from 55.35 to 68.08.
-
-// THE VENDORED <vector> IS RETAIL'S <vector>, and this is the negative
-// control that forecloses the obvious hypothesis (measured 2026-08-20).
-// The three synth labels retail's call multiset names here look like the
-// FREE <memory> templates rather than vector members - 0x574ce0 is a
-// 3-argument copy loop with the placement-new null test hoisted out
-// (`uninitialized_copy`), 0x48d940 the fill twin
-// (`uninitialized_fill_n`), 0x423110 a `(_Last - _First) >> 2` - and all
-// three enter through `push ebp / mov ecx,[ebp+8]`, i.e. every argument
-// on the stack, which is not what a __thiscall member looks like. They
-// ARE the members: `vector<widget*>::_Ucopy` never touches `this`,
-// because the Dinkumware allocator is an empty member at offset 0, so
-// the incoming ecx is simply dead. TTownScreenWindow settles it by
-// COUNT - _Ucopy 36 against 0x574ce0 36, _Ufill 18 against 0x8d940 18,
-// size 37 against 0x423110 37, exact on all three.
-// The experiment that proves it: rewriting the toolchain <vector>'s
-// _Ucopy/_Ufill as one-line forwards to uninitialized_copy /
-// uninitialized_fill_n - the shape those labels suggest - moves BuyBuild
-// 68.08 -> 71.60 and breaks SEVEN townmgr rows that are currently exact
-// (TThievesGuildWindow, TMageGuildWindow, TGarrisonWindow,
-// TBlacksmithWindow, TShipWindow, TBuyBuildWindow, TTavernWindow), takes
-// THallWindow 85.99 -> 83.46, TTownScreenWindow 95.59 -> 84.48 and the
-// whole tree 94.55 -> 93.43. The pinned header is right; the BuyBuild
-// gain under it is only the /Ob2 accounting moving, and confirms the
-// direction below rather than the header.
-
-// Residual (95.12%): the multiset matches but the per-site DEPTH
-// alternates - at one insert site retail expands _Ucopy's loop and CALLS
-// _Construct per element (the cmp/je loop around 0x404dc0) where we call
-// _Ucopy whole; at another the roles reverse. That is the /Ob2
-// POSITIONAL class THallWindow documents below - a site boundary no
-// pragma can move - plus the register rotation (retail edi=0 / ebx=rows
-// / esi=window against our ebx=0 / esi=rows / edi=window) downstream of
-// the same decisions. A third dose is NOT titrated; findpath measured
-// both its extra doses losing, so stop unless the boundary moves.
-
 // The buy-build window's prerequisite-text formatter. It starts from the
 // town's hierarchy mask for this building, drops the special free-Grail
 // slot in the network-owner case, removes the buildings already active,
 // and prunes every requirement transitively included by another set bit
 // (skipping the two roots 18/24). What remains is the set of missing
-// prerequisites: their names are assembled into gText, comma-separated and
+// prerequisites: their names are assembled into g_text, comma-separated and
 // word-wrapped to the rollover widget's pixel width by rewriting a
 // separator byte into '\n' whenever get_string_width overflows. Building 13
 // (a second capitol) and 6 (a dock with no water) short-circuit to their
@@ -6011,7 +5950,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
     int count = 0;
     __int64 mask = g_hierarchyMask[currentTown->m_type][building];
 
-    if (g_game->m_isTutorial && building == DWELLING_2_ID && currentTown->m_type == 0)
+    if (g_game->m_isTutorial && building == DWELLING_2_ID && currentTown->m_type == TOWN_CASTLE)
         mask &= ~bitNumber[BLACKSMITH_ID];
 
     // DC line 7281 retains this header helper.
@@ -6089,6 +6028,70 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
 // the resource* overload or nested in the CSprite* one, and the sprite and
 // width assigned in the for-init after the counter (before it: 99.66%).
 // `message msg` at the top lowers it to 97.73%.
+// The buy-a-building transaction: put up TBuyBuildWindow, price the
+// building, run the dialog and debit the player. The cost is two parallel
+// arrays the town fills - one resource id and one amount per row - and
+// the dialog shows an amount/icon pair per row, laid out from two stack
+// tables giving the pixel x and y of the i-th of n rows. One to four rows
+// sit on a single line (y 340); five, six and seven wrap onto two (303
+// and 377), which is what makes the tables int[7][7].
+
+// Located by arity: `ret 0xc` plus the ecx spill is thiscall with three
+// arguments, matching the Dreamcast roster's four-parameter declarator,
+// where the carve rows around it are `ret 8`/`ret 4`/`ret 4`.
+// Corroborated by the TBuyBuildWindow(0xca, 0x28, buildingId)
+// construction, town::get_build_cost's out-pair, the DoQuickView arm on
+// the third argument and the tail debiting gpCurrentPlayer->resources.
+// The Dreamcast call census (dc-xref-graph 0x1793b4) agrees term for
+// term: MemError x3, BroadcastMessage x7, push_back/AddWidget x2 each,
+// one textWidget, one iconWidget, one get_build_cost, one DoQuickView.
+
+// Two callee spellings there are the Dreamcast's, not retail's: DC reads
+// the icon width through CSprite::GetWidth and releases the sprite
+// through ResourceManager::Dispose(CSprite*). Retail emits the member
+// read and the slot-1 virtual call written here; neither DC wrapper is
+// declared in this tree, and adding either would widen csprite.h's
+// closure for every TU that includes it. The width is still read ONCE,
+// into a local ahead of the loop, because that is what retail's single
+// `mov ecx,[eax+0x30]` before the counted loop proves - and the row count
+// is an `int`, not the `short` get_build_cost returns: retail sign-
+// extends once (`movsx ebx,ax`) and stores four bytes, which is what
+// took this body from 55.35 to 68.08.
+
+// THE VENDORED <vector> IS RETAIL'S <vector>, and this is the negative
+// control that forecloses the obvious hypothesis (measured 2026-08-20).
+// The three synth labels retail's call multiset names here look like the
+// FREE <memory> templates rather than vector members - 0x574ce0 is a
+// 3-argument copy loop with the placement-new null test hoisted out
+// (`uninitialized_copy`), 0x48d940 the fill twin
+// (`uninitialized_fill_n`), 0x423110 a `(_Last - _First) >> 2` - and all
+// three enter through `push ebp / mov ecx,[ebp+8]`, i.e. every argument
+// on the stack, which is not what a __thiscall member looks like. They
+// ARE the members: `vector<widget*>::_Ucopy` never touches `this`,
+// because the Dinkumware allocator is an empty member at offset 0, so
+// the incoming ecx is simply dead. TTownScreenWindow settles it by
+// COUNT - _Ucopy 36 against 0x574ce0 36, _Ufill 18 against 0x8d940 18,
+// size 37 against 0x423110 37, exact on all three.
+// The experiment that proves it: rewriting the toolchain <vector>'s
+// _Ucopy/_Ufill as one-line forwards to uninitialized_copy /
+// uninitialized_fill_n - the shape those labels suggest - moves BuyBuild
+// 68.08 -> 71.60 and breaks SEVEN townmgr rows that are currently exact
+// (TThievesGuildWindow, TMageGuildWindow, TGarrisonWindow,
+// TBlacksmithWindow, TShipWindow, TBuyBuildWindow, TTavernWindow), takes
+// THallWindow 85.99 -> 83.46, TTownScreenWindow 95.59 -> 84.48 and the
+// whole tree 94.55 -> 93.43. The pinned header is right; the BuyBuild
+// gain under it is only the /Ob2 accounting moving, and confirms the
+// direction below rather than the header.
+
+// Residual (95.12%): the multiset matches but the per-site DEPTH
+// alternates - at one insert site retail expands _Ucopy's loop and CALLS
+// _Construct per element (the cmp/je loop around 0x404dc0) where we call
+// _Ucopy whole; at another the roles reverse. That is the /Ob2
+// POSITIONAL class THallWindow documents below - a site boundary no
+// pragma can move - plus the register rotation (retail edi=0 / ebx=rows
+// / esi=window against our ebx=0 / esi=rows / edi=window) downstream of
+// the same decisions. A third dose is NOT titrated; findpath measured
+// both its extra doses losing, so stop unless the boundary moves.
 VA(0x005d5f30, 0x8DA)
 DC_ADDRESS(0x1793b4, 0x54a)
 MAC_ADDRESS(0x1d35a4, 0x53c)  // arity(ret 0xc, 3 args) + anchor-callee TBuyBuildWindow ctor
@@ -6303,8 +6306,7 @@ void townManager::cycleOutline(const int objectIndex, const int x, const int y,
 // Necropolis TOWN HALL upgrade lights TWO objects - the hall itself and
 // the faction's own extra that rides on it (EXTRA_3/4/5 for
 // town/city/capitol) - so that arm unions the two objects' boxes with
-// the reference-returning min/max pair below and fizzles with no time
-// cap. Everything else fizzles just its own object's box over 0x42 ms.
+// includes.h's min/max wrappers and fizzles with no time cap. Everything else fizzles just its own object's box over 0x42 ms.
 
 // The first DrawTown call draws without hotspots and updates the screen;
 // the later calls draw with hotspots before their respective fizzle runs.
@@ -6787,23 +6789,11 @@ void doMapTavern(type_point point)
         g_tavernHero->hire(g_netLocalGamePos, point);
 }
 
-// The town's own tavern. Same chooser as the map object's - the flag the
-// two share is cleared here and set there, which is the whole difference
-// the chooser sees - but the hire lands on the TOWN rather than on the
-// map, and the page has to be rebuilt around the new arrival: the hero
-// strip is thrown away and remade over the tavern hero's army, both
-// strips redraw with no creature divided out, and the whole 494x64 band
-// fizzles back in over the saved rectangle while the sample plays.
-
-// The visiting hero is fetched twice - once for the strip's owner
-// picture and once for the building effect at the end - and the first
-// fetch is dereferenced unguarded; the hire two calls earlier is what
-// makes the id non-negative.
 // The tavern chooser: builds the tavern window over the two recruitable
 // heroes the local player's tavern is currently offering
-// (playerData::recruits), broadcasts their portraits, the gold price and
+// (playerData::m_recruits), broadcasts their portraits, the gold price and
 // the highlighted hero's name/class/artifact line, dims the recruit widget
-// when the hire cannot happen, then runs the modal. gTavernHero is left
+// when the hire cannot happen, then runs the modal. g_tavernHero is left
 // pointing at whichever hero the panel is showing so DoMapTavern/DoTownTavern
 // can hire it. Returns whether the player confirmed (dialogReturn == recruit
 // widget 0xc). Human-only text is gated on IsLocalHuman for network play.
@@ -6888,7 +6878,7 @@ static unsigned char doTavern()
         g_tavernWindow->broadcastMessage(msg);
     }
 
-    if (player->m_resources[6] < g_heroGoldCost || g_tavernHero == NULL
+    if (player->m_resources[GOLD] < g_heroGoldCost || g_tavernHero == NULL
         || player->m_numHeroes >= playerData::HERO_SLOT_COUNT
         || (g_mapTavern == 0
             && g_townManager->m_townToView->m_visitingHeroId != -1)) {
@@ -6907,6 +6897,18 @@ static unsigned char doTavern()
     return g_windowManager->m_dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
 }
 
+// The town's own tavern. Same chooser as the map object's - the flag the
+// two share is cleared here and set there, which is the whole difference
+// the chooser sees - but the hire lands on the TOWN rather than on the
+// map, and the page has to be rebuilt around the new arrival: the hero
+// strip is thrown away and remade over the tavern hero's army, both
+// strips redraw with no creature divided out, and the whole 494x64 band
+// fizzles back in over the saved rectangle while the sample plays.
+
+// The visiting hero is fetched twice - once for the strip's owner
+// picture and once for the building effect at the end - and the first
+// fetch is dereferenced unguarded; the hire two calls earlier is what
+// makes the id non-negative.
 VA(0x005d82b0, 0x1D0)
 DC_ADDRESS(0x17b154, 0x1c4)
 MAC_ADDRESS(0x1d61c8, 0x1f4)
@@ -7545,25 +7547,6 @@ TCastleWindow::~TCastleWindow()
 // After Complete's 0x60-byte CAdvPopup base, use8 is at +0x60, then
 // CastleBank at +0x64 and SpriteWidget at +0x68.
 // ---------------------------------------------------------------------
-
-// Four .bss cells this page reads and nothing in the admitted surface
-// writes; every one of them is declared, not claimed static, because the
-// image gives no producer inside townmgr's bracket.
-
-//   0x6a5c28  six char*, one per COST COLUMN of the fort page - the six
-//             hotspot bands 0x39..0x68 divide by eight onto it.
-//   0x6a5c40  the format the exit button prints the fort's own name with.
-//   0x6a56e0  a per-building record of EIGHT bytes whose first dword is
-//             the building's name. castle.obj's town-screen handler
-//             (0x461ef0) reaches it with the identical `[8*id + base]`
-//             form off its own copy of the id table below, so the record
-//             is shared, not this compiland's. Only the name column is
-//             ever read here, which is why the row is modelled as that
-//             column - `[2 * id]` IS the same address arithmetic - and
-//             the second column stays unmodelled.
-// gAdventureWindowHelp / g_resourceHelpIndices are declared with the status-line
-// pool near the top of the file: townManager::SetCommandAndText reads
-// both long before this page does.
 
 // Original: TCastleWindow::ShowText; townmgr.cpp:8762
 DC_ADDRESS(0x17f4f8, 0x54)
