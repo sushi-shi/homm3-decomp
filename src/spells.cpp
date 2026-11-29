@@ -194,20 +194,9 @@ int combatManager::viewSpells() const
     return g_windowManager->m_dialogReturn;
 }
 
-// Residual (89.80%, 2026-09-05): retail reaches GetGridIndex through the
-// GLOBAL at both mouse-pick sites (`mov ecx,[0x6993d0]` at 0x59ee4f and
-// 0x59eff6) rather than through `this`, even though `this` IS
-// gpCombatManager here; spelling it that way is worth 89.4253 -> 89.8006.
-// What is left is one frame fact and one layout fact.  Retail homes
-// `mastery` in the DEAD `spellToCast` PARAMETER SLOT [ebp+8] and reuses the
-// same slot for the MouseCoords `x` (with `y` in [ebp+0xc]), so its frame is
-// 0x20; this compile gives mastery its own [ebp-0x10] and lands x/y in the
-// two parameter homes the other way round, so the frame is 0x24 - one dword
-// too many.  Block-scoping the whole switch around `mastery`, and swapping
-// the `int x; int y;` declaration order, are both BYTE-FLAT.  The shared
-// `field_3c = 1; field_40 = spellToCast` tail now stays at the Quicksand arm
-// as in retail: the elemental arm is DC 484..494's if/else (489 is the
-// `else` jump), which keeps its own copy out of the cross-jump.
+// Retail reaches GetGridIndex through the global g_combatManager at both
+// of initiateSpell's mouse-pick sites (`mov ecx,[0x6993d0]` at 0x59ee4f
+// and 0x59eff6) rather than through `this`.
 // Mac retains this no-argument helper at code 0:18f764, directly before
 // initiateSpell, and calls it in the single-army and area-spell paths.
 // Windows expands the same mouse-coordinate and target-update sequence.
@@ -231,10 +220,13 @@ static int updateSpellTargetFromMouse()
 // The closing `default: break;` (DC
 // 498..505 unrecorded before 506) flips VC6's cross-jump so the Frost
 // Ring/Force Field and Remove Obstacle/Clone shared tails keep the earlier
-// copy as retail does (95.07 -> 99.46).
+// copy as retail does. The shared `m_nextAction = AI_ORDER_CAST_SPELL;
+// m_nextActionExtra = spellToCast` tail stays at the Quicksand arm: the
+// elemental arm is DC 484..494's if/else (489 is the `else` jump), which
+// keeps its own copy out of the cross-jump.
 // DC 201..212 and 217..228 records explicit dialog/action if/else scope
 // pairs for Land Mine and Earthquake. Complete Mac 0x18f8dc..0x18f9a4 keeps
-// both action alternatives. Restoring those scopes is VC6 byte-flat at 90.79%.
+// both action alternatives.
 VA(0x0059ec50, 0xAA8)
 DC_ADDRESS(0x14ecbc, 0x85e)
 MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
@@ -259,7 +251,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                                                         m_magicTerrain);
     switch (spellToCast) {
     case SPELL_QUICKSAND:
-        m_nextAction = 1;
+        m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
         break;
 
@@ -269,7 +261,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
-            m_nextAction = 1;
+            m_nextAction = AI_ORDER_CAST_SPELL;
             m_nextActionExtra = spellToCast;
         }
         break;
@@ -280,7 +272,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
-            m_nextAction = 1;
+            m_nextAction = AI_ORDER_CAST_SPELL;
             m_nextActionExtra = spellToCast;
         }
         break;
@@ -388,7 +380,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case SPELL_FORCE_FIELD:
     case SPELL_FIRE_WALL: {
         int shadeLevel = g_config.m_combatShadeLevel;
-        m_nextAction = 1;
+        m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
         if (shadeLevel && g_config.m_showCombatMouseHex)
             setCombatGrid(g_config.m_showCombatGrid, 1, 0, true);
@@ -407,7 +399,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        m_nextAction = 1;
+        m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
         g_windowManager->doDialog(NULL, handleCastTeleport, 0);
         if (!m_nextAction)
@@ -429,7 +421,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        m_nextAction = 1;
+        m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
         g_windowManager->doDialog(NULL, handleSacrificeBeneficiary, 0);
         if (!m_nextAction)
@@ -444,7 +436,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        m_nextAction = 1;
+        m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
         g_windowManager->doDialog(NULL, handleCastSpell, 0);
         break;
@@ -463,7 +455,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        m_nextAction = 1;
+        m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
         g_windowManager->doDialog(NULL, handleCastSpell, 0);
         break;
@@ -474,7 +466,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case SPELL_SUMMON_AIR_ELEMENTAL: {
         int side = m_currentSide;
         if (ableToSummonElemental(spellToCast, side)) {
-            m_nextAction = 1;
+            m_nextAction = AI_ORDER_CAST_SPELL;
             m_nextActionExtra = spellToCast;
         } else {
             hero* castingHero = m_heroes[side];
@@ -1068,7 +1060,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // also what let VC6 cross-jump this arm's damage_message/CheckRebirth
     // tail into IMPLOSION's identical one - retail emits both copies.
     // 90.7105 -> 91.2759 on the one token.
-    // Retail's spell-10 selector maps17 and57 to the same arm;
+    // Retail's spell-10 selector maps 17 and 57 to the same arm;
     // Mac's table at data1+0x5311c maps both to code0+0x191420.
     case SPELL_TITANS_LIGHTNING_BOLT:
     case SPELL_LIGHTNING_BOLT: {
@@ -1534,8 +1526,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // secondary-effect split, drawing-limit capture and the two fizzle
     // helper boundaries; 1649/1652 call the SLimitData overloads with
     // m_extent, whose expansion matches retail's load order (97.43 ->
-    // 97.64). Retail fixes field_14 as both the cell's obstacle index and
-    // the obstacle's optional replacement effect.
+    // 97.64). Retail fixes both the cell's obstacle index and the
+    // obstacle's optional replacement effect (m_dispelEffect).
     case SPELL_REMOVE_OBSTACLE: {
         int obstacleIndex = m_cells[targetIndex].m_obstacleIndex;
         int replacementEffect = getObstacle(obstacleIndex).m_dispelEffect;
@@ -1738,7 +1730,9 @@ std::string combatManager::getFailureReason(ESpellId spell, const char* msg,
                                               long hex)
 {
     const TSpellTraits* spellTraits = &akSpellTraits[spell];
-    if (spellTraits->m_flags & 0x70) {
+    if (spellTraits->m_flags
+            & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
+               | SPELL_TARGET_MASS_AT_EXPERT)) {
         if (!validHex(hex))
             return msg;
         army* target = m_cells[hex].getArmy();
@@ -1839,17 +1833,17 @@ static int handleSacrificeBeneficiary(message& msg)
         g_sacrificeBeneficiaryLastIndex = -1;
         g_sacrificeBeneficiaryValidTarget = 0;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != 1)
+        if (msg.m_codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         g_combatManager->m_nextAction = 0;
         g_sacrificeBeneficiaryLastIndex = -1;
         g_sacrificeBeneficiaryValidTarget = 0;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -1901,17 +1895,17 @@ static int handleCastSacrifice(message& msg)
         g_sacrificeLastIndex = -1;
         g_sacrificeIndexIsValid = 0;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != 1)
+        if (msg.m_codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         g_combatManager->m_nextAction = 0;
         g_sacrificeLastIndex = -1;
         g_sacrificeIndexIsValid = 0;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2017,17 +2011,17 @@ static int handleCastSpell(message& msg)
             break;
         g_combatManager->m_nextActionGridIndex = g_castSpellIndexToCastOn;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         clearAreaHighlights();
         g_castSpellIndexToCastOn = -1;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != 1)
+        if (msg.m_codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         g_combatManager->m_nextAction = 0;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         g_castSpellIndexToCastOn = -1;
         clearAreaHighlights();
         return MESSAGE_DISPATCH_FORWARD;
@@ -2040,9 +2034,9 @@ static long g_castWallIndexToCastOn = -1;
 
 // E:\gamedcs\spells.cpp:2266
 // THE WALL CASTS (Force Field / Fire Wall). The spell comes from the pending
-// order's field_40; a valid hex draws the wall's own hexes on the mouse grid
-// behind the "Show Combat Mouse Hex" preference, and Force Field is exempt
-// from that; the refusal arm shows the failure reason.
+// order's m_nextActionExtra; a valid hex draws the wall's own hexes on the
+// mouse grid behind the "Show Combat Mouse Hex" preference, and Force Field
+// is exempt from that; the refusal arm shows the failure reason.
 // The refusal arm passes a temporary vector, binding it to the mutable
 // reference as VC6 and the CE compiler allow (CodeWarrior rejects the
 // binding); DC line 2328 attributes its construction, UpdateMouseGrid and
@@ -2100,15 +2094,15 @@ static int handleCastWallSpell(message& msg)
             break;
         g_combatManager->m_nextActionGridIndex = g_castWallIndexToCastOn;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != 1)
+        if (msg.m_codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         g_combatManager->m_nextAction = 0;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2158,17 +2152,17 @@ static int handleCastTeleport(message& msg)
         g_castTeleportPreviousHex = -1;
         g_castTeleportArmyHex = -1;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != 1)
+        if (msg.m_codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         g_combatManager->m_nextAction = 0;
         g_castTeleportPreviousHex = -1;
         g_castTeleportArmyHex = -1;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2181,28 +2175,28 @@ bool combatManager::isValidTeleport(const army* thisArmy, long newHex)
 {
     int oldHex = thisArmy->m_gridIndex;
     if (newHex == oldHex)
-        return 0;
+        return false;
     if (!thisArmy->canFit(newHex, 0, NULL))
-        return 0;
+        return false;
 
     int mastery;
     hero* castingHero = m_heroes[m_currentSide];
     if (castingHero)
-        mastery = castingHero->getSpellLevel(0x3f, m_magicTerrain);
+        mastery = castingHero->getSpellLevel(SPELL_TELEPORT, m_magicTerrain);
     else
         mastery = 0;
 
     unsigned char hasLineOfSight = inLineOfSight(oldHex, newHex);
     unsigned char crossesMoat = m_moatOn
         && leftOfMoat(oldHex) != leftOfMoat(newHex);
-    if (mastery < 2 && crossesMoat)
-        return 0;
-    if (mastery < 3 && !hasLineOfSight)
-        return 0;
-    return 1;
+    if (mastery < eMasteryAdvanced && crossesMoat)
+        return false;
+    if (mastery < eMasteryExpert && !hasLineOfSight)
+        return false;
+    return true;
 }
 
-// combatManager::field_44 already holds the hex the first click picked,
+// m_nextActionGridIndex already holds the hex the first click picked,
 // so the cell pointer here is the SOURCE stack; `hex` is the candidate
 // landing under the cursor.
 VA(0x005a37d0, 0x17C)
@@ -2240,20 +2234,18 @@ static int handleGetTeleportDestination(message& msg)
         g_teleportHoverHex = -1;
         g_teleportDestinationHex = -1;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        // The ESC scancode in the codeX domain, the same value
-        // dimensiondoorwindow.h names DIALOG_CLOSE_KEY; the arm then
-        // falls into the right-click cancel below.
-        if (msg.m_codeX != 1)
+        // Escape falls into the right-click cancel below.
+        if (msg.m_codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         g_combatManager->m_nextAction = 0;
         g_teleportHoverHex = -1;
         g_teleportDestinationHex = -1;
         msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = 10;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2297,119 +2289,37 @@ army* combatManager::findSpellTarget(ESpellId spell, long side, long hex,
 }
 
 // E:\gamedcs\spells.cpp:2645
-// Current reconstruction supersedes the historical register-only diagnosis
-// below. DC proves ValidSpellTargetArmy, GetSpellWallHex,
-// InInvisibleColumn, HasArmy, GridY and RowIsOdd calls, plus the advanced
-// arm's const unsigned attributes and const unsigned char base_row_is_odd.
-// Restoring these boundaries and removing the finder pin gives 72.67%
-// (old pinned source 88.4937%). The finder expanded here until its DC
-// named-result form took it past the save cliff (see findSpellTarget).
-// Compound wall guards follow the single DC rows 2712/2745. The mastery
-// switch's successful early returns and advanced-local scope follow
-// 2675..2690; retaining the old inverted exits gives 71.04%.
-// Passive C2 trace reproduces the object: caller cb=575, initial budget
-// 1150; findSpellTarget costs 160 and reaches its first-level test with
-// all 1150 units available. This was not a budget refusal but the
-// finder's saved body; the save-cliff form above retains the call.
-// "Could this spell be aimed at this cell", and the body is three
-// independent rules stacked on one shared pair of exits.
-
-// THE FIRST is the stack-targeting family: akSpellTraits' flag word
-// carries bits 4/5/6 and 17 for the spells that need a live or a dead
-// stack, and for those the answer is the finder plus a non-zero work
-// chance - the same `> 0.0` against a QWORD literal ValidSpellTargetArmy
-// uses, spelled here on the caller's own first_target / creature_spell.
-
-// THE SECOND is the obstacle family (flag bit 8), and its mastery ladder
-// is a real switch - retail emits the four-entry jump table, with
-// none/basic sharing one arm, advanced its own, and expert accepting
-// unconditionally. The advanced arm loads the cell's flag word ONCE and
-// tests two different bits out of it.
-
-// THE THIRD is the two WALL spells, one rule each, and both walk their
-// cells through the SAME five-test screen: in range, in neither
-// invisible column, no obstacle already on the cell, and nobody standing
-// there. Force Field takes its cells from the spell obstacle-shape rows
-// in .rdata (basic/expert picked by ADDRESS, two absolute immediates
-// twenty bytes apart); Fire Wall has them hard-coded as a column at -17
-// and -34, with a row-parity nudge that keeps the wall straight across
-// the half-offset rows.
-
-// FOUR LEVERS, 57.43 -> 88.49, and three of them are about WHERE THE
-// EXITS LIVE:
-//   * The finder four rows above is CALLED, not expanded (57.43 ->
-//     65.22) - the /Ob2 budget asymmetry cmbtmgr.cpp's mana-drain pair
-//     records, pinned the same way.
-//   * ONE SHARED `return 1` (65.22 -> 68.34). Retail's tail is a single
-//     `mov al,1` epilogue every accepting arm BREAKS to, and the three
-//     rules are an if / else-if / else-if chain over it. Written as
-//     three independent blocks each ending in its own `return 1`, VC6
-//     if-converts the mastery arms into `sete` and the whole exit
-//     structure diverges.
-//   * NESTING the two early-outs instead of laddering them (68.34 ->
-//     71.72 -> 74.50, and it is what took the exit count from 8 to
-//     retail's 6). `if (target) return ...; return 0;` and
-//     `if (field_14 >= 0) { ... } else return 0;` reach the SHARED
-//     return-0 block; the `if (!x) return 0;` ladder duplicates an
-//     epilogue at each rung. This is the skill's "one shared return 0
-//     means a nested body" rule measured twice in one function.
-//   * NAMING THE CELL POINTER ABOVE THE GUARDS IS WORTH 14 (74.50 ->
-//     88.49). Retail computes `&cells[hex]` BEFORE the range and column
-//     tests in both wall loops and keeps it in ESI across all five;
-//     written as `cells[hex].field_10` at the point of use, VC6 sinks
-//     the whole address computation past the guards and rebuilds it
-//     twice. Same shape as the army-pointer hoist in
-//     GetNextChainLightningTarget, one loop level down.
-
-// Residual (88.49%): `targetIndex` is memory-resident in retail (EDX at
-// the guard, re-read from [ebp+0x10] at each later use) and a
-// callee-saved pseudo for us (EDI), which shifts every register in the
-// two wall loops and spills the loop index and bound that retail keeps
-// in registers. Our CL classifies the parameter as call-crossing
-// because its interval spans the finder call, even though the branch
-// that makes the call always returns; retail's does not. That is the
-// C1 interval/handle class, and the one branch-polarity flip left (the
-// none/basic mastery arm, where retail duplicates `return 1` and we
-// duplicate `return 0`) is downstream of it - flipping the test's sense
-// measures exactly neutral, and spelling the arm `return 0; return 1;`
-// instead of `return 0; break;` costs 2.3.
-// Residual (88.49, diagnosed 2026-08-21): why-branch reads one je->jne
-// flip and one D3 threading row; the byte diff shows the root - ours
-// PROMOTES targetIndex into EDI for the whole body while retail keeps
-// it in scratch EDX and RE-READS [ebp+0x10] per region, handing EDI to
-// the akSpellTraits base instead. The whole register cascade (138
-// slots) and the 6-instruction surplus follow from that one promotion.
-// A parameter's caching is C2's promotion choice, not a spelling; no
-// catalog mutation moves the branch shape (guided search exhausted).
-// Current helper-preserving form: 72.70%. Mac 0x194288..0x1942b8
-// normalizes the target/callee result to zero or one. Keeping that operation
-// in a nested `return callee(...) != 0` gives 69.32%; its conditional-expression
-// equivalent gives 67.11%. All three source-family controls reproduced.
-// DC records only attributes and base_row_is_odd as locals: both flag tests
-// index akSpellTraits[spellId] in place (96.60% with a shared traits
-// reference, 97.70% without; calls agree, one branch polarity remains).
-// Mac retains findSpellTarget, validSpellTargetArmy and getSpellWallHex in
-// the same order as this source. DC's ValidHex, InInvisibleColumn and GridY
-// audit leads are the lowercase canonical calls in the obstacle arms below.
-// Original ValidSpellTarget/HasValidSpellTarget DC publics encode W4SpellID@@;
-// ESpellId restores that shared enum through the findSpellTarget path.
-// Explicit conversions remain only at the legacy int spell interfaces.
-// Their original publics and typed records prove int index/side (H), unlike
-// findSpellTarget's long side/hex (JJ). The old long validator declarations
-// came from the initial x86-width reconstruction, not Complete source proof.
-// Native bool result/firstTarget contracts preserve CUR 73.6540% and reset
-// the earlier 96.5992% MAX. Explicit target-presence and bool parity-local
-// probes (four source states, one reproduced object) are byte-identical.
-// The force-field wall shape is selected with the less-than mastery test
-// (`mastery < eMasteryAdvanced ? [0] : [1]`), which fixes the branch
-// polarity (97.70 -> 97.97). Exact (100%): DC records each wall arm's own
-// `return 1` inside its block (lines 2718 and 2751, scope depth 3), and with
-// those returns the FIRE_WALL count takes the DC/Mac branch form
-// `mastery < eMasteryAdvanced ? 2 : 3` (both compare against 2) and gets
-// retail's setge plus the EBX count / spilled m_currentSide allocation.
-// Without the arm returns that ternary kept the reversed allocation and
-// `2 + (mastery > eMasteryBasic)` reached only 99.74 (setg for setge).
-// DC rereads shape->m_extraHexCount as the FORCE_FIELD bound (byte-neutral).
+// "Could this spell be aimed at this cell": three independent rules over
+// one shared pair of exits.
+// - The stack-targeting family (flag bits 4/5/6 and 17, the spells that
+//   need a live or a dead stack): the finder plus a non-zero work chance
+//   through validSpellTargetArmy.
+// - The obstacle family (flag bit 8): its mastery ladder is a real switch
+//   (retail's four-entry jump table: none/basic share one arm, advanced
+//   has its own, expert accepts unconditionally). The advanced arm loads
+//   the cell's attributes once and tests two bits.
+// - The two wall spells walk their cells through the same screen: in
+//   range, in neither invisible column, no obstacle on the cell, nobody
+//   standing there. Force Field takes its cells from the obstacle-shape
+//   rows (basic/expert picked by address); Fire Wall's come from
+//   getSpellWallHex.
+// DC proves the ValidSpellTargetArmy, GetSpellWallHex, InInvisibleColumn,
+// HasArmy, GridY and RowIsOdd calls and records only `attributes` and
+// `base_row_is_odd` as locals, so both flag tests index
+// akSpellTraits[spellId] in place. Each wall arm returns inside its own
+// block (DC 2718/2751, scope depth 3); with those returns the Fire Wall
+// count `mastery < eMasteryAdvanced ? 2 : 3` takes retail's setge and
+// register allocation, and the force-field shape uses the same less-than
+// test. The cell pointer is named above the guards because retail
+// computes &m_cells[hex] before the range and column tests. Mac retains
+// findSpellTarget, validSpellTargetArmy and getSpellWallHex in this order.
+// The original ValidSpellTarget/HasValidSpellTarget DC publics encode
+// W4SpellID@@ and int index/side (H), unlike findSpellTarget's long
+// side/hex (JJ); the bool result and firstTarget are native.
+// Rejected: `2 + (mastery > eMasteryBasic)` for the Fire Wall count
+// (99.74%, setg for setge). Before the function was exact, Mac's
+// zero-or-one normalization as a nested `return callee(...) != 0` or as a
+// conditional expression also scored lower.
 VA(0x005a39c0, 0x2B4)
 DC_ADDRESS(0x152edc, 0x228)
 MAC_ADDRESS(0x1941f8, 0x3a4)  // order-map+arity
@@ -2754,7 +2664,7 @@ void combatManager::markWallAreaEffect(long targetHex,
                                           TSkillMastery mastery,
                                           std::vector<long>& result)
 {
-    int rows = mastery < 2 ? 2 : 3;
+    int rows = mastery < eMasteryAdvanced ? 2 : 3;
     for (int i = 0; i < rows; i++) {
         long hex = getSpellWallHex(targetHex, i, m_currentSide);
         result.push_back(hex);
@@ -3049,9 +2959,8 @@ void combatManager::armageddon(int level, int power)
             army* currentArmy = &m_armies[side][i];
             if (m_effected[side][i] && currentArmy->m_numTroops == 0) {
                 currentArmy->processDeath(0);
-                // Bit 6 of creatureId is the siege-weapon marker, so a
-                // catapult or tent killed here also loses the artifact
-                // its owner was carrying it as; tested through army::Is.
+                // A siege weapon (creatureSiegeWeapon) killed here also
+                // destroys the artifact its owner carries it as.
                 if (currentArmy->is(creatureSiegeWeapon))
                     m_heroes[side]->destroySiegeWeaponArtifact(
                         currentArmy->m_creatureType);
@@ -3163,14 +3072,15 @@ void combatManager::resetBoltAngle(SBolt* bolt)
 // BOLT_COLOR_3 - the same ramp read in both directions, which is what
 // the two colours are FOR.
 // The bolt RASTERISER: step the pen one pixel along the bolt's current
-// heading iDrawLength times and, at every position it actually moved
+// heading drawLength times and, at every position it actually moved
 // to, paint a thickness-wide span straight into the screen bitmap.
 
-// THE ARRIVAL LATCH is two-stage and reads off the last block. bDone is
+// THE ARRIVAL LATCH is two-stage and reads off the last block. m_done is
 // raised the first time the remaining manhattan distance drops under
-// 15, and field_48 then tracks the CLOSEST approach; once the bolt is
-// either within 2 pixels or has started moving AWAY again (further than
-// field_48 + 1), bAtDestination goes up and DoBolt stops re-aiming it.
+// 15, and m_closestDistance then tracks the CLOSEST approach; once the bolt
+// is either within 2 pixels or has started moving AWAY again (further than
+// m_closestDistance + 1), m_atDestination goes up and DoBolt stops
+// re-aiming it.
 
 // The pixel store uses the fixed 800-pixel stride (Mac reads the bitmap
 // pitch).
@@ -3440,6 +3350,8 @@ void combatManager::doBolt(int handleResets, int sourceX, int sourceY,
         g_mouseManager->hidePointer();
 
     int complete = 0;
+    // Quirk: drawsPerSegment is never read; this is 1 for every positive
+    // segment length.
     int drawsPerSeg = (segmentLength - 1) / segmentLength + 1;
     int splitChanceTimes100 = splitFrequency * 100 / segmentLength;
 
@@ -3540,7 +3452,7 @@ void combatManager::doBolt(int handleResets, int sourceX, int sourceY,
                             + abs(bolts[i].m_destY - bolts[i].m_pixelY);
                         if (maxBolt < 25 && absDist > segmentLength * 2
                             && random(0, splitChanceTimes100) < 100) {
-                            // iStartX is the last fork's position, so the
+                            // m_startX is the last fork's position, so the
                             // second test throttles how often one bolt can
                             // fork; a bolt that has never forked from the
                             // screen's left edge skips it outright.
@@ -3745,7 +3657,8 @@ void combatManager::chainLightning(int index, int level, int power)
             army* target = m_cells[index].getArmy();
             if (!isQuickCombat()) {
                 if (i == 0) {
-                    spellEffect(37, target, 0, false);
+                    spellEffect(eSpellEffectChainLightningBolt, target, 0,
+                                false);
                     curX = target->midX();
                     curY = target->midY();
                 } else {
@@ -3822,7 +3735,7 @@ void combatManager::setMassSpellInfluence(const hero* castingHero, SpellID spell
     clearEffects();
     for (int side = 0; side < 2; side++) {
         for (int i = 0; i < m_numArmies[side]; i++) {
-            if (m_armies[side][i].getSpellTime(60))
+            if (m_armies[side][i].getSpellTime(SPELL_HYPNOTIZE))
                 continue;
             if (spellCastWorks(spell, castingSide, &m_armies[side][i], false,
                                creatureSpell)) {
@@ -3850,30 +3763,17 @@ void combatManager::setMassSpellInfluence(const hero* castingHero, SpellID spell
 //      sweep the dead, hand any siege weapon back to its hero to
 //      destroy, and redraw once if anything died.
 
-// LoadSpellEffect (0x5a92f0, forty lines below) is EXPANDED here, not
-// called: retail carries its whole dispose/GetSprite/cache-store body
-// inline at the top, which is the /Ob2 single-TU rule doing its job.
+// LoadSpellEffect (0x5a92f0, below) is EXPANDED here, not called:
+// retail carries its whole dispose/GetSprite/cache-store body inline at
+// the top, which is the /Ob2 single-TU rule doing its job.
 
-// THREE LEVERS, 93.34 -> 96.10:
-//   * BOTH numTroops TESTS ARE `<= 0`, WITH THE DEATH ARM FIRST. Retail
-//     jumps `jg` INTO the wince arm and falls through to death in both
-//     walks, which is the arm order a `> 0` spelling cannot produce.
-//   * THE SHARED `currFrameIndex = 0` IS ONE STORE, reached by `continue`
-//     out of each arm's already-in-that-sequence test - written as two
-//     `if (t != x) { t = x; index = 0; }` blocks VC6 duplicates it.
-//   * NAMING LoadSpellEffect's RESULT is worth 2.1 on its own (94.01 ->
-//     96.10). With `if (LoadSpellEffect(...))` the `frames = 0` store is
-//     hoisted ABOVE the inlined body; with the pointer in a local it
-//     stays where retail has it, and the zero VC6 then materialises in
-//     EBX is the one retail shares across the null test, the
-//     `powSprite = 0` store and `frames = 0`.
-//   * iMaxFrames uses an IF/ELSE, not a preinitialised local (96.0966 ->
-//     96.3708). Retail writes the slot in both arms of the sprite null
-//     test; `int frames = 0; if (sprite) ...` emits one earlier redundant
-//     store. The ternary remains the wrong, merged CFG family below.
-// Measured and REJECTED: `int frames = sprite ? sprite->GetNumFrames(0)
-// : 0` (91.54 - the ternary merges the null test into GetNumFrames' own
-// zero returns and re-shapes the whole block).
+// Both numTroops tests are `<= 0` with the death arm first: retail jumps
+// `jg` into the wince arm and falls through to death in both walks, the
+// arm order a `> 0` spelling cannot produce. The frame count is assigned
+// in both arms of the sprite null test, as retail writes the slot;
+// `int frames = 0; if (sprite) ...` emits an earlier redundant store, and
+// `frames = sprite ? sprite->GetNumFrames(0) : 0` merges the null test
+// into GetNumFrames' own zero returns (rejected, 91.54%).
 
 // Original DC ?ShowMassSpell@combatManager@@QAAXAAY11BE@_NH_N@Z
 // proves bool [2][20] and bool showWince; CodeView's byte primitive is their
@@ -3891,7 +3791,7 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
     if (!isQuickCombat()) {
         loadSpellEffect(spellEffect);
         if (m_powSprite)
-            frames = m_powSprite->GetNumFrames(cs_walk);
+            frames = m_powSprite->GetNumFrames(0);
         else
             frames = 0;
         for (int side = 0; side < 2; side++) {
@@ -3947,7 +3847,7 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
                         }
                     }
                     if (m_powSprite
-                        && frame + 1 < m_powSprite->GetNumFrames(cs_walk))
+                        && frame + 1 < m_powSprite->GetNumFrames(0))
                         m_powFrameIndex = frame;
                 }
             } }
@@ -4037,7 +3937,8 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                     if (validHex(hex) && !inInvisibleColumn(hex) &&
                                         source->canFit(hex, 0, NULL)) {
                                         addArmy(m_currentSide, source->m_creatureType,
-                                                source->m_numTroops, hex, 0x800000, 0);
+                                                source->m_numTroops, hex,
+                                                creatureClone, 0);
                                         army* mirror = m_cells[hex].getArmy();
                                         mirror->m_monInfo.attributes |= creatureSummoned;
                                         mirror->m_roundsLeftBeforeVanish =
@@ -4152,7 +4053,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType monType,
                 .c_str(),
             true, false);
     }
-    addArmy(m_currentSide, monType, count, hex, 0x400000, 1);
+    addArmy(m_currentSide, monType, count, hex, creatureSummoned, 1);
 }
 
 // DC spells.cpp:4815 proves hexcell& with long group/index (side/slot here).
@@ -4857,8 +4758,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
 // boundaries and the text-resource getters. Restoring these source calls
 // is byte-flat at 98.7602%; their retail expansion decisions belong to VC6.
 
-// BANKED EXACT (100%, 0x999 bytes, 2026-08-21): the last seven instructions
-// were all in the artifact arm. Retail RELOADS `[ebp+0xc]` at that arm's
+// The artifact arm's selector: retail RELOADS `[ebp+0xc]` at that arm's
 // default label where plain source lets CL keep the switch selector live
 // from the dispatch, promoting it from EDX to ESI and rescheduling the
 // akArtifactTraits subscript. A volatile reference once forced that reload,
@@ -5050,13 +4950,13 @@ MAC_ADDRESS(0x19aabc, 0x74)
 bool combatManager::ableToSummonElemental(SpellID spell, long side)
 {
     if (m_numArmies[side] >= 20)
-        return 0;
+        return false;
     if (m_summonedElemental[side] == -1)
-        return 1;
+        return true;
     return getElementalType(spell) == m_summonedElemental[side];
 }
 
-// DC line5934 calls the canonical GridY and RowIsOdd header helpers. One
+// DC line 5934 calls the canonical GridY and RowIsOdd header helpers. One
 // result variable, defaulted before the row test.
 // E:\gamedcs\spells.cpp:5928
 DC_ADDRESS(0x158108, 0x78)
