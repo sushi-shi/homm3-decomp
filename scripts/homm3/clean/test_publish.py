@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 
 from homm3.clean import publish
-from homm3.clean.source import GENERATED_MARKER, GENERATED_MARKER_CONTENT, CleanError
+from homm3.clean.source import (GENERATED_MARKER, GENERATED_MARKER_CONTENT, PROVENANCE_FILE,
+                                CleanError, source_state)
 
 
 def git(cwd, *argv):
@@ -39,6 +40,7 @@ class PublishTest(unittest.TestCase):
         (self.out / "src").mkdir(parents=True)
         (self.out / GENERATED_MARKER).write_text(GENERATED_MARKER_CONTENT)
         (self.out / "src/a.cpp").write_text(text)
+        (self.out / PROVENANCE_FILE).write_text(source_state(self.repo) + "\n")
 
     def files(self, ref="source-complete-4.0"):
         return git(self.repo, "ls-tree", "-r", "--name-only", ref).split("\n")
@@ -73,6 +75,7 @@ class PublishTest(unittest.TestCase):
         (self.repo / "notes.txt").write_text("x\n")
         git(self.repo, "add", "notes.txt")
         git(self.repo, "commit", "-q", "-m", "decomp 2")
+        self.generate("int x;\n")
         publish.publish(self.repo, self.out, "source-complete-4.0")
         self.assertEqual(git(self.repo, "diff", "source-complete-4.0^", "source-complete-4.0"),
                          "")
@@ -90,6 +93,17 @@ class PublishTest(unittest.TestCase):
         self.generate("int x;\n")
         (self.repo / "src.cpp").write_text("dirty\n")
         with self.assertRaisesRegex(CleanError, "dirty source"):
+            publish.publish(self.repo, self.out, "source-complete-4.0")
+
+    def test_tree_must_come_from_the_clean_head(self):
+        (self.repo / "src.cpp").write_text("VA(0x1, 0x2)\nint z;\n")
+        git(self.repo, "commit", "-q", "-am", "decomp 2")        # tree now stale
+        with self.assertRaisesRegex(CleanError, "not generated from this clean checkout"):
+            publish.publish(self.repo, self.out, "source-complete-4.0")
+        (self.repo / "untracked.cpp").write_text("x\n")
+        self.generate("int z;\n")                               # from a dirty checkout
+        (self.repo / "untracked.cpp").unlink()
+        with self.assertRaisesRegex(CleanError, "not generated from this clean checkout"):
             publish.publish(self.repo, self.out, "source-complete-4.0")
 
     def test_dirty_generated_worktree_is_refused(self):
