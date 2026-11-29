@@ -59,6 +59,7 @@ CString TMapValidationFunc::operator()()
     if (numAvailableHeroes < numHeroesNeeded)
         _addNote(TFormattedString(kTooFewAvailableHeroesFmtStr, numAvailableHeroes, numHeroesNeeded));
 
+    // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
     const string& name = _m_map.getName();
     if (find_if(name.begin(), name.end(), not1(ptr_fun(isspace))) == name.end())
         _addNote(kMapHasNoNameStr);

@@ -87,6 +87,7 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
     _onPlayerCheck(TPlayer(7));
 }
 
+// Retail bug: isspace receives each char sign-extended (Rumor.cpp).
 VA(0x00455d02, 0x2a)
 bool _isspace(const CString& text)
 {

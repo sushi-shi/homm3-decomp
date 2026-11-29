@@ -110,6 +110,8 @@ void TMapSpecsAvailableHeroesPage::OnPropertiesButton()
     int index = _m_heroList.GetCurSel();
     THeroID heroID = THeroID(_m_heroList.GetItemData(index));
     THeroPrototypePropsSheet sheet(this, _m_newMap, heroID);
+    // Retail tests DoModal for nonzero, which IDCANCEL is too: only the
+    // sheet's wasModified (set by its pages' OnOK) tells a cancel apart.
     if (sheet.DoModal() && sheet.wasModified()) {
         _m_bModified = true;
         const THeroPrototype& prototype = _m_newMap.getHeroPrototype(heroID);

@@ -801,7 +801,8 @@ void InitializeTownTypeTraitsTable()
             { eTextTableDwelling, 130 }, { eTextTableDwelling, 137 }, { eTextTableSpecial, 107 },
             { eTextTableDwelling, 131 }, { eTextTableDwelling, 138 }, { eTextTableDwelling, 132 },
             { eTextTableDwelling, 139 }
-        }    };
+        }
+    };
     DATA(0x005457d0) static TTown::TBuildingTraits (* const apBuildingTraits[kNumTownTypes + 1])[kNumBuildings] = {
         &aCastleBuildingTraits, &aRampartBuildingTraits, &aTowerBuildingTraits, &aInfernoBuildingTraits,
         &aNecropolisBuildingTraits, &aDungeonBuildingTraits, &aStrongholdBuildingTraits, &aFortressBuildingTraits,
