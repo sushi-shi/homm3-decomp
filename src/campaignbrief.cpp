@@ -75,7 +75,7 @@ DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor); MAC_ABSTRACTION_FROM(tokens1:a3b0da7ff4ad,16.5939): scenario count query now preserves nested getStartOptions and private option ownership; native count dispatch remains expanded.
 void TCampaignBrief::select(int which)
 {
-    if (m_scenarios[which].isAvailable()) {
+    if (m_scenarios[which].m_available) {
         clearSelected();
         getWidget(MAP_SELECTED_1_ID + which)->show();
         m_selectedScenario = which;
@@ -183,7 +183,7 @@ MAC_ADDRESS(0x06444c, 0x88)
 void TCampaignBrief::clearSelected()
 {
     for (int i = 0; i < m_campaign->getScenarioCount(); i++) {
-        if (m_scenarios[i].isAvailable())
+        if (m_scenarios[i].m_available)
             getWidget(MAP_SELECTED_1_ID + i)->hide();
     }
 }
@@ -537,7 +537,10 @@ void TCampaignBrief::updateDifficultyButtons()
 // 97.21%; the allocation difference was the frame above. The region loop
 // reads the colour through ScenarioStruct::getRegionColor() and both
 // availability tests through CampaignScenarioPreview::isAvailable(), the
-// two free sites the replay asks for (each alone: 99.57%).
+// two free sites the replay asks for (each alone: 99.57%). The other
+// availability reads stay direct: the accessor is byte-neutral in select,
+// clearSelected and the handler on Windows, but lowers Mac select
+// (16.45 -> 14.94%), so CodeWarrior's body reads the field there.
 // Measured and rejected: offsets/colour with a scenario local (94.28),
 // offsets only (93.85), colour only (93.55), no colour local (87.85),
 // scenario before offsets (94.24), const or signed-char locals; pointer
@@ -1023,7 +1026,7 @@ static int campaignBriefHandler(message& msg)
             for (int i = 0;
                  i < brief->m_campaign->getScenarioCount();
                 ++i) {
-                if (brief->m_scenarios[i].isAvailable()) {
+                if (brief->m_scenarios[i].m_available) {
                     if (g_campaignBriefFlashLeft & 1) {
                         brief->getWidget(
                             TCampaignBrief::MAP_SELECTED_1_ID + i)->hide();
