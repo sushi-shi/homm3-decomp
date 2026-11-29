@@ -2394,8 +2394,11 @@ void advManager::drawRolloverText(char* text)
         int m_value;
     } extra;
     extra.m_pointer = text;
-    m_advWindow->broadcastMessage(0x200, 3, 200, extra.m_value);
-    m_advWindow->drawWindow(false, 200, 200);
+    m_advWindow->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+                                  TAdventureMapWindow::ROLLOVER_TEXT_ID,
+                                  extra.m_value);
+    m_advWindow->drawWindow(false, TAdventureMapWindow::ROLLOVER_TEXT_ID,
+                            TAdventureMapWindow::ROLLOVER_TEXT_ID);
 
     widget* rollover = m_advWindow->m_rolloverTextWidget;
     g_windowManager->updateScreen(m_advWindow->m_x + rollover->m_x,
@@ -2414,121 +2417,86 @@ static void setWitchHutHelpText(char* buffer, hero* currentHero,
     NewmapCell* cell, const char* separator1, const char* separator2);
 
 // E:\gamedcs\advmgr.cpp:3146
-// 90.0426 -> 90.9026 (2026-08-20) on the explicit type_cell_adjuster
-// restore at the foot of the body - see the comment at that site for why
-// the obscure_cell/restore_cell census is exactly 2x ours and why the
-// first copy is a STATEMENT, not a scope exit.
-
-// CURRENT 2026-08-21 (93.938970%, from 90.902565%). Dreamcast CodeView's
-// function-scope roster is visited, player, iThisPlayer, currHero,
-// tempText[500], adjuster, playerbit, and infolevel. Restoring that roster
-// exposes the decisive negative evidence: the four per-case arena/dead-guy/
-// lean-to/garden bit temporaries were invented. Feeding their shifts straight
-// into the shared visited carrier raises this body by 2.82 points. Routing
-// HILL_FORT and UNIVERSITY through the separate infolevel carrier adds another
-// 0.21. The DC-proven set_town_help/set_hero_help/set_pyramid_help source
-// carriers inline away and are byte-flat here; the four 3-parameter helper
-// calls regress because this retail caller uses its local player index while
-// QuickInfo's inlined copies use gNetLocalGamePos, so those arms stay direct.
-
-// The real-code branch deficit is now completely localized: ours has 184
-// conditionals before RET against retail's 188. Three are the retail-inlined
-// QUEST_GUARD temporary destructor (retail keeps the returned string in a
-// dedicated [ebp-0x4c] EH local; ours uses the outgoing [ebp-0x240] area and
-// calls _Tidy), and the fourth is retail's separate OBELISK visit test where
-// ours jumps into a shared test. Four bounded source probes do not recover
-// that phase: reversing the special-terrain condition scores 93.910890;
-// binding the returned string through a const reference canonicalizes to the
-// already-rejected named-string 93.931694 object; a one-call inline helper
-// around the QuestGuard copy scores 93.894590; and the real size() VERIFY is
-// byte-flat. None is retained.
-// Two more OBELISK probes, 2026-09-06, both rejected against 93.938970:
-// spelling the arm longhand (dropping the shared `visited` carrier and
-// testing `obeliskFlags[...] & playerBit` directly) DOES buy retail's
-// separate test - branches 184 -> 185, the right direction - but costs the
-// arm's own shape, 92.7855; normalising the carrier to
-// `(... & playerBit) != 0` is branch-flat at 184 and scores 93.7986.  So the
-// missing branch is reachable and its price is higher than the branch, which
-// puts the OBELISK quarter of the deficit with the other three (the
-// QUEST_GUARD temporary's inlined _Tidy) in the budget class.
-// 2026-09-06, polish lane 36, the DC LOCAL-SCOPE SWEEP (93.9598 -> 94.0915):
-// the block names `thisHut` (CodeView 0x2664, sp+0x38) for the SEER arm's
-// SeerHutList row, so the row is addressed once through a named reference
-// instead of subscripted inside the rollover call.  Measured and rejected on
-// top of that: naming the LIGHTHOUSE arm's twice-read
-// `gpGame->mines[extraInfo].playerOwner` in the `owner` local the DC also
-// carries (sp+0x3c) - 93.8845, retail re-reads it; and moving the
-// `type_cell_adjuster` declaration up to the DC's slot order (between
-// tempText and playerbit) - 93.4910.  The DC's `cTemp` buffers x4 and its
-// `abandoned`/`guarded` pair do not transfer: Complete writes the global
-// gText here, and the mine arm is the separate getMineHelpText body the DC
-// had inlined. Its `player`/`iThisPlayer` now retain the semantic names
-// `player`/`thisPlayer`; `this_generator`/`type` are
-// `mapGenerator`/`generatorType`.
-// 2026-09-06, polish lane 40 (94.0915 -> 96.9535).  THE ARM MAP.  Both
-// objects carry this switch's two tables inside the function - retail's
-// dword arm table at +0x20d8 and its 216-entry byte index table at +0x21c4,
-// ours as $L89522/$L89521 - and reading them settles the layout question
-// outright.  Sorting the 59 arm addresses recovers retail's SOURCE order of
-// the cases, and it is OURS, case for case: the four values sharing arm 0,
-// the BORDER_GATE/BORDER_GUARD pair, SEPULCHER and SHIPWRECK between
-// DERELICT_SHIP and DRAGON_CITY, QUEST_GUARD (215) after DRAGON_CITY,
-// HILL_FORT before HERO, the lot.  Retail's arm INDEX assignment is
-// ascending case value and so is ours.  So arm ORDER is not the debt and
-// never was; the debt is per-arm SIZE, and consecutive table entries give
-// each arm's length on both sides for free.  That reading is what this
-// lane's four wins came out of, and what is
-// left of the residual is now itemised rather than guessed: OBELISK -0x30
-// and SIREN -0x11 and STABLES -5 (one cross-jump knot: retail keeps
-// OBELISK's visited sprintf in the arm, we merge it into STABLES's copy),
-// FOUNTAIN_OF_FORTUNE -0x18 (see its own note), WINDMILL -30 with
-// WAGON/WARRIOR_TOMB/WATER_WHEEL +7/+6/+7 (one knot: those three cross-jump
-// into WINDMILL's two blocks and retail's entry points include the
-// gpGeneralText load), PYRAMID +0x11 (the same knot through
-// set_pyramid_help), MAGIC_SPRING and MYSTICAL_GARDEN -6 each (retail
-// stores the raw flag into `visited` and tests the second guard as a
-// one-bit field, `shr ebx,0xa / test bl,1`; VC6 folds our shift spelling
-// straight back to `test bh,4`), NOTHING +6 (retail keeps the
-// special-terrain strcpy inline and shares the empty-string one; we do the
-// reverse, and inverting the condition is already measured at 93.9109),
-// and three small ones.  Twenty-four of the 59 arms differed in length when
-// this lane opened; fifteen do now.  The sibling QuickInfo's table reads the
-// same way (57 arms, 17 differing) and shares five of those rows exactly -
-// PYRAMID, WAGON, WARRIOR_TOMB, WATER_WHEEL and WINDMILL are the same
-// inlined helpers, so a fix there is worth double.
-// The thirteen visit-ID shifts read the five-bit id field directly, as
-// Dreamcast's unoptimized SetRolloverText (advmgr.cpp:3199 onward) does: it
-// makes no GetItemId call at all and masks the loaded dword with 31. Retail
-// loads the dword at eleven sites (`mov ecx,[ebx] / and ecx,0x1f`, arena at
-// 0x40b286) and shares it with the full bit at the spring and garden
-// (0x40c08d, 0x40c3ce). The short accessor narrows each load to a byte
-// (96.41%). Mac 0xc340/0xc344 sign-extends the id at every site, which the
-// direct read does not explain.
-// DC line 3160 guards the GetHero call with `curHero != -1` and line 3166
-// assigns the null hero; VC6 folds the accessor's own test into that guard.
-// SIREN/STABLES retain the whole visited-text operation inside the trigger/
-// hero guard: Mac 0xda80/0xda88 and 0xdb08/0xdb10 exit to 0xe068; retail
-// 0x40c8a4/0x40c8af and 0x40c8f5/0x40c900 exit to 0x40d13b. Guarding
-// only the assignment read uninitialized visited on those exits. Restoring
-// the native scopes also recovers 95.69 -> 96.76% Windows.
-// Keep the raw visit mask in visited, then test fullness in the condition:
-// Complete retains that mask rather than assigning a normalized Boolean.
-// Direct id reads with the short accessor restored reach 97.10%.
-// Dreamcast's listing also fixes the statement shapes used below: currHero
-// starts null (line 3152), testCell itself receives get_trigger_cell's
-// result (3171), every guarded statement and case group is braced (line
-// gaps and scope depths, 3193..3213 for the arena), the trigger and hero
-// tests nest, and 35 arms index gQuickViewText with testCell->type. VC6
-// folds that index back to each arm's constant, but the reads count toward
-// the root's inline size: at cb 6179 the quest guard's string destructor
-// kept its _Tidy call (depth-2 budget 140 against 152), and retail's
-// decisions need cb 6669 or more. The helper-call arms (creature banks,
-// hero, pyramid, shrines, town, tree, wagon, tomb, wheel, windmill, witch
-// hut) have no case block: their call and break sit at the switch's own
-// depth (3316, 3420..3435, 3592 ...). Each sprintf and helper loads its own
-// format or separator literal (0x1ba104, 0x1ba108 ... in the listing), so
-// there are no shared format locals. Root cb is 6722 and the call streams
-// agree (97.89%); the remaining difference is branch joins.
+// Source facts this body keeps:
+// - Dreamcast CodeView's function-scope roster is visited, player,
+//   iThisPlayer (thisPlayer), currHero, tempText[500], adjuster, playerbit
+//   and infolevel. Per-case arena/dead-guy/lean-to/garden bit temporaries
+//   would be invented: each arm's shift feeds the shared visited carrier,
+//   and HILL_FORT and UNIVERSITY use the separate infolevel carrier. The
+//   block names `thisHut` (CodeView 0x2664) for the SEER arm's SeerHutList
+//   row, addressed once through that reference. The DC's `cTemp` buffers
+//   and its `abandoned`/`guarded` pair do not transfer: Complete writes
+//   g_text here, and the mine arm is the separate getMineHelpText body the
+//   DC had inlined. DC `this_generator`/`type` are `mapGenerator`/
+//   `generatorType`.
+// - The explicit type_cell_adjuster restore at the foot of the body is a
+//   statement, not a scope exit (see that site).
+// - The thirteen visit-id shifts read the five-bit id field directly, as
+//   Dreamcast's unoptimized SetRolloverText (advmgr.cpp:3199 onward) does:
+//   it makes no GetItemId call and masks the loaded dword with 31. Retail
+//   loads the dword at eleven sites (`mov ecx,[ebx] / and ecx,0x1f`, arena
+//   at 0x40b286) and shares it with the full bit at the spring and garden
+//   (0x40c08d, 0x40c3ce). Mac 0xc340/0xc344 sign-extends the id at every
+//   site, which the direct read does not explain.
+// - DC line 3160 guards the GetHero call with `curHero != -1` and line 3166
+//   assigns the null hero; VC6 folds the accessor's own test into that guard.
+// - SIREN/STABLES keep the whole visited-text operation inside the trigger/
+//   hero guard: Mac 0xda80/0xda88 and 0xdb08/0xdb10 exit to 0xe068; retail
+//   0x40c8a4/0x40c8af and 0x40c8f5/0x40c900 exit to 0x40d13b. Guarding
+//   only the assignment would read an uninitialized visited on those exits.
+// - visited keeps the raw visit mask and the spring/garden fullness is
+//   tested in the condition: Complete retains the mask rather than a
+//   normalized Boolean.
+// - Dreamcast's listing fixes the statement shapes: currHero starts null
+//   (line 3152), testCell itself receives get_trigger_cell's result (3171),
+//   every guarded statement and case group is braced (line gaps and scope
+//   depths, 3193..3213 for the arena), the trigger and hero tests nest, and
+//   35 arms index gQuickViewText with testCell->type. VC6 folds that index
+//   back to each arm's constant, but the reads count toward the root's
+//   inline size: at cb 6179 the quest guard's string destructor kept its
+//   _Tidy call (depth-2 budget 140 against 152), and retail's decisions need
+//   cb 6669 or more; the root is at cb 6722. The helper-call arms (creature
+//   banks, hero, pyramid, shrines, town, tree, wagon, tomb, wheel, windmill,
+//   witch hut) have no case block: their call and break sit at the switch's
+//   own depth (3316, 3420..3435, 3592 ...). Each sprintf and helper loads
+//   its own format or separator literal (0x1ba104, 0x1ba108 ... in the
+//   listing), so there are no shared format locals.
+// - Both objects carry the switch's two tables inside the function
+//   (retail's dword arm table at +0x20d8 and its 216-entry byte index table
+//   at +0x21c4). Sorting the 59 arm addresses gives retail's source order of
+//   the cases, and it is this file's, case for case; the arm indices follow
+//   ascending case value on both sides. The difference is per-arm size.
+//
+// Residual (the call streams agree; the rest is branch joins). Per arm, as
+// read from the tables at 96.95%: OBELISK -0x30, SIREN -0x11 and STABLES -5
+// (one cross-jump knot: retail keeps OBELISK's visited sprintf in the arm,
+// this build merges it into STABLES's copy); FOUNTAIN_OF_FORTUNE -0x18;
+// WINDMILL -30 with WAGON/WARRIOR_TOMB/WATER_WHEEL +7/+6/+7 (those three
+// cross-jump into WINDMILL's two blocks, and retail's entry points include
+// the gpGeneralText load); PYRAMID +0x11 (the same knot through
+// set_pyramid_help); MAGIC_SPRING and MYSTICAL_GARDEN -6 each (retail tests
+// the second guard as a one-bit field, `shr ebx,0xa / test bl,1`, which VC6
+// folds back to `test bh,4` from a shift spelling); NOTHING +6 (retail keeps
+// the special-terrain strcpy inline and shares the empty-string one); and
+// three small ones. QuickInfo shares the PYRAMID, WAGON, WARRIOR_TOMB,
+// WATER_WHEEL and WINDMILL rows (the same inlined helpers). In branch
+// count, this build has 184 conditionals before RET against retail's 188:
+// three are the retail-inlined QUEST_GUARD temporary destructor (retail
+// keeps the returned string in a dedicated [ebp-0x4c] EH local; this build
+// uses the outgoing [ebp-0x240] area and calls _Tidy), the fourth retail's
+// separate OBELISK visit test.
+//
+// Failed probes (each lower or byte-flat): reversing the special-terrain
+// condition; binding the QUEST_GUARD string through a const reference (it
+// canonicalizes to the rejected named-string object); a one-call inline
+// helper around the QuestGuard copy; the real size() VERIFY (byte-flat);
+// OBELISK spelled longhand, testing `obeliskFlags[...] & playerBit`
+// directly (it buys retail's separate test, 184 -> 185 branches, but costs
+// the arm's own shape); normalising that carrier to `(... & playerBit) !=
+// 0`; naming LIGHTHOUSE's twice-read mine owner in the DC's `owner` local
+// (retail re-reads it); moving the type_cell_adjuster declaration to the
+// DC's slot order (between tempText and playerbit); reading the visit ids
+// through the short accessor (it narrows each load to a byte).
 VA(0x0040b150, 0x229C)
 DC_ADDRESS(0x00c13c, 0x2c40)
 MAC_ADDRESS(0x00c1e8, 0x1eb4)  // anchor-global
@@ -3398,15 +3366,14 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     drawRolloverText(g_text);
 }
 
-// The help-text group: five statics filed after SetRolloverText (the DC
+// The help-text group: five bodies filed after SetRolloverText (the DC
 // source puts them before it), all called from both SetRolloverText and
-// QuickInfo. Only five of the DC's eleven survive as separate bodies;
+// QuickInfo. Only four of the DC's eleven survive as separate bodies;
 // set_town_help, set_hero_help, set_pyramid_help and the four
-// wagon/tomb/water_wheel/windmill builders are inlined.
-
-// The fifth body is a Complete-only five-parameter sibling of the
-// creature-bank builder (it also calls the army describer and
-// armyGroup::HasCreatures); its name is ordinal.
+// wagon/tomb/water_wheel/windmill builders are inlined. The fifth,
+// getMineHelpText, is a Complete-only five-parameter sibling of the
+// creature-bank builder (it also calls getArmyHelpText and
+// armyGroup::hasCreatures).
 
 // E:\gamedcs\advmgr.cpp:2762
 // DC 2767/2773 access the unvisited/visited labels and DC 2771/2778 call
@@ -3509,7 +3476,7 @@ DC_ADDRESS(0x00b930, 0x17c)
 MAC_ADDRESS(0x00b788, 0x1c0)
 static void setTreeHelpText(char* buffer, hero* currentHero, NewmapCell* cell, const char* separator1, const char* separator2)
 {
-    strcpy(buffer, g_quickViewText[102]);
+    strcpy(buffer, g_quickViewText[TREE_OF_KNOWLEDGE]);
     if (!cell->m_isTrigger)
         return;
 
@@ -3522,7 +3489,7 @@ static void setTreeHelpText(char* buffer, hero* currentHero, NewmapCell* cell, c
         strcat(buffer, g_constWiseTreePriceText[price]);
     } else if (infolevel) {
         strcat(buffer, separator1);
-        strcat(buffer, g_globalInfoFlagNames[18]);
+        strcat(buffer, g_globalInfoFlagNames[TreeOfKnowledgeInfo]);
     }
 
     if (currentHero) {
@@ -3545,7 +3512,7 @@ DC_ADDRESS(0x00bd84, 0x128)
 MAC_ADDRESS(0x00bd70, 0x1a4)
 static void setWitchHutHelpText(char* buffer, hero* currentHero, NewmapCell* cell, const char* separator1, const char* separator2)
 {
-    strcpy(buffer, g_quickViewText[113]);
+    strcpy(buffer, g_quickViewText[WITCH_HUT]);
     if (!cell->m_isTrigger)
         return;
 
@@ -3568,7 +3535,7 @@ static void setWitchHutHelpText(char* buffer, hero* currentHero, NewmapCell* cel
         }
     } else if (g_game->getInfoFlag(WitchHutInfo, g_netLocalGamePos)) {
         strcat(buffer, separator1);
-        strcat(buffer, g_globalInfoFlagNames[12]);
+        strcat(buffer, g_globalInfoFlagNames[WitchHutInfo]);
     }
 }
 
@@ -3583,7 +3550,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
     if (inMapArea(mouseX, mouseY)) {
         int rx = mouseX / 32;
         int ry = mouseY / 32;
-        m_advCommand = -1;
+        m_advCommand = ADV_COMMAND_NONE;
         m_lastHoverX = rx;
         m_lastHoverY = ry;
         m_lastMapHover.m_x = m_radarOrigin.m_x + rx;
@@ -3606,7 +3573,9 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
             case TOWN: {
                 class town* town = g_game->getTown(currCell->m_extraInfo);
                 if (g_game->isLocalHuman(town->m_owner)) {
-                    m_advCommand = thisPlayer->m_currTownId == -1 ? 5 : 3;
+                    m_advCommand = thisPlayer->m_currTownId == -1
+                        ? ADV_COMMAND_SELECT_TOWN
+                        : ADV_COMMAND_VIEW_TOWN;
                     g_mouseManager->setPointer(
                         ADV_TOWN_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
@@ -3619,7 +3588,9 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
                     && hero->m_owner == g_netLocalGamePos) {
                     g_mouseManager->setPointer(
                         ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                    m_advCommand = thisPlayer->m_currHeroId == -1 ? 4 : 2;
+                    m_advCommand = thisPlayer->m_currHeroId == -1
+                        ? ADV_COMMAND_SELECT_HERO
+                        : ADV_COMMAND_VIEW_HERO;
                     return 1;
                 }
                 break;
@@ -3731,195 +3702,194 @@ int advManager::processHover(int mouseX, int mouseY)
         int rx = mouseX / 32;
         int ry = mouseY / 32;
         if (m_lastHoverX != rx || m_lastHoverY != ry) {
-        m_advCommand = -1;
-        m_lastHoverX = rx;
-        m_lastHoverY = ry;
-        m_lastMapHover.m_x = m_radarOrigin.m_x + rx;
-        m_lastMapHover.m_y = m_radarOrigin.m_y + ry;
-        m_lastMapHover.m_z = m_radarOrigin.m_z;
+            m_advCommand = ADV_COMMAND_NONE;
+            m_lastHoverX = rx;
+            m_lastHoverY = ry;
+            m_lastMapHover.m_x = m_radarOrigin.m_x + rx;
+            m_lastMapHover.m_y = m_radarOrigin.m_y + ry;
+            m_lastMapHover.m_z = m_radarOrigin.m_z;
 
-        if (!m_lastMapHover.isValid()
-            || !(getMapExtra(m_lastMapHover) & g_curPlayerBit)) {
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            return 1;
-        }
-
-        NewmapCell* currCell = getCell(m_lastMapHover);
-        setRolloverText(currCell, rx, ry);
-
-        if (g_currentPlayer->m_currHeroId != -1
-            && g_game->getHero(g_currentPlayer->m_currHeroId)->m_z
-               != m_lastMapHover.m_z) {
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            return 1;
-        }
-
-        town* currentTown;
-        if (g_currentPlayer->m_currHeroId == -1) {
-            if (currCell->m_type == TOWN) {
-                currentTown = g_game->getTown(
-                    currCell->getTriggerCell()->getMapExtraInfo());
-                if (g_game->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
-                    || m_debugViewAll) {
-                    g_mouseManager->setPointer(ADV_TOWN_INFO_POINTER,
-                                               mouseManager::ADVENTURE_SET);
-                    m_advCommand = 3;
-                    return 1;
-                }
-            }
-
-            if (currCell->m_type == HERO
-                && g_game->getHero(currCell->m_extraInfo)->m_owner == g_netLocalGamePos) {
-                g_mouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-                m_advCommand = 2;
+            if (!m_lastMapHover.isValid()
+                || !(getMapExtra(m_lastMapHover) & g_curPlayerBit)) {
+                g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             }
 
-            if (currCell->m_type == SHIPYARD) {
-                ExtraInfoUnion cellExtra;
-                cellExtra.m_extraInfo =
-                    currCell->getTriggerCell()->getMapExtraInfo();
-                if (g_game->onSameTeam(cellExtra.m_shipyardInfo.owner,
-                                       g_netLocalGamePos)) {
-                    g_mouseManager->setPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
-                    m_advCommand = 8;
-                    return 1;
-                }
+            NewmapCell* currCell = getCell(m_lastMapHover);
+            setRolloverText(currCell, rx, ry);
+
+            if (g_currentPlayer->m_currHeroId != -1
+                && g_game->getHero(g_currentPlayer->m_currHeroId)->m_z
+                   != m_lastMapHover.m_z) {
+                g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                return 1;
             }
 
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            return 1;
-        } else {
+            town* currentTown;
+            if (g_currentPlayer->m_currHeroId == -1) {
+                if (currCell->m_type == TOWN) {
+                    currentTown = g_game->getTown(
+                        currCell->getTriggerCell()->getMapExtraInfo());
+                    if (g_game->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
+                        || m_debugViewAll) {
+                        g_mouseManager->setPointer(ADV_TOWN_INFO_POINTER,
+                                                   mouseManager::ADVENTURE_SET);
+                        m_advCommand = ADV_COMMAND_VIEW_TOWN;
+                        return 1;
+                    }
+                }
 
-        hero* currHero = g_game->getCurrHero();
-        if (currHero->getLocation() == m_lastMapHover) {
-            g_mouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
-            m_advCommand = 2;
-            return 1;
-        }
-
-        if (currCell->m_flags0011 & 0x100) {
-            if (currCell->m_type == TOWN) {
-                currentTown = g_game->getTown(
-                    currCell->getTriggerCell()->getMapExtraInfo());
-                if (g_game->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
-                    || m_debugViewAll) {
-                    g_mouseManager->setPointer(ADV_TOWN_INFO_POINTER,
-                                               mouseManager::ADVENTURE_SET);
-                    m_advCommand = 5;
+                if (currCell->m_type == HERO
+                    && g_game->getHero(currCell->m_extraInfo)->m_owner == g_netLocalGamePos) {
+                    g_mouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                    m_advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
                 }
-            } else if (currCell->m_type == SHIPYARD) {
-                ExtraInfoUnion cellExtra;
-                cellExtra.m_extraInfo =
-                    currCell->getTriggerCell()->getMapExtraInfo();
-                if (g_game->onSameTeam(cellExtra.m_shipyardInfo.owner,
-                                       g_netLocalGamePos)) {
-                    g_mouseManager->setPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
-                    m_advCommand = 8;
-                    return 1;
+
+                if (currCell->m_type == SHIPYARD) {
+                    ExtraInfoUnion cellExtra;
+                    cellExtra.m_extraInfo =
+                        currCell->getTriggerCell()->getMapExtraInfo();
+                    if (g_game->onSameTeam(cellExtra.m_shipyardInfo.owner,
+                                           g_netLocalGamePos)) {
+                        g_mouseManager->setPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
+                        m_advCommand = ADV_COMMAND_SHIPYARD;
+                        return 1;
+                    }
                 }
-            }
 
-            g_searchArray->clearPath();
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            return 1;
-        }
-
-        if (!(currHero->m_flags & 0x40000)
-            && currCell->m_groundSet == eTerrainWater
-            && (currCell->m_type != HERO || !currCell->m_isTrigger)
-            && (currCell->m_type != BOAT || !currCell->m_isTrigger)
-            && (currCell->m_type != SHIPWRECK || !currCell->m_isTrigger)) {
-            g_searchArray->clearPath();
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            return 1;
-        }
-
-        if ((currHero->m_flags & 0x40000)
-            && currCell->m_groundSet != eTerrainWater
-            && currCell->m_type != ANCHOR_POINT) {
-            g_searchArray->clearPath();
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            return 1;
-        }
-
-        seedTo(m_lastMapHover);
-        // DC locals path_cell/new_cursor retain const cell access and the
-        // cursor enum. Apply turn offsets only when selecting the frame.
-        const pathCell* path_cell = g_searchArray->getCell(m_lastMapHover, false);
-        int turns;
-        int mouseOffset = 0;
-        type_adventure_cursor new_cursor;
-        if (path_cell->m_visited) {
-            if (path_cell->m_cost <= currHero->m_movePoints) {
-                turns = 0;
+                g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                return 1;
             } else {
-                turns = (path_cell->m_cost - currHero->m_movePoints - 1)
-                         / currHero->m_maxMovePoints + 1;
-                if (turns > 3)
-                    turns = 3;
-            }
+                hero* currHero = g_game->getCurrHero();
+                if (currHero->getLocation() == m_lastMapHover) {
+                    g_mouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                    m_advCommand = ADV_COMMAND_VIEW_HERO;
+                    return 1;
+                }
 
-            m_advCommand = 1;
-            mouseOffset = turns * 6;
-            switch (currCell->m_type) {
-            case BOAT:
-                if (m_cursorType != CURSOR_TYPE_8) {
-                    new_cursor = ADV_BOAT_POINTER;
-                    m_advCommand = 1;
+                if (currCell->m_flags0011 & 0x100) {
+                    if (currCell->m_type == TOWN) {
+                        currentTown = g_game->getTown(
+                            currCell->getTriggerCell()->getMapExtraInfo());
+                        if (g_game->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
+                            || m_debugViewAll) {
+                            g_mouseManager->setPointer(ADV_TOWN_INFO_POINTER,
+                                                       mouseManager::ADVENTURE_SET);
+                            m_advCommand = ADV_COMMAND_SELECT_TOWN;
+                            return 1;
+                        }
+                    } else if (currCell->m_type == SHIPYARD) {
+                        ExtraInfoUnion cellExtra;
+                        cellExtra.m_extraInfo =
+                            currCell->getTriggerCell()->getMapExtraInfo();
+                        if (g_game->onSameTeam(cellExtra.m_shipyardInfo.owner,
+                                               g_netLocalGamePos)) {
+                            g_mouseManager->setPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
+                            m_advCommand = ADV_COMMAND_SHIPYARD;
+                            return 1;
+                        }
+                    }
+
+                    g_searchArray->clearPath();
+                    g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    return 1;
+                }
+
+                if (!(currHero->m_flags & hero::HERO_FLAG_IN_BOAT)
+                    && currCell->m_groundSet == eTerrainWater
+                    && (currCell->m_type != HERO || !currCell->m_isTrigger)
+                    && (currCell->m_type != BOAT || !currCell->m_isTrigger)
+                    && (currCell->m_type != SHIPWRECK || !currCell->m_isTrigger)) {
+                    g_searchArray->clearPath();
+                    g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    return 1;
+                }
+
+                if ((currHero->m_flags & hero::HERO_FLAG_IN_BOAT)
+                    && currCell->m_groundSet != eTerrainWater
+                    && currCell->m_type != ANCHOR_POINT) {
+                    g_searchArray->clearPath();
+                    g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    return 1;
+                }
+
+                seedTo(m_lastMapHover);
+                // DC locals path_cell/new_cursor retain const cell access and the
+                // cursor enum. Apply turn offsets only when selecting the frame.
+                const pathCell* path_cell = g_searchArray->getCell(m_lastMapHover, false);
+                int turns;
+                int mouseOffset = 0;
+                type_adventure_cursor new_cursor;
+                if (path_cell->m_visited) {
+                    if (path_cell->m_cost <= currHero->m_movePoints) {
+                        turns = 0;
+                    } else {
+                        turns = (path_cell->m_cost - currHero->m_movePoints - 1)
+                                 / currHero->m_maxMovePoints + 1;
+                        if (turns > 3)
+                            turns = 3;
+                    }
+
+                    m_advCommand = ADV_COMMAND_MOVE_HERO;
+                    mouseOffset = turns * 6;
+                    switch (currCell->m_type) {
+                    case BOAT:
+                        if (m_cursorType != CURSOR_TYPE_8) {
+                            new_cursor = ADV_BOAT_POINTER;
+                            m_advCommand = ADV_COMMAND_MOVE_HERO;
+                        } else {
+                            new_cursor = ADV_ARROW_POINTER;
+                            m_advCommand = ADV_COMMAND_NONE;
+                        }
+                        break;
+                    case ANCHOR_POINT:
+                        if (m_cursorType == CURSOR_TYPE_8)
+                            new_cursor = ADV_ANCHOR_POINTER;
+                        else
+                            new_cursor = getNormalCursor(currCell);
+                        break;
+                    case MONSTER:
+                        new_cursor = ADV_SWORD_POINTER;
+                        break;
+                    case HERO: {
+                        hero* mapHero = g_game->getHero(currCell->m_extraInfo);
+                        if (!g_game->onSameTeam(mapHero->m_owner, g_netLocalGamePos)) {
+                            new_cursor = ADV_SWORD_POINTER;
+                        } else {
+                            new_cursor = ADV_EXCHANGE_POINTER;
+                            m_advCommand = ADV_COMMAND_MOVE_HERO;
+                        }
+                        break;
+                    }
+                    case GARRISON:
+                        new_cursor = getGarrisonCursor(currCell);
+                        break;
+                    case TOWN: {
+                        currentTown = g_game->getTown(currCell->m_extraInfo);
+                        if (currCell->m_isTrigger
+                            && !g_game->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
+                            && currentTown->hasGarrison())
+                            new_cursor = ADV_SWORD_POINTER;
+                        else
+                            new_cursor = getNormalCursor(currCell);
+                        break;
+                    }
+                    default:
+                        new_cursor = getNormalCursor(currCell);
+                        break;
+                    }
                 } else {
                     new_cursor = ADV_ARROW_POINTER;
-                    m_advCommand = -1;
                 }
-                break;
-            case ANCHOR_POINT:
-                if (m_cursorType == CURSOR_TYPE_8)
-                    new_cursor = ADV_ANCHOR_POINTER;
-                else
-                    new_cursor = getNormalCursor(currCell);
-                break;
-            case MONSTER:
-                new_cursor = ADV_SWORD_POINTER;
-                break;
-            case HERO: {
-                hero* mapHero = g_game->getHero(currCell->m_extraInfo);
-                if (!g_game->onSameTeam(mapHero->m_owner, g_netLocalGamePos)) {
-                    new_cursor = ADV_SWORD_POINTER;
-                } else {
-                    new_cursor = ADV_EXCHANGE_POINTER;
-                    m_advCommand = 1;
-                }
-                break;
-            }
-            case GARRISON:
-                new_cursor = getGarrisonCursor(currCell);
-                break;
-            case TOWN: {
-                currentTown = g_game->getTown(currCell->m_extraInfo);
-                if (currCell->m_isTrigger
-                    && !g_game->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
-                    && currentTown->hasGarrison())
-                    new_cursor = ADV_SWORD_POINTER;
-                else
-                    new_cursor = getNormalCursor(currCell);
-                break;
-            }
-            default:
-                new_cursor = getNormalCursor(currCell);
-                break;
-            }
-        } else {
-            new_cursor = ADV_ARROW_POINTER;
-        }
 
-        if (m_cursorType == CURSOR_TYPE_8
-            && new_cursor == ADV_BOAT_EVENT_POINTER)
-            mouseOffset = turns;
-        g_mouseManager->setPointer(mouseOffset + new_cursor,
-                                   mouseManager::ADVENTURE_SET);
-        return 1;
-        }
+                if (m_cursorType == CURSOR_TYPE_8
+                    && new_cursor == ADV_BOAT_EVENT_POINTER)
+                    mouseOffset = turns;
+                g_mouseManager->setPointer(mouseOffset + new_cursor,
+                                           mouseManager::ADVENTURE_SET);
+                return 1;
+            }
         }
     } else {
         if (g_mouseManager->getFrame() < HOVER_SCROLL_POINTER_FIRST
@@ -3943,7 +3913,6 @@ void advManager::reseed(int targetX, int targetY)
 // The complete dig command: movement/backpack gates, map-cell eligibility,
 // Grail award, sound/dialog split, every player's puzzle refresh and the
 // post-action route/button cleanup.
-
 // DC line 4878 constructs the point argument and calls GetCell on the same
 // row; DC line 4965 calls Reseed(0, 0). DC 4936 constructs type_artifact(2)
 // and describes it on one row, so the description is an unnamed temporary.
