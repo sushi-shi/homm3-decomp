@@ -21,6 +21,7 @@
 #include "remote.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "terrain.h"
 #include "textntry.h"
 #include "textresource.h"
 #include "textwdgt.h"

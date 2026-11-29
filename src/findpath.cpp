@@ -14,6 +14,7 @@
 #include "herospec.h"
 #include "kb.h"
 #include "path.h"
+#include "terrain.h"
 
 // Initial contents recovered from the pinned Complete image.
 DATA(0x00678150) tilePoint g_normalDirTable[MAP_DIRECTION_COUNT] = {

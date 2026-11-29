@@ -21,6 +21,7 @@
 #include "newgame.h"
 #include "resourcemanager.h"
 #include "smackmgr.h"
+#include "terrain.h"
 
 VA(0x004fbf90, 0x61)
 DC_ADDRESS(0x0eb6a4, 0x98)

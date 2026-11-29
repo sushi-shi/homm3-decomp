@@ -53,6 +53,7 @@
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "sskilltraits.h"
+#include "terrain.h"
 #include "text.h"
 #include "textresource.h"
 #include "textscroller.h"

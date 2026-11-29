@@ -50,6 +50,7 @@
 #include "singleselectionwindow.h"
 #include "soundmgr.h"
 #include "systemoptionswindow.h"
+#include "terrain.h"
 #include "textntry.h"
 #include "townmgr.h"
 #include "university_window.h"

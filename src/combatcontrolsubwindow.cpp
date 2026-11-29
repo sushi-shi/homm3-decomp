@@ -11,6 +11,7 @@
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
+#include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"

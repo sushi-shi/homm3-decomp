@@ -44,6 +44,7 @@
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "sskilltraits.h"
+#include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "town.h"
