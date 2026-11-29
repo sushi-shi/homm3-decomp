@@ -196,6 +196,8 @@ DATA(0x0066052c) int g_globalLimits[5] = { 8, 11, 14, 17, 20 };
 // used by Rampart's treasury appraisal below.
 const unsigned short g_aiDayOfWeekSunday = 7;
 
+// AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
+// canBuy (below) is castle.h's free checker.
 int aiResourceCost(long playerId, const int* resources);
 int aiResourceCost(const playerData* player, const int* resources);
 long aiGetSpellValue(const hero* ourHero, SpellID spell);
@@ -1293,8 +1295,6 @@ static long valueOfHorde(town* currentTown, type_building_id building,
 static long valueOfHordeUpgrade(town* currentTown, type_building_id building,
                                 bool* prohibited, int* extraCost);
 static long valueOfHall(town* currentTown, type_building_id building);
-int aiResourceCost(const playerData* player, const int* resources);
-int canBuy(const town* currTown, int buildingId);
 
 // E:\gamedcs\ai_player.cpp:1045
 // Single-call-site static: /Ob2 folds it into value_of_building below,
@@ -4263,13 +4263,10 @@ bool type_AI_player::hireHeroes()
     return considerHiring(m_team, second);
 }
 
-// Local prototypes, the events.cpp pattern: value_of_hiring's body follows
-// consider_hiring below (retail 0x431bd0); AI_resource_cost is philai.obj's
-// long-id overload (philai.cpp:1040); CanBuy is castle.h's free checker.
+// Local prototype, the events.cpp pattern: value_of_hiring's body follows
+// consider_hiring below (retail 0x431bd0).
 static long valueOfHiring(town* currentTown, hero* candidate,
                           searchArray& currentSearchArray);
-int aiResourceCost(long playerId, const int* resources);
-int canBuy(const town* currTown, int buildingId);
 
 VA(0x00431800, 0x3c2)
 DC_ADDRESS(0x0354bc, 0x32e)
