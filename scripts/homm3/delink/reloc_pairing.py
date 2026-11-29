@@ -11,7 +11,9 @@ This generator derives those identities at build time from the compiled
 candidate objects, the retail image and the reviewed inventories. Nothing is
 hand-admitted; deleting its outputs and rebuilding reproduces them.
 
-VOTES. A voter is a source-claimed or placed shared-unit function whose
+VOTES. A voter is a source-claimed or placed shared-unit function, or a
+claimed compiler function through the body normalization binds to it
+(`name_compgen_bodies`), whose
 candidate body equals retail apart from relocated operands: the same length
 (the candidate may carry trailing NOP/INT3 fill), identical bytes once every relocation
 field is masked, exactly the retail absolute-relocation sites, and only
@@ -836,21 +838,61 @@ ALIASES_OUT = "reloc_aliases.tsv"
 IDENTITIES_OUT = "address_identities.tsv"
 
 
-class Objects:
-    """Lazily parsed candidate objects under build/objdiff/base."""
+def name_compgen_bodies(candidate: CandidateObject, claims, accounted=frozenset()) -> int:
+    """Key each claimed compiler function's body by its claim name as well.
 
-    def __init__(self, base_dir: Path, absolute: dict[str, int]):
+    A `VA_COMPGEN` claim names a volatile `$E<n>` body by unit and owner
+    (`__h3cg$<unit>$static_dtor$<owner>`); normalization binds the two by
+    the body's semantic role (`compare.canonicalize._compgen_renames`), and
+    the same binding lets the claim vote. Its relocations keep the object's
+    own spellings. A unit whose binding fails keeps its raw names only.
+    Returns the bodies named."""
+    import warnings
+    from homm3.compare.canonicalize import _compgen_renames
+    try:
+        with warnings.catch_warnings():
+            # An unbound claim warns in normalization; here it only stays
+            # without a body.
+            warnings.simplefilter("ignore", RuntimeWarning)
+            renames, _rows = _compgen_renames(candidate.coff, tuple(claims), accounted)
+    except ValueError:
+        return 0
+    named = 0
+    for index, name in renames.items():
+        body = candidate.functions.get(candidate.coff.symbols[index].name)
+        if body is not None and name not in candidate.functions:
+            candidate.functions[name] = body
+            named += 1
+    return named
+
+
+class Objects:
+    """Lazily parsed candidate objects under build/objdiff/base.
+
+    With the compiler-function manifest (`compgen`), each object's claimed
+    compiler functions are also keyed by their claim names
+    (`name_compgen_bodies`)."""
+
+    def __init__(self, base_dir: Path, absolute: dict[str, int],
+                 compgen: Path | None = None):
         self.base_dir = Path(base_dir)
         self.absolute = absolute
+        self.compgen = compgen
         self.cache: dict[str, CandidateObject | None] = {}
 
     def __call__(self, unit: str) -> CandidateObject | None:
         if unit not in self.cache:
             path = self.base_dir / f"{unit}.obj"
             try:
-                self.cache[unit] = CandidateObject(path.read_bytes(), self.absolute)
+                candidate = CandidateObject(path.read_bytes(), self.absolute)
             except (OSError, ValueError):
-                self.cache[unit] = None
+                candidate = None
+            if candidate is not None and self.compgen is not None:
+                from homm3.compare.canonicalize import (
+                    load_compgen_claim_names, load_compgen_claims)
+                name_compgen_bodies(candidate, load_compgen_claims(self.compgen, unit),
+                                    load_compgen_claim_names(self.compgen, unit))
+            self.cache[unit] = candidate
         return self.cache[unit]
 
 
@@ -892,8 +934,12 @@ def voters_from_claims(claims, sizes: dict[int, int]) -> list[Voter]:
     Shared-unit placements already identify an authored body at a retail
     start. Like direct source claims, they must still pass collect()'s
     complete body and relocation-site comparison before casting full votes.
+    A compiler-function claim (`VA_COMPGEN`) votes too, through its bound
+    body (`name_compgen_bodies`): the compiler wrote its calls from the
+    owner's declared type, so a static destructor's call names the owner's
+    destructor (h3maped's two `TObjectTypeTable` teardowns reach 0x1d88d).
     """
-    channels = {"src-VA+ir", "src-VA+base", "placement"}
+    channels = {"src-VA+ir", "src-VA+base", "placement", "src-VA_COMPGEN"}
     return [Voter(c.unit, c.name, c.rva, sizes[c.rva]) for c in claims
             if c.kind == "func" and c.channel in channels and c.rva in sizes]
 
@@ -911,7 +957,9 @@ def data_pairings(claims, sizes: dict[int, int], rows: dict[int, dict],
     img = retail()
     voters = voters_from_claims(claims, sizes)
     library = _library()
-    objects = Objects(base_dir, dict(library.absolute))
+    compgen = _gen_dir() / "compgen_claims.tsv"
+    objects = Objects(base_dir, dict(library.absolute),
+                      compgen if compgen.is_file() else None)
     votes, withdrawn, admitted = collect(
         voters, objects, lambda rva, size: img.pe.read(rva, size),
         img.reloc_sites, img.image_base)

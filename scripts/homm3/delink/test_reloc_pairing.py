@@ -151,11 +151,66 @@ class PlacementVoterTests(unittest.TestCase):
         self.assertEqual(rp.voters_from_claims(claims, {0x1000: 6}), [])
 
     def test_direct_source_claims_remain_voters(self):
-        for channel in ("src-VA+ir", "src-VA+base"):
+        for channel in ("src-VA+ir", "src-VA+base", "src-VA_COMPGEN"):
             with self.subTest(channel=channel):
                 self.assertEqual(rp.voters_from_claims(
                     [self.claim(channel=channel)], {0x1000: 6}),
                     [rp.Voter("u", "_f", 0x1000, 6)])
+
+    def test_compiler_function_claim_votes_through_its_bound_body(self):
+        # `mov ecx, OFFSET g_t; jmp ~T`: a static destructor the object
+        # spells `$E7`, claimed by owner as __h3cg$u$static_dtor$g_t.
+        # Retail's jmp reaches 0x3000, labelled by another class's
+        # destructor: the claim's own call site names ~T there.
+        from homm3.compare.canonicalize import CompgenClaim
+        claim_name = "__h3cg$u$static_dtor$g_t"
+        body = b"\xb9" + b"\0" * 4 + b"\xe9" + b"\0" * 4
+        retail = (b"\xb9" + struct.pack("<I", BASE + 0x5000)
+                  + b"\xe9" + struct.pack("<i", 0x3000 - (0x1000 + 10)))
+        candidate = rp.CandidateObject(coff(
+            [("_$E7", body, [(1, "?g_t@@3VT@@A", DIR32), (6, "??1T@@QAE@XZ", REL32)])],
+            statics=("_$E7",)))
+        voter = rp.voters_from_claims(
+            [self.claim(name=claim_name, channel="src-VA_COMPGEN", size=10)], {0x1000: 10})
+        votes, withdrawn, _admitted = rp.collect(
+            voter, lambda unit: candidate, lambda rva, size: retail, [0x1001], BASE)
+        self.assertEqual((votes, withdrawn), ([], {"no candidate body": 1}))
+        claims = [CompgenClaim(claim_name, "STATIC_DTOR", "g_t", 10)]
+        self.assertEqual(rp.name_compgen_bodies(candidate, claims), 1)
+        votes, withdrawn, admitted = rp.collect(
+            voter, lambda unit: candidate, lambda rva, size: retail, [0x1001], BASE)
+        self.assertEqual((withdrawn, admitted), ({}, 1))
+        self.assertEqual({(v.symbol, v.owner, v.function) for v in votes},
+                         {("?g_t@@3VT@@A", 0x5000, claim_name),
+                          ("??1T@@QAE@XZ", 0x3000, claim_name)})
+        # The destructor vote proposes a fold at the labelled address; the
+        # twin rule and the body proof still decide it.
+        def fold(names):
+            pairings, _ = rp.decide(
+                votes, region_of=lambda rva: "text" if rva < 0x4000 else "data",
+                claimed_name_at={0x3000: "??1U@@QAE@XZ", 0x5000: "?g_t@@3VT@@A"}.get,
+                claimed_rva_of=lambda name: None)
+            self.assertEqual({p.symbol: p.verdict for p in pairings}["??1T@@QAE@XZ"],
+                             "candidate")
+            rp.prove_folds(pairings, name_at=names.get, prove=lambda symbol, rva: "",
+                           twins=lambda rva: [0x3100])
+            (pairing,) = [p for p in pairings if p.symbol == "??1T@@QAE@XZ"]
+            return pairing.verdict, pairing.reason
+        self.assertEqual(fold({0x3000: "??1U@@QAE@XZ"}),
+                         ("held", "identical retail twin at 0x3100 is unidentified"))
+        verdict, reason = fold({0x3000: "??1U@@QAE@XZ", 0x3100: "??1V@@QAE@XZ"})
+        self.assertEqual(verdict, "folded")
+        self.assertIn("twin 0x3100 is ??1V@@QAE@XZ", reason)
+
+    def test_an_unbound_compiler_function_claim_names_no_body(self):
+        # The claimed owner is absent from the body: the role binding fails
+        # and the raw name stays the only key.
+        from homm3.compare.canonicalize import CompgenClaim
+        candidate = rp.CandidateObject(coff(
+            [("_$E7", b"\xc3", [])], statics=("_$E7",)))
+        claims = [CompgenClaim("__h3cg$u$static_dtor$g_t", "STATIC_DTOR", "g_t", 1)]
+        self.assertEqual(rp.name_compgen_bodies(candidate, claims), 0)
+        self.assertEqual(set(candidate.functions), {"_$E7"})
 
 
 class VoteTests(unittest.TestCase):
