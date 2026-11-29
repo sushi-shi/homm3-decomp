@@ -38,19 +38,6 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWindow;
 #undef min
 #endif
 
-// genrltxt.txt rows this dialog narrates itself with. They are consumed
-// nowhere else in the image, so no EGeneralTextIndex name is coined for them
-// (the combatoptionswindow.cpp precedent); the retail index is the evidence
-// and the comment is the role:
-//    32               "no creatures were lost" (either side's empty run)
-//   303/304/305       victory headline, chosen by gCombatFlag697744 /
-//                     gCombatFlag6985a3
-//   306               "<hero> gains <experience>" suffix, victory only
-//   307/308/309       defeat headline WITH a hero (a %s format)
-//   310/311/312       defeat headline with no hero
-//   408/409/410       the three CPResult banner lines
-//   411/412           winner / loser label under each portrait
-
 // E:\gamedcs\combatresultswindow.cpp:72
 
 // Retail reuses five of the six parameter slots as locals once their

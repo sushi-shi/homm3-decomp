@@ -80,7 +80,7 @@ int TSpellbookWindow::getPositionFromSchool(unsigned schoolMask)
 DC_ADDRESS(0x14d3cc, 0x12)
 TSpellSchool TSpellbookWindow::getSchoolFromPosition(int position)
 {
-    return position < kNumSpellSchools ? (TSpellSchool)(1 << position)
+    return position < kNumSpellSchools ? static_cast<TSpellSchool>(1 << position)
                         : eSchoolAll;
 }
 
@@ -148,7 +148,7 @@ std::string TSpellbookWindow::getSpellDescription(
         result += getLevelString(spell);
         result += ")";
     } else if (currentHero && (traits->m_flags & 0x200)) {
-        int power = currentHero->getPrimarySkill(2);
+        int power = currentHero->getPrimarySkill(ePriSkillPower);
         int damage = const_cast<hero*>(currentHero)->modifySpellDamage(
             spell,
             traits->m_power_factor * power + traits->m_mastery_bonus[mastery],
@@ -164,7 +164,8 @@ VA(0x0059bdf0, 0xAC9)
 DC_ADDRESS(0x14be88, 0x9dc)
 MAC_ADDRESS(0x18b0ac, 0x1424)  // anchor-bracket: immediately precedes scalar-del-dtor 0x59c8c0; EH, ret 0x10 = 4 args; spelback.pcx setup;
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context, int magicTerrain)
-    : CAdvPopup(90, 2, 620, 595, 0x12),
+    : CAdvPopup(90, 2, 620, 595,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_allowedContext(context),
       m_hero(h),
       m_enemyGroup(g),
@@ -175,7 +176,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     if (h.m_id != g_lastSpellbookHeroId) {
         s_lastPage = -1;
-        s_lastSchool = (TSpellSchool)0;
+        s_lastSchool = const_invalid_school;
         s_lastContext = eContextInvalid;
         g_lastSpellbookHeroId = m_hero.m_id;
     }
@@ -241,7 +242,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                 column, row, 86, 36, NULL,
                 DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
                 font::PRIMARY, id++,
-                1, 0, 8));
+                font::CENTER_JUSTIFIED, 0, 8));
         }
     }
     id = SPELL_6_NAME_ID;
@@ -251,7 +252,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                 column, row, 86, 36, NULL,
                 DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
                 font::PRIMARY, id++,
-                1, 0, 8));
+                font::CENTER_JUSTIFIED, 0, 8));
         }
     }
 
@@ -299,7 +300,8 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         417, 405, 36, 45, g_text,
         DATA_COMPGEN(0x0065f2f8, spellbookSmallFont, "smalfont.fnt"),
         font::HEADING,
-        SPELL_POINTS_ID, 5, 0, 8));
+        SPELL_POINTS_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new border(
         478, 407, 35, 42, DIALOG_RETURN_CANCEL, 1));
@@ -309,7 +311,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         NULL,
         DATA_COMPGEN(0x0065f2f8, spellbookSmallFont, "smalfont.fnt"),
         DATA_COMPGEN(0x00684b84, spellbookRollover, "spelroll.pcx"),
-        font::PRIMARY, ROLLOVER_ID, 1, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8);
     m_widgets.push_back(m_rolloverWidget);
 
     m_spellLevelWidgets = static_cast<iconWidget**>(static_cast<void*>(
@@ -539,7 +541,7 @@ void TSpellbookWindow::displayNewSchool(int position)
     setSchool(getSchoolFromPosition(position));
     gotoPage(0);
     m_schoolTabsWidget->setIconFrame(position);
-    drawWindow(true, -65535, 65535);
+    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 // E:\gamedcs\spellbookwindow.cpp:702
@@ -594,13 +596,13 @@ int TSpellbookWindow::windowHandler(message& msg)
             if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                 SpellID spell = m_spellMap[id - SPELL_0_ID];
                 normalDialog(getSpellDescription(spell, &m_hero, 0).c_str(),
-                             4, -1, -1,
-                             9, spell, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_POPUP, -1, -1,
+                             RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             } else {
                 int helpId = convertID2HelpID(id);
                 if (helpId >= 0)
                     normalDialog(g_spellbookHelp[helpId].m_rclick,
-                                 4, -1, -1, -1, 0, -1, 0,
+                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
             }
         }
@@ -611,7 +613,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (g_config.m_animateSpellBook)
                     videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
                 previousPage();
-                drawWindow(true, -65535, 65535);
+                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
             break;
 
@@ -620,7 +622,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (g_config.m_animateSpellBook)
                     videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
                 nextPage();
-                drawWindow(true, -65535, 65535);
+                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
             break;
 
@@ -648,7 +650,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
                 setContext(eContextAdventure);
                 gotoPage(0);
-                drawWindow(true, -65535, 65535);
+                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
             break;
 
@@ -658,7 +660,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
                 setContext(eContextCombat);
                 gotoPage(0);
-                drawWindow(true, -65535, 65535);
+                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
             break;
 
@@ -696,13 +698,13 @@ int TSpellbookWindow::windowHandler(message& msg)
                     } else {
                         sprintf(g_text, (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, m_hero.m_mana);
-                        normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0,
+                        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                                      -1, 0, -1, 0);
                     }
                 } else {
                     normalDialog(
                         getSpellDescription(spell, &m_hero, 0).c_str(),
-                        1, -1, -1, 9, spell, -1, 0,
+                        NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell, -1, 0,
                         -1, 0, -1, 0);
                 }
                 break;
@@ -722,7 +724,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                         videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
                     setContext(eContextCombat);
                     gotoPage(0);
-                    drawWindow(true, -65535, 65535);
+                    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
                 }
                 break;
 
@@ -732,7 +734,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                         videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
                     setContext(eContextAdventure);
                     gotoPage(0);
-                    drawWindow(true, -65535, 65535);
+                    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
                 }
                 break;
 
@@ -740,14 +742,14 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (g_config.m_animateSpellBook)
                     videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
                 previousPage();
-                drawWindow(true, -65535, 65535);
+                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
                 break;
 
             case NEXT_PAGE_ID:
                 if (g_config.m_animateSpellBook)
                     videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
                 nextPage();
-                drawWindow(true, -65535, 65535);
+                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
                 break;
 
             case DIALOG_RETURN_CANCEL:
@@ -789,8 +791,8 @@ int TSpellbookWindow::windowHandler(message& msg)
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
         g_windowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = 10;
-        msg.m_codeX = 10;
+        msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

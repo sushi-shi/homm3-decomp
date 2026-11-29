@@ -133,8 +133,9 @@ void checkConfigFile()
 // E:\gamedcs\misc.cpp:352
 // No retail body: its one call site expands it and /OPT:REF drops the
 // unreferenced copy. Dreamcast records an external (S_GPROC32) misc.obj
-// procedure. Mac retains this helper; setGameDefaults calls it there. Its first store initializes animateSpellBook;
-// setDefaultCombatOptions repeats that initialization.
+// procedure. Mac retains this helper; setGameDefaults calls it there. Its
+// first store initializes animateSpellBook; setDefaultCombatOptions repeats
+// that initialization.
 DC_ADDRESS(0x0fdb78, 0x20)
 MAC_ADDRESS(0x131144, 0x3c)
 void setDefaultSystemOptions()
@@ -508,6 +509,8 @@ static void readPrefsFromRegistry()
             static_cast<BYTE*>(static_cast<void*>(
                 g_config.cUniqueSystemID)), &cbData);
         g_config.cUniqueSystemID[3] = 0;
+        // Original bug: the name field holds 21 bytes, but a longer registry
+        // value may fill 31 and overrun the fields after it.
         cbData = 31;
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
@@ -661,10 +664,10 @@ void writePrefsToRegistry()
                 &g_testBlit)), 4);
         RegSetValueExA(key, g_prefUniqueSystemId, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
-                g_config.cUniqueSystemID)), 4);
+                g_config.cUniqueSystemID)), sizeof(g_config.cUniqueSystemID));
         RegSetValueExA(key, g_prefNetworkDefaultName, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
-                g_config.m_networkDefaultName)), 21);
+                g_config.m_networkDefaultName)), sizeof(g_config.m_networkDefaultName));
         RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &g_config.m_autosave)), 4);
@@ -854,5 +857,6 @@ unsigned long getAvailableDiskSpace()
     if (!GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
                            &numberOfFreeClusters, &totalNumberOfClusters))
         return 0;
+    // Original bug: the 32-bit product wraps once 4 GiB or more is free.
     return numberOfFreeClusters * bytesPerSector * sectorsPerCluster;
 }

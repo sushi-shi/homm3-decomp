@@ -634,7 +634,7 @@ unsigned char CHeroWindowEx::processRightSelect(int id)
         return 0;
     if (strlen(text) == 0)
         return 0;
-    normalDialog(text, 4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return 1;
 }
 
@@ -769,7 +769,7 @@ void setWinText(heroWindow* win, int winId)
     msg.m_mouseY = 0;
     msg.m_extra = 0;
     msg.m_window = NULL;
-    for (unsigned i = 0; i < 37; ++i) {
+    for (unsigned i = 0; i < sizeof(g_winSetup) / sizeof(g_winSetup[0]); ++i) {
         if (g_winSetup[i].m_windowId == winId) {
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_TEXT;

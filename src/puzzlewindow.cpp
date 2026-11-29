@@ -125,18 +125,18 @@ VA(0x0052c1e0, 0x388)
 DC_ADDRESS(0x114f40, 0x328)
 MAC_ADDRESS(0x14727c, 0x548)
 TPuzzleWindow::TPuzzleWindow(int puzzlenum)
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     m_x = 0;
     m_y = 0;
-    m_width = 800;
-    m_height = 600;
+    m_width = WINDOW_SCREEN_WIDTH;
+    m_height = WINDOW_SCREEN_HEIGHT;
     m_puzWhich = puzzlenum;
 
     m_widgets.reserve(NWIDGETS);
 
     bitmapBorder* background =
-        new bitmapBorder(0, 0, 800, 600, BACKGROUND_ID,
+        new bitmapBorder(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", 0x800);
     background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
     m_widgets.push_back(background);
@@ -172,7 +172,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     }
 
     m_puzzleResourceBar = new TResourceDisplay(this, false);
-    drawWindow(false, -65535, 65535);
+    drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 VA_COMPGEN(0x0052c570, 0x21, SCALAR_DELETING_DTOR, TPuzzleWindow)

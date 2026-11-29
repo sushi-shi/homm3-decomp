@@ -87,8 +87,9 @@ int aiResourceCost(const playerData* player, const int* resources);
 // same stack costs nothing. The enemy-only search never prices it.
 // Mac stores the found monster before loading the barrier value, as retail
 // does. Reversing the addition operands and hoisting `value` to function scope
-// are byte-flat in VC6 (93.2615%); int/long and const variants also emit
-// the same body. Retain the direct source order.
+// were byte-flat in VC6 (93.26%, before the GetMapExtra overload below);
+// int/long and const variants also emit the same body. Retain the direct
+// source order.
 // DC calls the three-coordinate GetMapExtra here; using that overload
 // restores the full nine-block retail shape without a point-wrapper copy.
 // DC search.cpp:113 proves the pathCell reference; retail uses the
@@ -336,15 +337,9 @@ bool searchArray::enterHostileTrigger(const hero* currentHero,
 // the full AI search), the garrison falls into the monster's
 // `search_type >= const_AI_search` answer, and the hero arm's identical
 // answer is cross-jumped onto it.
-// Residual 99.96974%: PlayerHasInfo first differs at test al,dl versus
-// retail test dl,al; the following IsSatisfied virtual dispatch uses
-// EDX versus EAX. All 60 CFG blocks, 29 branches, 12 calls and 25 relocations
-// agree. Three canonical visit-mask operand states reproduce one object;
-// a direct border-mask return and direct GetAIValue call each reproduce
-// two objects but leave MAX unchanged. Keep the canonical helper calls.
-// The inline report's +0x5a target discrepancy is switch-table label data,
-// not a retained call. The register model's named blocksLanding diagnostic
-// worsens distance 55 to 66 and supplies no supported source recovery.
+// Keep the canonical helper calls: a direct border-mask return and a direct
+// GetAIValue call were tried while the body still differed (99.97%) and
+// left MAX unchanged.
 // DC search.cpp:393 proves the pathCell reference; retail uses the
 // same cell address and the body requires its referent.
 // Native DC public ?enter_trigger@searchArray@@AAA_N... proves bool;
@@ -365,6 +360,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case BORDER_GUARD:
         if (search_type < const_AI_search)
             return false;
+        // Falls through: the guard then answers as its gate.
     case BORDER_GATE: {
         bool visited =
             (g_game->m_borderTentVisitFlags[mapCell->m_objectIndex]
@@ -404,6 +400,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
                                current_hero->m_owner))
             return true;
     }
+        // Falls through: an enemy garrison answers as a monster.
     case MONSTER:
         if (search_type >= const_AI_search)
             return true;
@@ -772,8 +769,8 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         // currentHero into ESI for testPossibleDirections; this exit then
         // passes ESI while the final call reloads [ebp+8]. Ours reads
         // searchType from its home and passes currentHero in ECX, so both
-        // calls reload the parameter and VC6 merges them.
-        // the exhausted queue; six natural guard forms leave VC6 sharing them.
+        // calls reload the parameter and VC6 merges them. Six natural guard
+        // forms leave VC6 sharing them.
         if (target.isValid() && getCell(target, false)->m_visited) {
             if (wasOnMap)
                 currentHero->obscureCell();

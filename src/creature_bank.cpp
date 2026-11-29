@@ -84,6 +84,8 @@ unsigned char initializeCreatureBankTraits()
     if (!sheet)
         return 0;
     // DC retains ResourceManager::Dispose; the wrapper is inlined.
+    // Original bug: the guard admits 13 rows (two headers and one per
+    // bank), but the loop below reads a row per bank level, 2 + 11 * 4.
     if (sheet->GetNumberOfRows() < 13) {
         ResourceManager::Dispose(sheet);
         return 0;

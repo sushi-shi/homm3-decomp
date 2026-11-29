@@ -247,7 +247,7 @@ VA(0x00401510, 0xCB5)
 DC_ADDRESS(0x00089c, 0x300)
 MAC_ADDRESS(0x000a34, 0x15e0)
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, 800, 600, 1),
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, WINDOW_FLAG_FIXED_LAYER),
       m_topHero(0),
       m_topTown(0),
       m_immersion(NULL)
@@ -659,7 +659,7 @@ MAC_ADDRESS(0x002240, 0x80)
 void TAdventureMapWindow::drawBottomView(unsigned char update)
 {
     if (m_bottomView) {
-        m_bottomView->draw(0, 0xffff0001, 0xffff);
+        m_bottomView->draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         if (update)
             g_windowManager->updateScreen(m_bottomView->m_x, m_bottomView->m_y,
                 m_bottomView->m_width, m_bottomView->m_height);
@@ -824,7 +824,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
         int width;
         int height;
         getQuickviewSize(text, &width, &height);
-        normalDialog(text, 4, 592 - width, (600 - height) / 2 - 10,
+        normalDialog(text, NORMAL_DIALOG_POPUP, 592 - width, (600 - height) / 2 - 10,
             -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -1009,7 +1009,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
         widgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
-        drawWindow(false, 0xffff0001, 0xffff);
+        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 
         for (i = 0; i < NUM_HERO_BUTTONS; i++) {
             int heroId = player->m_heroes[m_topHero + i];
@@ -1060,7 +1060,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
         widgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
-        drawWindow(false, 0xffff0001, 0xffff);
+        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 
         for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
             int townId = player->m_townIds[m_topTown + i];

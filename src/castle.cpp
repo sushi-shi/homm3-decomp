@@ -59,8 +59,8 @@ const char* getBuildingName(int townType, int buildingId)
         return g_neutralBuildingNames[buildingId];
     }
     if (buildingId < BUILDING_ID_UPGRADE_FIRST)
-        return g_specialBuildingNames[townType][buildingId - 17];
-    return g_dwellingNames[townType][buildingId - 30];
+        return g_specialBuildingNames[townType][buildingId - BUILDING_ID_TOWN_FIRST];
+    return g_dwellingNames[townType][buildingId - BUILDING_ID_UPGRADE_FIRST];
 }
 
 VA(0x00461130, 0x5C)
@@ -529,10 +529,10 @@ int THallWindow::windowHandler(message& msg)
                     strcpy(g_text, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_rclick);
                     if (quickView) {
-                        normalDialog(g_text, 4,
+                        normalDialog(g_text, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(g_text, 1,
+                        normalDialog(g_text, NORMAL_DIALOG_DEFAULT,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -547,10 +547,10 @@ int THallWindow::windowHandler(message& msg)
                     strcpy(g_text, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_rclick);
                     if (quickView) {
-                        normalDialog(g_text, 4,
+                        normalDialog(g_text, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(g_text, 1,
+                        normalDialog(g_text, NORMAL_DIALOG_DEFAULT,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;

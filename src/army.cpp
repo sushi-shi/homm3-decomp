@@ -4733,7 +4733,7 @@ MAC_ADDRESS(0x054de4, 0x5c)
 int army::getMagicMirrorChance() const
 {
     int effect = 0;
-    if (getSpellTime(36) > 0)
+    if (getSpellTime(SPELL_MAGIC_MIRROR) > 0)
         effect = m_backlashChance;
     if (m_creatureType == CREATURE_FAERIE_DRAGON) {
         const TSpellTraits* mirrorTraits =

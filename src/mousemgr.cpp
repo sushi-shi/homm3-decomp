@@ -165,7 +165,7 @@ int mouseManager::open(int newPriority)
     m_systemPointerIsOn = 0;
     m_id = 0x40;
     m_priority = newPriority;
-    m_status = 1;
+    m_status = STATUS_ACTIVE;
     return 0;
 }
 
@@ -174,7 +174,7 @@ DC_ADDRESS(0x0feab4, 0x46)
 MAC_ADDRESS(0x216f14, 0x7c)
 void mouseManager::close()
 {
-    if (m_status != 1)
+    if (m_status != STATUS_ACTIVE)
         return;
     unsigned char wasHidden = m_systemPointerIsOn;
     m_status = 0;
@@ -217,7 +217,7 @@ MAC_ADDRESS(0x216fc0, 0x160)
 void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
 {
     TCSLock lock(&m_sectionMouse);
-    if (m_status != 1)
+    if (m_status != STATUS_ACTIVE)
         return;
     if (m_noChangePointer != 0)
         return;

@@ -99,7 +99,8 @@ VA(0x00449790, 0x65B)
 DC_ADDRESS(0x04dbb8, 0x564)
 MAC_ADDRESS(0x05662c, 0xb2c)
 TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
-    : CAdvPopup(x2, y2, 0x12a, 0x151, 0x12)
+    : CAdvPopup(x2, y2, 0x12a, 0x151,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_creature = thisArmy;
     m_widgets.reserve(13);
@@ -112,7 +113,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
             akCreatureTypeTraits[m_creature].m_plural_name);
     m_widgets.push_back(new textWidget(
         0, 20, m_width, 30, g_text, "bigfont.fnt", font::HEADING,
-        1, 1, 0, 8));
+        1, font::CENTER_JUSTIFIED, 0, 8));
 
     strcpy(g_text, g_creatureBackgroundNames[
         g_game->getAlignment(m_creature) + 1]);
@@ -124,9 +125,11 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
 
     strcpy(g_text, akCreatureTypeTraits[m_creature].m_sprite_name);
     m_widgets.push_back(new iconWidget(
-        20, 54, 100, 130, 2, g_text, 0, 2, false, 0, 0x12));
+        20, 54, 100, 130, 2, g_text, 0, 2, false, 0,
+        iconWidget::ICON_STYLE_CREATURE));
     m_widgets.push_back(new iconWidget(
-        177, 54, 100, 130, 3, g_text, 0, 2, false, 0, 0x12));
+        177, 54, 100, 130, 3, g_text, 0, 2, false, 0,
+        iconWidget::ICON_STYLE_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
         20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
@@ -146,13 +149,13 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         8, 312, 282, 17, 7, "StatBar.pcx", 0x800));
     m_widgets.push_back(new textWidget(
         8, 312, 282, 17, NULL, "smalfont.fnt", font::PRIMARY,
-        8, 1, 0, 8));
+        8, font::CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new button(
         20, 263, 64, 32, DIALOG_RETURN_SPLIT_ACCEPT,
         "iOk6432.def", 0, 1, true, 0x1c, 2));
     m_widgets.push_back(new button(
-        214, 263, 64, 30, 0x7801,
+        214, 263, 64, 30, DIALOG_RETURN_CANCEL,
         "iCancel.def", 0, 1, true, 1, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {

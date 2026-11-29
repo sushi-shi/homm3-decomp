@@ -114,7 +114,8 @@ DC_ADDRESS(0x118bb4, 0xc08)
 MAC_ADDRESS(0x14d310, 0x186c)  // unique x86/DC structure + constructor call
 TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
                                recruitUnit* recruitInfo)
-    : heroWindow(x2, y2, 0x1e5, 0x18b, 0x12)
+    : heroWindow(x2, y2, 0x1e5, 0x18b,
+                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     int xShift = (altResource != -1) ? 0 : 0x18;
 
@@ -217,7 +218,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         0x800));
     m_widgets.push_back(new textWidget(8, 0x172, 0x1d4, 0x12, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x231, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, RECRUIT_STATUS_ID, font::CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new bitmapBorder(0x85, 0x138, 0x42, 0x22, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
@@ -317,7 +318,7 @@ void TRecruitWindow::addCreatureWidgets(long startX, long startY, long nameY, TC
     m_widgets.push_back(m_creatureWidgets[slot]);
 
     m_widgets.push_back(new coloredBorderFrame(startX - 1, startY - 1,
-        102, 132, slot + 0x21a, g_systemPalette->Palette[31], 0x400));
+        102, 132, slot + RECRUIT_CREATURE_0_ID, g_systemPalette->Palette[31], 0x400));
 }
 
 VA(0x0054fea0, 0x42E)
@@ -422,7 +423,7 @@ int recruitUnit::open(int newPriority)
     g_recruitWindow->m_acceptButton->enable(0);
 
     getMonsterCost(m_monsterType, resCost);
-    if (*m_numAvail == 0 || g_currentPlayer->m_resources[6] < resCost[6]) {
+    if (*m_numAvail == 0 || g_currentPlayer->m_resources[GOLD] < resCost[GOLD]) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -570,7 +571,7 @@ void recruitUnit::update(bool newMonster, long slot)
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
-    long maxGold = g_currentPlayer->m_resources[6] / m_goldPerTroop;
+    long maxGold = g_currentPlayer->m_resources[GOLD] / m_goldPerTroop;
     if (m_altResource != -1) {
         int byResource = g_currentPlayer->m_resources[m_altResource] / m_resourcesPerTroop;
         m_maxAvail = maxGold < byResource ? maxGold : byResource;
@@ -581,17 +582,6 @@ void recruitUnit::update(bool newMonster, long slot)
         m_maxAvail = *m_numAvail;
     m_numberToBuy = min(m_numberToBuy, m_maxAvail);
 
-    // NAME CONTRADICTED, storage correct: 0x69954c is declared
-    // `bVideoPaused` in kbwin.h, which flags all of its .bss names as
-    // provisional. The gate here - disable the buy controls when the
-    // acting player is not the local one - is a multiplayer test, and
-    // the global's 275 image-wide references cluster on remote.obj's
-    // CChatEdit (16), type_AI_player::make_gift,
-    // combatManager::is_computer_action, SaveGame and the advManager
-    // turn machinery. kbwin's own two uses (don't pause video, don't
-    // block in GetMessage while iconic) read the same way for a
-    // network-game flag. Renaming a 275-reference global is the
-    // owning lane's call, so the call site keeps the declared name.
     if (g_remoteOn && !g_currentPlayer->isLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
@@ -706,7 +696,7 @@ inline void recruitUnit::setRolloverText(int codeY)
     // broadcast payload; the callee owns message construction. DC line 687
     // also calls that overload, with no recorded caller message operation.
     g_recruitWindow->broadcastMessage(MESSAGE_WIDGET,
-        widget::WIDGET_SET_TEXT, 0x231, reinterpret_cast<int>(g_text));
+        widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(g_text));
     g_recruitWindow->drawWindow(false, 0x230, 0x231);
     g_windowManager->updateScreen(g_recruitWindow->m_x + 8,
         g_recruitWindow->m_y + 0x172, 0x1d4, 0x12);
@@ -792,7 +782,7 @@ int recruitUnit::main(message& msg)
 
     int exitFlag = 0;
     int rightClick;
-    if (msg.m_qualifier & 0x200) {
+    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
         rightClick = 1;
     } else {
         rightClick = 0;
@@ -918,9 +908,9 @@ int recruitUnit::main(message& msg)
                 if (akCreatureTypeTraits[m_monsterType].attributes
                     & g_ctaSiegeWeapon) {
                     if (m_thisHero->getNumberInBackpack(true) + m_numberToBuy
-                        > 64) {
+                        > HERO_BACKPACK_CAPACITY) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
-                            1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         exitFlag = 0;
                         break;
                     }
@@ -939,18 +929,18 @@ int recruitUnit::main(message& msg)
                 } else {
                     if (m_currArmyGroupIsTownGarrison) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
-                            1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
                         const char* creatureName =
                             getArmyName(m_monsterType, m_numberToBuy);
                         normalDialog(formatString(
                             (*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
-                            1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
                 }
 
-                g_currentPlayer->m_resources[6] -=
+                g_currentPlayer->m_resources[GOLD] -=
                     m_goldPerTroop * m_numberToBuy;
                 if (m_altResource != -1)
                     g_currentPlayer->m_resources[m_altResource] -=
@@ -1012,7 +1002,7 @@ void recruitUnit::updateCost()
 {
     int resCost[NUM_RESOURCES];
     getMonsterCost(m_monsterType, resCost);
-    m_goldPerTroop = resCost[6];
+    m_goldPerTroop = resCost[GOLD];
 
     int i;
     for (i = 0; i < 6; i++) {
@@ -1058,7 +1048,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
     m_available[1] = numMon2;
     m_available[2] = numMon3;
     m_available[3] = numMon4;
-    g_timers[0] = GameTime::get() + 100;
+    g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
 
@@ -1094,7 +1084,7 @@ recruitUnit::recruitUnit(hero* thisHero,
     m_available[1] = numMon2;
     m_available[2] = numMon3;
     m_available[3] = numMon4;
-    g_timers[0] = GameTime::get() + 100;
+    g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
 
@@ -1111,9 +1101,9 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainSc
     m_currArmyGroup = &newTown->getArmy();
     m_currArmyGroupIsTownGarrison = 1;
     m_viewOnly = newTown->m_owner != g_netLocalGamePos;
-    m_monType2 = (TCreatureType)-1;
-    m_monType3 = (TCreatureType)-1;
-    m_monType4 = (TCreatureType)-1;
+    m_monType2 = CREATURE_NONE;
+    m_monType3 = CREATURE_NONE;
+    m_monType4 = CREATURE_NONE;
     m_selectedPosition = 0;
     m_monType1 = m_monsterType;
     m_available[0] = m_numAvail;
@@ -1124,7 +1114,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainSc
         m_monType2 = g_dwellingType[newTown->m_type][newDwellingIndex - TOWN_DWELLING_COUNT];
         m_available[1] = m_numAvail;
     }
-    g_timers[0] = GameTime::get() + 100;
+    g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
 
@@ -1133,7 +1123,8 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainSc
 DC_ADDRESS(0x11af24, 0x74)
 MAC_ADDRESS(0x150a6c, 0x58)
 TRecruitQuickWindow::TRecruitQuickWindow(int x2, int y2)
-    : heroWindow(x2, y2, 160, 320, 0x12)
+    : heroWindow(x2, y2, 160, 320,
+                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(49);
 }
@@ -1255,7 +1246,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
 
     sprintf(g_text,
         DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
-        cost[6]);
+        cost[GOLD]);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = 0x200;

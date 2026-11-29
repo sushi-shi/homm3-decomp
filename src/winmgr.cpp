@@ -66,13 +66,13 @@ int heroWindowManager::open(int newPriority)
     // DC winmgr.cpp:112 calls these four InitWin accessors.
     m_screenBitmap->reference(g_initWin.GetWidth(), g_initWin.GetHeight(),
                             g_initWin.GetPitch(), g_initWin.GetMap(0, 0));
-    m_screenBitmap->FillRect(0, 0, 800, 600, 0);
+    m_screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
 
     RECT tempRect;
     tempRect.left = 0;
     tempRect.top = 0;
-    tempRect.right = 800;
-    tempRect.bottom = 600;
+    tempRect.right = WINDOW_SCREEN_WIDTH;
+    tempRect.bottom = WINDOW_SCREEN_HEIGHT;
     robAppBlit(&tempRect);
 
     g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
@@ -582,10 +582,10 @@ void heroWindowManager::saveFizzleSourceX(int startX, int startY, int width,
             height += startY;
             startY = 0;
         }
-        if (startX + width > 800)
-            width = 800 - startX;
-        if (startY + height > 600)
-            height = 600 - startY;
+        if (startX + width > WINDOW_SCREEN_WIDTH)
+            width = WINDOW_SCREEN_WIDTH - startX;
+        if (startY + height > WINDOW_SCREEN_HEIGHT)
+            height = WINDOW_SCREEN_HEIGHT - startY;
 
         if (width > 0 && height > 0) {
             delete m_bmpFizzleSource;
@@ -704,10 +704,10 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
             height += startY;
             startY = 0;
         }
-        if (startX + width > 800)
-            width = 800 - startX;
-        if (startY + height > 600)
-            height = 600 - startY;
+        if (startX + width > WINDOW_SCREEN_WIDTH)
+            width = WINDOW_SCREEN_WIDTH - startX;
+        if (startY + height > WINDOW_SCREEN_HEIGHT)
+            height = WINDOW_SCREEN_HEIGHT - startY;
 
         if (width > 0 && height > 0) {
             int savedColorCycling = m_colorCyclingOn;
@@ -785,15 +785,6 @@ void heroWindowManager::releaseFizzleSource()
         delete m_bmpFizzleSource;
     m_bmpFizzleSource = NULL;
 }
-
-// E:\gamedcs\winmgr.cpp:1707 - the fade-out, FadeScreen's first call.
-
-// The three colour masks are widened into both halves of a dword so one
-// pass handles two 16-bit pixels; the fade itself is three passes that
-// shift every component right by the pass index and re-mask it into its
-// own field, so pass 0 is a plain copy. `speed` is dropped on the floor -
-// the pacing is the fixed 50 ms per pass below - but the parameter is real:
-// FadeScreen forwards it.
 
 // Original: heroWindowManager::NextFlashFrame; winmgr.cpp:1455
 DC_ADDRESS(0x19bbd4, 0x80)
@@ -945,6 +936,15 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
     }
 }
 
+// E:\gamedcs\winmgr.cpp:1707 - the fade-out, FadeScreen's first call.
+
+// The three colour masks are widened into both halves of a dword so one
+// pass handles two 16-bit pixels; the fade itself is three passes that
+// shift every component right by the pass index and re-mask it into its
+// own field, so pass 0 is a plain copy. `speed` is dropped on the floor -
+// the pacing is the fixed 50 ms per pass below - but the parameter is real:
+// FadeScreen forwards it.
+//
 // Mac checks its display mode to choose gamma or bitmap fade paths; those
 // are platform paths, not missing helpers in the Windows fade. DC names
 // const unsigned pixel masks, a read-only pixel source and the fade period,

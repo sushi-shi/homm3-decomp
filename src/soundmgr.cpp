@@ -174,9 +174,9 @@ int soundManager::open(int newPriority)
     if (!g_noSound) {
         AIL_startup();
         if (!g_skipDigitalDriverOpen && !m_ds) {
-            AIL_set_preference(15, 0);
-            AIL_set_preference(33, 1);
-            AIL_set_preference(34, 100);
+            AIL_set_preference(DIG_USE_WAVEOUT, 0);
+            AIL_set_preference(DIG_USE_MSS_MIXER, 1);
+            AIL_set_preference(DIG_DS_FRAGMENT_SIZE, 100);
 
             HDIGDRIVER driver;
             HDIGDRIVER result;
@@ -202,7 +202,7 @@ int soundManager::open(int newPriority)
                         0x00684b28, soundDevicePrefix, "Device: "));
                     AIL_digital_configuration(
                         driver, NULL, NULL, description + strlen(description));
-                    if (AIL_get_preference(15)) {
+                    if (AIL_get_preference(DIG_USE_WAVEOUT)) {
                         result = driver;
                         goto driverReady;
                     }
@@ -213,13 +213,16 @@ int soundManager::open(int newPriority)
                         goto driverReady;
                     }
                     AIL_waveOutClose(driver);
-                    AIL_set_preference(15, 1);
+                    AIL_set_preference(DIG_USE_WAVEOUT, 1);
                 } else {
-                    if (!AIL_get_preference(15))
+                    if (!AIL_get_preference(DIG_USE_WAVEOUT))
                         goto waveFallback;
                     g_soundSampleRate /= 2;
                     if (g_soundSampleRate >= 11025)
                         continue;
+                    // Original bug: the downgrade tests for 8-bit output and
+                    // stores 8 again, so 16-bit output is never retried at 8
+                    // bits and a failing 8-bit device retries forever.
                     if (g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
                         g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_8;
                         g_soundSampleRate = 22050;
@@ -228,7 +231,7 @@ int soundManager::open(int newPriority)
                     continue;
                 }
             waveFallback:
-                AIL_set_preference(15, 1);
+                AIL_set_preference(DIG_USE_WAVEOUT, 1);
             }
             result = NULL;
         driverReady:
@@ -418,7 +421,7 @@ void soundManager::modifySample(ds_memsample* inSample, short functionId, long v
         switch (functionId) {
         case SAMPLE_MODIFY_1:
         case SAMPLE_MODIFY_100:
-            AIL_set_sample_volume(inSample, convertVolume(value, 100));
+            AIL_set_sample_volume(inSample, convertVolume(value, VOLUME_TYPE_100));
             if (found >= 0)
                 g_ailDriverState[found] = static_cast<short>(value);
             break;
@@ -536,7 +539,7 @@ ds_memsample* soundManager::memorySample(sample* samplePointer)
         AIL_set_sample_file(handle, samplePointer->memSample.m_data, 0);
         AIL_set_sample_loop_count(handle, samplePointer->memSample.memLooping);
         if (g_config.m_soundVolume)
-            AIL_set_sample_volume(handle, convertVolume(samplePointer->memSample.memVolume, 100));
+            AIL_set_sample_volume(handle, convertVolume(samplePointer->memSample.memVolume, VOLUME_TYPE_100));
         else
             AIL_set_sample_volume(handle, 0);
         AIL_start_sample(handle);
@@ -889,6 +892,8 @@ void soundManager::threadStopMP3()
                 break;
             }
         }
+        // Original bug: no bound check; a 51st distinct stream overruns the
+        // 50-entry table.
         if (slot == g_mp3ResumePositionCount) {
             strcpy(g_mp3ResumePositions[slot].m_name, g_currentStream);
             g_mp3ResumePositions[slot].m_position =
