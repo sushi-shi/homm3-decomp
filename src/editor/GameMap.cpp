@@ -3309,7 +3309,11 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // budget share against cb 49: four more free sites after it would leave it
 // a call. Retail's 0x42df99 is TRefCountingPtr<_TProperties>::get(); with
 // no masked-exact caller the placements leave it unnamed, which costs the
-// four call rows of the get() retail calls.
+// four call rows of the get() retail calls. A non-const team-info accessor
+// gives exactly retail's nested split (its _TProperties get() starves at 27,
+// the TTeamInfo get() expands at 54) but the accessor itself is vetoed 12/9
+// and stays a call (86.82). Reference-assignment spellings of the two
+// availability set() calls add two sites (share 2108/41 = 51, 97.03).
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {
@@ -3537,6 +3541,10 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 // retail retains _registerLinkable; the C2 trace refuses its nested map
 // insert (budget 1000 / 18 sites against cb 64), so the copy survives the
 // veto. The solver fits only a root cb of 614+ or a lighter insert.
+// Equivalently retail's nested insert needs (1000 - 75) / remain >= 64, at
+// most 14 root sites after _registerLinkable where this body has 17. A
+// _TPlayerBookkeeping reference for the owner block (as _onTownAdded
+// spells it) removes two and scores 74.79.
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {

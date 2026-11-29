@@ -985,6 +985,11 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
 // Editor target iterators and member inequality on the boolean source iterator
 // do not improve this boundary. Proxy-returning source iterators add calls
 // absent from retail; preserve the checked boolean read.
+// Inline trace: copy's children share 210; the proxy operator= (cb 43)
+// meets 63 after test (58) and the target dereference chain (48, 41)
+// spend theirs. Retail's call needs 21 more spent between test and
+// operator=, where only the shared bitset_iterator and library bodies sit;
+// a dearer const_bitset_iterator dereference starves test first instead.
 VA(0x00408250, 0x1f0)
 void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
@@ -1087,9 +1092,15 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // Retail tests each option type before reloading the stored pointer. Its player
 // search uses an unsigned bound, then a signed result check; the choice repair
 // stores both fields of TChoice. Nonconst bitset subscript retains _Xran here.
-// Remaining VC6 differences include the first bonus-vector size call and the
-// empty-vector element cleanup. Reverse-loop spellings, named old-player views,
-// and calls to the existing setStartingOptions body did not improve the match.
+// Retail keeps only the building loop's size() out of line: the inline trace
+// gives that loop's count a d1 share of 35 against size()'s cb 42 when it is
+// nested in a count accessor, while the hero loop's direct getBonuses().size()
+// stays at d1 and expands (95.37 -> 96.90, every call now agrees). A helper
+// holding the whole building loop also retains the call, but lowers the root
+// cb so far that the hero test's map end() stays a call too (89.42).
+// Remaining: retail keeps a zero in ESI from the prologue and its frame slots
+// sit 4 bytes higher. Reverse-loop spellings, named old-player views, and
+// calls to the existing setStartingOptions body did not improve the match.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {
@@ -1109,7 +1120,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
             }
             int newTownType = pPlayer->getMainTownType();
             if (oldTownType != -1 && newTownType != oldTownType) {
-                unsigned int i = pBonusOptions->getBonuses().size();
+                unsigned int i = pBonusOptions->getNumBonuses();
                 while (i > 0) {
                     i--;
                     if (dynamic_cast<TScenarioBonusBuilding*>(pBonusOptions->getBonuses()[i].get()) != NULL)
