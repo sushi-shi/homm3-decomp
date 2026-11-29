@@ -83,3 +83,113 @@ README are refreshed with `homm3 --image h3maped status update --write-readme`.
 No campaign-editor source was changed. The accepted source work uses the
 already evidenced tile enum; it adds no new helper, signature, ABI change,
 compiler pragma or duplicate enum domain.
+
+# Round 2 (2026-11-29)
+
+Base `0304cb3dd`, branch `cleanup/editors`. Every change was compared with
+`homm3 --image K build --fast` in each image that compiles the file; a
+change that lowered any MAX was reverted. Scores are not banked here.
+
+## Adopted
+
+- **Casts.** C-style value and class casts became named casts where a
+  `static_cast` or `const_cast` expresses them: MFC document, view, frame
+  and `CCmdUI` downcasts, `free()` of the `CWinApp` strings, numeric
+  conversions in scroll, wheel, ruler, section and stream code, the
+  `Format` vararg conversions and `VerQueryValue`'s `void*`. Board counts:
+  h3ccmped 17 -> 3, h3maped 70 -> 47 (floors in `config/cleanliness/` are
+  the coordinator's). `VerQueryValue` fills a `void*` in both editors,
+  which drops two map-editor `reinterpret_cast`s (7 -> 5). Retained: `NMHDR`/`TOOLTIPTEXT` prefix views,
+  `RGNDATA` buffers, pixel-row byte arithmetic (all would need
+  `reinterpret_cast`), Loki assert texts (`assert((int)_m_size >= (int)0
+  ...)`), and casts inside non-exact or lever-flagged bodies (`tintRect`,
+  `TTileVRuler::OnPaint`, the primary-skill bonus name formatter).
+- **Campaign editor constants.** `TScenarioCrossover` sizes its planes
+  with `kNumCreatureTypes` and `ARTIFACT_COUNT` (the game's crossover reader
+  defines its planes the same way) and owns the older plane counts that
+  Campaign.cpp kept file-local (`kNumOldCreatures` 138, `kNumOldArtifacts`
+  129, `kNumOriginalArtifacts` 127); the crossover page uses them.
+  `TCampaignScenarioMap::kNumPlayers` is the editor's `kNumPlayers`; the
+  map window's region images are sized by it. `TCampaignScenarioMap::
+  kNumHeroes` stays 156: `editor/Hero.h` would pull the map editor's
+  `RawStream.h` ahead of the campaign copy. Primary-skill handlers pass
+  `ePriSkill*`; the starting options page names its three type indices;
+  the record default difficulty is `TScenario::eDifficultyNormal`; version
+  radios count from `eCampaignVersionArmageddonsBlade`; check states are
+  `BST_CHECKED`/`BST_UNCHECKED`.
+- **Map editor constants.** Ground tilesets and terrain colours are sized
+  by `kNumTerrainTypes`. The duplicated "artifacts per edition" domain
+  (`TMapSpecsArtifactsPage::s_kNumRoEArtifacts/s_kNumABArtifacts` and two
+  file-local copies) has one owner beside `kNumArtifacts` in
+  `editor/GameMap.h`; the artifact page's `s_kSpecialClass` is
+  `ArtifactClassSpecial`; the victory page's `kNumCreatures` is
+  `kNumCreatureTypes`. `computeAdjacentDirs` spells `TILE_DIR_*` as the
+  game copy does.
+- **Control flow.** Assignments moved out of conditions in `TMapView`'s
+  window allocations, `_TObjectLink::operator=` and `_TPVector::construct`.
+- **Comments.** The lever-flagged functions' notes said their kept forms
+  "were not kept" or described the replaced form; each now says what the
+  kept spelling reproduces. Wrong counts fixed (eight bonus type dialogs,
+  not nine); `GameMap.h`'s "ported so far" progress note removed; the
+  general page's inferred-getter note covers both getters.
+- **Headers.** Declaration and definition parameter names were compared
+  for every member function matched between `include/editor`,
+  `include/campaign_editor` and their sources (about 2,230 pairs, a lexical
+  scan): no disagreement.
+
+## Rejected probes
+
+| Site | Probe | MAX before -> after |
+| --- | --- | --- |
+| `TCampaignMapWnd::initialUpdate` (h3ccmped) | colour loop bound `kNumPlayers` for `8` | 90.41 -> 89.00 (non-exact body; reverted) |
+| `TCampaign::_TImpl::importText` (h3ccmped) | unsigned scenario index (signed/unsigned compare) | 100 -> 99.99 |
+| `THero::read` (h3maped) | eleven `if (_m_bCustomX = flag != 0)` as store-then-test | 100 -> 95.22 |
+
+The last two have notes beside their functions.
+
+## Retained and leads
+
+- Levers left as they are: `TScenarioPropsGeneralPage::OnOK`, the three
+  option writers, `TEditCrossoverScenarioOptionDlg::OnInitDialog`, the
+  starting options page's `prepare`, `OnOK`, `OnSetActive`, the primary
+  skill name formatter, `TCampaign::_TImpl::_TImpl`, `TScenarioCrossover::
+  TScenarioCrossover`, and the map editor's flagged writers and dialogs
+  (Monster, Town, Hero, HeroPropsGeneralPage, HeroPrototypePropsGeneralPage,
+  MonsterPropsTreasurePage, MapEditWnd `_drawMap`, GameMap `_TImpl`
+  constructor and `_placeNewObject` visitor, `writeContainer`).
+- `TCampaignVersion` (RoE/AB/SoD 0..2) has `EGameVersion`'s values; whether
+  it is one domain is for the game-lane owner of `gameversion.h`.
+- Main-town type `-1` (no main town) is left as a number; `eTownNeutral`
+  names the unassigned town type, and the main-town meaning differs.
+- The campaign default music `0x22`, the AB movie count `57`, spell flag
+  `0x2000` (the editors' and game's "not offered" spell test) and the
+  `kArtifactVialOfDragonBlood`/version artifact counts have no shared
+  owner yet (game-lane headers).
+- `THero::read`'s assigned-flag conditions and the PRISON hero search's
+  `while ((heroID = ...) == eHeroNone)` stay.
+- `EditRewardDlg`'s page indices `m_apDlg[0..10]`, `_showPage(1..10)` and
+  `s_kNumRewardTypes` are SeersHut.cpp's file-local `TRewardType`. Merging
+  them means moving that enum out of the anonymous namespace, which renames
+  the reward writer's `writeType(TRewardType)` parameter type; it needs a
+  `homm3 delink --unit` pass and was not attempted.
+- `TGameMap::TDifficulty` has no recovered enumerators besides its count,
+  so `TDifficulty(1)` in the map properties stays.
+- Retail bugs marked at their sites: `auto_ptr<char>` frees `new char[]`
+  data with `delete` (map editor `TProductVersion`, campaign `TFileContent`).
+
+## Coverage
+
+Fully read and reviewed (all passes): every campaign editor source
+(`src/campaign_editor/`, 18 files) and header (`include/campaign_editor/`,
+17 files; `resource.h` only skimmed), and the shared sources the campaign
+editor also compiles: `Army`, `DIBSection`, `GameResource`, `MemoryDC`,
+`Player`, `PrimarySkillTraits`, `SkillMasteryTraits` (`MFCFileBuf` in part,
+`TownTypeTraits` not read). Map editor files read in full: `TilePoint`,
+`Tile`, `Colors`, `MapSpecsArtifactsPage`.
+
+Map editor, tree-wide targeted passes only: C-style casts, assignments in
+conditions, redundant Boolean spellings (none found), self-assignments
+(none), declaration/definition parameter names, lever and residual notes,
+`.cpp`-local enums, and literals ranked score >= 3 by `homm3 constants
+--literals`. The other ~140 map editor files have not had a file-by-file
+review; the next round should start there, with literals at score 2.
