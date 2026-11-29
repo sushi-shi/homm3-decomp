@@ -235,8 +235,7 @@ extern bool g_inShutDown;
 void earlyShutDownSystem();
 void fileError(const char* buf);                        // 0x4f3a60
 // The five .rdata score multipliers game::get_map_score indexes with
-// setup.difficulty. Owning TU not located; extern only (the gTownSizeNames
-// pattern).
+// setup.difficulty; kb.cpp owns the definition.
 DATA(0x0067f558) extern float g_mapScoreDifficultyFactor[];
 int handleAppSpecificMenuCommands(int idItem);           // 0x4f4350
 void cleanUpMenus();                                     // 0x4f4b50
@@ -248,7 +247,7 @@ void normalDialogTimeOut(const char* text, int mbType, int timeOut,
     int x, int y, int resType1, int resExtra1, int resType2,
     int resExtra2, int special, int resType3, int resExtra3); // 0x4f6530
 void doNormalDialog(TNormalDialogInfo dialogInfo);              // 0x4f6990
-// DC kb.cpp:5385 (dc 0xe5960); retail 0x4f5d80 (1,296 B), unclaimed.
+// DC kb.cpp:5385 (dc 0xe5960); retail 0x4f5d80 (1,296 B), claimed in kb.cpp.
 // NormalDialog sizes its info block through it before DoNormalDialog.
 void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo);
 int eventWindowHandler(message& msg);
