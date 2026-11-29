@@ -17,7 +17,7 @@
 #include "editor/MapEditorText.h"
 
 DATA(0x0052ff18)
-static const int g_aakStackControlIDs[7][3] = {
+static const int g_aakStackControlIDs[kNumArmyStacks][3] = {
     { IDC_TYPE_COMBO1, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },
     { IDC_TYPE_COMBO2, IDC_QTY_EDIT2, IDC_QTY_SPIN2 },
     { IDC_TYPE_COMBO3, IDC_QTY_EDIT3, IDC_QTY_SPIN3 },
@@ -189,7 +189,7 @@ BOOL TArmyDlg::OnInitDialog()
         typeCombo.SetItemData(index, CREATURE_NONE);
         if (_m_army[stackNum].getCreatureType() == CREATURE_NONE)
             typeCombo.SetCurSel(index);
-        unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? CREATURE_CATAPULT : CREATURE_PIXIE;
+        unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : CREATURE_PIXIE;
         for (unsigned int creature = 0; creature < numCreatures; creature++) {
             if (akCreatureTypeTraits[creature].level >= 0)
                 addCreature(typeCombo, TCreatureType(creature));

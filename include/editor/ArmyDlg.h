@@ -54,7 +54,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    enum { _s_kNumCreatureStacks = 7 };
+    enum { _s_kNumCreatureStacks = kNumArmyStacks };
 
     // One slot: the stack shown and its controls.
     struct _TStackData {

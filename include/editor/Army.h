@@ -54,7 +54,10 @@ inline bool operator!=(const TCreatureStack& lhs, const TCreatureStack& rhs)
     return !(lhs == rhs);
 }
 
-class TArmy : public TArray<TCreatureStack, 7> {
+// The stacks of an army.
+enum { kNumArmyStacks = 7 };
+
+class TArmy : public TArray<TCreatureStack, kNumArmyStacks> {
 public:
     TArmy() {}
     TArmy(TRawIStream* pIStream, int version);
