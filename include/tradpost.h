@@ -27,12 +27,19 @@ enum EMarketSource {
 };
 
 enum EMarketWidgetId {
-    MARKET_LEFT_PANEL_ID = 5,
-    MARKET_RIGHT_PANEL_ID = 7,
-    MARKET_LEFT_COUNT_ID = 16,
-    MARKET_LEFT_LABEL_ID = 17,
-    MARKET_RIGHT_LABEL_ID = 18,
-    MARKET_TITLE_ID = 20,
+    // The two command buttons every pane shares: TPMrkB.def makes the deal,
+    // TPMrkBu6.def moves the slider to the maximum.
+    MARKET_DEAL_ID = 5,
+    MARKET_MAX_ID = 7,
+
+    // The pane tabs. Each window carries the tabs of the other panes it can
+    // switch to; its handler returns id - MARKET_TAB_TRADE_ID, the
+    // EMarketWindow DoMarket opens next.
+    MARKET_TAB_TRADE_ID = 16,
+    MARKET_TAB_GIVE_ID = 17,
+    MARKET_TAB_BUY_ARTIFACT_ID = 18,
+    MARKET_TAB_SELL_ARTIFACT_ID = 19,
+    MARKET_TAB_SELL_CREATURE_ID = 20,
 
     // Sell-side resource buttons, one per resource (WOOD..GOLD).
     MARKET_SELL_WOOD_ID = 0x1c,
@@ -52,20 +59,9 @@ enum EMarketWidgetId {
     MARKET_BUY_GEMS_ID = 0x44,
     MARKET_BUY_GOLD_ID = 0x45,
 
-    // The buy-artifact window's right-column label (its SetRolloverText reads
-    // gBuyArtHelpText[3] for this id). Provisional name.
-    MARKET_BUY_RIGHT_LABEL_ID = 0x13,
-
     // The shared exit/command widget (the same 0x7802 combatwindow names
     // COMBAT_PLACEMENT_COMMAND_1_ID).
     MARKET_COMMAND_ID = 0x7802
-};
-
-// The three command subtypes shared by all five market-window handlers.
-enum EMarketWidgetCommand {
-    MARKET_WIDGET_SELECT = 12,
-    MARKET_WIDGET_ACTIVATE = 13,
-    MARKET_WIDGET_QUICK_VIEW = 14
 };
 
 // The buy-artifact left column: one widget id per artifact-for-sale slot
