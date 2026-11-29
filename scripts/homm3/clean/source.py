@@ -1038,6 +1038,9 @@ def main(argv: list[str] | None = None) -> int:
                              "compare every object with the matching tree's")
     parser.add_argument("--verify-dir", default="build/clean-verify",
                         help="scratch directory for --verify objects (default: build/clean-verify)")
+    parser.add_argument("--control", action="store_true",
+                        help="with --verify: compile the matching tree twice instead (other file "
+                             "times), to show what differs without the generator")
     parser.add_argument("--parse", action="store_true",
                         help="parse every unit from both trees with clang and fail on a unit "
                              "only the generated tree cannot parse")
@@ -1060,7 +1063,8 @@ def main(argv: list[str] | None = None) -> int:
         from homm3.clean import verify
         verify_dir = Path(args.verify_dir)
         verify_dir = verify_dir if verify_dir.is_absolute() else repo / verify_dir
-        status = verify.run(repo, result, verify_dir, units=args.unit, jobs=args.jobs)
+        status = verify.run(repo, result, verify_dir, units=args.unit, jobs=args.jobs,
+                            control=args.control)
         if status:
             return status
     if args.parse:

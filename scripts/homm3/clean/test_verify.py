@@ -67,6 +67,10 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(verify.compare(self.make("$SG100"), self.make("$SG200"))[0],
                          "equivalent")
 
+    def test_counters_inside_names_are_ranked(self):
+        self.assertEqual(verify.compare(self.make(extern="_$E28"), self.make(extern="_$E30"))[0],
+                         "equivalent")
+
     def test_code_bytes_differ(self):
         verdict, detail = verify.compare(self.make(), self.make(code=b"\xe8\0\0\0\0\x90"))
         self.assertEqual(verdict, "different")
@@ -80,11 +84,11 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(verdict, "different")
         self.assertIn("symbols", detail)
 
-    def test_anonymous_namespace_paths_are_equivalent(self):
+    def test_anonymous_namespace_numbers_are_masked_paths_are_not(self):
         left = self.make(extern=r"?f@?%Z:\a\src\x.cpp123@@YAXXZ")
-        right = self.make(extern=r"?f@?%Z:\b\build\clean\src\x.cpp98765@@YAXXZ")
+        right = self.make(extern=r"?f@?%Z:\a\src\x.cpp98765@@YAXXZ")
         self.assertEqual(verify.compare(left, right)[0], "equivalent")
-        other = self.make(extern=r"?f@?%Z:\b\src\y.cpp98765@@YAXXZ")
+        other = self.make(extern=r"?f@?%Z:\b\src\x.cpp123@@YAXXZ")
         self.assertEqual(verify.compare(left, other)[0], "different")
 
 

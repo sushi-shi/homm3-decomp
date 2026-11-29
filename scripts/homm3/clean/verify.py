@@ -44,13 +44,17 @@ IMAGE_SCN_LNK_COMDAT = 0x1000
 IMAGE_SCN_CNT_UNINITIALIZED_DATA = 0x80
 _COUNTER = re.compile(r"^\$[A-Za-z]+\d+$")
 # VC6 names an anonymous namespace after the absolute path of the file that
-# opens it plus a number that varies with it (`?%Z:\\tree\\src\\a.cpp1234@`):
-# the one legitimate symbol difference between two checkouts.
-_ANONYMOUS = re.compile(r"\?%[A-Za-z]:\\(?:[^@\\]*\\)*([^@\\]+?)\d+@")
+# opens it and a number derived from that file's time stamp and contents
+# (`?%Z:\\tree\\src\\a.cpp1334815906@`, also spelled inside RTTI type names),
+# and orders the static data it owns by those names. Both sides compile from
+# one staging path, so the path part compares exactly; the number cannot
+# agree for files whose contents differ and is masked.
+_ANONYMOUS = re.compile(r"(\?%[A-Za-z]:\\[^@]*?\.(?:cpp|c|h|hpp|inl))\d+@", re.I)
+STAGE_MTIME = 946684800              # 2000-01-01T00:00:00Z
 
 
 def _anonymous(name: str) -> str:
-    return _ANONYMOUS.sub(lambda m: "?%<anonymous:" + m.group(1).lower() + ">@", name)
+    return _ANONYMOUS.sub(lambda m: m.group(1) + "#@", name)
 
 
 @dataclass
@@ -107,24 +111,55 @@ def _parse(data: bytes):
     return sections, symbols
 
 
-def canonical(data: bytes) -> tuple[dict, frozenset]:
+_COUNTER_TOKEN = re.compile(r"\$(SG|S|E|L|T)(\d+)")
+
+
+def _rank_counters(symbols: dict[int, _Symbol]) -> None:
+    """Rename compiler counters by rank: deleting includes and macro
+    definitions shifts VC6's one running counter (`$SG1234`, `$L5678`, the
+    `_$E28` initializer functions, `$S12` local-static suffixes) without
+    changing the order in which it numbers things."""
+    numbers = sorted({int(m.group(2)) for symbol in symbols.values()
+                      if not symbol.name.startswith("??_C@")
+                      for m in _COUNTER_TOKEN.finditer(symbol.name)})
+    rank = {number: index for index, number in enumerate(numbers)}
+    for symbol in symbols.values():
+        if not symbol.name.startswith("??_C@"):
+            symbol.name = _COUNTER_TOKEN.sub(
+                lambda m: f"${m.group(1)}#{rank[int(m.group(2))]}", symbol.name)
+
+
+def _is_counter(name: str) -> bool:
+    return bool(_COUNTER.match(name)) or name.startswith("$") and "#" in name
+
+
+def canonical(data: bytes, layout: bool = True) -> tuple[dict, frozenset]:
     """Sections keyed by identity, with relocations naming their targets
-    independently of symbol-table order and compiler counters."""
+    independently of symbol-table order and compiler counters.
+
+    With `layout` false, data sections are compared datum by datum (each
+    symbol's extent, trailing zero padding ignored) and data symbols by name
+    only, so a different placement of the same data inside .data/.bss does
+    not count; code sections are compared exactly either way."""
     sections, symbols = _parse(data)
+    _rank_counters(symbols)
     comdat_name: dict[int, str] = {}
     selection: dict[int, tuple[int, int]] = {}        # section -> (selection, associated)
+
+    def section_symbol(symbol: _Symbol) -> bool:
+        return (symbol.storage == 3 and symbol.value == 0 and bool(symbol.aux)
+                and 1 <= symbol.section <= len(sections)
+                and symbol.name == sections[symbol.section - 1].name)
+
     for symbol in symbols.values():
-        if symbol.storage == 3 and symbol.value == 0 and len(symbol.aux) >= 18 \
-                and 1 <= symbol.section <= len(sections) \
-                and symbol.name == sections[symbol.section - 1].name:
+        if section_symbol(symbol) and len(symbol.aux) >= 18:
             number, chosen = struct.unpack_from("<HB", symbol.aux, 12)
             selection[symbol.section] = (chosen, number)
     for symbol in symbols.values():
         index = symbol.section
         if 1 <= index <= len(sections) and sections[index - 1].characteristics & IMAGE_SCN_LNK_COMDAT \
                 and index not in comdat_name and symbol.storage in (2, 3) \
-                and not (symbol.storage == 3 and symbol.value == 0
-                         and symbol.name == sections[index - 1].name):
+                and not section_symbol(symbol):
             comdat_name[index] = symbol.name
 
     keys: dict[int, tuple] = {}
@@ -147,11 +182,38 @@ def canonical(data: bytes) -> tuple[dict, frozenset]:
     for index in range(1, len(sections) + 1):
         key(index)
 
+    def code(index: int) -> bool:
+        return bool(sections[index - 1].characteristics & 0x20)
+
+    # Each data symbol's extent: up to the next symbol in its section.
+    starts: dict[int, list[int]] = {}
+    for symbol in symbols.values():
+        if 1 <= symbol.section <= len(sections) and not section_symbol(symbol) \
+                and symbol.storage in (2, 3, 6):
+            starts.setdefault(symbol.section, []).append(symbol.value)
+    for offsets in starts.values():
+        offsets.sort()
+
+    def extent(index: int, offset: int) -> tuple[int, int]:
+        following = [o for o in starts.get(index, []) if o > offset]
+        return offset, following[0] if following else len(sections[index - 1].data)
+
+    def content(index: int, offset: int) -> bytes:
+        begin, end = extent(index, offset)
+        return sections[index - 1].data[begin:end].rstrip(b"\0")
+
     def target(symbol_index: int):
         symbol = symbols[symbol_index]
         if symbol.storage == 2 or symbol.section <= 0:
             return ("external", symbol.name)
-        if _COUNTER.match(symbol.name) or symbol.storage in (3, 6):
+        if section_symbol(symbol):
+            return ("section", key(symbol.section))
+        if not code(symbol.section) and (_is_counter(symbol.name) or not layout):
+            # A literal or local datum: what it holds, not where it sits.
+            return ("datum", sections[symbol.section - 1].name,
+                    symbol.name if not _is_counter(symbol.name) else "",
+                    content(symbol.section, symbol.value))
+        if _is_counter(symbol.name) or symbol.storage == 6:
             return ("local", key(symbol.section), symbol.value)
         return ("named", symbol.name, key(symbol.section), symbol.value)
 
@@ -160,25 +222,36 @@ def canonical(data: bytes) -> tuple[dict, frozenset]:
         k = key(index)
         if k in described:
             raise ValueError(f"duplicate section identity {k}")
-        described[k] = (section.characteristics, section.data,
-                        tuple(sorted((offset, kind, target(sym))
-                                     for offset, sym, kind in section.relocations)))
+        relocations = [(offset, kind, target(sym)) for offset, sym, kind in section.relocations]
+        if layout or code(index) or not starts.get(index):
+            described[k] = (section.characteristics,
+                            section.data if layout or code(index) else section.data.rstrip(b"\0"),
+                            tuple(sorted(relocations)))
+            continue
+        # Datum by datum, keyed by the datum's symbol (counters by content).
+        data = {}
+        for symbol in symbols.values():
+            if symbol.section != index or section_symbol(symbol):
+                continue
+            begin, end = extent(index, symbol.value)
+            name = symbol.name if not _is_counter(symbol.name) else "#" + content(index, begin).hex()
+            inner = tuple(sorted((offset - begin, kind, t) for offset, kind, t in relocations
+                                 if begin <= offset < end))
+            data.setdefault(name, []).append((section.data[begin:end].rstrip(b"\0"), inner))
+        described[k] = (section.characteristics,
+                        tuple(sorted((n, tuple(sorted(v))) for n, v in data.items())), ())
     names = frozenset(
-        (symbol.name, key(symbol.section) if symbol.section > 0 else symbol.section, symbol.value)
+        (symbol.name, key(symbol.section) if symbol.section > 0 else symbol.section,
+         symbol.value if layout or symbol.section <= 0 or code(symbol.section) else None)
         for symbol in symbols.values()
-        if symbol.storage == 2 or (symbol.storage == 3 and not _COUNTER.match(symbol.name)
-                                   and not (symbol.value == 0 and symbol.aux
-                                            and 1 <= symbol.section <= len(sections)
-                                            and symbol.name == sections[symbol.section - 1].name)))
+        if symbol.storage == 2 or (symbol.storage == 3 and not _is_counter(symbol.name)
+                                   and not section_symbol(symbol)))
     return described, names
 
 
-def compare(matching: bytes, cleaned: bytes) -> tuple[str, str]:
-    """(verdict, detail) for one object pair."""
-    if matching[:4] + matching[8:] == cleaned[:4] + cleaned[8:]:
-        return "identical", ""
-    left_sections, left_names = canonical(matching)
-    right_sections, right_names = canonical(cleaned)
+def _differences(left, right) -> list[str]:
+    left_sections, left_names = left
+    right_sections, right_names = right
     problems = []
     for k in sorted(set(left_sections) | set(right_sections), key=repr):
         a, b = left_sections.get(k), right_sections.get(k)
@@ -191,8 +264,19 @@ def compare(matching: bytes, cleaned: bytes) -> tuple[str, str]:
         only_left = sorted(n[0] for n in left_names - right_names)
         only_right = sorted(n[0] for n in right_names - left_names)
         problems.append(f"symbols -{only_left[:5]} +{only_right[:5]}")
-    if not problems:
+    return problems
+
+
+def compare(matching: bytes, cleaned: bytes) -> tuple[str, str]:
+    """(verdict, detail) for one object pair."""
+    if matching[:4] + matching[8:] == cleaned[:4] + cleaned[8:]:
+        return "identical", ""
+    if not _differences(canonical(matching), canonical(cleaned)):
         return "equivalent", ""
+    problems = _differences(canonical(matching, layout=False), canonical(cleaned, layout=False))
+    if not problems:
+        moved = _differences(canonical(matching), canonical(cleaned))
+        return "data placement", "; ".join(moved[:6]) + (" ..." if len(moved) > 6 else "")
     return "different", "; ".join(problems[:8]) + (" ..." if len(problems) > 8 else "")
 
 
@@ -293,7 +377,11 @@ def landing_in_progress(repo: Path) -> bool:
 
 
 def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = None,
-        jobs: int = 4, allow_during_landing: bool = False) -> int:
+        jobs: int = 4, allow_during_landing: bool = False, control: bool = False) -> int:
+    """Compile and compare. With `control`, the second side is the matching
+    tree again with other file times: whatever differs then (the anonymous-
+    namespace numbers and the data placement that follows them) is not the
+    generator's doing."""
     repo = repo.resolve()
     selected = jobs_for(repo, result, units)
     if not units and landing_in_progress(repo) and not allow_during_landing:
@@ -304,32 +392,44 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
     root = _verify_dir(repo, verify_dir)
     from homm3.core import cc_wrap
     cc_wrap.ensure_wineserver()
-    tasks = []
-    for job in selected:
-        for side, tree in (("matching", repo), ("clean", result.out_root)):
-            tasks.append((job, side, tree, root / job.image / side / f"{job.unit}.obj"))
-    print(f"[clean] verify: {len(selected)} units, {len(tasks)} VC6 compiles into {root}",
-          flush=True)
-    failed: list[tuple] = []
-    done = 0
-    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        futures = {pool.submit(_compile, repo, tree, job, out): (job, side, tree, out)
-                   for job, side, tree, out in tasks}
-        for future in as_completed(futures):
-            done += 1
-            ok, _log = future.result()
-            if not ok:
-                failed.append(futures[future])
-            if done % 50 == 0:
-                print(f"[clean] verify: {done}/{len(tasks)} compiled", flush=True)
-    # VC6 under Wine fails silently under load: retry failures one at a time.
+    # Both sides compile from the SAME path, one after the other, with the
+    # same file times (STAGE_MTIME): two checkouts otherwise never compare
+    # exactly.
+    stage = root / "tree"
     still: list[tuple] = []
-    for job, side, tree, out in failed:
-        ok, _log = _compile(repo, tree, job, out)
-        if not ok:
-            still.append((job, side, out))
+    second = repo if control else result.out_root
+    for side, tree, stamp in (("matching", repo, STAGE_MTIME),
+                              ("clean", second, STAGE_MTIME + (86400 if control else 0))):
+        if stage.exists():
+            shutil.rmtree(stage)
+        stage.mkdir()
+        for top in ("src", "include", *VERBATIM_TREES):
+            shutil.copytree(tree / top, stage / top)
+        for path in stage.rglob("*"):
+            os.utime(path, (stamp, stamp), follow_symlinks=False)
+        tasks = [(job, root / job.image / side / f"{job.unit}.obj") for job in selected]
+        print(f"[clean] verify: {side}: {len(tasks)} VC6 compiles from {stage}", flush=True)
+        failed = []
+        done = 0
+        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+            futures = {pool.submit(_compile, repo, stage, job, out): (job, out)
+                       for job, out in tasks}
+            for future in as_completed(futures):
+                done += 1
+                ok, _log = future.result()
+                if not ok:
+                    failed.append(futures[future])
+                if done % 50 == 0:
+                    print(f"[clean] verify: {side}: {done}/{len(tasks)} compiled", flush=True)
+        # VC6 under Wine fails silently under load: retry failures one at a time.
+        for job, out in failed:
+            ok, _log = _compile(repo, stage, job, out)
+            if not ok:
+                still.append((job, side, out))
+    shutil.rmtree(stage)
     rows = []
-    counts = {"identical": 0, "equivalent": 0, "different": 0, "not compiled": 0}
+    counts = {"identical": 0, "equivalent": 0, "data placement": 0, "different": 0,
+              "not compiled": 0}
     broken = {(job.image, job.unit) for job, _side, _out in still}
     for job in selected:
         if (job.image, job.unit) in broken:
