@@ -80,7 +80,7 @@ BOOL TOptionsDlg::OnInitDialog()
              pWnd = pWnd->GetNextWindow())
             pWnd->EnableWindow(FALSE);
     }
-    _m_frequencySlider.SetRange(0, 8);
+    _m_frequencySlider.SetRange(0, SOptions::kMaxSpecialTileFrequency);
     _m_frequencySlider.SetPos(_m_specialTileFrequency);
     return TRUE;
 }

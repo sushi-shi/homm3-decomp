@@ -59,7 +59,7 @@ DATA(0x005a2405) bool bPassabilityImp;
 DATA(0x005a2406) bool bAnimationImp;
 DATA(0x005a2407) bool bCyclingImp;
 DATA(0x005a2408) unsigned int autosaveMinutesImp;
-DATA(0x0058d2a8) unsigned int specialTileFrequencyImp = 4;
+DATA(0x0058d2a8) unsigned int specialTileFrequencyImp = SOptions::kDefaultSpecialTileFrequency;
 }
 
 namespace SOptions {
@@ -86,8 +86,8 @@ void load()
     if (autosaveMinutesImp > kMaxAutosaveMinutes)
         autosaveMinutesImp = 0;
     specialTileFrequencyImp = pApp->GetProfileInt(kSection, kSpecialTileFrequencyEntry, specialTileFrequencyImp);
-    if (specialTileFrequencyImp > 8)
-        specialTileFrequencyImp = 4;
+    if (specialTileFrequencyImp > kMaxSpecialTileFrequency)
+        specialTileFrequencyImp = kDefaultSpecialTileFrequency;
 }
 
 VA(0x00492fdc, 0xa)

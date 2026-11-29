@@ -286,7 +286,7 @@ void THeroPrototypePropsGeneralPage::OnOK()
     {
         CString name;
         _m_nameEdit.GetWindowText(name);
-        if ((LPCTSTR)name != _m_pNewPrototype->getName()) {
+        if (static_cast<LPCTSTR>(name) != _m_pNewPrototype->getName()) {
             _m_bModified = true;
             _m_pNewPrototype->setName(std::string(name));
         }

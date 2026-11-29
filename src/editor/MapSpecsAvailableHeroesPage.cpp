@@ -115,7 +115,7 @@ void TMapSpecsAvailableHeroesPage::OnPropertiesButton()
         const THeroPrototype& prototype = _m_newMap.getHeroPrototype(heroID);
         CString name;
         _m_heroList.GetText(index, name);
-        if ((LPCTSTR)name != prototype.getName()) {
+        if (static_cast<LPCTSTR>(name) != prototype.getName()) {
             int check = _m_heroList.GetCheck(index);
             BOOL bEnabled = _m_heroList.IsEnabled(index);
             _m_heroList.DeleteString(index);

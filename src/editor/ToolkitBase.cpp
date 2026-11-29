@@ -128,7 +128,7 @@ bool TToolkitBaseToolBar::_loadToolBar(UINT id)
     if (hGlobal == NULL)
         return false;
     try {
-        TToolBarData* pData = (TToolBarData*)::LockResource(hGlobal);
+        TToolBarData* pData = static_cast<TToolBarData*>(::LockResource(hGlobal));
         if (pData == NULL)
             throw false;
         try {
@@ -212,7 +212,7 @@ LRESULT TToolkitBaseToolBar::OnIdleUpdateCmdUI(WPARAM wParam, LPARAM lParam)
             GetButton(state.m_nIndex, &button);
             if (!(button.fsStyle & TBSTYLE_SEP)) {
                 state.m_nID = button.idCommand;
-                state.DoUpdate(pTarget, (BOOL)wParam);
+                state.DoUpdate(pTarget, static_cast<BOOL>(wParam));
             }
         }
     }

@@ -57,7 +57,7 @@ void THeroPrototypePropsBiographyPage::OnOK()
     CString biography;
     _m_biographyEdit.GetWindowText(biography);
     biography.Replace("\r\n", "\n");
-    if ((LPCTSTR)biography != _m_pNewPrototype->getBiography()) {
+    if (static_cast<LPCTSTR>(biography) != _m_pNewPrototype->getBiography()) {
         _m_bModified = true;
         _m_pNewPrototype->setBiography(std::string(biography));
     }
