@@ -9,6 +9,11 @@
 #include "campaign_editor/CampaignEditorText.h"
 #include "campaign_editor/ScenarioPropsSheet.h"
 
+// The document's campaign is named before the old scenario is looked up, and
+// the index goes through _getScenarioIndex(): retail loads the document, then
+// its campaign into ECX, then the index into EAX (99.07 -> 100.00). The
+// getter alone, without the campaign local, is 99.53%; the local alone
+// 99.07%. See docs/vc6/regalloc.md, 3a-1.
 VA(0x0042d940, 0x612)
 TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int scenario)
     : CPropertySheet(kScenarioPropsSheetCaptionStr, pParent),
@@ -19,7 +24,8 @@ TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int 
     _m_pCampaign = std::auto_ptr<TCampaign>(new TCampaign(*pDoc->getCampaign()));
     if (_m_pCampaign.get() == NULL)
         throw TAllocationFailure();
-    const TScenario& oldScenario = _m_pDoc->getCampaign()->getScenario(_m_scenario);
+    const TCampaign* pOldCampaign = _m_pDoc->getCampaign();
+    const TScenario& oldScenario = pOldCampaign->getScenario(_getScenarioIndex());
     TScenario& newScenario = _m_pCampaign->modifyScenario(_m_scenario);
     _m_pGeneralPage = std::auto_ptr<TScenarioPropsGeneralPage>(
         new TScenarioPropsGeneralPage(this, _m_pDoc, _m_pCampaign.get(), scenario));

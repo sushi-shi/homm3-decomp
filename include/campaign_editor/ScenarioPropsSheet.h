@@ -34,6 +34,11 @@ private:
     virtual void setMap(std::auto_ptr<TCampaignScenarioMap> pMap);
     virtual void removeMap();
 
+    // Inferred helper; no native record. The constructor's old-scenario
+    // lookup holds the index in EAX as an inlined getter's result does
+    // (docs/vc6/regalloc.md, 3a-1); the general page has the same getter.
+    int _getScenarioIndex() const { return _m_scenario; }
+
     TCampaignDoc* _m_pDoc;
     int _m_scenario;
     std::auto_ptr<TCampaign> _m_pCampaign;
