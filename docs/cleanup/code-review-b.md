@@ -426,6 +426,15 @@ viewwrld (all sites are in exact functions; event_record's
 `(m_flags >> 18) & 1` stays a shift), and cursor.cpp's nine misaligned
 continuation runs are realigned. No MAX change in those four units.
 
-Remaining for this lane: ai, ai_player, customcampaign, campaignbrief
-(exact functions only). ai.cpp has been read; its leads are in the
-lane's notes (`build/cleanup/review-b.md`, "Step 2 pre-read").
+ai (read whole; `aiCheckRetreat`, 98.49%, untouched): `m_nextAction`
+6/7/10/12 use the `EAIOrder` names (0/2/3/8/9 have none);
+`getSpellTime` slots 59/60/62/70/72 are `SPELL_BERSERK/HYPNOTIZE/BLIND/
+STONE/BIND`; `getBestSpellValue(SPELL_VALUE_DAMAGE)`; the bool predicates
+return `false`/`true`; `simulateCombat`'s offset-named locals are named
+after their fields; stale `field_NN` and army.h notes fixed. Bug marked:
+`markFirewalls` and `markMoat` pass `m_lowestAttack` as both the attack
+and the defence floor. Not applied: the `? 8 : 6` direction counts (8 has
+no name, as in path.cpp), `m_wallLevel[5/13/14]`.
+
+Remaining for this lane: ai_player, customcampaign, campaignbrief (exact
+functions only).
