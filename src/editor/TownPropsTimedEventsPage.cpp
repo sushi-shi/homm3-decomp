@@ -46,7 +46,7 @@ int TTownPropsTimedEventsPage::_addToEventList(unsigned int eventNum)
         unsigned int prevEventNum = _m_eventsList.GetItemData(pos - 1);
         unsigned int prevFirstOccurence = _m_events[prevEventNum].getFirstOccurence();
         if (firstOccurence > prevFirstOccurence
-            || firstOccurence == prevFirstOccurence && eventNum > prevEventNum)
+            || (firstOccurence == prevFirstOccurence && eventNum > prevEventNum))
             break;
     }
     CString name;

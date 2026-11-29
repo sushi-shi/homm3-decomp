@@ -1727,8 +1727,8 @@ void TMapView::OnToolsBrush1x1()
 VA(0x00483281, 0x36)
 void TMapView::OnUpdateToolsBrush1x1(CCmdUI* pCmdUI)
 {
-    pCmdUI->SetRadio(_m_mode == _eModeTerrain && _m_brush == _eBrush1x1
-                     || _m_mode == _eModeErase && _m_eraseBrush == _eBrush1x1);
+    pCmdUI->SetRadio((_m_mode == _eModeTerrain && _m_brush == _eBrush1x1)
+                     || (_m_mode == _eModeErase && _m_eraseBrush == _eBrush1x1));
 }
 
 VA(0x004832b7, 0x2d)
@@ -1750,8 +1750,8 @@ void TMapView::OnToolsBrush2x2()
 VA(0x004832e4, 0x35)
 void TMapView::OnUpdateToolsBrush2x2(CCmdUI* pCmdUI)
 {
-    pCmdUI->SetRadio(_m_mode == _eModeTerrain && _m_brush == _eBrush2x2
-                     || _m_mode == _eModeErase && _m_eraseBrush == _eBrush2x2);
+    pCmdUI->SetRadio((_m_mode == _eModeTerrain && _m_brush == _eBrush2x2)
+                     || (_m_mode == _eModeErase && _m_eraseBrush == _eBrush2x2));
 }
 
 VA(0x00483319, 0x2e)
@@ -1773,8 +1773,8 @@ void TMapView::OnToolsBrush4x4()
 VA(0x00483347, 0x36)
 void TMapView::OnUpdateToolsBrush4x4(CCmdUI* pCmdUI)
 {
-    pCmdUI->SetRadio(_m_mode == _eModeTerrain && _m_brush == _eBrush4x4
-                     || _m_mode == _eModeErase && _m_eraseBrush == _eBrush4x4);
+    pCmdUI->SetRadio((_m_mode == _eModeTerrain && _m_brush == _eBrush4x4)
+                     || (_m_mode == _eModeErase && _m_eraseBrush == _eBrush4x4));
 }
 
 VA(0x0048337d, 0x2e)
@@ -1796,8 +1796,8 @@ void TMapView::OnToolsBrushFill()
 VA(0x004833ab, 0x36)
 void TMapView::OnUpdateToolsBrushFill(CCmdUI* pCmdUI)
 {
-    pCmdUI->SetRadio(_m_mode == _eModeTerrain && _m_brush == _eBrushFill
-                     || _m_mode == _eModeErase && _m_eraseBrush == _eBrushFill);
+    pCmdUI->SetRadio((_m_mode == _eModeTerrain && _m_brush == _eBrushFill)
+                     || (_m_mode == _eModeErase && _m_eraseBrush == _eBrushFill));
 }
 
 VA(0x004833e1, 0x8)
@@ -2542,7 +2542,7 @@ void TMapView::OnEditUndo()
 VA(0x0048425c, 0x2a)
 void TMapView::OnUpdateEditUndo(CCmdUI* pCmdUI)
 {
-    pCmdUI->Enable(_m_mode == _eModeObstacles && _m_obstacleMaskHistoryPos > 0 || getPDocument()->canUndo());
+    pCmdUI->Enable((_m_mode == _eModeObstacles && _m_obstacleMaskHistoryPos > 0) || getPDocument()->canUndo());
 }
 
 VA(0x00484286, 0xee)

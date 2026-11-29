@@ -201,7 +201,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
         if (spellsMask[spell]
             && ((akSpellTraits[spell].m_flags & 0x2000) || akSpellTraits[spell].m_school == 0
                 || !typeTraits.hasMageGuildLevel(akSpellTraits[spell].m_level - 1)
-                || type < kNumTownTypes && akSpellTraits[spell].m_townGetsItChance[type] <= 0))
+                || (type < kNumTownTypes && akSpellTraits[spell].m_townGetsItChance[type] <= 0)))
             spellsMask[spell] = false;
     }
     setDisabledSpellsMask(spellsMask);
@@ -364,7 +364,7 @@ bool TTown::getBIsBuildingDisabled(TBuilding building) const
     TBuilding requiredBuilding = getTownTypeTraits().m_akBuildingTraits[building].m_building;
     return _m_bCustomBuildings
            && (_m_aBuildingState[building].getBDisabled()
-               || requiredBuilding != eBuildingNone && getBIsBuildingDisabled(requiredBuilding));
+               || (requiredBuilding != eBuildingNone && getBIsBuildingDisabled(requiredBuilding)));
 }
 
 VA(0x004c2a87, 0x52)
@@ -445,7 +445,7 @@ std::string TTown::getTypeName() const
 VA(0x004c2d97, 0x45)
 bool TTown::hasText() const
 {
-    return _m_bCustomName || _m_pVisitingHero != NULL && _m_pVisitingHero->hasText() || _m_events.size() > 0;
+    return _m_bCustomName || (_m_pVisitingHero != NULL && _m_pVisitingHero->hasText()) || _m_events.size() > 0;
 }
 
 VA(0x004c2ddc, 0x1eb)
