@@ -723,15 +723,18 @@ int combatManager::open(int newPriority)
         m_currentSide = m_placementBoundaryDepth <= 0;
         if (!g_game->isLocalHuman(m_playerIds[m_currentSide])) {
             m_combatWindow->widgetSetStatus(
-                0x7d9, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
+                TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
+                widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
             m_combatWindow->widgetSetStatus(
-                0x7802, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
+                TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
+                widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
         }
     }
 
     if (!isQuickCombat()) {
         drawFrame(true, false, false, 0, true, false);
-        m_combatWindow->drawWindow(true, -65535, 65535);
+        m_combatWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                   WINDOW_ALL_WIDGETS_HIGH);
         g_timers[0] = GameTime::get();
         kbChangeMenu(g_gameMenu);
         CheckMenuItem(g_activeMenu, 0xb798, 0);
@@ -760,7 +763,7 @@ int combatManager::open(int newPriority)
     m_combatCommand = 0;
     m_priority = newPriority;
     m_id = 0x200;
-    m_status = 1;
+    m_status = STATUS_ACTIVE;
     strcpy(m_mgrName,
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
@@ -1013,6 +1016,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
 // DC1152 stops samples, then DC1154..1157 frees each army's raw resource
 // pointers; Complete keeps only the audio operation, since its army members
 // are reference-counted handles. DoVictory retains this call and Close expands
+// it.
 VA(0x004639e0, 0x0E)
 DC_ADDRESS(0x05e3d8, 0x8c)
 MAC_ADDRESS(0x06f08c, 0x2c)
@@ -1114,22 +1118,14 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
 // heroes' cached combat statistics, the town's own siege bonuses, the
 // per-side latches, the grid, the armies.
 
-// The earlier survey called the middle of this body a blocker - "a
-// three-argument __cdecl call, f(&ret, *root, root), which is a
-// Dinkumware set::erase(first, last) returning an iterator by value" -
-// and said modelling it was "a bigger piece of work than the rest of
-// this function put together". IT IS `clear()`. The three pushes are
-// the hidden return slot, `_Left(_Head)` and `_Head`, which is exactly
-// what VC6's `void clear() { erase(begin(), end()); }` expands to, and
-// eagleEyeData was already backed by std::set<SpellID> in this
-// header. The DC roster names the member outright (std::set<SpellID>::
-// clear, dc 0x63b98). No new STL surface at all.
+// The three-argument __cdecl call in the middle, f(&ret, *root, root), is
+// the eagle-eye sets' clear(): the hidden return slot, `_Left(_Head)` and
+// `_Head` are what VC6's `void clear() { erase(begin(), end()); }` pushes.
+// The DC roster names the member (std::set<SpellID>::clear, dc 0x63b98).
 
 // The town arm is a real six-entry JUMP TABLE on `defendingTown->type`,
 // not a compare chain, and slot 2 (Necropolis) points at the default -
-// VC6 built a dense 2..7 table over five live cases. Stronghold's arm
-// FALLS THROUGH into the Fortress arm; that is a case without a break
-// in the source, not a shared tail.
+// VC6 built a dense 2..7 table over five live cases.
 
 // Dreamcast names the four clamp sites as hero::GetPrimarySkill and every
 // town statistic award as hero::AdjustPrimarySkill. Their Hero.h bodies
@@ -1152,9 +1148,9 @@ void combatManager::initNonVisualVars()
     m_castleAttackDone = 0;
 
     if (m_heroes[1]) {
-        m_originalAttackSkill = m_heroes[1]->getPrimarySkill(0);
-        m_originalDefenseSkill = m_heroes[1]->getPrimarySkill(1);
-        m_originalPowerSkill = m_heroes[1]->getPrimarySkill(2);
+        m_originalAttackSkill = m_heroes[1]->getPrimarySkill(ePriSkillAttack);
+        m_originalDefenseSkill = m_heroes[1]->getPrimarySkill(ePriSkillDefense);
+        m_originalPowerSkill = m_heroes[1]->getPrimarySkill(ePriSkillPower);
         m_originalMana = m_heroes[1]->m_mana;
 
         if (m_defendingTown) {
@@ -1166,24 +1162,24 @@ void combatManager::initNonVisualVars()
                 break;
             case TOWN_INFERNO:
                 if (m_defendingTown->hasBuilding(EXTRA_0_ID, true))
-                    m_heroes[1]->adjustPrimarySkill(2, 2);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillPower, 2);
                 break;
             case TOWN_DUNGEON:
                 if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
-                    m_heroes[1]->adjustPrimarySkill(2, 12);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillPower, 12);
                 break;
             case TOWN_STRONGHOLD:
                 if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
-                    m_heroes[1]->adjustPrimarySkill(0, 20);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case TOWN_FORTRESS:
                 if (m_defendingTown->hasBuilding(EXTRA_0_ID, true))
-                    m_heroes[1]->adjustPrimarySkill(0, 2);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillAttack, 2);
                 if (m_defendingTown->hasBuilding(EXTRA_1_ID, true))
-                    m_heroes[1]->adjustPrimarySkill(1, 2);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillDefense, 2);
                 if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, true)) {
-                    m_heroes[1]->adjustPrimarySkill(0, 10);
-                    m_heroes[1]->adjustPrimarySkill(1, 10);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillAttack, 10);
+                    m_heroes[1]->adjustPrimarySkill(ePriSkillDefense, 10);
                 }
                 break;
             }
@@ -1195,8 +1191,10 @@ void combatManager::initNonVisualVars()
         m_originalMana = 0;
     }
 
-    m_spellPower[0] = m_heroes[0] ? m_heroes[0]->getPrimarySkill(2) : 0;
-    m_spellPower[1] = m_heroes[1] ? m_heroes[1]->getPrimarySkill(2) : 0;
+    m_spellPower[0] =
+        m_heroes[0] ? m_heroes[0]->getPrimarySkill(ePriSkillPower) : 0;
+    m_spellPower[1] =
+        m_heroes[1] ? m_heroes[1]->getPrimarySkill(ePriSkillPower) : 0;
 
     cmbtHeroFlagFrame[0] = 0;
     cmbtHeroFlagFrame[1] = 3;
@@ -1442,7 +1440,7 @@ const char* combatManager::getBackgroundName()
         if (magicTerrain != -1 && magicTerrain != 0) {
             background = g_magicTerrainCombatBackgrounds[magicTerrain];
         } else {
-            unsigned int boatFlag = 0x40000;
+            unsigned int boatFlag = hero::HERO_FLAG_IN_BOAT;
             if (m_heroes[0] && (m_heroes[0]->m_flags & boatFlag)
                 && m_heroes[1] && (m_heroes[1]->m_flags & boatFlag)) {
                 background = DATA_COMPGEN(
@@ -1536,7 +1534,6 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
     }
 }
 
-// and the creature-name lookup uses CreatureType.h's canonical helper.
 VA(0x00464920, 0x211)
 DC_ADDRESS(0x05f2b0, 0x112)
 MAC_ADDRESS(0x0703d4, 0x204)
@@ -1743,7 +1740,7 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
 
 // E:\gamedcs\cmbtmgr.cpp:2364
 // The body is a start-of-turn hook in two halves. The first is the
-// combination-artifact auto-cast: while the acting side's field_54b0
+// combination-artifact auto-cast: while the acting side's m_artifactCast
 // latch is up and that side HAS a hero, five spells are offered, each
 // gated on the spells.obj leaf at 0x5a40d0 and cast through CastSpell
 // with a delay. Artifact 0x81 offers one spell and 0x84 offers four,
@@ -1866,7 +1863,7 @@ unsigned char combatManager::combatIsOver() const
         unsigned char hasArmy = 0;
         for (int slot = 0; slot < 20; slot++) {
             const army& currentArmy = m_armies[side][slot];
-            if (currentArmy.m_creatureType == -1)
+            if (currentArmy.m_creatureType == CREATURE_NONE)
                 continue;
             if (currentArmy.is(creatureImmobilized))
                 continue;
@@ -1891,7 +1888,7 @@ unsigned char combatManager::isWinner(int thisSide) const
     bool noStacks = true;
     for (int slot = 0; slot < 20; slot++) {
         const army& a = m_armies[thisSide][slot];
-        if (a.m_creatureType == -1)
+        if (a.m_creatureType == CREATURE_NONE)
             continue;
         if (a.is(creatureSummoned))
             continue;
@@ -1907,7 +1904,7 @@ unsigned char combatManager::isWinner(int thisSide) const
     if (!m_sideSurrendered[otherSide] && !m_sideRetreated[otherSide]) {
         for (other = 0; other < 20; other++) {
             const army& a = m_armies[otherSide][other];
-            if (a.m_creatureType == -1)
+            if (a.m_creatureType == CREATURE_NONE)
                 continue;
             if (a.is(creatureImmobilized))
                 continue;
@@ -2001,7 +1998,7 @@ void combatManager::damageWall(TWallTargetId targetWall, int damage)
 
 // The three-way gridIndex switch has NO default arm - retail leaves the
 // archer index uninitialised for any other hex - and its 0xfe -> 0 /
-// 0xfb -> 1 / 0xff -> 2 mapping is what proves field_1402c is an array.
+// 0xfb -> 1 / 0xff -> 2 mapping is what proves m_archers is an array.
 
 // DC records const numFrames. The staged double is named before the
 // retained reduction call.
@@ -2019,13 +2016,13 @@ void combatManager::keepAttack(int towerPos)
     int archerIndex;
     switch (tower->m_gridIndex) {
     case COMBAT_HEX_LOWER_TOWER:
-        archerIndex = 1;
+        archerIndex = eArcherLowerTower;
         break;
     case COMBAT_HEX_KEEP:
-        archerIndex = 0;
+        archerIndex = eArcherMainBuilding;
         break;
     case COMBAT_HEX_UPPER_TOWER:
-        archerIndex = 2;
+        archerIndex = eArcherUpperTower;
         break;
     }
     TArcher* archer = &m_archers[archerIndex];
@@ -2153,7 +2150,8 @@ int combatManager::experienceValueOfStack(int whichGroup)
     int total = 0;
     for (int slot = 0; slot < 20; ++slot) {
         const army& a = m_armies[whichGroup][slot];
-        if (a.m_creatureType != -1 && !a.is(creatureSummoned) && !a.is(creatureSiegeWeapon))
+        if (a.m_creatureType != CREATURE_NONE && !a.is(creatureSummoned)
+            && !a.is(creatureSiegeWeapon))
             total += (a.m_origNumTroops - a.m_numTroops)
                 * akCreatureTypeTraits[a.m_creatureType].hitPoints;
     }
@@ -2510,7 +2508,7 @@ void combatManager::initializeArchers()
     archer->m_x = info.m_mainBuildingX;
     archer->m_y = info.m_mainBuildingY;
     archer->m_facing = 0;
-    archer->m_sequence = 2;
+    archer->m_sequence = cs_wait;
     archer->m_frame = 0;
 
     if (m_fortificationLevel != eFortificationCastle)
@@ -2524,7 +2522,7 @@ void combatManager::initializeArchers()
     m_archers[eArcherLowerTower].m_x = info.m_lowerTowerX;
     m_archers[eArcherLowerTower].m_y = info.m_lowerTowerY;
     m_archers[eArcherLowerTower].m_facing = 0;
-    m_archers[eArcherLowerTower].m_sequence = 2;
+    m_archers[eArcherLowerTower].m_sequence = cs_wait;
     m_archers[eArcherLowerTower].m_frame = 0;
 
     m_archers[eArcherUpperTower].m_type = info.m_creatureType;
@@ -2535,7 +2533,7 @@ void combatManager::initializeArchers()
     m_archers[eArcherUpperTower].m_x = info.m_upperTowerX;
     m_archers[eArcherUpperTower].m_y = info.m_upperTowerY;
     m_archers[eArcherUpperTower].m_facing = 0;
-    m_archers[eArcherUpperTower].m_sequence = 2;
+    m_archers[eArcherUpperTower].m_sequence = cs_wait;
     m_archers[eArcherUpperTower].m_frame = 0;
 }
 
@@ -2805,7 +2803,8 @@ bool combatManager::inLineOfSight(int sourceIndex, int destIndex) const
     stepY /= 17.0f;
     float x = static_cast<float>(sourceX);
     float y = static_cast<float>(sourceY);
-    int samples = distance * COMBAT_GRID_ROW_STRIDE;
+    // Seventeen samples per grid step, the same divisor as the steps.
+    int samples = distance * 17;
     for (sample = 0; sample < samples; sample++) {
         x += stepX;
         y += stepY;
@@ -3198,8 +3197,8 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
             if (g_windowManager->m_dialogReturn == TViewArmyWindow::OK_ID) {
                 initiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                if (m_nextAction == 1)
-                    m_nextAction = 10;
+                if (m_nextAction == AI_ORDER_CAST_SPELL)
+                    m_nextAction = AI_ORDER_CREATURE_SPELL;
             }
         }
         delete view;
@@ -3255,7 +3254,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
         }
 
         unsigned char showSomePowEffect = 0;
-        if (spellEffect != -1) {
+        if (spellEffect != eSpellEffectNone) {
             for (side = 0; side < 2; side++) {
                 for (slot = 0; slot < m_numArmies[side]; slot++) {
                     if (m_armies[side][slot].m_showPowEffect) {
@@ -3308,7 +3307,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
         }
 
         computeMaxExtent();
-        if (spellEffect != -1)
+        if (spellEffect != eSpellEffectNone)
             playImmEffect(g_spellEffectTraits[spellEffect].m_immName, 1);
 
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
@@ -3501,7 +3500,7 @@ VA(0x00469600, 0x6E)
 DC_ADDRESS(0x062db8, 0x94)
 MAC_ADDRESS(0x075c3c, 0x9c)
 bool combatManager::enemyIsAdjacent(const army* currentArmy, int gridIndex,
-                                     const army* excluded) const
+                                    const army* excluded) const
 {
     for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
         int hex = m_adjacentCells[gridIndex][i];
@@ -3598,13 +3597,13 @@ void combatManager::getMissileStartingPosition(int armyType, int x, int y, int f
 
     int offset;
     if (angle > DATA_COMPGEN(0x0063d400, upperMissileAngle, 25.0)) {
-        *armyDir = 14;
+        *armyDir = cs_range_ur;
         offset = 0;
     } else if (angle > DATA_COMPGEN(0x0063d3f8, lowerMissileAngle, -25.0)) {
-        *armyDir = 15;
+        *armyDir = cs_range_r;
         offset = 1;
     } else {
-        *armyDir = 16;
+        *armyDir = cs_range_dr;
         offset = 2;
     }
 
@@ -3831,7 +3830,7 @@ void combatManager::lootDeadHero(int side,
         dead->removeArtifact(slot);
         lootedArtifacts.push_back(artifact);
     }
-    for (int index = 63; index >= 0; index--) {
+    for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->getBackpack(index);
         if (artifact.m_artifactId == ARTIFACT_NONE
             || artifact.m_artifactId == ARTIFACT_HOLY_GRAIL
@@ -3871,13 +3870,13 @@ void combatManager::markTowerForEffect(const army* tower)
 {
     switch (tower->m_gridIndex) {
     case COMBAT_HEX_LOWER_TOWER:
-        m_archerEffect[1] = 1;
+        m_archerEffect[eArcherLowerTower] = 1;
         break;
     case COMBAT_HEX_KEEP:
-        m_archerEffect[0] = 1;
+        m_archerEffect[eArcherMainBuilding] = 1;
         break;
     case COMBAT_HEX_UPPER_TOWER:
-        m_archerEffect[2] = 1;
+        m_archerEffect[eArcherUpperTower] = 1;
         break;
     }
 }
