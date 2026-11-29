@@ -454,5 +454,21 @@ duplicated `VA(...)VA(...)` text inside the second `@carcass` block
 (non-exact); `static_cast<font::TColor>(8)/(2)` in the constructor
 (non-exact; `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT`).
 
-Remaining for this lane: ai_player (beyond the helper pass) and
-customcampaign, exact functions only.
+customcampaign (read whole; `getText`, both `load`s, `ScenarioStruct::read`,
+`pruneCrossoverHeroes` and `initializeCrossoverHero` (CUR 96.16) keep their
+tokens): `LOSS_CONDITION_LOSE_HERO` in `placeCrossoverHeroes`;
+`CAMPAIGN_BONUS_RESOURCE_WOOD_AND_ORE` in the resource icon index;
+`playScenarioEpilogue` passed the campaign constant `g_campaignOrdinal02` as
+a scenario index (it is map 2) and now spells 2. Quirks marked: the bonus
+reader's switch has no default (uninitialised pointer on an unknown type);
+`placeCrossoverHeroes`' fallback uses the last-visited placeholder. The
+per-video table note is moved onto its tables; the music-cell note now
+names campaignmusic.cpp as the owner of 0x66c218.
+Not applied: `completeCurrentMap`'s hero ids 155/27/102/148/96 and the 350
+secret-score threshold (no game-side names; 155 equals
+`g_crossoverPatrolHero`, but that constant names a different role);
+`load()`'s unused `currentDirectory` (non-exact); the custom-name members
+(the first lane renames them).
+
+Remaining for this lane: ai_player beyond the one helper-pass edit
+(exact functions only).
