@@ -121,13 +121,13 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
     _m_experienceCombo.LimitText(TDigits<s_kMaxExperience>::getDigits());
     if (_m_bCustomExperience) {
         _m_experienceCombo.SetWindowText(TFormattedString("%d", _m_experience));
-        _m_customizeExperienceCheck.SetCheck(1);
+        _m_customizeExperienceCheck.SetCheck(BST_CHECKED);
     } else {
         _m_experienceCombo.SetWindowText(TFormattedString(
             "%d", _m_pNewHero->hasHeroID() ? _m_newMap.getHeroPrototype(_m_pNewHero->getHeroID()).getExperience()
                                            : 0));
         _m_experienceCombo.EnableWindow(FALSE);
-        _m_customizeExperienceCheck.SetCheck(0);
+        _m_customizeExperienceCheck.SetCheck(BST_UNCHECKED);
     }
     DATA_COMPGEN_GUARD(0x0059f9d8, patrolRadiiGuard, akPatrolRadii)
     DATA(0x0059fa08) static const TPatrolRadiusTraits akPatrolRadii[] = {

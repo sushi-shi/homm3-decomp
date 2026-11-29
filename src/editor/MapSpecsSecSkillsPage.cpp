@@ -59,11 +59,11 @@ BOOL TMapSpecsSecSkillsPage::OnInitDialog()
     if (_m_newMap.getVersion() >= GAME_VERSION_SOD) {
         for (index = 0; index < count; index++) {
             if (!_m_disabledSkills[_m_secSkillsList.GetItemData(index)])
-                _m_secSkillsList.SetCheck(index, 1);
+                _m_secSkillsList.SetCheck(index, BST_CHECKED);
         }
     } else {
         for (index = 0; index < count; index++) {
-            _m_secSkillsList.SetCheck(index, 1);
+            _m_secSkillsList.SetCheck(index, BST_CHECKED);
             _m_secSkillsList.Enable(index, FALSE);
         }
     }
@@ -94,7 +94,7 @@ void TMapSpecsSecSkillsPage::OnCheckChangeSecSkillsList()
                     index = 0;
             } while (_m_secSkillsList.GetCheck(index));
             unsigned int otherSkill = _m_secSkillsList.GetItemData(index);
-            _m_secSkillsList.SetCheck(index, 1);
+            _m_secSkillsList.SetCheck(index, BST_CHECKED);
             _m_disabledSkills.set(otherSkill, false);
         }
     }

@@ -51,9 +51,9 @@ void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
             _m_obligatorySpellsList.SetItemData(index, spell);
             if (_m_newMap.getVersion() >= GAME_VERSION_AB) {
                 if (_m_obligatorySpells[spell])
-                    _m_obligatorySpellsList.SetCheck(index, 1);
+                    _m_obligatorySpellsList.SetCheck(index, BST_CHECKED);
                 else {
-                    _m_obligatorySpellsList.SetCheck(index, 0);
+                    _m_obligatorySpellsList.SetCheck(index, BST_UNCHECKED);
                     if (_m_aNumObligatorySpells[level] == g_akNumGuildLevelSpells[level])
                         _m_obligatorySpellsList.Enable(index, FALSE);
                 }
@@ -62,10 +62,10 @@ void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
             index = _m_disabledSpellsList.AddString(traits.m_name);
             _m_disabledSpellsList.SetItemData(index, spell);
             if (townType < kNumTownTypes && traits.m_townGetsItChance[townType] <= 0) {
-                _m_disabledSpellsList.SetCheck(index, 0);
+                _m_disabledSpellsList.SetCheck(index, BST_UNCHECKED);
                 _m_disabledSpellsList.Enable(index, FALSE);
             } else
-                _m_disabledSpellsList.SetCheck(index, _m_disabledSpells[spell] ? 0 : 1);
+                _m_disabledSpellsList.SetCheck(index, _m_disabledSpells[spell] ? BST_UNCHECKED : BST_CHECKED);
         }
     }
 }

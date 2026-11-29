@@ -519,7 +519,7 @@ void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
 {
     if (pNewQuest == NULL) {
         if (_m_deadlineCheck.GetCheck()) {
-            _m_deadlineCheck.SetCheck(0);
+            _m_deadlineCheck.SetCheck(BST_UNCHECKED);
             OnDeadlineCheck();
         }
         _m_deadlineCheck.EnableWindow(FALSE);
@@ -537,7 +537,7 @@ void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
         _m_messageTab.GetItem(0, &item);
         _m_curMessage = item.lParam;
         _m_messageTab.EnableWindow(FALSE);
-        _m_customizeMessageCheck.SetCheck(0);
+        _m_customizeMessageCheck.SetCheck(BST_UNCHECKED);
         _m_customizeMessageCheck.EnableWindow(FALSE);
         _m_messageEdit.SetWindowText("");
         _m_messageEdit.EnableWindow(FALSE);
@@ -658,7 +658,7 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
     _m_daySpin.SetRange(1, 7);
     unsigned int deadline = _m_pNewLocation->getDeadline();
     if (deadline != -1) {
-        _m_deadlineCheck.SetCheck(1);
+        _m_deadlineCheck.SetCheck(BST_CHECKED);
         unsigned int day = deadline % 7 + 1;
         unsigned int week = deadline / 7 % 4 + 1;
         unsigned int month = deadline / 28 + 1;

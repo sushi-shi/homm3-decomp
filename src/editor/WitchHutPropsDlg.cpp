@@ -84,6 +84,6 @@ void TWitchHutPropsDlg::OnCheckChangeSkillsList()
         if (nextIndex >= _m_skillsList.GetCount())
             nextIndex = 0;
         _m_abPotentialSkill.set(_m_skillsList.GetItemData(nextIndex), true);
-        _m_skillsList.SetCheck(nextIndex, 1);
+        _m_skillsList.SetCheck(nextIndex, BST_CHECKED);
     }
 }

@@ -70,12 +70,12 @@ BOOL TOptionsDlg::OnInitDialog()
     _m_minutesEdit.LimitText(TDigits<SOptions::kMaxAutosaveMinutes>::getDigits());
     _m_minutesSpin.SetRange(1, SOptions::kMaxAutosaveMinutes);
     if (_m_autosaveMinutes > 0) {
-        _m_autosaveCheck.SetCheck(1);
+        _m_autosaveCheck.SetCheck(BST_CHECKED);
         CString text;
         text.Format("%d", _m_autosaveMinutes);
         _m_minutesEdit.SetWindowText(text);
     } else {
-        _m_autosaveCheck.SetCheck(0);
+        _m_autosaveCheck.SetCheck(BST_UNCHECKED);
         for (CWnd* pWnd = _m_autosaveCheck.GetNextWindow(); pWnd->GetDlgCtrlID() != IDOK;
              pWnd = pWnd->GetNextWindow())
             pWnd->EnableWindow(FALSE);

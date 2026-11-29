@@ -95,7 +95,7 @@ void TSpellsDlg::OnCheckChangeSpellsList()
             for (int index = 0; index < count; index++) {
                 if (index != curSel && _m_spellsList.GetCheck(index)) {
                     unsigned int otherSpell = _m_spellsList.GetItemData(index);
-                    _m_spellsList.SetCheck(index, 0);
+                    _m_spellsList.SetCheck(index, BST_UNCHECKED);
                     _m_spells[otherSpell] = false;
                     return;
                 }

@@ -424,7 +424,7 @@ void TRandomGeneratorAlignmentDlg::_onAlignmentCheck(int townType)
     _m_alignments[townType] = _m_aAlignmentCheck[townType].GetCheck() != 0;
     if (_m_alignments.count() == 0) {
         townType = (townType + 1) % kNumTownTypes;
-        _m_aAlignmentCheck[townType].SetCheck(1);
+        _m_aAlignmentCheck[townType].SetCheck(BST_CHECKED);
         _onAlignmentCheck(townType);
     }
 }
@@ -537,7 +537,7 @@ void TRandomGeneratorAlignmentDlg::OnAlignmentRadio()
         if (!bWasSameAsTown) {
             for (unsigned int townType = 0; townType < kNumTownTypes; townType++) {
                 if (!_m_aAlignmentCheck[townType].GetCheck()) {
-                    _m_aAlignmentCheck[townType].SetCheck(1);
+                    _m_aAlignmentCheck[townType].SetCheck(BST_CHECKED);
                     _m_alignments.set(townType);
                 }
                 _m_aAlignmentCheck[townType].EnableWindow(FALSE);

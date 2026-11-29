@@ -201,7 +201,7 @@ BOOL TNewMapDlg::OnInitDialog()
     _m_bTwoLevel = _m_params.m_bTwoLayer;
     _m_monsterStrength = 0;
     CDialog::OnInitDialog();
-    _m_randomMapCheck.SetCheck(0);
+    _m_randomMapCheck.SetCheck(BST_UNCHECKED);
     if (!g_gameContextFeatures[g_videoGameState].test(GAME_VERSION_AB)) {
         GetDlgItem(IDC_VERSION_AB_RADIO)->EnableWindow(FALSE);
         _m_randomMapCheck.ShowWindow(SW_HIDE);

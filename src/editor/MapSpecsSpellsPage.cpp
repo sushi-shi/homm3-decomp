@@ -63,14 +63,14 @@ BOOL TMapSpecsSpellsPage::OnInitDialog()
         for (index = 0; index < count; index++) {
             unsigned int spell = _m_spellsList.GetItemData(index);
             if (!_m_disabledSpells[spell]) {
-                _m_spellsList.SetCheck(index, 1);
+                _m_spellsList.SetCheck(index, BST_CHECKED);
                 ++_m_aNumAllowedSpells[akSpellTraits[spell].m_level - 1];
             }
         }
     } else {
         int count = _m_spellsList.GetCount();
         for (index = 0; index < count; index++) {
-            _m_spellsList.SetCheck(index, 1);
+            _m_spellsList.SetCheck(index, BST_CHECKED);
             _m_spellsList.Enable(index, FALSE);
         }
     }
@@ -107,7 +107,7 @@ void TMapSpecsSpellsPage::OnCheckChangeSpellsList()
                     index = 0;
                 otherSpell = _m_spellsList.GetItemData(index);
             } while (akSpellTraits[otherSpell].m_level != level);
-            _m_spellsList.SetCheck(index, 1);
+            _m_spellsList.SetCheck(index, BST_CHECKED);
             _m_disabledSpells.set(otherSpell, false);
             ++_m_aNumAllowedSpells[level - 1];
         }

@@ -101,7 +101,7 @@ BOOL TTownPropsGarrisonPage::OnInitDialog()
     _m_pArmyDlg->SetWindowPos(pFrame, rect.left, rect.top, 0, 0, SWP_NOSIZE);
     pFrame->DestroyWindow();
     if (_m_bCustomGarrison)
-        _m_customizeCheck.SetCheck(1);
+        _m_customizeCheck.SetCheck(BST_CHECKED);
     else
         _m_pArmyDlg->EnableWindow(FALSE);
     return TRUE;

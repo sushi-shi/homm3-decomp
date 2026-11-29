@@ -280,12 +280,12 @@ BOOL TTownPropsBuildingsPage::OnInitDialog()
     CPropertyPage::OnInitDialog();
     _createTree();
     if (_m_bCustomBuildings) {
-        _m_customizeCheck.SetCheck(1);
+        _m_customizeCheck.SetCheck(BST_CHECKED);
         _m_hasFortCheck.EnableWindow(FALSE);
         _showBuildingStates(NULL);
         _m_buildingTree.SelectItem(_m_buildingTree.GetChildItem(NULL));
     } else {
-        _m_customizeCheck.SetCheck(0);
+        _m_customizeCheck.SetCheck(BST_UNCHECKED);
         _m_hasFortCheck.SetCheck(_m_buildingStates[eBuildingFort].getBBuilt());
         _m_treeStatic.EnableWindow(FALSE);
         _m_buildingTree.EnableWindow(FALSE);
@@ -332,7 +332,7 @@ void TTownPropsBuildingsPage::OnEnabledCheck()
         WORD stateFlags = HIWORD(itemData);
         if (stateFlags & kBuiltFlag) {
             _demolishItem(hItem);
-            _m_builtCheck.SetCheck(0);
+            _m_builtCheck.SetCheck(BST_UNCHECKED);
         }
         _m_builtCheck.EnableWindow(FALSE);
         _disableTree(hItem);
@@ -371,7 +371,7 @@ VA(0x004c4706, 0x1b9)
 void TTownPropsBuildingsPage::OnCustomizeCheck()
 {
     if (_m_customizeCheck.GetCheck()) {
-        _m_hasFortCheck.SetCheck(0);
+        _m_hasFortCheck.SetCheck(BST_UNCHECKED);
         _m_hasFortCheck.EnableWindow(FALSE);
         _m_treeStatic.EnableWindow(TRUE);
         _m_buildingTree.EnableWindow(TRUE);
@@ -390,9 +390,9 @@ void TTownPropsBuildingsPage::OnCustomizeCheck()
         _resetTree();
         _m_treeStatic.EnableWindow(FALSE);
         _m_buildingTree.EnableWindow(FALSE);
-        _m_builtCheck.SetCheck(0);
+        _m_builtCheck.SetCheck(BST_UNCHECKED);
         _m_builtCheck.EnableWindow(FALSE);
-        _m_enabledCheck.SetCheck(0);
+        _m_enabledCheck.SetCheck(BST_UNCHECKED);
         _m_enabledCheck.EnableWindow(FALSE);
         _m_buildAllButton.EnableWindow(FALSE);
         _m_demolishAllButton.EnableWindow(FALSE);

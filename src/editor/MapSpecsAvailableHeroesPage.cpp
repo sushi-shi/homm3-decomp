@@ -142,6 +142,6 @@ void TMapSpecsAvailableHeroesPage::OnCheckChangeHeroList()
     if (!_m_heroList.GetCheck(index)) {
         THeroID heroID = THeroID(_m_heroList.GetItemData(index));
         if (_m_newMap.getHeroesOnMap()[heroID])
-            _m_heroList.SetCheck(index, 1);
+            _m_heroList.SetCheck(index, BST_CHECKED);
     }
 }

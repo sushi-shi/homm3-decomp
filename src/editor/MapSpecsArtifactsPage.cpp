@@ -92,5 +92,5 @@ void TMapSpecsArtifactsPage::OnCheckChangeArtifactsList()
     // the wrapped index as a conditional; WitchHutPropsDlg's if-form CFG differs.
     int nextIndex = index + 1 < _m_artifactsList.GetCount() ? index + 1 : 0;
     _m_disabledArtifacts.set(_m_artifactsList.GetItemData(nextIndex), false);
-    _m_artifactsList.SetCheck(nextIndex, 1);
+    _m_artifactsList.SetCheck(nextIndex, BST_CHECKED);
 }

@@ -146,7 +146,7 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
     const TMapObjectRef& mainTownRef = _m_players[_m_curPlayer].getMainTownRef();
     if (_m_players[_m_curPlayer].getBHasMainTown()) {
         _m_hasMainTownCheck.EnableWindow(TRUE);
-        _m_hasMainTownCheck.SetCheck(1);
+        _m_hasMainTownCheck.SetCheck(BST_CHECKED);
         _m_mainTownCombo.EnableWindow(TRUE);
         int index;
         for (index = 0; _m_aTownRef[_m_mainTownCombo.GetItemData(index)] != mainTownRef; index++)
@@ -161,15 +161,15 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
                 _m_generateHeroCheck.EnableWindow(FALSE);
         } else {
             _m_generateHeroCheck.EnableWindow(FALSE);
-            _m_generateHeroCheck.SetCheck(0);
+            _m_generateHeroCheck.SetCheck(BST_UNCHECKED);
         }
     } else {
         _m_hasMainTownCheck.EnableWindow(_m_mainTownCombo.GetCount() > 0);
-        _m_hasMainTownCheck.SetCheck(0);
+        _m_hasMainTownCheck.SetCheck(BST_UNCHECKED);
         _m_mainTownCombo.SetCurSel(-1);
         _m_mainTownCombo.EnableWindow(FALSE);
         _m_generateHeroCheck.EnableWindow(FALSE);
-        _m_generateHeroCheck.SetCheck(0);
+        _m_generateHeroCheck.SetCheck(BST_UNCHECKED);
     }
 
     _m_humanPlayableCheck.SetCheck(_m_players[_m_curPlayer].getBHumanPlayable());
@@ -240,15 +240,15 @@ void TMapSpecsPlayerSpecsPage::_enableCustomTownTypes(bool bCustom)
     for (townType = 0; townType < kNumTownTypes; townType++)
         _m_aTownTypeChecks[townType].EnableWindow(_m_bCustomTownTypes);
     if (_m_townTypes.m_bRandom) {
-        _m_randomTownCheck.SetCheck(1);
+        _m_randomTownCheck.SetCheck(BST_CHECKED);
         for (townType = 0; townType < kNumTownTypes; townType++) {
             _m_townTypes.m_mask.set(townType, true);
-            _m_aTownTypeChecks[townType].SetCheck(1);
+            _m_aTownTypeChecks[townType].SetCheck(BST_CHECKED);
             if (_m_bCustomTownTypes)
                 _m_aTownTypeChecks[townType].EnableWindow(FALSE);
         }
     } else {
-        _m_randomTownCheck.SetCheck(0);
+        _m_randomTownCheck.SetCheck(BST_UNCHECKED);
         for (townType = 0; townType < kNumTownTypes; townType++)
             _m_aTownTypeChecks[townType].SetCheck(_m_townTypes.m_mask[townType]);
     }
@@ -396,10 +396,10 @@ void TMapSpecsPlayerSpecsPage::OnHasMainTownCheck()
         _m_mainTownCombo.SetCurSel(0);
         OnSelChangeMainTownCombo();
         if (_m_newMap.getVersion() < GAME_VERSION_AB)
-            _m_generateHeroCheck.SetCheck(1);
+            _m_generateHeroCheck.SetCheck(BST_CHECKED);
     } else {
         if (_m_abCanGenerateHero[_m_curPlayer]) {
-            _m_generateHeroCheck.SetCheck(0);
+            _m_generateHeroCheck.SetCheck(BST_UNCHECKED);
             _m_generateHeroCheck.EnableWindow(FALSE);
         }
         _m_mainTownCombo.SetCurSel(-1);
@@ -414,7 +414,7 @@ void TMapSpecsPlayerSpecsPage::OnSelChangeMainTownCombo()
         const TMapObjectRef& ref = _m_aTownRef[_m_mainTownCombo.GetItemData(_m_mainTownCombo.GetCurSel())];
         const TTown* pTown = dynamic_cast<const TTown*>(&_m_newMap.getLayer(ref.getBSecondLayer()).getObject(ref.getObjectID()));
         if (pTown->getPVisitingHero() != NULL) {
-            _m_generateHeroCheck.SetCheck(0);
+            _m_generateHeroCheck.SetCheck(BST_UNCHECKED);
             _m_generateHeroCheck.EnableWindow(FALSE);
         } else
             _m_generateHeroCheck.EnableWindow(TRUE);
@@ -430,13 +430,13 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
             while (!_m_players[player].getBPresent())
                 player++;
             if (player == _m_curPlayer)
-                _m_humanPlayableCheck.SetCheck(1);
+                _m_humanPlayableCheck.SetCheck(BST_CHECKED);
             else
                 _m_players[player].setBHumanPlayable(true);
             _m_numHumanPlayable++;
         }
         if (!_m_humanPlayableCheck.GetCheck() && !_m_computerPlayableCheck.GetCheck()) {
-            _m_computerPlayableCheck.SetCheck(1);
+            _m_computerPlayableCheck.SetCheck(BST_CHECKED);
             OnComputerPlayableCheck();
         }
     } else
@@ -448,7 +448,7 @@ void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {
     if (!_m_computerPlayableCheck.GetCheck()) {
         if (!_m_humanPlayableCheck.GetCheck()) {
-            _m_humanPlayableCheck.SetCheck(1);
+            _m_humanPlayableCheck.SetCheck(BST_CHECKED);
             OnHumanPlayableCheck();
         }
         _m_behaviorStatic.EnableWindow(FALSE);
@@ -490,7 +490,7 @@ void TMapSpecsPlayerSpecsPage::OnRandomTownCheck()
                 _m_pParentSheet->onEnableOK();
             for (townType = 0; townType < kNumTownTypes; townType++) {
                 _m_townTypes.m_mask.set(townType, true);
-                _m_aTownTypeChecks[townType].SetCheck(1);
+                _m_aTownTypeChecks[townType].SetCheck(BST_CHECKED);
                 _m_aTownTypeChecks[townType].EnableWindow(FALSE);
             }
             _m_numTownTypes = kNumTownTypes;

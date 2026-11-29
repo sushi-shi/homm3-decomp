@@ -178,12 +178,12 @@ BOOL TMapSpecsGeneralPage::OnInitDialog()
     _m_heroLevelEdit.LimitText(TDigits<s_kMaxHeroLevel>::getDigits());
     _m_heroLevelSpin.SetRange(1, s_kMaxHeroLevel);
     if (_m_newMap.getMaxHeroLevel() == 0) {
-        _m_limitHeroLevelCheck.SetCheck(0);
+        _m_limitHeroLevelCheck.SetCheck(BST_UNCHECKED);
         _m_heroLevelEdit.EnableWindow(FALSE);
         _m_heroLevelSpin.EnableWindow(FALSE);
         _m_heroLevelEdit.SetWindowText("");
     } else {
-        _m_limitHeroLevelCheck.SetCheck(1);
+        _m_limitHeroLevelCheck.SetCheck(BST_CHECKED);
         _m_heroLevelEdit.SetWindowText(TFormattedString("%d", _m_newMap.getMaxHeroLevel()));
     }
     if (_m_newMap.getVersion() < GAME_VERSION_AB)
