@@ -64,7 +64,6 @@ private:
     // and OnExportButton (95.54) are exact.
     int _getScenarioIndex() const { return _m_scenario; }
     const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_getScenarioIndex()); }
-    TScenario& _modifyScenario() { return _m_pCampaign->modifyScenario(_m_scenario); }
     void _fillPrerequisiteList();
     void _checkPrerequisites();
 

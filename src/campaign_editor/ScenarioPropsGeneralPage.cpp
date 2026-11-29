@@ -190,25 +190,43 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
-// Residual: retail pushes each setter's argument before the modifyScenario
-// call; VC6 keeps it in a register across that call.
+// FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-29). Exact, with
+// four spellings measured against retail rather than recovered:
+// - The colour and difficulty setters call modifyScenario(_m_scenario)
+//   directly. Retail pushes each setter's argument before that call; an
+//   inline _modifyScenario() helper keeps the argument in a register across
+//   it instead.
+// - The description setter passes _getScenarioIndex(), which holds the index
+//   in EAX as retail does.
+// - scenarioIndex snapshots the member before the old campaign is fetched.
+//   Retail loads the document into ECX and the index into EAX there. The
+//   getter gives the same registers but adds an inline site after the
+//   string temporary, and retail's expanded _Tidy needs at most five
+//   (budget 846 / 6 = 141 against _Tidy's 152; 846 / 5 = 169).
+// - The prerequisite comparison names the old campaign first; VC6 evaluates
+//   the right operand first, as retail's `cmp al, cl` shows.
+// Best form without the snapshot and the mixed setter spellings: all three
+// setters through _modifyScenario(), 92.54%. Measured over the 27
+// helper/direct/getter combinations of the three setters: this one 99.92%
+// before the snapshot, the next best 99.28%.
 VA(0x0042b7c0, 0x34a)
 void TScenarioPropsGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();
     const TScenario& scenario = _getScenario();
-    _modifyScenario()
+    _m_pCampaign->modifyScenario(_m_scenario)
         .setRegionColor(_m_regionColorCombo.GetItemData(_m_regionColorCombo.GetCurSel()));
     if (scenario.getMap() != NULL) {
-        _modifyScenario()
+        _m_pCampaign->modifyScenario(_m_scenario)
             .setDifficulty(_m_difficultyCombo.GetItemData(_m_difficultyCombo.GetCurSel()));
         CString regionDesc;
         _m_regionTextEdit.GetWindowText(regionDesc);
         regionDesc.Replace("\r\n", "\n");
-        _modifyScenario().setRegionDesc(std::string(regionDesc));
+        _m_pCampaign->modifyScenario(_getScenarioIndex()).setRegionDesc(std::string(regionDesc));
     }
+    int scenarioIndex = _m_scenario;
     const TCampaign* pOldCampaign = _m_pDoc->getCampaign();
-    const TScenario& oldScenario = pOldCampaign->getScenario(_m_scenario);
+    const TScenario& oldScenario = pOldCampaign->getScenario(scenarioIndex);
     const TScenario& newScenario = _getScenario();
     _m_bModified = _m_bModified || _m_bMapChanged || newScenario.getRegionColor() != oldScenario.getRegionColor();
     if (!_m_bModified && scenario.getMap() != NULL) {
@@ -219,8 +237,8 @@ void TScenarioPropsGeneralPage::OnOK()
             for (unsigned int prerequisite = 0; prerequisite < _m_pCampaign->getMapTraits().m_numRegions;
                  prerequisite++) {
                 if (prerequisite != _m_scenario
-                    && _m_pCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)
-                           != pOldCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)) {
+                    && pOldCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)
+                           != _m_pCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)) {
                     _m_bModified = true;
                     break;
                 }
