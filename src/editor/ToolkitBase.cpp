@@ -73,14 +73,14 @@ namespace {
 VA(0x004c0a43, 0x28)
 void TToolBarCmdUI::Enable(BOOL bOn)
 {
-    ((CToolBarCtrl*)m_pOther)->EnableButton(m_nID, bOn);
+    static_cast<CToolBarCtrl*>(m_pOther)->EnableButton(m_nID, bOn);
     m_bEnableChanged = TRUE;
 }
 
 VA(0x004c0a6b, 0x4b)
 void TToolBarCmdUI::SetCheck(int nCheck)
 {
-    CToolBarCtrl* pToolBar = (CToolBarCtrl*)m_pOther;
+    CToolBarCtrl* pToolBar = static_cast<CToolBarCtrl*>(m_pOther);
     UINT state = pToolBar->GetState(m_nID) & ~(TBSTATE_CHECKED | TBSTATE_INDETERMINATE);
     if (nCheck == 2)
         state |= TBSTATE_INDETERMINATE;
@@ -92,7 +92,7 @@ void TToolBarCmdUI::SetCheck(int nCheck)
 VA(0x004c0ab6, 0x1d)
 void TToolBarCmdUI::SetRadio(BOOL bOn)
 {
-    ((CToolBarCtrl*)m_pOther)->CheckButton(m_nID, bOn);
+    static_cast<CToolBarCtrl*>(m_pOther)->CheckButton(m_nID, bOn);
 }
 
 }  // namespace

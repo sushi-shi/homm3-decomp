@@ -298,7 +298,7 @@ BOOL TMapEditorApp::InitInstance()
         DATA(0x0059fcd1) static TResourceManagerSession resourceManagerSession(_m_path);
         SText::initialize();
         if (m_pszAppName != NULL) {
-            free((void*)m_pszAppName);
+            free(const_cast<LPTSTR>(m_pszAppName));
             m_pszAppName = NULL;
         }
         m_pszAppName = _tcsdup(kAppTitleStr);
@@ -347,10 +347,10 @@ BOOL TMapEditorApp::InitInstance()
         AfxEnableControlContainer();
         Enable3dControlsStatic();
         if (m_pszRegistryKey != NULL)
-            free((void*)m_pszRegistryKey);
+            free(const_cast<LPTSTR>(m_pszRegistryKey));
         m_pszRegistryKey = _tcsdup(_T("New World Computing"));
         if (m_pszProfileName != NULL)
-            free((void*)m_pszProfileName);
+            free(const_cast<LPTSTR>(m_pszProfileName));
         m_pszProfileName = _tcsdup(_T("Heroes of Might and Magic\xae III Map Editor"));
         LoadStdProfileSettings();
         SOptions::load();

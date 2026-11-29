@@ -98,7 +98,7 @@ int TMFCFileBuf::underflow()
         return EOF;
     }
     if (egptr() > eback())
-        return (unsigned char)*gptr();
+        return static_cast<unsigned char>(*gptr());
     return EOF;
 }
 

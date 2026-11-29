@@ -558,7 +558,7 @@ TMapDoc* TMapView::getPDocument()
 {
     assert(dynamic_cast<TMapDoc *>(m_pDocument) != NULL);
     assert(dynamic_cast<const TMapDoc*>(m_pDocument) != NULL);
-    return (TMapDoc*)m_pDocument;
+    return static_cast<TMapDoc*>(m_pDocument);
 }
 
 VA(0x0048087c, 0x5a)

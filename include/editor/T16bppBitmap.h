@@ -228,7 +228,7 @@ public:
         for (; height > 0; height--, y++) {
             unsigned short* pPixel = this->getLine(y) + x;
             for (unsigned int i = 0; i < width; i++, pPixel++)
-                *pPixel = (unsigned short)((*pPixel & 0xfbdf) + color) >> 1;
+                *pPixel = static_cast<unsigned short>((*pPixel & 0xfbdf) + color) >> 1;
         }
     }
 

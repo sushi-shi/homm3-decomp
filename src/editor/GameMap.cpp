@@ -2748,7 +2748,8 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
                 TTilePoint loc = layer.getObjectLoc(*iter);
                 if (obj.hasTrigger())
                     loc -= obj.getTriggerLoc();
-                *pOStream << "\n(" << (int) loc.x() << ", " << (int) loc.y() << ", " << (int) layerNum << ") "
+                *pOStream << "\n(" << static_cast<int>(loc.x()) << ", " << static_cast<int>(loc.y()) << ", "
+                          << static_cast<int>(layerNum) << ") "
                           << string("***") + obj.getTypeName() + string("***") << '\n';
                 obj.exportText(pOStream, getVersion());
             }

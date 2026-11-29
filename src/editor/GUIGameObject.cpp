@@ -213,7 +213,7 @@ bool hitTestSprite(const CSprite* pSprite, unsigned int frameNum, int x, int y, 
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
     int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
     int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
-    const CSpriteFrame* pSpriteFrame = ((CSprite*)pSprite)->GetFrame(0, frame);
+    const CSpriteFrame* pSpriteFrame = const_cast<CSprite*>(pSprite)->GetFrame(0, frame);
     assert(pSpriteFrame != NULL);
     unsigned char pixel = pSpriteFrame->GetPixel((width - x - 1) << zoomTraits.m_scaleShift,
                                                  (height - y - 1) << zoomTraits.m_scaleShift);

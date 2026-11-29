@@ -171,7 +171,7 @@ void TTileHRuler::OnPaint()
         CPen pen(PS_SOLID, 1, GetSysColor(COLOR_WINDOWTEXT));
         TGDIObjectSelector<CPen> penSelector(&dc, &pen);
         int x;
-        for (x = fromX; x < (int)toX; x++) {
+        for (x = fromX; x < static_cast<int>(toX); x++) {
             int lineX = (x - _m_startTileX + 1) * tileWidth - 1;
             dc.MoveTo(lineX, 0);
             dc.LineTo(lineX, _m_height + 1);
@@ -180,7 +180,7 @@ void TTileHRuler::OnPaint()
         TTextColorSelector textColorSelector(&dc, GetSysColor(COLOR_WINDOWTEXT));
         TBkColorSelector bkColorSelector(&dc, GetSysColor(COLOR_WINDOW));
         dc.SelectClipRgn(NULL);
-        for (x = fromX; x < (int)toX; x++) {
+        for (x = fromX; x < static_cast<int>(toX); x++) {
             CPoint pos((x - _m_startTileX) * tileWidth, 0);
             CRect tileRect(pos, CSize(tileWidth - 1, _m_height));
             dc.IntersectClipRect(&tileRect);
@@ -197,7 +197,7 @@ void TTileHRuler::OnPaint()
     if (_m_highlight < _m_range) {
         unsigned int width = _computeHighlightWidth(&dc);
         int pos = _computeHighlightPos(width);
-        if (clipRect.right > pos && pos + width > (unsigned int)clipRect.left) {
+        if (clipRect.right > pos && pos + width > static_cast<unsigned int>(clipRect.left)) {
             CBrush brush(GetSysColor(COLOR_WINDOWTEXT));
             TGDIObjectSelector<CBrush> brushSelector(&dc, &brush);
             dc.PatBlt(pos, 0, width, _m_height, PATCOPY);

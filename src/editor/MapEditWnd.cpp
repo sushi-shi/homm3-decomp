@@ -1517,7 +1517,7 @@ void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     unsigned int newPos = _m_viewPos.x;
     switch (nSBCode) {
     case SB_LINELEFT:
-        if ((int)newPos > 0)
+        if (static_cast<int>(newPos) > 0)
             newPos--;
         break;
     case SB_LINERIGHT:
@@ -1526,7 +1526,7 @@ void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
         break;
     case SB_PAGELEFT:
         newPos -= scrollInfo.nPage;
-        if ((int)newPos < 0)
+        if (static_cast<int>(newPos) < 0)
             newPos = 0;
         break;
     case SB_PAGERIGHT:
@@ -1560,7 +1560,7 @@ void TMapEditWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     unsigned int newPos = _m_viewPos.y;
     switch (nSBCode) {
     case SB_LINEUP:
-        if ((int)newPos > 0)
+        if (static_cast<int>(newPos) > 0)
             newPos--;
         break;
     case SB_LINEDOWN:
@@ -1569,7 +1569,7 @@ void TMapEditWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
         break;
     case SB_PAGEUP:
         newPos -= scrollInfo.nPage;
-        if ((int)newPos < 0)
+        if (static_cast<int>(newPos) < 0)
             newPos = 0;
         break;
     case SB_PAGEDOWN:
@@ -1901,9 +1901,9 @@ BOOL TMapEditWnd::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
         SCROLLINFO scrollInfo;
         scrollInfo.cbSize = sizeof(scrollInfo);
         GetScrollInfo(bar, &scrollInfo, SIF_PAGE);
-        int delta = scrollLines != WHEEL_PAGESCROLL && (UINT)scrollLines < scrollInfo.nPage
+        int delta = scrollLines != WHEEL_PAGESCROLL && static_cast<UINT>(scrollLines) < scrollInfo.nPage
                         ? zDelta / -WHEEL_DELTA * scrollLines
-                        : zDelta / -WHEEL_DELTA * (int)scrollInfo.nPage;
+                        : zDelta / -WHEEL_DELTA * static_cast<int>(scrollInfo.nPage);
         if (bar == SB_HORZ)
             pan(delta, 0);
         else

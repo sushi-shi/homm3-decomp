@@ -48,7 +48,7 @@ unsigned short* T16bppDIBSection::allocate(unsigned int width, unsigned int heig
     BITMAPINFO info;
     info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
     info.bmiHeader.biWidth = width;
-    info.bmiHeader.biHeight = -(int)height;
+    info.bmiHeader.biHeight = -static_cast<int>(height);
     info.bmiHeader.biPlanes = 1;
     info.bmiHeader.biBitCount = 16;
     info.bmiHeader.biCompression = BI_RGB;
@@ -64,7 +64,7 @@ unsigned short* T16bppDIBSection::allocate(unsigned int width, unsigned int heig
     if (hBitmap == NULL)
         throw TRuntimeError();
     Attach(hBitmap);
-    return (unsigned short*)pBits;
+    return static_cast<unsigned short*>(pBits);
 }
 
 VA(0x0040d37d, 0x12)
