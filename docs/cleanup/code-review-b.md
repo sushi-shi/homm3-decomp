@@ -436,5 +436,23 @@ after their fields; stale `field_NN` and army.h notes fixed. Bug marked:
 and the defence floor. Not applied: the `? 8 : 6` direction counts (8 has
 no name, as in path.cpp), `m_wallLevel[5/13/14]`.
 
-Remaining for this lane: ai_player, customcampaign, campaignbrief (exact
-functions only).
+campaignbrief (read whole; constructor, `select`, `updateAllyEnemyFlags`
+and `campaignBriefHandler` non-exact): the call-table domains in the two
+difficulty callbacks and `addBonusIcons`; a leak note on `getCampaignName`
+(the loaded header is never deleted); the constructor comment's stale
+"Current residual (85.29%)" sentence removed. ai_player `endTurn`: one
+`NORMAL_DIALOG_DEFAULT` from the same helper pass.
+Not applied in campaignbrief: the bonus widget ids 226..241 have DC
+names (`CHOICE_n_ID`, `CHOICE_n_HIGHLIGHT_ID`, `BONUS_TEXT_ID`,
+`ROLLOVER_ID`, ...) whose roles do not fit Complete's layout (226..228
+bitmaps, 229..231 sprites, 232..234 borders, 235..239 difficulty
+buttons); `addBonusIcons`' `static_cast<void>(sizeof(...))` statements
+look like compiler steering (left; flagged for the coordinator); a
+duplicated `VA(...)VA(...)` text inside the second `@carcass` block
+(line ~1312; the label tooling parses those blocks); the handler's
+`normalDialog(..., 4, ...)` types and `235..239`/`243` bounds
+(non-exact); `static_cast<font::TColor>(8)/(2)` in the constructor
+(non-exact; `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT`).
+
+Remaining for this lane: ai_player (beyond the helper pass) and
+customcampaign, exact functions only.
