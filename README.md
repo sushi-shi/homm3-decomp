@@ -57,7 +57,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           6,055 |   99.77% | last measured score                            |
+| CUR   |           6,052 |   99.77% | last measured score                            |
 | MAX   |           6,098 |   99.81% | best result for each function's current source |
 | HIST  |           6,098 |   99.87% | all-time peak across source revisions          |
 
@@ -90,7 +90,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           1,593 |   99.29% | last measured score                            |
+| CUR   |           1,593 |   99.28% | last measured score                            |
 | MAX   |           1,599 |   99.64% | best result for each function's current source |
 | HIST  |           1,599 |   99.65% | all-time peak across source revisions          |
 
