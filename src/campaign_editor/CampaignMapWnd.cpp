@@ -50,6 +50,7 @@ VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 // Range-erase and implicit resource-conversion probes do not improve this
 // body. The VC6 allocator model classifies the remaining receiver/value
 // permutation as translation-unit handle state, not a local declaration knob.
+// Spelling the colour loop's bound kNumPlayers lowers it (90.41 -> 89.00).
 VA(0x004198c0, 0x5e0)
 void TCampaignMapWnd::initialUpdate()
 {

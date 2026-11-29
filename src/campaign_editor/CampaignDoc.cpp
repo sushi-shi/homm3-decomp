@@ -27,6 +27,8 @@ public:
 
 private:
     int m_size;
+    // Retail bug: the map data is allocated with new[] (loadCampaign,
+    // TCampaignDoc::loadScenarioMap), and auto_ptr frees it with delete.
     auto_ptr<char> m_pData;
 };
 

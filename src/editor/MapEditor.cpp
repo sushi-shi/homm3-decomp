@@ -69,16 +69,18 @@ TProductVersion::TProductVersion()
         DWORD handle;
         DWORD size = GetFileVersionInfoSize(fileName, &handle);
         if (size > 0) {
+            // Retail bug: auto_ptr frees this array with delete, not delete[]
+            // (the campaign editor's copy uses TAutoArrayPtr).
             std::auto_ptr<char> pVersionInfo(new char[size]);
             if (pVersionInfo.get() != NULL && GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
-                char* pValue;
+                void* pValue;
                 UINT length;
                 if (VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion",
-                                  reinterpret_cast<void**>(&pValue), &length) ||
+                                  &pValue, &length) ||
                     VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904e4\\ProductVersion",
-                                  reinterpret_cast<void**>(&pValue), &length)) {
+                                  &pValue, &length)) {
                     char* pBuffer = GetBuffer(length);
-                    strcpy(pBuffer, pValue);
+                    strcpy(pBuffer, static_cast<const char*>(pValue));
                     ReleaseBuffer();
                 }
             }
