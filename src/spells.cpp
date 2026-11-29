@@ -133,7 +133,8 @@ int combatManager::viewSpells() const
         return -1;
 
     if (m_onAntiMagicGarrison) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL), 1, -1, -1, -1, 0, -1, 0, -1,
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
         return -1;
     }
@@ -146,7 +147,7 @@ int combatManager::viewSpells() const
                     g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), m_heroes[i]->m_name,
                     akArtifactTraits[ARTIFACT_ORB_OF_INHIBITION].m_name)
                     .c_str(),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return -1;
         }
     }
@@ -169,7 +170,8 @@ int combatManager::viewSpells() const
 
     int level = akSpellTraits[g_windowManager->m_dialogReturn].m_level;
     if (level > 1 && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL), 1, -1, -1, -1, 0, -1, 0, -1,
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
         return -1;
     }
@@ -183,7 +185,7 @@ int combatManager::viewSpells() const
                     akArtifactTraits[g_artifactRecantersCloak].m_name,
                     m_heroes[m_currentSide]->m_name);
                 normalDialog(message.c_str(),
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return -1;
             }
         }
@@ -263,7 +265,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case SPELL_LAND_MINE:
         if (m_onNativeTerrain[1 - m_currentSide]) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
             m_nextAction = 1;
@@ -273,7 +276,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case SPELL_EARTHQUAKE:
         if (m_fortificationLevel <= 0) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_EARTHQUAKE_NO_WALLS), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_EARTHQUAKE_NO_WALLS),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
             m_nextAction = 1;
@@ -324,7 +328,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case SPELL_FORGETFULNESS:
     case SPELL_BLIND: {
         if (!hasValidSpellTarget(spellToCast, mastery, m_currentSide, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             break;
         }
@@ -397,7 +402,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case SPELL_TELEPORT:
         g_teleportSourcePicked = 0;
         if (!hasValidSpellTarget(spellToCast, mastery, m_currentSide, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -412,12 +418,14 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case SPELL_SACRIFICE:
         if (!hasValidSpellTarget(spellToCast, mastery, m_currentSide, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
         }
         if (!hasValidSpellTarget(spellToCast, mastery, m_currentSide, false, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -431,7 +439,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case SPELL_REMOVE_OBSTACLE:
         if (!hasValidSpellTarget(spellToCast, mastery, m_currentSide, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_WILL_NOT_AFFECT_ANYTHING), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_WILL_NOT_AFFECT_ANYTHING),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -444,11 +453,13 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         if (m_numArmies[m_currentSide] >= 20) {
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT),
                     m_numArmies[m_currentSide]);
-            normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text,
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
         if (!hasValidSpellTarget(spellToCast, mastery, m_currentSide, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET), 1, -1, -1, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -475,7 +486,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
             const char* creatureNameText = getArmyName(m_summonedElemental[side], 2);
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->m_name,
                     creatureNameText, gender);
-            normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text,
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
     }
@@ -4064,7 +4076,8 @@ void combatManager::mirrorImage(int targetIndex, int level)
             }
         }
     }
-    normalDialog((*g_generalText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog((*g_generalText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED],
+                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return;
 }
 
@@ -4447,19 +4460,19 @@ long combatManager::modifySpellDamageForSpells(long damage, SpellID spell,
     if (!target)
         return damage;
     if ((akSpellTraits[spell].m_schoolBits & eSchoolEarth)
-        && target->getSpellTime(33))
+        && target->getSpellTime(SPELL_PROTECTION_FROM_EARTH))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->m_protectionFromEarthFactor);
     if ((akSpellTraits[spell].m_schoolBits & eSchoolAir)
-        && target->getSpellTime(30))
+        && target->getSpellTime(SPELL_PROTECTION_FROM_AIR))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->m_protectionFromAirFactor);
     if ((akSpellTraits[spell].m_schoolBits & eSchoolFire)
-        && target->getSpellTime(31))
+        && target->getSpellTime(SPELL_PROTECTION_FROM_FIRE))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->m_protectionFromFireFactor);
     if ((akSpellTraits[spell].m_schoolBits & eSchoolWater)
-        && target->getSpellTime(32))
+        && target->getSpellTime(SPELL_PROTECTION_FROM_WATER))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->m_protectionFromWaterFactor);
     return damage;
@@ -4665,7 +4678,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
             + akSpellTraits[SPELL_HYPNOTIZE].m_mastery_bonus[mastery];
         value += castingHero->getHeroSpellBonus(SPELL_HYPNOTIZE,
                                                  target->m_monInfo.level, value);
-        if (target->getSpellTime(36)
+        if (target->getSpellTime(SPELL_MAGIC_MIRROR)
             || target->m_monInfo.hitPoints * target->m_numTroops > value)
             return 0.0f;
         break;
