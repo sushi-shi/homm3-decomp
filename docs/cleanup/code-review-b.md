@@ -420,7 +420,12 @@ comment). No `#pragma` in these three files.
 Validation: see the hand-back of this batch (all-units game fast build,
 max-drops, board). No file of this batch is compiled by an editor image.
 
+Follow-ups after the rebase onto `5f06422a6`: `hero::HERO_FLAG_IN_BOAT`
+replaces the literal boat bit in cursor, findpath, event_record and
+viewwrld (all sites are in exact functions; event_record's
+`(m_flags >> 18) & 1` stays a shift), and cursor.cpp's nine misaligned
+continuation runs are realigned. No MAX change in those four units.
+
 Remaining for this lane: ai, ai_player, customcampaign, campaignbrief
-(exact functions only), then the `HERO_FLAG_IN_BOAT` follow-ups in
-cursor, findpath, event_record and viewwrld and the misaligned call in
-cursor.cpp once those names are on main.
+(exact functions only). ai.cpp has been read; its leads are in the
+lane's notes (`build/cleanup/review-b.md`, "Step 2 pre-read").
