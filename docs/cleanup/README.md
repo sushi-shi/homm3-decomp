@@ -29,6 +29,7 @@ literal result is a completed H2 review, not an assertion about H3.
 | Boolean contracts | Native return/parameter evidence; preserve field width and ABI | [Boolean types](boolean-types.md) |
 | Naming and ownership | Proven names, understood local roles and canonical declarations | [Naming and ownership](naming-ownership.md) |
 | Editors | Editor enum reuse, structured flow and source hygiene | [Editors](editors.md) |
+| Game code review | Round 2 whole-file review of game sources: domain reuse, names, comments, header ownership | [Game code review](code-review.md) |
 
 Each record distinguishes adopted changes, retained source, rejected probes
 and pending work. It identifies owning functions/files, evidence, validation

@@ -111,3 +111,37 @@ verified editor or Mac scores.
 The full cleanliness gate caught the new guard-count enum in the source file.
 It now lives beside the other creature-bank domains in `creature_bank.h`;
 its inferred meaning and distinct guard/level domains are unchanged.
+
+## Round 2: game lane
+
+Round 2 (2026-11-29) applied existing domains in the game files reviewed in
+[the game code review](code-review.md). No enumerator, constant or enum
+was added or changed; every replacement reuses a name whose domain the
+callee's parameter or the written field fixes.
+
+| Domain | Decision | Evidence and disposition |
+| --- | --- | --- |
+| `ArtifactClass*` in `getRandomArtifactId` | Reuse (round-1 lead, done for exact callers) | Single classes 2/4/8/16 and the combined masks 6/14 in `game.cpp` 0x4bfe70, 0x4c0630, 0x4c9dd0, 0x4ccef0 and `hero.cpp` 0x4e3070 now use the class names and their ORs. `g_allRandomArtifactClasses` is the OR of the four ordinary classes and stays a separate named mask. `game::randomizeEvents` (0x4c0cc0) is non-exact and keeps its raw masks for the matching lane. |
+| `g_rmgQuestArtifactClass` | Reuse (round-1 lead, done) | Its initializer is `ArtifactClassTreasure`; the two uses in the non-exact `placeSeerHutForArtifact` still read the file constant. Checked in game and h3maped (h3ccmped does not compile `rmg`). |
+| `EWindowFlags` | Reuse | `heroWindow::m_type` bits; the window constructors' `winType` and `university_window`'s `m_type` store. `0x12` = `SAVE_BACKGROUND \| SHADOWED`, `1` = `FIXED_LAYER`, `0` stays 0. |
+| `font::EJustify` | Reuse | `textWidget`'s `justify` and `DrawBoundedString`'s `justification`; 5 = `CENTER \| VERT_CENTER`. |
+| `iconWidget::EIconStyle` | Reuse | `iconWidget`'s `style` formal; `draw` switches on it. |
+| `EMBType` | Reuse (named members only) | `normalDialog`'s `mbType`. The `NORMAL_DIALOG_ORDINAL_n` placeholders are not substituted for numbers. |
+| `EDialogReturnType` | Reuse | `DIALOG_RETURN_OK/CANCEL` for button ids 0x7802/0x7801 (the handlers already test those names) and `DIALOG_RETURN_TIMEOUT` for the 9999 dialog return. |
+| `EWindowDrawIds` | Reuse | `0xffff0001, 0xffff` (and `-0xffff, 0xffff`) draw ranges. Not used for `TSubWindow`'s inverted `m_lowId(0xffff)`/`m_highId(0xffff0001)` empty-range initializer. |
+| `EWindowMetrics` | Reuse | The 800x600 desktop extent and the 1600-byte pitch (`WINDOW_SCREEN_WIDTH * 2`) in `bitmapBorder::zBufferDraw`. Not applied to unrelated 800/600 values. |
+| `creature_seqid` | Reuse | `army::playAnimation(sequence, ...)` and `m_currFrameType` in `fly.cpp`. |
+| `ECombatDirection`, `EFacing` | Reuse | `path.cpp`'s literal direction and facing values; `(direction + 3) % COMBAT_DIRECTION_COUNT`. The `8`-direction count for two-hex creatures has no name and stays. |
+| `ESpellId` for `getSpellTime` | Reuse | `getSpellTime` indexes `m_spellInfluence` by spell id; `72` = `SPELL_BIND` in `path.cpp`. 23 other literal call sites (ai, findpath) are not reviewed. |
+| `baseManager::STATUS_*` | Reuse | `exec.cpp` and `inputmgr.cpp` status stores and tests. |
+| `ENetMessageRecipient` | Reuse | `transmitRemoteData(..., 0x7f, ...)` = `NET_MESSAGE_RECIPIENT_ALL` in `systemoptionswindow`; 17 other sites not reviewed. |
+| `MUSIC_TYPE_MIDI_ID` as the hero-speed base | Retire use | Unrelated button that happens to be one below `HERO_SPEED_WALK_ID`; the base is spelled `HERO_SPEED_WALK_ID - 1`. |
+| Vendor masks | Reuse | `BINKNOSKIP` (bink.h) for the Bink open flag; `FEELIT_FSTIFF_INNERANYWALL/OUTERANYWALL` and `FEELIT_FCLIP_NONE` (FeelitAPI.h, included by the active IFC.h; the `IMM_*` aliases are not visible there). |
+| RoE creature count 118 | Retain (lead) | DC `eCreatureCatapult` = 118 is the RoE `kNumCreatureTypes`. A game-level name belongs in `armygrp.h` beside `kNumCreatureTypes`; `RMG_ROE_CREATURE_TYPE_COUNT` (rmg.h) and the editor's `kNumRoECreatures` would then be duplicate domains to merge at that owner. Not done: `armygrp.h` is widely included and enum growth there is a known symbol-handle risk. |
+| Adventure-object ids in `g_quickViewText[...]` | Reuse | `g_quickViewText` is indexed by object type; `33` = `GARRISON` in `quicktownwindow`. Other literal indices (215, 213, 83) are in unreviewed files. |
+
+Remaining leads: the same table-driven domains still have 1,319 literal
+sites in exact functions of unreviewed files (see the code review), and
+`getSpellTime`/`transmitRemoteData` call sites outside the reviewed files.
+Validation for every row: `homm3 build --fast` on the owning units in each
+image that compiles them, no MAX change.
