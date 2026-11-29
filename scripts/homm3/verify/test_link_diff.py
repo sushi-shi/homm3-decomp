@@ -181,6 +181,27 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(unpaired, 1)
         self.assertEqual(findings, ["retail near b: 1 initializer(s) no candidate runs"])
 
+    def test_pair_initializers_of_an_object_without_placed_code(self):
+        guard = b"\x8a\x0d\xb0\xc3"
+        # m.obj links between a.obj and b.obj and has no code of its own.
+        a_code = _section("a.obj", 1, b"\xc3", candidate=0x501000, name="?f@@YAXXZ",
+                          retail=0x2000)
+        m_guard = _section("m.obj", 1, guard, candidate=0x501800, name="_$E1")
+        b_code = _section("b.obj", 1, b"\xc3", candidate=0x502000, name="?g@@YAXXZ",
+                          retail=0x3000)
+        contribs = {(c.tag, c.section.index): c for c in (a_code, m_guard, b_code)}
+        candidate = _Memory({0x100000: struct.pack("<2I", 0, 0x501800)})
+        retail = _Memory({0x200: struct.pack("<3I", 0, 0x401000, 0x402800),
+                          0x1000: guard, 0x2800: guard})
+        symbols = [link_diff.MapSymbol(0x500000, "___xc_a", "LIBCMT:crt0init.obj", False),
+                   link_diff.MapSymbol(0x500008, "___xc_z", "LIBCMT:crt0init.obj", False)]
+        identities = type("Ids", (), {"by_name": {"___xc_a": {0x200}, "___xc_z": {0x20c}}})()
+        with mock.patch.object(link_diff, "retail_code",
+                               return_value=[(0x1000, 4), (0x2800, 4)]):
+            link_diff.pair_initializers(contribs, symbols, identities, retail, candidate)
+        # The guard before a.obj is not m.obj's: it lies outside the gap.
+        self.assertEqual(m_guard.retail, 0x2800)
+
     def test_rich_difference(self):
         def rich(entries):
             key = 0x1234

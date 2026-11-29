@@ -784,19 +784,29 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
         return (c.retail is None and _INITIALIZER.fullmatch(c.name) is not None
                 and c.candidate - candidate.base in run)
 
+    # An object none of whose code is placed (only initializers, or code the
+    # link dropped) lies between its neighbours in the candidate's link order.
+    linked = sorted(objects, key=lambda tag: min(c.candidate for c in objects[tag]))
+    homeless = [tag for tag in linked if tag not in main]
     taken: set[int] = set()
     unpaired: dict[str, tuple[int, int]] = {}
-    for tag in order:
+    for tag in order + homeless:
         sections = objects[tag]
         mine = [c for c in sections if pending(c)]
         if not mine:
             continue
-        low, high = main[tag]
-        anchored = [c.retail if c.retail is not None and low <= c.retail <= high else None
-                    for c in sections]
-        i = order.index(tag)
-        before = main[order[i - 1]][1] if i else 0
-        after = main[order[i + 1]][0] if i + 1 < len(order) else 1 << 32
+        if tag in main:
+            low, high = main[tag]
+            anchored = [c.retail if c.retail is not None and low <= c.retail <= high
+                        else None for c in sections]
+            i = order.index(tag)
+            before = main[order[i - 1]][1] if i else 0
+            after = main[order[i + 1]][0] if i + 1 < len(order) else 1 << 32
+        else:
+            anchored = [None] * len(sections)
+            at = linked.index(tag)
+            before = next((main[t][1] for t in reversed(linked[:at]) if t in main), 0)
+            after = next((main[t][0] for t in linked[at + 1:] if t in main), 1 << 32)
         windows = []
         for c in mine:
             at = sections.index(c)
