@@ -1071,43 +1071,43 @@ int TQuestBringCreaturesDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nI
 VA(0x0041040a, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes1Edit()
 {
-    _onQuantityChange(0);
+    _onQuantityChange(eResourceWood);
 }
 
 VA(0x00410412, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes2Edit()
 {
-    _onQuantityChange(1);
+    _onQuantityChange(eResourceMercury);
 }
 
 VA(0x0041041a, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes3Edit()
 {
-    _onQuantityChange(2);
+    _onQuantityChange(eResourceOre);
 }
 
 VA(0x00410422, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes4Edit()
 {
-    _onQuantityChange(3);
+    _onQuantityChange(eResourceSulfur);
 }
 
 VA(0x0041042a, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes5Edit()
 {
-    _onQuantityChange(4);
+    _onQuantityChange(eResourceCrystal);
 }
 
 VA(0x00410432, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes6Edit()
 {
-    _onQuantityChange(5);
+    _onQuantityChange(eResourceGems);
 }
 
 VA(0x0041043a, 0x8)
 void TQuestBringResourcesDlg::OnChangeRes7Edit()
 {
-    _onQuantityChange(6);
+    _onQuantityChange(eResourceGold);
 }
 
 VA(0x00410442, 0x6)
@@ -1353,16 +1353,16 @@ TEditQuestDlg::_TPages::_TPages(TQuestTypeDlg::TClient* pClient, const TGameMap*
       m_beASpecificHeroDlg(pClient, pMap),
       m_belongToASpecificPlayerDlg(pClient, pMap->getVersion())
 {
-    m_apDlg[0] = &m_noneDlg;
-    m_apDlg[1] = &m_experienceLevelDlg;
-    m_apDlg[2] = &m_primarySkillLevelDlg;
-    m_apDlg[3] = &m_defeatHeroDlg;
-    m_apDlg[4] = &m_defeatMonsterDlg;
-    m_apDlg[5] = &m_bringArtifactsDlg;
-    m_apDlg[6] = &m_bringCreaturesDlg;
-    m_apDlg[7] = &m_bringResourcesDlg;
-    m_apDlg[8] = &m_beASpecificHeroDlg;
-    m_apDlg[9] = &m_belongToASpecificPlayerDlg;
+    m_apDlg[eQuestNone] = &m_noneDlg;
+    m_apDlg[eQuestAchieveExperienceLevel] = &m_experienceLevelDlg;
+    m_apDlg[eQuestAchievePrimarySkillLevel] = &m_primarySkillLevelDlg;
+    m_apDlg[eQuestDefeatHero] = &m_defeatHeroDlg;
+    m_apDlg[eQuestDefeatMonster] = &m_defeatMonsterDlg;
+    m_apDlg[eQuestBringArtifacts] = &m_bringArtifactsDlg;
+    m_apDlg[eQuestBringCreatures] = &m_bringCreaturesDlg;
+    m_apDlg[eQuestBringResources] = &m_bringResourcesDlg;
+    m_apDlg[eQuestBeASpecificHero] = &m_beASpecificHeroDlg;
+    m_apDlg[eQuestBelongToASpecificPlayer] = &m_belongToASpecificPlayerDlg;
 }
 
 VA_COMPGEN(0x00410fb3, 0x1c, SCALAR_DELETING_DTOR, TQuestAchieveExperienceLevelDlg)
@@ -1434,63 +1434,63 @@ VA(0x00411a92, 0x20)
 void TEditQuestDlg::visit(const TQuestAchieveExperienceLevel& quest)
 {
     _m_pPages->m_experienceLevelDlg.setQuest(quest);
-    _showPage(1);
+    _showPage(eQuestAchieveExperienceLevel);
 }
 
 VA(0x00411ab2, 0x23)
 void TEditQuestDlg::visit(const TQuestAchievePrimarySkillLevel& quest)
 {
     _m_pPages->m_primarySkillLevelDlg.setQuest(quest);
-    _showPage(2);
+    _showPage(eQuestAchievePrimarySkillLevel);
 }
 
 VA(0x00411ad5, 0x23)
 void TEditQuestDlg::visit(const TQuestDefeatHero& quest)
 {
     _m_pPages->m_defeatHeroDlg.setQuest(quest);
-    _showPage(3);
+    _showPage(eQuestDefeatHero);
 }
 
 VA(0x00411af8, 0x23)
 void TEditQuestDlg::visit(const TQuestDefeatMonster& quest)
 {
     _m_pPages->m_defeatMonsterDlg.setQuest(quest);
-    _showPage(4);
+    _showPage(eQuestDefeatMonster);
 }
 
 VA(0x00411b1b, 0x23)
 void TEditQuestDlg::visit(const TQuestBringArtifacts& quest)
 {
     _m_pPages->m_bringArtifactsDlg.setQuest(quest);
-    _showPage(5);
+    _showPage(eQuestBringArtifacts);
 }
 
 VA(0x00411b3e, 0x23)
 void TEditQuestDlg::visit(const TQuestBringCreatures& quest)
 {
     _m_pPages->m_bringCreaturesDlg.setQuest(quest);
-    _showPage(6);
+    _showPage(eQuestBringCreatures);
 }
 
 VA(0x00411b61, 0x23)
 void TEditQuestDlg::visit(const TQuestBringResources& quest)
 {
     _m_pPages->m_bringResourcesDlg.setQuest(quest);
-    _showPage(7);
+    _showPage(eQuestBringResources);
 }
 
 VA(0x00411b84, 0x23)
 void TEditQuestDlg::visit(const TQuestBeASpecificHero& quest)
 {
     _m_pPages->m_beASpecificHeroDlg.setQuest(quest);
-    _showPage(8);
+    _showPage(eQuestBeASpecificHero);
 }
 
 VA(0x00411ba7, 0x23)
 void TEditQuestDlg::visit(const TQuestBelongToASpecificPlayer& quest)
 {
     _m_pPages->m_belongToASpecificPlayerDlg.setQuest(quest);
-    _showPage(9);
+    _showPage(eQuestBelongToASpecificPlayer);
 }
 
 DATA(0x00532500)
@@ -1571,7 +1571,7 @@ BOOL TEditQuestDlg::OnInitDialog()
     GetDlgItem(IDC_BRING_RESOURCES_RADIO)->SetWindowText(SEditQuestDlgText::kResourcesRadioStr);
     GetDlgItem(IDC_BE_A_SPECIFIC_HERO_RADIO)->SetWindowText(SEditQuestDlgText::kBeHeroRadioStr);
     GetDlgItem(IDC_BELONG_TO_A_SPECIFIC_PLAYER_RADIO)->SetWindowText(SEditQuestDlgText::kBelongToPlayerRadioStr);
-    _m_questType = 0;
+    _m_questType = eQuestNone;
     CDialog::OnInitDialog();
     CWnd* pFrame = GetDlgItem(IDC_FRAME);
     CRect rect;
@@ -1587,7 +1587,7 @@ BOOL TEditQuestDlg::OnInitDialog()
     pFrame->DestroyWindow();
     for (questType = 0; questType < s_kNumQuestTypes; questType++)
         _m_aQuestTypeRadio[questType].EnableWindow(_m_pPages->m_apDlg[questType]->isAvailable());
-    _m_pPages->m_apDlg[0]->ShowWindow(SW_SHOW);
+    _m_pPages->m_apDlg[eQuestNone]->ShowWindow(SW_SHOW);
     if (_m_pQuest.get() != NULL)
         _m_pQuest->accept(*this);
     _m_bDestroyed = false;

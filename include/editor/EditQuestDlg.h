@@ -51,7 +51,7 @@ private:
 // RTTI: the interface bases are private (attributes 9).
 class TEditQuestDlg : public CDialog, private TQuest::TVisitor, private TQuestTypeDlg::TClient {
 public:
-    enum { s_kNumQuestTypes = 10 };
+    enum { s_kNumQuestTypes = kNumQuestTypes };
 
     TEditQuestDlg(CWnd* pParent, const TQuest* pQuest, const TGameMap* pMap);
     virtual ~TEditQuestDlg();

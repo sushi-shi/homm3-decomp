@@ -15,20 +15,6 @@
 
 namespace {
 
-enum TQuestType {
-    eQuestNone = 0,
-    eQuestAchieveExperienceLevel = 1,
-    eQuestAchievePrimarySkillLevel = 2,
-    eQuestDefeatHero = 3,
-    eQuestDefeatMonster = 4,
-    eQuestBringArtifacts = 5,
-    eQuestBringCreatures = 6,
-    eQuestBringResources = 7,
-    eQuestBeASpecificHero = 8,
-    eQuestBelongToASpecificPlayer = 9,
-    kNumQuestTypes = 10
-};
-
 class TQuestWriter : private TQuest::TVisitor {
 public:
     TQuestWriter(TRawOStream* pOStream, int version) : _m_pOStream(pOStream), _m_version(version) {}
