@@ -217,3 +217,93 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
   palette, resourcemanager, herodefs, artifact, objecttype, rmg*,
   victor*), full reads of the large units above, and headers beyond the
   inventory.
+
+## Batch 3 (same round)
+
+### Header-noise decisions reversed (226aaba2a)
+
+Batch 2 reverted four header additions because each moved exact
+functions in other TUs to 99.9x CUR. Under the round's header-noise rule
+(an unchanged-source CUR dip is noise when no MAX drops) they are
+adopted after all, together with one home per duplicated declaration:
+
+| Header | Change |
+| --- | --- |
+| `hero.h` | `hero::EHeroFlags::HERO_FLAG_IN_BOAT = 0x40000` (the documented boat bit of `m_flags`); `isFlying`/`canWalkOnWater` and the exact sites in advspells, cmbtmgr, events and hero use it. cursor, findpath, event_record and viewwrld (second lane) and advmgr/ai_player (non-exact or not yet reviewed sites) still spell 0x40000. |
+| `artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (NH3API); hero.cpp's and rmg.cpp's file constants take it as initializer. |
+| `creaturetype.h`, `campaignmovie.h` | owner declarations of `InitializeCreatureTypeTraitsTable` and `initializeCampaignMovieTraitsTable`; kb.cpp's copy of the first goes. |
+| `campaignmovie.h`, `campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` for the campaign editor. |
+| `remote.h`/`netmsg.h`, `kb.h`/`advmgr.h`, `remote.h`/`adventuremapwindow.h`, `armygrp.h`/`spelldefs.h`, `smackmgr.h`/`advmgr.h` | one declaration each for `destroyMsg`, `getMapExtra`, `sendChat`, `spellTargetsASingleArmy`, `videoPause`/`videoResume` (the first header named keeps it). |
+| `game.h` | keeps the Immersion hooks (forcefeedback.h would drag the IFC SDK into five callers), with a corrected comment; `random` keeps both declarations (mapcell.h's `__fastcall` copy is what non-/Gr consumers need). |
+
+Still out: `kNumRoECreatureTypes` in `armygrp.h` and the `artifact.h`
+declaration of `InitializeArtifactTraitsTable` (both moved
+`executive::callManager` while its own source was changing; not retried).
+
+Unchanged-source CUR dips these headers cause, remeasured on the rebased
+tip (game, all-units fast build, MAX kept): `basic_string::_Copy`
+(adventuremapwindow) 99.9495, `advManager::receiveHeroTownData` 99.9825,
+`game::transmitSaveGame` 99.9778, `heroWindowManager::doDialog` 99.9737,
+`doDialogDraw` 99.9745, `doQuickView` 99.9621,
+`executive::callManager` 99.9635. The callManager row is a dip, not a
+drop: exec.cpp is identical to main and the max-drops check prints 0.
+
+`transmitSaveGame`: 226aaba2a restored its retry dialog to the text main
+had when it was written; main has since landed `NORMAL_DIALOG_YESNO`
+there, so after the rebase the restored text reset its MAX (100 -> 99.98,
+CHANGED-CUR). 3da36e2ba takes main's text again; the function is
+identical to main and keeps MAX 100.
+
+### Formatting of the call-site pass (88dd50dd0)
+
+080552fb0 re-wrapped calls in 18 files, and continuation lines came out
+mixed (first argument on the opening line, the rest at +4, the last line
+paren-aligned) or over 80 columns. Every statement that commit touched
+was re-packed to the surrounding style: the pre-commit layout where it
+still fits, otherwise paren-aligned or broken after the paren, keeping
+normalDialog's type/extra pairs together when possible. Tokens are
+unchanged in all nine changed files (checked per statement and per
+file). tradpost, sacrifice_window, town, cmbtmgr and ai_tactical needed
+nothing; cursor's one call is the second lane's.
+
+### Full reads
+
+events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
+4381876f7, 374d41a48; details in the messages). New header names:
+`ADV_EVENT_TEXT_PRISON_RESCUE/HERO_LIMIT/EMPTY` in events.h.
+
+### Original bugs marked (batch 3)
+
+| Site | Bug |
+| --- | --- |
+| `remote.cpp` `CChatManager::setMaxLines` | never stores its argument; the arrays are sized from the current `m_maxLines` |
+| `remote.cpp` `lobbyLaunchConnect` | `m_networkDefaultName[21] = 0` writes one past the `char[21]` field |
+| `remote.cpp` `CNetMsgHandler::checkHandleNet` | the abort-popup arm stores through `msgReceived` without the null test the other stores have |
+
+### Findings not applied (batch 3)
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `events.cpp` (many visitors) | `hero::m_flags` visit bits: 1 well, 2 stables, 4 buoy, 8 clover field, 0x10/0x2000000 idol luck/morale, 0x20 cursed fountain, 0x40 watering hole, 0x80 oasis, 0x100/0x4000000 temple, 0x1000 robbed pyramid, 0x2000 faerie ring, 0x4000 fountain of youth, 0x8000 mermaid, 0x10000 rally flag, 0x100000 sirens, 0x200000 warrior's tomb, 0x8000000..0x20000000 fountain +1..+3, 0x1000000 the movement-rewrite gate | candidates for `hero::EHeroFlags`; a header batch of its own (hero.h noise must be measured in all images) |
+| `events.cpp` `dispatchEvent` | undead-lair masks 0x200/0x400/0x800 belong to the same flag domain; random sign count 25 | CUR 99.997: comments only |
+| `events.cpp` `giveBlackBoxReward` | mana cap 999 | no game-side name (the editor has `TBlackBox::TContents::s_kMaxManaBonus`) |
+| `events.cpp` `doEventShrine` | `result.c_str();` statement with no effect | retail shape, kept |
+| `events.cpp` `creatureBankEvent` | `j <= 6` loops over resources | `< NUM_RESOURCES` changes the compare; `<= GOLD` is possible but not clearer |
+| `events.cpp` | a third `doMonsterJoinDialog(hero*, TCreatureType, int)` declaration before creatureBankEvent repeats the one at the monsters family | declaration removal not measured this batch |
+| `cmbtmgr.cpp` `combineGroups` (DC only, no retail RVA) | the inner loop has no break: one source stack is added to every empty destination slot (later adds pass the dismissed CREATURE_NONE) | DC behaviour; reported |
+| `cmbtmgr.cpp` `keepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
+| `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
+| `remote.cpp` `CChatManager` | 20 hard-coded beside the configurable `m_maxLines` (addChat, resumeTimeOuts, clearChat, lineCounts) | retail |
+| `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::drawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
+| `command.cpp` `automateFirstAidTent` | the wight/wraith arm and the else arm are identical | retail shape |
+| `command.cpp` `getControl`, `addArmy`, `setCombatDirections`, `checkSetMouseDirection` | `int zero` spelling with raw widget ids and status masks; bare loop blocks; FLAGGED volatile | lever code, untouched |
+| `command.cpp` | `m_winner = -1` is `COMBAT_WINNER_NONE` | the enum lives in events.h, not visible here |
+
+### Coverage after batch 3
+
+- Read in full: events (the `@carcass` block excepted), cmbtmgr, remote,
+  command.
+- Not reached from the read list: swapmgr, sacrifice_window,
+  multiplayerwindow, tradpost, singleselectionwindow, town, ai_tactical,
+  mapcell, hero, townmgr; advmgr, ai, ai_player, customcampaign, game,
+  kb, campaignbrief; the shared sources and the header pass.

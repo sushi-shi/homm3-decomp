@@ -165,3 +165,18 @@ image that compiles them, no MAX change.
 | AB movie count 57 | Retain (attempted, reverted) | `CAMPAIGN_MOVIE_COUNT_AB` beside `CAMPAIGN_MOVIE_COUNT` in `campaignmovie.h` shifts exact game functions through `game.h`'s include chain; its only consumer is the campaign editor's prologue page, which keeps the literal. |
 | Default campaign music 0x22 | Retain (attempted, reverted) | `CAMPAIGN_MUSIC_DEFAULT_CUE` in `campaignmusic.h` (an index into the 49-row cue table) shifts the same exact game functions; its only consumer is the campaign editor's `TScenario` constructor. |
 | `TCampaignVersion` vs `EGameVersion` | Retain separately | Equal values 0/1/2, but different producers: `TCampaignVersion` is the campaign file's version field with Loki-proven `eCampaignVersion*` spellings (editor), `EGameVersion` the game's map/edition version (`gameversion.h`). No consumer converts one into the other in the reviewed code; merging would also rename a native spelling. |
+
+### Round 2, batch 3
+
+| Domain | Decision | Evidence and disposition |
+| --- | --- | --- |
+| Hero boat flag | Canonical (adopted, 226aaba2a) | `hero::HERO_FLAG_IN_BOAT = 0x40000`; the batch-2 reversal is undone under the header-noise rule (CUR dips listed in the code review, max-drops 0). Remaining raw sites are in the second lane's files and in unreviewed or non-exact functions. |
+| Vial of Dragon Blood | Canonical (adopted, 226aaba2a) | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` in `artifact_type.h`; hero.cpp's and rmg.cpp's file constants alias it. |
+| AB movie count 57, default campaign cue 0x22 | Canonical (adopted, 226aaba2a) | `CAMPAIGN_MOVIE_COUNT_AB`, `CAMPAIGN_MUSIC_DEFAULT_CUE` at their table owners for the campaign editor. |
+| Prison text rows 102..104 | Canonical (new) | `ADV_EVENT_TEXT_PRISON_RESCUE/HERO_LIMIT/EMPTY` in events.h, the alphabetical slot between the power school and the pyramid; doEventPrison's three local constants retire. |
+| `EGameResource` picture types | Reuse | creatureBankEvent's `0x15`/`8`/`0x24` reward records are `RES_MONSTER`/`RES_ARTIFACT`/`RES_SMALL_GOLD`; doEventScholar's `primary + 0x1f` is `primary + RES_PRIMARY_SKILL_ATTACK`. |
+| `TPrimarySkill` | Reuse | literal skills passed to `adjustPrimarySkill`/`getPrimarySkill`/`setPrimarySkill` in events, cmbtmgr and command. |
+| Combat pending actions | Reuse | command.cpp's own `g_combatAction*` constants (processNextAction's case labels) and `AI_ORDER_*` for every `m_nextAction` literal in command.cpp; cmbtmgr's viewArmy uses `AI_ORDER_CAST_SPELL`/`AI_ORDER_CREATURE_SPELL` (the file constants are command-local). The duplicate pairs (`g_combatActionCastHeroSpell` = `AI_ORDER_CAST_SPELL` = 1, `g_combatActionCastCreatureSpell` = `AI_ORDER_CREATURE_SPELL` = 10) remain a lead to merge at the header owner. |
+| `COMBAT_GRID_ROW_STRIDE` in inLineOfSight | Retire use | the 17 there is the samples-per-step count, the same divisor as `stepX /= 17.0f`; coincident with the grid stride. |
+| `creature_seqid` | Reuse | `cs_wait` for archers' idle sequence; `cs_range_ur/r/dr` for getMissileStartingPosition's `*armyDir`. |
+| `eArcher*`, `eSpellEffectNone`, `WINDOW_SCREEN_*`, `MESSAGE_WIDGET`, `MESSAGE_EXECUTIVE`, `NUM_PLAYERS`, `HERO_BACKPACK_CAPACITY`, `GOLD`, `CREATURE_*` | Reuse | each at sites where the indexed array, field or callee fixes the domain (see the commit messages). |
