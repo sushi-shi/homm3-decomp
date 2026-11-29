@@ -881,7 +881,7 @@ void type_AI_player::calculateReserve()
         creatures.clear();
 
         dwelling = 0;
-        for (; dwelling < 14; dwelling++) {
+        for (; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             if (currentTown->m_population[dwelling] > 0) {
                 creature_info.m_type = g_dwellingType[currentTown->m_type][dwelling];
                 short amount = currentTown->m_population[dwelling];
@@ -920,7 +920,7 @@ static long sumPlayerDwellings(long playerId)
     playerData* player = &g_game->m_players[playerId];
     for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
         town* currentTown = g_game->getTown(player->m_townIds[townIndex]);
-        for (int dwelling = 0; dwelling < 14; ++dwelling) {
+        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             long growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
                 TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
@@ -947,7 +947,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
     for (i = 0; i < player->m_numTowns; ++i) {
         town* currentTown = g_game->getTown(player->m_townIds[i]);
         short dwelling;
-        for (dwelling = 0; dwelling < 14; ++dwelling) {
+        for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             short growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
                 TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
@@ -1634,7 +1634,7 @@ DC_ADDRESS(0x02f548, 0xb4)
 MAC_ADDRESS(0x02cdbc, 0x190)
 static long valueOfDwellingUpgrade(town* currentTown, short dwelling, int* extraCost)
 {
-    short baseDwelling = dwelling - 7;
+    short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
     TCreatureType creature = g_dwellingType[currentTown->m_type][baseDwelling];
     TCreatureType upgraded = g_dwellingType[currentTown->m_type][dwelling];
     long amount = currentTown->m_population[baseDwelling];
@@ -1664,7 +1664,7 @@ static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
             true))
         value = 5000000;
     if (g_game->m_day >= 5) {
-        for (short dwelling = 0; dwelling < 14; ++dwelling) {
+        for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             if (currentTown->getGrowthRate(dwelling) > 0) {
                 int creature = g_dwellingType[currentTown->m_type][dwelling];
                 const TCreatureTypeTraits* traits =
@@ -1918,8 +1918,8 @@ void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
         || !currentTown->canBuild(building))
         return;
 
-    if ((currentHero->getPrimarySkill(2) < 3
-         || currentHero->getPrimarySkill(3) < 3)
+    if ((currentHero->getPrimarySkill(ePriSkillPower) < 3
+         || currentHero->getPrimarySkill(ePriSkillKnowledge) < 3)
         && (building > 0
             || currentHero->spellIsAvailable(SPELL_CURE)
             || currentHero->spellIsAvailable(SPELL_DISPEL)))
@@ -2443,7 +2443,7 @@ void type_AI_creature_purchaser::set(town* currentTown)
 {
     m_creatures.clear();
     int dwelling = 0;
-    int remaining = 14;
+    int remaining = TOWN_DWELLING_SLOTS;
     short* population = currentTown->m_population;
     for (; remaining; ++dwelling, ++population, --remaining) {
         TCreatureType type = g_dwellingType[currentTown->m_type][dwelling];
@@ -2696,7 +2696,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
                         const armyGroup& enemy)
 {
     armyGroup& currentArmy = currentHero->m_army;
-    int openSlots = 7 - currentArmy.getNumArmies();
+    int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - currentArmy.getNumArmies();
     if (openSlots <= 0) {
         return;
     }
@@ -3697,7 +3697,7 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
     triggerPoint = currentPathCell;
     NewmapCell* cell = g_game->getCell(triggerPoint);
 
-    if (currentPathCell.m_inBoat && !(currentHero->m_flags & 0x40000)) {
+    if (currentPathCell.m_inBoat && !(currentHero->m_flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->m_type == BOAT && cell->m_isTrigger)) {
             g_advManager->stopCursor(true);
             if (currentHero->canSummonBoat()) {
@@ -3705,11 +3705,9 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
                     g_advManager->castSpell(SPELL_SUMMON_BOAT);
                 return false;
             }
-            // can_build_ship is bit 11 of the proven cellFlags word (the
-            // header pools bits 10-11; this is the first admitted reader).
-            if (cell->m_cellFlags & 0x800)
+            if (cell->m_canBuildShip)
                 aiBuildShip(currentHero, triggerPoint.m_x,
-                              triggerPoint.m_y, triggerPoint.m_z);
+                            triggerPoint.m_y, triggerPoint.m_z);
         }
     }
 
@@ -3880,7 +3878,7 @@ static unsigned char attemptTeleport(hero* current_hero,
     if (atManaSource && castsRemaining > 1)
         threshold = 200;
 
-    in_boat = (current_hero->m_flags & 0x40000) != 0;
+    in_boat = (current_hero->m_flags & hero::HERO_FLAG_IN_BOAT) != 0;
     // Dreamcast decrements this index in get_location's call delay slot. Its
     // placement immediately before that call also reproduces retail VC6's
     // interleaved lifetime; moving it after the call falls to 96.3350%.
@@ -4741,7 +4739,7 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
     if (!caster.canCastSpells())
         return 0;
 
-    long power = owner->getPrimarySkill(2);
+    long power = owner->getPrimarySkill(ePriSkillPower);
 
     long bestValue = 0;
     long baseValue;
@@ -4787,10 +4785,10 @@ long type_antimagic_artifact::getValue(const hero* owner, unsigned char equipped
     if (!equipped)
         return value;
     if (m_bonus == 0) {
-        int m = owner->getPrimarySkill(2);
+        int m = owner->getPrimarySkill(ePriSkillPower);
         return value - m * 50;
     }
-    int m = owner->getPrimarySkill(2);
+    int m = owner->getPrimarySkill(ePriSkillPower);
     return value - m * 25;
 }
 
@@ -5098,7 +5096,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
 
     case ARTIFACT_BALLISTA: {
         value = static_cast<long>(
-            sqrt(static_cast<double>(owner->getPrimarySkill(0) + 1))
+            sqrt(static_cast<double>(owner->getPrimarySkill(ePriSkillAttack) + 1))
             * 500.0);
         value += value * owner->getSecondarySkill(
             eSecSkillBattlefieldBallistics) / 2;
@@ -5213,7 +5211,7 @@ DC_ADDRESS(0x037514, 0x72)
 MAC_ADDRESS(0x038cf4, 0xc4)
 long aiGetValueOfArtifact(const type_artifact& artifact, long playerId)
 {
-    if (artifact.m_artifactId == -1)
+    if (artifact.m_artifactId == ARTIFACT_NONE)
         return 0;
     playerData* player = &g_game->m_players[playerId];
     long best = 10;
@@ -5262,7 +5260,7 @@ static long removeNegativeArtifacts(hero* ourHero)
     if (ourHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
 
-    for (int slot = 0; slot < 17; ++slot) {
+    for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
         if (artifact.m_artifactId != ARTIFACT_NONE) {
             ourHero->removeArtifact(slot);
@@ -5325,7 +5323,7 @@ static long getFullValue(const hero* ourHero)
     type_artifact artifact(ARTIFACT_NONE);
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != -1)
+        if (artifact.m_artifactId != ARTIFACT_NONE)
             value += aiGetValueOfArtifact(artifact, ourHero, 1, 1);
     }
     return value;
@@ -5349,7 +5347,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
     unsigned char bestIsSwap;
     long newSourceValue = 0;
 
-    for (int slot = 0; slot < 17; ++slot) {
+    for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         if (!ourHero->canReplaceArtifactInSlot(artifact.m_artifactId, slot))
             continue;
 
@@ -5419,7 +5417,7 @@ void aiSwapArtifacts(hero* source, hero* dest)
     long sourceValue = removeNegativeArtifacts(source);
     long destValue = removeNegativeArtifacts(dest);
 
-    for (int slot = 0; slot < 17; ++slot) {
+    for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = source->getArtifact(TArtifactSlot(slot));
         if (artifact.m_artifactId != ARTIFACT_NONE) {
             source->removeArtifact(slot);
