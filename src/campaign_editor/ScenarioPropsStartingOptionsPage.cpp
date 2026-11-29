@@ -153,6 +153,12 @@ private:
     // The players the scenario's map lets a human play.
     TPlayerMask _getPlayers() const;
 
+    // Inferred helper; no native record. _getPlayers and getOptions hold the
+    // scenario index in EAX at their map lookup, as an inlined getter's result
+    // does (docs/vc6/regalloc.md, 3a-1); the general page and the sheet read
+    // theirs the same way.
+    int _getScenarioIndex() const { return _m_scenario; }
+
     const TCampaign& _m_campaign;
     int _m_scenario;
     // The prerequisite scenarios with a map no choice names yet.
@@ -689,6 +695,11 @@ void TScenarioOptionsCrossoverScenarioDlg::hide()
 
 // No choice: the scenario's first human player's bonus options, without
 // bonuses.
+// The scenario is named before its map is read: retail keeps the map pointer
+// in EAX and steps it in place through the player records, where the chained
+// getScenario(...).getMap() moved it to ECX (99.39 -> 100.00). A player
+// pointer, a while loop, a map reference and a named player record were flat
+// or worse.
 VA(0x0042fdc0, 0x1b8)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsCrossoverScenarioDlg::getOptions() const
 {
@@ -696,7 +707,8 @@ std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsCrossoverScenarioDlg::ge
     if (_m_choices.size() > 0)
         pOptions = std::auto_ptr<TScenarioStartingOptions>(new TScenarioOptionsCrossoverScenario(_m_choices));
     else {
-        const TCampaignScenarioMap* pMap = _m_campaign.getScenario(_m_scenario).getMap();
+        const TScenario& scenario = _m_campaign.getScenario(_getScenarioIndex());
+        const TCampaignScenarioMap* pMap = scenario.getMap();
         int player;
         for (player = 0; !pMap->getPlayer(player).isHumanPlayable(); player++)
             ;
@@ -740,13 +752,14 @@ void TScenarioOptionsCrossoverScenarioDlg::_removeChoice(int index)
     _m_choiceList.DeleteString(index);
 }
 
-// Proxy assignment and named player-info/map references leave the expanded
-// bitset word-index/mask scheduling unchanged, as do ++player, an outer
-// counter and set(player, true); an int counter is worse.
+// Exact since the scenario index is read through _getScenarioIndex()
+// (89.50 -> 100.00). The former "bitset word-index/mask scheduling" residual
+// was the scratch-register rotation that getter removes
+// (docs/vc6/regalloc.md, 3a-1), not the bitset expression.
 VA(0x004301a0, 0x67)
 TPlayerMask TScenarioOptionsCrossoverScenarioDlg::_getPlayers() const
 {
-    const TCampaignScenarioMap* pMap = _m_campaign.getScenario(_m_scenario).getMap();
+    const TCampaignScenarioMap* pMap = _m_campaign.getScenario(_getScenarioIndex()).getMap();
     TPlayerMask players;
     for (unsigned int player = 0; player < TCampaignScenarioMap::kNumPlayers; player++) {
         if (pMap->getPlayer(player).isHumanPlayable())
@@ -928,6 +941,11 @@ void TScenarioOptionsStartingHeroDlg::hide()
 
 // No choice: the scenario's first human player's bonus options, without
 // bonuses.
+// The scenario is named before its map is read: retail keeps the map pointer
+// in EAX and steps it in place through the player records, where the chained
+// getScenario(...).getMap() moved it to ECX (99.39 -> 100.00). A player
+// pointer, a while loop, a map reference and a named player record were flat
+// or worse.
 VA(0x00430ab0, 0x1ab)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOptions() const
 {
