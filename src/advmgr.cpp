@@ -141,6 +141,9 @@ DATA(0x006912ec) char g_completeDrawFpsText[100];
 // loop ends.
 DATA(0x006976d8) int g_gameCommand;
 // Original DC name: gbInViewWorld; ViewWorld owns its set/reset lifetime.
+// Read by both mobilization draw gates and by UpdateRadar's radar-icon
+// frame select before repainting the adventure screen: an "adventure
+// repaint suppressed" latch.
 DATA(0x006aac3c) int g_inViewWorld;
 // Mac stores this file-local scalar in its TOC; every Windows reference is
 // in ScreenScroll or CheckScreenScroll.
@@ -4396,7 +4399,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
-    if (currHero->m_flags & 0x40000) {
+    if (currHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = g_game->getHeroBoat(currHero->m_id, true);
         NewmapCell* heroCell = getCell(currHero->getLocation());
 
@@ -4460,7 +4463,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
-    if (currHero->m_flags & 0x40000) {
+    if (currHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
         if (currHero->m_owner < 0 || currHero->m_owner >= NUM_PLAYERS)
             return;
 
@@ -4576,7 +4579,6 @@ void advManager::drawBoatPartShadow(int part, TDrawParts& boatParts,
         currBoat->getHflip());
 }
 
-
 // E:\gamedcs\advmgr.cpp:5941
 // DC 6010 and Mac 0x11770..0x117bc use the signed TObjectCell nibble
 // members in _getBitPos; each draw arm reads them again. DC 5957/5958
@@ -4584,19 +4586,16 @@ void advManager::drawBoatPartShadow(int part, TDrawParts& boatParts,
 // aliases; Mac reloads m_fullMap at 0x118a0/0x11928. DC 6006/6007 index
 // the initial object lookups separately; Obj is assigned inside the flag
 // arm at 6069 before FindTrigger at 6074, matching Mac 0x11920..0x1193c.
-// Restoring these native expressions and byte-sized foundHero/foundBoat
-// improves 87.7661 -> 97.83%. Keep the canonical helper calls.
+// foundHero/foundBoat are byte-sized. Keep the canonical helper calls.
 // DC 5955..5979 clips in place (each update braced) and DC 6012/6015 tests
 // the puzzle object types in place; Mac retail calls neither former
 // project helper, so both operations stay in this body (byte-flat).
-// Earlier baseX/baseY swaps and both disposable declaration-forest
-// placements did not improve the former cached-receiver implementation.
 // DC scope depths (6004 -> 6006 opens two scopes, 6010 -> 6012 three, one
 // 15-scope close at 6118) nest the layer, draw-cell and puzzle tests as
 // ifs rather than continues; the puzzle draw and its break (6063/6064) sit
 // inside the case list, each draw is one statement (no frame local), and
-// 6093 re-points SprPtr at monAttackSprites before the 6102 draw. This
-// lets the flag arm share the loop tail: 98.62 -> 100.
+// 6093 re-points SprPtr at monAttackSprites before the 6102 draw, which
+// lets the flag arm share the loop tail.
 VA(0x00410c00, 0x98E)
 DC_ADDRESS(0x012334, 0xc98)
 MAC_ADDRESS(0x011598, 0xa08)  // anchor-callee
@@ -5419,6 +5418,8 @@ void advManager::drawGround(int srcX, int srcY, int z, int destX, int destY)
         if (srcX >= 0 && srcX < g_mapWidth)
             frame = 20 + (srcX & 3);
     } else if (srcY == g_mapHeight) {
+        // Original bug: srcX is bounded by g_mapHeight (harmless: maps are
+        // square).
         if (srcX >= 0 && srcX < g_mapHeight)
             frame = 28 + (srcX & 3);
     }
@@ -5441,9 +5442,6 @@ NewmapCell* advManager::getCell(int x, int y, int z)
     return m_fullMap->cell(x, y, z);
 }
 
-// Read by both mobilization draw gates and by UpdateRadar's radar-icon
-// frame select before repainting the adventure screen: an "adventure
-// repaint suppressed" latch, written by advManager::ViewWorld.
 VA(0x00412bd0, 0x6C)
 DC_ADDRESS(0x014b90, 0x5a)
 MAC_ADDRESS(0x013770, 0xbc)
@@ -5456,11 +5454,6 @@ NewmapCell* advManager::getCell(type_point point)
 }
 
 // E:\gamedcs\advmgr.cpp:7037
-// All three of the decode's blockers are now declared: g_inViewWorld's
-// DATA claim is hoisted above this function, the view-world tile scale at
-// .data 0x68c6b8 is declared (no claim - viewwrld.obj owns it), and
-// game::showHeroesLogo (0x4ca780) is declared.
-
 // The three switches the decode describes are all `switch (MAP_HEIGHT)`
 // with FOUR real labels - 36, 72, 108, 144 - and a default. What made them
 // look like 108-arm monsters is VC6's dense byte-index form: a 109-byte
@@ -5471,7 +5464,7 @@ NewmapCell* advManager::getCell(type_point point)
 // ->arm4. The per-cell colour switch at 0x413654/0x413670 decodes the same
 // way - SIX bodies over 28 real labels, and every one of the 28 lands on a
 // TAdventureObjectType enumerator this tree already carries.
-
+//
 // Retail's own inconsistency, transcribed rather than tidied: the row
 // advance uses the LIVE screenBitmap->Pitch while the writes inside a
 // pixel block use a hardcoded 0x640-byte stride.
@@ -5891,15 +5884,14 @@ void advManager::updateRadar(bool updateFlag, bool partialUpdate,
                 viewHeroes, viewTowns);
 }
 
-// E:\gamedcs\advmgr.cpp:7543. Current reconstruction: 95.5740%.
+// E:\gamedcs\advmgr.cpp:7543.
 // Retail owns the 216-byte case index at 0x415c88 and the 57-entry jump
 // table at 0x415ba4. DC supplies the source interfaces, local types and
 // statement groups. Its observed 7543..8813 span has 525 recorded rows;
 // the 746 unrecorded lines do not identify missing source text or recover
 // a total function line count.
 
-// The continued source audit raised 94.7326 -> 95.5740 with all 93 exact
-// advmgr siblings preserved. Generator owner/type initialization separately
+// Generator owner/type initialization separately
 // evaluates the vector subscript (DC7739/7740 and 7757/7758), unlike the
 // named references in SetRolloverText. DC7890's meaningful fountain query
 // remains even where release removes it; the later cell-knowledge test is
