@@ -2141,12 +2141,15 @@ type_object::~type_object()
 // Both game callers expand it, so keep one visible ordinary source body.
 // The map editor's copy 0x4adef7 is a generator member: the callers pass the
 // generator in ECX, push object and value, and it returns with ret 8.
+// The zone index is read through TRmgMapItem::getZone(): the quest fallback's
+// expansion needs that inline site (see placeSeerHutForArtifact). The
+// key-tent fallback's expansion is unchanged by it.
 MAC_ADDRESS(0x250ec8, 0x118)
 void type_random_map_generator::replaceObjectWithTreasure(type_object* object, int value)
 {
     TRmgMapPosition position = object->getPosition();
     removeObject(object);
-    TRmgZone* zone = m_zones[getMapItem(position)->m_zoneState.m_zone];
+    TRmgZone* zone = m_zones[getMapItem(position)->getZone()];
     int actualValue;
     type_object* replacement = createTreasureObject(
         zone, value, value * 3 / 2, &actualValue, 0, 0, 0, position);
@@ -11336,16 +11339,28 @@ static const int g_rmgQuestArtifactClass = 2;
 // Mac 0x25067c saves the chosen artifact before reusing the scan index for
 // prototypes; 0x2506f8..0x250730 preserves the getPosition/lookup copies.
 // Keep that artifact lifetime: VC6 then reproduces the selection blocks.
-// The origin binds its map cell first, read through m_position (the same
-// value getPosition returns), so the zone table loads after the cell address
-// as in retail and the refcount temporary takes ecx. Measured 91.93 -> 94.22
-// for the game and 98.40 -> 99.88 for h3maped (fast image build).
-// Failed probes: getPosition() in that binding (cb 628, 78.19); a named
-// TRmgPoint local (cb 634, 79.03); swapped point operands and a reference cell
-// binding leave the codegen unchanged.
-// Residual: the success-path ~type_random_map expansion, the retail ICF-folded
-// EH handler label, and register choices in the point, insert and allocator
-// temporaries.
+// The origin binds its map cell first, so the zone table loads after the cell
+// address as in retail and the refcount temporary takes ecx.
+// 2026-11-29 (game 94.22 -> 99.05, h3maped 99.88 -> 100.00): three facts that
+// only pay off together.
+// - The group's centre is two statements, x then y. Retail reads the
+//   prototype's width before its height; as constructor arguments VC6
+//   evaluates y first. The map editor's copy is exact with them.
+// - The cell is looked up through object->getPosition() again (Mac
+//   0x2506f8..0x250730 keeps its copies). The direct m_position read scored
+//   higher only while the budget below was wrong.
+// - replaceObjectWithTreasure reads its zone through TRmgMapItem::getZone().
+//   That getter is the free inline site the budget replay asked for after the
+//   helper's getMapItem (`homm3 vc6 predict-inline --tu rmg --filter
+//   placeSeerHutForArtifact --solve`): with it and the two locals (root cb
+//   633 -> 640) retail's nested getMapItem call and the success path's
+//   ~type_random_map expansion both come back.
+// Measured alone: the locals 79.03 (game), getPosition() 78.19, the getter
+// without the locals 94.22, x without y 96.68. Reading the zone through the
+// getter in this function's own origin lookup is byte-flat; a folded
+// m_zones[getMapItem(...)->...] lookup is 94.16 and a named zone index 97.71.
+// Residual (game): the frame is 4 bytes larger than retail's 0x80, and the
+// origin's zone index takes edx where retail keeps it in eax.
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object)
@@ -11380,13 +11395,13 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     --object->m_properties->m_refCount;
     object->m_properties = properties;
     ++properties->m_refCount;
-    TRmgMapItem* item = getMapItem(object->m_position);
+    TRmgMapItem* item = getMapItem(object->getPosition());
     TRmgZone* origin = m_zones[item->m_zoneState.m_zone];
     TRmgTreasureGroup group;
     TObjectType* prototype = seerHut->m_properties->m_prototype;
-    group.addObject(seerHut,
-        TRmgPoint((group.m_map.getWidth() + prototype->getWidth()) / 2u,
-            (group.m_map.getHeight() + prototype->getHeight()) / 2u));
+    unsigned int x = (group.m_map.getWidth() + prototype->getWidth()) / 2u;
+    unsigned int y = (group.m_map.getHeight() + prototype->getHeight()) / 2u;
+    group.addObject(seerHut, TRmgPoint(x, y));
     group.updateBounds();
     group.traceOutline();
     group.markPlacementOutline();

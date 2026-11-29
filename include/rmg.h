@@ -1106,6 +1106,12 @@ struct TRmgMapItem {
     TRmgGroundTileData m_tileData;          // +0x28
     TRmgBorderConnection m_connection;  // +0x2c
 
+    // Inferred helper; no native record. replaceObjectWithTreasure reads the
+    // cell's zone through it: the inline site restores retail's call set in
+    // placeSeerHutForArtifact (game 94.22 -> 99.05 with that function's other
+    // two facts). Other zone reads stay direct until measured.
+    int getZone() const { return m_zoneState.m_zone; }
+
     TRmgMapItem();
     void clear();
     void write(TAbstractFile* outfile);
