@@ -470,5 +470,71 @@ secret-score threshold (no game-side names; 155 equals
 `load()`'s unused `currentDirectory` (non-exact); the custom-name members
 (the first lane renames them).
 
-Remaining for this lane: ai_player beyond the one helper-pass edit
-(exact functions only).
+## Batch 9
+
+ai_player read whole. The non-exact bodies (`calculateDemand`,
+`canTradeResources`, `purchaseBuilding`, `aiChooseDestination`,
+`aiAttemptMove`, `valueOfHiring`) and the helpers inlined only into them
+(`valueOfBuilding` and its appraisers, `unblockLith`, `markStrategicMap`)
+received comments only; the TU-local `g_ctaShooter` stays (header lead).
+
+Adopted (exact functions only):
+- `TOWN_DWELLING_SLOTS` for the 14-slot dwelling scans (`calculateReserve`,
+  `sumPlayerDwellings`, `fillProhibitedArray`, `valueOfCastleUpgrade`,
+  `type_AI_creature_purchaser::set`), `TOWN_DWELLING_COUNT` for
+  `valueOfDwellingUpgrade`'s base slot (as philai and town spell them);
+  `ARMY_GROUP_SLOT_COUNT` in `splitArmies`' free-slot count; `ePriSkill*`
+  for `getPrimarySkill`; `ARTIFACT_NONE` for two artifact-id tests;
+  `eArtifactSlotSpellbook` bounds the three equipped-slot scans (they stop
+  at the spellbook); `hero::HERO_FLAG_IN_BOAT` in `attemptStep` and
+  `attemptTeleport`. The `(m_flags >> 18) & 1` seeds stay shifts, as in
+  event_record.
+- `attemptStep` reads mapcell's `m_canBuildShip` bit instead of
+  `m_cellFlags & 0x800` (byte-identical); its "first admitted reader"
+  comment went.
+- The second and third TU-local declarations of `aiResourceCost` and
+  `canBuy` are removed (no score change).
+- Comments: dated score chronicles condensed to their source facts and
+  failed probes where the function is now exact (`buyCreatures`,
+  `markDestinations`, `findAllDestinations`, `checkHolyGrail`,
+  `calculateImprovement`, `initializeArtifactEffects`); the non-exact
+  `aiChooseDestination` notes regrouped without the superseded budget
+  trace and static-linkage state. The folded-helper note named the wrong
+  caller for `checkHolyGrail`; a garbled DC line reference, `field_02`,
+  doubled backslashes and a "claimed @stub" queue note were fixed.
+  83 misaligned signature continuation lines realigned (tokens checked
+  identical).
+
+Original bugs marked:
+
+| Site | Bug |
+| --- | --- |
+| `calculateReserve` | `creature >= creatures.size() - 2` is unsigned: a town with a single stack wraps the bound and reserves nothing |
+| `splitArmies` | `split_army`'s limit is `short` (DC signature): the strongest enemy stack value, and five times it, is truncated to 16 bits |
+| `markDestinations` | the remaining-distance test is the reverse of `aiChooseDestination`'s tail: a target beyond this turn's movement adds 0, a nearer one wraps the unsigned difference |
+| `hireHeroes` | `secondValue` is read uninitialised when the second recruit slot is empty |
+| `type_AI_initializer` | the one-use loop marks indices 0..36, not the listed object types (comment existed; now says so) |
+| `removeNegativeArtifacts`, `addArtifact`, `aiSwapArtifacts` | quirk: the scans stop at the spellbook, so Complete's fifth misc slot is never considered |
+
+Retail quirks seen, not marked: `makeGift` repeats its `isHuman` early
+return after the AI arm; `netValueOfLocation`'s critical-target arm and its
+fall-through return the same value; `calculateDemand` divides the
+six-resource sum by five (already described there).
+
+Not applied:
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `calculateDemand`, `valueOfHiring` | `dwelling < 14`, `short population[14]`, `averageResource < 6` | non-exact |
+| `fillProhibitedArray` | `resource < 6` (non-gold resources) | no name for that bound |
+| `buyMageGuild` | `building >= 5` (past `MAGE_GUILD5_ID`) | no clearer name |
+| `type_AI_creature_purchaser(long, generator*)` | `i < 4` over `generator::m_type[4]` | no name |
+| `aiEquipArtifacts`, `aiSwapArtifacts` | source slot `19` with a null source hero | the value is never read; no domain |
+| `aiBuildShip`, `aiGetShipCost` | boat price 10 wood / 1000 gold | no name |
+| `type_shooter_bonus_artifact`, `type_elixir_of_life_artifact` | `m_armies[i] != -1` | `int` field (as before) |
+| `purchaseBuilding` | condensing its chronology | non-exact; left as the matching lane's notes |
+
+Header lead (repeat): `g_ctaShooter` here, in ai_combat and viewarmywindow.
+
+Validation: `homm3 build --fast ai_player` after each commit, 129/135 at
+MAX 100, no MAX change; max-drops 0.
