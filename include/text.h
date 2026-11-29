@@ -14,6 +14,21 @@ enum ECreditsTextIndex {
 extern const char* g_abbSecondarySkillLevels[3];
 extern const char* g_statNames[4];
 extern const char* g_castleInfo[7];
+// The town screen's command and rollover lines (0x6a5d84..0x6a5e0c); every
+// reader is in townmgr.cpp. Slot roles from their readers: 0 the divide
+// button's "divide this stack" format, 3 its line with nothing selected and
+// 8 the garrison cancel button (garrison dialog); 1 and 5 SetArmyCommand's
+// nothing-changed refusals and 2 its own-owner divide format; 4 the
+// one-name "this hero" format, 6 the one-name "move here" format, 7 the
+// two-name exchange format and 9 the plain refusal line (SetHeroCommand);
+// 11 the "nothing here" line and 12/32/33/34 select_army's formats (garrison
+// or visiting strip, slot or owner cell; 32 is also the visiting-portrait
+// line); 14..29 SetCommandAndText's building rollovers (14 the five mage-guild
+// levels, 16 building 5, 17 buildings 6/20, 18 building 9, 19 building 16,
+// 20/22/23/24 buildings 10..13, 26 building 14, 27 building 15, 28
+// building 7, 29 building 8; 21 the dwelling format the creature arms
+// sprintf a plural name into; 25 widget 50's line); 30 DoPortalOfSummoning's
+// "nothing left to summon" line; 31 DoBlacksmith's "you bought it" format.
 extern const char* g_townCommand[35];
 extern char* g_highScoreCampaignDefault[11][4];
 extern const char* g_neutralBuildingNames[19];
@@ -28,6 +43,11 @@ extern THelpText g_combatWindowHelp[11];
 extern THelpText g_recruitHelp[3];
 extern THelpText g_adventureOptionsHelp[7];
 extern THelpText g_viewArmyHelp[15];
+// The tavern page's eight lines, DC public `?cTavernInfo@@3PAPBDA`; the
+// tavern's SetRolloverText is the only reader. Slots: 0 not enough gold, 1
+// the eight-hero cap (takes the cap as a vararg), 2 the town square is
+// occupied, 3 the selected recruit's name and class, 4 a portrait's name,
+// 5 the thieves' guild button, 6 the rumour panel, 7 cancel.
 extern const char* g_tavernInfo[8];
 extern const char* g_statDesc[4];
 extern const char* g_weekNames[15];
