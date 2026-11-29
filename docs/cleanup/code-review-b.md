@@ -315,3 +315,19 @@ Levers seen (untouched): seerhut `type_quest::load`, `loadFromMap`,
 `getTurnAIVars` (embedded numerator assignment). spells.cpp's "FOUR
 LEVERS"/"THREE LEVERS" notes describe source-shape probes, not LEVER
 commits. No `#pragma` was found in these files.
+
+Deferred edits: reapplied after the rebase onto the other lane's landing
+(cursor, hiscore, drawing; findpath's were already on main), as listed
+under "Deferred" above, plus drawing's `getPrimarySkill(0)` and the
+`updateMouseGrid` bug note.
+
+Validation: after the last edit, an all-units game fast build gave
+4757/4830 with no per-function MAX change; the max-drops check gave
+"0 projected MAX drop(s)" for the game image; the cleanliness board shows
+no count above its floor (casts to enum types 32). No file of this batch
+is compiled by an editor image, so the editor images were not rebuilt.
+
+Remaining for this lane: philai (read to line 400), spells (body not
+read), overview (from the town arm of `setupDynamicStuff` on), and the
+item-4 comment list for non-exact bodies, which this batch covered only
+where a file was read.
