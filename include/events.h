@@ -312,6 +312,11 @@ enum EAdventureEventText {
     // fourth member of the primary-skill quartet above.
     ADV_EVENT_TEXT_POWER_SCHOOL = 100,
     ADV_EVENT_TEXT_POWER_SCHOOL_VISITED = 101,
+    // doEventPrison (0x4a3eb0): the rescue line, the eight-hero refusal and
+    // the line an already-emptied prison shows.
+    ADV_EVENT_TEXT_PRISON_RESCUE = 102,
+    ADV_EVENT_TEXT_PRISON_HERO_LIMIT = 103,
+    ADV_EVENT_TEXT_PRISON_EMPTY = 104,
     // do_event_pyramid (0x4a4230), and the pyramid has the longest run in
     // this enum after the stables: 105 is the yes/no prompt asked with
     // iMBType 2, 106 the sprintf FRAGMENT the spell name is quoted onto
