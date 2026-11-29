@@ -1472,7 +1472,8 @@ COMMANDS = ("show", "lines", "asm", "find", "gaps", "inline-clues", "stats", "st
 # each with its real home.
 ELSEWHERE = {
     "init": "homm3 init", "build": "homm3 build", "status": "homm3 status",
-    "clean": "homm3 clean", "verify": "homm3 build (the gates run there)",
+    "clean": "homm3 distclean (`homm3 clean` exports the clean source tree)",
+    "distclean": "homm3 distclean", "verify": "homm3 build (the gates run there)",
     "type": "homm3 dreamcast show SELECTOR (parameters and locals carry "
             "their types)",
     "raw": "homm3 dreamcast asm SELECTOR --no-breakpoints",

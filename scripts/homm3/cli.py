@@ -152,7 +152,19 @@ Subcommands
         `homm3 verify link-diff` compares it with retail region by region
         against config/link_diff.tsv; `homm3 build` gates on it.
 
-  clean
+  clean [--out DIR] [--constructs] [--verify [--unit [IMAGE:]UNIT ...]] [--publish BRANCH]
+        Derive the clean source tree (homm3.clean): every source and header
+        the three images compile, with the decomp machinery resolved to its
+        production expansion (address/delinker annotations, @carcass blocks,
+        Mac and clang arms, steering pragmas) and every comment deleted.
+        Writes build/clean by default; fails closed on residue, stranded
+        punctuation, a construct it does not understand or an unmarked
+        output directory. --verify compiles the generated tree with each
+        unit's pinned VC6 profile into build/clean-verify and compares its
+        code with the matching objects; --publish commits it onto a local
+        generated branch (never pushes). docs/tooling/clean-source.md.
+
+  distclean
         Nuke build/ + stray root artifacts (build.ninja/*.obj/.ninja_*) so
         `homm3 init && homm3 build` rebuilds from scratch. Touches nothing
         under src/, config/, vendor/, or docs/. build/ is wholly disposable:
@@ -321,7 +333,7 @@ def _kill_wine_session() -> None:
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def cmd_clean(args) -> int:
+def cmd_distclean(args) -> int:
     _kill_wine_session()
     removed = 0
     for target in [ROOT / "build", ROOT / "build.ninja", ROOT / ".ninja_log",
@@ -334,7 +346,7 @@ def cmd_clean(args) -> int:
             target.unlink()
             removed += 1
             log(f"removed {target.relative_to(ROOT)}")
-    log(f"clean: removed {removed} path(s). Next: `homm3 init` then `homm3 build`.")
+    log(f"distclean: removed {removed} path(s). Next: `homm3 init` then `homm3 build`.")
     return 0
 
 
@@ -379,6 +391,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.constants", *argv[1:])
     if argv and argv[0] == "patterns":
         return run_module("homm3.analysis.patterns", *argv[1:])
+    if argv and argv[0] == "clean":
+        return run_module("homm3.clean", *argv[1:])
 
     ap = argparse.ArgumentParser(
         prog="homm3", description=__doc__,
@@ -513,8 +527,12 @@ def _dispatch(argv: list[str]) -> int:
     p.add_argument("link_args", nargs=argparse.REMAINDER)
     p.set_defaults(fn=cmd_link)
 
-    p = sub.add_parser("clean", help="nuke build/ + stray root artifacts")
-    p.set_defaults(fn=cmd_clean)
+    sub.add_parser("clean", add_help=False,
+                   help="derive the clean source tree without decomp machinery "
+                        "(homm3 clean --help)")
+
+    p = sub.add_parser("distclean", help="nuke build/ + stray root artifacts")
+    p.set_defaults(fn=cmd_distclean)
 
     args = ap.parse_args(argv)
     if not getattr(args, "fn", None):

@@ -17,7 +17,7 @@ Prepares everything `wine cl.exe` (and `wine link.exe`) needs, idempotently:
 DIVERGENCE from the Gruntz template: no Wine-registry PATH/INCLUDE/LIB writes.
 homm3.core.cc_wrap passes INCLUDE per invocation and calls cl.exe by absolute
 path, and homm3.build.link passes libraries per invocation, so the prefix
-carries no toolchain state that `clean` + re-init could leave stale.
+carries no toolchain state that `distclean` + re-init could leave stale.
 
 VC6 notes: CL.EXE needs no PDB writer for plain /c builds; MSPDB60.DLL ships
 next to it in the tarball for /Zi later. LINK.EXE's static imports are only
