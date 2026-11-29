@@ -56,7 +56,14 @@ protected:
 
 private:
     // The edited scenario, as every handler of the page reads and changes it.
-    const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_m_scenario); }
+    // Inferred helper; no native record. Retail holds the scenario index in
+    // EAX at every getScenario lookup of this page, the mark of a value
+    // returned by an inlined getter (docs/vc6/regalloc.md, 3a-1); a direct
+    // member read takes the next register of VC6's rotation. With it
+    // OnInitDialog (94.25), OnImportButton (98.26), OnRefreshButton (99.89)
+    // and OnExportButton (95.54) are exact.
+    int _getScenarioIndex() const { return _m_scenario; }
+    const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_getScenarioIndex()); }
     TScenario& _modifyScenario() { return _m_pCampaign->modifyScenario(_m_scenario); }
     void _fillPrerequisiteList();
     void _checkPrerequisites();

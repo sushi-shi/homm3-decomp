@@ -308,6 +308,13 @@ its retained retail body and each caller's call/expansion decision separately:
   in the original TU and source order. Do not paste its body into the caller or
   add a false `inline` keyword.
 
+A residual where the scratch registers are rotated by one step (EAX, ECX,
+EDX) from some member load onward is usually a missing or extra inline
+getter, not compiler state: an inlined getter's result takes EAX without
+advancing VC6's register rotation. Confirm with `homm3 vc6 compile-m` (one
+assembly means source) and see
+[docs/vc6/regalloc.md, 3a-1](docs/vc6/regalloc.md#3a-1-an-inlined-getters-result-does-not-advance-the-rotation-2026-11-29).
+
 Diagnose with `homm3 vc6 predict-inline <selector>` and inspect
 the named call sequence, not aggregate call counts. Recover natural compiler state
 through declarations, body visibility, source order, local lifetimes, meaningful

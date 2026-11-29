@@ -31,6 +31,17 @@ For experiments, see [source families](source-families.md),
 [source hypotheses](../matching/source-hypotheses.md) and
 [TU state sweeps](tu-state-sweep.md). Keep generated results under `build/`.
 
+**Scratch registers one step off (EAX/ECX/EDX rotated) from some instruction
+onward** usually mean a member that retail reads through an inlined getter and
+the candidate reads directly, or the reverse. See
+[regalloc 3a-1](regalloc.md#3a-1-an-inlined-getters-result-does-not-advance-the-rotation-2026-11-29).
+Check `homm3 vc6 compile-m UNIT --score` first: one assembly (`M=1`) means the
+cause is in the source, not in declaration-count state.
+
+`homm3 sema diff --asm` also masks every literal, so a wrong constant or field
+offset reads as "identical asm". `--why-bytes` shows the first such byte
+difference.
+
 `homm3 sema diff --asm` masks stack-slot displacements. A 99.98% byte result
 can therefore show identical masked assembly and CFG while two locals occupy
 the opposite stack slots. In `game::loadMinePool` at 0x004b9340, raw base and

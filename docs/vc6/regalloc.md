@@ -269,6 +269,77 @@ that also steals `mov esi,[esi]` at that target makes the traversal loop
 without advancing on its skip path. The seven-byte hook leaves that target
 intact and passes the object-identity check.
 
+### 3a-1. An inlined getter's result does not advance the rotation (2026-11-29)
+
+**Symptom.** From one instruction onward, every scratch register is one
+rotation step off (EAX -> ECX -> EDX -> EAX). The first shifted instruction is a
+plain member load that retail keeps in EAX:
+
+```
+retail                              candidate
+mov eax, [esi + 0x2f0]              mov ecx, [esi + 0x2f0]
+mov ecx, [esi + 0x2ec]              push ecx
+push eax                            mov ecx, [esi + 0x2ec]
+call getScenario                    call getScenario
+```
+
+Calls, control flow, frame and callee-saved registers all agree. Later temps
+(window handles, vtable loads, static-init copies) are the same loads in
+rotated registers.
+
+**Cause.** A member read written directly as an operand (`f(m_index)`) is a
+rotating request (path 2 above): it takes the cursor's register and advances
+the cursor. The same member read through an inlined accessor
+(`int index() const { return m_index; }`, `f(index())`) arrives as the
+inline's return value. That value takes EAX and the cursor stays where it
+was, so every later rotating request lands one register earlier. The source
+difference is invisible in the instruction list: both forms emit one load.
+
+**Measured.** h3ccmped `TScenarioPropsGeneralPage` reads its scenario index
+at 0x2f0. Routing `_getScenario()`'s argument through an inline
+`_getScenarioIndex()` took four functions to 100.00% in one edit: OnInitDialog
+94.25, OnImportButton 98.26, OnRefreshButton 99.89 and OnExportButton 95.54
+(OnOK 88.67 -> 92.54, and 100.00 with the spellings noted beside it).
+Before the edit `homm3 vc6 trace-registers` showed the candidate's twelve
+selector requests in OnImportButton in strict rotation; retail's registers
+need the scenario load out of that sequence. `homm3 vc6 compile-m` gave one
+assembly per function over 64 declaration offsets, so this was never handle
+state, although earlier notes said so.
+
+**How to recognise it.**
+1. Run `homm3 vc6 compile-m UNIT --score`. `M=1` for the function rules out
+   declaration-count state; the difference is in the source.
+2. Read the diff with literals visible (`homm3 sema diff VA --why-bytes`, or
+   the raw normalized objects; `--asm` masks them). Look for the first
+   register-only difference: a `mov eax, [reg + disp]` in retail whose
+   register differs in the candidate, followed by the same instructions in
+   rotated registers.
+3. The displacement names the member. Check how the class reads it elsewhere.
+
+**What to do.** Read that member through an inline accessor at the first
+shifted site, and at every other site where retail holds it in EAX. A direct
+read is still right where retail's register follows the rotation. Give the
+accessor the owning class's natural name; mark it inferred when no native
+build records it.
+
+**A getter is also an inline site.** Each getter call is a candidate in the
+caller's inline budget, so adding one can turn a later expansion into a call.
+In `TScenarioPropsGeneralPage::OnOK` the getter at the old-campaign lookup
+gave retail's registers but made six top-level sites share the budget left
+after the description string, and `string::_Tidy` (cost 152) stopped
+expanding at 846 / 6 = 141. A short-lived local copy of the member
+(`int scenarioIndex = _m_scenario;` just before the lookup) has the same
+register effect without the site and is exact there. Check
+`homm3 vc6 predict-inline --tu UNIT --filter NAME` after adding a getter.
+A plain integer cast of the member does not have the effect; the value has
+to be copied into a new variable or returned from an inline.
+
+**Limits.** The effect needs the getter to be expanded inline and its result
+to be free to take EAX. When EAX is busy (a pending call result, for example)
+the value falls back to the rotation and the two forms can emit the same
+code. The reverse residual also exists: a candidate accessor where retail
+reads the field directly leaves the candidate one step *behind*.
+
 ### 3b. Global assignment uses register costs (2026-09-07)
 
 Before the local walk, `0x245c3` assigns a register to each selected live-range

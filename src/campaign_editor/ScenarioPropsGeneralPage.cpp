@@ -126,9 +126,10 @@ BEGIN_MESSAGE_MAP(TScenarioPropsGeneralPage, CPropertyPage)
     ON_CLBN_CHKCHANGE(IDC_PREREQUISITE_LIST, OnCheckChangePrerequisiteList)
 END_MESSAGE_MAP()
 
-// Residual: region lookup order and difficulty/index register assignment.
-// Fresh selection indices, map/region references, reusing the difficulty
-// local and unevidenced scenario-index snapshots do not close them.
+// Exact since _getScenario() reads the scenario index through
+// _getScenarioIndex() (see the header): retail holds that index in EAX at
+// both lookups, and the direct member read left every later scratch
+// register one rotation step ahead (94.25%).
 VA(0x0042b320, 0x49e)
 BOOL TScenarioPropsGeneralPage::OnInitDialog()
 {
@@ -228,9 +229,9 @@ void TScenarioPropsGeneralPage::OnOK()
     }
 }
 
-// Native calls, control flow and cleanup agree. The remaining scratch-register
-// rotation is front-end handle state in the register model, not a loop-shape
-// or local-lifetime discrepancy.
+// Exact with the _getScenarioIndex() read in _getScenario(). The former
+// scratch-register rotation was that missing getter, not compiler state:
+// `homm3 vc6 compile-m` gives this function one assembly over 64 offsets.
 VA(0x0042bb10, 0x1d5)
 void TScenarioPropsGeneralPage::OnImportButton()
 {
