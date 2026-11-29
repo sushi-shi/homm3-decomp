@@ -167,12 +167,6 @@ DATA(0x006aa5f0) int g_townViewActive;
 DATA(0x00699548) int g_adventureGraphicsPreserveMode;
 DATA(0x0069778c) int g_curWatchPlayer;
 
-// Narrow town.obj-only globals reached by town::View.
-
-
-
-
-
 // DC public ?included_buildings@town@@2PAY0CM@_JA; retail .bss
 // 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC
 // data segment brackets it with town's other statics
@@ -328,10 +322,10 @@ int town::load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// E:\gamedcs\town.cpp:616, the mirror of
-// load above. It always writes the modern length-prefixed name, it packs
-// field_38/field_34/field_33 back into one byte, and it re-packs the
-// bitset<70> into 70 bytes of which only the first nine carry bits.
+// E:\gamedcs\town.cpp:616, the mirror of load above. It always writes the
+// modern length-prefixed name, packs m_pondResource/m_pondAmount/
+// m_manaVortexFull back into one byte, and re-packs the bitset<70> into 70
+// bytes of which only the first nine carry bits.
 VA(0x005bd2f0, 0x402)
 DC_ADDRESS(0x165988, 0x3d4)
 MAC_ADDRESS(0x1b2290, 0x5e8)  // carcass promotion; anchor-callee armyGroup::save; caller game::Save's town pool
@@ -517,7 +511,8 @@ void town::applySpecialBuildingEffect(hero* townHero)
         if (townHero->m_mana < maxMana) {
             if (g_game->isLocalHuman(m_owner))
                 normalDialog((*g_generalText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                             -1, 0);
             townHero->m_mana = static_cast<short>(maxMana);
             m_manaVortexFull = 0;
         }
@@ -530,13 +525,14 @@ void town::applySpecialBuildingEffect(hero* townHero)
         townHero->m_movePoints += g_stablesMovementBonus;
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog((*g_generalText)[GENERAL_TEXT_STABLES_VISIT], // Stables
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
     }
 
     if (m_type == TOWN_TOWER && hasBuilding(EXTRA_2_ID, false)
         && townHero->m_townSpecialGrantedMask[m_id] == 0) {
         townHero->m_townSpecialGrantedMask[m_id] = true;
-        townHero->adjustPrimarySkill(3, 1);
+        townHero->adjustPrimarySkill(ePriSkillKnowledge, 1);
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_WALL_OF_KNOWLEDGE_VISIT], // Wall of Knowledge
@@ -547,7 +543,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
     if (m_type == TOWN_INFERNO && hasBuilding(EXTRA_2_ID, false)
         && townHero->m_townSpecialGrantedMask[m_id] == 0) {
         townHero->m_townSpecialGrantedMask[m_id] = true;
-        townHero->adjustPrimarySkill(2, 1);
+        townHero->adjustPrimarySkill(ePriSkillPower, 1);
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
@@ -576,7 +572,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK, 1,
                 -1, 0, -1, 0, -1, 0);
         townHero->m_townSpecialGrantedMask[m_id] = true;
-        townHero->adjustPrimarySkill(0, 1);
+        townHero->adjustPrimarySkill(ePriSkillAttack, 1);
     }
 
     if (m_type == TOWN_FORTRESS && hasBuilding(SPECIAL_BUILDING_ID, false)
@@ -587,7 +583,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_DEFENSE, 1,
                 -1, 0, -1, 0, -1, 0);
         townHero->m_townSpecialGrantedMask[m_id] = true;
-        townHero->adjustPrimarySkill(1, 1);
+        townHero->adjustPrimarySkill(ePriSkillDefense, 1);
     }
 }
 
@@ -997,7 +993,6 @@ void town::destroyExtraCapitol()
     }
 }
 
-
 // FLAGGED FOR CLEANUP: a duplicated helper. This repeats
 // town::updateFullBuildingMask with its first statement split in two, to
 // change buildBuilding's register allocation (100%). Calling the canonical
@@ -1391,11 +1386,7 @@ void town::changeGeneratorBonus(TCreatureType creature, long change)
         m_generatorBonus[slot + TOWN_DWELLING_COUNT] += change;
 }
 
-// The kb.h and castle.h prototypes, repeated file-locally for the
-// reason CheckEndGame above is.
-void extendedDialog(const char* text,
-                     std::vector<type_dialog_resource>& resources,
-                     long x, long y, long timeout);
+// castle.h owns this prototype; town.cpp does not include castle.h.
 const char* getBuildingName(int townType, int buildingId);
 
 // DC retains vector-reference parameters; both native caller ABIs agree.
@@ -1498,7 +1489,7 @@ void town::giveEventReward(const TTownEvent& thisEvent)
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (grantable & bitNumber[i]) {
             buildBuilding(i, false, true);
-            reward.m_resource = m_type + 0x16;
+            reward.m_resource = m_type + RES_BUILDING_TT_0;
             reward.m_qualifier = i;
             rewards.push_back(reward);
             if (rewards.size() == g_rewardDialogBatch)
@@ -1513,14 +1504,14 @@ void town::giveEventReward(const TTownEvent& thisEvent)
             if (hasBuilding(DWELLING_0_UPG_ID + i, true)) {
                 m_population[i + TOWN_DWELLING_COUNT] +=
                     thisEvent.m_generatorBonuses[i];
-                reward.m_resource = 0x15;
+                reward.m_resource = RES_MONSTER;
                 reward.m_qualifier = (thisEvent.m_generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
                           g_dwellingType[m_type][i + TOWN_DWELLING_COUNT]);
                 rewards.push_back(reward);
             } else if (hasBuilding(DWELLING_0_ID + i, true)) {
                 m_population[i] += thisEvent.m_generatorBonuses[i];
-                reward.m_resource = 0x15;
+                reward.m_resource = RES_MONSTER;
                 reward.m_qualifier = (thisEvent.m_generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
                           g_dwellingType[m_type][i]);
@@ -1983,8 +1974,7 @@ static void initializeBuildingCosts(int* costs,
 }
 
 // The three build-cost tables town.h declares, defined here because this
-// is the compiland that fills them - which settles the "not yet located in
-// retail" caveat that header carried. Their .bss extents chain exactly
+// is the compiland that fills them. Their .bss extents chain exactly
 // (0x6a80f8 + 17*7*4 = 0x6a82dc, + 9*9*7*4 = 0x6a8bb8 = included_buildings,
 // + 9*44*8 = 0x6a9818, + 9*14*7*4 = 0x6aa5e0).
 DATA(0x006a80f8)
