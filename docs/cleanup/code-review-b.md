@@ -331,3 +331,96 @@ Remaining for this lane: philai (read to line 400), spells (body not
 read), overview (from the town arm of `setupDynamicStuff` on), and the
 item-4 comment list for non-exact bodies, which this batch covered only
 where a file was read.
+
+## Batch 8
+
+Read whole: overview (from the town arm of `setupDynamicStuff` to the
+end), spells (whole body) and philai (from line 400 to the end). With
+batches 6 and 7, all three files are now read in full. Non-exact bodies
+(`TOverviewWindow::windowHandler`, `combatManager::castSpell`,
+`aiValueOfEvent`, `getSkillValue`) and `game::overview` (CUR 99.98)
+received comments only; the `getTurnAIVars` lever is untouched.
+
+Adopted (exact functions only):
+- overview: the row widget ids use the existing `EOverviewIconId` names
+  (`row * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID`, the per-row
+  bands in `setupDynamicStuff`, `processIconSelect`, `doRollover` and
+  `updateBackpack`, the flaggable, mine, select and income-border
+  controls in the constructor); `WINDOW_SCREEN_*` for the 800x600
+  extent; `kNumArtifactSlots` (/ 2) for the equipped pages; two
+  `static_cast<font::TColor>(7)` become `font::HEADING`;
+  `setupNewOverviewType`'s dim flag is `widget::WIDGET_DIMMED`; the
+  constructor's dated census note is condensed.
+- spells: the six two-click handlers end with `widget::WIDGET_END_DIALOG`
+  and test `KEYCODE_ESCAPE`; `initiateSpell`'s plain cast order is
+  `AI_ORDER_CAST_SPELL`; `getFailureReason`'s 0x70 is the three
+  `ESpellTargetFlags` stack bits; `isValidTeleport` reads
+  `SPELL_TELEPORT` and the mastery names and returns bool literals (as
+  `ableToSummonElemental` does); `eSpellEffectChainLightningBolt`,
+  `SPELL_HYPNOTIZE`, `creatureClone`/`creatureSummoned` for `addArmy`'s
+  attribute flags. `showMassSpell` asked the pow sprite for creature
+  sequence `cs_walk`; it is sequence 0, as `armageddon` and `resurrect`
+  spell it. Stale narration removed or condensed above
+  `updateSpellTargetFromMouse`, `initiateSpell`, `validSpellTarget`,
+  `showMassSpell` (its "three levers" contradicted the current body) and
+  `showSpellMessage`; `field_NN` and Hungarian spellings in comments
+  replaced.
+- philai: `wantsSkill` uses `kNumSecSkillsPerHero`/`kNumSecSkills`; the
+  `type_spellvalue` constructor reads `ePriSkillPower`;
+  `valueOfPyramid`'s guardians are `CREATURE_GOLD_GOLEM`/
+  `CREATURE_DIAMOND_GOLEM` (`armyGroup::add`'s `armyType`) and its
+  Wisdom test `eMasteryExpert`. `getSkillValue`'s dated probe chronicle
+  (non-exact, comment only) is condensed to the current residual, the
+  source facts the body keeps and the probes that did not help.
+
+Original bugs marked:
+
+| Site | Bug |
+| --- | --- |
+| `overview.cpp` `setupDynamicStuff` | the backpack arrows are stored at `row * 3 + n` but cleared (here and in `game::overview`) at `row * 2 + n`: row 3's two arrows are never removed or deleted |
+| `overview.cpp` `TOverviewWindow::windowHandler` | page-down and end clamp the top row to `count - 4` with no lower bound, so with fewer than four heroes or towns it goes negative (checked against retail 0x5221a2..0x52220c) |
+| `overview.cpp` `processIconSelect`, `doRollover` | quirk: the row guard uses `>` and admits one row past the last item (harmless, no widget there) |
+| `spells.cpp` `doBolt` | quirk: `drawsPerSegment` is never read; `drawsPerSeg` is always 1 |
+
+Not applied:
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `overview.cpp` `setupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
+| `overview.cpp` `game::overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
+| `spells.cpp` `castSpell` | `normalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `widgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
+| `spells.cpp` `showSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
+| `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
+| `spells.cpp` `ableToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |
+| `spells.cpp` `mirrorImage` | `m_facing == 0/1` | `EFacing`'s names (`FACING_ATTACKER = 0`) read the other way round from `summonElemental`'s `m_facing = 1 - side`; left numeric |
+| `philai.cpp` | hero visit bits `m_flags & 1/2/4/8/0x10/...`, bank bit `0x2000000`, the `-500000000` combat sentinel | no names (header proposal below) |
+| `philai.cpp` `getSkillValue`, `aiValueOfEvent` | `getPrimarySkill(0/2/3)`, the 2000/1000 gold prices | non-exact |
+
+Header proposals (new this batch):
+1. `overview.h`: rename the `*_SECOND_ROW_FIRST_ID` bands
+   (`OVERVIEW_TOWN_GARRISON_ARMY_`, `_TOWN_VISITING_ARMY_`,
+   `_TOWN_RECRUIT_`, `_HERO_ARMY_`): `setupDynamicStuff` shows they are
+   the count labels under the icons (ids 12..18 are the garrison troop
+   counts, 33..46 the available counts), not a second row; for example
+   `OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID`.
+2. `overview.h`: three truncated comment fragments (lines 96, 99 and 126
+   start mid-sentence: "this category;", "category, incremented ...",
+   "count labels here; ...").
+3. `hero.h`: names for the per-hero visit bits of `m_flags` that
+   `aiValueOfEvent` and philai's helpers test (1 well, 2 stables, 4 buoy,
+   8 clover field, 0x10 and 0x2000000 idol, 0x20 and
+   0x8000000/0x10000000/0x20000000 fountain of fortune, 0x40 watering hole,
+   0x80 oasis, 0x100 and 0x4000000 temple, 0x2000 faerie ring, 0x4000
+   fountain of youth, 0x8000 mermaid, 0x10000 rally flag), alongside the
+   boat bit 0x40000.
+
+Levers and pins seen: philai `getTurnAIVars` (untouched, including its
+comment). No `#pragma` in these three files.
+
+Validation: see the hand-back of this batch (all-units game fast build,
+max-drops, board). No file of this batch is compiled by an editor image.
+
+Remaining for this lane: ai, ai_player, customcampaign, campaignbrief
+(exact functions only), then the `HERO_FLAG_IN_BOAT` follow-ups in
+cursor, findpath, event_record and viewwrld and the misaligned call in
+cursor.cpp once those names are on main.
