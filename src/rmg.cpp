@@ -3577,6 +3577,13 @@ void t_abstract_random_generator::readObjectPlacementRules()
 //      o # # # o  r = 2
 //      o # # P o  r = 1
 //      o o o o o  r = 0
+// The row and column counters are function-scope unsigned ints shared by the
+// cell scan and the footprint loops. This raises the game copy 91.6960 ->
+// 91.7438 and the h3maped copy 88.6247 -> 88.6538.
+// Failed probes: neighbor bounds hoisted into block-scoped locals with a
+// reference marks update (86.34); unsigned neighbor counters with static_cast
+// bounds (87.89); an 80-step declaration-order search found no order above
+// 91.7438, and equal-score orders are not adopted without retail evidence.
 VA(0x00536BC0, 0x5F4)
 MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; retail-only
 VA_AT(h3maped, 0x0049e1bf, 0x50e)
@@ -3595,6 +3602,8 @@ int t_abstract_random_generator::scoreObjectPlacement(
     TRmgMapItem* item;
     unsigned char wasTouched;
     TRmgObjectPlacementRule* rule;
+    unsigned int row;
+    unsigned int column;
     int nearColumn;
     int nearRow;
     int lastRow;
@@ -3602,11 +3611,11 @@ int t_abstract_random_generator::scoreObjectPlacement(
     memset(terrainSeen, 0, sizeof(terrainSeen));
     memset(marks, 0, sizeof(marks));
     cell.m_z = position.m_z;
-    for (unsigned int row = 0; row < prototype->getHeight(); ++row) {
+    for (row = 0; row < prototype->getHeight(); ++row) {
         cell.m_y = position.getY() - row;
         if (cell.getY() < 0 || cell.getY() >= m_map.getHeight())
             continue;
-        for (unsigned int column = 0; column < prototype->getWidth(); ++column) {
+        for (column = 0; column < prototype->getWidth(); ++column) {
             cell.m_x = position.getX() - column;
             if (cell.getX() < 0 || cell.getX() >= m_map.getWidth())
                 continue;
@@ -3659,7 +3668,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
         cell.m_y = position.getY() - row + 1;
         if (cell.getY() < 0 || cell.getY() >= m_map.getHeight())
             continue;
-        for (unsigned int column = 0; column < prototype->getWidth() + 2;
+        for (column = 0; column < prototype->getWidth() + 2;
              ++column) {
             cell.m_x = position.getX() - column + 1;
             if (cell.getX() < 0 || cell.getX() >= m_map.getWidth())
@@ -6351,16 +6360,22 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
 // Editor residual: the third scan's lookup multiplies height by level
 // (0x4a4f34) where this build multiplies level by height; the generator's
 // forwarder and the map's own lookup are byte-equal at all three scans.
-// Game residual (92.63): retail homes the cell's zone index in ebx and the
-// row width in edi; here the width takes ebx and the index stays on the
-// stack, which permutes the rectangle registers through all three scans.
-// Swapping the position/nearby declarations, scoping nearby to the cell,
-// bounds declared at function scope (four positions), reordering the zone
-// lookup, a bool flag, radius before the flag and nesting the skips leave
-// both images flat; a separate clearance rectangle lowers the game to 92.55.
-// The former blocks around the three bounds groups were byte-inert and are
-// gone. Native
-// flat-cell tests cover the three scan phases and connection policies.
+// Game 100.00 (was 92.63): retail keeps the cell's zone index in ebx and the
+// row width in edi. The radius reset (a constant 1 that VC6 folds) follows the
+// connection guard checks in the other-zone branch; placed before the lookup,
+// the width takes ebx and the index stays on the stack, permuting the
+// rectangle registers through all three scans. The editor copy's raw bytes are
+// unchanged by this placement (its residual is the commuted imul above).
+// Mac 0x241874 resets radius (0x241a68) before its connection lookup call
+// (0x241a70); the retail Windows bytes are the authority for this order.
+// Failed game probes against the 92.63 baseline: moving the zone index, the
+// bounds, the radius or the nearby.m_z store (flat); moving found ahead of the
+// zone index or the bounds (91.72, 91.84); a bool flag (flat); the
+// repairWaterZoneBorders-style bounds blocks (92.57); a separate clearance
+// rectangle (92.55); scan-2 operand order (90.32); the guard as an else-if
+// (90.41); the progress null check or call removed (91.80, 90.97); getMapItem
+// overloads (flat). Native flat-cell tests cover the three scan phases and
+// connection policies.
 // Preserve the two separate connection-policy tests at 0x53fa3f..0x53fa58;
 // the ordinary findConnection helper and progress call remain canonical.
 VA(0x0053F880, 0x429)
@@ -6394,13 +6409,13 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                             if (item->getLandType() == eTerrainWater)
                                 found = 1;
                         } else if (otherZone != zoneIndex) {
-                            if (item->getLandType() != eTerrainWater)
-                                radius = 1;
                             TRmgZoneConnection* connection = zone->getTemplateZone()->findConnection(otherZone);
                             if (!connection || position.m_z == 1)
                                 found = 1;
                             if (connection && !connection->m_unguarded)
                                 found = 1;
+                            if (item->getLandType() != eTerrainWater)
+                                radius = 1;
                         }
                     }
                 }
@@ -11304,10 +11319,12 @@ unsigned char type_random_map_generator::placeQuestGroup(
 static const int g_rmgQuestArtifactClass = 2;
 
 // Inline-budget note: retail keeps one type_random_map::getMapItem call inside
-// the expanded replaceObjectWithTreasure fallback. That nested site (depth 3)
-// is rejected only while the caller's front-end size stays near cb 623, so the
-// folded temporaries here (value, artifactPosition, position, selected) are
-// load-bearing. The tail ~type_random_map expansions then lose budget.
+// the expanded replaceObjectWithTreasure fallback. The caller's front-end size
+// (cb 620 here) sets that nested site's budget: cb 625 or more expands it, and
+// the by-value getPosition() cell read reaches cb 628 with a cell binding. The
+// success path's ~type_random_map expansion, which retail inlines, needs cb
+// 636..641 plus one more free top-level site after the fallback (replay of the
+// homm3 vc6 predict-inline trace); no natural spelling supplied that site.
 // t_quest_artifact::completePlacement calls this member with its wrapper.
 // The pending hut, prototype reference counts, artifact traits at 0x660b68,
 // and generator masks fix ownership and selection semantics. Failure
@@ -11318,12 +11335,17 @@ static const int g_rmgQuestArtifactClass = 2;
 // same helper used by the key-tent fallback.
 // Mac 0x25067c saves the chosen artifact before reusing the scan index for
 // prototypes; 0x2506f8..0x250730 preserves the getPosition/lookup copies.
-// Keep that artifact lifetime and the explicit position snapshot: VC6 then
-// reproduces the selection blocks and success-path map cleanup expansion.
-// Residual: the fallback expands getMapItem where retail retains its call,
-// with receiver/register differences beginning at the property replacement.
-// Constructed points, forwarded getValue, a reused availability counter,
-// a position-to-zone wrapper and a named linear map index did not close it.
+// Keep that artifact lifetime: VC6 then reproduces the selection blocks.
+// The origin binds its map cell first, read through m_position (the same
+// value getPosition returns), so the zone table loads after the cell address
+// as in retail and the refcount temporary takes ecx. Measured 91.93 -> 94.22
+// for the game and 98.40 -> 99.88 for h3maped (fast image build).
+// Failed probes: getPosition() in that binding (cb 628, 78.19); a named
+// TRmgPoint local (cb 634, 79.03); swapped point operands and a reference cell
+// binding leave the codegen unchanged.
+// Residual: the success-path ~type_random_map expansion, the retail ICF-folded
+// EH handler label, and register choices in the point, insert and allocator
+// temporaries.
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object)
@@ -11358,7 +11380,8 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     --object->m_properties->m_refCount;
     object->m_properties = properties;
     ++properties->m_refCount;
-    TRmgZone* origin = m_zones[getMapItem(object->getPosition())->m_zoneState.m_zone];
+    TRmgMapItem* item = getMapItem(object->m_position);
+    TRmgZone* origin = m_zones[item->m_zoneState.m_zone];
     TRmgTreasureGroup group;
     TObjectType* prototype = seerHut->m_properties->m_prototype;
     group.addObject(seerHut,
@@ -11394,14 +11417,29 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
 // loads the cell array before the zone list, as retail does. A folded
 // m_zones[getMapItem(...)] lookup or a zone-index local leaves those loads
 // reversed; reading the properties before the origin reorders the frame.
-// Residual (game): retail keeps the object in EDI and the colour in EBX,
-// the reverse of this build. The outline vector's destructor call is the
-// ICF-folded ~vector<widget*> label in retail.
+// The named objectProperties local (object->m_properties, read at the colour,
+// not in the origin binding) gives the m_prototype load its retail temporary
+// EAX and puts the index zeroing ahead of it, as in retail: 97.09 -> 97.23
+// for the game. The map editor's function instructions are unchanged; only
+// its EH label number moves, which the normalized game object canonicalizes
+// too. Editor score not re-measured here (its retail targets are absent and
+// a full build is not run).
+// Failed probes: getPosition() -> m_position in the origin lookup and a named
+// TRmgMapPosition local (game codegen unchanged); folded
+// m_zones[getMapItem(...)] (93.18, editor changed); a named TObjectType
+// prototype local (97.23 game, but the editor's colour leaves ESI); bare or
+// const colour declarations (codegen-neutral). Retail's origin order differs
+// from placeSeerHutForArtifact's: the cell base loads before the position
+// reads and the zone base before the cell scale.
+// Residual (game): retail keeps the object in EDI and the colour in EBX, the
+// reverse of this build, so its cell base takes EBX after the loop. The outline
+// vector's destructor call is the ICF-folded ~vector<widget*> label in retail.
 VA(0x0054B8C0, 0x385)
 MAC_ADDRESS(0x2508e8, 0x334) // anchor-callee 0x5338e0; retail-only
 unsigned char type_random_map_generator::placeKeyTentGuard(type_object* object, int maxValue)
 {
-    int color = object->m_properties->m_prototype->getExtra();
+    TRmgObjectPropertiesRef* objectProperties = object->m_properties;
+    int color = objectProperties->m_prototype->getExtra();
     unsigned int index;
     for (index = 0; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)

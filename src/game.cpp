@@ -4507,35 +4507,46 @@ void game::matchUndergroundGates()
 // m_creatureBankInfo.m_visitedBits (byte-flat). Failed probes: the DC form
 // without a lith pool pointer (93.50%), m_monsterInfo.m_qty for the 0xfff
 // test (93.20%).
-// 2026-11-25 replay: `predict-inline --tu game --root randomizeEvents --cb N`
-// gives exactly retail's call set (setWagon(resource, amount), witch-hut
-// bitset<28> ctor, operator[] x2 and reference::operator=) only for root cb
-// 2734..2753 against this source's 2907, so retail's body is about 160
-// tuples lighter; DC's call roster (6 cell, 5 type_point, 4 mine [] calls)
-// agrees with this source and does not locate the difference.
-// 2026-11-28 solver (`predict-inline --tu game --root randomizeEvents
-// --solve`): the nearest single edit is +18..+20 tuples at each of the six
-// NewfullMap::cell(x, y, z) sites, which leaves one call different. Dreamcast
-// has one unrecorded line in both cell(int, int, int) overloads
-// (MapCell.h:890, 896) that cell(type_point) lacks (906/907). A release-
-// elided `x < m_size && y < m_size` there (cell cb 37 -> 57) makes retail's
-// setWagon(resource, amount) call and body return (100%) and lifts this
-// function to 98.13%, but it lowers 62 other functions' CUR tree-wide, 57 of
-// them from 100% (hero::canLand 46.92%, NewfullMap::placeObject 47.18%), so
-// the invariant is not in cell() and it is not kept. `x >= 0 && y >= 0 &&
-// z >= 0` (cb 54) is too light: setWagon(artifact) expands. The missing
-// spend belongs to this caller's own cell lookups.
-// 2026-11-28 probe: one cell-side setter for the five bank arms' three
-// field stores lowers the root to cb 2777 but is charged at every site and
-// overshoots (86.38%, randomizeWitchHut and setTomb stay calls); no native
-// record names such a setter, so the arms keep their three stores.
-// 2026-11-28: Dreamcast's CodeView scopes declare thismarket (+095..+104),
-// luckbonus (+259..+268), restype/resqty (+288..+292), newowner (+498..+500)
-// and thisobj (+562..+572) inside their case blocks. Moving all five (or the
-// market alone, or the four scalars alone) measures 93.20% with the root at
-// cb 2911, further from the 2734..2753 window, so they stay at function
-// scope until the root's missing ~160 units are found. Dreamcast records 115
-// scopes against our 78, so missing braces are not that difference either.
+// 2026-11-28 budget census (`predict-inline --tu game --root randomizeEvents`
+// with --cb, --add, --cost, --solve; docs/vc6/inliner.md, "A shared inline's
+// cost is a constraint from every TU"). Retail keeps five calls we expand:
+// setWagon(resource, amount) and, in the witch hut, the bitset<28> ctor,
+// operator[] x2 and reference::operator=. They are seven traced decisions;
+// the other ~250 agree. Retail's witch hut nested budget is 42..82 (ours 302)
+// and the wagon's under 87 (ours 95), i.e. about 310..350 more budget is
+// spent before the witch hut. Exact single levers: root cb 2734..2753 (ours
+// 2907); NewfullMap::cell charged 55..57 at its six sites (ours 37); at the
+// five bank sites ~type_creature_bank 62..69 (35), type_creature_bank()
+// 123..130 (61) or vector<type_creature_bank>::push_back 62..69 (37, library).
+// One to three free sites after the witch hut also fit with cb 2778..2794,
+// 2824..2836 or 2870..2876. DC's call roster (6 cell, 5 type_point, 4 mine [],
+// no accessor calls) agrees with this source and names none of them.
+// With those decisions matched the instruction stream equals retail's (99.99%
+// to 100.00%), so the loop-head z/x/y allocation difference is a consequence.
+// Probes that do not supply it:
+//  - A release-elided carrier in cell() (DC leaves line 890/896 unrecorded in
+//    both overloads; cell(type_point) 906/907 has no gap). A dead arm
+//    `static_cast<void>(1 ? 0 : (x < m_size && y))` in both overloads (cell
+//    cost 56, no live operand read) gives 100.00% here (game 288/294), and a
+//    live VERIFY such as x < m_size && y < m_size stops at 98.13% because any
+//    x/y read costs the `x - 1` and `x + cellX - 2` displacement folds. Not
+//    kept: the text is invented and cost 56 is charged at every cell() site,
+//    so 25 rows that are exact now leave 100% (14 advmgr rows, 3 ai_player,
+//    2 puzzlewindow, game's own claimShipyard 72.15%, mapcell stampObject,
+//    overview's TOverviewWindow constructor, philai moveHero, events
+//    doCombat, town buildBuilding) and only customcampaign
+//    initializeCrossoverHero gains (CUR 96.16 -> 97.31). The const overload
+//    adds nothing. Retail's cell() is therefore not 55..57.
+//  - One cell-side setter for the bank arms' three stores: root cb 2777 but
+//    charged at every site (86.38%; randomizeWitchHut and setTomb stay calls).
+//  - Free accessor sites: nothing in DC or the retail code supports any.
+//  - Dreamcast's CodeView scopes declare thismarket (+095..+104), luckbonus
+//    (+259..+268), restype/resqty (+288..+292), newowner (+498..+500) and
+//    thisobj (+562..+572) inside their case blocks. Moving all five (or the
+//    market alone, or the four scalars alone) measures 93.20% with the root at
+//    cb 2911, further from the 2734..2753 window, so they stay at function
+//    scope. Dreamcast records 115 scopes against our 78, so missing braces are
+//    not the difference either.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order

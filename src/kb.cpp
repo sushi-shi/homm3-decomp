@@ -997,6 +997,27 @@ void showCredits()
 // Mac's call list has no helper call this body pastes: its 0x111020 and
 // 0x119808 after the eight playerData constructors are the vector members
 // of the same expanded playerData assignment under another element type.
+// 2026-11-28 bink ratio: retail computes the TotalDecompTime numerator
+// before the TotalTime divisor (its temps are [ebp-0x10] then [ebp-0x14]);
+// DC SH4 does the same (mul.l, float fr4, then float fr5 and fdiv fr5,fr4).
+// VC6 loads TotalTime first for the bare spelling. A named numerator local
+// reproduces the order and slots: oldmain 88.6000% -> 89.0500%. The local
+// is a hypothesis (DC CodeView lists no such local; the name is ours).
+// Failed or neutral probes: C-style casts, an implicit divisor conversion,
+// `100 * TotalDecompTime`, and removing the if-block keep the divisor-first
+// order; the same local for TotalBlitTime and TotalReadTime drops to
+// 88.4000%; `false` for `0` in the gameSelectBack Draw is byte-flat;
+// declaring unused at its first assignment, swapping the command/unused
+// declarations, renaming or hoisting the restart loop counter keep unused
+// at [ebp-0x14] and the loop counter at [ebp-0x10] (retail has them at
+// -0x10/-0x14; dropping the loop moves unused to -0x10 but breaks the bink
+// temps). Diagnostic `#pragma auto_inline(off)` before drawProgressCount
+// reaches 92.5800% without the numerator local and 93.0900% with it (not
+// committable): the restart incProgressBar expansions of drawProgressCount
+// (trace sites 103, 117, 122, 127) are the budget loss, and the zero-register
+// Draw pattern is independent of them. The solver's fits need root cb
+// 2398..2447 (ours 2951) or eleven free candidate sites that no DC or Mac
+// call evidence identifies.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -1050,9 +1071,10 @@ int oldmain()
         g_config.m_binkVideo = 0;
         videoPlay(27, 0, 0, 800, 600);
 
+        // Numerator first, as retail orders it; see the oldmain note.
+        float decompTime = static_cast<float>(g_binkSummary.TotalDecompTime * 100);
         g_testDecomp = static_cast<int>(
-            static_cast<float>(g_binkSummary.TotalDecompTime * 100)
-            / static_cast<float>(g_binkSummary.TotalTime));
+            decompTime / static_cast<float>(g_binkSummary.TotalTime));
         g_testBlit = static_cast<int>(
             static_cast<float>(g_binkSummary.TotalBlitTime * 100)
             / static_cast<float>(g_binkSummary.TotalTime));

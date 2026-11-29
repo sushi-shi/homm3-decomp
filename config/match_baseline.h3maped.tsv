@@ -5976,7 +5976,7 @@ rmg	?markPlacementOutline@TRmgTreasureGroup@@QAEXXZ	100.0000	100.0000	100.0000	0
 rmg	?markRiverCoastTarget@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	97.3978	97.3978	97.3978	0xaba05	-
 rmg	?markRiverJoinTargets@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xac3df	-
 rmg	?markRiverOutletTargets@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xabc20	-
-rmg	?markZoneBoundaryObstacles@type_random_map_generator@@QAEXXZ	99.9249	99.9249	99.9249	0xa4c8e	tokens1:3becec6f0a3f
+rmg	?markZoneBoundaryObstacles@type_random_map_generator@@QAEXXZ	99.9249	99.9249	99.9249	0xa4c8e	tokens1:f9632213b03d
 rmg	?objectsAllowEntrances@TRmgTreasureGroup@@QBEEXZ	100.0000	100.0000	100.0000	0x9d65c	-
 rmg	?openConnectionPath@type_random_map_generator@@QAEXUTRmgMapPosition@@E@Z	87.5465	87.5465	87.7616	0xa5a23	tokens1:7ae30e36e1dd
 rmg	?openPathPatch@type_random_map@@QAEXHHH@Z	100.0000	100.0000	100.0000	0x9a85d	tokens1:ddc4c86cad0b
@@ -5993,7 +5993,7 @@ rmg	?placeMonolithBorderGuard@type_random_map_generator@@QAEEUTRmgMapPosition@@P
 rmg	?placeObjectInZone@type_random_map_generator@@QAEEPAVtype_object@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa7312	-
 rmg	?placePrimaryTown@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa8d2c	-
 rmg	?placeQuestGroup@type_random_map_generator@@QAEEPAUTRmgTreasureGroup@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xad7f7	tokens1:29131f3cc341
-rmg	?placeSeerHutForArtifact@type_random_map_generator@@QAEEPAVt_quest_artifact@@@Z	98.4033	98.4033	98.4033	0xad947	-
+rmg	?placeSeerHutForArtifact@type_random_map_generator@@QAEEPAVt_quest_artifact@@@Z	99.8785	99.8785	99.8785	0xad947	-
 rmg	?placeTreasureGroup@type_random_map_generator@@QAEEPAUTRmgTreasureGroup@@PAUTRmgZone@@H@Z	98.5829	98.5829	98.5829	0xaa9b7	tokens1:1685a9ae2de9
 rmg	?placeZoneTreasures@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xaab7e	tokens1:7b1af224179e
 rmg	?populateWaterZoneIslands@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	99.1292	99.1292	99.1292	0xa4913	tokens1:7fb9163790d2
@@ -6023,7 +6023,7 @@ rmg	?resetMovementCosts@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.
 rmg	?resize@?$vector@EV?$allocator@E@std@@@std@@QAEXIABE@Z	100.0000	100.0000	100.0000	0x8d21c	-
 rmg	?resize@?$vector@FV?$allocator@F@std@@@std@@QAEXIABF@Z	100.0000	100.0000	100.0000	0xae18f	-
 rmg	?resize@?$vector@HV?$allocator@H@std@@@std@@QAEXIABH@Z	100.0000	100.0000	100.0000	0xae0c3	-
-rmg	?scoreObjectPlacement@t_abstract_random_generator@@QAEHPAUTRmgObjectPropertiesRef@@UTRmgMapPosition@@@Z	88.6247	88.6247	88.6247	0x9e1bf	tokens1:2c92b45be44e
+rmg	?scoreObjectPlacement@t_abstract_random_generator@@QAEHPAUTRmgObjectPropertiesRef@@UTRmgMapPosition@@@Z	88.6538	88.6538	88.6538	0x9e1bf	tokens1:eea8333e479d
 rmg	?selectAllowedTown@TRmgTemplateZone@@QAEHXZ	100.0000	100.0000	100.0000	0x9b3c1	-
 rmg	?selectObjectPrototype@type_random_map_generator@@QAEPAUTRmgObjectPropertiesRef@@HHH@Z	100.0000	100.0000	100.0000	0xa9e40	-
 rmg	?selectPrisonHero@type_random_map_generator@@QAEHXZ	100.0000	100.0000	100.0000	0xad640	-
