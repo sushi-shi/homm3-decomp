@@ -5,9 +5,7 @@
 // and their flip flags into one word, followed by its object and shadow
 // lists (12 bytes: the cell lookup at 0x42a4d0 scales by 12).
 //
-// Ported so far: the declarations the matched part of GameMap.cpp needs,
-// in Loki's spelling. The rest of Loki's header follows with the rest of
-// the object.
+// The declarations keep Loki's spelling.
 #ifndef HOMM3_EDITOR_GAMEMAP_H
 #define HOMM3_EDITOR_GAMEMAP_H
 
@@ -88,6 +86,14 @@ typedef unsigned int TMapLayerObjectID;
 // The artifacts a map may disable: the properties' mask is five dwords
 // (h3maped 0x429d07 copies it whole).
 enum { kNumArtifacts = 144 };
+
+// The artifacts the earlier editions offer: the artifact lists of the map
+// specifications, the victory conditions and the monster treasure stop at
+// these for Restoration of Erathia and Armageddon's Blade maps.
+enum {
+    kNumRoEArtifacts = 127,
+    kNumABArtifacts = 129
+};
 
 // A rumor: a name and a text of at most s_kMaxTextLen characters, either
 // both empty or both with something besides white space. The rumor
@@ -776,7 +782,8 @@ private:
 
         void construct()
         {
-            if ((_m_pWrapper = new _TWrapper) == NULL)
+            _m_pWrapper = new _TWrapper;
+            if (_m_pWrapper == NULL)
                 _fail();
         }
         void clear()

@@ -54,9 +54,9 @@ BOOL TMapSpecsArtifactsPage::OnInitDialog()
     if (version >= GAME_VERSION_SOD)
         numArtifacts = kNumArtifacts;
     else
-        numArtifacts = version >= GAME_VERSION_AB ? s_kNumABArtifacts : s_kNumRoEArtifacts;
+        numArtifacts = version >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
-        if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & s_kSpecialClass)) {
+        if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
             int index = _m_artifactsList.AddString(akArtifactTraits[artifact].m_name);
             _m_artifactsList.SetItemData(index, artifact);
             _m_artifactsList.SetCheck(index, !_m_disabledArtifacts[artifact]);
@@ -84,7 +84,7 @@ void TMapSpecsArtifactsPage::OnCheckChangeArtifactsList()
     int index = _m_artifactsList.GetCaretIndex();
     _m_disabledArtifacts[_m_artifactsList.GetItemData(index)] = !_m_artifactsList.GetCheck(index);
     for (int artifact = 0; artifact < kNumArtifacts; artifact++) {
-        if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & s_kSpecialClass)
+        if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)
             && !_m_disabledArtifacts[artifact])
             return;
     }

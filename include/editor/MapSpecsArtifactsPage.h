@@ -14,14 +14,6 @@
 
 class TMapSpecsArtifactsPage : public CPropertyPage {
 public:
-    // The artifacts each version has, and the class bit of the special
-    // artifacts, which the list leaves out.
-    enum {
-        s_kNumRoEArtifacts = 127,
-        s_kNumABArtifacts = 129,
-        s_kSpecialClass = 1
-    };
-
     TMapSpecsArtifactsPage(const TGameMap& oldMap, TGameMap& newMap);
     virtual ~TMapSpecsArtifactsPage();
 

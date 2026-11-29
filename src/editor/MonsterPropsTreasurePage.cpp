@@ -8,18 +8,10 @@
 #include "artifact.h"
 #include "va.h"
 #include "editor/Digits.h"
+#include "editor/GameMap.h"
 #include "editor/MapEditorText.h"
 #include "editor/Monster.h"
 #include "editor/MonsterPropsTreasurePage.h"
-
-namespace {
-
-enum {
-    kNumRoEArtifacts = 127,
-    kNumABArtifacts = 129
-};
-
-}
 
 DATA(0x0053f3e8)
 static const int g_aakResourceControlIDs[kNumGameResourceTypes][2] = {
