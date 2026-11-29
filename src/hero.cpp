@@ -54,8 +54,12 @@
 DATA(0x00698a88) type_artifact g_heroScreenDraggedArtifact;
 DATA(0x00698a94) int g_stablesMovementBonus;
 
-
 // Retail scalar state; startup initial values come from the pinned image.
+// Retail .bss 0x698400. 0x4bfe70 sets it for the whole of its
+// scenario-setup pass and clears it at the end; every reader treats
+// nonzero as "suppress the interactive path" - game::claimTown skips its
+// notify call, checkLevel skips the level-up window entirely. Eight
+// references image-wide, three in hero::checkLevel. Name unattested.
 DATA(0x00698400) int g_inSetup;
 DATA(0x00697738) int g_heroScreenArmySlot;
 DATA(0x00698b20) hero* g_currentHero;
@@ -64,14 +68,6 @@ DATA(0x00698a90) int g_heroScreenNoDismiss;
 DATA(0x00698a50) int g_heroScreenHeroId;
 DATA(0x00698a78) THeroScreenWindow* g_heroScreenWindow;
 DATA(0x00698a44) int g_heroScreenArmyStripLive;
-
-// Runtime hero-view state used by the retail-only name getter below. The
-// storage addresses and access widths are byte-proven; no public symbol
-// roster survives for the two name-table pointer spellings, so they are
-// provisional. gpCurrentHero and the hero-screen globals live in hero.h.
-// Runtime-loaded artifact rollover text. Retail fixes the three storage
-// cells and their roles; no surviving public names them, so the spellings
-// remain provisional.
 
 // Runtime tables loaded by initialize_ballistics_table and its inlined
 // initialize_move_constants tail. The relocation at 0x679c84 makes the
@@ -132,47 +128,35 @@ DATA(0x0063ea78) static const float g_sorceryFactors[kNumMasteries] =
 // (shared by the six buff spells) and 0x63eac4 (Slayer's own).
 DATA(0x0063eaa8) static const int g_buffSpecialtyBonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
 DATA(0x0063eac4) static const int g_slayerSpecialtyBonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
-// These three switch-only ids remain source-private because adding otherwise
-// unused enumerators to armygrp.h changes initialize.obj's VC6 include
-// personality. Retail and the DC SpellID roster prove the values.
-static const SpellID g_spellFireWall = 0xd;
-static const SpellID g_spellMagicArrow = 0xf;
-static const SpellID g_spellHaste = 0x35;
-// Source-private for the same reason: mark_spells' Sea Captain's Hat arm
-// grants spells 0 and 1, and its Spellbinder's Hat arm sweeps akSpellTraits
-// for level 5. SPELL_SUMMON_BOAT is already named in armygrp.h; its partner
-// and the level are not, and nothing else in the image wants either.
-static const SpellID g_spellScuttleBoat = 0x1;
+// markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
+// 5; no shared name carries the level.
 static const int g_fifthLevelSpell = 5;
-// HeroView's two remaining bare numbers. 0x81 is the hero screen's
-// "dismiss" result, the only dialogReturn that reaches hero::Deallocate;
-// winmgr.h's DIALOG_RETURN_* band is 0x78xx and does not carry it, and
-// that header's own note measures what growing it costs. 6 is the text
-// bank SetWinText loads for this window.
-static const int g_dialogReturnDismissHero = 0x81;
+// HeroView's two remaining bare numbers. The hero screen's "dismiss"
+// result is the dismiss button's id, which windowHandler stores as the
+// dialogReturn; it is the only one that reaches hero::deallocate. 6 is the
+// text bank setWinText loads for this window.
+static const int g_dialogReturnDismissHero = THeroScreenWindow::DISMISS_ID;
 static const int g_heroScreenWinText = 6;
-// hero::applyCreatureStatBonuses's three source-private ids, kept out of the shared
-// headers for the same reason. 0x7f is the Vial of Dragon Blood (+5
-// attack and +5 defense to dragons, which is the identification); the
-// attribute bit is NH3API's CF_DRAGON; and hero 155 is the one hero whose
-// universal-creature specialty also grants +1 speed - NH3API names him
-// Xeron, and only that spelling is borrowed.
-// WindowHandler re-evaluates the rollover whenever either SHIFT changes.
-// These are PS/2 scan codes in message::codeX; inputmgr.h's own note
-// measures what adding ungated enumerators there costs, so they stay here.
 // hero::initialize's start-level override: one campaign/scenario pair
 // whose hero starts at another scenario hero's level plus five. The
-// displacements are exact (gpGame + 0x4c893 IS heroes[151].level), but
+// displacements are exact (g_game + 0x4c893 IS m_heroes[151].m_level), but
 // the campaign's identity is inference, so the names stay role-based.
 static const int g_startLevelCampaign = 8;
 static const int g_startLevelScenario = 3;
 static const int g_startLevelHeroId = 151;
 static const int g_startLevelBonus = 5;
+// windowHandler re-evaluates the rollover whenever either SHIFT changes.
+// These are PS/2 scan codes in message::m_codeX; inputmgr.h's own note
+// measures what adding ungated enumerators there costs, so they stay here.
 static const int g_keyCodeLeftShift = 0x2a;
 static const int g_keyCodeRightShift = 0x36;
+// hero::applyCreatureStatBonuses's source-private values. The Vial of
+// Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
+// NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
+// specialty also grants +1 speed - NH3API names him Xeron, and only that
+// spelling is borrowed.
 static const int g_artifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
 static const int g_vialOfDragonBloodBonus = 5;
-static const unsigned int g_creatureAttrDragon = 0x80000000;
 static const int g_heroXeron = 0x9b;
 
 void setWinText(heroWindow* win, int winId);
@@ -191,10 +175,10 @@ static short g_experienceForLevel[12] = {
 };
 
 // Per-campaign disabled secondary skills, one byte per TSecondarySkill.
-// Retail .DATA at 0x679ca0, directly after kExperienceForLevel's 24 bytes
+// Retail .DATA at 0x679ca0, directly after g_experienceForLevel's 24 bytes
 // - hence NOT const, the same reason that table is not. Read only through
-// get_skill_award's campaign arm, where it REPLACES the scenario's own
-// gpGame->field_4e658 row. Values read from the pinned image.
+// getSkillAward's campaign arm, where it REPLACES the scenario's own
+// g_game->m_ssDisabled row. Values read from the pinned image.
 DATA(0x00679ca0) static char g_campaignDisabledSkills[kNumSecSkills] = {
     0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0,
     1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0
@@ -386,12 +370,12 @@ unsigned char initializeHeroSpecificAbilitiesTable()
     if (text == NULL)
         return 0;
 
-    if (text->GetNumberOfRows() < 158) {
+    if (text->GetNumberOfRows() < game::HERO_COUNT + 2) {
         ResourceManager::Dispose(text);
         return 0;
     }
 
-    for (int i = 2; i < 158; i++) {
+    for (int i = 2; i < game::HERO_COUNT + 2; i++) {
         const TSpreadsheetResource::TStringVector& row = text->GetRow(i);
         g_heroSpecificAbilitiesImp[i - 2].m_shortText = row[0];
         g_heroSpecificAbilitiesImp[i - 2].m_mediumText = row[1];
@@ -665,7 +649,7 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     m_x = point.m_x;
     m_y = point.m_y;
     m_z = point.m_z;
-    m_facing = 2;
+    m_facing = kFacingE;
     if (resetFlags)
         m_flags &= 0xfff9ffff;
 
@@ -691,7 +675,6 @@ DC_ADDRESS(0x0caf98, 0x700)
 MAC_ADDRESS(0x0f2ab4, 0xa04)  // linkorder
 int hero::load(TAbstractFile* infile, int saveVersion)
 {
-
     if (!type_obscuring_object::load(infile))
         return -1;
 
@@ -783,7 +766,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
 // The record serialiser. Typed scratch locals carry every scalar into the
 // stream, so the write widths are independent of the member widths (the
 // byte writes of `sex`, `id`, `heroClass`, `disguiseLevel`, `flightLevel`,
-// `waterWalkLevel` and `field_129` truncate four-byte members).
+// `waterWalkLevel` and `identifyLevel` truncate four-byte members).
 
 // Only the leading type_obscuring_object::save is checked; every
 // hero-level Write ignores its result and the body always returns 0.
@@ -888,7 +871,7 @@ hero::hero()
     m_portrait = 0;
     m_name[0] = 0;
 
-    std::fill_n(m_equipped, 19, ARTIFACT_NONE);
+    std::fill_n(m_equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
     std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), static_cast<unsigned char>(0));
     std::fill_n(m_backpack, 64, ARTIFACT_NONE);
     m_townSpecialGrantedMask.reset();
@@ -910,23 +893,16 @@ hero::hero()
 // DC hero.cpp:1260-1262 calls SetPrimarySkill from a signed-short loop.
 // Mac keeps counted std::fill_n loops, including per-element construction
 // from ARTIFACT_NONE for the two artifact arrays. A preconstructed artifact
-// changes that lifetime and VC6's stores. Enum-valued fills raise Windows
-// 95.87 -> 97.36%; retain the canonical helpers through the residual scheduling.
+// changes that lifetime and VC6's stores.
 // Mac 0xf40ac/0xf4114/0xf413c loads integer zero values for the byte fills;
 // byte-typed fill values instead compile to lbz and omit the signed conversion.
 // DC hero.cpp:1237/1238 clear both spell tables here, in initialize's own
 // rows with no header inline residue; Mac expands the same two byte-valued
 // fill loops. The project-named clearSpells helper is not evidenced for this
-// caller, so the fills are direct (MAX 97.40 -> 95.88). With them retail's
-// _Tidy expansion in the custom-name assign now matches (the earlier helper
-// form called it out of line). The residual is register colouring from the
-// primary-skill loop through the aggression product: retail spills the loop
-// counter to the index slot and splits class and table base into ecx/edx.
-// Flat under the direct fills: int or bool fill values, `short i` at the top
-// or at the loop, post-increment, implicit aggression conversions; worse:
-// skillCount before heroClass (93.98%), initialSex read directly (83.68%).
-// Spelling the existing string operation as assign("") is byte-flat;
-// retain the ordinary assignment and its canonical library helpers.
+// caller, so the fills are direct.
+// Failed probes (measured before the body matched): skillCount before
+// heroClass and initialSex read directly both lose; int or bool fill values,
+// `short i` at the loop, post-increment and assign("") are byte-flat.
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
@@ -941,7 +917,7 @@ void hero::initialize(short index)
                 static_cast<unsigned char>(0));
 
     short i;
-    std::fill_n(m_equipped, 19, ARTIFACT_NONE);
+    std::fill_n(m_equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
 
     std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), 0);
     std::fill_n(m_backpack, 64, ARTIFACT_NONE);
@@ -975,7 +951,7 @@ void hero::initialize(short index)
                akHeroTraits[index].m_2ndSkillLevel);
     }
     if (akHeroTraits[index].m_startsWithSpellbook) {
-        m_equipped[17].m_artifactId = TArtifact(ARTIFACT_SPELLBOOK);
+        m_equipped[EQUIPPED_SLOT_SPELLBOOK].m_artifactId = TArtifact(ARTIFACT_SPELLBOOK);
     }
     if (akHeroTraits[index].m_startingSpell != -1)
         addSpell(akHeroTraits[index].m_startingSpell);
@@ -984,7 +960,7 @@ void hero::initialize(short index)
                 akHeroClassTraits[m_heroClass].m_aggression /
                 static_cast<float>(random(100, 125));
 
-    m_equipped[16].m_artifactId = ARTIFACT_CATAPULT;
+    m_equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = ARTIFACT_CATAPULT;
     MEMSET(m_army.m_armies, CREATURE_NONE, sizeof(m_army.m_armies), i);
     m_pathTargetY = -1;
     m_pathTargetX = -1;
@@ -1141,7 +1117,7 @@ void hero::initialize(const HeroExtra* setup)
 }
 
 // Returns the campaign override (hero id 0x1b under scenario 0xf) or
-// akHeroClasses[class].field_4.
+// akHeroClassTraits[m_heroClass].m_name.
 VA(0x004d8f70, 0x3E)
 MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
@@ -1400,7 +1376,7 @@ std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId)
         break;
     case ARTIFACT_SEA_CAPTAINS_HAT:
         result[SPELL_SUMMON_BOAT] = true;
-        result[g_spellScuttleBoat] = true;
+        result[SPELL_SCUTTLE_BOAT] = true;
         break;
     case ARTIFACT_TITANS_THUNDER:
         result[SPELL_TITANS_LIGHTNING_BOLT] = true;
@@ -1418,7 +1394,7 @@ void hero::updateSpellList()
 {
     std::copy(m_inSpellbook, m_inSpellbook + NUM_SPELLS, m_availableSpells);
 
-    for (int slot = 0; slot < 19; ++slot) {
+    for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact current = m_equipped[slot];
         int artifactId = current.m_artifactId;
         long extra = current.m_extra;
@@ -1482,12 +1458,12 @@ void hero::heroScreenUpdate()
     if (g_heroScreenArmySlot == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT) {
         g_windowManager->broadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
-            THeroScreenWindow::MIXED_ARMY_ID,
+            THeroScreenWindow::SPLIT_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     } else {
         g_windowManager->broadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-            THeroScreenWindow::MIXED_ARMY_ID,
+            THeroScreenWindow::SPLIT_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     }
     g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
@@ -1850,18 +1826,6 @@ void hero::applyBattleLossTemps()
     applyBattleWinTemps();
 }
 
-// hero::GetLevel (dc 0xccc8c, 272 B) has NO retail row: the carve is
-// gap-free from GetExperienceIncrement 0x004da420 straight into
-// ApplyBattleWinTemps 0x004da510.
-
-// Retail .bss 0x698400. 0x4bfe70 sets it for the whole of its
-// scenario-setup pass and clears it at the end; every reader treats
-// nonzero as "suppress the interactive path" - game::ClaimTown skips its
-// notify call, CheckLevel skips the level-up window entirely. Eight
-// references image-wide, three in the body below. NAME UNATTESTED,
-// address-ordinal placeholder.
-
-
 TSecondarySkill aiChooseSecondarySkill(const hero* ourHero,
                                           TSecondarySkill first,
                                           TSecondarySkill second,
@@ -1876,18 +1840,8 @@ static TSecondarySkill getSkillAward(const hero* currentHero,
                                        TSkillMastery maxLevel,
                                        TSecondarySkill excluded);
 
-// E:\gamedcs\hero.cpp:2147
-// The level-up loop. Three TLevelUpWindow locals live in three mutually
-// exclusive arms; GetLevel is inlined at the top and get_skill_award stays a
-// call. The magic-school test on skills[0] really is made twice - once
-// before skills[1] is drawn and again inside the two-entry loop. The inner
-// braces in the third arm matter: that window's destructor runs before the
-// dialogReturn chain, where the second arm's GiveSS runs inside its window's
-// lifetime.
-
-// The seed is level times levelSeed with the constant 154079. Mac retains
-// the isLevelUpCampaignOverride member and calls it from both level-up
-// selection paths; its original source spelling is unknown.
+// Mac retains the isLevelUpCampaignOverride member and calls it from both
+// level-up selection paths; its original source spelling is unknown.
 MAC_ADDRESS(0x0f66a0, 0x50)
 bool hero::isLevelUpCampaignOverride() const
 {
@@ -1898,6 +1852,14 @@ bool hero::isLevelUpCampaignOverride() const
     return m_id == LEVEL_UP_OVERRIDE_HERO_ID;
 }
 
+// E:\gamedcs\hero.cpp:2147
+// The level-up loop. Three TLevelUpWindow locals live in three mutually
+// exclusive arms; getLevel is inlined at the top and getSkillAward stays a
+// call. The magic-school test on skills[0] really is made twice - once
+// before skills[1] is drawn and again inside the two-entry loop. The inner
+// braces in the third arm matter: that window's destructor runs before the
+// dialogReturn chain, where the second arm's giveSS runs inside its window's
+// lifetime. The primary-skill roll reseeds from the level and m_levelSeed.
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
@@ -2035,7 +1997,7 @@ void hero::checkLevel()
 }
 
 // E:\gamedcs\hero.cpp:2014
-// Reads the hero-class record (akHeroClasses) for the per-class skill
+// Reads the hero-class record (akHeroClassTraits) for the per-class skill
 // probabilities plus a campaign-specific override; its only caller is
 // CheckLevel.
 
@@ -2043,10 +2005,10 @@ void hero::checkLevel()
 // (lastWisdom + 3 or 6 <= level), the guaranteed-magic-school window
 // (last_magic_school_level + 3 or 4 <= level) drawn out of the four-school
 // table, then the general 28-skill draw. The per-scenario disabled-skill
-// row is gpGame->field_4e658, swapped for a private campaign row under
-// the SAME campaign/hero gate hero::CheckLevel uses - which is what pins
+// row is g_game->m_ssDisabled, swapped for a private campaign row under
+// the SAME campaign/hero gate hero::checkLevel uses - which is what pins
 // LEVEL_UP_CAMPAIGN_OVERRIDE / _OVERRIDE_HERO_ID as a shared pair rather
-// than two coincidences. `min_level` is assigned in the body, so it stays
+// than two coincidences. `minLevel` is assigned in the body, so it stays
 // a by-value parameter.
 
 // The general draw returns its loop counter as a TSecondarySkill through a
@@ -2457,54 +2419,54 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
             .getRolloverText(g_text);
         break;
 
-    case WIDGET_6B_ID:
-    case WIDGET_76_ID:
-    case WIDGET_8B_ID:
+    case SPECIALTY_LABEL_ID:
+    case SPECIALTY_ICON_ID:
+    case SPECIALTY_TEXT_ID:
         strcpy(g_text, g_heroScreen[27]);
         break;
 
-    case WIDGET_6C_ID:
-    case WIDGET_70_ID:
-    case WIDGET_77_ID:
+    case EXPERIENCE_LABEL_ID:
+    case EXPERIENCE_TEXT_ID:
+    case EXPERIENCE_ICON_ID:
         strcpy(g_text, g_heroScreen[9]);
         break;
 
-    case WIDGET_6D_ID:
-    case WIDGET_71_ID:
-    case WIDGET_78_ID:
+    case MANA_LABEL_ID:
+    case MANA_TEXT_ID:
+    case MANA_ICON_ID:
         strcpy(g_text, g_heroScreen[22]);
         break;
 
-    case WIDGET_7A_ID:
+    case FORMATION_LOOSE_ID:
         strcpy(g_text, g_heroScreen[23]);
         break;
 
-    case WIDGET_7C_ID:
+    case FORMATION_TIGHT_ID:
         strcpy(g_text, g_heroScreen[24]);
         break;
 
-    case FORMATION_ID:
-        if (g_currentHero->m_formation & HERO_FORMATION_GROUPED)
+    case TACTICS_ID:
+        if (g_currentHero->m_formation & HERO_FORMATION_TACTICS)
             strcpy(g_text, g_heroScreen[25]);
         else
             strcpy(g_text, g_heroScreen[26]);
         break;
 
-    case MIXED_ARMY_ID:
+    case SPLIT_ID:
         sprintf(g_text, g_heroScreen[20],
                 g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
-    case WIDGET_80_ID:
+    case QUEST_LOG_ID:
         strcpy(g_text, g_heroScreen[0]);
         break;
 
-    case HERO_NAME_ID:
+    case DISMISS_ID:
         sprintf(g_text, g_heroScreen[16],
                 g_currentHero->m_name, g_currentHero->getClassName());
         break;
 
-    case WIDGET_7800_ID:
+    case EXIT_ID:
         strcpy(g_text, g_heroScreen[17]);
         break;
 
@@ -2663,7 +2625,7 @@ DC_ADDRESS(0x0ce140, 0x28)
 MAC_ADDRESS(0x0f8290, 0x38)
 long hero::getLastBackpackIndex() const
 {
-    for (long slot = 64; slot--; ) {
+    for (long slot = HERO_BACKPACK_CAPACITY; slot--; ) {
         if (m_backpack[slot].m_artifactId != -1)
             return slot;
     }
@@ -2732,7 +2694,7 @@ unsigned char hero::assembleCombinationArtifact(int combination, long slot)
         removeArtifact(slot);
     }
 
-    int i = 19;
+    int i = kNumArtifactSlots + 1;
     while (components.any()) {
         i--;
         int artifactId = getArtifact(TArtifactSlot(i)).m_artifactId;
@@ -2950,7 +2912,7 @@ std::string hero::getMoraleDescription() const
 
 // hero::GetLuck's describer, the exact shape of the morale twin. FOUR of
 // the flag rungs carry a SIGN as a format argument instead of their own
-// line: they share ONE carrier format, gLuckTexts[10], and pass the literals
+// line: they share ONE carrier format, g_luckInfo[10], and pass the literals
 // "-1"/"+1"/"+2"/"+3". The Grail arm credits TOWN_RAMPART.
 
 // DC hero.cpp:3028 and :3149 name the text and town helpers.
@@ -3129,13 +3091,13 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
 
 // E:\gamedcs\hero.cpp:3229
 // Reached only through slot 14 of THeroScreenWindow's vtable; returns 2
-// after filling the message with {0x200, 10, 10}.
+// after filling the message with {MESSAGE_WIDGET, 10, 10}.
 VA(0x004dd2a0, 0x2C)
 DC_ADDRESS(0x0cebe0, 0x3c)
 MAC_ADDRESS(0x0f9684, 0x2c)  // anchor-vtable (slot 14 of 0x63eae8)
 int THeroScreenWindow::exitDialog(message& msg)
 {
-    g_windowManager->m_dialogReturn = DIALOG_RETURN_SPLIT_ACCEPT;
+    g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeY = 10;
     msg.m_codeX = 10;
@@ -3229,12 +3191,12 @@ int THeroScreenWindow::exitDialog(message& msg)
 // Lead for the next lane (2026-09-04, polish lane 2): the DC dossier's
 // `exitFlag` is NOT the base-handler result - it is initialised to 0 in
 // the CAdvPopup::WindowHandler call's delay slot, written once (`= 1`)
-// in the HERO_NAME_ID arm when dialogReturn == DIALOG_RETURN_ACCEPT (dc
+// in the DISMISS_ID arm when dialogReturn == DIALOG_RETURN_ACCEPT (dc
 // line 3594), and tested once after the switch (line 3949: `if
 // (exitFlag) { dialogReturn = codeY; codeY = codeX = 10; return 2; }
 // return 1;`). Retail's shape agrees: one return-1 epilogue at fn+0x79
 // with 64 arms jumping back to it and the return-2 block inline after
-// the HERO_NAME_ID arm. Spelled that way here (townManager::Main closed
+// the DISMISS_ID arm. Spelled that way here (townManager::Main closed
 // 23 points on the identical device) VC6 does produce the single shared
 // epilogue, but places it after the source-last SELECT arm
 // (show_hero_skills) instead of retail's MOUSE_MOVE `return 1`, and the
@@ -3385,7 +3347,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         if (rightMouse)
             break;
         switch (msg.m_codeY) {
-        case HERO_NAME_ID:
+        case DISMISS_ID:
             normalDialog((*g_generalText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -3402,27 +3364,27 @@ int THeroScreenWindow::windowHandler(message& msg)
             updateBackpack();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
-        case MIXED_ARMY_ID:
+        case SPLIT_ID:
             g_heroScreenArmyStripLive = 1;
             g_currentHero->updateArmies();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
-        case WIDGET_7A_ID:
+        case FORMATION_LOOSE_ID:
             g_currentHero->m_formation &= ~HERO_FORMATION_TIGHT;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
-        case WIDGET_7C_ID:
+        case FORMATION_TIGHT_ID:
             g_currentHero->m_formation |= HERO_FORMATION_TIGHT;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
-        case FORMATION_ID:
-            g_currentHero->m_formation ^= HERO_FORMATION_GROUPED;
+        case TACTICS_ID:
+            g_currentHero->m_formation ^= HERO_FORMATION_TACTICS;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
-        case WIDGET_80_ID:
+        case QUEST_LOG_ID:
             doQuestLog(g_currentHero->m_owner);
             break;
         }
@@ -3466,9 +3428,9 @@ int THeroScreenWindow::windowHandler(message& msg)
                                              : hero::PRIMARY_STAT_DIALOG_TYPE);
             break;
 
-        case WIDGET_6B_ID:
-        case WIDGET_76_ID:
-        case WIDGET_8B_ID:
+        case SPECIALTY_LABEL_ID:
+        case SPECIALTY_ICON_ID:
+        case SPECIALTY_TEXT_ID:
             if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                 break;
             strcpy(g_text, g_currentHero->getSpecificAbilityText());
@@ -3478,9 +3440,9 @@ int THeroScreenWindow::windowHandler(message& msg)
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             break;
 
-        case WIDGET_6D_ID:
-        case WIDGET_71_ID:
-        case WIDGET_78_ID:
+        case MANA_LABEL_ID:
+        case MANA_TEXT_ID:
+        case MANA_ICON_ID:
             {
                 if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                     break;
@@ -3494,9 +3456,9 @@ int THeroScreenWindow::windowHandler(message& msg)
             }
             break;
 
-        case WIDGET_6C_ID:
-        case WIDGET_70_ID:
-        case WIDGET_77_ID:
+        case EXPERIENCE_LABEL_ID:
+        case EXPERIENCE_TEXT_ID:
+        case EXPERIENCE_ICON_ID:
             if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                 break;
             sprintf(g_text, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
@@ -3622,32 +3584,32 @@ int THeroScreenWindow::windowHandler(message& msg)
             drawWindow(true, 0xffff0001, 0xffff);
             break;
 
-        case WIDGET_80_ID:
+        case QUEST_LOG_ID:
             if (rightMouse)
                 normalDialog(g_adventureWindowHelp[4].m_rclick, 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
-        case HERO_NAME_ID:
+        case DISMISS_ID:
             if (rightMouse)
                 normalDialog(g_heroScreen[28], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
-        case WIDGET_7A_ID:
+        case FORMATION_LOOSE_ID:
             if (rightMouse)
                 normalDialog(g_heroScreen[29], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
-        case WIDGET_7C_ID:
+        case FORMATION_TIGHT_ID:
             if (rightMouse)
                 normalDialog(g_heroScreen[30], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
-        case FORMATION_ID:
+        case TACTICS_ID:
             if (rightMouse)
                 normalDialog(g_heroScreen[31], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
-        case MIXED_ARMY_ID:
+        case SPLIT_ID:
             if (rightMouse)
                 normalDialog(g_heroScreen[32], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
@@ -3718,7 +3680,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_field64 = m_widgets.back();
 
     const char* background =
-        g_game->m_gameVersion >= 2 ? "heroscr4.pcx" : "heroscr3.pcx";
+        g_game->m_gameVersion >= GAME_VERSION_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
     m_widgets.push_back(new bitmapBorder(
         0, 0, m_width, m_height, 0, background, 0x800));
     m_widgets.push_back(new textWidget(
@@ -3969,7 +3931,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_widgets.push_back(new iconWidget(
         0x221, 0x12f, 0x2c, 0x2c, 0x26, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (g_game->m_gameVersion >= 2)
+    if (g_game->m_gameVersion >= GAME_VERSION_SOD)
         m_widgets.push_back(new iconWidget(
             0x13c, 0x11f, 0x2c, 0x2c, 0x27, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -4027,7 +3989,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_widgets.push_back(new iconWidget(
         0x221, 0x12f, 0x2c, 0x2c, 0x13, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (g_game->m_gameVersion >= 2)
+    if (g_game->m_gameVersion >= GAME_VERSION_SOD)
         m_widgets.push_back(new iconWidget(
             0x13c, 0x11f, 0x2c, 0x2c, 0x14, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -4166,7 +4128,7 @@ void THeroScreenWindow::updateHeroLocator(int which)
 {
     playerData* localPlayer = g_game->getLocalPlayer();
     if (which >= localPlayer->m_numHeroes) {
-        widgetClearStatus(which + 0x82, 2);
+        widgetClearStatus(which + HERO_LOCATOR_0_ID, widget::WIDGET_ACTIVE);
         return;
     }
 
@@ -4179,12 +4141,13 @@ void THeroScreenWindow::updateHeroLocator(int which)
         int m_value;
     } portraitMessage;
     portraitMessage.m_pointer = portraitName;
-    broadcastMessage(0x200, 0xb, which + 0x82,
-                     portraitMessage.m_value);
+    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
+                     which + HERO_LOCATOR_0_ID, portraitMessage.m_value);
 
     if (m_topHero + which == g_heroScreenHeroPosition) {
-        widgetSetStatus(0x8a, 6);
-        broadcastMessage(0x200, 0x35, 0x8a, 0x57 + 54 * which);
+        widgetSetStatus(0x8a, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_Y, 0x8a,
+                         0x57 + 54 * which);
     }
 }
 
@@ -4327,18 +4290,18 @@ void THeroScreenWindow::setupHeroView()
     msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
     msg.m_extra = widget::WIDGET_DRAWN;
     for (int slotIcon = 0; slotIcon < armyGroup::ARMY_GROUP_SLOT_COUNT; slotIcon++) {
-        msg.m_codeY = slotIcon + 0x44;
+        msg.m_codeY = slotIcon + ARMY_SLOT_0_ID;
         broadcastMessage(msg);
     }
 
     if (!noDismiss && !g_castleOpen &&
         (localPlayer->m_numTowns || localPlayer->m_numHeroes != 1)) {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x81,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x81,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     } else {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x81,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     }
 
@@ -4348,66 +4311,66 @@ void THeroScreenWindow::setupHeroView()
     } portraitMessage;
     portraitMessage.m_pointer =
         akHeroTraits[g_currentHero->m_portrait].m_large_portrait_name;
-    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, 0x2d,
+    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
                      portraitMessage.m_value);
 
     g_currentHero->updateStats();
 
     msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.m_codeY = 0x76;
+    msg.m_codeY = SPECIALTY_ICON_ID;
     msg.m_extra = g_currentHero->m_id;
     broadcastMessage(msg);
 
     sprintf(g_text, g_heroSpecificAbilities[g_currentHero->m_id].m_shortText);
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x8b;
+    msg.m_codeY = SPECIALTY_TEXT_ID;
     msg.m_extraText = g_text;
     broadcastMessage(msg);
 
     sprintf(g_text, "%d", g_currentHero->m_experience);
-    msg.m_codeY = 0x70;
+    msg.m_codeY = EXPERIENCE_TEXT_ID;
     broadcastMessage(msg);
 
-    if (g_currentHero->m_formation & 1) {
+    if (g_currentHero->m_formation & HERO_FORMATION_TIGHT) {
         msg.m_codeX = widget::WIDGET_SET_STATUS;
-        msg.m_codeY = 0x7c;
+        msg.m_codeY = FORMATION_TIGHT_ID;
         msg.m_extra = widget::WIDGET_HIGHLIGHTED;
         broadcastMessage(msg);
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x7a;
+        msg.m_codeY = FORMATION_LOOSE_ID;
         broadcastMessage(msg);
     } else {
         msg.m_codeX = widget::WIDGET_SET_STATUS;
-        msg.m_codeY = 0x7a;
+        msg.m_codeY = FORMATION_LOOSE_ID;
         msg.m_extra = widget::WIDGET_HIGHLIGHTED;
         broadcastMessage(msg);
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x7c;
+        msg.m_codeY = FORMATION_TIGHT_ID;
         broadcastMessage(msg);
     }
 
     if (g_currentHero->hasSecondarySkill(eSecSkillBattleTactics)) {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x7e,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x7e,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
-        if (g_currentHero->m_formation & 2)
-            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x7e,
+        if (g_currentHero->m_formation & HERO_FORMATION_TACTICS)
+            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                              widget::WIDGET_HIGHLIGHTED);
         else
-            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x7e,
+            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                              widget::WIDGET_HIGHLIGHTED);
     } else {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x7e,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x7e,
+        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                          widget::WIDGET_HIGHLIGHTED);
     }
 
     sprintf(g_text, "%d/%d", g_currentHero->m_mana,
             g_currentHero->getMaxMana());
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x71;
+    msg.m_codeY = MANA_TEXT_ID;
     msg.m_extraText = g_text;
     broadcastMessage(msg);
 
@@ -4426,42 +4389,42 @@ void THeroScreenWindow::setupHeroView()
             int skill = g_currentHero->getNthSS(i);
 
             msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-            msg.m_codeY = i + 0x4f;
+            msg.m_codeY = i + SKILL_ICON_FIRST_ID;
             msg.m_extra = skill * 3
                 + g_currentHero->m_skillLevel[skill] + 2;
             broadcastMessage(msg);
 
             strcpy(g_text, akSSkillTraits[skill].m_name);
             msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = i + 0x57;
+            msg.m_codeY = i + SKILL_NAME_FIRST_ID;
             msg.m_extraText = g_text;
             broadcastMessage(msg);
 
             strcpy(g_text,
                    g_secondarySkillLevels[
                        g_currentHero->m_skillLevel[skill] - 1]);
-            msg.m_codeY = i + 0x5f;
+            msg.m_codeY = i + SKILL_LEVEL_FIRST_ID;
             broadcastMessage(msg);
 
             msg.m_codeX = widget::WIDGET_SET_STATUS;
-            msg.m_codeY = i + 0x4f;
+            msg.m_codeY = i + SKILL_ICON_FIRST_ID;
             msg.m_extra = widget::WIDGET_DRAWN;
             broadcastMessage(msg);
-            msg.m_codeY = i + 0x57;
+            msg.m_codeY = i + SKILL_NAME_FIRST_ID;
             msg.m_extra = widget::WIDGET_DRAWN;
             broadcastMessage(msg);
-            msg.m_codeY = i + 0x5f;
+            msg.m_codeY = i + SKILL_LEVEL_FIRST_ID;
             msg.m_extra = widget::WIDGET_DRAWN;
             broadcastMessage(msg);
         } else {
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = i + 0x4f;
+            msg.m_codeY = i + SKILL_ICON_FIRST_ID;
             msg.m_extra = widget::WIDGET_DRAWN;
             broadcastMessage(msg);
-            msg.m_codeY = i + 0x57;
+            msg.m_codeY = i + SKILL_NAME_FIRST_ID;
             msg.m_extra = widget::WIDGET_DRAWN;
             broadcastMessage(msg);
-            msg.m_codeY = i + 0x5f;
+            msg.m_codeY = i + SKILL_LEVEL_FIRST_ID;
             msg.m_extra = widget::WIDGET_DRAWN;
             broadcastMessage(msg);
         }
@@ -4471,24 +4434,24 @@ void THeroScreenWindow::setupHeroView()
     updateBackpack();
 
     msg.m_codeX = widget::WIDGET_SET_STATUS;
-    msg.m_codeY = 0x7f;
+    msg.m_codeY = SPLIT_ID;
     msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
     broadcastMessage(msg);
 
     if (!g_currentPlayer->isLocalHuman()) {
-        getWidget(0x44)->enable(0);
-        getWidget(0x45)->enable(0);
-        getWidget(0x46)->enable(0);
-        getWidget(0x47)->enable(0);
-        getWidget(0x48)->enable(0);
-        getWidget(0x49)->enable(0);
-        getWidget(0x4a)->enable(0);
-        getWidget(0x7f)->enable(0);
-        getWidget(0x81)->enable(0);
-        getWidget(0x7a)->enable(0);
-        getWidget(0x7c)->enable(0);
-        getWidget(0x7e)->enable(0);
-        getWidget(0x7800)->enable(1);
+        getWidget(ARMY_SLOT_0_ID)->enable(0);
+        getWidget(ARMY_SLOT_1_ID)->enable(0);
+        getWidget(ARMY_SLOT_2_ID)->enable(0);
+        getWidget(ARMY_SLOT_3_ID)->enable(0);
+        getWidget(ARMY_SLOT_4_ID)->enable(0);
+        getWidget(ARMY_SLOT_5_ID)->enable(0);
+        getWidget(ARMY_SLOT_6_ID)->enable(0);
+        getWidget(SPLIT_ID)->enable(0);
+        getWidget(DISMISS_ID)->enable(0);
+        getWidget(FORMATION_LOOSE_ID)->enable(0);
+        getWidget(FORMATION_TIGHT_ID)->enable(0);
+        getWidget(TACTICS_ID)->enable(0);
+        getWidget(EXIT_ID)->enable(1);
     }
 }
 
@@ -4617,7 +4580,7 @@ void hero::transferArtifacts(hero* src)
             return;
         src->removeArtifact(slot);
     }
-    for (int index = 63; index >= 0; index--) {
+    for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->m_backpack[index];
         if (artifact.m_artifactId == ARTIFACT_NONE ||
             artifact.m_artifactId == ARTIFACT_HOLY_GRAIL ||
@@ -4645,69 +4608,40 @@ void hero::transferArtifacts(hero* src)
 // and every later bound with `jae`, which is what bitset::count()'s
 // size_t return gives.
 
-// 83.5960 -> 92.9185 (2026-08-20) ON THE COMPONENT LOOP'S SHAPE, and the
-// evidence that found it is a MISSING RELOCATION, not a branch report.
-// `predict-inline` said base 3 out-of-line calls against retail's 4: we
-// emit bitset<19>::_Xran three times and retail emits it three times PLUS
-// one bitset<144>::_Xran (0x4346d0) that we did not emit at all. That
-// fourth call is `components.test(component)`'s bounds check, and the two
-// compiles disagree about it because they disagree about the LOOP FORM:
-//   retail  fn+0x1f3: `cmp esi,0x1200 / jb <body> / mov ecx,ebx /
-//                      call bitset<144>::_Xran`  - an UNSIGNED guard at
-//           the top of the body, with the loop's own exit test at the
-//           BOTTOM (rotated), so the guard survives as its own branch.
-//   base    fn+0x1a4: `cmp esi,0x1200 / jge <exit>` - one SIGNED test
-//           doing both jobs. VC6 had merged _Xran's `144 <= component`
-//           into the top-tested `for`'s exit test and folded the throw
-//           away entirely.
-// 0x1200 is 144*32 on both sides: the guard is strength-reduced onto the
-// akArtifactTraits byte offset that the body already needs.
-// Spelling the loop `int component = 0; do { ... } while (++component <
-// 144);` forces the bottom test, and the guard comes back with retail's
-// register assignment and its jb.
-
-// MEASURED BYTE-FLAT, do not re-spend: the same do/while on the OTHER
-// three `component < 144` loops in this file (update_spell_list,
-// equip_artifact, remove_artifact) changes nothing - VC6 already rotates
-// those, so their guards were never folded. This lever only pays where
-// the loop came out top-tested.
-// The two component-capacity failures set a slotFits result and break the
-// component scan; a false result continues the enclosing slot scan. This
-// removes both next_slot jumps with the predicate unchanged at 92.9185%.
-// Testing the exhausted component index instead loses 1.2018 points. This
-// predicate is Complete-only; the retail capacity checks and one spared
-// component establish the result, without inventing a source helper.
-// Mac loads the component count before counting classSlots. Naming that
-// reference and advancing slot before remaining raises Windows to 98.48%.
-// The initial mask test now uses the canonical artifactAllowedInSlot helper;
-// VC6 expands it byte-identically. Both a do/while spelling and a top-tested
-// for(;;) with an explicit break drop to 95.24%, so retain this for shape.
-// Mac retains six bitset test/count calls in the same order as this body;
-// its call census shows no missing callee at this boundary.
+// The component loop is a do/while on purpose. Retail emits
+// `components.test(component)`'s bitset<144>::_Xran bounds check as its own
+// UNSIGNED guard at the top of the body (`cmp esi,0x1200 / jb <body>`, 0x1200
+// = 144*32 strength-reduced onto the akArtifactTraits offset) with the loop's
+// exit test rotated to the bottom; a top-tested `for` lets VC6 merge the
+// guard into the signed exit test and fold the throw away. The same do/while
+// on the other three `component < 144` loops in this file (updateSpellList,
+// equipArtifact, removeArtifact) is byte-flat: VC6 already rotates those.
+// The two component-capacity failures set slotFits and break the component
+// scan; a false result continues the enclosing slot scan. The retail
+// capacity checks and one spared component establish the result, without
+// inventing a source helper. The initial mask test is the canonical
+// artifactAllowedInSlot helper, which VC6 expands byte-identically.
 // Mac 0x1033d8 snapshots the component count before count(), then reloads
-// counts[componentClass] for the increment at 0x10348c. Keep that value
-// lifetime instead of a reference: VC6 now folds the empty-mask failure
-// directly to slotFits = false, raising Windows 98.48 -> 98.73%.
-// Signed/unsigned value snapshots emit identically; an unsigned count array,
-// positive capacity arms and eligible-slot nesting supplied no further gain.
-// Explicit outer-loop break/return exits with this snapshot both fall to
-// 95.49%; the remaining difference is outer-loop exit/epilogue ordering.
-// Mac 0x103238/0x1032e4/0x10344c expands the canonical equipped-record
-// reference reader before each id load: vacancy plus both capacity scans.
-// Retaining getArtifact at these readonly sites holds Windows at 98.7339%;
-// the remaining outer-loop exit/epilogue frontier is unchanged.
-// A do/while(slot++, --remaining) outer loop also gives 95.49%.
+// counts[componentClass] for the increment at 0x10348c; keep that value
+// lifetime instead of a reference. Mac 0x103238/0x1032e4/0x10344c expands
+// the canonical equipped-record reader before each id load (vacancy plus
+// both capacity scans), hence getArtifact at these read-only sites.
+// Failed probes (measured before the body matched): testing the exhausted
+// component index, a do/while or top-tested for(;;) outer loop with an
+// explicit break, and explicit outer-loop break/return exits all lose;
+// signed/unsigned snapshots, an unsigned count array, positive capacity arms
+// and eligible-slot nesting are byte-flat.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
 unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 {
-    if (g_game->getGameVersion() < 2 && slot == EQUIPPED_SLOT_SOD_MISC)
+    if (g_game->getGameVersion() < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
         return 0;
 
     long remaining = 1;
     if (slot == -1) {
         slot = 0;
-        remaining = 19;
+        remaining = kNumArtifactSlots + 1;
     }
 
     bool found = false;
@@ -4862,7 +4796,7 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
     if (artifact.m_artifactId == ARTIFACT_TITANS_THUNDER
         && m_equipped[eArtifactSlotSpellbook].m_artifactId == ARTIFACT_NONE) {
         type_artifact spellbook(ARTIFACT_SPELLBOOK);
-        equipArtifact(spellbook, 17);
+        equipArtifact(spellbook, EQUIPPED_SLOT_SPELLBOOK);
     }
 
     bool updateSpells = false;
@@ -5716,6 +5650,9 @@ int hero::getMobility(bool seaMovement) const
             mobility += g_stablesMovementBonus;
     }
 
+    // Likely original bug (retail behaviour, kept): the bound is 6, not
+    // NUM_PLAYERS, so computer players 6 and 7 never get the hard-difficulty
+    // movement bonus.
     if (m_owner >= 0 && m_owner < 6 && !g_game->isHuman(m_owner) &&
         g_game->m_setup.m_difficulty > 2) {
         mobility += 75;
@@ -5949,8 +5886,8 @@ DC_ADDRESS(0x0d50a0, 0xfa)
 MAC_ADDRESS(0x10641c, 0xec)
 float hero::getCombatValueModifier() const
 {
-    int attackValue = getPrimarySkill(0);
-    int defenseValue = getPrimarySkill(1);
+    int attackValue = getPrimarySkill(ePriSkillAttack);
+    int defenseValue = getPrimarySkill(ePriSkillDefense);
     return static_cast<float>(sqrt((attackValue * 0.05 + 1.0)
                                    * (defenseValue * 0.05 + 1.0)));
 }
@@ -6152,7 +6089,7 @@ bool hero::isInIdentifyRange(const type_point& location) const
 {
     TSkillMastery identifyLevel = getIdentifyLevel();
     int range = akSpellTraits[SPELL_VISIONS].m_mastery_bonus[identifyLevel]
-        * getPrimarySkill(2);
+        * getPrimarySkill(ePriSkillPower);
     if (range < 3)
         range = 3;
 
@@ -6207,17 +6144,17 @@ int hero::getHeroSpellBonus(SpellID spellId, int targetLevel, int value) const
         case SPELL_WEAKNESS:
         case SPELL_STONE_SKIN:
         case SPELL_PRAYER:
-        case g_spellHaste:
+        case SPELL_HASTE:
             return g_buffSpecialtyBonus[targetLevel];
         case SPELL_SLAYER:
             return g_slayerSpecialtyBonus[targetLevel];
         case SPELL_FORTUNE:
             return 3 - value;
-        case g_spellFireWall:
+        case SPELL_FIRE_WALL:
             return value;
         case SPELL_DISRUPTING_RAY:
             return 2;
-        case g_spellMagicArrow:
+        case SPELL_MAGIC_ARROW:
             return value >> 1;
         }
         bonus = static_cast<int>(
@@ -6232,13 +6169,13 @@ MAC_ADDRESS(0x1070a0, 0x3b0)
 void hero::applyCreatureStatBonuses(int creatureType,
                            TCreatureTypeTraits* traits) const
 {
-    traits->attackSkill += getPrimarySkill(0);
-    traits->defenseSkill += getPrimarySkill(1);
+    traits->attackSkill += getPrimarySkill(ePriSkillAttack);
+    traits->defenseSkill += getPrimarySkill(ePriSkillDefense);
 
     const THeroSpecificAbility& ability = g_heroSpecificAbilities[m_id];
 
     if (isWieldingArtifact(g_artifactVialOfDragonBlood)
-        && (traits->attributes & g_creatureAttrDragon)) {
+        && (traits->attributes & creatureDragon)) {
         int bonus = g_vialOfDragonBloodBonus;
         traits->attackSkill += bonus;
         traits->defenseSkill += bonus;
@@ -6258,7 +6195,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
                 traits->defenseSkill = static_cast<int>(
                     ceil(akCreatureTypeTraits[creatureType].defenseSkill * scale)
                     + traits->defenseSkill);
-                if (!(traits->attributes & g_ctaSiegeWeapon))
+                if (!(traits->attributes & creatureSiegeWeapon))
                     traits->speed++;
             } else {
                 traits->attackSkill += ability.m_creatureAttackBonus;
@@ -6272,7 +6209,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
         break;
     case eHeroAbilityDragons:
         if (akCreatureTypeTraits[creatureType].attributes
-            & g_creatureAttrDragon) {
+            & creatureDragon) {
             traits->attackSkill += ability.m_creatureAttackBonus;
             traits->defenseSkill += ability.m_creatureDefenseBonus;
             traits->damageLowBound += ability.m_creatureDamageBonus;
@@ -6281,7 +6218,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
         break;
     }
 
-    if (!(traits->attributes & g_ctaSiegeWeapon))
+    if (!(traits->attributes & creatureSiegeWeapon))
         traits->speed += getCombatSpeedBonus();
     traits->hitPoints += getHitPointBonus(creatureType);
 }
@@ -6348,9 +6285,7 @@ inline const int& tLimit(const int& minimum, const int& value, const int& maximu
 #endif  // @carcass
 
 // ---------------------------------------------------------------------
-// STL COMDAT emission anchor - SCAFFOLDING, flagged for ratification:
-// `#pragma inline_depth(0)` makes hero.obj emit the out-of-line COMDATs the
-// claims above name, which /Ob2 call sites would otherwise all inline.
+// STL COMDAT pairings: out-of-line instantiations hero.obj emits.
 VA_COMPGEN(0x0048d940, 0x26, VECTOR_UFILL, int)
 
 // COMDAT pairing: bitset<144>::test.

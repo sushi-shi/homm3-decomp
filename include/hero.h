@@ -1322,10 +1322,13 @@ public:
     // exhaustively even across consecutive runs, the
     // TCombatOptionsWindow::*_ID precedent - and required, because raw
     // hex `case` labels trip the magic-case-label cleanliness floor.
-    // Ids with no attested role keep an ORDINAL PLACEHOLDER spelling: the
-    // three id-triplets below are structurally "three widgets share one
-    // rollover row" (icon/label/value), but nothing in the bytes says
-    // which triplet is which.
+    // The three label/value/icon triplets are told apart by what
+    // SetupHeroView writes into them (the specialty icon frame is the hero
+    // id, the experience and mana values are formatted there) and by the
+    // WindowHandler arm each triplet shares (specialty text, experience and
+    // spell-point dialogs). The buttons' roles follow from their handlers and
+    // hotkeys: Q quest log, D dismiss, L/T formation, and the tactics toggle
+    // SetupHeroView enables only for a hero with Battle Tactics.
     enum EHeroScreenWidgetId {
         ARTIFACT_SLOT_0_ID = 0x02,  ARTIFACT_SLOT_1_ID,  ARTIFACT_SLOT_2_ID,
         ARTIFACT_SLOT_3_ID,  ARTIFACT_SLOT_4_ID,  ARTIFACT_SLOT_5_ID,
@@ -1348,19 +1351,23 @@ public:
         SKILL_ICON_FIRST_ID  = 0x4f, SKILL_ICON_LAST_ID  = 0x56,
         SKILL_NAME_FIRST_ID  = 0x57, SKILL_NAME_LAST_ID  = 0x5e,
         SKILL_LEVEL_FIRST_ID = 0x5f, SKILL_LEVEL_LAST_ID = 0x66,
-        WIDGET_6B_ID = 0x6b, WIDGET_6C_ID = 0x6c, WIDGET_6D_ID = 0x6d,
-        WIDGET_70_ID = 0x70, WIDGET_71_ID = 0x71,
+        SPECIALTY_LABEL_ID = 0x6b, EXPERIENCE_LABEL_ID = 0x6c,
+        MANA_LABEL_ID = 0x6d,
+        EXPERIENCE_TEXT_ID = 0x70, MANA_TEXT_ID = 0x71,
         STATUS_BAR_BORDER_ID = 0x72,
         STATUS_BAR_ID = 0x73,
         MORALE_ID = 0x74,
         LUCK_ID = 0x75,
-        WIDGET_76_ID = 0x76, WIDGET_77_ID = 0x77, WIDGET_78_ID = 0x78,
-        WIDGET_7A_ID = 0x7a, WIDGET_7C_ID = 0x7c,
-        FORMATION_ID = 0x7e,
-        MIXED_ARMY_ID = 0x7f,
-        WIDGET_80_ID = 0x80,
-        HERO_NAME_ID = 0x81,
-        WIDGET_8B_ID = 0x8b,
+        SPECIALTY_ICON_ID = 0x76, EXPERIENCE_ICON_ID = 0x77,
+        MANA_ICON_ID = 0x78,
+        FORMATION_LOOSE_ID = 0x7a, FORMATION_TIGHT_ID = 0x7c,
+        TACTICS_ID = 0x7e,
+        // The split button: its deselect arm arms g_heroScreenArmyStripLive,
+        // under which an army-slot click splits the selected stack.
+        SPLIT_ID = 0x7f,
+        QUEST_LOG_ID = 0x80,
+        DISMISS_ID = 0x81,
+        SPECIALTY_TEXT_ID = 0x8b,
         // The eight hero locators down the right edge. WindowHandler's
         // second jump table routes exactly 0x82..0x89 to one arm that
         // indexes the local player's hero list by `topHero + (codeY -
@@ -1368,18 +1375,16 @@ public:
         HERO_LOCATOR_0_ID = 0x82, HERO_LOCATOR_1_ID, HERO_LOCATOR_2_ID,
         HERO_LOCATOR_3_ID, HERO_LOCATOR_4_ID, HERO_LOCATOR_5_ID,
         HERO_LOCATOR_6_ID, HERO_LOCATOR_7_ID,
-        WIDGET_7800_ID = 0x7800
+        EXIT_ID = 0x7800
     };
     // The "no army slot selected" sentinel gHeroScreenArmySlot carries.
     enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
-    // The hero::formation bit the status bar tests (`test byte
-    // [hero+0x48],2`). Bit 1 for a nominally 0/1 field is unexplained;
-    // transcribed as retail emits it.
-    enum { HERO_FORMATION_GROUPED = 2 };
+    // Bit 1 of hero::m_formation (`test byte [hero+0x48],2`): the tactics
+    // toggle. TACTICS_ID flips it, and SetupHeroView highlights that button
+    // from it while the hero has Battle Tactics.
+    enum { HERO_FORMATION_TACTICS = 2 };
     // Bit 0 of the same field. WindowHandler's WIDGET_DESELECT arms clear
-    // it for widget 0x7a and set it for 0x7c - the tight/loose pair -
-    // where FORMATION_ID (0x7e) toggles GROUPED above. SetupHeroView
-    // already reads this bit, with a bare literal.
+    // it for FORMATION_LOOSE_ID and set it for FORMATION_TIGHT_ID.
     enum { HERO_FORMATION_TIGHT = 1 };
     // Constructor-initialized hero-list scroll origin. Locator i displays
     // localPlayer->heroes[topHero + i].
