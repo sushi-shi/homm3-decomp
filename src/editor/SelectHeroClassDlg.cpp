@@ -80,7 +80,7 @@ void TSelectHeroClassDlg::OnOK()
 VA(0x004b84ef, 0x2b)
 void TSelectHeroClassDlg::OnSelChangeHeroClassList()
 {
-    _m_okButton.EnableWindow(_m_heroClassList.GetCurSel() != -1);
+    _m_okButton.EnableWindow(_m_heroClassList.GetCurSel() != LB_ERR);
 }
 
 VA(0x004b851a, 0xb)
@@ -92,6 +92,6 @@ void TSelectHeroClassDlg::OnSelCancelHeroClassList()
 VA(0x004b8525, 0x29)
 void TSelectHeroClassDlg::OnDblClkHeroClassList()
 {
-    if (_m_heroClassList.GetCurSel() != -1)
+    if (_m_heroClassList.GetCurSel() != LB_ERR)
         OnOK();
 }

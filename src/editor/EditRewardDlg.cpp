@@ -19,6 +19,7 @@
 #include "editor/Digits.h"
 #include "editor/EditRewardDlg.h"
 #include "editor/FormattedString.h"
+#include "editor/GameMap.h"
 #include "editor/GameResource.h"
 #include "editor/Hero.h"
 #include "editor/MapEditorText.h"
@@ -754,9 +755,9 @@ BOOL TRewardArtifactDlg::OnInitDialog()
     CDialog::OnInitDialog();
     unsigned int numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
-        numArtifacts = 144;
+        numArtifacts = kNumArtifacts;
     else
-        numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? 129 : 127;
+        numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
     for (unsigned int artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
             _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);

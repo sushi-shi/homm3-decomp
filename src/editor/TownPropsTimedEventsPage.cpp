@@ -199,7 +199,7 @@ void TTownPropsTimedEventsPage::OnRemoveAllEventButton()
 {
     assert(_m_events.size() > 0);
     int count = _m_eventsList.GetCount();
-    if (_m_eventsList.GetCurSel() == -1)
+    if (_m_eventsList.GetCurSel() == LB_ERR)
         _m_eventsList.SetCurSel(0);
     for (; count > 0; count--)
         OnRemoveEventButton();
@@ -242,7 +242,7 @@ void TTownPropsTimedEventsPage::OnDblClkEventsList()
 VA(0x004c833e, 0x47)
 int TTownPropsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
-    if (nKey == VK_DELETE && _m_eventsList.GetCurSel() != -1) {
+    if (nKey == VK_DELETE && _m_eventsList.GetCurSel() != LB_ERR) {
         OnRemoveEventButton();
         return -2;
     }

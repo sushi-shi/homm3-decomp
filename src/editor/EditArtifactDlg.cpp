@@ -13,6 +13,7 @@
 #include "const_bitset_iterator.h"
 #include "va.h"
 #include "editor/EditArtifactDlg.h"
+#include "editor/GameMap.h"
 #include "editor/MapEditorText.h"
 
 // The backpack-full search reads the borrowed const mask. Const traversal
@@ -61,11 +62,11 @@ void TEditArtifactDlg::_setArtifacts()
         _m_artifactCombo.DeleteString(0);
     int numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
-        numArtifacts = 144;
+        numArtifacts = kNumArtifacts;
     else
-        numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? 129 : 127;
+        numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
-        if (artifact == ARTIFACT_SPELL_SCROLL || artifact == 0)
+        if (artifact == ARTIFACT_SPELL_SCROLL || artifact == ARTIFACT_SPELLBOOK)
             continue;
         if (akArtifactTraits[artifact].m_disabled)
             continue;

@@ -6,6 +6,7 @@
 
 #include "va.h"
 #include "artifact.h"
+#include "editor/GameMap.h"
 #include "editor/MapEditorText.h"
 #include "editor/SelectArtifactDlg.h"
 
@@ -52,9 +53,9 @@ BOOL TSelectArtifactDlg::OnInitDialog()
     CDialog::OnInitDialog();
     int numArtifacts;
     if (_m_mapVersion >= GAME_VERSION_SOD)
-        numArtifacts = 144;
+        numArtifacts = kNumArtifacts;
     else
-        numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? 129 : 127;
+        numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled
             && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
@@ -62,7 +63,7 @@ BOOL TSelectArtifactDlg::OnInitDialog()
             _m_artifactList.SetItemData(index, artifact);
         }
     }
-    if (_m_artifact != -1) {
+    if (_m_artifact != ARTIFACT_NONE) {
         int index = 0;
         while (int(_m_artifactList.GetItemData(index)) != _m_artifact)
             index++;

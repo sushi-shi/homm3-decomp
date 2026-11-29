@@ -148,37 +148,37 @@ void TAbandonedMinePropsDlg::OnOK()
 VA(0x0040164a, 0x8)
 void TAbandonedMinePropsDlg::OnRes2Check()
 {
-    _onResourceCheck(1);
+    _onResourceCheck(eResourceMercury);
 }
 
 VA(0x00401652, 0x8)
 void TAbandonedMinePropsDlg::OnRes3Check()
 {
-    _onResourceCheck(2);
+    _onResourceCheck(eResourceOre);
 }
 
 VA(0x0040165a, 0x8)
 void TAbandonedMinePropsDlg::OnRes4Check()
 {
-    _onResourceCheck(3);
+    _onResourceCheck(eResourceSulfur);
 }
 
 VA(0x00401662, 0x8)
 void TAbandonedMinePropsDlg::OnRes5Check()
 {
-    _onResourceCheck(4);
+    _onResourceCheck(eResourceCrystal);
 }
 
 VA(0x0040166a, 0x8)
 void TAbandonedMinePropsDlg::OnRes6Check()
 {
-    _onResourceCheck(5);
+    _onResourceCheck(eResourceGems);
 }
 
 VA(0x00401672, 0x8)
 void TAbandonedMinePropsDlg::OnRes7Check()
 {
-    _onResourceCheck(6);
+    _onResourceCheck(eResourceGold);
 }
 
 // The first object to instantiate them owns the string's destructor, which

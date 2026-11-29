@@ -55,7 +55,7 @@ private:
 
     // One slot's skill (none: -1) and mastery.
     struct _TSlot {
-        _TSlot() : m_skill(-1), m_mastery(eMasteryNone) {}
+        _TSlot() : m_skill(eSecSkillNone), m_mastery(eMasteryNone) {}
         _TSlot(int skill, TSkillMastery mastery) : m_skill(skill), m_mastery(mastery) {}
 
         int m_skill;

@@ -139,7 +139,7 @@ void TMapSpecsRumorsPage::OnRemoveRumorButton()
 VA(0x004750e2, 0x53)
 void TMapSpecsRumorsPage::OnRemoveAllRumorButton()
 {
-    if (_m_rumorsList.GetCurSel() == -1)
+    if (_m_rumorsList.GetCurSel() == LB_ERR)
         _m_rumorsList.SetCurSel(0);
     for (int count = _m_rumorsList.GetCount(); count > 0; count--)
         OnRemoveRumorButton();
@@ -168,7 +168,7 @@ void TMapSpecsRumorsPage::OnDblClkRumorsList()
 VA(0x00475178, 0x47)
 int TMapSpecsRumorsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
-    if (nKey == VK_DELETE && _m_rumorsList.GetCurSel() != -1) {
+    if (nKey == VK_DELETE && _m_rumorsList.GetCurSel() != LB_ERR) {
         OnRemoveRumorButton();
         return -2;
     }

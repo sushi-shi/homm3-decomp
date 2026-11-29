@@ -23,25 +23,25 @@ static const int g_aakSkillControlIDs[kNumPrimarySkills][2] = {
 VA(0x00494725, 0x8)
 void TPrimarySkillsDlg::OnKillFocusAttackEdit()
 {
-    _onKillFocusSkillEdit(0);
+    _onKillFocusSkillEdit(ePriSkillAttack);
 }
 
 VA(0x0049472d, 0x8)
 void TPrimarySkillsDlg::OnKillFocusDefenseEdit()
 {
-    _onKillFocusSkillEdit(1);
+    _onKillFocusSkillEdit(ePriSkillDefense);
 }
 
 VA(0x00494735, 0x8)
 void TPrimarySkillsDlg::OnKillFocusSpellPowerEdit()
 {
-    _onKillFocusSkillEdit(2);
+    _onKillFocusSkillEdit(ePriSkillPower);
 }
 
 VA(0x0049473d, 0x8)
 void TPrimarySkillsDlg::OnKillFocusKnowledgeEdit()
 {
-    _onKillFocusSkillEdit(3);
+    _onKillFocusSkillEdit(ePriSkillKnowledge);
 }
 
 VA(0x00494745, 0xa1)

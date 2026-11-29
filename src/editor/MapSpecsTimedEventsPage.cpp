@@ -183,7 +183,7 @@ void TMapSpecsTimedEventsPage::OnRemoveEventButton()
 VA(0x0047895d, 0x53)
 void TMapSpecsTimedEventsPage::OnRemoveAllEventButton()
 {
-    if (_m_eventsList.GetCurSel() == -1)
+    if (_m_eventsList.GetCurSel() == LB_ERR)
         _m_eventsList.SetCurSel(0);
     for (int count = _m_eventsList.GetCount(); count > 0; count--)
         OnRemoveEventButton();
@@ -227,7 +227,7 @@ void TMapSpecsTimedEventsPage::OnDblClkEventsList()
 VA(0x00478acf, 0x47)
 int TMapSpecsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
-    if (nKey == VK_DELETE && _m_eventsList.GetCurSel() != -1) {
+    if (nKey == VK_DELETE && _m_eventsList.GetCurSel() != LB_ERR) {
         OnRemoveEventButton();
         return -2;
     }
