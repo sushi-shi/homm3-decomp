@@ -193,3 +193,84 @@ conditions, redundant Boolean spellings (none found), self-assignments
 `.cpp`-local enums, and literals ranked score >= 3 by `homm3 constants
 --literals`. The other ~140 map editor files have not had a file-by-file
 review; the next round should start there, with literals at score 2.
+
+## Round 2, batch 2 (after the first landing)
+
+Base: `cleanup/editors` as landed (`f7fd311ec`). Same rules and checks.
+
+Adopted:
+- Writers take the edition: eight `version >= 1` / `< 1` tests in the
+  creature, black box, link id, garrison, witch hut, seer and quest
+  writers are `GAME_VERSION_AB`.
+- Check states: 48 `SetCheck(…, 1/0)` sites are `BST_CHECKED` /
+  `BST_UNCHECKED` (CCmdUI and the lever-flagged prototype page excepted).
+- Sentinels and indices: `LB_ERR` for list-box selections; `eSecSkillNone`
+  for the skill slots' empty skill; `ARTIFACT_NONE` and `ARTIFACT_SPELLBOOK`;
+  resource and primary-skill enumerators in the mine and skill handlers;
+  the artifact pickers use `kNumArtifacts`/`kNumABArtifacts`/`kNumRoEArtifacts`;
+  the quest deadline uses TimedEvent.h's calendar; `SOptions` owns the
+  special tile frequency's maximum 8 and default 4.
+- One domain: SeersHut.cpp's file-local `TRewardType` moves to SeersHut.h;
+  the reward editor's page table, `_showPage` calls and
+  `s_kNumRewardTypes` use it (no compared symbol changes name).
+- Names proven by Loki asserts: `_m_disableOKCtr` (THeroPropsSheet, also
+  given to the two sheets with the same counter) and `_m_intPlayers`
+  (TMapSpecsPlayerSpecsPage).
+- Casts: `LockResource`'s `void*`, `static_cast<BOOL>(wParam)`, three
+  CString-to-LPCTSTR comparisons.
+- Nine mixed `&&`/`||` conditions are parenthesised.
+- Campaign editor: `kFirstRadioCampaignVersion` replaces the five
+  radio/version offsets.
+
+Rejected probe: `TTreasurePropsGuardiansPage::OnInitDialog`, plain
+`_m_bCustomize = _m_bCustomGuardians` for the `? TRUE : FALSE`: 100 ->
+89.96 (note beside the statement).
+
+Retail bugs marked: `isspace` on sign-extended chars (Rumor, Town,
+MapValidation, `_isspace`); THeroPrototypePropsSheet checks the artifacts
+page twice and never the spells page.
+
+Leads, not applied: the editor writers' file-format versions 14/21/28 stay
+immediates (retail compares immediates; `akMapFileVersion` is a data
+load). Assert-only Loki names without a Windows counterpart (`_m_vAdjust`,
+`_m_heroClassListBox`, `_m_pTown`, `kMaxUndoQueueSize`,
+`TTown::s_kMaxTimedEvents`, `_s_kNumModes`) are not adopted. GameMap.cpp's
+old-format disabled-artifact planes `bitset<129>`/`<127>` sit in non-exact
+bodies. River/road type literals in MapView's radios and ArmyDlg's 7 stacks
+have no owner.
+
+Fully read in this batch (map editor): MapEditingWnd, MapViewingWnd,
+T16bppPalette, QuestGuard, FormattedStdString, ObjectTypeTable, TeamInfo,
+PlayerInfo, QuestGuardPropsDlg, LinkableObject, ResourceQuantities,
+GameObject, BlackBoxPropsGeneralPage, River/Road/Erase/Obstacle/Terrain
+toolkits, ToolkitBase, ToolkitWnd, the HeroPrototypeProps Pri/Sec/Spells/
+Artifacts/Biography pages and sheet, RandomCreatureTraits, the Resource,
+Artifact, SpellScroll, Monster, BlackBox, Event, Town and EditTownEvent
+sheets, ArtifactPropsGeneralPage, ObjectHelp, SignPropsDlg,
+SpellScrollPropsGeneralPage, EditTimedEventResourcesPage, WorldDirections,
+WitchHutPropsDlg, Rumor, GameMapMask, SelectHeroClassDlg, EditRumorDlg,
+Event, MapSpecsSecSkillsPage, SelectArtifactDlg, HolyGrailPropsDlg,
+ObjectSprites, FlaggablePropsDlg, SpellsDlg, TreasurePropsGuardiansPage,
+the HeroProps Artifacts/SecSkills/Biography/Spells/PriSkills/Creatures
+pages, EditTownEventCreaturesPage, EventPropsGeneralPage,
+ResourceQuantitiesDlg, MapSpecsSpellsPage, MonsterPropsGeneralPage,
+ShrinePropsDlg, GarrisonPropsDlg, OptionsDlg, Options,
+MapSpecsAvailableHeroesPage, EditTownEventBuildingsPage,
+EditCreatureStackDlg, ScholarPropsDlg, MapSpecsSheet, MapSpecsRumorsPage,
+SecondarySkillsDlg, AbandonedMinePropsDlg, HeroPlaceholderPropsDlg,
+SeersHutPropsDlg, Quest, MFCFileBuf, TownTypeTraits, TownPropsSpellsPage,
+TownPropsGarrisonPage, PrimarySkillsDlg, VictoryCondition, Monster.
+Partly read: Generator, Town, SeersHut, EditRewardDlg,
+QuestLocationPropsDlg. Not yet read file by file (targeted scans only):
+ArmyDlg, BlackBox, BlackBoxPropsContentsPage, EditQuestDlg,
+EditTimedEventGeneralPage, FindDlg, HeroPropsSheet, HeroPrototypePropsGeneralPage,
+MapEditor, MapEditorText, MapFrameWnd, MapSpecsGeneralPage,
+MapSpecsLossCondPage, MapSpecsPlayerSpecsPage, MapSpecsTeamsPage,
+MapSpecsTimedEventsPage, MapSpecsVictoryCondPage, MapValidation, MapView,
+MiniMapWnd, NewMapDlg, ObjectPaletteWnd, ObjectSpecializations,
+PannerCtrl, QuestLocation, TileHRuler, TownPropsBuildingsPage,
+TownPropsGeneralPage, TownPropsTimedEventsPage, and the units with
+non-exact functions (GameMap, MapDoc, MapEditWnd, GUIGameObject, Hero,
+HeroPropsGeneralPage, ArtifactsDlg, EditArtifactDlg, MainFrame,
+RandomGeneratorPropsDlg, TileVRuler, TimedEvent, random_object_placer,
+DIBSection).
