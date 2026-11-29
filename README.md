@@ -13,12 +13,12 @@ executables.
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.75% matched (MAX)** — 4,712 / 4,785 functions exact (98.5%), weighted by size over 1,999,585 bytes of code.
+**Windows `HEROES3.EXE`: 99.76% matched (MAX)** — 4,712 / 4,785 functions exact (98.5%), weighted by size over 1,999,585 bytes of code.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
 | CUR   |           4,702 |   99.73% | last measured score                            |
-| MAX   |           4,712 |   99.75% | best result for each function's current source |
+| MAX   |           4,712 |   99.76% | best result for each function's current source |
 | HIST  |           4,715 |   99.77% | all-time peak across source revisions          |
 
 MAX by module:
@@ -26,7 +26,7 @@ MAX by module:
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
 | `game`       |   123 | 3947 / 3997 (98.7%) |    99.77% |
-| `rmg`        |     6 |   347 / 370 (93.8%) |    99.39% |
+| `rmg`        |     6 |   347 / 370 (93.8%) |    99.43% |
 | `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
 | `codec`      |     4 |    43 / 43 (100.0%) |   100.00% |
@@ -53,20 +53,20 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)** — 6,097 / 6,161 functions exact (99.0%), weighted by size over 821,520 bytes of code.
+**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)** — 6,098 / 6,161 functions exact (99.0%), weighted by size over 821,520 bytes of code.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           6,052 |   99.77% | last measured score                            |
-| MAX   |           6,097 |   99.81% | best result for each function's current source |
-| HIST  |           6,097 |   99.87% | all-time peak across source revisions          |
+| CUR   |           6,055 |   99.77% | last measured score                            |
+| MAX   |           6,098 |   99.81% | best result for each function's current source |
+| HIST  |           6,098 |   99.87% | all-time peak across source revisions          |
 
 MAX by module:
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
 | `game`       |   164 | 5520 / 5546 (99.5%) |    99.85% |
-| `rmg`        |     6 |   446 / 480 (92.9%) |    99.49% |
+| `rmg`        |     6 |   447 / 480 (93.1%) |    99.49% |
 | `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
 | `codec`      |     3 |     49 / 53 (92.5%) |    99.99% |
 | `victor`     |     7 |    26 / 26 (100.0%) |   100.00% |
@@ -86,19 +86,19 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3ccmped-match-score:start -->
 
-**GOG Complete campaign editor `h3ccmped.exe`: 99.63% matched (MAX)** — 1,596 / 1,609 functions exact (99.2%), weighted by size over 265,949 bytes of code.
+**GOG Complete campaign editor `h3ccmped.exe`: 99.63% matched (MAX)** — 1,598 / 1,609 functions exact (99.3%), weighted by size over 265,949 bytes of code.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           1,590 |   99.27% | last measured score                            |
-| MAX   |           1,596 |   99.63% | best result for each function's current source |
-| HIST  |           1,596 |   99.64% | all-time peak across source revisions          |
+| CUR   |           1,592 |   99.28% | last measured score                            |
+| MAX   |           1,598 |   99.63% | best result for each function's current source |
+| HIST  |           1,598 |   99.64% | all-time peak across source revisions          |
 
 MAX by module:
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |    44 | 1473 / 1486 (99.1%) |    99.57% |
+| `game`       |    44 | 1475 / 1486 (99.3%) |    99.58% |
 | `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
 | `codec`      |     3 |    41 / 41 (100.0%) |   100.00% |
 | `victor`     |     7 |    26 / 26 (100.0%) |   100.00% |
