@@ -271,7 +271,7 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_AB;
         break;
     case HERO:
-        if (objType.getExtra() >= 16)
+        if (objType.getExtra() >= classPlanesWalker)
             return GAME_VERSION_AB;
         break;
     case LITH_TWOWAY:
@@ -279,11 +279,11 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_SOD;
         break;
     case MONSTER:
-        if (objType.getExtra() >= 118)
+        if (objType.getExtra() >= CREATURE_PIXIE)
             return GAME_VERSION_AB;
         break;
     case TOWN:
-        if (objType.getExtra() >= 8)
+        if (objType.getExtra() >= TOWN_CONFLUX)
             return GAME_VERSION_AB;
         break;
     case ARTIFACT:
@@ -1077,7 +1077,7 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
     assert(pStreamBuf != NULL);
     TRawOStream stream(pStreamBuf);
     stream << obj.getObjectType();
-    obj.write(&stream, 2);
+    obj.write(&stream, GAME_VERSION_SOD);
 }
 
 // A new map: one or two layers of plain water, and every hero the edition
@@ -5726,8 +5726,7 @@ inline TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
             std::string name;
             TPlayerMask availability;
             int heroID = readValue<unsigned char>(stream);
-            int portraitID
- = readValue<unsigned char>(stream);
+            int portraitID = readValue<unsigned char>(stream);
             if (portraitID == 0xff)
                 portraitID = -1;
             stream >> name;

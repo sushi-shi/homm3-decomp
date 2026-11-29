@@ -23,6 +23,7 @@
 #include "cspriteframe.h"
 #include "exceptions.h"
 #include "objnames.h"
+#include "retailobjecttype.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "town_type.h"
@@ -615,6 +616,7 @@ protected:
 private:
     const CSprite* _getPSprite() const;
     bool _hasCapitol() const { return getBuildingStates()[eBuildingCapitol].getBBuilt(); }
+    // The walled sprite: a fort is enough (the citadel and castle upgrade it).
     bool _hasCastle() const { return getBuildingStates()[eBuildingFort].getBBuilt(); }
 };
 
@@ -957,8 +959,8 @@ TColor TGUIAbandonedMine::miniMapColor(TTerrainType terrainType) const
 }
 
 // The object types the mini map draws in the terrain's obstacle colour:
-// Loki's list, then Complete's second set of obstacles (their type names
-// are not recorded).
+// Loki's list, then the same obstacles of Complete's second set and its
+// hills and foliage (retailobjecttype.h).
 class TMiniMapTypeFlags : public bitset<ADVENTURE_OBJECT_TRAIT_COUNT> {
 public:
     TMiniMapTypeFlags();
@@ -973,15 +975,20 @@ TMiniMapTypeFlags::TMiniMapTypeFlags()
         TERRAIN_OAK_TREE, TERRAIN_PINE_TREE, TERRAIN_SAND_DUNE, TERRAIN_SAND_PIT, TERRAIN_TAR_PIT,
         TERRAIN_STALAGMITE, TERRAIN_STUMP, TERRAIN_TREE, TERRAIN_VOLCANO, TERRAIN_WILLOW_TREE,
         TERRAIN_YUCCA_TREE,
-        TAdventureObjectType(167), TAdventureObjectType(169), TAdventureObjectType(170),
-        TAdventureObjectType(172), TAdventureObjectType(177), TAdventureObjectType(179),
-        TAdventureObjectType(174), TAdventureObjectType(182), TAdventureObjectType(184),
-        TAdventureObjectType(185), TAdventureObjectType(186), TAdventureObjectType(188),
-        TAdventureObjectType(192), TAdventureObjectType(193), TAdventureObjectType(198),
-        TAdventureObjectType(196), TAdventureObjectType(197), TAdventureObjectType(199),
-        TAdventureObjectType(202), TAdventureObjectType(203), TAdventureObjectType(204),
-        TAdventureObjectType(206), TAdventureObjectType(207), TAdventureObjectType(208),
-        TAdventureObjectType(209), TAdventureObjectType(210), TAdventureObjectType(211)
+        TAdventureObjectType(TERRAIN_CACTUS_2), TAdventureObjectType(TERRAIN_CRATER_2),
+        TAdventureObjectType(TERRAIN_DEAD_VEGETATION_2), TAdventureObjectType(TERRAIN_FROZEN_LAKE_2),
+        TAdventureObjectType(TERRAIN_LAKE_2), TAdventureObjectType(TERRAIN_LAVA_LAKE_2),
+        TAdventureObjectType(TERRAIN_HILL_2), TAdventureObjectType(TERRAIN_MANDRAKE_2),
+        TAdventureObjectType(TERRAIN_MOUND_2), TAdventureObjectType(TERRAIN_MOUNTAIN_2),
+        TAdventureObjectType(TERRAIN_OAK_TREE_2), TAdventureObjectType(TERRAIN_PINE_TREE_2),
+        TAdventureObjectType(TERRAIN_SAND_DUNE_2), TAdventureObjectType(TERRAIN_SAND_PIT_2),
+        TAdventureObjectType(TERRAIN_TAR_PIT_2), TAdventureObjectType(TERRAIN_STALAGMITE_2),
+        TAdventureObjectType(TERRAIN_STUMP_2), TAdventureObjectType(TERRAIN_TREE_2),
+        TAdventureObjectType(TERRAIN_VOLCANO_2), TAdventureObjectType(TERRAIN_WILLOW_TREE_2),
+        TAdventureObjectType(TERRAIN_YUCCA_TREE_2), TAdventureObjectType(TERRAIN_DESERT_HILLS),
+        TAdventureObjectType(TERRAIN_DIRT_HILLS), TAdventureObjectType(TERRAIN_GRASS_HILLS),
+        TAdventureObjectType(TERRAIN_ROUGH_HILLS), TAdventureObjectType(TERRAIN_SUBTERRANEAN_ROCKS),
+        TAdventureObjectType(TERRAIN_SWAMP_FOLIAGE)
     };
     for (unsigned int i = 0; i < sizeof(akTypes) / sizeof(akTypes[0]); i++)
         (*this)[akTypes[i]] = true;

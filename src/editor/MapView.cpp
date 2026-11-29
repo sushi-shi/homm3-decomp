@@ -1032,7 +1032,8 @@ bool TMapView::onEditProperties(TMonster* pObj, TGameMap* pMap, bool bSecondLaye
 VA(0x004818f7, 0x87)
 bool TMapView::onEditProperties(TFlaggableObject* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
 {
-    if ((pObj->getType() == MINE || pObj->getType() == ABANDONED_MINE) && pObj->getExtra() >= 7)
+    // An abandoned mine's subtype is kNumGameResourceTypes.
+    if ((pObj->getType() == MINE || pObj->getType() == ABANDONED_MINE) && pObj->getExtra() >= kNumGameResourceTypes)
         return onEditProperties(static_cast<TGameObject*>(pObj), pMap, bSecondLayer, objID);
     TFlaggablePropsDlg dlg(this, pObj);
     dlg.DoModal();

@@ -489,6 +489,8 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
             team++;
         }
         CWnd* pWnd;
+        // Only the labels and group boxes (IDC_STATIC) come back here; the
+        // radios follow the teams' and players' counts below.
         for (pWnd = _m_enableTeamsCheck.GetNextWindow(); pWnd != NULL; pWnd = pWnd->GetNextWindow()) {
             if ((pWnd->GetDlgCtrlID() & 0xffff) == 0xffff)
                 pWnd->EnableWindow(TRUE);
@@ -498,8 +500,8 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
         for (unsigned int player = 0; player < kNumPlayers; player++) {
             if (_m_newMap.getPlayers()[player].getBPresent()) {
                 _m_aPlayerControls[player].m_playerStatic.EnableWindow(TRUE);
-                for (unsigned int team = 0; team < TTeamInfo::s_kMinTeams; team++)
-                    _m_aPlayerControls[player].m_aTeamRadios[team].EnableWindow(TRUE);
+                for (unsigned int radio = 0; radio < TTeamInfo::s_kMinTeams; radio++)
+                    _m_aPlayerControls[player].m_aTeamRadios[radio].EnableWindow(TRUE);
             }
         }
         UpdateData(FALSE);
