@@ -4627,7 +4627,8 @@ private:
             m_prev = other.m_prev;
             m_loc = other.m_loc;
             _TWrapper* pOldWrapper = _m_pWrapper;
-            if ((_m_pWrapper = other._m_pWrapper) != NULL)
+            _m_pWrapper = other._m_pWrapper;
+            if (_m_pWrapper != NULL)
                 ++_m_pWrapper->m_refCnt;
             if (pOldWrapper != NULL && --pOldWrapper->m_refCnt == 0)
                 delete pOldWrapper;

@@ -1556,15 +1556,18 @@ void TMapView::OnInitialUpdate()
     if (_m_pMapFrameWnd == NULL) {
         assert(_m_pMiniMapWnd == NULL);
         assert(_m_pToolkitWnd == NULL);
-        if ((_m_pMapFrameWnd = new TMapFrameWnd(this, this, 28, pMap, _m_pObstacleMask.get(), false, _s_zoom,
-                                                _s_bViewGrid, _s_bViewPassability)) == NULL)
+        _m_pMapFrameWnd = new TMapFrameWnd(this, this, 28, pMap, _m_pObstacleMask.get(), false, _s_zoom,
+                                           _s_bViewGrid, _s_bViewPassability);
+        if (_m_pMapFrameWnd == NULL)
             throw TAllocationFailure();
         try {
             if (GetFocus() == this)
                 _m_pMapFrameWnd->SetFocus();
-            if ((_m_pMiniMapWnd = new TMiniMapWnd(this, this, pMap, _m_pObstacleMask.get(), false)) == NULL)
+            _m_pMiniMapWnd = new TMiniMapWnd(this, this, pMap, _m_pObstacleMask.get(), false);
+            if (_m_pMiniMapWnd == NULL)
                 throw TAllocationFailure();
-            if ((_m_pToolkitWnd = new TToolkitWnd(this, this)) == NULL)
+            _m_pToolkitWnd = new TToolkitWnd(this, this);
+            if (_m_pToolkitWnd == NULL)
                 throw TAllocationFailure();
         } catch (...) {
             _deleteAll();

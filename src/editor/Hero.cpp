@@ -460,7 +460,9 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 // reads' charges leave no budget for the empty primary-array constructor
 // that retail expands. The bytes then match retail; the remaining difference
 // is the secondary-skills map assignment's call, whose retail body is not
-// yet claimed by a compiled copy.
+// yet claimed by a compiled copy. Each custom flag is assigned in its own
+// condition: storing the flags as separate statements before their tests
+// measures 95.22%.
 VA(0x0044b09a, 0x470)
 void THero::read(TRawIStream* pIStream, int version)
 {
