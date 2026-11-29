@@ -1579,8 +1579,9 @@ void TMapDoc::_sendUpdate(bool bSecondLayer, unsigned int left, unsigned int top
     UpdateAllViews(NULL, (LPARAM)&notification);
 }
 
-// Saves an unchanging document to the autosave file once the autosave
-// interval (in minutes) has passed, keeping its modified flag.
+// Saves the document to the autosave file, when no terrain, river or road
+// operation is under way, once the autosave interval (in minutes) has
+// passed, keeping its modified flag.
 VA(0x00460712, 0x11e)
 int TMapDoc::_autosave()
 {

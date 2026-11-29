@@ -72,6 +72,8 @@ private:
     bool _m_bModified;
     _TDialogs* _m_pDialogs;
     TLossConditionDlg* _m_apDialog[_s_kNumLossConditionTypes];
+    // Never set: OnOK hands the condition straight to the map. Kept as
+    // declared, as the class layout and destructor follow retail.
     std::auto_ptr<TLossCondition> _m_pLossCondition;
 };
 

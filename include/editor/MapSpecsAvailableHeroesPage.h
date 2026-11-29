@@ -40,6 +40,8 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;
+    // Never read: the page builds the mask in OnOK. Kept as declared, as the
+    // class layout and constructor follow retail.
     std::bitset<kNumHeroes> _m_disabledHeroes;
     CCheckListBox _m_heroList;
 };

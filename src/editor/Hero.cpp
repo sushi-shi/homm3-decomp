@@ -346,6 +346,7 @@ void initializeTraitsTable()
         }
         std::bitset<3> gameVersions(0);
         gameVersions[GAME_VERSION_ROE] = heroTraits.m_availableInOriginal;
+        // The game's table has one expansion flag, for both later editions.
         gameVersions[GAME_VERSION_AB] = heroTraits.m_availableInExpansion;
         gameVersions[GAME_VERSION_SOD] = heroTraits.m_availableInExpansion;
         traits.m_gameVersions = gameVersions;
@@ -494,6 +495,8 @@ void THero::read(TRawIStream* pIStream, int version)
     if (_m_bCustomPortrait = flag != 0) {
         unsigned char portrait;
         *pIStream >> portrait;
+        // Maps before version 16 number two portraits 0x80 and 0x81, which
+        // later editions keep at 0x92 and 0x9c; write() maps them back.
         if (version < 16) {
             if (portrait == 0x80)
                 portrait = 0x92;
@@ -627,6 +630,7 @@ void THero::importText(std::istream* pIStream, EGameVersion version)
         if (line.size() > THeroPrototype::s_kMaxNameLen)
             line.erase(THeroPrototype::s_kMaxNameLen);
         replace(line.begin(), line.end(), '\t', ' ');
+        // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
         if (_m_bCustomName && find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
             throw TImportTextFailure();
         _m_name = line;

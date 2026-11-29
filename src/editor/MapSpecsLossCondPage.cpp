@@ -18,7 +18,7 @@
 #include "editor/MapSpecsLossCondPage.h"
 #include "editor/Town.h"
 
-// The time limits in days: 2..7 days, 1..7 weeks, 2..12 months.
+// The time limits in days: 2..6 days, 1..7 weeks, 2..12 four-week months.
 DATA(0x0053a5b8)
 static const unsigned int akTimeLimitEntryInfo[] = {
     2, 3, 4, 5, 6, 7, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168, 196, 224, 252, 280, 308, 336

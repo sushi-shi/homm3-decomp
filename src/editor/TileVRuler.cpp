@@ -110,6 +110,7 @@ unsigned int TTileVRuler::_computeHighlightHeight(CDC* pDC)
     assert(_m_highlight < _m_range);
     assert(_m_highlight >= _m_startTileY);
     TGDIObjectSelector<CFont> fontSelector(pDC, &_m_font);
+    // The label runs along the ruler: its text width is its height here.
     unsigned int textHeight = pDC->GetTextExtent(_m_highlightText).cx + 4;
     unsigned int tileHeight = akZoomTraits[_m_zoom].m_tileSize;
     return max(textHeight, tileHeight);

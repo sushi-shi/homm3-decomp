@@ -80,6 +80,7 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
     if (!_m_toolTip.Create(this))
         throw TRuntimeError();
 
+    // The class table's last row (kNumHeroClasses) is the random hero's.
     for (int heroClass = 0; heroClass <= kNumHeroClasses; heroClass++) {
         if (g_videoGameState == VIDEO_GAME_STATE_FORCED_BINK_HIGH
             || THero::s_akClassTraits[heroClass].m_objType.getExtra() < classPlanesWalker)

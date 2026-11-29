@@ -368,6 +368,8 @@ TPatterns::TPatterns()
     DATA(0x0059c980) static const TGeneralDoubleTypePattern akGeneralDoubleTypePatterns[] = {
         TGeneralDoubleTypePattern(MINE, ABANDONED_MINE),
         TGeneralDoubleTypePattern(TRADING_POST, TRADING_POST_2),
+        // MAX_EVENT_TYPE is TERRAIN_BRUSH_2's value (165); spelled TERRAIN_BRUSH_2
+        // the constructor scores 99.42%.
         TGeneralDoubleTypePattern(TERRAIN_BRUSH, MAX_EVENT_TYPE),
         TGeneralDoubleTypePattern(TERRAIN_BUSH, TERRAIN_BUSH_2),
         TGeneralDoubleTypePattern(TERRAIN_CACTUS, TERRAIN_CACTUS_2),

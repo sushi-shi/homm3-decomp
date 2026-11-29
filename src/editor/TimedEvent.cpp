@@ -93,6 +93,7 @@ void TTimedEvent::importText(std::istream* pIStream, EGameVersion version)
         throw TImportTextFailure();
     getline(*pIStream, line);
     replace(line.begin(), line.end(), '\t', ' ');
+    // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
     if (find_if(line.begin(), line.end(), not1(ptr_fun(isspace))) == line.end())
         throw TImportTextFailure();
     setName(line);
