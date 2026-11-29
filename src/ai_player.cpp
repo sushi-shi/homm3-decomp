@@ -225,10 +225,6 @@ double getTradeRatio(EGameResource source, EGameResource dest,
                      double efficiency);
 const unsigned int g_ctaShooter = 0x4;
 
-// Dreamcast names the 144 vector rows and Complete's initializer passes this
-// address, count and 16-byte stride to the vector-constructor iterator.
-DATA(0x00692e18)
-std::vector<type_artifact_effect*> g_constArtifactEffects[ARTIFACT_COUNT];
 // DC source63 has the global initializer's generated call to its ordinary
 // constructor (0x37bbc). Retail startup entry0x428070 expands that body.
 class type_AI_initializer {
@@ -4495,6 +4491,14 @@ long aiValueOfObservatory(type_point origin, long playerId, long range)
     }
     return value;
 }
+
+// Dreamcast names the 144 vector rows and Complete's initializer passes this
+// address, count and 16-byte stride to the vector-constructor iterator.
+// Retail runs that initializer (0x432460) after g_aiInitializer's and emits
+// it between aiValueOfObservatory and the artifact-effect classes: VC6 emits
+// a dynamic initializer where its object is defined.
+DATA(0x00692e18)
+std::vector<type_artifact_effect*> g_constArtifactEffects[ARTIFACT_COUNT];
 
 VA_COMPGEN(0x004324b0, 0x18, DEFAULT_CTOR_CLOSURE, type_artifact_effect)
 
