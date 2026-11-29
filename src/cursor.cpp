@@ -66,7 +66,7 @@ void advManager::stopCursor(bool standEnd)
         if (curr)
             m_cursorSequence = curr->getStandSequence();
         else
-            m_cursorSequence = 2;
+            m_cursorSequence = hs_stand_e;
 
         m_cursorFrameCount = 0;
         if (g_walkSample)
@@ -976,7 +976,8 @@ void advManager::onDeadPlayer(CMapChange* mapChange)
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(mapChange);
     sprintf(g_text, (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             g_game->getPlayerName(change->m_playerPos));
-    normalDialog(g_text, 1, -1, -1, 10, change->m_playerPos,
+    normalDialog(g_text,
+        NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, change->m_playerPos,
                  -1, -1, -1, 5000, -1, 0);
 }
 
@@ -1075,5 +1076,5 @@ MAC_ADDRESS(0x0919f0, 0x4c)
 void sendMapChange(CMapChange* mapChange)
 {
     if (g_thisNetGotAdventureControl && g_remoteOn)
-        transmitRemoteData(mapChange, 0x7f, false, true);
+        transmitRemoteData(mapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
 }

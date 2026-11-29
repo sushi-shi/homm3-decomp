@@ -540,7 +540,8 @@ void town::applySpecialBuildingEffect(hero* townHero)
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_WALL_OF_KNOWLEDGE_VISIT], // Wall of Knowledge
-                1, -1, -1, 0x22, 1, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_KNOWLEDGE, 1,
+                -1, 0, -1, 0, -1, 0);
     }
 
     if (m_type == TOWN_INFERNO && hasBuilding(EXTRA_2_ID, false)
@@ -548,8 +549,10 @@ void town::applySpecialBuildingEffect(hero* townHero)
         townHero->m_townSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(2, 1);
         if (g_game->isLocalHuman(townHero->m_owner))
-            normalDialog((*g_generalText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
-                         1, -1, -1, 0x21, 1, -1, 0, -1, 0, -1, 0);
+            normalDialog(
+                (*g_generalText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_POWER, 1,
+                -1, 0, -1, 0, -1, 0);
     }
 
     if (m_type == TOWN_DUNGEON && hasBuilding(EXTRA_2_ID, false)
@@ -559,7 +562,8 @@ void town::applySpecialBuildingEffect(hero* townHero)
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_BATTLE_SCHOLAR_ACADEMY_VISIT], // Battle Scholar Academy
-                1, -1, -1, 0x11, experience, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE, experience,
+                -1, 0, -1, 0, -1, 0);
         townHero->m_townSpecialGrantedMask[m_id] = true;
         townHero->giveExperience(experience, 1, true);
     }
@@ -569,7 +573,8 @@ void town::applySpecialBuildingEffect(hero* townHero)
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_HALL_OF_VALHALLA_VISIT], // Hall of Valhalla
-                1, -1, -1, 0x1f, 1, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK, 1,
+                -1, 0, -1, 0, -1, 0);
         townHero->m_townSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(0, 1);
     }
@@ -579,7 +584,8 @@ void town::applySpecialBuildingEffect(hero* townHero)
         if (g_game->isLocalHuman(townHero->m_owner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_CAGE_OF_WARLORDS_VISIT], // Cage of Warlords
-                1, -1, -1, 0x20, 1, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_DEFENSE, 1,
+                -1, 0, -1, 0, -1, 0);
         townHero->m_townSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(1, 1);
     }
@@ -991,11 +997,6 @@ void town::destroyExtraCapitol()
     }
 }
 
-// The kb.h prototype; town.cpp must not widen its include closure for
-// one free-function call (the include-set class), so the declaration is
-// repeated here the way the import-thunk precedent repeats declarations
-// per-TU.
-void checkEndGame(int forceWin);
 
 // FLAGGED FOR CLEANUP: a duplicated helper. This repeats
 // town::updateFullBuildingMask with its first statement split in two, to

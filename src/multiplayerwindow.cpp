@@ -31,7 +31,6 @@ DATA(0x0069ca28) TMultiPlayerWindow* g_multiPlayerWindow;
 
 unsigned char initRemote(eNetGameType netGameType, const char* userName);
 unsigned char initConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
-void remoteCleanup();
 
 // Original: AddHelp; multiplayerwindow.cpp:94
 DC_ADDRESS(0x0ffaac, 0x12)
@@ -256,7 +255,8 @@ SIZE(CMPInputDlg, 0x64);
 VA(0x00510060, 0x6F7)
 DC_ADDRESS(0x1022f4, 0x424)
 inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
-    : CHeroWindowEx(284, 194, 232, 212, 18)
+    : CHeroWindowEx(284, 194, 232, 212,
+                    WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(6);
     m_widgets.push_back(new bitmapBorder(0, 0, m_width, m_height, BACKGROUND_ID,
@@ -272,9 +272,9 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     m_field2->setPrevEdit(m_field1);
 
     m_header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
-                             -1, 1, 0, 8);
+                             -1, font::CENTER_JUSTIFIED, 0, 8);
     m_header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
-                             -1, 1, 0, 8);
+                             -1, font::CENTER_JUSTIFIED, 0, 8);
 
     m_widgets.push_back(m_field1);
     m_widgets.push_back(m_field2);
@@ -286,7 +286,7 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
                                  false, 1, 2));
 
     m_rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
-                              ROLLOVER_ID, 1, 32, 8);
+                              ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
     m_widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
@@ -325,7 +325,7 @@ DC_ADDRESS(0x102cc8, 0x30)
 void CHotSeatDlg::onKillFocus(int id)
 {
     updateOK();
-    drawWindow(true, 0xffff0001, 0xffff);
+    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 DC_ADDRESS(0x102cf8, 0x54)
@@ -402,8 +402,9 @@ int CHotSeatEdit::onKeyPress(message* msg)
     int handled = CMPEdit::onKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(m_parentWindow)->updateOK();
-    static_cast<CHotSeatDlg*>(m_parentWindow)->drawWindow(true, 0xffff0001,
-                                                          0xffff);
+    static_cast<CHotSeatDlg*>(m_parentWindow)->drawWindow(true,
+        WINDOW_ALL_WIDGETS_LOW,
+                                                          WINDOW_ALL_WIDGETS_HIGH);
     return handled;
 }
 
@@ -451,10 +452,12 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     m_sessNameHeader = new textWidget(216 - m_x, 146 - m_y, 127, 18,
                                     g_generalText->GetText(GENERAL_TEXT_SESSION_NAME), "smalfont.fnt",
-                                    font::PRIMARY, SESS_NAME_HEADER_ID, 1, 0, 8);
+                                    font::PRIMARY, SESS_NAME_HEADER_ID,
+                                    font::CENTER_JUSTIFIED, 0, 8);
     m_userNameHeader = new textWidget(346 - m_x, 146 - m_y, 127, 18,
                                     g_generalText->GetText(GENERAL_TEXT_USER_NAME), "smalfont.fnt",
-                                    font::PRIMARY, USER_NAME_HEADER_ID, 1, 0, 8);
+                                    font::PRIMARY, USER_NAME_HEADER_ID,
+                                    font::CENTER_JUSTIFIED, 0, 8);
     m_playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
                                             g_config.m_networkDefaultName, "smalfont.fnt",
                                             font::WHITE, 0, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
@@ -477,7 +480,8 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     m_widgets.push_back(m_userNameHeader);
 
     m_rolloverWidget = new textWidget(8, 465, 438, 18, NULL, "smalfont.fnt",
-                                    font::PRIMARY, ROLLOVER_ID, 1, 32, 8);
+                                    font::PRIMARY, ROLLOVER_ID,
+                                    font::CENTER_JUSTIFIED, 32, 8);
     m_widgets.push_back(m_rolloverWidget);
 
     m_gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, sliderGames,
@@ -487,7 +491,8 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     // DC line 956 retains 112 + i * 25.
     for (int i = 0; i < 12; i++)
         m_widgets.push_back(new textWidget(18, 112 + i * 25, 317, 22, NULL,
-                                      "smalfont.fnt", font::PRIMARY, GAMENAME_1_ID + i, 1,
+                                      "smalfont.fnt", font::PRIMARY, GAMENAME_1_ID + i,
+                                      font::CENTER_JUSTIFIED,
                                       0, 8));
 
     m_splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
@@ -743,8 +748,9 @@ DC_ADDRESS(0x100ed0, 0xc2)
 bool TMultiPlayerWindow::onModemHost()
 {
     if (!initRemote(g_mpNetProtocol, NULL, NULL)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -784,8 +790,9 @@ inline bool TMultiPlayerWindow::onIPX()
         return true;
     }
 
-    normalDialog(g_generalText->GetText(GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                 -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(
+        g_generalText->GetText(GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR),
+        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return false;
 }
 
@@ -1051,8 +1058,9 @@ DC_ADDRESS(0x100f94, 0xc4)
 bool TMultiPlayerWindow::onDirectHost()
 {
     if (!initRemote(MP_SERIAL, NULL, NULL)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -1063,8 +1071,9 @@ bool TMultiPlayerWindow::onDirectHost()
     if (!hostSession(g_generalText->GetText(GENERAL_TEXT_SERIAL_SESSION), NULL)) {
         ShowCursor(0);
         if (g_dPlay->getLastError() != g_dplayErrorUserCancel)
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR), 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(
+                g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         g_windowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
         remoteCleanup();
         return false;
@@ -1220,7 +1229,7 @@ void CMPInputDlg::updateOK()
             getWidget(OKAY_ID)->enable(0);
         else
             getWidget(OKAY_ID)->enable(1);
-        drawWindow(true, 0xffff0001, 0xffff);
+        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
 }
 
@@ -1232,8 +1241,9 @@ bool TMultiPlayerWindow::onModemJoin()
 {
     if (!initRemote(MP_MODEM, NULL, NULL)) {
         if (g_dPlay->getLastError() != g_dplayErrorUserCancel)
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(
+                g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -1252,8 +1262,9 @@ bool TMultiPlayerWindow::onModemJoin()
     if (!m_sessions->getCount()) {
         ShowCursor(0);
         if (g_dPlay->getLastError() != g_dplayErrorUserCancel)
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND), 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(
+                g_generalText->GetText(GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -1262,8 +1273,9 @@ bool TMultiPlayerWindow::onModemJoin()
     Sleep(1000);
     if (!joinSession(session, NULL)) {
         if (g_dPlay->getLastError() != g_dplayErrorUserCancel)
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR), 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(
+                g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
     return true;
@@ -1274,8 +1286,9 @@ DC_ADDRESS(0x101374, 0x19c)
 bool TMultiPlayerWindow::onDirectJoin()
 {
     if (!initRemote(MP_SERIAL, NULL, NULL)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -1298,8 +1311,9 @@ bool TMultiPlayerWindow::onDirectJoin()
 
     if (!m_sessions->getCount()) {
         ShowCursor(0);
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_NETWORK_GAME_NOT_FOUND), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_NETWORK_GAME_NOT_FOUND),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
         g_mpNetProtocol = MP_SERIAL;
         return false;
@@ -1308,8 +1322,9 @@ bool TMultiPlayerWindow::onDirectJoin()
     ShowCursor(0);
     CDPlaySession* session = m_sessions->get(0);
     if (!joinSession(session, NULL)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
     return true;
@@ -1351,7 +1366,7 @@ bool TMultiPlayerWindow::onJoin()
         dlg.m_header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
         dlg.m_field1->enable(0);
         dlg.m_field1->setText(sessName);
-        dlg.drawWindow(true, 0xffff0001, 0xffff);
+        dlg.drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         dlg.setFocus(dlg.m_field2->m_id);
         dlg.m_field1->setHelpText(g_mpHelp[6].m_text, NULL, false);
         dlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
@@ -1367,7 +1382,7 @@ bool TMultiPlayerWindow::onJoin()
     const char* errorText = g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR);
     if (g_dPlay->getLastError() == static_cast<long>(0x88770154))
         errorText = g_generalText->GetText(GENERAL_TEXT_INVALID_PASSWORD);
-    normalDialog(errorText, 1, -1, -1,
+    normalDialog(errorText, NORMAL_DIALOG_DEFAULT, -1, -1,
                  -1, 0, -1, 0, -1, 0, -1, 0);
     return false;
 }
@@ -1416,8 +1431,9 @@ bool TMultiPlayerWindow::onTCP()
     char ipAddress[80];
 
     if (!initRemote(MP_TCP, NULL, NULL)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -1433,7 +1449,7 @@ bool TMultiPlayerWindow::onTCP()
             char addressText[256];
             textWidget* ipWidget = new textWidget(
                 0, 16, m_width, 50, NULL, "bigfont.fnt", font::PRIMARY,
-                IP_ADDRESS, 1, 0, 8);
+                IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
             m_widgets.push_back(ipWidget);
             addWidget(ipWidget, -1);
             sprintf(addressText, g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_FORMAT), ipAddress);
@@ -1481,8 +1497,9 @@ bool TMultiPlayerWindow::OnSearch()
 
     remoteCleanup();
     if (!initRemote(MP_TCP, searchDlg.m_field1->getText(), NULL)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 
@@ -1491,8 +1508,9 @@ bool TMultiPlayerWindow::OnSearch()
     g_dPlay->EnumSessions(m_sessions, 5000, 0x42);
 
     if (!m_sessions->getCount()) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
         initRemote(MP_TCP, NULL, NULL);
         return false;
@@ -1505,12 +1523,13 @@ bool TMultiPlayerWindow::OnSearch()
     CDPlaySession* session = m_sessions->get(0);
     if (!joinSession(session, NULL)) {
         long lastError = g_dPlay->getLastError();
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         // Original DC local name: sErr.
         char sErr[256];
         g_dPlay->getErrorDesc(lastError, sErr);
-        normalDialog(sErr, 1, -1, -1,
+        normalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
         initRemote(MP_TCP, NULL, NULL);
@@ -1554,7 +1573,8 @@ unsigned char TMultiPlayerWindow::IsNT()
 VA(0x00511e20, 0x5A1)
 DC_ADDRESS(0x1028c4, 0x364)
 CHotSeatDlg::CHotSeatDlg()
-    : CHeroWindowEx(218, 96, 363, 407, 18)
+    : CHeroWindowEx(218, 96, 363, 407,
+                    WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(19);
     m_widgets.push_back(new bitmapBorder(0, 0, m_width, m_height, BACKGROUND_ID,
@@ -1563,7 +1583,8 @@ CHotSeatDlg::CHotSeatDlg()
     // Complete keeps the existing getText helper.
     m_widgets.push_back(new textWidget(0, 30, m_width, 150,
                                      g_generalText->GetText(GENERAL_TEXT_HOTSEAT_NAME_PROMPT), "bigfont.fnt",
-                                     font::WHITE, HEADER_ID, 1, 0, 8));
+                                     font::WHITE, HEADER_ID,
+                                     font::CENTER_JUSTIFIED, 0, 8));
 
     int sy = 178;
     for (int i = 0; i < 8; i++) {
@@ -1589,7 +1610,8 @@ CHotSeatDlg::CHotSeatDlg()
                                  false, 1, 2));
 
     m_rollover = new textWidget(10, 382, m_width - 20, 18, NULL, "smalfont.fnt",
-                                font::PRIMARY, ROLLOVER_ID, 1, 32, 8);
+                                font::PRIMARY, ROLLOVER_ID,
+                                font::CENTER_JUSTIFIED, 32, 8);
     m_widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();

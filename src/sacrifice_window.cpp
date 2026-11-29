@@ -265,21 +265,23 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
     m_widgets.push_back(new textWidget(
         24, 414, 104, 50,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_NEXT_LEVEL],
-        "smalfont.fnt", font::HEADING, widgetId++, 1, 0, 8));
+        "smalfont.fnt", font::HEADING, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8));
 
     m_experienceWidget = new textWidget(
         44, 468, 66, 16, "0", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_experienceWidget);
 
     m_widgets.push_back(new textWidget(
         24, 492, 104, 42,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_TOTAL_EXPERIENCE],
-        "smalfont.fnt", font::HEADING, widgetId++, 1, 0, 8));
+        "smalfont.fnt", font::HEADING, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8));
 
     m_experienceTotalWidget = new textWidget(
         41, 536, 66, 16, "0", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_experienceTotalWidget);
 
     m_sacrificeButton = new type_func_button(
@@ -297,7 +299,7 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
 
     m_rolloverText = new textWidget(
         8, 567, 584, 18, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_rolloverText);
 
     int townType = akHeroClassTraits[m_currentHero->m_heroClass].m_townType;
@@ -346,7 +348,7 @@ void type_sacrifice_window::createArtifactWidgets(
 
         currentIconWidget = new iconWidget(
             def.m_x, def.m_y, def.m_width, def.m_height, widgetId++, def.m_image,
-            0, 0, false, 0, 16);
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         m_widgets.push_back(currentIconWidget);
         m_slotBackWidgets.push_back(currentIconWidget);
 
@@ -396,7 +398,8 @@ void type_sacrifice_window::createArtifactWidgets(
         for (count = g_rowSize[j]; count > 0; --count) {
             currentTextWidget = new textWidget(
                 textX, textY, 48, 16, "",
-                "smalfont.fnt", font::PRIMARY, widgetId++, 1, 0, 8);
+                "smalfont.fnt", font::PRIMARY, widgetId++,
+                font::CENTER_JUSTIFIED, 0, 8);
             m_widgets.push_back(currentTextWidget);
             m_artifactWidgets.push_back(currentTextWidget);
             m_artifactValueWidgets.push_back(currentTextWidget);
@@ -417,13 +420,14 @@ void type_sacrifice_window::createArtifactWidgets(
     m_currentArtifactValue = new textWidget(
         269, 492, 66, 16,
         DATA_COMPGEN(0x00682a08, artifactZeroText, "0"),
-        "smalfont.fnt", font::PRIMARY, widgetId++, 1, 0, 8);
+        "smalfont.fnt", font::PRIMARY, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_currentArtifactValue);
     m_artifactWidgets.push_back(m_currentArtifactValue);
 
     m_currentArtifactWidget = new iconWidget(
         279, 440, 44, 44, widgetId++, "artifact.def",
-        0, 0, false, 0, 16);
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     m_currentArtifactWidget->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_ARTIFACT].m_text, NULL, true);
     m_widgets.push_back(m_currentArtifactWidget);
@@ -459,14 +463,16 @@ void type_sacrifice_window::createArtifactWidgets(
     currentTextWidget = new textWidget(
         317, 23, 256, 18,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_ARTIFACTS_TITLE],
-        "smalfont.fnt", font::HEADING, widgetId++, 1, 0, 8);
+        "smalfont.fnt", font::HEADING, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(currentTextWidget);
     m_artifactWidgets.push_back(currentTextWidget);
 
     currentTextWidget = new textWidget(
         159, 415, 283, 18,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURES_TITLE],
-        "smalfont.fnt", font::HEADING, widgetId++, 1, 0, 8);
+        "smalfont.fnt", font::HEADING, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(currentTextWidget);
     m_artifactWidgets.push_back(currentTextWidget);
 }
@@ -493,27 +499,29 @@ void type_sacrifice_window::createCreatureWidgets(
 
     textWidget* currentTextWidget = new textWidget(
         28, 21, 256, 18, buffer.c_str(), "smalfont.fnt",
-        font::HEADING, widgetId++, 1, 0, 8);
+        font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(currentTextWidget);
     m_creatureWidgets.push_back(currentTextWidget);
 
     m_creatureNameWidget = new textWidget(
         29, 56, 256, 42, "", "medfont.fnt",
-        font::HEADING, widgetId++, 1, 0, 8);
+        font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_creatureNameWidget);
     m_creatureWidgets.push_back(m_creatureNameWidget);
 
     currentTextWidget = new textWidget(
         317, 21, 256, 18,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_SOURCE_CREATURES],
-        "smalfont.fnt", font::HEADING, widgetId++, 1, 0, 8);
+        "smalfont.fnt", font::HEADING, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(currentTextWidget);
     m_creatureWidgets.push_back(currentTextWidget);
 
     currentTextWidget = new textWidget(
         318, 56, 256, 42,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_OFFERED_CREATURES],
-        "smalfont.fnt", font::HEADING, widgetId++, 1, 0, 8);
+        "smalfont.fnt", font::HEADING, widgetId++,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(currentTextWidget);
     m_creatureWidgets.push_back(currentTextWidget);
 
@@ -561,7 +569,7 @@ void type_sacrifice_window::createCreatureWidgets(
 
     m_currentCreature.m_creatureCountText = new textWidget(
         145, 493, 66, 16, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_currentCreature.m_creatureCountText->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_CREATURE_AMOUNT].m_text,
         NULL, true);
@@ -579,7 +587,7 @@ void type_sacrifice_window::createCreatureWidgets(
 
     m_currentCreature.m_experienceText = new textWidget(
         391, 493, 66, 16, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_currentCreature.m_experienceText->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_AMOUNT].m_text,
         NULL, true);
@@ -647,7 +655,8 @@ long type_sacrifice_window::createCreatureIcons(
         for (long column = 0; column < columns; ++column) {
             textWidgets[count] = new textWidget(
                 textX, textY, 66, 16, "",
-                "smalfont.fnt", font::PRIMARY, widgetId++, 1, 0, 8);
+                "smalfont.fnt", font::PRIMARY, widgetId++,
+                font::CENTER_JUSTIFIED, 0, 8);
             textWidgets[count]->setHelpText(
                 g_sacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLOT].m_text,
                 NULL, true);
@@ -1028,7 +1037,7 @@ void type_sacrifice_window::artifactClick(
         if (oldArtifact.m_artifactId == ARTIFACT_CATAPULT) {
             normalDialog(
                 (*g_generalText)[SACRIFICE_GENERAL_TEXT_CANNOT_SACRIFICE_ARTIFACT],
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
 
@@ -1100,7 +1109,7 @@ void type_sacrifice_window::backpackClick(
                     ->getBackpackError(
                         m_holdingArtifact.m_artifactId)
                     .c_str(),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             updateBackpack();
             putDownArtifact(1);
@@ -1160,7 +1169,7 @@ int type_sacrifice_window::scrollBackpackLeft(message& msg)
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_LEFT].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1186,7 +1195,7 @@ int type_sacrifice_window::scrollBackpackRight(message& msg)
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_RIGHT].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1259,7 +1268,7 @@ int type_sacrifice_window::emptyBackpack(message& msg)
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1291,7 +1300,7 @@ int type_sacrifice_window::allArtifacts(message& msg)
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1327,7 +1336,7 @@ int type_sacrifice_window::sacrifice(message& msg)
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1391,7 +1400,7 @@ int type_sacrifice_window::sacrificeCreatures(message& msg)
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1456,7 +1465,7 @@ int type_sacrifice_window::exitClick(message& msg)
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1530,7 +1539,7 @@ int type_sacrifice_window::allCreatures(message& msg)
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1559,7 +1568,7 @@ int type_sacrifice_window::maxCreatures(message& msg)
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1584,7 +1593,7 @@ int type_sacrifice_window::sacrificeArtifacts(message& msg)
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS_BUTTON].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1614,7 +1623,7 @@ void type_sacrifice_window::creatureClick(
             if (rightClick) {
                 normalDialog(
                     (*g_generalText)[SACRIFICE_GENERAL_TEXT_EMPTY_CREATURE],
-                    4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
             return;
         }
@@ -1780,7 +1789,8 @@ VA(0x005654f0, 0xA3C)
 DC_ADDRESS(0x1275c0, 0x448)
 MAC_ADDRESS(0x15b900, 0x99c)
 type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
-    : CAdvPopup(100, 67, 600, 485, 18)
+    : CAdvPopup(100, 67, 600, 485,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     long widgetId = 100;
     m_selectedCreatures.initialize();
@@ -1800,19 +1810,19 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
     widgets.insert(widgets.end(), new textWidget(
         25, 21, 257, 18,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_SOURCE_TITLE],
-        "smalfont.fnt", font::HEADING, -1, 1, 0, 8));
+        "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         320, 21, 257, 18,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_DESTINATION_TITLE],
-        "smalfont.fnt", font::HEADING, -1, 1, 0, 8));
+        "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         25, 55, 257, 42,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_SOURCE_DESCRIPTION],
-        "medfont.fnt", font::HEADING, -1, 1, 0, 8));
+        "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
         320, 55, 257, 42,
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_DESTINATION_DESCRIPTION],
-        "medfont.fnt", font::HEADING, -1, 1, 0, 8));
+        "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
 
     createCreatureIcons(
         45, 109, 3, 2, 0, 0, widgetId,
@@ -1853,7 +1863,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
 
     m_rolloverText = new textWidget(
         8, 459, 585, 19, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_rolloverText);
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
@@ -2076,7 +2086,8 @@ void type_skeleton_window::createCreatureIcons(
         for (column = 0; column < columns; ++column) {
             textWidgets[count] = new textWidget(
                 textX, textY, 66, 16, "",
-                "smalfont.fnt", font::PRIMARY, widgetId++, 1, 0, 8);
+                "smalfont.fnt", font::PRIMARY, widgetId++,
+                font::CENTER_JUSTIFIED, 0, 8);
             m_widgets.push_back(textWidgets[count]);
 
             iconWidgets[count] = new type_transformer_slot(
@@ -2130,7 +2141,7 @@ int type_skeleton_window::allCreatures(message& msg)
         && (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
             g_transformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -2160,7 +2171,7 @@ int type_skeleton_window::exitClick(message& msg)
         && (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
             g_transformerWindowHelp[TRANSFORMER_HELP_EXIT].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -2187,7 +2198,7 @@ int type_skeleton_window::sacrifice(message& msg)
         && (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
             g_transformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].m_rclick,
-            4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 

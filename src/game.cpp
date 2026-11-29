@@ -3390,7 +3390,7 @@ bool game::saveGame(const char* filename, bool determineSuffix,
             formatString(
                 g_generalText->GetText(g_saveGameFailureGeneralText),
                 filename).c_str(),
-            1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
 }
@@ -7003,8 +7003,9 @@ void game::nextPlayer()
         int save = g_remoteOn;
         g_remoteOn = 1;
         g_goSolo = false;
-        normalDialogTimeOut((*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE], 2, 2000,
-                            -1, -1, -1, 0, -1, 0, -1, -1, 0);
+        normalDialogTimeOut(
+            (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
+            NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         g_remoteOn = save;
         if (g_windowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
             g_game->m_players[g_soloPos].m_isHuman = 1;
@@ -7021,7 +7022,7 @@ void game::nextPlayer()
 
     if (g_remoteOn && !g_currentPlayer->isHuman()) {
         CTurnUpdateMsg msg(g_netLocalGamePos);
-        transmitRemoteData(&msg, 0x7f, false, true);
+        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     clearEventRecords(static_cast<char>(g_netLocalGamePos));
 
@@ -8511,7 +8512,7 @@ void game::waitForPlayer(char* text, int playerId)
     g_windowManager->updateScreen(0, 0, 800, 600);
 
     g_completeDrawAllCells = 0;
-    normalDialog(text, 1, -1, -1, 10, playerId,
+    normalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, playerId,
                  -1, 0, -1, 0, -1, 0);
     waitEndSample(sample2, -1);
 
@@ -8927,8 +8928,9 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                             "Timeout sending save game [%d]"),
                         retryCount);
             if (retryCount > 1) {
-                normalDialog(g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT), 2, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog(
+                    g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
+                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (g_windowManager->m_dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     if (inGame && toWho != NET_MESSAGE_RECIPIENT_ALL) {
@@ -9118,8 +9120,9 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
 
         if (GameTime::elapsedSince(lastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT), 2, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(
+                g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
+                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
                 lastDataReceiveTime = GameTime::get();
                 for (int i = 0; i < totalBlocks; ++i) {
@@ -9137,8 +9140,10 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
             } else {
                 if (inGame) {
                     remoteCleanup();
-                    normalDialog(g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED), 1, -1, -1,
-                                 -1, 0, -1, 0, -1, 0, -1, 0);
+                    normalDialog(
+                        g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
+                        0);
                     shutDown(NULL);
                 } else {
                     unsigned long killDPID = m_players[fromWho].m_dpid;
@@ -9264,8 +9269,10 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
             case RS_PLAYER_DROPPED:
                 if (getGamePosFromDPID(netMsg->m_dpidFrom) == fromWho) {
                     remoteCleanup();
-                    normalDialog(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION), 1, -1, -1,
-                                 -1, 0, -1, 0, -1, 0, -1, 0);
+                    normalDialog(
+                        g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
+                        0);
                     return 0;
                 }
                 handlePlayerDrop(netMsg->m_dpidFrom);
@@ -9439,7 +9446,8 @@ void game::doNewTurn()
         }
 
         if (g_currentPlayer->isLocalHuman()) {
-            normalDialog(g_text, 1, -1, -1, 10, g_netLocalGamePos,
+            normalDialog(g_text,
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, g_netLocalGamePos,
                          -1, 0, -1, 0, -1, 0);
         }
     }
@@ -9506,7 +9514,8 @@ void game::doNewTurn()
     launchSample(sample, 30000, 3);
     g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     g_advManager->m_advWindow->setBackgroundAnimation(1);
-    normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(g_text,
+        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     g_advManager->m_advWindow->setBackgroundAnimation(0);
 }
 

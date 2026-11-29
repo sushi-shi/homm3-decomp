@@ -315,7 +315,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* netMsg)
                 remoteCleanup();
                 normalDialog(
                     g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
-                    1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 shutDown(NULL);
             }
             else {
@@ -516,7 +516,7 @@ bool CDPlayHeroes::sendIt(CNetMsg* msg, unsigned long dpidTo,
         if (retries >= 5 && !sent) {
             normalDialogTimeOut(
                 g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
-                2, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+                NORMAL_DIALOG_YESNO, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
             } else {
@@ -1450,7 +1450,7 @@ void CAnimatedDlg::tickAnimation()
         m_spriteFrame = (m_spriteFrame + 1)
                       % m_sprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
-        drawWindow(false, 0xffff0001, 0xffff);
+        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         g_windowManager->updateScreen(m_x, m_y, m_width, m_height);
     }
 }
@@ -1504,7 +1504,7 @@ void CWaitForReadyPlayersDlg::wait()
 
     if (g_dPlay->isHost()) {
         CAllReadyToPlayMsg msg;
-        transmitRemoteData(&msg, 127, false, true);
+        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
 }
 
@@ -1562,7 +1562,8 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
     if (GameTime::elapsedSince(m_lastMsg) > 1000) {
         if (!g_dPlay->isHost()) {
             CReadyToPlayMsg readyMsg;
-            transmitRemoteData(&readyMsg, 127, false, true);
+            transmitRemoteData(&readyMsg,
+                NET_MESSAGE_RECIPIENT_ALL, false, true);
             m_lastMsg = GameTime::get();
         }
     }
@@ -1580,9 +1581,10 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
                     break;
 
                 case RS_SESSION_LOST:
-                    normalDialog(g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
-                                 1, -1, -1, -1, 0, -1, 0,
-                                 -1, 0, -1, 0);
+                    normalDialog(
+                        g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
+                        0);
                     shutDown(NULL);
                     break;
 
@@ -1806,7 +1808,8 @@ unsigned char handleMPlayerLaunch()
         sessions.destroy(1);
 
         if (!connected) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_RECONNECT_FAILED), 1,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_RECONNECT_FAILED),
+                NORMAL_DIALOG_DEFAULT,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             remoteCleanup();
             return 0;
@@ -2104,7 +2107,7 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
 
         if (showMsg) {
             strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_DEFEATED));
-            normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0,
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
 
@@ -2114,7 +2117,8 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
         if (!g_goSolo && showMsg) {
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
                     g_game->getPlayerName(deadGuy));
-            normalDialog(g_text, 1, -1, -1, 10, deadGuy, -1, -1,
+            normalDialog(g_text,
+                NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, deadGuy, -1, -1,
                          -1, 5000, -1, 0);
         }
 
@@ -2176,13 +2180,13 @@ void handleNormalWinMsg(CNetMsg* netMsg)
     int localPlayer = g_game->getLocalPlayerGamePos();
 
     if (g_game->onSameTeam(message->m_gamePos, localPlayer)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         g_defeatedAllPlayers = 1;
         g_normalVictory = 1;
     } else {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_DEFEAT), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         g_defeatedAllPlayers = 0;
     }
 }
@@ -2239,9 +2243,9 @@ int CLevelPickWaitDlg::handleMessage(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                normalDialog(g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
-                             1, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                normalDialog(
+                    g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 shutDown(NULL);
                 break;
 
@@ -2346,9 +2350,9 @@ int CWaitForRemoteBattleDlg::handleMessage(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                normalDialog(g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
-                             1, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                normalDialog(
+                    g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 shutDown(NULL);
                 break;
 
@@ -2641,8 +2645,9 @@ CNetMsg* CNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         break;
 
     case RS_SESSION_LOST:
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         shutDown(NULL);
         break;
     }

@@ -160,7 +160,8 @@ static std::string getEstimatedDamage(const army* currentArmy,
     long high = currentArmy->m_monInfo.damageHighBound * currentArmy->m_numTroops;
     std::string result;
 
-    if (currentArmy->getSpellTime(41) || currentArmy->getSpellTime(42)) {
+    if (currentArmy->getSpellTime(SPELL_BLESS)
+        || currentArmy->getSpellTime(SPELL_CURSE)) {
         low = high = currentArmy->computeBaseDamage(1);
     } else if (currentArmy->m_creatureType == CREATURE_BALLISTA) {
         hero* controller = currentArmy->getController();

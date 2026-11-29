@@ -2728,7 +2728,7 @@ void type_AI_spellcaster::findEnemyAttacks()
         for (long j = 0; j < g_combatManager->m_numArmies[m_enemySide]; j++, enemy++) {
             if (enemy->cannotAttack())
                 continue;
-            if (enemy->getSpellTime(60))
+            if (enemy->getSpellTime(SPELL_HYPNOTIZE))
                 continue;
             if (enemy->m_creatureType == CREATURE_ARROW_TOWER)
                 continue;

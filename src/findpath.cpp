@@ -904,7 +904,7 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
     } else {
         if (baseSpeed < 0)
             baseSpeed = thisArmy->getSpeed();
-        if (thisArmy->getSpellTime(72))
+        if (thisArmy->getSpellTime(SPELL_BIND))
             limit = 0;
     }
     findCombatPath(thisArmy, currentGroup, -1, inPlacementPhase, limit,
@@ -1177,7 +1177,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
     } else {
         if (baseSpeed < 0)
             baseSpeed = currentArmy->getSpeed();
-        if (baseSpeed == 0 || currentArmy->getSpellTime(72))
+        if (baseSpeed == 0 || currentArmy->getSpellTime(SPELL_BIND))
             limit = 0;
     }
 

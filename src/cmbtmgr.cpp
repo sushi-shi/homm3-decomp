@@ -771,7 +771,7 @@ int combatManager::open(int newPriority)
             && !isQuickCombat()) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
-            1, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+            NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         g_game->m_players[m_playerIds[m_currentSide]].m_placementHelpEnabled = 0;
     }
 

@@ -58,7 +58,8 @@ VA(0x005df5f0, 0x200c)
 DC_ADDRESS(0x181a88, 0x1338)
 MAC_ADDRESS(0x1e35f0, 0x3378)
 TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
-    : CAdvPopup(x2, y2, 601, 593, 0x12)
+    : CAdvPopup(x2, y2, 601, 593,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(144);
 
@@ -74,10 +75,10 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(141, 457, 32, 32, 3,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 457, 32, 32, 11,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(124, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
@@ -109,25 +110,25 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -170,25 +171,25 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -279,7 +280,8 @@ VA(0x005e16c0, 0x1fab)
 DC_ADDRESS(0x182e24, 0x10a8)
 MAC_ADDRESS(0x1e6a18, 0x3288)
 TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
-    : CAdvPopup(x2, y2, 601, 593, 0x12)
+    : CAdvPopup(x2, y2, 601, 593,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(151);
 
@@ -295,10 +297,10 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(141, 457, 32, 32, 3,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(416, 451, 58, 64, 13,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(124, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
@@ -327,25 +329,25 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -388,25 +390,25 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(333, 84, 58, 64, 49,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(416, 84, 58, 64, 50,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(499, 84, 58, 64, 51,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(333, 202, 58, 64, 52,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(416, 202, 58, 64, 53,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(499, 202, 58, 64, 54,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(416, 320, 58, 64, 55,
         DATA_COMPGEN(0x006601fc, playerCrestSprite, "crest58.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(328, 151, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -502,7 +504,8 @@ VA(0x005e3730, 0x1f56)
 DC_ADDRESS(0x183f30, 0x1274)
 MAC_ADDRESS(0x1e9d50, 0x31a4)
 TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
-    : CAdvPopup(x2, y2, 601, 593, 0x12)
+    : CAdvPopup(x2, y2, 601, 593,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(144);
 
@@ -518,10 +521,10 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(141, 457, 32, 32, 3,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(424, 448, 44, 44, 8,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(124, 497, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
@@ -550,25 +553,25 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(58, 190, 32, 32, 21,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 190, 32, 32, 22,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(223, 190, 32, 32, 23,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(58, 269, 32, 32, 24,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 269, 32, 32, 25,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(223, 269, 32, 32, 26,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(141, 348, 32, 32, 27,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(41, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -611,25 +614,25 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(341, 182, 44, 44, 56,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(424, 182, 44, 44, 57,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(506, 182, 44, 44, 58,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(341, 261, 44, 44, 59,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(424, 261, 44, 44, 60,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(506, 261, 44, 44, 61,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(424, 340, 44, 44, 62,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -712,7 +715,8 @@ VA(0x005e5730, 0x24a7)
 DC_ADDRESS(0x185208, 0x1a2c)
 MAC_ADDRESS(0x1ecfa4, 0x4748)
 TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
-    : CAdvPopup(x2, y2, 601, 593, 0x12)
+    : CAdvPopup(x2, y2, 601, 593,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(144);
 
@@ -728,10 +732,10 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(429, 480, 32, 32, 11,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(135, 469, 44, 44, 9,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(124, 519, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
@@ -760,25 +764,25 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -821,73 +825,73 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(148, 76, 44, 44, 84,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(207, 288, 44, 44, 85,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(148, 126, 44, 44, 86,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(22, 115, 44, 44, 87,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(201, 230, 44, 44, 88,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(148, 177, 44, 44, 89,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(70, 115, 44, 44, 90,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(249, 230, 44, 44, 91,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(154, 341, 44, 44, 92,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(22, 189, 44, 44, 93,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(38, 239, 44, 44, 94,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(54, 290, 44, 44, 95,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(70, 341, 44, 44, 96,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(203, 76, 44, 44, 97,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(249, 76, 44, 44, 98,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(249, 122, 44, 44, 99,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(249, 168, 44, 44, 100,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(249, 357, 44, 44, 101,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(42, 411, 44, 44, 102,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(88, 411, 44, 44, 103,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(134, 411, 44, 44, 104,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(180, 411, 44, 44, 105,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(226, 411, 44, 44, 106,
         DATA_COMPGEN(0x00660214, artifactIconSprite, "artifact.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new button(18, 410, 22, 46,
         MARKET_ARTIFACT_LEFT_ARROW_ID,
@@ -1005,7 +1009,8 @@ VA(0x005e7c80, 0x1fd5)
 DC_ADDRESS(0x186c98, 0x16f4)
 MAC_ADDRESS(0x1f179c, 0x3288)
 TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
-    : CAdvPopup(x2, y2, 601, 593, 0x12)
+    : CAdvPopup(x2, y2, 601, 593,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(144);
 
@@ -1021,11 +1026,11 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(429, 457, 32, 32, 11,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(128, 450, 58, 64, 10,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(124, 518, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
@@ -1076,25 +1081,25 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
 
     m_widgets.push_back(new iconWidget(346, 190, 32, 32, 42,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 190, 32, 32, 43,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(512, 190, 32, 32, 44,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(346, 269, 32, 32, 45,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 269, 32, 32, 46,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        4, 0, false, 0, 0x10));
+        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(512, 269, 32, 32, 47,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        5, 0, false, 0, 0x10));
+        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(429, 348, 32, 32, 48,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, 0x10));
+        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new textWidget(328, 230, 66, 20, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
@@ -1138,31 +1143,31 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
     m_widgets.push_back(new iconWidget(45, 123, 58, 64, 132,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(128, 123, 58, 64, 133,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(211, 123, 58, 64, 134,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(45, 221, 58, 64, 135,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(128, 221, 58, 64, 136,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(211, 221, 58, 64, 137,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(128, 319, 58, 64, 138,
         DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                      "twcrport.def"),
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     m_widgets.push_back(new bitmapBorder(38, 120, 72, 90, MARKET_CREATURE_SLOT_0_ID,
         DATA_COMPGEN(0x0068c5bc, creatureCellSprite, "TPMrkSe4.pcx"),
@@ -1375,7 +1380,7 @@ void doArtifactMerchants()
     if (g_townManager->m_townToView->m_visitingHeroId == -1) {
         sprintf(g_text, (*g_generalText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 g_specialBuildingNames[g_townManager->m_townToView->m_type][0]);
-        normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0,
+        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
@@ -1411,7 +1416,7 @@ void doFreelancersGuild(town* currentTown)
     if (currentTown->m_visitingHeroId == -1) {
         sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT),
                 g_specialBuildingNames[currentTown->m_type][4]);
-        normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0,
+        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
@@ -2401,7 +2406,7 @@ void TBuyArtifactWindow::update(bool update)
     }
 
     if (update)
-        drawWindow(true, 0xffff0001, 0xffff);
+        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 VA(0x005ebe80, 0x6cb)
@@ -2561,7 +2566,7 @@ void TSellArtifactWindow::update(bool update)
     }
 
     if (update)
-        drawWindow(true, 0xffff0001, 0xffff);
+        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 // E:\gamedcs\tradpost.cpp:1920
@@ -3595,8 +3600,9 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_13_ID: case MARKET_ARTIFACT_SLOT_14_ID:
             case MARKET_ARTIFACT_SLOT_15_ID: case MARKET_ARTIFACT_SLOT_16_ID:
             case MARKET_ARTIFACT_SLOT_17_ID:
-                normalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED], 1, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                normalDialog(
+                    (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
 
             default:

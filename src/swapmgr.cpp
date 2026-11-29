@@ -79,7 +79,7 @@ VA(0x005aaa80, 0x38E9)
 DC_ADDRESS(0x159328, 0x2ff8)
 MAC_ADDRESS(0x19be6c, 0x9d30)
 TSwapWindow::TSwapWindow(hero** heroes)
-    : heroWindow(0, 0, 800, 600, 1)
+    : heroWindow(0, 0, 800, 600, WINDOW_FLAG_FIXED_LAYER)
 {
     m_widgets.reserve(125);
 
@@ -825,7 +825,8 @@ DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
 int swapManager::drawSwapWin()
 {
-    m_parent->drawWindow(false, 0xffff0001, 0xffff);
+    m_parent->drawWindow(false,
+        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     g_windowManager->updateScreen(0, 0, 800, 600);
     return 0;
 }
@@ -1259,10 +1260,12 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
             {
                 g_windowManager->broadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                    kSwapRefreshLeft, 0x4008);
+                    kSwapRefreshLeft,
+                    widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
                 g_windowManager->broadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                    kSwapRefreshRight, 0x4008);
+                    kSwapRefreshRight,
+                    widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
             }
         }
         else
@@ -1316,8 +1319,9 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
 
         if (rightClick) {
             if (oldArtifact.m_artifactId == ARTIFACT_SPELLBOOK) {
-                normalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED], 4, -1, 28,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog(
+                    (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                    NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
                 if (g_game->m_gameVersion >= 2) {
                     int targetCombo =
@@ -1357,8 +1361,8 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
 
         if (slot == eArtifactSlotSpellbook
             || slot == eArtifactSlotWarMachine4) {
-            normalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED], 1, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
 
@@ -1385,8 +1389,9 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         && g_game->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->m_id != ARMAGEDDONS_BLADE_EXEMPT_HERO) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY), 1, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(
+            g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
 
@@ -1442,7 +1447,7 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
                     ->getBackpackError(
                         g_heroScreenDraggedArtifact.m_artifactId)
                     .c_str(),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
         g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
@@ -1628,7 +1633,7 @@ int swapManager::main(message& msg)
                         rightMouse
                             ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                             : hero::PRIMARY_STAT_DIALOG_TYPE,
-                        -1, -1, 20,
+                        -1, -1, RES_SECONDARY_SKILL,
                         m_heroes[skillHero]->getSecondarySkill(
                             TSecondarySkill(skill))
                             + 3 * skill + 2,
@@ -1976,7 +1981,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverArmyMoveLeft:
                 case kSwapRolloverArmyMoveRight:
                     if (rightMouse)
-                        normalDialog(g_heroScreen[32], 4,
+                        normalDialog(g_heroScreen[32], NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
                     break;

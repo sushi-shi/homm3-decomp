@@ -269,7 +269,8 @@ void CHighScoreEdit::setFocus(bool state)
 // +0x50/+0x54/+0x58.
 DC_ADDRESS(0x0d8ebc, 0x290)
 inline CHSInputDlg::CHSInputDlg(int maxChars)
-    : CHeroWindowEx(284, 194, 232, 212, 0x12)
+    : CHeroWindowEx(284, 194, 232, 212,
+                    WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(3);
     m_widgets.push_back(new bitmapBorder(
@@ -286,7 +287,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
     m_header1 = new textWidget(
         13, 13, 205, 100, g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-        font::WHITE, -1, 1, 0, 8);
+        font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_field1);
     m_widgets.push_back(m_header1);
     m_widgets.push_back(new button(
@@ -297,7 +298,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
     m_rollover = new textWidget(
         8, 186, 216, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-        font::PRIMARY, ROLLOVER_ID, 1, 32, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
     m_widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
@@ -319,8 +320,6 @@ bool CHSInputDlg::onOK()
     }
     return true;
 }
-
-void memError();
 
 VA(0x004e8fb0, 0xBD)
 DC_ADDRESS(0x0d7a08, 0xc4)
@@ -836,8 +835,9 @@ static int highScoreWindowHandler(message& msg)
 
         case THighScoreWindow::RESET_ID:
             {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT), 2, -1, -1, -1, 0, -1,
-                         0, -1, 0, -1, 0);
+            normalDialog(
+                g_generalText->GetText(GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT),
+                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
                 return MESSAGE_DISPATCH_CONSUME;
 
