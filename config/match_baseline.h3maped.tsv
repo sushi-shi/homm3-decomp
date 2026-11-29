@@ -954,7 +954,7 @@ GUIGameObject	??0THeroPlaceholder@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x4034
 GUIGameObject	??0THolyGrail@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x47afb	-
 GUIGameObject	??0TIdentifiedHero@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x40988	-
 GUIGameObject	??0TMine@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x421f0	-
-GUIGameObject	??0TMiniMapTypeFlags@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@QAE@XZ	100.0000	100.0000	100.0000	0x42275	tokens1:01bfbe8b18b5
+GUIGameObject	??0TMiniMapTypeFlags@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@QAE@XZ	100.0000	100.0000	100.0000	0x42275	tokens1:a22cae5cf3c3
 GUIGameObject	??0TMonster@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x46e5a	-
 GUIGameObject	??0TNonRandomHero@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x408f1	-
 GUIGameObject	??0TPrison@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x41381	-
@@ -1969,7 +1969,7 @@ GameMap	?getPVictoryCondition@TGameMap@@QBEPBVTVictoryCondition@@XZ	100.0000	100
 GameMap	?getPlayerTownRefs@TGameMap@@QBEABV?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@W4TPlayer@@@Z	100.0000	100.0000	100.0000	0x2a40e	tokens1:d93dab30ed25
 GameMap	?getPlayers@TGameMap@@QBEABV?$TArray@VTPlayerInfo@@$07@@XZ	100.0000	100.0000	100.0000	0x2a2c1	tokens1:4e5541269741
 GameMap	?getPrevObjectID@TLayer@TGameMap@@QBEII@Z	100.0000	100.0000	100.0000	0x2b6bc	tokens1:1097fb9dab24
-GameMap	?getRequiredVersion@?A0xaab635a5f3ca1b91@@YA?AW4EGameVersion@@ABUTObjectType@@@Z	100.0000	100.0000	100.0000	0x1ec1f	tokens1:546f267be260
+GameMap	?getRequiredVersion@?A0xaab635a5f3ca1b91@@YA?AW4EGameVersion@@ABUTObjectType@@@Z	100.0000	100.0000	100.0000	0x1ec1f	tokens1:77ade89ef847
 GameMap	?getRumors@TGameMap@@QBEABV?$vector@VTRumor@@V?$allocator@VTRumor@@@std@@@std@@XZ	100.0000	100.0000	100.0000	0x2a2d9	tokens1:765ebe426828
 GameMap	?getShadowIDAtCell@TLayer@TGameMap@@QBEIIII@Z	100.0000	100.0000	100.0000	0x2b74e	tokens1:696740ca8669
 GameMap	?getShadowIDAtCell@_TImpl@TLayer@TGameMap@@QBEIIII@Z	100.0000	100.0000	100.0000	0x2b767	tokens1:d73ab9e96647
@@ -2101,7 +2101,7 @@ GameMap	?setVictoryCondition@_TImpl@TGameMap@@QAEXV?$auto_ptr@VTVictoryCondition
 GameMap	?setVisitingHero@TGameMap@@QAEXPBVTHero@@_NI@Z	100.0000	100.0000	100.0000	0x2a038	tokens1:a69083c1796d
 GameMap	?setVisitingHero@_TImpl@TGameMap@@QAEXPBVTHero@@_NI@Z	100.0000	100.0000	100.0000	0x20e6b	tokens1:c366cb4bbb81
 GameMap	?streamObject@TGameMap@@SAXPAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@ABVTGameObject@@@Z	100.0000	100.0000	100.0000	0x299f3	tokens1:c532eb1e9d8e
-GameMap	?streamObject@_TImpl@TGameMap@@SAXPAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@ABVTGameObject@@@Z	100.0000	100.0000	100.0000	0x1f1ee	tokens1:b9a94ad025b8
+GameMap	?streamObject@_TImpl@TGameMap@@SAXPAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@ABVTGameObject@@@Z	100.0000	100.0000	100.0000	0x1f1ee	tokens1:a4a5dd857d76
 GameMap	?test@?$bitset@$02@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0x2d1ba	-
 GameMap	?test@?$bitset@$0JM@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0x2d8a8	-
 GameMap	?unfloatObject@TGameMap@@QAEX_NIIPAV?$TExtent@II@@@Z	100.0000	100.0000	100.0000	0x29ef1	tokens1:e0c4260b24b6
@@ -3394,7 +3394,7 @@ MapSpecsTeamsPage	??_GTMapSpecsTeamsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0
 MapSpecsTeamsPage	?DoDataExchange@TMapSpecsTeamsPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x772cb	tokens1:87731faa08e3
 MapSpecsTeamsPage	?GetMessageMap@TFocusRectStatic@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x76def	tokens1:713cf00f3e1f
 MapSpecsTeamsPage	?GetMessageMap@TMapSpecsTeamsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x77453	tokens1:6414a4271c02
-MapSpecsTeamsPage	?OnEnableTeamsCheck@TMapSpecsTeamsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x779e8	tokens1:88a090a601cb
+MapSpecsTeamsPage	?OnEnableTeamsCheck@TMapSpecsTeamsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x779e8	tokens1:7156f1c367a1
 MapSpecsTeamsPage	?OnInitDialog@TMapSpecsTeamsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x77459	tokens1:733ec2d5b064
 MapSpecsTeamsPage	?OnKillFocusPlayer1TeamRadio@TMapSpecsTeamsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x77da8	tokens1:ef52ef4fecf7
 MapSpecsTeamsPage	?OnKillFocusPlayer2TeamRadio@TMapSpecsTeamsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x77db0	tokens1:fe48f0b8ba23
@@ -3888,7 +3888,7 @@ MapView	?onEditPlaceObject@TMapView@@EAEXPAVTMapEditingWnd@@ABVTGUIGameObject@@I
 MapView	?onEditProperties@TMapView@@EAE_NPAVTAbandonedMine@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x8197e	tokens1:647bfb41c5e5
 MapView	?onEditProperties@TMapView@@EAE_NPAVTBlackBox@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x81c18	tokens1:43ab05f219e7
 MapView	?onEditProperties@TMapView@@EAE_NPAVTEvent@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x817f5	tokens1:ddb31b53b9ce
-MapView	?onEditProperties@TMapView@@EAE_NPAVTFlaggableObject@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x818f7	tokens1:456fb3e30fb3
+MapView	?onEditProperties@TMapView@@EAE_NPAVTFlaggableObject@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x818f7	tokens1:1c995c4f37ea
 MapView	?onEditProperties@TMapView@@EAE_NPAVTGameArtifact@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x81ad4	tokens1:704c3d303d54
 MapView	?onEditProperties@TMapView@@EAE_NPAVTGameObject@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x815ac	tokens1:d8c1d7a8de35
 MapView	?onEditProperties@TMapView@@EAE_NPAVTGameResource@@PAVTGameMap@@_NI@Z	100.0000	100.0000	100.0000	0x81bac	tokens1:adc83c9faaeb
