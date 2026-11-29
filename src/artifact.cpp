@@ -368,6 +368,9 @@ static inline void InitializeArtifactTraits(int id,
 // none (h3maped) out of line. An explicit bitset<19> instantiation used to
 // emit them; DC artifact.obj holds only the bitset members it calls, so no
 // native evidence supports it and those COMDAT bodies are now absent.
+// 2026-11-29: moving the combination loop into a static helper lets the
+// row parser's reference assignment expand to retail's set() call but drops
+// find_if and the slot search out of line (90.20 -> 76.91%).
 // Residual: the slot-mask search keeps its counter in a register and the
 // equality word index in memory where h3maped does the reverse; the
 // editors' data labels for the traits tables are not yet claimed.
