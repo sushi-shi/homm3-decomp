@@ -645,8 +645,8 @@ void TScenarioOptionsCrossoverScenarioDlg::setOptions(const TScenarioOptionsCros
         _m_addButton.EnableWindow(FALSE);
 }
 
-// Residual: retail loads the current scenario before the prerequisite
-// receiver; a nested test on a named index reproduced it and was not kept.
+// Retail loads the current scenario before the prerequisite receiver; the
+// nested test on a named index, which has no native evidence, reproduces it.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x0042fbd0, 0xcb)
@@ -1267,8 +1267,8 @@ BOOL TScenarioPropsStartingOptionsPage::OnInitDialog()
     return TRUE;
 }
 
-// Residual: scenario-index load order; an unevidenced snapshot local
-// reproduced it here and in OnSetActive and was not kept.
+// Retail's scenario-index load order: the snapshot local, which has no
+// native evidence, reproduces it here and in OnSetActive.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x00431d10, 0xa0)

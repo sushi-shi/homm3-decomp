@@ -368,9 +368,8 @@ void TScenarioStartingOptionsWriter::write(const TScenarioStartingOptions* pOpti
     }
 }
 
-// Residual (shared by the crossover and starting-hero writers): retail
-// copies the element count before writing it; an unevidenced count local
-// reproduced that and was not kept.
+// Retail copies the element count before writing it, in all three option
+// writers; the count local, which has no native evidence, reproduces that.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x00411b80, 0xf7)
@@ -589,7 +588,6 @@ void reportCreateFailure(const string& fileName, const TCampaignScenarioMap::TCr
         AfxMessageBox(prompt);
 }
 
-
 }
 
 // A new campaign is made for this campaign map unless the new campaign
@@ -664,7 +662,6 @@ void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
     }
 }
 
-VA(0x00413600, 0x9e0)
 // Retail FuncInfo 0x49a978 has three try ranges (inclusive states):
 // 5..21: header reads, const exception&, after both buffers are constructed;
 // 27..29: map construction, const TCreateFailure&, after allocating/reading pData;
@@ -677,6 +674,7 @@ VA(0x00413600, 0x9e0)
 // Advance and continue on a version mismatch; retail keeps that increment
 // beside the comparison. The three map-name empty() calls also preserve the
 // second string reader's retained end() call. Together these recover all bytes.
+VA(0x00413600, 0x9e0)
 pair<auto_ptr<TCampaign>, int> loadCampaign(CFile* pFile)
 {
     auto_ptr<TCampaign> pCampaign;

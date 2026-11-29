@@ -158,7 +158,6 @@ private:
     auto_ptr<TScenarioStartingBonus> m_pClone;
 };
 
-
 class TScenarioStartingOptionsEquivalencyTester : private TScenarioStartingOptions::TVisitor {
 public:
     TScenarioStartingOptionsEquivalencyTester() : m_pRhs(NULL), m_bEquivalent(false) {}

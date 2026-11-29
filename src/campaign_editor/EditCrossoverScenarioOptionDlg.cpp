@@ -61,8 +61,9 @@ int TEditCrossoverScenarioOptionDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// Residual: region-count loop scheduling; a for(;;) with an in-body count
-// test and break reproduced it and was not kept.
+// Retail reads the region count inside the loop, before its test; the
+// for (;;) with an in-body count test and break, which has no native
+// evidence, reproduces that scheduling.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x0041dcb0, 0x2c0)

@@ -62,7 +62,6 @@ public:
     void exportScenarioMap(const TCampaignScenarioMap* pMap, const CString& pathName);
 
 protected:
-
     afx_msg void OnRefreshScenarioMaps();
     afx_msg void OnExportScenarioMaps();
     afx_msg void OnExportText();

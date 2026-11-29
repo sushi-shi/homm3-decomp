@@ -9,7 +9,6 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITORTEXT_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITORTEXT_H
 
-
 enum { kNumGeneralStrings = 50 };
 extern const char* const& kAppTitleStr;
 extern const char* const& kCopyrightStr;
@@ -211,6 +210,7 @@ enum { kNumStrings = 2 };
 extern const char* const& kHelpTopicsStr;
 extern const char* const& kAboutStr;
 }
+
 namespace SText {
 void initialize();
 }

@@ -56,7 +56,7 @@ protected:
 
 private:
     // The edited scenario, as every handler of the page reads and changes it.
-    // Inferred helper; no native record. Retail holds the scenario index in
+    // Inferred helpers; no native record. Retail holds the scenario index in
     // EAX at every getScenario lookup of this page, the mark of a value
     // returned by an inlined getter (docs/vc6/regalloc.md, 3a-1); a direct
     // member read takes the next register of VC6's rotation. With it
