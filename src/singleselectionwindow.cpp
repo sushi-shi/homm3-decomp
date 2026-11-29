@@ -459,8 +459,8 @@ unsigned char saveValid(const char* filename)
         g_windowManager->m_dialogReturn = DIALOG_RETURN_ACCEPT;
         if (savedGameExists(name)) {
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT), name);
-            normalDialog(g_text,
-                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
+                         -1, 0, -1, 0);
         }
         if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
             valid = 1;
@@ -5682,7 +5682,8 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
     case SSW_GENERATE_RANDOM_MAP: {
         if (generateRandomMap(getRandomMapName().c_str()))
             normalDialog((*g_generalText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
         break;
     }
 
@@ -6110,7 +6111,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
     if (m_loadMode && g_notifyNoSaved) {
         g_notifyNoSaved = 0;
         normalDialog(g_generalText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         getWidget(186)->enable(0);
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         this->update();
@@ -6150,8 +6151,8 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                         m_currentIndex = newMap;
                         m_fileSlider->setState(newMap);
                     }
-                    drawWindow(false,
-                        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                               WINDOW_ALL_WIDGETS_HIGH);
                     setCurrentMap(newMap, true);
                 }
                 break;
@@ -6168,8 +6169,8 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                                 m_selectionHeaders.size() - g_scenarioListVisibleRows;
                         m_fileSlider->setState(m_currentIndex);
                     }
-                    drawWindow(false,
-                        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                               WINDOW_ALL_WIDGETS_HIGH);
                     setCurrentMap(newMap, true);
                 }
                 break;
@@ -6181,8 +6182,8 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                         newTop = 0;
                     m_currentIndex = newTop;
                     m_fileSlider->setState(newTop);
-                    drawWindow(false,
-                        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                               WINDOW_ALL_WIDGETS_HIGH);
                     setCurrentMap(m_currentIndex + offset, true);
                 }
                 break;
@@ -6195,8 +6196,8 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                             newTop = m_selectionHeaders.size() - g_scenarioListVisibleRows;
                         m_currentIndex = newTop;
                         m_fileSlider->setState(newTop);
-                        drawWindow(false,
-                            WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                        drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                                   WINDOW_ALL_WIDGETS_HIGH);
                         setCurrentMap(m_currentIndex + offset, true);
                     }
                 }
@@ -7039,8 +7040,8 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* netMsg)
         m_newPlayerUpdateMan->newPlayer(netMsg->m_dpidFrom);
         if (m_inAdvancedOptions) {
             if (assignPlayerToOpenHumanSlot(netMsg->m_dpidFrom)) {
-                drawWindow(false,
-                    WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                           WINDOW_ALL_WIDGETS_HIGH);
                 this->update();
             }
         } else {
@@ -7629,7 +7630,8 @@ bool TSingleSelectionWindow::onBeginGame()
             }
             const char* versionMessage = (*g_generalText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
             normalDialog(formatString(versionMessage, gameType).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
             return 0;
         }
     } else {
@@ -7649,7 +7651,8 @@ bool TSingleSelectionWindow::onBeginGame()
             }
             const char* versionMessage = (*g_generalText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
             normalDialog(formatString(versionMessage, gameType).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
             return 0;
         }
     }
@@ -7660,7 +7663,7 @@ bool TSingleSelectionWindow::onBeginGame()
 
     if (m_selectionHeaders.size() == 0 && !m_randomMapSelected) {
         normalDialog((*g_generalText)[GENERAL_TEXT_NO_MAPS_TO_PLAY],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 0;
     }
 
@@ -8431,8 +8434,8 @@ bool TSingleSelectionWindow::onBadVersionMsg(CNetMsg* netMsg)
     CBadVersionMsg* msg = static_cast<CBadVersionMsg*>(netMsg);
     remoteCleanup();
     sprintf(g_text, msg->m_errText, m_gameVersion, msg->m_version);
-    normalDialog(g_text,
-        NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(g_text, NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0,
+                 -1, 0);
     return true;
 }
 
@@ -8449,8 +8452,8 @@ void TSingleSelectionWindow::onDeleteFile()
         return;
     char* fileName = m_selectionHeaders[m_currentMap].m_setup.m_filename;
     sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT), fileName);
-    normalDialog(g_text,
-        NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(g_text, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
+                 -1, 0);
     if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
     chdir("games");

@@ -825,8 +825,8 @@ DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
 int swapManager::drawSwapWin()
 {
-    m_parent->drawWindow(false,
-        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    m_parent->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                         WINDOW_ALL_WIDGETS_HIGH);
     g_windowManager->updateScreen(0, 0, 800, 600);
     return 0;
 }
@@ -1362,7 +1362,8 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         if (slot == eArtifactSlotSpellbook
             || slot == eArtifactSlotWarMachine4) {
             normalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
             return;
         }
 

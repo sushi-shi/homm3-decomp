@@ -1562,8 +1562,8 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
     if (GameTime::elapsedSince(m_lastMsg) > 1000) {
         if (!g_dPlay->isHost()) {
             CReadyToPlayMsg readyMsg;
-            transmitRemoteData(&readyMsg,
-                NET_MESSAGE_RECIPIENT_ALL, false, true);
+            transmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
+                               false, true);
             m_lastMsg = GameTime::get();
         }
     }
@@ -1809,8 +1809,8 @@ unsigned char handleMPlayerLaunch()
 
         if (!connected) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_RECONNECT_FAILED),
-                NORMAL_DIALOG_DEFAULT,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
             remoteCleanup();
             return 0;
         }
@@ -2117,9 +2117,8 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
         if (!g_goSolo && showMsg) {
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
                     g_game->getPlayerName(deadGuy));
-            normalDialog(g_text,
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, deadGuy, -1, -1,
-                         -1, 5000, -1, 0);
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
         }
 
         if (deadGuy == g_playerTurn) {
@@ -2181,12 +2180,12 @@ void handleNormalWinMsg(CNetMsg* netMsg)
 
     if (g_game->onSameTeam(message->m_gamePos, localPlayer)) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY),
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         g_defeatedAllPlayers = 1;
         g_normalVictory = 1;
     } else {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         g_defeatedAllPlayers = 0;
     }
 }

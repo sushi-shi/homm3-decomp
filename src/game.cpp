@@ -9445,9 +9445,8 @@ void game::doNewTurn()
         }
 
         if (g_currentPlayer->isLocalHuman()) {
-            normalDialog(g_text,
-                NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, g_netLocalGamePos,
-                         -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1,
+                         RES_COLOR, g_netLocalGamePos, -1, 0, -1, 0, -1, 0);
         }
     }
 
@@ -9513,8 +9512,8 @@ void game::doNewTurn()
     launchSample(sample, 30000, 3);
     g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     g_advManager->m_advWindow->setBackgroundAnimation(1);
-    normalDialog(g_text,
-        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                 -1, 0);
     g_advManager->m_advWindow->setBackgroundAnimation(0);
 }
 

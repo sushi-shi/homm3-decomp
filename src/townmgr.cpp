@@ -2902,27 +2902,23 @@ int TThievesGuildWindow::windowHandler(message& msg)
                     switch (msg.m_codeY) {
                     case RANK_A0: case RANK_A1: case RANK_A2: case RANK_A3:
                     case RANK_A4: case RANK_A5: case RANK_A6: case RANK_A7:
-                        normalDialog(g_statDesc[0],
-                            NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                        normalDialog(g_statDesc[0], NORMAL_DIALOG_POPUP, -1, -1,
+                                     -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
                     case RANK_B0: case RANK_B1: case RANK_B2: case RANK_B3:
                     case RANK_B4: case RANK_B5: case RANK_B6: case RANK_B7:
-                        normalDialog(g_statDesc[1],
-                            NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                        normalDialog(g_statDesc[1], NORMAL_DIALOG_POPUP, -1, -1,
+                                     -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
                     case RANK_C0: case RANK_C1: case RANK_C2: case RANK_C3:
                     case RANK_C4: case RANK_C5: case RANK_C6: case RANK_C7:
-                        normalDialog(g_statDesc[2],
-                            NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                        normalDialog(g_statDesc[2], NORMAL_DIALOG_POPUP, -1, -1,
+                                     -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                 } else {
-                    normalDialog(g_statDesc[3],
-                        NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                 -1, 0, -1, 0, -1, 0);
+                    normalDialog(g_statDesc[3], NORMAL_DIALOG_POPUP, -1, -1,
+                                 -1, 0, -1, 0, -1, 0, -1, 0);
                     return MESSAGE_DISPATCH_CONSUME;
                 }
             } else {
@@ -4215,10 +4211,10 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     m_widgets.push_back(new textWidget(0, 210, m_width, 30, NULL, "medfont.fnt",
                                      font::PRIMARY, 2,
                                      font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(129, 284, 69, 17,
-                                     formatString("%d", cost).c_str(),
-                                     "smalfont.fnt", font::PRIMARY, 3,
-                                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+    m_widgets.push_back(new textWidget(
+        129, 284, 69, 17, formatString("%d", cost).c_str(), "smalfont.fnt",
+        font::PRIMARY, 3, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+        0, 8));
     m_widgets.push_back(new iconWidget(147, 244, 32, 32, 4, "resource.def",
                                      6, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
@@ -5941,9 +5937,9 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
         getBuildingInfo(g_townManager->m_townToView, m_buildingId, 0, 0),
         "medfont.fnt", font::PRIMARY, 4,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_rolloverText = new textWidget(32, 215, 332, 70, "",
-                                  "smalfont.fnt", font::PRIMARY, 5,
-                                  font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
+    m_rolloverText = new textWidget(
+        32, 215, 332, 70, "", "smalfont.fnt", font::PRIMARY, 5,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_rolloverText);
 
     m_widgets.push_back(new bitmapBorder(7, 494, 381, 19, 6,

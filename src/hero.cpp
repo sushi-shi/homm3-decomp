@@ -1609,9 +1609,8 @@ int hero::showDisassembleArtifactDialog(int artifact)
     std::string text = record.getDescription();
     text += "\n\n";
     text += g_generalText->GetText(GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT);
-    normalDialog(text.c_str(),
-        NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y, -1, 0, -1, 0,
-                 -1, 0, -1, 0);
+    normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
+                 -1, 0, -1, 0, -1, 0, -1, 0);
     return g_windowManager->m_dialogReturn;
 }
 
@@ -1635,9 +1634,8 @@ int hero::showAssembleArtifactDialog(int artifact)
     text += "\n\n";
     text += formatString((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                           akArtifactTraits[assembled].m_name);
-    normalDialog(text.c_str(),
-        NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y, RES_ARTIFACT, assembled,
-                 -1, 0, -1, 0, -1, 0);
+    normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
+                 RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
     return g_windowManager->m_dialogReturn;
 }
 
@@ -2578,9 +2576,9 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                             g_currentHero->disassembleCombinationArtifact(slot);
                             g_currentHero->updateStats();
                             g_heroScreenWindow->updateAllSlots();
-                            g_heroScreenWindow->drawWindow(true,
-                                WINDOW_ALL_WIDGETS_LOW,
-                                                           WINDOW_ALL_WIDGETS_HIGH);
+                            g_heroScreenWindow->drawWindow(
+                                true, WINDOW_ALL_WIDGETS_LOW,
+                                WINDOW_ALL_WIDGETS_HIGH);
                         }
                         return;
                     }
@@ -2596,8 +2594,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                                 g_currentHero->updateStats();
                                 g_heroScreenWindow->updateAllSlots();
                                 g_heroScreenWindow->drawWindow(
-                                    true,
-                                    WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                                    true, WINDOW_ALL_WIDGETS_LOW,
+                                    WINDOW_ALL_WIDGETS_HIGH);
                             }
                             return;
                         }
@@ -2621,8 +2619,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                 g_currentHero->removeArtifact(slot);
                 g_currentHero->updateStats();
                 g_heroScreenWindow->updateAllSlots();
-                g_heroScreenWindow->drawWindow(true,
-                    WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                               WINDOW_ALL_WIDGETS_HIGH);
                 g_mouseManager->setPointer(
                     g_heroScreenDraggedArtifact.m_artifactId,
                     mouseManager::ARTIFACT_SET);
@@ -2638,8 +2636,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
             g_currentHero->updateStats();
             g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
             g_heroScreenWindow->updateAllSlots();
-            g_heroScreenWindow->drawWindow(true,
-                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                           WINDOW_ALL_WIDGETS_HIGH);
             g_mouseManager->setPointer(0,
                                        mouseManager::DEFAULT_SET);
         } else {
@@ -2651,8 +2649,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
             g_currentHero->updateStats();
             g_heroScreenDraggedArtifact = oldArtifact;
             g_heroScreenWindow->updateAllSlots();
-            g_heroScreenWindow->drawWindow(true,
-                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                           WINDOW_ALL_WIDGETS_HIGH);
             g_mouseManager->setPointer(
                 g_heroScreenDraggedArtifact.m_artifactId,
                 mouseManager::ARTIFACT_SET);
@@ -2803,9 +2801,8 @@ void hero::offerCombinationArtifactAssembly(long slot)
     int assembled = g_combinationArtifacts[targetCombo].m_artifactId;
     std::string prompt = formatString((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                                        akArtifactTraits[assembled].m_name);
-    normalDialog(prompt.c_str(),
-        NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, assembled, -1, 0, -1, 0,
-                 -1, 0);
+    normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
+                 RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
     if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
         assembleCombinationArtifact(targetCombo, slot);
 }
@@ -3104,8 +3101,8 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
         g_currentHero->removeBackpackArtifact(static_cast<short>(index));
         updateBackpack();
         g_heroScreenWindow->updateAllSlots();
-        g_heroScreenWindow->drawWindow(true,
-            WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                       WINDOW_ALL_WIDGETS_HIGH);
         g_mouseManager->setPointer(
             g_heroScreenDraggedArtifact.m_artifactId,
             mouseManager::ARTIFACT_SET);
@@ -3123,8 +3120,8 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
         updateBackpack();
         g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
         g_heroScreenWindow->updateAllSlots();
-        g_heroScreenWindow->drawWindow(true,
-            WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                       WINDOW_ALL_WIDGETS_HIGH);
         g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
         return;
     }
@@ -5203,9 +5200,8 @@ int hero::giveExperience(int howMuch, int checkForLevelUp,
                 && g_game->isLocalHuman(m_owner)) {
                 std::string text =
                     formatString((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], m_name);
-                normalDialog(text.c_str(),
-                    NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE, 0, -1, 0, -1,
-                             0, -1, 0);
+                normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                             RES_EXPERIENCE, 0, -1, 0, -1, 0, -1, 0);
             }
             return 0;
         }

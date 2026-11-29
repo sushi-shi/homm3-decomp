@@ -1897,8 +1897,8 @@ inline int combatManager::doSurrender()
     g_surrenderCost = getSurrenderCost();
     sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT),
             m_heroes[1 - m_currentSide]->m_name, g_surrenderCost);
-    normalDialog(g_text,
-        NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(g_text, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
+                 -1, 0);
     return g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
@@ -2068,8 +2068,8 @@ void combatManager::checkGetAIMove()
             if (m_autoRetreatOn) {
                 std::string result = formatString(
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], m_heroes[m_currentSide]->m_name);
-                normalDialog(result.c_str(),
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
+                             -1, 0, -1, 0, -1, 0);
                 if (g_windowManager->m_dialogReturn
                         == DIALOG_RETURN_DECLINE) {
                     proceed = 0;
@@ -2102,10 +2102,9 @@ void combatManager::checkGetAIMove()
                         msg = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                             m_heroes[m_currentSide]->m_name,
                                             g_surrenderCost);
-                        normalDialog(msg.c_str(),
-                            NORMAL_DIALOG_YESNO, -1, -1, GOLD,
-                                     g_surrenderCost, -1, 0,
-                                     -1, 0, -1, 0);
+                        normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
+                                     GOLD, g_surrenderCost, -1, 0, -1, 0,
+                                     -1, 0);
                         if (g_windowManager->m_dialogReturn
                                 == DIALOG_RETURN_ACCEPT) {
                             m_nextAction = 5;

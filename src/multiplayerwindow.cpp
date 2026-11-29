@@ -402,9 +402,8 @@ int CHotSeatEdit::onKeyPress(message* msg)
     int handled = CMPEdit::onKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(m_parentWindow)->updateOK();
-    static_cast<CHotSeatDlg*>(m_parentWindow)->drawWindow(true,
-        WINDOW_ALL_WIDGETS_LOW,
-                                                          WINDOW_ALL_WIDGETS_HIGH);
+    static_cast<CHotSeatDlg*>(m_parentWindow)->drawWindow(
+        true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     return handled;
 }
 
@@ -490,10 +489,9 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     // DC line 956 retains 112 + i * 25.
     for (int i = 0; i < 12; i++)
-        m_widgets.push_back(new textWidget(18, 112 + i * 25, 317, 22, NULL,
-                                      "smalfont.fnt", font::PRIMARY, GAMENAME_1_ID + i,
-                                      font::CENTER_JUSTIFIED,
-                                      0, 8));
+        m_widgets.push_back(new textWidget(
+            18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
+            GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, 8));
 
     m_splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
     m_widgets.push_back(m_splash);
