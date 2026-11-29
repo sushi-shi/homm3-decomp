@@ -203,6 +203,8 @@ void TCampaignBrief::setupCurrentTerritory()
         for (int selectedIndex = 0;
              selectedIndex < m_campaign->getScenarioCount();
              ++selectedIndex) {
+            // Read directly: the constructor expands this helper, and the
+            // isAvailable() site here gives the constructor 97.61%.
             if (m_scenarios[selectedIndex].m_available) {
                 m_selectedScenario = selectedIndex;
                 g_game->m_setup = m_scenarios[selectedIndex].m_gameSetup;
@@ -508,10 +510,19 @@ void TCampaignBrief::updateDifficultyButtons()
 // vector where retail has `this`. Mac computes the map-name width as
 // 281 - (viewFromGame ? 64 : 0) (subfic 0x119), the shape retail's and/sub
 // emits. 93.90% -> 95.02%.
-// Not adopted: inline getDifficulty/getRegionColor/getRegionMap accessors
-// and a separate `flag` local for the flag loop reach 99.27%, but no Mac
-// call, DC inline residue or DC local supports them (DC's only widget
-// local is `w`); they would exist only for codegen.
+// The flag loop keeps its own widget pointer. Retail gives that pointer no
+// home of its own: it shares [ebp-0x20] with the push_back temporaries,
+// while a function-scope `w` costs a separate slot. Mac agrees: the flag
+// pointer lives at 0x2a4(r1), touched only by this loop, while the later
+// getWidget results stay in registers, so CodeWarrior sees two variables
+// (DC's older body reuses `w`). The availability mask is 32 bytes, one per
+// MAP_*_1_ID..MAP_*_32_ID region (DC's RoE record has 8): retail places
+// it between the map header (ebp-0x38c) and the file-name temporary
+// (ebp-0x68), which completes retail's 0xa24-byte frame. Together with
+// the two accessor reads below: 97.85 -> 99.82%. Residual: the z-buffer
+// size multiplies m_width by m_height in the opposite operand order (the
+// source order of the factors is byte-flat), and `this` is reloaded at the
+// region-loop head rather than in its two predecessors.
 // 2026-11-28: the one call difference is NewSMapHeader's second string
 // constructor, which retail leaves out of line: the replay prices it at
 // budget 49 against cost 44, and its best fit is 5..12 more free inline
@@ -523,7 +534,13 @@ void TCampaignBrief::updateDifficultyButtons()
 // getRegionColor() read is byte-flat and leaves two free sites wanted
 // anywhere after the map header; reading both m_available tests through a
 // TU-local accessor makes all 149 calls agree with retail but scores
-// 97.21%, so the remaining difference is allocation, not inlining.
+// 97.21%; the allocation difference was the frame above. The region loop
+// reads the colour through ScenarioStruct::getRegionColor() and both
+// availability tests through CampaignScenarioPreview::isAvailable(), the
+// two free sites the replay asks for (each alone: 99.57%). The other
+// availability reads stay direct: the accessor is byte-neutral in select,
+// clearSelected and the handler on Windows, but lowers Mac select
+// (16.45 -> 14.94%), so CodeWarrior's body reads the field there.
 // Measured and rejected: offsets/colour with a scenario local (94.28),
 // offsets only (93.85), colour only (93.55), no colour local (87.85),
 // scenario before offsets (94.24), const or signed-char locals; pointer
@@ -537,7 +554,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     : heroWindow(0, 0, 800, 600, 0)
 {
     ResourceManager::del_Spr_from_Cache();
-    unsigned char bitMask[8];
+    unsigned char bitMask[32];
     int numPreReqs;
     int mx;
     int my;
@@ -628,7 +645,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         int x = region.m_offsetX;
         int y = region.m_offsetY;
         if (m_campaign->getScenario(regionIndex)->hasMap()) {
-            int color = m_campaign->getScenario(regionIndex)->m_regionColor;
+            int color = m_campaign->getScenario(regionIndex)->getRegionColor();
             if (g_game->m_campaign.m_mapScores[regionIndex].m_completed) {
                 m_widgets.push_back(new bitmapBorder(
                                 x, y, 20, 20,
@@ -637,7 +654,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                                 0x800));
                 m_scenarios[regionIndex].m_available = 0;
             }
-            if (m_scenarios[regionIndex].m_available) {
+            if (m_scenarios[regionIndex].isAvailable()) {
                 m_widgets.push_back(new bitmapBorder(
                                 x, y, 20, 20,
                                 MAP_ENABLED_1_ID + regionIndex,
@@ -743,25 +760,25 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                     font::WHITE, 100, 6, 0, 8));
 
     for (int flagIndex = 0; flagIndex < 8; ++flagIndex) {
-        w = new iconWidget(
+        widget* flag = new iconWidget(
             526 + flagIndex * 15, 406, 15, 20,
             ALLY_FLAG1_ID + flagIndex,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        w->hide();
+        flag->hide();
         // Dreamcast proves the canonical widget-vector append here.
-        m_widgets.push_back(w);
+        m_widgets.push_back(flag);
 
-        w = new iconWidget(
+        flag = new iconWidget(
             673 + flagIndex * 15, 406, 15, 20,
             ENEMY_FLAG1_ID + flagIndex,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        w->hide();
+        flag->hide();
         // The second DC append has the same source operation.
-        m_widgets.push_back(w);
+        m_widgets.push_back(flag);
     }
 
     addBonusIcons();
@@ -801,7 +818,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                 w->zBufferDraw(m_zBuffer,
                                MAP_CONQUERED_1_ID + drawIndex);
             }
-            if (m_scenarios[drawIndex].m_available) {
+            if (m_scenarios[drawIndex].isAvailable()) {
                 w = getWidget(MAP_SELECTED_1_ID + drawIndex);
                 mx = w->getRealWidth();
                 w->m_width = mx;
@@ -978,6 +995,13 @@ void TCampaignBrief::doModal()
 // accessor (0x8100), which no spelling here reproduces yet. Windows 91.05 ->
 // 91.03%: the start path's NewSMapHeader constructor/destructor expansions
 // still take different inline decisions, with no single root-cost window.
+// 2026-11-29 replay: the header constructor here sees budget 2084 with
+// four sites left, a child budget of 472; retail's call set needs it under
+// 88 (budget 369..545 at that site, or 22+ sites after it). No caller-local
+// accessor reaches that; Mac +0x4a0..+0x630 expands the whole start path
+// in this handler, so it is not an ordinary out-of-line helper either. One
+// free site inside NewSMapHeader() gives 95.58% here but rewrites the
+// retained 0x45a7a0 body (100 -> 41.11%).
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG

@@ -215,6 +215,9 @@ public:
         // The loader needs the scalar span to advance its stream offset.
         int getMapDataSize() const { return m_mapDataSize; }
         signed char getDifficulty() const { return m_difficulty; }
+        // Inferred helper; no native record. The briefing constructor's
+        // region loop reads the colour through it (retail's call set).
+        signed char getRegionColor() const { return m_regionColor; }
         void setOffset(int offset) { m_offset = offset; }
         // Mac repeats this positive-size scenario predicate in the map
         // count, pool query and pruning path. Name/boundary are inferred.
