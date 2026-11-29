@@ -378,3 +378,85 @@ by the renamed enumerators; its CUR held.
   advmgr, game, kb (ai, ai_player, customcampaign and campaignbrief moved to
   the second lane); the shared sources; the header proposals of item 2
   (researched in notes, not applied) and the header pass.
+
+## Batch 5 (same round)
+
+Full reads of ai_tactical, mapcell and hero; townmgr read from the top
+through the garrison dialogs (about half of the file). Every changed unit
+is game-only; hero.h and text.h changed and were rebuilt in all three
+images (all-units fast builds).
+
+### Names corrected
+
+| Header | Was | Now | Evidence |
+| --- | --- | --- | --- |
+| `hero.h` `EHeroScreenWidgetId` | `HERO_NAME_ID` (0x81) | `DISMISS_ID` | its deselect asks `GENERAL_TEXT_DISMISS_HERO_PROMPT`; button `hsbtns2.def`, hotkey D; the dismiss dialogReturn is this id |
+| `hero.h` | `FORMATION_ID` (0x7e), `HERO_FORMATION_GROUPED` (2) | `TACTICS_ID`, `HERO_FORMATION_TACTICS` | SetupHeroView enables the button only for a hero with Battle Tactics and highlights it from `m_formation & 2` |
+| `hero.h` | `WIDGET_7A_ID`/`WIDGET_7C_ID` | `FORMATION_LOOSE_ID`/`FORMATION_TIGHT_ID` | clear/set `HERO_FORMATION_TIGHT`; hotkeys L/T |
+| `hero.h` | `WIDGET_80_ID`, `MIXED_ARMY_ID`, `WIDGET_7800_ID` | `QUEST_LOG_ID`, `SPLIT_ID`, `EXIT_ID` | doQuestLog (hotkey Q); the split latch; the exit button |
+| `hero.h` | `WIDGET_6B/76/8B`, `6C/70/77`, `6D/71/78` | `SPECIALTY_LABEL/ICON/TEXT_ID`, `EXPERIENCE_LABEL/TEXT/ICON_ID`, `MANA_LABEL/TEXT/ICON_ID` | what SetupHeroView writes into each and the WindowHandler arm each triplet shares |
+
+`THeroScreenWindow::windowHandler` (non-exact, CUR = MAX 98.3244) changed
+only by these enumerator renames; its CUR held.
+
+### Other adopted changes
+
+- Comments: stale field_NN, DC-era global spellings and wrong roles
+  (ai_tactical checkSimulation's flag bits, castSpell, teleport and
+  resurrect notes; mapcell's hero, shipyard, placement and event notes;
+  hero's skill-award and class-name notes); score narration removed from
+  functions that are now exact (mapcell readBlackBox, readObject; hero
+  initialize, canEquipArtifactInEmptySlot; townmgr mage-guild handler),
+  keeping their source facts and failed probes; orphaned comments moved
+  to their declarations (hero.cpp's file constants and g_inSetup,
+  townmgr's townObject tables, horde, crest and build-cheat notes, and
+  the text-cell slot roles, now at `g_townCommand`/`g_tavernInfo` in
+  text.h); a false `#pragma inline_depth(0)` claim at hero's STL pairings.
+- Names: header enumerators instead of redundant file constants in hero
+  (`SPELL_FIRE_WALL`, `SPELL_MAGIC_ARROW`, `SPELL_HASTE`,
+  `SPELL_SCUTTLE_BOAT`, `creatureDragon`, `creatureSiegeWeapon`);
+  `eSpellFirstCombatSpell`, `COMBAT_DIRECTION_COUNT`,
+  `AI_ORDER_CAST_SPELL`, school bits, equipped-slot, backpack, game
+  version, primary-skill, widget command/status and dialog-type names
+  where the callee or array fixes the domain; `DIALOG_RETURN_OK` for the
+  hero screen's exit return (was `DIALOG_RETURN_SPLIT_ACCEPT`, same value);
+  townmgr's blacksmith machines by creature name.
+- `sizeof` for serialized field widths (mapcell TTownEvent, saveObjectType)
+  and for townmgr's z-buffer clear; `CObjectType::_getBitPos(x, 0)` for
+  resolveRandomDwellings' bottom-row index.
+
+### Original bugs marked (batch 5)
+
+| Site | Bug |
+| --- | --- |
+| `hero.cpp` `hero::getMobility` | the AI hard-difficulty movement bonus tests `m_owner < 6`, so players 6 and 7 never get it (marked "likely") |
+| `townmgr.cpp` THallWindow constructor | only Castle's hall labels sit at slotX; the other eight towns place them one pixel left (cosmetic) |
+| `townmgr.cpp` `type_monster_join_window` | with no occupied slot the title reads one past both army arrays (comment extended) |
+
+### Findings not applied (batch 5)
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `hero.h`/`game.h` | `hero::m_hasCustomName`/`m_customName` and `HeroExtra::m_customName`/`m_name` are the custom BIOGRAPHY flag and text (getBiography returns them; readHeroData reads them from the h3m biography slot); `HeroExtra::m_hasCustomName`/`m_nameBuffer` are the name | rename touches customcampaign.cpp (second lane); proposal |
+| `hero.cpp` (many) | `m_flags` bits: 0x20000 retreat/tavern hold, 0x400000/0x800000 luck/morale cheats, 0x1000000 infinite movement, 2 stables, and the visit bits applyBattleWinTemps clears | EHeroFlags header batch (item 2) |
+| `hero.cpp` | `fill_n(m_backpack, 64, ...)` keeps 64 | `fill_n` deduces the enum type of `HERO_BACKPACK_CAPACITY` and VC6 rejects `--` on it |
+| `hero.cpp` `giveArtifact` | raw normalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
+| `hero.cpp` handleArtifactClick/handleBackpackClick | `getGameVersion() >= 2` | inlined into the non-exact windowHandler |
+| `hero.cpp` | `giveResource`'s `g_game->isHuman(m_owner);` and checkLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
+| `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |
+| `mapcell.cpp` | `isDiggable` `m_flags0011 & 0x40` is `m_passable`; `getSpecialTerrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
+| `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `mineTypesOwned(owner, 100)`) | no named view or constant |
+| `ai_tactical.cpp` | `m_flags & 0x200` (damage spells), `& 1`, `& 0x4000`, `& 0x70` (= the three spelldefs.h target flags) | spelldefs.h is not included; see the header proposal for `SPELL_FLAG_DAMAGE` |
+| `ai_tactical.cpp` `getDiseaseValue` | prices resistance with `SPELL_WEAKNESS`; `getBacklashValue` copies an army it never uses | retail |
+| `townmgr.cpp` setCommandAndText | assignment inside the panorama condition; case labels inside if/else arms of the hall/castle icon cases | exact; control-flow change not attempted |
+
+### Coverage after batch 5
+
+- Read in full: ai_tactical, mapcell (VA_COMPGEN tail skimmed), hero
+  (constructor widget table skimmed; windowHandler comments only).
+- townmgr read through `doMonsterJoinDialog` (line ~4110 of 8468);
+  widget-table constructors skimmed; the rest (blacksmith onwards,
+  including the non-exact main, buyBuild, setupThievesGuild and the
+  TCastleWindow lever) remains.
+- Not reached: advmgr, game, kb; the shared sources; the item 2 header
+  proposals; the header pass.

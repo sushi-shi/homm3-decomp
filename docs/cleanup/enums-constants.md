@@ -180,3 +180,18 @@ image that compiles them, no MAX change.
 | `COMBAT_GRID_ROW_STRIDE` in inLineOfSight | Retire use | the 17 there is the samples-per-step count, the same divisor as `stepX /= 17.0f`; coincident with the grid stride. |
 | `creature_seqid` | Reuse | `cs_wait` for archers' idle sequence; `cs_range_ur/r/dr` for getMissileStartingPosition's `*armyDir`. |
 | `eArcher*`, `eSpellEffectNone`, `WINDOW_SCREEN_*`, `MESSAGE_WIDGET`, `MESSAGE_EXECUTIVE`, `NUM_PLAYERS`, `HERO_BACKPACK_CAPACITY`, `GOLD`, `CREATURE_*` | Reuse | each at sites where the indexed array, field or callee fixes the domain (see the commit messages). |
+
+### Round 2, batch 5
+
+| Domain | Decision | Evidence and disposition |
+| --- | --- | --- |
+| Hero-screen widget ids | Canonical (renamed) | `THeroScreenWindow::EHeroScreenWidgetId` placeholders and two wrong names now carry their roles (see the code review); `g_dialogReturnDismissHero` is initialised from `DISMISS_ID`, the id windowHandler stores as the dialogReturn. |
+| `m_formation` bits | Canonical (renamed) | bit 0 `HERO_FORMATION_TIGHT`, bit 1 `HERO_FORMATION_TACTICS` (was `_GROUPED`; the tactics toggle). |
+| hero.cpp spell and creature-flag constants | Retire | `g_spellFireWall/MagicArrow/Haste/ScuttleBoat` and `g_creatureAttrDragon` duplicated `SPELL_*` (armygrp.h) and `creatureDragon`; the file uses the header names. `g_ctaSiegeWeapon` (armygrp.h) is replaced by `creatureSiegeWeapon` in hero.cpp; the armygrp.h copy stays for the second lane's users. |
+| `eSpellFirstCombatSpell` | Reuse | ai_tactical's cancel and caliph loops start at the first combat spell (DC SpellID range enumerator). |
+| `TSpellSchool` | Reuse | `spellIsExpertOnMagicTerrain`'s school bits. |
+| `widget::WIDGET_SET_Y` (53) | Reuse | townmgr and hero locator highlight moves (`m_codeX = 0x35`). |
+| `NORMAL_DIALOG_POPUP/DEFAULT` | Reuse | the mage guild's `qualifier ? 4 : 1` dialog type. |
+| `GAME_VERSION_AB/SOD` | Reuse | `m_gameVersion`/`getGameVersion()` comparisons in exact hero, mapcell bodies. |
+| Recanter's Cloak 0x53 | Lead | four copies (`ai_spellvalue.h`, ai_combat.cpp, ai_tactical.cpp, spells.cpp; DC `eArtifactRecantersCloak`): an `ARTIFACT_RECANTERS_CLOAK` in artifact_type.h would retire them, like the Vial. |
+| Lighthouse mine type 100 | Lead | mapcell readMineData stores it, hero getMobility counts it; no name. |
