@@ -145,3 +145,23 @@ sites in exact functions of unreviewed files (see the code review), and
 `getSpellTime`/`transmitRemoteData` call sites outside the reviewed files.
 Validation for every row: `homm3 build --fast` on the owning units in each
 image that compiles them, no MAX change.
+
+### Round 2, batch 2
+
+| Domain | Decision | Evidence and disposition |
+| --- | --- | --- |
+| RoE creature-type count | Retain (attempted, reverted) | `kNumRoECreatureTypes = 118` in `armygrp.h` (DC `kNumCreatureTypes` = `eCreatureCatapult`) is the right owner, but any new identifier there shifts exact functions in exec and winmgr (see the code review). `RMG_ROE_CREATURE_TYPE_COUNT`, the editor's `kNumRoECreatures` and `quickherowindow`'s literal stay as they are. |
+| Hero boat flag | Retain (attempted, reverted) | `hero::HERO_FLAG_IN_BOAT = 0x40000` is the right name at the right owner, but the new identifier in `hero.h` lowers exact `game::transmitSaveGame`; the 44 sites stay literal. |
+| Walk-speed bases | Canonical (new) | `TSystemOptionsWindow::HERO_SPEED_BASE_ID`/`AI_SPEED_BASE_ID`; retires the `MUSIC_TYPE_MIDI_ID` and `HERO_SPEED_GALLOP_ID` coincidences. |
+| Strip, quest-log ids | Canonical (new) | `EStripWidgetIds`; `TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS/SLIDER_ID`. Names invented from the documented layouts. |
+| `EGameResource` in `normalDialog` | Reuse | `resType1/2/3` select the dialog icon; `RES_*` names from `town.h`. `resExtra` operands stay numeric (they are frame or amount values). |
+| `NUM_RESOURCES` vs `ARMY_GROUP_SLOT_COUNT` | Separate | hillfortwindow's resource loops used the army-slot count; both are 7, but the arrays are resource-indexed. |
+| `WIDGET_CLEAR_STATUS` as a status mask | Retire use | hillfortwindow passed the command value 6 as the cleared status; it is `WIDGET_ACTIVE \| WIDGET_DRAWN`. |
+| `TSpellSchool`, `TSkillMastery` | Reuse | spelldefs' school bits (column order Earth, Water, Fire, Air) and mass-spell mastery limits. |
+| `TCombatWindow::EWidgetIds` | Reuse | combatcontrolsubwindow's bar ids; `0x7802` stays `COMBAT_PLACEMENT_COMMAND_1_ID`, not `DIALOG_RETURN_OK`. |
+| Vial of Dragon Blood | Retain (attempted, reverted) | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (NH3API) in `artifact_type.h` lowers exact winmgr functions (identifier-table shift); `hero.cpp`'s and `rmg.cpp`'s file constants stay the owners for now, and the editors lane keeps `kArtifactVialOfDragonBlood`. |
+| Per-edition artifact counts (127 RoE, 129 AB) | Retain (no game owner this round) | The editors lane now owns `kNumRoEArtifacts`/`kNumABArtifacts` in `include/editor/GameMap.h`; unscoped enumerators of the same names in `artifact_type.h` would collide in editor TUs, and the game's only 129 is `g_crossoverLegacyArtifactBits`, a bitset width. Revisit by moving the editor names to `artifact_type.h` in one change. |
+| Spell flag 0x2000 | Canonical (new) | `spelldefs.h` `SPELL_FLAG_DISABLED_BY_DEFAULT`: `game::loadMap` makes it the default `m_spellDisabledInfo`, the random-map generator (its rmg.cpp-local `RMG_SPELL_DISABLED_BY_DEFAULT`, not aliased because rmg.cpp does not include spelldefs.h) and the editors never offer such a spell. game.cpp's two uses sit in the non-exact `loadMap` and stay literal. |
+| AB movie count 57 | Retain (attempted, reverted) | `CAMPAIGN_MOVIE_COUNT_AB` beside `CAMPAIGN_MOVIE_COUNT` in `campaignmovie.h` shifts exact game functions through `game.h`'s include chain; its only consumer is the campaign editor's prologue page, which keeps the literal. |
+| Default campaign music 0x22 | Retain (attempted, reverted) | `CAMPAIGN_MUSIC_DEFAULT_CUE` in `campaignmusic.h` (an index into the 49-row cue table) shifts the same exact game functions; its only consumer is the campaign editor's `TScenario` constructor. |
+| `TCampaignVersion` vs `EGameVersion` | Retain separately | Equal values 0/1/2, but different producers: `TCampaignVersion` is the campaign file's version field with Loki-proven `eCampaignVersion*` spellings (editor), `EGameVersion` the game's map/edition version (`gameversion.h`). No consumer converts one into the other in the reviewed code; merging would also rename a native spelling. |

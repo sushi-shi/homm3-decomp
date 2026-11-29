@@ -134,3 +134,65 @@ lodfile, palette, resourcemanager, victor*, rmg*) and every top-level
 header beyond `imm_mouse.h`. The table-driven pass above still finds 1,319
 domain literals in exact functions of unreviewed files (townmgr 418,
 events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
+
+## Batch 2 (same round)
+
+### Header changes
+
+| Header | Change |
+| --- | --- |
+| `systemoptionswindow.h` | New `EWalkSpeedBases` (`HERO_SPEED_BASE_ID`, `AI_SPEED_BASE_ID`) for the configuration's walk-speed ordinals; `AI_SPEED_BLACKOUT_VALUE` derives from the AI base instead of `HERO_SPEED_GALLOP_ID`. |
+| `strip.h` | New `EStripWidgetIds` for the two widget-id families the strip comment documents; strip.cpp uses them. |
+| `questlogwindow.h` | `QUEST_LOG_VISIBLE_ROWS` (16) and `QUEST_LOG_SLIDER_ID` (17). |
+| `resourcedisplay.h` | `m_resourceWidgets`/`m_resourceIconWidgets` sized by `NUM_RESOURCES` (header now includes `armygrp.h`, the owner). |
+| `spelldefs.h` | New `ESpellTraitFlags::SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000` (editors-lane proposal 4) at the spell-traits owner; the editors reuse it. game.cpp's uses are in the non-exact `loadMap`; rmg.cpp keeps its local `RMG_SPELL_DISABLED_BY_DEFAULT` because it does not include spelldefs.h. |
+
+### Source changes
+
+- Call-site domain pass (helper as before; non-exact and lever functions
+  skipped, the lever skip covering the function before and after every
+  `LEVER`/`FLAGGED FOR CLEANUP` marker) over events, cmbtmgr, remote,
+  command, swapmgr, sacrifice_window, multiplayerwindow, tradpost,
+  singleselectionwindow, hero and townmgr. New domain this batch:
+  `normalDialog`'s resource-icon types (`resType1/2/3`) as `EGameResource`
+  (`RES_ARTIFACT`, `RES_SPELL`, `RES_GOOD_MORALE`, ...). mapcell, town and
+  ai_tactical had no such site.
+- hillfortwindow: four loops over resources were bounded by
+  `ARMY_GROUP_SLOT_COUNT` (also 7); they now use `NUM_RESOURCES`, and the
+  gold slot is `GOLD`. The resource-icon clear messages passed the command
+  `WIDGET_CLEAR_STATUS` (6) as the status mask; the value is
+  `WIDGET_ACTIVE | WIDGET_DRAWN` and is now spelled so. A stale comment
+  about an `id` loop variable is removed.
+- combatcontrolsubwindow: every bar button id uses `TCombatWindow`'s own
+  enumerators; the round-1 `DIALOG_RETURN_OK` substitution for the
+  placement button was reverted (the file records that the dialog-return
+  domain is unproven there) in favour of `COMBAT_PLACEMENT_COMMAND_1_ID`.
+- spelldefs: school bits by `TSpellSchool` name, mastery limits by
+  `TSkillMastery` name. creaturetype: the upgraded-dwelling offset is
+  `TOWN_DWELLING_COUNT`. cursor: the default stand sequence is `hs_stand_e`.
+- Removed redundant TU-local redeclarations whose owner header is already
+  included: `memError` (hiscore), `remoteCleanup` (multiplayerwindow),
+  `checkEndGame` (town, with its stale "must not widen its include
+  closure" comment; town.cpp includes kb.h).
+- mainmenu: the lever comment now names the lever instead of saying it
+  lives on a levers branch (comment only).
+- Owner declarations (editors-lane proposal 3) were tried and reverted;
+  see below. kb.cpp keeps all its local declarations: most of their
+  headers carry them only as CODEVIEW comments, as kb.cpp says.
+
+### Findings not applied (batch 2)
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::transmitSaveGame` (100 -> 99.98%) and `advManager::receiveHeroTownData`; renaming to dodge that would be steering |
+| `include/artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (editors-lane proposal 1; NH3API name) | reverted: lowers exact `heroWindowManager::doDialog`/`doDialogDraw`/`doQuickView` (99.96..99.97%); `hero.cpp`/`rmg.cpp` keep their file constants |
+| `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::callManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::receiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
+| `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
+| `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::callManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::doDialog`/`doDialogDraw`/`doQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
+| `include/{remote,netmsg}.h` `destroyMsg`; `{advmgr,kb}.h` `getMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `sendChat`; `{armygrp,spelldefs}.h` `spellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `videoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
+| `include/army.h:869/873/969` (`resetPath`, `validRange`, `doHydraAttack`), `game.h:2143` (`TCheatCode::getCode`), `spellbookwindow.h:148` (`getPage`), `campaignbrief.h:482` | declared, never defined or called | no DC procedure matches; removing declarations is known to shift C1 handles (`seerhut.h`'s note), so left for a measured pass |
+| `events.cpp:757/1081/3619`, `dxplay.cpp:27..31`, `philai.cpp`, `kb.cpp`, `singleselectionwindow.cpp`, `advmgr.cpp` | TU-local redeclarations of header functions | dxplay's are needed (the header only has friend declarations); the rest are in non-exact or lever TUs or carry a documented reason |
+| `bitmap816.cpp:293` | `800, 600, 1600` screen extent and pitch | shared library unit without `window.h`; adding the include is an include-set change |
+| `hero.cpp:3707` | `m_field64 = m_widgets.back()` on the still-empty vector reads before its storage | retail behaviour (the header already documents the read) |
+| `textresource.cpp` | `TTextResource::getSize` adds the string count, not bytes; the quote-unescape `memcpy` overlaps | retail behaviour |
+| `scenarioinfo.cpp` | widget ids 338..387 and hotspot ids stay numeric | they belong to `TSingleSelectionWindow`'s DC id enum, not yet mapped |
