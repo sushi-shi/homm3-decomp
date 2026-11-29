@@ -1,4 +1,4 @@
-// 3 functions in link order.
+// 2 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
 #include <string.h>
@@ -13,8 +13,8 @@ MAC_ADDRESS(0x151400, 0x7c)
 resource::resource(const char* newName, EResourceType newType)
 {
     if (newName) {
-        strncpy(Name, newName, 12);
-        Name[12] = 0;
+        strncpy(Name, newName, sizeof(Name) - 1);
+        Name[sizeof(Name) - 1] = 0;
         resType = newType;
         ReferenceCount = 0;
     } else {

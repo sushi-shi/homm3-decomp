@@ -18,7 +18,7 @@ CSequence::CSequence(int num)
     numFrames = 0;
     allocatedFrames = num;
     f = new CSpriteFrame*[num];
-    MEMSET_LOCAL(f, 0, num * sizeof(m_f[0]), num, i);
+    MEMSET_LOCAL(f, 0, num * sizeof(f[0]), num, i);
 }
 
 VA(0x0047b890, 0x0F)

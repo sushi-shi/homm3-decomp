@@ -1,4 +1,4 @@
-// 2 functions in link order.
+// 3 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
 #include <string.h>
