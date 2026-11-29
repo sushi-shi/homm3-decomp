@@ -55,6 +55,9 @@ protected:
     void _setNewMap(TGameMap* pNewMap);
 
 private:
+    // The deadline's month edit runs 1..99.
+    enum { _s_kMaxDeadlineMonths = 99 };
+
     struct _TMessage {
         CString m_text;
         bool m_bCustomized;

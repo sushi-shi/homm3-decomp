@@ -651,8 +651,8 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
     CDialog::OnInitDialog();
     TGetQuestDescFunc getQuestDesc(_m_pNewMap);
     _m_questEdit.SetWindowText(getQuestDesc(_m_pQuest.get()));
-    _m_monthEdit.LimitText(TDigits<99>::getDigits());
-    _m_monthSpin.SetRange(1, 99);
+    _m_monthEdit.LimitText(TDigits<_s_kMaxDeadlineMonths>::getDigits());
+    _m_monthSpin.SetRange(1, _s_kMaxDeadlineMonths);
     _m_weekEdit.LimitText(TDigits<kNumWeeksPerMonth>::getDigits());
     _m_weekSpin.SetRange(1, kNumWeeksPerMonth);
     _m_dayEdit.LimitText(TDigits<kNumDaysPerWeek>::getDigits());
@@ -721,7 +721,7 @@ void TQuestLocationPropsDlg::OnOK()
             int month = 0;
             _m_monthEdit.GetWindowText(text);
             sscanf(text, "%d", &month);
-            month = clamp(1, month, 99);
+            month = clamp(1, month, int(_s_kMaxDeadlineMonths));
             int week = 0;
             _m_weekEdit.GetWindowText(text);
             sscanf(text, "%d", &week);
@@ -812,8 +812,8 @@ void TQuestLocationPropsDlg::OnKillFocusMonthEdit()
     int month = 0;
     _m_monthEdit.GetWindowText(text);
     sscanf(text, "%d", &month);
-    if (month < 1 || month > 99U) {
-        month = clamp(1, month, 99);
+    if (month < 1 || month > unsigned(_s_kMaxDeadlineMonths)) {
+        month = clamp(1, month, int(_s_kMaxDeadlineMonths));
         text.Format("%d", month);
         _m_monthEdit.SetWindowText(text);
     }
