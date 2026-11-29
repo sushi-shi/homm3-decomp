@@ -729,6 +729,9 @@ SIZE(SGameSetupOptions, 0x1cc);
 struct CampaignScenarioPreview : public NewSMapHeader {
     SGameSetupOptions m_gameSetup;
     unsigned char m_available;
+    // Inferred helper; no native record. The briefing constructor's two
+    // availability tests read through it (retail's inline call set).
+    unsigned char isAvailable() const { return m_available; }
 };
 SIZE(CampaignScenarioPreview, 0x4d4);
 
