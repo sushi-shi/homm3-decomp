@@ -131,7 +131,8 @@ static int decreaseCampaignDifficulty(message& msg)
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.m_window);
         --g_game->m_setup.m_difficulty;
         window->updateDifficultyButtons();
-        window->drawWindow(true, 0xffff0001, 0xffff);
+        window->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                           WINDOW_ALL_WIDGETS_HIGH);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -147,7 +148,8 @@ static int increaseCampaignDifficulty(message& msg)
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.m_window);
         ++g_game->m_setup.m_difficulty;
         window->updateDifficultyButtons();
-        window->drawWindow(true, 0xffff0001, 0xffff);
+        window->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                           WINDOW_ALL_WIDGETS_HIGH);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -298,7 +300,8 @@ void TCampaignBrief::addBonusIcons()
     m_widgets.push_back(new textWidget(
         476, 425, 194, 30, (*g_generalText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         DATA_COMPGEN(0x0065f2ec, campaignBonusMediumFont, "medfont.fnt"),
-        font::WHITE, 242, 5, 0, 8));
+        font::WHITE, 242,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_startBonusBorders[0] = new coloredBorderFrame(
         475, 454, 60, 66, 232, g_systemPalette->Palette[45], 0x400);
@@ -365,7 +368,8 @@ void TCampaignBrief::addBonusIcons()
     m_widgets.push_back(new textWidget(
         680, 425, 90, 30, g_generalText->GetText(GENERAL_TEXT_DIFFICULTY_LEVEL),
         DATA_COMPGEN(0x0065f2ec, campaignDifficultyMediumFont, "medfont.fnt"),
-        font::WHITE, -1, 5, 0, 8));
+        font::WHITE, -1,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (g_campaignBriefViewFromGame) {
         m_difficultyDecrButton = NULL;
@@ -498,9 +502,6 @@ void TCampaignBrief::updateDifficultyButtons()
 // count, as clearSelected does. Retail copies the availability byte without
 // a bool normalization and sign-extends the region colour. Together these
 // raise the constructor from 90.39% to 92.71%.
-// Current residual (85.29%): setupCurrentTerritory expands, but nested STL
-// construction, string assignment and widget-insert boundaries still differ.
-// Keep the ordinary helper and its source calls while resolving those sites.
 // Region loop: retail (0x459f20..) and Mac (0x65cb0..) both read the
 // region's x/y offsets before the hasMap test, read the region colour once
 // after it, and re-index m_scenarios for each access rather than holding a
@@ -1263,6 +1264,8 @@ std::string TCampaignBrief::ScenarioStruct::getRegionDescription() const
 VA(0x0045bc10, 0xC0)
 DC_ADDRESS(0x05ab48, 0x3a)
 MAC_ADDRESS(0x06824c, 0x94)
+// Original bug: the header is never deleted, so each call leaks one
+// CampaignHeaderStruct.
 std::string getCampaignName()
 {
     const char* fileName = g_game->m_campaign.getCampaignFileName().c_str();

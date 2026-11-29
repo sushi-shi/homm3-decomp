@@ -644,8 +644,8 @@ void type_AI_player::endTurn()
         }
     }
     if (msg.length() > 0)
-        normalDialog(msg.c_str(), 1, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        normalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                     -1, 0, -1, 0, -1, 0);
 }
 
 // E:\gamedcs\ai_player.cpp:504
