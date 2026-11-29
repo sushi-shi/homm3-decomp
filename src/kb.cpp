@@ -85,7 +85,6 @@ DATA(0x006aaca8) TPalette16* g_playerPalette;
 DATA(0x006aacac) TPalette24* g_playerPalette24;
 DATA(0x006aacb0) TPalette16* g_systemPalette;
 
-
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x006989f8) unsigned short* g_mapExtra;
 // Original DC name: giTotalHighMem; CheckMem sets it beside giHighMemBuffer.
@@ -318,10 +317,9 @@ int g_earlySetupDone;
 DATA(0x006985bc)
 palette* g_palette;
 
-// The startup callees whose own rows are still unclaimed. Every name is the
-// Dreamcast CodeView spelling for the compiland the retail address falls in,
-// and every one is independently corroborated by the .txt or table literal
-// its body opens:
+// LoadGameData's table run calls these readers; each body is claimed in its
+// own unit and opens the .txt or table named here. Names are the Dreamcast
+// CodeView spellings where a Dreamcast row exists:
 //   0x5bc690  the image-wide `ret` /OPT:ICF folded every empty function
 //             onto. The Dreamcast calls logFile.InitLogFile() at kb.cpp:648;
 //             Complete passes the log directory ".\" and the body is empty.
@@ -330,15 +328,15 @@ palette* g_palette;
 //   0x47ab30  creature_bank  initialize_creature_bank_traits  (crbanks.txt)
 //   0x405d20  advmgr.obj     InitializeCreatureGeneratorNames (crgen1.txt)
 //   0x47b290  creaturetype   InitializeCreatureTypeTraitsTable(crtraits.txt)
-//   0x41b500  the second objnames.txt reader, and the ONLY call in the
-//             table run whose result is not tested - an ordinal name until
-//             a Dreamcast row is found for it.
+//   0x41b500  objnames.obj   InitializeAdvObjectTypeTraitsTable, the second
+//             objnames.txt reader and the only call in the run whose
+//             result is not tested; no Dreamcast row.
 //   0x5c14c0  town.obj       InitializeBuildingCostsTables    (building.txt)
 //   0x405d80  advmgr.obj     InitializeExtraInfoText
 //   0x4d71a0  hero.obj       InitializeHeroSpecificAbilitiesTable
 //                                                             (herospec.txt)
-//   0x45e250  the campaign-music table reader (cmpmusic.txt); no Dreamcast
-//             row exists for it either, so the name stays ordinal.
+//   0x45e250  campaignmusic  initializeCampaignMusicTable (cmpmusic.txt); no
+//             Dreamcast row.
 // The remaining declarations below are the ordinary free functions whose
 // bodies are claimed elsewhere but whose owner headers carry them only as
 // CODEVIEW comments.
@@ -1531,7 +1529,7 @@ static int doNewGame()
             // (2026-09-06, polish lane 50, full 32-subset enumeration over
             // the five candidate pins in this body).
             if (doMultiPlayerWindow()
-                            && doSinglePlayerWindow())
+                && doSinglePlayerWindow())
                 exitNewGame = 1;
             break;
 
@@ -1605,10 +1603,9 @@ static int doNewGame()
 // set to the window constructor; the overload's second parameter is inferred
 // from those retail arguments. Keep the two modal-object lifetimes here.
 // Mac 0x10fd08 returns zero on chooser cancellation; 0x10fd44 retries
-// only a cancelled brief and otherwise returns one. These direct exits
-// restore the Windows front end to 99.8872% (30 blocks, 44 calls); a
-// common recomputed return adds two comparison blocks. Its remaining
-// four-byte frame difference is independent of an int/byte return probe.
+// only a cancelled brief and otherwise returns one. These direct exits give
+// the campaign-set front end below retail's 30 blocks and 44 calls; a common
+// recomputed return adds two comparison blocks. An int/byte return is flat.
 MAC_ADDRESS(0x10fca0, 0xc8)
 static int doCampaignWindow(bool newGame, int campaignSet)
 {
@@ -1720,7 +1717,8 @@ static unsigned char doCampaignWindow()
 // sub/je/dec/jne. Measured 2026-11-05: OK first, an explicit default, a
 // switch local or braces are all 94.92%; switching on dialogReturn - CANCEL
 // scores 98.58%, and if/else-if chains 98.30%. Only a goto from the CANCEL
-// arm to a label after the switch keeps the case (100%); it is not adopted.
+// arm to a label after the switch keeps the case (100%); that is the form
+// below.
 VA(0x004f0490, 0xFB)
 DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
@@ -2452,25 +2450,24 @@ void sendPlayerLost()
 // RoE-era message families. Retail corroborates those facts and adds the two
 // Complete-only victory kinds plus three campaign-specific artifact texts.
 // The Complete campaign artifact cases each write their own string,
-// followed by the ordinary victory announcement/dialog tail. This removes
-// five control-flow labels and improves 94.9521%. DC supplies the base
+// followed by the ordinary victory announcement/dialog tail (no labels).
+// DC supplies the base
 // artifact/ordinary-victory scopes and common tail; PC retail adds the
 // 714/764/738 campaign texts. The closing empty default (100%) is what
 // lets VC6 keep the shared TransmitRemoteData/NormalDialog tail in the
 // artifact arm, as retail does; without it every identical tail jumps into
-// the flag-mines arm's copy (97.4619%). The out-of-range dispatch reaches
+// the flag-mines arm's copy. The out-of-range dispatch reaches
 // the switch exit on DC and Mac either way. The NONE case stays first and
 // explicit: moving it last, or dropping it with no default, is byte-flat.
-// A campaign text ID selector scores 95.1482%; a pointer plus explicit
-// found flag stays at 94.9521%. Do not test the text pointer itself as a
+// A campaign text ID selector, or a text pointer plus an explicit found
+// flag, is lower. Do not test the text pointer itself as a
 // success flag: that would change behavior if a text lookup returns null.
 // An explicit first-campaign send/dialog followed by switch break adds a
-// second CNetMsg construction and falls to 94.8657% (59 versus 57 calls).
+// second CNetMsg construction (59 versus 57 calls).
 // DC retains a text lookup in the older victory arms. Keep Complete's getText
 // helper; this spelling is Windows byte-flat here.
 // DC 3165/3167 separately admits a won defeat-hero condition and its team;
-// keep those nested predicates as in the loss display. Windows is byte-flat
-// at 97.3784% after restoring this source boundary.
+// keep those nested predicates as in the loss display (byte-flat).
 VA(0x004f15e0, 0x1348)
 DC_ADDRESS(0x0e29a8, 0xb1a)
 MAC_ADDRESS(0x113208, 0x154c)  // linkorder + anchor-string/callee
@@ -3963,7 +3960,7 @@ void cleanUpMenus()
     g_activeMenu = NULL;
 }
 
-// E:\gamedcs\kb.cpp:4781.  DC supplies the public identity and signature;
+// E:\gamedcs\kb.cpp:4781. DC supplies the public identity and signature.
 // The walk is modulo eight, calls IsHuman, honours the disabled flag at
 // game+0x1f636 and stops when the scan wraps to its starting seat.
 VA(0x004f4ba0, 0x5F)
@@ -4338,39 +4335,28 @@ void type_dialog_icon::set(EGameResource resource, long qualifier)
 // its origin is unset or it would run off the 800x600 screen.  (4) Icon
 // placement: each row is centred by a four-arm jump table on its icon
 // count, then every icon's caption is centred under its sprite.
-// The later 27-state counter/128/width-reference lifetime family produced
-// eight objects and eight reproduced elites without improving 93.8074%.
-// Intermediate after the DC line-layout audit: 93.8074%. DC 5207/5209
-// initializes widest_icon before spacing; 5219/5220 owns the row-array loop;
-// 5223 begins the count; 5284/5285 separates the line count and pixel height.
-// The 72-state family produced 21 objects and ten reproduced elites,
-// recovering 93.6558% from 87.1948% while preserving the seven local types.
-// DC 5240/5242/5245 and Mac select std::max<long> by const reference.
-// VC6 has no public standard max: the ordinary unqualified calls reach
-// includes.h's by-value int wrapper, staging both 32-bit operands before
-// cppMax selects their address. Including the public-name compatibility
-// shim instead changes that boundary and drops this body to89.61%.
-// Native0x117330..0x117370 selects member/local addresses directly.
-// Keep the long locals and let each compiler's ordinary library resolve them.
-// DC 5317/5319 and 5321/5323 scopes support the else-if; retail jumps past
-// the second predicate after the popup store. The 48-state follow-up has
-// two objects/two reproduced elites; the adopted equivalent also reproduced
-// separately. It keeps distinct 5312/5315 maximum/rounding groups and
-// 5328/5329 base-height/text additions. Array declaration order, those value
-// stages and the factored inter-row gap were byte-flat; else-if adds 0.15.
-// DC5430 at 0xe5ea8 advances firstInRow inside the placement loop,
-// independently of its inner counter. Restoring that cursor lifetime
-// raised 93.8074% to 99.9719%; the two-state family emitted two objects
-// and reproduced both. Retail's pre-loop ECX += inRow is VC6 strength
-// reduction of the per-element cursor, not evidence for a bulk source step.
-// DC5219/5220 records two separate zero stores, icon then label. Writing
-// them as separate statements here gives label_height the high frame slot
-// and icon_height the low slot; the icon-first height sums then reproduce
-// every retail block, including the row-array loads at +0x2a0/+0x2a4.
-// The rightmost triple-row icon starts at spriteWidth + spriteX + 40; this
-// operand order is what reproduces the retail load sequence.
-// Grouping numIcons before i while initializing it after the zero loop is
-// byte-flat in both compilers; the existing declaration lifetime stays.
+// Source facts: DC 5207/5209 initializes widest_icon before spacing;
+// 5219/5220 owns the row-array loop and records two separate zero stores,
+// icon then label (as separate statements label_height takes the high frame
+// slot and icon_height the low one, which the icon-first height sums need);
+// 5223 begins the count; 5284/5285 separates the line count and pixel
+// height. DC 5240/5242/5245 and Mac select std::max<long> by const
+// reference; VC6 has no public standard max, so the ordinary unqualified
+// calls reach includes.h's by-value int wrapper, staging both 32-bit
+// operands before cppMax selects their address (the public-name
+// compatibility shim changes that boundary and is lower). Native
+// 0x117330..0x117370 selects member/local addresses directly; keep the long
+// locals and let each compiler's library resolve them. DC 5317/5319 and
+// 5321/5323 scopes support the else-if; retail jumps past the second
+// predicate after the popup store. It keeps distinct 5312/5315
+// maximum/rounding groups and 5328/5329 base-height/text additions. DC5430
+// at 0xe5ea8 advances firstInRow inside the placement loop, independently
+// of its inner counter; retail's pre-loop ECX += inRow is VC6 strength
+// reduction of that per-element cursor, not a bulk source step. The
+// rightmost triple-row icon starts at spriteWidth + spriteX + 40; that
+// operand order gives the retail load sequence. Byte-flat: array
+// declaration order, the value stages, a factored inter-row gap, and
+// grouping numIcons before i.
 VA(0x004f5d80, 0x51C)
 DC_ADDRESS(0x0e5960, 0x574)
 MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog) + dc-order-map
