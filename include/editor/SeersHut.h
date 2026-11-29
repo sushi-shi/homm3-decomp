@@ -22,6 +22,23 @@
 #include "editor/GameResource.h"
 #include "editor/QuestLocation.h"
 
+// A reward's kind as the map file numbers it; the reward editor's radios
+// and pages follow the same order (EditRewardDlg.cpp).
+enum TRewardType {
+    eRewardNone = 0,
+    eRewardExperience = 1,
+    eRewardMana = 2,
+    eRewardMorale = 3,
+    eRewardLuck = 4,
+    eRewardResource = 5,
+    eRewardPrimarySkill = 6,
+    eRewardSecondarySkill = 7,
+    eRewardArtifact = 8,
+    eRewardSpell = 9,
+    eRewardCreature = 10,
+    kNumRewardTypes = 11
+};
+
 class TSeersHut : public TQuestLocation {
 public:
     class TRewardExperience;

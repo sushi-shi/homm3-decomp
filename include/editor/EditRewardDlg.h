@@ -19,7 +19,7 @@
 // RTTI: the interface base is private (attributes 9).
 class TEditRewardDlg : public CDialog, private TSeersHut::TReward::TVisitor {
 public:
-    enum { s_kNumRewardTypes = 11 };
+    enum { s_kNumRewardTypes = kNumRewardTypes };
 
     TEditRewardDlg(CWnd* pParent, const TSeersHut::TReward* pReward, EGameVersion mapVersion);
     virtual ~TEditRewardDlg();

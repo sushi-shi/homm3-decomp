@@ -922,17 +922,17 @@ void TRewardCreatureDlg::OnKillFocusQuantityEdit()
 VA(0x00414911, 0x149)
 TEditRewardDlg::_TPages::_TPages(EGameVersion mapVersion) : m_artifactDlg(mapVersion), m_creatureDlg(mapVersion)
 {
-    m_apDlg[0] = &m_noneDlg;
-    m_apDlg[1] = &m_experienceDlg;
-    m_apDlg[2] = &m_manaDlg;
-    m_apDlg[3] = &m_moraleDlg;
-    m_apDlg[4] = &m_luckDlg;
-    m_apDlg[5] = &m_resourceDlg;
-    m_apDlg[6] = &m_primarySkillDlg;
-    m_apDlg[7] = &m_secondarySkillDlg;
-    m_apDlg[8] = &m_artifactDlg;
-    m_apDlg[9] = &m_spellDlg;
-    m_apDlg[10] = &m_creatureDlg;
+    m_apDlg[eRewardNone] = &m_noneDlg;
+    m_apDlg[eRewardExperience] = &m_experienceDlg;
+    m_apDlg[eRewardMana] = &m_manaDlg;
+    m_apDlg[eRewardMorale] = &m_moraleDlg;
+    m_apDlg[eRewardLuck] = &m_luckDlg;
+    m_apDlg[eRewardResource] = &m_resourceDlg;
+    m_apDlg[eRewardPrimarySkill] = &m_primarySkillDlg;
+    m_apDlg[eRewardSecondarySkill] = &m_secondarySkillDlg;
+    m_apDlg[eRewardArtifact] = &m_artifactDlg;
+    m_apDlg[eRewardSpell] = &m_spellDlg;
+    m_apDlg[eRewardCreature] = &m_creatureDlg;
 }
 
 VA_COMPGEN(0x00414a7c, 0x5e, CLASS_CTOR, TRewardExperienceDlg)
@@ -997,70 +997,70 @@ VA(0x004151a5, 0x20)
 void TEditRewardDlg::visit(const TSeersHut::TRewardExperience& reward)
 {
     _m_pPages->m_experienceDlg.setReward(reward);
-    _showPage(1);
+    _showPage(eRewardExperience);
 }
 
 VA(0x004151c5, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardMana& reward)
 {
     _m_pPages->m_manaDlg.setReward(reward);
-    _showPage(2);
+    _showPage(eRewardMana);
 }
 
 VA(0x004151e8, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardMorale& reward)
 {
     _m_pPages->m_moraleDlg.setReward(reward);
-    _showPage(3);
+    _showPage(eRewardMorale);
 }
 
 VA(0x0041520b, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardLuck& reward)
 {
     _m_pPages->m_luckDlg.setReward(reward);
-    _showPage(4);
+    _showPage(eRewardLuck);
 }
 
 VA(0x0041522e, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardResource& reward)
 {
     _m_pPages->m_resourceDlg.setReward(reward);
-    _showPage(5);
+    _showPage(eRewardResource);
 }
 
 VA(0x00415251, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardPrimarySkill& reward)
 {
     _m_pPages->m_primarySkillDlg.setReward(reward);
-    _showPage(6);
+    _showPage(eRewardPrimarySkill);
 }
 
 VA(0x00415274, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardSecondarySkill& reward)
 {
     _m_pPages->m_secondarySkillDlg.setReward(reward);
-    _showPage(7);
+    _showPage(eRewardSecondarySkill);
 }
 
 VA(0x00415297, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardArtifact& reward)
 {
     _m_pPages->m_artifactDlg.setReward(reward);
-    _showPage(8);
+    _showPage(eRewardArtifact);
 }
 
 VA(0x004152ba, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardSpell& reward)
 {
     _m_pPages->m_spellDlg.setReward(reward);
-    _showPage(9);
+    _showPage(eRewardSpell);
 }
 
 VA(0x004152dd, 0x23)
 void TEditRewardDlg::visit(const TSeersHut::TRewardCreature& reward)
 {
     _m_pPages->m_creatureDlg.setReward(reward);
-    _showPage(10);
+    _showPage(eRewardCreature);
 }
 
 // Folded by /OPT:ICF onto TMoraleBonusDlg::DoDataExchange.
@@ -1125,7 +1125,7 @@ BOOL TEditRewardDlg::OnInitDialog()
     GetDlgItem(IDC_ARTIFACT_RADIO)->SetWindowText(SEditRewardDlgText::kArtifactRadioStr);
     GetDlgItem(IDC_SPELL_RADIO)->SetWindowText(SEditRewardDlgText::kSpellRadioStr);
     GetDlgItem(IDC_CREATURES_RADIO)->SetWindowText(SEditRewardDlgText::kCreaturesRadioStr);
-    _m_rewardType = 0;
+    _m_rewardType = eRewardNone;
     CDialog::OnInitDialog();
     CWnd* pFrame = GetDlgItem(IDC_FRAME);
     CRect rect;
@@ -1138,7 +1138,7 @@ BOOL TEditRewardDlg::OnInitDialog()
         pInsertAfter = pDlg;
     }
     pFrame->DestroyWindow();
-    _m_pPages->m_apDlg[0]->ShowWindow(SW_SHOW);
+    _m_pPages->m_apDlg[eRewardNone]->ShowWindow(SW_SHOW);
     if (_m_pReward.get() != NULL)
         _m_pReward->accept(this);
     return TRUE;

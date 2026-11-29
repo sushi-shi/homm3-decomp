@@ -21,21 +21,6 @@ const unsigned int kNumSeersHutReserved = 2;
 // dispatcher shape.
 namespace {
 
-enum TRewardType {
-    eRewardNone = 0,
-    eRewardExperience = 1,
-    eRewardMana = 2,
-    eRewardMorale = 3,
-    eRewardLuck = 4,
-    eRewardResource = 5,
-    eRewardPrimarySkill = 6,
-    eRewardSecondarySkill = 7,
-    eRewardArtifact = 8,
-    eRewardSpell = 9,
-    eRewardCreature = 10,
-    kNumRewardTypes = 11
-};
-
 class TRewardWriter : private TSeersHut::TReward::TVisitor {
 public:
     TRewardWriter(TRawOStream* pOStream, int version) : _m_pOStream(pOStream), _m_version(version) {}
