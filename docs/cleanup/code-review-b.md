@@ -538,3 +538,36 @@ Header lead (repeat): `g_ctaShooter` here, in ai_combat and viewarmywindow.
 
 Validation: `homm3 build --fast ai_player` after each commit, 129/135 at
 MAX 100, no MAX change; max-drops 0.
+
+kb (read whole; `earlySetup`, `oldmain` and the helpers inlined only into
+them, such as `setupCDRom`, `doNewGame`, `doLoadGame`, `loadGameData`,
+`initVars`, keep their tokens):
+- `WINDOW_SCREEN_WIDTH/HEIGHT` for the full-screen updates and
+  `calculateNormalDialogSize`'s centring; `font::` justification for
+  `DrawBoundedString`; `widget::WIDGET_END_DIALOG` for the dialog-exit
+  stores; `WINDOW_ALL_WIDGETS_LOW/HIGH`; `NET_MESSAGE_RECIPIENT_ALL`;
+  `NORMAL_DIALOG_DEFAULT`; `RES_COLOR` and the luck/morale `RES_*` icons;
+  `VICTORY_CONDITION_NONE`; `NUM_PLAYERS` for the seat walk; the
+  `doNormalDialog` window flags and `WIDGET_SET_PLAYER_PALETTE_COLORS`;
+  `waitHandler`'s lower bound is the file's `g_dialogReturnClose`.
+- Comments: the startup-reader roster said its callees were unclaimed;
+  `doSinglePlayerWindow`'s header contradicted its goto body;
+  `doCampaignWindow(bool, int)`, `displayVCWinLoss` and
+  `calculateNormalDialogSize` lose dated score chronicles (functions exact).
+- Quirk marked: `calculateNormalDialogSize` re-centres a box that ends one
+  pixel short of the screen edge. Quirks not marked: `congratsWait`'s
+  `smk` is always NULL; `showCongrats` passes a creature name as the
+  `sprintf` format; the second icon row's baseline is computed from row 0's
+  label height.
+- Not applied: `font::TColor(281/284)` (no names), `TNormalDialogInfo`'s
+  literal 8 icons (header proposal), the `@carcass` blocks (tooling),
+  `type_dialog_icon::set`'s probe note (kept; it records why the
+  brace-less chains are needed).
+- Header proposals: `kb.h:236` says `g_mapScoreDifficultyFactor`'s owning
+  TU is not located (kb.cpp:67 owns it); `kb.h:248` calls
+  `calculateNormalDialogSize` unclaimed (0x4f5d80 is claimed); a count
+  constant for `TNormalDialogInfo::m_icons[8]`.
+- Validation: `homm3 build --fast kb`, 60/62 at MAX 100, no MAX change;
+  `earlySetup` and `oldmain` keep CUR.
+
+Not reached: advmgr.
