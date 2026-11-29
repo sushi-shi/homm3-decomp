@@ -1038,8 +1038,11 @@ def main(argv: list[str] | None = None) -> int:
                              "compare every object with the matching tree's")
     parser.add_argument("--verify-dir", default="build/clean-verify",
                         help="scratch directory for --verify objects (default: build/clean-verify)")
+    parser.add_argument("--parse", action="store_true",
+                        help="parse every unit from both trees with clang and fail on a unit "
+                             "only the generated tree cannot parse")
     parser.add_argument("--unit", action="append", metavar="[IMAGE:]UNIT",
-                        help="with --verify: only these units (repeatable)")
+                        help="with --verify/--parse: only these units (repeatable)")
     parser.add_argument("--jobs", type=int, default=4,
                         help="with --verify: concurrent compiles (default: 4)")
     parser.add_argument("--publish", metavar="BRANCH",
@@ -1058,6 +1061,14 @@ def main(argv: list[str] | None = None) -> int:
         verify_dir = Path(args.verify_dir)
         verify_dir = verify_dir if verify_dir.is_absolute() else repo / verify_dir
         status = verify.run(repo, result, verify_dir, units=args.unit, jobs=args.jobs)
+        if status:
+            return status
+    if args.parse:
+        from homm3.clean import verify
+        verify_dir = Path(args.verify_dir)
+        verify_dir = verify_dir if verify_dir.is_absolute() else repo / verify_dir
+        status = verify.parse(repo, result, verify_dir.parent / (verify_dir.name + "-parse"),
+                              units=args.unit, jobs=args.jobs)
         if status:
             return status
     if args.publish:

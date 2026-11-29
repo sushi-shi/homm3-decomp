@@ -341,6 +341,20 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
                 (root / job.image / "clean" / f"{job.unit}.obj").read_bytes())
         counts[verdict] += 1
         rows.append((job.image, job.unit, job.source, verdict, detail))
+    if not units:
+        # The game's resource script, compiled with the pinned RC and gated
+        # payload for payload against the retail .rsrc (homm3.build.resources).
+        from homm3.build.resources import compile_resources
+        script = result.out_root / "src/heroes3.rc"
+        try:
+            compile_resources(script, root / "game" / "heroes3.res")
+            rows.append(("game", "resources", "src/heroes3.rc", "identical",
+                         "every payload equals retail"))
+            counts["identical"] += 1
+        except (ValueError, OSError) as error:
+            rows.append(("game", "resources", "src/heroes3.rc", "different",
+                         str(error).replace("\n", " ")))
+            counts["different"] += 1
     with (root / "report.tsv").open("w") as stream:
         stream.write("image\tunit\tsource\tverdict\tdetail\n")
         for row in rows:
@@ -351,3 +365,86 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
         if verdict not in ("identical", "equivalent"):
             print(f"          {image}:{unit}: {verdict} {detail}", file=sys.stderr)
     return 0 if counts["different"] == 0 and counts["not compiled"] == 0 else 1
+
+
+# --------------------------------------------------------------------------
+# Clang parse (complement): each unit must parse from the generated tree
+# whenever it parses from the matching tree, with the project's clang options.
+# --------------------------------------------------------------------------
+
+# Units whose matching source carries a `#ifdef __clang__` arm only so Clang
+# accepts what VC6 does; the generated tree keeps the VC6 arm, so Clang
+# rejects it there. Each entry must still fail, or the table is stale.
+EXPECTED_CLANG_FAILURES = {
+    "src/csprite.cpp": "CSprite::ResetPalette passes a temporary TPalette16 to a "
+                       "non-const reference, which VC6 accepts",
+}
+
+
+def _parse_unit(repo: Path, tree: Path, job: Job, exe: str, mirror: Path) -> tuple[bool, str]:
+    import subprocess
+    from homm3.core import clang, compiler_profile
+    includes = [mirror]
+    for include in job.includes:
+        if include.startswith("build/"):
+            if (repo / include).is_dir():
+                includes.append(clang.lowercase_include(repo / include, repo))
+        elif (tree / include).is_dir():
+            includes.append(tree / include)
+    args = [exe, *compiler_profile.arguments(job.flags, includes, root=tree),
+            "/clang:-fsyntax-only", "/clang:-ferror-limit=5", str(tree / job.source)]
+    args = [a for a in args if a != "/c"]
+    completed = subprocess.run(args, cwd=tree, stdin=subprocess.DEVNULL, capture_output=True,
+                               text=True, timeout=600)
+    errors = [line for line in completed.stderr.splitlines() if " error: " in line]
+    return completed.returncode == 0, "; ".join(errors[:3])
+
+
+def parse(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = None,
+          jobs: int = 4) -> int:
+    """Parse every unit from both trees with clang; report clean-only failures."""
+    from homm3.core import clang
+    from homm3.core.project import Project
+    repo = repo.resolve()
+    exe = clang.clang_bin()
+    mirror = clang.mirror(repo, Project(repo).toolchain)
+    if exe is None or mirror is None:
+        raise CleanError("clang or the VC6 header mirror is unavailable; run inside "
+                         "`nix develop .#build` after `homm3 init`")
+    selected = jobs_for(repo, result, units)
+    print(f"[clean] parse: {len(selected)} units, {2 * len(selected)} clang runs", flush=True)
+    outcome: dict[tuple, tuple[bool, str]] = {}
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        futures = {pool.submit(_parse_unit, repo, tree, job, exe, mirror): (job, side)
+                   for job in selected
+                   for side, tree in (("matching", repo), ("clean", result.out_root))}
+        for future in as_completed(futures):
+            job, side = futures[future]
+            outcome[(job.image, job.unit, side)] = future.result()
+    rows, counts = [], {"both parse": 0, "neither parses": 0, "clean only fails": 0,
+                        "expected clean-only failure": 0, "stale expectation": 0,
+                        "matching only fails": 0}
+    for job in selected:
+        left, _ = outcome[(job.image, job.unit, "matching")]
+        right, detail = outcome[(job.image, job.unit, "clean")]
+        verdict = ("both parse" if left and right else "neither parses" if not (left or right)
+                   else "clean only fails" if left else "matching only fails")
+        if job.source in EXPECTED_CLANG_FAILURES:
+            if verdict == "clean only fails":
+                verdict, detail = "expected clean-only failure", EXPECTED_CLANG_FAILURES[job.source]
+            elif right:
+                verdict = "stale expectation"
+        counts[verdict] += 1
+        rows.append((job.image, job.unit, job.source, verdict, detail if not right else ""))
+    out = Path(verify_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "parse.tsv").open("w") as stream:
+        stream.write("image\tunit\tsource\tverdict\tclean errors\n")
+        for row in rows:
+            stream.write("\t".join(row) + "\n")
+    print("[clean] parse: " + ", ".join(f"{v} {k}" for k, v in counts.items())
+          + f"; report {out / 'parse.tsv'}")
+    for image, unit, _source, verdict, detail in rows:
+        if verdict in ("clean only fails", "stale expectation"):
+            print(f"          {image}:{unit}: {verdict} {detail}", file=sys.stderr)
+    return 0 if counts["clean only fails"] == 0 and counts["stale expectation"] == 0 else 1
