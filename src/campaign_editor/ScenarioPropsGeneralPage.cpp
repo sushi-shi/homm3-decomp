@@ -126,10 +126,10 @@ BEGIN_MESSAGE_MAP(TScenarioPropsGeneralPage, CPropertyPage)
     ON_CLBN_CHKCHANGE(IDC_PREREQUISITE_LIST, OnCheckChangePrerequisiteList)
 END_MESSAGE_MAP()
 
-// Exact since _getScenario() reads the scenario index through
-// _getScenarioIndex() (see the header): retail holds that index in EAX at
-// both lookups, and the direct member read left every later scratch
-// register one rotation step ahead (94.25%).
+// _getScenario() reads the scenario index through _getScenarioIndex() (see
+// the header): retail holds that index in EAX at both lookups; a direct
+// member read leaves every later scratch register one rotation step ahead
+// (94.25%).
 VA(0x0042b320, 0x49e)
 BOOL TScenarioPropsGeneralPage::OnInitDialog()
 {

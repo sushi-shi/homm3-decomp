@@ -231,10 +231,9 @@ bool TDoubleTypeSingleExtraPattern::matches(const TGameObject& object) const
     return (object.getType() == _m_type1 || object.getType() == _m_type2) && object.getExtra() == _m_extra;
 }
 
-// Residual: C2's root inline budget runs out three TArtifactPattern sites
-// later than retail. Unsigned (or long) general-constructor parameters add
-// a conversion tuple per general pattern and match exactly, but nothing
-// evidences those types; short or unsigned char score lower. Enum-typed
+// The pattern constructors take int. Unsigned (or long) general-constructor
+// parameters add a conversion tuple per general pattern and also match, but
+// nothing evidences those types; short or unsigned char score lower. Enum-typed
 // parameters do not compile: the tables mix the retail and Dreamcast
 // object-type enums.
 VA(0x0041a858, 0x2c57)

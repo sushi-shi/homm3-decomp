@@ -458,9 +458,7 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 // the map's hero settings; Loki's reads into locals (Loki Hero.cpp 371) are
 // RoE-era. The inline replay fits the lighter, free-helper reads: the direct
 // reads' charges leave no budget for the empty primary-array constructor
-// that retail expands. The bytes then match retail; the remaining difference
-// is the secondary-skills map assignment's call, whose retail body is not
-// yet claimed by a compiled copy. Each custom flag is assigned in its own
+// that retail expands. Each custom flag is assigned in its own
 // condition: storing the flags as separate statements before their tests
 // measures 95.22%.
 VA(0x0044b09a, 0x470)

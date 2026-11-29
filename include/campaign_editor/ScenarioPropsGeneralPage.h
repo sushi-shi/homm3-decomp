@@ -59,9 +59,9 @@ private:
     // Inferred helpers; no native record. Retail holds the scenario index in
     // EAX at every getScenario lookup of this page, the mark of a value
     // returned by an inlined getter (docs/vc6/regalloc.md, 3a-1); a direct
-    // member read takes the next register of VC6's rotation. With it
-    // OnInitDialog (94.25), OnImportButton (98.26), OnRefreshButton (99.89)
-    // and OnExportButton (95.54) are exact.
+    // member read takes the next register of VC6's rotation, and lowers
+    // OnInitDialog to 94.25%, OnImportButton to 98.26%, OnRefreshButton to
+    // 99.89% and OnExportButton to 95.54%.
     int _getScenarioIndex() const { return _m_scenario; }
     const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_getScenarioIndex()); }
     void _fillPrerequisiteList();

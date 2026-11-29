@@ -922,8 +922,8 @@ bool TCampaign::getBDirectPrerequisite(int scenario, int prerequisite) const
     return _m_pImpl->getBDirectPrerequisite(scenario, prerequisite);
 }
 
-// Residual: retail retains only the primary-skills bitset::set call; the
-// retained-property helper also retains the spells call. Direct bitset::set
+// Retail retains only the primary-skills bitset::set call; the
+// retained-property helper would also retain the spells call. Direct bitset::set
 // and a set/reset branch expand further; keep the common helper.
 VA(0x00407e90, 0x4c)
 TScenarioCrossover::TScenarioCrossover()

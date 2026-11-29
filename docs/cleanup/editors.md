@@ -274,3 +274,59 @@ non-exact functions (GameMap, MapDoc, MapEditWnd, GUIGameObject, Hero,
 HeroPropsGeneralPage, ArtifactsDlg, EditArtifactDlg, MainFrame,
 RandomGeneratorPropsDlg, TileVRuler, TimedEvent, random_object_placer,
 DIBSection).
+
+## Round 2, batch 3
+
+Base: `cleanup/editors` at `8a14d08c3` (not rebased).
+
+Adopted:
+- One domain: QuestLocation.cpp's file-local `TQuestType` moves to Quest.h;
+  the quest editor's page table, `_showPage` calls, first page and
+  `s_kNumQuestTypes` use it, and the bring-resources edits pass their
+  resource types (as the seer's reward kinds did in batch 2).
+- Owners for editor values: `kNumArmyStacks` (Army.h; TArmy and the army
+  dialog's stack table and count), `kNumPlayerColors` (Colors.h: the
+  neutral entry and each player), `TQuestLocationPropsDlg::
+  _s_kMaxDeadlineMonths` (99), `TObjectPaletteWnd::_s_kNumColumns` (3),
+  river and road kinds `eRiverNone..eRiverLava` / `eRoadNone..
+  eRoadCobblestone` in GameMap.h's Loki-named TRiverType/TRoadType (the
+  map view's tool commands, radios and placement tests), the mini map's
+  obstacle-mask states, and `TTown::s_kMaxNameLen` for the town page's AB
+  name limit. None has a game-side owner (`homm3 constants`; the game's
+  river and road values are object types).
+- Comments: narration of how functions became exact ("Exact since",
+  "(a -> 100.00)", "With it … are exact") is rewritten as the reason and
+  the failed probe's score; residual notes above exact functions (FindDlg's
+  pattern table, THero::read, the crossover constructor, the primary skill
+  name formatter) no longer describe resolved differences; "ported so
+  far" / "declared so far" progress notes go (GameMap.cpp, Hero.h,
+  GUIGameObject.h, T16bppPalette.h, random_object_placer.h).
+  `THeroPropsGeneralPage::_m_unused` says it only holds its layout slot.
+
+Rejected probes: `TObjectPaletteWnd::OnPaint` with the row start or the
+column bound spelled `_s_kNumColumns` (either: 100 -> 99.96), kept as 3
+with a note.
+
+Header pass: free-function declarations in `include/editor` and
+`include/campaign_editor` have one declaration each and are all used;
+parameter names agree (batch 1); no TU-local copies of header
+declarations remain apart from the game-owned traits-table initializers
+(pending on the game lane). Member-level dead declarations and unused
+includes were not audited mechanically.
+
+Leads, not applied: HeroPropsGeneralPage's `g_akLevelExperience` and
+HeroPrototypePropsGeneralPage's `akLevelExperience` are two retail data
+copies of one table (both DATA-claimed); naming them alike needs a delink.
+BlackBoxPropsContentsPage's ten category indices and EditQuestDlg's
+`s_kMaxStacks` / BlackBox's `s_kMaxCreatureStacks` (7) are left as they
+are: the stack limits are their own named constants, equal to
+`kNumArmyStacks` but not proven to be it. MapEditWnd's `_drawMap` (lever)
+keeps the obstacle states as numbers.
+
+Non-exact bodies, comments only (what would change if they were free):
+TileVRuler::OnPaint's `(uword*)((ubyte*)pDest - pitch)` and `(int)toY`
+casts; T16bppBitmap.h `tintRect`'s cast; GameMap's header reader/writer
+and `_TImpl` stream constructor `bitset<129>`/`<127>` -> the per-edition
+artifact counts, `0xff` -> named no-hero / no-portrait sentinels;
+CampaignMapWnd::initialUpdate's `8` -> kNumPlayers (probe lowered it);
+TScenarioOptionsBonusDlg::OnSelChangePlayerCombo's `-1` main town.

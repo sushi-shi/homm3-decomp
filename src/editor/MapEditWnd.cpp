@@ -1125,6 +1125,8 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
                 }
                 if (left + cellWidth > rect.right)
                     cellWidth = rect.right - left;
+                // 2 and 1 are TGameMapMask::eTileObstacle and eTileClear; the
+                // lever-flagged body keeps the numbers.
                 int state = _m_pObstacleMask->getTileState(cell.x, cell.y, _m_bSecondLayer);
                 if (state == 2) {
                     TRGB color = {0, 0, 0xff};

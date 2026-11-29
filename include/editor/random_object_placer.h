@@ -5,8 +5,8 @@
 // objects, their types and locations, its terrain, the tiles the tool
 // keeps clear and the tiles it fills, and object placement and removal.
 // The placer (t_random_object_placer, a t_abstract_random_generator) takes
-// the map's size from the interface's data. Declared so far only as far as
-// the map view needs it; the slot names are not recorded.
+// the map's size from the interface's data. The header declares what the
+// map view uses; the slot names are not recorded.
 #ifndef HOMM3_EDITOR_RANDOM_OBJECT_PLACER_H
 #define HOMM3_EDITOR_RANDOM_OBJECT_PLACER_H
 

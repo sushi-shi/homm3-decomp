@@ -301,9 +301,9 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& b
 
 // Retail's first scan tests at the top and jumps back unconditionally: a
 // break out of while (true); VC6 rotates for/while-condition scans and
-// for (;;) (76.5%). Residual: retail loads each quantity once and passes
-// that value to the formatter (a named quantity, removed as unevidenced),
-// and walks the second loop with separate pointer and offset inductions.
+// for (;;) (76.5%). Retail loads each quantity once and passes that value
+// to the formatter, as the named quantity (no native evidence) does, and
+// walks the second loop with separate pointer and offset inductions.
 // Reading bonus.getSkills() at each use: 78.2%.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): review remark 2's
 // while (true) scan with a named quantity, read through getSkills(); the
@@ -699,9 +699,8 @@ void TScenarioOptionsCrossoverScenarioDlg::hide()
 // bonuses.
 // The scenario is named before its map is read: retail keeps the map pointer
 // in EAX and steps it in place through the player records, where the chained
-// getScenario(...).getMap() moved it to ECX (99.39 -> 100.00). A player
-// pointer, a while loop, a map reference and a named player record were flat
-// or worse.
+// getScenario(...).getMap() moves it to ECX (99.39%). A player pointer, a
+// while loop, a map reference and a named player record were flat or worse.
 VA(0x0042fdc0, 0x1b8)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsCrossoverScenarioDlg::getOptions() const
 {
@@ -754,10 +753,9 @@ void TScenarioOptionsCrossoverScenarioDlg::_removeChoice(int index)
     _m_choiceList.DeleteString(index);
 }
 
-// Exact since the scenario index is read through _getScenarioIndex()
-// (89.50 -> 100.00). The former "bitset word-index/mask scheduling" residual
-// was the scratch-register rotation that getter removes
-// (docs/vc6/regalloc.md, 3a-1), not the bitset expression.
+// The scenario index is read through _getScenarioIndex(): a direct member
+// read takes the next scratch register of VC6's rotation and measures 89.50%
+// (docs/vc6/regalloc.md, 3a-1).
 VA(0x004301a0, 0x67)
 TPlayerMask TScenarioOptionsCrossoverScenarioDlg::_getPlayers() const
 {
@@ -945,9 +943,8 @@ void TScenarioOptionsStartingHeroDlg::hide()
 // bonuses.
 // The scenario is named before its map is read: retail keeps the map pointer
 // in EAX and steps it in place through the player records, where the chained
-// getScenario(...).getMap() moved it to ECX (99.39 -> 100.00). A player
-// pointer, a while loop, a map reference and a named player record were flat
-// or worse.
+// getScenario(...).getMap() moves it to ECX (99.39%). A player pointer, a
+// while loop, a map reference and a named player record were flat or worse.
 VA(0x00430ab0, 0x1ab)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOptions() const
 {

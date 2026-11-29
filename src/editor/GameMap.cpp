@@ -1,8 +1,6 @@
 // GameMap.cpp - the map model (h3maped object from 0x41e5c5; Loki h3maped
 // object 12). TGameMap and TGameMap::TLayer forward to their copy-on-write
 // implementations, which this file defines.
-//
-// Ported so far: the first anonymous helper and the layer's cell lookup.
 #include "editor/stdafx.h"
 
 #include <assert.h>
@@ -353,7 +351,7 @@ typedef TObjectTypeList<THeroPlaceholder,
         TObjectTypeList<TNonRandomHero,
         TObjectTypeList<TPrison, TObjectTypesFromTown> > > > TBookkeptObjectTypes;
 
-// The map's implementation: so far only the dimension of each size.
+// The map's implementation.
 class TGameMap::_TImpl {
 public:
     class _TGetVictoryConditionDataFunc;
@@ -1579,7 +1577,7 @@ void TGameMap::_TImpl::setPlaceholderOwner(bool bSecondLayer, unsigned int objID
 // The hero may stand on the map or visit a town there. The player-bookkeeping
 // pointer recovers retail's first COW expansion. The on-map flags go through
 // bitset subscript proxies: with direct set calls the general bookkeeping
-// erase expanded two get() calls that retail retains (89.92% -> 99.97%).
+// erase expands two get() calls that retail retains (89.92%).
 VA(0x00420bce, 0x1fc)
 void TGameMap::_TImpl::setHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID)
 {

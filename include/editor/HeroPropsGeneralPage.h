@@ -61,6 +61,7 @@ private:
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
     unsigned int _m_objectID;
+    // No code reads or writes it; it holds its slot in the page's layout.
     int _m_unused;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;

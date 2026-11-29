@@ -11,9 +11,9 @@
 
 // The document's campaign is named before the old scenario is looked up, and
 // the index goes through _getScenarioIndex(): retail loads the document, then
-// its campaign into ECX, then the index into EAX (99.07 -> 100.00). The
-// getter alone, without the campaign local, is 99.53%; the local alone
-// 99.07%. See docs/vc6/regalloc.md, 3a-1.
+// its campaign into ECX, then the index into EAX. The getter alone, without
+// the campaign local, measures 99.53%; the local alone 99.07%. See
+// docs/vc6/regalloc.md, 3a-1.
 VA(0x0042d940, 0x612)
 TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int scenario)
     : CPropertySheet(kScenarioPropsSheetCaptionStr, pParent),

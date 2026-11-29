@@ -1,5 +1,5 @@
 // GUIGameObject.h - the editor's view of a map object (GUIGameObject.cpp;
-// Loki h3maped). Declared so far only as far as the map windows need it.
+// Loki h3maped). The header declares what the map windows use.
 // TGUIGameObject has TGameObject as a virtual base: h3maped reaches the
 // object type through the virtual base pointer at +4 after the vtable
 // pointer (the map edit window's 0x46c71e), and the windows find it by

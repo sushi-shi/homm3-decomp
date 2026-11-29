@@ -1,7 +1,7 @@
 // Hero.h - the map's heroes (Hero.cpp; Loki h3maped object 15).
 //
-// Ported so far: the hero definition the map specifications customize and
-// the per-class traits table the hero dialogs read. Each class row (0x1c
+// The hero definition the map specifications customize and the per-class
+// traits table the hero dialogs read. Each class row (0x1c
 // bytes; h3maped's constructor 0x44a882) holds the class's object type,
 // its town type, its name (copied from the game's class traits by the
 // table's initializer 0x44a8b5) and the set of the class's heroes, whose
