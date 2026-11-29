@@ -47,13 +47,17 @@ void computeAdjacentDirs(unsigned int width, unsigned int height,
     assert(y >= 0 && y < height);
     assert(abDir != NULL);
 
-    std::fill(abDir, abDir + 8, true);
+    std::fill(abDir, abDir + TILE_DIR_COUNT, true);
     if (y == 0)
-        abDir[0] = abDir[7] = abDir[1] = false;
+        abDir[TILE_DIR_NORTH] = abDir[TILE_DIR_NORTHWEST] =
+            abDir[TILE_DIR_NORTHEAST] = false;
     else if (y == height - 1)
-        abDir[4] = abDir[5] = abDir[3] = false;
+        abDir[TILE_DIR_SOUTH] = abDir[TILE_DIR_SOUTHWEST] =
+            abDir[TILE_DIR_SOUTHEAST] = false;
     if (x == 0)
-        abDir[6] = abDir[7] = abDir[5] = false;
+        abDir[TILE_DIR_WEST] = abDir[TILE_DIR_NORTHWEST] =
+            abDir[TILE_DIR_SOUTHWEST] = false;
     else if (x == width - 1)
-        abDir[2] = abDir[1] = abDir[3] = false;
+        abDir[TILE_DIR_EAST] = abDir[TILE_DIR_NORTHEAST] =
+            abDir[TILE_DIR_SOUTHEAST] = false;
 }

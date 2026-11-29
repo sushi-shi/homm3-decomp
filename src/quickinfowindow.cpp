@@ -19,12 +19,13 @@ DC_ADDRESS(0x11787c, 0x2e0)
 MAC_ADDRESS(0x14b6bc, 0x514)
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
     TCreatureType id, int count, TDisposition disposition, int cost)
-    : TDialogBox(0, 0, 256, 256, 0x12)
+    : TDialogBox(0, 0, 256, 256,
+                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(m_widgets.size() + 3);
 
     m_widgets.push_back(new iconWidget(
-        99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, 0x10));
+        99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     addWidget(m_widgets.back(), -1);
 
     if (viewLevel == ViewAll) {
@@ -41,7 +42,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
 
     m_widgets.push_back(new textWidget(
         16, 110, 224, 36, g_text, "smalfont.fnt", font::PRIMARY,
-        1001, 1, 0, 8));
+        1001, font::CENTER_JUSTIFIED, 0, 8));
     addWidget(m_widgets.back(), -1);
 
     if (viewLevel == ViewAll) {
@@ -67,7 +68,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
 
         m_widgets.push_back(new textWidget(
             16, 156, 224, 74, g_text, "smalfont.fnt", font::PRIMARY,
-            1001, 1, 0, 8));
+            1001, font::CENTER_JUSTIFIED, 0, 8));
         addWidget(m_widgets.back(), -1);
     }
 }

@@ -59,12 +59,12 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
         borderWidth = 0x1e;
     }
 
-    int textId = 0x3e9;
-    int borderId = 0x3f1;
+    int textId = RESOURCE_TEXT_0_ID;
+    int borderId = RESOURCE_BORDER_0_ID;
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         m_resourceWidgets[i] = new textWidget(
             textX, 3, 0x32, 0x12, NULL, "smalfont.fnt", font::WHITE,
-            textId, 0, 0, 8);
+            textId, font::LEFT_JUSTIFIED, 0, 8);
         addWidget(m_resourceWidgets[i], -1);
         m_resourceIconWidgets[i] = new border(
             textX - borderWidth, 3, borderWidth, 0x12,
@@ -78,11 +78,11 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
     if (isSmall) {
         m_dayWidget = new textWidget(
             0x22b, 3, 0xb2, 0x12, NULL, "smalfont.fnt", font::WHITE,
-            0x3f0, 1, 0, 8);
+            RESOURCE_TEXT_7_ID, font::CENTER_JUSTIFIED, 0, 8);
     } else {
         m_dayWidget = new textWidget(
             0x25f, 3, 0xb4, 0x12, NULL, "smalfont.fnt", font::WHITE,
-            0x3f0, 1, 0, 8);
+            RESOURCE_TEXT_7_ID, font::CENTER_JUSTIFIED, 0, 8);
     }
     addWidget(m_dayWidget, -1);
 }

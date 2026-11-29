@@ -27,7 +27,8 @@ VA(0x004051d0, 0x4AA)
 DC_ADDRESS(0x004cf4, 0x458)
 MAC_ADDRESS(0x005054, 0x828)
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup(255, 106, 289, 387, 0x12)
+    : CAdvPopup(255, 106, 289, 387,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_widgets.reserve(8);
 
@@ -77,7 +78,8 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
 
     m_rolloverWidget = new textWidget(
         6, 360, 275, 20, "", "smalfont.fnt", font::PRIMARY,
-        ADVENTURE_OPTION_ROLLOVER_ID, 5, 0, 8);
+        ADVENTURE_OPTION_ROLLOVER_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_rolloverWidget);
 
     widget** first = m_widgets.begin();
@@ -163,12 +165,12 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
             int helpID = convertID2HelpID(msg.m_codeY);
             if (helpID != -1)
                 normalDialog(g_adventureOptionsHelp[helpID].m_rclick,
-                    4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.m_id == MESSAGE_WIDGET) {
         if (msg.m_codeX == widget::WIDGET_DESELECT
             && (msg.m_codeY == ADVENTURE_OPTION_ACCEPT_ID
-                || (msg.m_codeY > 0 && msg.m_codeY <= 5))) {
+                || (msg.m_codeY > 0 && msg.m_codeY <= REPLAY_ID))) {
             closeDialog = true;
         }
     } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {

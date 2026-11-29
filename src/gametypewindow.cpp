@@ -14,16 +14,13 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Retail scalar state; startup initial values come from the pinned image.
+// Dreamcast publishes gbNoCDRom, and retail oldmain writes the same address
+// from SetupCDRom before both front-end menus consume it.
 DATA(0x00698a2c) int g_noCdRom;
 
 // Source-private in the Dreamcast compiland. Retail's constructor stores the
 // active dialog here and its destructor clears it after deleting the widgets.
 DATA(0x006972d8) static TGameTypeWindow* g_gameTypeWindow;
-
-// Dreamcast publishes gbNoCDRom, and retail oldmain writes the same address
-// from SetupCDRom before both front-end menus consume it.
-
 
 // Source-private, DC-attested local name; retail data contains the -1
 // initializer and this handler is its only image-wide consumer.
@@ -160,7 +157,7 @@ static int gameTypeWindowHandler(message& msg)
             }
             if (helpIndex >= 0)
                 normalDialog(g_newGameHelp[helpIndex].m_rclick,
-                    4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.m_id == MESSAGE_WIDGET) {
         if (msg.m_codeX == widget::WIDGET_DESELECT

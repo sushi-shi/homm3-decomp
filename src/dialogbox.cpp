@@ -27,7 +27,7 @@ VA(0x0048fe60, 0x2A)
 DC_ADDRESS(0x0817b0, 0x48)
 MAC_ADDRESS(0x0a1574, 0x4c)
 TDialogBox::TDialogBox(unsigned winType)
-    : heroWindow(0, 0, 800, 600, winType)
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, winType)
 {
 }
 
@@ -99,37 +99,39 @@ unsigned char TDialogBox::setup(int winX, int winY,
 
     m_widgets.push_back(new iconWidget(
         0, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        0, 0, false, 0, 0x10));
+        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         m_width - EDGE_SIZE, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        1, 0, false, 0, 0x10));
+        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         0, m_height - EDGE_SIZE, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        2, 0, false, 0, 0x10));
+        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new iconWidget(
         m_width - EDGE_SIZE, m_height - EDGE_SIZE,
         EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-        3, 0, false, 0, 0x10));
+        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     int edge;
     for (edge = 1; edge < tilesWide2 - 1; ++edge) {
         m_widgets.push_back(new iconWidget(
             edge * EDGE_SIZE, 0, EDGE_SIZE, EDGE_SIZE,
-            id++, "dialgbox.def", 6, 0, false, 0, 0x10));
+            id++, "dialgbox.def", 6, 0, false, 0,
+            iconWidget::ICON_STYLE_PLAIN));
         m_widgets.push_back(new iconWidget(
             edge * EDGE_SIZE, m_height - EDGE_SIZE,
             EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-            7, 0, false, 0, 0x10));
+            7, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     for (edge = 1; edge < tilesHigh2 - 1; ++edge) {
         m_widgets.push_back(new iconWidget(
             0, edge * EDGE_SIZE, EDGE_SIZE, EDGE_SIZE,
-            id++, "dialgbox.def", 4, 0, false, 0, 0x10));
+            id++, "dialgbox.def", 4, 0, false, 0,
+            iconWidget::ICON_STYLE_PLAIN));
         m_widgets.push_back(new iconWidget(
             m_width - EDGE_SIZE, edge * EDGE_SIZE,
             EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
-            5, 0, false, 0, 0x10));
+            5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     m_endId = id - 1;
@@ -184,7 +186,8 @@ unsigned char CTextDialog::setup(const char* text, font* currentFont)
 
     m_textWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
-        text, currentFont->get_Name(), font::PRIMARY, -1, 1, 0, 8);
+        text, currentFont->get_Name(), font::PRIMARY, -1,
+        font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_textWidget);
     addWidget(m_textWidget, -1);
     return 1;
@@ -206,8 +209,8 @@ void CTextDialog::calcDimensions(const char* text, font* currentFont,
 
     winWidth = ((winWidth + EDGE_SIZE - 1) & ~(EDGE_SIZE - 1)) + 40;
     winHeight += 40;
-    winX = (800 - winWidth) / 2;
-    winY = (600 - winHeight) / 2;
+    winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
+    winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
 }
 
 VA(0x00490b20, 0x2C)

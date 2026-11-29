@@ -51,7 +51,8 @@ VA(0x0052ead0, 0x8C8)
 DC_ADDRESS(0x1170bc, 0x6f8)
 MAC_ADDRESS(0x14a820, 0xc04)  // heroqvbk.pcx + vtable/allocation block
 TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
-    : heroWindow(200, 200, 194, 186, 0x12)
+    : heroWindow(200, 200, 194, 186,
+                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     std::vector<widget*>& widgets = m_widgets;
     widgets.reserve(NWIDGETS);
@@ -71,7 +72,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
 
     widgets.push_back(new textWidget(
         75, 13, 107, 17, thisHero->m_name, "smalfont.fnt", font::WHITE,
-        NAME_ID, 0, 0, 8));
+        NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     if (viewLevel >= ViewAll) {
         int widgetId = PRIMARY_SKILL_1_ID;
@@ -81,26 +82,26 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                 g_skillLoc[stat].x,
                 g_skillLoc[stat].y,
                 23, 16, g_text, "smalfont.fnt", font::WHITE,
-                widgetId, 1, 0, 8));
+                widgetId, font::CENTER_JUSTIFIED, 0, 8));
             ++widgetId;
         }
 
         widgets.push_back(new textWidget(
             154, 104, 27, 13,
             formatString("%d", thisHero->m_mana).c_str(), "tiny.fnt",
-            font::WHITE, MANA_ID, 1, 0, 8));
+            font::WHITE, MANA_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         int morale = limit(
             -3, thisHero->getMorale(NULL, false, true), 3);
         widgets.push_back(new iconWidget(
             14, 86, 22, 12, MORALE_ID, "imrl22.def", morale + 3,
-            0, false, 0, 0x10));
+            0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         int luck = limit(
             -3, thisHero->getLuck(NULL, false, true), 3);
         widgets.push_back(new iconWidget(
             14, 103, 22, 12, LUCK_ID, "ilck22.def", luck + 3,
-            0, false, 0, 0x10));
+            0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     if (viewLevel >= ViewSome && thisHero->m_army.getNumArmies() > 0) {
@@ -153,7 +154,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
             widgets.push_back(new iconWidget(
                 g_armyPos[displaySlot][0],
                 g_armyPos[displaySlot][1], 32, 32, widgetId++,
-                "cprsmall.def", creature + 2, 0, false, 0, 0x10));
+                "cprsmall.def", creature + 2, 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN));
 
             int count;
             if (thisHero->m_disguiseLevel >= DisguiseAdvanced)
@@ -171,7 +173,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                     g_armyPos[displaySlot][0],
                     g_armyPos[displaySlot][1] + 34, 32, 11,
                     quantityText.str(), "tiny.fnt", font::WHITE,
-                    widgetId++, 1, 0, 8));
+                    widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             } else {
                 quantityText << armyGroup::getArmySizeName(count, 0)
                               << std::ends;
@@ -179,7 +181,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                     g_armyPos[displaySlot][0],
                     g_armyPos[displaySlot][1] + 34, 32, 11,
                     quantityText.str(), "tiny.fnt", font::WHITE,
-                    widgetId++, 1, 0, 8));
+                    widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             }
             quantityText.freeze(false);
             ++displaySlot;
