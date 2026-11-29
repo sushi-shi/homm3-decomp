@@ -57,7 +57,7 @@ void TCampaignView::setStatusUI(TStatusUI* pStatusUI)
 VA(0x0041c5c0, 0x4)
 TCampaignDoc* TCampaignView::GetDocument()
 {
-    return (TCampaignDoc*)m_pDocument;
+    return static_cast<TCampaignDoc*>(m_pDocument);
 }
 
 VA(0x0041c5d0, 0x24)

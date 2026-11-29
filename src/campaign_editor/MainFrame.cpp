@@ -262,7 +262,7 @@ BOOL TMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext)
     CWnd* pView = CreateView(pContext);
     if (pView == NULL)
         return FALSE;
-    _m_pView = (TCampaignView*)pView;
+    _m_pView = static_cast<TCampaignView*>(pView);
     _m_pView->setStatusUI(this);
     ModifyStyleEx(WS_EX_CLIENTEDGE, 0, SWP_FRAMECHANGED);
     return TRUE;
@@ -302,7 +302,7 @@ LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
 VA(0x00427720, 0x35)
 LRESULT TMainFrame::OnDisplayChange(WPARAM wParam, LPARAM lParam)
 {
-    if ((int)wParam < 15 && !IsIconic())
+    if (static_cast<int>(wParam) < 15 && !IsIconic())
         SendMessage(WM_SYSCOMMAND, SC_MINIMIZE);
     return 0;
 }

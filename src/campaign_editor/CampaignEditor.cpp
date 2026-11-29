@@ -52,13 +52,13 @@ TProductVersion::TProductVersion()
             TAutoArrayPtr<char> pVersionInfo(new char[size]);
             if (pVersionInfo.get() != NULL && ::GetFileVersionInfo(fileName, handle, size, pVersionInfo.get())) {
                 UINT length;
-                char* pValue;
-                if (::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion", (void**)&pValue,
+                void* pValue;
+                if (::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904B0\\ProductVersion", &pValue,
                                     &length)
                     || ::VerQueryValue(pVersionInfo.get(), "\\StringFileInfo\\040904e4\\ProductVersion",
-                                       (void**)&pValue, &length)) {
+                                       &pValue, &length)) {
                     char* buffer = GetBuffer(length);
-                    strcpy(buffer, pValue);
+                    strcpy(buffer, static_cast<const char*>(pValue));
                     ReleaseBuffer();
                 }
             }
@@ -175,7 +175,7 @@ VA(0x00403d50, 0x3c)
 CDocument* TCampaignDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
 {
     if (lpszPathName == NULL && m_pOnlyDoc != NULL)
-        ((TCampaignDoc*)m_pOnlyDoc)->setBNewCampaign(true);
+        static_cast<TCampaignDoc*>(m_pOnlyDoc)->setBNewCampaign(true);
     CDocument* pDocument = CSingleDocTemplate::OpenDocumentFile(lpszPathName, bMakeVisible);
     if (pDocument == NULL && lpszPathName != NULL)
         pDocument = CSingleDocTemplate::OpenDocumentFile(NULL, bMakeVisible);
@@ -244,7 +244,7 @@ BOOL TCampaignEditorApp::InitInstance()
         DATA(0x004c6e41) static TResourceManagerSession resourceManager(_m_directory);
         SText::initialize();
         if (m_pszAppName != NULL) {
-            free((void*)m_pszAppName);
+            free(const_cast<LPTSTR>(m_pszAppName));
             m_pszAppName = NULL;
         }
         m_pszAppName = _tcsdup(kAppTitleStr);
@@ -284,10 +284,10 @@ BOOL TCampaignEditorApp::InitInstance()
         AfxEnableControlContainer();
         Enable3dControlsStatic();
         if (m_pszRegistryKey != NULL)
-            free((void*)m_pszRegistryKey);
+            free(const_cast<LPTSTR>(m_pszRegistryKey));
         m_pszRegistryKey = _tcsdup("New World Computing");
         if (m_pszProfileName != NULL)
-            free((void*)m_pszProfileName);
+            free(const_cast<LPTSTR>(m_pszProfileName));
         m_pszProfileName = _tcsdup("Heroes of Might and Magic\xae III Campaign Editor");
         LoadStdProfileSettings(4);
         AddDocTemplate(new TCampaignDocTemplate);
