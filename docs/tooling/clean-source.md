@@ -183,15 +183,16 @@ Each object pair is reported in `report.tsv` as:
   shifts, is compared by rank, with literals and local data matched by
   content; and the number in an anonymous namespace's name
   (`?%Z:\...\src\a.cpp1334815906@`, also inside RTTI type-name strings),
-  which VC6 derives from the opening file's time stamp and contents, is
-  masked (the path part is equal because both sides compile from one path);
+  which VC6 derives from the path as spelled and the compiler's clock at
+  one-second resolution (docs/vc6/anonymous-namespace-names.md), is masked
+  (the path part is equal because both sides compile from one path);
 - `data placement`: the code sections are exactly equal and every datum has
   the same contents and relocations, but static data sits in a different
   order inside `.data`/`.bss` (so relocation offsets into it differ). VC6
   orders a unit's static data by name, including the anonymous-namespace
   numbers above; `--control`, which compiles the matching tree twice with
-  different file times and no generator involved, reproduces the same
-  verdict in units of the same kind. The linked program's data addresses
+  no generator involved, reproduces the same verdict in units of the same
+  kind: the two compiles run at different seconds. The linked program's data addresses
   would differ, not its behaviour; matching objects from two checkouts
   already differ this way (`config/retail/anon-ns-paths.tsv`);
 - `different`, naming each differing section.
