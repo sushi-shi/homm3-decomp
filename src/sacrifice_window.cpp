@@ -125,7 +125,7 @@ MAC_ADDRESS(0x1553cc, 0x80)
 inline type_doll_slot_widget::type_doll_slot_widget(
     const type_doll_slot_definition& def, long id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, id, def.m_image,
-                 0, 0, false, 0, 16)
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
     m_slot = def.m_slot;
 }
@@ -137,7 +137,7 @@ MAC_ADDRESS(0x15548c, 0x80)
 inline type_backpack_slot_widget::type_backpack_slot_widget(
     const type_icon_definition& def, long newSlot, long id)
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, id, def.m_image,
-                 0, 0, false, 0, 16)
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
     m_slot = newSlot;
 }
@@ -149,7 +149,8 @@ MAC_ADDRESS(0x15554c, 0x6c)
 inline type_artifact_offering_widget::type_artifact_offering_widget(
     long x, long y, long width, long height, long newItemNumber,
     long id, const char* image)
-    : iconWidget(x, y, width, height, id, image, 0, 0, false, 0, 16)
+    : iconWidget(x, y, width, height, id, image, 0, 0, false, 0,
+                 iconWidget::ICON_STYLE_PLAIN)
 {
     m_itemNumber = newItemNumber;
 }
@@ -237,7 +238,7 @@ type_army_slot_widget::type_army_slot_widget(
     long newX, long newY, long newW, long newH, long newSlot,
     long newId, const char* image, unsigned char newLeftPane)
     : iconWidget(newX, newY, newW, newH, newId, image,
-                 0, 0, false, 0, 16)
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
     m_slot = newSlot;
     m_leftPane = newLeftPane;
@@ -247,14 +248,14 @@ VA(0x0055fdd0, 0x574)
 DC_ADDRESS(0x12419c, 0x51c)
 MAC_ADDRESS(0x1556b8, 0x820)
 type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     m_currentHero = newHero;
     m_x = 100;
     m_y = 2;
     m_width = 600;
     m_height = 593;
-    m_type = 18;
+    m_type = WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED;
 
     long widgetId = 100;
     widget* newWidget;
@@ -329,7 +330,8 @@ void type_sacrifice_window::createArtifactWidgets(
 
     bitmapBorder* background = new bitmapBorder(
         0, 0, 600, 593, widgetId++,
-        g_game->m_gameVersion >= 2 ? "AltrArt2.pcx" : "AltarArt.pcx", 0x800);
+        g_game->m_gameVersion >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
+        0x800);
     background->setPlayerPaletteColors(curPlayer);
     m_widgets.push_back(background);
     m_artifactWidgets.push_back(background);
@@ -339,7 +341,8 @@ void type_sacrifice_window::createArtifactWidgets(
     def.m_width = 44;
     def.m_height = 44;
     def.m_image = "artifact.def";
-    long count = g_game->m_gameVersion >= 2 ? 19 : 18;
+    long count = g_game->m_gameVersion >= GAME_VERSION_SOD
+        ? kNumArtifactSlots + 1 : kNumArtifactSlots;
     long i;
     for (i = 0; i < count; ++i) {
         def.m_x = g_slotDefinitions[i][0];
@@ -839,7 +842,7 @@ static void updateOffering(iconWidget* artifactWidget,
 {
     updateArtifactWidget(artifactWidget, offering);
 
-    if (offering.m_artifactId == -1) {
+    if (offering.m_artifactId == ARTIFACT_NONE) {
         artifactWidget->setHelpText(
             g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_ARTIFACT_OFFERING].m_text,
             NULL, true);
@@ -855,7 +858,8 @@ static void updateOffering(iconWidget* artifactWidget,
 }
 
 // E:\gamedcs\sacrifice_window.cpp:914
-// Inlined at both callers: the AI value at +0x40 divided by forty.
+// Inlined at both callers: the AI value at +0x40, divided by forty, times
+// five.
 DC_ADDRESS(0x125de0, 0x28)
 MAC_ADDRESS(0x1595e0, 0x34)
 static long sacrificeValue(TCreatureType creature)
@@ -1099,7 +1103,7 @@ void type_sacrifice_window::backpackClick(
             } else {
                 m_currentHero->removeBackpackArtifact(slot);
                 updateBackpack();
-                pickUpArtifact(oldArtifact, 19, 1);
+                pickUpArtifact(oldArtifact, SACRIFICE_BACKPACK_SOURCE_SLOT, 1);
             }
         }
     } else if (!rightClick) {
@@ -1743,7 +1747,7 @@ int type_sacrifice_window::exitDialog(message& msg)
     msg.m_codeY = widget::WIDGET_END_DIALOG;
     msg.m_codeX = widget::WIDGET_END_DIALOG;
 
-    if (artifact->m_artifactId != -1) {
+    if (artifact->m_artifactId != ARTIFACT_NONE) {
         returnArtifact(*artifact);
         artifact->m_artifactId = ARTIFACT_NONE;
     }
@@ -1775,7 +1779,7 @@ type_transformer_slot::type_transformer_slot(
     long newX, long newY, long newW, long newH, long newGroup,
     long newSlot, long newId, const char* image)
     : iconWidget(newX, newY, newW, newH, newId, image,
-                 0, 0, false, 0, 16)
+                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
     m_slot = newSlot;
     m_group = newGroup;
