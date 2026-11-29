@@ -159,33 +159,36 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     hero* enemyHero = g_combatManager->m_heroes[1 - side];
     armyGroup* group = g_combatManager->m_armyGroups[side];
     armyGroup* enemies = g_combatManager->m_armyGroups[1 - side];
+    unsigned char groupAlignments = g_combatManager->m_hasAngelicAlliance[side];
     if (side == 1)
         ourTown = g_combatManager->m_defendingTown;
-    unsigned char groupAlignments = g_combatManager->m_hasAngelicAlliance[side];
     // DC 81..86 fix side, owner, enemy hero, group, enemy group, alignment
     // byte; DC's town null-init row is 87. Declaring ourTown with the owner
     // gives retail's whole frame: town/alignment take the dead thisArmy/x0
     // homes and group shares the attack max temp's bin (97.48 -> 97.65).
     // The full DC order scores 97.20, alignment-first 97.48 (over 200 orders
-    // measured). Placing the independent `if (side == 1)` ourTown branch
-    // before the alignment byte, where DC lists the byte first, recovers
-    // retail's owner/side register block (97.65 -> 97.80): retail stores the
-    // owner before it reloads side into EAX, and this order matches that.
-    // Residual: retail computes the alignment byte and its side compare before
-    // the branch and stores the enemies pointer before reloading side, while
-    // this order stores enemies after the compare and computes the byte after
-    // the join. The alignment-before-branch order keeps that tail's schedule
-    // but swaps EAX/ECX in the owner block, so no order measured here matches
-    // both. Probes below 97.80: a 21-variant single-move sweep around this
-    // order (best 97.80 again); group before enemyHero 96.42-96.78; enemies
-    // before group 96.77; alignment before enemies 96.92; null-init before the
-    // owner 97.10; S T E G M O A I (DC address order) 97.65. The luck-section
-    // tLimit reference temps and the luck description's g_combatManager load
-    // still permute registers.
+    // measured).
+    // 2026-11-29 (97.80 -> 99.02): the alignment byte precedes the ourTown
+    // branch again, as DC lists them and as retail computes them (the byte
+    // load sits between the side compare and its jne). The order with the
+    // branch first had scored higher (97.80 against 97.65) only because the
+    // morale description then read m_morale directly: retail holds that value
+    // as an inlined getter's result (docs/vc6/regalloc.md, 3a-1), and with
+    // getMorale() there the DC order is 98.57 and the branch-first order
+    // 98.40. createLuckWidget reads the luck through getLuck() for its limit
+    // (98.57 -> 99.02).
+    // Measured and rejected at that state: getLuck() as the luck
+    // description's argument (94.92), a luck or magic-terrain local before
+    // that call (98.47, 98.69), getMorale() or the parameter inside
+    // createMoraleWidget (98.38..98.54), the parameter inside
+    // createLuckWidget (98.79).
+    // Residual: retail loads m_luck into EAX before the luck description's
+    // other arguments, and the luck limit's three temporaries are stored in
+    // another order.
     // DC lines 98/107 append the returned strings, and retail retains the
     // append calls. Complete reloads ArmyType for each added creature arg.
     m_moraleHelp += group->getMoraleDescription(
-        m_armyType, m_morale, thisHero, ourTown,
+        m_armyType, getMorale(), thisHero, ourTown,
         enemyHero, enemies, g_combatManager->m_magicTerrain,
         groupAlignments);
 
@@ -946,7 +949,7 @@ void TViewArmyWindow::createLuckWidget(int newLuck)
     m_widgets.push_back(new iconWidget(
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
-        limit(-3, m_luck, 3) + 3, 0, false, 0, 0x10));
+        limit(-3, getLuck(), 3) + 3, 0, false, 0, 0x10));
 }
 
 // DC lines 849--862 prove an xp-controlled three-slot loop, natural deque

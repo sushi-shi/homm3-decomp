@@ -106,6 +106,12 @@ private:
     // retail keeps this four-byte field at +0x60. Upgrade below is int.
     TCreatureType m_armyType;
     int m_armySize;
+    // Inferred helpers; no native record. The combat constructor passes the
+    // morale to its description through getMorale(), and createLuckWidget
+    // limits getLuck(): retail holds both values the way an inlined getter's
+    // result is held (TViewArmyWindow constructor 97.80 -> 99.02).
+    int getMorale() const { return m_morale; }
+    int getLuck() const { return m_luck; }
     int m_morale;
     std::string m_moraleHelp;
     int m_luck;
