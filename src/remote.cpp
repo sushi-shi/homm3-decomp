@@ -33,7 +33,6 @@
 DATA(0x00697774) int g_saveGameRequested;
 DATA(0x006976dc) int g_tcpHostStatus;
 
-
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: giNumHumanPlayers; DoNewGame / DoLoadGame.
 DATA(0x00699274) int g_numHumanPlayers;
@@ -95,7 +94,7 @@ void dpsd(int dpErr, char* file, int line)
 
 VA(0x005522d0, 0x1E)
 DC_ADDRESS(0x11b940, 0x2a)
-MAC_ADDRESS(0x210260, 0x50)  // Mac and retail both call crc32 twice;
+MAC_ADDRESS(0x210260, 0x50)  // Mac and retail both call crc32 twice.
 unsigned long calcCrcLong(const unsigned char* buf, unsigned len)
 {
     unsigned long seed = crc32(0, NULL, 0);
@@ -143,7 +142,7 @@ CDPlayHeroes::~CDPlayHeroes()
 VA(0x00552530, 0x20E)
 DC_ADDRESS(0x11bad8, 0x48)
 bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* message,
-                                       unsigned long toId)
+                              unsigned long toId)
 {
     unsigned char wasHost = isHost();
     if (!CDPlay::SysMsgHost(message, toId))
@@ -156,7 +155,7 @@ bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* message,
 VA(0x00552740, 0x1DE)
 DC_ADDRESS(0x11bb20, 0x20)
 bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* message,
-                                              unsigned long toId)
+                                     unsigned long toId)
 {
     CSessionLostMsg msg;
     queueMsg(&msg);
@@ -998,6 +997,8 @@ void CChatManager::clearChat()
         m_msgArray[i].m_killTime = 0;
 }
 
+// Original bug: the new size is never stored; both arrays are sized from the
+// current m_maxLines (the constructor sets it first, so g_chatMan's 20 holds).
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
 MAC_ADDRESS(0x212058, 0xc0)
@@ -1404,14 +1405,14 @@ void CAnimatedDlg::calcDimensions(
 
     if (spriteWidth > winWidth) {
         winWidth = spriteWidth + 40;
-        winX = (800 - winWidth) / 2;
+        winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
     }
     winHeight += 20;
     m_spriteX = (winWidth - spriteWidth) / 2;
     m_spriteY = winHeight - minY;
     winHeight = m_spriteY + spriteHeight + 20;
-    winX = (800 - winWidth) / 2;
-    winY = (600 - winHeight) / 2;
+    winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
+    winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
 }
 
 VA(0x00554cf0, 0x94)
@@ -1464,7 +1465,7 @@ void CAnimatedDlg::drawWindow(bool update, int lowID, int highID)
         if (g_game->getLocalPlayer()) {
             for (int id = m_beginId; id <= m_endId; ++id)
                 broadcastMessage(
-                    0x200, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
+                    MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                     id, g_game->getLocalPlayerGamePos());
         }
         m_palUpdated = 1;
@@ -1896,6 +1897,8 @@ unsigned char lobbyLaunchConnect()
     strncpy(g_config.m_networkDefaultName,
             connection->lpPlayerName->lpszShortNameA, 21);
     delete connection;
+    // Original bug: the name field is char[21], so this terminator lands on
+    // the byte after it in g_config.
     g_config.m_networkDefaultName[21] = 0;
     g_logFile.log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
                             "Username=[%s]"),
@@ -1936,7 +1939,7 @@ int getPriorPlayer(int gamePos)
     do {
         --gamePos;
         if (gamePos < 0)
-            gamePos = 7;
+            gamePos = NUM_PLAYERS - 1;
     } while (!g_game->isHuman(gamePos));
     return gamePos;
 }
@@ -2501,7 +2504,8 @@ void CGameTransferSmack::setPercentage(float pct)
     if (m_drawText) {
         g_mediumFont->DrawBoundedString(
             text, g_windowManager->m_screenBitmap, m_x, m_y, 160, 160,
-            font::PRIMARY, 5, -1);
+            font::PRIMARY,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
     g_windowManager->updateScreen(m_x, m_y, 160, 160);
 }
@@ -2568,7 +2572,7 @@ void CGameTransferDlg::calcDimensions(const char* text, font* currentFont,
     winHeight = 160;
     winWidth = 160;
     winX = 320;
-    winY = (600 - winHeight) / 2;
+    winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
     m_smack.setup(winX + 15, winY + 15, m_sending, 1);
 }
 
@@ -2598,6 +2602,7 @@ CNetMsg* CNetMsgHandler::checkHandleNet(bool inPopup,
     m_inPopup = inPopup;
     if (m_abortPopupMsg) {
         if (inPopup) {
+            // Original bug: the only unguarded msgReceived store.
             *msgReceived = 1;
             return NULL;
         }
@@ -2698,13 +2703,11 @@ bool CTurnDuration::isExpired()
 
 // E:\gamedcs\remote.cpp:2950
 // DC lines 2951 and 2964 call IsOn and GameTime::ElapsedSince.
-
 // Three spellings look odd and are retail's:
 // `((m_currDuration >> 1) << 1) > 120000` rather than
 // `(m_currDuration / 2) * 2`; m_lastWarned is read into a local between the
 // two GameTime::Get() calls; and the last arm assigns 1000 in the THEN arm
 // and 0 in the ELSE. The two Get() calls really are two calls.
-// E:\gamedcs\remote.cpp:2950
 VA(0x00557af0, 0x208)
 DC_ADDRESS(0x11f108, 0x1f4)
 MAC_ADDRESS(0x2157b8, 0x284)  // anchor-global
@@ -2901,7 +2904,7 @@ CHourGlass::~CHourGlass()
 }
 
 // E:\gamedcs\remote.cpp:3125..3134. Start and Stop are inlined into their
-// one caller each (the constructor and the destructor claimed further down).
+// one caller each (the constructor and the destructor claimed above).
 // Each arm ends in a mouse-thread call when the guard was built with a
 // worker thread, and in a direct pointer store when it was not. Stop
 // deliberately leaves m_thread armed, so an explicit Stop and the later
@@ -2944,7 +2947,7 @@ unsigned char getQueueSize(int toWho, unsigned long& numMsgs,
 
 // COMDAT pairing: deque<CNetMsg*>'s own destructor, 160 B against
 // remote.obj's single 160-byte COMDAT, and the owner of the DEQUE_BUYBACK
-// row claimed just below. Declarator form: _demangle_key keys a deque
+// row claimed above. Declarator form: _demangle_key keys a deque
 // destructor `deque_deque@dtor`, which no compgen kind builds.
 #if 0  // @carcass: Dinkumware instantiations emitted by this compiland
 
