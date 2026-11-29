@@ -5,6 +5,7 @@
 #include "va.h"
 
 #include "game.h"
+#include "terrain.h"
 
 inline void LossConditionStruct::recordLoss(signed char player)
 {

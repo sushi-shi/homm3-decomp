@@ -46,6 +46,7 @@
 #include "kbwin.h"
 #include "remote.h"
 #include "resourcemanager.h"
+#include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "townmgr.h"

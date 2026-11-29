@@ -18,6 +18,7 @@
 #include "resourcemanager.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "terrain.h"
 #include "text.h"
 #include "textresource.h"
 #include "textwdgt.h"

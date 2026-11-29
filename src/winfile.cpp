@@ -24,6 +24,7 @@
 #include "va.h"
 
 #include <io.h>
+#include <string>
 
 #include "winfile.h"
 

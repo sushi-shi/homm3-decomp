@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 
+#include "terrain.h"
 #include "viewarmywindow.h"
 
 #include "army.h"

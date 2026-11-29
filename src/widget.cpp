@@ -2,11 +2,13 @@
 #include "va.h"
 
 #include <string.h>
+#include <string>
 
 #include "widget.h"
 
 #include "bitmap16.h"
 #include "message.h"
+#include "terrain.h"
 #include "window.h"
 #include "winmgr.h"
 
