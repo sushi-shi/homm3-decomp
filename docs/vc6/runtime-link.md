@@ -116,6 +116,44 @@ after accessing the shared preferences object. `screenScroll` and `earlySetup`
 also reset already-inexact MAX to unchanged CUR. HIST retains every prior peak.
 Exact CUR is 4,176, and executable MAX is 96.87%.
 
+## Static initializers name each unit's headers
+
+The C runtime runs every object's `.CRT$XCU` pointers from one table,
+`__xc_a`..`__xc_z`, laid out in object order with each object's entries in
+source order. Read from the linked image, the table lists what each retail
+object initializes, and so which headers it parsed:
+
+- A unit that includes `terrain.h` runs ten mask initializers (89, 96, 97
+  and seven of 95 bytes) before its own code: VC6 emits a header's dynamic
+  initializers at the include point.
+- A unit that reaches `<string>` runs one 32-byte `std::ctype<wchar_t>::id`
+  guard after its own code: a template static member is deferred to the end
+  of the unit.
+
+Retail (2026-11-29) runs 1,145 initializers: 900 masks in 90 objects and 136
+guards. Almost every game object has the guard, including `basemgr`, whose
+one function calls `strcpy`. That fits a header every source includes, not
+per-file `<string>` includes; the direct includes in seventeen units stand
+in for it until that header is recovered.
+
+`homm3 verify link-diff` pairs these functions between the two images and
+`--detail initializers` lists, per unit, those only one image runs. A mask
+run or a guard inside one of our units' retail ranges marks a boundary
+between two original sources that this tree compiles as one (`rmg`,
+`objecttype`, `rmg_terrain`, `singleselectionpopups`,
+`singleselectionwindow` on that date).
+
+### Automatic precompiled headers are not the cause
+
+HoMM2's BASE library needed `/YX` for its final exact link: the flag moves
+header-inline functions and a precompiled class's deleting destructor to
+the end of a `/Gy` object. Compiling `ai_player`, `objecttype`,
+`customcampaign`, `campaignbrief` and `basemgr` with `/YX` and comparing
+each object's section order with retail addresses gives 30, 58, 63, 26 and
+0 order breaks against 24, 55, 60, 26 and 0 without it: retail keeps a
+header-inline function next to its first caller, as the build without the
+flag does.
+
 ## Execution status
 
 The linker completed with zero unresolved symbols and zero duplicate

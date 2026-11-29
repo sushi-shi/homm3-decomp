@@ -2,6 +2,7 @@
 import struct
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from homm3.verify import link_diff
@@ -25,6 +26,31 @@ def _image() -> bytes:
     struct.pack_into("<4I", data, 0x178 + 8, 0x100, 0x1000, 0x200, 0x200)
     data[0x178:0x17D] = b".text"
     return bytes(data)
+
+
+class _Memory:
+    """An image read by RVA, for the initializer pairing tests."""
+
+    def __init__(self, blocks: dict[int, bytes], base: int = 0x400000):
+        self.blocks, self.base = blocks, base
+
+    def read_at(self, rva: int, size: int) -> bytes | None:
+        for start, data in self.blocks.items():
+            if start <= rva and rva + size <= start + len(data):
+                return data[rva - start:rva - start + size]
+        return None
+
+
+def _section(tag: str, index: int, raw: bytes, *, relocations=(), candidate=None,
+             retail=None, name="") -> link_diff.Contribution:
+    section = type("Section", (), {"index": index, "raw_size": len(raw),
+                                   "characteristics": 0x20, "name": ".text"})()
+    relocs = [type("Reloc", (), {"section": index, "typ": link_diff._REL_DIR32,
+                                 "site": site, "symbol_index": 0})() for site in relocations]
+    obj = type("Obj", (), {"relocations": relocs,
+                           "section_bytes": staticmethod(lambda _section, raw=raw: raw)})()
+    return link_diff.Contribution(tag, obj, section, candidate=candidate, retail=retail,
+                                  name=name)
 
 
 class LinkDiffTest(unittest.TestCase):
@@ -103,6 +129,57 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(link_diff._folded_identity(c, own, at, Ids()), 0x1000)
         self.assertEqual(c.mates, ("?a@@YAXXZ", "?c@@YAXXZ"))
         self.assertIsNone(link_diff._folded_identity(c, own, {}, Ids()))
+
+    def test_home_is_the_longest_run_of_near_addresses(self):
+        # Two far-away COMDATs an earlier object kept do not widen the range.
+        rvas = [0x1000, 0x40000, 0x40800, 0x41000, 0x42800, 0x90000]
+        self.assertEqual(link_diff._home(rvas), (0x40000, 0x42800))
+        self.assertEqual(link_diff._home([0x5000]), (0x5000, 0x5000))
+
+    def test_initializer_table_skips_the_empty_slots(self):
+        image = _Memory({0x100: struct.pack("<4I", 0, 0x401000, 0, 0x402000)})
+        self.assertEqual(link_diff._initializer_table(image, 0x100, 0x110), [0x1000, 0x2000])
+
+    def test_same_initializer_ignores_relocated_fields_and_padding(self):
+        body = b"\xc6\x05" + b"\0\0\0\0" + b"\xff\xc3"
+        c = _section("a.obj", 1, body + b"\x90" * 8, relocations=[2])
+        retail = _Memory({0x1000: b"\xc6\x05\xa6\x68\x69\x00\xff\xc3"})
+        self.assertTrue(link_diff._same_initializer(c, retail, 0x1000, 8))
+        self.assertFalse(link_diff._same_initializer(c, retail, 0x1000, 0))
+        other = _Memory({0x1000: b"\xc6\x05\xa6\x68\x69\x00\xfe\xc3"})
+        self.assertFalse(link_diff._same_initializer(c, other, 0x1000, 8))
+        tail = _section("a.obj", 1, body + b"\x55" * 8, relocations=[2])
+        self.assertFalse(link_diff._same_initializer(tail, retail, 0x1000, 8))
+
+    def test_pair_initializers_by_table_order_inside_the_object(self):
+        mask, guard = b"\x55\x8b\xec\xc3", b"\x8a\x0d\xb0\xc3"
+        # a.obj: a leading mask, its function, a trailing guard; b.obj: the
+        # same mask body, then its function. Retail runs one more mask
+        # (0x4f00) that no candidate object has.
+        a_mask = _section("a.obj", 1, mask, candidate=0x501000, name="_$E1")
+        a_code = _section("a.obj", 2, b"\xc3", candidate=0x501010, name="?f@@YAXXZ",
+                          retail=0x2000)
+        a_guard = _section("a.obj", 3, guard, candidate=0x501020, name="_$E2")
+        b_mask = _section("b.obj", 1, mask, candidate=0x502000, name="_$E1")
+        b_code = _section("b.obj", 2, b"\xc3", candidate=0x502010, name="?g@@YAXXZ",
+                          retail=0x3000)
+        contribs = {(c.tag, c.section.index): c
+                    for c in (a_mask, a_code, a_guard, b_mask, b_code)}
+        candidate = _Memory({0x100000: struct.pack("<4I", 0, 0x501000, 0x501020, 0x502000)},
+                            base=0x400000)
+        retail = _Memory({0x200: struct.pack("<5I", 0, 0x401f00, 0x402100, 0x402f00, 0x404f00),
+                          0x1f00: mask, 0x2100: guard, 0x2f00: mask, 0x4f00: mask})
+        symbols = [link_diff.MapSymbol(0x500000, "___xc_a", "LIBCMT:crt0init.obj", False),
+                   link_diff.MapSymbol(0x500010, "___xc_z", "LIBCMT:crt0init.obj", False)]
+        identities = type("Ids", (), {"by_name": {"___xc_a": {0x200}, "___xc_z": {0x214}}})()
+        sizes = [(0x1f00, 4), (0x2100, 4), (0x2f00, 4), (0x4f00, 4)]
+        with mock.patch.object(link_diff, "retail_code", return_value=sizes):
+            unpaired, findings = link_diff.pair_initializers(
+                contribs, symbols, identities, retail, candidate)
+        self.assertEqual((a_mask.retail, a_guard.retail, b_mask.retail),
+                         (0x1f00, 0x2100, 0x2f00))
+        self.assertEqual(unpaired, 1)
+        self.assertEqual(findings, ["retail near b: 1 initializer(s) no candidate runs"])
 
     def test_rich_difference(self):
         def rich(entries):

@@ -34,8 +34,20 @@ contribution by contribution:
   rsrc        resource bytes (raw, relative to the section)
 
 Informational only: `code-nonexact` (differing bytes inside functions the
-ledger scores below 100) and `raw-<section>`/`size` (the plain file
-comparison, which becomes meaningful once the layout agrees).
+ledger scores below 100), `raw-<section>`/`size` (the plain file
+comparison, which becomes meaningful once the layout agrees) and
+`initializers` (entries of the CRT's C++ initializer table that have no
+counterpart in the other image; `--detail initializers` lists them per
+unit).
+
+A unit's dynamic initializers (`_$E<n>`) carry no claim: VC6 numbers them
+per compiland, and a header's statics give every including unit its own.
+They are placed through the initializer tables of the two images
+(`pair_initializers`), so a unit that runs more or fewer of them than its
+retail object shows up by name. Retail runs ten `terrain.h` mask
+initializers at the start of each including object and one
+`std::ctype<wchar_t>::id` guard at the end of each object that reaches
+`<string>` (docs/vc6/runtime-link.md).
 
 config/link_diff.tsv holds the highest count each gated region may have;
 a rise, or a gated region without a banked ceiling, fails.
@@ -689,6 +701,148 @@ def compare(c: Contribution, expected: Pe, candidate: Pe, translate: Translator,
 
 # ----------------------------------------------------------------- driver ---
 
+# --------------------------------------------------- dynamic initializers ---
+
+def _initializer_table(pe: Pe, start: int, end: int) -> list[int]:
+    """RVAs of the functions the CRT's C++ initializer table runs, in order
+    (`__xc_a`..`__xc_z`, every object's `.CRT$XCU` pointers in link order)."""
+    raw = pe.read_at(start, end - start) or b""
+    count = len(raw) // 4
+    return [value - pe.base for value in struct.unpack(f"<{count}I", raw[:count * 4])
+            if value]
+
+
+def _same_initializer(c: Contribution, expected: Pe, rva: int, size: int) -> bool:
+    """`c`'s section and the retail function at `rva` agree outside `c`'s
+    relocated fields; the section may carry alignment padding after it."""
+    raw = c.obj.section_bytes(c.section)
+    if not size or size > len(raw) or any(b not in (0x90, 0xCC) for b in raw[size:]):
+        return False
+    want = expected.read_at(rva, size)
+    if not want or len(want) < size:
+        return False
+    skip = {i for r in _fields(c) for i in range(r.site, r.site + 4)}
+    return all(raw[i] == want[i] for i in range(size) if i not in skip)
+
+
+def _home(rvas: list[int], gap: int = 0x2000) -> tuple[int, int]:
+    """The retail range an object's own code occupies: the longest run of its
+    placed sections' sorted addresses with no step above `gap`. A header
+    COMDAT that an earlier object kept lies far outside it."""
+    best = run = (rvas[0], rvas[0], 1)
+    for rva in rvas[1:]:
+        run = (run[0], rva, run[2] + 1) if rva - run[1] < gap else (rva, rva, 1)
+        if run[2] > best[2]:
+            best = run
+    return best[0], best[1]
+
+
+def pair_initializers(contribs: dict[tuple[str, int], Contribution],
+                      symbols: list[MapSymbol], identities: Identities,
+                      expected: Pe, candidate: Pe) -> tuple[int, list[str]]:
+    """Give a unit's unclaimed dynamic initializers (`_$E<n>`) their retail
+    identity through the CRT initializer tables of the two images.
+
+    VC6 numbers these functions per compiland and a header's statics yield
+    one in every including unit, so no claim names them. Both links list them
+    in `__xc_a`..`__xc_z` in object order, each object's own in source order,
+    and an object's code keeps its section order in the image. An unplaced
+    initializer may therefore only be the retail table entry that lies
+    between the retail addresses of its nearest placed neighbours in its own
+    object (the previous object's code when it leads its object, the next
+    one's when it trails), and whose bytes agree outside the relocated
+    fields. Within those limits a unit's initializers are aligned in order.
+    Returns the number of table entries left unpaired on either side and
+    their description."""
+    by_name = {s.name: s.va for s in symbols}
+    got_a, got_z = by_name.get("___xc_a"), by_name.get("___xc_z")
+    want_a, want_z = identities.by_name.get("___xc_a"), identities.by_name.get("___xc_z")
+    if not got_a or not got_z or not want_a or not want_z:
+        return 0, []
+    got = _initializer_table(candidate, got_a - candidate.base, got_z - candidate.base)
+    want = _initializer_table(expected, min(want_a), min(want_z))
+    sizes = dict(retail_code())
+    placed = {c.retail for c in contribs.values() if c.retail is not None}
+    free = sorted(rva for rva in want if rva not in placed)
+    run = {rva: position for position, rva in enumerate(got)}
+
+    # Each object's code sections in emission order, and the retail range its
+    # own code mostly occupies: a header COMDAT kept by an earlier object has
+    # a retail address far outside it and is no neighbour.
+    objects: dict[str, list[Contribution]] = defaultdict(list)
+    for (tag, _index), c in sorted(contribs.items(), key=lambda item: item[0]):
+        if ":" not in tag and c.code and c.candidate is not None:
+            objects[tag].append(c)
+    main: dict[str, tuple[int, int]] = {}
+    for tag, sections in objects.items():
+        rvas = sorted(c.retail for c in sections if c.retail is not None)
+        if rvas:
+            main[tag] = _home(rvas)
+    order = sorted(main, key=lambda tag: main[tag])
+
+    def pending(c: Contribution) -> bool:
+        return (c.retail is None and _INITIALIZER.fullmatch(c.name) is not None
+                and c.candidate - candidate.base in run)
+
+    taken: set[int] = set()
+    unpaired: dict[str, tuple[int, int]] = {}
+    for tag in order:
+        sections = objects[tag]
+        mine = [c for c in sections if pending(c)]
+        if not mine:
+            continue
+        low, high = main[tag]
+        anchored = [c.retail if c.retail is not None and low <= c.retail <= high else None
+                    for c in sections]
+        i = order.index(tag)
+        before = main[order[i - 1]][1] if i else 0
+        after = main[order[i + 1]][0] if i + 1 < len(order) else 1 << 32
+        windows = []
+        for c in mine:
+            at = sections.index(c)
+            lower = next((r for r in reversed(anchored[:at]) if r is not None), before)
+            upper = next((r for r in anchored[at + 1:] if r is not None), after)
+            windows.append((lower, upper))
+        paired = sorted(zip(mine, windows), key=lambda item: run[item[0].candidate - candidate.base])
+        mine = [c for c, _w in paired]
+        windows = [w for _c, w in paired]
+        pool = [rva for rva in free if before < rva < after and rva not in taken]
+        n, m = len(mine), len(pool)
+        same = [[windows[a][0] < pool[b] < windows[a][1]
+                 and _same_initializer(mine[a], expected, pool[b], sizes.get(pool[b], 0))
+                 for b in range(m)] for a in range(n)]
+        best = [[0] * (m + 1) for _ in range(n + 1)]
+        for a in range(n - 1, -1, -1):
+            for b in range(m - 1, -1, -1):
+                best[a][b] = (best[a + 1][b + 1] + 1 if same[a][b]
+                              else max(best[a + 1][b], best[a][b + 1]))
+        a = b = 0
+        while a < n and b < m:
+            if same[a][b] and best[a][b] == best[a + 1][b + 1] + 1:
+                mine[a].retail = pool[b]
+                taken.add(pool[b])
+                a += 1
+                b += 1
+            elif best[a + 1][b] >= best[a][b + 1]:
+                a += 1
+            else:
+                b += 1
+        left = sum(1 for c in mine if c.retail is None)
+        if left:
+            unpaired[unit_of(tag)] = (left, len(mine))
+    findings = [f"candidate {unit}: {left} of {total} initializer(s) without a retail "
+                f"counterpart" for unit, (left, total) in sorted(unpaired.items())]
+    starts = [main[tag][0] for tag in order]
+    lost: dict[str, int] = defaultdict(int)
+    for rva in free:
+        if rva not in taken:
+            i = max(bisect.bisect_right(starts, rva) - 1, 0)
+            lost[unit_of(order[i]) if order else "?"] += 1
+    findings += [f"retail near {unit}: {count} initializer(s) no candidate runs"
+                 for unit, count in sorted(lost.items())]
+    return sum(left for left, _total in unpaired.values()) + sum(lost.values()), findings
+
+
 def ledger_scores() -> dict[int, float]:
     out = {}
     for line in (ROOT / _image_path("config/match_baseline.tsv")).read_text().splitlines():
@@ -745,6 +899,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     identities = Identities()
     contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
                              [candidate_path.parent, msvc_dir() / "lib"])
+    counts["initializers"], details["initializers"] = pair_initializers(
+        contribs, symbols, identities, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
     linked = [c for c in contribs.values() if c.candidate is not None]
     translate = Translator(linked, symbols, identities, expected, candidate)
