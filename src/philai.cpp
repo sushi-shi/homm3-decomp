@@ -381,7 +381,7 @@ static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
     aiEquipArtifacts(currentHero);
 }
 
-// E:\\gamedcs\\philai.cpp:370. Dreamcast gives this six-statement helper
+// E:\gamedcs\philai.cpp:370. Dreamcast gives this six-statement helper
 // and Complete expands it into AI_value_of_event's BLACK_MARKET arm: reject
 // a full backpack, select the cell's seven-artifact market record, and sum
 // the five-marketplace purchase value of every slot.
