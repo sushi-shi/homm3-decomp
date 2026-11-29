@@ -170,9 +170,9 @@ inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, Inpu
     return stream;
 }
 
-// Loki writes the cast size() (Loki RawStream.h writeContainer). Residual:
-// retail computes the count into eax and stores it after loading the
-// stream, where VC6 stores it from each of size()'s branches; a named
+// Loki writes the cast size() (Loki RawStream.h writeContainer). Retail
+// computes the count into eax and stores it after loading the stream, where
+// VC6 stores the cast size() from each of size()'s branches; the named
 // size_type count reproduces retail's order.
 template <class T>
 // VA instance: writeContainer<TRumor>

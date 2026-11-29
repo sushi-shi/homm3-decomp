@@ -76,8 +76,8 @@ VA(0x0048a246, 0x6)
 BEGIN_MESSAGE_MAP(TMonsterPropsTreasurePage, CPropertyPage)
 END_MESSAGE_MAP()
 
-// Residual: retail loads each quantity before constructing the text, as a
-// named int copy of it does; Format takes the member directly here. No
+// Retail loads each quantity before constructing the text, as the named
+// int copy of it does; Format taking the member directly does not. No
 // change: the page's getResourceQuantity, int(quantity), an int member;
 // lower: indexing the array without controls, the text before LimitText.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from

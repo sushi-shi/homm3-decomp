@@ -1010,8 +1010,8 @@ inline TViewportOrgOffsetter::~TViewportOrgOffsetter()
 // bitmap's row accessor (Loki's getImgLine); its inline argument binding
 // fixes retail's rect.top load ahead of the pixel base. Retail keeps the
 // passability cell position in one point whose y is set per row and x per
-// cell. The road clamp is Loki's (Loki MapEditWnd.cpp 1123). Residual:
-// retail tests the clamp's positive side (top > 0 ? top : 0 matches).
+// cell. The road clamp is Loki's (Loki MapEditWnd.cpp 1123); retail tests
+// its positive side, as top > 0 ? top : 0 does.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x0046b686, 0xc4b)

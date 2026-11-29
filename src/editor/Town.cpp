@@ -374,8 +374,8 @@ bool TTown::isCustomized() const
            || _m_alignment != ePlayerNone;
 }
 
-// Loki writes the cast event count (Loki Town.cpp 975). Residual: retail
-// stores the count after loading the stream, as a named size_type count does.
+// Loki writes the cast event count (Loki Town.cpp 975). Retail stores the
+// count after loading the stream, as the named size_type count does.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x004c2ad9, 0x252)

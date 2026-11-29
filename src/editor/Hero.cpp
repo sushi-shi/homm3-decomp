@@ -82,9 +82,9 @@ void THeroPrototype::TSecondarySkills::read(TRawIStream* pIStream, int version)
 }
 
 // Loki writes each pair as two casts (Loki Hero.cpp 513); retail writes
-// them as separate statements. Residual: retail reuses one byte slot for
-// both casts (a single reassigned byte local matches); chaining the two
-// writes as Loki does scores far lower.
+// them as separate statements and reuses one byte slot for both casts, as
+// the single reassigned byte local does. Chaining the two writes as Loki
+// does scores far lower.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x0044a301, 0x66)

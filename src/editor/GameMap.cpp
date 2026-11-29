@@ -1084,10 +1084,10 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 
 // A new map: one or two layers of plain water, and every hero the edition
 // does not offer, or that only campaigns use, disabled.
-// Residual: retail selects the edition's availability byte's record offset
-// once before the loop (setge plus the field offset); the per-hero selection
-// here tests the edition in the loop. A pointer to the selected bool member
-// reproduces the hoisted offset exactly but has no native evidence.
+// Retail selects the edition's availability byte's record offset once
+// before the loop (setge plus the field offset). The pointer to the selected
+// bool member reproduces that hoisted offset but has no native evidence; a
+// per-hero selection tests the edition in the loop.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x0041f21d, 0x133)

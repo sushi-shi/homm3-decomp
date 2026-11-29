@@ -551,6 +551,8 @@ TCampaign::_TImpl::_TImpl(int type)
 // label line, the text with its line breaks as tabs, an empty line; every
 // scenario with a map under its map and region name. A file that does not
 // follow it fails; texts longer than the editor's limits are cut.
+// Retail compares a signed scenario index with the unsigned scenario count;
+// an unsigned index, as exportText has, measures 99.99%.
 VA(0x00405fc0, 0xc10)
 void TCampaign::_TImpl::importText(istream& stream, int version)
 {

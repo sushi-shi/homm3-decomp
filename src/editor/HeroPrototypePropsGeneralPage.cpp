@@ -207,9 +207,9 @@ BEGIN_MESSAGE_MAP(THeroPrototypePropsGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_EVENT_PLAYER8_CHECK, OnPlayer8Check)
 END_MESSAGE_MAP()
 
-// Residual: retail reuses the portrait rectangles' stack homes for the
-// later player scan, which declaring them inside the client-DC block
-// reproduces without lifetime evidence.
+// Retail reuses the portrait rectangles' stack homes for the later player
+// scan, which declaring them inside the client-DC block reproduces without
+// lifetime evidence.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x004563c4, 0x591)

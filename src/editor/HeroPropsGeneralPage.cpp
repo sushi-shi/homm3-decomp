@@ -437,9 +437,10 @@ void TIdentifiedHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Radio(pDX, IDC_DEFAULT_GENDER_RADIO, _m_gender);
 }
 
-// Residual: retail's frame is 0x5c bytes against 0x64 here; retail reuses
-// the rectangles' stack homes after the bitmap creation, which declaring
-// them inside the client-DC block reproduces without lifetime evidence.
+// Retail's frame is 0x5c bytes (0x64 with the rectangles at function
+// scope): retail reuses the rectangles' stack homes after the bitmap
+// creation, which declaring them inside the client-DC block reproduces
+// without lifetime evidence.
 // RECT types, CRect conversions and mutable iterators do not recover it.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
 // before the October review cleanup is restored; see git log for the cleaner form.
