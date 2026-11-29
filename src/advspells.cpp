@@ -349,9 +349,9 @@ void advManager::dimensionDoor(TSkillMastery level)
     type_point destination = get_mouse_map_point();
     if (destination.isValid() && g_windowManager->m_dialogReturn == 1) {
         NewmapCell* cell = getCell(destination);
-        if (((who->m_flags & 0x40000) != 0
+        if (((who->m_flags & hero::HERO_FLAG_IN_BOAT) != 0
              && cell->m_groundSet != eTerrainWater)
-            || ((who->m_flags & 0x40000) == 0
+            || ((who->m_flags & hero::HERO_FLAG_IN_BOAT) == 0
                 && cell->m_groundSet == eTerrainWater)) {
             if (g_game->isLocalHuman(who->m_owner)) {
                 normalDialog(
@@ -433,7 +433,7 @@ void advManager::townGate(TSkillMastery level)
         return;
     }
 
-    if ((who->m_flags & 0x40000) != 0) {
+    if ((who->m_flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         if (g_game->isLocalHuman(who->m_owner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_SPELL_NOT_FROM_BOAT],
@@ -562,7 +562,7 @@ void advManager::flight(TSkillMastery level)
     if (who->isFlying(false))
         return;
 
-    if ((who->m_flags & 0x40000) != 0) {
+    if ((who->m_flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_SPELL_NOT_WHILE_ON_BOAT),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

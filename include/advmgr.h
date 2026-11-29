@@ -229,13 +229,6 @@ extern unsigned long g_forceSwitchMusic;
 class philAI;
 extern philAI* g_philAI;
 
-// smackmgr.obj's video-pump bracket (0x5977a0 / 0x597850), the pair
-// ProcessKeyPress's ESC arm puts around its exit confirm. Declared here
-// rather than by including smackmgr.h: advmgr.obj needs exactly these two
-// declarators out of that header, and this tree's include-set sensitivity
-// makes widening a compiland's closure a measured cost, not a free one.
-void videoPause();
-void videoResume();
 
 // Retail .bss 0x6972b8, kb.cpp's game-over latch, also published by
 // kb.h as gbGameOver; advManager::Main tests it twice - once on entry
@@ -1542,8 +1535,6 @@ private:
                                        long curMoveCost,
                                        long nextMoveMinCost);
 };
-
-unsigned short getMapExtra(int x, int y, int z);
 
 DC_ADDRESS(0x01f084, 0x4c)
 inline int getMapExtra(type_point point)

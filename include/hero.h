@@ -559,6 +559,10 @@ public:
     // to the sea-movement overload, and hero::can_land (0x4e5ce0)
     // tests the same 0x40000 for "aboard a boat". Before normalization
     // (Dreamcast): flags, explicitly public in the native type record.
+    // The bit names are invented from those roles.
+    enum EHeroFlags {
+        HERO_FLAG_IN_BOAT = 0x40000
+    };
     unsigned int m_flags;  // +0x105
     float m_turnExperienceToRvRatio;  // +0x109 (DC name)
     signed char m_dWalkSpellsCast;  // +0x10d (DC name)
@@ -960,7 +964,7 @@ public:
     DC_ADDRESS(0x01fbdc, 0x98)
     bool isFlying(bool checkTerrain) const
     {
-        return !(m_flags & 0x40000)
+        return !(m_flags & HERO_FLAG_IN_BOAT)
             && (m_flightLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
             && (!checkTerrain || !canLand());
     }
@@ -969,7 +973,7 @@ public:
     DC_ADDRESS(0x01fc74, 0x98)
     bool canWalkOnWater(bool checkTerrain) const
     {
-        return !(m_flags & 0x40000)
+        return !(m_flags & HERO_FLAG_IN_BOAT)
             && (m_waterWalkLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
             && (!checkTerrain || !canLand());
     }

@@ -10666,7 +10666,7 @@ unsigned char type_random_map_generator::generate()
 }
 
 // The shared artifact enum has no enumerator for the Vial of Dragon Blood.
-static const int g_rmgArtifactVialOfDragonBlood = 127;
+static const int g_rmgArtifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
 
 // Complete's random-map pipeline calls this routine immediately before the
 // generated terrain/object stream is emitted.  The format switch, description

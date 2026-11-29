@@ -36,7 +36,8 @@ enum ESpellTraitFlags {
     SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000
 };
 
-unsigned char spellTargetsASingleArmy(int spell, int sslevel);
+// spellTargetsASingleArmy (spelldefs.cpp) is declared once, in armygrp.h,
+// beside the akSpellTraits view its AI and combat callers already include.
 unsigned char InitializeSpellTraitsTable();
 
 // Mutable implementation storage filled from sptraits.txt. The public

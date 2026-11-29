@@ -1935,14 +1935,13 @@ extern int g_localGamePos;                   // .bss 0x699554
 // descriptions, and indexes the terrain-name table by a Grail cell's ground
 // set when producing the alternative location hint.
 
-// Located game.cpp bodies kbwin calls (the Imm/tablet mouse hooks;
-// bodies not yet reconstructed - declarators match the kbwin call
-// sites).
-// ForceFeedback.cpp owns the Immersion initializer and window-move bodies.
-
+// forcefeedback.cpp's Immersion hooks, repeated from forcefeedback.h so the
+// kbwin, cmbtmgr, spells, townmgr and drawing callers need not include the
+// IFC SDK that header brings in.
 unsigned char initImmMouse(void* instance, void* hwnd);  // 0x4b6890
 void immMouseWindowMoved();
 unsigned char playImmEffect(const char* effectName, int count);  // 0x4b69f0
+
 unsigned char initializeRandomTavernText();
 void computeUALoc(int whichPlayer);                   // 0x4baed0
 

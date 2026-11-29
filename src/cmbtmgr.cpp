@@ -1369,8 +1369,8 @@ void combatManager::determineCombatTerrain()
     int terrain;
     if (m_defendingTown) {
         terrain = m_defendingTown->getNativeTerrain();
-    } else if ((m_heroes[0] && (m_heroes[0]->m_flags & 0x40000))
-            || (m_heroes[1] && (m_heroes[1]->m_flags & 0x40000))
+    } else if ((m_heroes[0] && (m_heroes[0]->m_flags & hero::HERO_FLAG_IN_BOAT))
+            || (m_heroes[1] && (m_heroes[1]->m_flags & hero::HERO_FLAG_IN_BOAT))
             || (m_combatCell->getMapObject() == SHIPWRECK
                 && m_combatCell->m_isTrigger)
             || (m_combatCell->getMapObject() == DERELICT_SHIP
@@ -2339,8 +2339,8 @@ void combatManager::setupAndLoadObstacles()
     // Two boats meeting at sea: the hulls block thirty-two hexes and
     // nothing else is placed at all.
     if (m_terrainType == eTerrainWater
-            && m_heroes[0] && (m_heroes[0]->m_flags & 0x40000)
-            && m_heroes[1] && (m_heroes[1]->m_flags & 0x40000)) {
+            && m_heroes[0] && (m_heroes[0]->m_flags & hero::HERO_FLAG_IN_BOAT)
+            && m_heroes[1] && (m_heroes[1]->m_flags & hero::HERO_FLAG_IN_BOAT)) {
         for (const int* hex = g_boatBlockedHexes;
                 hex < g_boatBlockedHexes + 32; hex++)
             m_cells[*hex].m_attributes |= hexcell::blocked;

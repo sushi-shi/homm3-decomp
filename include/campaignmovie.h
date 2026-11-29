@@ -18,8 +18,13 @@ SIZE(TCampaignMovieTraits, 8);
 
 // The loader's bound: 0x194 bytes of text-line pointers, 101 rows.
 enum ECampaignMovieConstants {
-    CAMPAIGN_MOVIE_COUNT = 101
+    CAMPAIGN_MOVIE_COUNT = 101,
+    // The movies an Armageddon's Blade campaign may use: the campaign
+    // editor's prologue page offers this many below the SoD campaign version.
+    CAMPAIGN_MOVIE_COUNT_AB = 57
 };
+
+unsigned char initializeCampaignMovieTraitsTable();
 
 extern const TCampaignMovieTraits (&g_campaignMovieTraits)[CAMPAIGN_MOVIE_COUNT];
 extern TCampaignMovieTraits g_campaignMovieTraitsImp[CAMPAIGN_MOVIE_COUNT];

@@ -344,7 +344,6 @@ palette* g_palette;
 unsigned char initializeRandomTavernText();
 unsigned char initializeCreatureBankTraits();
 unsigned char initializeCreatureGeneratorNames();
-unsigned char InitializeCreatureTypeTraitsTable();
 void InitializeAdvObjectTypeTraitsTable();
 unsigned char initializeExtraInfoText();
 unsigned char initializeHeroSpecificAbilitiesTable();

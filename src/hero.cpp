@@ -170,7 +170,7 @@ static const int g_startLevelHeroId = 151;
 static const int g_startLevelBonus = 5;
 static const int g_keyCodeLeftShift = 0x2a;
 static const int g_keyCodeRightShift = 0x36;
-static const int g_artifactVialOfDragonBlood = 0x7f;
+static const int g_artifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
 static const int g_vialOfDragonBloodBonus = 5;
 static const unsigned int g_creatureAttrDragon = 0x80000000;
 static const int g_heroXeron = 0x9b;
@@ -1672,7 +1672,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
         g_advManager->hideRoute(0, 0, 0);
     }
 
-    if (m_flags & 0x40000) {
+    if (m_flags & HERO_FLAG_IN_BOAT) {
         g_game->getHeroBoat(m_id, true)->m_allocated = 0;
         m_flags &= 0xfffbffff;
     }
@@ -5737,7 +5737,7 @@ MAC_ADDRESS(0x105be0, 0x38)
 // DC 5933 tests the boat flag inline.
 int hero::getMobility() const
 {
-    return getMobility((m_flags & 0x40000) != 0);
+    return getMobility((m_flags & HERO_FLAG_IN_BOAT) != 0);
 }
 
 VA(0x004e4db0, 0x10D)
@@ -6116,7 +6116,7 @@ bool hero::canLand() const
 {
     NewmapCell* cell = g_game->getCell(getLocation());
     if ((cell->m_groundSet == eTerrainWater)
-        == ((m_flags & 0x40000) == 0)) {
+        == ((m_flags & HERO_FLAG_IN_BOAT) == 0)) {
         return false;
     }
     if (!(cell->m_flags0011 & 0x40))
@@ -6181,7 +6181,7 @@ bool hero::isMobile() const
 {
     NewmapCell* cell = g_advManager->getCell(getLocation());
     int cost;
-    if (m_flags & 0x40000) {
+    if (m_flags & HERO_FLAG_IN_BOAT) {
         cost = minimumTerrainCost(
             cell, m_movePoints, getSecondarySkill(eSecSkillPathfinding), -1, -1,
             m_army.getCreatureTotal(CREATURE_NOMAD) > 0);

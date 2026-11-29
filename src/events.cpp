@@ -672,8 +672,8 @@ DC_ADDRESS(0x090658, 0x66)
 MAC_ADDRESS(0x0a9980, 0x104)
 void advManager::doEventAnchor(hero* currentHero, bool humanPlayer)
 {
-    if (currentHero->m_flags & 0x40000) {
-        currentHero->m_flags &= ~0x40000;
+    if (currentHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
+        currentHero->m_flags &= ~hero::HERO_FLAG_IN_BOAT;
         if (!(currentHero->m_flags & 0x1000000)) {
             if (currentHero->isWieldingArtifact(ARTIFACT_ADMIRALS_HAT)) {
                 int oldMaxMovePoints = currentHero->m_maxMovePoints;
@@ -1519,7 +1519,7 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
     boat* heroBoat = g_game->getBoat(cell->m_extraInfo);
 
     heroBoat->restoreCell();
-    currentHero->m_flags |= 0x40000;
+    currentHero->m_flags |= hero::HERO_FLAG_IN_BOAT;
     currentHero->m_flightLevel = eMasteryInvalid;
     currentHero->m_waterWalkLevel = eMasteryInvalid;
     if (!(currentHero->m_flags & 0x1000000)) {

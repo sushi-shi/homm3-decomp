@@ -166,8 +166,6 @@ public:
 };
 SIZE(CNetMsg, 20);
 
-void destroyMsg(CNetMsg* netMsg);
-
 class CReadyToPlayMsg : public CNetMsg {
 public:
 

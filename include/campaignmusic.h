@@ -31,7 +31,9 @@ SIZE(SCampaignMusicCue, 8);
 // walks the text resource to a byte offset of 0xc4 (49 * 4) and its second
 // stops the table cursor at 0x66c21c (0x66c094 + 49 * 8).
 enum ECampaignMusicConstants {
-    CAMPAIGN_MUSIC_CUE_COUNT = 49
+    CAMPAIGN_MUSIC_CUE_COUNT = 49,
+    // The cue a new campaign scenario starts with (TScenario's constructor).
+    CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22
 };
 
 // Retail .data 0x66c090. The row NAMES are part of the image's initialized

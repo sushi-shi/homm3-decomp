@@ -241,6 +241,9 @@ enum TArtifact {
     ARTIFACT_PENDANT_OF_NEGATIVITY = 0x6a,
     ARTIFACT_PENDANT_OF_TOTAL_RECALL = 0x6b,
     ARTIFACT_ORB_OF_INHIBITION = 0x7e,
+    // NH3API VIAL_OF_DRAGON_BLOOD; the first SoD id, one past Dreamcast's
+    // RoE kNumArtifacts (127).
+    ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f,
     ARTIFACT_POWER_OF_THE_DRAGON_FATHER = 0x86,
     ARTIFACT_BOW_OF_THE_SHARPSHOOTER = 0x89,
     // The rest of the ids the game passes to its artifact predicates
