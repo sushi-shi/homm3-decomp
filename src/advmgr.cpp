@@ -111,7 +111,6 @@ DATA(0x00699544) unsigned long g_forceSwitchMusic;
 DATA(0x0068c6b8) float g_viewWorldScaleFloat = 11.84f;
 DATA(0x0067f574) unsigned char g_colorCyclingEnabled = 1;
 
-
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00678288) int g_mineCharacteristics[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
 DATA(0x006782ac) signed char g_routeArrowFrames[8][8] = {
@@ -136,6 +135,10 @@ DATA(0x0069136c) int g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
 DATA(0x006912ec) char g_completeDrawFpsText[100];
 
 // Retail scalar state; startup initial values come from the pinned image.
+// Original DC name: gGameCommand. The exit-command latch: processKeyPress's
+// N, L, ESC and I arms, processDeSelect's adventure-options arm and
+// doSystemOptions store the command the front end reads once the adventure
+// loop ends.
 DATA(0x006976d8) int g_gameCommand;
 // Original DC name: gbInViewWorld; ViewWorld owns its set/reset lifetime.
 DATA(0x006aac3c) int g_inViewWorld;
@@ -173,9 +176,11 @@ DATA(0x006993dc) int g_blackoutPlayer;
 DATA(0x00691209) bool g_goSolo;
 // Original DC name: giSoloPos; StartLocalPlayerTurn restores this player after GoSolo.
 DATA(0x0069120c) int g_soloPos;
-// Original DC name: gbLastCheaterState; StartLocalPlayerTurn shows text row 332 once.
+// Original DC name: gbLastCheaterState; StartLocalPlayerTurn shows the
+// cheat-detected notice once.
 DATA(0x00691678) int g_lastCheaterState;
-// Original DC name: gbLastDebugState; StartLocalPlayerTurn shows text row 333 once.
+// Original DC name: gbLastDebugState; StartLocalPlayerTurn shows the
+// debug-level notice once.
 DATA(0x0069167c) int g_lastDebugState;
 DATA(0x0069ccbc) unsigned char g_mapVisibilityBit;
 DATA(0x00699538) int g_completeDrawAllCells;
@@ -601,13 +606,9 @@ advManager::advManager()
     m_netMsgHandler = NULL;
 }
 
-// The adventure managers's resource-name tables, retail .data local to
-// this TU. Declared like gLoopingSoundNames below: extern rows with the
-// DATA claims, values left to the data phase (read from the verified
-// image 2026-08-20: dirttl..rocktl, clrrvr/icyrvr/mudrvr/lavrvr,
-// dirtrd/gravrd/cobbrd, ah00_..ah17_, af00..af07, ab01_..ab03_,
-// abm01_..abm03_, abf01l..abf03k, and the 38-entry cached-graphics list
-// diboxbck.pcx..HALLFORT.def whose entry 26 re-points at pskill.def).
+// The adventure manager's resource-name tables, retail .data local to
+// this TU, with the values read from the verified image (2026-08-20). In
+// the 38-entry cached-graphics list, entry 26 re-points at pskill.def.
 DATA(0x0065f4c4) const char* g_advCachedGraphicNames[38] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
 DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
 // River and road tilesets are indexed by type; type 0 (none) names "".
@@ -626,22 +627,19 @@ DATA(0x0065f670) const char* g_boatIconNames[3] = { "ab01_.def", "ab02_.def", "a
 DATA(0x0065f67c) const char* g_boatFrothIconNames[3] = { "abm01_.def", "abm02_.def", "abm03_.def" };
 
 // E:\gamedcs\advmgr.cpp:837
-
-// Restoring GetNumMapLevels, GetCursorSampleSet, OverrideBottomView and
-// TTextResource::operator[] recovers the natural push_back expansions without
-// inline-depth pins: 97.9312 pinned -> 99.5978 unpinned. The sample helper alone
-// reaches 75.2428 unpinned; the coupled bottom-view calls are load-bearing.
-// Restoring the DC 962..965 sound-pointer clearing loop instead of memset
-// recovers the store scheduling and raises the unpinned body to 99.9601.
-// The last residual was the cache arms' frame slots: retail keeps both arms'
-// appended pointer in [ebp-0x10], shared with the allocation temporaries, and
-// the cache counter in [ebp-0x14]. Direct push_back calls give each arm's
-// reference temporary its own slot (99.9601); arm-scoped resource* locals are
-// byte-identical to that, and one loop-scoped pointer assigned in both arms
-// scores 99.9475. Passing the pointer by value to advManager::cacheGraphic
-// reproduces the shared slot and the whole frame.
-// The two insert-call name differences are resource*/widget* pointer-vector
-// ICF aliases.
+// Source facts this body keeps: the GetNumMapLevels, GetCursorSampleSet,
+// OverrideBottomView and TTextResource::operator[] calls give the natural
+// push_back expansions without inline-depth pins (the bottom-view calls are
+// load-bearing), and the DC 962..965 sound-pointer clearing loop, not a
+// memset, gives the store scheduling. Retail keeps both cache arms' appended
+// pointer in [ebp-0x10], shared with the allocation temporaries, and the
+// cache counter in [ebp-0x14]; passing the pointer by value to
+// advManager::cacheGraphic reproduces that slot. Direct push_back calls or
+// arm-scoped resource* locals give each arm its own slot, and one
+// loop-scoped pointer assigned in both arms is worse still. The two
+// insert-call name differences are resource*/widget* pointer-vector ICF
+// aliases.
+//
 // The adventure screen setup. Retail's grouping is preserved: the route
 // array and the map window are allocated lazily with MemError guards,
 // the cached-graphics list reverses each name and picks GetSprite for
@@ -685,7 +683,8 @@ int advManager::open(int newPriority)
     }
     g_windowManager->addWindow(m_advWindow, 0, true);
     if (g_game->getNumMapLevels() < 2)
-        m_advWindow->widgetSetStatus(4, 8);
+        m_advWindow->widgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
+                                     widget::WIDGET_DIMMED);
 
     // DC names the shared counters i/j. The cache itself is retail-only;
     // Mac counts it in its own register with unsigned compares (cmplwi on
@@ -846,11 +845,13 @@ VA_COMPGEN(0x0057d160, 0x05, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 // The sprite teardown, gated on the town-nesting depth. The river and road
 // tilesets start at index 1 (slot 0 is never loaded), the ground tileset
 // and the hero sample run share one counted loop, and the four gem icons
-// are four statements rather than a loop.
-
-// DC records two signed int indices, i and j, reused across the cleanup
-// loops. DC lines 1109..1192 use ResourceManager::Dispose for the sprite and
-// resource pointers; the two sample loops use the virtual call.
+// are four statements rather than a loop. DC records two signed int
+// indices, i and j, reused across the cleanup loops. DC lines 1109..1192
+// use ResourceManager::Dispose for the sprite and resource pointers; the
+// two sample loops use the virtual call.
+// Quirk: getCursorSampleSet loads eleven samples (cursorSamples[10] is the
+// flying sample), but this loop and doSystemOptions' reload dispose only
+// the first kNumTerrainTypes; the eleventh is never disposed.
 VA(0x004077e0, 0x2D1)
 DC_ADDRESS(0x0074ec, 0x450)
 MAC_ADDRESS(0x007d0c, 0x3f4)  // anchor-vtable
@@ -945,6 +946,8 @@ void advManager::close()
 VA(0x00407ac0, 0x44)
 DC_ADDRESS(0x00793c, 0x74)
 MAC_ADDRESS(0x008108, 0x78)
+// Original bug: the right edge is m_y + m_width, not m_x + m_width (the
+// map widget's origin is (8, 8), so the test still holds).
 int advManager::inMapArea(int x, int y)
 {
     const widget* mapWidget = m_advWindow->m_mapWidget;
@@ -981,20 +984,16 @@ type_point advManager::get_mouse_map_point() const
 }
 
 // E:\gamedcs\advmgr.cpp:1253
-// Seven declarators were added for this body, all gated to advmgr.obj's own
-// view: advManager::MoveHero, advManager::DoEventShipyard,
-// TAdventureMapWindow::SetSleepImage(int) (retail 0x403cc0 is `ret 4`, so
-// the DC's zero-parameter spelling does not transfer), the EAdvCommand
-// domain enum, and the four .bss cells 0x6968e0 / 0x69777c / 0x698774 /
-// 0x699560. HeroView's existing gate was widened rather than duplicated.
-
+// TAdventureMapWindow::SetSleepImage takes an int here (retail 0x403cc0 is
+// `ret 4`); the DC's zero-parameter spelling does not transfer.
+//
 // The DC line table and lexical records recover the function-scope event,
 // message, current-hero and saved-route lifetimes, the shared route-loop
 // scope for bBreak/bNoMove/bFoughtBattle/i, and the single-statement helper
-// groups for BuildPath, the selector arms and DoEventShipyard. Restoring
-// those facts and the named GetCurrHero/GetCell/GetTarget/Reseed boundaries
-// raises Complete from 71.9114% to 90.45%; the source-fact audit is clean
-// apart from the two intentionally shadowed localPlayer records.
+// groups for BuildPath, the selector arms and DoEventShipyard, with the
+// named GetCurrHero/GetCell/GetTarget/Reseed boundaries. The source-fact
+// audit is clean apart from the two intentionally shadowed localPlayer
+// records.
 //
 // DC 1302 opens a braced `get_path_steps() > 0` block (depth 3 -> 5) that
 // runs to the scope close before 1393's break, so the route walk's
@@ -1246,7 +1245,8 @@ int advManager::main(message& msg)
     if (g_turnDuration.isExpired()) {
         // Row 202 of the general text, the turn-timer expiry notice. No
         // surviving symbol names the row.
-        normalDialogTimeOut((*g_generalText)[GENERAL_TEXT_TURN_TIME_EXPIRED], 1, 15000, -1, -1,
+        normalDialogTimeOut((*g_generalText)[GENERAL_TEXT_TURN_TIME_EXPIRED],
+                            NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                             -1, 0, -1, 0, -1, -1, 0);
         g_turnDuration.clear();
         g_game->nextPlayer();
@@ -1358,14 +1358,6 @@ int advManager::main(message& msg)
 }
 
 bool saveGame(bool campaignWinMode);
-
-// The exit-command latch DoSystemOptions fills; owner TU unlocated, nearest
-// consumer declares - and that is now ProcessKeyPress below, whose N, L,
-// ESC and I arms each latch a different command into it, with
-// ProcessDeSelect's adventure-options arm latching SYSOPT_QUIT further on.
-// Dreamcast publishes gGameCommand; the Complete front-end and adventure
-// option handlers independently read/write this same command latch.
-
 
 // E:\gamedcs\advmgr.cpp:1688
 // Original publics prove const message& and bool& exitFlag. The direction
@@ -1503,7 +1495,8 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             break;
         // Rows 68/69/70 are the new-game, load-game and exit confirms;
         // their enum names describe those roles because no source symbol survives.
-        normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT], 2, -1, -1, -1, 0, -1, 0,
+        normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
@@ -1514,7 +1507,8 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     case KEYCODE_L:
         if (g_game->isMultiplayer())
             break;
-        normalDialog((*g_generalText)[GENERAL_TEXT_LOAD_GAME_PROMPT], 2, -1, -1, -1, 0, -1, 0,
+        normalDialog((*g_generalText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
+                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
@@ -1524,7 +1518,8 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_ESCAPE:
         videoPause();
-        normalDialog((*g_generalText)[GENERAL_TEXT_QUIT], 2, -1, -1, -1, 0, -1, 0,
+        normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
+                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         videoResume();
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -1542,7 +1537,8 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         g_game->showScenInfo();
         if (g_windowManager->m_dialogReturn != SYSOPT_COMMAND_111)
             break;
-        normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT], 2, -1, -1, -1, 0, -1, 0,
+        normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
@@ -1623,15 +1619,9 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 // The tail runs on EVERY path, including the ones that dispatched: a
 // right-click (MESSAGE_MODIFIER_RIGHT in the qualifier) on any id in the
 // help band pops the general-text row through kb's NormalDialog. The
-// function always returns 1.
-
-// Both hero paths take the acting player TWICE, exactly as SetTownContext
-// four functions down does: once at the top for the waitingPlayer byte
-// this passes on to SetHeroContext/SetTownContext, and once more inside
-// the town arm's guard, uncached.
-// DC line 1981 retains HideRoute(1, 0, 1) in the town arm.
-
-// DC advmgr.cpp:1939 proves the three reference parameters below.
+// function always returns 1. DC line 1981 retains HideRoute(1, 0, 1) in
+// the town arm, and DC advmgr.cpp:1939 proves the three reference
+// parameters.
 VA(0x004097e0, 0x290)
 DC_ADDRESS(0x009330, 0x2e4)
 MAC_ADDRESS(0x009a30, 0x23c)
@@ -1701,7 +1691,8 @@ int advManager::processSelect(const message& msg, type_point& triggerPoint, Newm
         && msg.m_codeY >= ADV_HELP_ID_FIRST && msg.m_codeY <= ADV_HELP_ID_LAST) {
         // Row 110 is the only help string the whole adventure-button band
         // answers with; its enum name describes that role.
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_STATUS_WINDOW_HELP), 4, -1, -1, -1, 0, -1, 0,
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_STATUS_WINDOW_HELP),
+                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
     return 1;
@@ -1764,7 +1755,8 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         doAdventureOptions();
         if (g_windowManager->m_dialogReturn == SYSOPT_COMMAND_111) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT), 2, -1, -1, -1, 0, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
                 g_gameCommand = SYSOPT_QUIT;
@@ -1782,7 +1774,8 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             && g_config.m_moveReminder) {
             // Row 56 is the "you still have heroes who can move" confirm;
             // its enum name describes that role.
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT), 2, -1, -1, -1, 0, -1, 0,
+            normalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                 g_game->nextPlayer();
@@ -1861,7 +1854,8 @@ MAC_ADDRESS(0x00a240, 0x59c)
 void advManager::processRadarSelect(const message* msg)
 {
     if (msg->m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_WORLD_MAP_HELP), 4, -1, -1, -1, 0, -1, 0,
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_WORLD_MAP_HELP),
+                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
@@ -1888,13 +1882,13 @@ void advManager::processRadarSelect(const message* msg)
         (msg->m_mouseY - m_advWindow->m_radarWidget->m_y) / radarScale);
     int mapX = static_cast<int>(
         (msg->m_mouseX - m_advWindow->m_radarWidget->m_x) / radarScale);
-    m_radarOrigin.m_x = mapX - 9;
-    m_radarOrigin.m_y = mapY - 8;
+    m_radarOrigin.m_x = mapX - HERO_VIEW_TILE_X;
+    m_radarOrigin.m_y = mapY - HERO_VIEW_TILE_Y;
 
-    if (m_radarOrigin.m_x < -9)
-        m_radarOrigin.m_x = -9;
-    if (m_radarOrigin.m_y < -8)
-        m_radarOrigin.m_y = -8;
+    if (m_radarOrigin.m_x < -HERO_VIEW_TILE_X)
+        m_radarOrigin.m_x = -HERO_VIEW_TILE_X;
+    if (m_radarOrigin.m_y < -HERO_VIEW_TILE_Y)
+        m_radarOrigin.m_y = -HERO_VIEW_TILE_Y;
     if (m_radarOrigin.m_x > g_mapWidth - 10)
         m_radarOrigin.m_x = g_mapWidth - 10;
     if (m_radarOrigin.m_y > g_mapHeight - 9)
@@ -1928,6 +1922,7 @@ void advManager::processRadarSelect(const message* msg)
                                 + m_advWindow->m_radarWidget->m_width - 1;
             if (dragMsg.m_codeY < m_advWindow->m_radarWidget->m_y)
                 dragMsg.m_codeY = m_advWindow->m_radarWidget->m_y;
+            // Quirk: the y clamp ends at m_width (the radar is square).
             if (dragMsg.m_codeY >= m_advWindow->m_radarWidget->m_y
                                     + m_advWindow->m_radarWidget->m_height)
                 dragMsg.m_codeY = m_advWindow->m_radarWidget->m_y
@@ -1942,9 +1937,9 @@ void advManager::processRadarSelect(const message* msg)
             dragX = max(dragX, 0);
             dragX = min(dragX, g_mapWidth - 1);
             dragY = max(dragY, 0);
-            dragY = min(dragY, g_mapWidth - 1);
-            m_radarOrigin.m_x = dragX - 9;
-            m_radarOrigin.m_y = dragY - 8;
+            dragY = min(dragY, g_mapWidth - 1);  // g_mapWidth: maps are square
+            m_radarOrigin.m_x = dragX - HERO_VIEW_TILE_X;
+            m_radarOrigin.m_y = dragY - HERO_VIEW_TILE_Y;
 
             updateRadar(true, true, false, false, false);
             completeDraw(false);
@@ -2210,16 +2205,16 @@ static void setTombHelpText(
     }
 }
 
-// The ternary is retail's own shape at BOTH callers: SetRolloverText's arm
+// Both callers' copies look like a ternary: SetRolloverText's arm
 // (+0x1ca4, 0xb6 B) and QuickInfo's (+0x1f73, the same 0xb6) each hoist
 // `gpGeneralText->m_texts` OUT of the branch - `mov eax,[gpGeneralText] /
 // shl edx,2 / mov eax,[eax+0x20] / test dx,dx` - which only a common
-// subexpression across the two GetText arms produces.  The if/else spelling
-// duplicates the load into each arm: measured 2026-09-06 at WATER_WHEEL +0x44
-// against retail (SetRolloverText 96.0784, QuickInfo 95.0826) where the
-// ternary lands at +7 (96.8953 / 95.8819).  2026-11-28: with the WINDMILL
-// ternary the WATER_WHEEL ternary measures QuickInfo 95.11 and SetRolloverText
-// 95.55, so the if/else below is kept.
+// subexpression across the two GetText arms produces; the if/else spelling
+// duplicates the load into each arm. Failed probe: on its own the ternary
+// scored better (2026-09-06: SetRolloverText 96.0784 -> 96.8953, QuickInfo
+// 95.0826 -> 95.8819), but with the WINDMILL ternary below it lowers both
+// (2026-11-28: QuickInfo 95.11, SetRolloverText 95.55), so the if/else is
+// kept.
 DC_ADDRESS(0x00bc00, 0xac)
 MAC_ADDRESS(0x00bb48, 0x114)
 static void setWaterWheelHelpText(
@@ -2278,9 +2273,8 @@ type_cell_adjuster::type_cell_adjuster()
 // slots before choosing either a detailed seven-slot list or one approximate
 // size/name pair. The detailed form stops at the first empty consolidated
 // slot. Its caller set is the creature-bank help group and QuickInfo; no
-// Dreamcast standalone copy survives, so the name is role-derived.
-
-// The prefix assigns rather than appends (result is empty there, so the two
+// Dreamcast standalone copy survives, so the name is role-derived. The
+// prefix assigns rather than appends (result is empty there, so the two
 // are the same).
 VA(0x0040abe0, 0x37D)
 MAC_ADDRESS(0x00b018, 0x290)
@@ -3975,7 +3969,7 @@ int advManager::processSearch(int x, int y, int z)
             return 1;
         }
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NEEDS_FULL_MOVE],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
@@ -3987,7 +3981,7 @@ int advManager::processSearch(int x, int y, int z)
             return 1;
         }
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
@@ -4009,13 +4003,13 @@ int advManager::processSearch(int x, int y, int z)
 
     if (currCell->m_groundSet == eTerrainWater) {
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_WATER],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
     if (!currCell->isDiggable()) {
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOT_DIGGABLE],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
@@ -4034,7 +4028,7 @@ int advManager::processSearch(int x, int y, int z)
             if (g_currentPlayer->isHuman())
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL_FOUND],
-                    1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             type_artifact grail;
             grail.m_artifactId = ARTIFACT_HOLY_GRAIL;
@@ -4051,12 +4045,13 @@ int advManager::processSearch(int x, int y, int z)
                                      processSearchFoundFormat, "%s%s"),
                         (*g_generalText)[GENERAL_TEXT_SEARCH_FOUND_PREFIX],
                         akArtifactTraits[ARTIFACT_HOLY_GRAIL].m_name);
-                normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                             -1, 0, -1, 0, -1, 0);
 
                 normalDialog(type_artifact(ARTIFACT_HOLY_GRAIL)
-                                 .getDescription().c_str(), 1, -1,
-                             -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                 .getDescription().c_str(),
+                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                             -1, 0, -1, 0);
                 g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
             }
 
@@ -4065,7 +4060,7 @@ int advManager::processSearch(int x, int y, int z)
         }
     } else if (g_currentPlayer->isHuman()) {
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 
     if (g_currentPlayer->isHuman())
@@ -7408,7 +7403,8 @@ void advManager::townQuickView(int townId, int x, int y,
             }
         }
 
-        normalDialog(msg.c_str(), 4, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(msg.c_str(), NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
+                     -1, 0, -1, 0);
         return;
     }
 
@@ -7910,7 +7906,8 @@ bool saveGame(bool campaignWinMode)
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             char text[100];
             sprintf(text, g_generalText->GetText(GENERAL_TEXT_GAME_SAVED_FORMAT), g_saveGameName);
-            normalDialog(text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                         -1, 0, -1, 0);
         }
     }
 
@@ -8700,9 +8697,9 @@ void popupPlayerTurnInfo()
 
         int dialogReturn;
         do {
-            normalDialogTimeOut(text, 1, 15000, -1, -1, 10,
-                                g_game->getLocalPlayerGamePos(), -1, 0,
-                                -1, -1, 0);
+            normalDialogTimeOut(text, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
+                                RES_COLOR, g_game->getLocalPlayerGamePos(),
+                                -1, 0, -1, -1, 0);
             dialogReturn = g_windowManager->m_dialogReturn;
             if (dialogReturn == DIALOG_RETURN_TIMEOUT) {
                 if (IsIconic(g_hwndApp))
@@ -8732,7 +8729,8 @@ void advManager::startLocalPlayerTurn()
     if (g_currentPlayer->isLocalHuman()) {
         if (g_goSolo) {
             g_goSolo = false;
-            normalDialogTimeOut(g_generalText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE), 2, 2000, -1, -1,
+            normalDialogTimeOut(g_generalText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE),
+                                NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
                 g_game->m_players[g_soloPos].m_isHuman = 1;
@@ -8749,7 +8747,7 @@ void advManager::startLocalPlayerTurn()
         g_soundManager->m_playSounds = 0;
 
         CTurnUpdateMsg msg(g_game->getLocalPlayerGamePos());
-        transmitRemoteData(&msg, 0x7f, false, true);
+        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         g_turnDuration.start();
         popupPlayerTurnInfo();
         g_playerTurn = g_game->getLocalPlayerGamePos();
@@ -8777,12 +8775,14 @@ void advManager::startLocalPlayerTurn()
         g_lastCheaterState = 1;
         sprintf(g_text, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
                 g_generalText->GetText(GENERAL_TEXT_CHEAT_DETECTED));
-        normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                     -1, 0, -1, 0);
     }
     if (g_debugLevel > 0 && !g_lastDebugState) {
         g_lastDebugState = 1;
         sprintf(g_text, "%s\n", g_generalText->GetText(GENERAL_TEXT_DEBUG_LEVEL_DETECTED));
-        normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                     -1, 0, -1, 0);
     }
 }
 
@@ -9159,7 +9159,8 @@ bool advManager::doSystemOptions()
     switch (g_windowManager->m_dialogReturn) {
     case SYSOPT_QUIT:
         result = g_windowManager->m_dialogReturn;
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT), 2, -1, -1, -1, 0, -1, 0,
+        normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
+                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             result = -1;
