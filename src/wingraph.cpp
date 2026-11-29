@@ -22,7 +22,6 @@
 // Descriptive name; no original symbol name has been recovered.
 DATA(0x006989d4) int g_fullScreenChangesDisabled;
 
-
 // Private desktop metrics, written as one consecutive triple by
 // GetDesktopInfo's three GetDeviceCaps calls (BITSPIXEL, HORZRES, VERTRES)
 // and read back by the two six-byte accessors below. Descriptive names from
@@ -140,7 +139,6 @@ static void ddSetupClipper()
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x8b);
     }
-
 }
 
 // Mac retains this opaque-only blit for the cursor save/restore copies;
@@ -574,7 +572,6 @@ static void ddReleaseMouseSurfaces()
         g_ddsMouseScratchSurface->Release();
         g_ddsMouseScratchSurface = NULL;
     }
-
 }
 
 // The Dreamcast line table groups the re-entry test, RestoreDisplayMode,
@@ -1356,21 +1353,18 @@ void resizeWindow(int windowX, int windowY)
                    windowRect.bottom - windowRect.top, 1);
         writePrefs();
     }
-
 }
 
 // E:\gamedcs\wingraph.cpp:1712 - the mode change itself, one linear
 // sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
 // re-query the desktop, restyle the window, bring DirectDraw back up, remap
-// and blit the scratch back, then reset the pointer and, in full screen,
-// re-place the window.
-
+// and blit the scratch back, then reset the pointer and re-place the window
+// (resizeWindow acts only in windowed mode).
+//
 // GetDesktopInfo is inlined here (as in ddRestoreFrontBuffer), and the
 // colour-mask triple is saved BEFORE the teardown and compared AFTER the
 // rebuild, so the remap only runs when DirectDraw came back in a different
-// pixel format. GetDesktopInfo's result is a named local, iWindowX/iWindowY
-// are read into locals above the `if (!bWindowedMode)`, and the three saved
-// masks are declared red/green/blue.
+// pixel format. GetDesktopInfo's result is a named local.
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
 static unsigned char ddSetFullScreenStatus(int newStatus)

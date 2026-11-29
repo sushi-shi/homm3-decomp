@@ -70,12 +70,12 @@ void TSplitWindow::updateSplitArmy(unsigned char update)
     msg.m_codeX = widget::WIDGET_SET_TEXT;
 
     sprintf(g_text, "%d", m_sourceTroops);
-    msg.m_codeY = 4;
+    msg.m_codeY = SPLIT_WIDGET_SOURCE_ENTRY;
     msg.m_extraText = g_text;
     broadcastMessage(msg);
 
     sprintf(g_text, "%d", m_destinationTroops);
-    msg.m_codeY = 5;
+    msg.m_codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
     msg.m_extraText = g_text;
     broadcastMessage(msg);
 
@@ -133,11 +133,11 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
 
     m_sourceEntry = new textEntryWidget(
         20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
-        NULL, 0, 4, 0, 4, 0, 0);
+        NULL, 0, SPLIT_WIDGET_SOURCE_ENTRY, 0, 4, 0, 0);
     m_widgets.push_back(m_sourceEntry);
     m_destinationEntry = new textEntryWidget(
         177, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
-        NULL, 0, 5, 0, 4, 0, 0);
+        NULL, 0, SPLIT_WIDGET_DESTINATION_ENTRY, 0, 4, 0, 0);
     m_widgets.push_back(m_destinationEntry);
 
     m_splitSlider = new slider(
@@ -381,7 +381,6 @@ const std::bitset<TOWN_TYPE_COUNT>& getAngelicAllianceAlignments()
 // pair; Poison tests living and the Gargoyle pair. Diamond Golems take the
 // normal path, Green/Red/Azure Dragons level <= 3, Gold level <= 4, and
 // Black/Magic Elemental the unconditional zero path.
-
 // DC lines 505..507 make mind immunity a creature trait OR a hero's Badge
 // of Courage. DC 564..565 apply GetMagicResistanceFactor after the entire
 // creature switch, including its default arm; it is not confined to
@@ -440,8 +439,9 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         if (targetHero
             && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_TOTAL_RECALL))
             return 0.0f;
+        // fall through
     case SPELL_PRECISION:
-        if (!(attrs & 0x4))
+        if (!(attrs & creatureShootingArmy))
             return 0.0f;
         break;
     case SPELL_CURSE:
@@ -460,6 +460,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     case SPELL_BLESS:
         if (attrs & g_ctaUndead)
             return 0.0f;
+        // fall through
     case SPELL_FORTUNE:
     case SPELL_MISFORTUNE:
     case SPELL_SLAYER:
@@ -492,7 +493,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             return 0.0f;
         break;
     case SPELL_POISON:
-        if (!(attrs & 0x10))
+        if (!(attrs & g_ctaAlive))
             return 0.0f;
         if (targetArmyType == CREATURE_STONE_GARGOYLE || targetArmyType == CREATURE_OBSIDIAN_GARGOYLE)
             return 0.0f;
@@ -504,12 +505,13 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         && !(targetHero
             && targetHero->isWieldingArtifact(ARTIFACT_ORB_OF_VULNERABILITY))) {
         if (isMindSpell(spell)) {
-            if ((attrs & 0x400)
+            if ((attrs & creatureImmuneToMindSpells)
                 || (targetHero
                     && targetHero->isWieldingArtifact(ARTIFACT_BADGE_OF_COURAGE)))
                 return 0.0f;
         }
-        if ((attrs & 0x4000) && (spellRec->m_school & 0x2))
+        if ((attrs & creatureImmuneToFireSpells)
+            && (spellRec->m_school & eSchoolFire))
             return 0.0f;
         switch (targetArmyType) {
         case CREATURE_DWARF:
@@ -824,7 +826,7 @@ int armyGroup::getCreatureTotal() const
 {
     int total = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
-        if (m_armies[i] != -1)
+        if (m_armies[i] != CREATURE_NONE)
             total += m_numTroops[i];
     }
     return total;
@@ -885,7 +887,7 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
     int numAlignments = getAlignments(alignments);
     if (groupAlignments) {
         int grouped = 0;
-        for (int a = -1; a < 9; ++a) {
+        for (int a = -1; a < TOWN_TYPE_COUNT; ++a) {
             if (alignments[a + 1] > 0 && a != -1) {
                 if (getAngelicAllianceAlignments().test(a))
                     ++grouped;
@@ -913,10 +915,10 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
     return applyLimits ? limit(-3, morale, 3) : morale;
 }
 
-// Complete has SIX params, extending the older DC five-argument API:
-// (index, ownerHero, ownerTown, MODE 0, arg5, 0); Complete also adds the
-// grouping argument to DC's six-argument GetMorale. mode==3 ->
-// (elementals/f_1f698 gate) townType
+// Complete has six parameters, extending the older DC five-argument API:
+// `mode` is the magic-terrain id and `arg5` the alignment-grouping byte,
+// which Complete also adds to DC's six-argument GetMorale and forwards
+// there.
 VA(0x0044b100, 0x1C9)
 DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)

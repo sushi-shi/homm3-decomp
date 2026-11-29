@@ -19,7 +19,7 @@
 #include "terrain.h"
 #include "town.h"
 
-// The mutually exclusive AI-dispatch family encoded in TSpellTraits::field_c.
+// The mutually exclusive AI-dispatch family encoded in TSpellTraits::m_flags.
 // cast_spell masks precisely these six bits twice and switches on the five
 // values below; the sixth bit has no quick-combat implementation. Names are
 // behavior-derived and local to this TU. Kept as constants rather than a new
@@ -209,6 +209,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
             if (g_game->m_gameVersion >= 2)
                 break;
+            // fall through: older versions forbid spells on cursed ground
         case GARRISON:
             m_canCastSpells = 0;
             break;
@@ -247,12 +248,12 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
     }
 
     if (m_currentHero) {
-        long attack = m_currentHero->getPrimarySkill(0);
-        long defense = m_currentHero->getPrimarySkill(1);
+        long attack = m_currentHero->getPrimarySkill(ePriSkillAttack);
+        long defense = m_currentHero->getPrimarySkill(ePriSkillDefense);
         if (enemyHero) {
-            long enemyDefense = enemyHero->getPrimarySkill(1);
+            long enemyDefense = enemyHero->getPrimarySkill(ePriSkillDefense);
             attack -= min(attack, enemyDefense);
-            long enemyAttack = enemyHero->getPrimarySkill(0);
+            long enemyAttack = enemyHero->getPrimarySkill(ePriSkillAttack);
             defense -= min(defense, enemyAttack);
         }
         forceModifier = sqrt(attack * 0.05 + 1.0)
@@ -574,8 +575,6 @@ void type_AI_combat_data::castDamageSpell(type_spell_choice& choice, type_AI_com
     long value = defender.m_creatures[choice.m_target].getSpellDamage(
         choice.m_spell, m_currentHero, defender.m_currentHero, damage);
     defender.m_totalCombatValue -= defender.m_creatures[choice.m_target].takeDamage(value);
-    // The five-arm switch: 0x13 chains, 0x14/0x15/0x17 hit one extra target,
-    // 0x16 hits two.
     switch (choice.m_spell) {
     case SPELL_CHAIN_LIGHTNING:
         castChainLightning(choice, defender, damage);
@@ -635,6 +634,8 @@ void type_AI_combat_data::getMassDamageValue(
 // Original cast_mass_damage_spell: one ordinary helper, two castSpell calls.
 // Line 758 assigns take_damage's return to the running value, which then
 // subtracts that capped value. Separate subscripts across getSpellDamage.
+// Original bug: `value` is never reset per creature, so each stack takes
+// its own damage plus what the previous stack took.
 DC_ADDRESS(0x02ac58, 0x8a)
 MAC_ADDRESS(0x0275bc, 0xbc)
 void type_AI_combat_data::castMassDamageSpell(
@@ -693,7 +694,7 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, type_AI
         if (choice.m_mastery < eMasteryAdvanced)
             return;
         // The whole 0x24-byte record is copied, and the ourChoice value is
-        // compared after the second pass
+        // compared after the second pass.
         type_spell_choice ourChoice = choice;
         defender.getEnchantmentValue(choice, m_currentHero);
         if (choice.m_mastery != eMasteryAdvanced)
@@ -827,7 +828,7 @@ void type_AI_combat_data::castSpell(
         && m_enemyHero->isWieldingArtifact(g_artifactRecantersCloak))
         recantersCloak = 1;
 
-    register long spellPower = m_currentHero->getPrimarySkill(2);
+    register long spellPower = m_currentHero->getPrimarySkill(ePriSkillPower);
     long spellDuration = spellPower + m_currentHero->getSpellDurationBonus();
     long bestManaCost;
     TSkillMastery mastery;

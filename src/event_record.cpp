@@ -18,10 +18,6 @@
 #include "terrain.h"
 #include "textresource.h"
 
-// Dreamcast CodeView attests this inline wrapper (Hero.h:196) and game.cpp
-// carries the same local definition. It is what makes VC6 zero-extend the
-// byte boat id into the long parameter, which is exactly the
-// `xor eax,eax / mov al,[boat+0x19]` pair hide_boat::undo emits.
 // The one save-file revision inside the [0x12,0x1e] window that omits the
 // boat record's occupancy/hero-ID tail; type_record_hide_boat::load has to
 // step over it, and the cleanliness floor wants the domain named.
@@ -477,6 +473,9 @@ void type_record_hide_boat::replay(bool draw)
     }
 }
 
+// boat::obscureCell, the inline wrapper Dreamcast places at Hero.h:196,
+// zero-extends the byte boat id into its long parameter: the
+// `xor eax,eax / mov al,[boat+0x19]` pair this body emits.
 VA(0x0049aed0, 0x23)
 DC_ADDRESS(0x08cf94, 0x12)
 MAC_ADDRESS(0x0c0104, 0x44)
@@ -1169,7 +1168,7 @@ void game::setVisibility(const int startX, const int startY, const int z,
                          const int whichPlayer,
                          int range, unsigned char remoteMove)
 {
-    if (whichPlayer < 0 || whichPlayer >= 8)
+    if (whichPlayer < 0 || whichPlayer >= NUM_PLAYERS)
         return;
 
     unsigned short teamMask = getTeamMask(whichPlayer);
@@ -1425,7 +1424,7 @@ MAC_ADDRESS(0x0c3184, 0xf4)
 bool game::saveRecordedEvents(TAbstractFile* outfile)
 {
     long count = m_eventRecords.size();
-    outfile->write(&count, 4);
+    outfile->write(&count, sizeof(count));
     for (int i = 0; i < count; ++i) {
         char type = m_eventRecords[i]->getType();
         outfile->write(&type, 1);

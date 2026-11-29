@@ -111,7 +111,7 @@ bool CDPlay::HostSession(char* sessionName, unsigned long flags,
         desc.lpszPasswordA = password;
     if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
         desc.guidApplication = m_guid;
-    m_hRes = m_lpDP->Open(&desc, 2);
+    m_hRes = m_lpDP->Open(&desc, DPOPEN_CREATE);
     if (m_hRes < 0)
         return false;
     m_isHost = true;
@@ -133,7 +133,7 @@ bool CDPlay::JoinSession(GUID* sessionGuid, char* password)
         desc.guidInstance = *sessionGuid;
     if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
         desc.guidApplication = m_guid;
-    m_hRes = m_lpDP->Open(&desc, 1);
+    m_hRes = m_lpDP->Open(&desc, DPOPEN_JOIN);
     if (m_hRes < 0)
         return false;
     m_isHost = false;
@@ -182,7 +182,7 @@ unsigned long CDPlay::createPlayer(char* playerName, void* data, unsigned long s
     dpName.dwSize = sizeof(DPNAME);
     dpName.lpszShortNameA = playerName;
     if (m_isHost)
-        flags = 0x100;
+        flags = DPPLAYER_SERVERPLAYER;
     m_hRes = m_lpDP->CreatePlayer(
         &idPlayer, &dpName, event, data, size, flags);
     return m_hRes >= 0 ? idPlayer : 0;
@@ -212,7 +212,7 @@ unsigned long CDPlay::CreateGroup(char* groupName, void* groupData, unsigned lon
     dpName.lpszShortNameA = groupName;
     dpName.lpszLongNameA = groupName;
     if (stagingArea)
-        flags = 0x800;
+        flags = DPGROUP_STAGINGAREA;
     unsigned long idGroup;
     m_hRes = m_lpDP->CreateGroup(&idGroup, &dpName, groupData, groupDataSize, flags);
     return m_hRes >= 0 ? idGroup : 0;
@@ -229,7 +229,7 @@ unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* groupNa
     dpName.lpszShortNameA = groupName;
     dpName.lpszLongNameA = groupName;
     if (stagingArea)
-        flags = 0x800;
+        flags = DPGROUP_STAGINGAREA;
     unsigned long idGroup;
     m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &idGroup, &dpName, groupData, dataSize, flags);
     return m_hRes >= 0 ? idGroup : 0;
@@ -262,7 +262,8 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* connectionArray)
         return false;
     m_pConnectionArray = connectionArray;
     connectionArray->destroy(1);
-    m_hRes = m_lpDP->EnumConnections(NULL, enumConnectionsCallback, this, 1);
+    m_hRes = m_lpDP->EnumConnections(NULL, enumConnectionsCallback, this,
+                                     DPCONNECTION_DIRECTPLAY);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -358,7 +359,7 @@ bool CDPlay::Send(void* data, unsigned long size, unsigned long idFrom, unsigned
 {
     if (!m_lpDP)
         return false;
-    unsigned long flags = 1;
+    unsigned long flags = DPSEND_GUARANTEED;
     if (!guaranteed)
         flags = 0;
     m_hRes = m_lpDP->Send(idFrom, idTo, flags, data, size);
@@ -402,7 +403,7 @@ bool CDPlay::FlushReceiveQueue()
     buffSize = 0;
     while (1) {
         m_hRes = m_lpDP->Receive(
-            &from, &to, 1, msg.m_data, &buffSize);
+            &from, &to, DPRECEIVE_ALL, msg.m_data, &buffSize);
         if (m_hRes == DPERR_NOMESSAGES)
             return true;
         if (m_hRes == DPERR_BUFFERTOOSMALL)
@@ -419,7 +420,7 @@ VA(0x004977c0, 0x144)
 DC_ADDRESS(0x08a7e0, 0x48)
 bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* dpSessionDesc, unsigned long flags)
 {
-    if (flags & 1)
+    if (flags & DPESC_TIMEDOUT)
         return false;
     CDPlaySession* session = new CDPlaySession(dpSessionDesc);
     m_pSessionArray->add(session);
@@ -912,7 +913,7 @@ bool CDPlay::GetCaps(DPCAPS* dpCaps, bool guaranteed)
     dpCaps->dwSize = sizeof(DPCAPS);
     unsigned long flags = 0;
     if (guaranteed)
-        flags = 1;
+        flags = DPGETCAPS_GUARANTEED;
     m_hRes = m_lpDP->GetCaps(dpCaps, flags);
     bool ok = m_hRes >= 0;
     return ok;
@@ -922,7 +923,7 @@ VA(0x004987f0, 0x31)
 DC_ADDRESS(0x08b564, 0x4)
 bool CDPlay::GetSendQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
 {
-    m_hRes = m_lpDP->GetMessageQueue(from, to, 1, &numMsgs, &numBytes);
+    m_hRes = m_lpDP->GetMessageQueue(from, to, DPMESSAGEQUEUE_SEND, &numMsgs, &numBytes);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -931,7 +932,8 @@ VA(0x00498830, 0x31)
 DC_ADDRESS(0x08b568, 0x4)
 bool CDPlay::GetReceiveQueueSize(unsigned long from, unsigned long to, unsigned long& numMsgs, unsigned long& numBytes)
 {
-    m_hRes = m_lpDP->GetMessageQueue(from, to, 2, &numMsgs, &numBytes);
+    m_hRes = m_lpDP->GetMessageQueue(from, to, DPMESSAGEQUEUE_RECEIVE, &numMsgs,
+                                     &numBytes);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -1293,7 +1295,7 @@ CDPlayConnection* CDPlayLobby::createSerialConnection(char* name, _DPCOMPORTADDR
     unsigned long count = 1;
     if (comPortInfo) {
         elements[1].guidDataType = DPAID_ComPort;
-        elements[1].dwDataSize = 0x14;
+        elements[1].dwDataSize = sizeof(*comPortInfo);
         elements[1].lpData = comPortInfo;
         count = 2;
     }
@@ -1327,7 +1329,8 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* connectionA
         return false;
     m_pConnectionArray = connectionArray;
     connectionArray->destroy(1);
-    m_hRes = m_lpDP->EnumConnections(&m_guid, enumConnectionsCallback, this, 2);
+    m_hRes = m_lpDP->EnumConnections(&m_guid, enumConnectionsCallback, this,
+                                     DPCONNECTION_DIRECTPLAYLOBBY);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -1360,7 +1363,8 @@ bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* playerArray, 
 {
     m_pPlayerArray = playerArray;
     playerArray->destroy(1);
-    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, guidInstance, enumPlayersCallback, this, flags | 0x80);
+    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, guidInstance, enumPlayersCallback, this,
+                                      flags | DPENUMPLAYERS_SESSION);
     bool ok = m_hRes >= 0;
     return ok;
 }
