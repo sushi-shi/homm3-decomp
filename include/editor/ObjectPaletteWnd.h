@@ -68,12 +68,15 @@ private:
         vector<const TObjectType*> m_objTypes;
     };
 
+    // The palette's columns of object frames.
+    enum { _s_kNumColumns = 3 };
+
     void _setupTools(int height);
     void _removeAllTools();
     VA(0x0048c184, 0x2e)
     int _computeRows() const
     {
-        return (_m_aSlotInfo[_m_slot].m_objTypes.size() + 2) / 3;
+        return (_m_aSlotInfo[_m_slot].m_objTypes.size() + _s_kNumColumns - 1) / _s_kNumColumns;
     }
 
     static const CSize s_kObjFrameSize;

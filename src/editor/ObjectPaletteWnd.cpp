@@ -149,7 +149,7 @@ void TObjectPaletteWnd::setPlayer(TPlayer newPlayer)
 VA(0x0048c225, 0x3c)
 CSize TObjectPaletteWnd::getMinSize() const
 {
-    return CSize(s_kObjFrameSize.cx * 3 + ::GetSystemMetrics(SM_CXEDGE) * 2 + ::GetSystemMetrics(SM_CXVSCROLL),
+    return CSize(s_kObjFrameSize.cx * _s_kNumColumns + ::GetSystemMetrics(SM_CXEDGE) * 2 + ::GetSystemMetrics(SM_CXVSCROLL),
                  s_kObjFrameSize.cy + ::GetSystemMetrics(SM_CYEDGE) * 2);
 }
 
@@ -164,11 +164,11 @@ void TObjectPaletteWnd::_setupTools(int height)
     if (firstRow >= numRows)
         return;
     CRect toolRect;
-    unsigned int tool = _m_firstTool = firstRow * 3;
+    unsigned int tool = _m_firstTool = firstRow * _s_kNumColumns;
     toolRect.left = toolRect.top = 0;
     toolRect.bottom = s_kObjFrameSize.cy - scrollPos % s_kObjFrameSize.cy;
     unsigned int col;
-    for (col = 0; col < 3 && tool < _m_aSlotInfo[_m_slot].m_objTypes.size(); col++) {
+    for (col = 0; col < _s_kNumColumns && tool < _m_aSlotInfo[_m_slot].m_objTypes.size(); col++) {
         toolRect.right = toolRect.left + s_kObjFrameSize.cx;
         _m_toolTip.AddTool(this, LPSTR_TEXTCALLBACK, &toolRect, tool + 1);
         tool++;
@@ -179,7 +179,7 @@ void TObjectPaletteWnd::_setupTools(int height)
         toolRect.top = toolRect.bottom;
         toolRect.bottom += s_kObjFrameSize.cy;
         toolRect.left = 0;
-        for (col = 0; col < 3; col++) {
+        for (col = 0; col < _s_kNumColumns; col++) {
             toolRect.right = toolRect.left + s_kObjFrameSize.cx;
             _m_toolTip.AddTool(this, LPSTR_TEXTCALLBACK, &toolRect, tool + 1);
             tool++;
@@ -192,7 +192,7 @@ void TObjectPaletteWnd::_setupTools(int height)
         toolRect.bottom = height;
     else
         toolRect.bottom += s_kObjFrameSize.cy;
-    for (col = 0; col < 3 && tool < _m_aSlotInfo[_m_slot].m_objTypes.size(); col++) {
+    for (col = 0; col < _s_kNumColumns && tool < _m_aSlotInfo[_m_slot].m_objTypes.size(); col++) {
         toolRect.right = toolRect.left + s_kObjFrameSize.cx;
         _m_toolTip.AddTool(this, LPSTR_TEXTCALLBACK, &toolRect, tool + 1);
         tool++;
@@ -253,7 +253,7 @@ void TObjectPaletteWnd::OnSize(UINT nType, int cx, int cy)
 VA(0x0048c59b, 0x4f)
 void TObjectPaletteWnd::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 {
-    lpwndpos->cx = s_kObjFrameSize.cx * 3 + ::GetSystemMetrics(SM_CXEDGE) * 2 + ::GetSystemMetrics(SM_CXVSCROLL);
+    lpwndpos->cx = s_kObjFrameSize.cx * _s_kNumColumns + ::GetSystemMetrics(SM_CXEDGE) * 2 + ::GetSystemMetrics(SM_CXVSCROLL);
     int minHeight = s_kObjFrameSize.cy + ::GetSystemMetrics(SM_CYEDGE) * 2;
     lpwndpos->cy = max(lpwndpos->cy, minHeight);
     CWnd::OnWindowPosChanging(lpwndpos);
@@ -287,6 +287,8 @@ void TObjectPaletteWnd::OnPaint()
     TColor flagColor = akPlayerColor[_m_player + 1];
 
     for (unsigned int row = firstRow; row < lastRow; row++) {
+        // The row start and column bound stay 3: spelled _s_kNumColumns, either
+        // lowers this function to 99.96%.
         unsigned int tool = row * 3;
         CRect toolRect;
         toolRect.top = row * s_kObjFrameSize.cy - scrollPos;
@@ -420,7 +422,7 @@ void TObjectPaletteWnd::OnLButtonDown(UINT nFlags, CPoint point)
     assert(_m_vAdjust != NULL);
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
-    unsigned int tool = pos.y / s_kObjFrameSize.cy * 3 + pos.x / s_kObjFrameSize.cx;
+    unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
     if (tool < _m_aSlotInfo[_m_slot].m_objTypes.size())
         _m_pClient->onPaletteGrabObject(this, *_m_aSlotInfo[_m_slot].m_objTypes[tool]);
     CWnd::OnLButtonDown(nFlags, point);
@@ -516,7 +518,7 @@ void TObjectPaletteWnd::OnContextMenu(CWnd* pWnd, CPoint point)
     ScreenToClient(&point);
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
-    unsigned int tool = pos.y / s_kObjFrameSize.cy * 3 + pos.x / s_kObjFrameSize.cx;
+    unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
     if (tool < _m_aSlotInfo[_m_slot].m_objTypes.size())
         displayObjectHelp(*_m_aSlotInfo[_m_slot].m_objTypes[tool]);
 }
@@ -533,9 +535,9 @@ LRESULT TObjectPaletteWnd::OnIdleUpdateCmdUI(WPARAM wParam, LPARAM lParam)
         if (bEnabled != _m_abToolEnabled[tool - _m_firstTool]) {
             _m_abToolEnabled[tool - _m_firstTool] = bEnabled;
             CRect toolRect;
-            toolRect.top = tool / 3 * s_kObjFrameSize.cy - scrollPos;
+            toolRect.top = tool / _s_kNumColumns * s_kObjFrameSize.cy - scrollPos;
             toolRect.bottom = toolRect.top + s_kObjFrameSize.cy;
-            toolRect.left = tool % 3 * s_kObjFrameSize.cx;
+            toolRect.left = tool % _s_kNumColumns * s_kObjFrameSize.cx;
             toolRect.right = toolRect.left + s_kObjFrameSize.cx;
             InvalidateRect(&toolRect, FALSE);
         }
@@ -549,7 +551,7 @@ void TObjectPaletteWnd::OnMouseMove(UINT nFlags, CPoint point)
 {
     CPoint pos = point;
     pos.y += GetScrollPos(SB_VERT);
-    unsigned int tool = pos.y / s_kObjFrameSize.cy * 3 + pos.x / s_kObjFrameSize.cx;
+    unsigned int tool = pos.y / s_kObjFrameSize.cy * _s_kNumColumns + pos.x / s_kObjFrameSize.cx;
     ::SetCursor(tool < _m_aSlotInfo[_m_slot].m_objTypes.size() ? hOpenHandCursor : khArrowCursor);
     CWnd::OnMouseMove(nFlags, point);
 }

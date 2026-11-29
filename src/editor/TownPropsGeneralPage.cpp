@@ -172,7 +172,7 @@ BOOL TTownPropsGeneralPage::OnInitDialog()
         ;
     _m_playerCombo.SetCurSel(index);
     _m_nameEdit.EnableWindow(_m_bCustomName);
-    _m_nameEdit.LimitText(_m_newMap.getVersion() >= GAME_VERSION_AB ? 14 : 12);
+    _m_nameEdit.LimitText(_m_newMap.getVersion() >= GAME_VERSION_AB ? TTown::s_kMaxNameLen : 12);
     _m_bBlankName = _isspace(_m_customName);
     if (_m_bCustomName && _m_bBlankName)
         _m_pParentSheet->onDisableOK();
