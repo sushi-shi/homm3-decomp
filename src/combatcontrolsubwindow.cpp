@@ -55,44 +55,57 @@ type_combat_sub_window::type_combat_sub_window(
     m_widgets.push_back(background);
 
     // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
-    button* b = new button(54, 5, 48, 36, 0x7d1, "icm001.def",
+    button* b = new button(54, 5, 48, 36,
+        TCombatWindow::COMBAT_LEFT_COMMAND_0_ID, "icm001.def",
         0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[0].m_text,
         g_combatWindowHelp[0].m_rclick, true);
     b->setHotkey(0x1f);
     m_widgets.push_back(b);
 
-    b = new button(105, 5, 48, 36, 0x7d2, "icm002.def", 0, 1, false, 0, 2);
+    b = new button(105, 5, 48, 36,
+
+        TCombatWindow::COMBAT_LEFT_COMMAND_1_ID, "icm002.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[1].m_text,
         g_combatWindowHelp[1].m_rclick, true);
     b->setHotkey(0x13);
     m_widgets.push_back(b);
 
-    b = new button(3, 5, 48, 36, 0x7d3, "icm003.def", 0, 1, false, 0, 2);
+    b = new button(3, 5, 48, 36,
+
+        TCombatWindow::COMBAT_LEFT_COMMAND_2_ID, "icm003.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[2].m_text,
         g_combatWindowHelp[2].m_rclick, true);
     b->setHotkey(0x18);
     m_widgets.push_back(b);
 
-    b = new button(156, 5, 48, 36, 0x7d4, "icm004.def", 0, 1, false, 0, 2);
+    b = new button(156, 5, 48, 36,
+
+        TCombatWindow::COMBAT_LEFT_COMMAND_3_ID, "icm004.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[3].m_text,
         g_combatWindowHelp[3].m_rclick, true);
     b->setHotkey(0x1e);
     m_widgets.push_back(b);
 
-    b = new button(645, 5, 48, 36, 0x7d8, "icm005.def", 0, 1, false, 0, 2);
+    b = new button(645, 5, 48, 36,
+
+        TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID, "icm005.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[6].m_text,
         g_combatWindowHelp[6].m_rclick, true);
     b->setHotkey(0x2e);
     m_widgets.push_back(b);
 
-    b = new button(696, 5, 48, 36, 0x7d9, "icm006.def", 0, 1, false, 0, 2);
+    b = new button(696, 5, 48, 36,
+
+        TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID, "icm006.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[7].m_text,
         g_combatWindowHelp[7].m_rclick, true);
     b->setHotkey(0x11);
     m_widgets.push_back(b);
 
-    b = new button(747, 5, 48, 36, 0x7da, "icm007.def", 0, 1, false, 0, 2);
+    b = new button(747, 5, 48, 36,
+
+        TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID, "icm007.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[8].m_text,
         g_combatWindowHelp[8].m_rclick, true);
     b->setHotkey(0x20);
@@ -105,7 +118,8 @@ type_combat_sub_window::type_combat_sub_window(
     }
 
     if (g_combatManager->IsHuman[0] && g_combatManager->IsHuman[1])
-        parent->widgetSetStatus(0x7d4, widget::WIDGET_DIMMED_NODRAW);
+        parent->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+                                widget::WIDGET_DIMMED_NODRAW);
 }
 
 VA_COMPGEN(0x0046bb80, 0x21, SCALAR_DELETING_DTOR, type_combat_sub_window)
@@ -160,12 +174,15 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     std::vector<widget*> newWidgets;
 
     m_rolloverWidget = new bitmapBackedTextWidget(214, 7, 400, 32, "",
-        "smalfont.fnt", "cRollovr.pcx", font::PRIMARY, 0x7d5, 1, 8);
+        "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
+        TCombatWindow::COMBAT_ROLLOVER_ID,
+        font::CENTER_JUSTIFIED, 8);
     m_rolloverWidget->setHelpText(g_combatWindowHelp[4].m_text,
         g_combatWindowHelp[4].m_rclick, true);
     newWidgets.push_back(m_rolloverWidget);
 
-    m_logScrollUpButton = new type_func_button(624, 5, 18, 17, 0x7d6,
+    m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
+        TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scrollUp, 0, 1);
     m_logScrollUpButton->setHelpText(g_combatWindowHelp[5].m_text,
         g_combatWindowHelp[5].m_rclick, true);
@@ -173,7 +190,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     m_logScrollUpButton->setHotkey(KEYCODE_KP_8);
     newWidgets.push_back(m_logScrollUpButton);
 
-    m_logScrollDownButton = new type_func_button(624, 24, 18, 17, 0x7d7,
+    m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
+        TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scrollDown, 2, 3);
     m_logScrollDownButton->setHelpText(g_combatWindowHelp[5].m_text,
         g_combatWindowHelp[5].m_rclick, true);
@@ -224,13 +242,20 @@ DC_ADDRESS(0x064f68, 0x64)
 MAC_ADDRESS(0x077fc4, 0xdc)
 void type_combat_sub_window::disableAllButtons()
 {
-    m_parentWindow->widgetSetStatus(0x7d1, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7d2, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7d3, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7d4, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7d8, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7d9, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7da, widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_1_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_2_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
     m_parentWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                              WINDOW_ALL_WIDGETS_HIGH);
     g_windowManager->updateScreen(m_x, m_y, m_width, m_height);
@@ -255,16 +280,19 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
 {
     std::vector<widget*> buttons;
 
-    // 0x8fc has no attested name; 0x7802 is winmgr.h's DIALOG_RETURN_OK
-    // value, but nothing here proves this id is that domain, so both stay
-    // literal. The hotkeys are the SPACE and ENTER scancodes.
-    widget* b = new button(213, 4, 198, 36, 0x8fc, "ICM011.def",
+    // The two ids are TCombatWindow's placement commands. 0x7802 equals
+    // winmgr.h's DIALOG_RETURN_OK, but nothing here proves this id is that
+    // domain. The hotkeys are the SPACE and ENTER scancodes.
+    widget* b = new button(213, 4, 198, 36,
+        TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID, "ICM011.def",
         0, 1, false, 0x39, 2);
     b->setHelpText(g_combatWindowHelp[9].m_text,
         g_combatWindowHelp[9].m_rclick, true);
     buttons.push_back(b);
 
-    b = new button(419, 4, 198, 36, DIALOG_RETURN_OK, "ICM012.def",
+    b = new button(419, 4, 198, 36,
+
+        TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID, "ICM012.def",
         0, 1, false, 0x1c, 2);
     b->setHelpText(g_combatWindowHelp[10].m_text,
         g_combatWindowHelp[10].m_rclick, true);
@@ -293,8 +321,10 @@ DC_ADDRESS(0x065478, 0x28)
 MAC_ADDRESS(0x078934, 0x50)
 void TCombatPlacementSubWindow::disableAllButtons()
 {
-    m_parentWindow->widgetSetStatus(0x8fc, widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(0x7802, widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
+    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
+                                    widget::WIDGET_DIMMED_NODRAW);
     type_combat_sub_window::disableAllButtons();
 }
 

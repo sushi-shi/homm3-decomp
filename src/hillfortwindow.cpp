@@ -145,7 +145,7 @@ THillFortWindow::THillFortWindow()
     }
 
     x = 0x68;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; x += 0x4c, ++i) {
+    for (i = 0; i < NUM_RESOURCES; x += 0x4c, ++i) {
         m_widgets.push_back(new iconWidget(
             x, 0xed, 0x3e, 0x14, TOTAL_RES_ICON_1_ID + i,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
@@ -223,7 +223,7 @@ DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
 inline bool canAfford(const long* cost, const long* playerRes)
 {
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+    for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > playerRes[i])
             return false;
     }
@@ -260,7 +260,6 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     // Mac clears the two seven-resource arrays through bzero.
     ZeroMemory(m_totalCost, sizeof m_totalCost);
 
-    // `id` is the loop variable, with `i` recovered from it.
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TUpgradeSlot& s = m_slot[i];
         s.m_countText[0] = 0;
@@ -288,16 +287,16 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
                     TCreatureType baseType = s.m_type;
                     getUpgradeCost(baseType, upgraded, s.m_count, s.m_cost);
                 }
-                s.m_cost[6] = static_cast<int>(
-                    s.m_cost[6] * g_afUpgradeCostFactor[s.m_level]);
-                m_totalCost[6] += s.m_cost[6];
-                for (int r = 0; r < 6; r++) {
+                s.m_cost[GOLD] = static_cast<int>(
+                    s.m_cost[GOLD] * g_afUpgradeCostFactor[s.m_level]);
+                m_totalCost[GOLD] += s.m_cost[GOLD];
+                for (int r = 0; r < GOLD; r++) {
                     if (s.m_cost[r]) {
                         m_totalCost[r] += s.m_cost[r];
                         s.m_resourceIndex = r;
                     }
                 }
-                sprintf(s.m_goldCost, "%d", s.m_cost[6]);
+                sprintf(s.m_goldCost, "%d", s.m_cost[GOLD]);
                 if (s.m_resourceIndex == -1)
                     sprintf(s.m_resourceCost, "");
                 else
@@ -339,7 +338,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             if (s.m_resourceIndex == -1) {
                 msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_codeY = resIconId;
-                msg.m_extra = widget::WIDGET_CLEAR_STATUS;
+                msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
                 msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -372,25 +371,25 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
             msg.m_codeY = portraitId;
-            msg.m_extra = widget::WIDGET_CLEAR_STATUS;
+            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
             msg.m_codeY = numId;
-            msg.m_extra = widget::WIDGET_CLEAR_STATUS;
+            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
             msg.m_codeY = goldIconId;
-            msg.m_extra = widget::WIDGET_CLEAR_STATUS;
+            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
             msg.m_codeY = resIconId;
-            msg.m_extra = widget::WIDGET_CLEAR_STATUS;
+            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.m_id = MESSAGE_WIDGET;
@@ -403,7 +402,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     }
 
     char totalCostText[10];
-    for (int t = 0; t < armyGroup::ARMY_GROUP_SLOT_COUNT; t++) {
+    for (int t = 0; t < NUM_RESOURCES; t++) {
         int totalID = TOTAL_RES_COST_1_ID + t;
         if (m_totalCost[t] > 0) {
             sprintf(totalCostText, "%d", m_totalCost[t]);
@@ -422,8 +421,8 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
 
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = totalID - 7;
-            msg.m_extra = widget::WIDGET_CLEAR_STATUS;
+            msg.m_codeY = totalID - (TOTAL_RES_COST_1_ID - TOTAL_RES_ICON_1_ID);
+            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
         }
     }
@@ -463,7 +462,7 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
                 upgraded = g_game->upgradedCreatureType(baseType);
 
                 g_game->getCurrHero()->m_army.m_armies[which] = upgraded;
-                for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
+                for (int i = 0; i < NUM_RESOURCES; i++)
                     g_currentPlayer->m_resources[i] -= m_slot[which].m_cost[i];
             }
         }

@@ -141,15 +141,16 @@ void TMainMenu::doModal()
 // VideoNeedsUpdate at 276; the exit flag is its r9 and has no recorded name.
 // These forms are byte-identical to the earlier `confirmed` flag and
 // early-return tail under VC6 (93.48%).
-// Residual: retail keeps both formatString temporaries in one slot
-// ([ebp-0x20], frame 0x14) and drops both destructors' _Tidy zeroing stores;
-// this source gets two slots (frame 0x24), keeps the zeroing stores of the
-// generic arm and caches zero in ESI. VC6 gives the last-created
+// Without the lever below, retail keeps both formatString temporaries in one
+// slot ([ebp-0x20], frame 0x14) and drops both destructors' _Tidy zeroing
+// stores, while this source gets two slots (frame 0x24), keeps the zeroing
+// stores of the generic arm and caches zero in ESI. VC6 gives the last-created
 // stack-memory local its own bin (docs/vc6/regalloc.md): any later local
 // whose address is taken, such as a pointer or reference bound to helpID,
 // hoverID, id or w, makes the two temporaries share and the function exact,
 // with no other byte moving. Neither Dreamcast nor Mac shows such a local,
-// so that form lives on the levers branch. With Mac's unformatted generic
+// so the reference bound to hoverID below is a lever (LEVER: eec66f3a9),
+// not recovered source. With Mac's unformatted generic
 // arm compiled for Mac, its frame (0xe0) and the one temporary's slot (0xa8)
 // equal retail's, so the Mac build has no further memory local and the
 // missing one is in Windows-only code. Not triggers: unused locals,

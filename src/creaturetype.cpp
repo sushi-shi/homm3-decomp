@@ -190,7 +190,7 @@ static int getCreatureDwellingIndex(TCreatureType type)
     int creatureIndex = traits.level;
     if (type == g_dwellingType[townType][creatureIndex])
         return creatureIndex;
-    creatureIndex += 7;
+    creatureIndex += TOWN_DWELLING_COUNT;
     if (type == g_dwellingType[townType][creatureIndex])
         return creatureIndex;
     return -1;
