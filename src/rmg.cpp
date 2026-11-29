@@ -11319,7 +11319,7 @@ unsigned char type_random_map_generator::placeQuestGroup(
 
 // Artifact's table loader maps class 'T' to bit 2. The quest worker tests
 // that same treasure-class bit at 0x54b4db/0x54b536. No separate data body.
-static const int g_rmgQuestArtifactClass = 2;
+static const int g_rmgQuestArtifactClass = ArtifactClassTreasure;
 
 // Inline-budget note: retail keeps one type_random_map::getMapItem call inside
 // the expanded replaceObjectWithTreasure fallback. The caller's front-end size

@@ -5157,7 +5157,8 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
 DC_ADDRESS(0x0d3e40, 0x46)
 int hero::giveRandomArtifact()
 {
-    type_artifact artifact(g_game->getRandomArtifactId(14));
+    type_artifact artifact(g_game->getRandomArtifactId(
+        ArtifactClassTreasure | ArtifactClassMinor | ArtifactClassMajor));
     if (artifact.m_artifactId == ARTIFACT_NONE)
         giveResource(GOLD, 1000);
     else

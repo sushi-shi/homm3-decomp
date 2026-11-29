@@ -120,8 +120,11 @@ DATA(0x006779c8) int g_tutorialStartingResources[NUM_RESOURCES] =
 DATA(0x0069fbf8) int g_newMapStartingBonus[8];
 DATA(0x0069fb24) HeroId g_startingHeroOverrides[8];
 
-// Retail scalar state; startup initial values come from the pinned image.
+// randtvrn.txt itself, kept alive because g_cannedRumours points into it.
+// InitializeRandomTavernText is its only writer and nothing else in the
+// image reads the slot.
 DATA(0x00697294) TTextResource* g_randomTavernText;
+// Retail scalar state; startup initial values come from the pinned image.
 DATA(0x0069774c) bool g_inCampaign;
 DATA(0x00697750) WeekType g_weekType;
 DATA(0x006983fc) int g_weekTypeExtra;
@@ -234,21 +237,13 @@ const int g_rumourSpecialThreshold = 66;
 const int g_neutralTownOpenReinforcementChance = 40;
 const int g_neutralTownFortifiedReinforcementChance = 80;
 
-// The ArrayTxt loader fills these calendar-name rows and the eight adjacent
-// new-turn message formats. Dreamcast supplies gWeekNames/gMonthNames; the
-// remaining spellings describe only the retail use proven in DoNewTurn.
-
 // The 256 canned-rumour text pointers are filled by the game-data loader.
 // Its first store is 0x696d9c and SetCannedRumour is the table's only
 // runtime reader.
 DATA(0x00696d9c) const char* g_cannedRumours[256];
 
-// randtvrn.txt itself, kept alive because the table above points into it.
-// InitializeRandomTavernText is its only writer and nothing else in the
-// image reads the slot.
-
-
-const int g_allRandomArtifactClasses = 0x1e;
+const int g_allRandomArtifactClasses = ArtifactClassTreasure
+    | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
 const int g_campaignArmyOverrideHero = 45;
 const int g_campaignArmyOverrideCampaign = 14;
 const int g_campaignArmyOverrideTraits = 96;
@@ -3886,7 +3881,8 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
                     break;
                 hero* bonusHero = getHero(heroId);
                 if (bonusHero != NULL) {
-                    type_artifact artifact(getRandomArtifactId(2));
+                    type_artifact artifact(
+                        getRandomArtifactId(ArtifactClassTreasure));
                     bonusHero->giveArtifact(artifact, 1, 1);
                 }
                 break;
@@ -4068,7 +4064,7 @@ static void randomizeSeaChest(NewmapCell* cell)
     else {
         cell->m_seaChestInfo.m_reward = 2;
         cell->m_seaChestInfo.m_artifact =
-            g_game->getRandomArtifactId(2);
+            g_game->getRandomArtifactId(ArtifactClassTreasure);
     }
 }
 
@@ -4098,7 +4094,8 @@ static void randomizeWagon(NewmapCell* cell)
     if (i < 10)
         cell->emptyWagon();
     else if (i < 50) {
-        TArtifact artifact = g_game->getRandomArtifactId(6);
+        TArtifact artifact = g_game->getRandomArtifactId(
+            ArtifactClassTreasure | ArtifactClassMinor);
         cell->setWagon(artifact);
     }
 }
@@ -4132,7 +4129,7 @@ static void randomizeTreasure(NewmapCell* cell)
         cell->m_treasureInfo.m_gold = 4;
     else {
         cell->m_treasureInfo.m_artifact =
-            g_game->getRandomArtifactId(2);
+            g_game->getRandomArtifactId(ArtifactClassTreasure);
         cell->m_treasureInfo.m_hasArtifact = 1;
     }
 }
@@ -8228,31 +8225,33 @@ void game::processRandomObjects()
                 case RANDOM_ARTIFACT:
                     tempCell->m_type = ARTIFACT;
                     tempCell->m_objectIndex =
-                        static_cast<short>(getRandomArtifactId(14));
+                        static_cast<short>(getRandomArtifactId(
+                            ArtifactClassTreasure | ArtifactClassMinor
+                            | ArtifactClassMajor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_1:
                     tempCell->m_type = ARTIFACT;
                     tempCell->m_objectIndex =
-                        static_cast<short>(getRandomArtifactId(2));
+                        static_cast<short>(getRandomArtifactId(ArtifactClassTreasure));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_2:
                     tempCell->m_type = ARTIFACT;
                     tempCell->m_objectIndex =
-                        static_cast<short>(getRandomArtifactId(4));
+                        static_cast<short>(getRandomArtifactId(ArtifactClassMinor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_3:
                     tempCell->m_type = ARTIFACT;
                     tempCell->m_objectIndex =
-                        static_cast<short>(getRandomArtifactId(8));
+                        static_cast<short>(getRandomArtifactId(ArtifactClassMajor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_4:
                     tempCell->m_type = ARTIFACT;
                     tempCell->m_objectIndex =
-                        static_cast<short>(getRandomArtifactId(16));
+                        static_cast<short>(getRandomArtifactId(ArtifactClassRelic));
                     convertObject(tempCell);
                     break;
                 }
@@ -9581,13 +9580,13 @@ DC_ADDRESS(0x0b9c04, 0xa6)
 MAC_ADDRESS(0x0e43e8, 0xa0)
 void game::setMarketArtifacts()
 {
-    m_marketArtifacts[0] = getRandomArtifactId(2);
-    m_marketArtifacts[1] = getRandomArtifactId(2);
-    m_marketArtifacts[2] = getRandomArtifactId(2);
-    m_marketArtifacts[3] = getRandomArtifactId(4);
-    m_marketArtifacts[4] = getRandomArtifactId(4);
-    m_marketArtifacts[5] = getRandomArtifactId(4);
-    m_marketArtifacts[6] = getRandomArtifactId(8);
+    m_marketArtifacts[0] = getRandomArtifactId(ArtifactClassTreasure);
+    m_marketArtifacts[1] = getRandomArtifactId(ArtifactClassTreasure);
+    m_marketArtifacts[2] = getRandomArtifactId(ArtifactClassTreasure);
+    m_marketArtifacts[3] = getRandomArtifactId(ArtifactClassMinor);
+    m_marketArtifacts[4] = getRandomArtifactId(ArtifactClassMinor);
+    m_marketArtifacts[5] = getRandomArtifactId(ArtifactClassMinor);
+    m_marketArtifacts[6] = getRandomArtifactId(ArtifactClassMajor);
 }
 
 // Original: game::SetSummoningGenerators; game.cpp:11252
