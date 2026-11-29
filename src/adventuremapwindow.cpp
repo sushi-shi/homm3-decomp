@@ -219,8 +219,8 @@ int TAdventureMapWindow::open(int zOrder, bool update)
         RECT area;
         area.left = 0;
         area.top = 0;
-        area.right = 800;
-        area.bottom = 600;
+        area.right = WINDOW_SCREEN_WIDTH;
+        area.bottom = WINDOW_SCREEN_HEIGHT;
         try {
             TImmMouseEffect* effect =
                 new TImmMouseEffect(&area, 10000, 16, 10000, 1, 0);

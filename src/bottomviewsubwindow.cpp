@@ -79,6 +79,14 @@ type_bottom_view_window::type_bottom_view_window(heroWindow* parentWindow)
     initialize(614, 400, 176, 166, parentWindow);
 }
 
+// Original: type_bottom_view_window::animate; bottomviewsubwindow.cpp:64.
+// The empty base hook is shared (folded) with five presentation-only
+// subclasses.
+DC_ADDRESS(0x055188, 0x4)
+void type_bottom_view_window::animate()
+{
+}
+
 // The new-turn banner, and the first of the seven big derived
 // constructors. Every literal is read off the body:
 
@@ -92,21 +100,12 @@ type_bottom_view_window::type_bottom_view_window(heroWindow* parentWindow)
 //   * the calendar branch reads gpGame's three date words. THEN is taken
 //     when the day is 1 and the (week, month) pair is not (1, 1) - i.e.
 //     a week rolled over and it is not the game's opening week - and it
-//     announces the week: NewWeekN.def from the five-slot table and
-//     general text 64. Otherwise it announces the day with general text 65
-//     and plays newday.wav for 30 s on channel 3;
+//     announces the week: NewWeekN.def from the four-slot table and the
+//     calendar week caption. Otherwise it announces the day with the
+//     calendar day caption and plays newday.wav for 30 s on channel 3;
 //   * the icon is 175x166 (one pixel narrower than the backdrop), the text
 //     is 'medfont.fnt' in font::WHITE at 10,10,148,146, frameDelay is 100
 //     and lastStepTime is stamped at the very end.
-
-// Original: type_bottom_view_window::animate; bottomviewsubwindow.cpp:64.
-// The empty base hook is shared (folded) with five presentation-only
-// subclasses.
-DC_ADDRESS(0x055188, 0x4)
-void type_bottom_view_window::animate()
-{
-}
-
 VA(0x00450dd0, 0x319)
 DC_ADDRESS(0x05518c, 0x2bc)
 MAC_ADDRESS(0x05f2c0, 0x400)
@@ -827,6 +826,9 @@ TBottomViewKingdom::~TBottomViewKingdom()
 {
 }
 
+// E:\gamedcs\bottomviewsubwindow.cpp:599
+// The enemy-turn banner. Read off the body:
+//
 //   * the backdrop is 'AdStatNx.pcx' - the Nx twin of the Ot bitmap the
 //     other six use - at the full 176x166 with style 0x800;
 //   * 'crest58.def' at (20,51,58,64) with the acting player's position
@@ -834,7 +836,7 @@ TBottomViewKingdom::~TBottomViewKingdom()
 //     (98,51,58,64): 'HourSand.def' (frame reset to 0) and
 //     'HourGlas.def';
 //   * the two captions only exist when the acting player is human -
-//     general text 631 at y=20 and the player's own name at y=123, both
+//     the current-player caption at y=20 and the player's own name at y=123, both
 //     'medfont.fnt' in font::PRIMARY, centred, with id -1.
 VA(0x00453250, 0x3EE)
 DC_ADDRESS(0x056880, 0x33c)

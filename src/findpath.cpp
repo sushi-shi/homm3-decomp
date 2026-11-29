@@ -153,21 +153,21 @@ DATA(0x0063e510) const long g_terrainCost[13][4] = {
     {  65,  65,  65,  65 },
     { 50,  50,  50,  50 }
 };
+DATA(0x0063e5e0) const long g_roadCostRow[4] = { 0, 10, 11, 12 };
 // 0x3fb504f3 exactly - the float nearest sqrt(2), and the multiplier
 // every diagonal step pays. Written as a named `const float` because
 // it sits in the middle of this TU's own .rdata run rather than in the
 // compiler's float pool.
-DATA(0x0063e5e0) const long g_roadCostRow[4] = { 0, 10, 11, 12 };
+DATA(0x0063e5f0) const float g_diagonalCost = 1.4142135f;
 // The .data twin, indexed by TSkillMastery instead of by terrain: what
 // a tile costs a hero who is FLYING or WATER-WALKING over it. Expert
 // costs the same 100 as flat ground; the lower masteries pay a
 // surcharge. Name is a bootstrap invention - no roster reaches it.
-DATA(0x0063e5f0) const float g_diagonalCost = 1.4142135f;
 DATA(0x006778ac) long g_masteryTerrainCost[kNumMasteries] = { 140, 140, 120, 100 };
 
-// simply forwards its own trailing parameter. GetTerrainCost passes
-// GetCreatureTotal(0x8e)'s positive-result byte: hasNomad names that
-// creature predicate, which removes the Sand penalty.
+// The trailing parameter: GetTerrainCost passes GetCreatureTotal(0x8e)'s
+// positive-result byte, and hasNomad names that creature predicate, which
+// removes the Sand penalty.
 VA(0x004b1740, 0x13E)
 DC_ADDRESS(0x09f034, 0x11e)
 MAC_ADDRESS(0x0c4a78, 0x204)
@@ -241,11 +241,11 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
     long flying = currentHero->m_flightLevel;
     long waterWalking = currentHero->m_waterWalkLevel;
     if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
-        flying = 3;
+        flying = eMasteryExpert;
     if (currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
-        waterWalking = 3;
+        waterWalking = eMasteryExpert;
     if (currentHero->m_flags & 0x40000)
-        waterWalking = flying = -1;
+        waterWalking = flying = eMasteryInvalid;
     long mastery = currentHero->getSecondarySkill(eSecSkillPathfinding);
     return calcTerrainCost(from, direction, moveLeft, mastery,
                            dest->m_roadSet, flying, waterWalking,
@@ -489,20 +489,9 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
 // nests the fog/human test the same way (byte-flat, adopted). Also adopted
 // byte-flat from DC: can_stop is cleared before the flag at 563/564, 578/579
 // and 614/615, and 542/544 spell the refill as if/else, not a conditional.
-// Residual (99.2906%): only the initial Nomad predicate. Retail loads
-// currentHero into EAX after storing source_terrain and forms the army
-// `this` with `lea ecx,[eax+0x91]`, then `setg cl`; ours hoists `mov ecx,
-// [ebp+8] / add ecx,0x91` above both stores and takes DL. Byte-flat there:
-// bool, const, `?1:0`, declaring it after `dest`, a function-scope
-// direction, and a hero inline predicate; an `if` assignment regresses to
-// 99.0431%. Also byte-flat (2026-11-24): const_cast on the hero, an inline
-// army-reference wrapper or hero accessor (both still coalesce the load into
-// ECX), `0 <`, static_cast/const terrain, int direction, dest first; `>= 1`
-// regresses to 99.1635%. Earlier probes at the 99.2000% plateau: swapping the
-// srcGround/predicate order (98.4199%); bool, an explicit army pointer, a
-// one-site inline predicate helper, and `register` on either competing value
-// (all byte-flat); and 1/2/4/6 complete local type definitions (byte-flat
-// across all findpath rows, with all thirteen exact functions preserved).
+// The initial Nomad predicate was the last residual (99.29%); the byte-flat
+// spellings tried on it then (bool, const, `?1:0`, inline wrappers,
+// `register`, declaration moves) are in git history.
 // DC-local follow-up: moving candidate and the three path flags to function
 // scope/order is byte-flat. DC source_terrain is TTerrainType and terrain
 // is const int; the shared enum decoder retains the typed source local.
@@ -732,11 +721,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 continue;
             dest.m_dimensionDoor = 1;
             dest.m_adjustedCost += 500;
-            // Spell 8 is Dimension Door - the id is spelled as a literal
-            // for the same reason GetTerrainCost spells artifacts 0x48 and
-            // 0x5a as literals: naming it means a new enumerator in
-            // armygrp.h, whose include closure is measured and live.
-            cost = currentHero->getSpellLevel(8) == eMasteryExpert
+            cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
                 ? 200 : 300;
         }
 
@@ -750,7 +735,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             dest.m_adjustedCost += 500;
             if (m_canCastTeleport) {
                 dest.m_dimensionDoor = 1;
-                cost = currentHero->getSpellLevel(8) == eMasteryExpert
+                cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
                     ? 200 : 300;
             } else {
                 if (source.m_inBoat)
@@ -805,7 +790,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             if (m_canCastTeleport) {
                 dest.m_adjustedCost += 500;
                 dest.m_dimensionDoor = 1;
-                cost = currentHero->getSpellLevel(8) == eMasteryExpert
+                cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
                     ? 200 : 300;
             } else if (m_flightLevel <= m_waterWalkLevel) {
                 if (!currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
@@ -1000,6 +985,8 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
 
             markEnemy(enemy->m_gridIndex, 1);
 
+            // Original bug: a two-hex enemy's front hex is marked a second
+            // time; its second hex (getSecondGridIndex) never is.
             if (enemy->is(creatureDoubleWide))
                 markEnemy(enemy->m_gridIndex, 1);
         }

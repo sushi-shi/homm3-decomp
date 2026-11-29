@@ -27,6 +27,8 @@
 #include "winmgr.h"
 
 // Initial contents recovered from the pinned Complete image.
+// Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
+// and H3x2_HSc, as the image has them.
 DATA(0x006839c0) SVideoDescriptor g_videoDescriptors[141] = {
     { "Win3", "", 1, 0, 0, 0, { 0 } },
     { "LoseCstl", "LoseCslp", 1, 0, 0, 0, { 0 } },
@@ -667,9 +669,9 @@ unsigned char loadAnimHeaders()
         FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_videoFile3 != INVALID_HANDLE_VALUE) {
-        ReadFile(g_videoFile3, &g_videoCount3, 4, &nread, NULL);
+        ReadFile(g_videoFile3, &g_videoCount3, sizeof(g_videoCount3), &nread, NULL);
         g_videoHeader3 = new VideoHeaderStruct[g_videoCount3 + 2];
-        ReadFile(g_videoFile3, g_videoHeader3, 44 * g_videoCount3, &nread, NULL);
+        ReadFile(g_videoFile3, g_videoHeader3, sizeof(VideoHeaderStruct) * g_videoCount3, &nread, NULL);
     } else {
         g_videoFile3 = NULL;
     }
@@ -681,24 +683,24 @@ unsigned char loadAnimHeaders()
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_videoFile1 == INVALID_HANDLE_VALUE) {
             MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
-                g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), 0);
+                g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
             return 0;
         }
-        ReadFile(g_videoFile1, &g_videoCount1, 4, &nread, NULL);
+        ReadFile(g_videoFile1, &g_videoCount1, sizeof(g_videoCount1), &nread, NULL);
         g_videoHeader1 = new VideoHeaderStruct[g_videoCount1 + 2];
-        ReadFile(g_videoFile1, g_videoHeader1, 44 * g_videoCount1, &nread, NULL);
+        ReadFile(g_videoFile1, g_videoHeader1, sizeof(VideoHeaderStruct) * g_videoCount1, &nread, NULL);
     }
 
     g_videoFile2 = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_videoFile2 == INVALID_HANDLE_VALUE) {
         MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
-            g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), 0);
+            g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
         return 0;
     }
-    ReadFile(g_videoFile2, &g_videoCount2, 4, &nread, NULL);
+    ReadFile(g_videoFile2, &g_videoCount2, sizeof(g_videoCount2), &nread, NULL);
     g_videoHeader2 = new VideoHeaderStruct[g_videoCount2 + 2];
-    ReadFile(g_videoFile2, g_videoHeader2, 44 * g_videoCount2, &nread, NULL);
+    ReadFile(g_videoFile2, g_videoHeader2, sizeof(VideoHeaderStruct) * g_videoCount2, &nread, NULL);
     return 1;
 }
 
@@ -733,12 +735,12 @@ unsigned char loadSoundHeaders()
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_soundFile == INVALID_HANDLE_VALUE) {
         MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
-            g_generalText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), 0);
+            g_generalText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
         return 0;
     }
-    ReadFile(g_soundFile, &g_soundCount, 4, &nread, NULL);
+    ReadFile(g_soundFile, &g_soundCount, sizeof(g_soundCount), &nread, NULL);
     g_soundHeader = new SoundHeaderStruct[g_soundCount + 2];
-    ReadFile(g_soundFile, g_soundHeader, 48 * g_soundCount, &nread, NULL);
+    ReadFile(g_soundFile, g_soundHeader, sizeof(SoundHeaderStruct) * g_soundCount, &nread, NULL);
 
     if (g_videoGameState == VIDEO_GAME_STATE_EXPANSION_ARCHIVES
         || g_videoGameState == VIDEO_GAME_STATE_FORCED_BINK_HIGH) {
@@ -747,12 +749,12 @@ unsigned char loadSoundHeaders()
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_soundFileCd == INVALID_HANDLE_VALUE) {
             MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
-                g_generalText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), 0);
+                g_generalText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
             return 0;
         }
-        ReadFile(g_soundFileCd, &g_soundCountCd, 4, &nread, NULL);
+        ReadFile(g_soundFileCd, &g_soundCountCd, sizeof(g_soundCountCd), &nread, NULL);
         g_soundHeaderCd = new SoundHeaderStruct[g_soundCountCd + 2];
-        ReadFile(g_soundFileCd, g_soundHeaderCd, 48 * g_soundCountCd, &nread, NULL);
+        ReadFile(g_soundFileCd, g_soundHeaderCd, sizeof(SoundHeaderStruct) * g_soundCountCd, &nread, NULL);
     }
 
     strcpy(path, getDriveArchivePath().c_str());
@@ -761,10 +763,10 @@ unsigned char loadSoundHeaders()
     g_soundFileCampaign = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
         OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_soundFileCampaign != INVALID_HANDLE_VALUE) {
-        ReadFile(g_soundFileCampaign, &g_soundCountCampaign, 4, &nread, NULL);
+        ReadFile(g_soundFileCampaign, &g_soundCountCampaign, sizeof(g_soundCountCampaign), &nread, NULL);
         g_soundHeaderCampaign = new SoundHeaderStruct[g_soundCountCampaign + 2];
         ReadFile(g_soundFileCampaign, g_soundHeaderCampaign,
-            48 * g_soundCountCampaign, &nread, NULL);
+            sizeof(SoundHeaderStruct) * g_soundCountCampaign, &nread, NULL);
     }
     return 1;
 }
@@ -930,6 +932,8 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
                             ? SMACKBUFFER565 : SMACKBUFFER555;
     SmackManager::g_playingSmack.m_advance = advance;
 
+    // Original quirk: compares the stem's address with ""'s, which holds
+    // only because the compiler pools the table's empty literals.
     if (g_videoDescriptors[id].m_smkAudioStem != "") {
         SmackManager::g_playingSmack.m_smack2 = openSmackerTrack(g_videoDescriptors[id].m_smkAudioStem,
             trackMask, SMACKPRELOADALL);
