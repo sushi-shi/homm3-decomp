@@ -73,12 +73,23 @@ class TWitchHut;
 // TMapDoc::startRiverPlacementOp(bool, TRiverType, unsigned int, unsigned
 // int) and the road twins), and TCell's setters assert "newRiverType <
 // kNumRiverTypes" and "newRoadType < kNumRoadTypes".
+// The kinds follow the river and road tilesets (clrrvr, icyrvr, mudrvr,
+// lavrvr; dirtrd, gravrd, cobbrd) and the map view's tool commands.
 enum TRiverType {
-    kNumRiverTypes = 5
+    eRiverNone,
+    eRiverClear,
+    eRiverIcy,
+    eRiverMuddy,
+    eRiverLava,
+    kNumRiverTypes
 };
 
 enum TRoadType {
-    kNumRoadTypes = 4
+    eRoadNone,
+    eRoadDirt,
+    eRoadGravel,
+    eRoadCobblestone,
+    kNumRoadTypes
 };
 
 typedef unsigned int TMapLayerObjectID;
