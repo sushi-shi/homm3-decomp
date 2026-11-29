@@ -42,22 +42,22 @@
 // giOverviewItems, overviewBank, iLastDynamicTop, textWidgetTitle,
 // iOverviewItems, overWin, the five *Dynamic arrays, giOverviewType,
 // giOverviewTop and iLastDynamicType. The rest stay file-static.
+DATA(0x0069cbbc) int g_overviewItemCounts[2];
 // Retail UpdateBackpack indexes one byte per local-player hero slot. The
 // eight-byte extent is fixed by playerData::HERO_SLOT_COUNT and by the next
 // overview datum in this packed run.
-DATA(0x0069cbbc) int g_overviewItemCounts[2];
+DATA(0x0069cbc4) static unsigned char g_overviewBackpackStart[playerData::HERO_SLOT_COUNT];
 // Dreamcast names the overview screen's resource strip. Complete proves the
 // intervening pointer cell by both recruit-dialog refresh paths below.
-DATA(0x0069cbc4) static unsigned char g_overviewBackpackStart[playerData::HERO_SLOT_COUNT];
 DATA(0x0069cbcc) TResourceDisplay* g_overviewBank;
 DATA(0x0069cbd0) int g_lastDynamicTop;
+DATA(0x0069cbd4) static slider* g_overviewSlider;
 // One artifact-page byte per local-player hero slot. The original source name
 // is not present in either symbol stream, so this spelling remains provisional.
-DATA(0x0069cbd4) static slider* g_overviewSlider;
+DATA(0x0069cc10) static unsigned char g_overviewHeroArtifactPage[playerData::HERO_SLOT_COUNT];
 // The hero-id half of the overview roster: UpdateBackpack indexes it with
 // giOverviewTop[giOverviewType] + iSlot, and the retail GetHero expansion
 // proves dword elements. The following four-dword gap is the town roster.
-DATA(0x0069cc10) static unsigned char g_overviewHeroArtifactPage[playerData::HERO_SLOT_COUNT];
 DATA(0x0069cbec) static int g_overviewHeroIds[8];
 DATA(0x0069cc1c) textWidget* g_textWidgetTitle[3];
 // The retail window is TOverviewWindow, whose derived layout is not needed by
@@ -95,7 +95,7 @@ DATA(0x00640300) static const int g_overviewHelpIds[8] = {
 static long getLastBackpackIndex(long heroNumber);
 static void updateBackpack(int slot);
 
-// 93.50 -> 96.93 (2026-11-23), following the DC line table and retail:
+// Source shape from the DC line table and retail:
 // - Retail pushes LEFT_JUSTIFIED for the town name; the backpack's left
 //   button is hsbtns3.def and the right hsbtns5.def.
 // - DC's iCurBitmap (sp+0x44) is the BORDER counter: line 290 zeroes it
@@ -115,7 +115,7 @@ static void updateBackpack(int slot);
 //   commutative operand order in most later index computations.
 // - The closing page switch rereads g_overviewTop[0] + row rather than
 //   heroNumber: DC 1139 and Mac 0x135b50 both reload the top, as retail
-//   does (96.93 -> 97.05; the summoning arm loses its -1 CSE).
+//   does (the summoning arm loses its -1 CSE).
 // - The hero tail's buttons and text buttons index row * 3 + a per-row
 //   counter, like curIcon/curText. Mac zeroes two more row-start slots
 //   (0x180, 0x17c) and loads them only for the first hsbtns3 button and
@@ -123,10 +123,10 @@ static void updateBackpack(int slot);
 //   (Mac 0x135738, 0x135a2c, 0x135afc), as for curIcon after its first
 //   ++. DC likewise materializes the counter as 1 at the second widget
 //   (r13 at line 1048, r12 at 1104) and bumps it at 1120. VC6 then keeps
-//   row * 3 unscaled as retail does (97.06 -> 97.42).
+//   row * 3 unscaled as retail does.
 // - The town locals follow DC's CodeView order (lookup, offsetToMon,
 //   occupyingHero, currTown, creature); byte-flat.
-// 97.42 -> 100 (2026-11-28), byte-exact:
+// The details that make the body exact:
 // - The hero name widget id is rowWidgetId + 186 and the hero army row
 //   advances a running offsetToMon index (offsetToMon * 36 + 28 / + 39),
 //   like the dwelling loops' * 37. The backpack loop's item = 0 precedes
@@ -170,7 +170,7 @@ static void updateBackpack(int slot);
 // E:\gamedcs\overview.cpp:220
 // DC records `iOffsetToSS` at sp+0x54 in the hero-row scope. Its
 // pixel offset is recovered below as item * 36 + 433 (DC 0x1061f2).
-// Restoring this native local is VC6 score-flat at 91.9700%.
+// Restoring this native local was VC6 score-flat.
 // Mac 0x13546c..0x135470 advances both item and its
 // strength-reduced pixel offset even when no skill was found. Neither
 // supports the formerly proposed dense counter incremented only in the
@@ -180,9 +180,8 @@ static void updateBackpack(int slot);
 // Windows folds it with the const overload at 0x5c1460; the differing
 // relocation names do not justify changing DC's town* local to const.
 // DC lines 577, 591, 1007, 1101, 1104 and 1120 call the general-text
-// indexer. Restoring those six calls clears the helper audit and raises
-// Windows from 91.74% to 91.85% without changing the 204-call sequence.
-// Mac candidate and retail each retain 214 calls; these six align at call
+// indexer; the six calls are restored. Mac candidate and retail each
+// retain 214 calls; these six align at call
 // ordinals 66, 70, 172, 195, 200 and 205, all targeting the retail indexer.
 VA(0x0051bd50, 0x25DC)
 DC_ADDRESS(0x104458, 0x25a4)
@@ -988,7 +987,7 @@ void TOverviewWindow::updateFlaggableIcons()
 {
     for (int i = 0; i < 7; ++i)
         updateFlaggableIcon(i);
-    drawWindow(false, 0xffff0001, 0xffff);
+    drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
 // Original: DoFlaggableButtons; overview.cpp:1287
@@ -1238,7 +1237,8 @@ static void updateBackpack(int slot)
             g_overWin->widgetSetStatus(i + slotOff + 130, 4);
     }
 
-    g_overWin->drawWindow(true, 0xffff0001, 0xffff);
+    g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                          WINDOW_ALL_WIDGETS_HIGH);
     g_overWin->drawWindow(false, slotOff + 130, slotOff + 137);
     g_windowManager->updateScreen(293, slot * 116 + 91, 428, 46);
 }
@@ -1352,17 +1352,20 @@ int game::processIconSelect(int codeY, bool rightMouse)
             switch (codeY) {
             case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
                 if (rightMouse)
-                    normalDialog(g_overviewText[8], 4, -1, -1, -1, 0,
+                    normalDialog(g_overviewText[8],
+                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
                 if (rightMouse)
-                    normalDialog(g_overviewText[9], 4, -1, -1, -1, 0,
+                    normalDialog(g_overviewText[9],
+                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
                 if (rightMouse)
-                    normalDialog(g_overviewText[10], 4, -1, -1, -1, 0,
+                    normalDialog(g_overviewText[10],
+                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
 
@@ -1370,7 +1373,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 heroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
                 setupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, 0xffff0001, 0xffff);
+                g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                      WINDOW_ALL_WIDGETS_HIGH);
                 g_windowManager->updateScreen(0, 0, 800, 600);
                 break;
 
@@ -1415,7 +1419,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                         currHero->getSecondarySkill(TSecondarySkill(skill)) - 1],
                     rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
-                    -1, -1, 20, frame,
+                    -1, -1, RES_SECONDARY_SKILL, frame,
                     -1, 0, -1, 0, -1, 0);
                 break;
             }
@@ -1545,7 +1549,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                                   ->getOccupiedTown()),
                     1, 0);
                 setupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, 0xffff0001, 0xffff);
+                g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                      WINDOW_ALL_WIDGETS_HIGH);
                 g_windowManager->updateScreen(0, 0, 800, 600);
                 break;
             }
@@ -1560,7 +1565,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                                   ->getOccupiedTown()),
                     1, 0);
                 setupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, 0xffff0001, 0xffff);
+                g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+                                      WINDOW_ALL_WIDGETS_HIGH);
                 g_windowManager->updateScreen(0, 0, 800, 600);
                 break;
             }
@@ -1689,12 +1695,14 @@ int game::processIconSelect(int codeY, bool rightMouse)
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
             if (rightMouse)
-                normalDialog(g_overviewText[6], 4, -1, -1, -1, 0,
+                normalDialog(g_overviewText[6],
+                             NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
             if (rightMouse)
-                normalDialog(g_overviewText[7], 4, -1, -1, -1, 0,
+                normalDialog(g_overviewText[7],
+                             NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
 
@@ -1710,10 +1718,10 @@ int game::processIconSelect(int codeY, bool rightMouse)
                    g_adventureWindowHelp[
                        g_overviewHelpIds[codeY - 1001]].m_rclick);
             if (rightMouse)
-                normalDialog(g_text, 4, -1, -1, -1, 0,
+                normalDialog(g_text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             else
-                normalDialog(g_text, 1, -1, -1, -1, 0,
+                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
 
@@ -1728,10 +1736,10 @@ int game::processIconSelect(int codeY, bool rightMouse)
                    g_adventureWindowHelp[
                        g_overviewHelpIds[codeY - 1009]].m_rclick);
             if (rightMouse)
-                normalDialog(g_text, 4, -1, -1, -1, 0,
+                normalDialog(g_text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             else
-                normalDialog(g_text, 1, -1, -1, -1, 0,
+                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         }
