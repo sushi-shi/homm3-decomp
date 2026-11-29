@@ -985,6 +985,11 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
 // Editor target iterators and member inequality on the boolean source iterator
 // do not improve this boundary. Proxy-returning source iterators add calls
 // absent from retail; preserve the checked boolean read.
+// Inline trace: copy's children share 210; the proxy operator= (cb 43)
+// meets 63 after test (58) and the target dereference chain (48, 41)
+// spend theirs. Retail's call needs 21 more spent between test and
+// operator=, where only the shared bitset_iterator and library bodies sit;
+// a dearer const_bitset_iterator dereference starves test first instead.
 VA(0x00408250, 0x1f0)
 void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
