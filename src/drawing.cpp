@@ -165,8 +165,8 @@ static std::string getEstimatedDamage(const army* currentArmy,
         low = high = currentArmy->computeBaseDamage(1);
     } else if (currentArmy->m_creatureType == CREATURE_BALLISTA) {
         hero* controller = currentArmy->getController();
-        low *= controller->getPrimarySkill(0) + 1;
-        high *= controller->getPrimarySkill(0) + 1;
+        low *= controller->getPrimarySkill(ePriSkillAttack) + 1;
+        high *= controller->getPrimarySkill(ePriSkillAttack) + 1;
     }
 
     low = currentArmy->adjustDamage(targetArmy, low, ranged, true,
@@ -854,6 +854,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
     int offset = 0;
     for (i = 0; i < hexes.size(); ++i) {
         hexcell& cell = m_cells[hexes[i]];
+        // Original bug: offsetUsed[offset] is read before the bound test.
         while (offsetUsed[offset] && offset < 19)
             ++offset;
 

@@ -328,13 +328,17 @@ void highScoreManager::resetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
     for (int i = 0; i < 11; ++i) {
-        strncpy(m_highScores[1][i].m_playerName, g_highScoreStandardDefault[i][0], 41);
-        strncpy(m_highScores[1][i].m_land, g_highScoreStandardDefault[i][1], 41);
+        strncpy(m_highScores[1][i].m_playerName, g_highScoreStandardDefault[i][0],
+                sizeof(m_highScores[1][i].m_playerName));
+        strncpy(m_highScores[1][i].m_land, g_highScoreStandardDefault[i][1],
+                sizeof(m_highScores[1][i].m_land));
         m_highScores[1][i].m_days = atoi(g_highScoreStandardDefault[i][2]);
         m_highScores[1][i].m_score = atoi(g_highScoreStandardDefault[i][3]);
 
-        strncpy(m_highScores[0][i].m_playerName, g_highScoreCampaignDefault[i][0], 41);
-        strncpy(m_highScores[0][i].m_land, g_highScoreCampaignDefault[i][1], 41);
+        strncpy(m_highScores[0][i].m_playerName, g_highScoreCampaignDefault[i][0],
+                sizeof(m_highScores[0][i].m_playerName));
+        strncpy(m_highScores[0][i].m_land, g_highScoreCampaignDefault[i][1],
+                sizeof(m_highScores[0][i].m_land));
         m_highScores[0][i].m_days = atoi(g_highScoreCampaignDefault[i][2]);
         m_highScores[0][i].m_score = atoi(g_highScoreCampaignDefault[i][3]);
     }
@@ -576,7 +580,7 @@ VA(0x004e9880, 0x506)
 DC_ADDRESS(0x0d7e3c, 0x5c4)
 MAC_ADDRESS(0x10b084, 0x684)  // vtable/global/widget/resource xrefs
 THighScoreWindow::THighScoreWindow()
-    : heroWindow(0, 0, 800, 600, 0)
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     int i;
     button* okay;
@@ -595,15 +599,15 @@ THighScoreWindow::THighScoreWindow()
     okay->setHotkey(1);
     m_widgets.push_back(okay);
     m_widgets.push_back(new button(
-        726, 114, 41, 199, 1003,
+        726, 114, 41, 199, RESET_ID,
         DATA_COMPGEN(0x0067f52c, highScoreResetButton, "HiScRes.def"),
         0, 1, false, 0, 2));
     m_widgets.push_back(new button(
-        31, 114, 41, 199, 1001,
+        31, 114, 41, 199, CAMPAIGN_ID,
         DATA_COMPGEN(0x0067f520, highScoreCampaignButton, "HiScCam.def"),
         0, 1, false, 46, 2));
     m_widgets.push_back(new button(
-        31, 346, 41, 199, 1002,
+        31, 346, 41, 199, STANDARD_ID,
         DATA_COMPGEN(0x0067f514, highScoreStandardButton, "HiScSta.def"),
         0, 1, false, 31, 2));
 
@@ -671,11 +675,9 @@ THighScoreWindow::~THighScoreWindow()
     }
 }
 
-// The two numeric columns are asymmetric: a STANDARD sheet shows days
-// (field_58) at x=0x213 in a 0x34-wide box and the score (field_54) again
-// at 0x259, while a campaign sheet shows the score alone at 0x213 in a
-// 0x7a-wide box. Text indices are raw here, as
-// highScoreManager::AddScoreToHighScore's own GetText(261) is.
+// The two numeric columns are asymmetric: a STANDARD sheet shows m_days
+// at x=0x213 in a 0x34-wide box and m_score again at 0x259, while a
+// campaign sheet shows the score alone at 0x213 in a 0x7a-wide box.
 VA(0x004e9e50, 0x372)
 DC_ADDRESS(0x0d849c, 0x3ac)
 MAC_ADDRESS(0x10b820, 0x474)

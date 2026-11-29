@@ -275,7 +275,7 @@ NewmapCell* advManager::endMoveHero(hero* curr, NewmapCell* returnCell, bool isR
         && (origX != curr->m_x || origY != curr->m_y)) {
         if (!((curr->m_flags & 0x40000)
               && returnCell && returnCell->m_type == ANCHOR_POINT)
-            && (getMapExtra(curr->m_x, curr->m_y, curr->m_z) & 0x100)
+            && (getMapExtra(curr->m_x, curr->m_y, curr->m_z) & MAP_EXTRA_MONSTER)
             && (!returnCell || returnCell->m_type != BOAT)) {
             if (!curr->isFlying(false) || standEnd
                 || curr->getTarget() == curr->getLocation())
@@ -384,20 +384,8 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
     g_unnamed6968e8 = 0;
 }
 
-// Residual (89.8315%, polish-45): calls now pair 81/81 with ONE target-only
-// reference left - retail emits a SECOND full `return handle_stop_on_trigger`
-// copy (its own epilogue and `ret 0x1c`) for the HERO arm at retail fn+0x84d
-// while C2 here cross-jumps all four switch arms onto the single shared copy.
-// Retail's HERO arm reaches the tail on two paths (`!IsFlying(0)` and
-// `can_land()`); it merges ONE of them with the shared copy and keeps the
-// other, which is a C2 cross-jumping decision, not a source shape - the
-// instructions of blocks B79..B82 are byte-identical on both sides.
-// The frame is otherwise a slot permutation: retail homes returnCell at
-// [ebp-0xc] and the normalDirTable row pointer at [ebp-0x10] where this
-// compile swaps the two, and `iOrigY`/`iOrigX` are stored in the opposite
-// order inside the same two slots.  Measured and byte-flat (2026-09-06):
-// giving `oldBoat` the Dreamcast procedure scope it has at dc sp+0x34
-// (retained above - it is positive DC evidence and costs nothing).
+// `oldBoat` keeps the Dreamcast procedure scope it has at dc sp+0x34
+// (positive DC evidence; byte-flat when tested on 2026-09-06).
 // E:\gamedcs\cursor.cpp:570
 // Access recovery: DC cursor.cpp:731/750/905 switches to hero.h:641/645
 // for IsFlying, including its can_land call. Complete expands that same
@@ -798,6 +786,8 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
     int destX = srcX + stepX;
     int destY = srcY + stepY;
 
+    // Original bug: destY is tested against the width (harmless: maps are
+    // square).
     if (destX < 0 || destX >= g_mapWidth || destY < 0 || destY >= g_mapWidth)
         return 0;
 
