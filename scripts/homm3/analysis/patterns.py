@@ -49,6 +49,22 @@ scored candidate list. Nothing here edits source or profiles.
         later store to the same member that kills the constructor's
         (type_sacrifice_window::createArtifactWidgets).
 
+  homm3 patterns literals [--images ...] [--json] [--limit N]
+        Wrong constants and field offsets. Non-exact functions where an
+        instruction pair agrees in everything except a literal: an immediate
+        or a displacement off a non-frame register. `homm3 sema diff --asm`
+        masks every literal and reports such a pair as identical. Rows whose
+        neighbours on both sides are equal rank first; a literal pair that
+        also occurs reversed in the function is a swapped operand order, not
+        a wrong value, and is dropped.
+
+  homm3 patterns rotation [--images ...] [--json] [--limit N]
+        Scratch-register rotation that starts at a member load retail keeps
+        in EAX. The source usually reads that member through an inlined
+        getter, or copies it into a local, where ours reads it directly
+        (docs/vc6/regalloc.md, 3a-1). Rows give the first such load and how
+        much of the difference is register-only.
+
 Scores: `gap` is 100 - MAX; rows sort by evidence weight, then gap.
 """
 from __future__ import annotations
@@ -868,6 +884,141 @@ def render_ctors(result) -> None:
                   f"        retail {' ; '.join(block['retail'])}")
 
 
+# --- literals and scratch-register rotation ---------------------------------------
+
+_NUMBER = re.compile(r"(?<![\w*])(?:0x[0-9a-f]+|\d+)\b")
+_FRAME = re.compile(r"\b(?:esp|ebp)\b")
+_SCRATCH = re.compile(r"\b(?:e?[acd]x|[acd][lh])\b")
+_EAX_LOAD = re.compile(r"^mov (e[acd]x), dword ptr \[(?!esp|ebp)(\w+) \+ (0x[0-9a-f]+|\d+)\]$")
+
+
+def literal_rows(body: bytes, relocs: dict) -> list[tuple[str, bool]]:
+    """(text, relocated) per instruction in address order, with every
+    literal kept. Branch and call targets become `@`; a relocated field
+    becomes `R`, since its bytes are an addend, not a value from source."""
+    rows = []
+    for at, insn in sorted(decode(body).items()):
+        ops = insn.op_str
+        sites = [site for site in relocs if at <= site < at + insn.size]
+        if _branch_target(insn) is not None or insn.mnemonic == "call":
+            ops = "@"
+        for site in sites:
+            value = int.from_bytes(body[site:site + 4], "little")
+            ops = re.sub(rf"(?<![\w*])(?:{value:#x}|{value})\b", "R", ops, count=1)
+        rows.append((f"{insn.mnemonic} {ops}".strip(), bool(sites)))
+    return rows
+
+
+def literal_differences(ours: list, retail: list) -> list[dict]:
+    """Instruction pairs equal except for a literal, outside frame slots.
+    `isolated` counts the equal neighbours (0..2)."""
+    import difflib
+    a, b = [t for t, _ in ours], [t for t, _ in retail]
+    ka, kb = [_NUMBER.sub("#", t) for t in a], [_NUMBER.sub("#", t) for t in b]
+    hits = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ka, kb, autojunk=False).get_opcodes():
+        if tag != "equal":
+            continue
+        for k in range(i2 - i1):
+            i, j = i1 + k, j1 + k
+            if a[i] == b[j] or _FRAME.search(a[i]) or _FRAME.search(b[j]):
+                continue
+            before = i > 0 and j > 0 and a[i - 1] == b[j - 1]
+            after = i + 1 < len(a) and j + 1 < len(b) and a[i + 1] == b[j + 1]
+            hits.append({"ours": a[i], "retail": b[j], "isolated": int(before) + int(after),
+                         "literals": (tuple(_NUMBER.findall(a[i])), tuple(_NUMBER.findall(b[j])))})
+    seen = {h["literals"] for h in hits}
+    return [h for h in hits if (h["literals"][1], h["literals"][0]) not in seen]
+
+
+def sweep_literals(images, *, limit=None) -> dict:
+    rows, names = [], set()
+    for image in images:
+        for fn in functions(image):
+            if fn.max is None or fn.gap == 0:
+                continue
+            hits = literal_differences(literal_rows(fn.ours, fn.ours_relocs),
+                                       literal_rows(fn.retail, fn.retail_relocs))
+            if not hits:
+                continue
+            names.add(fn.name)
+            rows.append({"image": image, "unit": fn.unit, "symbol": fn.name, "gap": fn.gap,
+                         "max": fn.max, "weight": max(h["isolated"] for h in hits),
+                         "hits": [{k: h[k] for k in ("ours", "retail", "isolated")} for h in hits]})
+    demangled = demangle(names)
+    for r in rows:
+        r["function"] = short_name(r["symbol"], demangled)
+    rows.sort(key=lambda r: (-r["weight"], r["gap"]))
+    return {"functions": rows[:limit] if limit else rows}
+
+
+def render_literals(result) -> None:
+    rows = result["functions"]
+    print(f"== non-exact functions with literal-only instruction differences ({len(rows)}); "
+          "[n] = equal neighbours of the best row (2 = isolated)")
+    for r in rows:
+        print(f"  [{r['weight']}] {r['image']:8} {r['unit']:22} gap {r['gap']:7.3f}  {r['function']}")
+        for h in sorted(r["hits"], key=lambda h: -h["isolated"])[:4]:
+            print(f"        [{h['isolated']}] ours {h['ours']:40} retail {h['retail']}")
+
+
+def rotation_starts(ours: list, retail: list) -> dict:
+    """Register-only differences among EAX/ECX/EDX, and each place one
+    starts at a non-frame member load that retail keeps in EAX."""
+    import difflib
+    a, b = [t for t, _ in ours], [t for t, _ in retail]
+    ka, kb = [_SCRATCH.sub("S", t) for t in a], [_SCRATCH.sub("S", t) for t in b]
+    ops = difflib.SequenceMatcher(None, ka, kb, autojunk=False).get_opcodes()
+    starts, rotated = [], 0
+    for tag, i1, i2, j1, j2 in ops:
+        if tag != "equal":
+            continue
+        for k in range(i2 - i1):
+            i, j = i1 + k, j1 + k
+            if a[i] == b[j]:
+                continue
+            rotated += 1
+            mine, theirs = _EAX_LOAD.match(a[i]), _EAX_LOAD.match(b[j])
+            follows_equal = k > 0 and a[i - 1] == b[j - 1]
+            if (follows_equal and mine and theirs and theirs.group(1) == "eax"
+                    and mine.group(1) != "eax" and not retail[j][1]):
+                starts.append({"ours": a[i], "retail": b[j], "member": theirs.group(3)})
+    other = sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in ops if tag != "equal")
+    return {"starts": starts, "rotated": rotated, "other": other}
+
+
+def sweep_rotation(images, *, limit=None) -> dict:
+    rows, names = [], set()
+    for image in images:
+        for fn in functions(image):
+            if fn.max is None or fn.gap == 0:
+                continue
+            found = rotation_starts(literal_rows(fn.ours, fn.ours_relocs),
+                                    literal_rows(fn.retail, fn.retail_relocs))
+            if not found["starts"]:
+                continue
+            names.add(fn.name)
+            share = found["rotated"] / max(found["rotated"] + found["other"], 1)
+            rows.append({"image": image, "unit": fn.unit, "symbol": fn.name, "gap": fn.gap,
+                         "max": fn.max, "share": round(share, 3), **found})
+    demangled = demangle(names)
+    for r in rows:
+        r["function"] = short_name(r["symbol"], demangled)
+    rows.sort(key=lambda r: (-r["share"], r["gap"]))
+    return {"functions": rows[:limit] if limit else rows}
+
+
+def render_rotation(result) -> None:
+    rows = result["functions"]
+    print(f"== non-exact functions where a scratch-register rotation starts at a member "
+          f"load retail keeps in EAX ({len(rows)}); share = register-only rows / differing rows")
+    for r in rows:
+        print(f"  {r['image']:8} {r['unit']:22} gap {r['gap']:7.3f} share {r['share']:.2f} "
+              f"({r['rotated']}/{r['rotated'] + r['other']})  {r['function']}")
+        for start in r["starts"][:3]:
+            print(f"        ours {start['ours']:40} retail {start['retail']}")
+
+
 # --- CLI -------------------------------------------------------------------------
 
 def _images(text: str | None) -> list[str]:
@@ -889,7 +1040,9 @@ def _parser() -> argparse.ArgumentParser:
                        ("flags", "x87 /Op signatures, or an A/B compile with --try"),
                        ("inline", "call-set asymmetries per callee (/Ob1 units)"),
                        ("loops", "back-edge shapes of non-exact functions"),
-                       ("ctors", "store-order permutations (constructor shape)")):
+                       ("ctors", "store-order permutations (constructor shape)"),
+                       ("literals", "literal-only instruction differences (wrong constants)"),
+                       ("rotation", "scratch-register rotation from a member load kept in EAX")):
         p = sub.add_parser(name, help=text)
         p.add_argument("--images", help="comma-separated image keys (default: every pinned image)")
         p.add_argument("--json", action="store_true")
@@ -928,6 +1081,10 @@ def main(argv=None) -> int:
         result, render = sweep_inline(images, all_units=args.all_units, limit=args.limit), render_inline
     elif args.cmd == "ctors":
         result, render = sweep_ctors(images, limit=args.limit), render_ctors
+    elif args.cmd == "literals":
+        result, render = sweep_literals(images, limit=args.limit), render_literals
+    elif args.cmd == "rotation":
+        result, render = sweep_rotation(images, limit=args.limit), render_rotation
     else:
         result, render = sweep_loops(images, limit=args.limit), render_loops
     if args.json:

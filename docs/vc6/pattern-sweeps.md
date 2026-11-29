@@ -15,6 +15,8 @@ an unscored name can pair two unrelated bodies.
 | `inline` | /Ob1 expansion (only declared-inline bodies expand) | per-callee call/expand asymmetries; unnamed retail callees that pair with ours site for site |
 | `loops` | rotated vs unrotated loops | conditional vs unconditional back edges |
 | `ctors` | constructor shape behind store order | same-base store permutations |
+| `literals` | a wrong constant or field offset | instruction pairs equal except for an immediate or a non-frame displacement; `sema diff --asm` masks these |
+| `rotation` | a member read through an inlined getter (or a local copy) where ours reads it directly | EAX/ECX/EDX rotation that starts at a member load retail keeps in EAX ([regalloc 3a-1](regalloc.md)) |
 
 ## Profile decisions (retail-backed controls, 2026-10-11)
 
@@ -108,3 +110,21 @@ differs. For src/rmg.cpp (2026-10-11, after the editor RMG became `__cdecl`):
   first body 0x530e20). Forcing terrain.h into our h3maped rmg moves no
   scored body, so no per-image include is adopted yet; the initializers
   stay unclaimed.
+
+## Literals and register rotation (2026-11-29)
+
+Both sweeps came from matches other tooling had hidden.
+
+`literals`: `game::setupDynamicStuff` carried widget id 185 where retail has
+186. The masked asm view printed "identical asm" for that pair; only the byte
+view showed it. Rows marked `[2]` have equal instructions on both sides and
+are the ones to read first. Rows marked `[0]` or `[1]` are usually two loads
+scheduled in the other order, which the sweep cannot always pair up.
+
+`rotation`: the first run listed the campaign editor's general page
+(OnInitDialog, OnImportButton, OnOK) with the scenario index at `0x2f0`. One
+inline getter for that member made four of its functions exact and a fifth
+followed. Read `share` as how much of the remaining difference is
+register-only: a high share with one or two starts is the clean case. The
+member displacement names what to look for in the class.
+

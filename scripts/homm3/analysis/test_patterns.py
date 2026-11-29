@@ -45,6 +45,47 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(P.loop_shape(plain), {"jcc_fwd": 1, "jmp_back": 1, "ret": 1})
 
 
+class LiteralTests(unittest.TestCase):
+    def test_an_isolated_wrong_immediate_is_reported(self):
+        # push 0; add ecx,0xb9 / 0xba; push eax; ret
+        ours = P.literal_rows(bytes.fromhex("6a00" "81c1b9000000" "50" "c3"), {})
+        retail = P.literal_rows(bytes.fromhex("6a00" "81c1ba000000" "50" "c3"), {})
+        hits = P.literal_differences(ours, retail)
+        self.assertEqual([(h["ours"], h["retail"], h["isolated"]) for h in hits],
+                         [("add ecx, 0xb9", "add ecx, 0xba", 2)])
+
+    def test_frame_slots_and_relocated_fields_are_not_literals(self):
+        # mov eax,[ebp-8] / [ebp-0xc]; mov ecx,[0x10] / [0x20] (relocated); ret
+        relocs = {5: ("_g", 6)}
+        ours = P.literal_rows(bytes.fromhex("8b45f8" "8b0d10000000" "c3"), relocs)
+        retail = P.literal_rows(bytes.fromhex("8b45f4" "8b0d20000000" "c3"), relocs)
+        self.assertEqual(ours[1], ("mov ecx, dword ptr [R]", True))
+        self.assertEqual(P.literal_differences(ours, retail), [])
+
+    def test_a_swapped_pair_of_field_loads_is_dropped(self):
+        # mov eax,[esi+0x20]; mov ecx,[esi+0x24]  vs the two displacements swapped
+        ours = P.literal_rows(bytes.fromhex("8b4620" "8b4e24" "c3"), {})
+        retail = P.literal_rows(bytes.fromhex("8b4624" "8b4e20" "c3"), {})
+        self.assertEqual(P.literal_differences(ours, retail), [])
+
+
+class RotationTests(unittest.TestCase):
+    def test_rotation_starting_at_a_member_load_retail_keeps_in_eax(self):
+        # push esi; mov ecx,[esi+0x2f0]; push ecx; mov edx,[esi+0xa8]; push edx; ret
+        ours = P.literal_rows(bytes.fromhex("56" "8b8ef0020000" "51" "8b96a8000000" "52" "c3"), {})
+        # push esi; mov eax,[esi+0x2f0]; push eax; mov ecx,[esi+0xa8]; push ecx; ret
+        retail = P.literal_rows(bytes.fromhex("56" "8b86f0020000" "50" "8b8ea8000000" "51" "c3"), {})
+        found = P.rotation_starts(ours, retail)
+        self.assertEqual([s["member"] for s in found["starts"]], ["0x2f0"])
+        self.assertEqual((found["rotated"], found["other"]), (4, 0))
+
+    def test_a_frame_load_is_not_a_member_load(self):
+        # push esi; mov ecx,[ebp+8]; ret  vs  push esi; mov eax,[ebp+8]; ret
+        ours = P.literal_rows(bytes.fromhex("56" "8b4d08" "c3"), {})
+        retail = P.literal_rows(bytes.fromhex("56" "8b4508" "c3"), {})
+        self.assertEqual(P.rotation_starts(ours, retail)["starts"], [])
+
+
 class StoreOrderTests(unittest.TestCase):
     def test_adjacent_swapped_stores_through_one_base(self):
         ours = bytes.fromhex("83c8ff" "8945b8" "8945bc" "c3")

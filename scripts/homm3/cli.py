@@ -112,12 +112,14 @@ Subcommands
         src/include, plus Dreamcast CodeView and NH3API enumerators.
         --literals ranks bare integer literals that should be tied to one.
 
-  patterns <cc|flags|inline|loops|ctors> [--images KEYS] [--json] [--limit N]
+  patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
         once (homm3.analysis.patterns): calling-convention signatures and
         caller cleanup, x87 /Op signatures or a flag A/B compile (--try),
         call/expansion asymmetries in /Ob1 units, loop back-edge shapes,
-        constructor store order.
+        constructor store order, literal-only instruction differences (wrong
+        constants, which `sema diff --asm` masks) and scratch-register
+        rotation from a member load retail keeps in EAX (a missing getter).
 
   evidence SELECTOR... [--only|--skip SECTION,...] [--json] [--out DIR]
         The AGENTS.md evidence pass in one process: dreamcast show / lines /
