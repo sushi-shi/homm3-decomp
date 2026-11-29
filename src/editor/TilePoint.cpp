@@ -7,7 +7,7 @@
 #include "TilePoint.h"
 
 DATA(0x005a5028)
-const TPoint<int> akAdjOffset[8] = {
+const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
     TPoint<int>(0, -1),
     TPoint<int>(1, -1),
     TPoint<int>(1, 0),
@@ -20,7 +20,7 @@ const TPoint<int> akAdjOffset[8] = {
 
 VA(0x004bf3f4, 0x6f)
 void computeAdjacentDirs(unsigned int width, unsigned int height,
-                         unsigned int x, unsigned int y, bool (&abDir)[8])
+                         unsigned int x, unsigned int y, bool (&abDir)[TILE_DIR_COUNT])
 {
     assert(width > 0);
     assert(height > 0);
@@ -28,13 +28,17 @@ void computeAdjacentDirs(unsigned int width, unsigned int height,
     assert(y >= 0 && y < height);
     assert(abDir != NULL);
 
-    std::fill(abDir, abDir + 8, true);
+    std::fill(abDir, abDir + TILE_DIR_COUNT, true);
     if (y == 0)
-        abDir[0] = abDir[7] = abDir[1] = false;
+        abDir[TILE_DIR_NORTH] = abDir[TILE_DIR_NORTHWEST] =
+            abDir[TILE_DIR_NORTHEAST] = false;
     else if (y == height - 1)
-        abDir[4] = abDir[5] = abDir[3] = false;
+        abDir[TILE_DIR_SOUTH] = abDir[TILE_DIR_SOUTHWEST] =
+            abDir[TILE_DIR_SOUTHEAST] = false;
     if (x == 0)
-        abDir[6] = abDir[7] = abDir[5] = false;
+        abDir[TILE_DIR_WEST] = abDir[TILE_DIR_NORTHWEST] =
+            abDir[TILE_DIR_SOUTHWEST] = false;
     else if (x == width - 1)
-        abDir[2] = abDir[1] = abDir[3] = false;
+        abDir[TILE_DIR_EAST] = abDir[TILE_DIR_NORTHEAST] =
+            abDir[TILE_DIR_SOUTHEAST] = false;
 }
