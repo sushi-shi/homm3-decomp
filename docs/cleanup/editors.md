@@ -330,3 +330,113 @@ and `_TImpl` stream constructor `bitset<129>`/`<127>` -> the per-edition
 artifact counts, `0xff` -> named no-hero / no-portrait sentinels;
 CampaignMapWnd::initialUpdate's `8` -> kNumPlayers (probe lowered it);
 TScenarioOptionsBonusDlg::OnSelChangePlayerCombo's `-1` main town.
+
+## Round 2, batch 4
+
+Base: `cleanup/editors` at `c8148cf5f` (not rebased).
+
+Read line by line in this batch (map editor): BlackBoxPropsContentsPage,
+EditQuestDlg, EditTimedEventGeneralPage, FindDlg, HeroPropsSheet,
+HeroPrototypePropsGeneralPage, MapEditor, MapFrameWnd, MapValidation,
+MapView, MiniMapWnd, NewMapDlg, MapSpecsGeneralPage, MapSpecsLossCondPage,
+MapSpecsPlayerSpecsPage, MapSpecsTeamsPage, MapSpecsTimedEventsPage,
+MapSpecsVictoryCondPage (and again MapSpecsArtifacts/SecSkills/Spells/
+AvailableHeroes/Rumors and MapSpecsSheet), ObjectPaletteWnd,
+ObjectSpecializations, PannerCtrl, QuestLocation, TileHRuler,
+TownPropsBuildingsPage, TownPropsGeneralPage, TownPropsTimedEventsPage,
+Generator, Town, SeersHut, EditRewardDlg, ArmyDlg, BlackBox,
+QuestLocationPropsDlg, ResourcePropsGeneralPage, EditTimedEventSheet,
+and every function (exact and not) of the units
+with non-exact functions: GameMap (in five sections), MapDoc, MapEditWnd,
+GUIGameObject, Hero, HeroPropsGeneralPage, ArtifactsDlg, EditArtifactDlg,
+MainFrame, RandomGeneratorPropsDlg, TileVRuler, TimedEvent,
+random_object_placer, DIBSection. MapEditorText: its code (the ellipsis
+helpers and SText::initialize) read; the string-reference table only
+scanned for shape.
+
+Adopted (comments and names, byte-neutral):
+- GUIGameObject's mini-map obstacle list names Complete's second obstacle
+  set and hills/foliage (`TERRAIN_*_2`, `TERRAIN_DESERT_HILLS`..
+  `TERRAIN_SWAMP_FOLIAGE` from retailobjecttype.h) for the 27 numbers; its
+  comment no longer claims the names are unrecorded.
+- MapSpecsTeamsPage::OnEnableTeamsCheck: the inner radio loop's `team`
+  shadowed the distribution's `team`; renamed `radio` as OnNumTeamsRadio
+  spells it; the `0xffff` control-ID test says it re-enables the labels.
+- Comments that said the wrong thing: MapSpecsLossCondPage's time limits
+  (2..6 days, not 2..7), MapDoc::_autosave ("an unchanging document"),
+  FindDlg's `MAX_EVENT_TYPE` (TERRAIN_BRUSH_2's value), PannerCtrl::_track's
+  east offset (retail subtracts the height; the two-way case the width),
+  ObjectPaletteWnd's `<= kNumHeroClasses` (the random hero's row),
+  TileVRuler's text-width-as-height, TGUITown::_hasCastle (any fort), the
+  shared expansion flag in Hero's traits table, the RoE portrait renumbering
+  in THero::read, the isspace sign-extension note in Hero and TimedEvent
+  importText, MapView's abandoned-mine subtype.
+- Unused members kept with a note: MapSpecsAvailableHeroesPage::
+  `_m_disabledHeroes`, MapSpecsLossCondPage::`_m_pLossCondition`.
+- Named values (each measured, no MAX change): getRequiredVersion's first
+  AB hero class, creature and town (`classPlanesWalker`, `CREATURE_PIXIE`,
+  `TOWN_CONFLUX`); streamObject's clipboard edition `GAME_VERSION_SOD`;
+  MapView's abandoned-mine subtype `kNumGameResourceTypes`.
+
+Rejected probes (reverted, noted at the site where useful):
+- FindDlg's general pair `TERRAIN_BRUSH, MAX_EVENT_TYPE` spelled
+  `TERRAIN_BRUSH_2` (same value 165): `TPatterns::TPatterns` 100 -> 99.42.
+- The duplicated level-experience table (HeroPropsGeneralPage 0x5372d8
+  `static g_akLevelExperience`, HeroPrototypePropsGeneralPage 0x538370
+  anonymous-namespace `akLevelExperience`). Neither Loki nor any symbol
+  names it, and the two files follow the editor's two conventions (file
+  `static` with `g_`, anonymous namespace without). Both unifications drop
+  an exact function after the owners' delink: `g_akLevelExperience` in the
+  prototype page lowers its OnInitDialog (lever) 100 -> 99.98; the hero
+  page's copy as anonymous-namespace `akLevelExperience` lowers
+  `THeroPropsGeneralPage::OnInitDialog` 100 -> 99.96. Both spellings stay
+  (VC6 spelling sensitivity, behaviour catalogue C12).
+
+Findings not applied (retail behaviour or Loki text; file, reason):
+- Original bugs: MapSpecsRumorsPage/MapSpecsTimedEventsPage/
+  TownPropsTimedEventsPage double-click handlers edit without the LB_ERR
+  test the other lists make (GetItemData(LB_ERR) indexes the vector);
+  random_object_placer `_getProperties` uses `pRule` uninitialised when no
+  prototype of the type/terrain/subtype exists; PannerCtrl `_track`
+  horizontal east offset subtracts the height; MainFrame refuses
+  restore/maximize below 16 bpp but OnDisplayChange/OnQueryOpen test 15;
+  MainFrame::ActivateFrame frees GetProfileBinary's array with delete.
+- Clumsy but retail: EditRewardDlg experience/mana kill-focus tests
+  `>= s_kMaxBonus`; ArtifactsDlg OnRemoveButton `index >= count - 1`;
+  MapEditWnd OnCaptureChanged invalidates the unclipped rectangle;
+  GameMap createObject(PRISON) throws the hero-cap failure when no class
+  has a hero, and canCreate(PRISON) checks only the cap; _placeObject-
+  WithExceptionHandlingImpl always shows the AB-or-SoD message.
+- Shared values without an owner: the grail's nine-cell edge (GameMap,
+  MapView message), the per-player hero cap 8 (`s_kMaxHeroesPerPlayer` is
+  private to GameMap.cpp; MapView formats 8), RoE's 128 heroes in save.
+- Loki assert texts that disagree with the Windows code (compiled out):
+  TContents::setArtifacts `size() < s_kMaxArtifacts`, MapEditWnd's
+  `khArrowCursor == NULL`, duplicated asserts in MapEditWnd::OnMouseMove
+  and ArmyDlg::OnEnable, TownPropsTimedEventsPage's GTK list names.
+- The spell traits union is read as `m_schoolBits` (MapSpecsSpellsPage,
+  EditRewardDlg, TShrine) and as `m_school` (Town): game-lane, with the
+  pending 0x2000 flag.
+- Header Loki object numbers collide: 56 (MapFrameWnd, MiniMapWnd), 90
+  (SelectHeroClassDlg, TownPropsSheet); no Loki object list in the tree.
+- HeroPropsSheet's derived sheets redeclare the base's map, layer and
+  object members (layout); no evidence for distinct names.
+
+Member audit (`include/editor`, `include/campaign_editor`): every declared
+method has a definition or inline body and a use (nested classes checked
+by hand). Data members never read: the two noted above,
+HeroPropsGeneralPage `_m_unused`/`_m_unknown440` (already noted), and
+layout-only fields (Array.h `_m_aRestStorage`, DialogTemplate's
+`m_menu`/`m_windowClass`, Tile.h `m_scale`, set through initializers). No
+member was removed. Include candidates from a name-overlap scan (noisy;
+not removed, each needs a per-TU build in both images): GameMapHeader.h's
+va.h/artifact.h/BitsetIterator.h/VictoryCondition.h, MapValidation.h's
+creaturetype.h, Monster.h's creaturetype_fwd.h, ObjectSpecializations.h's
+va.h/artifact_type.h, Quest.h's artifact.h, QuestLocationPropsDlg.h's
+resource.h, GameResource.h's va.h, the stdafx.h includes of terrain.h and
+exceptions.h.
+
+Coverage: every map editor and campaign editor source file has now been
+read file by file except MapEditorText's string-reference table (shape
+only). The headers in `include/editor` (159 files) were covered by the
+header and member passes, not read line by line.
