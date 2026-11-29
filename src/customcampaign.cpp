@@ -2008,6 +2008,10 @@ void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
 // line as retail does (91.78 -> 94.64%), but the hero option's constructor
 // still expands and no root cb reproduces all three decisions, so the lighter
 // part of retail's body is not the flags.
+// 2026-11-29: retail's three option decisions need the depth-1 budget at
+// the bonus constructor in [164, 302) (ours 549). An inline option factory
+// (cost 160) calls all three constructors (93.51%), and its single return
+// store contradicts retail's per-arm `mov [esi+0xa4]` stores; not kept.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
@@ -2287,6 +2291,13 @@ static int getCampaignRegionCount(int regionMap)
 // operator= charged at every site) or the root at cb 765..780. Mac keeps
 // the scenario pointer as its own local in the map loop (stored at
 // 0x44c(r1) and reloaded), so that local stays.
+// 2026-11-29 replay what-if: two more free root sites anywhere after
+// `NewSMapHeader mapHeader;` (--add 61:2, 77:2, 89:2) give exactly retail's
+// set: the header's child budget (1015 - 193) / 8 = 102 falls under 88, so
+// the second string constructor stays a call and _Destroy expands. Mac's
+// loop (0x972e4..0x97334) holds no further accessor; getScenario() in
+// place of m_scenarios[] keeps the site count (byte-flat), and a
+// file-static LOD-fallback opener measures 87.17%.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()

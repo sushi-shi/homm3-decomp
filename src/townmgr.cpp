@@ -7883,6 +7883,8 @@ void townManager::setupWell(TCastleWindow* wellWin)
 // retail expands; the inline replay puts the root at cb 3324 against
 // retail's 3357..3444. Passing g_text directly as DC 9387 does is flat.
 // Keep retained text getters.
+// 2026-11-29: the layout tables with their zero tails left implicit (a
+// lighter initializer) change the fill code: 81.43%.
 // CUR 98.91 -> 98.34%: 894b545ab's if/return getPrimarySkill costs more to inline.
 // The solver now wants this root 55..142 units heavier, getPrimarySkill at
 // cb 41..59 or game::getHero at 40 or less. A scope-depth audit of DC
