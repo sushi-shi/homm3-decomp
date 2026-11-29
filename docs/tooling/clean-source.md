@@ -1,0 +1,303 @@
+# Deriving a clean source tree
+
+The matching tree carries scaffolding that exists only to prove the source
+reproduces retail object code: address claims for three binaries (`VA`,
+`DC_ADDRESS`, `MAC_ADDRESS` and their compiler-generated forms), delinker
+metadata (`DATA`, `DATA_COMPGEN`, `DATA_COMPGEN_GUARD`, `SIZE`), claim-only
+`#if 0 // @carcass` blocks, the Classic Mac reference arms that let
+CodeWarrior compile the same files, the clang analysis arms read by the label
+tooling, the dual-build enum machinery and most comments, which record
+reconstruction evidence. `homm3 clean` resolves all of it to what the pinned
+VC6 compiler already sees and writes ordinary C++.
+
+```sh
+homm3 clean                                   # generate build/clean
+homm3 clean --constructs                      # ... and print the construct counts
+homm3 clean --verify                          # ... and prove it with VC6
+homm3 clean --verify --unit game:csprite --unit h3maped:Army
+homm3 clean --publish source-complete-4.0     # commit onto a LOCAL generated branch
+```
+
+`homm3 clean` used to delete `build/`; that is now `homm3 distclean`.
+
+The generator lives in `scripts/homm3/clean/` (`source.py` the passes, rule
+table and self-checks; `verify.py` the VC6 comparison; `publish.py` the
+branch flow; `project/` the files the tree carries verbatim). Keep its rule
+table in step with `include/va.h`, `include/domains.h` and `include/platform.h`;
+a test fails when either annotation header defines a macro the table does not
+cover.
+
+## What it produces
+
+The tree holds every source and header the three pinned images compile:
+the game (`config/units.toml`), the map editor and the campaign editor
+(`config/units.<image>.toml`), found by following `#include`s from each
+unit's source through the image's include roots after the passes below.
+`vendor/` is copied verbatim (its licence notices are comments), with the
+project `LICENSE`, a generated `README.md` and `.gitignore`. Headers no image
+reaches are left out; at `94583a2` that is 12 reference headers
+(`bitmap8.h`, `crt0dat.h`, `ds_engine.h`, `dxplay_records.h`, `fly.h`,
+`genericresource.h`, `global.h`, `keycolor.h`, `onexit.h`, `pegwmain.h`,
+`playvideo.h`, `search.h`) plus the three dropped headers.
+
+Counts are sites (files) at `94583a2`, 707 generated files.
+
+| Construct | Becomes | Sites (files) |
+|---|---|---|
+| `// ...`, `/* ... */` | deleted; a block comment leaves its line breaks, or one space inside a directive | 43,248 (707) |
+| `VA(addr, size)`, `VA_AT(image, addr, size)` | deleted | 7,086 (362), 110 (15) |
+| `VA_COMPGEN(...)`, `VA_COMPGEN_AT(...)` | deleted | 1,847 (246), 39 (9) |
+| `DC_ADDRESS(offset, size)` | deleted | 4,321 (177) |
+| `MAC_ADDRESS(offset, size)`, `MAC_COMPGEN_ADDRESS(...)` | deleted | 4,119 (153), 54 (16) |
+| `DATA(addr)` | deleted | 2,691 (196) |
+| `DATA_COMPGEN(addr, name, value)` | `value` | 1,666 (63) |
+| `DATA_COMPGEN_GUARD(addr, name, owner)` | deleted | 86 (55) |
+| `SIZE(type, bytes);` | deleted with its `;` | 440 (126) |
+| `OVERRIDE` | deleted (VC6 has no `override`) | 68 (6) |
+| `HOMM3_RELEASE_VERIFY(expr)` | `static_cast<void>(expr)` | 8 (4) |
+| `MEMSET(d, v, bytes, i)` | `for (i = 0; i < static_cast<int>(bytes / sizeof(d[0])); ++i) d[i] = v` | 22 (9) |
+| `MEMCPY(d, s, bytes, i)` | the same loop copying `s[i]` | 2 (2) |
+| `MEMSET_LOCAL(d, v, bytes, n, i);` | `for (int i = 0; i < n; ++i) { d[i] = v; }` | 3 (3) |
+| `H3_ENUM_DECODE(name, value)` | `(name)value`, or `(name)(value)` for a compound value | 51 (10) |
+| `H3_AT(a, i)`, `H3_IDX(v)`, `H3_ENUM_BEGIN/END/FORWARD/STORAGE/PARAM/RETURN/BITFIELD/STEPPED` | the production arm (`a[i]`, `v`, `enum name {`, `};`, the storage type, nothing) | 0 outside `domains.h` |
+| `H3_NATIVE_KEY_CODE(windowsCode, macCode)` | `windowsCode` | 11 (1) |
+| `#if 0` blocks (all `// @carcass`) | deleted | 36 (22) |
+| `#if` over `HOMM3_TARGET_MAC` | the Windows arm | 39 (23) |
+| `#if` over `__MWERKS__`, `__POWERPC__` | the Windows arm (with the CodeWarrior pragmas inside) | 6 (2), 6 (4) |
+| `#if` over `__clang__` | the VC6 arm | 3 (3) |
+| `#if` over `HOMM3_RMG_HOTFIX` | the retail arm (switch undefined) | 61 (3) |
+| `#if H3_STRICT_ENUMS`, `HOMM3_SOURCE_OWNERSHIP` | the VC6 arm | only in `domains.h`, `va.h` |
+| `include/va.h`, `include/domains.h`, `include/codewarrior_prefix.h` | not generated; every `#include` of them deleted | 439 (438) |
+| `#define` of a rule macro outside those headers | deleted (`H3_NATIVE_KEY_CODE` in `platform.h`) | 1 (1) |
+| `#pragma inline_depth`, `#pragma auto_inline` | deleted | 0 today |
+| `#pragma pack` | kept | 24 (8) |
+| `#ifdef _WIN32`, `#if defined(_MSC_VER)`, `#ifdef min` and other conditionals | kept as written | |
+| `__cdecl`, `__stdcall`, `__fastcall`, `__declspec` | kept | |
+| string and character literals | untouched | |
+
+`MEMSET`-family arguments keep the macro's parentheses unless the argument is a
+single postfix expression, so `MEMSET(&m_t[1], 0, 4 * sizeof(m_t[0]), r)`
+becomes `(&m_t[1])[r] = 0` with a parenthesized byte count, and every
+expansion parses exactly as the macro did.
+
+The rest of `platform.h` keeps its Windows definitions, including the
+identity `LITTLE_ENDIAN_*` byte-order macros the shared loaders call.
+
+## Why it is safe
+
+Every rule reproduces the expansion VC6 performs today when it builds the
+matching objects. The generator works on the project lexer's tokens
+(`homm3.core.cpp_tokens`): it never reaches into a literal, never joins two
+tokens when it deletes a comment, matches balanced parentheses and transforms
+macro arguments innermost first.
+
+Conditionals are evaluated with three-valued logic over the resolved
+switches only: an arm decided by them is kept or dropped, `#elif`/`#else`
+chains are rewritten around the dropped arms, and every other conditional
+passes through unchanged. A directive that mixes a resolved switch with
+something unknown (`defined(FOO) || defined(HOMM3_TARGET_MAC)`) fails the run
+rather than guessing, as does a source `#define` of a resolved switch.
+
+It fails closed on anything else it does not understand: a rule macro with
+the wrong argument count or without arguments, an unclassified `#pragma`, a
+dropped header still reached through an include, unbalanced conditionals, and
+input containing its sentinel byte.
+
+`PATCHES` holds file-targeted literal edits, each with its expected hit count;
+any other count, or a patch naming a file that was not generated, fails the
+run naming the file. None are needed today.
+
+Two self-checks run after generation and fail the run:
+
+- residue: no comment, rule-macro call, `OVERRIDE`, resolved switch name,
+  strict-enum helper (`H3EnumIndex`, ...), include of a dropped header,
+  steering pragma or `#if 0` survives in any generated file, counted with the
+  same lexer so literals such as `"VA(1)"` and the Windows `SIZE` type do not
+  count;
+- stranded punctuation: no line reduced to `;` or `,` beyond those the input
+  already has, measured as a delta against the comment-free input because a
+  lone `;` can be a real empty statement.
+
+Generation also fails closed before any recursive deletion. Output inside
+the repository must be a child of `build/`; an existing output directory
+must carry the generator's marker from a previous run; a Git worktree, a
+symlink, the repository or one of its ancestors is never a valid output.
+`--verify` keeps its objects in its own marked scratch directory and refuses
+the matching build's state (`build/objdiff`, `gen`, `delink`, `exe`, `pdb`).
+
+## Choices
+
+- **Enum domains** (`H3_ENUM_*`, `H3_AT`, `H3_IDX`, `H3_ENUM_DECODE`): the
+  production integer arm. The strict arm needs C++20 (`enum class`, `using
+  enum`, storage proxies), which VC6 cannot compile, so a strict tree could not
+  be verified against retail. Like HoMM2's typed branch, a strict variant is a
+  later step for a modern build.
+- **`OVERRIDE`**: deleted, its VC6 expansion. `override` is a C++11 keyword;
+  write it back when the tree gains a modern build.
+- **`HOMM3_RELEASE_VERIFY(expr)`**: `static_cast<void>(expr)`, its expansion
+  in both arms; the expression is still evaluated.
+- **`MEMSET`/`MEMCPY`/`MEMSET_LOCAL`**: expanded to the counted loops they
+  are. Replacing them with `memset`/`memcpy` changes the generated code and is
+  a later, deliberate step.
+- **`HOMM3_RMG_HOTFIX`**: resolved to the retail arm (switch undefined), so
+  the tree behaves as retail, undefined behaviour included. The alternative,
+  keeping the sanctioned opt-in switch and its arms, is equally
+  retail-identical by default; that is a decision for the project
+  (docs/reference/rmg-undefined-behavior.md).
+- **`H3_NATIVE_KEY_CODE`**: the Windows key code; the tree is the Windows
+  program.
+- **The dropped headers' includes**: deleted. Keeping `va.h`, `domains.h`
+  and `codewarrior_prefix.h` as empty stand-ins (or keeping their `#include`
+  lines) would make the three `different` functions below byte-identical, at
+  the cost of matching-only files in the clean tree. Not done; a decision
+  for the project.
+- **`_WIN32` and `_MSC_VER` conditionals** stay: they are ordinary
+  compiler-defined portability tests that select the same arm under VC6, and a
+  later modern build may need them.
+
+## Verification
+
+`homm3 clean --verify` compiles every unit of the three images twice with its
+manifest profile and the pinned compiler (`cc_wrap`'s toolchain selection,
+include ordering, MFC overlays and Wine prefix): once from the matching tree
+and once from the generated one. Both sides are copied in turn to the same
+staging directory, `build/clean-verify/tree`, with every file stamped with the
+same time, and compiled from there into
+`build/clean-verify/<image>/{matching,clean}/`. Both sides are compiled fresh,
+so the matching build's stale or newer objects never decide the verdict, and
+its state under `build/` is never touched. Units compiled from `vendor/` are
+copied verbatim and are not compiled. A full-tree run refuses to start while
+a landing holds the repository lock (`homm3 land --status`); `--unit
+[IMAGE:]UNIT` selects units and always runs. Failed compiles are retried one at
+a time, because VC6 under Wine fails silently under load. A full run also
+compiles the generated `src/heroes3.rc` with the pinned RC and gates every
+payload against the retail `.rsrc` (`homm3.build.resources`).
+
+Each object pair is reported in `report.tsv` as:
+
+- `identical`: equal bytes once the COFF header timestamp is masked;
+- `equivalent`: every section's bytes, flags and relocations and the symbol
+  set are equal, once two legitimate differences are resolved: VC6's one
+  running counter (`$SG1234`, `$L5678`, `_$E28` initializers, `$S12`
+  local-static suffixes), which deleting includes and macro definitions
+  shifts, is compared by rank, with literals and local data matched by
+  content; and the number in an anonymous namespace's name
+  (`?%Z:\...\src\a.cpp1334815906@`, also inside RTTI type-name strings),
+  which VC6 derives from the opening file's time stamp and contents, is
+  masked (the path part is equal because both sides compile from one path);
+- `data placement`: the code sections are exactly equal and every datum has
+  the same contents and relocations, but static data sits in a different
+  order inside `.data`/`.bss` (so relocation offsets into it differ). VC6
+  orders a unit's static data by name, including the anonymous-namespace
+  numbers above; `--control`, which compiles the matching tree twice with
+  different file times and no generator involved, reproduces the same
+  verdict in units of the same kind. The linked program's data addresses
+  would differ, not its behaviour; matching objects from two checkouts
+  already differ this way (`config/retail/anon-ns-paths.tsv`);
+- `different`, naming each differing section.
+
+The sources use no `__FILE__`, `__LINE__`, `__DATE__`, `__TIME__` or
+`__COUNTER__`, so deleting comments, and with them line numbers, cannot reach
+the code.
+
+`homm3 clean --parse` is the complement: it parses every unit from both trees
+with the project's clang options (`homm3.core.compiler_profile`, the VC6
+header mirror, the MFC overlays) and fails on a unit only the generated tree
+cannot parse. `EXPECTED_CLANG_FAILURES` lists the reviewed units whose
+matching source keeps a `#ifdef __clang__` arm only so clang accepts what VC6
+does (`csprite.cpp`'s temporary bound to a non-const reference); each must
+still fail, or the table is stale.
+
+### Results
+
+Full run at `5db25bc` (tree of `94583a2`'s sources), 387 compiled units
+(146 game, 184 map editor, 57 campaign editor; the 14 zlib units per image are
+verbatim) plus the resource script:
+
+| Verdict | game | h3maped | h3ccmped | total |
+|---|---|---|---|---|
+| identical | 12 + `heroes3.rc` | 10 | 5 | 28 |
+| equivalent | 126 | 146 | 43 | 315 |
+| data placement | 5 | 28 | 9 | 42 |
+| different | 3 | 0 | 0 | 3 |
+
+**Data placement (42 units).** Every one of them owns anonymous-namespace
+names (83 of the 387 objects do; none of the other 304 shows the effect), and
+`--control` on the same 42 units, which compiles the matching tree twice with
+file times one day apart and no generator at all, reports `data placement` for
+41 of them (`h3maped:MapSpecsPlayerSpecsPage` happened to keep its order). In
+all 42 the code bytes are equal; only the order of static data in
+`.data`/`.bss` differs, and so the offsets the code's relocations use.
+
+**Different (3 units, 3 functions, 4 bytes each).** `game:game`
+`game::transmitSaveGame`, `game:kb` `oldmain` and `game:rmg`
+`type_random_map_generator::writeMapHeader` compile to the same instructions
+with two registers or two stack slots exchanged (`mov ebx,[ebp+8]` /
+`mov edi,[ebp-18h]` emitted in the other order; two saved registers in
+swapped frame slots). This is VC6's documented include-set sensitivity
+(`include/codewarrior_prefix.h` explains why `platform.h` still includes that
+empty file): deleting the `va.h`, `domains.h` and `codewarrior_prefix.h`
+includes moves its register and slot tie-breaks. Isolating the passes on
+these units: deleting comments only, or comments with line numbers kept,
+leaves all three equivalent; keeping the three headers (reduced to their
+guards) while applying every other rule leaves all three equivalent; keeping
+`va.h` alone or `codewarrior_prefix.h` alone repairs `game` and `kb` but not
+`rmg`. The behaviour is identical; byte identity would need the dropped
+headers kept as empty stand-ins, which is a decision for the project
+(below).
+
+`homm3 clean --parse` on the same tree: of 387 units, 356 parse from both
+trees, 28 parse from neither (existing clang gaps in the matching tree: Bink's
+`Rad.h` inline assembly, VC6 `std::min`/`std::max` overloads, `rmg.cpp`'s
+temporaries), 3 are the expected `csprite.cpp` failure (one per image), and
+none fails only from the generated tree.
+
+## Branch flow
+
+`--publish BRANCH` (milestone 3) is local only: it never pushes and never
+creates a remote branch. The proposed generated branch is
+`source-complete-4.0`, generated from `decomp-complete-4.0`. It:
+
+- accepts only a generated output tree (the marker) and a clean source
+  checkout, and refuses the decomp branches as targets;
+- creates a new branch at the decomp commit it was generated from, or advances
+  an existing one only when its tip carries the provenance line
+  `Generated by homm3 clean (scripts/homm3/clean).`;
+- records each later decomp commit as a second parent (`merge -s ours`), so
+  the generated branch's history shows exactly which decomp commit each tree
+  came from, with `Source-Commit:` and `Source-Branch:` trailers;
+- replaces the whole tree with the generated files and stages only them, in a
+  temporary worktree under the output's parent (or in an existing checkout of
+  the branch, which must be clean);
+- records unchanged output from a new decomp commit as an empty commit, and
+  does nothing when the branch already records the same commit.
+
+Commits on the generated branch skip the decomp hooks (`--no-verify`); its
+tree is not a decomp checkout.
+
+## Limits and later steps
+
+- **Modern build.** The tree carries no build system. A standalone build like
+  HoMM2's clang/MinGW flake would need: the per-unit profiles (or one common
+  profile) translated to clang-cl or MinGW; the strict enum arm and `override`
+  (above); replacements for VC6-only library spellings (`<xutility>`,
+  `<yvals.h>`, `strstream`, VC6 `std::min`/`std::max` shims already gated by
+  `_MSC_VER`); the DirectX 6 era SDK headers (`ddraw.h`, `dplay.h`,
+  `dplobby.h`, `dsound.h`) and import libraries for Bink, Smacker, Miles and
+  IFC; and, for the two editors, MFC: they are MFC 4.2 (VC6 SP3) programs using
+  `afxwin.h`, `afxext.h`, `afxcmn.h`, `afxdlgs.h`, document/view and message
+  maps, so a modern build needs an MFC (Visual Studio's, which MinGW cannot
+  link) or a port of the editor shells. The editors' resource scripts are not
+  in the matching tree yet; the game's `src/heroes3.rc` names `heroes3.ico`,
+  which the decomp build extracts from the user's executable and the tree
+  does not carry.
+- **Classic view** (design note). As in HoMM2, `--classic-from TREE` would
+  read an existing generated checkout and change only presentation: with the
+  enum domains already integer-typed there is little to demote, so the HoMM3
+  classic view would mainly drop the build files and README, keep the source,
+  and could translate the remaining project spellings (`s32`/`u8` aliases)
+  to the era's `long`/`unsigned char` where the Dreamcast or Loki symbols prove
+  the original spelling. It would publish onto `classic-complete-4.0` with
+  `--publish-parent decomp-complete-4.0`. Not implemented.
+- **Mac-only declarations** outside conditionals: none are known; the
+  Windows-only output is checked by the VC6 compile, not by a separate audit.
