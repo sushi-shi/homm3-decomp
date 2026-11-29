@@ -18,7 +18,6 @@
 #define HOMM3_EDITOR_MAPVALIDATION_H
 
 #include "artifact_type.h"
-#include "creaturetype.h"
 #include "Point.h"
 #include "editor/Army.h"
 #include "editor/Player.h"

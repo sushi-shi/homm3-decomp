@@ -20,7 +20,6 @@
 #include <memory>
 
 #include "editor/QuestLocation.h"
-#include "editor/resource.h"
 
 class TGameMap;
 class TQuest;

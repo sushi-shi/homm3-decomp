@@ -14,9 +14,7 @@
 #include <bitset>
 #include <string>
 
-#include "va.h"
 #include "armygrp.h"
-#include "artifact_type.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
 #include "editor/Army.h"

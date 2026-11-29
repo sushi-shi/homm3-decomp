@@ -440,3 +440,59 @@ Coverage: every map editor and campaign editor source file has now been
 read file by file except MapEditorText's string-reference table (shape
 only). The headers in `include/editor` (159 files) were covered by the
 header and member passes, not read line by line.
+
+## Round 2, batch 5
+
+Reads: every remaining `include/editor` header line by line (the compact
+listing from MapView.h on: MemoryDC through WorldDirections), both
+`resource.h` files, MapEditorText.h, and MapEditorText.cpp's table. The
+table was also checked mechanically: 77 groups plus the general one, 810
+references in the header's order, each group's indices consecutive from 0,
+no repeated data address, `kNumStrings` equal to each group's count, and
+`INITIALIZE_TEXT` called once per group in namespace order (78 destructor
+VAs for 78 buffers).
+
+Adopted:
+- MapEditorText.cpp: one misaligned macro continuation (whitespace only).
+- Unused includes removed: GameMapHeader.h `va.h` and
+  `editor/BitsetIterator.h`, MapValidation.h `creaturetype.h`,
+  ObjectSpecializations.h `va.h` and `artifact_type.h`,
+  QuestLocationPropsDlg.h `editor/resource.h`, GameResource.h `va.h`.
+
+Kept (each with its reason):
+- GameMapHeader.h `editor/VictoryCondition.h`: removing it breaks the
+  campaign editor's GameMapHeader.cpp, which reads the `eVC*`/`eLC*` kinds
+  through this header (restored).
+- GameMapHeader.h and Quest.h `artifact.h`: both use `TArtifact`. Narrowing
+  them to `artifact_type.h` was not tried.
+- Monster.h `creaturetype_fwd.h`: `getArmyName` reads `g_creatureTypeLast`.
+- stdafx.h `terrain.h`: deliberate (its comment: every editor object's
+  static initializer builds the terrain masks). stdafx.h `exceptions.h`:
+  the common header; more than 20 editor sources use
+  `TRuntimeError`/`TAllocationFailure` without their own include.
+
+Findings not applied:
+- SeersHut.h `TRewardSpell` takes and stores `SpellID` (the game's
+  `typedef int`), while every other editor spell field is `ESpellId`.
+  Changing it changes the mangled names.
+- `class TObjectType` is forward-declared in random_object_placer.h and
+  GameMap.h, but the type is `struct TObjectType`. The MSVC class key can
+  enter mangled names, so these stay.
+- Loki object 15 is claimed by both Hero.h and HeroPropsArtifactsPage.h (a
+  third collision, with 56 and 90).
+- resource.h: ids shared across dialogs, as resource editors assign them
+  (for example `IDC_ADD_HERO_BUTTON`/`IDC_MASTERY_COMBO4` 1142,
+  `IDC_EXPERT_RADIO` = `IDC_DIFFICULTY_EXPERT_RADIO` 1058,
+  `IDH_BLACK_BOX_CONTENTS` = `IDD_BLACK_BOX_PROPS_CONTENTS` 244). The
+  campaign editor's command and string ids are spelled in hex while the map
+  editor's are decimal. Neither was changed.
+
+Validation: all-units fast builds of h3maped (6208/6271) and h3ccmped
+(1596/1606), no per-function MAX change; the first h3ccmped build failed
+on the VictoryCondition.h removal, which was then restored and both images
+rebuilt.
+
+Coverage: every map editor and campaign editor source and header file has
+now been read line by line. That includes both resource headers,
+MapEditorText.h and MapEditorText.cpp's reference table (also checked
+mechanically, above).

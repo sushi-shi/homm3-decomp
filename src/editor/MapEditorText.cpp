@@ -1343,7 +1343,7 @@ DATA(0x005a08cc) const char* const& kPlaceObstaclesStr = akStringImp[16];
         for (i = 0; i < Group::kNumStrings; i++)                                    \
             totalLength += stringLength(pTextResource->GetText(baseID + i)) + 1;    \
         static TAutoArrayPtr<char> apBuffer(new char[totalLength]);                 \
-        if (apBuffer.get() == NULL)                                                     \
+        if (apBuffer.get() == NULL)                                                 \
             throw TAllocationFailure();                                             \
         char* pDest = apBuffer.get();                                               \
         for (i = 0; i < Group::kNumStrings; i++) {                                  \

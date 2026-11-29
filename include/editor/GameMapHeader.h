@@ -18,12 +18,10 @@
 #include <string>
 #include <vector>
 
-#include "va.h"
 #include "armygrp.h"
 #include "artifact.h"
 #include "gameversion.h"
 #include "town_type.h"
-#include "editor/BitsetIterator.h"
 #include "editor/GameMap.h"
 #include "editor/GameResource.h"
 #include "editor/Hero.h"
