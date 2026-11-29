@@ -223,11 +223,11 @@ void TMiniMapWnd::OnPaint()
             _m_backBuffer.fillRect(cellRect.left, cellRect.top, cellRect.Width(), cellRect.Height(), color);
             if (_m_pObstacleMask->hasTiles(_m_bSecondLayer)) {
                 int state = _m_pObstacleMask->getTileState(tile.x, tile.y, _m_bSecondLayer);
-                if (state == 2) {
+                if (state == TGameMapMask::eTileObstacle) {
                     TRGB obstacleColor = {0, 0, 0xff};
                     _m_backBuffer.blendRect(cellRect.left, cellRect.top, cellRect.Width(), cellRect.Height(),
                                             T16bppPalette::rgbToEntry(obstacleColor));
-                } else if (state == 1) {
+                } else if (state == TGameMapMask::eTileClear) {
                     TRGB obstacleColor = {0, 0, 0xff};
                     _m_backBuffer.tintRect(cellRect.left, cellRect.top, cellRect.Width(), cellRect.Height(),
                                            T16bppPalette::rgbToEntry(obstacleColor));
