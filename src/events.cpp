@@ -4457,32 +4457,32 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         if (humanPlayer) {
             if (g_game->m_cartographerFlags[cell->m_objectIndex]
                 & g_curPlayerBit) {
-                normalDialog(
-                    (*g_adventureEventText)[ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_adventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
+                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
             if (g_currentPlayer->m_resources[GOLD] < 1000) {
-                normalDialog(
-                    (*g_adventureEventText)[ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_adventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
+                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
             switch (cell->m_objectIndex) {
             case CARTOGRAPHER_WATER:
-                normalDialog(
-                    (*g_adventureEventText)[ADV_EVENT_TEXT_CARTOGRAPHER_WATER],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_adventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_WATER],
+                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             case CARTOGRAPHER_LAND:
-                normalDialog(
-                    (*g_adventureEventText)[ADV_EVENT_TEXT_CARTOGRAPHER_LAND],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_adventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_LAND],
+                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             case CARTOGRAPHER_UNDERGROUND:
-                normalDialog(
-                    (*g_adventureEventText)[ADV_EVENT_TEXT_CARTOGRAPHER_UNDERGROUND],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_adventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_UNDERGROUND],
+                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
             if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -4542,8 +4542,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case EYE_OF_MAGI:
         if (humanPlayer)
-            normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_EYE_OF_MAGI],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_EYE_OF_MAGI],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case FAERIE_RING:
         doEventFaerieRing(currentHero, cell, humanPlayer);
@@ -4598,8 +4599,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case HUT_OF_MAGI: {
         if (humanPlayer)
-            normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_HUT_OF_MAGI],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_HUT_OF_MAGI],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (g_remoteOn && g_dPlay
             && g_netLocalGamePos == g_game->getLocalPlayerGamePos()) {
             CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
@@ -4654,9 +4656,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case LITH_ONEWAY_EXIT:
         if (humanPlayer)
-            normalDialog(
-                (*g_adventureEventText)[ADV_EVENT_TEXT_LITH_ONEWAY_EXIT_BLOCKED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_LITH_ONEWAY_EXIT_BLOCKED],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case LITH_TWOWAY:
         doEventLithTwoWay(currentHero, cell, humanPlayer);
@@ -4697,25 +4699,27 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             g_game->m_obeliskFlags[cell->m_extraInfo]
                 |= g_game->getTeamMask(g_netLocalGamePos);
             if (humanPlayer) {
-                normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_OBELISK],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_adventureEventText)[
+                                 ADV_EVENT_TEXT_OBELISK],
+                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 viewPuzzle();
             } else {
                 computeUALoc(currentHero->m_owner);
             }
         } else if (humanPlayer) {
-            normalDialog(
-                (*g_adventureEventText)[ADV_EVENT_TEXT_OBELISK_VISITED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_OBELISK_VISITED],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
     case OBSERVATORY:
         if (humanPlayer)
-            normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_OBSERVATORY],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_OBSERVATORY],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (g_remoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
-            transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL, 0, 1);
+            transmitRemoteData(&message, 0x7f, 0, 1);
         }
         g_game->setVisibility(point.m_x, point.m_y, point.m_z,
                               g_netLocalGamePos, 20, 0);
@@ -4726,12 +4730,12 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case PILLAR_OF_FIRE:
         if (humanPlayer)
-            normalDialog(
-                (*g_adventureEventText)[ADV_EVENT_TEXT_PILLAR_OF_FIRE],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_PILLAR_OF_FIRE],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (g_remoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
-            transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL, 0, 1);
+            transmitRemoteData(&message, 0x7f, 0, 1);
         }
         g_game->setVisibility(point.m_x, point.m_y, point.m_z,
                               g_netLocalGamePos, 20, 0);
@@ -4748,10 +4752,10 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             break;
         if (g_game->m_signs[signIndex].m_hasText) {
             normalDialog(g_game->m_signs[signIndex].m_signText.c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(g_randomSignText[point.m_x % 25],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         break;
@@ -4776,8 +4780,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case SANCTUARY:
         if (humanPlayer)
-            normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_SANCTUARY],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_SANCTUARY],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case SCHOLAR:
         doEventScholar(currentHero, cell, point, humanPlayer);
@@ -4840,10 +4845,10 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             break;
         if (g_game->m_signs[signIndex].m_hasText) {
             normalDialog(g_game->m_signs[signIndex].m_signText.c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(g_randomSignText[point.m_x % 25],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
     }
@@ -4878,7 +4883,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         g_mouseManager->showPointer(1);
         normalDialog((*g_adventureEventText)[
                          ADV_EVENT_TEXT_THIEVES_DEN],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         TThievesGuildWindow* guildWindow =
             new TThievesGuildWindow(99);
         if (!guildWindow)
@@ -4912,16 +4917,16 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         type_point exitPoint = g_game->getUndergroundGateExit(cell);
         const int noGateExit = 0xff;
         if (exitPoint.m_x == noGateExit) {
-            normalDialog(
-                (*g_adventureEventText)[ADV_EVENT_TEXT_SUBTERRANEAN_BLOCKED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_SUBTERRANEAN_BLOCKED],
+                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         }
         NewmapCell* exitCell = g_game->getCell(exitPoint);
         if (exitCell->m_type == HERO) {
             if (g_remoteOn) {
                 CSetVisibilityMsg message(exitPoint, g_netLocalGamePos, 1);
-                transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL, 0, 1);
+                transmitRemoteData(&message, 0x7f, 0, 1);
             }
             g_game->setVisibility(exitPoint.m_x, exitPoint.m_y, exitPoint.m_z,
                                   g_netLocalGamePos, 1, 0);
@@ -4956,9 +4961,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         if (!humanPlayer) {
             aiVisitWarFactory(currentHero);
         } else {
-            normalDialog(
-                (*g_adventureEventText)[ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
-                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog((*g_adventureEventText)[
+                             ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
+                         2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
             short quantity = 4000;
