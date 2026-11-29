@@ -196,3 +196,24 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 | `hero.cpp:3707` | `m_field64 = m_widgets.back()` on the still-empty vector reads before its storage | retail behaviour (the header already documents the read) |
 | `textresource.cpp` | `TTextResource::getSize` adds the string count, not bytes; the quote-unescape `memcpy` overlaps | retail behaviour |
 | `scenarioinfo.cpp` | widget ids 338..387 and hotspot ids stay numeric | they belong to `TSingleSelectionWindow`'s DC id enum, not yet mapped |
+
+### Coverage after batch 2
+
+- Read in full this batch: advspells, hillfortwindow, combatcontrolsubwindow,
+  cursor, textresource, spelldefs, creaturetype (code; data tables
+  skimmed). scenarioinfo remains partly read.
+- Call-site pass only (diffs reviewed, bodies not read in full): events,
+  cmbtmgr, remote, command, swapmgr, sacrifice_window, multiplayerwindow,
+  tradpost, singleselectionwindow, hero, townmgr, game, town, hiscore,
+  ai_tactical, findpath, drawing. mapcell, town and ai_tactical had almost
+  no such site.
+- Header pass: duplicate declarations across headers and dead declarations
+  inventoried (table above); five headers changed. Several other headers
+  could not take a single new identifier without moving exact functions in
+  other TUs (armygrp.h, hero.h, artifact_type.h, artifact.h, creaturetype.h,
+  campaignmovie.h, campaignmusic.h); this include-set sensitivity is the
+  main constraint on further header cleanup.
+- Not reached: the remaining shared sources (bitmap*, csprite*, lodfile,
+  palette, resourcemanager, herodefs, artifact, objecttype, rmg*,
+  victor*), full reads of the large units above, and headers beyond the
+  inventory.
