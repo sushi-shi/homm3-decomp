@@ -307,3 +307,74 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
   multiplayerwindow, tradpost, singleselectionwindow, town, ai_tactical,
   mapcell, hero, townmgr; advmgr, ai, ai_player, customcampaign, game,
   kb, campaignbrief; the shared sources and the header pass.
+
+## Batch 4 (same round)
+
+Full reads of swapmgr, sacrifice_window, multiplayerwindow, tradpost,
+singleselectionwindow and town (commits efd708573, 05b9a2afe, c2533f648,
+bb168db1a, 491e91de1, 480389241; details in the messages). Each touched
+unit and every other includer of a changed header was rebuilt in the game
+image; none of these files or headers reaches the editor images.
+
+### Names corrected
+
+| Header | Was | Now | Evidence |
+| --- | --- | --- | --- |
+| `swapmgr.h` | `kSwapRefreshLeft/Right` (0x67/0x68), "a second full-refresh id" | `kSwapSplitLeft/Right` | tsbtns.def split buttons; onWidgetDeselect sets split mode |
+| `swapmgr.h` | rollover ordinals `Text0/9/22/27`, `ArmyMove`, `Stat115..118` | `QuestLog`, `Experience`, `SpellPoints`, `Specialty`, `Split`, `PrimaryIcon0..3` | the TSwapWindow constructor's widget at each id |
+| `swapmgr.h` | unused `kSwapRolloverCreatureLast = 0x96` | `kSwapLeftArtifactUnderlay0` | updateSlot fills the icons created beneath the paper-doll slots |
+| `tradpost.h` | `MARKET_LEFT_PANEL_ID` (5), `MARKET_RIGHT_PANEL_ID` (7), `MARKET_LEFT_COUNT/LEFT_LABEL/RIGHT_LABEL/BUY_RIGHT_LABEL/TITLE_ID` (16..20) | `MARKET_DEAL_ID`, `MARKET_MAX_ID`, `MARKET_TAB_TRADE/GIVE/BUY_ARTIFACT/SELL_ARTIFACT/SELL_CREATURE_ID` | constructors (TPMrkB/TPMrkBu6/TPMrkBu1..5); handlers return id - 16 as the EMarketWindow |
+| `tradpost.h` | `EMarketWidgetCommand` 12/13/14 (13 called "activate") | removed; `widget::WIDGET_SELECT/DESELECT/RIGHT_SELECT` | duplicate domain of widget.h |
+| `singleselectionwindow.h` | `SSW_FILTER_PLAYERS/HUMANS/TEAMS/VERSION/CATEGORY/DURATION_*`, `SSW_FILTER_MAP_*`, `SSW_FILTER_OPTIONS`, `SSW_RANDOM_MAPS` | `SSW_RANDOM_MAP_HUMANS/HUMAN_TEAMS/COMPUTERS/COMPUTER_TEAMS/WATER/MONSTERS_*`, `SSW_RANDOM_MAP_SIZE_*`, `SSW_RANDOM_MAP_UNDERGROUND`, `SSW_RANDOM_MAP_OPTIONS`, `SSW_SHOW_RANDOM_MAPS` | the m_randomMapOptions field each arm writes; createRandomMapOptionWidgets |
+| `singleselectionwindow.cpp` | setupAdvancedOptions' thirteen widget pointers (playerName, townButton, heroIcon, ...) | the roles of their ids (typeText, flagButton, bonusPrev, ...) | constructor; DC records only i, nextColor, strNbr |
+
+`TTradeResourceWindow::update` (non-exact, CUR = MAX 99.7801) changed only
+by the renamed enumerators; its CUR held.
+
+### Other adopted changes
+
+- Widget commands, status masks and id bases by name across the six files
+  (exact functions only); a second `WIDGET_CLEAR_STATUS`-as-status-mask case
+  (singleselectionwindow `updateAllyEnemyFlags`) spelled
+  `WIDGET_ACTIVE | WIDGET_DRAWN`.
+- DirectPlay SDK names (dplay.h) for session flags, enumeration masks and
+  the two HRESULTs in multiplayerwindow and singleselectionwindow.
+- singleselectionwindow: nine TU-local redeclarations whose owner headers
+  are included were removed (random/sRand twice, showProgressBar,
+  unloadProgressBar, writePrefs, shutDown, pollSound, remoteCleanup,
+  saveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
+  (MAX was already 100). town: the file-local `extendedDialog` prototype.
+- Comments: orphaned declaration notes, stale "@stub"/"carcass" and
+  field_NN references, truncated sentences, and the selection-window
+  constructor's percentage log condensed to its source facts.
+
+### Original bugs marked (batch 4)
+
+| Site | Bug |
+| --- | --- |
+| `multiplayerwindow.cpp` `getIPAddress` | failure returns leave the socket open and WinSock started; `gethostbyname` used unchecked |
+| `tradpost.cpp` `TSellArtifactWindow::computeTradeRatios` | backpack index ignores `g_backpackStart` (the sale and the widgets apply it): a scrolled backpack is priced from the unscrolled row |
+| `singleselectionwindow.cpp` `generateRandomMap` | clamps computer teams to the human count instead of `computerPlayerCount` |
+
+### Findings not applied (batch 4)
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `swapmgr` | `int hero` loop/parameters shadow the class `hero`; status-bar ids 0x7a/0x7b; manager id 0x100 | header formals; no names |
+| `sacrifice_window` `updateAllSlots` | `>= 2 ? 19 : 18` | its `MAC_ABSTRACTION_FROM` line pins the current token hash |
+| `sacrifice_window` `g_deathCreature[145]` | Complete creature count has no game-wide name | rmg.h's `RMG_CREATURE_TYPE_COUNT` is rmg-local |
+| `tradpost` give/sell-creature `update` | one `int widgetOff = 6` serves as the WIDGET_CLEAR_STATUS command and as the ACTIVE\|DRAWN mask | a single local in exact code; renaming or splitting is codegen-relevant |
+| `tradpost` `TSellCreatureWindow::update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
+| `singleselectionwindow` | `GENERAL_TEXT_RANDOM_HERO` (523) also captions random towns and bonuses: the row is likely plain "Random" | textresource.h rename reaches every image; not measured |
+| `singleselectionwindow` | `getDisplayFace` reads the custom portrait it has just found to be -1 (getHeroInPos reads the hero id); random-town draw uses the random-hero bitmap's size; `beginSavedGame` repeats a two-line block; `onNameClick` null-tests then dereferences; `onBadVersionMsg` passes 20000 as the dialog x | retail; noted at the first site only |
+| `singleselectionwindow` `setNewPlayerSlot`, `getCommonGameVersion` | bare `{ for ... }` blocks | lever-like; untouched |
+| `town` | hero `m_flags & 2` (stables visit); cell flags 0x100/0x1000; the 9/14 cost-table extents | EHeroFlags header batch; no names |
+
+### Coverage after batch 4
+
+- Read in full this batch: swapmgr, sacrifice_window, multiplayerwindow,
+  tradpost (constructor widget tables skimmed), singleselectionwindow, town.
+- Not reached from the read list: ai_tactical, mapcell, hero, townmgr; then
+  advmgr, game, kb (ai, ai_player, customcampaign and campaignbrief moved to
+  the second lane); the shared sources; the header proposals of item 2
+  (researched in notes, not applied) and the header pass.
