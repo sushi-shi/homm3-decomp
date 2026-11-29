@@ -219,3 +219,99 @@ Validation: after the last edit, an all-units game fast build gave
 4757/4830 with no MAX change. The max-drops check gave "0 projected MAX
 drop(s)" for the game, h3maped (6208) and h3ccmped (1596); the editor
 images were not rebuilt in this batch (no editor edits).
+
+## Batch 7
+
+Read whole: drawing (from `updateMouseGrid` to the end), army, armygrp,
+event_record, ai_combat, dxplay, wingraph, viewarmywindow, viewwrld and
+seerhut. overview: the data block and `setupDynamicStuff` to its town
+arm were read; the rest had the domain pass with its diff reviewed.
+spells: domain pass only, diff reviewed. philai: not reached (the
+domain pass finds nothing in its exact functions).
+
+Adopted (exact functions only; the skip list is CUR or MAX below 100):
+- army: spell ids for `m_spellInfluence[...]`, `cancelIndividualSpell`
+  and `getHeroSpellBonus`; `creature_seqid` for `playAnimation` (walk and
+  turn sequences); `TSpellEffectID` for `spellEffect` 74/80/1 (81 is
+  enumerated `eSpellEffectPoof` although Complete's row 81 is AcidBreath,
+  so it stays a number); `AI_ORDER_NONE/SHOOT` in `goBerserk` (the
+  `EAIOrder` comment names it as a witness); `ePriSkillAttack`;
+  `CREATURE_PIKEMAN/HALBERDIER`; the screen copy in `setupAnimation`.
+- armygrp: split-window entry ids; creature flag bits and `eSchoolFire`
+  in `getSpellWorkChance` (plus two fall-through markers);
+  `CREATURE_NONE`; `TOWN_TYPE_COUNT` for the alignment loop.
+- event_record: `NUM_PLAYERS`, `sizeof(count)`.
+- ai_combat: `ePriSkillAttack/Defense/Power`; a fall-through marker.
+- dxplay: the DirectPlay SDK flags (`DPOPEN_*`, `DPPLAYER_SERVERPLAYER`,
+  `DPGROUP_STAGINGAREA`, `DPCONNECTION_*`, `DPSEND_GUARANTEED`,
+  `DPRECEIVE_ALL`, `DPESC_TIMEDOUT`, `DPGETCAPS_GUARANTEED`,
+  `DPMESSAGEQUEUE_*`, `DPENUMPLAYERS_SESSION`) and `sizeof(*comPortInfo)`.
+- viewarmywindow, viewwrld, seerhut, overview, spells: the call-table
+  domains (window flags, justification, icon styles, `NORMAL_DIALOG_*`,
+  dialog pictures `RES_*`, all-widgets draw range, `DIALOG_RETURN_OK`);
+  `widget::WIDGET_DIMMED`, `WIDGET_SET/CLEAR_STATUS` with
+  `WIDGET_HIGHLIGHTED`; viewwrld's own widget ids; `WINDOW_SCREEN_*`;
+  `GOLD` as the last resource index; `SEER`/`QUEST_GUARD` for
+  `g_quickViewText`; `TSeerReward::getRewardType`'s picture kinds;
+  viewwrld's TU-local click constant 13 replaced by
+  `widget::WIDGET_DESELECT` (as viewarmywindow already spells it).
+- Comments: stale descriptions corrected (`rangeAttack`'s "faithful
+  artifacts" no longer match the `hasArmy` guard; `simpleMove`/`attackHex`
+  clear the attack target, not a grid identity; `getArmyMorale`;
+  `ddSetFullScreenStatus`), `field_0`/`field_c`/`field_38` spellings
+  replaced, an orphaned obscureCell note moved to
+  `type_record_hide_boat::undo`, four overview data notes moved back onto
+  their globals, score chronology dropped where the function is exact,
+  detached paragraphs joined.
+
+Original bugs marked:
+
+| Site | Bug |
+| --- | --- |
+| `army.cpp` `enchanterSpellHasTarget` | `targets` never advances: the side's first stack is tested n times |
+| `ai_combat.cpp` `castMassDamageSpell` | the running `value` is not reset, so each stack also takes the previous stack's damage |
+| `viewarmywindow.cpp` `convertID2HelpID` | `SPEED_LABEL_ID` maps to row 7 (remaining health); `SPEED_ID` is 8 |
+| `seerhut.cpp` `TSeerReward::getValue` | the luck arm discards its value and falls into the resource arm |
+| `viewwrld.cpp` `vwDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `g_mapHeight`) |
+| `viewwrld.cpp` `TViewWorldWindow::updateRadar` | quirk: the upper clamps assume two radar pixels per tile (72x72); the origin clamps absorb it |
+| `drawing.cpp` `updateMouseGrid` | `offsetUsed[offset]` is read before the `offset < 19` bound |
+
+Retail quirks seen, not marked: `event_record` `type_record_hide_hero::replay`
+calls `restoreCell` twice for a non-garrison hero; `dxplay`
+`CDPlay::Receive` re-tests `m_hRes` after `AllocSize` (dead test);
+`armygrp` `getLuckDescription` formats the devil penalty and the residual
+with `g_moraleInfo[33]`/`[36]` (morale rows); `drawing`
+`spellEffect(int, int hex, ...)` leaves x/y unset for an unknown
+placement nibble; `drawFrame` repeats its fortification test.
+
+Not applied:
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `army.cpp` `doAttack(army*, int)` | `m_spellInfluence[59]` is `SPELL_BERSERK` | non-exact (99.96) |
+| `viewarmywindow.cpp` battle constructor | `CAdvPopup(..., 0x12)`, justify 0 | non-exact (99.02) |
+| `seerhut.cpp` `showSkillRequirementsDialog` | `0x1f + i` is `RES_PRIMARY_SKILL_ATTACK + i` | inlined into a lever body (`type_skill_quest::doProgressDialog`) |
+| `ai_combat.cpp` `aiAutoCombat`, `aiValueOfCombat` | `attackerLuck`/`defenderLuck` hold combat modifiers | DC names (`attacker_luck`) |
+| `wingraph.cpp`, `drawing.cpp` `drawFrame` | 800/600 and 800/556 | window.h not visible in wingraph; 556 is the combat area, no name |
+| `armygrp.cpp` | `m_flags & 0x1000`, `& 0x800` spell flags | no names |
+| `event_record.cpp` | boat bit `0x40000` / `>> 18` | header proposal already made |
+
+Header proposals (new this batch):
+1. `armygrp.h`: `g_ctaUndead/SiegeWeapon/NoMorale/Alive` duplicate the
+   `creature_flags.h` enumerators; ai_combat.cpp, ai_player.cpp and
+   viewarmywindow.cpp each keep a TU-local `g_ctaShooter = 0x4`.
+2. `dxplay.h`: `DPLAY_CONNECTION_CREATE_SESSION = 0x2` duplicates the SDK's
+   `DPLCONNECTION_CREATESESSION` (TestLobbied spells the SDK name,
+   Connect the alias).
+3. `armygrp.h` `getArmyMorale`: rename the `arg5` parameter to
+   `groupAlignments` (the getMorale formal it forwards to).
+4. `spelleffect_type.h`: row 81 is AcidBreath in Complete but the
+   enumerator is `eSpellEffectPoof` (the comment there says a rename
+   moves .bss); army.cpp's `spellEffect(81, ...)` stays a number.
+
+Levers seen (untouched): seerhut `type_quest::load`, `loadFromMap`,
+`type_skill_quest::doProgressDialog` (closing `HOMM3_RELEASE_VERIFY`),
+`skillQuestTexts` with `type_skill_quest::setDefaultText`; philai
+`getTurnAIVars` (embedded numerator assignment). spells.cpp's "FOUR
+LEVERS"/"THREE LEVERS" notes describe source-shape probes, not LEVER
+commits. No `#pragma` was found in these files.
