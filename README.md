@@ -17,7 +17,7 @@ executables.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           4,702 |   99.73% | last measured score                            |
+| CUR   |           4,699 |   99.73% | last measured score                            |
 | MAX   |           4,712 |   99.76% | best result for each function's current source |
 | HIST  |           4,715 |   99.77% | all-time peak across source revisions          |
 
@@ -53,13 +53,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)** — 6,098 / 6,161 functions exact (99.0%), weighted by size over 821,520 bytes of code.
+**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)** — 6,102 / 6,161 functions exact (99.0%), weighted by size over 821,520 bytes of code.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           6,053 |   99.76% | last measured score                            |
-| MAX   |           6,098 |   99.81% | best result for each function's current source |
-| HIST  |           6,098 |   99.87% | all-time peak across source revisions          |
+| CUR   |           6,056 |   99.76% | last measured score                            |
+| MAX   |           6,102 |   99.81% | best result for each function's current source |
+| HIST  |           6,102 |   99.87% | all-time peak across source revisions          |
 
 MAX by module:
 
@@ -68,7 +68,7 @@ MAX by module:
 | `game`       |   164 | 5520 / 5546 (99.5%) |    99.85% |
 | `rmg`        |     6 |   447 / 480 (93.1%) |    99.49% |
 | `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`      |     3 |     49 / 53 (92.5%) |    99.99% |
+| `codec`      |     3 |    53 / 53 (100.0%) |   100.00% |
 | `victor`     |     7 |    26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
