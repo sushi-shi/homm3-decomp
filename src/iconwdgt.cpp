@@ -7,13 +7,13 @@
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "message.h"
+#include "misc.h"
 #include "palette.h"
 #include "resourcemanager.h"
 #include "terrain.h"
 #include "window.h"
 #include "winmgr.h"
 
-int random(int min, int max);
 
 // Original: iconWidget::iconWidget; iconwdgt.cpp:35
 DC_ADDRESS(0x0d92fc, 0x54)

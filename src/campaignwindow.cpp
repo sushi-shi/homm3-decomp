@@ -102,59 +102,29 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // int newCampaign is the reset flag, not the added campaign-set selector.
 // EH frame with twelve unwind states and `sub esp, 0x8c`.
 
-// FIXED 82.5365% -> 98.4726% (2026-08-21): the newGame arm, in two steps.
 // Retail's SCampaign copy assignment and destructor are compiler-generated;
-// it expands the outer operations HERE, where game::Load calls the same two
-// COMDATs out of line
-// (0x4bdc70 and 0x45f110) - a plain /Ob2 split between two callers of the
-// same implicit member. Spelling them implicit in game.h takes this body
-// 82.54% -> 91.17%, because the arm's use
-// of EBX for the temporary is what makes retail push EBX in the PROLOGUE
-// and then hold newCampaign in it for the whole widget section - with the
-// arm out of line our CL defers `push ebx` to the reserve, keeps a zero in
-// ESI instead (`cmp eax,esi` for retail's `test eax,eax`, `push esi` for
-// `push 0`), spills newCampaign to its parameter slot and reloads it at
-// every guard, and shifts every EH state number by four. The earlier global
-// spelling was correctly withheld because it damaged game::Load/Save; the
-// implicit members are now global and this TU needs no view of its own.
-
-// The remaining 91.17% boundary was the temporary's NESTED member teardown:
-// retail calls the map-score vector destructor but expands the following
-// int-vector destructor, retaining its `_Destroy` child. Our CL expands both.
-// Two TU-local derived-vector shadows once imposed retail's split and reached
-// 98.4726% with a 39/39 ledger; they were INVENTED types cast onto SCampaign
-// through a void*, and they suppressed the compiler-generated ~SCampaign this
-// TU is supposed to emit (0x45f110 sat at cur 0 against a banked max of 100).
-// RETIRED 2026-09-05 for the canonical `gpGame->campaign = SCampaign()` on
-// plain std::vector members: ~SCampaign re-emits and is EXACT (256 B), and
-// this body settles at 97.2737 with one boundary left - base 40 calls against
-// retail's 39, the surplus being the `operator delete` of an EXPANDED
-// ~vector<CampaignScenarioInfo> where retail calls the out-of-line 0x46a650.
-// That is the OVER-inline class on a Dinkumware member no declarator can
-// reach, and the pin lever is out of bounds for this lane; max/hist keep the
-// 98.4726 peak the shadow bought.
-// DC 93 calls SCampaign::clear(); an inline `clear() { *this = SCampaign(); }`
-// call site measured 94.12% (2026-10-05; 87.06% again 2026-11-24), so the
-// direct assignment stays.
+// this constructor expands them for the newGame arm, while game::Load calls
+// the same COMDATs (0x4bdc70, 0x45f110) out of line. DC 93 calls
+// SCampaign::clear(); an inline `clear() { *this = SCampaign(); }` call site
+// measured 94.12% (87.06% later), so the direct assignment stays.
 // Mac clears campaignAvailable as a counted, unguarded byte loop that
 // reloads its value from a constant each store: std::fill_n's const-ref
 // value (Mac's memset is a bzero call, and its std::fill keeps a range
-// guard). VC6 folds the loop into the same 21-byte store run, and the
-// fill_n site is charged (cb 43) between the temporary and the reserve.
+// guard). VC6 folds the loop into the same 21-byte store run.
 // The row loop reads its preview through one row pointer, as openPreview
-// and the hover handler do; that settles the loop-tail induction registers
-// (97.26 -> 97.30).
+// and the hover handler do.
 // Retail calls ~vector<MapScore> under the temporary's ~SCampaign where the
-// direct member reads expanded it (budget 111 against its cb 94). The inline
-// replay fits retail only with two or more free (cb <= 40) root candidates
-// between the temporary and the reserve, or a root about 105 units lighter.
-// The statements between them are the fill and the thirteen completed-
-// campaign tests of the switch, so those tests go through SCampaign's
-// accessor: 97.30 -> 100%. The accessor is inferred from that count (this
+// direct member reads expanded it: the inline replay fits retail only with
+// two or more free (cb <= 40) root candidates between the temporary and the
+// reserve. The statements between them are the fill and the thirteen
+// completed-campaign tests of the switch, so those tests go through
+// SCampaign's accessor. The accessor is inferred from that count (this
 // constructor is the only reader outside SCampaign); its name is not proven.
-// Earlier probes: named SCampaign local (94.42), std::fill (93.82), `last`
-// default (96.53), caption local (96.43); braces on the reset arm, help-row
-// pointer, id operand order, reference/const preview: flat.
+// Failed probes: named SCampaign local (94.42%), std::fill (93.82%), `last`
+// default (96.53%), caption local (96.43%), two invented derived-vector
+// shadow types cast onto SCampaign (retired: they suppressed ~SCampaign);
+// braces on the reset arm, help-row pointer, id operand order,
+// reference/const preview: flat.
 VA(0x0045ea40, 0x692)
 DC_ADDRESS(0x05b570, 0x790)
 MAC_ADDRESS(0x069f7c, 0xb58)  // campbkx2.pcx + vtable/global stores; Complete narrows the reset flag and adds the campaign-set slot;
@@ -225,14 +195,6 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
         break;
     }
 
-    // /Ob2 budget verdict (2026-08-14): this constructor does NOT respond to
-    // either budget axis, so the lever that closed gametypewindow and
-    // adventureoptionswindow is not the one here. Two-axis titration (byte-inert
-    // pad statements ahead of this reserve x xx_nop candidate sites at the tail)
-    // is byte-flat at 82.5365 for every k>=1 at every mass from 0 to 32, and at
-    // k=0 mass is strictly destructive (2..16 all 55.4069, 32 54.3832). Per the
-    // last-site screen in mainmenu.cpp, treat this as "the divergent expansion
-    // is not reachable from the caller's site count" and do not re-sweep it.
     m_widgets.reserve(NWIDGETS);
 
     m_widgets.push_back(new bitmapBorder16(0, 0, WINDOW_SCREEN_WIDTH,
@@ -285,7 +247,8 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
             preview->m_textWidth, 34,
             g_campaignWindowHelp[campaign + 1].m_text, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
-            campaign - m_firstCampaign + PREVIEW_FIRST_ID, 5, 0, 8));
+            campaign - m_firstCampaign + PREVIEW_FIRST_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -313,6 +276,9 @@ TCampaignWindow::~TCampaignWindow()
     // Six Complete campaign previews retain independent copies of the Bink
     // playback state. Restore each live copy, close it, then preserve the cleared
     // state back into its row.
+    // Original bug: only rows 0..5 are visited, so the seventh Restoration of
+    // Erathia row and every Armageddon's Blade and Shadow of Death row
+    // (6..19) never close the Bink handle openPreview left in them.
     for (int preview = 0; preview < 6; ++preview) {
         BinkManager::BinkManagerStruct* savedBinkState =
             &g_campaignPreviews[preview].m_binkState;
@@ -361,7 +327,8 @@ static int campaignWindowHandler(message& msg)
     int exitFlag = 0;
 
     if (BinkManager::g_needsUpdate) {
-        g_campaignWindow->drawWindow(false, 0x80, 0x86);
+        g_campaignWindow->drawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
+                                     TCampaignWindow::CHECK_FIRST_ID + 6);
         g_windowManager->updateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
             BinkManager::g_playingBink.m_w, BinkManager::g_playingBink.m_h);
     }
@@ -424,7 +391,9 @@ static int campaignWindowHandler(message& msg)
                         - TCampaignWindow::CAMPAIGN_FIRST_ID];
                 g_campaignWindow->hideText();
                 g_campaignWindow->getWidget(hoverID
-                        - g_campaignWindow->m_firstCampaign - 7)->show();
+                        - g_campaignWindow->m_firstCampaign
+                        - (TCampaignWindow::CAMPAIGN_FIRST_ID
+                           - TCampaignWindow::PREVIEW_FIRST_ID))->show();
                 memcpy(&BinkManager::g_playingBink, &preview->m_binkState,
                     sizeof(BinkManager::g_playingBink));
                 BinkManager::g_playingBink.m_paused = 0;
@@ -442,7 +411,8 @@ static int campaignWindowHandler(message& msg)
             else
                 g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->sendMessage(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-            g_campaignWindow->drawWindow(false, 0xffff0001, 0xffff);
+            g_campaignWindow->drawWindow(false,
+                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             g_windowManager->updateScreen();
         }
     }

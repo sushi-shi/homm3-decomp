@@ -253,7 +253,9 @@ void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 {
     if (m_image)
         m_image->zBufferDraw(0, 0, m_width, m_height, zBuffer,
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, 800, 600, 1600, id);
+            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
+            WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+            WINDOW_SCREEN_WIDTH * 2, id);
 }
 
 VA(0x00450450, 0x44)

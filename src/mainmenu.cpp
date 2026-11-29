@@ -28,19 +28,19 @@ static int mainMenuHandler(message& msg);
 #include "widget.h"
 #include "winmgr.h"
 
-// Retail scalar state; startup initial values come from the pinned image.
+// SetupCDDrive's result is stored by kb.obj's startup path and consumed here
+// to select the localized missing-CD wording. No public DC name survives.
 DATA(0x0069957c) int g_cdRomErr;
 
+DATA(0x00699660) static TMainMenu* g_mainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has
 // its own static local in mainMenuHandler.
-DATA(0x00699660) static TMainMenu* g_mainMenu;
 DATA(0x00699674) static unsigned char g_cdMessageShown;
+// Despite the name, the lobby-launch timestamp: the constructor stamps it
+// when the game was started from a lobby, and mainMenuHandler starts a new
+// game once ten seconds have elapsed since then.
 DATA(0x00699678) static unsigned long g_lastDiskSpaceCheck;
-
-// SetupCDDrive's result is stored by kb.obj's startup path and consumed here
-// to select the localized missing-CD wording. No public DC name survives.
-
 
 DATA(0x0063ff28)
 static const TMainMenuButtonRect g_mainMenuButtonRects[5] = {
@@ -55,7 +55,7 @@ VA(0x004fb2a0, 0x385)
 DC_ADDRESS(0x0ea2ec, 0x28c)
 MAC_ADDRESS(0x11c674, 0x550)
 TMainMenu::TMainMenu()
-    : heroWindow(0, 0, 800, 600, 0)
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     g_mainMenu = this;
     m_showCdMessage = g_noCdRom && !g_cdMessageShown;

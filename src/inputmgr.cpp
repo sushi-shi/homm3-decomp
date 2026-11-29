@@ -23,7 +23,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
 
     if (g_inputManager == NULL)
         return 1;
-    if (g_inputManager->m_status != 1)
+    if (g_inputManager->m_status != baseManager::STATUS_ACTIVE)
         return 1;
     e = &g_inputManager->m_buffer[g_inputManager->m_tail];
     e->m_id = e->m_codeX = e->m_codeY = e->m_mouseX = e->m_mouseY = e->m_qualifier = 0;
@@ -47,7 +47,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
             g_inputManager->m_head %= 64;
         }
         g_inputManager->m_extendFlag = 0;
-        if (g_windowManager->m_status == 1) {
+        if (g_windowManager->m_status == baseManager::STATUS_ACTIVE) {
             if (g_advManager == NULL || g_advManager->m_advWindow == NULL
                 || g_advManager->m_advWindow->m_chatEdit->m_hasFocus == 0) {
                 if (e->m_id == MESSAGE_KEY_DOWN && e->m_codeX == KEYCODE_F1)
@@ -70,7 +70,7 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
 
     if (g_inputManager == NULL)
         return 1;
-    if (g_inputManager->m_status != 1)
+    if (g_inputManager->m_status != baseManager::STATUS_ACTIVE)
         return 1;
     if (g_inputManager->m_bufferBusy != 0)
         return 1;
@@ -130,8 +130,8 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
     return e->m_id == 0;
 }
 
-// construction rather than this constructor body. The message array uses
-// its canonical default constructor.
+// The message array is built by its canonical default constructor during
+// member construction rather than in this constructor body.
 VA(0x004ec460, 0x6F)
 DC_ADDRESS(0x0dd97c, 0x68)
 MAC_ADDRESS(0x10e068, 0x7c)
@@ -159,7 +159,7 @@ int inputManager::open(int keyboardFilter)
     makeScanCodeTable();
     m_id = 4;
     m_priority = -1;
-    m_status = 1;
+    m_status = STATUS_ACTIVE;
     strcpy(m_mgrName, DATA_COMPGEN(0x0067f544, inputManagerName, "inputManager"));
     return 0;
 }
@@ -169,7 +169,7 @@ DC_ADDRESS(0x0dda30, 0x1e)
 MAC_ADDRESS(0x10e184, 0x24)
 void inputManager::close()
 {
-    if (m_status != 1)
+    if (m_status != STATUS_ACTIVE)
         return;
     m_tail = 0;
     m_head = 0;
