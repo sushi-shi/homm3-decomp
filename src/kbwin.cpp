@@ -55,8 +55,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
             MB_ICONHAND);
         return 0;
     }
-    memset(g_commandLine, 0, 61);
-    strncpy(g_commandLine, cmdLine, 60);
+    memset(g_commandLine, 0, sizeof(g_commandLine));
+    strncpy(g_commandLine, cmdLine, sizeof(g_commandLine) - 1);
     timeBeginPeriod(1);
     if (!earlySetup())
         return 0;
@@ -99,8 +99,8 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         windowStyle = WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     }
     windowRect.top = windowRect.left = 0;
-    windowRect.right = 800;
-    windowRect.bottom = 600;
+    windowRect.right = WINDOW_SCREEN_WIDTH;
+    windowRect.bottom = WINDOW_SCREEN_HEIGHT;
     AdjustWindowRect(&windowRect, windowStyle, g_config.m_windowConfig.m_fullScreen == 0);
     g_hwndApp = CreateWindowExA(windowExStyle, g_appName, g_title, windowStyle,
         g_config.m_windowConfig.m_x, g_config.m_windowConfig.m_y,
@@ -169,16 +169,18 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_CLOSE:
             if (window == g_hwndApp && gameUnsaved()) {
                 videoPause();
-                normalDialog((*g_generalText)[GENERAL_TEXT_QUIT], 2,
-                    -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
+                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 videoResume();
                 if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                     DestroyWindow(window);
                 return 0;
             }
+            // fall through
         case WM_DESTROY:
             g_closingApp = 1;
             PostQuitMessage(0);
+            // fall through
         case WM_QUIT:
             if (!g_shutDownDone)
                 shutDown(NULL);
@@ -287,7 +289,7 @@ LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
                 normalDialog(
                     DATA_COMPGEN(0x0067f9b8, appCommandColorModeText,
                         "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game."),
-                    1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         default:
             return handleAppSpecificMenuCommands(command);
@@ -451,8 +453,8 @@ DATA(0x00699618)
 int g_menusSuppressed;
 
 
-// Former provisional g_videoPaused: this is the network-session latch.
-// It prevents local window deactivation from pausing a live network game.
+// The network-session latch: it prevents local window deactivation from
+// pausing a live network game.
 // Original DC name: gbRemoteOn; StartLocalPlayerTurn and remote message paths.
 DATA(0x0069954c)
 int g_remoteOn;

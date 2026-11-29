@@ -43,8 +43,6 @@
 DATA(0x00694da8)
 static int g_leftRightSave;
 
-// Unimplemented carcass stubs stay lexically present (labels and
-// the va-claims gate scan text) but outside compilation.
 // E:\gamedcs\button.cpp:43
 // No claim: inlined at the head of the textButton constructor.
 DC_ADDRESS(0x0570a4, 0x8c)
@@ -128,7 +126,6 @@ void button::initialize(int x, int y, int w, int h, int id,
 
 // E:\gamedcs\button.cpp:131
 // E:\gamedcs\struct.h:411
-// E:\gamedcs\button.cpp:131
 VA(0x00456190, 0x6CF)
 DC_ADDRESS(0x0572d0, 0x460)
 MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager callees byte-proven
@@ -273,11 +270,10 @@ int button::main(message& msg)
 
 // E:\gamedcs\button.cpp:366
 // The click sample plays through MemorySample with soundManager
-// field_84 toggled around the call, then the widget-select message is
+// m_playSounds forced on around the call, then the widget-select message is
 // stamped and the repeat timer armed - homm2's KBTickCount idiom with
 // the same sixty-tick delay. DC392 calls the canonical GameTime::Get; DC
 // also proves the message reference formal.
-// E:\gamedcs\button.cpp:366
 VA(0x00456860, 0xDA)
 DC_ADDRESS(0x057730, 0x122)
 MAC_ADDRESS(0x0634bc, 0x124)  // linkorder bracket; MemorySample/UpdateScreen callees byte-proven
@@ -299,7 +295,7 @@ int button::select(message& msg)
     msg.m_codeX = widget::WIDGET_SELECT;
     msg.m_codeY = m_id;
     g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + BUTTON_REPEAT_DELAY_TICKS;
-    g_leftRightSave = msg.m_qualifier & 0x300;
+    g_leftRightSave = msg.m_qualifier & MESSAGE_MODIFIER_MASK;
     return 2;
 }
 
@@ -350,10 +346,9 @@ void button::zBufferDraw(unsigned short* zBuffer, int id) const
 }
 
 // E:\gamedcs\button.cpp:446
-// Frame choice: highlighted (field_40) unless selected; dimmed or
-// disabled fall to disabled_frame; selected to selectedFrame; any
-// frame past the sequence-0 count clamps to 0.
-// E:\gamedcs\button.cpp:446
+// Frame choice: highlighted unless selected; dimmed or disabled fall to
+// the disabled frame; selected to the selected frame; any frame past the
+// sequence-0 count clamps to 0.
 VA(0x00456940, 0x99)
 DC_ADDRESS(0x05793c, 0xe6)
 MAC_ADDRESS(0x0636d4, 0x110)  // vtable-slot 4 of button (0x63bb54)
@@ -463,7 +458,9 @@ void textButton::draw() const
     else
         drawX = m_x + parent->m_x;
     m_font->DrawBoundedString(m_text.c_str(), g_windowManager->m_screenBitmap,
-                            drawX, drawY, m_width, m_height, font::TColor(color), 5, -1);
+                            drawX, drawY, m_width, m_height, font::TColor(color),
+                            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                            -1);
 }
 
 VA(0x00456d30, 0x46)
@@ -492,7 +489,6 @@ type_func_button::type_func_button(const type_icon_definition& def, int id,
 // destructor' (dc 0x57e48).
 VA_COMPGEN(0x00456d80, 0x21, SCALAR_DELETING_DTOR, type_func_button)
 
-// E:\gamedcs\button.cpp:559
 // E:\gamedcs\button.cpp:559
 VA(0x00456db0, 0x9A)
 DC_ADDRESS(0x057e7c, 0x18)

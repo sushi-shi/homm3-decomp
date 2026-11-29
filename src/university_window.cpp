@@ -70,7 +70,8 @@ bool type_university_skill_button::handleClick(
 {
     if (downClick) {
         if (rightClick) {
-            normalDialog(akSSkillTraits[m_skill].m_levelNames[0], 4,
+            normalDialog(akSSkillTraits[m_skill].m_levelNames[0],
+                         NORMAL_DIALOG_POPUP,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return true;
         }
@@ -98,7 +99,7 @@ MAC_ADDRESS(0x1fa79c, 0x1e68)  // Univers1.pcx + two call-site modes
 type_university_window::type_university_window(
     hero* newHero, const type_university* university,
     unsigned char townUniversity)
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     long widgetId = 100;
 
@@ -107,7 +108,7 @@ type_university_window::type_university_window(
     m_y = 206;
     m_width = 465;
     m_height = 388;
-    m_type = 18;
+    m_type = WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED;
 
     bitmapBorder* background = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);
@@ -118,7 +119,7 @@ type_university_window::type_university_window(
 
     widget* newWidget = new textWidget(
         21, 16, 422, 20, g_generalText->GetText(GENERAL_TEXT_UNIVERSITY), "medfont.fnt",
-        font::HEADING, widgetId++, 1, 0, 8);
+        font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(newWidget);
     m_selectionWidgets.push_back(newWidget);
 
@@ -135,7 +136,7 @@ type_university_window::type_university_window(
 
     newWidget = new textWidget(
         27, 129, 410, 70, g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_INTRODUCTION), "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(newWidget);
     m_selectionWidgets.push_back(newWidget);
 
@@ -166,7 +167,7 @@ type_university_window::type_university_window(
             m_skills[i].m_topBar->m_x, m_skills[i].m_topBar->m_y,
             m_skills[i].m_topBar->m_width, m_skills[i].m_topBar->m_height,
             akSSkillTraits[m_skills[i].m_skill].m_name, "smalfont.fnt",
-            font::PRIMARY, -1, 1, 0, 8);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
         m_widgets.push_back(m_skills[i].m_textWidget);
         m_selectionWidgets.push_back(m_skills[i].m_textWidget);
 
@@ -174,7 +175,7 @@ type_university_window::type_university_window(
             m_skills[i].m_bottomBar->m_x, m_skills[i].m_bottomBar->m_y,
             m_skills[i].m_bottomBar->m_width, m_skills[i].m_bottomBar->m_height,
             g_secondarySkillLevels[0], "smalfont.fnt",
-            font::PRIMARY, -1, 1, 0, 8);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
         m_widgets.push_back(newWidget);
         m_selectionWidgets.push_back(newWidget);
     }
@@ -200,7 +201,7 @@ type_university_window::type_university_window(
     m_selectedSkill.m_topBar = NULL;
     m_selectedSkill.m_textWidget = new textWidget(
         179, 27, 100, 16, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_selectedSkill.m_textWidget);
     m_purchaseWidgets.push_back(m_selectedSkill.m_textWidget);
 
@@ -212,13 +213,13 @@ type_university_window::type_university_window(
 
     newWidget = new textWidget(
         179, 97, 100, 16, g_secondarySkillLevels[0], "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(newWidget);
     m_purchaseWidgets.push_back(newWidget);
 
     m_purchaseTextWidget = new textWidget(
         28, 133, 409, 67, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, 1, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_purchaseTextWidget);
     m_purchaseWidgets.push_back(m_purchaseTextWidget);
 
@@ -234,7 +235,7 @@ type_university_window::type_university_window(
     sprintf(g_text, "%d", TUITION);
     newWidget = new textWidget(
         196, 259, 69, 17, g_text, "smalfont.fnt", font::PRIMARY,
-        widgetId++, 1, 0, 8);
+        widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(newWidget);
     m_purchaseWidgets.push_back(newWidget);
 
@@ -262,7 +263,7 @@ type_university_window::type_university_window(
 
     m_rolloverWidget = new textWidget(
         8, 362, 448, 18, "", "smalfont.fnt",
-        font::PRIMARY, widgetId, 1, 0, 8);
+        font::PRIMARY, widgetId, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_rolloverWidget);
 
     for (std::vector<widget*>::iterator it = m_widgets.begin();
@@ -423,7 +424,7 @@ MAC_ADDRESS(0x1fcddc, 0xcc)
 int type_university_window::cancelClick(message& msg)
 {
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(g_universityWindowHelp[0].m_rclick, 4,
+        normalDialog(g_universityWindowHelp[0].m_rclick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -446,7 +447,7 @@ MAC_ADDRESS(0x1fcea8, 0xb4)
 int type_university_window::exitClick(message& msg)
 {
     if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(g_universityWindowHelp[1].m_rclick, 4,
+        normalDialog(g_universityWindowHelp[1].m_rclick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -461,9 +462,9 @@ int type_university_window::exitClick(message& msg)
     return 0;
 }
 
-// The purchase button's handler: right-select (14) formats the selected
-// skill's Basic description and opens the canonical skill dialog; a plain
-// deselect (13) pays 2,000 gold, teaches one level, restores the two widget
+// The purchase button's handler: right-select formats the selected skill's
+// Basic description and opens the canonical skill dialog; a plain deselect
+// pays the tuition, teaches one level, restores the two widget
 // groups, refreshes all four offer rows and clears the selection.
 
 // Dreamcast CodeView records the branch-local `result` string and the shared
@@ -483,9 +484,9 @@ int type_university_window::purchaseClick(message& msg)
         const char* skillName = akSSkillTraits[skill].m_name;
         result = formatString(
             g_universityWindowHelp[2].m_rclick, g_secondarySkillLevels[0],
-            skillName, 2000);
-        normalDialog(result.c_str(), 4, -1, -1,
-                     20, skill * 3 + 3, -1, 0, -1, 0, -1, 0);
+            skillName, TUITION);
+        normalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
+                     RES_SECONDARY_SKILL, skill * 3 + 3, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
@@ -494,7 +495,7 @@ int type_university_window::purchaseClick(message& msg)
         type_university_window* window =
             static_cast<type_university_window*>(msg.m_window);
         playerData* player = window->m_currentHero->getPlayer();
-        player->m_resources[6] -= 2000;
+        player->m_resources[GOLD] -= TUITION;
         window->m_currentHero->giveSS(window->m_selectedSkill.m_skill, 1);
         window->setSelectionMode();
         window->drawWindow(
@@ -512,6 +513,6 @@ int type_university_window::exitDialog(message& msg)
 {
     msg.m_id = MESSAGE_WIDGET;
     g_windowManager->m_dialogReturn = 0;
-    msg.m_codeX = msg.m_codeY = 10;
+    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }

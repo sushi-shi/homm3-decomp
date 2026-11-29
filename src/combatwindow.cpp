@@ -94,14 +94,15 @@ VA(0x004721d0, 0x42A)
 DC_ADDRESS(0x069850, 0x2dc)
 MAC_ADDRESS(0x08008c, 0x52c)
 TCombatWindow::TCombatWindow(unsigned char doPlacement)
-    : heroWindow(0, 0, 800, 600, 1)
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+                 WINDOW_FLAG_FIXED_LAYER)
 {
     g_combatWindow = this;
     m_chatWidget = NULL;
     m_chatEdit = NULL;
 
     m_widgets.reserve(3);
-    m_widgets.push_back(new border(0, 0, 800, 556, 0, 1));
+    m_widgets.push_back(new border(0, 0, WINDOW_SCREEN_WIDTH, 556, 0, 1));
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
@@ -127,9 +128,9 @@ TCombatWindow::TCombatWindow(unsigned char doPlacement)
 
     if (doPlacement) {
         m_controlSubWindow = new TCombatPlacementSubWindow(this);
-        widgetSetStatus(COMBAT_RIGHT_COMMAND_0_ID, 8);
-        widgetSetStatus(COMBAT_RIGHT_COMMAND_1_ID, 8);
-        widgetSetStatus(COMBAT_RIGHT_COMMAND_2_ID, 8);
+        widgetSetStatus(COMBAT_RIGHT_COMMAND_0_ID, widget::WIDGET_DIMMED);
+        widgetSetStatus(COMBAT_RIGHT_COMMAND_1_ID, widget::WIDGET_DIMMED);
+        widgetSetStatus(COMBAT_RIGHT_COMMAND_2_ID, widget::WIDGET_DIMMED);
     } else {
         m_controlSubWindow = new TCombatControlSubWindow(this);
     }
@@ -297,7 +298,7 @@ unsigned char TCombatWindow::processRightSelect(const message& msg)
     int width;
     int height;
     getQuickviewSize(text, &width, &height);
-    normalDialog(text, 4, (WINDOW_SCREEN_WIDTH - width) / 2,
+    normalDialog(text, NORMAL_DIALOG_POPUP, (WINDOW_SCREEN_WIDTH - width) / 2,
         (WINDOW_SCREEN_HEIGHT - height) / 2,
         -1, 0, -1, 0, -1, 0, -1, 0);
     return 1;
@@ -525,7 +526,8 @@ void TCombatWindow::onChatActivate(unsigned char active)
             if (m_controlSubWindow->m_rolloverWidget) {
                 m_controlSubWindow->m_rolloverWidget->show();
             }
-            m_controlSubWindow->draw(1, -0xffff, 0xffff);
+            m_controlSubWindow->draw(1,
+                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         }
     } else {
         if (m_controlSubWindow && m_controlSubWindow->m_rolloverWidget) {
