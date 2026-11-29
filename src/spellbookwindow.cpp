@@ -80,7 +80,7 @@ int TSpellbookWindow::getPositionFromSchool(unsigned schoolMask)
 DC_ADDRESS(0x14d3cc, 0x12)
 TSpellSchool TSpellbookWindow::getSchoolFromPosition(int position)
 {
-    return position < kNumSpellSchools ? static_cast<TSpellSchool>(1 << position)
+    return position < kNumSpellSchools ? (TSpellSchool)(1 << position)
                         : eSchoolAll;
 }
 
