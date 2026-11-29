@@ -54,7 +54,7 @@ VA(0x0042c340, 0x393)
 void TScenarioPropsProloguePageBase::_showPrologue(const TScenarioPrologue* pPrologue)
 {
     if (pPrologue != NULL) {
-        _m_hasPrologueCheck.SetCheck(1);
+        _m_hasPrologueCheck.SetCheck(BST_CHECKED);
         _m_movieCombo.EnableWindow(TRUE);
         int index = 0;
         while (_m_movieCombo.GetItemData(index) != pPrologue->getMovie())
@@ -72,7 +72,7 @@ void TScenarioPropsProloguePageBase::_showPrologue(const TScenarioPrologue* pPro
         text.Replace("\n", "\r\n");
         _m_messageEdit.SetWindowText(text);
     } else {
-        _m_hasPrologueCheck.SetCheck(0);
+        _m_hasPrologueCheck.SetCheck(BST_UNCHECKED);
         _m_previewStatic.SetBitmap(NULL);
         BITMAP bm;
         _m_previewBitmap.GetBitmap(&bm);
@@ -209,8 +209,8 @@ void TScenarioPropsProloguePageBase::OnOK()
     }
     _m_bModified = _m_bModified
                    || (getPrologue(_m_oldScenario) != NULL) != (getPrologue(_m_newScenario) != NULL)
-                   || getPrologue(_m_newScenario) != NULL
-                          && *getPrologue(_m_oldScenario) != *getPrologue(_m_newScenario);
+                   || (getPrologue(_m_newScenario) != NULL
+                       && *getPrologue(_m_oldScenario) != *getPrologue(_m_newScenario));
 }
 
 VA(0x0042cf50, 0xae)

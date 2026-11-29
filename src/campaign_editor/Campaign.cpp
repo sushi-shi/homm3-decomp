@@ -208,14 +208,6 @@ private:
     auto_ptr<TScenarioStartingOptions> m_pClone;
 };
 
-
-// The crossover planes as earlier campaign formats stored them.
-enum {
-    kNumOldCreatures = 138,
-    kNumOldArtifacts = 129,
-    kNumOriginalArtifacts = 127
-};
-
 // Reads a run of a constant bitset as a range (the counterpart of
 // bitset_iterator, whose elements are references).
 template<size_t N>
@@ -1398,7 +1390,7 @@ TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pS
     TRawIStream stream(pStreamBuf);
     try {
         long version = readValue<long>(stream);
-        if (version > maxVersion || !bAnyVersion && version != 28 && version != 21 && version != 14)
+        if (version > maxVersion || (!bAnyVersion && version != 28 && version != 21 && version != 14))
             throw TMapFileIsIncorrectVersion(maxVersion, version);
         TGameMapHeader header(stream, version);
         if (!header.m_bPlayable)

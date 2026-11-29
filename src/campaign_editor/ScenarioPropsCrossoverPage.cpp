@@ -137,7 +137,9 @@ BOOL TScenarioPropsCrossoverPage::OnInitDialog()
     }
     _m_artifactList.GetClientRect(&rect);
     _m_artifactList.SetColumnWidth(rect.Width() / 2);
-    unsigned int numArtifacts = _m_campaignVersion >= eCampaignVersionShadowOfDeath ? 144 : 129;
+    unsigned int numArtifacts = _m_campaignVersion >= eCampaignVersionShadowOfDeath
+                                    ? TScenarioCrossover::kNumArtifacts
+                                    : TScenarioCrossover::kNumOldArtifacts;
     for (unsigned int artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial))
             _m_artifactList.SetItemData(_m_artifactList.AddString(akArtifactTraits[artifact].m_name), artifact);
@@ -174,7 +176,7 @@ void TScenarioPropsCrossoverPage::OnAllButton()
 {
     int count = _m_creatureList.GetCount();
     for (int i = 0; i < count; i++)
-        _m_creatureList.SetCheck(i, 1);
+        _m_creatureList.SetCheck(i, BST_CHECKED);
 }
 
 VA(0x0042a990, 0x3c)
@@ -182,7 +184,7 @@ void TScenarioPropsCrossoverPage::OnNoneButton()
 {
     int count = _m_creatureList.GetCount();
     for (int i = 0; i < count; i++)
-        _m_creatureList.SetCheck(i, 0);
+        _m_creatureList.SetCheck(i, BST_UNCHECKED);
 }
 
 void TScenarioPropsCrossoverPage::OnEnable(BOOL bEnable)

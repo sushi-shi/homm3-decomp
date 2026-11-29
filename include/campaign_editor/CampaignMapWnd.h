@@ -18,6 +18,7 @@
 #include "bitmap816.h"
 #include "resourceptr.h"
 #include "editor/DIBSection.h"
+#include "editor/Player.h"
 
 class TCampaign;
 
@@ -57,9 +58,9 @@ protected:
 private:
     // A region's images by player color.
     struct TRegionImages {
-        TResourcePtr<Bitmap816> m_selected[8];
-        TResourcePtr<Bitmap816> m_enabled[8];
-        TResourcePtr<Bitmap816> m_conquered[8];
+        TResourcePtr<Bitmap816> m_selected[kNumPlayers];
+        TResourcePtr<Bitmap816> m_enabled[kNumPlayers];
+        TResourcePtr<Bitmap816> m_conquered[kNumPlayers];
     };
 
     void _removeTool();

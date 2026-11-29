@@ -90,13 +90,13 @@ void TScenarioPropsGeneralPage::_checkPrerequisites()
         int prerequisite = _m_prerequisiteList.GetItemData(i);
         if (_m_pCampaign->getBDirectPrerequisite(_m_scenario, prerequisite)) {
             _m_prerequisiteList.Enable(i, TRUE);
-            _m_prerequisiteList.SetCheck(i, 1);
+            _m_prerequisiteList.SetCheck(i, BST_CHECKED);
         } else if (_m_pCampaign->getBPrerequisite(_m_scenario, prerequisite)) {
             _m_prerequisiteList.Enable(i, FALSE);
-            _m_prerequisiteList.SetCheck(i, 1);
+            _m_prerequisiteList.SetCheck(i, BST_CHECKED);
         } else {
             _m_prerequisiteList.Enable(i, TRUE);
-            _m_prerequisiteList.SetCheck(i, 0);
+            _m_prerequisiteList.SetCheck(i, BST_UNCHECKED);
         }
     }
 }

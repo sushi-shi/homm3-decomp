@@ -48,7 +48,7 @@ BOOL TNewCampaignDlg::OnInitDialog()
     GetDlgItem(IDC_VERSION_GROUP)->SetWindowText(SNewCampaignDlgText::kVersionGroupStr);
     GetDlgItem(IDC_ARMAGEDDONS_BLADE_RADIO)->SetWindowText(SNewCampaignDlgText::kArmageddonsBladeRadioStr);
     GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SNewCampaignDlgText::kShadowOfDeathRadioStr);
-    _m_versionRadio = _m_version - 1;
+    _m_versionRadio = _m_version - eCampaignVersionArmageddonsBlade;
     CDialog::OnInitDialog();
     int numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns
                                                                     : kNumArmageddonsBladeCampaigns;
@@ -67,7 +67,7 @@ VA(0x00429710, 0x42)
 void TNewCampaignDlg::OnOK()
 {
     CDialog::OnOK();
-    _m_version = _m_versionRadio + 1;
+    _m_version = _m_versionRadio + eCampaignVersionArmageddonsBlade;
     _m_type = _m_mapList.GetItemData(_m_mapList.GetCurSel());
 }
 
@@ -81,7 +81,7 @@ VA(0x00429770, 0xf9)
 void TNewCampaignDlg::OnVersionRadio()
 {
     UpdateData(TRUE);
-    if (_m_versionRadio + 1 == eCampaignVersionArmageddonsBlade) {
+    if (_m_versionRadio + eCampaignVersionArmageddonsBlade == eCampaignVersionArmageddonsBlade) {
         if (_m_version == eCampaignVersionShadowOfDeath) {
             for (int item = _m_mapList.GetCount(); item > 0;) {
                 --item;

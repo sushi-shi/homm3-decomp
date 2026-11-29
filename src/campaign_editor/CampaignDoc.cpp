@@ -89,7 +89,8 @@ private:
 // scenario. Records are read before the maps that follow them in the file.
 struct TScenarioRecord {
     explicit TScenarioRecord(int numScenarios)
-        : m_mapSize(0), m_prerequisites(numScenarios, false), m_regionColor(0), m_difficulty(1) {}
+        : m_mapSize(0), m_prerequisites(numScenarios, false), m_regionColor(0),
+          m_difficulty(TScenario::eDifficultyNormal) {}
 
     void read(TRawIStream& iStream, int version);
     void write(TRawOStream& oStream, int version) const;
@@ -523,7 +524,7 @@ void TScenarioRecord::read(TRawIStream& iStream, int version)
         m_pStartingOptions = readStartingOptions(iStream, version);
     } else {
         m_regionColor = 0;
-        m_difficulty = 1;
+        m_difficulty = TScenario::eDifficultyNormal;
         m_regionDesc = string();
         m_pPrologue = auto_ptr<TScenarioPrologue>();
         m_pEpilogue = auto_ptr<TScenarioPrologue>();

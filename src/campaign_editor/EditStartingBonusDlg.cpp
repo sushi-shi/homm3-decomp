@@ -644,7 +644,7 @@ BOOL TStartingBonusArtifactDlg::OnInitDialog()
     TStartingHeroBonusDlg::OnInitDialog();
     int numArtifacts;
     if (_m_campaignVersion >= eCampaignVersionShadowOfDeath)
-        numArtifacts = 144;
+        numArtifacts = ARTIFACT_COUNT;
     else
         numArtifacts = _m_campaignVersion >= eCampaignVersionArmageddonsBlade ? 129 : 127;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
@@ -736,49 +736,49 @@ static const int g_aakSkillControlIDs[kNumPrimarySkills][2] = {
 VA(0x0041f870, 0x8)
 void TStartingBonusPrimarySkillDlg::OnChangeAttackEdit()
 {
-    _onChangeSkillEdit(0);
+    _onChangeSkillEdit(ePriSkillAttack);
 }
 
 VA(0x0041f880, 0x8)
 void TStartingBonusPrimarySkillDlg::OnChangeDefenseEdit()
 {
-    _onChangeSkillEdit(1);
+    _onChangeSkillEdit(ePriSkillDefense);
 }
 
 VA(0x0041f890, 0x8)
 void TStartingBonusPrimarySkillDlg::OnChangeSpellPowerEdit()
 {
-    _onChangeSkillEdit(2);
+    _onChangeSkillEdit(ePriSkillPower);
 }
 
 VA(0x0041f8a0, 0x8)
 void TStartingBonusPrimarySkillDlg::OnChangeKnowledgeEdit()
 {
-    _onChangeSkillEdit(3);
+    _onChangeSkillEdit(ePriSkillKnowledge);
 }
 
 VA(0x0041f8b0, 0x8)
 void TStartingBonusPrimarySkillDlg::OnKillFocusAttackEdit()
 {
-    _onKillFocusSkillEdit(0);
+    _onKillFocusSkillEdit(ePriSkillAttack);
 }
 
 VA(0x0041f8c0, 0x8)
 void TStartingBonusPrimarySkillDlg::OnKillFocusDefenseEdit()
 {
-    _onKillFocusSkillEdit(1);
+    _onKillFocusSkillEdit(ePriSkillDefense);
 }
 
 VA(0x0041f8d0, 0x8)
 void TStartingBonusPrimarySkillDlg::OnKillFocusSpellPowerEdit()
 {
-    _onKillFocusSkillEdit(2);
+    _onKillFocusSkillEdit(ePriSkillPower);
 }
 
 VA(0x0041f8e0, 0x8)
 void TStartingBonusPrimarySkillDlg::OnKillFocusKnowledgeEdit()
 {
-    _onKillFocusSkillEdit(3);
+    _onKillFocusSkillEdit(ePriSkillKnowledge);
 }
 
 VA(0x0041f8f0, 0x6)

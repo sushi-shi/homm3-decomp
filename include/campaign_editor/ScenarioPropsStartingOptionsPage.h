@@ -19,7 +19,12 @@ class TScenarioPropsStartingOptionsPage : public CPropertyPage, private TScenari
 public:
     // The option types the radios offer, in dialog order: TScenarioOptionsType
     // less its none.
-    enum { kNumTypes = 3 };
+    enum {
+        eTypeBonus,
+        eTypeCrossoverScenario,
+        eTypeStartingHero,
+        kNumTypes
+    };
 
     TScenarioPropsStartingOptionsPage(const TCampaign& oldCampaign, TCampaign& newCampaign, int scenario,
                                       int campaignVersion);

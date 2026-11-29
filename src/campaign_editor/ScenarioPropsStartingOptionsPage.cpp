@@ -1125,9 +1125,9 @@ TScenarioPropsStartingOptionsPage::_TTypeDlgs::_TTypeDlgs(const TCampaign& campa
       m_crossoverScenarioDlg(campaign, scenario),
       m_startingHeroDlg(campaign.getScenario(scenario))
 {
-    m_apDlg[0] = &m_bonusDlg;
-    m_apDlg[1] = &m_crossoverScenarioDlg;
-    m_apDlg[2] = &m_startingHeroDlg;
+    m_apDlg[eTypeBonus] = &m_bonusDlg;
+    m_apDlg[eTypeCrossoverScenario] = &m_crossoverScenarioDlg;
+    m_apDlg[eTypeStartingHero] = &m_startingHeroDlg;
 }
 
 VA(0x00431510, 0x20a)
@@ -1184,21 +1184,21 @@ VA(0x00431a80, 0x21)
 void TScenarioPropsStartingOptionsPage::visit(const TScenarioOptionsBonus& options)
 {
     _m_pTypeDlgs->m_bonusDlg.setOptions(options);
-    _setType(0);
+    _setType(eTypeBonus);
 }
 
 VA(0x00431ab0, 0x27)
 void TScenarioPropsStartingOptionsPage::visit(const TScenarioOptionsCrossoverScenario& options)
 {
     _m_pTypeDlgs->m_crossoverScenarioDlg.setOptions(options);
-    _setType(1);
+    _setType(eTypeCrossoverScenario);
 }
 
 VA(0x00431ae0, 0x27)
 void TScenarioPropsStartingOptionsPage::visit(const TScenarioOptionsStartingHero& options)
 {
     _m_pTypeDlgs->m_startingHeroDlg.setOptions(options);
-    _setType(2);
+    _setType(eTypeStartingHero);
 }
 
 VA(0x00431b10, 0x63)
@@ -1293,7 +1293,7 @@ BOOL TScenarioPropsStartingOptionsPage::OnSetActive()
         unsigned int type;
         for (type = 0; type < kNumTypes; type++)
             _m_pTypeDlgs->m_apDlg[type]->prepare();
-        _m_type = 0;
+        _m_type = eTypeBonus;
         UpdateData(FALSE);
         _m_pTypeDlgs->m_bonusDlg.show();
         int scenarioIndex = _m_scenario;

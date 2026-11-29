@@ -77,7 +77,7 @@ BOOL TCampaignPropsDlg::OnInitDialog()
     GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SCampaignPropsDlgText::kShadowOfDeathRadioStr);
     _m_bChanged = false;
     _m_version = _m_pDoc->getVersion();
-    _m_versionRadio = _m_version - 1;
+    _m_versionRadio = _m_version - eCampaignVersionArmageddonsBlade;
     const TCampaign* pCampaign = _m_pDoc->getCampaign();
     _m_name = pCampaign->getName();
     _m_description = pCampaign->getDescription();
@@ -107,7 +107,7 @@ VA(0x0041c110, 0x254)
 void TCampaignPropsDlg::OnOK()
 {
     CDialog::OnOK();
-    _m_version = _m_versionRadio + 1;
+    _m_version = _m_versionRadio + eCampaignVersionArmageddonsBlade;
     CString text;
     _m_nameEdit.GetWindowText(text);
     _m_name = text;
