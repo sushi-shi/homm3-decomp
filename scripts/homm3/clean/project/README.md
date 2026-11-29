@@ -1,0 +1,26 @@
+# Heroes of Might and Magic III Complete - reconstructed source
+
+This tree is generated from the `decomp-complete-4.0` branch of the
+byte-matching reconstruction by `homm3 clean`. It holds the same C++ with the
+reconstruction machinery resolved away: address and delinker annotations,
+claim-only carcass blocks, the Classic Mac reference arms, the clang analysis
+arms, compiler-steering pragmas and every comment. What remains is what the
+pinned Visual C++ 6.0 SP3 compiler sees when it builds the retail objects.
+
+Do not edit this tree or its branch by hand: it is a pure function of the
+matching tree. Every change belongs upstream, in the matching source or the
+generator (`scripts/homm3/clean`, documented in `docs/tooling/clean-source.md`
+on the decomp branch).
+
+Layout:
+
+- `src/`, `include/` - the game (`HEROES3.EXE`), and under `editor/` and
+  `campaign_editor/` the map editor (`h3maped`) and campaign editor
+  (`h3ccmped`), with the shared sources all three compile;
+- `vendor/` - third-party SDK headers (Bink, Smacker, Miles, IFC) and zlib
+  1.1.3, verbatim with their licence notices.
+
+The tree carries no build system yet. The decomp branch compiles each unit
+with its per-unit VC6 profile (`config/units*.toml` there); the editors also
+need the VC6 SP3 MFC headers. The resource script `src/heroes3.rc` names the
+retail icon `heroes3.ico`, which is not part of this tree.
