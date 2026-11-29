@@ -244,10 +244,10 @@ VA_COMPGEN(0x005f3b20, 0x21, SCALAR_DELETING_DTOR, TViewArmyWindow)
 // owning member stores are positive source facts. DC 229..232's counted
 // influence loop has a braced body (coincident scopes at 231). DC records no
 // widget-vector alias.
+//
 // The garrison/hero-screen popup: one slot of an armyGroup, shown with
 // the owning hero's bonuses folded in and the upgrade/dismiss actions
 // live. Three things separate it from the one-army constructor:
-
 //  * the traits row is COPIED BY VALUE onto the frame so
 //    hero::applyCreatureStatBonuses can fold the hero's own attack/defense
 //    and artifacts into the copy without touching the table. Every
@@ -258,7 +258,6 @@ VA_COMPGEN(0x005f3b20, 0x21, SCALAR_DELETING_DTOR, TViewArmyWindow)
 //    button. Only ShowingOkButton is initialised.
 //  * `Upgrade` is written from the BODY, because the !show_ok early
 //    clean-up rewrites its incoming value first.
-
 // E:\gamedcs\viewarmywindow.cpp:140
 VA(0x005f3b50, 0x6B2)
 DC_ADDRESS(0x190e78, 0x614)
@@ -269,7 +268,8 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                                  unsigned char showDismiss,
                                  unsigned char showOk,
                                  unsigned char groupAlignments)
-    : CAdvPopup(x0, y0, 298, 311, 0x12),
+    : CAdvPopup(x0, y0, 298, 311,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_armyType(group->m_armyTypes[iarmy]),
       m_armySize(group->m_numTroops[iarmy]),
       m_showingOkButton(showOk)
@@ -328,7 +328,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     } else if (upgrade == -1 && traits.special_ability) {
         m_widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
-            font::WHITE, -1, 0, 0, 8));
+            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
 
     createRolloverWidget();
@@ -349,7 +349,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                          TCreatureType(upgrade), m_armySize, cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
             if (g_currentPlayer->m_resources[i] < cost[i]) {
-                widgetSetStatus(UPGRADE_ID, 8);
+                widgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
                 break;
             }
         }
@@ -361,7 +361,8 @@ DC_ADDRESS(0x19148c, 0x1d2)
 MAC_ADDRESS(0x200290, 0x2a4)
 TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
                                  unsigned char showOk)
-    : CAdvPopup(x0, y0, 298, 311, 0x12),
+    : CAdvPopup(x0, y0, 298, 311,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_armyType(TCreatureType(armyType)),
       m_showingUpgradeButton(0),
       m_showingDismissButton(0),
@@ -392,7 +393,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
     if (traits->special_ability) {
         m_widgets.push_back(new textWidget(
             20, 232, 192, 41, traits->special_ability, "smalfont.fnt",
-            font::WHITE, -1, 0, 0, 8));
+            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
 
     createRolloverWidget();
@@ -442,7 +443,7 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     case HEALTH_ID: return 6;
     case HEALTH_REMAINING_LABEL_ID: return 7;
     case HEALTH_REMAINING_ID: return 7;
-    case SPEED_LABEL_ID: return 7;
+    case SPEED_LABEL_ID: return 7;  // Original bug: SPEED_ID's row is 8.
     case SPEED_ID: return 8;
     case MORALE_ID: return 9;
     case LUCK_ID: return 10;
@@ -494,7 +495,7 @@ DATA(0x0068c660) static int g_lastViewArmyHoverId = -1;
 // The popup's whole input surface, in three arms over one message:
 // right-click help, the three action buttons, and the rollover strip -
 // with the creature sprite's animation step as the unconditional tail.
-
+//
 // The rollover arm's one special case is a spell icon: for the three
 // spells whose effect has no turn count (Bind, Berserk, Disrupting Ray)
 // the strip gets a fixed descriptor instead of Duration.
@@ -563,8 +564,8 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             }
             if (text.length() > 0)
-                normalDialog(text.c_str(), 4, -1, -1, resType, 0, -1, 0,
-                             -1, 0, -1, 0);
+                normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
+                             resType, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.m_id == MESSAGE_WIDGET) {
         if (msg.m_codeX == widget::WIDGET_DESELECT) {
@@ -585,15 +586,15 @@ int TViewArmyWindow::windowHandler(message& msg)
                 if (resource >= 0)
                     amount = cost[resource];
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
-                             2, -1, -1, 6, cost[6], resource, amount,
-                             -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost[GOLD],
+                             resource, amount, -1, 0, -1, 0);
                 if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
                 break;
             }
             case DISMISS_ID:
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
-                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
                 break;
@@ -721,7 +722,8 @@ void TViewArmyWindow::createNameWidget(const char* name)
 {
     m_widgets.push_back(new textWidget(
         20, 21, 258, 19, name, "smalfont.fnt",
-        font::HEADING, NAME_ID, 5, 0, 8));
+        font::HEADING, NAME_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 // The creature portrait: the town-alignment backdrop, the creature's own
@@ -744,7 +746,8 @@ void TViewArmyWindow::createPortraitWidget(const char* spriteName,
         0x800));
 
     m_spriteWidget = new iconWidget(
-        21, 48, 100, 130, SPRITE_ID, spriteName, 0, 2, false, 0, 0x12);
+        21, 48, 100, 130, SPRITE_ID, spriteName, 0, 2, false, 0,
+        iconWidget::ICON_STYLE_CREATURE);
     m_widgets.push_back(m_spriteWidget);
 
     if (count > 0) {
@@ -752,7 +755,8 @@ void TViewArmyWindow::createPortraitWidget(const char* spriteName,
         m_widgets.push_back(new textWidget(
             21, 160, 100, 20, g_text,
             DATA_COMPGEN(0x006700b4, viewArmyCountFont, "Verd10B.fnt"),
-            font::WHITE, NUMBER_ID, 10, 0, 8));
+            font::WHITE, NUMBER_ID,
+            font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, 8));
     }
 }
 
@@ -764,7 +768,7 @@ void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
 {
     m_widgets.push_back(new textWidget(
         154, 48, 122, 17, g_statNames[0], "smalfont.fnt",
-        font::PRIMARY, ATTACK_LABEL_ID, 4, 0, 8));
+        font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normalAttackSkill == currentAttackSkill)
         sprintf(g_text, "%d", normalAttackSkill);
@@ -773,7 +777,8 @@ void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
 
     m_widgets.push_back(new textWidget(
         154, 48, 122, 17, g_text, "smalfont.fnt",
-        font::PRIMARY, ATTACK_ID, 6, 0, 8));
+        font::PRIMARY, ATTACK_ID,
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 VA(0x005f55d0, 0x28E)
@@ -784,7 +789,7 @@ void TViewArmyWindow::createDefenseWidget(int normalDefenseSkill,
 {
     m_widgets.push_back(new textWidget(
         154, 66, 122, 17, g_statNames[1], "smalfont.fnt",
-        font::PRIMARY, DEFENSE_LABEL_ID, 4, 0, 8));
+        font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normalDefenseSkill == currentDefenseSkill)
         sprintf(g_text, "%d", normalDefenseSkill);
@@ -794,14 +799,15 @@ void TViewArmyWindow::createDefenseWidget(int normalDefenseSkill,
 
     m_widgets.push_back(new textWidget(
         154, 66, 122, 17, g_text, "smalfont.fnt",
-        font::PRIMARY, DEFENSE_ID, 6, 0, 8));
+        font::PRIMARY, DEFENSE_ID,
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 // The damage row prints a single number when the creature's low and high
 // bounds agree and a "low - high" range otherwise. The one creature whose
 // damage is not the table's is the BALLISTA: its bounds are scaled by the
 // wielding hero's Attack skill, which is why the builder takes a hero at
-// all. Both `+ 1` factors use hero::GetPrimarySkill(0), Attack.
+// all. Both `+ 1` factors use the hero's Attack skill.
 //
 // DC 707 types traits as const TCreatureTypeTraits&, and row 708 calls
 // TTextResource::operator[]; the shots helper has the same reference/accessor
@@ -817,13 +823,14 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
     m_widgets.push_back(new textWidget(
         154, 104, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
-        "smalfont.fnt", font::PRIMARY, DAMAGE_LABEL_ID, 4, 0, 8));
+        "smalfont.fnt", font::PRIMARY, DAMAGE_LABEL_ID,
+        font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     int low = traits.damageLowBound;
     int high = traits.damageHighBound;
     if (ourHero != NULL && m_armyType == CREATURE_BALLISTA) {
-        low *= ourHero->getPrimarySkill(0) + 1;
-        high *= ourHero->getPrimarySkill(0) + 1;
+        low *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
+        high *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
     }
 
     if (low == high)
@@ -835,7 +842,8 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
 
     m_widgets.push_back(new textWidget(
         154, 103, 122, 17, g_text, "smalfont.fnt",
-        font::PRIMARY, DAMAGE_ID, 6, 0, 8));
+        font::PRIMARY, DAMAGE_ID,
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 // The ammunition row exists only for a shooter: a melee stack gets neither
@@ -852,7 +860,8 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
         m_widgets.push_back(new textWidget(
             154, 85, 122, 17,
             (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SHOTS],
-            "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID, 4, 0, 8));
+            "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID,
+            font::VERT_CENTER_JUSTIFIED, 0, 8));
 
         if (normalShots == currentShots)
             sprintf(g_text, "%d", normalShots);
@@ -861,7 +870,8 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
 
         m_widgets.push_back(new textWidget(
             154, 85, 122, 17, g_text, "smalfont.fnt",
-            font::PRIMARY, SHOTS_ID, 6, 0, 8));
+            font::PRIMARY, SHOTS_ID,
+            font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
 }
 
@@ -874,7 +884,8 @@ void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
     m_widgets.push_back(new textWidget(
         154, 123, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_HEALTH],
-        "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID, 4, 0, 8));
+        "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID,
+        font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normalHitpoints == currentHitpoints)
         sprintf(g_text, "%d", normalHitpoints);
@@ -883,7 +894,8 @@ void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
 
     m_widgets.push_back(new textWidget(
         154, 123, 122, 17, g_text, "smalfont.fnt",
-        font::PRIMARY, HEALTH_ID, 6, 0, 8));
+        font::PRIMARY, HEALTH_ID,
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 VA(0x005f6070, 0x27D)
@@ -894,13 +906,15 @@ void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
     m_widgets.push_back(new textWidget(
         154, 142, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING],
-        "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID, 4, 0, 8));
+        "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID,
+        font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     sprintf(g_text, "%d", hitpointsLeft);
 
     m_widgets.push_back(new textWidget(
         154, 142, 122, 17, g_text, "smalfont.fnt",
-        font::PRIMARY, HEALTH_REMAINING_ID, 6, 0, 8));
+        font::PRIMARY, HEALTH_REMAINING_ID,
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 VA(0x005f62f0, 0x2BE)
@@ -912,7 +926,8 @@ void TViewArmyWindow::createSpeedWidget(int normalSpeed,
     m_widgets.push_back(new textWidget(
         154, 161, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SPEED],
-        "smalfont.fnt", font::PRIMARY, SPEED_LABEL_ID, 4, 0, 8));
+        "smalfont.fnt", font::PRIMARY, SPEED_LABEL_ID,
+        font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     normalSpeed = max(0, normalSpeed);
     currentSpeed = max(0, currentSpeed);
@@ -923,7 +938,8 @@ void TViewArmyWindow::createSpeedWidget(int normalSpeed,
 
     m_widgets.push_back(new textWidget(
         154, 161, 122, 17, g_text, "smalfont.fnt",
-        font::PRIMARY, SPEED_ID, 6, 0, 8));
+        font::PRIMARY, SPEED_ID,
+        font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
 // DC stores the member before allocation and reloads it for limit; the
@@ -937,7 +953,7 @@ void TViewArmyWindow::createMoraleWidget(int newMorale)
     m_widgets.push_back(new iconWidget(
         23, 189, 42, 38, MORALE_ID,
         DATA_COMPGEN(0x0068c68c, viewArmyMoraleIcons, "imrl42.def"),
-        limit(-3, m_morale, 3) + 3, 0, false, 0, 0x10));
+        limit(-3, m_morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 }
 
 // DC shows the same store-then-reload ownership as createMoraleWidget.
@@ -949,7 +965,8 @@ void TViewArmyWindow::createLuckWidget(int newLuck)
     m_widgets.push_back(new iconWidget(
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
-        limit(-3, getLuck(), 3) + 3, 0, false, 0, 0x10));
+        limit(-3, getLuck(), 3) + 3, 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
 }
 
 // DC lines 849--862 prove an xp-controlled three-slot loop, natural deque
@@ -973,7 +990,8 @@ void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
             m_widgets.push_back(new iconWidget(
                 x, 186, 48, 36, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),
-                m_influence[xp] + 1, 0, false, 0, 0x10));
+                m_influence[xp] + 1, 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN));
         } else {
             m_influence[xp] = -1;
         }
