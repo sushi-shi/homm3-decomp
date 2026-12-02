@@ -1965,45 +1965,45 @@ MAC_ADDRESS(0x0ce1c8, 0x1d0)
 THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosition)
 {
     THeroID heroArray[kNumHeroes];
-    THeroClass heroClass1 = classKnight;
-    THeroClass heroClass2 = classCleric;
+    THeroClass heroClass1 = eClassKnight;
+    THeroClass heroClass2 = eClassCleric;
 
     switch (alignment) {
     case TOWN_CASTLE:
-        heroClass1 = classKnight;
-        heroClass2 = classCleric;
+        heroClass1 = eClassKnight;
+        heroClass2 = eClassCleric;
         break;
     case TOWN_RAMPART:
-        heroClass1 = classDruid;
-        heroClass2 = classRanger;
+        heroClass1 = eClassDruid;
+        heroClass2 = eClassRanger;
         break;
     case TOWN_TOWER:
-        heroClass1 = classWizard;
-        heroClass2 = classAlchemist;
+        heroClass1 = eClassWizard;
+        heroClass2 = eClassAlchemist;
         break;
     case TOWN_INFERNO:
-        heroClass1 = classPagan;
-        heroClass2 = classHeretic;
+        heroClass1 = eClassPagan;
+        heroClass2 = eClassHeretic;
         break;
     case TOWN_NECROPOLIS:
-        heroClass1 = classDeathKnight;
-        heroClass2 = classNecromancer;
+        heroClass1 = eClassDeathKnight;
+        heroClass2 = eClassNecromancer;
         break;
     case TOWN_DUNGEON:
-        heroClass1 = classOverlord;
-        heroClass2 = classWarlock;
+        heroClass1 = eClassOverlord;
+        heroClass2 = eClassWarlock;
         break;
     case TOWN_STRONGHOLD:
-        heroClass1 = classBarbarian;
-        heroClass2 = classBattleMage;
+        heroClass1 = eClassBarbarian;
+        heroClass2 = eClassBattleMage;
         break;
     case TOWN_FORTRESS:
-        heroClass1 = classBeastmaster;
-        heroClass2 = classWitch;
+        heroClass1 = eClassBeastmaster;
+        heroClass2 = eClassWitch;
         break;
     case TOWN_CONFLUX:
-        heroClass1 = classPlanesWalker;
-        heroClass2 = classElementalist;
+        heroClass1 = eClassPlanesWalker;
+        heroClass2 = eClassElementalist;
         break;
     }
 
@@ -2069,7 +2069,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
     TTownType alignment = getPlayerAlignment(playerPos);
 
     ZeroMemory(counts, sizeof(counts));
-    for (heroClass = classKnight; heroClass < kNumHeroClasses;
+    for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
          heroClass = THeroClass(heroClass + 1)) {
         weights[heroClass] =
             akHeroClassTraits[heroClass].m_foundInTownType[alignment];
@@ -2087,7 +2087,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
     if (totalCount == 0)
         return eHeroNone;
 
-    for (heroClass = classKnight; heroClass < kNumHeroClasses;
+    for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
          heroClass = THeroClass(heroClass + 1)) {
         if (counts[heroClass] == 0)
             weights[heroClass] = 0;
@@ -2096,12 +2096,12 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
     if (gpGame->m_gameVersion >= 2
         && g_videoGameState == GAME_CONTEXT_SOD
         && alignment != TOWN_CONFLUX
-        && counts[classPlanesWalker] + counts[classElementalist]
+        && counts[eClassPlanesWalker] + counts[eClassElementalist]
             < totalCount) {
-        if (preferredClass != classPlanesWalker)
-            weights[classPlanesWalker] = 0;
-        if (preferredClass != classElementalist)
-            weights[classElementalist] = 0;
+        if (preferredClass != eClassPlanesWalker)
+            weights[eClassPlanesWalker] = 0;
+        if (preferredClass != eClassElementalist)
+            weights[eClassElementalist] = 0;
     }
 
     if (excluded < kNumHeroClasses
@@ -2111,13 +2111,13 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
 
     if (preferAlignment) {
         alignedCount = 0;
-        for (heroClass = classKnight; heroClass < kNumHeroClasses;
+        for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
              heroClass = THeroClass(heroClass + 1)) {
             if (akHeroClassTraits[heroClass].m_townType == alignment)
                 alignedCount += weights[heroClass];
         }
         if (alignedCount > 0) {
-            for (heroClass = classKnight; heroClass < kNumHeroClasses;
+            for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
                  heroClass = THeroClass(heroClass + 1)) {
                 if (akHeroClassTraits[heroClass].m_townType != alignment)
                     weights[heroClass] = 0;
@@ -2129,12 +2129,12 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
         heroClass = preferredClass;
     } else {
         totalCount = 0;
-        for (heroClass = classKnight; heroClass < kNumHeroClasses;
+        for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
              heroClass = THeroClass(heroClass + 1)) {
             totalCount += weights[heroClass];
         }
         choice = random(1, totalCount);
-        for (heroClass = classKnight; heroClass < kNumHeroClasses;
+        for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
              heroClass = THeroClass(heroClass + 1)) {
             choice -= weights[heroClass];
             if (choice <= 0)
@@ -7403,11 +7403,11 @@ void game::setWeeklyRecruits(int playerPos)
         if (m_isTutorial
             && static_cast<unsigned short>(m_week) <= 2) {
             if (m_week == 1) {
-                heroId = getNewHero(classCleric);
+                heroId = getNewHero(eClassCleric);
             } else if (recruitSlot == 0) {
-                heroId = getNewHero(classPagan);
+                heroId = getNewHero(eClassPagan);
             } else {
-                heroId = getNewHero(classHeretic);
+                heroId = getNewHero(eClassHeretic);
             }
         } else {
             heroId = getNewHeroId(

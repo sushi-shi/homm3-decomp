@@ -53,7 +53,7 @@ BOOL TSelectHeroClassDlg::OnInitDialog()
     GetDlgItem(IDCANCEL)->SetWindowText(kCancelStr);
     GetDlgItem(ID_HELP)->SetWindowText(kHelpStr);
     CDialog::OnInitDialog();
-    unsigned int numHeroClasses = _m_mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : classPlanesWalker;
+    unsigned int numHeroClasses = _m_mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlanesWalker;
     for (unsigned int heroClass = 0; heroClass < numHeroClasses; heroClass++) {
         if (_m_mask[heroClass]) {
             int index = _m_heroClassList.AddString(THero::s_akClassTraits[heroClass].m_name);

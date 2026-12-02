@@ -1389,7 +1389,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
                 long value = 0;
                 for (int i = 0; i < player->m_numHeroes; ++i) {
                     if (gpGame->getHero(player->m_heroes[i])->hero_class
-                        == classNecromancer)
+                        == eClassNecromancer)
                         value += 1000;
                 }
                 return value;

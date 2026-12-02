@@ -853,7 +853,7 @@ hero::hero()
     playerOwner = -1;
     m_x = 0;
     m_y = 0;
-    hero_class = classKnight;
+    hero_class = eClassKnight;
     portrait = 0;
     name[0] = 0;
 
@@ -1871,10 +1871,10 @@ void hero::checkLevel()
                 chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
             if (isLevelUpCampaignOverride()) {
                 if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
-                    chances = akHeroClassTraits[classBarbarian]
+                    chances = akHeroClassTraits[eClassBarbarian]
                                   .m_gainPrimarySkillChance;
                 else
-                    chances = akHeroClassTraits[classBarbarian]
+                    chances = akHeroClassTraits[eClassBarbarian]
                                   .m_gainPrimarySkillChance10P;
                 roll = chances[0] + chances[1];
                 roll = sRandom(1, roll);
@@ -2021,14 +2021,14 @@ static TSecondarySkill getSkillAward(const hero* currentHero, TSkillMastery minL
     int wisdomGap;
     // Dreamcast local: long levels_between_schools.
     long levelsBetweenSchools;
-    if (currentHero->hero_class == classCleric ||
-        currentHero->hero_class == classDruid ||
-        currentHero->hero_class == classWizard ||
-        currentHero->hero_class == classHeretic ||
-        currentHero->hero_class == classNecromancer ||
-        currentHero->hero_class == classWarlock ||
-        currentHero->hero_class == classBattleMage ||
-        currentHero->hero_class == classWitch) {
+    if (currentHero->hero_class == eClassCleric ||
+        currentHero->hero_class == eClassDruid ||
+        currentHero->hero_class == eClassWizard ||
+        currentHero->hero_class == eClassHeretic ||
+        currentHero->hero_class == eClassNecromancer ||
+        currentHero->hero_class == eClassWarlock ||
+        currentHero->hero_class == eClassBattleMage ||
+        currentHero->hero_class == eClassWitch) {
         wisdomGap = 3;
         levelsBetweenSchools = 3;
     } else {

@@ -83,7 +83,7 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
     // The class table's last row (kNumHeroClasses) is the random hero's.
     for (int heroClass = 0; heroClass <= kNumHeroClasses; heroClass++) {
         if (g_videoGameState == GAME_CONTEXT_COMPLETE
-            || THero::s_akClassTraits[heroClass].m_objType.getExtra() < classPlanesWalker)
+            || THero::s_akClassTraits[heroClass].m_objType.getExtra() < eClassPlanesWalker)
             _m_aSlotInfo[eSlotHeroes].m_objTypes.push_back(&THero::s_akClassTraits[heroClass].m_objType);
     }
     for (unsigned int slot = 0; slot < kNumObjectSlots; slot++) {
