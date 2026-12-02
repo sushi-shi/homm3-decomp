@@ -5248,14 +5248,14 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
     if (monsterStrength == -2)
         monsterStrength = rand() % 3 - 1;
 
-    int mapVersion;
+    ERmgMapVersion mapVersion;
     if (m_commonGameVersion == SINGLE_SELECTION_CONTEXT_2
             || m_commonGameVersion == SINGLE_SELECTION_CONTEXT_3)
-        mapVersion = GAME_VERSION_SOD;
+        mapVersion = RMG_MAP_SHADOW_OF_DEATH;
     else
         mapVersion = m_commonGameVersion == SINGLE_SELECTION_CONTEXT_1
-            ? GAME_VERSION_AB
-            : GAME_VERSION_ROE;
+            ? RMG_MAP_ARMAGEDDONS_BLADE
+            : RMG_MAP_RESTORATION_OF_ERATHIA;
 
     g_mouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     startMouseThread();
@@ -5271,7 +5271,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
         request.m_computerTeamCount = computerTeamCount;
         request.m_waterContent = static_cast<ERmgWaterContent>(waterContent);
         request.m_monsterStrength = monsterStrength;
-        request.m_mapVersion = static_cast<ERmgMapVersion>(mapVersion);
+        request.m_mapVersion = mapVersion;
 
         for (int i = 0; i < NUM_PLAYERS; ++i) {
             TTownType& townChoice = request.m_townChoices[i];
