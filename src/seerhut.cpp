@@ -22,10 +22,6 @@
 #include "textresource.h"
 #include "winmgr.h"
 
-// CRT 0x56c3d0 binds this reference to the text loader's vector.
-// The five other retail references only read the binding.
-DATA(0x0069fab8) std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
-
 void aiEquipArtifacts(hero* currentHero);
 void aiJoinDecision(hero* currentHero, TCreatureType creature, short amount);
 void doMonsterJoinDialog(hero* currentHero, TCreatureType creature,
@@ -91,39 +87,27 @@ std::string formatString(const char* format, ...);
 // map region, in clockwise order: north, north-east, east, south-east,
 // south, south-west, west, north-west, then centre.
 
-// Pull seerhut.txt out of the resource cache, fill both three-column
-// tables from it, then take every named row from 50 on as a seer name.
-// Complete loads quest text from a spreadsheet; Dreamcast initializes a fixed
-// table. The name-row append is inferred from retail; Mac retains the
-// temporary string's constructor, push_back and destructor in order.
-// E:\gamedcs\seerhut.cpp:50
-VA(0x0056c3e0, 0x183)
-DC_ADDRESS(0x12cd28, 0x35c)
-MAC_ADDRESS(0x2545ec, 0x124)  // anchor-string(seerhut.txt) + anchor-callee(LoadSeerHutTextColumn)
-bool initializeSeerHutText()
+// Retail's object opens with this helper (0x56c960), right behind its
+// terrain masks (moved from seerhuttext.cpp).
+// Two `+=` statements in an if/else; the return is the ordinary copy
+// construction of the accumulator.
+VA(0x0056c960, 0x216)
+MAC_ADDRESS(0x163f0c, 0xe8)
+std::string joinTextList(const std::vector<std::string>& items)
 {
-    TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
-        DATA_COMPGEN(0x00683214, seerHutSpreadsheetName, "seerhut.txt"));
-    if (!sheet)
-        return false;
+    std::string result;
 
-    if (sheet->GetNumberOfRows() < 60)
-        return false;
-
-    for (int c = 0; c < 3; ++c) {
-        loadSeerHutTextColumn(sheet, &g_seerHutTextB[c], c + 1);
-        loadSeerHutTextColumn(sheet, &g_seerHutTextA[c], c + 4);
+    for (int i = 0; i < items.size(); ++i) {
+        if (i > 0) {
+            if (i == items.size() - 1)
+                result += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
+            else
+                result += DATA_COMPGEN(0x0066032c, seerHutListSeparator, ", ");
+        }
+        result += items[i];
     }
 
-    for (int row = 50; row < sheet->GetNumberOfRows(); ++row) {
-        const char* name = sheet->GetRow(row)[0];
-        if (!name[0] || name[0] == ' ')
-            continue;
-        g_seerHutNames.push_back(name);
-    }
-
-    ResourceManager::Dispose(sheet);
-    return true;
+    return result;
 }
 
 VA_COMPGEN(0x0056cbe0, 0x21, SCALAR_DELETING_DTOR, type_quest)

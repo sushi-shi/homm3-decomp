@@ -1,7 +1,9 @@
 // seerhuttext.cpp - provisional owner for Complete's text-table helpers.
 // Retail bodies prove these layouts and helpers; the original source filename
-// is unresolved. InitializeSeerHutText belongs to seerhut.cpp (DC line 50),
-// so the neighboring RVA range does not establish a separate compiland.
+// is unresolved. Dreamcast's InitializeSeerHutText is in seerhut.cpp (line
+// 50) and fills a fixed table; Complete's spreadsheet version closes this
+// retail object (0x56bd90..0x56c58f, no terrain masks, guard at 0x56c570),
+// which links ahead of the one holding the masks and the quest classes.
 #include "va.h"
 
 #include <string>
@@ -12,6 +14,11 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
+// Retail runs this table's initializer (0x56bd90) ahead of the
+// constructor at 0x56bde0, and the other table's (0x56c030) and the
+// name list's (0x56c080) behind the destructor at 0x56bf30.
+DATA(0x0069f0e8) TSeerHutTextColumn g_seerHutTextB[3];
+
 VA_COMPGEN(0x0056bde0, 0x5A, CLASS_CTOR, TSeerHutTextColumn)
 
 VA_COMPGEN(0x0056be40, 0x8A, IMPLICIT_DTOR, TSeerHutTextColumn)
@@ -21,7 +28,6 @@ VA_COMPGEN(0x0056bed0, 0x56, CLASS_CTOR, TSeerHutQuestText)
 VA_COMPGEN(0x0056bf30, 0xF4, IMPLICIT_DTOR, TSeerHutQuestText)
 
 DATA(0x0069e728) TSeerHutTextColumn g_seerHutTextA[3];
-DATA(0x0069f0e8) TSeerHutTextColumn g_seerHutTextB[3];
 // Initial contents recovered from the pinned Complete image.
 // The quest readers use 52 contiguous strings per column; the loader's
 // aggregate owns their construction. Retail cells point to B and A, in that order.
@@ -57,23 +63,43 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
     column->m_completion = sheet->GetRow(47)[col];
 }
 
-// Two `+=` statements in an if/else; the return is the ordinary copy
-// construction of the accumulator.
-VA(0x0056c960, 0x216)
-MAC_ADDRESS(0x163f0c, 0xe8)
-std::string joinTextList(const std::vector<std::string>& items)
-{
-    std::string result;
+// Retail's object runs to the guard at 0x56c570: the reference and the
+// entry point below are its last definitions (moved from seerhut.cpp).
+// CRT 0x56c3d0 binds this reference to the text loader's vector.
+// The five other retail references only read the binding.
+DATA(0x0069fab8) std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
 
-    for (int i = 0; i < items.size(); ++i) {
-        if (i > 0) {
-            if (i == items.size() - 1)
-                result += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
-            else
-                result += DATA_COMPGEN(0x0066032c, seerHutListSeparator, ", ");
-        }
-        result += items[i];
+// Pull seerhut.txt out of the resource cache, fill both three-column
+// tables from it, then take every named row from 50 on as a seer name.
+// Complete loads quest text from a spreadsheet; Dreamcast initializes a fixed
+// table. The name-row append is inferred from retail; Mac retains the
+// temporary string's constructor, push_back and destructor in order.
+// E:\gamedcs\seerhut.cpp:50
+VA(0x0056c3e0, 0x183)
+DC_ADDRESS(0x12cd28, 0x35c)
+MAC_ADDRESS(0x2545ec, 0x124)  // anchor-string(seerhut.txt) + anchor-callee(LoadSeerHutTextColumn)
+bool initializeSeerHutText()
+{
+    TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
+        DATA_COMPGEN(0x00683214, seerHutSpreadsheetName, "seerhut.txt"));
+    if (!sheet)
+        return false;
+
+    if (sheet->GetNumberOfRows() < 60)
+        return false;
+
+    for (int c = 0; c < 3; ++c) {
+        loadSeerHutTextColumn(sheet, &g_seerHutTextB[c], c + 1);
+        loadSeerHutTextColumn(sheet, &g_seerHutTextA[c], c + 4);
     }
 
-    return result;
+    for (int row = 50; row < sheet->GetNumberOfRows(); ++row) {
+        const char* name = sheet->GetRow(row)[0];
+        if (!name[0] || name[0] == ' ')
+            continue;
+        g_seerHutNames.push_back(name);
+    }
+
+    ResourceManager::Dispose(sheet);
+    return true;
 }
