@@ -69,14 +69,14 @@ void TSplitWindow::updateSplitArmy(unsigned char update)
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
 
-    sprintf(g_text, "%d", m_sourceTroops);
+    sprintf(gText, "%d", m_sourceTroops);
     msg.m_codeY = SPLIT_WIDGET_SOURCE_ENTRY;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     broadcastMessage(msg);
 
-    sprintf(g_text, "%d", m_destinationTroops);
+    sprintf(gText, "%d", m_destinationTroops);
     msg.m_codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     broadcastMessage(msg);
 
     if (update)
@@ -108,27 +108,27 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     m_widgets.push_back(new bitmapBorder(
         0, 0, m_width, m_height, 0, "GPuCrDiv.pcx", 0x800));
 
-    sprintf(g_text,
+    sprintf(gText,
             (*g_generalText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
             akCreatureTypeTraits[m_creature].m_plural_name);
     m_widgets.push_back(new textWidget(
-        0, 20, m_width, 30, g_text, "bigfont.fnt", font::HEADING,
+        0, 20, m_width, 30, gText, "bigfont.fnt", font::HEADING,
         1, font::CENTER_JUSTIFIED, 0, 8));
 
-    strcpy(g_text, g_creatureBackgroundNames[
+    strcpy(gText, g_creatureBackgroundNames[
         g_game->getAlignment(m_creature) + 1]);
 
     m_widgets.push_back(new bitmapBorder(
-        20, 54, 100, 130, -1, g_text, 0x800));
+        20, 54, 100, 130, -1, gText, 0x800));
     m_widgets.push_back(new bitmapBorder(
-        177, 54, 100, 130, -1, g_text, 0x800));
+        177, 54, 100, 130, -1, gText, 0x800));
 
-    strcpy(g_text, akCreatureTypeTraits[m_creature].m_sprite_name);
+    strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
     m_widgets.push_back(new iconWidget(
-        20, 54, 100, 130, 2, g_text, 0, 2, false, 0,
+        20, 54, 100, 130, 2, gText, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE));
     m_widgets.push_back(new iconWidget(
-        177, 54, 100, 130, 3, g_text, 0, 2, false, 0,
+        177, 54, 100, 130, 3, gText, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
@@ -258,20 +258,20 @@ void TSplitWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
     case DIALOG_RETURN_CANCEL:
-        sprintf(g_text,
+        sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_SPLIT_OTHER_ROLLOVER));
         break;
     case DIALOG_RETURN_OK:
-        sprintf(g_text,
+        sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT),
                 akCreatureTypeTraits[m_creature].m_plural_name);
         break;
     default:
-        strcpy(g_text, "");
+        strcpy(gText, "");
         break;
     }
 
-    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(g_text));
+    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
     drawWindow(false, 7, 8);
     g_windowManager->updateScreen(m_x + 8, m_y + 0x138, 0x11a, 0x11);
 }

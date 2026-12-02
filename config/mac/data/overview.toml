@@ -36,7 +36,7 @@ mac_section = 1
 mac_offset = 0x5270ac
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned externally linked int g_overviewReturnActionExtra. Native137124 loads its pointer through TOC1+6e8. Town-exit1378c8..d0 stores the selected signed town ID; visiting-hero1378d8..e8 stores town+10 and reloads it for hero lookup and heroView137918..24. Independent town/hero producers prove the full-width result scalar. CodeWarrior emits global RW UDATA with an indirect pointer cell; four pinned zero bytes match the uninitialized canonical definition."
+evidence = "Source-owned externally linked int giOverviewReturnActionExtra. Native137124 loads its pointer through TOC1+6e8. Town-exit1378c8..d0 stores the selected signed town ID; visiting-hero1378d8..e8 stores town+10 and reloads it for hero lookup and heroView137918..24. Independent town/hero producers prove the full-width result scalar. CodeWarrior emits global RW UDATA with an indirect pointer cell; four pinned zero bytes match the uninitialized canonical definition."
 
 [[data]]
 retail_va = 0x006985c0
@@ -47,7 +47,7 @@ mac_section = 1
 mac_offset = 0x5270b0
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned externally linked int g_overviewReturnAction. Native town-exit13789c loads TOC1+6ec, stores the source exit-town action2 at1378a4, writes its separate extra scalar and returns1. This is the overview result discriminator, distinct from the adjacent result payload. CodeWarrior emits global RW UDATA with an indirect pointer cell; four pinned zero bytes match the uninitialized canonical definition."
+evidence = "Source-owned externally linked int giOverviewReturnAction. Native town-exit13789c loads TOC1+6ec, stores the source exit-town action2 at1378a4, writes its separate extra scalar and returns1. This is the overview result discriminator, distinct from the adjacent result payload. CodeWarrior emits global RW UDATA with an indirect pointer cell; four pinned zero bytes match the uninitialized canonical definition."
 
 [[data]]
 retail_va = 0x006a7ec0

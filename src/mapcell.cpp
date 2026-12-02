@@ -565,10 +565,10 @@ void NewfullMap::init(int size, unsigned char twoLayers)
     cellCount *= m_size;
     m_cellData = new NewmapCell[cellCount];
 
-    if (g_mapExtra)
-        delete[] g_mapExtra;
-    g_mapExtra = new unsigned short[cellCount];
-    memset(g_mapExtra, 0, cellCount * sizeof(*g_mapExtra));
+    if (mapExtra)
+        delete[] mapExtra;
+    mapExtra = new unsigned short[cellCount];
+    memset(mapExtra, 0, cellCount * sizeof(*mapExtra));
 }
 
 VA(0x004fd690, 0x2B3)
@@ -1217,11 +1217,11 @@ void CObject::findTrigger(int& resultX, int& resultY) const
 
     CObjectType* objType = getObjectTypePtr();
     for (int vert = 0; vert < objType->m_height; ++vert) {
-        if (m_y - vert < 0 || m_y - vert >= g_mapHeight)
+        if (m_y - vert < 0 || m_y - vert >= MAP_HEIGHT)
             continue;
 
         for (int horiz = 0; horiz < objType->m_width; ++horiz) {
-            if (m_x - horiz < 0 || m_x - horiz >= g_mapWidth)
+            if (m_x - horiz < 0 || m_x - horiz >= MAP_WIDTH)
                 continue;
 
             if (objType->m_triggerCells[
@@ -2240,8 +2240,8 @@ void NewfullMap::initializeShipyardBoatPositions()
     type_point newPoint;
 
     for (int z = 0; z < getNumLevels(); ++z) {
-        for (int y = 0; y < g_mapHeight; ++y) {
-            for (int x = 0; x < g_mapWidth; ++x) {
+        for (int y = 0; y < MAP_HEIGHT; ++y) {
+            for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* cell = this->cell(x, y, z);
                 if (!cell->m_isTrigger || cell->m_type != SHIPYARD)
                     continue;
@@ -2259,7 +2259,7 @@ void NewfullMap::initializeShipyardBoatPositions()
                         && (!boatCell->m_isTrigger
                             || boatCell->m_type == BOAT)) {
                         for (int checkX = x - 1; checkX <= x + 1; ++checkX) {
-                            if (checkX < 0 || checkX >= g_mapWidth)
+                            if (checkX < 0 || checkX >= MAP_WIDTH)
                                 continue;
                             NewmapCell* shipyardCell = this->cell(checkX, y, z);
                             if (shipyardCell->m_type != SHIPYARD)
@@ -2860,13 +2860,13 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // Restoration of Erathia and Armageddon's Blade always carry the
     // experience dword; Shadow of Death gates it behind a flag byte.  In a
     // campaign game a value below forty is treated as no custom experience at
-    // all, which is what the g_inCampaign consult is doing on both arms.
+    // all, which is what the gbInCampaign consult is doing on both arms.
     unsigned char customExperience;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
         intBuffer = readLittleEndianValue<int>(infile);
         experience = intBuffer;
-        if (experience != 0 && (!g_inCampaign || experience >= 40))
+        if (experience != 0 && (!gbInCampaign || experience >= 40))
             customExperience = 1;
         else
             customExperience = 0;
@@ -2876,7 +2876,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         customExperience = experienceFlag != 0;
         if (customExperience) {
             experience = readLittleEndianValue<int>(infile);
-            if (g_inCampaign && experience < 40)
+            if (gbInCampaign && experience < 40)
                 customExperience = 0;
         } else {
             experience = 0;
@@ -2922,7 +2922,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     charBuffer = readValue<char>(infile);
     if (charBuffer) {
         charBuffer = readValue<char>(infile);
-        if (!isRandomHero || g_inCampaign) {
+        if (!isRandomHero || gbInCampaign) {
             heroData->m_customPortraitNumber = 1;
             heroData->m_portraitNumber = charBuffer;
         }
@@ -3665,12 +3665,12 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     memcpy(&tempObjectType.m_objectType, &value,
            sizeof(tempObjectType.m_objectType));
     if (usedDefaultMask) {
-        sprintf(g_text,
+        sprintf(gText,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
                              "Could not load mask file for %s! - Type: %s"),
                 tempObjectType.m_imageName.c_str(),
                 g_quickViewText[tempObjectType.m_objectType]);
-        MessageBoxA(g_hwndApp, g_text, "Error!", 0);
+        MessageBoxA(g_hwndApp, gText, "Error!", 0);
     }
 
     memcpy(&tempObjectType.m_objectType,
@@ -3971,14 +3971,14 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         for (int v = 0; v < g_invalidPlacementList.size();
              ++v) {
             if (m_objects[x].m_typeIndex == g_invalidPlacementList[v]) {
-                sprintf(g_text,
+                sprintf(gText,
                         DATA_COMPGEN(0x0067fb48, readMapObjectsInvalidObject,
                                      "Invalid Object Referenced!\n\n"
                                      "x: %d y: %d z: %d - Type: %s"),
                         m_objects[x].m_x, m_objects[x].m_y, m_objects[x].m_z,
                         g_quickViewText[
                             m_objectTypes[m_objects[x].m_typeIndex].m_objectType]);
-                MessageBoxA(g_hwndApp, g_text,
+                MessageBoxA(g_hwndApp, gText,
                             DATA_COMPGEN(0x0067fb08,
                                          readMapObjectsErrorCaption, "Error!"),
                             0);
@@ -4170,10 +4170,10 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
                 overlap.left = 0;
             if (overlap.top < 0)
                 overlap.top = 0;
-            if (overlap.right > g_mapWidth)
-                overlap.right = g_mapWidth;
-            if (overlap.bottom > g_mapHeight)
-                overlap.bottom = g_mapHeight;
+            if (overlap.right > MAP_WIDTH)
+                overlap.right = MAP_WIDTH;
+            if (overlap.bottom > MAP_HEIGHT)
+                overlap.bottom = MAP_HEIGHT;
 
             for (int x = overlap.left; x < overlap.right; ++x) {
                 int objBeingPlacedX = newObject->m_x - x;
@@ -4356,7 +4356,7 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 
 // The two bounds tests are not the same test twice: the x test guards the
 // whole inner loop (it `continue`s the OUTER one) while the y test guards a
-// single cell.  Both compare against the world extents g_mapWidth/g_mapHeight
+// single cell.  Both compare against the world extents MAP_WIDTH/MAP_HEIGHT
 // that game::setMapSize writes.
 VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
@@ -4372,11 +4372,11 @@ int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
     TAdventureObjectType objectClass = object->getType();
 
     for (int col = 0; col < objectType->m_width; ++col) {
-        if (object->m_x - col < 0 || object->m_x - col >= g_mapWidth)
+        if (object->m_x - col < 0 || object->m_x - col >= MAP_WIDTH)
             continue;
 
         for (int row = 0; row < objectType->m_height; ++row) {
-            if (object->m_y - row < 0 || object->m_y - row >= g_mapHeight)
+            if (object->m_y - row < 0 || object->m_y - row >= MAP_HEIGHT)
                 continue;
 
             NewmapCell* cell = g_game->m_worldMap.cell(

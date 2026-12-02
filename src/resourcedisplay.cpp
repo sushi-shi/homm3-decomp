@@ -121,23 +121,23 @@ DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
 void TResourceDisplay::update(bool drawRequested, bool update)
 {
-    int playerPos = g_curWatchPlayer;
+    int playerPos = giCurWatchPlayer;
     playerData& player = g_game->m_players[playerPos];
     m_backgroundWidget->setPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(g_text, "%d", player.m_resources[g_resourceDisplayOrder[i]]);
-        m_resourceWidgets[i]->setText(g_text);
+        sprintf(gText, "%d", player.m_resources[g_resourceDisplayOrder[i]]);
+        m_resourceWidgets[i]->setText(gText);
     }
 
     const TTextResource* labels = g_generalText;
-    sprintf(g_text, "%s: %d, %s: %d, %s: %d",
+    sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<unsigned short>(g_game->m_month),
         (*labels)[GENERAL_TEXT_CALENDAR_WEEK],
         static_cast<unsigned short>(g_game->m_week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(g_game->m_day));
-    m_dayWidget->setText(g_text);
+    m_dayWidget->setText(gText);
     if (drawRequested)
         draw(update, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
@@ -147,18 +147,18 @@ DC_ADDRESS(0x1210b4, 0x138)
 MAC_ADDRESS(0x151c24, 0x110)
 void TResourceDisplay::clear()
 {
-    m_backgroundWidget->setPlayerPaletteColors(g_curWatchPlayer);
+    m_backgroundWidget->setPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
         m_resourceWidgets[i]->setText("");
 
     const TTextResource* labels = g_generalText;
-    sprintf(g_text, "%s: %d, %s: %d, %s: %d",
+    sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
         static_cast<unsigned short>(g_game->m_month),
         (*labels)[GENERAL_TEXT_CALENDAR_WEEK],
         static_cast<unsigned short>(g_game->m_week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(g_game->m_day));
-    m_dayWidget->setText(g_text);
+    m_dayWidget->setText(gText);
     draw(1, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }

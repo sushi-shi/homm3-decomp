@@ -182,12 +182,12 @@ DATA(0x00699280) extern heroWindowManager* g_windowManager;
 //   0x6aad20  the dialog nest counter: 0->1 arms SetNoDialogMenus(0),
 //             1->0 fires SetNoDialogMenus(1). No DC public; the name is
 //             homm2(buka) BASE lineage (iDialogNestCount), PROVISIONAL.
-extern int g_inDialog;
-extern int g_sendMouseMoveMessages;
+extern int gbInDialog;
+extern int gbSendMouseMoveMessages;
 extern int g_dialogNestCount;
 
 // Shared absolute deadline consumed by modal-dialog handlers, defined in
 // levelupwindow.cpp.
-extern unsigned long g_dialogDeadline;
+extern unsigned long giDialogTimeout;
 
 #endif  /* HOMM3_WINMGR_H */

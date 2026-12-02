@@ -123,7 +123,7 @@ by decoding real captures with and without leading declarations.
 
 * `initializeGameData` takes 6 assemblies over offsets 0..63, and the same
   6 recur up to offset 260.
-* The offset decides whether `&g_hierarchyMask[i]` is hoisted into a
+* The offset decides whether `&gHierarchyMask[i]` is hoisted into a
   register or folded into each access.
 
 **Where C2 consumes it** is not yet named. Consumers found and ruled out:

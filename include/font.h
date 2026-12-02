@@ -165,6 +165,6 @@ private:
 // the object is the small font, but NO roster attests a name for it
 // (the Dreamcast dump carries only `medFont`; kb.h's note cites a DC
 // ?smallFont@@3PAVfont@@A). Defined in kb.cpp.
-extern font* g_smallFont;
+extern font* smallFont;
 
 #endif  /* HOMM3_FONT_H */

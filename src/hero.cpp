@@ -611,7 +611,7 @@ void hero::hire(int playerId, type_point point)
         recruitSlot++;
 
     player->m_resources[GOLD] =
-        player->m_resources[GOLD] - g_heroGoldCost;
+        player->m_resources[GOLD] - gHeroGoldCost;
     placeInMap(playerId, point, true);
     g_game->replaceRecruit(playerId, recruitSlot);
 }
@@ -864,7 +864,7 @@ hero::hero()
     m_townSpecialGrantedMask.reset();
 
     g_heroScreenWindow = NULL;
-    g_heroScreenArmySlot = -1;
+    giHeroScreenSrcIndex = -1;
     m_isSleeping = 0;
 }
 
@@ -1088,7 +1088,7 @@ void hero::initialize(const HeroExtra* setup)
         int amount = setup->m_experience;
         // The one campaign that starts its hero at a level derived from
         // another scenario's hero.
-        if (g_inCampaign
+        if (gbInCampaign
             && g_game->m_campaign.isCurrentScenario(g_startLevelCampaign,
                                                     g_startLevelScenario)) {
             int level = g_game->getHero(g_startLevelHeroId)->m_level
@@ -1109,7 +1109,7 @@ VA(0x004d8f70, 0x3E)
 MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
 {
-    if (m_id == CLASS_NAME_OVERRIDE_HERO_ID && g_inCampaign &&
+    if (m_id == CLASS_NAME_OVERRIDE_HERO_ID && gbInCampaign &&
         g_game->m_campaign.m_currentCampaign == CAMPAIGN_GEM)
         return g_generalText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
     return akHeroClassTraits[m_heroClass].m_name;
@@ -1128,7 +1128,7 @@ const char* hero::getBiography()
     if (m_hasCustomBiography)
         return m_biography.c_str();
 
-    if (g_inCampaign &&
+    if (gbInCampaign &&
         g_game->m_campaign.m_currentCampaign != CAMPAIGN_CUSTOM &&
         g_currentHero->m_portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
         return g_heroBio[156];
@@ -1442,7 +1442,7 @@ void hero::heroScreenUpdate()
     message msg;
     msg.m_id = MESSAGE_WIDGET;
     updateArmies();
-    if (g_heroScreenArmySlot == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT) {
+    if (giHeroScreenSrcIndex == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT) {
         g_windowManager->broadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
             THeroScreenWindow::SPLIT_ID,
@@ -1496,25 +1496,25 @@ void hero::updateArmies()
         msg.m_extra = widget::WIDGET_DRAWN;
         g_heroScreenWindow->broadcastMessage(msg);
 
-        sprintf(g_text, "%d", m_army.m_numTroops[slot]);
+        sprintf(gText, "%d", m_army.m_numTroops[slot]);
         msg.m_codeX = widget::WIDGET_SET_TEXT;
         msg.m_codeY = slot + 0x3d;
-        msg.m_extraText = g_text;
+        msg.m_extraText = gText;
         g_heroScreenWindow->broadcastMessage(msg);
         msg.m_codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
         g_heroScreenWindow->broadcastMessage(msg);
 
         int widgetId = slot + 0x44;
-        if (g_heroScreenArmySlot == slot) {
+        if (giHeroScreenSrcIndex == slot) {
             if (g_heroScreenArmyStripLive)
                 g_heroScreenWindow->widgetClearStatus(widgetId,
                                                       widget::WIDGET_DRAWN);
             else
                 g_heroScreenWindow->widgetSetStatus(widgetId,
                                                     widget::WIDGET_DRAWN);
-        } else if (g_heroScreenArmyStripLive && g_heroScreenArmySlot >= 0 &&
-                   m_army.m_armies[slot] == m_army.m_armies[g_heroScreenArmySlot]) {
+        } else if (g_heroScreenArmyStripLive && giHeroScreenSrcIndex >= 0 &&
+                   m_army.m_armies[slot] == m_army.m_armies[giHeroScreenSrcIndex]) {
             g_heroScreenWindow->widgetSetStatus(widgetId,
                                                 widget::WIDGET_DRAWN);
         } else {
@@ -1640,7 +1640,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
 
     type_obscuring_object::restoreCell();
 
-    if (!g_combatSurrendered) {
+    if (!gbSurrenderWin) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++)
             m_army.dismiss(slot);
     }
@@ -1662,7 +1662,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     g_advManager->m_advWindow->updateHeroLocators(0, true, true);
     g_game->m_heroAvailability[m_id] = -1;
 
-    if (g_combatRetreated || g_combatSurrendered) {
+    if (gbRetreatWin || gbSurrenderWin) {
         int slot = random(0, 1);
         int other = g_game->m_players[m_owner].m_recruits[slot];
         if (other != -1) {
@@ -1678,7 +1678,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
         m_flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
 
-    if (g_inCampaign) {
+    if (gbInCampaign) {
         switch (g_game->m_campaign.m_currentCampaign) {
         case CAMPAIGN_BLOOD:
             if (m_portrait == DEALLOCATE_KEPT_PORTRAIT)
@@ -1700,7 +1700,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
         m_maxMovePoints = m_movePoints = getMobility();
     }
 
-    if (!g_combatSurrendered)
+    if (!gbSurrenderWin)
         g_game->setRandomHeroArmies(m_id, 0, true);
 }
 
@@ -1832,7 +1832,7 @@ static TSecondarySkill getSkillAward(const hero* currentHero,
 MAC_ADDRESS(0x0f66a0, 0x50)
 bool hero::isLevelUpCampaignOverride() const
 {
-    if (!g_inCampaign)
+    if (!gbInCampaign)
         return false;
     if (g_game->m_campaign.m_currentCampaign != CAMPAIGN_YOG)
         return false;
@@ -1856,7 +1856,7 @@ void hero::checkLevel()
     if (m_level != newLevel) {
         while (m_level < newLevel) {
             m_level = m_level + 1;
-            sprintf(g_text,
+            sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
                     m_name);
             sRand(static_cast<unsigned>(m_level) * 214013
@@ -1888,7 +1888,7 @@ void hero::checkLevel()
             adjustPrimarySkill(stat, 1);
             char text[200];
             sprintf(text, "\n%s +1", g_statNames[stat]);
-            strcat(g_text, text);
+            strcat(gText, text);
 
             TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
             skills[0] = getSkillAward(this, eMasteryBasic, eMasteryExpert,
@@ -1918,7 +1918,7 @@ void hero::checkLevel()
                     m_lastMagicSchoolLevel = m_level;
             }
 
-            if (!g_inSetup && m_owner >= 0 &&
+            if (!gbInNewGameSetup && m_owner >= 0 &&
                 g_game->isLocalHuman(m_owner)) {
                 launchSample("nwherolv.82m", -1, 3);
                 if (g_remoteOn)
@@ -1928,7 +1928,7 @@ void hero::checkLevel()
                     TLevelUpWindow window(this, stat, -1, -1);
                     if (g_game->isMultiplayer() &&
                         g_turnDuration.isExpired())
-                        g_dialogDeadline = 15000;
+                        giDialogTimeout = 15000;
                     window.doModal(false);
                 } else if (skills[1] == eSecSkillNone) {
                     TLevelUpWindow window(
@@ -1936,7 +1936,7 @@ void hero::checkLevel()
                         skills[0] * 3 + 3 + m_skillLevel[skills[0]], -1);
                     if (g_game->isMultiplayer() &&
                         g_turnDuration.isExpired())
-                        g_dialogDeadline = 15000;
+                        giDialogTimeout = 15000;
                     window.doModal(false);
                     giveSS(skills[0], 1);
                 } else {
@@ -1946,7 +1946,7 @@ void hero::checkLevel()
                             akSSkillTraits[skills[0]].m_name,
                             g_secondarySkillLevels[m_skillLevel[skills[1]]],
                             akSSkillTraits[skills[1]].m_name);
-                    strcat(g_text, text);
+                    strcat(gText, text);
                     {
                         TLevelUpWindow window(
                             this, stat,
@@ -1954,14 +1954,14 @@ void hero::checkLevel()
                             skills[1] * 3 + 3 + m_skillLevel[skills[1]]);
                         if (g_game->isMultiplayer() &&
                             g_turnDuration.isExpired())
-                            g_dialogDeadline = 15000;
+                            giDialogTimeout = 15000;
                         window.doModal(false);
                     }
                     if (g_windowManager->m_dialogReturn ==
                         DIALOG_RETURN_TIMEOUT) {
                         giveSS(aiChooseSecondarySkill(
                                    this, skills[0], skills[1],
-                                   !g_inSetup && m_owner >= 0), 1);
+                                   !gbInNewGameSetup && m_owner >= 0), 1);
                     } else if (g_windowManager->m_dialogReturn ==
                                TLevelUpWindow::SKILLICON_1_ID) {
                         giveSS(skills[0], 1);
@@ -1974,7 +1974,7 @@ void hero::checkLevel()
                 if (skills[1] != eSecSkillNone)
                     giveSS(aiChooseSecondarySkill(
                                this, skills[0], skills[1],
-                               !g_inSetup && m_owner >= 0), 1);
+                               !gbInNewGameSetup && m_owner >= 0), 1);
                 else
                     giveSS(skills[0], 1);
             }
@@ -2309,32 +2309,32 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case PRIMARY_SKILL_1_ID:
     case PRIMARY_SKILL_2_ID:
     case PRIMARY_SKILL_3_ID:
-        sprintf(g_text, g_heroScreen[1],
+        sprintf(gText, g_heroScreen[1],
                 g_statNames[msg->m_codeY - PRIMARY_SKILL_0_ID]);
         break;
 
     case PORTRAIT_ID:
-        sprintf(g_text,
+        sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 g_currentHero->m_name, g_currentHero->getClassName());
         break;
 
     case MORALE_ID:
         if (g_currentHero->getMorale(NULL, false, true) > 0)
-            strcpy(g_text, g_heroScreen[3]);
+            strcpy(gText, g_heroScreen[3]);
         else if (g_currentHero->getMorale(NULL, false, true) == 0)
-            strcpy(g_text, g_heroScreen[4]);
+            strcpy(gText, g_heroScreen[4]);
         else
-            strcpy(g_text, g_heroScreen[5]);
+            strcpy(gText, g_heroScreen[5]);
         break;
 
     case LUCK_ID:
         if (g_currentHero->getLuck(NULL, false, true) > 0)
-            strcpy(g_text, g_heroScreen[6]);
+            strcpy(gText, g_heroScreen[6]);
         else if (g_currentHero->getLuck(NULL, false, true) == 0)
-            strcpy(g_text, g_heroScreen[7]);
+            strcpy(gText, g_heroScreen[7]);
         else
-            strcpy(g_text, g_heroScreen[8]);
+            strcpy(gText, g_heroScreen[8]);
         break;
 
     case ARMY_SLOT_0_ID:
@@ -2345,40 +2345,40 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case ARMY_SLOT_5_ID:
     case ARMY_SLOT_6_ID: {
         int slot = msg->m_codeY - ARMY_SLOT_0_ID;
-        if (g_heroScreenArmySlot == HERO_SCREEN_NO_ARMY_SLOT) {
+        if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
             if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE)
-                sprintf(g_text, g_heroScreen[10],
+                sprintf(gText, g_heroScreen[10],
                         getArmyName(g_currentHero->m_army.m_armies[slot], 1));
             else
-                strcpy(g_text, g_heroScreen[11]);
-        } else if (g_heroScreenArmySlot == slot) {
-            sprintf(g_text, g_heroScreen[10],
+                strcpy(gText, g_heroScreen[11]);
+        } else if (giHeroScreenSrcIndex == slot) {
+            sprintf(gText, g_heroScreen[10],
                     getArmyName(g_currentHero->m_army.m_armies[slot], 1));
         } else if (g_castleOpen != 0) {
             if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE)
-                sprintf(g_text, g_heroScreen[10],
+                sprintf(gText, g_heroScreen[10],
                         getArmyName(g_currentHero->m_army.m_armies[slot], 1));
             else
-                strcpy(g_text, g_heroScreen[11]);
+                strcpy(gText, g_heroScreen[11]);
         } else if (g_currentHero->m_army.m_armies[slot] == CREATURE_NONE) {
             if (g_heroScreenArmyStripLive)
-                sprintf(g_text, g_heroScreen[20],
+                sprintf(gText, g_heroScreen[20],
                         getArmyName(g_currentHero->m_army.m_armies[
-                                        g_heroScreenArmySlot],
+                                        giHeroScreenSrcIndex],
                                     2));
             else
-                sprintf(g_text, g_heroScreen[12],
+                sprintf(gText, g_heroScreen[12],
                         getArmyName(g_currentHero->m_army.m_armies[
-                                        g_heroScreenArmySlot],
+                                        giHeroScreenSrcIndex],
                                     2));
         } else if (g_currentHero->m_army.m_armies[slot]
-                   == g_currentHero->m_army.m_armies[g_heroScreenArmySlot]) {
-            sprintf(g_text, g_heroScreen[19],
+                   == g_currentHero->m_army.m_armies[giHeroScreenSrcIndex]) {
+            sprintf(gText, g_heroScreen[19],
                     getArmyName(g_currentHero->m_army.m_armies[slot], 2));
         } else {
-            sprintf(g_text, g_heroScreen[13],
+            sprintf(gText, g_heroScreen[13],
                     getArmyName(g_currentHero->m_army.m_armies[
-                                    g_heroScreenArmySlot],
+                                    giHeroScreenSrcIndex],
                                 1),
                     getArmyName(g_currentHero->m_army.m_armies[slot], 1));
         }
@@ -2396,65 +2396,65 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
     case ARTIFACT_SLOT_18_ID:
         g_currentHero->getArtifact(TArtifactSlot(msg->m_codeY - ARTIFACT_SLOT_0_ID))
-            .getRolloverText(g_text);
+            .getRolloverText(gText);
         break;
 
     case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
     case BACKPACK_SLOT_2_ID: case BACKPACK_SLOT_3_ID:
     case BACKPACK_SLOT_4_ID:
         g_currentHero->getBackpack(msg->m_codeY - BACKPACK_SLOT_0_ID)
-            .getRolloverText(g_text);
+            .getRolloverText(gText);
         break;
 
     case SPECIALTY_LABEL_ID:
     case SPECIALTY_ICON_ID:
     case SPECIALTY_TEXT_ID:
-        strcpy(g_text, g_heroScreen[27]);
+        strcpy(gText, g_heroScreen[27]);
         break;
 
     case EXPERIENCE_LABEL_ID:
     case EXPERIENCE_TEXT_ID:
     case EXPERIENCE_ICON_ID:
-        strcpy(g_text, g_heroScreen[9]);
+        strcpy(gText, g_heroScreen[9]);
         break;
 
     case MANA_LABEL_ID:
     case MANA_TEXT_ID:
     case MANA_ICON_ID:
-        strcpy(g_text, g_heroScreen[22]);
+        strcpy(gText, g_heroScreen[22]);
         break;
 
     case FORMATION_LOOSE_ID:
-        strcpy(g_text, g_heroScreen[23]);
+        strcpy(gText, g_heroScreen[23]);
         break;
 
     case FORMATION_TIGHT_ID:
-        strcpy(g_text, g_heroScreen[24]);
+        strcpy(gText, g_heroScreen[24]);
         break;
 
     case TACTICS_ID:
         if (g_currentHero->m_formation & HERO_FORMATION_TACTICS)
-            strcpy(g_text, g_heroScreen[25]);
+            strcpy(gText, g_heroScreen[25]);
         else
-            strcpy(g_text, g_heroScreen[26]);
+            strcpy(gText, g_heroScreen[26]);
         break;
 
     case SPLIT_ID:
-        sprintf(g_text, g_heroScreen[20],
+        sprintf(gText, g_heroScreen[20],
                 g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
     case QUEST_LOG_ID:
-        strcpy(g_text, g_heroScreen[0]);
+        strcpy(gText, g_heroScreen[0]);
         break;
 
     case DISMISS_ID:
-        sprintf(g_text, g_heroScreen[16],
+        sprintf(gText, g_heroScreen[16],
                 g_currentHero->m_name, g_currentHero->getClassName());
         break;
 
     case EXIT_ID:
-        strcpy(g_text, g_heroScreen[17]);
+        strcpy(gText, g_heroScreen[17]);
         break;
 
     default: {
@@ -2469,23 +2469,23 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
                  && msg->m_codeY <= SKILL_LEVEL_LAST_ID)
             nth = msg->m_codeY - SKILL_LEVEL_FIRST_ID;
         else {
-            g_text[0] = 0;
+            gText[0] = 0;
             break;
         }
         if (nth < g_currentHero->m_skillCount) {
             int skill = g_currentHero->getNthSS(nth);
-            sprintf(g_text, g_heroScreen[21],
+            sprintf(gText, g_heroScreen[21],
                     g_secondarySkillLevels[
                         g_currentHero->m_skillLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
         } else {
-            g_text[0] = 0;
+            gText[0] = 0;
         }
         break;
     }
     }
 
-    heroMessageUpdate(g_text);
+    heroMessageUpdate(gText);
 }
 
 // DC hero.cpp:2726 handle_artifact_click; Complete adds combination arms.
@@ -3420,8 +3420,8 @@ int THeroScreenWindow::windowHandler(message& msg)
         case SPECIALTY_TEXT_ID:
             if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                 break;
-            strcpy(g_text, g_currentHero->getSpecificAbilityText());
-            normalDialog(g_text,
+            strcpy(gText, g_currentHero->getSpecificAbilityText());
+            normalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3433,10 +3433,10 @@ int THeroScreenWindow::windowHandler(message& msg)
             {
                 if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                     break;
-                sprintf(g_text, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
+                sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                         g_currentHero->m_name, g_currentHero->m_mana,
                         g_currentHero->getMaxMana());
-                normalDialog(g_text,
+                normalDialog(gText,
                              rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                          : hero::PRIMARY_STAT_DIALOG_TYPE,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3448,11 +3448,11 @@ int THeroScreenWindow::windowHandler(message& msg)
         case EXPERIENCE_ICON_ID:
             if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                 break;
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                     g_currentHero->m_level,
                     hero::getExperience(g_currentHero->m_level + 1),
                     g_currentHero->m_experience);
-            normalDialog(g_text,
+            normalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3468,15 +3468,15 @@ int THeroScreenWindow::windowHandler(message& msg)
             {
                 long slot = msg.m_codeY - ARMY_SLOT_0_ID;
                 if (!rightMouse
-                    && g_heroScreenArmySlot == HERO_SCREEN_NO_ARMY_SLOT) {
+                    && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
                     if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE) {
-                        g_heroScreenArmySlot = slot;
+                        giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
                     }
                 } else if ((rightMouse
                             && g_currentHero->m_army.m_armies[slot]
                                    != CREATURE_NONE)
-                           || (!rightMouse && g_heroScreenArmySlot == slot)) {
+                           || (!rightMouse && giHeroScreenSrcIndex == slot)) {
                     g_heroScreenArmyStripLive = 0;
                     g_game->viewArmy(g_currentHero->m_army, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
@@ -3484,12 +3484,12 @@ int THeroScreenWindow::windowHandler(message& msg)
                                          && g_currentHero->m_army.getNumArmies() > 1,
                                      rightMouse);
                     if (!rightMouse)
-                        g_heroScreenArmySlot = HERO_SCREEN_NO_ARMY_SLOT;
+                        giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     setupHeroView();
                     drawWindow(true, 0xffff0001, 0xffff);
                 } else if (!rightMouse && g_castleOpen) {
                     if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE) {
-                        g_heroScreenArmySlot = slot;
+                        giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
                     }
                 } else if (!rightMouse) {
@@ -3498,24 +3498,24 @@ int THeroScreenWindow::windowHandler(message& msg)
                         && (g_currentHero->m_army.m_armies[slot] == CREATURE_NONE
                             || g_currentHero->m_army.m_armies[slot]
                                    == g_currentHero->m_army
-                                          .m_armies[g_heroScreenArmySlot])) {
+                                          .m_armies[giHeroScreenSrcIndex])) {
                         g_heroScreenArmyStripLive = 0;
                         g_currentHero->m_army.splitArmy(
-                            g_heroScreenArmySlot, &g_currentHero->m_army, slot,
+                            giHeroScreenSrcIndex, &g_currentHero->m_army, slot,
                             0, 0);
                     } else if (g_currentHero->m_army.m_armies[slot]
                                == g_currentHero->m_army
-                                      .m_armies[g_heroScreenArmySlot]) {
+                                      .m_armies[giHeroScreenSrcIndex]) {
                         g_currentHero->m_army.m_numTroops[slot] +=
-                            g_currentHero->m_army.m_numTroops[g_heroScreenArmySlot];
-                        g_currentHero->m_army.m_numTroops[g_heroScreenArmySlot] = 0;
-                        g_currentHero->m_army.m_armies[g_heroScreenArmySlot] =
+                            g_currentHero->m_army.m_numTroops[giHeroScreenSrcIndex];
+                        g_currentHero->m_army.m_numTroops[giHeroScreenSrcIndex] = 0;
+                        g_currentHero->m_army.m_armies[giHeroScreenSrcIndex] =
                             CREATURE_NONE;
                     } else {
                         g_currentHero->m_army.swap(slot, &g_currentHero->m_army,
-                                                 g_heroScreenArmySlot);
+                                                 giHeroScreenSrcIndex);
                     }
-                    g_heroScreenArmySlot = HERO_SCREEN_NO_ARMY_SLOT;
+                    giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     g_currentHero->heroScreenUpdate();
                 }
                 if (!rightMouse) {
@@ -3559,7 +3559,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                 infoWin.quickWindowWait();
                 break;
             }
-            if (g_heroScreenArmySlot != HERO_SCREEN_NO_ARMY_SLOT)
+            if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT)
                 break;
             if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                 break;
@@ -3626,10 +3626,10 @@ int THeroScreenWindow::windowHandler(message& msg)
             // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
             // keeps jsr calls to get_secondary_skill in IsMobile and
             // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
-            strcpy(g_text,
+            strcpy(gText,
                    akSSkillTraits[skill]
                        .m_levelNames[g_currentHero->m_skillLevel[skill] - 1]);
-            normalDialog(g_text,
+            normalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, 0x14,
@@ -4101,7 +4101,7 @@ THeroScreenWindow::~THeroScreenWindow()
         g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     }
 
-    g_heroScreenArmySlot = -1;
+    giHeroScreenSrcIndex = -1;
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
         if (*it)
             delete *it;
@@ -4157,10 +4157,10 @@ void hero::updateStats()
     message msg;
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
 
     for (int i = 0; i < kNumPrimarySkills; i++) {
-        sprintf(g_text, "%d", g_currentHero->getPrimarySkill(i));
+        sprintf(gText, "%d", g_currentHero->getPrimarySkill(i));
         msg.m_codeY = i + 0x2e;
         g_heroScreenWindow->broadcastMessage(msg);
     }
@@ -4255,17 +4255,17 @@ void THeroScreenWindow::setupHeroView()
     msg.m_extra = g_game->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
-    strcpy(g_text, g_currentHero->m_name);
+    strcpy(gText, g_currentHero->m_name);
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = 0x1;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     broadcastMessage(msg);
 
-    sprintf(g_text,
+    sprintf(gText,
             (*g_generalText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             g_currentHero->m_level, g_currentHero->getClassName());
     msg.m_codeY = 0x8c;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     broadcastMessage(msg);
 
     if (g_castleOpen) {
@@ -4308,13 +4308,13 @@ void THeroScreenWindow::setupHeroView()
     msg.m_extra = g_currentHero->m_id;
     broadcastMessage(msg);
 
-    sprintf(g_text, g_heroSpecificAbilities[g_currentHero->m_id].m_shortText);
+    sprintf(gText, g_heroSpecificAbilities[g_currentHero->m_id].m_shortText);
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = SPECIALTY_TEXT_ID;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     broadcastMessage(msg);
 
-    sprintf(g_text, "%d", g_currentHero->m_experience);
+    sprintf(gText, "%d", g_currentHero->m_experience);
     msg.m_codeY = EXPERIENCE_TEXT_ID;
     broadcastMessage(msg);
 
@@ -4354,11 +4354,11 @@ void THeroScreenWindow::setupHeroView()
                          widget::WIDGET_HIGHLIGHTED);
     }
 
-    sprintf(g_text, "%d/%d", g_currentHero->m_mana,
+    sprintf(gText, "%d/%d", g_currentHero->m_mana,
             g_currentHero->getMaxMana());
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = MANA_TEXT_ID;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     broadcastMessage(msg);
 
     msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -4381,13 +4381,13 @@ void THeroScreenWindow::setupHeroView()
                 + g_currentHero->m_skillLevel[skill] + 2;
             broadcastMessage(msg);
 
-            strcpy(g_text, akSSkillTraits[skill].m_name);
+            strcpy(gText, akSSkillTraits[skill].m_name);
             msg.m_codeX = widget::WIDGET_SET_TEXT;
             msg.m_codeY = i + SKILL_NAME_FIRST_ID;
-            msg.m_extraText = g_text;
+            msg.m_extraText = gText;
             broadcastMessage(msg);
 
-            strcpy(g_text,
+            strcpy(gText,
                    g_secondarySkillLevels[
                        g_currentHero->m_skillLevel[skill] - 1]);
             msg.m_codeY = i + SKILL_LEVEL_FIRST_ID;

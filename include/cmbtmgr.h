@@ -859,7 +859,7 @@ public:
     int m_currentSide;  // +0x132c0
     // The automation-preference gate. is_computer_action (0x474bf0)
     // reads this dword before every one of the four preference fields it
-    // consults in g_config (combatCatapult for the catapult,
+    // consults in gConfig (combatCatapult for the catapult,
     // combatBallista for the ballista and the arrow tower,
     // combatFirstAidTent for the tent, combatAutoCreatures for every
     // other stack) and only honours the preference while it is non-zero.
@@ -1896,11 +1896,11 @@ extern combatManager* g_combatManager;
 // CheckGetAIMove caches the displayed surrender price here. No surviving
 // retail or Dreamcast symbol supplies a public spelling.
 extern long g_surrenderCost;
-extern unsigned char g_combatRetreated;
-extern unsigned char g_combatSurrendered;
+extern unsigned char gbRetreatWin;
+extern unsigned char gbSurrenderWin;
 // Set while the combat action pump is active; process_move_then_attack clears
 // it on a win before the ResetMouse path. Definition belongs to drawing.cpp.
-DATA(0x006989ec) extern int g_processingCombatAction;
+DATA(0x006989ec) extern int gbProcessingCombatAction;
 
 // The combat random seed, .data 0x66d840. SetupCombat parks its iSeed
 // parameter here and NOTHING in the image ever reads it back - the reloc
@@ -2001,7 +2001,7 @@ DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
 // LowerDoor's quick-combat bypass and the four redraw-bound sources.
 // Names are address ordinals because no surviving public symbol names
 // them; widths and uses are byte-proven by the retail body.
-extern int g_combatActive;
+extern int giCycleType;
 
 // Rectangles built by the retail static initializers at 0x4626a0..0x462759.
 

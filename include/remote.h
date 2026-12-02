@@ -147,11 +147,11 @@ extern CDPlayHeroes* g_dPlay;
 extern bool g_lobbyLaunched;
 extern bool g_mPlayer;
 extern bool g_mPlayerHost;
-extern char g_tcpAddress[21];
+extern char gcTCPAddress[21];
 
 extern "C" const GUID guidHeroes3;
 
-extern bool g_inCampaign;
+extern bool gbInCampaign;
 
 // Retail's chat methods independently prove every offset used here; the
 // Dreamcast CodeView field list supplies the source names and the 0x88-byte
@@ -601,7 +601,7 @@ void sendChat(const char* chatString, int toWho);
 unsigned char lobbyLaunchConnect();
 // Dreamcast names this network-launch state directly; retail oldmain tests
 // it only while handling the missing-CD startup result.
-extern int g_tcpHostStatus;
+extern int giTCPHostStatus;
 bool testIfLobbyLaunched();
 // Dreamcast publishes the owning remote.obj buffer and Complete's tutorial
 // setup copies its selected filename here before loading the map header.

@@ -1039,12 +1039,12 @@ establish which accessor this function originally used.
 ### Integer text payloads and helper expansion
 
 `TBuyBuildWindow::SetRolloverText` (DC `0x179900`, line 7504) sends
-`g_text` through the integer fourth argument of `BroadcastMessage`; retail
+`gText` through the integer fourth argument of `BroadcastMessage`; retail
 `windowHandler` (`0x5d6810`) expands that operation and pushes the same text
 address. Constructing a `message` merely to read back its integer union member
 adds a source-false lifetime and its initialization changes VC6's inline
 decision. With that temporary, the caller scored 29.185184%; the recovered
-direct `reinterpret_cast<int>(g_text)` makes the caller 100%. The owning ABI
+direct `reinterpret_cast<int>(gText)` makes the caller 100%. The owning ABI
 is 32-bit, so this is an explicit admission of one necessary integer-carrier
 cast in the cleanliness baseline. Do not introduce a wrapper or a temporary
 object to conceal that conversion from the source-quality metric.

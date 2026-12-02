@@ -58,6 +58,6 @@ private:
 };
 SIZE(CTimer, 16);
 
-extern CTimer g_globalTimer;
+extern CTimer GlobalTimer;
 
 #endif  // HOMM3_TIMER_H

@@ -261,24 +261,24 @@ DC_ADDRESS(0x0dc534, 0xe0)
 MAC_ADDRESS(0x10d8ec, 0xc4)
 static void createBuildingMasks()
 {
-    createRequirementMasks(g_town0Buildings, g_hierarchyMask[0],
-                             g_townEligibleBuildMask[0]);
-    createRequirementMasks(g_town1Buildings, g_hierarchyMask[1],
-                             g_townEligibleBuildMask[1]);
-    createRequirementMasks(g_town2Buildings, g_hierarchyMask[2],
-                             g_townEligibleBuildMask[2]);
-    createRequirementMasks(g_town3Buildings, g_hierarchyMask[3],
-                             g_townEligibleBuildMask[3]);
-    createRequirementMasks(g_town4Buildings, g_hierarchyMask[4],
-                             g_townEligibleBuildMask[4]);
-    createRequirementMasks(g_town5Buildings, g_hierarchyMask[5],
-                             g_townEligibleBuildMask[5]);
-    createRequirementMasks(g_town6Buildings, g_hierarchyMask[6],
-                             g_townEligibleBuildMask[6]);
-    createRequirementMasks(g_town7Buildings, g_hierarchyMask[7],
-                             g_townEligibleBuildMask[7]);
-    createRequirementMasks(g_town8Buildings, g_hierarchyMask[8],
-                             g_townEligibleBuildMask[8]);
+    createRequirementMasks(g_town0Buildings, gHierarchyMask[0],
+                             gTownEligibleBuildMask[0]);
+    createRequirementMasks(g_town1Buildings, gHierarchyMask[1],
+                             gTownEligibleBuildMask[1]);
+    createRequirementMasks(g_town2Buildings, gHierarchyMask[2],
+                             gTownEligibleBuildMask[2]);
+    createRequirementMasks(g_town3Buildings, gHierarchyMask[3],
+                             gTownEligibleBuildMask[3]);
+    createRequirementMasks(g_town4Buildings, gHierarchyMask[4],
+                             gTownEligibleBuildMask[4]);
+    createRequirementMasks(g_town5Buildings, gHierarchyMask[5],
+                             gTownEligibleBuildMask[5]);
+    createRequirementMasks(g_town6Buildings, gHierarchyMask[6],
+                             gTownEligibleBuildMask[6]);
+    createRequirementMasks(g_town7Buildings, gHierarchyMask[7],
+                             gTownEligibleBuildMask[7]);
+    createRequirementMasks(g_town8Buildings, gHierarchyMask[8],
+                             gTownEligibleBuildMask[8]);
 }
 
 DC_ADDRESS(0x0dc614, 0x20)

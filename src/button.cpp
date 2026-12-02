@@ -132,7 +132,7 @@ MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager c
 int button::main(message& msg)
 {
     if (m_style == WIDGET_STYLE_AUTO_REPEAT && (m_status & WIDGET_SELECTED)) {
-        unsigned long repeatTime = g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
+        unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
         if (GameTime::elapsedSince(repeatTime) > 0)
             return deselect(msg);
     }
@@ -294,7 +294,7 @@ int button::select(message& msg)
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SELECT;
     msg.m_codeY = m_id;
-    g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + BUTTON_REPEAT_DELAY_TICKS;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + BUTTON_REPEAT_DELAY_TICKS;
     g_leftRightSave = msg.m_qualifier & MESSAGE_MODIFIER_MASK;
     return 2;
 }

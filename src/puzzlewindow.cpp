@@ -251,7 +251,7 @@ int TPuzzleWindow::updatePuzzle(int full)
     int piecesNotFound = 0;
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
-        if (full || !g_puzzlePiecesRemoved[i]) {
+        if (full || !puzzlePiecesRemoved[i]) {
             int piece = g_puzzlePieceOrder[m_puzWhich][i];
             Bitmap816* bitmap = m_puzzlePieces[piece];
             const short* xCoordinate = g_puzzleCoordinates[m_puzWhich].m_x;
@@ -422,7 +422,7 @@ static unsigned char markAIPuzzle(long player, unsigned char* visible)
         return 0;
     memset(visible, 1, 17 * 19);
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
-        if (g_puzzlePiecesRemoved[i])
+        if (puzzlePiecesRemoved[i])
             continue;
         int piece = g_puzzlePieceOrder[puzzle][i];
         Bitmap816* bitmap = getPuzzleBitmap(puzzle, piece);
@@ -630,17 +630,17 @@ static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][
     rect.left = firstX - 9;
     rect.left = max(rect.left, firstX - extents.left);
     rect.left = max(rect.left, 0);
-    rect.right = g_mapWidth + firstX - 9;
+    rect.right = MAP_WIDTH + firstX - 9;
     rect.right = min(rect.right,
-                     g_mapWidth - extents.right + firstX);
-    rect.right = min(rect.right, g_mapWidth);
+                     MAP_WIDTH - extents.right + firstX);
+    rect.right = min(rect.right, MAP_WIDTH);
     rect.top = firstY - 8;
     rect.top = max(rect.top, firstY - extents.top);
     rect.top = max(rect.top, 0);
-    rect.bottom = g_mapHeight + firstY - 8;
+    rect.bottom = MAP_HEIGHT + firstY - 8;
     rect.bottom = min(rect.bottom,
-                      g_mapWidth - extents.bottom + firstY);
-    rect.bottom = min(rect.bottom, g_mapHeight);
+                      MAP_WIDTH - extents.bottom + firstY);
+    rect.bottom = min(rect.bottom, MAP_HEIGHT);
 
     for (point.m_z = 0; point.m_z < g_game->getNumMapLevels(); ++point.m_z) {
         for (point.m_y = rect.top; point.m_y < rect.bottom; ++point.m_y) {

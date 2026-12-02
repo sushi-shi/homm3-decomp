@@ -90,7 +90,7 @@ enum ESoundBitsPerSample {
 };
 
 // The soundManager::ConvertVolume iVolumeType domain. Byte-proven:
-// 101 selects g_config.m_musicVolume and every other value the sound
+// 101 selects gConfig.m_musicVolume and every other value the sound
 // volume;
 // SetMusicVolume passes 101, MemorySample and ModifySample pass 100.
 // NAMES are unattested ordinal placeholders.
@@ -188,7 +188,7 @@ extern bool g_goSolo;
 
 // Retail-only gate around Open's digital-driver initialization; descriptive
 // name from its only read. Original name and producer are not recovered.
-extern int g_skipDigitalDriverOpen;
+extern int gbDontTryDigital;
 
 // Retail PC Miles initialization state used only by Open. The three .data
 // configuration dwords begin at 0x684aa8; the 16-byte PCM descriptor is at
@@ -262,7 +262,7 @@ extern const char* g_terrainMusic[9];
 // indexes it with advManager::m_lastTerrain and hands the result to the same
 // [id - 2] terrain-name lookup SwitchAmbientMusic uses, which is what
 // bounds the id domain to 2..10. Name provisional.
-DATA(0x00678330) extern unsigned char g_terrainMusicIds[9];
+DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[9];
 
 // Retail .bss 0x2993c4 (DC ?gpSoundManager@@3PAVsoundManager@@A).
 DATA(0x006993c4) extern soundManager* g_soundManager;

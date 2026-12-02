@@ -468,8 +468,8 @@ static unsigned char checkSummonBoat(const hero* currentHero)
     // register-promoted counter separately; both target compilers erase it.
     int i;
     for (i = 0; i < MAP_DIRECTION_COUNT; ++i) {
-        newPoint.m_x = point.m_x + g_normalDirTable[i].m_x;
-        newPoint.m_y = point.m_y + g_normalDirTable[i].m_y;
+        newPoint.m_x = point.m_x + normalDirTable[i].m_x;
+        newPoint.m_y = point.m_y + normalDirTable[i].m_y;
         newPoint.m_z = point.m_z;
         if (newPoint.isValid()
             && g_game->getCell(newPoint)->m_type == BOAT
@@ -535,7 +535,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
         newCell.m_z = destinations[destinationIndex].m_z;
         newCell.m_townPortal = 1;
         int distance = abs(newCell.m_z - startCell.m_z)
-                * (g_mapWidth + g_mapHeight) / 2
+                * (MAP_WIDTH + MAP_HEIGHT) / 2
             + abs(newCell.m_x - startCell.m_x)
             + abs(newCell.m_y - startCell.m_y);
         newCell.m_adjustedCost += (distance + 4) * 50;

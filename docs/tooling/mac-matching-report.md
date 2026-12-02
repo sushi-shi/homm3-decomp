@@ -560,7 +560,7 @@ admitted Mac body at 0:0x15087c..0x15093c matches all 192 bytes and three
 direct calls. A reviewed external vtable binding verifies the sole emitted
 TOC cell against the pinned 20-byte Mac table, RTTI/zero entries and three
 function descriptors; no retail initializer is substituted for candidate
-data. The source-owned `g_timers` storage resolves its remaining reference.
+data. The source-owned `glTimers` storage resolves its remaining reference.
 
 The RECRUIT army-group constructor is exact on both targets after its stores
 were reordered according to Dreamcast and the independently bounded Mac body

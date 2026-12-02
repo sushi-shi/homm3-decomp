@@ -345,11 +345,11 @@ extern const char* g_townBuildingSpriteNames[9];
 
 // town.cpp owns the DATA claim; TResourceDisplay consumes the current
 // player-position selector directly, as its retail bodies do.
-extern int g_curWatchPlayer;
+extern int giCurWatchPlayer;
 
 // Retail .data 0x67814c; Dreamcast publishes the same global name. Both
 // hero::hire and town::hire subtract it from the player's gold resource.
-extern int g_heroGoldCost;
+extern int gHeroGoldCost;
 
 // DC struct.h roster: exactly two dwords. make_gift's retail vector
 // advances by eight bytes and writes the resource id followed by the
@@ -772,13 +772,13 @@ extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 // Per-town-type legal-building rollup create_requirement_masks
 // accumulates (DC public ?gTownEligibleBuildMask@@3PA_JA; retail .bss
 // 0x6976f0, nine qwords), owned by global.cpp.
-extern __int64 g_townEligibleBuildMask[kNumTownTypes];
+extern __int64 gTownEligibleBuildMask[kNumTownTypes];
 
 // Transitive building-requirement masks, one 44-slot row per town type
 // (DC public ?gHierarchyMask@@3PAY0CM@_JA; retail .bss 0x697798,
 // 0x160-stride rows to 0x6983f8), owned by global.cpp.
 DATA(0x00697798)
-extern __int64 g_hierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
+extern __int64 gHierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // One-based dwelling tier used by the retail artifact-growth helper.
 // Tier one has no corresponding growth artifact, so only the switch's
@@ -814,7 +814,7 @@ extern TCreatureType g_dwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 // Retail .data 0x6782a4: ordinary spell counts for guild levels one
 // through five. initialize_spells generates one extra candidate per row so
 // Tower's Library can expose it.
-extern signed char g_mageGuildBaseSpellCounts[5];
+extern signed char gSpellLimits[5];
 
 // Retail .rdata 0x642e20, the four horde building ids in slot order
 // {HORDE_ID, HORDE_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID} -

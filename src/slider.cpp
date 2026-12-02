@@ -148,7 +148,7 @@ void slider::keyAccel(int x1, int x2, int x3, int x4, int key)
         false);
     g_windowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
-    g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + 60;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + 60;
 
     if (m_oldState != m_currentState) {
         m_oldState = m_currentState;
@@ -176,11 +176,11 @@ void slider::keyAccel(int x1, int x2, int x3, int x4, int key)
 
     m_status &= ~WIDGET_SELECTED;
     draw();
-    unsigned long repeatTime = g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
+    unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     while (GameTime::elapsedSince(repeatTime) <= 0) {
         pollSound();
         process1WindowsMessage();
-        repeatTime = g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
+        repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     }
     g_windowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
@@ -199,7 +199,7 @@ MAC_ADDRESS(0x189904, 0x620)
 int slider::main(message& msg)
 {
     if (m_style == WIDGET_STYLE_AUTO_REPEAT && (m_status & WIDGET_SELECTED)) {
-        unsigned long repeatTime = g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
+        unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
         if (GameTime::elapsedSince(repeatTime) > 0)
             return deselect(&msg);
     }
@@ -390,7 +390,7 @@ int slider::select(message* msg, unsigned char dragging)
     msg->m_id = MESSAGE_WIDGET;
     msg->m_codeX = WIDGET_SELECT;
     msg->m_codeY = m_id;
-    g_timers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + 60;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + 60;
     g_leftRightSave = msg->m_qualifier & MESSAGE_MODIFIER_MASK;
 
     if (m_oldState != m_currentState) {

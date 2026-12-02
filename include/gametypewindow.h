@@ -46,6 +46,6 @@ SIZE(TGameTypeWindow, 0x50);
 
 // Cross-TU menu-mode latch; oldmain owns the setup and both front-end menus
 // consume it.
-extern int g_noCdRom;
+extern int gbNoCDRom;
 
 #endif  /* HOMM3_GAMETYPEWINDOW_H */

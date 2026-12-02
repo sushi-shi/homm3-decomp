@@ -70,14 +70,14 @@ void robAppBlit(tagRECT* combRect);                     // 0x5ffe70
 // Declared here rather than in winmgr.h because this header has
 // eight includers against winmgr.h's seventy, and a declarator's cost is
 // paid by every TU in the closure.
-extern int g_completeDrawEnabled;                         // .bss 0x6989c0
+extern int bShowIt;                         // .bss 0x6989c0
 
 // Fullscreen-toggle inhibitor read by SetFullScreenStatus's leading test.
 // That test is the ONLY reference to .bss 0x6989d4 anywhere in the image (a
 // whole-image scan for the absolute operand returns exactly one hit), so no
 // writer attests its producer. The descriptive name follows the mode-change
 // guard; wingraph.cpp owns the storage.
-extern int g_fullScreenChangesDisabled;             // .bss 0x6989d4
+extern int gbInSmackMgr;             // .bss 0x6989d4
 
 struct IDirectDrawSurface;
 struct tagRECT;

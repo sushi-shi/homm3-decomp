@@ -45,12 +45,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
         DATA_COMPGEN(0x0067f9ac, winMainEventName, "Heroes III"));
     lastError = GetLastError();
     if (g_gameEvent == NULL || lastError == ERROR_ALREADY_EXISTS) {
-        sprintf(g_text,
+        sprintf(gText,
             DATA_COMPGEN(0x0067f958, winMainAlreadyRunning,
                 "Heroes of Might and Magic III is already running."),
             DATA_COMPGEN(0x0067f98c, winMainTitleArg,
                 "Heroes of Might and Magic III"));
-        MessageBoxA(NULL, g_text,
+        MessageBoxA(NULL, gText,
             DATA_COMPGEN(0x0067f728, winMainStartupError, "Startup error"),
             MB_ICONHAND);
         return 0;
@@ -91,7 +91,7 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         if (!RegisterClassA(&appClass))
             return 0;
     }
-    if (g_config.m_windowConfig.m_fullScreen) {
+    if (gConfig.m_windowConfig.m_fullScreen) {
         windowStyle = WS_POPUP | WS_VISIBLE;
         windowExStyle = WS_EX_TOPMOST;
     } else {
@@ -101,11 +101,11 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
     windowRect.top = windowRect.left = 0;
     windowRect.right = WINDOW_SCREEN_WIDTH;
     windowRect.bottom = WINDOW_SCREEN_HEIGHT;
-    AdjustWindowRect(&windowRect, windowStyle, g_config.m_windowConfig.m_fullScreen == 0);
+    AdjustWindowRect(&windowRect, windowStyle, gConfig.m_windowConfig.m_fullScreen == 0);
     g_hwndApp = CreateWindowExA(windowExStyle, g_appName, g_title, windowStyle,
-        g_config.m_windowConfig.m_x, g_config.m_windowConfig.m_y,
+        gConfig.m_windowConfig.m_x, gConfig.m_windowConfig.m_y,
         windowRect.right - windowRect.left, windowRect.bottom - windowRect.top,
-        NULL, g_config.m_windowConfig.m_fullScreen ? NULL : g_dfltMenu, instance, NULL);
+        NULL, gConfig.m_windowConfig.m_fullScreen ? NULL : gDefaultMenu, instance, NULL);
     if (!g_hwndApp)
         return 0;
     initGraphics();
@@ -138,12 +138,12 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             if (!g_hwndApp)
                 return 0;
             g_appWindowStyle = GetWindowLongA(g_hwndApp, GWL_STYLE);
-            if (!(g_appWindowStyle & (WS_MINIMIZE | WS_MAXIMIZE)) && !g_closingApp) {
+            if (!(g_appWindowStyle & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
                 immMouseWindowMoved();
-                if (!g_config.m_windowConfig.m_fullScreen) {
+                if (!gConfig.m_windowConfig.m_fullScreen) {
                     GetWindowRect(window, &g_rcAppWindow);
-                    g_config.m_windowConfig.m_x = g_rcAppWindow.left;
-                    g_config.m_windowConfig.m_y = g_rcAppWindow.top;
+                    gConfig.m_windowConfig.m_x = g_rcAppWindow.left;
+                    gConfig.m_windowConfig.m_y = g_rcAppWindow.top;
                     writePrefs();
                 }
             }
@@ -178,7 +178,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             }
             // fall through
         case WM_DESTROY:
-            g_closingApp = 1;
+            gbClosingApp = 1;
             PostQuitMessage(0);
             // fall through
         case WM_QUIT:
@@ -189,7 +189,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             if (window != g_hwndApp)
                 break;
             unsigned char active = messageParam != 0;
-            g_foregroundApp = active;
+            gbForegroundApp = active;
             if (active) {
                 if (g_appDeactivated) {
                     g_musicWasPlaying = 0;
@@ -278,14 +278,14 @@ LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
             g_mouseManager->showSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
-            if (g_config.m_windowConfig.m_fullScreen)
+            if (gConfig.m_windowConfig.m_fullScreen)
                 SetForegroundWindow(GetDesktopWindow());
             WinHelpA(g_hwndApp,
                 DATA_COMPGEN(0x0067fa20, appCommandHelpFile, ".\\HEROES3.HLP"),
                 HELP_FINDER, 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!setFullScreenStatus(1 - g_config.m_windowConfig.m_fullScreen))
+            if (!setFullScreenStatus(1 - gConfig.m_windowConfig.m_fullScreen))
                 normalDialog(
                     DATA_COMPGEN(0x0067f9b8, appCommandColorModeText,
                         "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game."),
@@ -332,7 +332,7 @@ void kbChangeMenu(HMENU newMenu)
     else
         g_currMenu = newMenu;
     g_activeMenu = newMenu;
-    if (!g_config.m_windowConfig.m_fullScreen) {
+    if (!gConfig.m_windowConfig.m_fullScreen) {
         if (newMenu) {
             SetMenu(g_hwndApp, newMenu);
             DrawMenuBar(g_hwndApp);
@@ -387,7 +387,7 @@ static void setMenus(HMENU menu, int enabled)
                         scanPosition = commandPosition;
                     }
                 }
-                if (g_inSetupDialog)
+                if (gbInSetupDialog)
                     disableFlag = 1 - g_menuEnableStatus[scanPosition].m_setupEnabled;
                 else
                     disableFlag = 1 - g_menuEnableStatus[scanPosition].m_normalEnabled;

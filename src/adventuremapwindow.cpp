@@ -474,14 +474,14 @@ void CAdventurMapChatEdit::sendChat(const char* chat, int toWho)
             g_mapVisibilityBit = 0xff;
         g_goSolo = true;
         g_soloPos = g_game->getLocalPlayerGamePos();
-        g_config.m_combatBallista = 1;
-        g_config.m_combatCatapult = 1;
-        g_config.m_combatAutoCreatures = 1;
-        g_config.m_combatFirstAidTent = 1;
-        g_config.m_combatAutoSpells = 1;
-        g_config.m_combatSpeed = 2;
-        g_config.m_walkSpeed[0] = 4;
-        g_config.m_walkSpeed[1] = 4;
+        gConfig.m_combatBallista = 1;
+        gConfig.m_combatCatapult = 1;
+        gConfig.m_combatAutoCreatures = 1;
+        gConfig.m_combatFirstAidTent = 1;
+        gConfig.m_combatAutoSpells = 1;
+        gConfig.m_combatSpeed = 2;
+        gConfig.m_walkSpeed[0] = 4;
+        gConfig.m_walkSpeed[1] = 4;
     }
 
     ::sendChat(chatString.c_str(), toWho);
@@ -899,10 +899,10 @@ hero_rollover: {
 
                 hero* mapHero = g_game->getHero(heroID);
                 // Dreamcast adventuremapwindow.cpp:733 names operator[].
-                sprintf(g_text,
+                sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     mapHero->m_name, mapHero->getClassName());
-                rolloverText = g_text;
+                rolloverText = gText;
                 break;
             }
 
@@ -915,10 +915,10 @@ town_rollover: {
                 const town* mapTown = g_game->getTown(townID);
                 // basic_string::_Nullstr's byte: c_str().
                 const char* townName = mapTown->m_name.c_str();
-                sprintf(g_text, DATA_COMPGEN(
+                sprintf(gText, DATA_COMPGEN(
                     0x0065f3d4, adventureTownRolloverFormat, "%s, %s"),
                     townName, mapTown->getTypeName());
-                rolloverText = g_text;
+                rolloverText = gText;
                 break;
             }
 

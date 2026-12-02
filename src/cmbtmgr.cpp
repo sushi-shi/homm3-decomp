@@ -656,8 +656,8 @@ int combatManager::open(int newPriority)
     SAMPLE2 sample;
 
     g_mouseManager->m_noChangePointer = 1;
-    int savedShowMouseHex = g_config.m_showCombatMouseHex;
-    g_config.m_showCombatMouseHex = 0;
+    int savedShowMouseHex = gConfig.m_showCombatMouseHex;
+    gConfig.m_showCombatMouseHex = 0;
     m_combatShowIt = 0;
     g_soundManager->stopAllSamples(1);
     ResourceManager::del_Spr_from_Cache();  // DC cmbtmgr.cpp:599
@@ -685,7 +685,7 @@ int combatManager::open(int newPriority)
     memset(m_curDrawGridShade, 0, COMBAT_GRID_CELLS);
 
     m_backgroundDrawn = 0;
-    g_combatActive = m_combatCycleType;
+    giCycleType = m_combatCycleType;
     m_powSprite = NULL;
     m_powSpellEffect = -1;
 
@@ -734,13 +734,13 @@ int combatManager::open(int newPriority)
         drawFrame(true, false, false, 0, true, false);
         m_combatWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                    WINDOW_ALL_WIDGETS_HIGH);
-        g_timers[0] = GameTime::get();
-        kbChangeMenu(g_gameMenu);
+        glTimers[0] = GameTime::get();
+        kbChangeMenu(gCombatMenu);
         CheckMenuItem(g_activeMenu, 0xb798, 0);
         CheckMenuItem(g_activeMenu, 0xb79c, 0);
         CheckMenuItem(g_activeMenu, 0xb79b, 0);
         g_windowManager->updateScreen();
-        g_config.m_showCombatMouseHex = savedShowMouseHex;
+        gConfig.m_showCombatMouseHex = savedShowMouseHex;
         g_mouseManager->m_noChangePointer = 0;
         g_mouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         g_mouseManager->showPointer(false);
@@ -754,7 +754,7 @@ int combatManager::open(int newPriority)
         g_soundManager->startMP3(music, 0, 1);
     }
 
-    g_timers[8] = GameTime::get();
+    glTimers[8] = GameTime::get();
     resetCycleTimers();
     g_inputManager->flush();
     resetMouse();
@@ -791,7 +791,7 @@ void combatManager::close()
     if (!isQuickCombat())
         g_windowManager->fadeScreen(1, 4, 1);
 
-    g_combatActive = 0;
+    giCycleType = 0;
     delete m_saveScreenPreGrid;
     delete m_saveScreenPostGrid;
     delete m_combatMouseBackground;
@@ -1213,8 +1213,8 @@ void combatManager::initNonVisualVars()
     m_currentSide = 1;
     m_actingSide = 1;
     m_actingSlot = 0;
-    g_combatRetreated = 0;
-    g_combatSurrendered = 0;
+    gbRetreatWin = 0;
+    gbSurrenderWin = 0;
     m_sideSurrendered[0] = 0;
     m_sideSurrendered[1] = 0;
     m_sideRetreated[0] = 0;
@@ -1558,9 +1558,9 @@ void combatManager::checkApplyGoodMorale(int group, int index)
         SAMPLE2 sample = loadPlaySample(
             DATA_COMPGEN(0x0066ff6c, goodMoraleSampleName, "GoodMrle.wav"));
         spellEffect(20, stack, 100, false);
-        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
+        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
             stack->getName());
-        m_combatWindow->combatMessage(g_text, true, false);
+        m_combatWindow->combatMessage(gText, true, false);
         waitEndSample(sample, -1);
     }
     updateGrid(0, 1);
@@ -1580,10 +1580,10 @@ int combatManager::checkApplyBadMorale(int group, int index)
                 if (!isQuickCombat()) {
                     SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
                         0x0066ff7c, badMoraleSampleName, "BadMrle.wav"));
-                    sprintf(g_text,
+                    sprintf(gText,
                         g_generalText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
                         stack->getName());
-                    m_combatWindow->combatMessage(g_text, true, false);
+                    m_combatWindow->combatMessage(gText, true, false);
                     spellEffect(30, stack, 100, true);
                     waitEndSample(sample, -1);
                 }
@@ -1621,11 +1621,11 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
     if (!isQuickCombat()) {
         SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
             0x0066ff88, fearSampleName, "Fear.wav"));
-        sprintf(g_text,
+        sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
                 getArmyName(CREATURE_AZURE_DRAGON, azureDragons),
                 selected->getName());
-        m_combatWindow->combatMessage(g_text, true, false);
+        m_combatWindow->combatMessage(gText, true, false);
         spellEffect(15, selected, 100, true);
         waitEndSample(sample, -1);
     }
@@ -2049,11 +2049,11 @@ void combatManager::keepAttack(int towerPos)
                                    destY, archer->m_missile,
                                    &startX, &startY, &armyDir,
                                    &missileFrame);
-        sprintf(g_text,
+        sprintf(gText,
                 DATA_COMPGEN(0x0066ffa4, towerShotSampleFormat,
                              "%sshot.82m"),
                 akCreatureTypeTraits[archer->m_type].cSamplePrefix);
-        sample = loadPlaySample(g_text);
+        sample = loadPlaySample(gText);
 
         const int frames = info->m_attackFrames > 0
             ? info->m_attackFrames
@@ -2596,7 +2596,7 @@ void combatManager::makeCreaturesVanish()
         g_windowManager->fizzleForwardX(
             x, y, width, height,
             static_cast<int>(
-                combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 150.0f));
+                combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
     }
 }
 
@@ -2880,7 +2880,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
     SLimitData updateArea;
     updateArea = heroWindowManager::s_nullLimits;
     const int missilePeriod = static_cast<int>(
-        combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 100.0f);
+        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 100.0f);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -2978,7 +2978,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
     SLimitData updateArea = heroWindowManager::s_nullLimits;
     drawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
-        combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 33.0f);
+        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 33.0f);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -3092,7 +3092,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
     SLimitData updateArea = heroWindowManager::s_nullLimits;
     drawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
-        combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 33.0f);
+        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 33.0f);
 
     for (int step = 0; step < nframes; step++) {
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;
@@ -3805,9 +3805,9 @@ MAC_ADDRESS(0x0768f0, 0x1a4)
 void combatManager::lootDeadHero(int side,
                                  std::vector<type_artifact>& lootedArtifacts)
 {
-    if (g_combatRetreated)
+    if (gbRetreatWin)
         return;
-    if (g_combatSurrendered)
+    if (gbSurrenderWin)
         return;
     hero* dead = m_heroes[1 - side];
     if (!dead)
@@ -3852,7 +3852,7 @@ MAC_ADDRESS(0x076a94, 0xdc)
 void combatManager::calculateGainedExperience(int side, int* experienceGained)
 {
     int total = experienceValueOfStack(1 - side);
-    if (g_combatRetreated || g_combatSurrendered)
+    if (gbRetreatWin || gbSurrenderWin)
         total -= 500;
     if (m_defendingTown && side == 0)
         total += 500;
@@ -3890,7 +3890,7 @@ bool combatManager::isQuickCombat() const
     if (g_game->m_isTutorial)
         return false;
     if (!g_remoteOn || !IsHuman[0] || !IsHuman[1])
-        return g_config.m_quickCombat != 0;
+        return gConfig.m_quickCombat != 0;
 
     const playerData& firstPlayer = g_game->m_players[m_playerIds[0]];
     const playerData& secondPlayer = g_game->m_players[m_playerIds[1]];

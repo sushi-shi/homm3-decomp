@@ -233,7 +233,7 @@ enum EMapFormatVersion {
 // Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::reset and
 // game::load copy it directly to/from the canonical saved-header bool.
 // This is not DC's separate campaignMode selection-window flag (0x327d8).
-extern bool g_inCampaign;
+extern bool gbInCampaign;
 
 // The upgrade-town victory's two level domains (map-format ordinals).
 // CheckForUpgradedTown (0x5f1d40) maps each to the matching
@@ -697,7 +697,7 @@ public:
     NewSMapHeader m_mapHeader;
     SGameSetupOptions m_mapSetup;
     // Complete-only field: bool inferred from direct copies to/from the
-    // DC-proven bool g_inCampaign. Load normalizes the on-disk short with
+    // DC-proven bool gbInCampaign. Load normalizes the on-disk short with
     // != 0 before storing this byte; Save retains the two-byte file format.
     bool m_campaignGame;
     // +0x4e1..+0x4e3 is natural alignment, not a source member. Naming it
@@ -1757,18 +1757,18 @@ enum WeekType {
     weekTypeCreature = 1,
     weekTypeInfernoGrail = 2
 };
-extern WeekType g_weekType;
-extern int g_weekTypeExtra;
-extern int g_monthType;
-extern int g_monthTypeExtra;
+extern WeekType giWeekType;
+extern int giWeekTypeExtra;
+extern int giMonthType;
+extern int giMonthTypeExtra;
 // The map's live width and height, Dreamcast-named (`?MAP_WIDTH@@3HA` /
 // `?MAP_HEIGHT@@3HA` in kb.obj's PlayerDead scan) and initialised to 72 -
 // a Medium map - in retail's .data.  96 retail bodies reference the pair,
 // so it belongs in this header rather than any one consumer's; kb.obj's
 // PlayerDead is the byte-proven reader here, walking y over MAP_HEIGHT and
 // x over MAP_WIDTH while indexing worldMap by its own Size.
-extern int g_mapWidth;
-extern int g_mapHeight;
+extern int MAP_WIDTH;
+extern int MAP_HEIGHT;
 extern int g_mineProduction[NUM_RESOURCES];
 extern double g_productionHandicap[];
 // Six weighted neutral-town dwelling levels, byte-proven as
@@ -1776,8 +1776,8 @@ extern double g_productionHandicap[];
 extern int g_neutralTownLevelWeights[6];
 extern int g_tutorialStartingResources[NUM_RESOURCES];
 // NewMap's seven-resource rows, indexed by setup.difficulty.
-extern int g_initResourcesHuman[][NUM_RESOURCES];
-extern int g_initResourcesComputer[][NUM_RESOURCES];
+extern int gInitResourcesHuman[][NUM_RESOURCES];
+extern int gInitResourcesComputer[][NUM_RESOURCES];
 // NewMap reads one dword per player here before narrowing the selected value
 // into setup.startingBonus.
 extern int g_newMapStartingBonus[NUM_PLAYERS];
@@ -1790,8 +1790,8 @@ extern int g_playerTurn;
 extern unsigned char g_playerDrop;
 // advmgr.cpp owns the retail datum; ResetGame only clears the turn-control
 // latch after rebuilding the session.
-extern int g_thisNetGotAdventureControl;
-extern int g_heroGoldCost;
+extern int gbThisNetGotAdventureControl;
+extern int gHeroGoldCost;
 extern int g_grailOwner;
 // One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp
 // set it and game::SetupOrigData clears it.
@@ -1815,7 +1815,7 @@ extern int g_sandAnim;
 // its own, and advManager::ProcessHover gates fog on it with the same
 // `test byte ptr [...], al` shape. game::Load's tail writes the pair one
 // after the other and that is what separates them: 0x69ccbc takes
-// `1 << g_curWatchPlayer` (the acting player) while this one takes
+// `1 << giCurWatchPlayer` (the acting player) while this one takes
 // `1 << gNetLocalGamePos` (this machine's own seat). The name is project-assigned:
 // no Dreamcast or NH3API symbol covers this byte.
 extern unsigned char g_curPlayerBit;
@@ -1830,7 +1830,7 @@ void __cdecl aiExamineMap();
 // hero.cpp's note already records THIS call site: every reader treats
 // nonzero as "suppress the interactive path", and game::ClaimTown skips
 // its notify call.
-extern int g_inSetup;
+extern int gbInNewGameSetup;
 
 // --- the local-player pair, read by GetLocalPlayer and
 // GetLocalPlayerGamePos (both in this TU). The mode selector they
@@ -2027,7 +2027,7 @@ inline bool game::townAlreadyBuiltOn(int townId) const
 inline void markGameAsCheated()
 {
     g_game->m_isCheater = 1;
-    if (g_inCampaign)
+    if (gbInCampaign)
         g_game->m_campaign.m_isCheater = 1;
 }
 

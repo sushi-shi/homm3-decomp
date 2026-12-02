@@ -444,7 +444,7 @@ DC_ADDRESS(0x193a74, 0x200)
 MAC_ADDRESS(0x2040e0, 0x27c)
 void advManager::vwDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -501,7 +501,7 @@ DC_ADDRESS(0x193c74, 0x778)
 MAC_ADDRESS(0x20435c, 0x9bc)  // link order + signature/callee/CFG corroboration
 void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -644,7 +644,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             // and each column independently, not as else-if chains.
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
                 && destY == CURSOR_DEST_Y0
-                && this->m_drawCursor && !::g_drawingPuzzle) {
+                && this->m_drawCursor && !::gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     this->drawCursor(0, 0);
                 if (destX == CURSOR_DEST_X1)
@@ -654,7 +654,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             }
             if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                 && destY == CURSOR_DEST_Y1
-                && this->m_drawCursor && !::g_drawingPuzzle) {
+                && this->m_drawCursor && !::gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     this->drawCursor(0, 1);
                 if (destX == CURSOR_DEST_X1)
@@ -774,7 +774,7 @@ DC_ADDRESS(0x1943ec, 0x462)
 MAC_ADDRESS(0x204ea0, 0x5e4)  // exhaustive dc-order-map + VWCompleteDraw call order (5th layer)
 void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -881,7 +881,7 @@ DC_ADDRESS(0x194850, 0x17c)
 MAC_ADDRESS(0x205484, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (2nd layer)
 void advManager::vwDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -930,7 +930,7 @@ DC_ADDRESS(0x1949cc, 0x17c)
 MAC_ADDRESS(0x205750, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (3rd layer)
 void advManager::vwDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -984,10 +984,10 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     if (srcY < 0) {
         return;
     }
-    if (srcX >= g_mapWidth) {
+    if (srcX >= MAP_WIDTH) {
         return;
     }
-    if (srcY >= g_mapHeight) {
+    if (srcY >= MAP_HEIGHT) {
         if (!g_completeDrawAllCells) {
             return;
         }
@@ -1013,7 +1013,7 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     if (!g_completeDrawAllCells
         && ((getMapExtra(srcX, srcY, z) & g_mapVisibilityBit)
-            || g_drawingPuzzle)) {
+            || gbDrawingPuzzle)) {
         drawShroud = false;
     } else {
         drawShroud = true;
@@ -1045,7 +1045,7 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         }
     }
 
-    if (g_drawingPuzzle) {
+    if (gbDrawingPuzzle) {
         return;
     }
     if (!drawShroud) {
@@ -1068,7 +1068,7 @@ DC_ADDRESS(0x194dcc, 0x1e2)
 MAC_ADDRESS(0x205ef8, 0x370)
 void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -1120,7 +1120,7 @@ DC_ADDRESS(0x194fb0, 0x308)
 MAC_ADDRESS(0x206268, 0x574)
 void advManager::vwDrawGround(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -1135,29 +1135,29 @@ void advManager::vwDrawGround(int srcX, int srcY, int z, int destX, int destY)
 
     // Original quirk: the guard above already returned for every cell
     // outside the map, so this border arm never runs (and its last test
-    // bounds srcX by g_mapHeight).
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth
-        || srcY >= g_mapHeight) {
+    // bounds srcX by MAP_HEIGHT).
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
+        || srcY >= MAP_HEIGHT) {
         int frame = -1;
         if (srcX == -1) {
             if (srcY == -1)
                 frame = 16;
-            else if (srcY == g_mapHeight)
+            else if (srcY == MAP_HEIGHT)
                 frame = 19;
-            else if (srcY >= 0 && srcY < g_mapHeight)
+            else if (srcY >= 0 && srcY < MAP_HEIGHT)
                 frame = 32 + (srcY & 3);
-        } else if (srcX == g_mapWidth) {
+        } else if (srcX == MAP_WIDTH) {
             if (srcY == -1)
                 frame = 17;
-            else if (srcY == g_mapHeight)
+            else if (srcY == MAP_HEIGHT)
                 frame = 18;
-            else if (srcY >= 0 && srcY < g_mapHeight)
+            else if (srcY >= 0 && srcY < MAP_HEIGHT)
                 frame = 24 + (srcY & 3);
         } else if (srcY == -1) {
-            if (srcX >= 0 && srcX < g_mapWidth)
+            if (srcX >= 0 && srcX < MAP_WIDTH)
                 frame = 20 + (srcX & 3);
-        } else if (srcY == g_mapHeight) {
-            if (srcX >= 0 && srcX < g_mapHeight)
+        } else if (srcY == MAP_HEIGHT) {
+            if (srcX >= 0 && srcX < MAP_HEIGHT)
                 frame = 28 + (srcX & 3);
         }
 
@@ -1500,7 +1500,7 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
     g_memoryBuffer = new Bitmap16Bit(64, 64);
     g_advManager->demobilizeCurrHero(false, true);
     g_windowManager->m_colorCyclingOn = 0;
-    g_combatActive = 2;
+    giCycleType = 2;
     {
         TViewWorldWindow viewWorldWindow;
         type_point mapCenter = getMapCenter();
@@ -1514,7 +1514,7 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
     updateRadar(false, true, g_viewMines, g_viewHeroes, g_viewTowns);
     g_windowManager->m_colorCyclingOn = 0;
     redrawAdvScreen(1, 0);
-    g_combatActive = 0;
+    giCycleType = 0;
     g_windowManager->m_colorCyclingOn = 1;
 }
 
@@ -1539,29 +1539,29 @@ void TViewWorldWindow::init(type_point newCenter, bool updateFlag)
     for (i = 0; i < g_viewWorldScale; i++)
         g_scaleLine[i] = ftol(static_cast<float>(i) * skipLevel);
 
-    if (m_viewableWidth > g_mapWidth)
-        m_viewableWidth = g_mapWidth;
-    if (m_viewableHeight > g_mapHeight)
-        m_viewableHeight = g_mapHeight;
+    if (m_viewableWidth > MAP_WIDTH)
+        m_viewableWidth = MAP_WIDTH;
+    if (m_viewableHeight > MAP_HEIGHT)
+        m_viewableHeight = MAP_HEIGHT;
     g_viewHalfWidth = m_viewableWidth >> 1;
     g_viewHalfHeight = m_viewableHeight >> 1;
 
     m_origin.m_y = 0;
     m_origin.m_x = 0;
     m_origin.m_z = newCenter.m_z;
-    if (m_viewableWidth != g_mapWidth) {
+    if (m_viewableWidth != MAP_WIDTH) {
         m_origin.m_x = newCenter.m_x - (m_viewableWidth >> 1);
         if (m_origin.m_x < 0)
             m_origin.m_x = 0;
-        if (m_origin.m_x + m_viewableWidth >= g_mapWidth)
-            m_origin.m_x = g_mapWidth - m_viewableWidth;
+        if (m_origin.m_x + m_viewableWidth >= MAP_WIDTH)
+            m_origin.m_x = MAP_WIDTH - m_viewableWidth;
     }
-    if (m_viewableHeight != g_mapHeight) {
+    if (m_viewableHeight != MAP_HEIGHT) {
         m_origin.m_y = newCenter.m_y - (m_viewableHeight >> 1);
         if (m_origin.m_y < 0)
             m_origin.m_y = 0;
-        if (m_origin.m_y + m_viewableHeight >= g_mapHeight)
-            m_origin.m_y = g_mapHeight - m_viewableHeight;
+        if (m_origin.m_y + m_viewableHeight >= MAP_HEIGHT)
+            m_origin.m_y = MAP_HEIGHT - m_viewableHeight;
     }
 
     g_vwCenterOffsetW = (608 - m_viewableWidth * g_viewWorldScale) >> 1;
@@ -1687,20 +1687,20 @@ void TViewWorldWindow::updateRadar(int mrx, int mry, float radarDivisor)
     if (mrx < rx)
         mrx = rx;
     if (mrx >= rx + rw)
-        mrx = rx + g_mapWidth * 2 - 1;
+        mrx = rx + MAP_WIDTH * 2 - 1;
     if (mry < ry)
         mry = ry;
     if (mry >= ry + rh)
-        mry = ry + g_mapHeight * 2 - 1;
+        mry = ry + MAP_HEIGHT * 2 - 1;
 
     m_origin.m_x = static_cast<int>((mrx - rx) / radarDivisor) - g_viewHalfWidth;
     m_origin.m_y = static_cast<int>((mry - ry) / radarDivisor) - g_viewHalfHeight;
     m_origin.m_x = max(static_cast<int>(m_origin.m_x), 0);
     m_origin.m_y = max(static_cast<int>(m_origin.m_y), 0);
     m_origin.m_x = min(static_cast<int>(m_origin.m_x),
-                        g_mapWidth - m_viewableWidth);
+                        MAP_WIDTH - m_viewableWidth);
     m_origin.m_y = min(static_cast<int>(m_origin.m_y),
-                        g_mapHeight - m_viewableHeight);
+                        MAP_HEIGHT - m_viewableHeight);
 
     g_advManager->updateRadar(m_origin, true, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
@@ -1731,7 +1731,7 @@ int TViewWorldWindow::windowHandler(message& msg)
 
     if (!g_soundManager->musicPlaying())
         g_soundManager->switchAmbientMusic(
-            g_terrainMusicIds[g_advManager->m_lastTerrain]);
+            giTerrainToMusicTrack[g_advManager->m_lastTerrain]);
 
     if (msg.m_id == MESSAGE_KEY_DOWN) {
         switch (msg.m_codeX) {
@@ -1746,9 +1746,9 @@ int TViewWorldWindow::windowHandler(message& msg)
         case widget::WIDGET_SELECT:
             if (msg.m_codeY != RADAR_ID)
                 break;
-            if (m_viewableWidth == g_mapWidth && m_viewableHeight == g_mapHeight)
+            if (m_viewableWidth == MAP_WIDTH && m_viewableHeight == MAP_HEIGHT)
                 break;
-            switch (g_mapHeight) {
+            switch (MAP_HEIGHT) {
             case MAP_DIMENSION_SMALL:
                 radarDivisor = 4.0f;
                 break;

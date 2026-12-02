@@ -110,9 +110,9 @@ enum ECartographerType {
 // The refugee camp (0x4a4600) names the object it is standing on in both
 // of its dialogs from this table.
 extern const char* g_terrainNames[];
-extern int g_curWatchPlayer;
-extern int g_debugLevel;
-// Paired with g_debugLevel by every non-local adventure command gate.
+extern int giCurWatchPlayer;
+extern int giDebugLevel;
+// Paired with giDebugLevel by every non-local adventure command gate.
 // The role is byte-proven; no surviving symbol attests a semantic name.
 extern int g_aiHeroMoveActive;
 // Written at startup by InitializeExtraInfoText (28 rows of
@@ -148,7 +148,7 @@ extern const char* g_resourceNames[8];
 // tables - `?gMineEventText@@3PAPBDA` and `?gMineDescriptions@@3PAPBDA` -
 // and only the ROLE separates them: this one is an event dialog's text,
 // so it takes the event name. PROVISIONAL on that ground alone.
-extern int g_mineCharacteristics[NUM_RESOURCES];
+extern int gMineCharacteristics[NUM_RESOURCES];
 extern const char* g_mineEventText[];
 // Route-arrow frame selector, retail .data 0x6782ac: sixty-four signed
 // bytes read as [previous step direction][current step direction], both
@@ -157,7 +157,7 @@ extern const char* g_mineEventText[];
 // fixed by the matrix itself - the straight-through diagonal runs
 // 8,9,..,15, i.e. 8+dir - and the extent is exact, since 0x6782ec begins
 // unrelated float data.
-extern signed char g_routeArrowFrames[8][8];
+extern signed char gbArrow[8][8];
 
 // advManager::advCommand's domain. The Dreamcast prints the member as a
 // plain T_INT4 (classes.csv list[171], offset 84) and no surviving symbol
@@ -184,19 +184,19 @@ enum EAdvCommand {
 };
 
 // Shared adventure state. Original names and retail evidence live beside
-// the owning definitions; configuration fields are accessed through g_config.
+// the owning definitions; configuration fields are accessed through gConfig.
 extern ds_memsample* g_walkSample;
 extern sample* g_newWalkSample;
 // Retail-only byte cleared after animateMove; original name and role unknown.
 extern unsigned char g_unnamed6968e8;
-extern int g_heroMoveTriggeredEvent;
+extern int gbHitEvent;
 extern int g_lowMemory;
 
-DATA(0x006985c0) extern int g_overviewReturnAction;
-DATA(0x0069873c) extern int g_overviewReturnActionExtra;
+DATA(0x006985c0) extern int giOverviewReturnAction;
+DATA(0x0069873c) extern int giOverviewReturnActionExtra;
 
 DATA(0x00682a38) extern unsigned char g_followPlayerMode;
-extern int g_drawingPuzzle;
+extern int gbDrawingPuzzle;
 extern int g_blackoutPlayer;
 extern bool g_goSolo;
 
@@ -458,7 +458,7 @@ extern unsigned char g_mapVisibilityBit;
 // DC publishes this as `int gbInViewWorld`; retail corroborates the role:
 // its xrefs gate CompleteDraw's normal layers, ScanForHeroOrBoat, ViewPuzzle,
 // and the separate view-world renderer.
-extern int g_drawingPuzzle;
+extern int gbDrawingPuzzle;
 
 // Retail .bss 0x699538. CompleteDraw forces the source origin to (0, 0)
 // while this is set, and DrawShroud uses it to bypass normal fog bounds and
@@ -468,10 +468,10 @@ extern int g_completeDrawAllCells;
 // Retail-only CompleteDraw gates (this and g_completeDrawMessageBypass
 // below). Their roles and widths are proved by the entry predicate at
 // 0x40f3f0; spellings remain provisional.
-extern int g_completeDrawEnabled;
+extern int bShowIt;
 // Dreamcast names this shared cursor-suppression gate. DrawCursorAlpha's
 // second entry predicate and philai's sole writer prove the retail cell.
-DATA(0x006983f8) extern int g_specialHideCursor;
+DATA(0x006983f8) extern int bSpecialHideCursor;
 
 // A .data byte advManager::EraseAndFizzle (0x49e170) saves, CLEARS for the
 // duration of the erase, and restores on every one of its three exits -
@@ -1503,7 +1503,7 @@ inline int getMapExtra(type_point point)
 // Retail .bss 0x699268 (DC ?gpAdvManager@@3PAVadvManager@@A).
 DATA(0x00699268)
 extern advManager* g_advManager;
-extern int g_thisNetGotAdventureControl;
+extern int gbThisNetGotAdventureControl;
 
 // Two town.obj-owned globals advManager::Close reads (retail .data
 // 0x6aa5f0 and 0x699548); town::View is the only body that WRITES them.

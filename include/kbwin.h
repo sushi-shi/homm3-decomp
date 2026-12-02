@@ -46,20 +46,20 @@ extern HMENU g_currMenu;                  // 0x6995bc
 extern HMENU g_activeMenu;                // 0x699604
 extern int g_menusSuppressed;            // 0x699618
 extern int g_remoteOn;                // 0x69954c
-extern HMENU g_dfltMenu;                  // 0x6989e4 (CallManager's resume
+extern HMENU gDefaultMenu;                  // 0x6989e4 (CallManager's resume
                                         // arm restores it; name provisional)
 // .bss 0x698a34, the single-player menu gate advmgr's Open tests: when
 // clear, the non-multiplayer LoadMenu pair (0x6f/0x71) is skipped
 // entirely. Role wider than that is unattested; ordinal name.
-extern int g_cheatMenus;
-extern HMENU g_gameMenu;                  // 0x6989e8 (dfltMenu's .bss
+extern int gbCheatMenus;
+extern HMENU gCombatMenu;                  // 0x6989e8 (dfltMenu's .bss
                                         // neighbour: kb's InitMainClasses
                                         // loads the pair, kb's CleanUpMenus
                                         // destroys the pair, and
                                         // advManager::Open /
                                         // combatManager::Open install it.
                                         // Name provisional)
-extern int g_inSetupDialog;             // 0x6989d0 (homm2 name; selects the
+extern int gbInSetupDialog;             // 0x6989d0 (homm2 name; selects the
                                         // setupEnabled column in SetMenus)
 extern char g_appName[];                // 0x67f820 "Heroes III" (homm2 name)
 extern char g_title[];                  // 0x67f82c (homm2 name)
@@ -67,7 +67,7 @@ extern HANDLE g_gameEvent;              // 0x69960c (single-instance event)
 extern char g_commandLine[61];          // 0x6995c0 (homm2 gcCommandLine)
 extern LONG g_appWindowStyle;            // 0x6995a8 (WM_MOVE style snapshot)
 extern RECT g_rcAppWindow;                // 0x699598
-extern int g_closingApp;                 // 0x6989fc (homm2 gbClosingApp)
+extern int gbClosingApp;                 // 0x6989fc (homm2 gbClosingApp)
 extern unsigned char g_shutDownDone;     // 0x699608 (WM_QUIT ShutDown guard;
                                         // name provisional)
 extern unsigned char g_appDeactivated;   // 0x699609 (system cursor shown while

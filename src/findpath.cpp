@@ -24,7 +24,7 @@ VA(0x004b1330, 0x3B)
 DC_ADDRESS(0x09ed40, 0x48)
 bool type_point::isValid() const
 {
-    return m_x >= 0 && m_x < g_mapWidth && m_y >= 0 && m_y < g_mapHeight;
+    return m_x >= 0 && m_x < MAP_WIDTH && m_y >= 0 && m_y < MAP_HEIGHT;
 }
 
 VA(0x004b1370, 0x62)
@@ -65,11 +65,11 @@ void searchArray::init()
 {
     close();
     m_validRectangle.left = 0;
-    m_validRectangle.right = g_mapWidth;
+    m_validRectangle.right = MAP_WIDTH;
     m_validRectangle.top = 0;
-    m_validRectangle.bottom = g_mapHeight;
-    m_cellData = new pathCell[g_game->getNumMapLevels() * g_mapHeight
-            * g_mapWidth * 2];
+    m_validRectangle.bottom = MAP_HEIGHT;
+    m_cellData = new pathCell[g_game->getNumMapLevels() * MAP_HEIGHT
+            * MAP_WIDTH * 2];
     m_isMoatSlowed = new bool[COMBAT_GRID_CELLS];
 }
 
@@ -222,8 +222,8 @@ DC_ADDRESS(0x09f184, 0x120)
 MAC_ADDRESS(0x0c4cc8, 0x204)
 int getTerrainCost(hero* currentHero, type_point start, int direction, int moveLeft)
 {
-    const int destX = start.m_x + g_normalDirTable[direction].m_x;
-    const int destY = start.m_y + g_normalDirTable[direction].m_y;
+    const int destX = start.m_x + normalDirTable[direction].m_x;
+    const int destY = start.m_y + normalDirTable[direction].m_y;
     NewmapCell* from = g_game->getCell(start);
     type_point to(destX, destY, start.m_z);
     NewmapCell* dest = g_game->getCell(to);
@@ -527,8 +527,8 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
 
     for (long direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
         dest = source;
-        dest.m_x = source.m_x + g_normalDirTable[direction].m_x;
-        dest.m_y = source.m_y + g_normalDirTable[direction].m_y;
+        dest.m_x = source.m_x + normalDirTable[direction].m_x;
+        dest.m_y = source.m_y + normalDirTable[direction].m_y;
         if (!dest.isValid())
             continue;
         if (adjacentMonster) {
@@ -622,8 +622,8 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     teleportRequired = 1;
                 }
                 if (sourceTerrain == eTerrainWater
-                        && g_normalDirTable[direction].m_x != 0
-                        && g_normalDirTable[direction].m_y != 0) {
+                        && normalDirTable[direction].m_x != 0
+                        && normalDirTable[direction].m_y != 0) {
                     // READ-BACK, not a re-read of `source`. Retail extracts
                     // both coordinates from the dword it has just stored into
                     // the copy (`mov ebx,eax / shl ebx,6` on across_x, `mov
@@ -632,8 +632,8 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     // shl bx,6` off the member's own word container.
                     type_point corner1 = source;
                     type_point corner2 = source;
-                    corner1.m_x = corner1.m_x + g_normalDirTable[direction].m_x;
-                    corner2.m_y = corner2.m_y + g_normalDirTable[direction].m_y;
+                    corner1.m_x = corner1.m_x + normalDirTable[direction].m_x;
+                    corner2.m_y = corner2.m_y + normalDirTable[direction].m_y;
                     if (g_game->getCell(corner1)->m_groundSet
                                 != eTerrainWater
                             || g_game->getCell(corner2)->m_groundSet

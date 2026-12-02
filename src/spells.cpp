@@ -353,30 +353,30 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case SPELL_INFERNO:
     case SPELL_METEOR_SHOWER:
     case SPELL_BERSERK: {
-        int shadeLevel = g_config.m_combatShadeLevel;
+        int shadeLevel = gConfig.m_combatShadeLevel;
         m_nextAction = creatureSpell == 1 ? AI_ORDER_CREATURE_SPELL
                                       : AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
-        if (shadeLevel && g_config.m_showCombatMouseHex)
-            setCombatGrid(g_config.m_showCombatGrid, 1, 0, true);
+        if (shadeLevel && gConfig.m_showCombatMouseHex)
+            setCombatGrid(gConfig.m_showCombatGrid, 1, 0, true);
         updateSpellTargetFromMouse();
         g_windowManager->doDialog(NULL, handleCastSpell, 0);
-        if (shadeLevel && g_config.m_showCombatMouseHex)
-            setCombatGrid(g_config.m_showCombatGrid, 1, 1,
+        if (shadeLevel && gConfig.m_showCombatMouseHex)
+            setCombatGrid(gConfig.m_showCombatGrid, 1, 1,
                           m_nextAction == 0);
         break;
     }
 
     case SPELL_FORCE_FIELD:
     case SPELL_FIRE_WALL: {
-        int shadeLevel = g_config.m_combatShadeLevel;
+        int shadeLevel = gConfig.m_combatShadeLevel;
         m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
-        if (shadeLevel && g_config.m_showCombatMouseHex)
-            setCombatGrid(g_config.m_showCombatGrid, 1, 0, true);
+        if (shadeLevel && gConfig.m_showCombatMouseHex)
+            setCombatGrid(gConfig.m_showCombatGrid, 1, 0, true);
         g_windowManager->doDialog(NULL, handleCastWallSpell, 0);
-        if (shadeLevel && g_config.m_showCombatMouseHex)
-            setCombatGrid(g_config.m_showCombatGrid, 1, 1,
+        if (shadeLevel && gConfig.m_showCombatMouseHex)
+            setCombatGrid(gConfig.m_showCombatGrid, 1, 1,
                           m_nextAction == 0);
         break;
     }
@@ -433,9 +433,9 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case SPELL_CLONE:
         if (m_numArmies[m_currentSide] >= 20) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT),
                     m_numArmies[m_currentSide]);
-            normalDialog(g_text,
+            normalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -466,9 +466,9 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
             else
                 gender = g_generalText->GetText(GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN);
             const char* creatureNameText = getArmyName(m_summonedElemental[side], 2);
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->m_name,
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->m_name,
                     creatureNameText, gender);
-            normalDialog(g_text,
+            normalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -712,8 +712,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     int manaCost = 0;
     if (!isMonsterSpell) {
         if (!canCastSpells(m_currentSide, true)) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->m_name);
-            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->m_name);
+            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             return;
         }
@@ -1129,14 +1129,14 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         }
         if (!isQuickCombat()) {
             if (!multipleVictims && anyEffects) {
-                sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
             } else {
                 damage = computeSpellDamage(
                     SPELL_DEATH_RIPPLE, power, mastery,
                     castingHero, NULL, NULL, 0);
-                sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
             }
-            m_combatWindow->combatMessage(g_text, true, false);
+            m_combatWindow->combatMessage(gText, true, false);
         }
         if (anyEffects)
             showMassSpell(m_effected, traits->m_effect, true);
@@ -1172,16 +1172,16 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             showMassSpell(m_effected, traits->m_effect, true);
         if (!isQuickCombat()) {
             if (!multipleVictims && anyEffects) {
-                sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
                         damage);
             } else {
                 damage = computeSpellDamage(
                     SPELL_DESTROY_UNDEAD, power, mastery,
                     castingHero, NULL, NULL, 0);
-                sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
                         damage);
             }
-            m_combatWindow->combatMessage(g_text, true, false);
+            m_combatWindow->combatMessage(gText, true, false);
             drawFrame(true, false, false, 0, true, false);
         }
         checkRebirth();
@@ -1487,9 +1487,9 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         target->setSpellInfluence(spellId, power, mastery,
                                   castingHero);
         if (!isQuickCombat()) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
                     previousSkill - target->m_monInfo.defenseSkill);
-            m_combatWindow->combatMessage(g_text, true, false);
+            m_combatWindow->combatMessage(gText, true, false);
         }
         break;
     }
@@ -1601,7 +1601,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             target->m_monInfo.defenseSkill = 0;
         spellEffect(traits->m_effect, target, 100, false);
         if (!isQuickCombat()) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
                     previousSkill - target->m_monInfo.defenseSkill);
             m_combatWindow->combatMessage(
                 formatString(DATA_COMPGEN(
@@ -1938,7 +1938,7 @@ static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
                 changed = 1;
         }
     }
-    if (g_config.m_showCombatMouseHex) {
+    if (gConfig.m_showCombatMouseHex) {
         std::vector<long> hexes;
         if (spell == SPELL_BERSERK) {
             g_combatManager->markBerserkAreaEffect(hex, mastery, hexes);
@@ -2058,7 +2058,7 @@ static int handleCastWallSpell(message& msg)
             g_castWallIndexToCastOn = hex;
             g_mouseManager->setPointer(spell + 1, mouseManager::SPELL_SET);
             g_combatManager->spellTargetMessage(spell, hex, true);
-            if (g_config.m_showCombatMouseHex
+            if (gConfig.m_showCombatMouseHex
                 && spell != SPELL_FORCE_FIELD) {
                 std::vector<long> hexes;
                 g_combatManager->markWallAreaEffect(hex, mastery, hexes);
@@ -2070,7 +2070,7 @@ static int handleCastWallSpell(message& msg)
             g_combatManager->displayFailureReason(
                 static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                 (*g_generalText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
-            if (g_config.m_showCombatMouseHex
+            if (gConfig.m_showCombatMouseHex
                 && spell != SPELL_FORCE_FIELD) {
 #if defined(HOMM3_TARGET_MAC)
                 std::vector<long> hexes;
@@ -2969,8 +2969,8 @@ void combatManager::armageddon(int level, int power)
         && !isQuickCombat()) {
         long totalDamage = computeSpellDamage(
             SPELL_ARMAGEDDON, power, level, NULL, NULL, NULL, 0);
-        sprintf(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT], totalDamage);
-        m_combatWindow->combatMessage(g_text, true, false);
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT], totalDamage);
+        m_combatWindow->combatMessage(gText, true, false);
     }
     checkRebirth();
 }
@@ -3370,7 +3370,7 @@ void combatManager::doBolt(int handleResets, int sourceX, int sourceY,
 
     delay = static_cast<long>(
         static_cast<float>(delay)
-        * combatManager::s_combatSpeedMod[g_config.m_combatSpeed]);
+        * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]);
     unsigned long delayTil = GameTime::get() + delay;
     int maxBolt = 1;
 
@@ -3671,7 +3671,7 @@ void combatManager::chainLightning(int index, int level, int power)
                     curX = destX;
                     curY = destY;
                     GameTime::delay(static_cast<long>(
-                        combatManager::s_combatSpeedMod[g_config.m_combatSpeed]
+                        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]
                         * 100.0f));
                     drawFrame(true, false, false, 0, true, false);
                 }
@@ -4110,12 +4110,12 @@ void combatManager::demonicResurrection(const army* caster, army* target)
         updateGrid(0, 1);
         drawFrame(true, false, false, 0, true, false);
         if (raised != 1)
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_MANY_FORMAT), raised,
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_MANY_FORMAT), raised,
                     demons->getName(raised));
         else
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT), raised,
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT), raised,
                     demons->getName(raised));
-        m_combatWindow->combatMessage(g_text, true, false);
+        m_combatWindow->combatMessage(gText, true, false);
         waitEndSample(sound, -1);
     }
 }
@@ -4181,14 +4181,14 @@ void combatManager::resurrect(army* targetArmy, long hitPointsResurrected,
     if (!isQuickCombat()) {
         // DC's only named local is hex: each use recomputes the raised count.
         if (targetArmy->m_numTroops - oldCount != 1)
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_MANY_FORMAT),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_MANY_FORMAT),
                     targetArmy->m_numTroops - oldCount,
                     targetArmy->getName(targetArmy->m_numTroops - oldCount));
         else
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT),
                     targetArmy->m_numTroops - oldCount,
                     targetArmy->getName(targetArmy->m_numTroops - oldCount));
-        m_combatWindow->combatMessage(g_text, true, false);
+        m_combatWindow->combatMessage(gText, true, false);
 
         int effect = akSpellTraits[SPELL_RESURRECTION].m_effect;
         loadSpellEffect(effect);
@@ -4254,11 +4254,11 @@ inline void combatManager::showSpellCastFailure(army* targetArmy, int spellId)
     if (!isQuickCombat()) {
         SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
             0x00688440, magicResistanceSampleName, "MagicRes.wav"));
-        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT),
+        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT),
                 targetArmy->getName(),
                 targetArmy->m_numTroops == 1 ? g_generalText->GetText(145)
                                              : g_generalText->GetText(144));
-        m_combatWindow->combatMessage(g_text, true, false);
+        m_combatWindow->combatMessage(gText, true, false);
         spellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
         waitEndSample(sample, -1);
     }
@@ -4405,7 +4405,7 @@ void combatManager::earthquake(int level)
         g_mouseManager->hidePointer();
         m_saveScreenPostGrid->Grab(g_windowManager->m_screenBitmap, 0, 0);
         const int shakeDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 15.0f);
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
                 unsigned long shakeTil = GameTime::get() + shakeDelay;
@@ -4451,7 +4451,7 @@ void combatManager::earthquake(int level)
     if (drawn != 0
         && !isQuickCombat()) {
         const int frameDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 15.0f);
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 15.0f);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launchSample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
@@ -4677,14 +4677,14 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
     case SPELL_SACRIFICE:
         if (firstTarget) {
             target = findResurrectionTarget(m_currentSide, targetIndex, 0);
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
                     target->getName());
         } else {
             target = cell->getArmy();
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
                     target->getName());
         }
-        m_combatWindow->combatMessage(g_text, false, false);
+        m_combatWindow->combatMessage(gText, false, false);
         return;
     case SPELL_TELEPORT:
         // The destination half of the two-click teleport: once a source
@@ -4697,8 +4697,8 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
         target = cell->getArmy();
         break;
     case SPELL_REMOVE_OBSTACLE:
-        strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
-        m_combatWindow->combatMessage(g_text, false, false);
+        strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
+        m_combatWindow->combatMessage(gText, false, false);
         return;
     case SPELL_RESURRECTION:
         target = findResurrectionTarget(m_currentSide, targetIndex, 0);
@@ -4720,11 +4720,11 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
     }
 
     if (target)
-        sprintf(g_text, (*g_generalText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT], akSpellTraits[spellId].m_name,
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT], akSpellTraits[spellId].m_name,
                 target->getName());
     else
-        sprintf(g_text, (*g_generalText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
-    m_combatWindow->combatMessage(g_text, false, false);
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
+    m_combatWindow->combatMessage(gText, false, false);
 }
 
 // The line that goes up when a spell RESOLVES, and its first parameter

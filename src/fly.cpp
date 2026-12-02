@@ -189,7 +189,7 @@ int army::fly(int destIndex)
         float y = static_cast<float>(startY);
         const int flyPeriod = static_cast<long>(
             static_cast<float>(m_monFrameInfo.m_walkCycleTime)
-            * combatManager::s_combatSpeedMod[g_config.m_combatSpeed]
+            * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]
             / static_cast<float>(numFlapFrames));
 
         for (loop = 0; loop < ttlLoops; loop++) {
@@ -217,8 +217,8 @@ int army::fly(int destIndex)
                 bool scrolled = g_combatManager->scrollTo(
                     g_combatManager->m_extent, true, true, true);
                 ttlExtent.include(g_combatManager->m_extent);
-                GameTime::delayTil(g_timers[0]);
-                g_timers[0] = GameTime::nextFrameTime(g_timers[0], flyPeriod);
+                GameTime::delayTil(glTimers[0]);
+                glTimers[0] = GameTime::nextFrameTime(glTimers[0], flyPeriod);
                 if (!scrolled)
                     g_combatManager->updateCombatArea(ttlExtent);
             }

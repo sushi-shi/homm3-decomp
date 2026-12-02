@@ -352,8 +352,8 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
     if (m_type == VICTORY_CONDITION_DEFEAT_ALL_MONSTERS) {
         type_point pos;
         for (pos.m_z = 0; pos.m_z < g_game->getNumMapLevels(); ++pos.m_z) {
-            for (pos.m_y = 0; pos.m_y < g_mapHeight; ++pos.m_y) {
-                for (pos.m_x = 0; pos.m_x < g_mapWidth; ++pos.m_x) {
+            for (pos.m_y = 0; pos.m_y < MAP_HEIGHT; ++pos.m_y) {
+                for (pos.m_x = 0; pos.m_x < MAP_WIDTH; ++pos.m_x) {
                     NewmapCell* cell = g_game->getCell(pos);
                     if (cell->m_isTrigger && cell->m_type == MONSTER) {
                         if (!(pos == monsterLoc))
@@ -522,7 +522,7 @@ DC_ADDRESS(0x1906d4, 0x78)
 MAC_ADDRESS(0x1fee5c, 0x448)  // anchor-global
 bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
 {
-    if (g_inCampaign) {
+    if (gbInCampaign) {
         int map;
         const SCampaign& campaign = g_game->m_campaign;
         switch (campaign.m_currentCampaign) {

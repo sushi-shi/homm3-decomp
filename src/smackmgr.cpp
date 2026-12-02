@@ -275,7 +275,7 @@ MAC_ADDRESS(0x25e568, 0x7c)
 int videoPlay(int id, int x, int y, int w, int h)
 {
     if (id >= VIDEO_ID_FIRST_TABLED
-        && (!g_videoDescriptors[id].m_useBink || !g_config.m_binkVideo
+        && (!g_videoDescriptors[id].m_useBink || !gConfig.m_binkVideo
             || (id == VIDEO_ID_STATE_GATED
                 && g_videoGameState != GAME_CONTEXT_SOD
                 && g_videoGameState != GAME_CONTEXT_COMPLETE))) {
@@ -294,7 +294,7 @@ void videoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
     if (id >= VIDEO_ID_FIRST_TABLED
-        && (!g_videoDescriptors[id].m_useBink || !g_config.m_binkVideo
+        && (!g_videoDescriptors[id].m_useBink || !gConfig.m_binkVideo
             || (id == VIDEO_ID_STATE_GATED
                 && g_videoGameState != GAME_CONTEXT_SOD
                 && g_videoGameState != GAME_CONTEXT_COMPLETE)))
@@ -912,7 +912,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
                bool advance)
 {
     if (g_noSound == 0 && g_soundManager->m_ds != NULL
-        && g_config.m_soundVolume != 0)
+        && gConfig.m_soundVolume != 0)
         g_smackSound = 1;
     else
         g_smackSound = 0;
@@ -942,7 +942,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
             return;
         }
         SmackVolumePan(SmackManager::g_playingSmack.m_smack2, SMACKTRACKS,
-            3640 * g_config.m_soundVolume, 0x8000);
+            3640 * gConfig.m_soundVolume, 0x8000);
         SmackToBuffer(SmackManager::g_playingSmack.m_smack2, x, y,
             g_windowManager->m_screenBitmap->GetPitch(),
             g_windowManager->m_screenBitmap->GetHeight(),
@@ -967,7 +967,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
     SmackManager::g_playingSmack.m_x = x;
     SmackManager::g_playingSmack.m_y = y;
     SmackVolumePan(SmackManager::g_playingSmack.m_smack, SMACKTRACKS,
-        3640 * g_config.m_soundVolume, 0x8000);
+        3640 * gConfig.m_soundVolume, 0x8000);
     SmackToBuffer(SmackManager::g_playingSmack.m_smack, x, y,
         g_windowManager->m_screenBitmap->GetPitch(),
         g_windowManager->m_screenBitmap->GetHeight(),

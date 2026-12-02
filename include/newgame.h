@@ -6,7 +6,7 @@
 // ShowScenInfo consumes the campaign dialog's 111 reply and translates it
 // into the shared main-loop quit command stored at 0x6976d8. The storage is
 // defined in global.cpp; this is the owning new-game consumer declaration.
-extern int g_gameCommand;
+extern int gGameCommand;
 
 enum ENewGameDialogCommand {
     NEWGAME_CAMPAIGN_BRIEF_EXIT = 111,

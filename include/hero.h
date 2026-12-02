@@ -259,8 +259,8 @@ class boat;
 // army and before re-rolling the garrison. Defined in cmbtmgr.cpp
 // (0x6985a3 / 0x697744); declared here rather than by including
 // cmbtmgr.h, which hero.obj's include closure does not otherwise need.
-extern unsigned char g_combatRetreated;
-extern unsigned char g_combatSurrendered;
+extern unsigned char gbRetreatWin;
+extern unsigned char gbSurrenderWin;
 
 // 0x485d90, a /Gr free helper claimed in customcampaign.cpp. The returned
 // string's hidden pointer takes ECX and infile takes EDX, as hero::load's
@@ -1276,7 +1276,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded,
 // The second is the selected army slot used by the hero-screen message
 // paths. Both spellings are role-derived because no retail symbols survive.
 extern type_artifact g_heroScreenDraggedArtifact;
-extern int g_heroScreenArmySlot;
+extern int giHeroScreenSrcIndex;
 extern hero* g_currentHero;
 // HeroView stores GetLocalPlayer()->FindHero(gpCurrentHero->id) here before
 // SetupHeroView. UpdateHeroLocator compares it with topHero + locator index.

@@ -513,7 +513,7 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
         WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED);
 
     const char* caption = g_generalText->GetText(GENERAL_TEXT_CREATING_MAP);
-    int captionWidth = g_mediumFont->get_string_width(caption);
+    int captionWidth = medFont->get_string_width(caption);
     int captionX = (m_window->m_width - captionWidth) / 2;
     textWidget* captionWidget = new textWidget(
         captionX, 30, captionWidth, 20, caption,

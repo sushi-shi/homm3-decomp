@@ -35,7 +35,7 @@ extern SLimitData g_advMapViewLimits;
 // fatal duplicate at delink time. Declared here rather than by including
 // game.h, whose closure advspells.obj does not otherwise need; this is
 // exactly what event_record.h does with the same pair.
-extern int g_mapWidth;
-extern int g_mapHeight;
+extern int MAP_WIDTH;
+extern int MAP_HEIGHT;
 
 #endif  /* HOMM3_ADVSPELLS_H */

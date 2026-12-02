@@ -30,44 +30,44 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
 
     if (viewLevel == ViewAll) {
         if (count < 1000) {
-            sprintf(g_text, "%d %s", count, getArmyName(id, count));
+            sprintf(gText, "%d %s", count, getArmyName(id, count));
         } else {
-            sprintf(g_text, "%dk %s", count / 1000,
+            sprintf(gText, "%dk %s", count / 1000,
                     getArmyName(id, count));
         }
     } else {
-        sprintf(g_text, "%s %s", armyGroup::getArmySizeName(count, 1),
+        sprintf(gText, "%s %s", armyGroup::getArmySizeName(count, 1),
                 getArmyName(id, 0));
     }
 
     m_widgets.push_back(new textWidget(
-        16, 110, 224, 36, g_text, "smalfont.fnt", font::PRIMARY,
+        16, 110, 224, 36, gText, "smalfont.fnt", font::PRIMARY,
         1001, font::CENTER_JUSTIFIED, 0, 8));
     addWidget(m_widgets.back(), -1);
 
     if (viewLevel == ViewAll) {
         switch (disposition) {
         case Flee:
-            strcpy(g_text,
+            strcpy(gText,
                    (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_FLEE]);
             break;
         case Attack:
-            strcpy(g_text,
+            strcpy(gText,
                    (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_ATTACK]);
             break;
         case Join:
-            strcpy(g_text,
+            strcpy(gText,
                    (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_JOIN]);
             break;
         case JoinPrice:
-            sprintf(g_text,
+            sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_QUICK_CREATURE_JOIN_COST_FORMAT],
                     cost);
             break;
         }
 
         m_widgets.push_back(new textWidget(
-            16, 156, 224, 74, g_text, "smalfont.fnt", font::PRIMARY,
+            16, 156, 224, 74, gText, "smalfont.fnt", font::PRIMARY,
             1001, font::CENTER_JUSTIFIED, 0, 8));
         addWidget(m_widgets.back(), -1);
     }

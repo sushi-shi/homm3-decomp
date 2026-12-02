@@ -330,27 +330,27 @@ void combatManager::combatMessage(int command)
     case SELECT_NULL:
         if (currentArmy->is(creatureShootingArmy) && currentArmy->m_monInfo.numShots == 0
                 && targetArmy)
-            strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT));
+            strcpy(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT));
         else
-            strcpy(g_text, "");
+            strcpy(gText, "");
         break;
 
     case SELECT_MOVE:
-        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_MOVE_CURSOR_FORMAT), currentArmy->getName());
+        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_MOVE_CURSOR_FORMAT), currentArmy->getName());
         break;
 
     case SELECT_FLY:
-        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_FLY_CURSOR_FORMAT), currentArmy->getName());
+        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_FLY_CURSOR_FORMAT), currentArmy->getName());
         break;
 
     case SELECT_ATTACK:
         distance = getDistance(currentArmy->m_gridIndex, m_lastMoveToIndex);
-        if (g_config.m_combatArmyInfoLevel) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->getName(),
+        if (gConfig.m_combatArmyInfoLevel) {
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->getName(),
                     getEstimatedDamage(currentArmy, targetArmy, false,
                                          distance).c_str());
         } else {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
         }
         priority = true;
         break;
@@ -362,14 +362,14 @@ void combatManager::combatMessage(int command)
         long targetHits = targetArmy->getTotalHitPoints(false);
         long currentHits = currentArmy->getTotalHitPoints(false);
         long expectedDamage = aiGetAttackDamage(*(currentArmy), currentHits, *(targetArmy), true, distance);
-        if (!g_config.m_combatArmyInfoLevel) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
+        if (!gConfig.m_combatArmyInfoLevel) {
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
         } else if (currentArmy->m_monInfo.numShots == 1) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->getName(),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->getName(),
                     getEstimatedDamage(currentArmy, targetArmy, true,
                                          distance).c_str());
         } else {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->getName(),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->getName(),
                     currentArmy->m_monInfo.numShots,
                     getEstimatedDamage(currentArmy, targetArmy, true,
                                          distance).c_str());
@@ -379,25 +379,25 @@ void combatManager::combatMessage(int command)
     }
 
     case SELECT_TENT:
-        strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_VIEW_HERO_STATS));
+        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_VIEW_HERO_STATS));
         break;
 
     case SELECT_ENEMY_TENT:
-        strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_VIEW_ENEMY_HERO_STATS));
+        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_VIEW_ENEMY_HERO_STATS));
         break;
 
     case const_select_tower_info:
-        strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_VIEW_ARROW_TOWER_INFO));
+        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_VIEW_ARROW_TOWER_INFO));
         break;
 
     case SELECT_ARMY_INFO:
         if (validHex(m_lastCellIndex)) {
             army* viewedArmy = m_cells[m_lastCellIndex].getArmy();
             if (viewedArmy)
-                sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT),
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT),
                         viewedArmy->getName(1));
             else
-                g_text[0] = 0;
+                gText[0] = 0;
         }
         break;
 
@@ -405,7 +405,7 @@ void combatManager::combatMessage(int command)
         int wall;
         for (wall = 0; wall < WALL_TARGET_COUNT; wall++) {
             if (currentArmy->indexToAttack == s_wallTargets[wall].m_targetHex) {
-                sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
                         s_wallTraits[m_defendingTown->m_type]
                                     [s_wallTargets[wall].m_wall].m_name);
                 break;
@@ -415,19 +415,19 @@ void combatManager::combatMessage(int command)
     }
 
     case SELECT_CREATURE_SPELL:
-        getCreatureSpellMessage(g_text, currentArmy, m_lastCellIndex);
+        getCreatureSpellMessage(gText, currentArmy, m_lastCellIndex);
         break;
 
     case SELECT_FIRST_AID:
         // DC drawing.cpp:445 reads manager +0x12984, the same side used
         // by get_current_army.
-        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT),
+        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT),
                 m_armies[m_actingSide]
                     [m_cells[m_lastCellIndex].m_armySlot].getName());
         break;
 
     default:
-        g_text[0] = 0;
+        gText[0] = 0;
         break;
     }
 
@@ -435,10 +435,10 @@ void combatManager::combatMessage(int command)
             || command == SELECT_MOVE
             || command == SELECT_FLY
             || command == SELECT_ARMY_INFO) {
-        if (showCreatureSpellError(g_text, currentArmy))
+        if (showCreatureSpellError(gText, currentArmy))
             priority = true;
     }
-    m_combatWindow->combatMessage(g_text, false, priority);
+    m_combatWindow->combatMessage(gText, false, priority);
 }
 
 VA(0x004933d0, 0x27A)
@@ -604,7 +604,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
     if (thisArmy->m_creatureType == CREATURE_ARROW_TOWER)
         return;
     // DC 0x842c8 tests gConfig+0x6c, the shade preference.
-    if (!g_config.m_combatShadeLevel && !m_creaturePlacement)
+    if (!gConfig.m_combatShadeLevel && !m_creaturePlacement)
         return;
 
     thisArmy->getAttackMask(thisArmy->m_gridIndex, 2, -1);
@@ -652,8 +652,8 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
     if (postGridIsClean)
         g_combatGridPosted = 0;
 
-    if (!g_config.m_combatShadeLevel && !m_creaturePlacement
-            && !g_config.m_showCombatGrid && !m_debugShowBlockedHexes)
+    if (!gConfig.m_combatShadeLevel && !m_creaturePlacement
+            && !gConfig.m_showCombatGrid && !m_debugShowBlockedHexes)
         return 0;
 
     unsigned char update = 0;
@@ -669,7 +669,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
         }
     }
 
-    if (g_config.m_combatShadeLevel || m_creaturePlacement) {
+    if (gConfig.m_combatShadeLevel || m_creaturePlacement) {
         unsigned char newGrid = 0;
         unsigned char oldGrid = 0;
         unsigned char changed = 0;
@@ -733,7 +733,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
         }
     }
 
-    if (g_config.m_showCombatGrid
+    if (gConfig.m_showCombatGrid
             && (!g_combatGridPosted || update)) {
         for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (!inInvisibleColumn(i)) {
@@ -825,7 +825,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
         return;
     if (isQuickCombat())
         return;
-    if (!g_config.m_showCombatMouseHex)
+    if (!gConfig.m_showCombatMouseHex)
         return;
     if (newMouseGridIndex == lastMouseGridIndex && !forceUpdate)
         return;
@@ -913,7 +913,7 @@ MAC_ADDRESS(0x0a5df4, 0x178)
 void combatManager::updateMouseGrid(int newMouseGridIndex,
                                     int allowDuringAction)
 {
-    if (g_processingCombatAction && !allowDuringAction)
+    if (gbProcessingCombatAction && !allowDuringAction)
         return;
 
     std::vector<long> hexes;
@@ -1110,16 +1110,16 @@ void combatManager::drawFrame(bool update,
     }
 
     m_combatWindow->drawChatText(0);
-    if (g_config.m_combatArmyInfoLevel)
+    if (gConfig.m_combatArmyInfoLevel)
         drawCreatureAndHeroSubwindows();
 
     if (doDelayTil) {
-        GameTime::delayTil(g_timers[0]);
-        g_timers[0] = GameTime::nextFrameTime(
-            g_timers[0],
+        GameTime::delayTil(glTimers[0]);
+        glTimers[0] = GameTime::nextFrameTime(
+            glTimers[0],
             static_cast<long>(
                 delay
-                * combatManager::s_combatSpeedMod[g_config.m_combatSpeed]));
+                * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]));
     }
 
     if (update) {
@@ -1943,8 +1943,8 @@ void combatManager::cycleCombatScreen()
     g_systemPalette->Cycle(112, 119, -1);
     drawFrame(true, true, false, 0, true, false);
     GameTime::get();
-    g_timers[8] =
-        GameTime::nextFrameTime(g_timers[8], 100);
+    glTimers[8] =
+        GameTime::nextFrameTime(glTimers[8], 100);
 }
 
 VA(0x00496840, 0x1c5)

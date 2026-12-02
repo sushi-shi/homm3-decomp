@@ -47,8 +47,8 @@ enum ECDRomSetupResult {
 // Registry-path state owned by misc.cpp. AppPath's 351-byte extent is
 // byte-proven by SetGameDefaults' _getcwd bound; registry reads cap both
 // paths at 350 bytes, which also proves CDDrive's extent.
-extern char g_regAppPath[351];       // .bss 0x6985c4
-extern char g_regCdRomPath[350];     // .bss 0x698838
+extern char gcRegAppPath[351];       // .bss 0x6985c4
+extern char gcRegCDRomPath[350];     // .bss 0x698838
 extern int g_showIntro;              // .bss 0x6993c0
 
 long fileSize(char* filename);

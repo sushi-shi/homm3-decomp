@@ -1472,7 +1472,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     strcpy(currentHero->m_name, sourceHero->m_name);
     currentHero->m_portrait = sourceHero->m_portrait;
 
-    if (g_inCampaign) {
+    if (gbInCampaign) {
         if (currentCampaign->isCurrentScenario(g_crossoverBonusCampaign,
                                                g_crossoverBonusScenario)
             && sourceHero->m_id == g_crossoverBonusHero) {
@@ -2446,15 +2446,15 @@ void TCampaignBrief::MapTextStruct::play()
     unsigned char finished = 0;
     unsigned char speechStarted = 0;
     int mp3Started = 0;
-    int savedVolume = g_config.m_musicVolume;
+    int savedVolume = gConfig.m_musicVolume;
     long nextScroll = GameTime::get() + g_campaignScrollInterval;
-    int textHeight = g_bigFont->LineLength(m_subtitles.c_str(),
+    int textHeight = bigFont->LineLength(m_subtitles.c_str(),
                                             g_campaignSubtitleWidth)
-                      * g_bigFont->fs.height;
+                      * bigFont->fs.height;
 
     Bitmap16Bit* strip = NULL;
     int scrollY = 0;
-    int scrollDelay = g_bigFont->fs.height;
+    int scrollDelay = bigFont->fs.height;
     unsigned char videoDone = 0;
     unsigned char redraw = 1;
     const char* music = NULL;
@@ -2471,15 +2471,15 @@ void TCampaignBrief::MapTextStruct::play()
 
     g_windowManager->m_screenBitmap->FillRect(0, 0, 800, 600, 0);
 
-    if (m_subtitles.length() > 0 && (g_config.m_videoSubtitles || !speechName)) {
+    if (m_subtitles.length() > 0 && (gConfig.m_videoSubtitles || !speechName)) {
         if (textHeight < g_campaignSubtitleHeight)
             textHeight = g_campaignSubtitleHeight;
         strip = new Bitmap16Bit(g_campaignSubtitleWidth,
-                                textHeight + g_bigFont->fs.height);
+                                textHeight + bigFont->fs.height);
         if (!strip)
             memError();
         strip->FillRect(0, 0, strip->GetWidth(), strip->GetHeight(), 0);
-        g_bigFont->DrawBoundedString(m_subtitles.c_str(), strip, 0, 0,
+        bigFont->DrawBoundedString(m_subtitles.c_str(), strip, 0, 0,
                                      strip->GetWidth(), strip->GetHeight(),
                                      font::TColor(g_campaignSubtitleColor),
                                      font::CENTER_JUSTIFIED, -1);
@@ -2593,12 +2593,12 @@ void TCampaignBrief::MapTextStruct::play()
                 }
             } else if (music && AIL_stream_status(g_mp3Stream)
                                     != AIL_STREAM_PLAYING) {
-                g_config.m_musicVolume /= 2;
+                gConfig.m_musicVolume /= 2;
                 g_soundManager->startMP3(music, 0, 1);
                 mp3Started = 1;
             }
 
-            if (g_config.m_videoSubtitles)
+            if (gConfig.m_videoSubtitles)
                 redraw = 1;
             if (!videoDone && !SmackManager::g_playingSmack.m_smack) {
                 videoDone = 1;
@@ -2636,7 +2636,7 @@ void TCampaignBrief::MapTextStruct::play()
         speech->dispose();
     }
     delete strip;
-    g_config.m_musicVolume = savedVolume;
+    gConfig.m_musicVolume = savedVolume;
     videoClose();
 }
 

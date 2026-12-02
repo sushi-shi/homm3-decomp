@@ -239,7 +239,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
     if (g_dialogNestCount++ == 0)
         setNoDialogMenus(0);
     try {
-        g_inDialog = 1;
+        gbInDialog = 1;
         try {
             sleepAllWindows(1);
             try {
@@ -269,7 +269,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                         g_mouseManager->main(msg);
                         if (dialogWindow
                             && (msg.m_id != MESSAGE_MOUSE_MOVE
-                                || g_sendMouseMoveMessages)) {
+                                || gbSendMouseMoveMessages)) {
                             int result = dialogWindow->broadcastMessage(msg);
                             if (result == MESSAGE_DISPATCH_CONSUME)
                                 continue;
@@ -299,10 +299,10 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
             }
             sleepAllWindows(0);
         } catch (...) {
-            g_inDialog = 0;
+            gbInDialog = 0;
             throw;
         }
-        g_inDialog = 0;
+        gbInDialog = 0;
     } catch (...) {
         if (--g_dialogNestCount == 0)
             setNoDialogMenus(1);
@@ -332,7 +332,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
     if (g_dialogNestCount++ == 0)
         setNoDialogMenus(0);
     try {
-        g_inDialog = 1;
+        gbInDialog = 1;
         try {
             sleepAllWindows(1);
             try {
@@ -363,7 +363,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                         g_mouseManager->main(msg);
                         if (dialogWindow
                             && (msg.m_id != MESSAGE_MOUSE_MOVE
-                                || g_sendMouseMoveMessages)) {
+                                || gbSendMouseMoveMessages)) {
                             if (dialogWindow->broadcastMessage(msg)
                                     == MESSAGE_DISPATCH_FORWARD
                                 && msg.m_id == MESSAGE_WIDGET
@@ -399,10 +399,10 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
             }
             sleepAllWindows(0);
         } catch (...) {
-            g_inDialog = 0;
+            gbInDialog = 0;
             throw;
         }
-        g_inDialog = 0;
+        gbInDialog = 0;
     } catch (...) {
         if (--g_dialogNestCount == 0)
             setNoDialogMenus(1);
@@ -543,7 +543,7 @@ void heroWindowManager::screenShot()
 DC_ADDRESS(0x19b4bc, 0x104)
 void heroWindowManager::saveFizzleSource(int startX, int startY, int width, int height)
 {
-    if (!g_completeDrawEnabled)
+    if (!bShowIt)
         return;
     if (startX < 0) {
         width += startX;
@@ -571,7 +571,7 @@ MAC_ADDRESS(0x20e0f0, 0x110) // MAC_ABSTRACTION_FROM(tokens1:bede0a020786,56.985
 void heroWindowManager::saveFizzleSourceX(int startX, int startY, int width,
                                           int height)
 {
-    if (g_completeDrawEnabled) {
+    if (bShowIt) {
         if (startX < 0) {
             width += startX;
             startX = 0;
@@ -602,7 +602,7 @@ void heroWindowManager::fizzleForward(int startX, int startY, int width,
                                      int height, int fadeTime)
 {
     const int defaultFadeTime = 10;
-    if (!g_completeDrawEnabled)
+    if (!bShowIt)
         return;
     if (startX < 0) {
         width += startX;
@@ -693,7 +693,7 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
     // green, then blue channels; 1396..1402 interpolates and combines them
     // in that order.
     const int defaultFadeTime = 33;
-    if (g_completeDrawEnabled) {
+    if (bShowIt) {
         if (startX < 0) {
             width += startX;
             startX = 0;
@@ -801,7 +801,7 @@ void heroWindowManager::flash(int startX, int startY, int width, int height,
                              int fadeTime)
 {
     const int defaultFadeTime = 10;
-    if (!g_completeDrawEnabled)
+    if (!bShowIt)
         return;
     if (startX < 0) {
         width += startX;

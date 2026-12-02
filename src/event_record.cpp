@@ -170,8 +170,8 @@ void type_record_move_hero::replay(bool draw)
     }
 
     m_currentHero->m_facing = m_direction;
-    g_completeDrawEnabled = draw && g_advManager->getMoveShowIt(m_currentHero, m_direction);
-    if (g_completeDrawEnabled)
+    bShowIt = draw && g_advManager->getMoveShowIt(m_currentHero, m_direction);
+    if (bShowIt)
         g_advManager->m_drawCursor = 1;
 
     if (g_advManager->m_cursorDirection != m_direction)
@@ -1177,9 +1177,9 @@ void game::setVisibility(const int startX, const int startY, const int z,
 
     RECT rect;
     rect.left = max(startX - range, 0);
-    rect.right = min(startX + range + 1, g_mapWidth);
+    rect.right = min(startX + range + 1, MAP_WIDTH);
     rect.top = max(startY - range, 0);
-    rect.bottom = min(startY + range + 1, g_mapHeight);
+    rect.bottom = min(startY + range + 1, MAP_HEIGHT);
 
     for (int y = rect.top; y < rect.bottom; ++y) {
         for (int x = rect.left; x < rect.right; ++x) {
@@ -1229,9 +1229,9 @@ void game::resetVisibility(int startX, int startY, int z, int whichPlayer,
 
     RECT rect;
     rect.left = max(startX - range, 0);
-    rect.right = min(startX + range + 1, g_mapWidth);
+    rect.right = min(startX + range + 1, MAP_WIDTH);
     rect.top = max(startY - range, 0);
-    rect.bottom = min(startY + range + 1, g_mapHeight);
+    rect.bottom = min(startY + range + 1, MAP_HEIGHT);
 
     for (int y = rect.top; y < rect.bottom; ++y) {
         for (int x = rect.left; x < rect.right; ++x) {
@@ -1320,11 +1320,11 @@ void game::playRecordedEvents()
     size = m_eventRecords.size();
     unsigned char interrupted = 0;
     message msg;
-    int savedWalkSpeed = g_config.m_walkSpeed[0];
-    unsigned char savedSuppress = g_config.m_blackoutComputer != 0;
-    if (g_config.m_walkSpeed[0] > 4)
-        g_config.m_walkSpeed[0] = 4;
-    g_config.m_blackoutComputer = 0;
+    int savedWalkSpeed = gConfig.m_walkSpeed[0];
+    unsigned char savedSuppress = gConfig.m_blackoutComputer != 0;
+    if (gConfig.m_walkSpeed[0] > 4)
+        gConfig.m_walkSpeed[0] = 4;
+    gConfig.m_blackoutComputer = 0;
 
     for (int j = 0; j < size; ++j) {
         // Boolean carrier for the independently proven virtual replay(bool).
@@ -1345,7 +1345,7 @@ void game::playRecordedEvents()
     }
 
     g_completeDrawMessageBypass = 0;
-    g_completeDrawEnabled = 1;
+    bShowIt = 1;
     setPlayer(savedPlayer);
 
     if (currHero != NULL)
@@ -1353,8 +1353,8 @@ void game::playRecordedEvents()
     if (currTown != NULL)
         g_advManager->setTownContext(currTown->m_id, false, true);
 
-    g_config.m_walkSpeed[0] = savedWalkSpeed;
-    g_config.m_blackoutComputer = savedSuppress;
+    gConfig.m_walkSpeed[0] = savedWalkSpeed;
+    gConfig.m_blackoutComputer = savedSuppress;
     g_advManager->completeDraw(false);
     g_advManager->updateScreen(0, 0);
 }

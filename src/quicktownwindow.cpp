@@ -117,9 +117,9 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
             }
         }
 
-        sprintf(g_text, "%d", thisTown->getGoldIncome(true));
+        sprintf(gText, "%d", thisTown->getGoldIncome(true));
         m_widgets.push_back(new textWidget(
-            153, 65, 27, 11, g_text, "tiny.fnt", font::WHITE,
+            153, 65, 27, 11, gText, "tiny.fnt", font::WHITE,
             GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED, 0, 8));
     }
 

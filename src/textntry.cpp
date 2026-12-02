@@ -299,7 +299,7 @@ int textEntryWidget::onKeyPress(message* msg)
         draw();
         g_windowManager->updateScreen(xLoc, yLoc, m_width, m_height);
     }
-    g_textEntryEscaped = 0;
+    gbTextEntryEscaped = 0;
     msg->m_id = MESSAGE_WIDGET;
     msg->m_codeX = WIDGET_SELECT;
     msg->m_codeY = m_id;
@@ -456,9 +456,9 @@ DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)
 void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorIndex)
 {
-    if (GameTime::isPast(g_timers[0])) {
+    if (GameTime::isPast(glTimers[0])) {
         m_cursorFlashOn = static_cast<signed char>(1 - m_cursorFlashOn);
-        g_timers[0] = GameTime::get() + 360;
+        glTimers[0] = GameTime::get() + 360;
     }
 
     if (inCursorIndex > 0)

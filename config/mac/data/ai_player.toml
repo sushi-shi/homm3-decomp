@@ -17,7 +17,7 @@ mac_section = 1
 mac_offset = 0x430c0
 mac_size = 4
 sha256 = "98d3000581236168e6ea565531ceceb18011fee777c43077c033810bb4f7ebc7"
-evidence = "Source-owned DATA declaration in game.h identifies g_heroGoldCost at Windows 0x67814c. Mac valueOfHiring 0:0x351d8 loads loader-backed TOC 1+0x83c -> data 1:0x430c0, which contains big-endian 2500, and subtracts it from the active player's gold. Declaration-only binding; no initializer owner is claimed."
+evidence = "Source-owned DATA declaration in game.h identifies gHeroGoldCost at Windows 0x67814c. Mac valueOfHiring 0:0x351d8 loads loader-backed TOC 1+0x83c -> data 1:0x430c0, which contains big-endian 2500, and subtracts it from the active player's gold. Declaration-only binding; no initializer owner is claimed."
 
 [[data]]
 retail_va = 0x00660500

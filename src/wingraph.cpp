@@ -115,7 +115,7 @@ DC_ADDRESS(0x198b68, 0x64)
 static void ddSetupClipper()
 {
     HRESULT result;
-    if (!g_config.m_windowConfig.m_fullScreen) {
+    if (!gConfig.m_windowConfig.m_fullScreen) {
         result = g_directDraw->CreateClipper(0, &g_ddClipper, NULL);
         if (result != DD_OK)
             ddsd(result,
@@ -373,7 +373,7 @@ VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
 static void ddRestoreFrontBuffer(tagRECT& dstRect)
 {
-    if (g_config.m_windowConfig.m_fullScreen) {
+    if (gConfig.m_windowConfig.m_fullScreen) {
         HRESULT result = g_directDraw->SetCooperativeLevel(
             g_hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
@@ -407,7 +407,7 @@ static void ddRestoreFrontBuffer(tagRECT& dstRect)
         OffsetRect(&dstRect, origin.x, origin.y);
         g_ddClipper->Release();
         g_ddClipper = NULL;
-        g_config.m_windowConfig.m_fullScreen = 1;
+        gConfig.m_windowConfig.m_fullScreen = 1;
         SetWindowLongA(g_hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowLongA(g_hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
         kbChangeMenu(NULL);
@@ -424,7 +424,7 @@ static void ddRestoreFrontBuffer(tagRECT& dstRect)
 
     g_ddsPrimary = ddCreateSurface(800, 600, 1);
 
-    if (!g_config.m_windowConfig.m_fullScreen) {
+    if (!gConfig.m_windowConfig.m_fullScreen) {
         result = g_ddsPrimary->SetClipper(g_ddClipper);
         if (result != DD_OK)
             ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -1110,7 +1110,7 @@ static void ddsd(int ddErr, char* file, int line)
     }
 
     MessageBeep(0);
-    wsprintfA(g_text,
+    wsprintfA(gText,
               DATA_COMPGEN(
                   0x0068C8A4,
                   ddsdErrorFormat,
@@ -1119,7 +1119,7 @@ static void ddsd(int ddErr, char* file, int line)
               temp,
               file,
               line);
-    shutDown(g_text);
+    shutDown(gText);
     g_inDirectDrawError = 0;
 }
 
@@ -1209,7 +1209,7 @@ void ddInitGraphics()
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x9a);
 
-    if (g_config.m_windowConfig.m_fullScreen) {
+    if (gConfig.m_windowConfig.m_fullScreen) {
         result = g_directDraw->SetCooperativeLevel(
             g_hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
@@ -1320,9 +1320,9 @@ VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
 unsigned char setFullScreenStatus(int fullScreenOn)
 {
-    if (g_fullScreenChangesDisabled)
+    if (gbInSmackMgr)
         return 0;
-    if (fullScreenOn == g_config.m_windowConfig.m_fullScreen)
+    if (fullScreenOn == gConfig.m_windowConfig.m_fullScreen)
         return 1;
 
     unsigned char changed = ddSetFullScreenStatus(fullScreenOn);
@@ -1341,7 +1341,7 @@ unsigned char setFullScreenStatus(int fullScreenOn)
 DC_ADDRESS(0x19a20c, 0x28)
 void resizeWindow(int windowX, int windowY)
 {
-    if (!g_config.m_windowConfig.m_fullScreen) {
+    if (!gConfig.m_windowConfig.m_fullScreen) {
         RECT windowRect = {0, 0, 800, 600};
         AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
         MoveWindow(g_hwndApp, windowX, windowY,
@@ -1368,7 +1368,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
     int status = newStatus;
     Bitmap16Bit savedScreen(800, 600);
 
-    if (g_config.m_windowConfig.m_fullScreen == newStatus)
+    if (gConfig.m_windowConfig.m_fullScreen == newStatus)
         return 1;
     if (g_winGraphBusy)
         return 0;
@@ -1383,7 +1383,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
     unsigned long savedRed = 0;
     unsigned long savedGreen = 0;
     unsigned long savedBlue = 0;
-    if (!g_closingApp) {
+    if (!gbClosingApp) {
         savedScreen.Grab(g_windowManager->m_screenBitmap, 0, 0);
         savedRed = Bitmap16Bit::red_mask;
         savedGreen = Bitmap16Bit::green_mask;
@@ -1398,9 +1398,9 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
         status = 1;
         changed = 0;
     }
-    g_config.m_windowConfig.m_fullScreen = status;
+    gConfig.m_windowConfig.m_fullScreen = status;
 
-    if (g_config.m_windowConfig.m_fullScreen) {
+    if (gConfig.m_windowConfig.m_fullScreen) {
         SetWindowLong(g_hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowLong(g_hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
     } else {
@@ -1411,7 +1411,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
     ddInitGraphics();
     g_winGraphBusy = 1;
 
-    if (!g_closingApp) {
+    if (!gbClosingApp) {
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
             || savedBlue != Bitmap16Bit::blue_mask) {
             savedScreen.Remap(savedGreen == GREEN_MASK_565
@@ -1425,7 +1425,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
     g_mouseManager->reset();
     g_mouseManager->loadFrame(g_mouseManager->getFrame());
 
-    resizeWindow(g_config.m_windowConfig.m_x, g_config.m_windowConfig.m_y);
+    resizeWindow(gConfig.m_windowConfig.m_x, gConfig.m_windowConfig.m_y);
 
     kbChangeMenu(NULL);
     videoRealignBuffers();

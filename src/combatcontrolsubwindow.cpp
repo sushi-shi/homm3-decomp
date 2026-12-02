@@ -344,54 +344,54 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     m_portrait = new bitmapBorder(10, 6, 58, 64, 0x835, NULL, 0x800);
     m_widgets.push_back(m_portrait);
 
-    sprintf(g_text, "%s:", (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
+    sprintf(gText, "%s:", (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
     m_widgets.push_back(new textWidget(
-        9, 75, 60, 12, g_text, "tiny.fnt", font::WHITE,
+        9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x836, font::LEFT_JUSTIFIED, 0, 8));
     m_attackText = new textWidget(
         9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x837, font::RIGHT_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_attackText);
 
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION));
     m_widgets.push_back(new textWidget(
-        9, 87, 60, 12, g_text, "tiny.fnt", font::WHITE,
+        9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x838, font::LEFT_JUSTIFIED, 0, 8));
     m_defenseText = new textWidget(
         9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x839, font::RIGHT_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_defenseText);
 
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_POWER_ABBREVIATION));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_POWER_ABBREVIATION));
     m_widgets.push_back(new textWidget(
-        9, 99, 60, 12, g_text, "tiny.fnt", font::WHITE,
+        9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83a, font::LEFT_JUSTIFIED, 0, 8));
     m_powerText = new textWidget(
         9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x83b, font::RIGHT_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_powerText);
 
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_KNOWLEDGE_ABBREVIATION));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_KNOWLEDGE_ABBREVIATION));
     m_widgets.push_back(new textWidget(
-        9, 111, 60, 12, g_text, "tiny.fnt", font::WHITE,
+        9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83c, font::LEFT_JUSTIFIED, 0, 8));
     m_knowledgeText = new textWidget(
         9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x83d, font::RIGHT_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_knowledgeText);
 
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_MORALE));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_MORALE));
     m_widgets.push_back(new textWidget(
-        9, 131, 60, 12, g_text, "tiny.fnt", font::PRIMARY,
+        9, 131, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x83e, font::LEFT_JUSTIFIED, 0, 8));
     m_moraleIcon = new iconWidget(
         47, 131, 22, 12, 0x83f, "imrls.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     m_widgets.push_back(m_moraleIcon);
 
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_LUCK));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_LUCK));
     m_widgets.push_back(new textWidget(
-        9, 143, 60, 12, g_text, "tiny.fnt", font::PRIMARY,
+        9, 143, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x840, font::LEFT_JUSTIFIED, 0, 8));
     m_luckIcon = new iconWidget(
         47, 143, 22, 12, 0x841, "ilcks.def", 0, 0, false, 0,
@@ -533,9 +533,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         m_widgets.push_back(m_creatureIcon);
 
         const char* attackName = (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION];
-        sprintf(g_text, "%s:", attackName);
+        sprintf(gText, "%s:", attackName);
         m_widgets.push_back(new textWidget(
-            9, 75, 60, 12, g_text, "tiny.fnt", font::WHITE,
+            9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89a, font::LEFT_JUSTIFIED, 0, 8));
         m_attackText = new textWidget(
             9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
@@ -543,9 +543,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         m_widgets.push_back(m_attackText);
 
         const char* defenseName = g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION);
-        sprintf(g_text, "%s:", defenseName);
+        sprintf(gText, "%s:", defenseName);
         m_widgets.push_back(new textWidget(
-            9, 87, 60, 12, g_text, "tiny.fnt", font::WHITE,
+            9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89c, font::LEFT_JUSTIFIED, 0, 8));
         m_defenseText = new textWidget(
             9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
@@ -553,9 +553,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         m_widgets.push_back(m_defenseText);
 
         const char* damageName = g_generalText->GetText(GENERAL_TEXT_DAMAGE_ABBREVIATION);
-        sprintf(g_text, "%s:", damageName);
+        sprintf(gText, "%s:", damageName);
         m_widgets.push_back(new textWidget(
-            9, 99, 60, 12, g_text, "tiny.fnt", font::WHITE,
+            9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89e, font::LEFT_JUSTIFIED, 0, 8));
         m_damageText = new textWidget(
             9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
@@ -563,9 +563,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         m_widgets.push_back(m_damageText);
 
         const char* speedName = g_generalText->GetText(GENERAL_TEXT_HEALTH_LABEL);
-        sprintf(g_text, "%s:", speedName);
+        sprintf(gText, "%s:", speedName);
         m_widgets.push_back(new textWidget(
-            9, 111, 60, 12, g_text, "tiny.fnt", font::WHITE,
+            9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a0, font::LEFT_JUSTIFIED, 0, 8));
         m_speedText = new textWidget(
             9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
@@ -573,9 +573,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         m_widgets.push_back(m_speedText);
 
         const char* moraleName = g_generalText->GetText(GENERAL_TEXT_MORALE);
-        sprintf(g_text, "%s:", moraleName);
+        sprintf(gText, "%s:", moraleName);
         m_widgets.push_back(new textWidget(
-            9, 131, 60, 12, g_text, "tiny.fnt", font::WHITE,
+            9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a2, font::LEFT_JUSTIFIED, 0, 8));
         m_moraleIcon = new iconWidget(
             47, 131, 22, 12, 0x8a3, "imrls.def", 0, 0, false, 0,
@@ -583,9 +583,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         m_widgets.push_back(m_moraleIcon);
 
         const char* luckName = g_generalText->GetText(GENERAL_TEXT_LUCK);
-        sprintf(g_text, "%s:", luckName);
+        sprintf(gText, "%s:", luckName);
         m_widgets.push_back(new textWidget(
-            9, 143, 60, 12, g_text, "tiny.fnt", font::WHITE,
+            9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a4, font::LEFT_JUSTIFIED, 0, 8));
         m_luckIcon = new iconWidget(
             47, 143, 22, 12, 0x8a5, "ilcks.def", 0, 0, false, 0,

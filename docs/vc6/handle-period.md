@@ -93,7 +93,7 @@ identical through checkpoint 23. They first differ after `allocateRegisters`:
 * at k=30 it moves 9, because a different set of records is disqualified at
   `0x2e05c`.
 
-This set is what decides whether `&g_hierarchyMask[i]` stays in a register
+This set is what decides whether `&gHierarchyMask[i]` stays in a register
 or is folded into each access.
 
 **Counterfactuals.** These patch the compiler and are not matching output.
@@ -119,8 +119,8 @@ locals, temporaries (all `sym+0x28 = 0`), callees, or types.
 Measured on `initializeGameData`, whose address constants are 22 data
 symbols:
 * `town::s_includedBuildings` `0x2864`;
-* `g_townEligibleBuildMask` `0x28a4`;
-* `g_hierarchyMask` `0x28a5`;
+* `gTownEligibleBuildMask` `0x28a4`;
+* `gHierarchyMask` `0x28a5`;
 * the file statics `g_town0..8Buildings`, `g_commonIncludeList` and
   `g_town0..8IncludeList`, `0x28b2`…`0x28c4`.
 
@@ -138,7 +138,7 @@ a small amount such as +30 or +12 gave an unrelated new assembly. The
 presumed cause is collision with neighbouring handles, so the selective
 tests use 65536+k.
 
-army's `doAttack` has three address constants: `g_text` (bucket 25), and two
+army's `doAttack` has three address constants: `gText` (bucket 25), and two
 string literals in buckets 12 and 40. It also has about 25 constant buckets.
 Its alternate class appears at k = 7, 20..23 and 48..51. Those are the
 offsets that put the bucket-40 or the bucket-12 literal into buckets 60..63

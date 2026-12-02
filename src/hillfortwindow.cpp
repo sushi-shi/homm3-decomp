@@ -113,7 +113,7 @@ THillFortWindow::THillFortWindow()
         int goldCostId = GOLD_COST_1_ID + i;
         int resIconId = RES_ICON_1_ID + i;
         int resCostId = RES_COST_1_ID + i;
-        int numY = 0x7c - g_calligraphicFont->fs.height;
+        int numY = 0x7c - caligFont->fs.height;
 
         m_widgets.push_back(new iconWidget(
             x + 3, 0x3c, 0x3a, 0x40, id,
@@ -509,14 +509,14 @@ void THillFortWindow::handleClick(message& msg)
 
     switch (msg.m_codeY) {
     case HERO_PORTRAIT_ID:
-        sprintf(g_text,
+        sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 g_game->getCurrHero()->m_name, g_game->getCurrHero()->getClassName());
         if (rightClick)
-            normalDialog(g_text,
+            normalDialog(gText,
                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         else
-            normalDialog(g_text,
+            normalDialog(gText,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
@@ -609,10 +609,10 @@ static int hillFortWindowHandler(message& msg)
 
         switch (hoverID) {
         case THillFortWindow::HERO_PORTRAIT_ID:
-            sprintf(g_text,
+            sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     g_game->getCurrHero()->m_name, g_game->getCurrHero()->getClassName());
-            msg.m_extraText = g_text;
+            msg.m_extraText = gText;
             break;
 
         case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
@@ -638,11 +638,11 @@ static int hillFortWindowHandler(message& msg)
         case THillFortWindow::UPGRADE_BUTTON_5_ID:
         case THillFortWindow::UPGRADE_BUTTON_6_ID:
         case THillFortWindow::UPGRADE_BUTTON_7_ID:
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT],
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT],
                     akCreatureTypeTraits[
                         g_hillFortWindow->getCreatureType(
                             hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID)].m_plural_name);
-            msg.m_extraText = g_text;
+            msg.m_extraText = gText;
             break;
 
         default:

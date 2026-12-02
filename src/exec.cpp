@@ -209,7 +209,7 @@ void executive::callManager(baseManager* newManager)
             g_advManager->m_status = baseManager::STATUS_ACTIVE;
             g_advManager->m_advWindow->sleepAllWidgets(0);
             g_advManager->redrawAdvScreen(1, 0);
-            kbChangeMenu(g_dfltMenu);
+            kbChangeMenu(gDefaultMenu);
             g_advManager->forceNewHover();
             g_advManager->overrideBottomView(
                 advManager::BOTTOM_VIEW_DEFAULT, -1);

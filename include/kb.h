@@ -186,11 +186,11 @@ enum ECongratsColumn {
     CONGRATS_COLUMN_COUNT = 5
 };
 
-DATA(0x00698998) extern unsigned long g_timers[10];
+DATA(0x00698998) extern unsigned long glTimers[10];
 
 // Retail .bss pointer cell used by both map-extra accessors. The complete
 // linearization is ((z * height + y) * width + x), with 16-bit elements.
-extern unsigned short* g_mapExtra;
+extern unsigned short* mapExtra;
 
 // The shared fonts oldmain (0x4ee3e0) loads by name and ShutDown
 // (0x4f3690) releases through the resource vtable, in retail's own .bss
@@ -208,17 +208,17 @@ class font;
 // (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp) and draws the
 // latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).
 extern const char* g_credits[];
-extern font* g_smallFont;
+extern font* smallFont;
 // The last cell of the run (Calli10R.fnt): army::DrawToBuffer (0x43e140)
 // draws the troop-count box's number with it.
-extern font* g_calligraphicFont;
+extern font* caligFont;
 // The first cell of the run (tiny.fnt). CWaitForReadyPlayersDlg passes it
 // to CAnimatedDlg::Setup.
-extern font* g_tinyFont;
+extern font* tinyFont;
 // The third cell of the run (medfont.fnt): the lobby window's panel
 // titles (TSingleSelectionWindow::Update, 0x584550) draw with it.
-extern font* g_mediumFont;
-extern font* g_bigFont;
+extern font* medFont;
+extern font* bigFont;
 
 unsigned short getMapExtra(int x, int y, int z);
 unsigned short* getMapExtraPtr(int x, int y, int z);
@@ -298,12 +298,12 @@ int trueFalseDialogHandler(message* msg);
 // kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;
 // kbwin's WinMain sprintf's the already-running message into it,
 // strip's DrawIcons the troop counts).
-DATA(0x006973d8) extern char g_text[];
+DATA(0x006973d8) extern char gText[];
 
 // homm2 gbForegroundApp (KB.cpp) lineage: AppWndProc's WM_ACTIVATEAPP
 // arm stores the activation byte here (retail .data 0x6783d0, defined in
 // kb.cpp; kbwin is the only known writer).
-extern unsigned char g_foregroundApp;
+extern unsigned char gbForegroundApp;
 
 // Original IncProgressBar@@YAX_N@Z: the public symbol preserves native bool.
 void incProgressBar(bool update);

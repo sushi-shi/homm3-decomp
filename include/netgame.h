@@ -24,6 +24,6 @@ enum eNetGameType {
 };
 
 // .bss 0x6989f0, defined in global.cpp.
-extern eNetGameType g_mpNetProtocol;
+extern eNetGameType iMPNetProtocol;
 
 #endif /* HOMM3_NETGAME_H */

@@ -547,7 +547,7 @@ void type_AI_player::calculateDemand()
             markets++;
     }
     markets = limit(1, markets, 10);
-    double efficiency = g_tradingPostEfficency[markets];
+    double efficiency = fTradingPostEfficency[markets];
 
     int valueResource;
     for (valueResource = 0; valueResource < NUM_RESOURCES;
@@ -831,8 +831,8 @@ static long findMagusHutValue(long playerId, unsigned char exploreMode)
     long value = 0;
     type_point point;
     for (point.m_z = 0; point.m_z < g_game->getNumMapLevels(); point.m_z++) {
-        for (point.m_x = 0; point.m_x < g_mapWidth; point.m_x++) {
-            for (point.m_y = 0; point.m_y < g_mapHeight; point.m_y++) {
+        for (point.m_x = 0; point.m_x < MAP_WIDTH; point.m_x++) {
+            for (point.m_y = 0; point.m_y < MAP_HEIGHT; point.m_y++) {
                 NewmapCell* cell = g_game->getCell(point);
                 if (cell->m_type == EYE_OF_MAGI && cell->m_isTrigger)
                     value += aiValueOfObservatory(point, playerId, 10);
@@ -1152,7 +1152,7 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
     markets = min(markets, 10);
     if (markets == 0)
         return false;
-    double efficiency = g_tradingPostEfficency[markets];
+    double efficiency = fTradingPostEfficency[markets];
     long marketValue = 0;
 
     std::vector<long> baseCost;
@@ -1249,7 +1249,7 @@ void type_AI_player::doResourceTrade(int* supply)
     if (marketCount == 0)
         return;
 
-    double efficiency = g_tradingPostEfficency[marketCount];
+    double efficiency = fTradingPostEfficency[marketCount];
     for (int source = 0; source < NUM_RESOURCES; ++source) {
         if (supply[source] <= 0)
             continue;
@@ -1435,7 +1435,7 @@ static __int64 getRequirements(const town* currentTown,
             if (!currentTown->isLegalBuilding(H3_ENUM_DECODE(type_building_id, building)))
                 return 0;
             requirements |= bitNumber[building];
-            prerequisites |= g_hierarchyMask[currentTown->m_type][building];
+            prerequisites |= gHierarchyMask[currentTown->m_type][building];
             prerequisites &= ~currentTown->getBuildingMask();
             prerequisites &= ~requirements;
             building = H3_ENUM_DECODE(type_building_id, 0);
@@ -2910,8 +2910,8 @@ static void checkHolyGrail(
         return;
     point.m_moveCost = guessCell->m_cost;
     if (point.m_moveCost > friendlyDistances[
-            (point.m_z * g_mapHeight + point.m_y)
-                * g_mapWidth
+            (point.m_z * MAP_HEIGHT + point.m_y)
+                * MAP_WIDTH
             + point.m_x])
         return;
     if (g_game->m_mapHeader.m_victoryCondition.m_type
@@ -2944,7 +2944,7 @@ static void markStrategicMap(
     unsigned char wasTrigger;
     short topY;
     type_point pt;
-    long levelSize = g_mapWidth * g_mapHeight;
+    long levelSize = MAP_WIDTH * MAP_HEIGHT;
 
     for (short i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
@@ -2953,7 +2953,7 @@ static void markStrategicMap(
         if (!(getMapExtra(point)
               & g_curPlayerBit)) {
             strategicMap[point.m_z * levelSize
-                          + point.m_y * g_mapWidth + point.m_x]
+                          + point.m_y * MAP_WIDTH + point.m_x]
                 += point.m_value;
             continue;
         }
@@ -2964,8 +2964,8 @@ static void markStrategicMap(
 
         rect.left = max(0L, static_cast<long>(point.m_x) - 5);
         rect.top = max(0L, static_cast<long>(point.m_y) - 5);
-        rect.right = min(static_cast<long>(point.m_x) + 6, g_mapWidth);
-        rect.bottom = min(static_cast<long>(point.m_y) + 6, g_mapHeight);
+        rect.right = min(static_cast<long>(point.m_x) + 6, MAP_WIDTH);
+        rect.bottom = min(static_cast<long>(point.m_y) + 6, MAP_HEIGHT);
         currentSearchArray.setRectangle(rect);
         g_advManager->m_advWindow->animateBottomView(0);
         currentSearchArray.seedPosition(
@@ -2981,9 +2981,9 @@ static void markStrategicMap(
             topX = max(0L, static_cast<long>(point.m_x) - 1);
             topY = max(0L, static_cast<long>(point.m_y) - 1);
             short stopX = min(static_cast<long>(point.m_x) + 2,
-                               g_mapWidth);
+                               MAP_WIDTH);
             short stopY = min(static_cast<long>(point.m_y) + 2,
-                               g_mapHeight);
+                               MAP_HEIGHT);
             pt.m_z = point.m_z;
             nearbyCost = 0;
             for (pt.m_x = topX; pt.m_x < stopX; ++pt.m_x) {
@@ -3005,7 +3005,7 @@ static void markStrategicMap(
                     / (visited->m_cost - nearbyCost + 300);
             }
             strategicMap[visited->m_z * levelSize
-                          + visited->m_y * g_mapWidth + visited->m_x]
+                          + visited->m_y * MAP_WIDTH + visited->m_x]
                 += value;
         }
     }
@@ -3050,8 +3050,8 @@ static void unblockLith(hero* currentHero,
     long closest = 0;
     point.m_z = currentHero->m_z;
     for (long direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
-        point.m_x = currentHero->m_x + g_normalDirTable[direction].m_x;
-        point.m_y = currentHero->m_y + g_normalDirTable[direction].m_y;
+        point.m_x = currentHero->m_x + normalDirTable[direction].m_x;
+        point.m_y = currentHero->m_y + normalDirTable[direction].m_y;
         if (!point.isValid())
             continue;
         if (g_game->m_worldMap.cell(point.m_x, point.m_y, point.m_z)->m_isTrigger)
@@ -3135,7 +3135,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
     HeroDestination point;
     long bestDistance;
 
-    long mapCells = g_game->getNumMapLevels() * g_mapWidth * g_mapHeight;
+    long mapCells = g_game->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
     rawValue = findAllDestinations(currentHero, g_searchArray,
                                       destinations, maxDistance, 0,
                                       allowSpells, exploreMode);
@@ -3292,8 +3292,8 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
 
 // DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
 // extraction; DC 3300 is one if scope, so the trigger/explored test is one
-// condition. Retail loads g_mapWidth first for levelSize where
-// markDestinations' W*H loads g_mapHeight first, hence H*W here. Byte-flat
+// condition. Retail loads MAP_WIDTH first for levelSize where
+// markDestinations' W*H loads MAP_HEIGHT first, hence H*W here. Byte-flat
 // probes: a while loop for j, function-scope cell/mapCell, a nested trigger
 // test.
 VA(0x0042edd0, 0x79b)
@@ -3310,7 +3310,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
     unsigned char protectingTown;
     long levelSize;
 
-    levelSize = g_mapHeight * g_mapWidth;
+    levelSize = MAP_HEIGHT * MAP_WIDTH;
     int levelCells = g_game->getNumMapLevels() * levelSize;
     unsigned short* friendlyDistances = new unsigned short[levelCells];
     memset(friendlyDistances, -1, levelCells * sizeof(unsigned short));
@@ -3374,7 +3374,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
 
         if (g_oneUseEvents[mapCell->m_type]
             && point.m_moveCost > friendlyDistances[
-                point.m_z * levelSize + point.m_y * g_mapWidth
+                point.m_z * levelSize + point.m_y * MAP_WIDTH
                 + point.m_x])
             continue;
         point.m_moveCost = cell->m_adjustedCost;
@@ -3439,7 +3439,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
                              unsigned short* friendlyDistances,
                              type_search_type searchType)
 {
-    long levelSize = g_mapWidth * g_mapHeight;
+    long levelSize = MAP_WIDTH * MAP_HEIGHT;
     // DC 3054 evaluates the whole-map cell count and discards it; the
     // inline accessor leaves no retail code but stays in the body.
     long mapSize = g_game->getNumMapLevels() * levelSize;
@@ -3505,7 +3505,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
             if (friendly->isInPatrolRadius(*visited)) {
                 unsigned short* distance = &friendlyDistances[
                     visited->m_z * levelSize
-                    + visited->m_y * g_mapWidth + visited->m_x];
+                    + visited->m_y * MAP_WIDTH + visited->m_x];
                 unsigned short cost = visited->m_cost + extraCost;
                 if (cost < *distance)
                     *distance = cost;
@@ -3614,10 +3614,10 @@ static void considerHidingMouse(hero* currentHero, int direction)
 {
     if (g_mouseManager->isVis()
         && g_advManager->getMoveShowIt(currentHero, direction)) {
-        int saveDraw = g_completeDrawEnabled;
-        g_completeDrawEnabled = 1;
+        int saveDraw = bShowIt;
+        bShowIt = 1;
         g_mouseManager->hidePointer();
-        g_completeDrawEnabled = saveDraw;
+        bShowIt = saveDraw;
     }
 }
 
@@ -4212,7 +4212,7 @@ bool type_AI_player::hireHeroes()
     hero* second = NULL;
     if (player->m_numHeroes >= playerData::HERO_SLOT_COUNT)
         return false;
-    if (player->m_resources[GOLD] < g_heroGoldCost)
+    if (player->m_resources[GOLD] < gHeroGoldCost)
         return false;
     if (player->m_numHeroes >= g_heroLimits[g_game->m_setup.m_difficulty])
         return false;
@@ -4287,9 +4287,9 @@ static bool considerHiring(long playerId, hero* candidate)
     searchArray currentSearchArray;
     long bestValue = static_cast<long>(
         static_cast<double>(player.m_numHeroes)
-        * player.m_ai.m_resourceValue[GOLD] * g_heroGoldCost);
+        * player.m_ai.m_resourceValue[GOLD] * gHeroGoldCost);
     if (bestValue > total
-        && player.m_resources[GOLD] < player.m_numHeroes * g_heroGoldCost)
+        && player.m_resources[GOLD] < player.m_numHeroes * gHeroGoldCost)
         return false;
 
     for (int i = 0; i < player.m_numTowns; ++i) {
@@ -4317,7 +4317,7 @@ static bool considerHiring(long playerId, hero* candidate)
     if (!bestTown->hasBuilding(TAVERN_ID, true)) {
         if (!bestTown->buyBuilding(TAVERN_ID))
             return false;
-        if (player.m_resources[GOLD] < g_heroGoldCost)
+        if (player.m_resources[GOLD] < gHeroGoldCost)
             return false;
     }
     bestTown->hire(candidate, playerId);
@@ -4379,7 +4379,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     memcpy(resources, player->m_resources, sizeof(resources));
     short population[TOWN_DWELLING_SLOTS];
     memcpy(population, currentTown->m_population, sizeof(population));
-    player->m_resources[GOLD] -= g_heroGoldCost;
+    player->m_resources[GOLD] -= gHeroGoldCost;
 
     unsigned char hasAlliance =
         candidate->isWieldingArtifact(ARTIFACT_ANGELIC_ALLIANCE)
@@ -4465,9 +4465,9 @@ long aiValueOfObservatory(type_point origin, long playerId, long range)
     double distance = static_cast<double>(range) + 0.5;
     RECT rect;
     rect.left = max(static_cast<long>(origin.m_x) - range, 0);
-    rect.right = min(static_cast<long>(origin.m_x) + range + 1, g_mapWidth);
+    rect.right = min(static_cast<long>(origin.m_x) + range + 1, MAP_WIDTH);
     rect.top = max(static_cast<long>(origin.m_y) - range, 0);
-    rect.bottom = min(static_cast<long>(origin.m_y) + range + 1, g_mapHeight);
+    rect.bottom = min(static_cast<long>(origin.m_y) + range + 1, MAP_HEIGHT);
     point.m_z = origin.m_z;
 
     for (point.m_y = static_cast<short>(rect.top); point.m_y < rect.bottom;

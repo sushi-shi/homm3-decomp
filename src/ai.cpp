@@ -2390,7 +2390,7 @@ bool combatManager::doSpellAI()
     if (m_playerIds[m_currentSide] >= 0
         && g_game->isHuman(m_playerIds[m_currentSide])
         && !((m_autoCombatOn || g_goSolo)
-             && g_config.m_combatAutoSpells)
+             && gConfig.m_combatAutoSpells)
         && !isQuickCombat())
         return false;
     long side = m_currentSide;

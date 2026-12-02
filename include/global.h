@@ -8,12 +8,12 @@ class palette;
 
 // Original DC names: gGameCommand, giDebugBuildingToBuild, giScreenScroll,
 // giSetupGameType, gbTextEntryEscaped, gPalette, gbUseWaveout.
-extern int g_gameCommand;
-extern int g_pendingTownBuild;
-extern int g_screenScroll;
-extern unsigned char g_setupGameType;
-extern int g_textEntryEscaped;
-extern palette* g_palette;
-extern int g_useWaveout;
+extern int gGameCommand;
+extern int giDebugBuildingToBuild;
+extern int giScreenScroll;
+extern unsigned char giSetupGameType;
+extern int gbTextEntryEscaped;
+extern palette* gPalette;
+extern int gbUseWaveout;
 
 #endif  /* HOMM3_GLOBAL_H */

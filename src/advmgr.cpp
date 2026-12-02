@@ -573,7 +573,7 @@ advManager::advManager()
     m_routeArray = NULL;
     m_curHeroMobile = 0;
     m_showMode = 0;
-    g_completeDrawEnabled = 1;
+    bShowIt = 1;
     monAttackObjIndex = -1;
     monAttackSpriteIndex = -1;
     m_fullMap = g_game->getWorldMapData();
@@ -635,13 +635,13 @@ int advManager::open(int newPriority)
 
     m_bottomViewType = BOTTOM_VIEW_DEFAULT;
     m_heroLogoShowing = 0;
-    g_completeDrawEnabled = 0;
+    bShowIt = 0;
 
     if (m_routeArray == NULL) {
         m_routeArray = new unsigned short[(g_game->getNumMapLevels())
-                                        * g_mapHeight * g_mapWidth];
+                                        * MAP_HEIGHT * MAP_WIDTH];
         memset(m_routeArray, 0,
-               (g_game->getNumMapLevels()) * g_mapHeight * g_mapWidth
+               (g_game->getNumMapLevels()) * MAP_HEIGHT * MAP_WIDTH
                    * sizeof(unsigned short));
         if (m_routeArray == NULL)
             memError();
@@ -740,7 +740,7 @@ int advManager::open(int newPriority)
         m_soundArray[i].m_priority = 0x7f;
         m_touchedSounds = 0;
     }
-    getCursorSampleSet(g_config.m_walkSpeed[1]);
+    getCursorSampleSet(gConfig.m_walkSpeed[1]);
 
     if (!g_currentPlayer->isLocalHuman()) {
         g_game->turnOnAIMusic();
@@ -748,9 +748,9 @@ int advManager::open(int newPriority)
     } else {
         setNoDialogMenus(1);
     }
-    g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::get() + ADVENTURE_ANIMATION_INTERVAL;
-    g_completeDrawEnabled = g_currentPlayer->isLocalHuman();
+    bShowIt = g_currentPlayer->isLocalHuman();
     g_currentPlayer = &g_game->m_players[g_netLocalGamePos];
     showProgressBar();
     g_windowManager->fadeScreen(1, 4, 1);
@@ -759,9 +759,9 @@ int advManager::open(int newPriority)
     if (!g_currentPlayer->isLocalHuman())
         g_game->showComputerScreen();
 
-    if (g_mpNetProtocol == MP_HOTSEAT) {
+    if (iMPNetProtocol == MP_HOTSEAT) {
         g_blackoutPlayer = 1;
-        g_completeDrawEnabled = 1;
+        bShowIt = 1;
     }
     m_bottomViewType = BOTTOM_VIEW_DEFAULT;
     overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
@@ -771,17 +771,17 @@ int advManager::open(int newPriority)
     redrawAdvScreen(1, 0);
 
     if (g_game->isMultiplayer()) {
-        g_dfltMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6e));
-        g_gameMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x70));
-    } else if (g_cheatMenus != 0) {
-        g_dfltMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6f));
-        g_gameMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x71));
+        gDefaultMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6e));
+        gCombatMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x70));
+    } else if (gbCheatMenus != 0) {
+        gDefaultMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6f));
+        gCombatMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x71));
     }
-    kbChangeMenu(g_dfltMenu);
+    kbChangeMenu(gDefaultMenu);
 
-    if (g_mpNetProtocol == MP_HOTSEAT) {
+    if (iMPNetProtocol == MP_HOTSEAT) {
         g_blackoutPlayer = 1;
-        g_completeDrawEnabled = g_currentPlayer->isLocalHuman();
+        bShowIt = g_currentPlayer->isLocalHuman();
         char sText[256];
         sprintf(sText, (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], g_currentPlayer->getName());
         g_windowManager->m_isWaitingForFadeIn = 0;
@@ -789,7 +789,7 @@ int advManager::open(int newPriority)
         redrawAdvScreen(1, 0);
         overrideBottomView(BOTTOM_VIEW_1, -1);
     }
-    if (g_mpNetProtocol != MP_HOTSEAT)
+    if (iMPNetProtocol != MP_HOTSEAT)
         g_windowManager->fadeScreen(0, 4, 0);
 
     m_advWindow->updateResourceDisplay(true, true);
@@ -939,10 +939,10 @@ MAC_ADDRESS(0x008180, 0x78)
 void advManager::getCursorSampleSet(int walkSpeed)
 {
     for (int i = 0; i <= 10; i++) {
-        sprintf(g_text,
+        sprintf(gText,
                 DATA_COMPGEN(0x006602a0, cursorSampleFormat, "horse%02d.wav"),
                 i);
-        cursorSamples[i] = ResourceManager::GetSample(g_text);
+        cursorSamples[i] = ResourceManager::GetSample(gText);
     }
 }
 
@@ -1051,7 +1051,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         if (g_searchArray->getPathSteps() > 0) {
             savedShowRoute = m_showRoute;
             mobilizeCurrHero(1, false, false);
-            if (g_config.m_showRoute || savedShowRoute) {
+            if (gConfig.m_showRoute || savedShowRoute) {
                 showRoute(1, 0, 1);
             } else if (m_showRoute && m_advCommand != ADV_COMMAND_WALK_ROUTE) {
                 hideRoute(1, 0, 1);
@@ -1074,7 +1074,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
                 m_advWindow->updateHeroLocator(-1, true, true);
                 if (eventCell)
                     break;
-                if (noMove || foughtBattle || g_heroMoveTriggeredEvent)
+                if (noMove || foughtBattle || gbHitEvent)
                     break;
 
                 if (!currHero->isFlying(true) && !currHero->canWalkOnWater(true)) {
@@ -1099,9 +1099,9 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
             reseed(0, 0);
             if ((i <= 0 && currHero->m_x == currHero->m_pathTargetX
                  && currHero->m_y == currHero->m_pathTargetY)
-                || (interrupted && !g_config.m_showRoute) || eventCell) {
+                || (interrupted && !gConfig.m_showRoute) || eventCell) {
                 hideRoute(0, 1, 1);
-            } else if (m_advCommand == ADV_COMMAND_WALK_ROUTE || g_config.m_showRoute) {
+            } else if (m_advCommand == ADV_COMMAND_WALK_ROUTE || gConfig.m_showRoute) {
                 showRoute(0, 1, 1);
             }
 
@@ -1116,7 +1116,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
 
             forceNewHover();
             g_mouseManager->showPointer(true);
-            g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+            g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
 
             checkDimHero();
         }
@@ -1192,7 +1192,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         updateRadar(true, true, false, false, false);
         completeDraw(false);
         this->updateScreen(0, 0);
-        g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+        g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
         break;
     }
     }
@@ -1252,14 +1252,14 @@ int advManager::main(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (g_foregroundApp)
+    if (gbForegroundApp)
         checkScreenScroll();
 
-    if (!g_noSound && g_config.m_musicVolume) {
+    if (!g_noSound && gConfig.m_musicVolume) {
         unsigned long ambientStamp = g_forceSwitchMusic;
         if (ambientStamp && GameTime::elapsedSince(ambientStamp) > 6000) {
             g_forceSwitchMusic = 0;
-            g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+            g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
 
             setEnvironmentOrigin(getMapCenter(), 1);
         }
@@ -1314,7 +1314,7 @@ int advManager::main(message& msg)
         }
     } else {
         unsigned long lastFrame =
-            g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
+            glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         if (GameTime::isPast(lastFrame)) {
             m_cursorFrameCount = 0;
             completeDraw(false);
@@ -1477,7 +1477,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        g_gameCommand = SYSOPT_COMMAND_101;
+        gGameCommand = SYSOPT_COMMAND_101;
         break;
 
     case KEYCODE_L:
@@ -1489,7 +1489,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        g_gameCommand = SYSOPT_COMMAND_102;
+        gGameCommand = SYSOPT_COMMAND_102;
         break;
 
     case KEYCODE_ESCAPE:
@@ -1501,7 +1501,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        g_gameCommand = SYSOPT_COMMAND_108;
+        gGameCommand = SYSOPT_COMMAND_108;
         break;
 
     case KEYCODE_S:
@@ -1518,7 +1518,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
                      -1, 0, -1, 0);
         if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
-        g_gameCommand = SYSOPT_QUIT;
+        gGameCommand = SYSOPT_QUIT;
         exitFlag = true;
         break;
 
@@ -1566,15 +1566,15 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             hideRoute(1, 1, 1);
 
             g_mouseManager->hidePointer();
-            walker->m_pathTargetX = walker->m_x + g_normalDirTable[moveDir].m_x;
-            walker->m_pathTargetY = walker->m_y + g_normalDirTable[moveDir].m_y;
+            walker->m_pathTargetX = walker->m_x + normalDirTable[moveDir].m_x;
+            walker->m_pathTargetY = walker->m_y + normalDirTable[moveDir].m_y;
             walker->m_pathTargetZ = walker->m_z;
 
             peventCell = moveHero(moveDir, true, walkTrigger, &noMove, false,
                                    &foughtBattle, false);
             m_advWindow->updateHeroLocator(-1, true, true);
             g_mouseManager->showPointer(true);
-            g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+            g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
 
             if (peventCell) {
                 stopCursor(true);
@@ -1735,7 +1735,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
-                g_gameCommand = SYSOPT_QUIT;
+                gGameCommand = SYSOPT_QUIT;
                 exitFlag = true;
             }
         }
@@ -1747,7 +1747,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::END_TURN_ID:
         if (!g_game->m_isTutorial && g_currentPlayer->hasMobileHero()
-            && g_config.m_moveReminder) {
+            && gConfig.m_moveReminder) {
             // Row 56 is the "you still have heroes who can move" confirm;
             // its enum name describes that role.
             normalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
@@ -1775,11 +1775,11 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         g_game->overview();
 
         int fadeOut = 1;
-        if (g_overviewReturnAction == OVERVIEW_EXIT_TOWN) {
+        if (giOverviewReturnAction == OVERVIEW_EXIT_TOWN) {
             demobilizeCurrHero(false, true);
             g_mouseManager->showPointer(true);
             g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            g_game->getTown(g_overviewReturnActionExtra)->view(1);
+            g_game->getTown(giOverviewReturnActionExtra)->view(1);
             fadeOut = 0;
         } else if (g_lowMemory) {
             setEnvironmentOrigin(getMapCenter(), 1);
@@ -1839,7 +1839,7 @@ void advManager::processRadarSelect(const message* msg)
     demobilizeCurrHero(false, true);
 
     float radarScale;
-    switch (g_mapHeight) {
+    switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
         radarScale = 4.0f;
         break;
@@ -1865,10 +1865,10 @@ void advManager::processRadarSelect(const message* msg)
         m_radarOrigin.m_x = -HERO_VIEW_TILE_X;
     if (m_radarOrigin.m_y < -HERO_VIEW_TILE_Y)
         m_radarOrigin.m_y = -HERO_VIEW_TILE_Y;
-    if (m_radarOrigin.m_x > g_mapWidth - 10)
-        m_radarOrigin.m_x = g_mapWidth - 10;
-    if (m_radarOrigin.m_y > g_mapHeight - 9)
-        m_radarOrigin.m_y = g_mapHeight - 9;
+    if (m_radarOrigin.m_x > MAP_WIDTH - 10)
+        m_radarOrigin.m_x = MAP_WIDTH - 10;
+    if (m_radarOrigin.m_y > MAP_HEIGHT - 9)
+        m_radarOrigin.m_y = MAP_HEIGHT - 9;
 
     updateRadar(true, true, false, false, false);
     completeDraw(false);
@@ -1911,9 +1911,9 @@ void advManager::processRadarSelect(const message* msg)
             int dragX = static_cast<int>(
                 (dragMsg.m_codeX - m_advWindow->m_radarWidget->m_x) / radarScale);
             dragX = max(dragX, 0);
-            dragX = min(dragX, g_mapWidth - 1);
+            dragX = min(dragX, MAP_WIDTH - 1);
             dragY = max(dragY, 0);
-            dragY = min(dragY, g_mapWidth - 1);  // g_mapWidth: maps are square
+            dragY = min(dragY, MAP_WIDTH - 1);  // MAP_WIDTH: maps are square
             m_radarOrigin.m_x = dragX - HERO_VIEW_TILE_X;
             m_radarOrigin.m_y = dragY - HERO_VIEW_TILE_Y;
 
@@ -2013,7 +2013,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
             if (g_currentPlayer->isLocalHuman() && pathAt && pathAt->m_visited) {
                 if (!heroMobile
                     || (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
-                    || (g_config.m_showRoute
+                    || (gConfig.m_showRoute
                         && (currHero->m_pathTargetX != m_lastMapHover.m_x
                             || currHero->m_pathTargetY != m_lastMapHover.m_y))) {
                     currHero->m_pathTargetX = m_lastMapHover.m_x;
@@ -2055,7 +2055,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
             return;
         town* clickedTown = g_game->getTown(clickedIndex);
         bool waitingPlayer = !g_currentPlayer->isLocalHuman();
-        if (g_game->onSameTeam(g_curWatchPlayer, clickedTown->m_owner)
+        if (g_game->onSameTeam(giCurWatchPlayer, clickedTown->m_owner)
             || m_debugViewAll)
             setTownContext(clickedIndex, waitingPlayer, true);
         return;
@@ -2101,7 +2101,7 @@ void advManager::processMapSelect2(const message& msg, type_point& triggerPoint,
         } else if (id != -1) {
             town* currentTown = g_game->getTown(id);
             bool waiting = !g_currentPlayer->isLocalHuman();
-            if (g_game->onSameTeam(g_curWatchPlayer, currentTown->m_owner)
+            if (g_game->onSameTeam(giCurWatchPlayer, currentTown->m_owner)
                 || m_debugViewAll)
                 setTownContext(id, waiting, true);
         }
@@ -2402,7 +2402,7 @@ static void setWitchHutHelpText(char* buffer, hero* currentHero,
 //   block names `thisHut` (CodeView 0x2664) for the SEER arm's SeerHutList
 //   row, addressed once through that reference. The DC's `cTemp` buffers
 //   and its `abandoned`/`guarded` pair do not transfer: Complete writes
-//   g_text here, and the mine arm is the separate getMineHelpText body the
+//   gText here, and the mine arm is the separate getMineHelpText body the
 //   DC had inlined. DC `this_generator`/`type` are `mapGenerator`/
 //   `generatorType`.
 // - The explicit type_cell_adjuster restore at the foot of the body is a
@@ -2508,14 +2508,14 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     case HOLY_GRAIL: {
         TAdventureObjectType special = testCell->getSpecialTerrain();
         if (special != NOTHING)
-            strcpy(g_text, g_quickViewText[special]);
+            strcpy(gText, g_quickViewText[special]);
         else
-            strcpy(g_text, DATA_COMPGEN(
+            strcpy(gText, DATA_COMPGEN(
                 0x00691210, rolloverEmptyText, ""));
         break;
     }
     case ARENA: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
                 visited = (currHero->m_arenaFlags & (1UL << testCell->m_skeletonInfo.m_id));
@@ -2526,21 +2526,21 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case BORDER_GATE:
     case BORDER_GUARD: {
-        sprintf(g_text, DATA_COMPGEN(
+        sprintf(gText, DATA_COMPGEN(
             0x00660344, rolloverBorderFormat, "%s %s"),
             g_borderColorNames[testCell->m_objectIndex],
             g_quickViewText[testCell->m_type]);
         break;
     }
     case BORDER_TENT: {
-        sprintf(g_text, DATA_COMPGEN(
+        sprintf(gText, DATA_COMPGEN(
             0x00660344, rolloverBorderFormat, "%s %s"),
             g_borderColorNames[testCell->m_objectIndex],
             g_quickViewText[testCell->m_type]);
@@ -2553,18 +2553,18 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
             }
-            strcat(g_text, tempText);
+            strcat(gText, tempText);
         }
         break;
     }
     case BUOY: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(BuoyInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[BuoyInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_BUOY);
@@ -2575,19 +2575,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case CLOVER_FIELD: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(CloverFieldInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[CloverFieldInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
@@ -2598,14 +2598,14 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case CREATURE_BANK:
-        getCreatureBankHelpText(g_text, testCell,
-            type_creature_bank_type(testCell->m_objectIndex), g_curWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getCreatureBankHelpText(gText, testCell,
+            type_creature_bank_type(testCell->m_objectIndex), giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case CREATURE_GENERATOR_1: {
         // DC3321/3342 records generator&.
@@ -2614,12 +2614,12 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         // DC3324/3345 records int.
         int generatorType = mapGenerator.m_genType;
         if (owner != -1) {
-            sprintf(g_text, DATA_COMPGEN(
+            sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
                 g_creatureGenerator1RolloverNames[generatorType],
                 g_ownedByColor[owner]);
         } else {
-            strcpy(g_text, g_creatureGenerator1RolloverNames[generatorType]);
+            strcpy(gText, g_creatureGenerator1RolloverNames[generatorType]);
         }
         break;
     }
@@ -2630,17 +2630,17 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         // DC3324/3345 records int.
         int generatorType = mapGenerator.m_genType;
         if (owner != -1) {
-            sprintf(g_text, DATA_COMPGEN(
+            sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
                 g_creatureGenerator4RolloverNames[generatorType],
                 g_ownedByColor[owner]);
         } else {
-            strcpy(g_text, g_creatureGenerator4RolloverNames[generatorType]);
+            strcpy(gText, g_creatureGenerator4RolloverNames[generatorType]);
         }
         break;
     }
     case DEAD_GUY: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
                 visited = (player->m_deadGuyFlags & (1UL << testCell->m_skeletonInfo.m_id));
@@ -2651,19 +2651,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case DEFENSE_TOWER: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(DefenseTowerInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[DefenseTowerInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_defenseTowerFlags
@@ -2675,42 +2675,42 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case DERELICT_SHIP:
-        getCreatureBankHelpText(g_text, testCell, CREATURE_BANK_DERELICT,
-            g_curWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_DERELICT,
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case SEPULCHER:
-        getCreatureBankHelpText(g_text, testCell, CREATURE_BANK_SEPULCHER,
-            g_curWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_SEPULCHER,
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case SHIPWRECK:
-        getCreatureBankHelpText(g_text, testCell, CREATURE_BANK_SHIPWRECK,
-            g_curWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_SHIPWRECK,
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case DRAGON_CITY:
-        getCreatureBankHelpText(g_text, testCell, CREATURE_BANK_DRAGON,
-            g_curWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_DRAGON,
+            giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case QUEST_GUARD: {
         TQuestGuard& thisGuard =
             m_fullMap->m_questGuardList[testCell->m_extraInfo];
-        strcpy(g_text,
-               thisGuard.getRolloverText(g_curWatchPlayer).c_str());
+        strcpy(gText,
+               thisGuard.getRolloverText(giCurWatchPlayer).c_str());
         break;
     }
     case FAERIE_RING: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(FaerieRingInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[FaerieRingInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
@@ -2721,7 +2721,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
@@ -2735,16 +2735,16 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     // contrary source evidence. DC3477's separate GetInfoFlag assignment
     // below is byte-flat but remains present in the compiler input.
     case FOUNTAIN_OF_FORTUNE: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             // DC3477 assigns infolevel from GetInfoFlag before DC3479's
             // independent PlayerKnowsCell test. VC6 may elide the unused
             // result, but the recorded query is real source work.
             infolevel = g_game->getInfoFlag(FountainOfFortuneInfo, thisPlayer);
-            if (testCell->playerKnowsCell(g_curWatchPlayer)) {
+            if (testCell->playerKnowsCell(giCurWatchPlayer)) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[FountainOfFortuneInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
@@ -2758,19 +2758,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case FOUNTAIN_OF_YOUTH: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(FountainOfYouthInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[FountainOfYouthInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
@@ -2781,19 +2781,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case GARDEN_OF_REVELATION: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(GardenOfRevelationInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[GardenOfRevelationInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_gardenOfRevelationFlags
@@ -2805,34 +2805,34 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case HILL_FORT: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(HillFortInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[HillFortInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case HERO:
-        setHeroHelp(g_text, testCell);
+        setHeroHelp(gText, testCell);
         break;
     case IDOL_OF_FORTUNE: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(IdolOfFortuneInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[IdolOfFortuneInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_IDOL_MORALE)
@@ -2844,13 +2844,13 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case LEAN_TO: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
                 visited = (player->m_leanToFlags & (1UL << testCell->m_skeletonInfo.m_id));
@@ -2861,19 +2861,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case LIBRARY: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(LibraryInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[LibraryInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_libraryFlags & (1UL << testCell->m_skeletonInfo.m_id));
@@ -2884,32 +2884,32 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case LIGHTHOUSE: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (g_game->getMine(testCell->m_extraInfo)->m_playerOwner != -1) {
                 sprintf(tempText, DATA_COMPGEN(
                     0x00660334, rolloverOwnerSuffixFormat, " - %s"),
                     g_ownedByColor[
                         g_game->getMine(testCell->m_extraInfo)->m_playerOwner]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case MAGIC_SCHOOL: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(MagicSchoolInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[MagicSchoolInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_magicSchoolFlags
@@ -2921,19 +2921,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case MAGIC_SPRING: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(MagicSpringInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[MagicSpringInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = player->m_magicSpringFlags
@@ -2945,19 +2945,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case MAGIC_WELL: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(MagicWellInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[MagicWellInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
@@ -2968,19 +2968,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case MERC_CAMP: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(MercCampInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[MercCampInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_mercCampFlags & (1UL << testCell->m_skeletonInfo.m_id));
@@ -2991,19 +2991,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case MERMAID: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(MermaidInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[MermaidInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID);
@@ -3014,13 +3014,13 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case MINE: {
-        getMineHelpText(g_text, testCell, thisPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+        getMineHelpText(gText, testCell, thisPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     }
     case MONSTER: {
@@ -3030,7 +3030,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
             const char* creatureName = getArmyName(testCell->m_objectIndex, 2);
             // Mac d588..d594 reads the low twelve-bit monster quantity;
             // DC 3918 and retail retain its dword mask. Use the named view.
-            sprintf(g_text, DATA_COMPGEN(
+            sprintf(gText, DATA_COMPGEN(
                 0x00660344, rolloverMonsterFormat, "%s %s"),
                 armyGroup::getArmySizeName(testCell->m_monsterInfo.m_qty, 1),
                 creatureName);
@@ -3038,7 +3038,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case MYSTICAL_GARDEN: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             visited = player->m_mysticalGardenFlags
                 & (1UL << testCell->m_skeletonInfo.m_id);
@@ -3049,18 +3049,18 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
             }
-            strcat(g_text, tempText);
+            strcat(gText, tempText);
         }
         break;
     }
     case OASIS: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(OasisInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[OasisInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_OASIS);
@@ -3071,13 +3071,13 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case OBELISK: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             visited = (g_game->m_obeliskFlags[testCell->m_extraInfo] & playerBit);
             if (visited) {
@@ -3087,18 +3087,18 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
             }
-            strcat(g_text, tempText);
+            strcat(gText, tempText);
         }
         break;
     }
     case POWER_SCHOOL: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(PowerSchoolInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[PowerSchoolInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_powerSchoolFlags
@@ -3110,22 +3110,22 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case PYRAMID:
-        setPyramidHelp(g_text, testCell, currHero, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
+        setPyramidHelp(gText, testCell, currHero, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case RALLY_FLAG: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(RallyFlagInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[RallyFlagInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
@@ -3136,34 +3136,34 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case RESOURCE: {
-        strcpy(g_text, g_resourceNames[testCell->m_objectIndex]);
+        strcpy(gText, g_resourceNames[testCell->m_objectIndex]);
         break;
     }
     case SEER: {
         const TSeerHut& thisHut = m_fullMap->m_seerHutList[testCell->m_extraInfo];
-        strcpy(g_text, thisHut.getRolloverText(thisPlayer).c_str());
+        strcpy(gText, thisHut.getRolloverText(thisPlayer).c_str());
         break;
     }
     case SHRINE1:
-        setShrineHelpText(g_text, currHero, testCell, Shrine1Info,
+        setShrineHelpText(gText, currHero, testCell, Shrine1Info,
                           DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case SHRINE2:
-        setShrineHelpText(g_text, currHero, testCell, Shrine2Info,
+        setShrineHelpText(gText, currHero, testCell, Shrine2Info,
                           DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case SHRINE3:
-        setShrineHelpText(g_text, currHero, testCell, Shrine3Info,
+        setShrineHelpText(gText, currHero, testCell, Shrine3Info,
                           DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case SIREN: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS);
@@ -3174,13 +3174,13 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case STABLES: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES);
@@ -3191,19 +3191,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case TEMPLE: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(TempleInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[TempleInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
@@ -3215,22 +3215,22 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case TOWN:
-        setTownHelp(g_text, testCell);
+        setTownHelp(gText, testCell);
         break;
     case TRAINING_GROUNDS: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(TrainingGroundsInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[TrainingGroundsInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_trainingGroundsFlags
@@ -3242,37 +3242,37 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case TREE_OF_KNOWLEDGE:
-        setTreeHelpText(g_text, currHero, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
+        setTreeHelpText(gText, currHero, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case UNIVERSITY: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(UniversityInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[UniversityInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case WAGON:
-        setWagonHelpText(g_text, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
+        setWagonHelpText(gText, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case WAR_SCHOOL: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(WarSchoolInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[WarSchoolInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_warSchoolFlags & (1UL << testCell->m_skeletonInfo.m_id));
@@ -3283,25 +3283,25 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case WARRIOR_TOMB:
-        setTombHelpText(g_text, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
+        setTombHelpText(gText, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case WATER_WHEEL:
-        setWaterWheelHelpText(g_text, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
+        setWaterWheelHelpText(gText, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case WATERING_HOLE: {
-        strcpy(g_text, g_quickViewText[testCell->m_type]);
+        strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             infolevel = g_game->getInfoFlag(WateringHoleInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[WateringHoleInfo]);
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
             if (currHero) {
                 visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
@@ -3312,23 +3312,23 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                 }
-                strcat(g_text, tempText);
+                strcat(gText, tempText);
             }
         }
         break;
     }
     case WINDMILL:
-        setWindmillHelpText(g_text, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
+        setWindmillHelpText(gText, testCell, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     case WITCH_HUT:
-        setWitchHutHelpText(g_text, currHero, testCell,
+        setWitchHutHelpText(gText, currHero, testCell,
                                 DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "));
         break;
     default: {
         if (testCell->m_type >= NOTHING && testCell->m_type < ADVENTURE_OBJECT_TRAIT_COUNT) {
-            strcpy(g_text, g_quickViewText[testCell->m_type]);
+            strcpy(gText, g_quickViewText[testCell->m_type]);
         } else {
-            strcpy(g_text, DATA_COMPGEN(
+            strcpy(gText, DATA_COMPGEN(
                 0x00691210, rolloverEmptyText, ""));
         }
         break;
@@ -3339,7 +3339,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     // it here and again at scope exit through ~type_cell_adjuster.
     adjuster.restoreCell();
 
-    drawRolloverText(g_text);
+    drawRolloverText(gText);
 }
 
 // The help-text group: five bodies filed after SetRolloverText (the DC
@@ -3985,19 +3985,19 @@ int advManager::processSearch(int x, int y, int z)
                                   0x00660360, processSearchGrailSample,
                                   "UltimateArtifact.wav"),
                               -1, 3);
-                sprintf(g_text,
+                sprintf(gText,
                         DATA_COMPGEN(0x00660358,
                                      processSearchFoundFormat, "%s%s"),
                         (*g_generalText)[GENERAL_TEXT_SEARCH_FOUND_PREFIX],
                         akArtifactTraits[ARTIFACT_HOLY_GRAIL].m_name);
-                normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
 
                 normalDialog(type_artifact(ARTIFACT_HOLY_GRAIL)
                                  .getDescription().c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+                g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
             }
 
             currHero->giveArtifact(grail, 1, 1);
@@ -4041,12 +4041,12 @@ void advManager::updateScreen(int allowIntermediateMouse, int forceDraw)
 
     unsigned long curTime = GameTime::get();
     if (GameTime::elapsed(
-            curTime, g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
+            curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
         && !m_animCtrPaused) {
         ++m_animCtr;
         unsigned long elapsedTime = GameTime::elapsed(
-            curTime, g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
-        g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+            curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
+        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
     }
     process1WindowsMessage();
@@ -4075,14 +4075,14 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
 {
     pollSound();
 
-    if (!forceDraw && !g_completeDrawEnabled && !g_remoteOn)
+    if (!forceDraw && !bShowIt && !g_remoteOn)
         return;
 
     if (g_remoteOn) {
         CNetMsgHandler* messageHandler =
             g_dPlay->getNetMsgHandler();
         if (messageHandler && messageHandler->isInPopup()
-            && !g_completeDrawMessageBypass && !g_drawingPuzzle)
+            && !g_completeDrawMessageBypass && !gbDrawingPuzzle)
             return;
     }
 
@@ -4103,7 +4103,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             drawGround(startX + x, startY + y, z, x, y);
     }
 
-    if (!g_drawingPuzzle) {
+    if (!gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 drawRiver(startX + x, startY + y, z, x, y);
@@ -4125,7 +4125,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             drawAdvObjShadow(startX + x, startY + y, z, x, y);
     }
 
-    if (m_showRoute && !g_drawingPuzzle) {
+    if (m_showRoute && !gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 drawArrowShadow(startX + x, startY + y, z, x, y);
@@ -4137,7 +4137,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             drawAdvObj(startX + x, startY + y, z, x, y);
     }
 
-    if (m_showRoute && !g_drawingPuzzle) {
+    if (m_showRoute && !gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 drawArrow(startX + x, startY + y, z, x, y);
@@ -4149,7 +4149,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
     if (m_drawCursor)
         drawCursorAlpha();
 
-    if (!g_drawingPuzzle) {
+    if (!gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 drawShroud(startX + x, startY + y, z, x, y);
@@ -4182,7 +4182,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
 
     pollSound();
 
-    if (!g_drawingPuzzle) {
+    if (!gbDrawingPuzzle) {
         g_chatMan.updateWidget(m_advWindow->m_chatTextWidget, true, 20);
         m_advWindow->drawChatText(false);
     }
@@ -4209,12 +4209,12 @@ int advManager::getCloudLookup(int srcX, int srcY, int z)
 
     if (srcX < 1)
         lookup = 0xc8;
-    else if (srcX >= g_mapWidth - 1)
+    else if (srcX >= MAP_WIDTH - 1)
         lookup = 0x32;
 
     if (srcY < 1)
         lookup |= 0x91;
-    else if (srcY >= g_mapHeight - 1)
+    else if (srcY >= MAP_HEIGHT - 1)
         lookup |= 0x64;
 
     if (!lookup) {
@@ -4271,7 +4271,7 @@ bool advManager::scanForHeroOrBoat(int srcX, int srcY, int z,
                                    unsigned short type,
                                    TDrawParts (&parts)[6])
 {
-    if (g_drawingPuzzle)
+    if (gbDrawingPuzzle)
         return false;
 
     int partNum = 0;
@@ -4279,7 +4279,7 @@ bool advManager::scanForHeroOrBoat(int srcX, int srcY, int z,
     for (int cy = 0; cy < 2; ++cy) {
         for (int cx = -1; cx < 2; ++cx) {
             if (srcX + cx >= 0 && srcY + cy >= 0
-                && srcX + cx < g_mapWidth && srcY + cy < g_mapHeight) {
+                && srcX + cx < MAP_WIDTH && srcY + cy < MAP_HEIGHT) {
                 NewmapCell* tempCell =
                     getCell(type_point(srcX + cx, srcY + cy, z));
                 if (tempCell->m_type == type && tempCell->m_isTrigger
@@ -4576,7 +4576,7 @@ DC_ADDRESS(0x012334, 0xc98)
 MAC_ADDRESS(0x011598, 0xa08)  // anchor-callee
 void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(srcX, srcY, z);
@@ -4627,7 +4627,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     if (objType->m_drawCells[CObjectType::_getBitPos(
                             objCell->m_cellX, objCell->m_cellY)]
                         && !objType->m_isUnderlay) {
-                        if (g_drawingPuzzle) {
+                        if (gbDrawingPuzzle) {
                             switch (objType->m_objectType) {
                             case TERRAIN_BRUSH:
                             case TERRAIN_BUSH:
@@ -4741,7 +4741,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             }
 
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
-                && destY == CURSOR_DEST_Y0 && m_drawCursor && !g_drawingPuzzle) {
+                && destY == CURSOR_DEST_Y0 && m_drawCursor && !gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     drawCursor(0, 0);
                 else if (destX == CURSOR_DEST_X1)
@@ -4750,7 +4750,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     drawCursor(2, 0);
             } else if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                        && destY == CURSOR_DEST_Y1
-                       && m_drawCursor && !g_drawingPuzzle) {
+                       && m_drawCursor && !gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     drawCursor(0, 1);
                 else if (destX == CURSOR_DEST_X1)
@@ -4780,7 +4780,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     }
 
     if (destY == CURSOR_DEST_Y0) {
-        if (m_drawCursor && !g_drawingPuzzle) {
+        if (m_drawCursor && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursor(0, 0);
             else if (destX == CURSOR_DEST_X1)
@@ -4789,7 +4789,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 drawCursor(2, 0);
         }
     } else if (destY == CURSOR_DEST_Y1) {
-        if (m_drawCursor && !g_drawingPuzzle) {
+        if (m_drawCursor && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursor(0, 1);
             else if (destX == CURSOR_DEST_X1)
@@ -4810,7 +4810,7 @@ DC_ADDRESS(0x012fcc, 0x8c4)
 MAC_ADDRESS(0x011fa0, 0x680)  // anchor-callee
 void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -4857,7 +4857,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                 objCell->m_cellX, objCell->m_cellY)] || objType->m_isUnderlay)
             continue;
 
-        if (g_drawingPuzzle) {
+        if (gbDrawingPuzzle) {
             switch (objType->m_objectType) {
             case TERRAIN_BRUSH:
             case TERRAIN_BUSH:
@@ -4936,7 +4936,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
     }
 
     if (destY == CURSOR_DEST_Y0) {
-        if (m_drawCursor && !g_drawingPuzzle) {
+        if (m_drawCursor && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursorShadow(0, 0);
             else if (destX == CURSOR_DEST_X1)
@@ -4945,7 +4945,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                 drawCursorShadow(2, 0);
         }
     } else if (destY == CURSOR_DEST_Y1) {
-        if (m_drawCursor && !g_drawingPuzzle) {
+        if (m_drawCursor && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursorShadow(0, 1);
             else if (destX == CURSOR_DEST_X1)
@@ -4977,7 +4977,7 @@ DC_ADDRESS(0x013890, 0x1d4)
 MAC_ADDRESS(0x012620, 0x1cc)  // MAC_ABSTRACTION_FROM(tokens1:aa6d92caff70,53.6957): named river-flip bitfields replace the shift/mask reads; masked shape rises from 84 to 112 of 115 retail instructions, leaving CW register numbering.
 void advManager::drawRiver(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -5020,7 +5020,7 @@ DC_ADDRESS(0x013a64, 0x204)
 MAC_ADDRESS(0x0127ec, 0x1d8)  // MAC_ABSTRACTION_FROM(tokens1:9e801879380c,50.2119): named road-flip bitfields replace the shift/mask reads; masked shape rises from 84 to 94 of 118 retail instructions, leaving CW register numbering.
 void advManager::drawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
@@ -5048,7 +5048,7 @@ void advManager::drawRoad(int srcX, int srcY, int z, int destX, int destY)
         tilew = 600 - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
-    if (srcY == g_mapHeight - 1)
+    if (srcY == MAP_HEIGHT - 1)
         tileh -= 16;
     if (tilew <= 0 || tileh <= 0)
         return;
@@ -5066,7 +5066,7 @@ MAC_ADDRESS(0x0129c4, 0x19c)
 void advManager::drawArrowShadow(int srcX, int srcY, int z, int destX,
                                  int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     int arrow = getRouteArray(srcX, srcY, z);
@@ -5112,7 +5112,7 @@ DC_ADDRESS(0x013e28, 0x19e)
 MAC_ADDRESS(0x012b60, 0x198)
 void advManager::drawArrow(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     int arrow = getRouteArray(srcX, srcY, z);
@@ -5159,9 +5159,9 @@ DC_ADDRESS(0x013fc8, 0x316)
 MAC_ADDRESS(0x012cf8, 0x2d0)
 void advManager::drawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH)
         return;
-    if (srcY >= g_mapHeight && !g_completeDrawAllCells)
+    if (srcY >= MAP_HEIGHT && !g_completeDrawAllCells)
         return;
 
     type_point point;
@@ -5236,7 +5236,7 @@ DC_ADDRESS(0x0142e0, 0x4e4)
 MAC_ADDRESS(0x012fc8, 0x40c)  // linkorder
 void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0 || srcY < 0 || srcX >= g_mapWidth || srcY >= g_mapHeight)
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
     int tilew;
@@ -5364,8 +5364,8 @@ void advManager::drawGround(int srcX, int srcY, int z, int destX, int destY)
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    if (srcX >= 0 && srcY >= 0 && srcX < g_mapWidth
-        && srcY < g_mapHeight) {
+    if (srcX >= 0 && srcY >= 0 && srcX < MAP_WIDTH
+        && srcY < MAP_HEIGHT) {
         m_groundTileset[thisCell->m_groundSet]->DrawTile(
             thisCell->m_groundIndex, tilex, tiley, tilew, tileh,
             g_windowManager->m_screenBitmap, baseX, baseY + 8,
@@ -5378,24 +5378,24 @@ void advManager::drawGround(int srcX, int srcY, int z, int destX, int destY)
     if (srcX == -1) {
         if (srcY == -1)
             frame = 16;
-        else if (srcY == g_mapHeight)
+        else if (srcY == MAP_HEIGHT)
             frame = 19;
-        else if (srcY >= 0 && srcY < g_mapHeight)
+        else if (srcY >= 0 && srcY < MAP_HEIGHT)
             frame = 32 + (srcY & 3);
-    } else if (srcX == g_mapWidth) {
+    } else if (srcX == MAP_WIDTH) {
         if (srcY == -1)
             frame = 17;
-        else if (srcY == g_mapHeight)
+        else if (srcY == MAP_HEIGHT)
             frame = 18;
-        else if (srcY >= 0 && srcY < g_mapHeight)
+        else if (srcY >= 0 && srcY < MAP_HEIGHT)
             frame = 24 + (srcY & 3);
     } else if (srcY == -1) {
-        if (srcX >= 0 && srcX < g_mapWidth)
+        if (srcX >= 0 && srcX < MAP_WIDTH)
             frame = 20 + (srcX & 3);
-    } else if (srcY == g_mapHeight) {
-        // Original bug: srcX is bounded by g_mapHeight (harmless: maps are
+    } else if (srcY == MAP_HEIGHT) {
+        // Original bug: srcX is bounded by MAP_HEIGHT (harmless: maps are
         // square).
-        if (srcX >= 0 && srcX < g_mapHeight)
+        if (srcX >= 0 && srcX < MAP_HEIGHT)
             frame = 28 + (srcX & 3);
     }
 
@@ -5412,7 +5412,7 @@ DC_ADDRESS(0x014b08, 0x88)
 MAC_ADDRESS(0x0136f8, 0x78)
 NewmapCell* advManager::getCell(int x, int y, int z)
 {
-    if (x < 0 || y < 0 || z < 0 || x >= g_mapWidth || y >= g_mapHeight)
+    if (x < 0 || y < 0 || z < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT)
         return m_fullMap->cell(0, 0, 0);
     return m_fullMap->cell(x, y, z);
 }
@@ -5468,8 +5468,8 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
 
     int ulX = 0;
     int ulY = 0;
-    int brX = g_mapWidth - 1;
-    int brY = g_mapHeight - 1;
+    int brX = MAP_WIDTH - 1;
+    int brY = MAP_HEIGHT - 1;
     playerData* player = g_game->getLocalPlayer();
 
     if (!g_currentPlayer->isHuman() && m_heroLogoShowing == 0
@@ -5509,7 +5509,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int xOffset;
     NewmapCell* currCell;
     int x;
-    switch (g_mapHeight) {
+    switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
         radarRowStart = g_windowManager->m_screenBitmap->GetMap(
             radar_x, radar_y + ulY / 4);
@@ -5551,7 +5551,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
         curRadar = radarRowStart + xOffset;
         // DC's row pointer is unsigned short*, advanced by the byte pitch
         // (Bitmap16.h:151); convert to bytes for that stride.
-        switch (g_mapHeight) {
+        switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
             radarRowStart = static_cast<unsigned short*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(radarRowStart))
@@ -5589,7 +5589,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
             visible =
                 !g_completeDrawAllCells
                 && (playerBit & getMapExtra(x, y, z)) && x >= 0
-                && y >= 0 && x < g_mapWidth && y < g_mapHeight;
+                && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
             if (view_mines && currCell->m_type == MINE)
                 visible = true;
             if (view_heros && currCell->m_type == HERO)
@@ -5696,7 +5696,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
             // retail's own hardcode; the row advance above uses the live
             // Pitch instead. DC7369..7400 and Mac 0x140a4..0x14108 retain
             // all four large-map write/advance arms.
-            switch (g_mapHeight) {
+            switch (MAP_HEIGHT) {
             case MAP_DIMENSION_SMALL:
                 curRadar[0] = color;
                 curRadar[1] = color;
@@ -5764,7 +5764,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int bSkipMarkerDraw = 0;
     float fMultiplier;
     if (g_inViewWorld) {
-        switch (g_mapHeight) {
+        switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
             fMultiplier = 4.0f;
             if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
@@ -5801,7 +5801,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
             break;
         }
     } else {
-        switch (g_mapHeight) {
+        switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
             frame = 4;
             fMultiplier = 4.0f;
@@ -6005,14 +6005,14 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         m_radarOrigin.m_y + cellY, z);
 
     if (!mapPoint.isValid()) {
-        strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_MAP_BORDER));
+        strcpy(gText, g_generalText->GetText(GENERAL_TEXT_MAP_BORDER));
     } else {
         // DC names GetCell here; its ordinary retained body owns the
         // validity branch and canonical map indexing.
         testCell = getCell(mapPoint);
 
         if (!(getMapExtra(mapPoint) & playerBit)) {
-            strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_QUICK_INFO_SHROUDED));
+            strcpy(gText, g_generalText->GetText(GENERAL_TEXT_QUICK_INFO_SHROUDED));
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.getTriggerCell(testCell, cellX, cellY);
@@ -6052,11 +6052,11 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                     result +=
                         g_generalText->GetText(GENERAL_TEXT_QUICK_INFO_DIGGABLE);
                 }
-                strcpy(g_text, result.c_str());
+                strcpy(gText, result.c_str());
                 break;
             }
             case ARENA: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
                         visited = currHero->m_arenaFlags
@@ -6070,21 +6070,21 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case BORDER_GUARD:
             case BORDER_GATE: {
-                sprintf(g_text, DATA_COMPGEN(
+                sprintf(gText, DATA_COMPGEN(
                     0x00660344, rolloverBorderFormat, "%s %s"),
                     g_borderColorNames[testCell->m_objectIndex],
                     g_quickViewText[testCell->m_type]);
                 break;
             }
             case BORDER_TENT: {
-                sprintf(g_text, DATA_COMPGEN(
+                sprintf(gText, DATA_COMPGEN(
                     0x00660344, rolloverBorderFormat, "%s %s"),
                     g_borderColorNames[testCell->m_objectIndex],
                     g_quickViewText[testCell->m_type]);
@@ -6100,19 +6100,19 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                     }
-                    strcat(g_text, tempText);
+                    strcat(gText, tempText);
                 }
                 break;
             }
             case BUOY: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(BuoyInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[BuoyInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = currHero->m_flags & hero::HERO_FLAG_VISITED_BUOY;
@@ -6125,20 +6125,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case CLOVER_FIELD: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(CloverFieldInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[CloverFieldInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
@@ -6151,27 +6151,27 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case CREATURE_BANK:
                 getCreatureBankHelpText(
-                    g_text, testCell, type_creature_bank_type(testCell->m_objectIndex), g_curWatchPlayer,
+                    gText, testCell, type_creature_bank_type(testCell->m_objectIndex), giCurWatchPlayer,
                     DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
                 break;
             case CREATURE_GENERATOR_1: {
                 int owner = g_game->m_generators[testCell->m_extraInfo].getOwner();
                 int type = g_game->m_generators[testCell->m_extraInfo].m_genType;
                 if (owner != -1) {
-                    sprintf(g_text, DATA_COMPGEN(
+                    sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
                         "%s\n\n%s"),
                         g_creatureGenerator1RolloverNames[type],
                         g_ownedByColor[owner]);
                 } else {
-                    strcpy(g_text,
+                    strcpy(gText,
                         g_creatureGenerator1RolloverNames[type]);
                 }
                 break;
@@ -6180,19 +6180,19 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 int owner = g_game->m_generators[testCell->m_extraInfo].getOwner();
                 int type = g_game->m_generators[testCell->m_extraInfo].m_genType;
                 if (owner != -1) {
-                    sprintf(g_text, DATA_COMPGEN(
+                    sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
                         "%s\n\n%s"),
                         g_creatureGenerator4RolloverNames[type],
                         g_ownedByColor[owner]);
                 } else {
-                    strcpy(g_text,
+                    strcpy(gText,
                         g_creatureGenerator4RolloverNames[type]);
                 }
                 break;
             }
             case DEAD_GUY: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
                         visited = (g_currentPlayer->m_deadGuyFlags
@@ -6206,20 +6206,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case DEFENSE_TOWER: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(DefenseTowerInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[DefenseTowerInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_defenseTowerFlags
@@ -6233,47 +6233,47 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case DERELICT_SHIP:
                 getCreatureBankHelpText(
-                    g_text, testCell, CREATURE_BANK_DERELICT,
-                    g_curWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    gText, testCell, CREATURE_BANK_DERELICT,
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case SEPULCHER:
                 getCreatureBankHelpText(
-                    g_text, testCell, CREATURE_BANK_SEPULCHER,
-                    g_curWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    gText, testCell, CREATURE_BANK_SEPULCHER,
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case SHIPWRECK:
                 getCreatureBankHelpText(
-                    g_text, testCell, CREATURE_BANK_SHIPWRECK,
-                    g_curWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    gText, testCell, CREATURE_BANK_SHIPWRECK,
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case DRAGON_CITY:
                 getCreatureBankHelpText(
-                    g_text, testCell, CREATURE_BANK_DRAGON,
-                    g_curWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
+                    gText, testCell, CREATURE_BANK_DRAGON,
+                    giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case QUEST_GUARD: {
                 TQuestGuard& thisGuard =
                     m_fullMap->m_questGuardList[testCell->m_extraInfo];
-                strcpy(g_text,
-                       thisGuard.getQuickInfoText(g_curWatchPlayer).c_str());
+                strcpy(gText,
+                       thisGuard.getQuickInfoText(giCurWatchPlayer).c_str());
                 break;
             }
             case FAERIE_RING: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(FaerieRingInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[FaerieRingInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
@@ -6286,21 +6286,21 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case FOUNTAIN_OF_FORTUNE: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     // DC7890 queries this before the independent 7892 test.
                     infolevel = g_game->getInfoFlag(FountainOfFortuneInfo, playerId);
-                    if (testCell->playerKnowsCell(g_curWatchPlayer)) {
+                    if (testCell->playerKnowsCell(giCurWatchPlayer)) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                             g_globalInfoFlagNames[FountainOfFortuneInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited =
@@ -6321,20 +6321,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case FOUNTAIN_OF_YOUTH: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(FountainOfYouthInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[FountainOfYouthInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
@@ -6347,20 +6347,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case GARDEN_OF_REVELATION: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(GardenOfRevelationInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[GardenOfRevelationInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_gardenOfRevelationFlags
@@ -6374,36 +6374,36 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case HILL_FORT: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(HillFortInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[HillFortInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case HERO:
-                setHeroHelp(g_text, testCell);
+                setHeroHelp(gText, testCell);
                 break;
             case IDOL_OF_FORTUNE: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(IdolOfFortuneInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[IdolOfFortuneInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags
@@ -6418,13 +6418,13 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case LEAN_TO: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
                         visited = g_currentPlayer->m_leanToFlags
@@ -6438,20 +6438,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x0066034c, quickInfoLeanToFormat, " %s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case LIBRARY: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(LibraryInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[LibraryInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_libraryFlags
@@ -6465,13 +6465,13 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case LIGHTHOUSE: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     // DC8106/8108 index the mine twice, with no owner local.
                     if (g_game->getMine(testCell->m_extraInfo)->m_playerOwner
@@ -6480,20 +6480,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_ownedByColor[g_game->getMine(
                                     testCell->m_extraInfo)->m_playerOwner]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case MAGIC_SCHOOL: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(MagicSchoolInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[MagicSchoolInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_magicSchoolFlags
@@ -6507,20 +6507,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case MAGIC_SPRING: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(MagicSpringInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[MagicSpringInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = g_currentPlayer->m_magicSpringFlags
@@ -6534,20 +6534,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case MAGIC_WELL: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(MagicWellInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[MagicWellInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
@@ -6560,20 +6560,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case MERC_CAMP: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(MercCampInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[MercCampInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_mercCampFlags
@@ -6587,20 +6587,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case MERMAID: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(MermaidInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[MermaidInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID);
@@ -6613,17 +6613,17 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case MINE: {
-                getMineHelpText(g_text, testCell, playerId, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
+                getMineHelpText(gText, testCell, playerId, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
                 break;
             }
             case MYSTICAL_GARDEN: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     visited = g_currentPlayer->m_mysticalGardenFlags
                         & (1UL << testCell->getItemId());
@@ -6636,19 +6636,19 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                     }
-                    strcat(g_text, tempText);
+                    strcat(gText, tempText);
                 }
                 break;
             }
             case OASIS: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(OasisInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[OasisInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_OASIS);
@@ -6661,13 +6661,13 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case OBELISK: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     visited = g_game->m_obeliskFlags[testCell->m_extraInfo]
                         & playerBit;
@@ -6680,19 +6680,19 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                     }
-                    strcat(g_text, tempText);
+                    strcat(gText, tempText);
                 }
                 break;
             }
             case POWER_SCHOOL: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(PowerSchoolInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[PowerSchoolInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_powerSchoolFlags
@@ -6706,23 +6706,23 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case PYRAMID:
-                setPyramidHelp(g_text, testCell, currHero, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                setPyramidHelp(gText, testCell, currHero, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case RALLY_FLAG: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(RallyFlagInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[RallyFlagInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
@@ -6735,35 +6735,35 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case RESOURCE: {
-                strcpy(g_text, g_resourceNames[testCell->m_objectIndex]);
+                strcpy(gText, g_resourceNames[testCell->m_objectIndex]);
                 break;
             }
             case SEER: {
                 const TSeerHut& thisHut = m_fullMap->m_seerHutList[testCell->m_extraInfo];
-                strcpy(g_text,
+                strcpy(gText,
                        thisHut.getQuickInfoText(playerId).c_str());
                 break;
             }
             case SHRINE1:
-                setShrineHelpText(g_text, currHero, testCell, Shrine1Info,
+                setShrineHelpText(gText, currHero, testCell, Shrine1Info,
                                   DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case SHRINE2:
-                setShrineHelpText(g_text, currHero, testCell, Shrine2Info,
+                setShrineHelpText(gText, currHero, testCell, Shrine2Info,
                                   DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case SHRINE3:
-                setShrineHelpText(g_text, currHero, testCell, Shrine3Info,
+                setShrineHelpText(gText, currHero, testCell, Shrine3Info,
                                   DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case SIREN: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS);
@@ -6776,13 +6776,13 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case STABLES: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES);
@@ -6795,20 +6795,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case TEMPLE: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(TempleInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[TempleInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags
@@ -6824,20 +6824,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case TRAINING_GROUNDS: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(TrainingGroundsInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[TrainingGroundsInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_trainingGroundsFlags
@@ -6851,40 +6851,40 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case TREE_OF_KNOWLEDGE:
-                setTreeHelpText(g_text, currHero, testCell,
+                setTreeHelpText(gText, currHero, testCell,
                                 DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case UNIVERSITY: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(UniversityInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[UniversityInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case WAGON:
-                setWagonHelpText(g_text, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                setWagonHelpText(gText, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case WAR_SCHOOL: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(WarSchoolInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[WarSchoolInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_warSchoolFlags
@@ -6898,26 +6898,26 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case WARRIOR_TOMB:
-                setTombHelpText(g_text, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                setTombHelpText(gText, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case WATER_WHEEL:
-                setWaterWheelHelpText(g_text, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                setWaterWheelHelpText(gText, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case WATERING_HOLE: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     infolevel = g_game->getInfoFlag(WateringHoleInfo, playerId);
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                                 g_globalInfoFlagNames[WateringHoleInfo]);
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                     if (currHero) {
                         visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
@@ -6930,20 +6930,20 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
                         }
-                        strcat(g_text, tempText);
+                        strcat(gText, tempText);
                     }
                 }
                 break;
             }
             case WINDMILL:
-                setWindmillHelpText(g_text, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                setWindmillHelpText(gText, testCell, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             case WITCH_HUT:
-                setWitchHutHelpText(g_text, currHero, testCell,
+                setWitchHutHelpText(gText, currHero, testCell,
                                         DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 break;
             default: {
-                strcpy(g_text, g_quickViewText[testCell->m_type]);
+                strcpy(gText, g_quickViewText[testCell->m_type]);
                 break;
             }
             }
@@ -6951,7 +6951,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
         }
     }
 
-    if (g_debugLevel > 0) {
+    if (giDebugLevel > 0) {
         // 100, NOT 128, by the same frame reading: retail bases it at
         // [ebp-0x2bc] and uses [ebp-0x258] above it, so 0x2bc-0x258 = 0x64
         // = 100 is its size. Byte-flat; the frame carries the evidence.
@@ -6960,10 +6960,10 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             0x00660394, quickInfoCoordinateFormat,
             "\n\nX: %3d - Y: %3d - Z: %3d"),
             mapPoint.m_x, mapPoint.m_y, mapPoint.m_z);
-        strcat(g_text, debugText);
+        strcat(gText, debugText);
     }
 
-    getQuickviewSize(g_text, &width, &height);
+    getQuickviewSize(gText, &width, &height);
 
     x = cellX * 32;
     y = cellY * 32;
@@ -6978,7 +6978,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
         y = 552 - height;
     }
 
-    normalDialog(g_text, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,
+    normalDialog(gText, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,
                  0);
 }
 
@@ -7222,7 +7222,7 @@ MAC_ADDRESS(0x016d58, 0xcc)
 static TSkillMastery getIdentifyLevel(type_point point)
 {
     TSkillMastery result = eMasteryInvalid;
-    const playerData& player = g_game->m_players[g_curWatchPlayer];
+    const playerData& player = g_game->m_players[giCurWatchPlayer];
 
     for (long i = 0; i < player.m_numHeroes; i++) {
         hero* const thisHero = g_game->getHero(player.m_heroes[i]);
@@ -7403,14 +7403,14 @@ void advManager::garrisonQuickView(int id, int x, int y)
     TSkillMastery identifyLevel = TSkillMastery(getIdentifyLevel(point));
 
     TQuickTownWindow::TViewLevel level;
-    if (g_game->onSameTeam(thisGarrison->m_playerOwner, g_curWatchPlayer)
+    if (g_game->onSameTeam(thisGarrison->m_playerOwner, giCurWatchPlayer)
         || m_debugViewAll)
         identifyLevel = eMasteryExpert;
     if (identifyLevel == eMasteryExpert)
         level = TQuickTownWindow::ViewAll;
-    else if (g_game->getNumThievesGuilds(g_curWatchPlayer) >= 2)
+    else if (g_game->getNumThievesGuilds(giCurWatchPlayer) >= 2)
         level = TQuickTownWindow::ViewArmySizes;
-    else if (g_game->getNumThievesGuilds(g_curWatchPlayer) >= 1)
+    else if (g_game->getNumThievesGuilds(giCurWatchPlayer) >= 1)
         level = TQuickTownWindow::ViewArmyTypes;
     else
         level = TQuickTownWindow::ViewNone;
@@ -7608,7 +7608,7 @@ void advManager::demobilizeCurrHero(bool waitingPlayer,
     curr->m_facing = m_cursorDirection;
     m_drawCursor = 0;
 
-    if (!g_inViewWorld && drawChanges && g_completeDrawEnabled) {
+    if (!g_inViewWorld && drawChanges && bShowIt) {
         completeDraw(false);
         updateScreen(0, 0);
     }
@@ -7667,7 +7667,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     int ground = getCell(point)->m_groundSet;
     if (ground != m_lastTerrain) {
         m_lastTerrain = ground;
-        g_soundManager->switchAmbientMusic(g_terrainMusicIds[ground]);
+        g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[ground]);
     }
 
     g_inputManager->forceMouseMove();
@@ -7732,11 +7732,11 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     }
 
     unsigned char screenRedrawn = 0;
-    if ((player->isLocalHuman() || !g_config.m_blackoutComputer)
+    if ((player->isLocalHuman() || !gConfig.m_blackoutComputer)
         && mapExtraPosAndAdjacentsSet(curr->m_x, curr->m_y, curr->m_z,
                                       g_mapVisibilityBit)) {
         if (drawChanges)
-            g_completeDrawEnabled = 1;
+            bShowIt = 1;
         if (!waitingPlayer && drawChanges)
             m_drawCursor = 1;
         m_radarOrigin.m_x = curr->m_x - HERO_VIEW_TILE_X;
@@ -7779,7 +7779,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     if (g_currentPlayer->isLocalHuman())
         m_drawCursor = 1;
 
-    if (drawChanges && g_completeDrawEnabled) {
+    if (drawChanges && bShowIt) {
         updateRadar(false, true, false, false, false);
         completeDraw(false);
         g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -7791,7 +7791,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
 
     if (cell->m_groundSet != m_lastTerrain && drawChanges) {
         m_lastTerrain = cell->m_groundSet;
-        g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+        g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
     }
 
     if (!m_heroMoving && drawChanges) {
@@ -7817,7 +7817,7 @@ bool saveGame(bool campaignWinMode)
     }
     g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    if (g_inCampaign)
+    if (gbInCampaign)
         sprintf(g_saveGameSuffix,
                 DATA_COMPGEN(0x006603f8, campaignSaveExtension, ".CGM"));
     else
@@ -7835,7 +7835,7 @@ bool saveGame(bool campaignWinMode)
 
     if (strlen(g_saveGameName) != 0) {
         strcat(g_saveGameName, g_saveGameSuffix);
-        g_saveGameRequested = 1;
+        bFreshSave = 1;
         int oldPos = g_netLocalGamePos;
         if (g_remoteOn) {
             int pos = g_game->getLocalPlayerGamePos();
@@ -7901,7 +7901,7 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     if (point.m_x == -1)
         return;
 
-    if (!g_config.m_soundVolume)
+    if (!gConfig.m_soundVolume)
         return;
 
     m_touchedSounds = 0;
@@ -8185,7 +8185,7 @@ MAC_ADDRESS(0x019294, 0x1ec)
 void advManager::insertSound(int x, int y, int z, int soundPriority,
                              int soundsType)
 {
-    if (x < 0 || y < 0 || z < 0 || x >= g_mapWidth || y >= g_mapHeight)
+    if (x < 0 || y < 0 || z < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT)
         return;
 
     e_looping_sound_id idNum = getSoundId(x, y, z);
@@ -8269,7 +8269,7 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
     steps = g_searchArray->buildPath(curr, 59999);
     if (g_searchArray->getPathSteps() > 0 && steps > 0) {
         memset(m_routeArray, 0,
-               g_game->getNumMapLevels() * g_mapWidth * g_mapHeight
+               g_game->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT
                    * sizeof(unsigned short));
         m_showRoute = 1;
         testMobility = curr->m_movePoints;
@@ -8279,15 +8279,15 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
         for (i = g_searchArray->getPathSteps() - 1; i >= 0; i--) {
             dir = g_searchArray->getStep(i);
             testMobility -= getTerrainCost(curr, point, dir, testMobility);
-            point.m_x += g_normalDirTable[dir].m_x;
-            point.m_y += g_normalDirTable[dir].m_y;
+            point.m_x += normalDirTable[dir].m_x;
+            point.m_y += normalDirTable[dir].m_y;
             if (i == 0) {
                 routeArrayPtr = getRouteArrayPtr(point.m_x, point.m_y, point.m_z);
                 *routeArrayPtr = 1;
             } else {
                 nextDir = g_searchArray->getStep(i - 1);
                 routeArrayPtr = getRouteArrayPtr(point.m_x, point.m_y, point.m_z);
-                *routeArrayPtr = g_routeArrowFrames[nextDir][dir] + 2;
+                *routeArrayPtr = gbArrow[nextDir][dir] + 2;
             }
             if (testMobility < 0) {
                 routeArrayPtr = getRouteArrayPtr(point.m_x, point.m_y, point.m_z);
@@ -8319,7 +8319,7 @@ void advManager::hideRoute(int updateScreen, int removeTarget,
                            int changeButton)
 {
     if (!g_currentPlayer->isLocalHuman()
-        && (!g_debugLevel || !g_aiHeroMoveActive))
+        && (!giDebugLevel || !g_aiHeroMoveActive))
         return;
 
     if (changeButton) {
@@ -8436,10 +8436,10 @@ DC_ADDRESS(0x01c7e4, 0x324)
 MAC_ADDRESS(0x019c48, 0x208)  // anchor-callee
 void advManager::screenScroll(int dir, int changeMouse)
 {
-    g_config.m_windowScrollSpeed =
-        limit(0, g_config.m_windowScrollSpeed, 2);
+    gConfig.m_windowScrollSpeed =
+        limit(0, gConfig.m_windowScrollSpeed, 2);
 
-    int inc = g_scrollSpeedInc[g_config.m_windowScrollSpeed];
+    int inc = g_scrollSpeedInc[gConfig.m_windowScrollSpeed];
     int x = m_radarOrigin.m_x;
     int y = m_radarOrigin.m_y;
     g_lastMapScrollTime = GameTime::get();
@@ -8481,12 +8481,12 @@ void advManager::screenScroll(int dir, int changeMouse)
 
     if (x < -HERO_VIEW_TILE_X)
         x = -HERO_VIEW_TILE_X;
-    if (x > g_mapWidth - 10)
-        x = g_mapWidth - 10;
+    if (x > MAP_WIDTH - 10)
+        x = MAP_WIDTH - 10;
     if (y < -HERO_VIEW_TILE_Y)
         y = -HERO_VIEW_TILE_Y;
-    if (y > g_mapHeight - 9)
-        y = g_mapHeight - 9;
+    if (y > MAP_HEIGHT - 9)
+        y = MAP_HEIGHT - 9;
 
     if (x != m_radarOrigin.m_x || y != m_radarOrigin.m_y) {
         demobilizeCurrHero(false, false);
@@ -8619,7 +8619,7 @@ void advManager::setInitialMapOrigin()
     type_point center = getMapCenter();
 
     m_lastTerrain = getCell(center)->m_groundSet;
-    g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+    g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
     setEnvironmentOrigin(center, 1);
     reseed(0, 0);
 
@@ -8698,7 +8698,7 @@ void advManager::startLocalPlayerTurn()
         }
 
         g_game->cancelComputerScreen();
-        g_thisNetGotAdventureControl = 1;
+        gbThisNetGotAdventureControl = 1;
         g_soundManager->m_playSounds = 0;
 
         CTurnUpdateMsg msg(g_game->getLocalPlayerGamePos());
@@ -8728,15 +8728,15 @@ void advManager::startLocalPlayerTurn()
     g_soundManager->m_playSounds = 1;
     if (g_game->m_isCheater && !g_lastCheaterState) {
         g_lastCheaterState = 1;
-        sprintf(g_text, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
+        sprintf(gText, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
                 g_generalText->GetText(GENERAL_TEXT_CHEAT_DETECTED));
-        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
-    if (g_debugLevel > 0 && !g_lastDebugState) {
+    if (giDebugLevel > 0 && !g_lastDebugState) {
         g_lastDebugState = 1;
-        sprintf(g_text, "%s\n", g_generalText->GetText(GENERAL_TEXT_DEBUG_LEVEL_DETECTED));
-        normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+        sprintf(gText, "%s\n", g_generalText->GetText(GENERAL_TEXT_DEBUG_LEVEL_DETECTED));
+        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
 }
@@ -8749,19 +8749,19 @@ void advManager::loadRemote(unsigned char makeOrig)
     g_turnDuration.clear();
     CHourGlass hourGlass(true);
 
-    int monthType = g_monthType;
-    int monthTypeExtra = g_monthTypeExtra;
-    WeekType weekType = g_weekType;
-    int weekTypeExtra = g_weekTypeExtra;
+    int monthType = giMonthType;
+    int monthTypeExtra = giMonthTypeExtra;
+    WeekType weekType = giWeekType;
+    int weekTypeExtra = giWeekTypeExtra;
 
-    g_game->loadGame(g_config.m_rcFile, 0, 1);
+    g_game->loadGame(gConfig.m_rcFile, 0, 1);
     if (makeOrig)
         g_game->saveGame("orig.dat", false, false, false, true);
 
-    g_monthType = monthType;
-    g_monthTypeExtra = monthTypeExtra;
-    g_weekType = weekType;
-    g_weekTypeExtra = weekTypeExtra;
+    giMonthType = monthType;
+    giMonthTypeExtra = monthTypeExtra;
+    giWeekType = weekType;
+    giWeekTypeExtra = weekTypeExtra;
 
     hourGlass.stop();
     startLocalPlayerTurn();
@@ -8775,7 +8775,7 @@ void advManager::trimLoopingSounds(int maxSoundsAllowed)
     if (g_highMemBuffer > 0)
         maxSoundsAllowed += g_highMemBuffer / 100;
 
-    if (g_mapWidth != ADVENTURE_XLARGE_MAP_WIDTH)
+    if (MAP_WIDTH != ADVENTURE_XLARGE_MAP_WIDTH)
         ++maxSoundsAllowed;
 
     if (maxSoundsAllowed >= max_environment_sounds)
@@ -8906,8 +8906,8 @@ bool advManager::findAdjacentMonster(type_point point, type_point& result, type_
     // wrappers again, with the bound leading in every call.
     rect.left = max(0, point.m_x - 1);
     rect.top = max(0, point.m_y - 1);
-    rect.right = min(g_mapWidth, point.m_x + 2);
-    rect.bottom = min(g_mapHeight, point.m_y + 2);
+    rect.right = min(MAP_WIDTH, point.m_x + 2);
+    rect.bottom = min(MAP_HEIGHT, point.m_y + 2);
 
     mapCell = m_fullMap->cell(point.m_x, point.m_y, point.m_z);
     unsigned char centerIsWater = mapCell->m_groundSet == eTerrainWater;
@@ -8942,7 +8942,7 @@ MAC_ADDRESS(0x01b1d0, 0x160)
 void computeAdvNetControl()
 {
     if (!g_remoteOn) {
-        g_thisNetGotAdventureControl = 1;
+        gbThisNetGotAdventureControl = 1;
         return;
     }
 
@@ -8952,7 +8952,7 @@ void computeAdvNetControl()
         player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
         while (player != g_netLocalGamePos) {
             if (!g_game->m_playerDisabled[player] && g_game->isHuman(player)) {
-                g_thisNetGotAdventureControl = g_game->isLocalHuman(player);
+                gbThisNetGotAdventureControl = g_game->isLocalHuman(player);
                 return;
             }
             player = (player + 1) % NUM_PLAYERS;
@@ -8965,7 +8965,7 @@ void computeAdvNetControl()
         if (!g_game->m_playerDisabled[player] && g_game->isHuman(player))
             lastHuman = player;
     }
-    g_thisNetGotAdventureControl = g_game->isLocalHuman(lastHuman);
+    gbThisNetGotAdventureControl = g_game->isLocalHuman(lastHuman);
 }
 
 VA(0x0041a750, 0x97)
@@ -8977,9 +8977,9 @@ int mapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
         return 1;
 
     for (int testX = x - 1; testX <= x + 1; ++testX) {
-        if (testX >= 0 && testX < g_mapWidth) {
+        if (testX >= 0 && testX < MAP_WIDTH) {
             for (int testY = y - 1; testY <= y + 1; ++testY) {
-                if (testY >= 0 && testY < g_mapHeight
+                if (testY >= 0 && testY < MAP_HEIGHT
                     && (getMapExtra(testX, testY, z) & bit))
                     return 1;
             }
@@ -9034,7 +9034,7 @@ void advManager::viewPuzzle()
 
     if (!g_inViewWorld) {
         redrawAdvScreen(1, 0);
-        g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+        g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
         setEnvironmentOrigin(getMapCenter(), 1);
     }
 }
@@ -9045,9 +9045,9 @@ DC_ADDRESS(0x01e360, 0xe8)
 MAC_ADDRESS(0x01b6b8, 0xe0)
 void advManager::puzzleDraw(int startX, int startY, int z, int ultX, int ultY)
 {
-    g_drawingPuzzle = 1;
+    gbDrawingPuzzle = 1;
     completeDraw(startX, startY, z, false, false);
-    g_drawingPuzzle = 0;
+    gbDrawingPuzzle = 0;
     m_arrowTileset->DrawTile(
         0, 0, 0, 32, 32, g_windowManager->m_screenBitmap,
         (ultX - startX) * 32 + (32 - m_arrowTileset->GetWidth()) / 2,
@@ -9104,7 +9104,7 @@ bool advManager::doSystemOptions()
     g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     unsigned char saveMobile = m_curHeroMobile;
-    int walkSpeed = g_config.m_walkSpeed[1];
+    int walkSpeed = gConfig.m_walkSpeed[1];
     demobilizeCurrHero(false, true);
 
     {
@@ -9134,11 +9134,11 @@ bool advManager::doSystemOptions()
     if (saveMobile)
         mobilizeCurrHero(0, false, true);
 
-    if (g_config.m_walkSpeed[1] != walkSpeed) {
+    if (gConfig.m_walkSpeed[1] != walkSpeed) {
         int i;
         for (i = 0; i < kNumTerrainTypes; i++)
             cursorSamples[i]->dispose();
-        getCursorSampleSet(g_config.m_walkSpeed[1]);
+        getCursorSampleSet(gConfig.m_walkSpeed[1]);
     }
 
     // Retail repeats the remobilization; the first call normally leaves the
@@ -9147,7 +9147,7 @@ bool advManager::doSystemOptions()
         mobilizeCurrHero(0, false, true);
 
     if (result != -1) {
-        g_gameCommand = result;
+        gGameCommand = result;
         return true;
     }
     return false;
@@ -9169,9 +9169,9 @@ int advManager::moreTreesNear(type_point point)
     // `min`, the includes.h by-value int wrappers, not the const-ref
     // cppMin/cppMax selectors.
     rect.top = max(point.m_y - radius, 0);
-    rect.bottom = min(point.m_y + radius + 1, g_mapHeight);
+    rect.bottom = min(point.m_y + radius + 1, MAP_HEIGHT);
     rect.left = max(point.m_x - radius, 0);
-    rect.right = min(point.m_x + radius + 1, g_mapWidth);
+    rect.right = min(point.m_x + radius + 1, MAP_WIDTH);
 
     pt.m_z = point.m_z;
     for (pt.m_y = rect.top; pt.m_y < rect.bottom; pt.m_y++) {
@@ -9214,7 +9214,7 @@ DC_ADDRESS(0x01eb78, 0x40)
 MAC_ADDRESS(0x01bcf8, 0x34)
 unsigned short advManager::getRouteArray(int x, int y, int z)
 {
-    return m_routeArray[(z * g_mapHeight + y) * g_mapWidth + x];
+    return m_routeArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
 }
 
 VA(0x0041b010, 0x27)
@@ -9222,7 +9222,7 @@ DC_ADDRESS(0x01ebb8, 0x3c)
 MAC_ADDRESS(0x01bd2c, 0x34)
 unsigned short* advManager::getRouteArrayPtr(int x, int y, int z)
 {
-    return &m_routeArray[(z * g_mapHeight + y) * g_mapWidth + x];
+    return &m_routeArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
 }
 
 VA(0x0041b040, 0x9A)

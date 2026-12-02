@@ -431,7 +431,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     m_widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", 0x800));
 
     m_hotSeat = NULL;
-    if (!g_noCdRom)
+    if (!gbNoCDRom)
         m_hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def", 0, 1, false, 0, 2);
 
     m_ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def", 0, 1, false, 0, 2);
@@ -441,7 +441,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     m_online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def", 0, 1, false, 0, 2);
 
     m_host = NULL;
-    if (!g_noCdRom)
+    if (!gbNoCDRom)
         m_host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def", 0, 1, false, 0, 2);
 
     m_join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, 2);
@@ -457,7 +457,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     font::PRIMARY, USER_NAME_HEADER_ID,
                                     font::CENTER_JUSTIFIED, 0, 8);
     m_playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
-                                            g_config.m_networkDefaultName, "smalfont.fnt",
+                                            gConfig.m_networkDefaultName, "smalfont.fnt",
                                             font::WHITE, 0, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
                                             7, 5);
 
@@ -514,7 +514,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     m_cancel->setHelpText(g_multiSelectionHelp[24].m_text,
                           g_multiSelectionHelp[24].m_rclick, false);
 
-    deleteTempSaveGame(g_config.m_scFile);
+    deleteTempSaveGame(gConfig.m_scFile);
 
     goMainMenu();
 }
@@ -665,16 +665,16 @@ void TMultiPlayerWindow::update()
                                 rowY, false, true);
                 int fontColor = isSelected ? font::WHITE_HIGHLIGHT
                                            : font::PRIMARY;
-                g_smallFont->DrawBoundedString(
+                smallFont->DrawBoundedString(
                     nameBuf, g_windowManager->m_screenBitmap, wx + 0x2b, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                g_smallFont->DrawBoundedString(
+                smallFont->DrawBoundedString(
                     userBuf, g_windowManager->m_screenBitmap, wx + 0xad, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 sprintf(countBuf, "%d", numPlayers);
-                g_smallFont->DrawBoundedString(
+                smallFont->DrawBoundedString(
                     countBuf, g_windowManager->m_screenBitmap, wx + 0x130,
                     rowY, 0x1e, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -751,7 +751,7 @@ void TMultiPlayerWindow::CheckSessions()
 DC_ADDRESS(0x100ed0, 0xc2)
 bool TMultiPlayerWindow::onModemHost()
 {
-    if (!initRemote(g_mpNetProtocol, NULL, NULL)) {
+    if (!initRemote(iMPNetProtocol, NULL, NULL)) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -777,13 +777,13 @@ bool TMultiPlayerWindow::onModemHost()
 DC_ADDRESS(0x1018ec, 0x7e)
 inline bool TMultiPlayerWindow::onIPX()
 {
-    g_mpNetProtocol = MP_IPX;
+    iMPNetProtocol = MP_IPX;
     if (::initRemote(MP_IPX, m_playerName->getText()) &&
         initConnection(NULL, NULL)) {
         DPCAPS caps;
         g_dPlay->GetCaps(&caps, true);
         m_sessionRefreshTimeout = caps.dwTimeout + 100;
-        if (g_mpNetProtocol == MP_TCP)
+        if (iMPNetProtocol == MP_TCP)
             m_sessionRefreshTimeout = 1000;
 
         if (m_host)
@@ -804,7 +804,7 @@ DC_ADDRESS(0x101c4c, 0x56)
 MAC_ADDRESS(0x21c67c, 0x94)
 inline bool TMultiPlayerWindow::onModem()
 {
-    g_mpNetProtocol = MP_MODEM;
+    iMPNetProtocol = MP_MODEM;
     m_hostJoinScreen = 1;
     m_splash->show();
     if (m_host)
@@ -975,8 +975,8 @@ bool TMultiPlayerWindow::joinSession(CDPlaySession* session, const char* passwor
 
     int version = g_videoGameState;
     g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
-        g_config.m_networkDefaultName, &version, sizeof(version), NULL);
-    strcpy(g_thisNetPlayerInfo.m_name, g_config.m_networkDefaultName);
+        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
+    strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
     g_thisNetPlayerInfo.m_version = version;
 
     if (g_dPlay->getLastError())
@@ -996,12 +996,12 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
     char fullName[256];
     sprintf(fullName,
             DATA_COMPGEN(0x006816e4, multiplayerSessionNameFormat, "%s%c%s"),
-            sessName, 0xfa, g_config.m_networkDefaultName);
+            sessName, 0xfa, gConfig.m_networkDefaultName);
 
     unsigned long flags = DPSESSION_MIGRATEHOST;
     if (g_sessionKeepAlive)
         flags |= DPSESSION_KEEPALIVE;
-    if (g_mpNetProtocol != MP_TCP)
+    if (iMPNetProtocol != MP_TCP)
         flags |= DPSESSION_DIRECTPLAYPROTOCOL;
 
     if (!g_dPlay->HostSession(fullName, flags, 8,
@@ -1010,14 +1010,14 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
 
     int version = g_videoGameState;
     g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
-        g_config.m_networkDefaultName, &version, sizeof(version), NULL);
+        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.m_dpid)
         return false;
 
-    strcpy(g_thisNetPlayerInfo.m_name, g_config.m_networkDefaultName);
+    strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
     g_thisNetPlayerInfo.m_version = version;
 
-    if (g_mpNetProtocol == MP_TCP)
+    if (iMPNetProtocol == MP_TCP)
         g_dPlay->GetIPAddress(g_thisNetPlayerInfo.m_dpid, m_localIpAddress);
 
     return true;
@@ -1029,7 +1029,7 @@ bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* extra,
 {
     DPCAPS dpCaps;
 
-    g_mpNetProtocol = netGameType;
+    iMPNetProtocol = netGameType;
     if (!::initRemote(netGameType, m_playerName->getText()))
         return false;
     if (!initConnection(const_cast<char*>(extra), comportInfo))
@@ -1037,7 +1037,7 @@ bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* extra,
 
     g_dPlay->GetCaps(&dpCaps, true);
     m_sessionRefreshTimeout = dpCaps.dwTimeout + 100;
-    if (g_mpNetProtocol == MP_TCP)
+    if (iMPNetProtocol == MP_TCP)
         m_sessionRefreshTimeout = 1000;
     return true;
 }
@@ -1046,7 +1046,7 @@ bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* extra,
 DC_ADDRESS(0x101ca4, 0x56)
 inline bool TMultiPlayerWindow::onDirect()
 {
-    g_mpNetProtocol = MP_SERIAL;
+    iMPNetProtocol = MP_SERIAL;
     m_hostJoinScreen = 1;
     m_splash->show();
     if (m_host)
@@ -1092,15 +1092,15 @@ DC_ADDRESS(0x101058, 0x15e)
 MAC_ADDRESS(0x21b208, 0x4fc)
 bool TMultiPlayerWindow::onHost()
 {
-    if (g_mpNetProtocol == MP_MODEM)
+    if (iMPNetProtocol == MP_MODEM)
         return onModemHost();
 
-    if (g_mpNetProtocol == MP_SERIAL)
+    if (iMPNetProtocol == MP_SERIAL)
         return onDirectHost();
 
     g_mpExtendedType = 1;
     g_mpBaseType = 1;
-    strcpy(g_config.m_networkDefaultName, m_playerName->getText());
+    strcpy(gConfig.m_networkDefaultName, m_playerName->getText());
 
     CMPInputDlg sessDlg(20, 20);
     sessDlg.m_field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
@@ -1324,7 +1324,7 @@ bool TMultiPlayerWindow::onDirectJoin()
             g_generalText->GetText(GENERAL_TEXT_NETWORK_GAME_NOT_FOUND),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
-        g_mpNetProtocol = MP_SERIAL;
+        iMPNetProtocol = MP_SERIAL;
         return false;
     }
 
@@ -1344,16 +1344,16 @@ DC_ADDRESS(0x101510, 0x26e)
 MAC_ADDRESS(0x21c398, 0x50)
 bool TMultiPlayerWindow::onJoin()
 {
-    if (g_mpNetProtocol == MP_MODEM)
+    if (iMPNetProtocol == MP_MODEM)
         return onModemJoin();
-    if (g_mpNetProtocol == MP_SERIAL)
+    if (iMPNetProtocol == MP_SERIAL)
         return onDirectJoin();
 
     g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
     g_mpExtendedType = 2;
     g_mpBaseType = 1;
     g_waitForRemoteReceive = 1;
-    strcpy(g_config.m_networkDefaultName, m_playerName->getText());
+    strcpy(gConfig.m_networkDefaultName, m_playerName->getText());
 
     char userName[256];
     char sessName[256];
@@ -1563,7 +1563,7 @@ bool TMultiPlayerWindow::onHotSeat()
     dlg.doModal(false);
     if (g_windowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
-    g_mpNetProtocol = MP_HOTSEAT;
+    iMPNetProtocol = MP_HOTSEAT;
     return true;
 }
 

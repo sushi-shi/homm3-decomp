@@ -48,9 +48,9 @@ gametypewindow's and hero's contributions; Dreamcast's `global.obj`
 (segment contributions 3:0xca64+0x8a0 and 3:0x2c5b4+0x1530) owns the same
 objects in the same order. All 92 data claims in those ranges were moved
 there from the 23 units that referenced them. `global.h` declares the seven
-that no visible header declared and a unit references (`g_gameCommand`,
-`g_pendingTownBuild`, `g_screenScroll`, `g_setupGameType`,
-`g_textEntryEscaped`, `g_palette`, `g_useWaveout`).
+that no visible header declared and a unit references (`gGameCommand`,
+`giDebugBuildingToBuild`, `giScreenScroll`, `giSetupGameType`,
+`gbTextEntryEscaped`, `gPalette`, `gbUseWaveout`).
 
 - `.data` and the trailing `.bss` run 0x6989c8..0x698a3b (objects with an
   explicit zero initializer, see [data layout](../vc6/data-layout.md)) give
@@ -69,9 +69,9 @@ that no visible header declared and a unit references (`g_gameCommand`,
   name-ordered run at 0x6972ec, 0x697778 and 0x6989c4; their names are
   unknown.
 - Three claims sit where Dreamcast has another name: 0x698a18
-  (`g_combatActive`) at `giCycleType`, 0x6989d4
-  (`g_fullScreenChangesDisabled`) at `gbInSmackMgr`, 0x6989c0
-  (`g_completeDrawEnabled`) at `bShowIt`.
+  (`giCycleType`) at `giCycleType`, 0x6989d4
+  (`gbInSmackMgr`) at `gbInSmackMgr`, 0x6989c0
+  (`bShowIt`) at `bShowIt`.
 
 Objects with no guard (the source reached no `<string>`): `gzfile`
 (0x4d6c50..0x4d6dbf), `tiles` (0x5bc890..0x5bc98f, Loki's `TilePoint.cpp`)

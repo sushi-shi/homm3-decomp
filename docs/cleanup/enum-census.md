@@ -125,7 +125,7 @@ under that rule.
 | `TMagicTerrain` | merged into `EMagicTerrain` | `type_AI_combat_data::m_magicTerrain` was stored from both; `hero::getSpecialTerrain` returned either |
 | `type_cell_adjuster`'s `MOBILE_HERO_CELL_X/Y` | merged into `advManager::EHeroViewTile` | both test a view cell against the hero's centre tile (9, 8) |
 | `hero::kFacing*` | merged into `EMapDirection`, which moved to `struct.h` | `hero::m_facing` is stored from `m_cursorDirection` and from `startCursor`'s direction, which is switched over `MAP_DIRECTION_*` |
-| `ETileDirection` / `EMapDirection` | retain apart | same compass order, two tables (`akAdjOffset`, `g_normalDirTable`), no value passes between the Tile.cpp family and the path finder |
+| `ETileDirection` / `EMapDirection` | retain apart | same compass order, two tables (`akAdjOffset`, `normalDirTable`), no value passes between the Tile.cpp family and the path finder |
 | `DIALOG_CLOSE_KEY`, `DIALOG_ACCEPT_KEY` (three windows) | merged into `EKeyCodes` | cases on `m_codeX` of `MESSAGE_KEY_DOWN`; the three window headers include `inputmgr.h` |
 | `advManager::ECursorTypeState` | merged into `TAdventureObjectType` | `m_cursorType` is `BOAT` or `HERO` by `HERO_FLAG_IN_BOAT` (lane B's finding) |
 | `EVideoGameState`, `ESingleSelectionGameContext` | one `EGameContext` in `videogamestate.h` | one global, `g_videoGameState`, compared against both; rows named from the feature masks (lane B's finding) |
@@ -290,7 +290,7 @@ Enum TYPE names that differ from a proven Dreamcast type name, after
 `THeroID`: `heroWindow::TAttribute` (tree `EWindowFlags`, global),
 `TQuickHeroWindow::EOtherWidgetIDs` (tree `EWidgetIDs`),
 `TSeerReward::TPrimarySkillType` (a nested copy of `TPrimarySkill`),
-`type_week_type` (tree `WeekType`: lane C's, it types `g_weekType`), and
+`type_week_type` (tree `WeekType`: lane C's, it types `giWeekType`), and
 the map editor's `TRewardType` (game `TSeerRewardType`, same h3m field;
 whether the editor's spelling is Loki-native is not checked). Dreamcast
 `TRace` and `TSex` have no tree enum (`THeroTraits::m_race`, `m_sex` are

@@ -57,7 +57,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     const TGameTypeButtonRect& tutorial = g_gameTypeButtonRects[3];
     const TGameTypeButtonRect& back = g_gameTypeButtonRects[4];
 
-    if (!g_noCdRom) {
+    if (!gbNoCDRom) {
         m_widgets.push_back(new button(
             single.m_x, single.m_y, single.m_width, single.m_height, SINGLE_ID,
             "gtsingl.def", 0, 1, false, 31, 2));
@@ -168,7 +168,7 @@ static int gameTypeWindowHandler(message& msg)
             redraw = 1;
             g_lastImHoverId = hoverID;
 
-            if (!g_noCdRom) {
+            if (!gbNoCDRom) {
                 for (int id = TGameTypeWindow::SINGLE_ID;
                      id <= TGameTypeWindow::QUIT_ID; ++id) {
                     g_gameTypeWindow->getWidget(id)->sendMessage(

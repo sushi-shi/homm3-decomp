@@ -377,33 +377,33 @@ int THallWindow::windowHandler(message& msg)
             case DWELLING_6_UPG_ID:
                 if (g_game->townAlreadyBuiltOn(g_townManager->m_townToView->m_id)) {
                     // Dreamcast castle.cpp:654 names TTextResource::operator[].
-                    strcpy(g_text, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
+                    strcpy(gText, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
                 } else if (g_townManager->m_townToView->hasBuilding(building, false)) {
-                    sprintf(g_text, g_hallInfo[4],
+                    sprintf(gText, g_hallInfo[4],
                             getBuildingName(g_townManager->m_townToView->m_type, building));
                 } else if (!(g_townManager->m_canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
                         if (g_game->m_players[g_townManager->m_townToView->m_owner].hasCapitol()) {
-                            strcpy(g_text, g_hallInfo[0]);
+                            strcpy(gText, g_hallInfo[0]);
                             break;
                         }
                     } else if (building == DOCK_ID) {
                         if (!g_townManager->m_townToView->canBuildDock()) {
-                            strcpy(g_text, g_hallInfo[1]);
+                            strcpy(gText, g_hallInfo[1]);
                             break;
                         }
                     }
                     if (!g_townManager->m_townToView->canEverBuild(building)) {
-                        strcpy(g_text, g_hallInfo[2]);
+                        strcpy(gText, g_hallInfo[2]);
                     } else {
-                        sprintf(g_text, g_hallInfo[5],
+                        sprintf(gText, g_hallInfo[5],
                                 getBuildingName(g_townManager->m_townToView->m_type, building));
                     }
                 } else if (!(g_townManager->m_canBuyMask & bitNumber[building])) {
-                    sprintf(g_text, g_hallInfo[6],
+                    sprintf(gText, g_hallInfo[6],
                             getBuildingName(g_townManager->m_townToView->m_type, building));
                 } else {
-                    sprintf(g_text, g_hallInfo[7],
+                    sprintf(gText, g_hallInfo[7],
                             getBuildingName(g_townManager->m_townToView->m_type, building));
                 }
                 break;
@@ -418,7 +418,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_TEXT_5_ID:
                 case CASTLE_RESOURCE_TEXT_6_ID:
                 case CASTLE_RESOURCE_TEXT_7_ID:
-                    strcpy(g_text, g_adventureWindowHelp[
+                    strcpy(gText, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_text);
                     break;
                 case CASTLE_RESOURCE_BORDER_0_ID:
@@ -428,14 +428,14 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_BORDER_4_ID:
                 case CASTLE_RESOURCE_BORDER_5_ID:
                 case CASTLE_RESOURCE_BORDER_6_ID:
-                    strcpy(g_text, g_adventureWindowHelp[
+                    strcpy(gText, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_text);
                     break;
                 case DIALOG_RETURN_CLOSE:
-                    strcpy(g_text, g_hallInfo[8]);
+                    strcpy(gText, g_hallInfo[8]);
                     break;
                 default:
-                    strcpy(g_text, g_hallInfo[9]);
+                    strcpy(gText, g_hallInfo[9]);
                     break;
                 }
                 break;
@@ -444,7 +444,7 @@ int THallWindow::windowHandler(message& msg)
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_TEXT;
             msg.m_codeY = CASTLE_ROLLOVER_TEXT_ID;
-            msg.m_extraText = g_text;
+            msg.m_extraText = gText;
             g_townManager->dialogWindow->broadcastMessage(msg);
             g_townManager->dialogWindow->drawWindow(
                 false, CASTLE_ROLLOVER_DRAW_FIRST_ID, CASTLE_ROLLOVER_TEXT_ID);
@@ -526,13 +526,13 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_BORDER_4_ID:
                 case CASTLE_RESOURCE_BORDER_5_ID:
                 case CASTLE_RESOURCE_BORDER_6_ID:
-                    strcpy(g_text, g_adventureWindowHelp[
+                    strcpy(gText, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_rclick);
                     if (quickView) {
-                        normalDialog(g_text, NORMAL_DIALOG_POPUP,
+                        normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(g_text, NORMAL_DIALOG_DEFAULT,
+                        normalDialog(gText, NORMAL_DIALOG_DEFAULT,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
@@ -544,13 +544,13 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_TEXT_5_ID:
                 case CASTLE_RESOURCE_TEXT_6_ID:
                 case CASTLE_RESOURCE_TEXT_7_ID:
-                    strcpy(g_text, g_adventureWindowHelp[
+                    strcpy(gText, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_rclick);
                     if (quickView) {
-                        normalDialog(g_text, NORMAL_DIALOG_POPUP,
+                        normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(g_text, NORMAL_DIALOG_DEFAULT,
+                        normalDialog(gText, NORMAL_DIALOG_DEFAULT,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;

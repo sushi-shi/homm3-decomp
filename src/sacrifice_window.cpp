@@ -2217,11 +2217,11 @@ int type_skeleton_window::sacrifice(message& msg)
             if (type == g_deathCreature[type])
                 continue;
 
-            sprintf(g_text,
+            sprintf(gText,
                     DATA_COMPGEN(0x006609e0, transformerKillSampleFormat,
                                  "%skill.82M"),
                     akCreatureTypeTraits[type].cSamplePrefix);
-            sample* newSample = ResourceManager::GetSample(g_text);
+            sample* newSample = ResourceManager::GetSample(gText);
             window->m_deathSamples.push_back(newSample);
             g_soundManager->memorySample(newSample);
             window->m_armies[1]->m_armyTypes[i] = g_deathCreature[type];

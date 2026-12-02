@@ -140,16 +140,16 @@ void TQuestLogWindow::updateQuestLocator(int i)
         int quest = m_seerHutLogList[m_firstVisibleQuest + i];
 
         if (quest >= g_game->m_worldMap.m_seerHutList.size())
-            strcpy(g_text, g_game->m_worldMap.m_questGuardList[
+            strcpy(gText, g_game->m_worldMap.m_questGuardList[
                        quest - g_game->m_worldMap.m_seerHutList.size()]
                        .getQuestLogText().c_str());
         else
-            strcpy(g_text, g_game->m_worldMap.m_seerHutList[quest]
+            strcpy(gText, g_game->m_worldMap.m_seerHutList[quest]
                        .getSeerLogText().c_str());
 
         msg.m_codeX = widget::WIDGET_SET_TEXT;
         msg.m_codeY = i + 1;
-        msg.m_extraText = g_text;
+        msg.m_extraText = gText;
         broadcastMessage(msg);
     }
 }

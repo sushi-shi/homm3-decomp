@@ -262,17 +262,17 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     int videoId;
     if (mySide == winningSide) {
-        if (g_combatSurrendered)
-            strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED]);
-        else if (g_combatRetreated)
-            strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED]);
+        if (gbSurrenderWin)
+            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_SURRENDERED]);
+        else if (gbRetreatWin)
+            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ENEMY_FLED]);
         else
-            strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
+            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
         if (myHero) {
             char temp[150];
             sprintf(temp, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
                 myHero->m_name, experience);
-            strcat(g_text, temp);
+            strcat(gText, temp);
         }
         if (isSiege && myHero == defender) {
             videoId = 4;
@@ -282,19 +282,19 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             g_combatResult = 0;
         }
     } else if (myHero) {
-        if (g_combatSurrendered)
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->m_name);
-        else if (g_combatRetreated)
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->m_name);
+        if (gbSurrenderWin)
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->m_name);
+        else if (gbRetreatWin)
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->m_name);
         else
-            sprintf(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->m_name);
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->m_name);
         if (isSiege && myHero == defender) {
             videoId = 1;
             g_combatResult = 5;
-        } else if (g_combatSurrendered) {
+        } else if (gbSurrenderWin) {
             videoId = 3;
             g_combatResult = 4;
-        } else if (g_combatRetreated) {
+        } else if (gbRetreatWin) {
             videoId = 2;
             g_combatResult = 3;
         } else {
@@ -302,19 +302,19 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             g_combatResult = 1;
         }
     } else {
-        if (g_combatSurrendered)
-            strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_SURRENDERED]);
-        else if (g_combatRetreated)
-            strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_FLED]);
+        if (gbSurrenderWin)
+            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_SURRENDERED]);
+        else if (gbRetreatWin)
+            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_FLED]);
         else
-            strcpy(g_text, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED]);
+            strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_ARMY_DEFEATED]);
         if (isSiege) {
             videoId = 1;
             g_combatResult = 5;
-        } else if (g_combatSurrendered) {
+        } else if (gbSurrenderWin) {
             videoId = 3;
             g_combatResult = 4;
-        } else if (g_combatRetreated) {
+        } else if (gbRetreatWin) {
             videoId = 2;
             g_combatResult = 3;
         } else {
@@ -324,7 +324,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     }
 
     m_widgets.push_back(new textWidget(
-        68, 202, 332, 70, g_text, "smalfont.fnt", font::WHITE,
+        68, 202, 332, 70, gText, "smalfont.fnt", font::WHITE,
         RESULTS, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // DC277 writes the enum to sp+0x38 and DC279 the loss count to
@@ -468,7 +468,7 @@ static int combatResultsWindowHandler(message& msg)
     }
 
     // DC445 calls IsPast, with its ElapsedSince delegation.
-    unsigned long deadline = g_dialogDeadline;
+    unsigned long deadline = giDialogTimeout;
     if (deadline > 0
         && GameTime::isPast(deadline)) {
         msg.m_codeY = DIALOG_RETURN_OK;
@@ -480,7 +480,7 @@ static int combatResultsWindowHandler(message& msg)
         g_windowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
-        g_dialogDeadline = 0;
+        giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
 

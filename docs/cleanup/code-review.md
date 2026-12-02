@@ -72,8 +72,8 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 - Header ownership: `iconwdgt.cpp` includes `misc.h` instead of a TU-local
   `random` declaration.
 - Comments: two intentional `WndProc` fall-throughs marked; detached or
-  orphaned global comments moved to their definitions (`g_noCdRom`,
-  `g_dialogDeadline`, the three mainmenu globals, `g_randomTavernText`) or
+  orphaned global comments moved to their definitions (`gbNoCDRom`,
+  `giDialogTimeout`, the three mainmenu globals, `g_randomTavernText`) or
   removed (game.cpp's calendar-table note, button's carcass note); stale
   score narration removed where the function is now exact
   (`campaignwindow` constructor, `CTeamAlignmentDlg::createWin`,
@@ -408,7 +408,7 @@ only by these enumerator renames; its CUR held.
   functions that are now exact (mapcell readBlackBox, readObject; hero
   initialize, canEquipArtifactInEmptySlot; townmgr mage-guild handler),
   keeping their source facts and failed probes; orphaned comments moved
-  to their declarations (hero.cpp's file constants and g_inSetup,
+  to their declarations (hero.cpp's file constants and gbInNewGameSetup,
   townmgr's townObject tables, horde, crest and build-cheat notes, and
   the text-cell slot roles, now at `g_townCommand`/`g_tavernInfo` in
   text.h); a false `#pragma inline_depth(0)` claim at hero's STL pairings.

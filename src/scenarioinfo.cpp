@@ -143,14 +143,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         0, 0, 557, 585, 102, "AdvOptBk.pcx", 0x800));
 
     // Dreamcast scenarioinfo.cpp:275 calls TTextResource::operator[].
-    sprintf(g_text, "%s:", (*g_generalText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
+    sprintf(gText, "%s:", (*g_generalText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     m_widgets.push_back(new textWidget(
-        411, 429, 334, 19, g_text, "smalfont.fnt",
+        411, 429, 334, 19, gText, "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 132,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_RATING));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_RATING));
     m_widgets.push_back(new textWidget(
-        662, 429, 84, 19, g_text, "smalfont.fnt",
+        662, 429, 84, 19, gText, "smalfont.fnt",
         font::PRIMARY_HIGHLIGHT, 133,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
@@ -175,13 +175,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         iconWidget::ICON_STYLE_PLAIN);
     m_widgets.push_back(mapSizeIcon);
 
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_ALLIES));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_ALLIES));
     m_widgets.push_back(new textWidget(
-        411, 397, 44, 23, g_text, "smalfont.fnt", font::WHITE, 100,
+        411, 397, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
-    sprintf(g_text, "%s:", g_generalText->GetText(GENERAL_TEXT_ENEMIES));
+    sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_ENEMIES));
     m_widgets.push_back(new textWidget(
-        576, 397, 58, 23, g_text, "smalfont.fnt", font::WHITE, 386,
+        576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE, 386,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
 
     NewSMapHeader& mapHeader = g_game->m_mapHeader;
@@ -387,7 +387,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     m_heroSpecificAbility = ResourceManager::GetSprite("un44.def");
 }
 
-// The player name uses g_smallFont and every later label g_tinyFont.
+// The player name uses smallFont and every later label tinyFont.
 VA(0x005693a0, 0x394)
 MAC_ADDRESS(0x160de8, 0x4cc)
 void CScenarioPlayerInfoWidget::draw() const
@@ -402,17 +402,17 @@ void CScenarioPlayerInfoWidget::draw() const
                g_windowManager->m_screenBitmap,
                windowX + 11, windowY + m_playerPosition * 50 + 124, true);
 
-    g_smallFont->DrawBoundedString(
+    smallFont->DrawBoundedString(
         m_playerName, g_windowManager->m_screenBitmap,
         windowX + 59, windowY + m_playerPosition * 50 + 124,
         97, 17, font::PRIMARY, font::CENTER_JUSTIFIED, -1);
-    g_tinyFont->DrawBoundedString(
+    tinyFont->DrawBoundedString(
         m_playerTypeText, g_windowManager->m_screenBitmap,
         windowX + 59, windowY + m_playerPosition * 50 + 145,
         46, 24, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (g_game->isMultiplayer()) {
-        g_tinyFont->DrawBoundedString(
+        tinyFont->DrawBoundedString(
             m_handicapText, g_windowManager->m_screenBitmap,
             windowX + 107, windowY + m_playerPosition * 50 + 145,
             50, 24, font::WHITE,
@@ -424,7 +424,7 @@ void CScenarioPlayerInfoWidget::draw() const
                      g_windowManager->m_screenBitmap,
                      windowX + 173, windowY + m_playerPosition * 50 + 124,
                      false, true);
-    g_tinyFont->DrawBoundedString(
+    tinyFont->DrawBoundedString(
         g_townTypeNames[m_townType + 1], g_windowManager->m_screenBitmap,
         windowX + 161, windowY + m_playerPosition * 50 + 156,
         71, 16, font::WHITE,
@@ -437,13 +437,13 @@ void CScenarioPlayerInfoWidget::draw() const
                            windowY + m_playerPosition * 50 + 124, false);
     }
     if (m_startingHero) {
-        g_tinyFont->DrawBoundedString(
+        tinyFont->DrawBoundedString(
             m_startingHero->m_name, g_windowManager->m_screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
-        g_tinyFont->DrawBoundedString(
+        tinyFont->DrawBoundedString(
             g_generalText->GetText(GENERAL_TEXT_NO_HERO), g_windowManager->m_screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
@@ -473,13 +473,13 @@ void CScenarioPlayerInfoWidget::draw() const
                       false, true);
 
     if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
-        g_tinyFont->DrawBoundedString(
+        tinyFont->DrawBoundedString(
             g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO), g_windowManager->m_screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
-        g_tinyFont->DrawBoundedString(
+        tinyFont->DrawBoundedString(
             g_agrText[m_startingBonus], g_windowManager->m_screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,

@@ -86,11 +86,11 @@ void dpsd(int dpErr, char* file, int line)
     MessageBeep(0);
     MessageBeep(0);
     MessageBeep(0);
-    sprintf(g_text,
+    sprintf(gText,
             DATA_COMPGEN(0x00682a48, remoteDirectPlayError,
                          "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d"),
             errorText, file, line);
-    shutDown(g_text);
+    shutDown(gText);
     g_inside = 0;
 }
 
@@ -1172,9 +1172,9 @@ unsigned char initRemote(eNetGameType mpType, const char* userName)
 
     g_thisNetPlayerInfo = CNetPlayerInfo();
 
-    strcpy(g_config.m_networkDefaultName, userName);
+    strcpy(gConfig.m_networkDefaultName, userName);
     strcpy(g_thisNetPlayerInfo.m_name,
-           g_config.m_networkDefaultName);
+           gConfig.m_networkDefaultName);
     writePrefs();
     g_remoteOn = 1;
     return 1;
@@ -1186,7 +1186,7 @@ MAC_ADDRESS(0x212a50, 0x138)
 void remoteCleanup()
 {
     g_gameMode = 0;
-    g_mpNetProtocol = MP_SINGLE;
+    iMPNetProtocol = MP_SINGLE;
     g_chatMan.clearChat();
 
     if (g_remoteOn) {
@@ -1498,7 +1498,7 @@ void CWaitForReadyPlayersDlg::wait()
     while (creature == CREATURE_ARCH_DEVIL || creature == CREATURE_DEVIL)
         creature = sRandom(0, 111);
 
-    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), g_mediumFont,
+    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
     doModal(false);
 
@@ -1646,7 +1646,7 @@ unsigned char initConnection(char* ipAddressOrPhoneNbr,
     }
 
     CDPlayConnection* connection = NULL;
-    switch (g_mpNetProtocol) {
+    switch (iMPNetProtocol) {
         case MP_TCP:
             if (ipAddressOrPhoneNbr)
                 connection = g_dPlay->createTCPIPConnection(
@@ -1770,7 +1770,7 @@ unsigned char handleMPlayerLaunch()
 
     g_numHumanPlayers = 1;
     g_mpBaseType = 1;
-    g_mpNetProtocol = MP_TCP;
+    iMPNetProtocol = MP_TCP;
 
     if (g_mPlayerHost) {
         g_logFile.log(DATA_COMPGEN(0x00682c34, remoteMPlayerHost,
@@ -1786,8 +1786,8 @@ unsigned char handleMPlayerLaunch()
     } else {
         g_logFile.log(DATA_COMPGEN(0x00682c00, remoteMPlayerClient,
                                 "We are a MPlayer client. Host IP=%s"),
-                    g_tcpAddress);
-        if (!initConnection(g_tcpAddress, NULL))
+                    gcTCPAddress);
+        if (!initConnection(gcTCPAddress, NULL))
             return 0;
 
         bool connected = false;
@@ -1816,11 +1816,11 @@ unsigned char handleMPlayerLaunch()
         }
     }
 
-    initRemote(MP_TCP, g_config.m_networkDefaultName);
+    initRemote(MP_TCP, gConfig.m_networkDefaultName);
 
     int version = g_videoGameState;
     g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
-        g_config.m_networkDefaultName, &version, sizeof(version), NULL);
+        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.m_dpid)
         return 0;
 
@@ -1828,7 +1828,7 @@ unsigned char handleMPlayerLaunch()
     g_logFile.log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
     strcpy(g_thisNetPlayerInfo.m_name,
-           g_config.m_networkDefaultName);
+           gConfig.m_networkDefaultName);
     return 1;
 }
 
@@ -1893,23 +1893,23 @@ unsigned char lobbyLaunchConnect()
 
     g_logFile.log(DATA_COMPGEN(0x00682c7c, lobbyConnected,
                             "Successful connect!"));
-    strncpy(g_config.m_networkDefaultName,
+    strncpy(gConfig.m_networkDefaultName,
             connection->lpPlayerName->lpszShortNameA, 21);
     delete connection;
     // Original bug: the name field is char[21], so this terminator lands on
-    // the byte after it in g_config.
-    g_config.m_networkDefaultName[21] = 0;
+    // the byte after it in gConfig.
+    gConfig.m_networkDefaultName[21] = 0;
     g_logFile.log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
                             "Username=[%s]"),
-                g_config.m_networkDefaultName);
+                gConfig.m_networkDefaultName);
 
-    g_mpNetProtocol = MP_TCP;
+    iMPNetProtocol = MP_TCP;
     g_numHumanPlayers = 1;
     g_mpBaseType = 1;
-    initRemote(MP_TCP, g_config.m_networkDefaultName);
+    initRemote(MP_TCP, gConfig.m_networkDefaultName);
     int version = g_videoGameState;
     g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
-        g_config.m_networkDefaultName, &version, sizeof(version), NULL);
+        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.m_dpid)
         return 0;
     g_thisNetPlayerInfo.m_version = version;
@@ -2062,13 +2062,13 @@ void onPlayerDropUpdateMsg(unsigned long dpid)
     g_mouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     CTextDialog dlg(0x12);
     dlg.setup((*g_generalText)[GENERAL_TEXT_PLAYER_DROP_RELOAD],
-              g_mediumFont);
+              medFont);
     dlg.open(0, true);
     g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     CHourGlass hourGlass(true);
-    if (!g_game->loadGame(g_config.m_scFile, 0, 0)) {
-        g_game->loadGame(g_config.m_rcFile, 0, 0);
+    if (!g_game->loadGame(gConfig.m_scFile, 0, 0)) {
+        g_game->loadGame(gConfig.m_rcFile, 0, 0);
     }
 
     dlg.close(1);
@@ -2086,8 +2086,8 @@ void onPlayerDropUpdateMsg(unsigned long dpid)
 
     g_playerTurn = g_netLocalGamePos;
 
-    g_curWatchPlayer = g_game->getLocalPlayerGamePos();
-    g_mapVisibilityBit = 1 << g_curWatchPlayer;
+    giCurWatchPlayer = g_game->getLocalPlayerGamePos();
+    g_mapVisibilityBit = 1 << giCurWatchPlayer;
 
     if (g_weMoved) {
         g_playerDrop = 1;
@@ -2108,8 +2108,8 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
         remoteCleanup();
 
         if (showMsg) {
-            strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_DEFEATED));
-            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_DEFEATED));
+            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
 
@@ -2117,9 +2117,9 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
         g_gameOver = 1;
     } else {
         if (!g_goSolo && showMsg) {
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
                     g_game->getPlayerName(deadGuy));
-            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1,
+            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
         }
 
@@ -2213,7 +2213,7 @@ void CLevelPickWaitDlg::waitForLevels(int fromWho)
     while (creature == CREATURE_ARCH_DEVIL || creature == CREATURE_DEVIL)
         creature = sRandom(0, 111);
 
-    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), g_mediumFont,
+    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
     doModal(false);
 }
@@ -2323,7 +2323,7 @@ void CWaitForRemoteBattleDlg::wait(int playerPos)
 {
     m_playerPos = playerPos;
     int creature = sRandom(0, 111);
-    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE), g_mediumFont,
+    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 12);
     doModal(false);
 }
@@ -2502,7 +2502,7 @@ void CGameTransferSmack::setPercentage(float pct)
     strcat(text, percentageText);
 
     if (m_drawText) {
-        g_mediumFont->DrawBoundedString(
+        medFont->DrawBoundedString(
             text, g_windowManager->m_screenBitmap, m_x, m_y, 160, 160,
             font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -2681,7 +2681,7 @@ bool CTurnDuration::isOn()
     // DC remote.cpp:2921/2922 and 2925 retain two separate early-outs.
     if (m_currDuration == 0)
         return false;
-    if (g_inCampaign)
+    if (gbInCampaign)
         return false;
     return true;
 }

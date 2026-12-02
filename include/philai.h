@@ -67,6 +67,6 @@ void aiVisitWarFactory(hero* currentHero);
 // fill 0x678344..0x6783c8, and get_artifact_purchase_price divides an
 // artifact's gold cost by THIS row indexed by the marketplace count.
 // Defined in global.cpp beside its sibling (tradpost.h declares it too).
-extern float g_artifactPurchaseEfficency[];
+extern float fArtifactEfficency[];
 
 #endif  /* HOMM3_PHILAI_H */

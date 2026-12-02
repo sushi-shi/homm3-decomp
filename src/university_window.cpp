@@ -232,9 +232,9 @@ type_university_window::type_university_window(
     m_widgets.push_back(resourceIcon);
     m_purchaseWidgets.push_back(resourceIcon);
 
-    sprintf(g_text, "%d", TUITION);
+    sprintf(gText, "%d", TUITION);
     newWidget = new textWidget(
-        196, 259, 69, 17, g_text, "smalfont.fnt", font::PRIMARY,
+        196, 259, 69, 17, gText, "smalfont.fnt", font::PRIMARY,
         widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(newWidget);
     m_purchaseWidgets.push_back(newWidget);

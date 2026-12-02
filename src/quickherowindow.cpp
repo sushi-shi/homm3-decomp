@@ -77,11 +77,11 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
     if (viewLevel >= ViewAll) {
         int widgetId = PRIMARY_SKILL_1_ID;
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
-            sprintf(g_text, "%d", thisHero->getPrimarySkill(stat));
+            sprintf(gText, "%d", thisHero->getPrimarySkill(stat));
             widgets.push_back(new textWidget(
                 g_skillLoc[stat].x,
                 g_skillLoc[stat].y,
-                23, 16, g_text, "smalfont.fnt", font::WHITE,
+                23, 16, gText, "smalfont.fnt", font::WHITE,
                 widgetId, font::CENTER_JUSTIFIED, 0, 8));
             ++widgetId;
         }

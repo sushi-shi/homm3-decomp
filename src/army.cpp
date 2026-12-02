@@ -269,59 +269,59 @@ void army::loadResources()
 
     sample* s;
     if (!is(creatureSiegeWeapon)) {
-        sprintf(g_text, DATA_COMPGEN(0x00660a10, moveSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x00660a10, moveSampleFormat,
                                     "%smove.82M"),
                 m_monInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(g_text);
+        s = ResourceManager::GetSample(gText);
         m_armySample[WALK_SAMPLE] = s;
     } else {
         m_armySample[WALK_SAMPLE] = NULL;
     }
 
     if (m_creatureType == CREATURE_BALLISTA)
-        sprintf(g_text, DATA_COMPGEN(0x00660a04, shotSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x00660a04, shotSampleFormat,
                                     "%sshot.82M"),
                 m_monInfo.cSamplePrefix);
     else if (is(creatureSiegeWeapon))
-        sprintf(g_text, DATA_COMPGEN(0x006609f8, winceSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x006609f8, winceSampleFormat,
                                     "%swnce.82M"),
                 m_monInfo.cSamplePrefix);
     else
-        sprintf(g_text, DATA_COMPGEN(0x006609ec, attackSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x006609ec, attackSampleFormat,
                                     "%sattk.82M"),
                 m_monInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(g_text);
+    s = ResourceManager::GetSample(gText);
     m_armySample[ATTACK_SAMPLE] = s;
 
-    sprintf(g_text, DATA_COMPGEN(0x006609f8, winceSampleFormat,
+    sprintf(gText, DATA_COMPGEN(0x006609f8, winceSampleFormat,
                                 "%swnce.82M"),
             m_monInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(g_text);
+    s = ResourceManager::GetSample(gText);
     m_armySample[WINCE_SAMPLE] = s;
 
-    sprintf(g_text, DATA_COMPGEN(0x006609e0, killSampleFormat,
+    sprintf(gText, DATA_COMPGEN(0x006609e0, killSampleFormat,
                                 "%skill.82M"),
             m_monInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(g_text);
+    s = ResourceManager::GetSample(gText);
     m_armySample[DIE_SAMPLE] = s;
 
     if (is(creatureSiegeWeapon))
-        sprintf(g_text, DATA_COMPGEN(0x006609f8, winceSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x006609f8, winceSampleFormat,
                                     "%swnce.82M"),
                 m_monInfo.cSamplePrefix);
     else
-        sprintf(g_text, DATA_COMPGEN(0x006609d4, defendSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x006609d4, defendSampleFormat,
                                     "%sdfnd.82M"),
                 m_monInfo.cSamplePrefix);
-    s = ResourceManager::GetSample(g_text);
+    s = ResourceManager::GetSample(gText);
     m_armySample[DEFEND_SAMPLE] = s;
 
     if (is(creatureShootingArmy) || m_creatureType == CREATURE_MASTER_GENIE
         || m_creatureType == CREATURE_OGRE_MAGE) {
-        sprintf(g_text, DATA_COMPGEN(0x00660a04, shotSampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x00660a04, shotSampleFormat,
                                     "%sshot.82M"),
                 m_monInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(g_text);
+        s = ResourceManager::GetSample(gText);
         m_armySample[SHOOT_SAMPLE] = s;
     } else {
         m_armySample[SHOOT_SAMPLE] = NULL;
@@ -331,15 +331,15 @@ void army::loadResources()
         || m_creatureType == CREATURE_VAMPIRE_LORD
         || m_creatureType == CREATURE_DEVIL
         || m_creatureType == CREATURE_ARCH_DEVIL) {
-        sprintf(g_text, DATA_COMPGEN(0x006609c8, ext1SampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x006609c8, ext1SampleFormat,
                                     "%sext1.82M"),
                 m_monInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(g_text);
+        s = ResourceManager::GetSample(gText);
         m_armySample[PRE_WALK_SAMPLE] = s;
-        sprintf(g_text, DATA_COMPGEN(0x006609bc, ext2SampleFormat,
+        sprintf(gText, DATA_COMPGEN(0x006609bc, ext2SampleFormat,
                                     "%sext2.82M"),
                 m_monInfo.cSamplePrefix);
-        s = ResourceManager::GetSample(g_text);
+        s = ResourceManager::GetSample(gText);
         m_armySample[POST_WALK_SAMPLE] = s;
     } else {
         m_armySample[PRE_WALK_SAMPLE] = NULL;
@@ -710,7 +710,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
                                               : m_numTroopsToShowOverride;
             sprintf(countText,
                     DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), x);
-            g_tinyFont->DrawBoundedString(
+            tinyFont->DrawBoundedString(
                 countText, g_windowManager->m_screenBitmap, numboxX,
                 numboxY, 0x1e, 0xf, font::WHITE, 1, -1);
         }
@@ -1031,7 +1031,7 @@ void army::animateMissile(army* armyToAttack)
         g_combatManager->animateMagicArrow(startX, startY, armyToAttack);
     } else if (is(creatureShootsRay)) {
         GameTime::delay(static_cast<long>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 115.0f));
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 115.0f));
         long color;
         switch (m_creatureType) {
         case CREATURE_ARCH_MAGE:
@@ -1071,7 +1071,7 @@ void army::animateMissile(army* armyToAttack)
         Bitmap16Bit saved(width, height);
         SLimitData updateArea = heroWindowManager::s_nullLimits;
         const int missileperiod = static_cast<int>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 33.0f);
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 33.0f);
 
         long frame = 0;
         if (nframes > 0) {
@@ -1882,7 +1882,7 @@ void army::doAttack(int direction)
     if (armyToAttack->m_numTroops > 0
         && armyToAttack->canRetaliate(*this) && !killed) {
         GameTime::delay(static_cast<int>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 150.0f));
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
         g_combatManager->m_currentSide = 1 - g_combatManager->m_currentSide;
         armyToAttack->doAttack(this, counterDirection);
         g_combatManager->m_currentSide = 1 - g_combatManager->m_currentSide;
@@ -1893,7 +1893,7 @@ void army::doAttack(int direction)
     if (is(creatureTwoAttacks) && armyToAttack->m_numTroops > 0 && !is(creatureShootingArmy)
         && !isIncapacitated() && m_numTroops > 0) {
         GameTime::delay(static_cast<int>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 150.0f));
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
         doAttack(armyToAttack, direction);
     }
     if (!armyToAttack->is(creatureImmobilized)) {
@@ -2045,8 +2045,8 @@ inline void army::checkLuck()
             launchSample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
                                        "goodluck.82m"),
                           -1, 3);
-            sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), getName());
-            g_combatManager->m_combatWindow->combatMessage(g_text, true, false);
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), getName());
+            g_combatManager->m_combatWindow->combatMessage(gText, true, false);
             g_combatManager->spellEffect(
                 eSpellEffectFortune, this, 100, false);
         }
@@ -3987,11 +3987,11 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
     if (sequence == cs_walk)
         frameDelay = static_cast<int>(
             static_cast<float>(m_monFrameInfo.m_walkCycleTime)
-            * combatManager::s_combatSpeedMod[g_config.m_combatSpeed]
+            * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]
             / static_cast<float>(m_stdIcon->GetNumFrames(0)));
     else
         frameDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[g_config.m_combatSpeed] * 100.0f);
+            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 100.0f);
 
     SLimitData bounds = g_combatManager->m_extent;
     for (m_currFrameIndex = startFrame;
@@ -4021,10 +4021,10 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
         g_combatManager->m_limitToExtent = 1;
         g_combatManager->drawFrame(false, false, false, 0, false, false);
         g_combatManager->m_limitToExtent = 0;
-        GameTime::delayTil(g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
-        g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
+        GameTime::delayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
+        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
             = GameTime::nextFrameTime(
-                g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);
+                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);
         g_windowManager->updateScreen(
             frame.m_minX, frame.m_minY,
             frame.width(),

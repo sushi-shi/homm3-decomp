@@ -50,7 +50,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
 
     g_levelUpWindow = this;
     if (g_remoteOn && !g_currentPlayer->isLocalHuman())
-        g_dialogDeadline = GameTime::get() + 15000;
+        giDialogTimeout = GameTime::get() + 15000;
     g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bitmapBorder* background = new bitmapBorder(
@@ -62,36 +62,36 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
         171, 66, 58, 64, PORTRAIT_ID,
         akHeroTraits[thisHero->m_portrait].m_large_portrait_name, 0x800));
 
-    sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
+    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
             thisHero->m_name);
     m_widgets.push_back(new textWidget(
-        23, 22, 339, 23, g_text, "medfont.fnt", font::PRIMARY,
+        23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // Dreamcast lines 71, 86 and 117 retain TTextResource::operator[] for
     // these three formatted labels.
-    sprintf(g_text, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
+    sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->m_name, thisHero->m_level, thisHero->getClassName());
     m_widgets.push_back(new textWidget(
-        23, 151, 339, 23, g_text, "medfont.fnt", font::PRIMARY,
+        23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    sprintf(g_text, "%s +1", g_statNames[gainedSkill]);
+    sprintf(gText, "%s +1", g_statNames[gainedSkill]);
     m_widgets.push_back(new textWidget(
-        23, 242, 339, 23, g_text, "medfont.fnt", font::PRIMARY,
+        23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(
         174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gainedSkill,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     if (secondChoice != -1) {
-        sprintf(g_text, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
                 g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name,
                 g_secondarySkillLevels[secondChoice % 3],
                 akSSkillTraits[secondChoice / 3 - 1].m_name);
         m_widgets.push_back(new textWidget(
-            23, 270, 339, 52, g_text, "medfont.fnt", font::PRIMARY,
+            23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
         m_widgets.push_back(new textWidget(
             169, 325, 50, 46,
@@ -118,24 +118,24 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
             222, 326, 44, 44, SKILLICON_2_ID, "secskill.def",
             secondChoice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-        sprintf(g_text, "%s\n%s", g_secondarySkillLevels[firstChoice % 3],
+        sprintf(gText, "%s\n%s", g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name);
         m_widgets.push_back(new textWidget(
-            102, 375, 87, 40, g_text, "smalfont.fnt", font::PRIMARY,
+            102, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        sprintf(g_text, "%s\n%s", g_secondarySkillLevels[secondChoice % 3],
+        sprintf(gText, "%s\n%s", g_secondarySkillLevels[secondChoice % 3],
                 akSSkillTraits[secondChoice / 3 - 1].m_name);
         m_widgets.push_back(new textWidget(
-            200, 375, 87, 40, g_text, "smalfont.fnt", font::PRIMARY,
+            200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT7_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     } else if (firstChoice != -1) {
-        sprintf(g_text, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
                 g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name);
         m_widgets.push_back(new textWidget(
-            23, 270, 339, 52, g_text, "medfont.fnt", font::PRIMARY,
+            23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
         m_widgets.push_back(new coloredBorderFrame(
             169, 325, 47, 46, SKILLBORDER_1_ID,
@@ -143,10 +143,10 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
         m_widgets.push_back(new iconWidget(
             170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
             firstChoice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        sprintf(g_text, "%s\n%s", g_secondarySkillLevels[firstChoice % 3],
+        sprintf(gText, "%s\n%s", g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name);
         m_widgets.push_back(new textWidget(
-            149, 375, 87, 40, g_text, "smalfont.fnt", font::PRIMARY,
+            149, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         m_selected = SKILLICON_1_ID;
@@ -167,9 +167,9 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
 
     if (g_turnDuration.isOn()
             && g_turnDuration.isClose(15000))
-        g_dialogDeadline = GameTime::get() + 15000;
+        giDialogTimeout = GameTime::get() + 15000;
     if (g_goSolo)
-        g_dialogDeadline = GameTime::get() + 2000;
+        giDialogTimeout = GameTime::get() + 2000;
 }
 
 VA_COMPGEN(0x004f9700, 0x21, SCALAR_DELETING_DTOR, TLevelUpWindow)
@@ -188,7 +188,7 @@ DC_ADDRESS(0x0e8c64, 0x3f4)
 MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder
 int TLevelUpWindow::windowHandler(message& msg)
 {
-    if (!g_dialogDeadline) {
+    if (!giDialogTimeout) {
         int result = CAdvPopup::windowHandler(msg);
         if (result) {
             if (g_turnDuration.isExpired())
@@ -199,13 +199,13 @@ int TLevelUpWindow::windowHandler(message& msg)
 
     pollSound();
 
-    unsigned long deadline = g_dialogDeadline;
+    unsigned long deadline = giDialogTimeout;
     if (deadline && GameTime::isPast(deadline)) {
         msg.m_id = MESSAGE_WIDGET;
         g_windowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
-        g_dialogDeadline = 0;
+        giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
 

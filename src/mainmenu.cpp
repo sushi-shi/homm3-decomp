@@ -58,7 +58,7 @@ TMainMenu::TMainMenu()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     g_mainMenu = this;
-    m_showCdMessage = g_noCdRom && !g_cdMessageShown;
+    m_showCdMessage = gbNoCDRom && !g_cdMessageShown;
 
     m_widgets.reserve(NWIDGETS);
     m_widgets.push_back(new button(

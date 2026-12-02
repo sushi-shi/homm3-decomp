@@ -44,11 +44,11 @@ enum ELastAliveSide {
 // pattern hero.h already documents for bVideoPaused. DoVictory
 // (0x477470) reads it once, crossed with the network latch, to decide
 // whether the results dialog gets a deadline.
-extern int g_thisNetGotAdventureControl;
+extern int gbThisNetGotAdventureControl;
 
 // The two remote combat-control player positions. Dreamcast publishes the
 // array name; retail ResetRound indexes [1-currentSide], producing relocs to
 // both the base and its second element.
-extern int g_combatControlNetPos[2];
+extern int iCombatControlNetPos[2];
 
 #endif  /* HOMM3_COMMAND_H */

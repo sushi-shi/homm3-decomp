@@ -72,7 +72,7 @@ struct configStruct {
 SIZE(configStruct, 212);
 
 // Definition + DATA claim in src/misc.cpp.
-extern configStruct g_config;
+extern configStruct gConfig;
 
 // Four dwords at 0x699524..0x699530, OUTSIDE the prefs block (it ends
 // at 0x69882b), so they are separate globals and not members. Their names are

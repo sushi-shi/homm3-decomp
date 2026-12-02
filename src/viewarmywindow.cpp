@@ -469,7 +469,7 @@ DC_ADDRESS(0x1917a4, 0x60)
 MAC_ADDRESS(0x2007bc, 0xa8)
 void TViewArmyWindow::doModal()
 {
-    g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::get() + VIEW_ARMY_DELAY;
 
     if (!g_currentPlayer->isLocalHuman()) {
@@ -615,26 +615,26 @@ int TViewArmyWindow::windowHandler(message& msg)
                         const int& spell =
                             m_influence[hoverID - AFFECTING_SPELLS_0_ID];
                         if (spell == SPELL_BIND)
-                            sprintf(g_text,
+                            sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
                         else if (spell == SPELL_BERSERK)
-                            sprintf(g_text,
+                            sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
                         else if (spell == SPELL_DISRUPTING_RAY)
-                            sprintf(g_text,
+                            sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY));
                         else
-                            sprintf(g_text,
+                            sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     m_duration[hoverID - AFFECTING_SPELLS_0_ID]);
-                        rollover = g_text;
+                        rollover = gText;
                     } else {
                         rollover = g_viewArmyHelp[helpID].m_text;
                     }
@@ -659,16 +659,16 @@ int TViewArmyWindow::windowHandler(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
 
-    if (GameTime::isPast(g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+    if (GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
         if (IsSiegeWeapon(m_armyType)) {
             m_spriteWidget->nextRandomSiegeEngineFrame();
         } else {
             m_spriteWidget->nextRandomFrame();
         }
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
             GameTime::nextFrameTime(
-                g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT],
+                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT],
                 VIEW_ARMY_DELAY);
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -748,9 +748,9 @@ void TViewArmyWindow::createPortraitWidget(const char* spriteName,
     m_widgets.push_back(m_spriteWidget);
 
     if (count > 0) {
-        sprintf(g_text, "%d", count);
+        sprintf(gText, "%d", count);
         m_widgets.push_back(new textWidget(
-            21, 160, 100, 20, g_text,
+            21, 160, 100, 20, gText,
             DATA_COMPGEN(0x006700b4, viewArmyCountFont, "Verd10B.fnt"),
             font::WHITE, NUMBER_ID,
             font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, 8));
@@ -768,12 +768,12 @@ void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
         font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normalAttackSkill == currentAttackSkill)
-        sprintf(g_text, "%d", normalAttackSkill);
+        sprintf(gText, "%d", normalAttackSkill);
     else
-        sprintf(g_text, "%d(%d)", normalAttackSkill, currentAttackSkill);
+        sprintf(gText, "%d(%d)", normalAttackSkill, currentAttackSkill);
 
     m_widgets.push_back(new textWidget(
-        154, 48, 122, 17, g_text, "smalfont.fnt",
+        154, 48, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, ATTACK_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
@@ -789,13 +789,13 @@ void TViewArmyWindow::createDefenseWidget(int normalDefenseSkill,
         font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normalDefenseSkill == currentDefenseSkill)
-        sprintf(g_text, "%d", normalDefenseSkill);
+        sprintf(gText, "%d", normalDefenseSkill);
     else
-        sprintf(g_text, "%d(%d)", normalDefenseSkill,
+        sprintf(gText, "%d(%d)", normalDefenseSkill,
                 currentDefenseSkill);
 
     m_widgets.push_back(new textWidget(
-        154, 66, 122, 17, g_text, "smalfont.fnt",
+        154, 66, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, DEFENSE_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
@@ -831,14 +831,14 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
     }
 
     if (low == high)
-        sprintf(g_text, "%d", low);
+        sprintf(gText, "%d", low);
     else
-        sprintf(g_text, DATA_COMPGEN(0x0068c6a4, viewArmyDamageRangeFormat,
+        sprintf(gText, DATA_COMPGEN(0x0068c6a4, viewArmyDamageRangeFormat,
                                     "%d - %d"),
                 low, high);
 
     m_widgets.push_back(new textWidget(
-        154, 103, 122, 17, g_text, "smalfont.fnt",
+        154, 103, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, DAMAGE_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
@@ -861,12 +861,12 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
             font::VERT_CENTER_JUSTIFIED, 0, 8));
 
         if (normalShots == currentShots)
-            sprintf(g_text, "%d", normalShots);
+            sprintf(gText, "%d", normalShots);
         else
-            sprintf(g_text, "%d(%d)", normalShots, currentShots);
+            sprintf(gText, "%d(%d)", normalShots, currentShots);
 
         m_widgets.push_back(new textWidget(
-            154, 85, 122, 17, g_text, "smalfont.fnt",
+            154, 85, 122, 17, gText, "smalfont.fnt",
             font::PRIMARY, SHOTS_ID,
             font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
@@ -885,12 +885,12 @@ void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normalHitpoints == currentHitpoints)
-        sprintf(g_text, "%d", normalHitpoints);
+        sprintf(gText, "%d", normalHitpoints);
     else
-        sprintf(g_text, "%d(%d)", normalHitpoints, currentHitpoints);
+        sprintf(gText, "%d(%d)", normalHitpoints, currentHitpoints);
 
     m_widgets.push_back(new textWidget(
-        154, 123, 122, 17, g_text, "smalfont.fnt",
+        154, 123, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, HEALTH_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
@@ -906,10 +906,10 @@ void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
         "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    sprintf(g_text, "%d", hitpointsLeft);
+    sprintf(gText, "%d", hitpointsLeft);
 
     m_widgets.push_back(new textWidget(
-        154, 142, 122, 17, g_text, "smalfont.fnt",
+        154, 142, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, HEALTH_REMAINING_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
@@ -929,12 +929,12 @@ void TViewArmyWindow::createSpeedWidget(int normalSpeed,
     normalSpeed = max(0, normalSpeed);
     currentSpeed = max(0, currentSpeed);
     if (normalSpeed == currentSpeed)
-        sprintf(g_text, "%d", normalSpeed);
+        sprintf(gText, "%d", normalSpeed);
     else
-        sprintf(g_text, "%d(%d)", normalSpeed, currentSpeed);
+        sprintf(gText, "%d(%d)", normalSpeed, currentSpeed);
 
     m_widgets.push_back(new textWidget(
-        154, 161, 122, 17, g_text, "smalfont.fnt",
+        154, 161, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, SPEED_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }

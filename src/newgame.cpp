@@ -146,11 +146,11 @@ DC_ADDRESS(0x103824, 0x64)
 MAC_ADDRESS(0x13275c, 0x94)
 void game::showScenInfo()
 {
-    if (g_inCampaign) {
+    if (gbInCampaign) {
         TCampaignBrief campaignBrief(false, true);
         campaignBrief.doModal();
         if (g_windowManager->m_dialogReturn == NEWGAME_CAMPAIGN_BRIEF_EXIT)
-            g_gameCommand = NEWGAME_COMMAND_QUIT;
+            gGameCommand = NEWGAME_COMMAND_QUIT;
     } else {
         CScenarioInfoDlg scenarioInfo;
         scenarioInfo.doModal(false);

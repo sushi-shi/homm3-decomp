@@ -874,22 +874,22 @@ int swapManager::open(int newPriority)
             reinterpret_cast<int>(
                 akHeroTraits[m_heroes[hero]->m_portrait].m_large_portrait_name));
 
-        sprintf(g_text, (*g_generalText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
                 m_heroes[hero]->m_name, m_heroes[hero]->m_level,
                 m_heroes[hero]->getClassName());
         msg.m_codeX = widget::WIDGET_SET_TEXT;
         msg.m_codeY = hero + 87;
-        msg.m_extraText = g_text;
+        msg.m_extraText = gText;
         m_parent->broadcastMessage(msg);
 
         if (m_heroes[hero]->m_experience < 10000)
-            sprintf(g_text, "%d", m_heroes[hero]->m_experience);
+            sprintf(gText, "%d", m_heroes[hero]->m_experience);
         else
-            sprintf(g_text, "%dk", m_heroes[hero]->m_experience / 1000);
+            sprintf(gText, "%dk", m_heroes[hero]->m_experience / 1000);
         msg.m_codeY = hero + 81;
         m_parent->broadcastMessage(msg);
 
-        sprintf(g_text, "%d", m_heroes[hero]->m_mana);
+        sprintf(gText, "%d", m_heroes[hero]->m_mana);
         msg.m_codeY = hero + 83;
         m_parent->broadcastMessage(msg);
 
@@ -922,7 +922,7 @@ int swapManager::open(int newPriority)
     update();
 
     g_windowManager->addWindow(m_parent, -1, true);
-    kbChangeMenu(g_dfltMenu);
+    kbChangeMenu(gDefaultMenu);
     m_border = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00688524, swapTradeSelectorBitmapName,
                      "TradeSel.pcx"));
@@ -1390,7 +1390,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
             g_heroScreenDraggedArtifact.m_artifactId, slot))
         return;
 
-    if (g_inCampaign
+    if (gbInCampaign
         && oldArtifact.m_artifactId == ARTIFACT_ARMAGEDDONS_BLADE
         && g_game->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
                                                 ARMAGEDDONS_BLADE_MAP)
@@ -1630,12 +1630,12 @@ int swapManager::main(message& msg)
                 if (skillIndex < m_heroes[skillHero]->m_skillCount)
                 {
                     int skill = m_heroes[skillHero]->getNthSS(skillIndex);
-                    strcpy(g_text,
+                    strcpy(gText,
                            akSSkillTraits[skill].m_levelNames[
                                m_heroes[skillHero]->getSecondarySkill(
                                    TSecondarySkill(skill)) - 1]);
                     normalDialog(
-                        g_text,
+                        gText,
                         rightMouse
                             ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                             : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1838,11 +1838,11 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         int level = m_heroes[0]->m_level;
-                        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
+                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::getExperience(level + 1),
                                 m_heroes[0]->m_experience);
                         normalDialog(
-                            g_text,
+                            gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1854,11 +1854,11 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                     {
-                        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
+                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
                                 m_heroes[0]->m_name, m_heroes[0]->m_mana,
                                 m_heroes[0]->getMaxMana());
                         normalDialog(
-                            g_text,
+                            gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1870,10 +1870,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                     {
-                        strcpy(g_text,
+                        strcpy(gText,
                                g_heroSpecificAbilities[m_heroes[0]->m_id].m_longText);
                         normalDialog(
-                            g_text,
+                            gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1908,11 +1908,11 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         int level = m_heroes[1]->m_level;
-                        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
+                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::getExperience(level + 1),
                                 m_heroes[1]->m_experience);
                         normalDialog(
-                            g_text,
+                            gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1924,11 +1924,11 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                     {
-                        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
+                        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
                                 m_heroes[1]->m_name, m_heroes[1]->m_mana,
                                 m_heroes[1]->getMaxMana());
                         normalDialog(
-                            g_text,
+                            gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1940,10 +1940,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                     {
-                        strcpy(g_text,
+                        strcpy(gText,
                                g_heroSpecificAbilities[m_heroes[1]->m_id].m_longText);
                         normalDialog(
-                            g_text,
+                            gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -2045,64 +2045,64 @@ void swapManager::setRolloverText(int codeY)
     {
     case kSwapRolloverPrimaryIcon0: case kSwapRolloverPrimaryIcon1:
     case kSwapRolloverPrimaryIcon2: case kSwapRolloverPrimaryIcon3:
-        sprintf(g_text, g_heroScreen[1], g_statNames[codeY - kSwapRolloverPrimaryIcon0]);
+        sprintf(gText, g_heroScreen[1], g_statNames[codeY - kSwapRolloverPrimaryIcon0]);
         break;
 
     case kSwapRolloverLeftPrimary0: case kSwapRolloverLeftPrimary1:
     case kSwapRolloverLeftPrimary2: case kSwapRolloverLeftPrimary3:
-        sprintf(g_text, g_heroScreen[1],
+        sprintf(gText, g_heroScreen[1],
                 g_statNames[codeY - kSwapRolloverLeftPrimary0]);
         break;
 
     case kSwapRolloverRightPrimary0: case kSwapRolloverRightPrimary1:
     case kSwapRolloverRightPrimary2: case kSwapRolloverRightPrimary3:
-        sprintf(g_text, g_heroScreen[1],
+        sprintf(gText, g_heroScreen[1],
                 g_statNames[codeY - kSwapRolloverRightPrimary0]);
         break;
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
-        sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
+        sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 m_heroes[codeY - kSwapRolloverHeroLeft]->m_name,
                 m_heroes[codeY - kSwapRolloverHeroLeft]->getClassName());
         break;
 
     case kSwapRolloverMoraleLeft: case kSwapRolloverMoraleRight:
         if (m_heroes[codeY - kSwapRolloverMoraleLeft]->getMorale(NULL, false, true) > 0)
-            strcpy(g_text, g_heroScreen[3]);
+            strcpy(gText, g_heroScreen[3]);
         else if (m_heroes[codeY - kSwapRolloverMoraleLeft]->getMorale(NULL, false, true) == 0)
-            strcpy(g_text, g_heroScreen[4]);
+            strcpy(gText, g_heroScreen[4]);
         else
-            strcpy(g_text, g_heroScreen[5]);
+            strcpy(gText, g_heroScreen[5]);
         break;
 
     case kSwapRolloverLuckLeft: case kSwapRolloverLuckRight:
         if (m_heroes[codeY - kSwapRolloverLuckLeft]->getLuck(NULL, false, true) > 0)
-            strcpy(g_text, g_heroScreen[6]);
+            strcpy(gText, g_heroScreen[6]);
         else if (m_heroes[codeY - kSwapRolloverLuckLeft]->getLuck(NULL, false, true) == 0)
-            strcpy(g_text, g_heroScreen[7]);
+            strcpy(gText, g_heroScreen[7]);
         else
-            strcpy(g_text, g_heroScreen[8]);
+            strcpy(gText, g_heroScreen[8]);
         break;
 
     case kSwapRolloverSpecialtyLeft: case kSwapRolloverSpecialtyRight:
-        strcpy(g_text, g_heroScreen[27]);
+        strcpy(gText, g_heroScreen[27]);
         break;
 
     case kSwapRolloverExperienceLeft: case kSwapRolloverExperienceRight:
-        strcpy(g_text, g_heroScreen[9]);
+        strcpy(gText, g_heroScreen[9]);
         break;
 
     case kSwapRolloverSpellPointsLeft: case kSwapRolloverSpellPointsRight:
-        strcpy(g_text, g_heroScreen[22]);
+        strcpy(gText, g_heroScreen[22]);
         break;
 
     case kSwapRolloverSplitLeft: case kSwapRolloverSplitRight:
-        sprintf(g_text, g_heroScreen[20],
+        sprintf(gText, g_heroScreen[20],
                 g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL));
         break;
 
     case kSwapRolloverQuestLogLeft: case kSwapRolloverQuestLogRight:
-        strcpy(g_text, g_heroScreen[0]);
+        strcpy(gText, g_heroScreen[0]);
         break;
 
     case kSwapRolloverLeftArmy0: case kSwapRolloverLeftArmy1:
@@ -2110,9 +2110,9 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverLeftArmy4: case kSwapRolloverLeftArmy5:
     case kSwapRolloverLeftArmy6:
         if (m_heroes[0]->m_army.m_armies[codeY - kSwapRolloverLeftArmy0] == CREATURE_NONE)
-            strcpy(g_text, "");
+            strcpy(gText, "");
         else
-            sprintf(g_text, g_heroScreen[1],
+            sprintf(gText, g_heroScreen[1],
                     getArmyName(m_heroes[0]->m_army.m_armies[
                                     codeY - kSwapRolloverLeftArmy0], 2));
         break;
@@ -2122,9 +2122,9 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverRightArmy4: case kSwapRolloverRightArmy5:
     case kSwapRolloverRightArmy6:
         if (m_heroes[1]->m_army.m_armies[codeY - kSwapRolloverRightArmy0] == CREATURE_NONE)
-            strcpy(g_text, "");
+            strcpy(gText, "");
         else
-            sprintf(g_text, g_heroScreen[1],
+            sprintf(gText, g_heroScreen[1],
                     getArmyName(m_heroes[1]->m_army.m_armies[
                                     codeY - kSwapRolloverRightArmy0], 2));
         break;
@@ -2136,7 +2136,7 @@ void swapManager::setRolloverText(int codeY)
         if (codeY - kSwapRolloverLeftSkill0 < m_heroes[0]->m_skillCount) {
             int skill = m_heroes[0]->getNthSS(
                 codeY - kSwapRolloverLeftSkill0);
-            sprintf(g_text, g_heroScreen[21],
+            sprintf(gText, g_heroScreen[21],
                     g_secondarySkillLevels[
                         m_heroes[0]->getSecondarySkill(TSecondarySkill(skill)) - 1],
                     akSSkillTraits[skill].m_name);
@@ -2150,7 +2150,7 @@ void swapManager::setRolloverText(int codeY)
         if (codeY - kSwapRolloverRightSkill0 < m_heroes[1]->m_skillCount) {
             int skill = m_heroes[1]->getNthSS(
                 codeY - kSwapRolloverRightSkill0);
-            sprintf(g_text, g_heroScreen[21],
+            sprintf(gText, g_heroScreen[21],
                     g_secondarySkillLevels[
                         m_heroes[1]->getSecondarySkill(TSecondarySkill(skill)) - 1],
                     akSSkillTraits[skill].m_name);
@@ -2169,14 +2169,14 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverLeftArtifact18:
         m_heroes[0]
             ->getArtifact(static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
-            .getRolloverText(g_text);
+            .getRolloverText(gText);
         break;
 
     case kSwapRolloverLeftBackpack0: case kSwapRolloverLeftBackpack1:
     case kSwapRolloverLeftBackpack2: case kSwapRolloverLeftBackpack3:
     case kSwapRolloverLeftBackpack4:
         m_heroes[0]->getBackpack(codeY - kSwapRolloverLeftBackpack0)
-            .getRolloverText(g_text);
+            .getRolloverText(gText);
         break;
 
     case kSwapRolloverRightArtifact0: case kSwapRolloverRightArtifact1:
@@ -2191,18 +2191,18 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverRightArtifact18:
         m_heroes[1]
             ->getArtifact(static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
-            .getRolloverText(g_text);
+            .getRolloverText(gText);
         break;
 
     case kSwapRolloverRightBackpack0: case kSwapRolloverRightBackpack1:
     case kSwapRolloverRightBackpack2: case kSwapRolloverRightBackpack3:
     case kSwapRolloverRightBackpack4:
         m_heroes[1]->getBackpack(codeY - kSwapRolloverRightBackpack0)
-            .getRolloverText(g_text);
+            .getRolloverText(gText);
         break;
 
     default:
-        strcpy(g_text, "");
+        strcpy(gText, "");
         break;
     }
 
@@ -2210,7 +2210,7 @@ void swapManager::setRolloverText(int codeY)
         char* m_pointer;
         int m_payload;
     } converted;
-    converted.m_pointer = g_text;
+    converted.m_pointer = gText;
     m_parent->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              0x7b, converted.m_payload);
     m_parent->drawWindow(false, 0x7a, 0x7b);
@@ -2276,11 +2276,11 @@ void swapManager::update()
     for (int side = 0; side < 2; ++side)
     {
         msg.m_codeX = widget::WIDGET_SET_TEXT;
-        msg.m_extraText = g_text;
+        msg.m_extraText = gText;
         for (i = 0; i < kNumPrimarySkills; ++i)
         {
             msg.m_codeY = kSwapRolloverLeftPrimary0 + side * 5 + i;
-            sprintf(g_text,
+            sprintf(gText,
                     DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                     m_heroes[side]->getPrimarySkill(i));
             m_parent->broadcastMessage(msg);
@@ -2319,10 +2319,10 @@ void swapManager::update()
                 msg.m_extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
                 msg.m_codeX = widget::WIDGET_SET_TEXT;
-                sprintf(g_text,
+                sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                         m_heroes[side]->m_army.m_numTroops[i]);
-                msg.m_extraText = g_text;
+                msg.m_extraText = gText;
             }
             m_parent->broadcastMessage(msg);
         }
@@ -2484,7 +2484,7 @@ bool swapManager::canModHero(int whichHero)
     // handle_backpack_click, HandleMonster and SwapMons; the older Dreamcast
     // direct-return expressions do not. The calls, predicates and statement
     // order are the DC-proved ones.
-    if (g_mpNetProtocol == MP_HOTSEAT) {
+    if (iMPNetProtocol == MP_HOTSEAT) {
         if (!g_game->onSameTeam(
                 m_heroes[whichHero]->m_owner,
                 g_game->getLocalPlayerGamePos()))

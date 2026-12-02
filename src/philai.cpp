@@ -142,13 +142,13 @@ void checkDoMain(int forceMouseCheck, int mouseOnly)
     }
 
     if (GameTime::elapsedSince(g_lastFrameRateTimer) > 15
-        || GameTime::isPast(g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        || GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
         process1WindowsMessage();
         pollSound();
-        if (GameTime::isPast(g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        if (GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
             if (!mouseOnly)
-                g_specialHideCursor = 0;
-            g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+                bSpecialHideCursor = 0;
+            glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
                 GameTime::get() + 180;
         }
         g_lastFrameRateTimer = GameTime::get();
@@ -180,7 +180,7 @@ void aiEnterGarrison(hero* currentHero, garrison* ourGarrison)
         return;
     if (!ourGarrison->m_removableTroops)
         return;
-    if (g_inCampaign && g_game->m_campaign.m_currentCampaign < CAMPAIGN_AB)
+    if (gbInCampaign && g_game->m_campaign.m_currentCampaign < CAMPAIGN_AB)
         return;
 
     unsigned char hasAngelicAlliance =
@@ -233,10 +233,10 @@ MAC_ADDRESS(0x13d724, 0x64)
 static void restoreMouse(unsigned char mouseWasVisible)
 {
     if (mouseWasVisible && !g_mouseManager->isVis()) {
-        int saveShowIt = g_completeDrawEnabled;
-        g_completeDrawEnabled = 1;
+        int saveShowIt = bShowIt;
+        bShowIt = 1;
         g_mouseManager->showPointer(false);
-        g_completeDrawEnabled = saveShowIt;
+        bShowIt = saveShowIt;
     }
 }
 
@@ -1173,7 +1173,7 @@ static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
     garrison* currentGarrison = g_game->getGarrison(cell->m_extraInfo);
     if (currentGarrison->m_playerOwner == currentHero->m_owner
         && currentGarrison->m_removableTroops) {
-        if (g_inCampaign && g_game->m_campaign.m_currentCampaign < CAMPAIGN_AB)
+        if (gbInCampaign && g_game->m_campaign.m_currentCampaign < CAMPAIGN_AB)
             return 0;
 
         unsigned char hasAngelicAlliance =
@@ -1513,7 +1513,7 @@ static long getArtifactPurchasePrice(TArtifact artifact, long marketCount,
     long price = akArtifactTraits[artifact].m_cost;
     *bestResource = GOLD;
     price = static_cast<long>(static_cast<float>(price)
-        / g_artifactPurchaseEfficency[marketCount]);
+        / fArtifactEfficency[marketCount]);
     long bestPrice = price;
     long bestValue = static_cast<long>(static_cast<double>(price)
         * g_currentPlayer->m_ai.m_resourceValue[GOLD]);
@@ -2189,7 +2189,7 @@ void philAI::doAI(int whichPlayer)
     g_advManager->updBottomView(false, true, true);
     if (!g_gameOver) {
         if (!g_limitPlayer || whichPlayer == g_limitPlayer) {
-            int mapSize = (g_mapWidth * g_mapHeight) * g_game->getNumMapLevels();
+            int mapSize = (MAP_WIDTH * MAP_HEIGHT) * g_game->getNumMapLevels();
             long* dangerZones = new long[mapSize];
             g_aiPlayers[whichPlayer].startTurn();
             getTurnAIVars(whichPlayer);
@@ -2228,13 +2228,13 @@ static void moveHero(hero* currentHero, long* dangerZones,
     g_aiHeroMoveActive = 0;
     g_advManager->m_advWindow->animateBottomView(0);
     if (currentHero->m_movePoints > 0) {
-        if (!g_config.m_blackoutComputer && !g_remoteOn
+        if (!gConfig.m_blackoutComputer && !g_remoteOn
             && mapExtraPosAndAdjacentsSet(
                 currentHero->m_x, currentHero->m_y, currentHero->m_z,
                 g_mapVisibilityBit))
-            g_completeDrawEnabled = 1;
+            bShowIt = 1;
         else
-            g_completeDrawEnabled = 0;
+            bShowIt = 0;
 
         if (g_game->getCurrHero() == currentHero) {
             isLastHero = 0;
@@ -2242,7 +2242,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
             g_advManager->demobilizeCurrHero(false, true);
             g_advManager->setHeroContext(currentHero->m_id, 1, false, true);
             memset(dangerZones, 0,
-                   g_mapWidth * g_mapHeight * g_game->getNumMapLevels()
+                   MAP_WIDTH * MAP_HEIGHT * g_game->getNumMapLevels()
                        * sizeof(long));
             if (g_game->m_setup.m_difficulty > 0
                 || g_game->isHumanAlly(g_netLocalGamePos))
@@ -2508,7 +2508,7 @@ float valueOfExperience(const hero* currentHero, const armyGroup& currentArmy)
 {
     int increment = currentHero->getExperienceIncrement();
     float armyValue = float(currentArmy.getAIValue());
-    return (float(g_heroGoldCost) + armyValue) / float(increment * 40);
+    return (float(gHeroGoldCost) + armyValue) / float(increment * 40);
 }
 
 VA(0x00527760, 0x1f2)
@@ -3048,7 +3048,7 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
 
     playerData* player = currentHero->getPlayer();
     int income = static_cast<int>(
-        static_cast<double>(g_mineCharacteristics[mineType])
+        static_cast<double>(gMineCharacteristics[mineType])
         * player->m_ai.m_resourceValue[mineType] * 2.0);
     value += static_cast<int>(static_cast<float>(income)
         * (type_AI_player::getAttackBonus(currentMine->m_playerOwner)
@@ -4014,8 +4014,8 @@ void __cdecl aiExamineMap()
     long extraMovement[3] = {0, 0, 0};
 
     for (; point.m_z < g_game->getNumMapLevels(); point.m_z++) {
-        for (point.m_x = 0; point.m_x < g_mapWidth; point.m_x++) {
-            for (point.m_y = 0; point.m_y < g_mapHeight; point.m_y++) {
+        for (point.m_x = 0; point.m_x < MAP_WIDTH; point.m_x++) {
+            for (point.m_y = 0; point.m_y < MAP_HEIGHT; point.m_y++) {
                 NewmapCell* cell = g_game->getCell(point);
                 if ((cell->m_flags0011 & 0x40)
                         && cell->m_groundSet != eTerrainRock) {

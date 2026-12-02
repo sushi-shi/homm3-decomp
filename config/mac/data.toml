@@ -132,7 +132,7 @@ mac_section=1
 mac_offset=0x527e6c
 mac_size = 768
 sha256 = "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8"
-evidence="Mac updateArmies/displayVCWinLoss load TOC1+0x5ec -> BSS1+0x527e6c; next loader-addressed storage starts1+0x52816c,768bytes later. Full ordinary KB object confirms source-owned g_text RW768 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
+evidence="Mac updateArmies/displayVCWinLoss load TOC1+0x5ec -> BSS1+0x527e6c; next loader-addressed storage starts1+0x52816c,768bytes later. Full ordinary KB object confirms source-owned gText RW768 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
 
 [[data]]
 retail_va=0x0069ccb0

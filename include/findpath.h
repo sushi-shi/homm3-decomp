@@ -82,8 +82,8 @@ SIZE(pathCell, 30);
 // DECLARATIONS ONLY - game.h owns the DATA claims on the pair, and a second
 // claim on one RVA is a fatal duplicate at delink time. The names are the
 // Dreamcast roster's (`?MAP_WIDTH@@3HA` / `?MAP_HEIGHT@@3HA`).
-extern int g_mapWidth;
-extern int g_mapHeight;
+extern int MAP_WIDTH;
+extern int MAP_HEIGHT;
 
 // Dreamcast roster with the STLport->VC6 vector shift; the retail ctor
 // 0x4b1370 stores every named field and the dtor 0x4b13e0 frees
@@ -138,8 +138,8 @@ public:
     {
         if (!m_cellData)
             return m_cellData;
-        return &m_cellData[((point.m_z * 2 + flying) * g_mapHeight + point.m_y)
-                         * g_mapWidth + point.m_x];
+        return &m_cellData[((point.m_z * 2 + flying) * MAP_HEIGHT + point.m_y)
+                         * MAP_WIDTH + point.m_x];
     }
     long getDangerValue(type_point point) const;  // 0x42ed30 (ai_player.obj)
     void seedPosition(hero* currentHero, type_point start,
@@ -314,7 +314,7 @@ private:
 DC_ADDRESS(0x037e98, 0x54)
 inline long& getDangerCell(long* dangerZones, type_point point)
 {
-    return dangerZones[(point.m_z * g_mapHeight + point.m_y) * g_mapWidth + point.m_x];
+    return dangerZones[(point.m_z * MAP_HEIGHT + point.m_y) * MAP_WIDTH + point.m_x];
 }
 
 // E:\gamedcs\FindPath.h:270
@@ -356,7 +356,7 @@ public:
 SIZE(tilePoint, 4);
 
 // Indexed by EMapDirection (struct.h).
-extern tilePoint g_normalDirTable[MAP_DIRECTION_COUNT];
+extern tilePoint normalDirTable[MAP_DIRECTION_COUNT];
 
 // 0x56a360, search.obj's canonical predicate. Declared here because
 // TestPossibleDirections calls it as a free fastcall (const hero* in ECX,

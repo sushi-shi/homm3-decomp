@@ -71,7 +71,7 @@ void strip::drawIcons(unsigned char update, TCreatureType divideCreature)
             int type = m_group->m_armies[i];
             if (type != CREATURE_NONE && m_group->m_numTroops[i] > 0) {
                 drawMonster(i, type + 2);
-                sprintf(g_text, "%d", m_group->m_numTroops[i]);
+                sprintf(gText, "%d", m_group->m_numTroops[i]);
                 drawNumber(i);
                 if (divideCreature == type && i != m_current)
                     drawSelector(i + 1);
@@ -101,7 +101,7 @@ void strip::drawNumber(int i)
         msg.m_codeY = i + STRIP_TOP_NUMBER_ID;
     else
         msg.m_codeY = i + STRIP_BOTTOM_NUMBER_ID;
-    msg.m_extraText = g_text;
+    msg.m_extraText = gText;
     m_win->broadcastMessage(msg);
     msg.m_codeX = widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_DRAWN;

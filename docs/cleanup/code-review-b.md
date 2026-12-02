@@ -73,7 +73,7 @@ hand-applied names:
 | recruit gold index 6 | `GOLD` |
 | recruit right-click qualifier `0x200` | `MESSAGE_MODIFIER_RIGHT` |
 | backpack limit 64 | `HERO_BACKPACK_CAPACITY` |
-| recruit animation timer `g_timers[0]` | `GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT` (as `main` reads it) |
+| recruit animation timer `glTimers[0]` | `GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT` (as `main` reads it) |
 | `(TCreatureType)-1` | `CREATURE_NONE` |
 | recruit status and creature-frame ids | `RECRUIT_STATUS_ID`, `RECRUIT_CREATURE_0_ID` |
 | Miles preferences 15/33/34 | `DIG_USE_WAVEOUT`, `DIG_USE_MSS_MIXER`, `DIG_DS_FRAGMENT_SIZE` (Mss.h) |
@@ -127,8 +127,8 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `soundmgr.cpp` `threadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
 | `misc.cpp` `readPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
 | `misc.cpp` `getAvailableDiskSpace` | the 32-bit product wraps once 4 GiB or more is free |
-| `cursor.cpp` `validMove` | tests destY against `g_mapWidth` (harmless: maps are square); comment deferred |
-| `puzzlewindow.cpp` `matchPuzzle` | the Y bound uses `g_mapWidth` (already documented there) |
+| `cursor.cpp` `validMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |
+| `puzzlewindow.cpp` `matchPuzzle` | the Y bound uses `MAP_WIDTH` (already documented there) |
 | `winmgr.cpp` `fadeBlit` | clamps the height with `GetWidth` (already documented, DC line 1582) |
 
 ## Findings not applied
@@ -312,7 +312,7 @@ Original bugs marked:
 | `ai_combat.cpp` `castMassDamageSpell` | the running `value` is not reset, so each stack also takes the previous stack's damage |
 | `viewarmywindow.cpp` `convertID2HelpID` | `SPEED_LABEL_ID` maps to row 7 (remaining health); `SPEED_ID` is 8 |
 | `seerhut.cpp` `TSeerReward::getValue` | the luck arm discards its value and falls into the resource arm |
-| `viewwrld.cpp` `vwDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `g_mapHeight`) |
+| `viewwrld.cpp` `vwDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `MAP_HEIGHT`) |
 | `viewwrld.cpp` `TViewWorldWindow::updateRadar` | quirk: the upper clamps assume two radar pixels per tile (72x72); the origin clamps absorb it |
 | `drawing.cpp` `updateMouseGrid` | `offsetUsed[offset]` is read before the `offset < 19` bound |
 
@@ -660,7 +660,7 @@ Adopted (exact functions only):
   probes (`open`, `doAdvCommand`, `setRolloverText`, `drawAdvObj`,
   `quickInfo`); `setRolloverText`'s note no longer says its four helper
   arms stay direct (they call the helpers); orphaned notes moved onto
-  `g_gameCommand`, `g_inViewWorld` and removed above `screenScroll`;
+  `gGameCommand`, `g_inViewWorld` and removed above `screenScroll`;
   stale claims fixed (`setTownContext` caches the player; `setHeroContext`
   has more than three callers; `CAdvPopup::windowHandler` gates on
   `g_remoteOn`; `viewPuzzle`).
@@ -671,8 +671,8 @@ Original bugs and quirks marked:
 | --- | --- |
 | `inMapArea` | the right edge is `m_y + m_width` (the widget's origin is (8, 8), so the test holds) |
 | `close`, `doSystemOptions` | eleven walk samples are loaded, ten disposed: `cursorSamples[10]` (flying) leaks |
-| `processRadarSelect` | the drag clamps use `m_width` for y and `g_mapWidth` for the row (square maps) |
-| `drawGround` | the bottom border bounds `srcX` by `g_mapHeight` |
+| `processRadarSelect` | the drag clamps use `m_width` for y and `MAP_WIDTH` for the row (square maps) |
+| `drawGround` | the bottom border bounds `srcX` by `MAP_HEIGHT` |
 | `insertSound`, `setEnvironmentOrigin` | `m_touchedSounds` is a 32-bit mask indexed by sound ids up to 69; ids 32 and up alias lower bits |
 | `computeAdvNetControl` | the second seat walk advances before it tests: it skips the seat after the local one and tests the local seat last, so an enabled local human is always its result |
 | `setInitialMapOrigin` | quirk: the last arm re-tests `isLocalHuman`, which is false there |
@@ -686,7 +686,7 @@ Not applied:
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `doAdvCommand` | `buildPath(..., 0xea5f)` | non-exact |
-| `quickInfo` | `normalDialog(g_text, 4, ...)`, the 600/552 clamps | non-exact |
+| `quickInfo` | `normalDialog(gText, 4, ...)`, the 600/552 clamps | non-exact |
 | draw family (`drawAdvObj` ... `drawGround`) | the 600/544 view clip | no name (`ADVENTURE_SCREEN_WIDTH` is 608) |
 | `viewPuzzle` | the 8, 8, 592, 544 map rectangle | no name |
 | `showRoute` | `+= 0x19` (the out-of-range arrow set), route marks 1 and `+ 2` | no names |
@@ -694,7 +694,7 @@ Not applied:
 | `insertSound`, `setEnvironmentOrigin` | priority sentinel `0x7f`, `memCindex = 3` | no names |
 | `checkScreenScroll` | the 70 ms scroll interval (four sites) | would need a new local |
 | `getMineHelpText` | `g_mineDescriptions[7]` (abandoned mine row) | no name |
-| `screenScroll`, `processRadarSelect` | upper clamps `g_mapWidth - 10`, `g_mapHeight - 9` | no name |
+| `screenScroll`, `processRadarSelect` | upper clamps `MAP_WIDTH - 10`, `MAP_HEIGHT - 9` | no name |
 
 Header proposals: `advmgr.h` `EHoverBounds::HOVER_SCREEN_WIDTH/HEIGHT`
 duplicate `WINDOW_SCREEN_*` and have no user left in advmgr.cpp; a name
@@ -796,7 +796,7 @@ in `setupPuzzlePieces` is untouched.
   the handicaps are not saved. `loadSignPool`/`saveSignPool` carry the
   sign count in a signed char, so more than 127 signs resize to a
   negative count on load.
-  `setupShipyards` bounds y by `g_mapWidth` and x by `g_mapHeight`
+  `setupShipyards` bounds y by `MAP_WIDTH` and x by `MAP_HEIGHT`
   (square maps). Quirks: `playerData::nextTown` reads
   `g_currentPlayer`'s selected town; `SavedGameHeader::save` writes its 32
   reserved bytes and the file-name buffer's tail uninitialised.
@@ -888,7 +888,7 @@ previous batch's builds) received comments only.
   - `perMonth` scans y by the width and x by the height, and its dwelling
     loop runs `j <= 14`, one past the fourteen slots (harmless: building id
     44 does not exist).
-  - `randomizeHolyGrail` bounds y by `g_mapWidth`; with no diggable cell it
+  - `randomizeHolyGrail` bounds y by `MAP_WIDTH`; with no diggable cell it
     rolls `random(0, -1)` on a flipped level.
   - `getNewHero` returns `HERO_COUNT` when no hero of the class is free;
     `setWeeklyRecruits` tests for -1.

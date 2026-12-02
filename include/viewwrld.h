@@ -85,6 +85,6 @@ extern int g_inViewWorld;
 // it at 2 for the life of the view-world dialog, which is what kb.cpp's
 // fast-cycle guard tests. Declared here rather than by pulling cmbtmgr.h
 // into a TU that has no other use for it.
-extern int g_combatActive;
+extern int giCycleType;
 
 #endif  /* HOMM3_VIEWWRLD_H */

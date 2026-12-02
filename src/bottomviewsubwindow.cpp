@@ -235,8 +235,8 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
         std::ostrstream quantityText;
         quantityText << quantity << std::ends;
 
-        int textWidth = g_smallFont->LineWidth(quantityText.str());
-        int fontHeight = g_smallFont->fs.height;
+        int textWidth = smallFont->LineWidth(quantityText.str());
+        int fontHeight = smallFont->fs.height;
 
         m_widgets.push_back(new textWidget((m_width - textWidth) / 2,
             sprite->GetHeight() + 55, textWidth, fontHeight,
@@ -407,15 +407,15 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     int id = BOTTOM_VIEW_HERO_ATTACK_ID;
     for (int i = 0; i < kNumPrimarySkills; i++) {
-        sprintf(g_text, "%d", who->getPrimarySkill(i));
+        sprintf(gText, "%d", who->getPrimarySkill(i));
         m_widgets.push_back(new textWidget(g_heroStatCoords[i][0],
-            g_heroStatCoords[i][1], 23, 16, g_text, "smalfont.fnt",
+            g_heroStatCoords[i][1], 23, 16, gText, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED, 0, 8));
         id++;
     }
 
-    sprintf(g_text, "%d", who->m_mana);
-    m_widgets.push_back(new textWidget(145, 93, 27, 14, g_text, "tiny.fnt",
+    sprintf(gText, "%d", who->m_mana);
+    m_widgets.push_back(new textWidget(145, 93, 27, 14, gText, "tiny.fnt",
         font::WHITE, BOTTOM_VIEW_HERO_SPELL_POINTS_ID, font::CENTER_JUSTIFIED,
         0, 8));
 
@@ -693,8 +693,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         }
     }
 
-    sprintf(g_text, "%d", which->getGoldIncome(true));
-    m_widgets.push_back(new textWidget(144, 54, 28, 12, g_text, "tiny.fnt",
+    sprintf(gText, "%d", which->getGoldIncome(true));
+    m_widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
         font::WHITE, 0x7d6, 1, 0, 8));
 
     int numArmies = which->getArmy().getNumArmies();
@@ -803,7 +803,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     allyX = enemyX = 67;
     for (i = 0; i < NUM_PLAYERS; i++) {
         if (!g_game->m_playerDisabled[i]) {
-            if (g_game->onSameTeam(i, g_curWatchPlayer)) {
+            if (g_game->onSameTeam(i, giCurWatchPlayer)) {
                 m_widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
                     "itgflags.def", i, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN));

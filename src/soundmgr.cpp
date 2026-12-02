@@ -79,7 +79,7 @@ void soundManager::setMusicVolume()
                     sRandom(1, 4));
             g_soundManager->startMP3(name, 0, 1);
         } else {
-            int musicFileId = g_terrainMusicIds[g_advManager->m_lastTerrain];
+            int musicFileId = giTerrainToMusicTrack[g_advManager->m_lastTerrain];
             switchAmbientMusic(musicFileId);
         }
     } else {
@@ -96,14 +96,14 @@ int soundManager::convertVolume(int volumeValue, int volumeType)
 {
     int result = 0;
     if (volumeType == VOLUME_TYPE_101) {
-        const int& setting = g_config.m_musicVolume;
+        const int& setting = gConfig.m_musicVolume;
         if (setting >= 1 && setting <= 10) {
             result = (setting + 1) * volumeValue / 10;
             if (result < 1)
                 result = 1;
         }
     } else {
-        const int& setting = g_config.m_soundVolume;
+        const int& setting = gConfig.m_soundVolume;
         if (setting >= 1 && setting <= 10) {
             result = (setting + 1) * volumeValue / 10;
             if (result < 1)
@@ -171,7 +171,7 @@ int soundManager::open(int newPriority)
 
     if (!g_noSound) {
         AIL_startup();
-        if (!g_skipDigitalDriverOpen && !m_ds) {
+        if (!gbDontTryDigital && !m_ds) {
             AIL_set_preference(DIG_USE_WAVEOUT, 0);
             AIL_set_preference(DIG_USE_MSS_MIXER, 1);
             AIL_set_preference(DIG_DS_FRAGMENT_SIZE, 100);
@@ -237,7 +237,7 @@ int soundManager::open(int newPriority)
         }
 
         if (!m_ds) {
-            g_config.m_soundVolume = 0;
+            gConfig.m_soundVolume = 0;
         } else {
             if (g_soundManager->m_ds->lppdsb) {
                 LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
@@ -474,7 +474,7 @@ void soundManager::adjustSoundVolumes()
         return;
     for (int i = 1; i < m_sampleNum; i++) {
         ds_memsample* handle = m_sampleHandles[i];
-        if (g_config.m_soundVolume) {
+        if (gConfig.m_soundVolume) {
             if (getSampleInfo(handle, SAMPLE_INFO_PLAYING))
                 modifySample(handle, SAMPLE_MODIFY_100, g_ailDriverState[i]);
         } else {
@@ -509,7 +509,7 @@ DC_ADDRESS(0x14b528, 0x11c)
 MAC_ADDRESS(0x218d54, 0x194)
 ds_memsample* soundManager::memorySample(sample* samplePointer)
 {
-    if (!g_noSound && m_ds && (m_playSounds || g_goSolo) && g_config.m_soundVolume && samplePointer
+    if (!g_noSound && m_ds && (m_playSounds || g_goSolo) && gConfig.m_soundVolume && samplePointer
         && m_samples && samplePointer->memSample.memVolume) {
         SoundChannelRange* range = &g_soundChannels[samplePointer->memSample.memCindex];
         EnterCriticalSection(&m_sectionSoundCall);
@@ -536,7 +536,7 @@ ds_memsample* soundManager::memorySample(sample* samplePointer)
         AIL_init_sample(handle);
         AIL_set_sample_file(handle, samplePointer->memSample.m_data, 0);
         AIL_set_sample_loop_count(handle, samplePointer->memSample.memLooping);
-        if (g_config.m_soundVolume)
+        if (gConfig.m_soundVolume)
             AIL_set_sample_volume(handle, convertVolume(samplePointer->memSample.memVolume, VOLUME_TYPE_100));
         else
             AIL_set_sample_volume(handle, 0);
@@ -621,7 +621,7 @@ void launchSample(const char* sampleName, int maxTime, int channel)
         return;
     if (g_soundManager->m_playSounds == 0 && !g_goSolo)
         return;
-    if (!g_config.m_soundVolume)
+    if (!gConfig.m_soundVolume)
         return;
     if (!sampleName)
         return;
@@ -741,7 +741,7 @@ void __cdecl processStopAndPlayMP3(void* arglist)
         g_soundManager->m_mp3Playing = 1;
         EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
         g_mp3Stream = AIL_open_stream(g_soundManager->m_ds, filename, 0);
-        if (g_mp3Stream && !g_shutDownDone && g_foregroundApp) {
+        if (g_mp3Stream && !g_shutDownDone && gbForegroundApp) {
             AIL_set_stream_volume(
                 g_mp3Stream, g_currentLoop ? volume : 0);
             AIL_set_stream_loop_count(g_mp3Stream, g_currentLoop);
@@ -821,7 +821,7 @@ void soundManager::startMP3(const char* filename, int loopCount, unsigned char s
         return;
     if (m_playSounds == 0 && !g_goSolo)
         return;
-    if (!g_config.m_musicVolume)
+    if (!gConfig.m_musicVolume)
         return;
 
     EnterCriticalSection(&m_sectionMp3NameChange);

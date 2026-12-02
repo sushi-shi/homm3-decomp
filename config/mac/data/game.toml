@@ -114,7 +114,7 @@ mac_section = 1
 mac_offset = 0x527e3c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "newMap's setup guard is owned by DATA g_inSetup in hero.cpp and extern in game.h. Mac code0+0xd5aa4 loads r14 from loader TOC1+0xbf4 -> zero-filled storage1+0x527e3c; entry0xd5adc stores int1 and exit0xd6338 stores int0, matching Windows newMap's setup lifetime. External address binding only."
+evidence = "newMap's setup guard is owned by DATA gbInNewGameSetup in hero.cpp and extern in game.h. Mac code0+0xd5aa4 loads r14 from loader TOC1+0xbf4 -> zero-filled storage1+0x527e3c; entry0xd5adc stores int1 and exit0xd6338 stores int0, matching Windows newMap's setup lifetime. External address binding only."
 
 [[data]]
 retail_va = 0x00678170
@@ -187,7 +187,7 @@ mac_section = 1
 mac_offset = 0x527e20
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Ordinary game.cpp owns the uninitialized int g_weekType. Native perWeek loads TOC1+0x654 -> zero storage1+0x527e20, then stores the corresponding week value at0xdf514. Four-byte zero payload and loader destination are verified; owner UDATA and external consumer references remain checked separately."
+evidence = "Ordinary game.cpp owns the uninitialized int giWeekType. Native perWeek loads TOC1+0x654 -> zero storage1+0x527e20, then stores the corresponding week value at0xdf514. Four-byte zero payload and loader destination are verified; owner UDATA and external consumer references remain checked separately."
 
 [[data]]
 retail_va = 0x006983fc
@@ -198,7 +198,7 @@ mac_section = 1
 mac_offset = 0x527e1c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Ordinary game.cpp owns the uninitialized int g_weekTypeExtra. Native perWeek loads TOC1+0x650 -> zero storage1+0x527e1c, then stores the corresponding week value at0xdf51c. Four-byte zero payload and loader destination are verified; owner UDATA and external consumer references remain checked separately."
+evidence = "Ordinary game.cpp owns the uninitialized int giWeekTypeExtra. Native perWeek loads TOC1+0x650 -> zero storage1+0x527e1c, then stores the corresponding week value at0xdf51c. Four-byte zero payload and loader destination are verified; owner UDATA and external consumer references remain checked separately."
 
 [[constants]]
 units = ["game"]

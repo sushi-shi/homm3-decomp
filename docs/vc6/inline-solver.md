@@ -174,7 +174,7 @@ trace keeps the IL streams both C2 runs consumed
 
 A nested site is reported with its callee-body line and its root ancestor:
 `#6 std::string::max_size (xstring:548), under root site #1
-std::string::operator= (src/town.cpp:287 'm_name = g_text;')`.
+std::string::operator= (src/town.cpp:287 'm_name = gText;')`.
 
 ## Children of refused sites
 

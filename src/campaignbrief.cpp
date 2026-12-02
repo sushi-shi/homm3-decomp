@@ -753,19 +753,19 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                                  "scnrmpsz.def"),
                     0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-    sprintf(g_text,
+    sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
             g_generalText->GetText(GENERAL_TEXT_ALLIES));
     m_widgets.push_back(new textWidget(
-                    480, 404, 44, 23, g_text,
+                    480, 404, 44, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::WHITE, 100,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    sprintf(g_text,
+    sprintf(gText,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
             g_generalText->GetText(GENERAL_TEXT_ENEMIES));
     m_widgets.push_back(new textWidget(
-                    612, 404, 58, 23, g_text,
+                    612, 404, 58, 23, gText,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::WHITE, 100,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -802,9 +802,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
             memError();
     }
 
-    m_oldVolume = g_config.m_musicVolume;
+    m_oldVolume = gConfig.m_musicVolume;
     if (viewFromGame)
-        g_config.m_musicVolume /= 2;
+        gConfig.m_musicVolume /= 2;
     m_campaign->startMusic();
 
     if (viewFromGame) {
@@ -942,9 +942,9 @@ MAC_ADDRESS(0x0677d4, 0x164)
 TCampaignBrief::~TCampaignBrief()
 {
     if (g_saveHeader) {
-        g_config.m_musicVolume = m_oldVolume;
+        gConfig.m_musicVolume = m_oldVolume;
         g_soundManager->switchAmbientMusic(
-            g_terrainMusicIds[g_advManager->m_lastTerrain]);
+            giTerrainToMusicTrack[g_advManager->m_lastTerrain]);
         backupGameHeaders(g_game, g_saveHeader);
         delete g_saveHeader;
         g_saveHeader = NULL;
@@ -1243,7 +1243,7 @@ static int campaignBriefHandler(message& msg)
 
         int gamePos = brief->m_campaign->getScenario(selected)
                           ->getStartOptionPlayer(choice);
-        strcpy(g_game->m_players[gamePos].m_name, g_config.m_networkDefaultName);
+        strcpy(g_game->m_players[gamePos].m_name, gConfig.m_networkDefaultName);
         g_localGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
         incProgressBar(true);

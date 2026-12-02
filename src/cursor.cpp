@@ -82,9 +82,9 @@ DC_ADDRESS(0x079b0c, 0x39c)
 MAC_ADDRESS(0x08e638, 0x37c)
 void advManager::drawCursor(int cellX, int cellY)
 {
-    if (!g_completeDrawEnabled)
+    if (!bShowIt)
         return;
-    if (g_specialHideCursor)
+    if (bSpecialHideCursor)
         return;
 
     int refX = (cellX + 8) * 32;
@@ -134,9 +134,9 @@ DC_ADDRESS(0x079ea8, 0x17c)
 MAC_ADDRESS(0x08e9b4, 0x198)
 void advManager::drawCursorShadow(int cellX, int cellY)
 {
-    if (!g_completeDrawEnabled)
+    if (!bShowIt)
         return;
-    if (g_specialHideCursor)
+    if (bSpecialHideCursor)
         return;
 
     int refX = (cellX + 8) * 32;
@@ -166,8 +166,8 @@ DC_ADDRESS(0x07a024, 0x402)
 MAC_ADDRESS(0x08eb4c, 0x404)
 void advManager::drawCursorAlpha()
 {
-    if (g_completeDrawEnabled) {
-        if (!g_specialHideCursor) {
+    if (bShowIt) {
+        if (!bSpecialHideCursor) {
             int refX = 256;
             int refY = 232;
             int clipx = 0;
@@ -179,15 +179,15 @@ void advManager::drawCursorAlpha()
                 clipx = abs((m_radarOrigin.m_x + 8) * 32) + m_scrollX;
                 refX += clipx;
             }
-            if (m_radarOrigin.m_x + 11 >= g_mapWidth)
-                rightClip = abs((g_mapWidth - m_radarOrigin.m_x - 11) * 32);
+            if (m_radarOrigin.m_x + 11 >= MAP_WIDTH)
+                rightClip = abs((MAP_WIDTH - m_radarOrigin.m_x - 11) * 32);
 
             if (m_radarOrigin.m_y + 7 < 0) {
                 clipy = abs((m_radarOrigin.m_y + 7) * 32) + m_scrollY;
                 refY += clipy;
             }
-            if (m_radarOrigin.m_y + 9 >= g_mapHeight)
-                bottomClip = abs((g_mapHeight - m_radarOrigin.m_y - 9) * 32);
+            if (m_radarOrigin.m_y + 9 >= MAP_HEIGHT)
+                bottomClip = abs((MAP_HEIGHT - m_radarOrigin.m_y - 9) * 32);
 
             hero* curr = g_game->getCurrHero();
 
@@ -247,11 +247,11 @@ DC_ADDRESS(0x07a45c, 0x74)
 MAC_ADDRESS(0x08ef78, 0xd0)
 int advManager::getMoveShowIt(hero* currHero, int direction)
 {
-    int xInc = g_normalDirTable[direction].m_x;
-    int yInc = g_normalDirTable[direction].m_y;
+    int xInc = normalDirTable[direction].m_x;
+    int yInc = normalDirTable[direction].m_y;
 
     if ((g_currentPlayer->isLocalHuman()
-         || !g_config.m_blackoutComputer)
+         || !gConfig.m_blackoutComputer)
         && (mapExtraPosAndAdjacentsSet(currHero->m_x, currHero->m_y,
                                        currHero->m_z, g_mapVisibilityBit)
             || mapExtraPosAndAdjacentsSet(currHero->m_x + xInc,
@@ -299,7 +299,7 @@ NewmapCell* advManager::handleStopOnTrigger(hero* curr, NewmapCell* destCell, bo
 {
     stopCursor(true);
 
-    if (g_completeDrawEnabled) {
+    if (bShowIt) {
         m_radarOrigin.m_x = curr->m_x - 9;
         m_radarOrigin.m_y = curr->m_y - 8;
         m_radarOrigin.m_z = curr->m_z;
@@ -335,9 +335,9 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
     curr->m_x += xInc;
     curr->m_y += yInc;
 
-    if (g_completeDrawEnabled) {
+    if (bShowIt) {
         int speedIndex;
-        speedIndex = g_config.m_walkSpeed[g_currentPlayer->isLocalHuman()];
+        speedIndex = gConfig.m_walkSpeed[g_currentPlayer->isLocalHuman()];
 
         m_radarOrigin.m_x = curr->m_x - 9;
         m_radarOrigin.m_y = curr->m_y - 8;
@@ -414,7 +414,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     if (g_currentPlayer->isLocalHuman())
         setNoDialogMenus(0);
 
-    g_heroMoveTriggeredEvent = 0;
+    gbHitEvent = 0;
     *foughtBattle = 0;
     *noMove = 0;
     returnCell = NULL;
@@ -422,16 +422,16 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     curr = g_game->getCurrHero();
     origX = curr->m_x;
     origY = curr->m_y;
-    xInc = g_normalDirTable[direction].m_x;
-    yInc = g_normalDirTable[direction].m_y;
+    xInc = normalDirTable[direction].m_x;
+    yInc = normalDirTable[direction].m_y;
 
     triggerPoint.m_x = curr->m_x + xInc;
     triggerPoint.m_y = curr->m_y + static_cast<short>(yInc);
     triggerPoint.m_z = curr->m_z;
 
-    g_completeDrawEnabled = getMoveShowIt(curr, direction);
+    bShowIt = getMoveShowIt(curr, direction);
     if (m_netMsgHandler && m_netMsgHandler->isInPopup())
-        g_completeDrawEnabled = 0;
+        bShowIt = 0;
 
     // Dreamcast's two line groups preserve this source lookup separately
     // from the destination lookup even though its result is unused.
@@ -462,7 +462,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     }
 
     mobilizeCurrHero(0, false, true);
-    if (g_completeDrawEnabled)
+    if (bShowIt)
         m_drawCursor = 1;
     if (m_cursorDirection != direction)
         turnTo(direction);
@@ -621,7 +621,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     if (!computerMove && hasEvent)
         standEnd = true;
     stopCursor(standEnd);
-    if (computerMove && standEnd && g_completeDrawEnabled) {
+    if (computerMove && standEnd && bShowIt) {
         completeDraw(false);
         updateScreen(0, 0);
     }
@@ -630,7 +630,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     int ground = getCell(point)->m_groundSet;
     if (ground != m_lastTerrain) {
         m_lastTerrain = ground;
-        g_soundManager->switchAmbientMusic(g_terrainMusicIds[m_lastTerrain]);
+        g_soundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
 
         sample* walkSample = cursorSamples[
             getCell(curr->getLocation())->m_groundSet];
@@ -702,7 +702,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     returnCell = endMoveHero(curr, returnCell, isRemoteMove,
                              origX, origY, standEnd, foughtBattle);
     if (hasEvent) {
-        g_heroMoveTriggeredEvent = 1;
+        gbHitEvent = 1;
         stopCursor(true);
         handleMapEvent(curr, destCell, triggerPoint, !computerMove);
     }
@@ -752,11 +752,11 @@ DC_ADDRESS(0x07bdcc, 0x116)
 MAC_ADDRESS(0x090cbc, 0x130)
 int advManager::validMoveWithEvent(hero* who, int direction)
 {
-    int destX = who->m_x + g_normalDirTable[direction].m_x;
-    int destY = who->m_y + g_normalDirTable[direction].m_y;
+    int destX = who->m_x + normalDirTable[direction].m_x;
+    int destY = who->m_y + normalDirTable[direction].m_y;
 
-    if (destX < 0 || destX > g_mapWidth - 1
-            || destY < 0 || destY > g_mapHeight - 1)
+    if (destX < 0 || destX > MAP_WIDTH - 1
+            || destY < 0 || destY > MAP_HEIGHT - 1)
         return 0;
 
     NewmapCell* destCell = m_fullMap->cell(destX, destY, who->m_z);
@@ -780,16 +780,16 @@ MAC_ADDRESS(0x090dec, 0x3f8)
 int advManager::validMove(const hero* currentHero, int direction, int withEvent,
                           bool normalMoveOnly)
 {
-    int stepX = g_normalDirTable[direction].m_x;
+    int stepX = normalDirTable[direction].m_x;
     int srcX = currentHero->m_x;
-    int stepY = g_normalDirTable[direction].m_y;
+    int stepY = normalDirTable[direction].m_y;
     int srcY = currentHero->m_y;
     int destX = srcX + stepX;
     int destY = srcY + stepY;
 
     // Original bug: destY is tested against the width (harmless: maps are
     // square).
-    if (destX < 0 || destX >= g_mapWidth || destY < 0 || destY >= g_mapWidth)
+    if (destX < 0 || destX >= MAP_WIDTH || destY < 0 || destY >= MAP_WIDTH)
         return 0;
 
     if (currentHero->isFlying(false) && !normalMoveOnly)
@@ -967,9 +967,9 @@ MAC_ADDRESS(0x0917a8, 0xb4)
 void advManager::onDeadPlayer(CMapChange* mapChange)
 {
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(mapChange);
-    sprintf(g_text, (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+    sprintf(gText, (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             g_game->getPlayerName(change->m_playerPos));
-    normalDialog(g_text,
+    normalDialog(gText,
         NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, change->m_playerPos,
                  -1, -1, -1, 5000, -1, 0);
 }
@@ -1068,6 +1068,6 @@ DC_ADDRESS(0x07c9f8, 0x34)
 MAC_ADDRESS(0x0919f0, 0x4c)
 void sendMapChange(CMapChange* mapChange)
 {
-    if (g_thisNetGotAdventureControl && g_remoteOn)
+    if (gbThisNetGotAdventureControl && g_remoteOn)
         transmitRemoteData(mapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
 }

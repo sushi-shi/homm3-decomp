@@ -907,26 +907,26 @@ void type_monster_quest::setDefaultText()
     const char* monsterName = getArmyName(m_monsterId, 0);
 
     std::string direction;
-    if (m_position.m_x < g_mapWidth / 3) {
-        if (m_position.m_y < g_mapHeight / 3) {
+    if (m_position.m_x < MAP_WIDTH / 3) {
+        if (m_position.m_y < MAP_HEIGHT / 3) {
             direction = g_directions[7];
-        } else if (m_position.m_y > (2 * g_mapHeight) / 3) {
+        } else if (m_position.m_y > (2 * MAP_HEIGHT) / 3) {
             direction = g_directions[5];
         } else {
             direction = g_directions[6];
         }
-    } else if (m_position.m_x > (2 * g_mapWidth) / 3) {
-        if (m_position.m_y < g_mapHeight / 3) {
+    } else if (m_position.m_x > (2 * MAP_WIDTH) / 3) {
+        if (m_position.m_y < MAP_HEIGHT / 3) {
             direction = g_directions[1];
-        } else if (m_position.m_y > (2 * g_mapHeight) / 3) {
+        } else if (m_position.m_y > (2 * MAP_HEIGHT) / 3) {
             direction = g_directions[3];
         } else {
             direction = g_directions[2];
         }
     } else {
-        if (m_position.m_y < g_mapHeight / 3) {
+        if (m_position.m_y < MAP_HEIGHT / 3) {
             direction = g_directions[0];
-        } else if (m_position.m_y > (2 * g_mapHeight) / 3) {
+        } else if (m_position.m_y > (2 * MAP_HEIGHT) / 3) {
             direction = g_directions[4];
         } else {
             direction = g_directions[8];
