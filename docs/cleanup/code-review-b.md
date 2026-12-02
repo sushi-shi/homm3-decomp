@@ -1039,11 +1039,11 @@ names are back at those sites. No enumerator was added, removed or renamed.
   `MONSTER`, `RANDOM_MONSTER`, `TERRAIN_HOLE`, ...).
 - Tables: both object-limit tables name their 54 object types,
   `g_rmgTerrainTownChoices` its towns, `g_rmgDecorationTypes` its six
-  expansion types; five tables take their extent by name. The initialised
+  expansion types; nine tables take their extent by name. The initialised
   data of rmg.obj is byte-identical before and after in both images.
 - 22 non-exact bodies whose CUR equals MAX in every image, one commit:
-  value-preserving enumerator uses only. All 24 game and 31 h3maped low
-  rows keep their scores to the last digit.
+  value-preserving enumerator uses only. Every low row of both images
+  keeps its score to the last digit.
 - Redundant forward declaration removed: `generateRmgIslandMask`.
 - Comments: residual sentences of seven functions that are exact in both
   images (floodConnectionCosts, canConnect, floodWaterZoneDistances,
