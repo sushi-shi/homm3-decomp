@@ -46,13 +46,18 @@ DATA(0x0069ca50) CHotSeatMan* g_hotSeatMan;
 void startMouseThread();
 void stopMouseThread();
 
+// Definition order from retail's initializer table (0x5521c0, 0x552260,
+// 0x552290, 0x5522b0, all ahead of calcCrcLong): chat manager, log file,
+// this player's info, turn duration.
 DATA(0x0069d7b0) CChatManager g_chatMan(20);
-DATA(0x0069d630) CTurnDuration g_turnDuration;
 
 DATA(0x0069d648) CLogFile g_logFile(
     DATA_COMPGEN(0x00682a3c, remoteGameLogName, "game.log"));
 
 VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, g_logFile)
+
+DATA(0x0069d608) CNetPlayerInfo g_thisNetPlayerInfo;
+DATA(0x0069d630) CTurnDuration g_turnDuration;
 
 DATA(0x0063dc18) const GUID guidHeroes3 = {
     0x8b743aa0, 0x53b2, 0x11d2,
@@ -253,7 +258,6 @@ DATA(0x00697758) char g_tcpAddress[21];
 DATA(0x0069d804) unsigned char g_gameMode;
 DATA(0x0069d80d) unsigned char g_playerDrop;
 DATA(0x0069d80e) unsigned char g_weMoved;
-DATA(0x0069d608) CNetPlayerInfo g_thisNetPlayerInfo;
 DATA(0x006989f0) eNetGameType g_mpNetProtocol;
 DATA(0x00682a38) unsigned char g_followPlayerMode = 1;
 // Dreamcast types gMapName as char[260]; retail cannot: g_inputManager, in the
