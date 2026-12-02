@@ -240,8 +240,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     int gameTypeId = 341;
-    if (g_videoGameState == SINGLE_SELECTION_CONTEXT_1
-            || g_videoGameState == SINGLE_SELECTION_CONTEXT_3)
+    if (g_videoGameState == GAME_CONTEXT_AB
+            || g_videoGameState == GAME_CONTEXT_COMPLETE)
         gameTypeId = 342;
     m_widgets.push_back(new textWidget(
         160, 84, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_TOWN_HEADER), "smalfont.fnt",

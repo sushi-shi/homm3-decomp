@@ -316,7 +316,7 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
     GetDlgItem(IDC_STRONGHOLD_CHECK)->SetWindowText(SMapSpecsPlayerSpecsPageText::kStrongholdCheckStr);
     GetDlgItem(IDC_FORTRESS_CHECK)->SetWindowText(SMapSpecsPlayerSpecsPageText::kFortressCheckStr);
     GetDlgItem(IDC_CONFLUX_CHECK)->SetWindowText(SMapSpecsPlayerSpecsPageText::kConfluxCheckStr);
-    if (g_videoGameState != VIDEO_GAME_STATE_FORCED_BINK_HIGH)
+    if (g_videoGameState != GAME_CONTEXT_COMPLETE)
         GetDlgItem(IDC_CONFLUX_CHECK)->ShowWindow(SW_HIDE);
 
     _m_bModified = false;

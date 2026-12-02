@@ -100,7 +100,7 @@ struct SVideoDescriptor {
 extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0
 
 // Foreign globals without an owning header yet (all provisional):
-extern int& g_videoGameState;    // .bss 0x69923c - the forced-bink state pair
+extern int& g_videoGameState;    // .bss 0x69923c - the installed-game context (EGameContext)
 extern int g_firstTimeThrough;        // .bss 0x699524 - nonzero blocks the user abort
        // .bss 0x699290 - nonzero suppresses the video sound tracks
 

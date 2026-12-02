@@ -3,17 +3,26 @@
 #ifndef HOMM3_VIDEOGAMESTATE_H
 #define HOMM3_VIDEOGAMESTATE_H
 
-// Byte-derived; the pointee's real domain arrives with its owning TU, and
-// the names are provisional role names. Two disjoint pairs are attested on
-// this global. {2, 3} force VIDEO_ID_STATE_GATED onto the bink arm
-// (VideoPlay / VideoOpen); {1, 3} open the h3ab_ahd expansion archives
-// (LoadAnimHeaders / LoadSoundHeaders). Value 3 is a member of both sets,
-// so it keeps the name the bink gate gave it. The map editor offers the
-// Conflux alignment only under value 3 (h3maped 0x473db5).
-enum EVideoGameState {
-    VIDEO_GAME_STATE_EXPANSION_ARCHIVES = 0x1,
-    VIDEO_GAME_STATE_FORCED_BINK_LOW = 0x2,
-    VIDEO_GAME_STATE_FORCED_BINK_HIGH = 0x3
+// The installed product g_videoGameState selects: the row of
+// g_gameContextFeatures (which map formats, indexed by EGameVersion, the
+// install can play) and of g_resourceArchiveContexts (which archives it
+// opens), and the value a player announces in CNetPlayerInfo::m_version.
+// The feature masks name the four rows: 1 plays Restoration of Erathia maps
+// only, 3 adds Armageddon's Blade, 5 is Shadow of Death without Armageddon's
+// Blade maps, 15 is Complete, the value the retail binding starts at. The
+// readers agree: AB and COMPLETE open the h3ab_ahd expansion archives
+// (LoadAnimHeaders / LoadSoundHeaders), SOD and COMPLETE force
+// VIDEO_ID_STATE_GATED onto the bink arm (VideoPlay / VideoOpen), the lobby
+// maps SOD and COMPLETE to a Shadow of Death random map and AB to an
+// Armageddon's Blade one, and the map editor offers the Conflux alignment
+// only under COMPLETE (h3maped 0x473db5). Not EGameVersion: a context is
+// converted to a version, and the feature bits are indexed by one. Names
+// are descriptive; no native spelling survives.
+enum EGameContext {
+    GAME_CONTEXT_ROE = 0,
+    GAME_CONTEXT_AB = 1,
+    GAME_CONTEXT_SOD = 2,
+    GAME_CONTEXT_COMPLETE = 3
 };
 
 #endif  // HOMM3_VIDEOGAMESTATE_H

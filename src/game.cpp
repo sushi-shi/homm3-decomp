@@ -2144,7 +2144,7 @@ HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
     }
 
     if (g_game->m_gameVersion >= 2
-        && g_videoGameState == VIDEO_GAME_STATE_FORCED_BINK_LOW
+        && g_videoGameState == GAME_CONTEXT_SOD
         && alignment != TOWN_CONFLUX
         && counts[classPlanesWalker] + counts[classElementalist]
             < totalCount) {

@@ -277,8 +277,8 @@ int videoPlay(int id, int x, int y, int w, int h)
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !g_config.m_binkVideo
             || (id == VIDEO_ID_STATE_GATED
-                && g_videoGameState != VIDEO_GAME_STATE_FORCED_BINK_LOW
-                && g_videoGameState != VIDEO_GAME_STATE_FORCED_BINK_HIGH))) {
+                && g_videoGameState != GAME_CONTEXT_SOD
+                && g_videoGameState != GAME_CONTEXT_COMPLETE))) {
         return SmackManager::playSmacker(id, x, y, w, h);
     }
     return BinkManager::playBink(id, x, y, w, h);
@@ -296,8 +296,8 @@ void videoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !g_config.m_binkVideo
             || (id == VIDEO_ID_STATE_GATED
-                && g_videoGameState != VIDEO_GAME_STATE_FORCED_BINK_LOW
-                && g_videoGameState != VIDEO_GAME_STATE_FORCED_BINK_HIGH)))
+                && g_videoGameState != GAME_CONTEXT_SOD
+                && g_videoGameState != GAME_CONTEXT_COMPLETE)))
         openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
     else
         BinkManager::openBink(id, x, y, w, h, loop, autoDraw);
@@ -676,8 +676,8 @@ unsigned char loadAnimHeaders()
         g_videoFile3 = NULL;
     }
 
-    if (g_videoGameState == VIDEO_GAME_STATE_EXPANSION_ARCHIVES
-        || g_videoGameState == VIDEO_GAME_STATE_FORCED_BINK_HIGH) {
+    if (g_videoGameState == GAME_CONTEXT_AB
+        || g_videoGameState == GAME_CONTEXT_COMPLETE) {
         g_videoFile1 = CreateFileA("data\\h3ab_ahd.vid", GENERIC_READ,
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -742,8 +742,8 @@ unsigned char loadSoundHeaders()
     g_soundHeader = new SoundHeaderStruct[g_soundCount + 2];
     ReadFile(g_soundFile, g_soundHeader, sizeof(SoundHeaderStruct) * g_soundCount, &nread, NULL);
 
-    if (g_videoGameState == VIDEO_GAME_STATE_EXPANSION_ARCHIVES
-        || g_videoGameState == VIDEO_GAME_STATE_FORCED_BINK_HIGH) {
+    if (g_videoGameState == GAME_CONTEXT_AB
+        || g_videoGameState == GAME_CONTEXT_COMPLETE) {
         g_soundFileCd = CreateFileA("data\\h3ab_ahd.snd", GENERIC_READ,
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
@@ -813,7 +813,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     strcpy(name, stem);
     strcat(name, ".smk");
 
-    if (g_videoGameState == VIDEO_GAME_STATE_EXPANSION_ARCHIVES) {
+    if (g_videoGameState == GAME_CONTEXT_AB) {
         for (i = 0; i < g_videoCount1; i++) {
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
                 g_soundManager->serviceSounds();
@@ -849,7 +849,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
         }
     }
 
-    if (g_videoGameState == VIDEO_GAME_STATE_FORCED_BINK_HIGH) {
+    if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_videoCount1; i++) {
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
                 g_soundManager->serviceSounds();

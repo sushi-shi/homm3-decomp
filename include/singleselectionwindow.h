@@ -207,15 +207,6 @@ extern int g_difficultyRatingPercent[5];
 // Starting-bonus labels shared by the selection window and the Complete-only
 // scenario-info row renderer. No source symbol survives for the retail table.
 
-enum ESingleSelectionGameContext {
-    SINGLE_SELECTION_CONTEXT_1 = 1,
-    // The middle context RebuildFilteredPlayerSetup groups with
-    // SINGLE_SELECTION_CONTEXT_3 when it picks the synthesized map's
-    // format version.
-    SINGLE_SELECTION_CONTEXT_2 = 2,
-    SINGLE_SELECTION_CONTEXT_3 = 3
-};
-
 // TRandomMapProgress and its abstract base now live in
 // singleselectionpopups.h - singleselectionpopups.obj owns every one of their
 // retail bodies (0x576f00..0x577320) and this TU already includes that header.

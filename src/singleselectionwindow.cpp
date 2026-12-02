@@ -1914,8 +1914,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     m_commonGameVersion = g_videoGameState;
     m_townHeadingId = 341;
-    if (g_videoGameState == SINGLE_SELECTION_CONTEXT_1
-        || g_videoGameState == SINGLE_SELECTION_CONTEXT_3)
+    if (g_videoGameState == GAME_CONTEXT_AB
+        || g_videoGameState == GAME_CONTEXT_COMPLETE)
         m_townHeadingId = 342;
 
     if (gameMode == SINGLE_SELECTION_LOAD_GAME) {
@@ -2309,8 +2309,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             414, 509, 200, 20, 129, "gspbutt.def",
             g_generalText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
             0, 1, false, 30, 2, font::WHITE));
-        if (g_videoGameState == SINGLE_SELECTION_CONTEXT_1
-            || g_videoGameState == SINGLE_SELECTION_CONTEXT_3) {
+        if (g_videoGameState == GAME_CONTEXT_AB
+            || g_videoGameState == GAME_CONTEXT_COMPLETE) {
             m_widgets.push_back(new textButton(
                 414, 105, 200, 20, 130, "gspbutt.def",
                 g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
@@ -3189,11 +3189,11 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     header.m_hasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
     header.m_difficulty = 1;
     header.m_isPlayable = 1;
-    if (m_commonGameVersion == SINGLE_SELECTION_CONTEXT_2
-            || m_commonGameVersion == SINGLE_SELECTION_CONTEXT_3)
+    if (m_commonGameVersion == GAME_CONTEXT_SOD
+            || m_commonGameVersion == GAME_CONTEXT_COMPLETE)
         header.m_version = 28;
     else
-        header.m_version = m_commonGameVersion == SINGLE_SELECTION_CONTEXT_1 ? 21 : 14;
+        header.m_version = m_commonGameVersion == GAME_CONTEXT_AB ? 21 : 14;
     header.m_minNumHumanPlayers = 1;
     if (m_randomMapOptions.m_humanPlayerCount == -1)
         header.m_maxNumHumanPlayers = 8;
@@ -5249,11 +5249,11 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
         monsterStrength = rand() % 3 - 1;
 
     ERmgMapVersion mapVersion;
-    if (m_commonGameVersion == SINGLE_SELECTION_CONTEXT_2
-            || m_commonGameVersion == SINGLE_SELECTION_CONTEXT_3)
+    if (m_commonGameVersion == GAME_CONTEXT_SOD
+            || m_commonGameVersion == GAME_CONTEXT_COMPLETE)
         mapVersion = RMG_MAP_SHADOW_OF_DEATH;
     else
-        mapVersion = m_commonGameVersion == SINGLE_SELECTION_CONTEXT_1
+        mapVersion = m_commonGameVersion == GAME_CONTEXT_AB
             ? RMG_MAP_ARMAGEDDONS_BLADE
             : RMG_MAP_RESTORATION_OF_ERATHIA;
 
@@ -7570,7 +7570,7 @@ bool TSingleSelectionWindow::onBeginGame()
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameVersion])[gameVersionClass]) {
             const char* gameType;
-            if (g_videoGameState == SINGLE_SELECTION_CONTEXT_1) {
+            if (g_videoGameState == GAME_CONTEXT_AB) {
                 gameType = (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             } else {
                 gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
@@ -7591,7 +7591,7 @@ bool TSingleSelectionWindow::onBeginGame()
 
         if (m_commonGameVersion < mapVersionClass) {
             const char* gameType;
-            if (g_videoGameState == SINGLE_SELECTION_CONTEXT_1) {
+            if (g_videoGameState == GAME_CONTEXT_AB) {
                 gameType = (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             } else {
                 gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
@@ -7718,11 +7718,11 @@ MAC_ADDRESS(0x183d5c, 0x33c)
 bool TSingleSelectionWindow::beginNewGame()
 {
     int gameVersionClass;
-    if (m_commonGameVersion == SINGLE_SELECTION_CONTEXT_2
-            || m_commonGameVersion == SINGLE_SELECTION_CONTEXT_3)
+    if (m_commonGameVersion == GAME_CONTEXT_SOD
+            || m_commonGameVersion == GAME_CONTEXT_COMPLETE)
         gameVersionClass = GAME_VERSION_SOD;
     else
-        gameVersionClass = m_commonGameVersion == SINGLE_SELECTION_CONTEXT_1;
+        gameVersionClass = m_commonGameVersion == GAME_CONTEXT_AB;
 
     g_game->setMapSize(g_game->m_mapHeader.m_size, g_game->m_mapHeader.m_size);
     updateTurnDuration();
