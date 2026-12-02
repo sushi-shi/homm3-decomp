@@ -3670,7 +3670,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                                    m_heroes[i].m_z);
             if (vcheroLoc == poolheroLoc) {
                 if (isHumanTeam(m_heroes[i].m_owner)) {
-                    m_mapHeader.m_victoryCondition.m_type = -1;
+                    m_mapHeader.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
                 } else {
                     m_mapHeader.m_victoryCondition.m_heroId = i;
                 }
@@ -3678,14 +3678,14 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             }
         }
         if (m_mapHeader.m_victoryCondition.m_heroId == -1)
-            m_mapHeader.m_victoryCondition.m_type = -1;
+            m_mapHeader.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
     }
 
     if (m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_MONSTER) {
         const NewmapCell* thisCell = m_worldMap.cell(
             m_mapHeader.m_victoryCondition.m_monsterX, m_mapHeader.m_victoryCondition.m_monsterY, m_mapHeader.m_victoryCondition.m_monsterZ);
         if (thisCell->m_type != MONSTER || !thisCell->m_isTrigger) {
-            m_mapHeader.m_victoryCondition.m_type = -1;
+            m_mapHeader.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
             m_mapHeader.m_victoryCondition.m_creatureType = CREATURE_NONE;
             m_mapHeader.m_victoryCondition.m_allowNormalVictory = 1;
         } else {
@@ -3697,7 +3697,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         town* thisTown = getTown(getTownId(
             m_mapHeader.m_victoryCondition.m_townX, m_mapHeader.m_victoryCondition.m_townY, m_mapHeader.m_victoryCondition.m_townZ));
         if (isHumanTeam(getTeam(thisTown->m_owner)))
-            m_mapHeader.m_victoryCondition.m_type = -1;
+            m_mapHeader.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
     }
 
     if (m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO) {
@@ -4138,13 +4138,13 @@ static void randomizeTomb(NewmapCell* cell)
     int level;
     int i = random(0, 99);
     if (i < 30)
-        level = 2;
+        level = ArtifactClassTreasure;
     else if (i < 80)
-        level = 4;
+        level = ArtifactClassMinor;
     else if (i < 95)
-        level = 8;
+        level = ArtifactClassMajor;
     else
-        level = 16;
+        level = ArtifactClassRelic;
     cell->setTomb(g_game->getRandomArtifactId(level));
 }
 
@@ -4605,32 +4605,45 @@ void game::randomizeEvents()
                     if (static_cast<short>(tempCell->m_extraInfo) < 0) {
                         switch (-static_cast<short>(tempCell->m_extraInfo)) {
                         case g_blackBoxRandomAny:
-                            tempCell->m_extraInfo = getRandomArtifactId(14);
+                            tempCell->m_extraInfo = getRandomArtifactId(
+                                ArtifactClassTreasure | ArtifactClassMinor
+                                | ArtifactClassMajor);
                             break;
                         case g_blackBoxRandomTreasure:
-                            tempCell->m_extraInfo = getRandomArtifactId(2);
+                            tempCell->m_extraInfo =
+                                getRandomArtifactId(ArtifactClassTreasure);
                             break;
                         case g_blackBoxRandomMinor:
-                            tempCell->m_extraInfo = getRandomArtifactId(4);
+                            tempCell->m_extraInfo =
+                                getRandomArtifactId(ArtifactClassMinor);
                             break;
                         case g_blackBoxRandomMajor:
-                            tempCell->m_extraInfo = getRandomArtifactId(8);
+                            tempCell->m_extraInfo =
+                                getRandomArtifactId(ArtifactClassMajor);
                             break;
                         case g_blackBoxRandomRelic:
-                            tempCell->m_extraInfo = getRandomArtifactId(16);
+                            tempCell->m_extraInfo =
+                                getRandomArtifactId(ArtifactClassRelic);
                             break;
                         }
                     }
                     break;
 
                 case BLACK_MARKET:
-                    thisMarket.m_artifacts[0] = getRandomArtifactId(2);
-                    thisMarket.m_artifacts[1] = getRandomArtifactId(2);
-                    thisMarket.m_artifacts[2] = getRandomArtifactId(2);
-                    thisMarket.m_artifacts[3] = getRandomArtifactId(4);
-                    thisMarket.m_artifacts[4] = getRandomArtifactId(4);
-                    thisMarket.m_artifacts[5] = getRandomArtifactId(4);
-                    thisMarket.m_artifacts[6] = getRandomArtifactId(8);
+                    thisMarket.m_artifacts[0] =
+                        getRandomArtifactId(ArtifactClassTreasure);
+                    thisMarket.m_artifacts[1] =
+                        getRandomArtifactId(ArtifactClassTreasure);
+                    thisMarket.m_artifacts[2] =
+                        getRandomArtifactId(ArtifactClassTreasure);
+                    thisMarket.m_artifacts[3] =
+                        getRandomArtifactId(ArtifactClassMinor);
+                    thisMarket.m_artifacts[4] =
+                        getRandomArtifactId(ArtifactClassMinor);
+                    thisMarket.m_artifacts[5] =
+                        getRandomArtifactId(ArtifactClassMinor);
+                    thisMarket.m_artifacts[6] =
+                        getRandomArtifactId(ArtifactClassMajor);
                     m_blackMarkets.push_back(thisMarket);
                     tempCell->m_extraInfo = m_blackMarkets.size() - 1;
                     break;
@@ -4665,7 +4678,7 @@ void game::randomizeEvents()
                             x, y, z);
                     MessageBoxA(g_hwndApp, g_text,
                         DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
-                            "Invalid Generator"), 0);
+                            "Invalid Generator"), MB_OK);
                     break;
 
                 case g_retailCreatureGenerator3:
@@ -4675,7 +4688,7 @@ void game::randomizeEvents()
                             x, y, z);
                     MessageBoxA(g_hwndApp, g_text,
                         DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
-                            "Invalid Generator"), 0);
+                            "Invalid Generator"), MB_OK);
                     break;
 
                 case CREATURE_GENERATOR_4:
@@ -4688,11 +4701,14 @@ void game::randomizeEvents()
                         // DC 5179..5187 sets either record; 5190 then
                         // advances the counter once after both arms.
                         if (random(0, 99) < 20) {
-                            tempCell->setSkeleton(numDeadGuy, true,
-                                                  getRandomArtifactId(6));
+                            tempCell->setSkeleton(
+                                numDeadGuy, true,
+                                getRandomArtifactId(ArtifactClassTreasure
+                                                    | ArtifactClassMinor));
                         }
                         else {
-                            tempCell->setSkeleton(numDeadGuy, false, -1);
+                            tempCell->setSkeleton(numDeadGuy, false,
+                                                  ARTIFACT_NONE);
                         }
                         ++numDeadGuy;
                     }
@@ -4855,7 +4871,7 @@ void game::randomizeEvents()
                 case MINE:
                     id = getMineId(x, y, z);
                     if (m_mines[id].m_isAbandoned) {
-                        m_mines[id].m_guards.m_armies[0] = 0x46;
+                        m_mines[id].m_guards.m_armies[0] = CREATURE_TROGLODYTE;
                         m_mines[id].m_guards.m_numTroops[0] = random(100, 200);
                     }
                     claimMine(id, m_mines[id].m_playerOwner,
@@ -4927,13 +4943,17 @@ void game::randomizeEvents()
                     // DC 5473 keeps the draw in i (sp+0x68), not id.
                     i = random(0, 99);
                     if (i < 55)
-                        tempCell->m_extraInfo = getRandomArtifactId(2);
+                        tempCell->m_extraInfo =
+                            getRandomArtifactId(ArtifactClassTreasure);
                     else if (i < 75)
-                        tempCell->m_extraInfo = getRandomArtifactId(4);
+                        tempCell->m_extraInfo =
+                            getRandomArtifactId(ArtifactClassMinor);
                     else if (i < 95)
-                        tempCell->m_extraInfo = getRandomArtifactId(8);
+                        tempCell->m_extraInfo =
+                            getRandomArtifactId(ArtifactClassMajor);
                     else
-                        tempCell->m_extraInfo = getRandomArtifactId(16);
+                        tempCell->m_extraInfo =
+                            getRandomArtifactId(ArtifactClassRelic);
                     break;
 
                 case SHIPYARD:
@@ -5188,7 +5208,7 @@ bool game::loadMap(TAbstractFile* mapFile)
             }
             m_spellDisabledInfo[spell] =
                 serializedSpells[spell]
-                || (akSpellTraits[spell].m_flags & 0x2000) != 0;
+                || (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
 
         std::bitset<kNumSecSkills> serializedSkills = readPackedBits<kNumSecSkills>(mapFile);
@@ -5198,7 +5218,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     } else {
         for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
             m_spellDisabledInfo[spell] =
-                (akSpellTraits[spell].m_flags & 0x2000) != 0;
+                (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
         for (int skill = 0; skill < kNumSecSkills; ++skill) {
             m_ssDisabled[skill] = 0;
@@ -5942,7 +5962,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     infile->read(&m_hasRandomHero, sizeof(m_hasRandomHero));
     m_nonRandomHeroId = static_cast<HeroId>(readHeroId(infile, mapVersion));
     m_defaultPlaceholders = 0;
-    if (m_nonRandomHeroId != -1) {
+    if (m_nonRandomHeroId != heroIdNone) {
         m_nonRandomHeroCustomPortrait =
             static_cast<HeroId>(readHeroId(infile, mapVersion));
         // Keep the decoded name alive through the copy into the player slot.
