@@ -31,10 +31,6 @@
 #include "winmgr.h"
 
 // Retail scalar state; startup initial values come from the pinned image.
-// Original DC name: giNumHumanPlayers; DoNewGame / DoLoadGame.
-DATA(0x00699274) int g_numHumanPlayers;
-// Original DC name: iMPBaseType; DoNewGame / DoLoadGame.
-DATA(0x006994e4) int g_mpBaseType;
 DATA(0x0069ca50) CHotSeatMan* g_hotSeatMan;
 
 // remote.cpp's CHourGlass wrapper expands these two singleselectionwindow
@@ -240,10 +236,6 @@ DATA(0x0069d80c) bool g_lobbyLaunched;
 // independently distinguish their roles.
 DATA(0x00699550) bool g_mPlayer;
 DATA(0x00699551) bool g_mPlayerHost;
-// Dreamcast publishes `bDefeatedAllPlayers` as a bool in remote.obj. Retail's
-// win/loss handlers independently locate the PC cell and store full dwords,
-// so the PC representation is int even though the role and owner transfer.
-DATA(0x00699510) int g_defeatedAllPlayers;
 // Dreamcast publishes gcTCPAddress as char[21]; retail's client launch arm
 // passes this exact cell both to the log formatter and InitConnection.
 
@@ -255,11 +247,6 @@ DATA(0x0069d804) unsigned char g_gameMode;
 DATA(0x0069d80d) unsigned char g_playerDrop;
 DATA(0x0069d80e) unsigned char g_weMoved;
 DATA(0x00682a38) unsigned char g_followPlayerMode = 1;
-// Dreamcast types gMapName as char[260]; retail cannot: g_inputManager, in the
-// same compiland, starts 0x100 bytes in and VC6 places a pointer on 4 bytes,
-// so the retail array holds 253..256 bytes (256 fills the slot).
-// LobbyLaunchConnect copies the selected setup filename here.
-DATA(0x006993e0) char g_mapName[256];
 // Dreamcast's remote.obj static-global roster names this timestamp;
 // retail's PollRemote fixes its address and unsigned-long type.
 DATA(0x0069d818) static unsigned long g_lastActiveUpdate;

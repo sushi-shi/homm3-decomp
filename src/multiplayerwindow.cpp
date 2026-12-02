@@ -107,16 +107,6 @@ inline bool CHeroSessions::getSessionInfo(unsigned long index, char* sessName,
 // and rows 22/24 for the slider and cancel button. initializeHelpText
 // fills the canonical 25-row table at 0x6a6570.
 
-// Armed by all three retail host paths before they create a DirectPlay
-// session. DC DoNewGame/DoLoadGame identifies iMPExtendedType.
-// Original DC name: iMPExtendedType; DoNewGame / DoLoadGame.
-DATA(0x0069927c) int g_mpExtendedType;
-
-// Armed beside the two known multiplayer start flags by Complete's generic
-// join path. Its only other retail writes are in the adjacent host flows.
-// Original DC name: gbWaitForRemoteReceive; DoNewGame / DoLoadGame.
-DATA(0x00699288) int g_waitForRemoteReceive;
-
 const long g_dplayErrorUserCancel = DPERR_USERCANCEL;
 
 // The sole retail read at 0x50fade promotes the DirectPlay session from the

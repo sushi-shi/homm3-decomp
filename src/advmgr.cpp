@@ -141,8 +141,6 @@ DATA(0x006968e0) ds_memsample* g_walkSample;
 DATA(0x006968e4) sample* g_newWalkSample;
 // Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
 DATA(0x00699560) int g_lowMemory;
-// Original DC name: gbBlackoutPlayer; command-line initialization and hotseat handoff.
-DATA(0x006993dc) int g_blackoutPlayer;
 // Original DC name: gbGoSolo; StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
 // Original DC public ?gbGoSolo@@3_NA; Complete writers retain its 0/1 domain.
 DATA(0x00691209) bool g_goSolo;

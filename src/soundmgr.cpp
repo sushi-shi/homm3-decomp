@@ -20,8 +20,6 @@
 DATA(0x00684ae8) const char* g_terrainMusic[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
 
 // Shared Miles state. All handles and playback flags begin cleared.
-DATA(0x00699290) int g_noSound;
-DATA(0x00699258) SAMPLE2 g_nullSample2;
 DATA(0x0069fea0) short g_ailDriverState[14];
 DATA(0x006a3258) int g_sampleWasPlaying[14];
 DATA(0x0069fe78) HSTREAM g_mp3Stream;

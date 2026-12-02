@@ -68,6 +68,12 @@ DATA(0x00677938) TCreatureType g_creatureGenerator4Types[2][4] = {
     { CREATURE_STONE_GOLEM, CREATURE_IRON_GOLEM, CREATURE_GOLD_GOLEM, CREATURE_DIAMOND_GOLEM }
 };
 DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
+// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
+// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
+// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
+// game.obj holds gbGameOver as a zero in .data at this place, between
+// gArtifactSpritePrefix and saveBuffer.
+DATA(0x006972b8) int g_gameOver = 0;
 
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
@@ -105,7 +111,6 @@ DATA(0x00697294) TTextResource* g_randomTavernText;
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: g_playerTurn; StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
-DATA(0x0069950c) int g_grailOwner;
 DATA(0x0069951c) unsigned char g_normalVictory;
 DATA(0x0069ccc4) unsigned char g_curPlayerBit;
 

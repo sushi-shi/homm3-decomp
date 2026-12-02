@@ -67,7 +67,6 @@
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0067f558) float g_mapScoreDifficultyFactor[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
 
-DATA(0x006972b8) int g_gameOver;
 // Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int g_limitPlayer;
 // Players.pal and game.pal results stored by oldmain, before any dialogs.
@@ -95,6 +94,43 @@ DATA(0x006993d0) combatManager* g_combatManager;
 DATA(0x006994fc) townManager* g_townManager;
 DATA(0x00699284) searchArray* g_searchArray;
 DATA(0x0069928c) philAI* g_philAI;
+
+// Objects of kb.obj's name-ordered .bss run (0x699250..0x699513) that were
+// defined in the unit that used them. Retail places each between kb's own:
+// an object's uninitialized globals are one contribution, in the order VC6
+// derives from their names (docs/vc6/data-layout.md). Dreamcast's kb.obj
+// owns the same objects in the same order (its sstModule contribution
+// 3:0x2e240). In retail address order; a moved comment that argues for the
+// former owner predates this evidence.
+DATA(0x00699258) SAMPLE2 g_nullSample2;
+// Original DC name: giNumHumanPlayers; DoNewGame / DoLoadGame.
+DATA(0x00699274) int g_numHumanPlayers;
+// Armed by all three retail host paths before they create a DirectPlay
+// session. DC DoNewGame/DoLoadGame identifies iMPExtendedType.
+// Original DC name: iMPExtendedType; DoNewGame / DoLoadGame.
+DATA(0x0069927c) int g_mpExtendedType;
+// Armed beside the two known multiplayer start flags by Complete's generic
+// join path. Its only other retail writes are in the adjacent host flows.
+// Original DC name: gbWaitForRemoteReceive; DoNewGame / DoLoadGame.
+DATA(0x00699288) int g_waitForRemoteReceive;
+DATA(0x00699290) int g_noSound;
+DATA(0x006993c0)
+int g_showIntro;
+DATA(0x006993cc) highScoreManager* g_highScoreManager;
+// Original DC name: gbBlackoutPlayer; command-line initialization and hotseat handoff.
+DATA(0x006993dc) int g_blackoutPlayer;
+// Dreamcast types gMapName as char[260]; retail cannot: g_inputManager, in the
+// same compiland, starts 0x100 bytes in and VC6 places a pointer on 4 bytes,
+// so the retail array holds 253..256 bytes (256 fills the slot).
+// LobbyLaunchConnect copies the selected setup filename here.
+DATA(0x006993e0) char g_mapName[256];
+// Original DC name: iMPBaseType; DoNewGame / DoLoadGame.
+DATA(0x006994e4) int g_mpBaseType;
+DATA(0x0069950c) int g_grailOwner;
+// Dreamcast publishes `bDefeatedAllPlayers` as a bool in remote.obj. Retail's
+// win/loss handlers independently locate the PC cell and store full dwords,
+// so the PC representation is int even though the role and owner transfer.
+DATA(0x00699510) int g_defeatedAllPlayers;
 
 // type_dialog_icon::set's two Dreamcast min calls and retail's equality exit
 // use the same text-column clamp.

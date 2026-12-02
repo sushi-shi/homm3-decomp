@@ -169,9 +169,6 @@ void setDefaultSystemOptions()
 // The prefs block type and the four sibling dwords are defined in
 // include/prefs.h; their DEFINITIONS and DATA claims stay here, in
 // the owning TU.
-DATA(0x006993c0)
-int g_showIntro;
-
 DATA(0x00699524)
 int g_firstTimeThrough;
 DATA(0x00699528)
