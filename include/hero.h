@@ -22,8 +22,8 @@ extern const char* g_statDesc[kNumPrimarySkills];
 #include "herotraits.h"
 
 // Dreamcast names the hero-ID domain THeroID; Complete uses 156 hero slots.
-// The -1 sentinel is serialized as0xff; hero.cpp independently identifies
-// Xeron as0x9b. Other admitted IDs retain their existing corpus constants.
+// The -1 sentinel is serialized as 0xff; hero.cpp independently identifies
+// Xeron as 0x9b. Other admitted IDs retain their existing corpus constants.
 // The remaining original enumerator names are not yet recovered.
 enum HeroId {
     heroIdNone = -1,
@@ -249,16 +249,14 @@ public:
         m_extra = spell;
     }
     void getRolloverText(char* buffer) const;
-    // The reconstruction-only (int, int) overload was removed. Ordinary
-    // artifacts use the TArtifact constructor; scrolls use SpellID. A
-    // separately decoded payload is assigned explicitly by its owning caller.
-    // The two argument-taking constructors retain their DC
-    // id-before-payload store order.
+    // Ordinary artifacts use the TArtifact constructor; scrolls use SpellID.
+    // A separately decoded payload is assigned explicitly by its owning
+    // caller.
 
-// townmgr.cpp's blacksmith right-click text (0x5d1aa0) calls this on a
-// copy of the war machine's artifact record; hero.obj owns the
-// DEFINITION (0x4db3e0). Dreamcast LF_MFUNCTION 0x4d51 carries a const
-// type_artifact this pointer.
+    // townmgr.cpp's blacksmith right-click text (0x5d1aa0) calls this on a
+    // copy of the war machine's artifact record; hero.obj owns the
+    // DEFINITION (0x4db3e0). Dreamcast LF_MFUNCTION 0x4d51 carries a const
+    // type_artifact this pointer.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         getDescription() const;
 };
@@ -266,11 +264,9 @@ public:
 class boat;
 
 // The two combat latches hero::Deallocate consults before dismissing the
-// army and before re-rolling the garrison. DECLARATION ONLY - cmbtmgr.h
-// owns the DATA claims on 0x6985a3 / 0x697744, and a second claim on the
-// same RVA is a fatal duplicate at delink time. Declared here rather than
-// by including cmbtmgr.h, which hero.obj's measured include closure does
-// not otherwise need.
+// army and before re-rolling the garrison. Defined in cmbtmgr.cpp
+// (0x6985a3 / 0x697744); declared here rather than by including
+// cmbtmgr.h, which hero.obj's include closure does not otherwise need.
 extern unsigned char g_combatRetreated;
 extern unsigned char g_combatSurrendered;
 
@@ -279,35 +275,15 @@ extern unsigned char g_combatSurrendered;
 // call proves. The semantic name is provisional; no Dreamcast symbol covers it.
 std::string readLengthPrefixedString(TAbstractFile* infile);
 
-// hero::CheckLevel's three outside names. DECLARATIONS ONLY - the DATA
-// claims on 0x6a7570 and 0x69954c belong to levelupwindow.cpp and
-// kbwin.cpp, and a second claim on one RVA is a fatal duplicate at
-// delink (the gCombatFlag pair above is the same case). They live here
-// rather than in a .cpp because a line-initial `extern` in a .cpp is a
-// cleanliness-floor violation, and here rather than by including
-// kbwin.h / philai.h, whose closures hero.obj does not otherwise need.
-// Retail SetupHeroView indexes mastery values 1..3 from the pointer cell
-// immediately before gSkillMasteryNames, giving that biased view its own
-// relocation at 0x6a756c.
-// HeroScrn.txt row declarations shared with swapmgr's hero-exchange screen.
-// src/hero.cpp owns the DATA claims; these declarations only expose the
-// already-proven contiguous runtime text table to its source twin.
+// 0x69954c, defined in kbwin.cpp.
 extern int g_remoteOn;
-// 0x6aa9d8. DECLARATION ONLY - src/townmgr.cpp:163 owns the DATA claim,
-// and a second claim on one RVA is a fatal duplicate at delink. hero.obj
-// reads it at 0x4db7d3, 0x4dd9f1, 0x4dda8d, 0x4e1bad and 0x4e1c13;
-// SetupHeroView treats it as the "hero list is suppressed" latch.
+// 0x6aa9d8, defined in townmgr.cpp. hero.obj reads it at 0x4db7d3,
+// 0x4dd9f1, 0x4dda8d, 0x4e1bad and 0x4e1c13; SetupHeroView treats it as
+// the "hero list is suppressed" latch.
 extern int g_castleOpen;
-// movement.txt row 6 column 5, DECLARATION ONLY - include/events.h:439
-// owns the DATA claim on 0x698a94, and a second claim on one RVA is a
-// fatal duplicate at delink. hero::GetMobility adds it on the flag-bit-1
-// arm, the third reader that fixes its role.
+// movement.txt row 6 column 5 (0x698a94). hero::GetMobility adds it on the
+// flag-bit-1 arm, the third reader that fixes its role.
 extern int g_stablesMovementBonus;
-
-// The two ARRAYTXT.TXT runs text.obj's loader (0x5b9cc0) fills, read by
-// hero::get_morale_description / get_luck_description. DECLARATION ONLY -
-// viewarmywindow.cpp owns the DATA claims on 0x6a57bc / 0x6a532c, and a
-// second claim on the same RVA is a fatal duplicate at delink time.
 
 class hero : public type_obscuring_object {
     // DC DoCombat (events.cpp:6569, dc 0x9bf56) and Loki's (0x080f9ca9)
@@ -327,21 +303,18 @@ public:
     // The nineteenth equipped position - the one Shadow of Death added on
     // top of the Dreamcast TArtifactSlot roster's eighteen.
     // hero::canEquipArtifactInEmptySlot (0x4e2550) refuses it outright while the
-    // engine gate reports a pre-SoD game. GATED to hero.obj's own view:
-    // an ungated enumerator is a measured include-set cost in this tree
-    // (see netmsg.h's RS_ERASE_OBJECT note), and no other compiland needs the
-    // name.
+    // engine gate reports a pre-SoD game.
     enum { EQUIPPED_SLOT_SOD_MISC = 18 };
     // Two more equipped positions WindowHandler special-cases by INDEX
     // (`if (slot == 0x11)` opens the spellbook, `if (slot == 0x10)`
     // refuses the fourth war-machine position with general text 313).
     // The spellings are the Dreamcast TArtifactSlot roster's; the values
-    // are retail's own compares. Same gate and same reason as above.
+    // are retail's own compares.
     enum {
         EQUIPPED_SLOT_WAR_MACHINE_4 = 16,
         EQUIPPED_SLOT_SPELLBOOK = 17
     };
-    // hero::Deallocate's domain, same gate and same reason. The
+    // hero::Deallocate's domain. The
     // availability byte's 0x40 rung is the "sits in a tavern recruit
     // pool" sentinel game::Load memsets the whole array with; two
     // campaigns (CAMPAIGN_BLOOD and CAMPAIGN_FIRE) keep one specific hero
@@ -354,7 +327,7 @@ public:
         DEALLOCATE_KEPT_PORTRAIT = 0x9e,
         DEALLOCATE_KEPT_HERO_ID = 150
     };
-    // hero::CheckLevel's domain, same gate and same reason. The
+    // hero::CheckLevel's domain. The
     // class-traits row carries TWO primary-skill chance columns and the
     // level-up takes the second from level 10 up (retail `cmp cx,9 / jg`,
     // a 16-bit signed test on the already-incremented level). The
@@ -386,8 +359,8 @@ public:
     // +0x1e. hero::initialize copies the setup record's +0x08 dword
     // straight in here, which is the only retail body that touches these
     // four bytes at all - hence a full DWORD and hence a member rather
-    // than a pad. No name survives and nothing else reads it, so the
-    // spelling stays ORDINAL. (The h3m Shadow of Death hero record's
+    // than a pad. No name survives and nothing else reads it. (The h3m
+    // Shadow of Death hero record's
     // leading questIdentifier is the obvious candidate and is exactly
     // the field retail's HeroExtra has that the Dreamcast's lacks, but
     // that is inference, not evidence.)
@@ -416,17 +389,15 @@ public:
     int m_pathTargetX;  // +0x35
     // Before normalization (Dreamcast): targetY.
     int m_pathTargetY;  // +0x39
-    // +0x3d..+0x42, three SHORTS - narrowed 2026-08-20 out of the old
-    // `int pathTargetZ; char pad_041[2];` by hero::save (0x4d80c0),
+    // +0x3d..+0x42, three SHORTS, proven by hero::save (0x4d80c0),
     // which serialises this band as `mov cx, word [this+0x3d]` /
     // `+0x3f` / `+0x41` into a 16-bit scratch and writes each with
     // size 2. An int at +0x3d cannot produce those loads: assigning
     // one to a short scratch would still be a 16-bit load, but there
     // would be no lvalue at all at +0x3f, and retail reads one there.
-    // The narrowing is invisible to the only other consumer -
+    // The short width is invisible to the only other consumer -
     // searchArray::BuildPath (0x56a0d0) takes `mov dl, byte [eax+0x3d]`
     // on BOTH sides because type_point's z is a four-bit bitfield.
-    // The two trailing shorts have no other reader; ORDINAL PLACEHOLDERS.
     // Before normalization (Dreamcast): targetZ.
     short m_pathTargetZ;  // +0x3d
     // +0x3f, DC-attested (`hero,66,T_SHORT,last_magic_school_level`,
@@ -609,9 +580,9 @@ public:
     // (0x4da510) opens by zeroing both from one `xor al,al`, storing
     // +0x11b BEFORE +0x11a, and then clears twenty-two `flags` bits -
     // which is what marks the whole body as post-combat cleanup.
-    // Neither byte has a Dreamcast row at these offsets and no other
-    // retail body reads them yet, so the names are ORDINAL PLACEHOLDERS
-    // and the signedness is unproven (a zero store shows neither).
+    // Neither byte has a Dreamcast row at these offsets; the names come
+    // from the morale and luck readers, and the signedness is unproven
+    // (a zero store shows neither).
     signed char m_moraleBonus;  // +0x11a
     signed char m_luckBonus;  // +0x11b
     // +0x11c, the "skip me" byte. playerData::NextHero (0x4baa40)
@@ -619,9 +590,8 @@ public:
     // which is exactly the adventure screen's next-hero button skipping
     // a sleeping hero. The DC roster has `IsSleeping` (T_UCHAR) a few
     // slots along in this band, so that is very likely the field - but
-    // the repack shift stops being uniform right here, so the name
-    // stays an ORDINAL PLACEHOLDER and only the offset and the role
-    // are claimed.
+    // the repack shift stops being uniform right here, so only the
+    // offset and the role are proven.
     unsigned char m_isSleeping;  // +0x11c
     int m_bounty;  // +0x11d (DC name)
     // Packed retail counterpart of DC's std::bitset<48> member. Its reset
@@ -700,10 +670,9 @@ public:
     // lowered bool. Retail needs the plain bool element read: byte tables
     // compared `!= 0` let VC6 fold exchangeSpells' repeated ownership test
     // (99.24%) and reshape doEventShrine (95.14%); both are exact with bool.
-    enum { NUM_SPELLS = 70 };
+    enum { NUM_SPELLS = 70 };  // DC SpellID::kNumSpells
 
 private:
-       // DC SpellID::kNumSpells
     bool m_inSpellbook[NUM_SPELLS];  // +0x3ea
     bool m_availableSpells[NUM_SPELLS];  // +0x430
     // The four primary skills (DC name `stats`), byte-proven by
@@ -715,7 +684,7 @@ private:
 public:
     // +0x47a. AI_value_of_combat (0x42730f) reads this as a float,
     // widens it to double and uses it as the attacking side's combat
-    // modifier. The role remains provisional, so keep the ordinal name.
+    // modifier. DC-attested accessor name: getAggression.
     float m_aggression;
 
 public:
@@ -749,7 +718,6 @@ public:
     void setPrimarySkills(const signed char* stats);
     unsigned char hasArtifact(int whichArtifact) const;
     bool hasSecondarySkill(int whichSkill);
-    // 0x4d9330 - sets both per-spell byte tables for one spell.
     // Complete-only custom-spell setup and campaign carry-over share these
     // clears (name provisional); DC hero::initialize fills them directly.
     void clearSpells()
@@ -772,20 +740,14 @@ private:
 public:
     // Original ?Deallocate@hero@@QAAX_N0@Z proves both bool parameters.
     void deallocate(bool gameLoaded, bool remoteMove);
-    // 0x4d9b30, `ret 4` with `this` UNUSED - retail never reads ECX.
-    // The hero screen's yes/no prompt for taking a combination artifact
-    // apart: it builds `<artifact description>\n\n<general text 734>`
-    // and returns the dialog reply. This Complete-only combination-artifact
-    // prompt has no ViewStat identity; the old positional assignment was
-    // wrong. Its provisional name and one-argument ABI are retained.
+    void heroScreenUpdate();
     // 0x4d97f0, `ret 0` with no arguments and `this` a HERO. Its message
     // construction, seven-slot loop and widget branches are the retail
     // lowering of Dreamcast hero::UpdateArmies (dc 0xcc540).
-    void heroScreenUpdate();
     void updateArmies();
-    // hero.obj's own view of the same two. GiveExperience calls
-    // CheckLevel on both of its arms, and GetLevel (dc 0xccc8c) is a
-    // DC row with NO retail body - GiveExperience carries it expanded.
+    // GiveExperience calls CheckLevel on both of its arms, and GetLevel
+    // (dc 0xccc8c) is a DC row with NO retail body - GiveExperience
+    // carries it expanded.
     // DC hero.cpp:1862 has only the experience parameter, no receiver;
     // retail GiveExperience expands the same receiver-independent helper.
     static int getLevel(int experience);
@@ -794,34 +756,34 @@ public:
     bool isLevelUpCampaignOverride() const;
     // 0x4da720, hero.cpp:2147 in the Dreamcast roster (dc 0xcd17c) - the
     // no-argument level-up check advManager::TownEvent runs after each
-    // combat it starts. Declared only; the body is not reconstructed and
-    // the row is not claimed from here.
+    // combat it starts.
     void checkLevel();
     // Map/scenario setup application. Complete moved DC initialize_hero
     // (game.cpp:9912, dc 0xb6c84) to this member, retail 0x4d8b30, ret 4.
     void initialize(const class HeroExtra* setup);
+    // 0x4d9b30, `ret 4` with `this` UNUSED - retail never reads ECX.
+    // The hero screen's yes/no prompt for taking a combination artifact
+    // apart: it builds `<artifact description>\n\n<general text 734>`
+    // and returns the dialog reply. This Complete-only combination-artifact
+    // prompt has no ViewStat identity; its name is provisional.
     int showDisassembleArtifactDialog(int artifact);
     // 0x4d9cc0, the ASSEMBLE partner of the row above and the same
     // shape: `ret 4`, `this` unused, one artifact id in. It resolves the
     // component's targetCombo, describes the ASSEMBLED artifact and asks
     // general text 733 with the component's name formatted in. The old DC
     // bracket assignment to ViewArtifact is disproved by that name's exact
-    // retail identity at 0x4d9a00; this remains an ordinal retail-only name.
+    // retail identity at 0x4d9a00; this retail-only name is provisional.
     int showAssembleArtifactDialog(int artifact);
     // Original ?ViewArtifact@hero@@QAAXABUtype_artifact@@H@Z proves
     // const reference. The Windows body passes the same one-word address
     // and never treats the artifact as optional.
     void viewArtifact(const type_artifact& artifact, int isQuickView);
     // 0x4e16d0 - repaints the hero screen's four primary-stat texts and
-    // its luck and morale icon frames. Same gate, same reason.
+    // its luck and morale icon frames.
     void updateStats();
-    // Gated to hero.obj's own view: these five are used only inside
-    // hero.cpp, and declaring them unconditionally changes an UNRELATED
-    // compiland (recruitUnit::Update) through the include-set sensitivity
-    // class with no semantic change anywhere.
 
     // 0x4e2550, RETAIL-ONLY (no DC row), `ret 8`: the actual equip
-    // attempt hero::canReplaceArtifactInSlot wraps. ORDINAL PLACEHOLDER.
+    // attempt hero::canReplaceArtifactInSlot wraps. Name provisional.
     unsigned char canEquipArtifactInEmptySlot(long artifact, long slot);
     // 0x4e2840, RETAIL-ONLY (no DC row), `ret 8`: decides whether the
     // artifact being dragged may drop into an equipment slot.
@@ -829,17 +791,17 @@ public:
     // with both ids on the stack. It is NOT DC's artifactAllowedInSlot
     // (dc 0x37d88, the artifact.h free inline): this member uses that
     // primitive and adds occupancy/combination checks and displaced-slot
-    // restoration. ORDINAL PLACEHOLDER name.
+    // restoration. Name provisional.
     unsigned char canReplaceArtifactInSlot(long artifact, long slot);
     void upgradeCreatures(int sourceCreatureType, int destCreatureType);
-    // The mobility pair at 0x4e4990 / 0x4e4d90: the no-arg form reads
-    // the boat bit out of `flags` and forwards to the other.
     // Dreamcast hero.cpp:5709/5734; ordinary movement helpers expanded here.
     float getLogisticsFactor() const;
     float getSorceryFactor() const;
     // 0x4e5550 - checks spell access, mana, boat reachability and pool space.
     bool canSummonBoat() const;
     long getNavigationFactor() const;
+    // The mobility pair at 0x4e4990 / 0x4e4d90: the no-arg form reads
+    // the boat bit out of `flags` and forwards to the other.
     int getMobility(bool seaMovement) const;
     int getMobility() const;
     // 0x4e5960 - the four primary skills, each clamped to 0..99, with
@@ -870,7 +832,7 @@ public:
     int getMobilityFrame() const;
     int getManaFrame() const;
     static int getExperience(int level);
-    // 0x4da420 - STATIC for the same two reasons, and its whole body is
+    // 0x4da420 - static like GetExperience, and its whole body is
     // GetExperience inlined twice.
     static int getExperienceIncrement(int level);
     // 0x4e4390 - Estates gold per day, the int twin of the five
@@ -934,7 +896,8 @@ public:
                                unsigned char announce,
                                unsigned char checkEnd);
     const char* getClassName();
-    // (?VisitedArena@hero@@QBA_NPBVNewmapCell@@@Z) gives the const and
+    // The DC public ?VisitedArena@hero@@QBA_NPBVNewmapCell@@@Z gives the
+    // const and the bool.
     bool visitedArena(const NewmapCell* cell) const;
     void setVisitedArena(const NewmapCell* cell);
     unsigned char isWieldingArtifact(int whichArtifact) const;
@@ -951,9 +914,9 @@ public:
     const char* getSpecificAbilityText();
     const char* getSpecificAbilityTextShort();
     int valueOfSpell(SpellID spell) const;
+    // hero.obj OWNS both definitions (0x4dcac0 / 0x4dc320).
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         getLuckDescription() const;
-    // hero.obj OWNS both definitions (0x4dc320 / 0x4dcac0).
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         getMoraleDescription() const;
     int getLuck(const hero* otherHero, bool onCursedGround,
@@ -1267,16 +1230,15 @@ public:
     TCreatureType getNecromancyCreature();
     const char* getBiography();
     unsigned char hasCombinationArtifactComponents(int combination);
-    // Same gate and same reason as the equip pair above.
     // 0x4dbf30, the two-argument member of the combination family:
     // strips every worn component of `combination` (plus whatever sits
-    // in `slot`) and equips the assembled artifact. ORDINAL PLACEHOLDER.
+    // in `slot`) and equips the assembled artifact. Name provisional.
     unsigned char assembleCombinationArtifact(int combination, long slot);
     // 0x4dc100, the family's NOTIFIER: called after a slot changes, it
     // records the assembled combination the artifact belongs to, or -
     // when every component of a combination is now worn - offers the
     // assembly through a NormalDialog and calls hero::assembleCombinationArtifact on yes.
-    // ORDINAL PLACEHOLDER.
+    // Name provisional.
     void offerCombinationArtifactAssembly(long slot);
     boat* findSummonableBoat() const;
     void placeInMap(int playerId, type_point point, bool resetFlags);
@@ -1327,25 +1289,23 @@ int heroView(int heroID, int noDismiss, int alreadyFaded,
 // paths. Both spellings are role-derived because no retail symbols survive.
 extern type_artifact g_heroScreenDraggedArtifact;
 extern int g_heroScreenArmySlot;
+extern hero* g_currentHero;
 // HeroView stores GetLocalPlayer()->FindHero(gpCurrentHero->id) here before
 // SetupHeroView. UpdateHeroLocator compares it with topHero + locator index.
-extern hero* g_currentHero;
+extern int g_heroScreenHeroPosition;
 // HeroView's second argument, stashed on entry (0x4e1809 stores EDX
 // straight into this cell). SetupHeroView reads it as the "dismiss button
 // stays dead" latch, a full DWORD. The name is role-derived from
 // HeroView's own parameter and is PROVISIONAL.
-extern int g_heroScreenHeroPosition;
+extern int g_heroScreenNoDismiss;
 // HeroView's FIRST argument, stashed on entry beside the one above
 // (0x4e1805 stores ECX straight into this cell). Role-derived from that
 // parameter and PROVISIONAL for the same reason.
-extern int g_heroScreenNoDismiss;
 extern int g_heroScreenHeroId;
 
 // The vtable and destructor prove direct CAdvPopup inheritance. Complete
 // carries nineteen equipped positions, one more than the DC TArtifactSlot
 // roster; keep the refresh argument as the retail-proven ordinal index.
-// The constructor also touches a still-unmodelled two-dword retail tail;
-// no method admitted here relies on those fields.
 class THeroScreenWindow : public CAdvPopup {
 public:
     enum EArtifactSlotBounds {
@@ -1455,12 +1415,12 @@ SIZE(THeroScreenWindow, 0x68);
 // broadcasts through it - 49 retail references, all inside hero.obj's
 // hero-screen block plus hero::hero's clear. Spelling role-derived; no
 // public symbol survives for it.
+extern THeroScreenWindow* g_heroScreenWindow;
 // Retail 0x698a44, the hero screen's "army strip is live" flag. HeroView
 // clears it on entry; the army repaint at 0x4d97f0 uses it three ways -
 // it decides whether an EMPTY slot's widget is drawn at all, and it
 // gates both selection-highlight arms of an occupied slot. Role
-// inferred from those three reads; ORDINAL PLACEHOLDER name.
-extern THeroScreenWindow* g_heroScreenWindow;
+// inferred from those three reads.
 extern int g_heroScreenArmyStripLive;
 
 #endif  /* HOMM3_HERO_H */
