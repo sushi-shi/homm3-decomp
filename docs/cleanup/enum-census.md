@@ -312,3 +312,11 @@ commit lists those functions.
 | `advManager::EBottomViewType` | `BOTTOM_VIEW_*` -> `BVTYPE_*` | roles checked against overrideBottomView's timeouts. 12 new game resets |
 | `type_creature_bank_type` | `CREATURE_BANK_*` -> `const_*_bank`, `const_creature_bank_types` | 2 new game resets (quickInfo, setRolloverText) |
 | `type_event_record_type` | `RECORD_*` -> `const_record_*` | no new reset |
+| `hexcell::TAttributes` | `obstacleOrigin` .. `stoneWall`, `obstacleMask`, `magicObstacleMask` -> `IS_OBSTACLE_ORIGIN` .. `IS_STONEWALL`, `IS_OBSTACLIZED`, `IS_MAGIC_OBSTACLE` | only `hexcell::`-qualified references (locals named `blocked` are not the bit). 5 new game resets |
+| `TCarryOverPoolNumber` | `ePool1/2/Choice/Both` -> `e_pool_1/2/choice/both` | declared only; no reset |
+| `TCreatureType` | `CREATURE_X` -> `eCreatureX` | `eCreatureNone` and the 92 town creatures 0..117 whose Dreamcast name and value agree; the 25 Dreamcast beta-name ids, `CREATURE_ZOMBIE` (59; Dreamcast's `eCreatureZombie` is 58) and Complete's ids from 118 keep NH3API spellings. No Rust import affected. 30 new game resets |
+| `TCombatResultsWindow::EOtherWidgetIDs` | `ATTACKER_NAME` .. `RESULTS` -> `..._ID`; `ATTACKER/DEFENDER_LOSS_1..7` -> `ATTACKER/DEFENDER_LOSSES_0..6_ID` | by value; no new reset |
+| `TCombatOptionsWindow::EOtherWidgetIDs` | `COMBAT_SPEED_n_ID`, `CREATURE_INFO_VERBOSE/COMPACT_ID`, `SHOW_GRID_ID`, `MOUSE_SHADOW_ID` -> `ANIMATION_SPEED_n_ID`, `CREATURE_INFO_STATS/SPELLS_ID`, `VIEW_HEX_ID`, `SHADOW_CURSOR_ID` | by value. 2 new game resets |
+| `TResourceDisplay::EWidgetIDs` | `RESOURCE_TEXT_0..7_ID`, `RESOURCE_BORDER_0..6_ID` -> `WOOD_ID` .. `GOLD_ID`, `DAY_ID`, `WOOD_ICON_ID` .. `GOLD_ICON_ID` | Dreamcast's `BACKGROUND_ID` (1000) not added. 1 new game reset |
+| `TQuickHeroWindow::EOtherWidgetIDs` | `PRIMARY_SKILL_1_ID`, `MANA_ID` -> `ATTACK_ID`, `SPELL_POINTS_ID` | scoped to the window (hero.h's own `PRIMARY_SKILL_1_ID` stays); no new reset |
+| `TAdventureOptionsWindow::EWidgetIDs` | `ADVENTURE_OPTION_BACKGROUND/ROLLOVER_ID` -> `BACKGROUND_ID`, `ROLLOVER_ID` | Dreamcast's separate `EOtherWidgetIDs` type not split out; no reset |
