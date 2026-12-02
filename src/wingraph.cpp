@@ -18,10 +18,6 @@
 #include "soundmgr.h"
 #include "winmgr.h"
 
-// Retail SetFullScreenStatus returns before changing modes when this is set.
-// Descriptive name; no original symbol name has been recovered.
-DATA(0x006989d4) int g_fullScreenChangesDisabled;
-
 // Private desktop metrics, written as one consecutive triple by
 // GetDesktopInfo's three GetDeviceCaps calls (BITSPIXEL, HORZRES, VERTRES)
 // and read back by the two six-byte accessors below. Descriptive names from

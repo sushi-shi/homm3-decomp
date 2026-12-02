@@ -30,6 +30,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "game.h"
+#include "global.h"
 #include "herospec.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -108,19 +109,6 @@ DATA(0x00699544) unsigned long g_forceSwitchMusic;
 DATA(0x0068c6b8) float g_viewWorldScaleFloat = 11.84f;
 DATA(0x0067f574) unsigned char g_colorCyclingEnabled = 1;
 
-// Retail table initializers, in the layouts used by their named consumers.
-DATA(0x00678288) int g_mineCharacteristics[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
-DATA(0x006782ac) signed char g_routeArrowFrames[8][8] = {
-    { 8, 0, 0, 0, 8, 16, 16, 16 },
-    { 17, 9, 1, 1, 1, 9, 17, 17 },
-    { 18, 18, 10, 2, 2, 2, 10, 18 },
-    { 19, 19, 19, 11, 3, 3, 3, 11 },
-    { 12, 20, 20, 20, 12, 4, 4, 4 },
-    { 5, 13, 21, 21, 21, 13, 5, 5 },
-    { 6, 6, 14, 22, 22, 22, 14, 6 },
-    { 7, 7, 7, 15, 23, 23, 23, 15 }
-};
-
 // The 28 xtrainfo.txt entries include the Witch Hut and Tree of Knowledge
 // known-state strings (slots 12 and 18); all views share this storage.
 DATA(0x0069127c) const char* g_globalInfoFlagNames[28];
@@ -132,11 +120,6 @@ DATA(0x0069136c) int g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
 DATA(0x006912ec) char g_completeDrawFpsText[100];
 
 // Retail scalar state; startup initial values come from the pinned image.
-// Original DC name: gGameCommand. The exit-command latch: processKeyPress's
-// N, L, ESC and I arms, processDeSelect's adventure-options arm and
-// doSystemOptions store the command the front end reads once the adventure
-// loop ends.
-DATA(0x006976d8) int g_gameCommand;
 // Original DC name: gbInViewWorld; ViewWorld owns its set/reset lifetime.
 // An "adventure repaint suppressed" latch: demobilizeCurrHero's draw gate,
 // viewPuzzle's closing redraw and updateRadar (its in-popup early return
@@ -146,29 +129,18 @@ DATA(0x006aac3c) int g_inViewWorld;
 // in ScreenScroll or CheckScreenScroll.
 DATA(0x00691674) static unsigned long g_lastMapScrollTime;
 DATA(0x0065f690) int g_completeDrawFpsFrame = -1;
-// Original DC names: giDeferObjDrawX, giDeferObjDrawY (int, -1 in both
-// builds). Dreamcast orders giDebugBuildingToBuild, giTerrainToMusicTrack,
-// these two, fTradingPostEfficency at the same offsets as retail's
-// 0x67832c..0x678344; no Windows code reads them.
-DATA(0x0067833c) int g_deferObjDrawX = -1;
-DATA(0x00678340) int g_deferObjDrawY = -1;
 DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
 // Original DC name: gbGoSoloTest; the GoSolo combat-display gate.
 // Original DC public ?gbGoSoloTest@@3_NA proves this replay flag bool.
 DATA(0x00691208) bool g_goSoloTest;
 DATA(0x00699540) int g_adventureCombatActive;
-// Original DC name: giDebugLevel; InterpretCommandLine and StartLocalPlayerTurn.
-DATA(0x006989c8) int g_debugLevel;
 DATA(0x0069ccd4) int g_aiHeroMoveActive;
 // Original DC name: hWalkSample; StopCursor stops and clears this playback handle.
 DATA(0x006968e0) ds_memsample* g_walkSample;
 // Original DC name: newWalkSample; StopCursor clears the queued sample resource.
 DATA(0x006968e4) sample* g_newWalkSample;
-DATA(0x0069777c) int g_heroMoveTriggeredEvent;
 // Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
 DATA(0x00699560) int g_lowMemory;
-// Original DC name: gbDrawingPuzzle; PuzzleDraw brackets CompleteDraw with this flag.
-DATA(0x006989f4) int g_drawingPuzzle;
 // Original DC name: gbBlackoutPlayer; command-line initialization and hotseat handoff.
 DATA(0x006993dc) int g_blackoutPlayer;
 // Original DC name: gbGoSolo; StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
@@ -184,13 +156,7 @@ DATA(0x00691678) int g_lastCheaterState;
 DATA(0x0069167c) int g_lastDebugState;
 DATA(0x0069ccbc) unsigned char g_mapVisibilityBit;
 DATA(0x00699538) int g_completeDrawAllCells;
-DATA(0x006989c0) int g_completeDrawEnabled;
 DATA(0x00696a04) unsigned char g_completeDrawMessageBypass;
-
-// Adventure-turn ownership for this machine. Dreamcast publishes the
-// original name; retail fixes the dword at 0x697788 through this routine and
-// every remote-turn consumer.
-DATA(0x00697788) int g_thisNetGotAdventureControl;
 
 // includes.h:134 supplies the shared limit calls below.
 

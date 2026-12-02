@@ -16,18 +16,6 @@
 #include "path.h"
 #include "terrain.h"
 
-// Initial contents recovered from the pinned Complete image.
-DATA(0x00678150) tilePoint g_normalDirTable[MAP_DIRECTION_COUNT] = {
-    { 0, -1, 16 },
-    { 1, -1, 16 },
-    { 1, 0, 16 },
-    { 1, 1, 16 },
-    { 0, 1, 16 },
-    { -1, 1, 16 },
-    { -1, 0, 16 },
-    { -1, -1, 16 }
-};
-
 // ai_player.cpp:4643. Kept local because findpath's narrow include set does
 // not otherwise depend on the ai_player class declarations.
 long aiGetShipCost(const hero* ourHero, type_point point);

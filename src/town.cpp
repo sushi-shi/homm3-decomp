@@ -122,8 +122,6 @@ DATA(0x0066cd98) __int64 bitNumber[64] = {
     0x0001000000000000i64, 0x0002000000000000i64, 0x0004000000000000i64, 0x0008000000000000i64, 0x0010000000000000i64, 0x0020000000000000i64, 0x0040000000000000i64, 0x0080000000000000i64,
     0x0100000000000000i64, 0x0200000000000000i64, 0x0400000000000000i64, 0x0800000000000000i64, 0x1000000000000000i64, 0x2000000000000000i64, 0x4000000000000000i64, 0x8000000000000000i64
 };
-DATA(0x006976f0) __int64 g_townEligibleBuildMask[TOWN_TYPE_COUNT];
-DATA(0x00697798) __int64 g_hierarchyMask[TOWN_TYPE_COUNT][MAX_BUILDING_TYPE];
 // Original gDwellingType has fourteen entries per town; Complete adds Conflux.
 DATA(0x006747b4) TCreatureType g_dwellingType[TOWN_TYPE_COUNT][TOWN_DWELLING_SLOTS] = {
     { TCreatureType(0), TCreatureType(2), TCreatureType(4), TCreatureType(6), TCreatureType(8), TCreatureType(10), TCreatureType(12),
@@ -158,14 +156,10 @@ DATA(0x006887a0) type_horde_effect town::s_constHordeEffects[TOWN_TYPE_COUNT][4]
     { { TCreatureType(118), 10, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(-1), 0, 0 }, { TCreatureType(-1), 0, 0 } }
 };
 
-// Retail table initializers, in the layouts used by their named consumers.
-DATA(0x006782a4) signed char g_mageGuildBaseSpellCounts[5] = { 5, 4, 3, 2, 1 };
-
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x0067f570) int g_highMemBuffer = 5;
 DATA(0x006aa5f0) int g_townViewActive;
 DATA(0x00699548) int g_adventureGraphicsPreserveMode;
-DATA(0x0069778c) int g_curWatchPlayer;
 
 // DC public ?included_buildings@town@@2PAY0CM@_JA; retail .bss
 // 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC

@@ -17,6 +17,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "game.h"
+#include "global.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -666,9 +667,6 @@ DATA(0x006436bc) const char* const g_townMusic[TOWN_TYPE_COUNT] = { "CstleTown",
 // Original DC name: castleOpen; DoTavern brackets the modal window lifetime.
 DATA(0x006aa9d8) int g_castleOpen;
 DATA(0x006aaa5c) unsigned char g_buildAllBuildings;
-// The build-cheat latch: townManager::main drains it every pass (-1 =
-// empty, 100 = build everything, else one building id).
-DATA(0x0067832c) int g_pendingTownBuild = -1;
 
 void startMouseThread();
 void stopMouseThread();

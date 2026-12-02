@@ -71,28 +71,6 @@ DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
 
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
-DATA(0x00678170) int g_initResourcesHuman[5][NUM_RESOURCES] = {
-    { 30, 15, 30, 15, 15, 15, 30000 },
-    { 20, 10, 20, 10, 10, 10, 20000 },
-    { 15, 7, 15, 7, 7, 7, 15000 },
-    { 10, 4, 10, 4, 4, 4, 10000 },
-    { 0, 0, 0, 0, 0, 0, 0 }
-};
-DATA(0x006781fc) int g_initResourcesComputer[5][NUM_RESOURCES] = {
-    { 5, 2, 5, 2, 2, 2, 5000 },
-    { 10, 4, 10, 4, 4, 4, 7500 },
-    { 15, 7, 15, 7, 7, 7, 10000 },
-    { 15, 7, 15, 7, 7, 7, 10000 },
-    { 15, 7, 15, 7, 7, 7, 10000 }
-};
-
-// Legacy multiplier tables retained in Complete without code references.
-// DC names gfSSLogisticsMod/gfSSNavigationMod/gfSSArcheryMod/gfSSAIArcheryMod
-// identify the same four mastery rows; all 64 bytes agree between the builds.
-DATA(0x006782ec) float g_ssLogisticsMod[kNumMasteries] = { 1.0f, 1.1f, 1.2f, 1.3f };
-DATA(0x006782fc) float g_ssNavigationMod[kNumMasteries] = { 1.0f, 1.33f, 1.66f, 2.0f };
-DATA(0x0067830c) float g_ssArcheryMod[kNumMasteries] = { 1.0f, 1.1f, 1.25f, 1.5f };
-DATA(0x0067831c) float g_ssAIArcheryMod[kNumMasteries] = { 1.0f, 1.04f, 1.1f, 1.2f };
 
 DATA(0x0069ccb0) playerData* g_currentPlayer;
 DATA(0x0069cca8) int g_netLocalGamePos;
@@ -125,18 +103,8 @@ DATA(0x0069fb24) HeroId g_startingHeroOverrides[8];
 // image reads the slot.
 DATA(0x00697294) TTextResource* g_randomTavernText;
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x0069774c) bool g_inCampaign;
-DATA(0x00697750) WeekType g_weekType;
-DATA(0x006983fc) int g_weekTypeExtra;
-// DC PerMonth stores the effect to giMonthType and the creature to
-// giMonthTypeExtra; retail perMonth writes the effect to 0x698834.
-DATA(0x00698834) int g_monthType;
-DATA(0x00697748) int g_monthTypeExtra;
-DATA(0x006783c8) int g_mapWidth = 72;
-DATA(0x006783cc) int g_mapHeight = 72;
 // Original DC name: g_playerTurn; StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
-DATA(0x0067814c) int g_heroGoldCost = 2500;
 DATA(0x0069950c) int g_grailOwner;
 DATA(0x0069951c) unsigned char g_normalVictory;
 DATA(0x0069ccc4) unsigned char g_curPlayerBit;

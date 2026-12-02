@@ -1333,19 +1333,6 @@ DATA(0x0068c490) static unsigned short g_artifactMarketValues[8] = {
     0, 125, 250, 125, 250, 250, 250, 1
 };
 
-// The three consecutive eleven-float market-efficiency rows. The first name
-// is retail-public; the latter two preserve the established cross-TU names
-// used by philai and the reconstructed artifact/creature sale paths.
-DATA(0x00678344) float g_tradingPostEfficency[11] = {
-    0.0f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f
-};
-DATA(0x00678370) float g_artifactPurchaseEfficency[11] = {
-    0.0f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.55f, 0.6f, 0.6f
-};
-DATA(0x0067839c) float g_creatureSaleEfficency[11] = {
-    0.0f, 0.3f, 0.45f, 0.5f, 0.65f, 0.7f, 0.85f, 0.9f, 1.0f, 1.0f, 1.0f
-};
-
 // Freelancer-guild captions read quick-view entry 213: Windows
 // 0x6a7d40 = 0x6a79ec + 213*sizeof(char*), Mac base +0x354.
 // This table cell is not separately allocated market storage.

@@ -32,9 +32,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Retail table initializers, in the layouts used by their named consumers.
-DATA(0x0069773c) int g_combatControlNetPos[2];
-
 // The remaining pending-action rungs, byte-proven by ProcessNextAction's
 // twelve-entry switch. Kept as command-local integral constants instead of
 // enlarging EAIOrder: this TU has a measured VC6 enum-population wall.

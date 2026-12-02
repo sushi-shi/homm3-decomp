@@ -30,9 +30,6 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-DATA(0x00697774) int g_saveGameRequested;
-DATA(0x006976dc) int g_tcpHostStatus;
-
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: giNumHumanPlayers; DoNewGame / DoLoadGame.
 DATA(0x00699274) int g_numHumanPlayers;
@@ -252,13 +249,11 @@ DATA(0x00699510) int g_defeatedAllPlayers;
 
 // The PC layout is crossed from the HD build through whole-function operand
 // correspondence; the names and types are the Dreamcast CodeView globals.
-DATA(0x00697758) char g_tcpAddress[21];
 // Retail-only byte armed when player-drop recovery resumes through
 // game::NextPlayer. No surviving symbol attests a semantic name.
 DATA(0x0069d804) unsigned char g_gameMode;
 DATA(0x0069d80d) unsigned char g_playerDrop;
 DATA(0x0069d80e) unsigned char g_weMoved;
-DATA(0x006989f0) eNetGameType g_mpNetProtocol;
 DATA(0x00682a38) unsigned char g_followPlayerMode = 1;
 // Dreamcast types gMapName as char[260]; retail cannot: g_inputManager, in the
 // same compiland, starts 0x100 bytes in and VC6 places a pointer on 4 bytes,

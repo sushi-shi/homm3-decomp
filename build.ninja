@@ -376,6 +376,13 @@ build build/objdiff/base/gametypewindow.obj: cl src/gametypewindow.cpp | $
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = gametypewindow
 build gametypewindow: phony build/objdiff/base/gametypewindow.obj
+build build/objdiff/base/global.obj: cl src/global.cpp | $
+    scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
+    scripts/homm3/core/compile_receipt.py config/units.toml $
+    config/project.toml
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  unit = global
+build global: phony build/objdiff/base/global.obj
 build build/objdiff/base/quickinfowindow.obj: cl src/quickinfowindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
@@ -1551,6 +1558,14 @@ build build/mac/obj/gametypewindow.o: mwcc src/gametypewindow.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = gametypewindow
 build mac$:gametypewindow: phony build/mac/obj/gametypewindow.o
+build build/mac/obj/global.o: mwcc src/global.cpp | $
+    scripts/homm3/mac/cc_wrap.py config/units.toml $
+    config/mac/toolchain.toml config/mac/sdk.toml $
+    include/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
+    scripts/homm3/mac/toolchain.py scripts/homm3/mac/sdk.py $
+    scripts/homm3/mac/object.py config/mac/units.toml
+  unit = global
+build mac$:global: phony build/mac/obj/global.o
 build build/mac/obj/quickinfowindow.o: mwcc src/quickinfowindow.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
@@ -2449,10 +2464,11 @@ build mac-objects: phony build/mac/obj/adler32.o build/mac/obj/compress.o $
     build/mac/obj/resourcemanager.o build/mac/obj/spells.o $
     build/mac/obj/creaturetype.o build/mac/obj/creature_bank.o $
     build/mac/obj/u2dvers.o build/mac/obj/levelupwindow.o $
-    build/mac/obj/gametypewindow.o build/mac/obj/quickinfowindow.o $
-    build/mac/obj/campaignmap.o build/mac/obj/campaignmovie.o $
-    build/mac/obj/campaignwindow.o build/mac/obj/adventureoptionswindow.o $
-    build/mac/obj/kbwin.o build/mac/obj/soundmgr.o build/mac/obj/mousemgr.o $
+    build/mac/obj/gametypewindow.o build/mac/obj/global.o $
+    build/mac/obj/quickinfowindow.o build/mac/obj/campaignmap.o $
+    build/mac/obj/campaignmovie.o build/mac/obj/campaignwindow.o $
+    build/mac/obj/adventureoptionswindow.o build/mac/obj/kbwin.o $
+    build/mac/obj/soundmgr.o build/mac/obj/mousemgr.o $
     build/mac/obj/castle.o build/mac/obj/combatcontrolsubwindow.o $
     build/mac/obj/binkmanager.o build/mac/obj/townmgr.o $
     build/mac/obj/bitmap16.o build/mac/obj/bitmap24.o $
@@ -2527,7 +2543,7 @@ build objects: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/creaturetype.obj $
     build/objdiff/base/creature_bank.obj build/objdiff/base/u2dvers.obj $
     build/objdiff/base/levelupwindow.obj $
-    build/objdiff/base/gametypewindow.obj $
+    build/objdiff/base/gametypewindow.obj build/objdiff/base/global.obj $
     build/objdiff/base/quickinfowindow.obj $
     build/objdiff/base/campaignmap.obj build/objdiff/base/campaignmovie.obj $
     build/objdiff/base/campaignwindow.obj $
@@ -2619,7 +2635,7 @@ build all: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/creaturetype.obj $
     build/objdiff/base/creature_bank.obj build/objdiff/base/u2dvers.obj $
     build/objdiff/base/levelupwindow.obj $
-    build/objdiff/base/gametypewindow.obj $
+    build/objdiff/base/gametypewindow.obj build/objdiff/base/global.obj $
     build/objdiff/base/quickinfowindow.obj $
     build/objdiff/base/campaignmap.obj build/objdiff/base/campaignmovie.obj $
     build/objdiff/base/campaignwindow.obj $
@@ -2712,7 +2728,7 @@ build build/exe/HEROES3.candidate.EXE: link build/objdiff/base/adler32.obj $
     build/objdiff/base/creaturetype.obj $
     build/objdiff/base/creature_bank.obj build/objdiff/base/u2dvers.obj $
     build/objdiff/base/levelupwindow.obj $
-    build/objdiff/base/gametypewindow.obj $
+    build/objdiff/base/gametypewindow.obj build/objdiff/base/global.obj $
     build/objdiff/base/quickinfowindow.obj $
     build/objdiff/base/campaignmap.obj build/objdiff/base/campaignmovie.obj $
     build/objdiff/base/campaignwindow.obj $

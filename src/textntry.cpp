@@ -7,6 +7,7 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "global.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -210,13 +211,6 @@ char textEntryWidget::getCharPressed(message* msg)
 // subclass that overrides OnKeyPress and IgnoreKey. That is also the
 // uniqueness proof for the two bodies below that it does NOT override:
 // slot 15's 0x5bac50 is referenced exactly once image-wide.
-// Retail .bss cell written here and referenced NOWHERE else in the
-// image - 0x1bb0fe is the only reloc against it in the whole reloc
-// table, and its two neighbours 0x697784/0x697788 are already other
-// units' claims, so the cell is textntry.obj's own. Retail retains only
-// the reset; the corresponding DC OnKeyPress store supplies its name.
-// Original DC name: gbTextEntryEscaped; OnKeyPress clears it after editing.
-DATA(0x00697780) int g_textEntryEscaped;
 
 VA(0x005bac50, 0x4FD)
 DC_ADDRESS(0x162c2c, 0x2fe)

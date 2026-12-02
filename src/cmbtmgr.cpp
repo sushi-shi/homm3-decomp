@@ -574,13 +574,10 @@ DATA(0x0063bd18) const int g_moatDamage[TOWN_TYPE_COUNT] = { 70, 70, 150, 90, 70
 DATA(0x0063abe0) const long g_castleWallGateTargets[5] = { 6, 8, 9, 10, 12 };
 
 DATA(0x0066d840) int g_combatSeed = 1;
-DATA(0x00698a18) int g_combatActive;
 
 
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x00695030) long g_surrenderCost;
-DATA(0x006985a3) unsigned char g_combatRetreated;
-DATA(0x00697744) unsigned char g_combatSurrendered;
 
 VA(0x00462760, 0x127)
 DC_ADDRESS(0x05d3e0, 0x158)

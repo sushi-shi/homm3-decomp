@@ -113,11 +113,6 @@ DATA(0x0069ccac) static unsigned long g_lastFrameRateTimer;
 // registrations belong to mapcell, drawing and the seer-hut text, so the
 // element type and compiland name are unknown and are not invented here.
 
-// Dreamcast names this shared cursor-suppression flag bSpecialHideCursor.
-// Its retail cell immediately follows the nine-row town hierarchy table; this
-// is its sole retail code reference, so this TU owns the public definition.
-DATA(0x006983f8) int g_specialHideCursor;
-
 #ifdef min
 #undef min
 #endif

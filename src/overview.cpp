@@ -78,11 +78,6 @@ DATA(0x0069cbe8) int g_lastDynamicType;
 // rollover shape in globals; retail moves the records into TOverviewWindow.
 DATA(0x0069cbe4) static int g_overviewFlaggableTop;
 
-// Dreamcast public symbols give these exact names; Complete's town-selection
-// arm proves the two retail cells and the OVERVIEW_EXIT_TOWN value.
-DATA(0x006985c0) int g_overviewReturnAction;
-DATA(0x0069873c) int g_overviewReturnActionExtra;
-
 // The compiler emits this eight-dword source table immediately before the
 // TOverviewWindow vtable. Both overview help bands use its first seven rows;
 // the first band alone reaches the eighth.

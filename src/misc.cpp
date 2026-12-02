@@ -169,14 +169,6 @@ void setDefaultSystemOptions()
 // The prefs block type and the four sibling dwords are defined in
 // include/prefs.h; their DEFINITIONS and DATA claims stay here, in
 // the owning TU.
-// Original DC name: gConfig / configStruct; ReadPrefs zeroes this complete object.
-DATA(0x00698758)
-configStruct g_config;
-
-DATA(0x006985c4)
-char g_regAppPath[351];
-DATA(0x00698838)
-char g_regCdRomPath[350];
 DATA(0x006993c0)
 int g_showIntro;
 

@@ -459,15 +459,6 @@ int g_menusSuppressed;
 DATA(0x0069954c)
 int g_remoteOn;
 
-DATA(0x006989d0)
-int g_inSetupDialog;
-
-DATA(0x006989e4)
-HMENU g_dfltMenu;
-
-DATA(0x006989e8)
-HMENU g_gameMenu;
-
 DATA(0x0067f820)
 char g_appName[] = "Heroes III";
 
@@ -492,9 +483,6 @@ LONG g_appWindowStyle;
 
 DATA(0x00699598)
 RECT g_rcAppWindow;
-
-DATA(0x006989fc)
-int g_closingApp;
 
 DATA(0x00699608)
 unsigned char g_shutDownDone;

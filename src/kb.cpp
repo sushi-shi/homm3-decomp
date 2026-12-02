@@ -30,6 +30,7 @@
 #include "font.h"
 #include "game.h"
 #include "gametypewindow.h"
+#include "global.h"
 #include "hiscore.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -66,72 +67,18 @@
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0067f558) float g_mapScoreDifficultyFactor[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
 
-// Original gText is 768 bytes in DC; retail's next datum starts at +0x300.
-DATA(0x006973d8) char g_text[768];
-// gTimers: ten shared deadlines; button::Select writes slot 2 at 0x6989a0.
-DATA(0x00698998) unsigned long g_timers[10];
-DATA(0x006985a8) CTimer g_globalTimer(0);
 DATA(0x006972b8) int g_gameOver;
-DATA(0x006783d0) unsigned char g_foregroundApp = 1;
-// Original DC name: giMapSizes; the S/M/L/XL map widths, byte for byte the
-// Dreamcast object. No Windows code reads it.
-DATA(0x006783dc) unsigned char g_mapSizes[4] = { 36, 72, 108, 144 };
 // Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int g_limitPlayer;
-// Original DC name: gbCheatMenus; the /NWCGRAIL command-line switch.
-DATA(0x00698a34) int g_cheatMenus;
 // Players.pal and game.pal results stored by oldmain, before any dialogs.
 DATA(0x006aaca8) TPalette16* g_playerPalette;
 DATA(0x006aacac) TPalette24* g_playerPalette24;
 DATA(0x006aacb0) TPalette16* g_systemPalette;
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x006989f8) unsigned short* g_mapExtra;
 // Original DC name: giTotalHighMem; CheckMem sets it beside giHighMemBuffer.
 DATA(0x006994ec) int g_totalHighMem;
 
-// InitVars loads these five font resources at 0x698a04..0x698a14;
-// smallFont was also declared under the provisional g_unnamed698a08 name.
-DATA(0x00698a04) font* g_tinyFont;
-DATA(0x00698a08) font* g_smallFont;
-DATA(0x00698a0c) font* g_mediumFont;
-DATA(0x00698a10) font* g_bigFont;
-DATA(0x00698a14) font* g_calligraphicFont;
-
-// Unreferenced globals of the retail game-globals .bss run (0x6972ec..
-// 0x698a3c and 0x699250..0x69961b, each bounded by one TU's ten terrain-mask
-// statics). Neither retail nor Dreamcast code reads them. Each identity is
-// Dreamcast's public symbol at the same offset from both proven neighbours,
-// whose distance matches in both images; the int types are the decorated
-// names' own. Character arrays take the slot both images share; VC6 places
-// the next object on 4 bytes, so three fewer elements would fit (seven for
-// gcTCPName before the 8-aligned g_config; DC's gcTCPAddress is char[21]).
-// gLastFilename's 351 is proven: the byte flag at 0x6985a3 follows at once.
-// Original DC name: cOverrideMIDIDriver.
-DATA(0x006972f0) char g_overrideMidiDriver[16];
-// Original DC name: bSaveMusicPosition.
-DATA(0x00697300) unsigned char g_saveMusicPosition[60];
-// Original DC name: hMainWindow (void*).
-DATA(0x0069733c) void* g_mainWindow;
-// Original DC name: gcBotViewText.
-DATA(0x00697340) char g_botViewText[152];
-// Original DC name: bMusicIsLooping.
-DATA(0x00698404) unsigned char g_musicIsLooping[60];
-// Original DC name: gLastFilename.
-DATA(0x00698444) char g_lastFilename[351];
-// Original DC name: cOverrideDigitalDriver; the byte before it is padding
-// after g_regAppPath's 351 bytes.
-DATA(0x00698724) char g_overrideDigitalDriver[16];
-// Original DC name: gcTCPName.
-DATA(0x00698740) char g_tcpName[24];
-// Original DC name: gbRemoteGameOpen.
-DATA(0x00698830) int g_remoteGameOpen;
-// Original DC names: glBottomRefresh, gbBothMachinesWin95, gbGotFirstHeartbeat.
-DATA(0x006989d8) int g_bottomRefresh;
-DATA(0x006989dc) int g_bothMachinesWin95;
-DATA(0x006989e0) int g_gotFirstHeartbeat;
-// Original DC name: gbLeaveNetBoxAlone.
-DATA(0x00698a30) int g_leaveNetBoxAlone;
 // Original DC name: gLowPageScreenSelector.
 DATA(0x00699264) int g_lowPageScreenSelector;
 
@@ -304,9 +251,6 @@ void pollSound()
 // Original DC name: bEarlySetupDone.
 DATA(0x00699580)
 int g_earlySetupDone;
-// Original DC name: gPalette; InitVars clears it between gGameCommand and the view frame.
-DATA(0x006985bc)
-palette* g_palette;
 
 // LoadGameData's table run calls these readers; each body is claimed in its
 // own unit and opens the .txt or table named here. Names are the Dreamcast
@@ -862,9 +806,6 @@ DATA(0x00699294)
 char g_winText[300];
 DATA(0x00699584)
 static int g_runStartEventsOnEntry;
-// Original DC name: giSetupGameType; zero for DoNewGame, one for DoLoadGame.
-DATA(0x006972e8)
-unsigned char g_setupGameType;
 
 // Dreamcast CodeView marks these menu helpers source-static.  Complete's
 // VC6 build expands DoNewGame and DoLoadGame into oldmain but retains the
@@ -1853,16 +1794,6 @@ static int pickLoadGame()
         return 1;
     return 0;
 }
-
-// Two write-only process cells whose ONLY retail reference in the whole
-// image is the reset run below (verified with a reloc census). Dreamcast
-// publishes them as the external globals giScreenScroll and gbUseWaveout of
-// global.obj (`?giScreenScroll@@3HA`). The .data one ships initialized to 1
-// and is re-armed here.
-DATA(0x006783d8)
-int g_screenScroll = 1;
-DATA(0x00698a38)
-int g_useWaveout;
 
 // E:\gamedcs\kb.cpp:2174
 // EarlySetup's last gate: reset the process-wide session flags, take the

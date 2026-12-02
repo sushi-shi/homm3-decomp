@@ -34,11 +34,6 @@
 // after the complete visible-grid pass. No other retail body references it.
 DATA(0x006969d4) int g_combatGridPosted;
 
-// NH3API's name crosses to this retail datum by bijective instruction-
-// operand correspondence, not by its contradicted address. Retail accesses
-// the flag as a full dword in this wrapper and the command-processing sites.
-DATA(0x006989ec) int g_processingCombatAction;
-
 // Complete's DrawArcher adds a trailing byte that selects the colour row
 // (table index 0 or 0x60); its only caller is the siege-wall/archer pass in
 // DrawWallAt.

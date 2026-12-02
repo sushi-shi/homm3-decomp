@@ -19,8 +19,6 @@
 #include "wingraph.h"
 
 // DC gbInDialog and gbSendMouseMoveMessages; the nest counter is retail-only.
-DATA(0x006989cc) int g_inDialog;
-DATA(0x00698a1c) int g_sendMouseMoveMessages;
 DATA(0x006aad20) int g_dialogNestCount;
 
 

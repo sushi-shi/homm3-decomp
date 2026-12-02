@@ -55,13 +55,6 @@ DATA(0x00698a88) type_artifact g_heroScreenDraggedArtifact;
 DATA(0x00698a94) int g_stablesMovementBonus;
 
 // Retail scalar state; startup initial values come from the pinned image.
-// Retail .bss 0x698400. 0x4bfe70 sets it for the whole of its
-// scenario-setup pass and clears it at the end; every reader treats
-// nonzero as "suppress the interactive path" - game::claimTown skips its
-// notify call, checkLevel skips the level-up window entirely. Eight
-// references image-wide, three in hero::checkLevel. Name unattested.
-DATA(0x00698400) int g_inSetup;
-DATA(0x00697738) int g_heroScreenArmySlot;
 DATA(0x00698b20) hero* g_currentHero;
 DATA(0x00698a84) int g_heroScreenHeroPosition;
 DATA(0x00698a90) int g_heroScreenNoDismiss;

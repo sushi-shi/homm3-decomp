@@ -24,11 +24,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Shared absolute deadline used by retail dialogs. Its timer role is proven
-// by this handler and the other dialog handlers that compare GameTime::Get()
-// against it before synthesizing WIDGET_END_DIALOG.
-DATA(0x00697784) unsigned long g_dialogDeadline;
-
 
 // Both are source-private in the DC levelupwindow compiland. Retail's ctor
 // stores its object through the first, and this handler is the only consumer
