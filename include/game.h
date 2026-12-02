@@ -43,7 +43,7 @@ enum EPlayerCount {
     NUM_PLAYERS = 8
 };
 
-// The one decoded value of game::field_1f63e shared by events.obj and
+// The one decoded value of game::m_day shared by events.obj and
 // philai.obj: Sunday is the seventh day.  DoEventTemple doubles its morale
 // reward on this rung; move_hero stops a low-value full-hourglass move on it.
 enum EDayOfWeek {
@@ -91,9 +91,8 @@ public:
     virtual void setDefaultText();
 };
 
-// The two map-object pools readObject (0x502e00) appends to that no other
-// claimed body reaches yet. Both are sixteen bytes wide, which is exactly
-// the pad each replaces inside NewfullMap - the class size does not move.
+// Two of the map-object pools readObject (0x502e00) appends to. Both
+// elements are sixteen bytes wide.
 
 // The hero-placeholder record, from readObject's id-214 arm. The object
 // pointer is stored FIRST, before the first stream read; the hero id widens
@@ -158,7 +157,7 @@ public:
     // Dreamcast HeroExtra::Owner is plain char.
     char m_owner;  // +0x00
     int m_id;  // +0x04
-    int m_objRef;  // +0x08 - copied to hero::field_01e
+    int m_objRef;  // +0x08 - copied to hero::m_order (+0x1e)
     unsigned char m_hasCustomName;  // +0x0c
     char m_nameBuffer[13];  // +0x0d - Complete strcpy destination
     unsigned char m_customExperience;  // +0x1a
@@ -189,7 +188,7 @@ public:
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_biography;
     // +0x318 is the hero's SEX, not experience: hero::initialize gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
-    // Experience is the dword at +0x1c above. Renamed 2026-08-20.
+    // Experience is the dword at +0x1c above.
     int m_sex;
     unsigned char m_customSpells;  // +0x31c
     std::bitset<hero::NUM_SPELLS> m_spells;  // +0x320
@@ -230,10 +229,6 @@ enum EMapFormatVersion {
     MAP_FORMAT_SHADOW_OF_DEATH = 28
 };
 
-// Retail victory/loss records embedded in game at +0x1f89c/+0x1f8e8.
-// Only the fields reached by reconstructed consumers are exposed. The
-// defeat-hero ids are fixed independently by AI_value_of_combat's two
-// objective-bonus branches.
 // Original bool gbInCampaign (DC public ?gbInCampaign@@3_NA, data 0x2c9cc).
 // Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::reset and
 // game::load copy it directly to/from the canonical saved-header bool.
@@ -463,11 +458,14 @@ public:
     // Native Mac clears the hero IDs through the element walk at 0x68f40;
     // the enum preserves that boundary instead of MSL's integer POD path.
     std::vector<HeroId> m_placeholders;
+    // The victory/loss records; game's map header puts them at
+    // +0x1f89c/+0x1f8e8. The defeat-hero ids are fixed independently by
+    // AI_value_of_combat's two objective-bonus branches.
     VictoryConditionStruct m_victoryCondition;
     LossConditionStruct m_lossCondition;
     TPlayerSlotAttributes m_playerSlotAttributes[NUM_PLAYERS];
     // +0x2c0, and it belongs to THIS class, not to NewSMapHeader - byte-
-    // proven 2026-08-20 by the two constructors. CMapHeaderData's own
+    // proven by the two constructors. CMapHeaderData's own
     // compiler-generated ctor at 0x45a990 writes the Dinkumware _Tree
     // triple in place - `mov [esi+0x2c0],dl` / `mov [esi+0x2c1],al` /
     // `mov [esi+0x2c8],ebx` - and then runs `_Lockit` + `operator
@@ -656,7 +654,7 @@ public:
     unsigned char m_mapY;
     // NH3API confirms PC +0x3e. Map loading stores the trigger coordinate.
     unsigned char m_mapZ;
-    // after mapZ; it rounds the retail mine stride to 0x40.
+    // One byte after mapZ; it rounds the retail mine stride to 0x40.
     char m_paddingAfterCoordinates;
 
     DC_ADDRESS(0x0bce00, 0x52)
@@ -797,8 +795,7 @@ public:
     // at +4. The intervening three bytes align the armyGroup.
     char m_paddingBeforeArmy[3];
     armyGroup m_garrisonArmy;
-    // +0x3c, retyped in place (no declarator added, the include-set-free
-    // edit class): AI_enter_garrison (0x524370) gates the troop grab on
+    // +0x3c: AI_enter_garrison (0x524370) gates the troop grab on
     // this byte being nonzero - the AB/SoD "removable troops" property.
     // The DC roster instead starts its map triple here (mapX at DC 60);
     // retail's one byte-proven reader of +0x3c is the boolean gate, so
@@ -834,7 +831,7 @@ SIZE(AI, 0x78);
 // the other side: eight such records starting at 0x20ad0 end at
 // 0x21610, sixteen bytes short of the hero array at 0x21620.
 
-// The 0x00..0x40 head and the 0x88..0xe8 tail were sliced 2026-08-08 by
+// The 0x00..0x40 head and the 0x88..0xe8 tail come from
 // REPACKING THE DREAMCAST ROSTER (NB11 member records, class
 // `playerData`, 344 B / 26 members) onto retail's alignment - the same
 // lever the hero roster answered to. One member changes width and
@@ -874,7 +871,6 @@ public:
     signed char m_numHeroes;
     // +0x04. DC spells it `currHero` (a char at DC 2); retail widened
     // it to a dword - NextHero compares the full register against -1.
-    // Name kept as-is because advmgr.obj already writes it.
     int m_currHeroId;  // +0x04 (Deactivate stores -1)
     // +0x08. Extent from the DC repack (DC heroes 4..36 == 32 B) and
     // then PROVEN from retail: playerData::Init (0x4b9e20) fills it
@@ -922,7 +918,7 @@ public:
     // zeroes +0x90/+0x94/+0x98, and the destructor at 0x4ce570 frees
     // +0x90 and re-zeroes the same triple.
     std::vector<type_point> m_shipyards;
-    // The seven-resource row, sliced 2026-08-08 for recruit.obj.
+    // The seven-resource row.
     // Byte-proven twice over, from two unrelated TUs:
     // recruitUnit::Update (0x550274) divides `[player+0xb4]` by the
     // gold price and `[player + 4*altResource + 0x9c]` by the alt
@@ -965,10 +961,7 @@ public:
     // 0x4b9fc0 (src/game.cpp). townManager::SwapHeroes 0x5d5150 calls it on
     // gpGame->players[townToView->owner] with the town it is showing,
     // and branches on the byte result - the arity and the return type
-    // both. Nested under this gate, not added to the class outright: a
-    // bare member-function declarator on a class this widely included
-    // is the include-set wall's own trigger shape (the townManager
-    // precedent), and townmgr.cpp is the only live consumer.
+    // both.
     bool addGarrisonHero(town* ourTown);
     int buildingsOwned(int townType, int buildingId, int mageLevel);
     bool hasMobileHero();
@@ -1002,11 +995,8 @@ class game;
 extern game* g_game;
 extern playerData* g_currentPlayer;
 
-// Head model: GetWorldMapData hands out the embedded map record at
-// 0x1fb70. Names provisional. (Merged 2026-08-07 with the second `game`
-// view that lived in armygrp.h - ai_player.cpp is the first TU to need
-// armyGroup and the map record at once, and two headers cannot each
-// define the class.)
+// The game record. GetWorldMapData hands out the embedded map record at
+// +0x1fb70.
 class game {
 public:
     game();
@@ -1015,11 +1005,6 @@ public:
         std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_text;
         unsigned char m_unavailable;
     };
-    // +0x90, one byte: a shown-once latch on the "the Grail cannot be built
-// in this town" message. townmgr's handle_hall_click (0x5d30d0) is the
-// only body in the admitted surface that touches it - it refuses to put
-// the message up a second time and sets the byte on the way out - so the
-// ROLE is retail-proven; Dreamcast names the corresponding byte bGrailAsked.
     // Dreamcast game::newGameWin is heroWindow* at +0; spellAllocInfo
     // follows at +4 in both builds. Retail preserves the four-byte slot
     // before that array, with no located access to the pointer itself.
@@ -1032,18 +1017,20 @@ public:
     unsigned char m_spellDisabledInfo[hero::NUM_SPELLS];
     // Dreamcast bGrailAsked follows spellAllocInfo at +0x4a; Complete
     // adds spellDisabled[70], placing the same shown-once latch at +0x90.
+    // It latches the "the Grail cannot be built in this town" message:
+    // townmgr's handle_hall_click (0x5d30d0) refuses to put the message up
+    // a second time and sets the byte on the way out.
     unsigned char m_grailAsked;
     // Alignment after the grailAsked byte and before the scenario-town
     // vector at +0x94; Dreamcast likewise aligns townExtraPool after it.
     char m_paddingBeforeScenarioTowns[3];
-    // +0x94, sliced out of the pad for NewfullMap::Read and ::Load, which
-    // clear it.
+    // +0x94. NewfullMap::Read and ::Load clear it.
     std::vector<TownExtra> m_scenarioTowns;
     // +0xa4, the map's per-hero setup pool. readHeroData (0x5021c0)
     // addresses it with the multiply chain `lea edx,[ecx+4*ecx] /
     // lea eax,[ecx+8*edx] / lea eax,[eax+4*eax] / lea esi,[edx+4*eax+0xa4]`
-    // = gpGame + 820*id + 0xa4, and 156 * 0x334 is EXACTLY the 0x1f3b0 the
-    // pad it replaces measured - 0xa4 + 0x1f3b0 lands on difficultyRating.
+    // = gpGame + 820*id + 0xa4, and 156 * 0x334 == 0x1f3b0 - 0xa4 + 0x1f3b0
+    // lands exactly on difficultyRating.
     enum { HERO_COUNT = 156 };
     HeroExtra m_heroSetup[HERO_COUNT];
     short m_difficultyRating;
@@ -1053,15 +1040,14 @@ public:
     SCampaign m_campaign;  // +0x1f458
     // Dreamcast bNewCampaignStarted: signed char.
     signed char m_newCampaignStarted;
-    // +0x1f4d5. Retyped in place (no declarator added, so the include-set
-    // population is unchanged): game::SaveGame (0x4beea0)
+    // +0x1f4d5. game::SaveGame (0x4beea0)
     // strcpy's its `filename` argument here through gpGame whenever the
     // composed name is neither of the two general-text rows it screens
     // against, i.e. this is the remembered save name. The 0x15f extent
-    // is the pad's, not proven for the string - but 351 is exactly the
-    // width of SaveGame's own two stack buffers and of misc.h's
-    // gcRegAppPath, so the whole pad reading as one name buffer is the
-    // economical hypothesis rather than a stretch. CORROBORATED FROM THE
+    // is the span up to numPlayers, not proven for the string - but 351 is
+    // exactly the width of SaveGame's own two stack buffers and of misc.h's
+    // gcRegAppPath, so one name buffer over the whole span is the
+    // economical hypothesis. CORROBORATED FROM THE
     // OTHER SIDE: game::Load's header copy-out strcpy's
     // SavedGameHeader::fileName into this exact offset, so the writer
     // and the reader agree on what the field is.
@@ -1073,10 +1059,8 @@ public:
     // Eight per-player disabled/dead flags. type_AI_player::end_turn
     // skips a gift candidate when the indexed byte is nonzero.
     signed char m_playerDisabled[NUM_PLAYERS];  // +0x1f636; DC playerDead is signed char[8].
-    // Unsigned word gate used by calculate_demand: from value five on,
+    // The calendar. calculate_demand gates on the day: from day five on,
     // current dwelling population is augmented by one growth cycle.
-    // Its wider calendar role is not yet attested, so the name remains
-    // ordinal rather than importing a semantic guess.
     // DC game type variants record all three calendar words as unsigned short.
     unsigned short m_day;
     unsigned short m_week;
@@ -1120,7 +1104,7 @@ public:
     // the signed magic-multiply, and guards the whole thing on
     // `_First != 0` - which is Dinkumware's own
     // `size() { return _First == 0 ? 0 : _Last - _First; }`.
-    // town::can_build reads gpGame->towns[this->id].field_02 and
+    // town::can_build reads gpGame->towns[this->id].m_builtThisTurn and
     // town::Deallocate writes gpGame->towns[this->id].owner, both with
     // that same 360-byte stride.
     // Before normalization (Dreamcast): townPool.
@@ -1164,15 +1148,13 @@ public:
     std::vector<boat> m_boats;  // +0x4e3b8
     std::vector<type_university> m_universities;  // +0x4e3c8
     std::vector<type_creature_bank> m_creatureBanks;  // +0x4e3d8
-    // +0x4e3e8, the map's obelisk count. RETYPED unsigned -> plain (i.e.
-    // signed) char 2026-08-20: SetupPuzzlePieces (0x4baf00) reads it with
+    // +0x4e3e8, the map's obelisk count. Plain (i.e. signed) char:
+    // SetupPuzzlePieces (0x4baf00) reads it with
     // `mov al,[this+0x4e3e8]` followed by `movsx ebx,al`, which an
     // unsigned char cannot produce, and it does so at three sites - the
     // 48 - x, the float divisor and the == x compare. The Dreamcast dump
     // types the same member T_RCHAR and names it `numObelisks`, and the
-    // DC body loads it with the sign-extending mov.b. The rename is
-    // available on the same evidence but is left as a separate decision;
-    // the only two other users are plain byte copies in Load/Save.
+    // DC body loads it with the sign-extending mov.b.
     char m_numObelisks;
     // +0x4e3e9, one signed byte of per-player visit bits per obelisk;
     // GetNumObelisks tests `(1 << player) & flags[i]` over exactly 48
@@ -1255,7 +1237,7 @@ public:
     // and the availability table follows. Complete-only, name provisional -
     // no Dreamcast row covers it.
     void rehomeCampaignHeroSetup(int heroId);  // 0x486110
-                 // DC game.cpp:10132
+    // DC game.cpp:10132
     type_point getPuzzleOrigin() const;  // 0x4cea70
     void setRandomHeroArmies(int heroId, int cheat,
                              bool minimal);  // 0x4c9730
@@ -1360,15 +1342,14 @@ public:
                        const int whichPlayer, int range,
                        unsigned char remoteMove);  // 0x49cdd0
     // event_record.cpp:1189 in the DC roster (dc 0x8e54c), the negative
-    // twin of SetVisibility below and the same five parameters in the same
-    // order. DoEventCoverOfDarkness is the caller that needs the
-    // declarator; the row is claimed as a carcass stub in event_record.cpp.
+    // twin of SetVisibility above and the same five parameters in the same
+    // order. DoEventCoverOfDarkness is its caller.
     void resetVisibility(int startX, int startY, int z,
                          int whichPlayer, int range);
     void resetAllPlayerVisibility();
     void turnOnAIMusic();  // 0x4c6f80
     void turnOffAIMusic();
-    // dump does name it - `?SetupAdjacentMons@game@@QAAXXZ`, public,
+    // The Dreamcast dump names it `?SetupAdjacentMons@game@@QAAXXZ`, public.
     void setupAdjacentMons();
     void showComputerScreen();
     // Open hands it the formatted turn banner and the acting game position
@@ -1483,20 +1464,14 @@ public:
     int computeDailyGold(int whichPlayer, bool includeSilo);
     void cancelComputerScreen();
     void makeTerrainVisible(int whichPlayer, unsigned short visMask);
-    // 0x4c9990. town.obj needs this declaration for
-    // town::destroy_extra_capitol; keeping it TU-scoped preserves the
-    // retail-sensitive game member population in the other compilands.
-    // game.obj joins on its own gate for ProcessRandomObjects, which
-    // calls it once per random-object case.
+    // 0x4c9990. town::destroy_extra_capitol calls it, and
+    // ProcessRandomObjects calls it once per random-object case.
     void convertObject(NewmapCell* tempCell);
     // The four remaining recorders, all located by the same vtable-store
     // evidence as their claimed siblings: each expands `new type_record_X`
     // in line and the class it constructs is named by the derived vftable
     // it stores last (0x63deec / 0x63df34 / 0x63de8c / 0x63dea4). Arity is
-    // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8. GATED to
-    // event_record.obj until a real caller elsewhere needs one: game.h
-    // rides in every compiland's closure and this header's declarator
-    // population is codegen-sensitive.
+    // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8.
     void recordHideBoat(boat* currentBoat, unsigned char occupied,
                           int occupyingHero);  // 0x49c560
     void recordMove(hero* who, int direction,
@@ -1508,7 +1483,7 @@ public:
     void recordHideHero(hero* who, char newOwner,
                           unsigned char townGarrison);
 
-    // Dreamcast's public symbol is `?OnSameTeam@game@@QBA_NHH@Z`: bool,
+    // Dreamcast's public symbol is `?OnSameTeam@game@@QBA_NHH@Z`: bool.
     VA(0x005296d0, 0x37)  // hd-crossbuild + anchor-callee x3
     DC_ADDRESS(0x01febc, 0x40)
     bool onSameTeam(int player1, int player2) const
@@ -1548,25 +1523,25 @@ public:
         return ::downgradedCreatureType(creature);
     }
 
-// Dreamcast Game.h:839-850, IsHumanTeam: reject a negative
-// team, scan its eight player slots, and call gpGame->IsHuman on a member.
-// Town and philai call this retained body; game.obj inlines it.
-// This is distinct from is_human_ally at dc 0x37fd8, which takes a player
-// number and calls IsHumanTeam(GetTeam(player_number)).
-VA(0x0042b9e0, 0x45)
-DC_ADDRESS(0x037f64, 0x58)
-MAC_ADDRESS(0x02d3e4, 0x94)  // guarded team scan + named IsHuman callee
-bool isHumanTeam(int teamNum) const
-{
-    if (teamNum >= 0) {
-        for (int player = 0; player < NUM_PLAYERS; ++player) {
-            if (m_mapHeader.m_teamInfo[player] == teamNum
-                && g_game->isHuman(player))
-                return true;
+    // Dreamcast Game.h:839-850, IsHumanTeam: reject a negative
+    // team, scan its eight player slots, and call gpGame->IsHuman on a member.
+    // Town and philai call this retained body; game.obj inlines it.
+    // This is distinct from is_human_ally at dc 0x37fd8, which takes a player
+    // number and calls IsHumanTeam(GetTeam(player_number)).
+    VA(0x0042b9e0, 0x45)
+    DC_ADDRESS(0x037f64, 0x58)
+    MAC_ADDRESS(0x02d3e4, 0x94)  // guarded team scan + named IsHuman callee
+    bool isHumanTeam(int teamNum) const
+    {
+        if (teamNum >= 0) {
+            for (int player = 0; player < NUM_PLAYERS; ++player) {
+                if (m_mapHeader.m_teamInfo[player] == teamNum
+                    && g_game->isHuman(player))
+                    return true;
+            }
         }
+        return false;
     }
-    return false;
-}
 
     // Dreamcast Game.h:856 proves ClaimTown's source-visible IsComputerTeam
     // boundary, a wrapper over IsHumanTeam. The DC public
@@ -1579,14 +1554,14 @@ bool isHumanTeam(int teamNum) const
         return !isHumanTeam(teamNum);
     }
 
-VA(0x004a5960, 0x16)  // exact selected events.obj COMDAT
-DC_ADDRESS(0x037fbc, 0x1c)
-int getTeam(int playerNum) const
-{
-    if (playerNum < 0)
-        return playerNum;
-    return m_mapHeader.m_teamInfo[playerNum];
-}
+    VA(0x004a5960, 0x16)  // exact selected events.obj COMDAT
+    DC_ADDRESS(0x037fbc, 0x1c)
+    int getTeam(int playerNum) const
+    {
+        if (playerNum < 0)
+            return playerNum;
+        return m_mapHeader.m_teamInfo[playerNum];
+    }
 
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
     // and its nested GetTeam; both are inlined there.
@@ -1626,7 +1601,7 @@ int getTeam(int playerNum) const
     // global-info object ends in an eight-iteration teamInfo scan rather than
     // a single OR. The Dreamcast statement/call row names GetTeam.
 
-    // As with GetInfoFlag above, VC6 accepts the elaborated enum before
+    // As with GetInfoFlag below, VC6 accepts the elaborated enum before
     // advmgr.h supplies its definition, retaining the attested parameter
     // domain even in this include order.
     DC_ADDRESS(0x09ca1c, 0x68)
@@ -1813,10 +1788,10 @@ extern const char* g_resourceObjectDefs[NUM_RESOURCES];
 extern const char* g_artifactObjectDefFormat;
 extern const char* g_townVillageObjectDefs[kNumTownTypes];
 extern const char* g_townFortObjectDefs[kNumTownTypes];
+extern const char* g_townCapitolObjectDefs[kNumTownTypes];
 // Calendar-state globals saved across advManager::LoadRemote. Dreamcast
 // supplies the names; retail fixes these four dword cells and their paired
 // reset/restore use around game::LoadGame.
-extern const char* g_townCapitolObjectDefs[kNumTownTypes];
 // Original ?giWeekType@@3W4type_week_type@@A proves the enum domain.
 // Enumerator names follow the retail PerWeek and DoNewTurn cases; their
 // original spelling is unavailable. Month state and the network fields are int.
@@ -1829,7 +1804,6 @@ enum WeekType {
 extern WeekType g_weekType;
 extern int g_weekTypeExtra;
 extern int g_monthType;
-// Shared UI text table: attack, defense, spell power, and knowledge.
 extern int g_monthTypeExtra;
 // The map's live width and height, Dreamcast-named (`?MAP_WIDTH@@3HA` /
 // `?MAP_HEIGHT@@3HA` in kb.obj's PlayerDead scan) and initialised to 72 -
@@ -1840,32 +1814,32 @@ extern int g_monthTypeExtra;
 extern int g_mapWidth;
 extern int g_mapHeight;
 extern int g_mineProduction[NUM_RESOURCES];
+extern double g_productionHandicap[];
 // Six weighted neutral-town dwelling levels, byte-proven as
 // {2,3,4,5,4,3} by game::GiveTroopsToNeutralTown.
-extern double g_productionHandicap[];
 extern int g_neutralTownLevelWeights[6];
 extern int g_tutorialStartingResources[NUM_RESOURCES];
 // NewMap's seven-resource rows, indexed by setup.difficulty.
 extern int g_initResourcesHuman[][NUM_RESOURCES];
-// NewMap reads one dword per player here before narrowing the selected value
-// into setup.startingBonus.  The other known readers do not yet prove a
-// broader semantic name, so keep the address-bearing role provisional.
 extern int g_initResourcesComputer[][NUM_RESOURCES];
-// SetupFirstPlayer writes its first-human scan result here alongside
-// gNetLocalGamePos.  StartLocalPlayerTurn later consumes the same cell;
-// no surviving symbol attests a semantic spelling.
+// NewMap reads one dword per player here before narrowing the selected value
+// into setup.startingBonus.
 extern int g_newMapStartingBonus[NUM_PLAYERS];
-// remote.obj owns the DATA claim. NextPlayer consumes the adjacent recovery
-// latch while retrying a failed turn-state transfer.
+// SetupFirstPlayer writes its first-human scan result here alongside
+// gNetLocalGamePos.  StartLocalPlayerTurn and the remote turn handoff
+// consume the same cell.
 extern int g_playerTurn;
+// remote.obj owns the definition. NextPlayer consumes this recovery latch
+// while retrying a failed turn-state transfer.
 extern unsigned char g_playerDrop;
 // advmgr.cpp owns the retail datum; ResetGame only clears the turn-control
 // latch after rebuilding the session.
 extern int g_thisNetGotAdventureControl;
 extern int g_heroGoldCost;
-// One-byte session latch reset by game::SetupOrigData. No surviving symbol
-// names its wider role, so retain the address-ordinal spelling.
 extern int g_grailOwner;
+// One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp
+// set it and game::SetupOrigData clears it.
+extern unsigned char g_normalVictory;
 // Eight ints indexed by PLAYER, and readHeroData (0x5021c0) CONSUMES an
 // entry: `movsx eax,[owner] / mov ecx,[4*eax + 0x69fb24]`, and when that is
 // not -1 it becomes the hero id and the slot is stored -1 again. A reserved
@@ -1873,10 +1847,6 @@ extern int g_grailOwner;
 // (0x4bf1a0) is what fills the array with -1 to begin with
 // (`mov edi,0x69fb24 / mov ecx,8 / or eax,-1 / rep stosd`), so game.obj owns
 // the definition; this is the shared declaration.
-
-// No Dreamcast or NH3API symbol covers it, so the spelling stays ordinal on
-// gUnnamed69950c's precedent rather than inventing a role name.
-extern unsigned char g_normalVictory;
 extern HeroId g_startingHeroOverrides[NUM_PLAYERS];
 // Dreamcast public `iCurHourGlassPhase`; game.cpp owns the retail word and
 // philAI::DoAI advances it as computer heroes are processed.
@@ -1895,7 +1865,8 @@ extern int g_sandAnim;
 extern unsigned char g_curPlayerBit;
 // Network-session latch; canonical storage is owned by kbwin.cpp.
 extern int g_remoteOn;
-// E:\gamedcs\philai.cpp:4126, `?AI_examine_map@@YAXXZ`); declared here
+// E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
+// philai.cpp, called by game::newMap and game::load.
 void __cdecl aiExamineMap();
 // hero.cpp owns the DATA claim on 0x698400 (name unattested,
 // address-ordinal placeholder) and game.obj is a second reader, so this
@@ -1910,22 +1881,15 @@ extern int g_inSetup;
 // branch on is iMPNetProtocol, in netgame.h.
 // 0x69cca8: the hot-seat game position of this machine's player - the
 // dword eight bytes ahead of gpCurrentPlayer, and range-checked
-// against [0,8) before use. Ordinal placeholder.
+// against [0,8) before use.
 DATA(0x0069cca8)
 extern int g_netLocalGamePos;                // .bss 0x69cca8
 extern unsigned char g_curPlayerBit;
 
 void startAITheme();
 // 0x699554: the same answer for every other protocol, handed back
-// unchecked. Ordinal placeholder.
+// unchecked.
 extern int g_localGamePos;                   // .bss 0x699554
-// 0x6a7df8: eight char* colour names; playerData::GetName copies
-// gPlayerColorNames[color] over an empty/default name. Defined by a TU
-// not yet located - extern only (the bitNumber pattern).
-           // .bss 0x6a7df8
-// SetSpecialRumour shares the nine-way direction table with seer-hut quest
-// descriptions, and indexes the terrain-name table by a Grail cell's ground
-// set when producing the alternative location hint.
 
 // forcefeedback.cpp's Immersion hooks, repeated from forcefeedback.h so the
 // kbwin, cmbtmgr, spells, townmgr and drawing callers need not include the
