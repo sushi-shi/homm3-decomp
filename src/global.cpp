@@ -62,6 +62,10 @@ DATA(0x006985a8) CTimer g_globalTimer(0);
 
 // Initialized objects (.data 0x67814c..0x6783df) and, between them at
 // their Dreamcast positions, the objects of retail's 0x6989c8..0x698a3f.
+// Those carry an explicit zero initializer: VC6 keeps such an object in
+// .bss but places it behind the object's uninitialized ones in definition
+// order, which is retail's layout; Dreamcast holds each as a zero in .data.
+// The spelling of the zero (0, NULL, FALSE) is not recoverable.
 DATA(0x0067814c) int g_heroGoldCost = 2500;
 // Initial contents recovered from the pinned Complete image.
 DATA(0x00678150) tilePoint g_normalDirTable[MAP_DIRECTION_COUNT] = {
@@ -91,7 +95,7 @@ DATA(0x006781fc) int g_initResourcesComputer[5][NUM_RESOURCES] = {
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00678288) int g_mineCharacteristics[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
 // Original DC name: giDebugLevel; InterpretCommandLine and StartLocalPlayerTurn.
-DATA(0x006989c8) int g_debugLevel;
+DATA(0x006989c8) int g_debugLevel = 0;
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x006782a4) signed char g_mageGuildBaseSpellCounts[5] = { 5, 4, 3, 2, 1 };
 DATA(0x006782ac) signed char g_routeArrowFrames[8][8] = {
@@ -104,25 +108,25 @@ DATA(0x006782ac) signed char g_routeArrowFrames[8][8] = {
     { 6, 6, 14, 22, 22, 22, 14, 6 },
     { 7, 7, 7, 15, 23, 23, 23, 15 }
 };
-DATA(0x006989cc) int g_inDialog;
+DATA(0x006989cc) int g_inDialog = 0;
 DATA(0x006989d0)
-int g_inSetupDialog;
+int g_inSetupDialog = 0;
 // Retail SetFullScreenStatus returns before changing modes when this is set.
 // Descriptive name; no original symbol name has been recovered.
-DATA(0x006989d4) int g_fullScreenChangesDisabled;
+DATA(0x006989d4) int g_fullScreenChangesDisabled = 0;
 // Original DC names: glBottomRefresh, gbBothMachinesWin95, gbGotFirstHeartbeat.
-DATA(0x006989d8) int g_bottomRefresh;
-DATA(0x006989dc) int g_bothMachinesWin95;
-DATA(0x006989e0) int g_gotFirstHeartbeat;
+DATA(0x006989d8) int g_bottomRefresh = 0;
+DATA(0x006989dc) int g_bothMachinesWin95 = 0;
+DATA(0x006989e0) int g_gotFirstHeartbeat = 0;
 DATA(0x006989e4)
-HMENU g_dfltMenu;
+HMENU g_dfltMenu = NULL;
 DATA(0x006989e8)
-HMENU g_gameMenu;
+HMENU g_gameMenu = NULL;
 // NH3API's name crosses to this retail datum by bijective instruction-
 // operand correspondence, not by its contradicted address. Retail accesses
 // the flag as a full dword in this wrapper and the command-processing sites.
-DATA(0x006989ec) int g_processingCombatAction;
-DATA(0x006989f0) eNetGameType g_mpNetProtocol;
+DATA(0x006989ec) int g_processingCombatAction = 0;
+DATA(0x006989f0) eNetGameType g_mpNetProtocol = MP_SINGLE;
 // Legacy multiplier tables retained in Complete without code references.
 // DC names gfSSLogisticsMod/gfSSNavigationMod/gfSSArcheryMod/gfSSAIArcheryMod
 // identify the same four mastery rows; all 64 bytes agree between the builds.
@@ -153,21 +157,21 @@ DATA(0x0067839c) float g_creatureSaleEfficency[11] = {
     0.0f, 0.3f, 0.45f, 0.5f, 0.65f, 0.7f, 0.85f, 0.9f, 1.0f, 1.0f, 1.0f
 };
 // Original DC name: gbDrawingPuzzle; PuzzleDraw brackets CompleteDraw with this flag.
-DATA(0x006989f4) int g_drawingPuzzle;
+DATA(0x006989f4) int g_drawingPuzzle = 0;
 DATA(0x006783c8) int g_mapWidth = 72;
 DATA(0x006783cc) int g_mapHeight = 72;
-DATA(0x006989f8) unsigned short* g_mapExtra;
+DATA(0x006989f8) unsigned short* g_mapExtra = NULL;
 DATA(0x006989fc)
-int g_closingApp;
+int g_closingApp = 0;
 DATA(0x006783d0) unsigned char g_foregroundApp = 1;
 // InitVars loads these five font resources at 0x698a04..0x698a14;
 // smallFont was also declared under the provisional g_unnamed698a08 name.
-DATA(0x00698a04) font* g_tinyFont;
-DATA(0x00698a08) font* g_smallFont;
-DATA(0x00698a0c) font* g_mediumFont;
-DATA(0x00698a10) font* g_bigFont;
-DATA(0x00698a14) font* g_calligraphicFont;
-DATA(0x00698a18) int g_combatActive;
+DATA(0x00698a04) font* g_tinyFont = NULL;
+DATA(0x00698a08) font* g_smallFont = NULL;
+DATA(0x00698a0c) font* g_mediumFont = NULL;
+DATA(0x00698a10) font* g_bigFont = NULL;
+DATA(0x00698a14) font* g_calligraphicFont = NULL;
+DATA(0x00698a18) int g_combatActive = 0;
 // Two write-only process cells whose ONLY retail reference in the whole
 // image is the reset run below (verified with a reloc census). Dreamcast
 // publishes them as the external globals giScreenScroll and gbUseWaveout of
@@ -175,20 +179,20 @@ DATA(0x00698a18) int g_combatActive;
 // and is re-armed here.
 DATA(0x006783d8)
 int g_screenScroll = 1;
-DATA(0x00698a1c) int g_sendMouseMoveMessages;
+DATA(0x00698a1c) int g_sendMouseMoveMessages = 0;
 // Original DC name: giMapSizes; the S/M/L/XL map widths, byte for byte the
 // Dreamcast object. No Windows code reads it.
 DATA(0x006783dc) unsigned char g_mapSizes[4] = { 36, 72, 108, 144 };
-DATA(0x00698a28) int g_skipDigitalDriverOpen;
+DATA(0x00698a28) int g_skipDigitalDriverOpen = 0;
 // Dreamcast publishes gbNoCDRom, and retail oldmain writes the same address
 // from SetupCDRom before both front-end menus consume it.
-DATA(0x00698a2c) int g_noCdRom;
+DATA(0x00698a2c) int g_noCdRom = 0;
 // Original DC name: gbLeaveNetBoxAlone.
-DATA(0x00698a30) int g_leaveNetBoxAlone;
+DATA(0x00698a30) int g_leaveNetBoxAlone = 0;
 // Original DC name: gbCheatMenus; the /NWCGRAIL command-line switch.
-DATA(0x00698a34) int g_cheatMenus;
+DATA(0x00698a34) int g_cheatMenus = 0;
 DATA(0x00698a38)
-int g_useWaveout;
+int g_useWaveout = 0;
 
 // Uninitialized objects (.bss 0x6972e8..0x6989c7), in retail address order.
 // Original DC name: giSetupGameType; zero for DoNewGame, one for DoLoadGame.
