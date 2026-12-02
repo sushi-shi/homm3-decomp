@@ -28,6 +28,21 @@ struct TCampaignMapTraits {
 SIZE(TCampaignMapTraits::TRegionTraits, 108);
 SIZE(TCampaignMapTraits, 16);
 
+// The type byte that opens a scenario's starting options in a campaign
+// file. The campaign editor writes it (CampaignDoc.cpp) and reads it back
+// (readStartingOptions); the game's ScenarioStruct::read switches on the
+// same byte. The enumerators follow the editor's RTTI-proven option classes
+// TScenarioOptionsBonus, TScenarioOptionsCrossoverScenario and
+// TScenarioOptionsStartingHero; the enum's own spelling is not recorded.
+// Declared here because this is the one campaign header both programs'
+// readers include.
+enum TScenarioOptionsType {
+    eOptionsNone,
+    eOptionsBonus,
+    eOptionsCrossoverScenario,
+    eOptionsStartingHero
+};
+
 extern const TCampaignMapTraits (&g_campaignMapTraits)[21];
 extern TCampaignMapTraits::TRegionTraits* const g_campaignRegionTraits[21];
 

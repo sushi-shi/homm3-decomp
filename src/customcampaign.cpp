@@ -2075,13 +2075,13 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
 
     unsigned char optionType = readValue<unsigned char>(infile);
     switch (optionType) {
-    case CAMPAIGN_START_OPTION_BONUS:
+    case eOptionsBonus:
         m_options = new TCampaignStartBonusOption;
         break;
-    case CAMPAIGN_START_OPTION_CROSSOVER:
+    case eOptionsCrossoverScenario:
         m_options = new TCampaignStartCrossoverOption;
         break;
-    case CAMPAIGN_START_OPTION_HERO:
+    case eOptionsStartingHero:
         m_options = new TCampaignStartHeroOption;
         break;
     default:

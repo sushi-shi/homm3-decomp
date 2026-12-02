@@ -528,14 +528,8 @@ public:
 SIZE(TCampaignStartHeroOption, 0x14);
 
 // The starting-options type byte ScenarioStruct::Read switches on, in its
-// own `dec/je` chain order. Zero (and anything past three) leaves the
-// scenario without a record at all. Names are role inventions.
-enum ECampaignStartOptionType {
-    CAMPAIGN_START_OPTION_NONE = 0,
-    CAMPAIGN_START_OPTION_BONUS = 1,
-    CAMPAIGN_START_OPTION_CROSSOVER = 2,
-    CAMPAIGN_START_OPTION_HERO = 3
-};
+// own `dec/je` chain order, is campaignmap.h's TScenarioOptionsType. Zero
+// (and anything past three) leaves the scenario without a record at all.
 
 // The building bonus's two per-town tables, both indexed with the town
 // as the outer row: 0x6755b8 gives the icon .def name for each of a

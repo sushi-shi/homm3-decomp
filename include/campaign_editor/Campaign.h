@@ -256,13 +256,8 @@ class TScenarioOptionsBonus;
 class TScenarioOptionsCrossoverScenario;
 class TScenarioOptionsStartingHero;
 
-// The starting option types as a campaign file numbers them.
-enum TScenarioOptionsType {
-    eOptionsNone,
-    eOptionsBonus,
-    eOptionsCrossoverScenario,
-    eOptionsStartingHero
-};
+// TScenarioOptionsType, the starting option types as a campaign file
+// numbers them, is campaignmap.h's: the game reads the same byte.
 
 class TScenarioStartingOptions {
 public:
