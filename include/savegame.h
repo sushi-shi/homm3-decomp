@@ -7,9 +7,7 @@
 // Retail .bss 0x699274. game::SaveGame formats it into "%s.GM%d" for an
 // ordinary (non-campaign, non-tutorial) save, which is what makes the
 // familiar .GM1 / .GM2 extensions - so it is a save-slot or player-count
-// selector. NAME UNATTESTED, address-ordinal placeholder in the
-// gUnnamed69ccc4 style; eighteen .text sites read it and none of them is
-// modelled yet, so nothing constrains the role further.
+// selector. No native name survives; remote.cpp owns the definition.
 extern int g_numHumanPlayers;
 
 // Retail 0x69fda4: saved human-player flags shared by game::load and the

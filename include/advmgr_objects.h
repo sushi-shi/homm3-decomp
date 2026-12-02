@@ -60,7 +60,7 @@ class CObjectType;
 // the object's own .msk resource was missing and default.msk stood in -
 // `neg bl / sbb ebx,ebx / and ebx,0x63 / inc ebx` at its tail, 0x63 + 1.
 // readMapObjects cases on the second value to collect the type indices it
-// then reports against. GATED to the one TU that reads it.
+// then reports against.
 enum EReadObjectTypeResult {
     READ_OBJECT_TYPE_OK = 1,
     READ_OBJECT_TYPE_DEFAULT_MASK = 100

@@ -37,9 +37,8 @@ enum ELastAliveSide {
     LAST_ALIVE_NEITHER = 2
 };
 
-// 0x697788. DECLARATION ONLY - src/advmgr.cpp:88 owns the DATA claim,
-// and a second claim on one RVA is a fatal duplicate at delink. It lives
-// here rather than in the .cpp because a line-initial `extern` in a .cpp
+// 0x697788, defined in advmgr.cpp. It is declared here rather than in
+// the .cpp because a line-initial `extern` in a .cpp
 // is a cleanliness-floor violation, and here rather than by including
 // advmgr.h, whose closure command.obj does not otherwise need - the
 // pattern hero.h already documents for bVideoPaused. DoVictory

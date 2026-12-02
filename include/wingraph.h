@@ -66,9 +66,8 @@ void robAppBlit(tagRECT* combRect);                     // 0x5ffe70
 
 // The adventure-map complete-redraw latch, read by winmgr's fizzle pair
 // (heroWindowManager::SaveFizzleSourceX / ::FizzleForwardX) before they touch
-// the screen surface. DECLARATION ONLY - advmgr.h owns the DATA claim on
-// .bss 0x6989c0 and a second claim on the same RVA is a fatal duplicate at
-// delink time. Declared here rather than in winmgr.h because this header has
+// the screen surface. advmgr.cpp owns the definition (.bss 0x6989c0).
+// Declared here rather than in winmgr.h because this header has
 // eight includers against winmgr.h's seventy, and a declarator's cost is
 // paid by every TU in the closure.
 extern int g_completeDrawEnabled;                         // .bss 0x6989c0

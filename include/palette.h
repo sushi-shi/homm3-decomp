@@ -144,8 +144,7 @@ private:
 
 // The system palette pointer, re-declared here beside its type for
 // consumers that need no townmgr surface (army::DrawToBuffer reads the
-// highlight color out of it). The DATA claim stays on townmgr.h's
-// declaration - this one is declaration only.
+// highlight color out of it). kb.cpp owns the definition.
 extern TPalette16* g_systemPalette;
 // Dreamcast publishes these as gPlayerPalette/gPlayerPalette24. Retail
 // oldmain stores the consecutive Players.pal results at 0x6aaca8/0x6aacac.

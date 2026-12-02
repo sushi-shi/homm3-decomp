@@ -264,8 +264,7 @@ extern char g_aiResourceWarningFormat[];
 // find_all_destinations tests it for each trigger destination and, when
 // set, requires the friendly-distance map to cover the cell at least as
 // cheaply - a "wait for backup" class of objects. No DC symbol reaches
-// it; named in the gUnnamed69ccc4 style. ai_player.obj is the nearest
-// admitted consumer.
+// it; the name is role-derived.
 DATA(0x00693718)
 extern unsigned char g_oneUseEvents[];
 

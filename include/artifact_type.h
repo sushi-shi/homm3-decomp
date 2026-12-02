@@ -39,7 +39,7 @@ enum TArtifact {
     // (0x5f1610) collects into its piece vector: the Armor of the
     // Damned components on campaign 7 map 1, and the two Angelic
     // Alliance triples on campaign 18 maps 8/9. Ids are the canonical
-    // artifact ordinals; gated with the rest of the VLC view.
+    // artifact ordinals.
     ARTIFACT_SWORD_OF_HELLFIRE = 0xb,
     ARTIFACT_SHIELD_OF_THE_DAMNED = 0x11,
     ARTIFACT_BREASTPLATE_OF_BRIMSTONE = 0x1d,
@@ -51,8 +51,8 @@ enum TArtifact {
     ARTIFACT_HELM_OF_HEAVENLY_ENLIGHTENMENT = 0x24,
     // CheckForDefeatedHeroLoss's quest-artifact compares (0x5f2a40):
     // the two Shadow of Death necromancy accessories the Gem campaign
-    // escorts. Canonical ordinals, same gate. (The fifth orb the same
-    // arm tests is armygrp.h's ungated ARTIFACT_ORB_OF_INHIBITION.)
+    // escorts. Canonical ordinals. (The fifth orb the same arm tests is
+    // ARTIFACT_ORB_OF_INHIBITION.)
     ARTIFACT_VAMPIRES_COWL = 0x37,
     ARTIFACT_DEAD_MANS_BOOTS = 0x38,
     // hero::GetVisibility (0x4e4070) adds one tile of scouting radius

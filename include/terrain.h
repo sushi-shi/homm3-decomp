@@ -1,6 +1,6 @@
 // terrain.h - E:\gamedcs\terrain.h
 
-// MODELLED FROM RETAIL BYTES + DC CODEVIEW (2026-08-08). Only the part
+// MODELLED FROM RETAIL BYTES + DC CODEVIEW. Only the part
 // of retail's terrain.h that is byte-proven is here: the ten file-scope
 // terrain masks at its lines 70-79. Everything else the real header
 // declares (a terrain roster, whatever else lives at lines 1-69) is NOT

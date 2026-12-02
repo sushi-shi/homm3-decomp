@@ -64,10 +64,8 @@ class TResourceDisplay;
 // and the offset VC6 strength-reduces that walk to - 0x11c stepping by
 // 2 to 0x12a, `mov cx,[eax+edx]` with the pointer RELOADED every
 // iteration - is exactly TPalette16's resource head (0x1c) plus 2*i,
-// which places that struct's backColors[31] at data[0..30]. It is
-// declared HERE rather than in recruit.h: an extern added there moved
-// recruitUnit::Update 90.84 -> 88.24 (the include-set wall), and this
-// page is its only consumer.
+// which places that struct's backColors[31] at data[0..30]. (palette.h
+// and recruit.h declare it too.)
 class TPalette16;
 extern TPalette16* g_systemPalette;  // retail .bss 0x6aacb0
 

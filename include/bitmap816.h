@@ -17,12 +17,11 @@ private:
     // and adds the fixed 0x56c-byte object extent.
     int DataSize;  // +0x1c
     int ImageSize;  // +0x20
-    // Byte-proven 2026-08-08 by bitmapBorder::GetRealWidth /
+    // Byte-proven by bitmapBorder::GetRealWidth /
     // GetRealHeight (0x4504a0 / 0x4504b0), which read +0x24 and +0x28
     // off this object; the names are the DC fieldlist's (Width@36,
     // Height@40 - the same offsets, since resource is 0x1c on both
-    // builds). The rest of the head stays padded until a retail body
-    // reads it.
+    // builds).
     int Width;  // +0x24
     int Height;  // +0x28
     int Pitch;  // +0x2c
