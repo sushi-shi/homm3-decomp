@@ -184,19 +184,19 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
     if (mapCell != NULL) {
         switch (mapCell->getSpecialTerrain()) {
         case MAGIC_PLAINS:
-            m_magicTerrain = kMagicTerrainMagicPlains;
+            m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
             break;
         case LUCID_POOLS:
-            m_magicTerrain = kMagicTerrainLucidPools;
+            m_magicTerrain = MAGIC_TERRAIN_LUCID_POOLS;
             break;
         case FIERY_FIELDS:
-            m_magicTerrain = kMagicTerrainFieryFields;
+            m_magicTerrain = MAGIC_TERRAIN_FIERY_FIELDS;
             break;
         case ROCKLANDS:
-            m_magicTerrain = kMagicTerrainRocklands;
+            m_magicTerrain = MAGIC_TERRAIN_ROCKLANDS;
             break;
         case MAGIC_CLOUDS:
-            m_magicTerrain = kMagicTerrainMagicClouds;
+            m_magicTerrain = MAGIC_TERRAIN_MAGIC_CLOUDS;
             break;
         case CURSED_GROUND:
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;

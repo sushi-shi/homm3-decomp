@@ -5712,7 +5712,7 @@ inline int hero::getSpecialTerrain() const
 {
     type_point location = getLocation();
     if (location == type_point(-1, -1, -1))
-        return kMagicTerrainNone;
+        return MAGIC_TERRAIN_INVALID;
     NewmapCell* cell = g_game->getCell(location);
     return cell->getMagicTerrainType();
 }
@@ -5736,19 +5736,19 @@ TSkillMastery hero::getSpellSchoolLevel(TSpellSchool schoolMask,
 {
     TSpellSchool terrainSchool = const_invalid_school;
     switch (magicTerrain) {
-    case kMagicTerrainMagicPlains:
+    case MAGIC_TERRAIN_MAGIC_PLAINS:
         terrainSchool = eSchoolAll;
         break;
-    case kMagicTerrainLucidPools:
+    case MAGIC_TERRAIN_LUCID_POOLS:
         terrainSchool = eSchoolWater;
         break;
-    case kMagicTerrainFieryFields:
+    case MAGIC_TERRAIN_FIERY_FIELDS:
         terrainSchool = eSchoolFire;
         break;
-    case kMagicTerrainRocklands:
+    case MAGIC_TERRAIN_ROCKLANDS:
         terrainSchool = eSchoolEarth;
         break;
-    case kMagicTerrainMagicClouds:
+    case MAGIC_TERRAIN_MAGIC_CLOUDS:
         terrainSchool = eSchoolAir;
         break;
     }
@@ -5926,7 +5926,7 @@ bool hero::canSummonBoat() const
         return 0;
 
     TSkillMastery baseMastery = getSpellLevel(
-        SPELL_SUMMON_BOAT, kMagicTerrainNone);
+        SPELL_SUMMON_BOAT, MAGIC_TERRAIN_INVALID);
 
     int cost = getManaCost(SPELL_SUMMON_BOAT);
     if (m_mana < cost)
