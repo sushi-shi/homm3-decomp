@@ -1,10 +1,12 @@
 # Game source code review (round 2, second lane)
 
-## Coverage (as of batch 13)
+## Coverage (final, batch 14)
 
 Every file below was read by this lane; "line by line" means a worker read
 every line of the stated range, "audited" that a worker reviewed another
-worker's diff against its base without rereading the file.
+worker's diff against its base without rereading the file. Batch 14 then
+checked every file in the table for lane A's names, the open non-exact
+items and stale score notes (see batch 14).
 
 | Files | How |
 | --- | --- |
@@ -20,17 +22,22 @@ worker's diff against its base without rereading the file.
 | game | line by line (batches 11 and 12) |
 | resourcemanager, artifact, objecttype, herodefs (shared) | line by line (batch 12; herodefs' two tables in batch 13) |
 | rmg_support, rmg_river, rmg_road, rmg_voronoi; the seven victor units | line by line (batch 12) |
-| rmg_terrain, rmg | line by line (batch 13) |
+| rmg_terrain, rmg (including the uncompiled `HOMM3_RMG_HOTFIX` blocks) | line by line (batch 13) |
 
 Read by the first game lane, not this one: sample, csequence, textresource,
 spelldefs, creaturetype, and every game source not listed here.
 
 Not covered:
-- The consistency pass is partly done (batch 13 lists what was applied and
-  what is left).
 - Headers are lane A's; this lane read them only as far as a use site needed.
 - The `HOMM3_RMG_HOTFIX` blocks of rmg.cpp were read but are not compiled by
   any image, so no build checked them.
+- herodefs.cpp rows 19-99 were read with each row's constant tail stripped
+  (batch 13); every other field was read.
+- Function bodies whose CUR is below their MAX (listed per batch) were read
+  but keep their tokens; non-exact bodies took only value-preserving names.
+
+What remains open for other lanes is listed at the end ("What the lane
+leaves open").
 
 The second game lane of round 2 (2026-11-29) reviews a second set of game
 sources in the manner of [the first lane's review](code-review.md). Its
@@ -43,7 +50,8 @@ see Validation.
 
 Files were read whole, small exact units first. Bodies of non-exact
 functions received comments only; what would change there is listed
-under Findings. No file in this set carries a lever.
+under Findings. No file in the first worker's set carries a lever; the
+later batches name the levers they met and left untouched.
 
 Literal domains were applied the way the first lane applied them (see its
 table). A name was used only where the callee's parameter or the written
@@ -72,7 +80,7 @@ hand-applied names:
 | `convertVolume(..., 100)` | `VOLUME_TYPE_100` |
 | copied extents | `sizeof` of the field (the two `REG_SZ` writes, `setWinText`'s table bound) |
 
-## Files fully reviewed
+## Files fully reviewed (first worker; the Coverage table above supersedes this)
 
 creature_bank, castle (setupCastle non-exact), slider, mousemgr,
 puzzlewindow (matchPuzzle non-exact), victorylossconditions, window,
@@ -1162,5 +1170,98 @@ all-units fast builds and the cleanliness board (a landing held the lock
 when the lane was handed over). No file of this batch is compiled by
 h3ccmped.
 
-Remaining for this lane: the all-units builds and board on the tip, then
-the "Consistency pass, not done" list above.
+The all-units builds and the board on the rebased tip, and the "not done"
+list above, are batch 14.
+
+## Batch 14 (rebase, the rest of the consistency pass, closing)
+
+Rebase onto `6e2d2e257` (lane A's enum merges on main): one conflict.
+Lane A retired the Recanter's Cloak file constants in ai_combat.cpp and
+spells.cpp, so this lane's initializer commit was dropped. On the rebased
+tip, the all-units fast builds ran one image at a time: game 4757/4830,
+h3maped 6212/6271, h3ccmped 1596/1606 exact, no per-function MAX change.
+max-drops printed 0/0/0. The game board's counts equal a clean `6e2d2e257`.
+
+Consistency pass, the rest (one commit per item; every non-exact function
+kept CUR = MAX to the last digit):
+
+| Site | Names | Function |
+| --- | --- | --- |
+| combatresultswindow constructor | `font::*_JUSTIFIED` (14), `WINDOW_FLAG_SHADOWED`, `iconWidget::ICON_STYLE_PLAIN` (3), `CREATURE_NONE` (3) | 99.860664 |
+| viewarmywindow battle constructor | `WINDOW_FLAG_SAVE_BACKGROUND \| WINDOW_FLAG_SHADOWED` (as its siblings), `font::LEFT_JUSTIFIED`; its 97.20% note dated | 99.01849 |
+| spells `castSpell` | `NORMAL_DIALOG_DEFAULT`, `TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID` with `WIDGET_DIMMED \| WIDGET_UPDATE`, `eSpellEffectLightningBolt`, `getSpellTime(SPELL_HYPNOTIZE)` | 99.98393 |
+| overview `windowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
+| campaignbrief constructor, `campaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
+| philai `getSkillValue` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
+| advmgr `quickInfo` | `NORMAL_DIALOG_POPUP` | 98.95628 |
+| advmgr `setRolloverText`, `quickInfo` | the six idol, temple and fountain visit sums: `hero::HERO_FLAG_*` for twelve `0x...UL` terms | 98.86061, 98.95628 |
+| button hotkeys (recruit, hiscore, puzzlewindow, armygrp, campaignbrief, viewwrld, overview, kb, adventuremapwindow) | `KEYCODE_ESCAPE/ENTER` and the letters with names (`C`, `S`, `V`, `P`, `T`, `A`) | exact, except the campaignbrief constructor |
+| ai_combat `type_AI_combat_data` | `m_magicTerrain = MAGIC_TERRAIN_INVALID` | exact |
+
+Lane A's names, checked site by site in this lane's files:
+`DIALOG_RETURN_*` (no literal 0x7800..0x7802 left), `SPELL_FLAG_DAMAGE`
+and `VIDEO_ID_PAGE_TURN_*` (spellbookwindow already uses them; no other
+site), `creatureFlags` (no literal attribute test), `hero::EHeroFlags`
+(the UL sums above were the last literal tests), recruit and hiscore ids
+(no literal left), `NORMAL_DIALOG_ICON_COUNT` (kb only),
+`ARTIFACT_RECANTERS_CLOAK` (lane A), `EGameContext` (smackmgr, game and
+resourcemanager already spell it), `EMapDirection` (cursor, findpath and
+ai_player already spell it), `KEYCODE_*` (above), `EMapDimension` (no
+site), `EMagicTerrain` (above).
+
+Comment sweep of the batch 1-12 files: every comment that gives a score
+was matched against the function it sits on. Two present-tense residuals on
+exact functions were reworded (philai `getTurnAIVars`, game
+`transmitSaveGame`). The rest are probe records, lever notes or describe
+functions still below 100, and stay. No comment names a constant or
+enumerator that lane A retired.
+
+Not applied (this batch):
+- Hotkeys without an enumerator: R (campaignbrief restart), H (overview
+  heroes), the digits 1/2/4 of viewwrld's magnify buttons, and eight of the
+  adventure map's ten (K, U, Q, Z, M, O, H, E). combatresultswindow's
+  `setHotkey(28/1)` and viewarmywindow's 1/28/U/D: `inputmgr.h` is not
+  reachable from those TUs (C2065; includes are lane C's).
+- `castSpell`'s `traits->m_flags & 4` and the 0x20070/0x100/0x8 spell
+  flags (no `ESpellTraitFlags` names); `GetText(145/144)` in the inlined
+  `showSpellCastFailure` (no `GENERAL_TEXT_*` names).
+- campaignbrief's 235..239 and 243 widget bounds; `doAdvCommand`'s
+  `buildPath` limit 0xea5f (59999 elsewhere); `quickInfo`'s 600/552
+  viewport clamps; philai's 2000/1000 gold prices: no names.
+- kb `earlySetup` and its single-call helpers (`loadGameData`, `initVars`):
+  nothing to name. customcampaign's non-exact bodies: the retain flags
+  1..16, campaign versions 4/5, music cue 0x25 and save versions 26/28/36
+  have no names. game.cpp has no non-exact body beyond batch 12's four.
+- TBottomViewTown's widget ids 0x7d1..0x7d9: the bottom-view enumerators
+  name the hero banner's roles (`BOTTOM_VIEW_HERO_PORTRAIT_ID`, ...), not the
+  town banner's, so they do not apply.
+- event_record `m_previousBoat = (who->m_flags >> 18) & 1`: the shift
+  form has no name, and `HERO_FLAG_IN_BOAT` would need another expression.
+
+## What the lane leaves open
+
+For lane A (headers, enums, constants):
+1. The eight proposals of batch 13 (item 7 is done on main).
+2. `EKeyCodes`: KEYCODE_R, H, K, U, Q, Z, M, O, E and the digits 1 and 4
+   for the button hotkeys above (scan codes 0x13, 0x23, 0x25, 0x16, 0x10,
+   0x2c, 0x32, 0x18, 0x12, 0x02, 0x05).
+3. `ESpellTraitFlags`: bits 4, 8, 0x100, 0x800, 0x1000 and 0x20000 still
+   read as literals in spells, army and armygrp.
+4. `TBottomViewTown`'s widget ids (town portrait, size, fort, garrison
+   border, silo icons, gold text, army slots) have no names.
+5. The adventure map's 600x552 viewport (quickInfo clamps, the draw
+   family's 600/544 clip, `viewPuzzle`'s 8, 8, 592, 544) and the path
+   limit 59999.
+6. Earlier batches' header proposals (top of this record, batch 9's kb.h
+   notes) that main does not yet carry.
+
+For lane C (includes and positions): `inputmgr.h` in combatresultswindow
+and viewarmywindow, and `window.h` in misc (`readPrefsFromRegistry`'s
+800/600), smackmgr (`nextSmackerFrame`, `videoDrawRects`), mousemgr,
+wingraph and bitmap816 (`zBufferDraw`), would let those sites take the
+screen and key names.
+
+Original bugs and quirks are marked at their sites; the tables of batches
+1-13 list them. None was fixed.
+
+Validation: below, after the last edit.
