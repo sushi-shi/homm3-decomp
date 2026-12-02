@@ -18,6 +18,21 @@ ignored `build/gen/enums/` and the ledger check. In short:
   They do not resolve types: `m_flags` or `m_codeY` stand for every
   variable of that name. A context fed by more than six blocks is treated
   as a transport and does not pair blocks.
+- `homm3 enums --resolve [--jobs N]` (`enum_contexts.py`) replaces those
+  names by declarations: it parses every unit of the three images with
+  libclang and records, for each enumerator, class- or file-scope integral
+  constant and integer literal, the field, global, parameter, return value
+  or array index domain it meets and how (`switch`, `cmp`, `limit`,
+  `store`, `mask`, `arg`, `return`, `index`, `bound`, `extent`, `init`,
+  `arith`). The facts are cached per unit in `build/gen/enums/resolved/`;
+  with them present the context reports are built from declarations,
+  `enum_const_copies.tsv` names the declarations a constant shares with a
+  block holding its value, `enum_literals.tsv` lists literals that meet a
+  block's declaration with a member's value, and
+  `homm3 enums --context TEXT` prints every block, constant and literal
+  meeting a declaration. The census warns when sources changed since the
+  facts were parsed. The module's docstring defines the roles and what a
+  local variable, a loop counter and a library function count as.
 - A duplicate cluster joins blocks with an identical member set, blocks
   that share at least half of the smaller one's (value, role name)
   members, and blocks whose initializers alias at least half of each
@@ -147,3 +162,45 @@ Open after the batch, in the order they pay:
 - 68 Dreamcast enums without a block under their spellings; the widget-id
   families and placeholder members; the blocks no code refers to.
 
+## Resolved contexts (2026-12-02)
+
+| Quantity | Lexical names | Declarations |
+| --- | --- | --- |
+| Pairs of blocks feeding one context | 544 | 266 |
+| Contexts fed by two or more blocks | 332 | 208 |
+| Transports (more than six blocks) | 50 | 15 |
+| Constants sharing a declaration with a block that holds their value | (49 by name) | 117 |
+| Literal sites meeting a block's declaration with a member's value | not measured | 14,594 |
+
+387 units parse in about a minute with six jobs. clang reports 383 errors
+in 20 units (VC6 for-scope leaks, an ambiguous `min`, inline assembly; 144
+of them in `rmg.cpp`); such a statement contributes nothing, the rest of
+the unit does. The lexical scan skipped enumerators inside a `switch`
+condition (`switch (flags & CLASS_MASK)`); that is repaired, and the
+rewriter now sees them.
+
+Decided from the declaration pairs without a source change:
+
+| Pair | Decision | Evidence |
+| --- | --- | --- |
+| `EGameResourceCount` / `EGameResource` | retain the count beside the canonical Dreamcast enum | `NUM_RESOURCES` is the extent and loop bound of the 22 arrays the resource columns index; the complete Dreamcast `EGameResource` has no count member |
+| `creature_seqid`, `hero_seqid`, `CombatHeroSequence` | three canonical vocabularies, kept apart | `CSprite::GetSequenceName` and `GetSequenceID` switch on the sprite's resource type first; the shared `num` parameter is generic. The combat-hero strings are `chs_*`: a respelling candidate |
+
+Families the declaration reports show next (the first three are prepared
+as patches by the seventh worker, not verified by all-units builds; see
+`build/cleanup-game/notes-w7.txt` in that worktree):
+
+- `ESpellValueClass`, `ESpellTargetFlags` and ai_combat's `g_aiSpell*`
+  all meet `TSpellTraits::m_flags`: one `ESpellTraitFlags`.
+- `EAdvmgrRetailObjectType` is the upper range of `TAdventureObjectType`
+  (15 shared declarations, interleaved values).
+- `army::EArmyCreatureId` copies 24 `TCreatureType` ids
+  (`army::m_creatureType`, `akCreatureTypeTraits[]`).
+- `SCampaign::m_currentCampaign` is fed by `ECampaignOrdinal`,
+  `EGameCampaignOrdinal`, two hero.h enums, `SCampaign`'s own and 31 file
+  constants; `m_currentMap` by `EGameScenarioOrdinal` and 22 constants.
+- game.cpp's `g_productionArtifact*` and `g_artifactWizardsWellId` name
+  artifact ids `TArtifact` lacks (43 of 144; Dreamcast names 0..126,
+  NH3API the rest).
+- `TOWN_BUILDING_SLOTS` is a second name of `MAX_BUILDING_TYPE` (two of
+  its seven uses sit in `initializeGameData`, below its MAX).
