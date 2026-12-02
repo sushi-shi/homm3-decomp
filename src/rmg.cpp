@@ -224,9 +224,11 @@ enum ERmgTreasureOffer {
 };
 
 // Spell-trait flag of spells the map loader disables on every map (see
-// game.cpp); never a generated reward.
+// game.cpp); never a generated reward. The ERmg* enums are also what
+// tools/homm3-rmg reads from this file, so the generator keeps its own
+// name for the armygrp.h flag.
 enum ERmgSpellTraitFlags {
-    RMG_SPELL_DISABLED_BY_DEFAULT = 0x2000
+    RMG_SPELL_DISABLED_BY_DEFAULT = SPELL_FLAG_DISABLED_BY_DEFAULT
 };
 
 // Progress steps reported by loadObjectPrototypes, which the base
@@ -2513,7 +2515,7 @@ type_object* type_black_box_spells_def::generate(TRmgObjectPropertiesRef* proper
     type_black_box* object = new type_black_box(properties);
     for (int level = m_maximumLevel; level >= m_minimumLevel; --level) {
         for (long spell = 0; spell < 70; ++spell) {
-            if (!(akSpellTraits[spell].m_flags & 0x2000)
+            if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
                 && akSpellTraits[spell].m_level == level
                 && (akSpellTraits[spell].m_school & m_schoolMask))
                 object->m_spells.push_back(spell);
@@ -2767,14 +2769,14 @@ type_object* type_spell_scroll_def::generate(TRmgObjectPropertiesRef* properties
     int count = 0;
     int spell;
     for (spell = 0; spell < 70; ++spell) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000)
+        if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
             && akSpellTraits[spell].m_schoolBits
             && akSpellTraits[spell].m_level == m_spellLevel)
             ++count;
     }
     int selected = rand() % count;
     for (spell = 0; spell < 70; ++spell) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000)
+        if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
             && akSpellTraits[spell].m_schoolBits
             && akSpellTraits[spell].m_level == m_spellLevel) {
             if (selected-- <= 0)

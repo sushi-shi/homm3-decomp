@@ -4702,7 +4702,7 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
             continue;
         if (!(akSpellTraits[spell].m_schoolBits & m_school))
             continue;
-        if (!(akSpellTraits[spell].m_flags & 0x200))
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE))
             continue;
 
         caster.setPower(power);

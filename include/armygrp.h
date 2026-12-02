@@ -702,6 +702,30 @@ struct TSpellTraits {
 };
 SIZE(TSpellTraits, 136);
 
+// TSpellTraits::m_flags bits. They sit beside the record, not in
+// spelldefs.h, so that every reader of akSpellTraits sees them. Names are
+// behavior-derived; the three target values and their mastery thresholds
+// are byte-proven by spellTargetsASingleArmy.
+enum ESpellTargetFlags {
+    SPELL_TARGET_ALWAYS_SINGLE = 0x10,
+    SPELL_TARGET_MASS_AT_ADVANCED = 0x20,
+    SPELL_TARGET_MASS_AT_EXPERT = 0x40,
+    // mark_area_highlights owns the rollover preview for the two area
+    // traits carried together by this mask. Retail tests the pair as one
+    // value before also admitting Berserk explicitly.
+    SPELL_TARGET_MARK_AREA = 0x280
+};
+
+enum ESpellTraitFlags {
+    // A damage spell: the spell book prints its damage for the caster's
+    // power, and the AI's damage-spell scans admit only these.
+    SPELL_FLAG_DAMAGE = 0x200,
+    // The map loader turns this bit into a disabled spell on every map
+    // (game::loadMap's default m_spellDisabledInfo), and the random-map
+    // generator and the editors never offer such a spell.
+    SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000
+};
+
 // The spell table is reached through a stored pointer, exactly like
 // akCreatureTypeTraits: retail loads [0x687f58] before indexing.
 // The 81-entry count is now retail-proven: spelldefs constructs 81 strings

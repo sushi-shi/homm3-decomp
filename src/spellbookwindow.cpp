@@ -148,7 +148,7 @@ std::string TSpellbookWindow::getSpellDescription(
         result += " (";
         result += getLevelString(spell);
         result += ")";
-    } else if (currentHero && (traits->m_flags & 0x200)) {
+    } else if (currentHero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         int power = currentHero->getPrimarySkill(ePriSkillPower);
         int damage = const_cast<hero*>(currentHero)->modifySpellDamage(
             spell,

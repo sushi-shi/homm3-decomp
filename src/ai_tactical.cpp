@@ -1651,7 +1651,7 @@ long type_AI_spellcaster::getProtectionValue(const army* ourArmy,
     for (long i = 0; i < hero::NUM_SPELLS; i++) {
         if ((school & akSpellTraits[i].m_schoolBits) == 0)
             continue;
-        if ((akSpellTraits[i].m_flags & 0x200) == 0)
+        if ((akSpellTraits[i].m_flags & SPELL_FLAG_DAMAGE) == 0)
             continue;
         if ((akSpellTraits[i].m_flags & 1) == 0)
             continue;
@@ -2620,7 +2620,9 @@ void type_AI_spellcaster::considerSpell(type_spell_choice& choice) const
         return;
     }
     const TSpellTraits* traits = &akSpellTraits[choice.m_spell];
-    if ((traits->m_flags & 0x70) == 0)
+    if ((traits->m_flags
+         & (SPELL_TARGET_ALWAYS_SINGLE | SPELL_TARGET_MASS_AT_ADVANCED
+            | SPELL_TARGET_MASS_AT_EXPERT)) == 0)
         return;
     if (traits->m_karma >= 0)
         considerEnchantment(choice, m_side);
@@ -2916,7 +2918,7 @@ bool type_AI_spellcaster::castSpell(bool retreating)
         if ((akSpellTraits[spell].m_flags & 1) == 0)
             continue;
         if (retreating) {
-            if ((akSpellTraits[spell].m_flags & 0x200) == 0)
+            if ((akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE) == 0)
                 continue;
         }
         if (g_combatManager->m_magicTerrain
