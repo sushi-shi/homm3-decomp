@@ -65,9 +65,6 @@
 // remaining three could be buffer storage or alignment padding.
 DATA(0x00691268) char g_saveGameSuffix[8];
 
-// Retail static constructor 0x405db0.
-DATA(0x00691250) SLimitData g_advMapViewLimits(8, 8, 615, 551);
-
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x0065f694) unsigned char g_cloudType[256] = {
     11, 7, 8, 129, 9, 10, 128, 33,
@@ -256,6 +253,10 @@ unsigned char initializeExtraInfoText()
         g_globalInfoFlagNames[i] = g_extraInfoText->GetText(i);
     return 1;
 }
+
+// Defined here: retail's static constructor 0x405db0 sits between
+// initializeExtraInfoText (0x405d80) and ExtraInfoUnion::getBlackBox (0x405de0).
+DATA(0x00691250) SLimitData g_advMapViewLimits(8, 8, 615, 551);
 
 VA(0x00405de0, 0xD)
 DC_ADDRESS(0x005864, 0x22)
