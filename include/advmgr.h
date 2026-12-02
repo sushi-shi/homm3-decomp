@@ -477,7 +477,7 @@ DATA(0x006983f8) extern int bSpecialHideCursor;
 // duration of the erase, and restores on every one of its three exits -
 // the same save/clear/restore bracket it puts around animCtrPaused. 86 of
 // its 87 image-wide references sit inside events.obj's link bracket.
-extern unsigned char g_colorCyclingEnabled;
+extern unsigned char ColorCyclingEnabled;
 extern unsigned char g_completeDrawMessageBypass;
 
 // Six of these records are filled by ScanForHeroOrBoat. Retail writes the
@@ -1537,6 +1537,6 @@ void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
 // --- globals ---
 // Dreamcast public ?giHighMemBuffer@@3HA; retail TrimLoopingSounds fixes the
 // dword at 0x67f570 through its divide-by-100 adjustment.
-extern int g_highMemBuffer;
+extern int giHighMemBuffer;
 
 #endif  /* HOMM3_ADVMGR_H */

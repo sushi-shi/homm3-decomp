@@ -587,8 +587,8 @@ MAC_ADDRESS(0x0a94f0, 0x90)
 void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point,
                                 int fizzleSound)
 {
-    unsigned char savedFlag = g_colorCyclingEnabled;
-    g_colorCyclingEnabled = 0;
+    unsigned char savedFlag = ColorCyclingEnabled;
+    ColorCyclingEnabled = 0;
     unsigned char savedPause = animCtrPaused;
     animCtrPaused = 1;
 
@@ -598,7 +598,7 @@ void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point,
     fizzleCenter(fizzleSound);
 
     animCtrPaused = savedPause;
-    g_colorCyclingEnabled = savedFlag;
+    ColorCyclingEnabled = savedFlag;
 }
 
 // E:\gamedcs\events.cpp:317.
@@ -2719,8 +2719,8 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_PRISON_RESCUE],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 
-    unsigned char oldColorCycling = g_colorCyclingEnabled;
-    g_colorCyclingEnabled = 0;
+    unsigned char oldColorCycling = ColorCyclingEnabled;
+    ColorCyclingEnabled = 0;
     unsigned char oldAnimCtrPaused = animCtrPaused;
     animCtrPaused = 1;
     completeDraw(false);
@@ -2749,7 +2749,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
 
     fizzleCenter(FIZZLE_SOUND_PICKUP);
     animCtrPaused = oldAnimCtrPaused;
-    g_colorCyclingEnabled = oldColorCycling;
+    ColorCyclingEnabled = oldColorCycling;
 
     CMCRecruitHero change(heroID, point, g_netLocalGamePos);
     sendMapChange(&change);
@@ -6277,9 +6277,9 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         && rightHero->SSLevel[eSecSkillBattleTactics]
                > leftHero->SSLevel[eSecSkillBattleTactics])
         aiArrangeArmyForCombat(rightHero, leftHero, *leftArmyGroup);
-    if (g_highMemBuffer > 2900)
+    if (giHighMemBuffer > 2900)
         gAdvDisposeLevel = 2;
-    else if (g_highMemBuffer > 900)
+    else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->callManager(gpCombatManager);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);

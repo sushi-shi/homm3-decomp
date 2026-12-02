@@ -8765,8 +8765,8 @@ DC_ADDRESS(0x01d804, 0x1dc)
 MAC_ADDRESS(0x01a920, 0x378)
 void advManager::trimLoopingSounds(int maxSoundsAllowed)
 {
-    if (g_highMemBuffer > 0)
-        maxSoundsAllowed += g_highMemBuffer / 100;
+    if (giHighMemBuffer > 0)
+        maxSoundsAllowed += giHighMemBuffer / 100;
 
     if (MAP_WIDTH != ADVENTURE_XLARGE_MAP_WIDTH)
         ++maxSoundsAllowed;

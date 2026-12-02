@@ -80,12 +80,12 @@ DATA(0x0067f56c) int gbSkipIntro = 1;
 // kb.obj .data 0x67f558.. holds them, and Dreamcast's kb.obj defines
 // giHighMemBuffer, ColorCyclingEnabled and townBuildingSpriteNames in this
 // order).
-DATA(0x0067f570) int g_highMemBuffer = 5;
-DATA(0x0067f574) unsigned char g_colorCyclingEnabled = 1;
+DATA(0x0067f570) int giHighMemBuffer = 5;
+DATA(0x0067f574) unsigned char ColorCyclingEnabled = 1;
 // The nine town-hall icon definitions, indexed by town::type. Dreamcast
 // publishes the shared name townBuildingSpriteNames; townmgr's two readers
 // and type_dialog_icon::set here use it.
-DATA(0x0067f578) const char* g_townBuildingSpriteNames[kNumTownTypes] = {
+DATA(0x0067f578) const char* townBuildingSpriteNames[kNumTownTypes] = {
     "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def",
     "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def",
     "HALLelem.def"
@@ -219,7 +219,7 @@ DATA(0x00699560) int gbLowMemory = 0;
 // No retail reference. Dreamcast has giHighMemBuffer, gLowPage and
 // gbLowPageGrabbed between gbLowMemory and loadBar; Complete initializes
 // giHighMemBuffer (retail .data 0x67f570 = 5, read by the sound and event
-// code as this tree's g_highMemBuffer), which leaves these two here, with
+// code), which leaves these two here, with
 // the types their Dreamcast decorated names give.
 DATA(0x00699564) void* gLowPage = NULL;
 DATA(0x00699568) int gbLowPageGrabbed = 0;
@@ -366,7 +366,7 @@ void pollSound()
                 glTimers[7] = GameTime::get() + 110;
             else
                 glTimers[7] = GameTime::get() + 200;
-            if (g_colorCyclingEnabled) {
+            if (ColorCyclingEnabled) {
                 if (gpAdvManager->groundTileset[8]) {
                     gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
                     gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
@@ -3448,7 +3448,7 @@ MAC_ADDRESS(0x116780, 0x20)
 static int checkMem()
 {
     giTotalHighMem = 16000;
-    g_highMemBuffer = 8000;
+    giHighMemBuffer = 8000;
     return 1;
 }
 
@@ -4135,7 +4135,7 @@ void type_dialog_icon::set(EGameResource resource, long qualifier)
     case RES_BUILDING_TT_6:
     case RES_BUILDING_TT_7:
     case RES_BUILDING_TT_8:
-        m_spriteName = g_townBuildingSpriteNames[m_resource - RES_BUILDING_TT_0];
+        m_spriteName = townBuildingSpriteNames[m_resource - RES_BUILDING_TT_0];
         m_text = getBuildingName(m_resource - RES_BUILDING_TT_0, m_qualifier);
         m_spriteFrameIndex = m_qualifier;
         break;

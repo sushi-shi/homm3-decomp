@@ -94,7 +94,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x00419c80 | TOC symbol 'g_hwndApp' needs one nonrelocatable emitted data payload |
 | advmgr | 0x00419e00 | unreviewed UDATA symbol 'g_lastDebugState' |
 | advmgr | 0x0041a100 | TOC symbol 'giMonthTypeExtra' needs one nonrelocatable emitted data payload |
-| advmgr | 0x0041a1e0 | TOC symbol 'g_highMemBuffer' needs one nonrelocatable emitted data payload |
+| advmgr | 0x0041a1e0 | TOC symbol 'giHighMemBuffer' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0041a660 | unreviewed UDATA symbol 'gbThisNetGotAdventureControl' |
 | advmgr | 0x0041a7f0 | anonymous TOC literal '@11239' has 0 reviewed payload matches |
 | advmgr | 0x0041ac00 | unreviewed UDATA symbol 'gGameCommand' |

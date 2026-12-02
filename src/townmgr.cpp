@@ -5849,7 +5849,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
                                        "TPuBuild.pcx", 0x800));
     m_widgets.push_back(new iconWidget(
         124, 49, 150, 70, 2,
-        g_townBuildingSpriteNames[gpTownManager->m_townToView->m_type], m_buildingId,
+        townBuildingSpriteNames[gpTownManager->m_townToView->m_type], m_buildingId,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
@@ -7156,7 +7156,7 @@ TCastleWindow::TCastleWindow()
         m_widgets.push_back(new textWidget(210, 532, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x27, 1, 0, 8));
 
-    strcpy(gText, g_townBuildingSpriteNames[whichTown]);
+    strcpy(gText, townBuildingSpriteNames[whichTown]);
 
     m_widgets.push_back(new iconWidget(14, 43, 150, 70, 1, gText, 0, 0, false, 0,
                                      0x10));

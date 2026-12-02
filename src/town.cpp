@@ -700,7 +700,7 @@ DC_ADDRESS(0x166688, 0x98)
 MAC_ADDRESS(0x1b3664, 0x104)
 void town::view(int alreadyFaded)
 {
-    int threshold = g_highMemBuffer + 0x514;
+    int threshold = giHighMemBuffer + 0x514;
     g_townViewActive = 1;
     if (threshold > 0xb54)
         gAdvDisposeLevel = 2;
