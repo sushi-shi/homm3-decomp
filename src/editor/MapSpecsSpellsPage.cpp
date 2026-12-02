@@ -53,7 +53,7 @@ BOOL TMapSpecsSpellsPage::OnInitDialog()
     _m_spellsList.SetColumnWidth(rect.Width() / 2);
     int index;
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_schoolBits != 0) {
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_schoolBits != 0) {
             index = _m_spellsList.AddString(akSpellTraits[spell].m_name);
             _m_spellsList.SetItemData(index, spell);
         }
