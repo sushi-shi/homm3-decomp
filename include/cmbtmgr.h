@@ -272,9 +272,7 @@ enum ECombatGateHex {
     // SetupAndLoadObstacles compares against directly: it lays a mine in
     // every moat row of a Tower except this one, and it tests the row
     // INDEX before loading gMoatColumns rather than testing the column
-    // against COMBAT_HEX_GATE_MOAT afterwards. Behind the obstacle view
-    // so only its one consumer pays the include-set threshold, and
-    // FIRST in the enum so the guard does not leave a trailing comma.
+    // against COMBAT_HEX_GATE_MOAT afterwards.
     COMBAT_GATE_ROW = 5,
     COMBAT_HEX_OUTER_MOAT = 0x5e,
     COMBAT_HEX_GATE_MOAT = 0x5f,
@@ -318,23 +316,22 @@ extern const TCombatHeroSprite g_combatHeroSprites[9][2];
 // 20 per side - plus one spare making the 0x6ee8 side stride); the
 // army array base 0x54cc and the 0x548 record stride are byte-proven
 // by hexcell::get_army/get_dead_army, which index side*21 + slot.
-// The pending-order CODES combatManager::field_3c carries. All three
+// The pending-order CODES combatManager::m_nextAction carries. All three
 // rungs below are byte-witnessed, and the two writers corroborate each
 // other:
 //   - army::berserk_attack (0x4222c0) stores 6 on BOTH of its melee
 //     paths and 12 on the path where it gives up, and it is also the
-//     writer that fills the (field_40, field_44) pair the field_40
-//     comment describes as "(where I go, what I hit)" - so 6 is the
+//     writer that fills the (m_nextActionExtra, m_nextActionGridIndex)
+//     pair the m_nextActionExtra comment describes as "(where I go, what I hit)" - so 6 is the
 //     move-and-strike order;
 //   - army::GoBerserk (0x4456d0) stores 7 on the branch it takes for a
 //     ballista, an arrow tower or a stack with shots left, writing only
-//     field_44, and 12 when the target list comes back empty.
+//     m_nextActionGridIndex, and 12 when the target list comes back empty.
 // ai_tactical's consider_teleport (0x43aa60) reads the pair back and
 // accepts a teleport only while the code is 6, which is the third
 // witness for that rung.
 // The SPELLINGS are behaviour-derived and provisional - no roster or
-// string reaches this domain, exactly as the three field names it
-// describes are address ordinals.
+// string reaches this domain.
 enum EAIOrder {
     AI_ORDER_CAST_SPELL = 1,
     AI_ORDER_MOVE_AND_ATTACK = 6,
@@ -616,26 +613,22 @@ public:
     // settled on is the stack's own. The hex slot starts at the stack's
     // own gridIndex and is overwritten with each accepted step - and
     // the same body compares it back against gridIndex, so it is a
-    // combat cell index, not a pointer. Both names are ADDRESS
-    // ORDINALS: no DC layout exists for combatManager at all (the
-    // Dreamcast dump carries no fieldlist for it) and no string or
-    // roster entry reaches either slot.
+    // combat cell index, not a pointer. Both names are role-derived: no
+    // Dreamcast member, string or roster entry reaches either slot.
     // Project-inferred boundary for the pending-action protocol. Original
     // field access is unknown; preserve the four existing slots in place.
     int m_nextAction;  // +0x3c
     // The order's FIRST hex slot. berserk_attack (0x4222c0) writes the
     // acting stack's own gridIndex here when the target is already
     // adjacent and the next step of the path when it is not, with
-    // field_44 taking the target's hex in both cases - so the pair is
-    // (where I go, what I hit). Name is an address ordinal for the same
-    // reason its two neighbours are.
+    // m_nextActionGridIndex taking the target's hex in both cases - so the
+    // pair is (where I go, what I hit).
     int m_nextActionExtra;  // +0x40
     int m_nextActionGridIndex;  // +0x44
-    // The order's fourth slot, and ai_tactical's cast_spell (0x43c800)
-    // is the writer that slices it out of the pad: it stamps the
-    // chosen spell into field_40, its target hex into field_44 and the
-    // choice's own field_18 here, all three behind field_3c = 1.
-    // Address ordinal for the same reason its neighbours are.
+    // The order's fourth slot. ai_tactical's cast_spell (0x43c800)
+    // stamps the chosen spell into m_nextActionExtra, its target hex into
+    // m_nextActionGridIndex and the choice's own +0x18 field here, all
+    // three behind m_nextAction = 1.
     int m_nextActionGridIndex2;  // +0x48
 public:
     // Two 187-byte per-hex rows, both cleared by Open (0x462a20) with
@@ -654,7 +647,7 @@ public:
     // (0x523bb0: index*112 + 0x1c4).
     // Before normalization (Dreamcast): cell.
     hexcell m_cells[COMBAT_GRID_CELLS];  // +0x1c4, ends 0x5394
-    // PlaceAllObstacles shifts one by this dword while field_53c0 is -1;
+    // PlaceAllObstacles shifts one by this dword while m_magicTerrain is -1;
     // it is the current combat terrain selector for the catalogue mask.
     int m_terrainType;  // +0x5394
     // GetBackgroundName resets these two dwords after selecting the image.
@@ -674,7 +667,7 @@ public:
     // "This combat has a SECOND moat row": searchArray::set_moat
     // (0x4b3290) stamps the eleven hexes of the second table, and later
     // re-opens that table's gate hex, only while this byte is set -
-    // always nested inside the field_53a8 test above. Name provisional.
+    // always nested inside the m_moatOn test above. Name provisional.
     unsigned char m_moatIsWide;  // +0x53a9
     // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before
     // the saved-screen pointer at +0x53bc; retail shifts this run by -0x10.
@@ -682,7 +675,7 @@ public:
     // Open constructs all three saved-screen buffers through the native
     // Bitmap16Bit(w, h) constructor (0x44df70), allocating 0x38 bytes each.
     Bitmap16Bit* m_saveScreenPreGrid;
-    // RETYPED 2026-08-13: army::Fly (0x4b4a40) calls Bitmap16Bit::Draw
+    // army::Fly (0x4b4a40) calls Bitmap16Bit::Draw
     // on this slot once per animation frame, blitting the clean
     // battlefield back over the previous frame's extent - so it is the
     // combat back-buffer, not a bare polymorphic object. Close still
@@ -790,7 +783,7 @@ public:
     // Per-side "this side's hero has already cast this round" latch:
     // DoCommand (0x476bd0) refuses to open the spell book, and shows
     // genrltxt entry 129 instead, while the acting side's word is set
-    // and field_13d74 is clear. Name is an address ordinal - no roster
+    // and m_debugNoSpellLimit is clear. Name role-derived - no roster
     // or string reaches the pair.
     int m_spellsCast[2];  // +0x54b4
     // Live stack count per side; every ai_tactical walk of armies[side]
@@ -802,17 +795,12 @@ public:
     // post-combat raised stack into the selected group.
     armyGroup* m_armyGroups[2];  // +0x54c4
     army m_armies[2][21];  // +0x54cc
-    // Per-side dword SetupCombat initialises to 30000 (0x7530) for both
-    // sides, in the same loop as playerIds and field_54b0 - retail reaches
-    // it as `[&playerIds[side] + 0xddf8]`, which is what proves the stride
-    // and the pair. The magnitude reads like a millisecond budget but no
-    // reader is decoded, so the name stays an address ordinal.
-    // GATED: C1XX numbers member handles from the declarator count, so
-    // slicing a pad declarator into several, or adding a member declarator,
-    // changes command.obj's GetCommand; retyping a pad in place does not.
+    // C1XX numbers member handles from the declarator count, so slicing a
+    // pad declarator into several, or adding a member declarator, changes
+    // command.obj's GetCommand; retyping a pad in place does not.
     // The per-side pair InitNonVisualVars' closing walk raises when a
-    // side owns at least one stack with army::field_4d8 set. Byte-wide
-    // and indexed by side.
+    // side owns at least one stack with army::m_onNativeTerrain set.
+    // Byte-wide and indexed by side.
     // Original Dreamcast OnNativeTerrain (+0x12970): retail
     // InitNonVisualVars scans each side for an army on native terrain;
     // quicksand and landmine creation use it to set enemy visibility.
@@ -820,9 +808,12 @@ public:
     // The native-terrain flags are two bytes at +0x1329c; the next
     // per-side integer array starts at +0x132a0. These bytes align it.
     char m_paddingBeforeTurnSinceLastEnchanter[0x2];
+    // Per-side dword SetupCombat initialises to 30000 (0x7530) for both
+    // sides, in the same loop as playerIds and m_artifactCast - retail
+    // reaches it as `[&playerIds[side] + 0xddf8]`, which is what proves
+    // the stride and the pair.
     int m_turnSinceLastEnchanter[2];  // +0x132a0
     // Two dwords InitNonVisualVars sets to -1.
-
     // A PER-SIDE PAIR, by combatManager:: SummonElemental (0x5a7080), which
     // stamps the summoned creature's
     // type through `[this + 4*currentSide + 0x132a8]` - so the two
@@ -839,7 +830,7 @@ public:
     // `byte [this + side + 0x132b0]`) and answer "combat over" / "this
     // side won" the moment either reads non-zero. Retail tests the
     // 0x132b2 pair FIRST in both functions. HandleCombatPlayerDrop writes
-    // field_132b0[1] when the remote combat player disappears. The retreat
+    // m_sideRetreated[1] when the remote combat player disappears. The retreat
     // and surrender writers distinguish the pair names below.
     // Original Dreamcast SideRetreated (+0x1297c): retail
     // DoCommand sets this pair in the retreat action, also used on peer drop.
@@ -918,7 +909,7 @@ public:
     int m_battleOver;  // +0x132f8
     TCombatWindow* m_combatWindow;  // +0x132fc
     int m_combatShowIt;  // +0x13300
-    // Replaces synthetic pad_13304. Dreamcast combatManager type 0x66c7
+    // Dreamcast combatManager type 0x66c7
     // names iconWidgetWL/textWidgetWL, each an array of 25 widget pointers.
     // NH3API confirms PC offsets +0x13304/+0x13368; retail mainWindow /
     // combatDirections accesses bound the same 200-byte interval.
@@ -931,7 +922,7 @@ public:
     // only calls mouseManager::SetPointer when the selected direction maps
     // to a different frame. No roster names the storage, so it stays ordinal.
     int m_lastAttackCursor;  // +0x1342c
-    // Replaces synthetic pad_13430. Dreamcast originals iTtlCombatDirections
+    // Dreamcast originals iTtlCombatDirections
     // and iBackgroundFrame are int; NH3API confirms +0x13430/+0x13434.
     // Retail lastAttackCursor and bCreatureVanish bound this eight-byte span.
     int m_ttlCombatDirections;  // +0x13430
@@ -1008,9 +999,9 @@ public:
     // two side limits as 2*n+1 and 2*n+15 respectively.
     int m_placementBoundaryDepth;  // +0x13d70
     // Second half of DoCommand's spell-book gate: the dialog only fires
-    // while field_54b4[currentSide] is set AND this byte is clear, so it
-    // reads as a "casting restriction lifted" latch. Name is an address
-    // ordinal - nothing else decoded reaches it.
+    // while m_spellsCast[currentSide] is set AND this byte is clear, so it
+    // reads as a "casting restriction lifted" latch. Name role-derived -
+    // nothing else decoded reaches it.
     unsigned char m_debugNoSpellLimit;  // +0x13d74
     // Its two neighbours, cleared with it in one run by
     // InitNonVisualVars. Ordinals.
@@ -1619,7 +1610,7 @@ public:
     // 0x59fde0 (68 B), the Enchanter's shot resolution army::
     // animate_missile hands its volley to instead of a missile flight
     // (three stack arguments: the launch point and the target stack).
-    // ORDINAL PLACEHOLDER name - no roster row reaches it.
+    // Name provisional - no roster row reaches it.
     void animateMagicArrow(int x, int y, army* target);
     void spellTargetMessage(SpellID spellId, int targetIndex,
                             bool firstTarget);  // 0x5a8690
@@ -1896,33 +1887,27 @@ extern combatManager* g_combatManager;
 // order, and always to suppress something: CalculateGainedExperience
 // (0x46a350) docks 500 experience when either is set, and two more
 // cmbtmgr bodies (0x463fc9, 0x46a077) test the same pair. NAMES ARE
-// UNATTESTED - no DC global, roster or string reaches either byte, so
-// both keep an address-ordinal placeholder rather than a guess at the
-// rule they encode. Neither is defined here; cmbtmgr is only a reader.
-// Two GameTime stamps Open takes on its way in, both shared with other
+// UNATTESTED - no DC global, roster or string reaches either byte; the
+// names are role-derived. Both are declared below g_surrenderCost.
+// Open also takes two GameTime stamps on its way in, both shared with other
 // compilands - 0x698998 with advmgr.obj's own Open/Main/ProcessKeyPress
 // and command.obj's animation frame pacer, 0x6989b8 with Main and
-// CycleCombatScreen. Behind views: a single file-scope extern added to this
-// header is an include-set trigger.
+// CycleCombatScreen.
 // CheckGetAIMove caches the displayed surrender price here. No surviving
-// retail or Dreamcast symbol supplies a public spelling, so the name keeps
-// its address ordinal.
+// retail or Dreamcast symbol supplies a public spelling.
 extern long g_surrenderCost;
 extern unsigned char g_combatRetreated;
+extern unsigned char g_combatSurrendered;
 // Set while the combat action pump is active; process_move_then_attack clears
 // it on a win before the ResetMouse path. Definition belongs to drawing.cpp.
-extern unsigned char g_combatSurrendered;
 DATA(0x006989ec) extern int g_processingCombatAction;
 
 // The combat random seed, .data 0x66d840. SetupCombat parks its iSeed
 // parameter here and NOTHING in the image ever reads it back - the reloc
 // sweep over the whole image finds exactly one reference to the address,
-// that store. Declared extern rather than defined: an unclaimed data
-// extern still pairs (the DoDialog precedent) and a definition would add
-// a word to .data. The name states what its only writer calls the value.
-
-// GATED: adding this one file-scope `extern int` to a header this widely
-// included changes command.obj's GetCommand by itself.
+// that store. The name states what its only writer calls the value.
+// Adding this one file-scope `extern int` to a header this widely
+// included changed command.obj's GetCommand by itself.
 extern int g_combatSeed;
 
 // THE FOUR COMBAT DEPLOYMENT TABLES, .rdata, and their BOUNDS ARE PROVEN
@@ -1977,7 +1962,7 @@ enum TSpellEffectPlacement {
     SPELL_EFFECT_PLACE_ABOVE = 0x2,
     SPELL_EFFECT_PLACE_FLANK = 0x3,
     // The hex-target SpellEffect overload anchors this mode at the combat
-    // cell's field_04/field_06 corner instead of at an army sprite; both
+    // cell's +0x04/+0x06 corner instead of at an army sprite; both
     // Dreamcast 0x8703c and retail 0x496a10 select it with value 4.
     SPELL_EFFECT_PLACE_HEX = 0x4
 };
@@ -1986,7 +1971,7 @@ struct TSpellEffectTraits {
 public:
     const char* m_name;  // +0x0, the .def sprite
     const char* m_immName;  // +0x4, the Immersion effect
-    // +0x8, retyped from pad 2026-08-20: army::DrawToBuffer (0x43e140)
+    // +0x8: army::DrawToBuffer (0x43e140)
     // reads it as the pow overlay's placement word - bits 0..3 select
     // a TSpellEffectPlacement anchor mode over the stack and bit 8 is
     // the draw-alpha flag it hands to DrawSpellEffect.
