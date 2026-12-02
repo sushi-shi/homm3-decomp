@@ -458,7 +458,7 @@ void recruitUnit::close()
     g_windowManager->removeWindow(g_recruitWindow);
     delete g_recruitWindow;
     // DIALOG_RETURN_CLOSE is the exit-button id the whole window family
-    // uses (townmgr.h spells it EXIT_BUTTON_ID in its own windows).
+    // uses.
     g_windowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (m_type == RECRUIT_SOURCE_TOWN && m_updateNeeded && m_inTownMainScreen) {

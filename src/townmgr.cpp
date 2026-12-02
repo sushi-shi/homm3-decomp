@@ -1344,7 +1344,7 @@ TTownScreenWindow::TTownScreenWindow()
         m_widgets.push_back(control);
     }
     {
-        button* control = new button(744, 544, 48, 30, EXIT_BUTTON_ID,
+        button* control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
                                  "tsbtns.def", 4, 5, true, 28, 2);
         control->setHotkey(1);
         m_widgets.push_back(control);
@@ -2526,7 +2526,7 @@ void townManager::setCommandAndText(message& msg)
     default:
         strcpy(m_statusText, "");
         break;
-    case TTownScreenWindow::EXIT_BUTTON_ID:
+    case DIALOG_RETURN_CLOSE:
         strcpy(m_statusText, g_townCommand[8]);
         break;
     }
@@ -2727,7 +2727,7 @@ TThievesGuildWindow::TThievesGuildWindow(int numGuilds)
                                      font::PRIMARY, 41,
                                      font::CENTER_JUSTIFIED, 0, 8));
 
-    button* mageButton = new button(747, 556, 48, 40, EXIT_BUTTON_ID,
+    button* mageButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
     mageButton->setHotkey(1);
     m_widgets.push_back(mageButton);
@@ -2799,7 +2799,7 @@ void TThievesGuildWindow::setRolloverText(int codeY)
     case RANK_D4: case RANK_D5: case RANK_D6: case RANK_D7:
         sprintf(g_text, g_statNames[3]);
         break;
-    case EXIT_BUTTON_ID:
+    case DIALOG_RETURN_CLOSE:
         strcpy(g_text, (*g_generalText)[GENERAL_TEXT_EXIT]);
         break;
     default:
@@ -3143,7 +3143,7 @@ THallWindow::THallWindow(int which)
                                      font::CENTER_JUSTIFIED,
                                      0, 8));
 
-    button* exitButton = new button(748, 556, 48, 40, EXIT_BUTTON_ID,
+    button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
     exitButton->setHotkey(1);
     m_widgets.push_back(exitButton);
@@ -3319,7 +3319,7 @@ TMageGuildWindow::TMageGuildWindow()
                                      font::PRIMARY, 3,
                                      font::CENTER_JUSTIFIED, 0, 8));
 
-    button* exitButton = new button(747, 556, 48, 40, EXIT_BUTTON_ID,
+    button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
     exitButton->setHotkey(1);
     m_widgets.push_back(exitButton);
@@ -3377,7 +3377,7 @@ void TMageGuildWindow::setRolloverText(int codeY)
             strcpy(g_text,
                    akSpellTraits[thisTown->m_mageGuildSpells[level][slot]].m_name);
         }
-    } else if (codeY == EXIT_BUTTON_ID) {
+    } else if (codeY == DIALOG_RETURN_CLOSE) {
         strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_EXIT_MAGE_GUILD));
     } else {
         strcpy(g_text, "");
@@ -3726,7 +3726,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     m_widgets.push_back(new button(88, 314, 64, 32, DIVIDE_BUTTON_ID,
                                  "iDv6432.def", 0, 1, false, 32, 2));
 
-    button* okButton = new button(399, 314, 64, 30, OK_BUTTON_ID,
+    button* okButton = new button(399, 314, 64, 30, DIALOG_RETURN_OK,
                                   "iOK6432.def", 0, 1, true, 28, 2);
     okButton->setHotkey(1);
     m_widgets.push_back(okButton);
@@ -3860,7 +3860,7 @@ void type_garrison_base_window::setCommandAndText(message& msg)
         break;
     }
 
-    case CANCEL_BUTTON_ID:
+    case DIALOG_RETURN_CLOSE:
         strcpy(g_townManager->m_statusText, g_townCommand[8]);
         break;
 
@@ -4167,9 +4167,9 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     m_widgets.push_back(new textWidget(8, 363, 312, 17, NULL, "smalfont.fnt",
                                      font::PRIMARY, 8,
                                      font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new button(42, 312, 64, 30, BUY_BUTTON_ID,
+    m_widgets.push_back(new button(42, 312, 64, 30, DIALOG_RETURN_OK,
                                  "iBUY30.def", 0, 1, true, 28, 2));
-    m_widgets.push_back(new button(224, 312, 64, 30, CANCEL_BUTTON_ID,
+    m_widgets.push_back(new button(224, 312, 64, 30, DIALOG_RETURN_CANCEL,
                                  "iCancel.def", 0, 1, true, 1, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -4180,7 +4180,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     }
 
     if (!g_currentPlayer->isLocalHuman())
-        getWidget(BUY_BUTTON_ID)->enable(0);
+        getWidget(DIALOG_RETURN_OK)->enable(0);
     setWinText(this, 25);
 
     message msg;
@@ -4199,7 +4199,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     if (g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[GOLD] < cost
         || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].m_artifactId)) {
         msg.m_codeX = widget::WIDGET_SET_STATUS;
-        msg.m_codeY = BUY_BUTTON_ID;
+        msg.m_codeY = DIALOG_RETURN_OK;
         msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
         broadcastMessage(msg);
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
@@ -4245,11 +4245,11 @@ MAC_ADDRESS(0x1ce038, 0x148)
 void TBlacksmithWindow::setRolloverText(int id)
 {
     switch (id) {
-    case CANCEL_BUTTON_ID:
+    case DIALOG_RETURN_CANCEL:
         sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
                 akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
         break;
-    case BUY_BUTTON_ID:
+    case DIALOG_RETURN_OK:
         sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
                 akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
         break;
@@ -4345,7 +4345,7 @@ void doBlacksmith(int heroId, int townType)
 
     if (g_currentPlayer->isLocalHuman()
         && g_windowManager->m_dialogReturn
-               == TBlacksmithWindow::BUY_BUTTON_ID) {
+               == DIALOG_RETURN_OK) {
         g_game->getHero(heroId)->giveArtifact(
             g_blacksmithArtifacts[townType], 1, 1);
         const int* cost =
@@ -4408,9 +4408,9 @@ TShipWindow::TShipWindow(int type)
     m_widgets.push_back(new textWidget(8, 363, 312, 17, NULL, "smalfont.fnt",
                                      font::PRIMARY, 8,
                                      font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new button(42, 312, 64, 30, BUY_BUTTON_ID,
+    m_widgets.push_back(new button(42, 312, 64, 30, DIALOG_RETURN_OK,
                                  "iBUY30.def", 0, 1, true, 28, 2));
-    m_widgets.push_back(new button(224, 312, 64, 30, CANCEL_BUTTON_ID,
+    m_widgets.push_back(new button(224, 312, 64, 30, DIALOG_RETURN_CANCEL,
                                  "iCancel.def", 0, 1, true, 1, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -4421,7 +4421,7 @@ TShipWindow::TShipWindow(int type)
     }
 
     if (!g_currentPlayer->isLocalHuman())
-        getWidget(BUY_BUTTON_ID)->enable(0);
+        getWidget(DIALOG_RETURN_OK)->enable(0);
     setWinText(this, 12);
 
     if (!(g_game->m_players[g_game->getLocalPlayerGamePos()].m_resources[GOLD] >= 1000
@@ -4435,7 +4435,7 @@ TShipWindow::TShipWindow(int type)
         msg.m_window = NULL;
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_STATUS;
-        msg.m_codeY = BUY_BUTTON_ID;
+        msg.m_codeY = DIALOG_RETURN_OK;
         msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
         broadcastMessage(msg);
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
@@ -4478,10 +4478,10 @@ void TShipWindow::setRolloverText(int codeY)
     // arms are laid out in the REVERSE of their case values, which
     // is this sunk-body switch's own convention and not a source
     // order - swapping the two case labels is byte-flat.
-    case CANCEL_BUTTON_ID:
+    case DIALOG_RETURN_CANCEL:
         strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_SHIP));
         break;
-    case BUY_BUTTON_ID:
+    case DIALOG_RETURN_OK:
         strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_BUILD_SHIP));
         break;
     default:
@@ -4808,7 +4808,7 @@ DC_ADDRESS(0x174f60, 0x18)
 MAC_ADDRESS(0x1d008c, 0x34)
 int exitTownManager(message& msg)
 {
-    g_windowManager->m_dialogReturn = TTownScreenWindow::EXIT_BUTTON_ID;
+    g_windowManager->m_dialogReturn = DIALOG_RETURN_CLOSE;
     msg.m_id = MESSAGE_EXECUTIVE;
     msg.m_codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
     msg.m_codeY = 0xa;
@@ -5069,12 +5069,12 @@ int townManager::main(message& msg)
                 else {
                     g_windowManager->broadcastMessage(
                         MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
-                        TTownScreenWindow::EXIT_BUTTON_ID, 0x4008);
+                        DIALOG_RETURN_CLOSE, 0x4008);
                     if (g_game->getBoatsBuilt() < 0x40) {
                         doShipyard(m_townToView->m_type);
                         m_resourceDisplay->update(true, true);
                         if (g_windowManager->m_dialogReturn
-                            == TShipWindow::BUY_BUTTON_ID) {
+                            == DIALOG_RETURN_OK) {
                             if (g_game->createBoat(
                                     m_townToView->boatX,
                                     m_townToView->boatY,
@@ -5097,7 +5097,7 @@ int townManager::main(message& msg)
                     }
                     g_windowManager->broadcastMessage(
                         MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                        TTownScreenWindow::EXIT_BUTTON_ID, 0x4008);
+                        DIALOG_RETURN_CLOSE, 0x4008);
                 }
                 break;
             case DOCK_WITH_BOAT_ID:
@@ -5502,7 +5502,7 @@ building_popup:
                 m_heroStrip->draw(id);
                 break;
             }
-            case TTownScreenWindow::EXIT_BUTTON_ID:
+            case DIALOG_RETURN_CLOSE:
                 if (!rclick)
                     exitFlag = 1;
                 break;
@@ -5888,11 +5888,11 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
 
     m_widgets.push_back(new bitmapBorder(44, 445, 66, 32, 8,
                                        "Box64x30.pcx", 0x800));
-    m_widgets.push_back(new button(45, 446, 64, 30, BUY_BUTTON_ID,
+    m_widgets.push_back(new button(45, 446, 64, 30, DIALOG_RETURN_OK,
                                  "iBUY30.def", 0, 1, true, 28, 2));
     m_widgets.push_back(new bitmapBorder(289, 445, 66, 32, 9,
                                        "Box64x30.pcx", 0x800));
-    m_widgets.push_back(new button(290, 446, 64, 30, CANCEL_BUTTON_ID,
+    m_widgets.push_back(new button(290, 446, 64, 30, DIALOG_RETURN_CANCEL,
                                  "iCancel.def", 0, 1, true, 1, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -5904,7 +5904,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
 
     if (g_remoteOn && !g_currentPlayer->isLocalHuman()
         || g_townManager->m_townToView->m_owner != g_netLocalGamePos)
-        getWidget(BUY_BUTTON_ID)->enable(0);
+        getWidget(DIALOG_RETURN_OK)->enable(0);
 
     setPrerequisiteText(g_townManager->m_townToView, m_buildingId);
 }
@@ -6161,11 +6161,11 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     if (quickView) {
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-        msg.m_codeY = TBuyBuildWindow::BUY_BUTTON_ID;
+        msg.m_codeY = DIALOG_RETURN_OK;
         window->broadcastMessage(msg);
         msg.m_codeY = 8;
         window->broadcastMessage(msg);
-        msg.m_codeY = TBuyBuildWindow::CANCEL_BUTTON_ID;
+        msg.m_codeY = DIALOG_RETURN_CANCEL;
         window->broadcastMessage(msg);
         msg.m_codeY = 9;
         window->broadcastMessage(msg);
@@ -6175,12 +6175,12 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     } else {
         if (infoOnly) {
             msg.m_codeX = widget::WIDGET_SET_STATUS;
-            msg.m_codeY = TBuyBuildWindow::BUY_BUTTON_ID;
+            msg.m_codeY = DIALOG_RETURN_OK;
             msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
             window->broadcastMessage(msg);
         }
         window->doModal(false);
-        if (g_windowManager->m_dialogReturn == TBuyBuildWindow::BUY_BUTTON_ID) {
+        if (g_windowManager->m_dialogReturn == DIALOG_RETURN_OK) {
             m_objToBuild = buildingId;
             for (i = 0; i < numResources; i++)
                 g_currentPlayer->m_resources[resources[i]] -= amounts[i];
@@ -6190,7 +6190,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     delete window;
     if (quickView)
         return 0;
-    return g_windowManager->m_dialogReturn == TBuyBuildWindow::BUY_BUTTON_ID;
+    return g_windowManager->m_dialogReturn == DIALOG_RETURN_OK;
 }
 
 // Original: TBuyBuildWindow::SetRolloverText; townmgr.cpp:7489
@@ -6199,12 +6199,12 @@ MAC_ADDRESS(0x1d3ae0, 0x120)
 void TBuyBuildWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
-    case BUY_BUTTON_ID:
+    case DIALOG_RETURN_OK:
         sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
                 getBuildingName(g_townManager->m_townToView->m_type,
                                 m_buildingId));
         break;
-    case CANCEL_BUTTON_ID:
+    case DIALOG_RETURN_CANCEL:
         sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
                 getBuildingName(g_townManager->m_townToView->m_type,
                                 m_buildingId));
@@ -6407,7 +6407,7 @@ void townManager::buildObj(int buildingId)
     m_objToBuild = -1;
     g_windowManager->broadcastMessage(MESSAGE_WIDGET,
                                       widget::WIDGET_CLEAR_STATUS,
-                                      TTownScreenWindow::EXIT_BUTTON_ID,
+                                      DIALOG_RETURN_CLOSE,
                                       widget::WIDGET_UPDATE
                                           | widget::WIDGET_DIMMED);
 
@@ -6542,7 +6542,7 @@ TTavernWindow::TTavernWindow(int x2, int y2)
                                  0, 1, false, 28, 2));
     m_widgets.push_back(new button(22, 428, 64, 30, 11, "TPTav02.def",
                                  0, 1, false, 20, 2));
-    m_widgets.push_back(new button(310, 428, 64, 30, CANCEL_BUTTON_ID,
+    m_widgets.push_back(new button(310, 428, 64, 30, DIALOG_RETURN_CLOSE,
                                  "iCancel.def", 0, 1, true, 1, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -6612,7 +6612,7 @@ void TTavernWindow::setRolloverText(int codeY)
         strcpy(g_text, g_tavernInfo[6]);
         break;
 
-    case CANCEL_BUTTON_ID:
+    case DIALOG_RETURN_CLOSE:
         strcpy(g_text, g_tavernInfo[7]);
         break;
 
@@ -6688,7 +6688,7 @@ int TTavernWindow::windowHandler(message& msg)
                 break;
 
             case HIRE_BUTTON_ID:
-            case CANCEL_BUTTON_ID:
+            case DIALOG_RETURN_CLOSE:
                 g_windowManager->m_dialogReturn = msg.m_codeY;
                 msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
@@ -7515,7 +7515,7 @@ TCastleWindow::TCastleWindow()
     m_widgets.push_back(new textWidget(3, 555, 741, 18, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x8a, 1, 0, 8));
 
-    button* exitButton = new button(748, 556, 48, 40, EXIT_BUTTON_ID,
+    button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
     exitButton->setHotkey(1);
     m_widgets.push_back(exitButton);
@@ -7628,7 +7628,7 @@ void TCastleWindow::setRolloverText(message& msg)
                    g_adventureWindowHelp[
                        g_resourceHelpIndices[msg.m_codeY - RESOURCE_BORDER_ID]].m_text);
             break;
-        case EXIT_BUTTON_ID:
+        case DIALOG_RETURN_CLOSE:
             sprintf(g_text, g_castleInfo[6], g_neutralBuildingNames[m_castleType]);
             break;
         default:

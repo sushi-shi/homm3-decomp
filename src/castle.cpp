@@ -431,7 +431,7 @@ int THallWindow::windowHandler(message& msg)
                     strcpy(g_text, g_adventureWindowHelp[
                         g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_text);
                     break;
-                case EXIT_BUTTON_ID:
+                case DIALOG_RETURN_CLOSE:
                     strcpy(g_text, g_hallInfo[8]);
                     break;
                 default:
@@ -456,7 +456,7 @@ int THallWindow::windowHandler(message& msg)
     if (msg.m_id == MESSAGE_WIDGET) {
         switch (msg.m_codeX) {
         case widget::WIDGET_DESELECT:
-            if (msg.m_codeY == EXIT_BUTTON_ID) {
+            if (msg.m_codeY == DIALOG_RETURN_CLOSE) {
                 closeRequested = 1;
             }
             break;

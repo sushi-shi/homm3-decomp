@@ -198,9 +198,9 @@ extern const char* const g_townMusic[9];
 // width, and its destructor runs ~heroWindow rather than ~CAdvPopup.
 class TTownScreenWindow : public heroWindow {
 public:
-    enum {
-        EXIT_BUTTON_ID = 0x7800
-    };
+    // The exit button's id is DIALOG_RETURN_CLOSE (winmgr.h): townManager
+    // stores that value in m_dialogReturn to leave the screen and its
+    // handlers switch on it.
     enum {
         // Widget 50: townManager::SetCommandAndText's 0x32 arm reads a
         // rollover cell for it, but no admitted town-screen constructor
@@ -359,13 +359,9 @@ private:
 
 class TThievesGuildWindow : public CAdvPopup {
 public:
-    // The one non-literal widget id the constructor uses; the rest of
-    // this dialog's widgets sit in the 40/600/700/800/900 bands and
-    // stay literal. 0x7800 is the same dialog-button enumerator
-    // TTavernWindow spells CANCEL_BUTTON_ID.
-    enum {
-        EXIT_BUTTON_ID = 0x7800
-    };
+    // The exit button's id is DIALOG_RETURN_CLOSE; the rest of this
+    // dialog's widgets sit in the 40/600/700/800/900 bands and stay
+    // literal.
     // The rank grid the rollover setter dispatches on: four category rows over
     // eight player columns, so the hovered cell id (codeY) is category*10 plus
     // the column. All four rows belong to the same source switch; the
@@ -415,9 +411,6 @@ public:
 // its own stack.
 class THallWindow : public CAdvPopup {
 public:
-    enum {
-        EXIT_BUTTON_ID = 0x7800
-    };
     // ONE DWORD PAST CAdvPopup, and the allocation size is the whole
     // proof: townManager::DoHall (0x5d27b0) pushes 0x64 to operator new
     // for this class where CAdvPopup alone is 0x60. Neither the
@@ -439,9 +432,6 @@ public:
 // constructor writes nothing past CAdvPopup's 0x60.
 class TMageGuildWindow : public CAdvPopup {
 public:
-    enum {
-        EXIT_BUTTON_ID = 0x7800
-    };
     TMageGuildWindow();
     virtual ~TMageGuildWindow();
     void setRolloverText(int codeY);
@@ -453,19 +443,18 @@ public:
     enum {
         BACKGROUND_ID = 148,
         DIVIDE_BUTTON_ID = 154,
-        OK_BUTTON_ID = 0x7802,
-        // The two seven-slot troop runs, the bottom strip's owner cell
-        // and the dialog's cancel id - the four families the page's own
-        // SetCommandAndText 0x5d05f0 and WindowHandler 0x5d0910 dispatch
-        // on. Both runs are consecutive because both bodies index them
-        // with `codeY - <base>`, and both bases are the strip `firstId`
-        // townManager::NewStrips 0x5c6e10 hands the two strips (0x64 and
-        // 0x7c) plus the strip's own selector offset. NAMES provisional,
-        // VALUES retail's own jump-table bounds.
+        // The two seven-slot troop runs and the bottom strip's owner cell
+        // - with the dialog's close id (DIALOG_RETURN_CLOSE) the four
+        // families the page's own SetCommandAndText 0x5d05f0 and
+        // WindowHandler 0x5d0910 dispatch on. Both runs are consecutive
+        // because both bodies index them with `codeY - <base>`, and both
+        // bases are the strip `firstId` townManager::NewStrips 0x5c6e10
+        // hands the two strips (0x64 and 0x7c) plus the strip's own
+        // selector offset. NAMES provisional, VALUES retail's own
+        // jump-table bounds. The accept button is DIALOG_RETURN_OK.
         TOP_SLOT_FIRST_ID = 0x73,
         BOTTOM_OWNER_ID = 0x7c,
-        BOTTOM_SLOT_FIRST_ID = 0x8c,
-        CANCEL_BUTTON_ID = 0x7800
+        BOTTOM_SLOT_FIRST_ID = 0x8c
     };
     // Sixteen bytes of its own past CAdvPopup's 0x60, and nothing in a
     // reconstructed body reads them. The extent is proven by the three
@@ -535,10 +524,8 @@ public:
 // constructor 0x5d1360 writes all three members past CAdvPopup's 0x60.
 class TBlacksmithWindow : public CAdvPopup {
 public:
-    enum {
-        CANCEL_BUTTON_ID = 0x7801,
-        BUY_BUTTON_ID = 0x7802
-    };
+    // The two buttons are DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK:
+    // townManager reads the purchase from m_dialogReturn.
     // +0x60, the widget the cursor was last over. Read and written by
     // WindowHandler 0x5d1c60 and by NOTHING else - the constructor never
     // initialises it, which is retail's own behaviour and not an
@@ -561,10 +548,7 @@ public:
 // reads it yet, and +0x64 keeps the boat picture the dialog shows.
 class TShipWindow : public CAdvPopup {
 public:
-    enum {
-        CANCEL_BUTTON_ID = 0x7801,
-        BUY_BUTTON_ID = 0x7802
-    };
+    // The two buttons are DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK.
     // +0x60, the boat animation's current frame. The constructor clears
     // it and WindowHandler 0x5d25a0 is the only other body that touches
     // it: it steps the frame on every message and wraps at the boat
@@ -586,13 +570,10 @@ public:
 // member-initializer-list slot.
 class TBuyBuildWindow : public CAdvPopup {
 public:
-    // The two widget ids the constructor and the handler share. Both are
-    // in the compiland's 0x78xx dialog-button family; the rest of this
-    // dialog's widgets are numbered 1..9 and stay literal.
-    enum {
-        CANCEL_BUTTON_ID = 0x7801,
-        BUY_BUTTON_ID = 0x7802
-    };
+    // The two buttons the constructor and the handler share are
+    // DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK (buyBuild returns
+    // `m_dialogReturn == DIALOG_RETURN_OK`); the rest of this dialog's
+    // widgets are numbered 1..9 and stay literal.
     textWidget* m_rolloverText;  // +0x60
     int m_buildingId;  // +0x64
 
@@ -616,14 +597,13 @@ public:
     // `id - RECRUIT_0_ID`, and the lit/dim pair the handler broadcasts
     // (`slot + 8` and `9 - slot`) is the same two-wide family one band up.
     // NAMES provisional - no roster covers this dialog's ids - VALUES
-    // retail's own.
+    // retail's own. The cancel button is DIALOG_RETURN_CLOSE.
     enum {
         RECRUIT_0_ID = 5,
         RECRUIT_1_ID = 6,
         THIEVES_GUILD_BUTTON_ID = 11,
         HIRE_BUTTON_ID = 12,
-        RUMOR_PANEL_ID = 15,
-        CANCEL_BUTTON_ID = 0x7800
+        RUMOR_PANEL_ID = 15
     };
     // +0x60, the recruit slot the page has selected - 0 or 1, the index
     // of the portrait that was clicked. The constructor clears it and
@@ -679,8 +659,7 @@ public:
         ROW_STAT_LABEL_6_ID = 0x61,
         // The eighth member of every family - the summoning portal row,
         // which recruits through the generic dialog instead of ::Recruit.
-        ROW_SUMMONING_OFFSET = 7,
-        EXIT_BUTTON_ID = 0x7800
+        ROW_SUMMONING_OFFSET = 7
     };
     // The resource bar's OWN ids, produced by TResourceDisplay's
     // constructor (resourcedisplay.cpp): seven amount lines at
