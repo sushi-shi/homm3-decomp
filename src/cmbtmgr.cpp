@@ -1801,7 +1801,7 @@ void combatManager::setNextArmy(int group, int index)
         }
 
         switch (stack->m_creatureType) {
-        case army::ARMY_CREATURE_WRAITH:
+        case CREATURE_WRAITH:
             if (m_inSecondPhase)
                 break;
             {
@@ -1836,10 +1836,10 @@ void combatManager::setNextArmy(int group, int index)
                 }
             }
             break;
-        case army::ARMY_CREATURE_FAERIE_DRAGON:
+        case CREATURE_FAERIE_DRAGON:
             stack->chooseFaerieDragonSpell();
             break;
-        case army::ARMY_CREATURE_ENCHANTER:
+        case CREATURE_ENCHANTER:
             if (m_turnSinceLastEnchanter[m_currentSide] > 2 && stack->castEnchanterSpell())
                 m_turnSinceLastEnchanter[m_currentSide] = 0;
             break;

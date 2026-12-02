@@ -147,8 +147,8 @@ the current tree, so it starts with flag 0.
 * Its stage-0 sweep reads the flag ten times. Every read is a compare of two
   constants that feeds a conditional branch: `2 == 1`, `48 < 0` and
   `48 > 150` in repeating triples. These are the bounds and count tests of
-  `getArmyName(army::ARMY_CREATURE_DEMON /*48*/, 2)` inlined into the
-  `case army::ARMY_CREATURE_PIT_LORD` (`sprintf(…,
+  `getArmyName(CREATURE_DEMON /*48*/, 2)` inlined into the
+  `case CREATURE_PIT_LORD` (`sprintf(…,
   getArmyName(DEMON, 2))`) and later arms.
 * **Per-read forcing** (flag replaced for chosen read indices only):
   forcing reads 2, 3 and 4 to 1, the three tests of one `getArmyName`

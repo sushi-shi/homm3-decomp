@@ -2301,9 +2301,9 @@ unsigned char combatManager::processMoveThenAttack(message& msg)
     currentArmy->m_monInfo.attributes |= creatureDone;
     currentArmy->m_joustBonus = 0;
     if (m_nextActionExtra != -1 && oldGridIndex != m_nextActionExtra
-            && (currentArmy->m_creatureType == army::ARMY_CREATURE_HARPY
+            && (currentArmy->m_creatureType == CREATURE_HARPY
                 || currentArmy->m_creatureType
-                       == army::ARMY_CREATURE_HARPY_HAG)
+                       == CREATURE_HARPY_HAG)
             && !currentArmy->is(creatureImmobilized)
             && !currentArmy->isIncapacitated()) {
         currentArmy->moveTo(oldGridIndex, false);

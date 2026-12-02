@@ -64,7 +64,7 @@ static void getCreatureSpellMessage(char* buffer,
         targetArmy = g_combatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->getName());
         break;
-    case army::ARMY_CREATURE_PIT_LORD:
+    case CREATURE_PIT_LORD:
         targetArmy = g_combatManager->findDemonicResurrectionTarget(
             currentSide, currentHex);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT), targetArmy->getName());
@@ -187,7 +187,7 @@ bool combatManager::showCreatureSpellError(
     char* buffer, const army* currentArmy)
 {
     if (validHex(m_lastCellIndex) && (currentArmy->m_creatureType == CREATURE_ARCHANGEL
-            || currentArmy->m_creatureType == army::ARMY_CREATURE_PIT_LORD
+            || currentArmy->m_creatureType == CREATURE_PIT_LORD
             || currentArmy->m_creatureType == CREATURE_OGRE_MAGE)) {
         hexcell* cell;
         army* targetArmy;
@@ -219,7 +219,7 @@ bool combatManager::showCreatureSpellError(
             return false;
         }
         if (!(targetArmy->is(creatureImmobilized))
-                && currentArmy->m_creatureType == army::ARMY_CREATURE_PIT_LORD) {
+                && currentArmy->m_creatureType == CREATURE_PIT_LORD) {
             return false;
         }
 
@@ -263,10 +263,10 @@ bool combatManager::showCreatureSpellError(
             return true;
         }
 
-        case army::ARMY_CREATURE_PIT_LORD: {
+        case CREATURE_PIT_LORD: {
             if (!(targetArmy->is(creatureAlive))) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT),
-                        getArmyName(army::ARMY_CREATURE_DEMON, 2));
+                        getArmyName(CREATURE_DEMON, 2));
                 return true;
             }
             if (currentArmy->getResurrectionSize(targetArmy) > 0) {
@@ -274,10 +274,10 @@ bool combatManager::showCreatureSpellError(
             }
             if (targetArmy->m_numTroops == 1) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT), targetArmy->getName(),
-                        getArmyName(army::ARMY_CREATURE_DEMON, 2));
+                        getArmyName(CREATURE_DEMON, 2));
             } else {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT), targetArmy->getName(),
-                        getArmyName(army::ARMY_CREATURE_DEMON, 2));
+                        getArmyName(CREATURE_DEMON, 2));
             }
             return true;
         }
@@ -601,7 +601,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
 {
     if (isQuickCombat())
         return;
-    if (thisArmy->m_creatureType == army::ARMY_CREATURE_ARROW_TOWER)
+    if (thisArmy->m_creatureType == CREATURE_ARROW_TOWER)
         return;
     // DC 0x842c8 tests gConfig+0x6c, the shade preference.
     if (!g_config.m_combatShadeLevel && !m_creaturePlacement)
@@ -1813,7 +1813,7 @@ void combatManager::cycleCombatScreen()
             army* stack = &m_armies[side][slot];
             if (!(stack->is(creatureImmobilized))
                     && !stack->isIncapacitated()
-                    && stack->m_creatureType != army::ARMY_CREATURE_ARROW_TOWER
+                    && stack->m_creatureType != CREATURE_ARROW_TOWER
                     && (stack->m_currFrameType == cs_fidget
                         || (stack->m_currFrameType == cs_wait
                             && stack->m_stdIcon->GetNumFrames(cs_fidget) > 0
