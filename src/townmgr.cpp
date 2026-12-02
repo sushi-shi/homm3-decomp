@@ -2488,28 +2488,28 @@ void townManager::setCommandAndText(message& msg)
                                        - TTownScreenWindow::BONUS_0_TEXT_ID]
                    ->getHelpText());
         break;
-    case TResourceDisplay::RESOURCE_TEXT_0_ID:
-    case TResourceDisplay::RESOURCE_TEXT_1_ID:
-    case TResourceDisplay::RESOURCE_TEXT_2_ID:
-    case TResourceDisplay::RESOURCE_TEXT_3_ID:
-    case TResourceDisplay::RESOURCE_TEXT_4_ID:
-    case TResourceDisplay::RESOURCE_TEXT_5_ID:
-    case TResourceDisplay::RESOURCE_TEXT_6_ID:
-    case TResourceDisplay::RESOURCE_TEXT_7_ID:
+    case TResourceDisplay::WOOD_ID:
+    case TResourceDisplay::MERCURY_ID:
+    case TResourceDisplay::ORE_ID:
+    case TResourceDisplay::SULFUR_ID:
+    case TResourceDisplay::CRYSTAL_ID:
+    case TResourceDisplay::GEMS_ID:
+    case TResourceDisplay::GOLD_ID:
+    case TResourceDisplay::DAY_ID:
         strcpy(m_statusText,
                g_adventureWindowHelp[g_resourceHelpIndices[
-                   code - TResourceDisplay::RESOURCE_TEXT_0_ID]].m_text);
+                   code - TResourceDisplay::WOOD_ID]].m_text);
         break;
-    case TResourceDisplay::RESOURCE_BORDER_0_ID:
-    case TResourceDisplay::RESOURCE_BORDER_1_ID:
-    case TResourceDisplay::RESOURCE_BORDER_2_ID:
-    case TResourceDisplay::RESOURCE_BORDER_3_ID:
-    case TResourceDisplay::RESOURCE_BORDER_4_ID:
-    case TResourceDisplay::RESOURCE_BORDER_5_ID:
-    case TResourceDisplay::RESOURCE_BORDER_6_ID:
+    case TResourceDisplay::WOOD_ICON_ID:
+    case TResourceDisplay::MERCURY_ICON_ID:
+    case TResourceDisplay::ORE_ICON_ID:
+    case TResourceDisplay::SULFUR_ICON_ID:
+    case TResourceDisplay::CRYSTAL_ICON_ID:
+    case TResourceDisplay::GEMS_ICON_ID:
+    case TResourceDisplay::GOLD_ICON_ID:
         strcpy(m_statusText,
                g_adventureWindowHelp[g_resourceHelpIndices[
-                   code - TResourceDisplay::RESOURCE_BORDER_0_ID]].m_text);
+                   code - TResourceDisplay::WOOD_ICON_ID]].m_text);
         break;
     default:
         strcpy(m_statusText, "");
@@ -5283,19 +5283,19 @@ building_popup:
                     normalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
-            case TResourceDisplay::RESOURCE_BORDER_0_ID:
-            case TResourceDisplay::RESOURCE_BORDER_1_ID:
-            case TResourceDisplay::RESOURCE_BORDER_2_ID:
-            case TResourceDisplay::RESOURCE_BORDER_3_ID:
-            case TResourceDisplay::RESOURCE_BORDER_4_ID:
-            case TResourceDisplay::RESOURCE_BORDER_5_ID:
-            case TResourceDisplay::RESOURCE_BORDER_6_ID:
+            case TResourceDisplay::WOOD_ICON_ID:
+            case TResourceDisplay::MERCURY_ICON_ID:
+            case TResourceDisplay::ORE_ICON_ID:
+            case TResourceDisplay::SULFUR_ICON_ID:
+            case TResourceDisplay::CRYSTAL_ICON_ID:
+            case TResourceDisplay::GEMS_ICON_ID:
+            case TResourceDisplay::GOLD_ICON_ID:
                 strcpy(cTemp,
                        g_adventureWindowHelp[
                            g_resourceHelpIndices[
                                code
                                - TResourceDisplay::
-                                     RESOURCE_BORDER_0_ID]].m_rclick);
+                                     WOOD_ICON_ID]].m_rclick);
                 if (rclick)
                     normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
@@ -5303,19 +5303,19 @@ building_popup:
                     normalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
-            case TResourceDisplay::RESOURCE_TEXT_0_ID:
-            case TResourceDisplay::RESOURCE_TEXT_1_ID:
-            case TResourceDisplay::RESOURCE_TEXT_2_ID:
-            case TResourceDisplay::RESOURCE_TEXT_3_ID:
-            case TResourceDisplay::RESOURCE_TEXT_4_ID:
-            case TResourceDisplay::RESOURCE_TEXT_5_ID:
-            case TResourceDisplay::RESOURCE_TEXT_6_ID:
-            case TResourceDisplay::RESOURCE_TEXT_7_ID:
+            case TResourceDisplay::WOOD_ID:
+            case TResourceDisplay::MERCURY_ID:
+            case TResourceDisplay::ORE_ID:
+            case TResourceDisplay::SULFUR_ID:
+            case TResourceDisplay::CRYSTAL_ID:
+            case TResourceDisplay::GEMS_ID:
+            case TResourceDisplay::GOLD_ID:
+            case TResourceDisplay::DAY_ID:
                 strcpy(cTemp,
                        g_adventureWindowHelp[
                            g_resourceHelpIndices[
                                code
-                               - TResourceDisplay::RESOURCE_TEXT_0_ID]].m_rclick);
+                               - TResourceDisplay::WOOD_ID]].m_rclick);
                 if (rclick)
                     normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
