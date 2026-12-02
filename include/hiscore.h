@@ -96,6 +96,7 @@ SIZE(CHighScoreEdit, 0x78);
 class CHSInputDlg : public CHeroWindowEx {
 public:
     enum EWidgetIDs {
+        BACKGROUND_ID = 500,
         FIELD1_ID = 501,
         OKAY_ID = 503,
         ROLLOVER_ID = 504
@@ -128,10 +129,15 @@ public:
     // The two family selectors and the reset control the constructor gives
     // ids 1001/1002/1003, and the three cases HighScoreWindowHandler's
     // deselect switch dispatches on (0x3e9/0x3ea/0x3eb at 0x4ea241).
+    // The creature icons take eleven consecutive ids per family from the
+    // two bases (Dreamcast STANDARD_CREATURE_1_ID..11_ID and
+    // CAMPAIGN_CREATURE_1_ID..11_ID).
     enum EWidgetIDs {
         CAMPAIGN_ID = 1001,
         STANDARD_ID = 1002,
-        RESET_ID = 1003
+        RESET_ID = 1003,
+        STANDARD_CREATURE_1_ID = 1004,
+        CAMPAIGN_CREATURE_1_ID = 1015
     };
 
     iconWidget* m_creatures[2][11];

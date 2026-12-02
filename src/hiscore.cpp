@@ -274,7 +274,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
 {
     m_widgets.reserve(3);
     m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, 500,
+        0, 0, m_width, m_height, BACKGROUND_ID,
         DATA_COMPGEN(0x0067f4e8, highScoreNameBackground, "HighName.pcx"),
         0x800));
 
@@ -614,7 +614,7 @@ THighScoreWindow::THighScoreWindow()
     memset(m_creatureFrames, 0, sizeof(m_creatureFrames));
     for (i = 0; i < 11; ++i) {
         m_creatures[1][i] = new iconWidget(
-            649, 26 + 50 * i, 64, 64, 1004 + i,
+            649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 1),
             0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
@@ -623,7 +623,7 @@ THighScoreWindow::THighScoreWindow()
     }
     for (i = 0; i < 11; ++i) {
         m_creatures[0][i] = new iconWidget(
-            649, 26 + 50 * i, 64, 64, 1015 + i,
+            649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 0),
             0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);

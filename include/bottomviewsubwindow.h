@@ -14,11 +14,25 @@ class textWidget;
 // animate slot. No unobserved derived fields are named here.
 class type_bottom_view_window : public TSubWindow {
 public:
-    // Widget ids shared by the family; read off the constructors, which
-    // pass 0x7d0 for the backdrop and 0x834 for the text.
+    // Widget ids of the family, read off the constructors. The hero
+    // banner numbers its widgets as TQuickHeroWindow does (Dreamcast
+    // EOtherWidgetIDs 2001..2011: PORTRAIT_ID, NAME_ID, ATTACK_ID and the
+    // three skills after it, MORALE_ID, LUCK_ID, SPELL_POINTS_ID, then a
+    // sprite and a quantity id per shown stack from ARMY_1_SPRITE_ID); the
+    // town banner follows TQuickTownWindow from the same base.
     enum EWidgetIDs {
         BOTTOM_VIEW_BACKGROUND_ID = 0x7d0,
+        BOTTOM_VIEW_HERO_PORTRAIT_ID = 0x7d1,
+        BOTTOM_VIEW_HERO_NAME_ID = 0x7d2,
+        BOTTOM_VIEW_HERO_ATTACK_ID = 0x7d3,
+        BOTTOM_VIEW_HERO_MORALE_ID = 0x7d8,
+        BOTTOM_VIEW_HERO_LUCK_ID = 0x7d9,
+        BOTTOM_VIEW_HERO_SPELL_POINTS_ID = 0x7da,
+        BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID = 0x7db,
         BOTTOM_VIEW_TEXT_ID = 0x834,
+        // The resource message's amount and icon under the text.
+        BOTTOM_VIEW_RESOURCE_QUANTITY_ID = 0x836,
+        BOTTOM_VIEW_RESOURCE_ICON_ID = 0x837,
         // The enemy-turn window numbers its own widgets from a separate
         // base; its constructor seeds one incrementing local with 0x88e.
         BOTTOM_VIEW_ENEMY_TURN_ID = 0x88e,

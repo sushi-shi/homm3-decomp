@@ -228,7 +228,8 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
         CSprite* sprite = ResourceManager::GetSprite("resour82.def");
 
         m_widgets.push_back(new iconWidget((m_width - sprite->GetWidth()) / 2, 50,
-            sprite->GetWidth(), sprite->GetHeight(), 0x837, "resour82.def", res,
+            sprite->GetWidth(), sprite->GetHeight(),
+            BOTTOM_VIEW_RESOURCE_ICON_ID, "resour82.def", res,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         std::ostrstream quantityText;
@@ -239,8 +240,8 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
 
         m_widgets.push_back(new textWidget((m_width - textWidth) / 2,
             sprite->GetHeight() + 55, textWidth, fontHeight,
-            quantityText.str(), "smalfont.fnt", font::PRIMARY, 0x836,
-            font::CENTER_JUSTIFIED, 0, 8));
+            quantityText.str(), "smalfont.fnt", font::PRIMARY,
+            BOTTOM_VIEW_RESOURCE_QUANTITY_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         quantityText.freeze(false);
         // DC bottomviewsubwindow.cpp:176 names the canonical Dispose wrapper.
@@ -397,12 +398,14 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     hero* who = g_game->getCurrHero();
 
-    m_widgets.push_back(new bitmapBorder(3, 2, 58, 64, 0x7d1,
+    m_widgets.push_back(new bitmapBorder(3, 2, 58, 64,
+        BOTTOM_VIEW_HERO_PORTRAIT_ID,
         akHeroTraits[who->m_portrait].m_large_portrait_name, 0x800));
     m_widgets.push_back(new textWidget(66, 2, 107, 17, who->m_name,
-        "smalfont.fnt", font::WHITE, 0x7d2, font::LEFT_JUSTIFIED, 0, 8));
+        "smalfont.fnt", font::WHITE, BOTTOM_VIEW_HERO_NAME_ID,
+        font::LEFT_JUSTIFIED, 0, 8));
 
-    int id = 0x7d3;
+    int id = BOTTOM_VIEW_HERO_ATTACK_ID;
     for (int i = 0; i < kNumPrimarySkills; i++) {
         sprintf(g_text, "%d", who->getPrimarySkill(i));
         m_widgets.push_back(new textWidget(g_heroStatCoords[i][0],
@@ -413,12 +416,15 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     sprintf(g_text, "%d", who->m_mana);
     m_widgets.push_back(new textWidget(145, 93, 27, 14, g_text, "tiny.fnt",
-        font::WHITE, 0x7da, font::CENTER_JUSTIFIED, 0, 8));
+        font::WHITE, BOTTOM_VIEW_HERO_SPELL_POINTS_ID, font::CENTER_JUSTIFIED,
+        0, 8));
 
-    m_widgets.push_back(new iconWidget(5, 74, 22, 12, 0x7d8, "imrl22.def",
+    m_widgets.push_back(new iconWidget(5, 74, 22, 12,
+        BOTTOM_VIEW_HERO_MORALE_ID, "imrl22.def",
         who->getMorale(NULL, false, true) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(5, 91, 22, 12, 0x7d9, "ilck22.def",
+    m_widgets.push_back(new iconWidget(5, 91, 22, 12,
+        BOTTOM_VIEW_HERO_LUCK_ID, "ilck22.def",
         who->getLuck(NULL, false, true) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
 
@@ -429,7 +435,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     }
 
     if (numStacks > 0) {
-        id = 0x7db;
+        id = BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID;
         for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
             TCreatureType type = who->m_army.m_armyTypes[j];
             if (type != CREATURE_NONE) {

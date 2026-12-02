@@ -311,11 +311,11 @@ void TCampaignBrief::addBonusIcons()
         611, 454, 60, 66, 234, g_systemPalette->Palette[45], 0x400);
 
     m_bitmapBonusImages[0] = new bitmapBorder(
-        476, 455, 58, 64, 226, NULL, 0x800);
+        476, 455, 58, 64, CHOICE_1_ID, NULL, 0x800);
     m_bitmapBonusImages[1] = new bitmapBorder(
-        544, 455, 58, 64, 227, NULL, 0x800);
+        544, 455, 58, 64, CHOICE_2_ID, NULL, 0x800);
     m_bitmapBonusImages[2] = new bitmapBorder(
-        612, 455, 58, 64, 228, NULL, 0x800);
+        612, 455, 58, 64, CHOICE_3_ID, NULL, 0x800);
 
     m_spriteBonusImages[0] = new iconWidget(
         476, 455, 58, 64, 229, NULL, 0, 0, false, 0,

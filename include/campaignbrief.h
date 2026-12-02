@@ -304,6 +304,14 @@ public:
     // the background, campaign text, flags and three region-image states.
     // Keeping the names in the class also restores the real C1 declaration
     // environment instead of steering /Ob2 from a stripped-down surrogate.
+    //
+    // Complete's bonus row diverges from the Dreamcast roster after
+    // CHOICE_3_ID. addBonusIcons still gives 226..228 to the three bitmap
+    // pictures, but 229..231 are the sprite form of the same pictures,
+    // 232..234 the selection frames, 235..239 the difficulty buttons,
+    // 240 and 241 the difficulty arrows and 242 the caption. The Dreamcast
+    // names at 229..235 do not describe those widgets, so their sites stay
+    // numeric.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         CAMPAIGN_NAME_ID,
