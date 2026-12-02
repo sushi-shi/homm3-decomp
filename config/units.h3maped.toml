@@ -446,6 +446,15 @@ module = "codec"
 source = "src/gzinflatebuf.cpp"
 flags = "editor_fastcall_o1_ob2_gr_windows"
 
+# No code survives (/OPT:REF): rmg's dropped TRandomMapRequest::generate
+# references TGzFile, and the gzio it loads leaves gz_magic at .data
+# 0x5947ac (config/retail/h3maped/link-order.tsv, editor-link.md).
+[[unit]]
+unit = "gzfile"
+module = "codec"
+source = "src/gzfile.cpp"
+flags = "editor_fastcall_o1_ob2_gr_windows"
+
 [[unit]]
 unit = "artifact"
 source = "src/artifact.cpp"

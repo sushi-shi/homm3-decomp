@@ -1,0 +1,13 @@
+# MANUALLY MANAGED - reviewed object-order placements for map editor units
+# that retail code cannot place (homm3.build.link_order). Every other unit is
+# ordered by the lowest retail RVA of a function only its object defines.
+# gzfile: rmg's TRandomMapRequest::generate (a /Gy COMDAT that /OPT:REF drops:
+# the editor never calls it) references TGzFile's constructor and destructor,
+# which LINK must resolve before it discards COMDATs, so gzfile.obj was
+# linked although none of its code survives. Its references pull zlib's gzio
+# in the first zlib search, between inflate and zutil: gzio's non-COMDAT
+# gz_magic {0x1f, 0x8b} stays, unreferenced, at .data 0x5947ac between
+# inflate's messages and zutil's z_errmsg, which only a gzopen unresolved
+# before any library search (an object, not an archive member) reproduces.
+unit	after	evidence
+gzfile	gzinflatebuf	no function survives (/OPT:REF); gzio's gz_magic at .data 0x5947ac (inflate .. zutil) needs gzopen unresolved before the first zlib search; alphabetical position after GzBuf.cpp

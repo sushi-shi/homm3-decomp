@@ -81,14 +81,31 @@ kept from the game's line.
   `g_dwellingType` (`town.cpp`, linked by neither editor) from
   `IsBaseCreature`, `UpgradedCreatureType` and `downgradedCreatureType` in
   both editors. The map editor also misses `g_creatureGenerator1Types`
-  (`game.cpp`) and `TGzFile`'s constructor and destructor (`gzfile.cpp`),
-  which `rmg` references, and `akMapFileVersion`, which `GameMap.h` declares
+  (`game.cpp`) and `akMapFileVersion`, which `GameMap.h` declares
   at 0x541460 and `MapDoc`, `Monster`, `ObjectSpecializations` and
   `TimedEvent` read but no editor source defines. Retail either defines
   them in the editor or its objects never referenced them; until the
   sources say which, each editor's build fails its candidate link. The
   first measurements (`config/link_state.<image>.tsv`) were taken from a
   `/FORCE:UNRESOLVED` relink of the same response file.
+- `gzfile` is a map-editor object although none of its code survives.
+  `rmg`'s `TRandomMapRequest::generate`, a `/Gy` COMDAT that `/OPT:REF`
+  drops because the editor never calls it, references `TGzFile`'s
+  constructor and destructor, and LINK resolves every symbol before it
+  discards COMDATs. Those bodies reference `gzopen`, `gzread`, `gzwrite`
+  and `gzclose`, which load zlib's `gzio`. All of gzio's functions are
+  dropped, but its non-COMDAT `gz_magic {0x1f, 0x8b}` stays, unreferenced,
+  at `.data` 0x5947ac. That is between `inflate`'s messages and `zutil`'s
+  `z_errmsg`, so gzio loaded in the first `zlib.lib` search, right after
+  `inflate`. Only a `gzopen` left unresolved by the objects does that. As
+  a Libraries member, gzfile loads after `zlib.lib`'s search, and its gzio
+  data follows the Libraries members' data instead. A relink with gzfile
+  after `gzinflatebuf` (`GzBuf.cpp`, the same `codec` pair, compiled with
+  its profile; `config/retail/h3maped/link-order.tsv`) resolves `TGzFile`
+  and puts `gz_magic` at retail's place. The code and vtable-slot counts
+  move by tens to hundreds of bytes in either direction with the profile
+  and placement, because the inputs change which identical body ICF keeps,
+  so those counts do not decide the placement.
 - Each object's initializers, header COMDATs and anonymous-namespace
   destructors without a retail identity are listed with their reason in
   `config/link_unplaced.<image>.tsv`. Most editor objects run the
