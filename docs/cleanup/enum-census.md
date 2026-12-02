@@ -46,18 +46,39 @@ ignored `build/gen/enums/` and the ledger check. In short:
 | Pairs feeding one non-transport context | 544 |
 | Contexts fed by two or more blocks / transports | 332 / 50 |
 | Integral consts and `#define`s that copy an enumerator | 49 |
-| Dreamcast enums / with a block carrying their members by name | 160 / 102 |
+| Dreamcast enums / with a block carrying their members by name | 160 / 92 (a class-nested Dreamcast enum matches only blocks of that class) |
 
 The strong clusters are small because most duplication here is not a
 second copy of a whole enum. It is one window's or one file's own enum for
 values that another domain already owns, which shows up as context pairs
-and const copies rather than as identical lists. The 58 Dreamcast enums
+and const copies rather than as identical lists. The 68 Dreamcast enums
 with no block under their spellings (for example `TArtifact`, `THeroClass`,
 `TRace`, `EResourceType`, several windows' `EWidgetIDs`) are the other
 large item: the tree names those values differently from the original.
 
 ## Ledger
 
-`config/reviews/enum-reuse.tsv` starts with every block `pending` and a
+`config/reviews/enum-reuse.tsv` started with every block `pending` and a
 ceiling of 845. Decisions and their evidence are also summarised in
 [Enums and constants](enums-constants.md); decisions recorded there stand.
+A `pending` row may carry a reason: the reuse is decided but its source
+change is blocked (a use inside a function below 100, a header that the
+user does not include) or the lead still needs reading.
+
+### Phase 2, batch 1 (2026-12-02)
+
+Ledger after the batch: 831 pending, 7 retain, 6 canonical, 1 reuse.
+
+| Cluster | Decision | Evidence |
+| --- | --- | --- |
+| `CNetPlayerHandler::MAX_PLAYERS` / `EPlayerCount::NUM_PLAYERS` | merged | the class constant was initialised from `NUM_PLAYERS` and bounds the per-seat arrays; 32 uses take `NUM_PLAYERS` |
+| `CHotSeatMan::MAX_PLAYERS` | pending, reuse decided | same eight seats; `remote.h` does not reach `game.h` |
+| townmgr `EXIT/CANCEL/BUY_BUTTON_ID` (seven blocks) | pending, reuse of `DIALOG_RETURN_CLOSE/CANCEL/OK` decided | `m_dialogReturn = TTownScreenWindow::EXIT_BUTTON_ID` and `m_dialogReturn == TBuyBuildWindow::BUY_BUTTON_ID`: the button id is the reply. Three blocks are blocked by `townManager::main` and `buyBuild` (below 100); the other four wait for one batch |
+| `EMapSize` / `EMapDimension` | pending, reuse decided | both case the map header's size field; `EMapSize`'s only uses are in the non-exact `TCampaignBrief::select` |
+| `ECampaignStartOptionType` / editor `TScenarioOptionsType` | pending | one h3c field; the game's uses are in the non-exact `ScenarioStruct::read` |
+| `ScholarAwards` / editor `TScholar::TRewardType` | retain | Dreamcast-proven game enum; the editor declares the same h3m field in its own spelling |
+| `DIALOG_CLOSE_KEY`, `DIALOG_ACCEPT_KEY` (three windows) | pending, reuse of `EKeyCodes` decided | compared with `m_codeX` of `MESSAGE_KEY_DOWN`; the three sources do not reach `inputmgr.h` |
+| per-window `NWIDGETS` | retain | Dreamcast-proven class constants; equal counts are each window's own |
+| `ERmgSpellTraitFlags` / `ESpellTraitFlags` | retain the alias | `tools/homm3-rmg` imports the `ERmg*` enums |
+| `EGameVersion`, `TCampaignVersion` | retain | recorded in enums-constants.md: different file fields |
+| `ETileDirection` / `EMapDirection`, `EMagicTerrain` / `TMagicTerrain` | pending | leads written in the ledger; not decided |

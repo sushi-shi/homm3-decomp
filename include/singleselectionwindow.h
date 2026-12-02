@@ -381,11 +381,9 @@ SIZE(CNetPlayerHandlerPlayer, 0x7c);
 
 class CNetPlayerHandler {
 public:
-    enum { MAX_PLAYERS = NUM_PLAYERS };
+    CNetPlayerHandlerPlayer m_humanPlayers[NUM_PLAYERS];  // +0x000
 
-    CNetPlayerHandlerPlayer m_humanPlayers[MAX_PLAYERS];  // +0x000
-
-    CNetPlayerHandlerPlayer m_computerPlayers[MAX_PLAYERS];  // +0x3e0
+    CNetPlayerHandlerPlayer m_computerPlayers[NUM_PLAYERS];  // +0x3e0
 
 public:
     int m_playerPos;  // +0x7c0

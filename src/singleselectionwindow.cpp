@@ -1144,7 +1144,7 @@ CNetPlayerHandler::CNetPlayerHandler()
     m_playerPos = -1;
     m_unused = -1;
     m_assignedPos = -1;
-    for (int i = 0; i < MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         m_humanPlayers[i].m_color = i;
         strcpy(m_computerPlayers[i].m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
@@ -1178,13 +1178,13 @@ bool CNetPlayerHandler::setNextPlayer(int pos)
         m_assignedPos = -1;
     }
 
-    if (start >= MAX_PLAYERS) {
+    if (start >= NUM_PLAYERS) {
         player->m_playerPos = -1;
         return true;
     }
 
     int i = start;
-    while (i < MAX_PLAYERS) {
+    while (i < NUM_PLAYERS) {
         if (m_humanPlayers[i].isHuman()) {
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
@@ -1202,7 +1202,7 @@ DC_ADDRESS(0x130604, 0x4e)
 MAC_ADDRESS(0x16ef34, 0x38)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::getPlayerInPos(int pos)
 {
-    for (int i = 0; i < MAX_PLAYERS; ++i)
+    for (int i = 0; i < NUM_PLAYERS; ++i)
         if (m_humanPlayers[i].m_playerPos == pos)
             return &m_humanPlayers[i];
     return NULL;
@@ -1224,11 +1224,11 @@ MAC_ADDRESS(0x16ef80, 0xd4)
 // Native AddNewPlayer public: QAA_NPAVCNetPlayerInfo@@@Z (DC file 0x5f1277).
 bool CNetPlayerHandler::addNewPlayer(CNetPlayerInfo* netPlayer)
 {
-    if (m_playersCount >= MAX_PLAYERS)
+    if (m_playersCount >= NUM_PLAYERS)
         return false;
     if (playerExists(netPlayer->m_dpid))
         return true;
-    for (int i = 0; i < MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (m_humanPlayers[i].m_dpid == 0) {
             m_humanPlayers[i].clear();
             strcpy(m_humanPlayers[i].m_name, netPlayer->m_name);
@@ -1284,7 +1284,7 @@ DC_ADDRESS(0x1307dc, 0x4c)
 MAC_ADDRESS(0x16f130, 0x38)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::getPlayer(unsigned long dpid)
 {
-    for (int i = 0; i < MAX_PLAYERS; ++i)
+    for (int i = 0; i < NUM_PLAYERS; ++i)
         if (m_humanPlayers[i].m_dpid == dpid)
             return &m_humanPlayers[i];
     return NULL;
@@ -1297,7 +1297,7 @@ MAC_ADDRESS(0x16f168, 0xa4)
 bool CNetPlayerHandler::isFaceTaken(int face, int exclude)
 {
     CNetPlayerHandlerPlayer* pPlayer;
-    for (int i = 0; i < MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (i == exclude)
             continue;
         pPlayer = getPlayerInPos(i);
@@ -1314,7 +1314,7 @@ DC_ADDRESS(0x130898, 0x40)
 MAC_ADDRESS(0x16f20c, 0x34)
 int CNetPlayerHandler::getNetPos(unsigned long dpid)
 {
-    for (int i = 0; i < MAX_PLAYERS; ++i)
+    for (int i = 0; i < NUM_PLAYERS; ++i)
         if (m_humanPlayers[i].m_dpid == dpid)
             return i;
     return -1;
@@ -1337,7 +1337,7 @@ DC_ADDRESS(0x130904, 0x64)
 MAC_ADDRESS(0x16f240, 0x58)
 int CNetPlayerHandler::getUnassignedPlayerPos()
 {
-    for (int i = 0; i < MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (m_humanPlayers[i].isHuman() && m_humanPlayers[i].m_playerPos == -1)
             return i;
     }
@@ -1352,7 +1352,7 @@ MAC_ADDRESS(0x16f298, 0x68)
 int CNetPlayerHandler::getPlayerCount(bool assignedOnly)
 {
     int count = 0;
-    for (int i = 0; i < MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (m_humanPlayers[i].isHuman()) {
             if (assignedOnly) {
                 if (m_humanPlayers[i].m_playerPos != -1)
@@ -3234,7 +3234,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 
     applyHeaderToGame(&m_localHeader);
 
-    for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+    for (i = 0; i < NUM_PLAYERS; ++i) {
         m_players.m_humanPlayers[i].m_heroIndex = -1;
         m_players.m_humanPlayers[i].m_townIndex = -1;
         m_players.m_computerPlayers[i].m_heroIndex = -1;
@@ -3441,7 +3441,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
     m_durationSlider->setState(m_durationIndex);
 
     if (m_mapChanged) {
-        for (int i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+        for (int i = 0; i < NUM_PLAYERS; ++i) {
             m_players.m_humanPlayers[i].resetAdvancedOptions();
             m_players.m_computerPlayers[i].resetAdvancedOptions();
         }
@@ -3462,7 +3462,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
     widget* townPrev;
     widget* townNext;
     updateGameVars();
-    for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+    for (i = 0; i < NUM_PLAYERS; ++i) {
         int strNbr = 0;
         if (g_game->m_setup.m_playerPos[i] < 0)
             continue;
@@ -4669,7 +4669,7 @@ void TSingleSelectionWindow::setHumanSlot()
         return;
     updateGameVars();
     mp = &g_game->m_mapHeader;
-    for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+    for (i = 0; i < NUM_PLAYERS; ++i) {
         m_players.m_humanPlayers[i].m_playerPos = -1;
         if (m_loadMode && g_game->m_playerDisabled[i])
             mp->m_playerSlotAttributes[i].m_canBeHuman = 0;
@@ -4677,7 +4677,7 @@ void TSingleSelectionWindow::setHumanSlot()
     if (isMultiPlayer()) {
         if (m_loadMode) {
             int i;
-            for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+            for (i = 0; i < NUM_PLAYERS; ++i) {
                 if (g_wasHuman[i]
                         && mp->m_playerSlotAttributes[i].m_canBeHuman) {
                     int freePlayer = m_players.getUnassignedPlayerPos();
@@ -4686,7 +4686,7 @@ void TSingleSelectionWindow::setHumanSlot()
                     m_players.m_humanPlayers[freePlayer].m_playerPos = i;
                 }
             }
-            for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+            for (i = 0; i < NUM_PLAYERS; ++i) {
                 if (mp->m_playerSlotAttributes[i].m_canBeHuman
                         && !m_players.getPlayerInPos(i)) {
                     int freePlayer = m_players.getUnassignedPlayerPos();
@@ -4698,7 +4698,7 @@ void TSingleSelectionWindow::setHumanSlot()
             return;
         } else {
             int i;
-            for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+            for (i = 0; i < NUM_PLAYERS; ++i) {
                 if (mp->m_playerSlotAttributes[i].m_canBeHuman) {
                     int freePlayer = m_players.getUnassignedPlayerPos();
                     if (freePlayer == -1)
@@ -4709,11 +4709,11 @@ void TSingleSelectionWindow::setHumanSlot()
         }
     } else {
         int x;
-        for (x = 0; x < CNetPlayerHandler::MAX_PLAYERS; ++x) {
+        for (x = 0; x < NUM_PLAYERS; ++x) {
             if (mp->m_playerSlotAttributes[x].m_canBeHuman
                     && !mp->m_playerSlotAttributes[x].m_canBeComputer) {
                 if (!isMultiPlayer()) {
-                    for (int q = x; q < CNetPlayerHandler::MAX_PLAYERS; ++q) {
+                    for (int q = x; q < NUM_PLAYERS; ++q) {
                         mp->m_playerSlotAttributes[q].m_canBeHuman = 0;
                         mp->m_playerSlotAttributes[q].m_canBeComputer = 1;
                     }
@@ -4732,7 +4732,7 @@ void TSingleSelectionWindow::setHumanSlot()
                 return;
             }
         }
-        for (x = 0; x < CNetPlayerHandler::MAX_PLAYERS; ++x) {
+        for (x = 0; x < NUM_PLAYERS; ++x) {
             if (mp->m_playerSlotAttributes[x].m_canBeHuman) {
                 if (isHost()) {
                     CNetPlayerHandlerPlayer* player;
@@ -4743,7 +4743,7 @@ void TSingleSelectionWindow::setHumanSlot()
                 return;
             }
         }
-        for (x = 0; x < CNetPlayerHandler::MAX_PLAYERS; ++x) {
+        for (x = 0; x < NUM_PLAYERS; ++x) {
             if (mp->m_playerSlotAttributes[x].m_canBeHuman
                     || mp->m_playerSlotAttributes[x].m_canBeComputer) {
                 mp->m_playerSlotAttributes[x].m_canBeComputer = 0;
@@ -4994,7 +4994,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
                    m_currentHeader->m_setup.m_filename);
         }
         updateGameVars();
-        for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+        for (i = 0; i < NUM_PLAYERS; ++i) {
             m_players.m_humanPlayers[i].m_heroIndex = -1;
             m_players.m_humanPlayers[i].m_townIndex = -1;
             m_players.m_computerPlayers[i].m_heroIndex = -1;
@@ -5076,7 +5076,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
         this->update();
     }
     if (m_loadMode) {
-        for (i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+        for (i = 0; i < NUM_PLAYERS; ++i) {
             CNetPlayerHandlerPlayer* player =
                 m_players.getPlayerInPos(i);
             if (!player)
@@ -5208,7 +5208,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
 
     if (humanPlayerCount == -1) {
         int seated = 0;
-        for (int j = 0; j < CNetPlayerHandler::MAX_PLAYERS; ++j) {
+        for (int j = 0; j < NUM_PLAYERS; ++j) {
             CNetPlayerHandlerPlayer* p = m_players.getPlayerInPos(j);
             if (p && p->isHuman())
                 ++seated;
@@ -5223,7 +5223,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
     if (humanTeamCount > humanPlayerCount)
         humanTeamCount = humanPlayerCount;
 
-    if (humanPlayerCount == CNetPlayerHandler::MAX_PLAYERS) {
+    if (humanPlayerCount == NUM_PLAYERS) {
         computerPlayerCount = 0;
         computerTeamCount = 0;
     } else {
@@ -5273,7 +5273,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
         request.m_monsterStrength = monsterStrength;
         request.m_mapVersion = static_cast<ERmgMapVersion>(mapVersion);
 
-        for (int i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+        for (int i = 0; i < NUM_PLAYERS; ++i) {
             TTownType& townChoice = request.m_townChoices[i];
             CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
             if (!player)
@@ -6937,7 +6937,7 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
     CNetPlayerHandlerPlayer* player = m_players.getPlayer(dpid);
     if (!player)
         return false;
-    for (int pos = 0; pos < CNetPlayerHandler::MAX_PLAYERS; ++pos) {
+    for (int pos = 0; pos < NUM_PLAYERS; ++pos) {
         if (m_players.getPlayerInPos(pos))
             continue;
         if (!g_game->m_mapHeader.m_playerSlotAttributes[pos].m_canBeHuman)
@@ -7331,7 +7331,7 @@ bool TSingleSelectionWindow::onSetAsHostMsg(CNetMsg* netMsg)
     m_durationIndex = g_game->m_setup.m_turnDuration;
     setCurrentMap(0, false);
     m_fileSlider->setResolution(m_selectionHeaders.size() - g_scenarioListVisibleRows + 1);
-    for (int i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (m_players.m_humanPlayers[i].isHuman()
                 && m_players.m_humanPlayers[i].m_dpid
                        != g_thisNetPlayerInfo.m_dpid)
@@ -7739,7 +7739,7 @@ bool TSingleSelectionWindow::beginNewGame()
 
     strcpy(g_mapName, g_game->m_setup.m_filename);
     memset(g_startingHeroOverrides, -1, sizeof(g_startingHeroOverrides));
-    for (int i = 0; i < CNetPlayerHandler::MAX_PLAYERS; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         CNetPlayerHandlerPlayer* player = &m_players.m_humanPlayers[i];
         if (player->m_playerPos != -1 && player->m_heroIndex != -1)
             g_startingHeroOverrides[player->m_playerPos] =
@@ -8645,7 +8645,7 @@ void TSingleSelectionWindow::setNewPlayerSlot(CNetPlayerInfo* playerInfo)
     if (m_commonGameVersion != 0)
         return;
 
-    { for (int pos = 0; pos < CNetPlayerHandler::MAX_PLAYERS; pos++) {
+    { for (int pos = 0; pos < NUM_PLAYERS; pos++) {
             if (g_game->m_setup.m_playerPos[pos] >= 0) {
                 CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(pos);
                 if (!player)
@@ -8674,7 +8674,7 @@ int TSingleSelectionWindow::getCommonGameVersion()
 {
     std::bitset<4> features = ~std::bitset<4>();
     CNetPlayerHandlerPlayer* player = m_players.m_humanPlayers;
-    { for (int i = CNetPlayerHandler::MAX_PLAYERS; i != 0; i--, player++) {
+    { for (int i = NUM_PLAYERS; i != 0; i--, player++) {
             if (player->m_dpid)
                 features &= g_gameContextFeatures[player->m_version];
         }
