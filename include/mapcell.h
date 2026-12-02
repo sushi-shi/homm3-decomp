@@ -118,11 +118,8 @@ SIZE(ShipyardInfo, 4);
 // Dreamcast's older index is 12 bits. Complete uses an eight-bit index and
 // clears the intervening four bits explicitly; Windows readMonsterData's
 // 0x87fbffff mask and Mac code0+0x123e64..0x123e6c prove that clearing.
-// GATED: this is a type DEFINITION in a header that rides initialize.cpp's
-// include closure - see the cellFlags note inside the class for what an
-// ungated one costs there.
 // Native Mac readMonsterData keeps the same numeric bit positions: qty at
-// word bits 0..11 (halfword +2), disposition at 12..16, and custom at31.
+// word bits 0..11 (halfword +2), disposition at 12..16, and custom at 31.
 // CodeWarrior's default bitfield direction differs; scope its supported
 // layout setting to this numeric extra-info view. Other cell flags use the
 // default Mac direction. The declaration and Windows layout stay unchanged.
@@ -150,7 +147,7 @@ SIZE(MonsterInfo, 4);
 // the count in EVERYTHING above it, read as `shr ecx,4 / movsx edi,cx`.
 // That pair is the signature of a WIDE unsigned field truncated by a
 // `short` return, not of a sixteen-bit signed bitfield, which would have
-// been `shl / sar`. GATED for MonsterInfo's reason.
+// been `shl / sar`.
 struct CampfireInfo {
 public:
     unsigned long m_resource : 4;
@@ -162,8 +159,7 @@ SIZE(CampfireInfo, 4);
 // three lanes: a SIGNED ten-bit artifact id at bits 0..9 (`shl eax,0x16 /
 // sar eax,0x16`), the "this chest holds an artifact" flag at bit 10 (`shr
 // ecx,0xa / test cl,1`) and a four-bit UNSIGNED gold count at bits 11..14
-// (`shr eax,0xb / and eax,0xf`) in units of 500. GATED for MonsterInfo's
-// reason.
+// (`shr eax,0xb / and eax,0xf`) in units of 500.
 struct TreasureInfo {
 public:
     signed long m_artifact : 10;
@@ -179,8 +175,7 @@ SIZE(TreasureInfo, 4);
 // skill at bits 3..5 (`shl edi,0x1a / sar edi,0x1d`), the secondary skill
 // at bits 6..12 (`shl eax,0x13 / sar eax,0x19`) and the spell at bits
 // 13..22 (`shl eax,9 / sar eax,0x16`). Only ONE of the three payload lanes
-// is ever read on a given visit, which is what the award selects. GATED
-// for MonsterInfo's reason.
+// is ever read on a given visit, which is what the award selects.
 
 enum ScholarAwards {
     const_scholar_primary_skill = 0,
@@ -204,8 +199,7 @@ SIZE(ScholarInfo, 4);
 // clearing the same window first (`and edx, 0xff801fff`) - a SIGNED ten-bit
 // field at bits 13..22, which is bit-for-bit where ScholarInfo puts its own
 // `spell`. Carried as its own arm rather than borrowed from the scholar's:
-// the two objects share a lane, not a record. GATED to the one view that
-// deserializes it, for the reason the ScholarInfo note gives.
+// the two objects share a lane, not a record.
 struct ShrineInfo {
 public:
     unsigned long m_head : 13;
@@ -1103,7 +1097,7 @@ public:
     std::vector<TQuestGuard> m_questGuardList;  // +0x70
     std::vector<TTimedEvent> m_timedEventList;  // +0x80
     std::vector<TTownEvent> m_townEventList;  // +0x90
-    // +0xa0 and +0xc0, sliced by readObject: it appends a sixteen-byte
+    // +0xa0 and +0xc0, proven by readObject: it appends a sixteen-byte
     // record to each through push_back's `insert(_Last, 1, x)`, reading
     // _Last at +0xa8 and +0xc8.
     std::vector<HeroPlaceholderData> m_heroPlaceholders;
@@ -1292,7 +1286,7 @@ public:
 
 // MapCell.h:769 in the DC roster, a header inline of this class with no
 // retail row; advManager::ProcessDeSelect's elevation-toggle arm inlines
-// it. Gated to the compilation personalities whose call sites expand it.
+// it.
 DC_ADDRESS(0x002e48, 0xa)
 inline int NewfullMap::getNumLevels() { return m_hasTwoLevels + 1; }
 
@@ -1544,7 +1538,7 @@ inline void ExtraInfoUnion::setScholar(ScholarAwards award, TPrimarySkill primar
 // Dreamcast line table over DoEventSkeleton (dc 0x95650):
 // SkeletonHasTreasure is `_N`, GetItemId and GetSkeletonArtifact are
 // both `F` (short) and SetSkeleton is `void (short, bool, short)` -
-// MapCell.h:1104, which this file's carcass already carried.
+// MapCell.h:1104.
 // GetSkeletonArtifact is spelled `int`: the sign-extended ten-bit field goes
 // straight into the artifact record. SetSkeleton's id parameter is int-wide
 // where the Dreamcast's is `F`: short getter, int setter parameter (the

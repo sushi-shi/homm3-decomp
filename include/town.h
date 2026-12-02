@@ -359,7 +359,7 @@ public:
     // Retail only proves a four-byte resource index in the dialog vector;
     // the DC enum name is semantic evidence, not an x86 layout requirement.
     int m_resource;
-    // UNSIGNED, retyped in place 2026-08-20: show_creature_rewards
+    // UNSIGNED: show_creature_rewards
     // splits the packed count|creature dword with `shr 16`, which a
     // signed long cannot produce.
     unsigned long m_qualifier;
@@ -386,21 +386,18 @@ SIZE(type_horde_effect, 8);
 //   +0x01 owner  - sign-extended into the gpGame->players index
 //                  (stride 360) by can_build/can_ever_build/
 //                  get_buildable_mask/Deallocate; Deallocate stores -1;
-//   +0x02        - a byte can_build reads out of gpGame->towns[id] and
-//                  refuses to build when nonzero; role unattested;
+//   +0x02 builtThisTurn - a byte can_build reads out of gpGame->towns[id]
+//                  and refuses to build when nonzero;
 //   +0x04 type   - SIGNED char: every town-table index in this TU
 //                  (get_silo_income, get_horde_effect,
 //                  get_build_cost_array, get_gold_income,
 //                  get_buildable_mask) widens it with movsx;
 //   +0x08 boatX, +0x0c/+0x10 the two hero slots, +0xe0 garrison,
 //   +0x150/+0x158/+0x160 the three building masks.
-// For give_event_reward's parameter below; gated with it so no other
-// view of this header gains the type name (ungated here, this forward
-// declaration changes initialize_game_data, the include-set canary).
+// For give_event_reward's parameter below.
 class TTownEvent;
 
 // Original spelling: Dreamcast's decorated data symbol ?bitNumber@@3PA_JA.
-// Formerly g_bitNumber under the project's global prefix convention.
 DATA(0x0066cd98)
 extern __int64 bitNumber[];
 
@@ -413,7 +410,7 @@ public:
     // Owning player, -1 when unowned (Deallocate stores -1 here).
     signed char m_owner;
     // can_build's first gate: nonzero in gpGame->towns[id] refuses
-    // every build. Name unattested - ordinal placeholder.
+    // every build. Dreamcast's inline game::TownAlreadyBuiltOn reads it.
     unsigned char m_builtThisTurn;
     // DC names the next byte `threatening_heroes`; retail's
     // type_town_threat_checker::mark_town increments exactly +3.
@@ -445,7 +442,7 @@ public:
     // short-circuits to "defended" on this one alone.
     // Before normalization (Dreamcast): occupyingHero.
     int m_visitingHeroId;
-    // Mage guild level. SIGNED char, retyped in place 2026-08-20:
+    // Mage guild level. SIGNED char:
     // BuildBuilding re-reads it with movsx at both spell-count loops
     // and guards them with `cmp cl,1 / jl`.
     signed char m_mageLevel;
@@ -459,26 +456,18 @@ public:
     unsigned char m_pondAmount;
     // +0x35..+0x37 alignment padding (retail's ??4town skips it).
     int m_pondResource;
-    // +0x3c, NAMED AND TYPED 2026-08-14. DC `summoningType` at its own
+    // +0x3c. DC `summoningType` at its own
     // 52, the row straight ahead of summoningPopulation below; the type
     // is what TCastleWindow::WindowHandler 0x5dcf80 proves, which hands
     // this member to a `recruitUnit` whose parameter IS a TCreatureType
     // (and the fort page's constructor already indexes
-    // akCreatureTypeTraits with it). Not gated: it is a rename plus an
-    // int-to-enum retype of an EXISTING member, so no view of this class
-    // gains or loses a declarator.
+    // akCreatureTypeTraits with it).
     TCreatureType m_summoningType;
     // +0x40. DC `summoningPopulation`, a T_SHORT at its own 56 - the row
     // straight after `summoningType` at 52.
-    // Sliced 2026-08-14 for townManager::SetupWell (0x5dd5fa), which
-    // prints the summoning portal's stock with `movsx ecx, word ptr
-    // [town+0x40]`; town::SetSummoningGenerator writes it, as the note
-    // on that declarator already recorded.
-
-    // Behind the SUMMONING gate and nested so that every OTHER view of
-    // this class keeps the exact member COUNT it had: initialize.obj is
-    // the tree's documented include-set canary and one extra member
-    // anywhere in town changes initialize_game_data.
+    // townManager::SetupWell (0x5dd5fa) prints the summoning portal's
+    // stock with `movsx ecx, word ptr [town+0x40]`;
+    // town::SetSummoningGenerator writes it.
     short m_summoningPopulation;
     // +0x42..+0x43 alignment padding (retail's ??4town skips it).
     // +0x44, five mage-guild rows of six spell ids. GiveSpells walks
@@ -490,9 +479,6 @@ public:
     signed char m_mageGuildSpellCounts[5];
     // +0xc1..+0xc3 alignment padding (retail's ??4town copies the five
     // count bytes and goes straight to the string assign).
-    // +0xc4..+0xd3 is a Dinkumware vector: the constructor copies an
-    // allocator byte into +0xc4 and clears its three pointer words.
-    // Its element semantics are not yet reached, so the name is ordinal.
     // Retail's Dinkumware string: town::town initializes the allocator byte
     // and three pointers at +0xc4..+0xd3; TQuickTownWindow's c_str() reader
     // independently proves the text pointer at +0xc8. Dreamcast names the
@@ -633,9 +619,7 @@ public:
     short getGrowthRate(short dwelling) const;
     type_horde_effect* getHordeEffect(type_building_id building) const;
     int* getSiloIncome() const;
-    // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c), reconstructed
-    // in the owning TU; gated so no other view of this class gains the
-    // declarators.
+    // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c).
     void giveEventReward(const TTownEvent& thisEvent);
     // 0x5bfdd0.
     void increasePopulation(TCreatureType bonusCreature,
@@ -658,29 +642,22 @@ public:
     type_building_id buildBuilding(int buildingId, bool setBuiltFlag,
                                    bool applySpecialEffect);
     int load(TAbstractFile* infile, int saveVersion);
-    // 0x5bd2f0 (body in town.obj, not yet reconstructed). game::Save's
-    // town-pool loop is the only consumer here: it calls it on towns[i]
-    // with edi striding 0x168 == sizeof(town). Retail's body writes the
-    // class field for field and ends with the three __int64 masks at
-    // +0x150/+0x158/+0x160, i.e. exactly through sizeof(town), which is
-    // what identifies it. Gated rather than added outright - a bare
-    // member declarator on a class this widely included is the
-    // include-set wall's own trigger shape.
+    // 0x5bd2f0. game::Save's town-pool loop is its only consumer: it
+    // calls it on towns[i] with edi striding 0x168 == sizeof(town).
+    // Retail's body writes the class field for field and ends with the
+    // three __int64 masks at +0x150/+0x158/+0x160, i.e. exactly through
+    // sizeof(town), which is what identifies it.
     int save(TAbstractFile* outfile);
     // 0x5c12e0. Charges and places one of the player's tavern offers.
     void hire(hero* newHero, long playerId);
-    // game.obj joins the gate for GiveSpells alone: CreateTownHeroes
-// (0x4ca040) closes each starting town with `GiveSpells(NULL)` right
-// after PlaceInMap. Widening the existing guard rather than adding a
-// second declarator keeps every other includer's view of town unchanged.
-    // 0x5be030 remains outside the admitted surface; hire needs its
+    // 0x5be030. CreateTownHeroes (0x4ca040) closes each starting town
+    // with `GiveSpells(NULL)` right after PlaceInMap; hire needs its
     // direct town-spell handoff, and advManager::TownEvent closes every
     // successful visit with it.
     void giveSpells(hero* forceHero) const;
-    // advmgr.obj joins the gate for View alone: DoAdvCommand's two town arms
-// call it, one on gpGame->GetTown(currTownId) and one on the town the
-// current hero obscures. The guard is SPLIT around the single declarator
-// so no other includer's view of this class widens.
+    // DoAdvCommand's two town arms call it, one on
+    // gpGame->GetTown(currTownId) and one on the town the current hero
+    // obscures.
     // 0x5be210. Enters the shared town manager and restores the visiting
     // hero as the adventure-map context on return.
     void view(int alreadyFaded);
@@ -743,14 +720,13 @@ protected:
 SIZE(town, 360);
 
 // DC public gTownSizeNames; retail 0x6a6294 is indexed by the four hall
-// levels in TQuickTownWindow. Its owning data compiland is not yet located.
+// levels in TQuickTownWindow. text.cpp owns the definition.
 extern const char* g_townSizeNames[4];
 
 // The three int[4] columns behind town::initialize's random starting
 // garrison (retail .data 0x688e84/0x688e94/0x688ea4): per dwelling
 // tier 0..3, a percent chance and the low/high Random bounds. Names
-// INVENTED (no DC symbols); owner TU unlocated - extern only, gated:
-// town.obj is the only consumer.
+// INVENTED (no DC symbols); town.cpp owns them and is the only consumer.
 extern int g_townInitArmyChance[4];
 extern int g_townInitArmyLow[4];
 extern int g_townInitArmyHigh[4];
@@ -790,18 +766,17 @@ enum ETownConstants {
 // type_building_id (row 0 opens 11,12,13,7,8,9,5,16,... - town hall,
 // city hall, capitol, fort, citadel, castle, tavern, blacksmith).
 // give_event_reward translates TTownEvent::BuildBuildings through it.
-// Name INVENTED (no DC symbol); owner TU unlocated - extern only.
-// Gated: town.obj is the only consumer.
+// Name INVENTED (no DC symbol); town.cpp owns it.
 extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
 // Per-town-type legal-building rollup create_requirement_masks
 // accumulates (DC public ?gTownEligibleBuildMask@@3PA_JA; retail .bss
-// 0x6976f0, nine qwords). Owner TU unlocated - extern only.
+// 0x6976f0, nine qwords), owned by town.cpp.
 extern __int64 g_townEligibleBuildMask[kNumTownTypes];
 
 // Transitive building-requirement masks, one 44-slot row per town type
 // (DC public ?gHierarchyMask@@3PAY0CM@_JA; retail .bss 0x697798,
-// 0x160-stride rows to 0x6983f8). Owner TU unlocated - extern only.
+// 0x160-stride rows to 0x6983f8), owned by town.cpp.
 DATA(0x00697798)
 extern __int64 g_hierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
@@ -827,7 +802,7 @@ extern const char* g_townTypeNames[10];
 // wood+ore for Castle/Necropolis/Stronghold/Fortress, mercury for
 // Inferno/Conflux, crystal for Rampart, gems for Tower, sulfur for
 // Dungeon - and the gold column is zero in every row. Name INVENTED
-// (no DC symbol covers this table); owner TU unlocated.
+// (no DC symbol covers this table); town.cpp owns it.
 extern int g_siloIncome[kNumTownTypes][NUM_RESOURCES];
 
 // Original gDwellingType: DC public ?gDwellingType@@3PAY0O@W4TCreatureType@@A
@@ -845,8 +820,8 @@ extern signed char g_mageGuildBaseSpellCounts[5];
 // {HORDE_ID, HORDE_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID} -
 // get_horde_effect's scan turns a building id into the
 // const_horde_effects column. Name INVENTED (no DC symbol); the four
-// values are read from the pinned image. Retyped in place 2026-08-20
-// (int -> type_building_id, an identical 4-byte load): create_building
+// values are read from the pinned image. Typed type_building_id
+// (an identical 4-byte load to int): create_building
 // assigns a row entry to its type_building_id result, which
 // the enum element type carries without a cast, while every int reader
 // (get_horde's return, the bitNumber indexes) narrows implicitly.
