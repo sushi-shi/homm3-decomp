@@ -28,6 +28,9 @@ CSprite::CSprite()
 {
 }
 
+// Original bug (latent): validSeqMask is set only when the type has
+// sequences; for a type GetNumSeqs answers with 0 the destructor tests and
+// frees an uninitialized pointer.
 VA(0x0047b920, 0x118)
 DC_ADDRESS(0x0721dc, 0xa6)
 MAC_ADDRESS(0x08a37c, 0xd4)
@@ -501,7 +504,7 @@ int CSprite::GetNumSeqs(int type)
     case RESOURCE_TYPE_CREATURE:
         return 22;
     case RESOURCE_TYPE_HERO:
-        return 18;
+        return hs_max;
     case RESOURCE_TYPE_COMBAT_HERO:
         return 5;
     case RESOURCE_TYPE_SPRITE:

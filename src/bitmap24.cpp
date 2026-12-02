@@ -286,8 +286,8 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
 // Original: RGBToHSV; bitmap24.cpp:446
 DC_ADDRESS(0x052ecc, 0x1b6)
 MAC_ADDRESS(0x05d520, 0x1c8)
-static void RGBToHSV(unsigned int r, unsigned int g,
-                            unsigned int b, float* h, float* s, float* v)
+static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
+                     float* h, float* s, float* v)
 {
     static const float redHue = 0.0f;
 
@@ -327,7 +327,7 @@ static void RGBToHSV(unsigned int r, unsigned int g,
 DC_ADDRESS(0x053084, 0x32c)
 MAC_ADDRESS(0x05d6e8, 0x248)
 static void HSVToRGB(float h, float s, float v,
-                            unsigned int* r, unsigned int* g, unsigned int* b)
+                     unsigned int* r, unsigned int* g, unsigned int* b)
 {
     if (s != 0.0f) {
         const float f = static_cast<float>(fmod(h * 6.0f, 1.0));

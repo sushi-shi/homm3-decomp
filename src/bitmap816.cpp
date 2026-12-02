@@ -72,6 +72,11 @@ Bitmap816::Bitmap816(const char* name, const char* path,
 // DC unlocks/releases the optional surface; Complete's heap buffer needs
 // only delete[]. DC deletes palette pointers, whereas Complete destroys the
 // embedded m_p24/m_p16 automatically after this body.
+// The game's unwind map has two cleanup states, not three: its compile
+// sees <new>'s non-throwing `operator delete(void*) _THROW0()`, and
+// ~TPalette24 carries no exception specification. The editors' Libraries
+// compile had no <new>, so their copies keep a third state around the
+// delete.
 VA(0x0044f9d0, 0x70)
 DC_ADDRESS(0x053ba4, 0xb8)
 MAC_ADDRESS(0x05dbb4, 0x88)
@@ -80,12 +85,6 @@ Bitmap816::~Bitmap816()
     if (map)
         delete[] map;
 }
-
-// The destructor's unwind map has two cleanup states, not three: this TU
-// sees <new>'s non-throwing `operator delete(void*) _THROW0()`, and
-// ~TPalette24 carries no exception specification. The editors' Libraries
-// compile had no <new>, so their copies keep a third state around the
-// delete.
 
 // Original: Bitmap816::import; bitmap816.cpp:163
 DC_ADDRESS(0x053c5c, 0x104)

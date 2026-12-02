@@ -224,7 +224,7 @@ void TPalette16::Convert24to16(const unsigned char* p24, int rbits, int rshift,
 // Original: TPalette16::ConvertRGBAto16; palette.cpp:236
 DC_ADDRESS(0x10a998, 0x7e)
 void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
-    int gbits, int gshift, int bbits, int bshift)
+                                 int gbits, int gshift, int bbits, int bshift)
 {
     unsigned short* destination = Palette;
     for (int index = 0; index < 256; ++index) {
@@ -241,8 +241,9 @@ void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
 
 // Original: TPalette16::ConvertRGBQUADto16; palette.cpp:262
 DC_ADDRESS(0x10aa18, 0x7e)
-void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits, int rshift,
-    int gbits, int gshift, int bbits, int bshift)
+void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
+                                    int rshift, int gbits, int gshift,
+                                    int bbits, int bshift)
 {
     unsigned short* destination = Palette;
     for (int index = 0; index < 256; ++index) {
@@ -432,6 +433,9 @@ void TPalette16::AdjustValue(float amount)
     }
 }
 
+// Quirk: unlike TPalette24::AdjustHSV and Bitmap24Bit::AdjustHSV, this
+// version adjusts saturation before value and has no arm for bright,
+// nearly unsaturated colours.
 VA(0x00522b50, 0x1F5)
 DC_ADDRESS(0x10b484, 0x328)
 MAC_ADDRESS(0x13be08, 0x274)

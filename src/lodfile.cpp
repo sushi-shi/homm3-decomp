@@ -6,6 +6,9 @@
 
 #include "lodfile.h"
 
+// Original bug (latent): dataBuffer is freed but not cleared, and open()
+// does not reset it, so the first pointAt() on a reopened archive deletes
+// the same buffer again.
 VA(0x004fa590, 0x77)
 DC_ADDRESS(0x0e908c, 0x34)
 MAC_ADDRESS(0x11b598, 0x5c)
@@ -51,8 +54,8 @@ LODEntry* LODFile::getItemIndex(const char* itemName)
 }
 
 // Original: LODFile::exist; lodfile.cpp:112
-DC_ADDRESS(0x0e9198, 0x26)
 // Loki h3maped (exist__7LODFilePCc) returns bool through an explicit pair.
+DC_ADDRESS(0x0e9198, 0x26)
 bool LODFile::exist(const char* itemName)
 {
     Find(0, numEntries, itemName);
@@ -214,10 +217,10 @@ void LODFile::sort()
     qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
 }
 
+// Original public 0x593733 ?pointAt@LODFile@@QAA_NPBD@Z proves bool.
 VA(0x004faa70, 0xAB)
 DC_ADDRESS(0x0e9690, 0x4e)
 MAC_ADDRESS(0x11bb74, 0x80)
-// Original public0x593733 ?pointAt@LODFile@@QAA_NPBD@Z proves bool,
 bool LODFile::pointAt(const char* itemName)
 {
     if (!getDataPtr(itemName)) {

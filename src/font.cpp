@@ -181,13 +181,13 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
                 DrawCharacter(c, bitmap, x, y, color + highlighted);
                 if (cursorPos == currPos)
                     DrawCursor(bitmap, x, y, color, clipX, clipY,
-                   clipWidth, clipHeight, false);
+                               clipWidth, clipHeight, false);
                 break;
             default:
                 DrawCharacter(c, bitmap, x, y, color + highlighted);
                 if (cursorPos == currPos)
                     DrawCursor(bitmap, x, y, color, clipX, clipY,
-                   clipWidth, clipHeight, false);
+                               clipWidth, clipHeight, false);
                 break;
             }
             x += GetCharacterWidth(c);
@@ -216,10 +216,10 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // DrawStringExecute. Locals carry the Dreamcast names (limit,
 // lineStart, iOrigPixelWidth, okWidthIndex); `{` and `}` are the
 // in-string colour markers and are weightless everywhere.
-// Every BEARING TEST indexes spec[] with the character zero-extended, while
-// the bearing VALUE that follows indexes with the plain (signed) char, in
-// three separate places. The wrap backtrack is a two-break `for (;;)`, the
-// shape LongestWrappedLineWidth also uses. The plain bottom-justification
+// Original bug: two of the three bearing adjustments (the line-start abcA
+// and the backtrack abcC) test fs.abc[] through the zero-extended character
+// but read the value through the plain (signed) char, so a character of
+// 0x80 or above reads before the table. The plain bottom-justification
 // `total` is retained, and currY is initialized before strlen, pos after
 // it.
 VA(0x004b5490, 0x308)
@@ -402,6 +402,8 @@ int font::LineLength(const char* str, int boxWidth) const
     return count;
 }
 
+// Original bug: nothing steps over a newline (LongestLineWidth below has
+// the increment), so a text that contains one never leaves the outer loop.
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)
 MAC_ADDRESS(0x0c97dc, 0xac)
@@ -561,6 +563,8 @@ void font::fillLinesVector(const char* str, int boxWidth,
             }
             spaceCount = 0;
             spaceWidth = 0;
+            // Quirk: a character wider than boxWidth makes no progress
+            // here; the loop would append empty lines without end.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     int charWidth = GetCharacterWidth(*p);

@@ -329,6 +329,8 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
         assert(_m_pSrcBuf != 0);
         if (_mustGetC() != Z_DEFLATED)
             throw TDataError();
+        // gzio.c's flag bits: RESERVED 0xe0, EXTRA_FIELD 0x04, ORIG_NAME
+        // 0x08, COMMENT 0x10, HEAD_CRC 0x02.
         int flags = _mustGetC();
         if (flags & 0xe0)
             throw TDataError();
@@ -401,13 +403,13 @@ TGzInflateBuf::~TGzInflateBuf()
 // Drain the source into the output half, either through inflate or, for a
 // non-gzip member, by straight copy. Inflate status is dispatched through a
 // switch.
-
 // The first guard reads `avail_in <= 0` on zlib's unsigned uInt (the same
 // test as `== 0`); the second really is `== 0`.
-
 // The gzip trailer is two _mustGetLong reads, as Loki h3maped retains
 // TGzInflateBuf::_mustGetLong (four _mustGetC calls summed with shifts
 // 0/8/16/24). Loki's refill also stores next_in before avail_in.
+// Quirk: both trailer values (the stored CRC and length) are discarded;
+// m_crc is accumulated but never compared.
 VA(0x004d6920, 0x251)
 MAC_ADDRESS(0x2214c0, 0x4d4)  // anchor-vtable ??_7TGzInflateBuf@@6B@ slot 4 + anchor-import @inflate@8, retail-only
 int TGzInflateBuf::underflow()
@@ -479,8 +481,9 @@ int TGzInflateBuf::underflow()
     return traits_type::eof();
 }
 
-// Calls TRuntimeError(const char*), then installs the derived vptr. Both
-// its canonical body and VA are in exceptions.h.
+// TAllocationFailure's constructor (0x4d6b80) falls here in link order: it
+// calls TRuntimeError(const char*), then installs the derived vptr. Its
+// canonical body and VA are in exceptions.h.
 
 // get_byte with the malformed-member throw attached.
 VA(0x004d6ba0, 0x81)
