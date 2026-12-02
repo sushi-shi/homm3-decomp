@@ -30,6 +30,7 @@
 #include "campaign_editor/resource.h"
 
 bool InitializeArtifactTraitsTable();
+unsigned char InitializeCreatureTypeTraitsTable();
 
 // The product version from the executable's version resource (US English,
 // Unicode or Windows code page), empty without one.
