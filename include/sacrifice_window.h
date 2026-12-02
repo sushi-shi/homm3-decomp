@@ -148,16 +148,16 @@ public:
     type_sacrifice_window(hero* newHero, int curPlayer);
 
 private:
-    hero* m_currentHero;
-    type_artifact_offering m_holdingArtifact;  // +0x64
-    unsigned char m_sacrificingArtifacts;      // +0x74
+    hero* current_hero;
+    type_artifact_offering holding_artifact;  // +0x64
+    unsigned char sacrificing_artifacts;      // +0x74
     // +0x75: DoModal 0x5653b0 tests this byte to choose set_artifact_mode
     // over set_creature_mode. The Dreamcast field roster puts
     // can_sacrifice_artifacts at DC +0x6d, and the proven 8-byte CAdvPopup
     // delta lands it exactly here - the same widening that already places
     // current_hero and the rollover pointer below.
-    unsigned char m_canSacrificeArtifacts;
-    unsigned char m_canSacrificeCreatures;   // +0x76
+    unsigned char can_sacrifice_artifacts;
+    unsigned char can_sacrifice_creatures;   // +0x76
 
 public:
     // The preceding byte field and following four-byte field establish
@@ -165,11 +165,11 @@ public:
     unsigned char m_paddingBeforeTotalExperience;
 
 private:
-    long m_totalExperience;                   // +0x78
-    textWidget* m_experienceWidget;           // +0x7c
-    textWidget* m_experienceTotalWidget;     // +0x80
-    textWidget* m_currentArtifactValue;       // +0x84
-    textWidget* m_creatureNameWidget;         // +0x88
+    long total_experience;                   // +0x78
+    textWidget* experience_widget;           // +0x7c
+    textWidget* experience_total_widget;     // +0x80
+    textWidget* current_artifact_value;       // +0x84
+    textWidget* creature_name_widget;         // +0x88
 
 public:
     // +0x8c: handle_widget_hover 0x5653f0 reads it and dispatches slot 13
@@ -233,27 +233,27 @@ private:
     // DC places the current-artifact/slider/button pointers at +0x88..+0xb0.
     // Retail's proven 8-byte base delta moves that run to +0x90..+0xb8;
     // update_experience independently proves sacrifice_button at +0xa4.
-    iconWidget* m_currentArtifactWidget;      // +0x90
-    slider* m_creatureSlider;                  // +0x94
-    type_func_button* m_leftBackpackButton;   // +0x98
-    type_func_button* m_rightBackpackButton;  // +0x9c
-    type_func_button* m_emptyBackpackButton;  // +0xa0
-    type_func_button* m_sacrificeButton;       // +0xa4
-    type_func_button* m_allArtifactsButton;   // +0xa8
-    type_func_button* m_creaturesButton;       // +0xac
-    type_func_button* m_maxCreaturesButton;   // +0xb0
-    type_func_button* m_allCreaturesButton;   // +0xb4
-    type_func_button* m_artifactsButton;       // +0xb8
-    std::vector<type_artifact_offering> m_artifactOfferings; // +0xbc
-    std::vector<textWidget*> m_artifactValueWidgets;        // +0xcc
-    std::vector<iconWidget*> m_artifactOfferingWidgets;     // +0xdc
-    std::vector<iconWidget*> m_slotBackWidgets;              // +0xec
-    std::vector<iconWidget*> m_slotWidgets;                   // +0xfc
-    std::vector<iconWidget*> m_backpackWidgets;               // +0x10c
-    type_creature_offering m_creatureOfferings[armyGroup::ARMY_GROUP_SLOT_COUNT];          // +0x11c
-    type_creature_offering m_currentCreature;               // +0x1fc
-    std::vector<widget*> m_artifactWidgets;                   // +0x21c
-    std::vector<widget*> m_creatureWidgets;                   // +0x22c
+    iconWidget* current_artifact_widget;      // +0x90
+    slider* creature_slider;                  // +0x94
+    type_func_button* left_backpack_button;   // +0x98
+    type_func_button* right_backpack_button;  // +0x9c
+    type_func_button* empty_backpack_button;  // +0xa0
+    type_func_button* sacrifice_button;       // +0xa4
+    type_func_button* all_artifacts_button;   // +0xa8
+    type_func_button* creatures_button;       // +0xac
+    type_func_button* max_creatures_button;   // +0xb0
+    type_func_button* all_creatures_button;   // +0xb4
+    type_func_button* artifacts_button;       // +0xb8
+    std::vector<type_artifact_offering> artifact_offerings; // +0xbc
+    std::vector<textWidget*> artifact_value_widgets;        // +0xcc
+    std::vector<iconWidget*> artifact_offering_widgets;     // +0xdc
+    std::vector<iconWidget*> slot_back_widgets;              // +0xec
+    std::vector<iconWidget*> slot_widgets;                   // +0xfc
+    std::vector<iconWidget*> backpack_widgets;               // +0x10c
+    type_creature_offering creature_offerings[armyGroup::ARMY_GROUP_SLOT_COUNT];          // +0x11c
+    type_creature_offering current_creature;               // +0x1fc
+    std::vector<widget*> artifact_widgets;                   // +0x21c
+    std::vector<widget*> creature_widgets;                   // +0x22c
 };
 SIZE(type_sacrifice_window, 0x23c);
 

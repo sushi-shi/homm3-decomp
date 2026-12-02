@@ -250,7 +250,7 @@ MAC_ADDRESS(0x1556b8, 0x820)
 type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    m_currentHero = newHero;
+    current_hero = newHero;
     x = 100;
     y = 2;
     width = 600;
@@ -269,10 +269,10 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8));
 
-    m_experienceWidget = new textWidget(
+    experience_widget = new textWidget(
         44, 468, 66, 16, "0", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_experienceWidget);
+    Widgets.push_back(experience_widget);
 
     Widgets.push_back(new textWidget(
         24, 492, 104, 42,
@@ -280,15 +280,15 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8));
 
-    m_experienceTotalWidget = new textWidget(
+    experience_total_widget = new textWidget(
         41, 536, 66, 16, "0", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_experienceTotalWidget);
+    Widgets.push_back(experience_total_widget);
 
-    m_sacrificeButton = new type_func_button(
+    sacrifice_button = new type_func_button(
         269, 520, 64, 32, widgetId++, "AltSacr.def",
         sacrifice, 0, 1);
-    Widgets.push_back(m_sacrificeButton);
+    Widgets.push_back(sacrifice_button);
 
     newWidget = new type_func_button(
         515, 520, 64, 30, widgetId++, "iOkay.def",
@@ -303,11 +303,11 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(m_rolloverText);
 
-    int townType = akHeroClassTraits[m_currentHero->hero_class].m_townType;
-    m_canSacrificeArtifacts =
+    int townType = akHeroClassTraits[current_hero->hero_class].m_townType;
+    can_sacrifice_artifacts =
         !(townType > TOWN_TOWER && townType < TOWN_STRONGHOLD);
-    m_canSacrificeCreatures = townType > TOWN_TOWER;
-    m_totalExperience = 0;
+    can_sacrifice_creatures = townType > TOWN_TOWER;
+    total_experience = 0;
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -326,7 +326,7 @@ MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals
 void type_sacrifice_window::createArtifactWidgets(
     long& widgetId, int curPlayer)
 {
-    m_artifactWidgets.reserve(80);
+    artifact_widgets.reserve(80);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widgetId++,
@@ -334,7 +334,7 @@ void type_sacrifice_window::createArtifactWidgets(
         0x800);
     backgroundBorder->setPlayerPaletteColors(curPlayer);
     Widgets.push_back(backgroundBorder);
-    m_artifactWidgets.push_back(backgroundBorder);
+    artifact_widgets.push_back(backgroundBorder);
 
     type_doll_slot_definition def;
     iconWidget* currentIconWidget;
@@ -353,12 +353,12 @@ void type_sacrifice_window::createArtifactWidgets(
             def.m_x, def.m_y, def.m_width, def.m_height, widgetId++, def.m_image,
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(currentIconWidget);
-        m_slotBackWidgets.push_back(currentIconWidget);
+        slot_back_widgets.push_back(currentIconWidget);
 
         currentIconWidget = new type_doll_slot_widget(def, widgetId++);
         Widgets.push_back(currentIconWidget);
-        m_slotWidgets.push_back(currentIconWidget);
-        m_artifactWidgets.push_back(currentIconWidget);
+        slot_widgets.push_back(currentIconWidget);
+        artifact_widgets.push_back(currentIconWidget);
     }
 
     def.m_x = 43;
@@ -367,21 +367,21 @@ void type_sacrifice_window::createArtifactWidgets(
         currentIconWidget = new type_backpack_slot_widget(def, i, widgetId++);
         def.m_x += 44;
         Widgets.push_back(currentIconWidget);
-        m_backpackWidgets.push_back(currentIconWidget);
-        m_artifactWidgets.push_back(currentIconWidget);
+        backpack_widgets.push_back(currentIconWidget);
+        artifact_widgets.push_back(currentIconWidget);
     }
 
-    m_leftBackpackButton = new type_func_button(
+    left_backpack_button = new type_func_button(
         20, 352, 22, 46, widgetId++, "hsbtns3.def",
         scrollBackpackLeft, 0, 1);
-    Widgets.push_back(m_leftBackpackButton);
-    m_artifactWidgets.push_back(m_leftBackpackButton);
+    Widgets.push_back(left_backpack_button);
+    artifact_widgets.push_back(left_backpack_button);
 
-    m_rightBackpackButton = new type_func_button(
+    right_backpack_button = new type_func_button(
         264, 352, 22, 46, widgetId++, "hsbtns5.def",
         scrollBackpackRight, 0, 1);
-    Widgets.push_back(m_rightBackpackButton);
-    m_artifactWidgets.push_back(m_rightBackpackButton);
+    Widgets.push_back(right_backpack_button);
+    artifact_widgets.push_back(right_backpack_button);
 
     long itemCount = 0;
     // Original local: artifact_offering; DC line 446 invokes the generated
@@ -404,64 +404,64 @@ void type_sacrifice_window::createArtifactWidgets(
                 "smalfont.fnt", font::PRIMARY, widgetId++,
                 font::CENTER_JUSTIFIED, 0, 8);
             Widgets.push_back(currentTextWidget);
-            m_artifactWidgets.push_back(currentTextWidget);
-            m_artifactValueWidgets.push_back(currentTextWidget);
+            artifact_widgets.push_back(currentTextWidget);
+            artifact_value_widgets.push_back(currentTextWidget);
 
             currentIconWidget = new type_artifact_offering_widget(
                 itemX, itemY, 44, 44, itemCount++,
                 widgetId++, "artifact.def");
             Widgets.push_back(currentIconWidget);
-            m_artifactWidgets.push_back(currentIconWidget);
-            m_artifactOfferingWidgets.push_back(currentIconWidget);
-            m_artifactOfferings.push_back(artifactOffering);
+            artifact_widgets.push_back(currentIconWidget);
+            artifact_offering_widgets.push_back(currentIconWidget);
+            artifact_offerings.push_back(artifactOffering);
 
             textX += 54;
             itemX += 54;
         }
     }
 
-    m_currentArtifactValue = new textWidget(
+    current_artifact_value = new textWidget(
         269, 492, 66, 16,
         DATA_COMPGEN(0x00682a08, artifactZeroText, "0"),
         "smalfont.fnt", font::PRIMARY, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_currentArtifactValue);
-    m_artifactWidgets.push_back(m_currentArtifactValue);
+    Widgets.push_back(current_artifact_value);
+    artifact_widgets.push_back(current_artifact_value);
 
-    m_currentArtifactWidget = new iconWidget(
+    current_artifact_widget = new iconWidget(
         279, 440, 44, 44, widgetId++, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    m_currentArtifactWidget->setHelpText(
+    current_artifact_widget->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_ARTIFACT].m_text, NULL, true);
-    Widgets.push_back(m_currentArtifactWidget);
-    m_artifactWidgets.push_back(m_currentArtifactWidget);
+    Widgets.push_back(current_artifact_widget);
+    artifact_widgets.push_back(current_artifact_widget);
 
     // CodeWarrior resolves the overloaded handler name only in an initializer.
     type_func_button::handler_type emptyBackpackHandler = emptyBackpack;
-    m_emptyBackpackButton = new type_func_button(
+    empty_backpack_button = new type_func_button(
         146, 520, 64, 32, widgetId++, "AltEmBk.def",
         emptyBackpackHandler, 0, 1);
-    m_emptyBackpackButton->setHelpText(
+    empty_backpack_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].m_text, NULL, true);
-    Widgets.push_back(m_emptyBackpackButton);
-    m_artifactWidgets.push_back(m_emptyBackpackButton);
+    Widgets.push_back(empty_backpack_button);
+    artifact_widgets.push_back(empty_backpack_button);
 
-    m_allArtifactsButton = new type_func_button(
+    all_artifacts_button = new type_func_button(
         392, 520, 64, 32, widgetId++, "AltFill.def",
         allArtifacts, 0, 1);
-    m_allArtifactsButton->setHelpText(
+    all_artifacts_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].m_text, NULL, true);
-    Widgets.push_back(m_allArtifactsButton);
-    m_artifactWidgets.push_back(m_allArtifactsButton);
+    Widgets.push_back(all_artifacts_button);
+    artifact_widgets.push_back(all_artifacts_button);
 
-    m_creaturesButton = new type_func_button(
+    creatures_button = new type_func_button(
         515, 421, 64, 32, widgetId++, "AltSacC.def",
         sacrificeCreatures, 0, 1);
-    m_creaturesButton->setHelpText(
+    creatures_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].m_text,
         NULL, true);
-    Widgets.push_back(m_creaturesButton);
-    m_artifactWidgets.push_back(m_creaturesButton);
+    Widgets.push_back(creatures_button);
+    artifact_widgets.push_back(creatures_button);
 
     currentTextWidget = new textWidget(
         317, 23, 256, 18,
@@ -469,7 +469,7 @@ void type_sacrifice_window::createArtifactWidgets(
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
-    m_artifactWidgets.push_back(currentTextWidget);
+    artifact_widgets.push_back(currentTextWidget);
 
     currentTextWidget = new textWidget(
         159, 415, 283, 18,
@@ -477,7 +477,7 @@ void type_sacrifice_window::createArtifactWidgets(
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
-    m_artifactWidgets.push_back(currentTextWidget);
+    artifact_widgets.push_back(currentTextWidget);
 }
 
 VA(0x005610f0, 0xE73)
@@ -488,29 +488,29 @@ void type_sacrifice_window::createCreatureWidgets(
 {
     std::string buffer;
     long count;
-    m_creatureWidgets.reserve(60);
+    creature_widgets.reserve(60);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widgetId++, "AltarMon.pcx", 0x800);
     backgroundBorder->setPlayerPaletteColors(curPlayer);
     Widgets.push_back(backgroundBorder);
-    m_creatureWidgets.push_back(backgroundBorder);
+    creature_widgets.push_back(backgroundBorder);
 
     buffer = formatString(
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_HERO_NAME],
-        m_currentHero->name);
+        current_hero->name);
 
     textWidget* currentTextWidget = new textWidget(
         28, 21, 256, 18, buffer.c_str(), "smalfont.fnt",
         font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
-    m_creatureWidgets.push_back(currentTextWidget);
+    creature_widgets.push_back(currentTextWidget);
 
-    m_creatureNameWidget = new textWidget(
+    creature_name_widget = new textWidget(
         29, 56, 256, 42, "", "medfont.fnt",
         font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_creatureNameWidget);
-    m_creatureWidgets.push_back(m_creatureNameWidget);
+    Widgets.push_back(creature_name_widget);
+    creature_widgets.push_back(creature_name_widget);
 
     currentTextWidget = new textWidget(
         317, 21, 256, 18,
@@ -518,7 +518,7 @@ void type_sacrifice_window::createCreatureWidgets(
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
-    m_creatureWidgets.push_back(currentTextWidget);
+    creature_widgets.push_back(currentTextWidget);
 
     currentTextWidget = new textWidget(
         318, 56, 256, 42,
@@ -526,7 +526,7 @@ void type_sacrifice_window::createCreatureWidgets(
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
-    m_creatureWidgets.push_back(currentTextWidget);
+    creature_widgets.push_back(currentTextWidget);
 
     iconWidget* newIconWidgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     iconWidget* selectionFrames[armyGroup::ARMY_GROUP_SLOT_COUNT];
@@ -542,11 +542,11 @@ void type_sacrifice_window::createCreatureWidgets(
             g_constSourceSizes[defIndex][1], itemNumber, widgetId,
             newIconWidgets, selectionFrames, newTextWidgets, 1);
         for (long i = 0; i < count; ++i) {
-            m_creatureOfferings[itemNumber + i].m_iconWidget =
+            creature_offerings[itemNumber + i].m_iconWidget =
                 newIconWidgets[i];
-            m_creatureOfferings[itemNumber + i].m_creatureCountText =
+            creature_offerings[itemNumber + i].m_creatureCountText =
                 newTextWidgets[i];
-            m_creatureOfferings[itemNumber + i].m_sourceSelectionFrame =
+            creature_offerings[itemNumber + i].m_sourceSelectionFrame =
                 selectionFrames[i];
         }
         itemNumber += count;
@@ -562,7 +562,7 @@ void type_sacrifice_window::createCreatureWidgets(
             newIconWidgets, selectionFrames, newTextWidgets, 0);
         for (long i = 0; i < count; ++i) {
             type_creature_offering& offering =
-                m_creatureOfferings[itemNumber + i];
+                creature_offerings[itemNumber + i];
             offering.m_selectionWidget = newIconWidgets[i];
             offering.m_experienceText = newTextWidgets[i];
             offering.m_offeringSelectionFrame = selectionFrames[i];
@@ -570,75 +570,75 @@ void type_sacrifice_window::createCreatureWidgets(
         itemNumber += count;
     }
 
-    m_currentCreature.m_creatureCountText = new textWidget(
+    current_creature.m_creatureCountText = new textWidget(
         145, 493, 66, 16, "", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_currentCreature.m_creatureCountText->setHelpText(
+    current_creature.m_creatureCountText->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_CREATURE_AMOUNT].m_text,
         NULL, true);
-    Widgets.push_back(m_currentCreature.m_creatureCountText);
-    m_creatureWidgets.push_back(m_currentCreature.m_creatureCountText);
+    Widgets.push_back(current_creature.m_creatureCountText);
+    creature_widgets.push_back(current_creature.m_creatureCountText);
 
-    m_currentCreature.m_iconWidget = new type_army_slot_widget(
+    current_creature.m_iconWidget = new type_army_slot_widget(
         149, 421, 58, 64, -1, widgetId++, "Twcrport.def", 1);
-    m_currentCreature.m_iconWidget->setHelpText(
+    current_creature.m_iconWidget->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_SOURCE_CREATURE].m_text,
         NULL, true);
-    Widgets.push_back(m_currentCreature.m_iconWidget);
-    m_creatureWidgets.push_back(m_currentCreature.m_iconWidget);
-    m_currentCreature.m_sourceSelectionFrame = NULL;
+    Widgets.push_back(current_creature.m_iconWidget);
+    creature_widgets.push_back(current_creature.m_iconWidget);
+    current_creature.m_sourceSelectionFrame = NULL;
 
-    m_currentCreature.m_experienceText = new textWidget(
+    current_creature.m_experienceText = new textWidget(
         391, 493, 66, 16, "", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_currentCreature.m_experienceText->setHelpText(
+    current_creature.m_experienceText->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_AMOUNT].m_text,
         NULL, true);
-    Widgets.push_back(m_currentCreature.m_experienceText);
-    m_creatureWidgets.push_back(m_currentCreature.m_experienceText);
+    Widgets.push_back(current_creature.m_experienceText);
+    creature_widgets.push_back(current_creature.m_experienceText);
 
-    m_currentCreature.m_selectionWidget = new type_army_slot_widget(
+    current_creature.m_selectionWidget = new type_army_slot_widget(
         395, 421, 58, 64, -2, widgetId++, "TwCrPort.def", 0);
-    m_currentCreature.m_selectionWidget->setHelpText(
+    current_creature.m_selectionWidget->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_CREATURE].m_text,
         NULL, true);
-    Widgets.push_back(m_currentCreature.m_selectionWidget);
-    m_creatureWidgets.push_back(m_currentCreature.m_selectionWidget);
-    m_currentCreature.m_offeringSelectionFrame = NULL;
+    Widgets.push_back(current_creature.m_selectionWidget);
+    creature_widgets.push_back(current_creature.m_selectionWidget);
+    current_creature.m_offeringSelectionFrame = NULL;
 
-    m_creatureSlider = new slider(
+    creature_slider = new slider(
         230, 479, 138, 16, widgetId++, 1, creatureSliderChange,
         slider::BROWN, 0, false);
-    m_creatureSlider->setHelpText(
+    creature_slider->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLIDER].m_text, NULL, true);
-    Widgets.push_back(m_creatureSlider);
-    m_creatureWidgets.push_back(m_creatureSlider);
+    Widgets.push_back(creature_slider);
+    creature_widgets.push_back(creature_slider);
 
-    m_maxCreaturesButton = new type_func_button(
+    max_creatures_button = new type_func_button(
         146, 520, 64, 32, widgetId++, "IrcBtns.def",
         maxCreatures, 0, 1);
-    m_maxCreaturesButton->setHelpText(
+    max_creatures_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].m_text, NULL, true);
-    Widgets.push_back(m_maxCreaturesButton);
-    m_creatureWidgets.push_back(m_maxCreaturesButton);
+    Widgets.push_back(max_creatures_button);
+    creature_widgets.push_back(max_creatures_button);
 
-    m_allCreaturesButton = new type_func_button(
+    all_creatures_button = new type_func_button(
         392, 520, 64, 32, widgetId++, "AltArmy.def",
         allCreatures, 0, 1);
-    m_allCreaturesButton->setHelpText(
+    all_creatures_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].m_text, NULL, true);
-    Widgets.push_back(m_allCreaturesButton);
-    m_creatureWidgets.push_back(m_allCreaturesButton);
+    Widgets.push_back(all_creatures_button);
+    creature_widgets.push_back(all_creatures_button);
 
-    m_artifactsButton = new type_func_button(
+    artifacts_button = new type_func_button(
         515, 421, 54, 32, widgetId++, "AltArt.def",
         sacrificeArtifacts, 0, 1);
-    m_artifactsButton->setHelpText(
+    artifacts_button->setHelpText(
         g_sacrificeWindowHelp[
             SACRIFICE_HELP_SACRIFICE_ARTIFACTS_BUTTON].m_text,
         NULL, true);
-    Widgets.push_back(m_artifactsButton);
-    m_creatureWidgets.push_back(m_artifactsButton);
+    Widgets.push_back(artifacts_button);
+    creature_widgets.push_back(artifacts_button);
 }
 
 VA(0x00561f70, 0x427)
@@ -664,19 +664,19 @@ long type_sacrifice_window::createCreatureIcons(
                 g_sacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLOT].m_text,
                 NULL, true);
             Widgets.push_back(textWidgets[count]);
-            m_creatureWidgets.push_back(textWidgets[count]);
+            creature_widgets.push_back(textWidgets[count]);
 
             iconWidgets[count] = new type_army_slot_widget(
                 iconX, iconY, 58, 64, itemNumber + count, widgetId++,
                 "twcrport.def", leftPane);
             Widgets.push_back(iconWidgets[count]);
-            m_creatureWidgets.push_back(iconWidgets[count]);
+            creature_widgets.push_back(iconWidgets[count]);
 
             selectionWidgets[count] = new type_army_slot_widget(
                 iconX, iconY, 58, 64, itemNumber + count, widgetId++,
                 "TwCrPort.def", leftPane);
             Widgets.push_back(selectionWidgets[count]);
-            m_creatureWidgets.push_back(selectionWidgets[count]);
+            creature_widgets.push_back(selectionWidgets[count]);
             selectionWidgets[count]->setIconFrame(1);
 
             ++count;
@@ -730,13 +730,13 @@ void type_sacrifice_window::updateExperience()
 {
     std::string text;
     text = convertWithCommas(
-        hero::getExperience(m_currentHero->Level + 1)
-        - m_currentHero->experience);
-    m_experienceWidget->setText(text.c_str());
+        hero::getExperience(current_hero->Level + 1)
+        - current_hero->experience);
+    experience_widget->setText(text.c_str());
 
-    text = convertWithCommas(m_totalExperience);
-    m_experienceTotalWidget->setText(text.c_str());
-    m_sacrificeButton->enable(m_totalExperience > 0);
+    text = convertWithCommas(total_experience);
+    experience_total_widget->setText(text.c_str());
+    sacrifice_button->enable(total_experience > 0);
 }
 
 VA(0x00562660, 0x1d5)
@@ -764,24 +764,24 @@ void type_sacrifice_window::updateSlot(long slot)
 {
     TArtifactSlot artifactSlot;
     memcpy(&artifactSlot, &slot, sizeof artifactSlot);
-    type_artifact artifact = m_currentHero->getArtifact(artifactSlot);
+    type_artifact artifact = current_hero->getArtifact(artifactSlot);
 
-    if (m_holdingArtifact.m_artifactId != eArtifactNone
-        && m_currentHero->canReplaceArtifactInSlot(
-               m_holdingArtifact.m_artifactId, slot)) {
-        updateArtifactWidget(m_slotBackWidgets[slot], artifact);
+    if (holding_artifact.m_artifactId != eArtifactNone
+        && current_hero->canReplaceArtifactInSlot(
+               holding_artifact.m_artifactId, slot)) {
+        updateArtifactWidget(slot_back_widgets[slot], artifact);
 
-        m_slotWidgets[slot]->setVisible(true);
-        m_slotWidgets[slot]->setIconFrame(SACRIFICE_ARTIFACT_SLOT_DROP_FRAME);
-        m_slotWidgets[slot]->setHelpText(
-            m_slotBackWidgets[slot]->getHelpText(), NULL, true);
+        slot_widgets[slot]->setVisible(true);
+        slot_widgets[slot]->setIconFrame(SACRIFICE_ARTIFACT_SLOT_DROP_FRAME);
+        slot_widgets[slot]->setHelpText(
+            slot_back_widgets[slot]->getHelpText(), NULL, true);
     } else {
-        m_slotBackWidgets[slot]->setVisible(false);
-        updateArtifactWidget(m_slotWidgets[slot], artifact);
+        slot_back_widgets[slot]->setVisible(false);
+        updateArtifactWidget(slot_widgets[slot], artifact);
     }
 
     if (artifact.m_artifactId == eArtifactNone) {
-        m_slotWidgets[slot]->setHelpText(
+        slot_widgets[slot]->setHelpText(
             akArtifactSlotTraits[slot].m_name, NULL, true);
     }
 }
@@ -802,32 +802,32 @@ MAC_ADDRESS(0x159408, 0x1d8)
 void type_sacrifice_window::setArtifactMode()
 {
     unsigned long i;
-    for (i = 0; i < m_creatureWidgets.size(); ++i)
-        m_creatureWidgets[i]->hide();
-    for (i = 0; i < m_artifactWidgets.size(); ++i)
-        m_artifactWidgets[i]->show();
+    for (i = 0; i < creature_widgets.size(); ++i)
+        creature_widgets[i]->hide();
+    for (i = 0; i < artifact_widgets.size(); ++i)
+        artifact_widgets[i]->show();
 
-    m_holdingArtifact.m_artifactId = eArtifactNone;
+    holding_artifact.m_artifactId = eArtifactNone;
     updateAllSlots();
 
-    for (i = 0; i < m_artifactOfferingWidgets.size(); ++i)
+    for (i = 0; i < artifact_offering_widgets.size(); ++i)
         updateArtifactOffering(i);
 
     updateBackpack();
 
-    updateOffering(m_currentArtifactWidget, m_currentArtifactValue,
-                    m_holdingArtifact);
-    m_sacrificingArtifacts = 1;
-    m_emptyBackpackButton->enable(
-        m_currentHero->getNumberInBackpack(true) > 0);
-    m_sacrificeButton->enable(0);
-    m_sacrificeButton->setHelpText(
+    updateOffering(current_artifact_widget, current_artifact_value,
+                    holding_artifact);
+    sacrificing_artifacts = 1;
+    empty_backpack_button->enable(
+        current_hero->getNumberInBackpack(true) > 0);
+    sacrifice_button->enable(0);
+    sacrifice_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_ARTIFACTS].m_text,
         NULL, true);
-    m_allArtifactsButton->enable(
-        m_currentHero->getNumberInBackpack(true) > 0
-        || m_currentHero->getEquippedArtifacts(true) > 0);
-    m_creaturesButton->enable(m_canSacrificeCreatures);
+    all_artifacts_button->enable(
+        current_hero->getNumberInBackpack(true) > 0
+        || current_hero->getEquippedArtifacts(true) > 0);
+    creatures_button->enable(can_sacrifice_creatures);
     updateExperience();
 }
 
@@ -884,8 +884,8 @@ void type_sacrifice_window::updateCreatureOffering(
         creatureType = eCreatureNone;
         creature.m_amount = 0;
     } else {
-        creatureType = m_currentHero->heroArmy.m_armyTypes[creature.m_group];
-        available = m_currentHero->heroArmy.m_numTroops[creature.m_group];
+        creatureType = current_hero->heroArmy.m_armyTypes[creature.m_group];
+        available = current_hero->heroArmy.m_numTroops[creature.m_group];
     }
 
     if (creatureType == eCreatureNone) {
@@ -896,7 +896,7 @@ void type_sacrifice_window::updateCreatureOffering(
     } else {
         long totalHits = static_cast<long>(
             (sacrificeValue(creatureType) * creature.m_amount)
-            * m_currentHero->getExperienceBonusFactor());
+            * current_hero->getExperienceBonusFactor());
         std::string result;
 
         creature.m_iconWidget->setIconFrame(creatureType + 2);
@@ -942,32 +942,32 @@ MAC_ADDRESS(0x1599bc, 0x1f4)
 void type_sacrifice_window::setCreatureMode()
 {
     unsigned long i;
-    for (i = 0; i < m_artifactWidgets.size(); ++i)
-        m_artifactWidgets[i]->hide();
-    for (i = 0; i < m_creatureWidgets.size(); ++i)
-        m_creatureWidgets[i]->show();
+    for (i = 0; i < artifact_widgets.size(); ++i)
+        artifact_widgets[i]->hide();
+    for (i = 0; i < creature_widgets.size(); ++i)
+        creature_widgets[i]->show();
 
     for (long group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT; ++group) {
-        m_creatureOfferings[group].m_amount = 0;
-        m_creatureOfferings[group].m_group = group;
-        updateCreatureOffering(m_creatureOfferings[group]);
-        m_creatureOfferings[group].m_sourceSelectionFrame->setVisible(false);
-        m_creatureOfferings[group].m_offeringSelectionFrame->setVisible(false);
+        creature_offerings[group].m_amount = 0;
+        creature_offerings[group].m_group = group;
+        updateCreatureOffering(creature_offerings[group]);
+        creature_offerings[group].m_sourceSelectionFrame->setVisible(false);
+        creature_offerings[group].m_offeringSelectionFrame->setVisible(false);
     }
 
-    m_currentCreature.m_group = -1;
-    updateCreatureOffering(m_currentCreature);
-    m_sacrificingArtifacts = 0;
-    m_maxCreaturesButton->enable(0);
-    m_creatureSlider->enable(0);
-    m_sacrificeButton->enable(0);
-    m_sacrificeButton->setHelpText(
+    current_creature.m_group = -1;
+    updateCreatureOffering(current_creature);
+    sacrificing_artifacts = 0;
+    max_creatures_button->enable(0);
+    creature_slider->enable(0);
+    sacrifice_button->enable(0);
+    sacrifice_button->setHelpText(
         g_sacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES].m_text,
         NULL, true);
-    m_creatureNameWidget->setVisible(false);
-    m_allCreaturesButton->enable(
-        m_currentHero->heroArmy.getCreatureTotal() > 1);
-    m_artifactsButton->enable(m_canSacrificeArtifacts);
+    creature_name_widget->setVisible(false);
+    all_creatures_button->enable(
+        current_hero->heroArmy.getCreatureTotal() > 1);
+    artifacts_button->enable(can_sacrifice_artifacts);
     updateExperience();
 }
 
@@ -979,14 +979,14 @@ MAC_ADDRESS(0x159bb0, 0xc4)
 void type_sacrifice_window::pickUpArtifact(
     type_artifact artifact, long slot, unsigned char newArtifact)
 {
-    m_holdingArtifact.set(artifact, TArtifactSlot(slot), m_currentHero);
+    holding_artifact.set(artifact, TArtifactSlot(slot), current_hero);
     if (newArtifact) {
-        m_totalExperience += m_holdingArtifact.m_value;
+        total_experience += holding_artifact.m_value;
         updateExperience();
     }
-    updateOffering(m_currentArtifactWidget, m_currentArtifactValue,
-                    m_holdingArtifact);
-    gpMouseManager->setPointer(m_holdingArtifact.m_artifactId,
+    updateOffering(current_artifact_widget, current_artifact_value,
+                    holding_artifact);
+    gpMouseManager->setPointer(holding_artifact.m_artifactId,
                                mouseManager::ARTIFACT_SET);
     updateAllSlots();
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1002,12 +1002,12 @@ void type_sacrifice_window::putDownArtifact(
     unsigned char changeExperience)
 {
     if (changeExperience) {
-        m_totalExperience -= m_holdingArtifact.m_value;
+        total_experience -= holding_artifact.m_value;
         updateExperience();
     }
-    m_holdingArtifact.m_artifactId = eArtifactNone;
-    updateOffering(m_currentArtifactWidget, m_currentArtifactValue,
-                    m_holdingArtifact);
+    holding_artifact.m_artifactId = eArtifactNone;
+    updateOffering(current_artifact_widget, current_artifact_value,
+                    holding_artifact);
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     updateAllSlots();
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1019,21 +1019,21 @@ MAC_ADDRESS(0x159d18, 0x1d4)
 void type_sacrifice_window::artifactClick(
     long slot, unsigned char rightClick)
 {
-    type_artifact oldArtifact = m_currentHero->getArtifact(TArtifactSlot(slot));
+    type_artifact oldArtifact = current_hero->getArtifact(TArtifactSlot(slot));
 
-    if (m_holdingArtifact.m_artifactId == eArtifactNone) {
+    if (holding_artifact.m_artifactId == eArtifactNone) {
         if (oldArtifact.m_artifactId == eArtifactNone)
             return;
 
         if (rightClick) {
-            m_currentHero->viewArtifact(oldArtifact, rightClick);
+            current_hero->viewArtifact(oldArtifact, rightClick);
             return;
         }
 
         if (oldArtifact.m_artifactId == eArtifactSpellbook) {
             TSpellbookWindow spellbook(
-                *m_currentHero, NULL, TSpellbookWindow::eContextNeither,
-                m_currentHero->getSpecialTerrain());
+                *current_hero, NULL, TSpellbookWindow::eContextNeither,
+                current_hero->getSpecialTerrain());
             spellbook.doModal(false);
             return;
         }
@@ -1045,7 +1045,7 @@ void type_sacrifice_window::artifactClick(
             return;
         }
 
-        m_currentHero->removeArtifact(slot);
+        current_hero->removeArtifact(slot);
         updateSlot(slot);
         pickUpArtifact(oldArtifact, slot, 1);
         return;
@@ -1053,13 +1053,13 @@ void type_sacrifice_window::artifactClick(
 
     if (rightClick)
         return;
-    if (!m_currentHero->canReplaceArtifactInSlot(
-            m_holdingArtifact.m_artifactId, slot))
+    if (!current_hero->canReplaceArtifactInSlot(
+            holding_artifact.m_artifactId, slot))
         return;
 
     if (oldArtifact.m_artifactId != eArtifactNone)
-        m_currentHero->removeArtifact(slot);
-    m_currentHero->equipArtifact(m_holdingArtifact, slot);
+        current_hero->removeArtifact(slot);
+    current_hero->equipArtifact(holding_artifact, slot);
     updateSlot(slot);
     putDownArtifact(1);
     if (oldArtifact.m_artifactId != eArtifactNone)
@@ -1073,15 +1073,15 @@ DC_ADDRESS(0x126420, 0xba)
 MAC_ADDRESS(0x159eec, 0xb8)
 void type_sacrifice_window::updateBackpack()
 {
-    for (unsigned long i = 0; i < m_backpackWidgets.size(); ++i)
-        updateArtifactWidget(m_backpackWidgets[i],
-                               m_currentHero->getBackpack(i));
+    for (unsigned long i = 0; i < backpack_widgets.size(); ++i)
+        updateArtifactWidget(backpack_widgets[i],
+                               current_hero->getBackpack(i));
 
     unsigned char scrollBackpack =
-        m_currentHero->getLastBackpackIndex() + 1
-        > m_backpackWidgets.size();
-    m_leftBackpackButton->enable(scrollBackpack);
-    m_rightBackpackButton->enable(scrollBackpack);
+        current_hero->getLastBackpackIndex() + 1
+        > backpack_widgets.size();
+    left_backpack_button->enable(scrollBackpack);
+    right_backpack_button->enable(scrollBackpack);
 }
 
 // Picking up an artifact removes its backpack record. Putting one down inserts
@@ -1093,25 +1093,25 @@ MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
 void type_sacrifice_window::backpackClick(
     long slot, unsigned char rightClick)
 {
-    type_artifact oldArtifact = m_currentHero->getBackpack(slot);
+    type_artifact oldArtifact = current_hero->getBackpack(slot);
 
-    if (m_holdingArtifact.m_artifactId == eArtifactNone) {
+    if (holding_artifact.m_artifactId == eArtifactNone) {
         if (oldArtifact.m_artifactId != eArtifactNone) {
             if (rightClick) {
-                m_currentHero->viewArtifact(
+                current_hero->viewArtifact(
                     oldArtifact, rightClick);
             } else {
-                m_currentHero->removeBackpackArtifact(slot);
+                current_hero->removeBackpackArtifact(slot);
                 updateBackpack();
                 pickUpArtifact(oldArtifact, SACRIFICE_BACKPACK_SOURCE_SLOT, 1);
             }
         }
     } else if (!rightClick) {
-        if (!m_currentHero->addToBackpack(m_holdingArtifact, slot)) {
+        if (!current_hero->addToBackpack(holding_artifact, slot)) {
             normalDialog(
-                m_currentHero
+                current_hero
                     ->getBackpackError(
-                        m_holdingArtifact.m_artifactId)
+                        holding_artifact.m_artifactId)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
@@ -1130,9 +1130,9 @@ DC_ADDRESS(0x1265b8, 0x88)
 MAC_ADDRESS(0x15a0e0, 0x40)
 void type_sacrifice_window::updateArtifactOffering(long slot)
 {
-    updateOffering(m_artifactOfferingWidgets[slot],
-                    m_artifactValueWidgets[slot],
-                    m_artifactOfferings[slot]);
+    updateOffering(artifact_offering_widgets[slot],
+                    artifact_value_widgets[slot],
+                    artifact_offerings[slot]);
 }
 
 VA(0x00563a80, 0x31b)
@@ -1141,22 +1141,22 @@ MAC_ADDRESS(0x15a120, 0x118)
 void type_sacrifice_window::offeringClick(
     long slot, unsigned char rightClick)
 {
-    type_artifact_offering oldArtifact = m_artifactOfferings[slot];
+    type_artifact_offering oldArtifact = artifact_offerings[slot];
 
-    if (m_holdingArtifact.m_artifactId == eArtifactNone) {
+    if (holding_artifact.m_artifactId == eArtifactNone) {
         if (oldArtifact.m_artifactId != eArtifactNone) {
             if (rightClick) {
-                m_currentHero->viewArtifact(
+                current_hero->viewArtifact(
                     oldArtifact, rightClick);
             } else {
-                m_artifactOfferings[slot].m_artifactId = eArtifactNone;
+                artifact_offerings[slot].m_artifactId = eArtifactNone;
                 updateArtifactOffering(slot);
                 pickUpArtifact(
                     oldArtifact, oldArtifact.m_source, 0);
             }
         }
     } else if (!rightClick) {
-        m_artifactOfferings[slot] = m_holdingArtifact;
+        artifact_offerings[slot] = holding_artifact;
         updateArtifactOffering(slot);
         putDownArtifact(0);
         if (oldArtifact.m_artifactId != eArtifactNone)
@@ -1181,7 +1181,7 @@ int type_sacrifice_window::scrollBackpackLeft(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        window->m_currentHero->rotateBackpackLeft();
+        window->current_hero->rotateBackpackLeft();
         window->updateBackpack();
         window->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1207,7 +1207,7 @@ int type_sacrifice_window::scrollBackpackRight(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        window->m_currentHero->rotateBackpackRight();
+        window->current_hero->rotateBackpackRight();
         window->updateBackpack();
         window->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1229,14 +1229,14 @@ bool type_sacrifice_window::addArtifact(
 {
     // DC 0x12681c records the offering index as signed long.
     long i;
-    for (i = 0; i < m_artifactOfferings.size(); ++i)
-        if (m_artifactOfferings[i].m_artifactId == eArtifactNone)
+    for (i = 0; i < artifact_offerings.size(); ++i)
+        if (artifact_offerings[i].m_artifactId == eArtifactNone)
             break;
-    if (i == m_artifactOfferings.size())
+    if (i == artifact_offerings.size())
         return false;
 
-    m_artifactOfferings[i].set(artifact, source, m_currentHero);
-    m_totalExperience += m_artifactOfferings[i].m_value;
+    artifact_offerings[i].set(artifact, source, current_hero);
+    total_experience += artifact_offerings[i].m_value;
     updateArtifactOffering(i);
     return true;
 }
@@ -1249,17 +1249,17 @@ MAC_ADDRESS(0x15a4b4, 0x158)
 void type_sacrifice_window::emptyBackpack()
 {
     type_artifact artifact;
-    while (m_currentHero->getNumberInBackpack(true) > 0) {
+    while (current_hero->getNumberInBackpack(true) > 0) {
         long i;
         for (i = 0; i < SACRIFICE_BACKPACK_ARTIFACT_COUNT; ++i) {
-            artifact = m_currentHero->getBackpack(i);
+            artifact = current_hero->getBackpack(i);
             if (artifact.m_artifactId != eArtifactNone)
                 break;
         }
         if (!addArtifact(artifact,
                 TArtifactSlot(SACRIFICE_BACKPACK_SOURCE_SLOT)))
             break;
-        m_currentHero->removeBackpackArtifact(i);
+        current_hero->removeBackpackArtifact(i);
     }
     updateBackpack();
 }
@@ -1314,11 +1314,11 @@ int type_sacrifice_window::allArtifacts(message& msg)
             static_cast<type_sacrifice_window*>(msg.window);
         type_artifact artifact;
         for (long slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
-            artifact = window->m_currentHero->getArtifact(TArtifactSlot(slot));
+            artifact = window->current_hero->getArtifact(TArtifactSlot(slot));
             if (artifact.m_artifactId != eArtifactNone) {
                 if (!window->addArtifact(artifact, TArtifactSlot(slot)))
                     break;
-                window->m_currentHero->removeArtifact(slot);
+                window->current_hero->removeArtifact(slot);
                 window->updateSlot(slot);
             }
         }
@@ -1348,45 +1348,45 @@ int type_sacrifice_window::sacrifice(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        if (window->m_sacrificingArtifacts) {
+        if (window->sacrificing_artifacts) {
             for (unsigned long i = 0;
-                 i < window->m_artifactOfferings.size(); ++i) {
-                window->m_artifactOfferings[i].m_artifactId = eArtifactNone;
+                 i < window->artifact_offerings.size(); ++i) {
+                window->artifact_offerings[i].m_artifactId = eArtifactNone;
                 window->updateArtifactOffering(i);
             }
-            if (window->m_holdingArtifact.m_artifactId != eArtifactNone)
+            if (window->holding_artifact.m_artifactId != eArtifactNone)
                 window->putDownArtifact(0);
         } else {
-            armyGroup* army = &window->m_currentHero->heroArmy;
+            armyGroup* army = &window->current_hero->heroArmy;
             long group;
             for (group = 0;
                  group < armyGroup::ARMY_GROUP_SLOT_COUNT; ++group) {
                 army->m_numTroops[group] -=
-                    window->m_creatureOfferings[group].m_amount;
+                    window->creature_offerings[group].m_amount;
                 if (army->m_numTroops[group] <= 0)
                     army->dismiss(group);
-                window->m_creatureOfferings[group].m_amount = 0;
+                window->creature_offerings[group].m_amount = 0;
                 window->updateCreatureOffering(
-                    window->m_creatureOfferings[group]);
-                window->m_creatureOfferings[group].m_sourceSelectionFrame->setVisible(false);
-                window->m_creatureOfferings[group].m_offeringSelectionFrame->setVisible(false);
+                    window->creature_offerings[group]);
+                window->creature_offerings[group].m_sourceSelectionFrame->setVisible(false);
+                window->creature_offerings[group].m_offeringSelectionFrame->setVisible(false);
             }
-            window->m_currentCreature.m_group = -1;
-            window->updateCreatureOffering(window->m_currentCreature);
-            window->m_creatureNameWidget->setVisible(false);
-            window->m_allCreaturesButton->enable(
+            window->current_creature.m_group = -1;
+            window->updateCreatureOffering(window->current_creature);
+            window->creature_name_widget->setVisible(false);
+            window->all_creatures_button->enable(
                 army->getCreatureTotal() > 1);
-            window->m_creatureSlider->setResolution(1);
-            window->m_creatureSlider->setState(0);
-            window->m_creatureSlider->enable(0);
-            window->m_maxCreaturesButton->enable(0);
+            window->creature_slider->setResolution(1);
+            window->creature_slider->setState(0);
+            window->creature_slider->enable(0);
+            window->max_creatures_button->enable(0);
         }
 
         window->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        window->m_currentHero->giveExperience(
-            window->m_totalExperience, 1, true);
-        window->m_totalExperience = 0;
+        window->current_hero->giveExperience(
+            window->total_experience, 1, true);
+        window->total_experience = 0;
         window->updateExperience();
         window->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1431,14 +1431,14 @@ void type_sacrifice_window::returnArtifact(
     const type_artifact_offering& artifact)
 {
     if (artifact.m_source < kNumArtifactSlots + 1) {
-        if (m_currentHero->equipArtifact(artifact, artifact.m_source))
+        if (current_hero->equipArtifact(artifact, artifact.m_source))
             return;
-        if (m_currentHero->equipArtifact(artifact, -1))
+        if (current_hero->equipArtifact(artifact, -1))
             return;
     }
-    if (m_currentHero->addToBackpack(artifact, -1))
+    if (current_hero->addToBackpack(artifact, -1))
         return;
-    m_currentHero->equipArtifact(artifact, -1);
+    current_hero->equipArtifact(artifact, -1);
 }
 
 // The Dreamcast line map places clear at source line 1521; inlined into
@@ -1447,18 +1447,18 @@ DC_ADDRESS(0x126d20, 0x78)
 MAC_ADDRESS(0x15ac44, 0xb0)
 void type_sacrifice_window::clear()
 {
-    for (unsigned long i = 0; i < m_artifactOfferings.size(); ++i) {
-        if (m_artifactOfferings[i].m_artifactId != eArtifactNone) {
-            returnArtifact(m_artifactOfferings[i]);
-            m_artifactOfferings[i].m_artifactId = eArtifactNone;
+    for (unsigned long i = 0; i < artifact_offerings.size(); ++i) {
+        if (artifact_offerings[i].m_artifactId != eArtifactNone) {
+            returnArtifact(artifact_offerings[i]);
+            artifact_offerings[i].m_artifactId = eArtifactNone;
         }
     }
 
-    if (m_holdingArtifact.m_artifactId != eArtifactNone) {
-        returnArtifact(m_holdingArtifact);
-        m_holdingArtifact.m_artifactId = eArtifactNone;
+    if (holding_artifact.m_artifactId != eArtifactNone) {
+        returnArtifact(holding_artifact);
+        holding_artifact.m_artifactId = eArtifactNone;
     }
-    m_totalExperience = 0;
+    total_experience = 0;
 }
 
 VA(0x00564a80, 0x171)
@@ -1492,23 +1492,23 @@ DC_ADDRESS(0x126e24, 0xb2)
 MAC_ADDRESS(0x15adbc, 0x110)
 void type_sacrifice_window::setCreatureSacrifice(long slot, long newAmount)
 {
-    if (m_creatureOfferings[slot].m_amount == newAmount)
+    if (creature_offerings[slot].m_amount == newAmount)
         return;
 
-    TCreatureType creatureType = m_currentHero->heroArmy.m_armyTypes[slot];
+    TCreatureType creatureType = current_hero->heroArmy.m_armyTypes[slot];
     long value = sacrificeValue(creatureType);
     long oldExperience = static_cast<long>(
-        (value * m_creatureOfferings[slot].m_amount)
-        * m_currentHero->getExperienceBonusFactor());
-    m_totalExperience += static_cast<long>(
-        (value * newAmount) * m_currentHero->getExperienceBonusFactor())
+        (value * creature_offerings[slot].m_amount)
+        * current_hero->getExperienceBonusFactor());
+    total_experience += static_cast<long>(
+        (value * newAmount) * current_hero->getExperienceBonusFactor())
         - oldExperience;
 
-    m_creatureOfferings[slot].m_amount = newAmount;
-    updateCreatureOffering(m_creatureOfferings[slot]);
-    if (m_currentCreature.m_group == slot) {
-        m_currentCreature.m_amount = newAmount;
-        updateCreatureOffering(m_currentCreature);
+    creature_offerings[slot].m_amount = newAmount;
+    updateCreatureOffering(creature_offerings[slot]);
+    if (current_creature.m_group == slot) {
+        current_creature.m_amount = newAmount;
+        updateCreatureOffering(current_creature);
     }
 }
 
@@ -1519,15 +1519,15 @@ DC_ADDRESS(0x126ed8, 0x54)
 MAC_ADDRESS(0x15aecc, 0x114)
 long type_sacrifice_window::getMaxAmount(long slot) const
 {
-    long amount = m_currentHero->heroArmy.m_numTroops[slot];
+    long amount = current_hero->heroArmy.m_numTroops[slot];
     if (amount <= 0)
         return 0;
 
     long other;
     for (other = 0; other < armyGroup::ARMY_GROUP_SLOT_COUNT; ++other) {
         if (other != slot
-            && m_creatureOfferings[other].m_amount
-                < m_currentHero->heroArmy.m_numTroops[other])
+            && creature_offerings[other].m_amount
+                < current_hero->heroArmy.m_numTroops[other])
             break;
     }
     if (other == armyGroup::ARMY_GROUP_SLOT_COUNT)
@@ -1554,8 +1554,8 @@ int type_sacrifice_window::allCreatures(message& msg)
         long slot = armyGroup::ARMY_GROUP_SLOT_COUNT;
         while (slot--)
             window->setCreatureSacrifice(slot, window->getMaxAmount(slot));
-        window->m_creatureSlider->setState(
-            window->m_creatureSlider->getMaximum() - 1);
+        window->creature_slider->setState(
+            window->creature_slider->getMaximum() - 1);
         window->updateExperience();
         window->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1580,8 +1580,8 @@ int type_sacrifice_window::maxCreatures(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        int maximum = window->m_creatureSlider->getMaximum() - 1;
-        window->m_creatureSlider->setState(maximum);
+        int maximum = window->creature_slider->getMaximum() - 1;
+        window->creature_slider->setState(maximum);
         creatureSliderChange(maximum, window);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1620,9 +1620,9 @@ MAC_ADDRESS(0x15b2a4, 0x374)
 void type_sacrifice_window::creatureClick(
     long slot, unsigned char rightClick, unsigned char leftPane)
 {
-    if (rightClick || slot == m_currentCreature.m_group || slot < 0) {
+    if (rightClick || slot == current_creature.m_group || slot < 0) {
         if (slot < 0)
-            slot = m_currentCreature.m_group;
+            slot = current_creature.m_group;
         if (slot < 0) {
             if (rightClick) {
                 normalDialog(
@@ -1632,10 +1632,10 @@ void type_sacrifice_window::creatureClick(
             return;
         }
 
-        TCreatureType creatureType = m_currentHero->heroArmy.m_armyTypes[slot];
-        long amount = m_creatureOfferings[slot].m_amount;
+        TCreatureType creatureType = current_hero->heroArmy.m_armyTypes[slot];
+        long amount = creature_offerings[slot].m_amount;
         if (leftPane)
-            amount = m_currentHero->heroArmy.m_numTroops[slot] - amount;
+            amount = current_hero->heroArmy.m_numTroops[slot] - amount;
         if (creatureType != eCreatureNone && amount > 0) {
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
@@ -1647,34 +1647,34 @@ void type_sacrifice_window::creatureClick(
                 viewArmyWindow.doModal();
         }
     } else {
-        if (m_currentCreature.m_group >= 0) {
-            m_creatureOfferings[m_currentCreature.m_group].m_offeringSelectionFrame->setVisible(false);
-            m_creatureOfferings[m_currentCreature.m_group].m_sourceSelectionFrame->setVisible(false);
+        if (current_creature.m_group >= 0) {
+            creature_offerings[current_creature.m_group].m_offeringSelectionFrame->setVisible(false);
+            creature_offerings[current_creature.m_group].m_sourceSelectionFrame->setVisible(false);
         }
 
-        m_currentCreature.m_group = slot;
-        m_currentCreature.m_amount = m_creatureOfferings[slot].m_amount;
-        updateCreatureOffering(m_currentCreature);
-        updateCreatureOffering(m_creatureOfferings[slot]);
+        current_creature.m_group = slot;
+        current_creature.m_amount = creature_offerings[slot].m_amount;
+        updateCreatureOffering(current_creature);
+        updateCreatureOffering(creature_offerings[slot]);
 
-        if (m_currentHero->heroArmy.m_armyTypes[slot] == eCreatureNone) {
-            m_creatureNameWidget->setVisible(false);
+        if (current_hero->heroArmy.m_armyTypes[slot] == eCreatureNone) {
+            creature_name_widget->setVisible(false);
         } else {
             std::string buffer;
             buffer = formatString(
                 (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURE_NAME],
-                getArmyName(m_currentHero->heroArmy.m_armyTypes[slot], 0));
-            m_creatureNameWidget->setText(buffer.c_str());
-            m_creatureNameWidget->setVisible(true);
-            m_creatureOfferings[slot].m_offeringSelectionFrame->setVisible(true);
-            m_creatureOfferings[slot].m_sourceSelectionFrame->setVisible(true);
+                getArmyName(current_hero->heroArmy.m_armyTypes[slot], 0));
+            creature_name_widget->setText(buffer.c_str());
+            creature_name_widget->setVisible(true);
+            creature_offerings[slot].m_offeringSelectionFrame->setVisible(true);
+            creature_offerings[slot].m_sourceSelectionFrame->setVisible(true);
         }
 
         long maximum = getMaxAmount(slot);
-        m_creatureSlider->setResolution(maximum + 1);
-        m_creatureSlider->setState(m_currentCreature.m_amount);
-        m_creatureSlider->enable(maximum > 0);
-        m_maxCreaturesButton->enable(maximum > 0);
+        creature_slider->setResolution(maximum + 1);
+        creature_slider->setState(current_creature.m_amount);
+        creature_slider->enable(maximum > 0);
+        max_creatures_button->enable(maximum > 0);
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
 }
@@ -1687,7 +1687,7 @@ void type_sacrifice_window::creatureSliderChange(
 {
     type_sacrifice_window* window =
         static_cast<type_sacrifice_window*>(parentWindow);
-    window->setCreatureSacrifice(window->m_currentCreature.m_group, state);
+    window->setCreatureSacrifice(window->current_creature.m_group, state);
     window->updateExperience();
     window->drawWindow(
         true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1698,7 +1698,7 @@ DC_ADDRESS(0x127404, 0x38)
 MAC_ADDRESS(0x15b680, 0x60)
 void type_sacrifice_window::doModal(bool fadeIn)
 {
-    if (m_canSacrificeArtifacts)
+    if (can_sacrifice_artifacts)
         setArtifactMode();
     else
         setCreatureMode();
@@ -1741,7 +1741,7 @@ DC_ADDRESS(0x1274bc, 0x38)
 MAC_ADDRESS(0x15b7c8, 0x70)  // anchor-vtable slot 14
 int type_sacrifice_window::exitDialog(message& msg)
 {
-    type_artifact_offering* artifact = &m_holdingArtifact;
+    type_artifact_offering* artifact = &holding_artifact;
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = 0;
     msg.codeY = widget::WIDGET_END_DIALOG;
