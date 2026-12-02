@@ -136,6 +136,12 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(link_diff._home(rvas), (0x40000, 0x42800))
         self.assertEqual(link_diff._home([0x5000]), (0x5000, 0x5000))
 
+    def test_home_measures_a_step_from_the_end_of_the_previous_section(self):
+        rvas = [0x1000, 0x1100, 0x1200, 0x4000, 0x4100, 0x4200, 0x4300]
+        self.assertEqual(link_diff._home(rvas), (0x4000, 0x4300))
+        self.assertEqual(link_diff._home(rvas, sizes={0x1200: 0x2400}),
+                         (0x1000, 0x4300))
+
     def test_initializer_table_skips_the_empty_slots(self):
         image = _Memory({0x100: struct.pack("<4I", 0, 0x401000, 0, 0x402000)})
         self.assertEqual(link_diff._initializer_table(image, 0x100, 0x110), [0x1000, 0x2000])

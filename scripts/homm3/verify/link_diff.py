@@ -725,13 +725,19 @@ def _same_initializer(c: Contribution, expected: Pe, rva: int, size: int) -> boo
     return all(raw[i] == want[i] for i in range(size) if i not in skip)
 
 
-def _home(rvas: list[int], gap: int = 0x2000) -> tuple[int, int]:
+def _home(rvas: list[int], gap: int = 0x2000,
+          sizes: dict[int, int] | None = None) -> tuple[int, int]:
     """The retail range an object's own code occupies: the longest run of its
     placed sections' sorted addresses with no step above `gap`. A header
-    COMDAT that an earlier object kept lies far outside it."""
+    COMDAT that an earlier object kept lies far outside it. A step is
+    measured from the END of the previous section when `sizes` gives it, so
+    one function longer than `gap` (rmg's 8.7 KiB initializeObjectGenerators)
+    does not cut its object's range in two."""
+    sizes = sizes or {}
     best = run = (rvas[0], rvas[0], 1)
     for rva in rvas[1:]:
-        run = (run[0], rva, run[2] + 1) if rva - run[1] < gap else (rva, rva, 1)
+        near = rva - run[1] - sizes.get(run[1], 0) < gap
+        run = (run[0], rva, run[2] + 1) if near else (rva, rva, 1)
         if run[2] > best[2]:
             best = run
     return best[0], best[1]
@@ -777,7 +783,8 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     for tag, sections in objects.items():
         rvas = sorted(c.retail for c in sections if c.retail is not None)
         if rvas:
-            main[tag] = _home(rvas)
+            main[tag] = _home(rvas, sizes={c.retail: c.size for c in sections
+                                           if c.retail is not None})
     order = sorted(main, key=lambda tag: main[tag])
 
     def pending(c: Contribution) -> bool:
