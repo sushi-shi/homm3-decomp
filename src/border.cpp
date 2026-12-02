@@ -147,7 +147,7 @@ void coloredBorder::zBufferDraw(unsigned short* zBuffer, int id) const {}
 DC_ADDRESS(0x054618, 0x38)
 void coloredBorder::draw() const
 {
-    g_windowManager->m_screenBitmap->FillRect(m_x + m_parentWindow->m_x,
+    gpWindowManager->m_screenBitmap->FillRect(m_x + m_parentWindow->m_x,
         m_y + m_parentWindow->m_y, m_width, m_height, m_color);
 }
 
@@ -185,10 +185,10 @@ MAC_ADDRESS(0x05e618, 0xa4)
 void coloredBorderFrame::draw() const
 {
     if (m_colorize)
-        g_windowManager->m_screenBitmap->Colorize(m_x + m_parentWindow->m_x,
+        gpWindowManager->m_screenBitmap->Colorize(m_x + m_parentWindow->m_x,
             m_y + m_parentWindow->m_y, m_width, m_height, m_color);
     else
-        g_windowManager->m_screenBitmap->FrameRect(m_x + m_parentWindow->m_x,
+        gpWindowManager->m_screenBitmap->FrameRect(m_x + m_parentWindow->m_x,
             m_y + m_parentWindow->m_y, m_width, m_height, m_color);
 }
 
@@ -264,7 +264,7 @@ MAC_ADDRESS(0x05e934, 0x70)
 void bitmapBorder::draw() const
 {
     if (m_image)
-        m_image->Draw(0, 0, m_width, m_height, g_windowManager->m_screenBitmap,
+        m_image->Draw(0, 0, m_width, m_height, gpWindowManager->m_screenBitmap,
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, true);
 }
 
@@ -387,7 +387,7 @@ MAC_ADDRESS(0x05ed00, 0x8c)
 void bitmapBorder16::draw() const
 {
     if (m_image) {
-        Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+        Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
         m_image->Draw(0, 0, m_width, m_height, screen,
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
     }
@@ -399,7 +399,7 @@ MAC_ADDRESS(0x05ed8c, 0x78)
 void bitmapBorder16::draw2() const
 {
     if (m_image) {
-        Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+        Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
         m_image->Draw(0, 0, m_width, m_height, screen, m_x, m_y, false);
     }
 }

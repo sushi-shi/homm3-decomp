@@ -333,12 +333,12 @@ MAC_ADDRESS(0x091e3c, 0x158)
 hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
 {
     hero* best = NULL;
-    playerData* player = &g_game->m_players[whichPlayer];
+    playerData* player = &gpGame->m_players[whichPlayer];
     switch (heroSelector) {
     case CAMPAIGN_BONUS_HERO_STRONGEST: {
         for (int heroIndex = 0; heroIndex < player->m_numHeroes; ++heroIndex) {
             int heroId = player->m_heroes[heroIndex];
-            hero* candidate = g_game->getHero(heroId);
+            hero* candidate = gpGame->getHero(heroId);
             if (!best || heroPower(best) < heroPower(candidate))
                 best = candidate;
         }
@@ -349,11 +349,11 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
             return NULL;
         if (player->m_heroes[0] == -1)
             return NULL;
-        return g_game->getHero(player->m_heroes[0]);
+        return gpGame->getHero(player->m_heroes[0]);
     case CAMPAIGN_BONUS_HERO_NONE:
         return NULL;
     }
-    hero* chosen = g_game->getHero(heroSelector);
+    hero* chosen = gpGame->getHero(heroSelector);
     return chosen->m_owner == whichPlayer ? chosen : NULL;
 }
 
@@ -390,15 +390,15 @@ VA(0x00484310, 0x1D5)
 MAC_ADDRESS(0x0921ac, 0x218)
 void TCampaignCreatureBonus::apply(int whichPlayer) const
 {
-    playerData* player = &g_game->m_players[whichPlayer];
-    if ((g_game->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignA &&
-         g_game->m_campaign.m_currentMap == g_creatureBonusTownScenarioA) ||
-        (g_game->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignB &&
-         g_game->m_campaign.m_currentMap == g_creatureBonusTownScenarioB)) {
+    playerData* player = &gpGame->m_players[whichPlayer];
+    if ((gpGame->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignA &&
+         gpGame->m_campaign.m_currentMap == g_creatureBonusTownScenarioA) ||
+        (gpGame->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignB &&
+         gpGame->m_campaign.m_currentMap == g_creatureBonusTownScenarioB)) {
         int creature = m_creature;
-        int faction = g_game->getAlignment(creature);
+        int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
-            town* garrison = g_game->getTown(player->m_townIds[townIndex]);
+            town* garrison = gpGame->getTown(player->m_townIds[townIndex]);
             if (garrison->m_type == faction) {
                 garrison->getArmy().add(creature, m_count, -1);
                 return;
@@ -412,12 +412,12 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         return;
     int i;
     for (i = 0; i < player->m_numHeroes; ++i) {
-        hero* other = g_game->getHero(player->m_heroes[i]);
+        hero* other = gpGame->getHero(player->m_heroes[i]);
         if (other->m_army.add(m_creature, m_count, -1) != 0)
             return;
     }
     for (i = 0; i < player->m_numTowns; ++i) {
-        town* garrison = g_game->getTown(player->m_townIds[i]);
+        town* garrison = gpGame->getTown(player->m_townIds[i]);
         if (garrison->getArmy().add(m_creature, m_count, -1) != 0)
             return;
     }
@@ -504,29 +504,29 @@ VA(0x00484650, 0x146)
 MAC_ADDRESS(0x0925b8, 0x1d0)
 void TCampaignBuildingBonus::apply(int whichPlayer) const
 {
-    playerData* player = &g_game->m_players[whichPlayer];
+    playerData* player = &gpGame->m_players[whichPlayer];
     CMapHeaderData::TPlayerSlotAttributes* slot =
-        &g_game->m_mapHeader.m_playerSlotAttributes[whichPlayer];
+        &gpGame->m_mapHeader.m_playerSlotAttributes[whichPlayer];
     if (player->m_numTowns == 0)
         return;
-    if (g_game->m_campaign.isCurrentScenario(g_buildingBonusAllTownsCampaign,
+    if (gpGame->m_campaign.isCurrentScenario(g_buildingBonusAllTownsCampaign,
                                              g_buildingBonusAllTownsScenario)
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
-            town* each = g_game->getTown(player->m_townIds[townIndex]);
+            town* each = gpGame->getTown(player->m_townIds[townIndex]);
             each->buildBuilding(m_building, false, false);
         }
         return;
     }
     town* target = NULL;
     if (slot->m_hasMainTown) {
-        int townId = g_game->getTownId(slot->m_castleLoc.m_x, slot->m_castleLoc.m_y,
+        int townId = gpGame->getTownId(slot->m_castleLoc.m_x, slot->m_castleLoc.m_y,
                                        slot->m_castleLoc.m_z);
         if (townId >= 0)
-            target = g_game->getTown(townId);
+            target = gpGame->getTown(townId);
     }
     if (target == NULL)
-        target = g_game->getTown(player->m_townIds[0]);
+        target = gpGame->getTown(player->m_townIds[0]);
     if (m_building >= g_buildingBonusFirstUpgrade)
         target->buildBuilding(m_building - g_buildingBonusUpgradeStride, false, false);
     target->buildBuilding(m_building, false, false);
@@ -797,7 +797,7 @@ VA(0x00484e20, 0xDE)
 MAC_ADDRESS(0x092fd8, 0xc4)
 void TCampaignResourceBonus::apply(int whichPlayer) const
 {
-    playerData* player = &g_game->m_players[whichPlayer];
+    playerData* player = &gpGame->m_players[whichPlayer];
     switch (m_resource) {
     case WOOD:
     case MERCURY:
@@ -868,7 +868,7 @@ int TCampaignStartOption::getCrossoverPoolIndex(
     if (scenario->m_crossoverArtifacts.count() > 0
         || scenario->m_heroPlaceholders.size() > 0
         || scenario->getCrossoverHeroCount(player) > 0)
-        result = g_game->m_campaign.m_crossoverArrayIndex;
+        result = gpGame->m_campaign.m_crossoverArrayIndex;
     return result;
 }
 
@@ -995,7 +995,7 @@ MAC_ADDRESS(0x0936a8, 0x58)
 void TCampaignStartBonusOption::apply(void* scenario)
 {
     std::vector<TCampaignBonus*>& bonuses = m_bonuses;
-    unsigned int chosen = g_game->m_campaign.m_briefingChoice;
+    unsigned int chosen = gpGame->m_campaign.m_briefingChoice;
     if (chosen < bonuses.size())
         bonuses[chosen]->apply(m_player);
 }
@@ -1105,7 +1105,7 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
 // 125 + getCrossoverSlot 50 reproduces retail's call set: 92.53 -> 95.31%.
 // Heavier: a for-scoped index (+3), nested ifs (+7..+10), a continue
 // guard (+7); const findLatest (+3). The residual is scheduling: the
-// source -1 store, the g_game reload, loadScenario's scenario pointer
+// source -1 store, the gpGame reload, loadScenario's scenario pointer
 // through EAX and the g_generalText register. CampaignHeaderStruct::load
 // wants the same _Destroy expanded.
 VA(0x00485530, 0x260)
@@ -1115,7 +1115,7 @@ std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
 {
     TCampaignBrief::CampaignHeaderStruct* campaign =
         static_cast<TCampaignBrief::CampaignHeaderStruct*>(campaignRecord);
-    SCampaign& currentCampaign = g_game->m_campaign;
+    SCampaign& currentCampaign = gpGame->m_campaign;
     int slot = getCrossoverSlot(currentCampaign, which);
     int source = currentCampaign.findLatestCrossoverScenario(slot);
 
@@ -1165,7 +1165,7 @@ MAC_ADDRESS(0x093bd8, 0x34)
 int TCampaignStartCrossoverOption::getCrossoverPoolIndex(
     const TCampaignBrief::ScenarioStruct* scenario, int which) const
 {
-    return getCrossoverSlot(g_game->m_campaign, which);
+    return getCrossoverSlot(gpGame->m_campaign, which);
 }
 
 VA(0x004859e0, 0x44)
@@ -1371,14 +1371,14 @@ void SCampaign::doPreLoadCustomization()
     for (poolIndex = m_carryOverHeroes.size(); poolIndex--;) {
         std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
         for (unsigned int heroIndex = pool.size(); heroIndex--;)
-            g_game->m_heroAvailability[pool[heroIndex].m_id] =
+            gpGame->m_heroAvailability[pool[heroIndex].m_id] =
                 hero::HERO_AVAILABILITY_TAVERN_POOL;
     }
 
     for (poolIndex = m_carryOverHeroes.size(); poolIndex--;) {
         std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
         for (unsigned int heroIndex = pool.size(); heroIndex--;)
-            g_game->rehomeCampaignHeroSetup(pool[heroIndex].m_id);
+            gpGame->rehomeCampaignHeroSetup(pool[heroIndex].m_id);
     }
 }
 
@@ -1394,8 +1394,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     HeroPlaceholderData* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
-    hero* currentHero = g_game->getHero(sourceHero->m_id);
-    SCampaign* currentCampaign = &g_game->m_campaign;
+    hero* currentHero = gpGame->getHero(sourceHero->m_id);
+    SCampaign* currentCampaign = &gpGame->m_campaign;
     currentHero->m_order = 0;
     currentHero->m_id = sourceHero->m_id;
     int slot;
@@ -1505,7 +1505,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         }
     }
     if (currentHero->m_army.getCreatureTotal() == 0)
-        g_game->setRandomHeroArmies(currentHero->m_id, 0, 0);
+        gpGame->setRandomHeroArmies(currentHero->m_id, 0, 0);
 
     if (m_retainSpellbook) {
         currentHero->clearSpells();
@@ -1576,20 +1576,20 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     type_point heroLocation = currentHero->getLocation();
     --heroLocation.m_x;
     if (heroLocation.m_x >= 0) {
-        NewmapCell* cell = g_game->getCell(heroLocation);
+        NewmapCell* cell = gpGame->getCell(heroLocation);
         if (cell->m_type == TOWN && cell->m_isTrigger)
             --currentHero->m_x;
     }
 
-    g_game->m_players[currentHero->m_owner].m_heroes[
-        g_game->m_players[currentHero->m_owner].m_numHeroes] = currentHero->m_id;
-    ++g_game->m_players[currentHero->m_owner].m_numHeroes;
+    gpGame->m_players[currentHero->m_owner].m_heroes[
+        gpGame->m_players[currentHero->m_owner].m_numHeroes] = currentHero->m_id;
+    ++gpGame->m_players[currentHero->m_owner].m_numHeroes;
     currentHero->obscureCell();
-    g_game->m_heroAvailability[currentHero->m_id] = currentHero->m_owner;
-    g_game->m_heroPoolMap[currentHero->m_id][currentHero->m_owner] = true;
-    g_game->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
+    gpGame->m_heroAvailability[currentHero->m_id] = currentHero->m_owner;
+    gpGame->m_heroPoolMap[currentHero->m_id][currentHero->m_owner] = true;
+    gpGame->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
                           currentHero->m_owner, currentHero->getVisibility(), 1);
-    g_game->m_campaign.m_assignedCarryover.push_back(currentHero->m_id);
+    gpGame->m_campaign.m_assignedCarryover.push_back(currentHero->m_id);
 }
 
 // Mac retains this artifact offer; its only caller passes one collected
@@ -1599,9 +1599,9 @@ MAC_ADDRESS(0x0951b0, 0xa4)
 static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
                                        int player)
 {
-    playerData& recipient = g_game->m_players[player];
+    playerData& recipient = gpGame->m_players[player];
     for (int playerHero = 0; playerHero < recipient.m_numHeroes; ++playerHero) {
-        hero* target = g_game->getHero(recipient.m_heroes[playerHero]);
+        hero* target = gpGame->getHero(recipient.m_heroes[playerHero]);
         if (target->giveArtifact(artifact, 0, 0))
             break;
     }
@@ -1622,17 +1622,17 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     int heroId = placeholder->m_heroId;
     int owner = static_cast<signed char>(placeholder->m_owner);
     if (heroId == -1) {
-        heroId = g_game->getStartingHeroId(
-            g_game->m_setup.m_alignment[owner], owner, 0);
+        heroId = gpGame->getStartingHeroId(
+            gpGame->m_setup.m_alignment[owner], owner, 0);
     } else {
-        g_game->rehomeCampaignHeroSetup(heroId);
+        gpGame->rehomeCampaignHeroSetup(heroId);
     }
 
-    if (g_game->m_setup.m_startingHero[owner] == -1)
-        g_game->m_setup.m_startingHero[owner] = heroId;
+    if (gpGame->m_setup.m_startingHero[owner] == -1)
+        gpGame->m_setup.m_startingHero[owner] = heroId;
 
     CObject* object = placeholder->m_object;
-    hero* currentHero = g_game->getHero(heroId);
+    hero* currentHero = gpGame->getHero(heroId);
     currentHero->initialize(static_cast<short>(heroId));
     currentHero->m_order = 0;
 
@@ -1643,25 +1643,25 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->m_y = static_cast<short>(triggerY);
     currentHero->m_z = object->m_z;
     currentHero->m_owner = static_cast<signed char>(placeholder->m_owner);
-    g_game->setRandomHeroArmies(currentHero->m_id, 0, false);
+    gpGame->setRandomHeroArmies(currentHero->m_id, 0, false);
     currentHero->m_maxMovePoints = currentHero->m_movePoints
         = currentHero->getMobility();
 
     type_point heroLocation = currentHero->getLocation();
     --heroLocation.m_x;
     if (heroLocation.m_x >= 0) {
-        NewmapCell* cell = g_game->getCell(heroLocation);
+        NewmapCell* cell = gpGame->getCell(heroLocation);
         if (cell->m_type == TOWN && cell->m_isTrigger)
             --currentHero->m_x;
     }
 
-    g_game->m_players[currentHero->m_owner].m_heroes[
-        g_game->m_players[currentHero->m_owner].m_numHeroes] = currentHero->m_id;
-    ++g_game->m_players[currentHero->m_owner].m_numHeroes;
+    gpGame->m_players[currentHero->m_owner].m_heroes[
+        gpGame->m_players[currentHero->m_owner].m_numHeroes] = currentHero->m_id;
+    ++gpGame->m_players[currentHero->m_owner].m_numHeroes;
     currentHero->obscureCell();
-    g_game->m_heroAvailability[currentHero->m_id] = currentHero->m_owner;
-    g_game->m_heroPoolMap[currentHero->m_id][currentHero->m_owner] = true;
-    g_game->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
+    gpGame->m_heroAvailability[currentHero->m_id] = currentHero->m_owner;
+    gpGame->m_heroPoolMap[currentHero->m_id][currentHero->m_owner] = true;
+    gpGame->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
                           currentHero->m_owner, currentHero->getVisibility(), 1);
 }
 
@@ -1715,7 +1715,7 @@ VA(0x00487290, 0x664)
 MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::NewMap +0x7ce), retail-only
 void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 {
-    SCampaign* campaign = &g_game->m_campaign;
+    SCampaign* campaign = &gpGame->m_campaign;
     int choice = campaign->m_briefingChoice;
     int player = getStartOptions()->getPlayer(choice);
     int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
@@ -1723,7 +1723,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 
     std::vector<hero> heroes;
     std::vector<HeroPlaceholderData> placeholders =
-        g_game->m_worldMap.m_heroPlaceholders;
+        gpGame->m_worldMap.m_heroPlaceholders;
     int triggerX;
     int triggerY;
     if (placeholders.size() == 0)
@@ -1770,12 +1770,12 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
         }
     }
 
-    if (g_game->m_mapHeader.m_lossCondition.m_type
+    if (gpGame->m_mapHeader.m_lossCondition.m_type
             == LOSS_CONDITION_LOSE_HERO) {
-        type_point lossHero(g_game->m_mapHeader.m_lossCondition.m_heroX,
-                            g_game->m_mapHeader.m_lossCondition.m_heroY,
-                            g_game->m_mapHeader.m_lossCondition.m_heroZ);
-        NewmapCell* cell = g_game->getCell(lossHero);
+        type_point lossHero(gpGame->m_mapHeader.m_lossCondition.m_heroX,
+                            gpGame->m_mapHeader.m_lossCondition.m_heroY,
+                            gpGame->m_mapHeader.m_lossCondition.m_heroZ);
+        NewmapCell* cell = gpGame->getCell(lossHero);
         if (!cell->m_isTrigger || cell->m_type != HERO) {
             for (placeholderIndex = 0; placeholderIndex < placeholders.size();
                  ++placeholderIndex) {
@@ -1793,7 +1793,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 
     // Quirk: `placeholder` is whichever placeholder the last loop above
     // visited, not necessarily one of this player's.
-    if (g_game->m_players[player].m_numHeroes == 0)
+    if (gpGame->m_players[player].m_numHeroes == 0)
         placeStartingHero(placeholder);
 }
 
@@ -1833,7 +1833,7 @@ VA(0x00487900, 0x2CD)
 MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::NewMap +0x5cb), retail-only
 void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
 {
-    SCampaign* campaign = &g_game->m_campaign;
+    SCampaign* campaign = &gpGame->m_campaign;
     int choice = campaign->m_briefingChoice;
     int player = getStartOptions()->getPlayer(choice);
     int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
@@ -1845,7 +1845,7 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
         unsigned int itemIndex;
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
             hero& carried = heroes[itemIndex];
-            if (g_game->m_heroAvailability[carried.m_id]
+            if (gpGame->m_heroAvailability[carried.m_id]
                 != hero::HERO_AVAILABILITY_TAVERN_POOL)
                 continue;
             collectCrossoverArtifacts(artifacts, carried);
@@ -2116,19 +2116,19 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
     int position = getStartOptions()->getPlayer(option);
-    g_game->m_players[position].m_isHuman = 1;
-    g_game->m_players[position].m_isLocal = 1;
+    gpGame->m_players[position].m_isHuman = 1;
+    gpGame->m_players[position].m_isLocal = 1;
 
     THeroID playerHeroFaces[NUM_PLAYERS];
     int i;
     MEMSET(playerHeroFaces, eHeroNone, sizeof(playerHeroFaces), i);
     playerHeroFaces[position] = THeroID(getStartOptions()->getStartingHeroId(option));
-    g_game->setupFirstPlayer();
+    gpGame->setupFirstPlayer();
 
     stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(stream);
     TStreamBufFile file(&inflateBuf);
-    g_game->newMap(&file, playerHeroFaces, this, -1);
+    gpGame->newMap(&file, playerHeroFaces, this, -1);
 }
 
 // Complete's constructor and destructor live before their callers in this
@@ -2190,7 +2190,7 @@ void TCampaignBrief::CampaignHeaderStruct::markRequiredCampaignHeroes(
 {
     memset(wanted, 0, kNumHeroes);
     for (unsigned int mapIndex = 0; mapIndex < m_scenarios.size(); ++mapIndex) {
-        if (!g_game->m_campaign.m_mapScores[mapIndex].m_completed)
+        if (!gpGame->m_campaign.m_mapScores[mapIndex].m_completed)
             m_scenarios[mapIndex]->markCrossoverHeroes(wanted);
     }
 }
@@ -2379,7 +2379,7 @@ VA(0x00488ee0, 0x1D)
 MAC_ADDRESS(0x097548, 0x44)
 void TCampaignBrief::CampaignHeaderStruct::startMusic()
 {
-    g_soundManager->startMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, 1);
+    gpSoundManager->startMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, 1);
 }
 
 // Mac retains this shared prerequisite check; both the start-option
@@ -2390,7 +2390,7 @@ bool TCampaignBrief::ScenarioStruct::prerequisitesMet() const
 {
     for (unsigned int i = 0; i < m_prerequisites.size(); ++i)
         if (m_prerequisites[i]
-            && !g_game->m_campaign.m_mapScores[i].m_completed)
+            && !gpGame->m_campaign.m_mapScores[i].m_completed)
             return false;
     return true;
 }
@@ -2408,7 +2408,7 @@ void TCampaignBrief::CampaignHeaderStruct::getAvailableScenarios(
         available[i] = 1;
         if (!scenario->hasMap()) {
             available[i] = 0;
-            g_game->m_campaign.m_mapScores[i].m_completed = true;
+            gpGame->m_campaign.m_mapScores[i].m_completed = true;
         } else if (!scenario->prerequisitesMet())
             available[i] = 0;
     }
@@ -2460,7 +2460,7 @@ void TCampaignBrief::MapTextStruct::play()
     const char* music = NULL;
     const char* speechName = NULL;
 
-    if (g_game->m_campaign.m_currentCampaign
+    if (gpGame->m_campaign.m_currentCampaign
         != CAMPAIGN_CUSTOM) {
         speechName = g_campaignVideoSounds[m_video];
         if (!*speechName)
@@ -2469,7 +2469,7 @@ void TCampaignBrief::MapTextStruct::play()
     if (m_audio != -1)
         music = g_campaignMusicTraits[m_audio].m_name;
 
-    g_windowManager->m_screenBitmap->FillRect(0, 0, 800, 600, 0);
+    gpWindowManager->m_screenBitmap->FillRect(0, 0, 800, 600, 0);
 
     if (m_subtitles.length() > 0 && (gConfig.m_videoSubtitles || !speechName)) {
         if (textHeight < g_campaignSubtitleHeight)
@@ -2491,8 +2491,8 @@ void TCampaignBrief::MapTextStruct::play()
     else
         speech = ResourceManager::GetSample(speechName);
 
-    g_inputManager->flush();
-    g_windowManager->updateScreen(0, 0, 800, 600);
+    gpInputManager->flush();
+    gpWindowManager->updateScreen(0, 0, 800, 600);
 
     unsigned char textDone;
     long textEnd;
@@ -2539,36 +2539,36 @@ void TCampaignBrief::MapTextStruct::play()
                 if (scrollDelay) {
                     strip->Draw(0, 0, g_campaignSubtitleWidth,
                                 g_campaignSubtitleHeight - scrollDelay,
-                                g_windowManager->m_screenBitmap->GetMap(0, 0),
+                                gpWindowManager->m_screenBitmap->GetMap(0, 0),
                                 g_campaignSubtitleX,
                                 g_campaignSubtitleY + scrollDelay,
-                                g_windowManager->m_screenBitmap->GetWidth(),
-                                g_windowManager->m_screenBitmap->GetHeight(),
-                                g_windowManager->m_screenBitmap->GetPitch(), false);
+                                gpWindowManager->m_screenBitmap->GetWidth(),
+                                gpWindowManager->m_screenBitmap->GetHeight(),
+                                gpWindowManager->m_screenBitmap->GetPitch(), false);
                 } else {
                     if (scrollY < textHeight - g_campaignSubtitleHeight) {
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
-                                    g_windowManager->m_screenBitmap->GetMap(0, 0),
+                                    gpWindowManager->m_screenBitmap->GetMap(0, 0),
                                     g_campaignSubtitleX, g_campaignSubtitleY,
-                                    g_windowManager->m_screenBitmap->GetWidth(),
-                                    g_windowManager->m_screenBitmap->GetHeight(),
-                                    g_windowManager->m_screenBitmap->GetPitch(), false);
+                                    gpWindowManager->m_screenBitmap->GetWidth(),
+                                    gpWindowManager->m_screenBitmap->GetHeight(),
+                                    gpWindowManager->m_screenBitmap->GetPitch(), false);
                     } else {
                         if (!textDone)
                             textEnd = GameTime::get();
                         textDone = 1;
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
-                                    g_windowManager->m_screenBitmap->GetMap(0, 0),
+                                    gpWindowManager->m_screenBitmap->GetMap(0, 0),
                                     g_campaignSubtitleX, g_campaignSubtitleY,
-                                    g_windowManager->m_screenBitmap->GetWidth(),
-                                    g_windowManager->m_screenBitmap->GetHeight(),
-                                    g_windowManager->m_screenBitmap->GetPitch(), false);
+                                    gpWindowManager->m_screenBitmap->GetWidth(),
+                                    gpWindowManager->m_screenBitmap->GetHeight(),
+                                    gpWindowManager->m_screenBitmap->GetPitch(), false);
                     }
                 }
                 if (redraw) {
-                    g_windowManager->updateScreen(g_campaignSubtitleX,
+                    gpWindowManager->updateScreen(g_campaignSubtitleX,
                                                   g_campaignSubtitleY,
                                                   g_campaignSubtitleWidth,
                                                   g_campaignSubtitleHeight);
@@ -2580,11 +2580,11 @@ void TCampaignBrief::MapTextStruct::play()
             // musicPlaying).
             if (!speechStarted && (mp3Started || m_audio == -1)
                 && speech) {
-                g_soundManager->memorySample(speech);
+                gpSoundManager->memorySample(speech);
                 speechStarted = 1;
             } else if (mp3Started) {
                 if (speech && !speechDone) {
-                    speechDone = g_soundManager->getSampleInfo(
+                    speechDone = gpSoundManager->getSampleInfo(
                                       speech->memSample.memHSample,
                                       g_campaignSpeechSampleStatus)
                                   == 0;
@@ -2594,7 +2594,7 @@ void TCampaignBrief::MapTextStruct::play()
             } else if (music && AIL_stream_status(g_mp3Stream)
                                     != AIL_STREAM_PLAYING) {
                 gConfig.m_musicVolume /= 2;
-                g_soundManager->startMP3(music, 0, 1);
+                gpSoundManager->startMP3(music, 0, 1);
                 mp3Started = 1;
             }
 
@@ -2618,7 +2618,7 @@ void TCampaignBrief::MapTextStruct::play()
                 finished = 1;
         }
 
-        message msg = g_inputManager->getEvent();
+        message msg = gpInputManager->getEvent();
         switch (msg.m_id) {
         case MESSAGE_KEY_DOWN:
             if (msg.m_codeX != g_campaignSkipKey)
@@ -2632,7 +2632,7 @@ void TCampaignBrief::MapTextStruct::play()
     } while (!finished);
 
     if (speech) {
-        g_soundManager->stopSample(speech->memSample.memHSample);
+        gpSoundManager->stopSample(speech->memSample.memHSample);
         speech->dispose();
     }
     delete strip;
@@ -2644,7 +2644,7 @@ void TCampaignBrief::MapTextStruct::play()
 MAC_ADDRESS(0x097dbc, 0x64)
 void TCampaignBrief::CampaignHeaderStruct::playScenarioText(int which, bool epilogue)
 {
-    g_soundManager->stopAllSamples(1);
+    gpSoundManager->stopAllSamples(1);
     m_scenarios[which]->playText(epilogue);
 }
 
@@ -2760,9 +2760,9 @@ void SCampaign::completeCurrentMap(
         return;
     }
 
-    scenario.m_days = g_game->getCurrentTurn();
+    scenario.m_days = gpGame->getCurrentTurn();
     scenario.m_completed = true;
-    scenario.m_score = g_game->getMapScore();
+    scenario.m_score = gpGame->getMapScore();
     scenario.m_completeOrder = 0;
 
     if (scenario.m_index < 0) {
@@ -2804,42 +2804,42 @@ void SCampaign::completeCurrentMap(
 
     int gamePos;
     for (gamePos = 0; gamePos < NUM_PLAYERS; ++gamePos) {
-        if (g_game->m_players[gamePos].isHuman()) {
+        if (gpGame->m_players[gamePos].isHuman()) {
             break;
         }
     }
 
-    playerData* player = &g_game->m_players[gamePos];
+    playerData* player = &gpGame->m_players[gamePos];
     for (index = 0; index < player->m_numHeroes; ++index) {
-        crossover.push_back(*g_game->getHero(player->m_heroes[index]));
+        crossover.push_back(*gpGame->getHero(player->m_heroes[index]));
     }
 
     for (index = 0; index < player->m_numTowns; ++index) {
-        town* thisTown = g_game->getTown(player->m_townIds[index]);
+        town* thisTown = gpGame->getTown(player->m_townIds[index]);
         if (thisTown->m_garrisonHeroId >= 0) {
-            crossover.push_back(*g_game->getHero(thisTown->m_garrisonHeroId));
+            crossover.push_back(*gpGame->getHero(thisTown->m_garrisonHeroId));
         }
     }
 
     if (m_currentCampaign == CAMPAIGN_AB
         && m_currentMap == g_campaignMapOrdinal06) {
-        if (g_game->getHero(155)->m_owner != gamePos) {
-            crossover.push_back(*g_game->getHero(155));
+        if (gpGame->getHero(155)->m_owner != gamePos) {
+            crossover.push_back(*gpGame->getHero(155));
         }
     }
     if (m_currentCampaign == CAMPAIGN_FINAL
         && m_currentMap == g_campaignMapOrdinal07) {
-        if (g_game->getHero(27)->m_owner != gamePos) {
-            crossover.push_back(*g_game->getHero(27));
+        if (gpGame->getHero(27)->m_owner != gamePos) {
+            crossover.push_back(*gpGame->getHero(27));
         }
-        if (g_game->getHero(102)->m_owner != gamePos) {
-            crossover.push_back(*g_game->getHero(102));
+        if (gpGame->getHero(102)->m_owner != gamePos) {
+            crossover.push_back(*gpGame->getHero(102));
         }
-        if (g_game->getHero(148)->m_owner != gamePos) {
-            crossover.push_back(*g_game->getHero(148));
+        if (gpGame->getHero(148)->m_owner != gamePos) {
+            crossover.push_back(*gpGame->getHero(148));
         }
-        if (g_game->getHero(96)->m_owner != gamePos) {
-            crossover.push_back(*g_game->getHero(96));
+        if (gpGame->getHero(96)->m_owner != gamePos) {
+            crossover.push_back(*gpGame->getHero(96));
         }
     }
 
@@ -3328,15 +3328,15 @@ void SCampaign::applyBriefingChoice(int option)
     m_assignedCarryover.clear();
     if (m_currentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_A
         && m_currentMap == ALIGNMENT_CHOICE_MAP)
-        g_game->m_setup.m_alignment[2] = TOWN_INFERNO;
+        gpGame->m_setup.m_alignment[2] = TOWN_INFERNO;
     if (m_currentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_B
         && m_currentMap == ALIGNMENT_CHOICE_MAP) {
         switch (option) {
         case BRIEFING_CHOICE_FIRST:
-            g_game->m_setup.m_alignment[2] = TOWN_INFERNO;
+            gpGame->m_setup.m_alignment[2] = TOWN_INFERNO;
             break;
         case BRIEFING_CHOICE_SECOND:
-            g_game->m_setup.m_alignment[2] = TOWN_DUNGEON;
+            gpGame->m_setup.m_alignment[2] = TOWN_DUNGEON;
             break;
         }
     }

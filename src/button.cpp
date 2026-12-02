@@ -213,7 +213,7 @@ int button::main(message& msg)
             if (msg.m_id == MESSAGE_LEFT_BUTTON_UP
                 || msg.m_id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
-            g_mouseManager->main(msg);
+            gpMouseManager->main(msg);
             if (msg.m_id == MESSAGE_MOUSE_MOVE) {
                 short moveX = msg.m_codeX - m_parentWindow->m_x;
                 short moveY = msg.m_codeY - m_parentWindow->m_y;
@@ -227,7 +227,7 @@ int button::main(message& msg)
             }
             process1WindowsMessage();
             pollSound();
-            msg = g_inputManager->getEvent();
+            msg = gpInputManager->getEvent();
             if (msg.m_id == MESSAGE_LEFT_BUTTON_UP)
                 break;
         }
@@ -281,16 +281,16 @@ int button::select(message& msg)
 {
     m_status |= WIDGET_SELECTED;
     if (s_clickSample) {
-        int saved = g_soundManager->m_playSounds;
-        g_soundManager->m_playSounds = 1;
+        int saved = gpSoundManager->m_playSounds;
+        gpSoundManager->m_playSounds = 1;
         s_clickSample->memSample.memVolume = 0x40;
         s_clickSample->memSample.memLooping = 1;
         s_clickSample->memSample.memCindex = 3;
-        g_soundManager->memorySample(s_clickSample);
-        g_soundManager->m_playSounds = saved;
+        gpSoundManager->memorySample(s_clickSample);
+        gpSoundManager->m_playSounds = saved;
     }
     draw();
-    g_windowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+    gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SELECT;
     msg.m_codeY = m_id;
@@ -309,7 +309,7 @@ int button::deselect(message& msg)
         return 0;
     m_status &= ~WIDGET_SELECTED;
     draw();
-    g_windowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+    gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeY = m_id;
     if (m_endDialog == 1)
@@ -369,7 +369,7 @@ void button::draw() const
     if (frame >= frameCount)
         frame = 0;
     m_buttonIcon->DrawInterface(frame, 0, 0, m_buttonIcon->GetWidth(), m_buttonIcon->GetHeight(),
-                              g_windowManager->m_screenBitmap,
+                              gpWindowManager->m_screenBitmap,
                               m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
                               false);
 }
@@ -457,7 +457,7 @@ void textButton::draw() const
         drawX = m_x + parent->m_x + 1;
     else
         drawX = m_x + parent->m_x;
-    m_font->DrawBoundedString(m_text.c_str(), g_windowManager->m_screenBitmap,
+    m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
                             drawX, drawY, m_width, m_height, font::TColor(color),
                             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                             -1);

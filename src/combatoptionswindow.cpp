@@ -38,7 +38,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     bitmapBorder* background = new bitmapBorder(
         0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", 0x800);
     background->setPlayerPaletteColors(
-        g_combatManager->m_playerIds[g_combatManager->m_currentSide]);
+        gpCombatManager->m_playerIds[gpCombatManager->m_currentSide]);
     m_widgets.push_back(background);
 
     m_widgets.push_back(new button(
@@ -213,7 +213,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     getWidget(ANIMATE_SPELLBOOK_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME, gConfig.m_animateSpellBook);
 
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
 }
 
 VA_COMPGEN(0x0046f6d0, 0x21, SCALAR_DELETING_DTOR, TCombatOptionsWindow)
@@ -252,7 +252,7 @@ void TCombatOptionsWindow::doModal()
 {
     m_prefsChanged = 0;
     updateCombatOptions(1);
-    g_windowManager->doDialog(this, combatOptionsWindowHandler, 0);
+    gpWindowManager->doDialog(this, combatOptionsWindowHandler, 0);
     if (m_prefsChanged)
         writePrefs();
 }
@@ -337,7 +337,7 @@ static int combatOptionsWindowHandler(message& msg)
                 button::s_clickSample->memSample.memVolume = 0x40;
                 button::s_clickSample->memSample.memLooping = 1;
                 button::s_clickSample->memSample.memCindex = 3;
-                g_soundManager->memorySample(button::s_clickSample);
+                gpSoundManager->memorySample(button::s_clickSample);
             }
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -403,7 +403,7 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::MUSIC_VOLUME_7_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_8_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_9_ID: {
-                    if (!gConfig.m_musicVolume && !g_soundManager->m_ds) {
+                    if (!gConfig.m_musicVolume && !gpSoundManager->m_ds) {
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
@@ -421,7 +421,7 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->getWidget(gConfig.m_musicVolume
                             + TCombatOptionsWindow::MUSIC_VOLUME_0_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME, gConfig.m_musicVolume);
-                    g_soundManager->adjustMusicVolumes();
+                    gpSoundManager->adjustMusicVolumes();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
@@ -437,7 +437,7 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::EFFECTS_VOLUME_7_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_8_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_9_ID: {
-                    if (!gConfig.m_soundVolume && !g_soundManager->m_ds) {
+                    if (!gConfig.m_soundVolume && !gpSoundManager->m_ds) {
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
@@ -457,7 +457,7 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->getWidget(gConfig.m_soundVolume
                             + TCombatOptionsWindow::EFFECTS_VOLUME_0_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME, gConfig.m_soundVolume);
-                    g_soundManager->adjustSoundVolumes();
+                    gpSoundManager->adjustSoundVolumes();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
@@ -608,7 +608,7 @@ static int combatOptionsWindowHandler(message& msg)
     }
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
+        gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

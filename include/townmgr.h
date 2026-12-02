@@ -954,7 +954,7 @@ private:
     void handleHallClick();
 };
 
-extern townManager* g_townManager;
+extern townManager* gpTownManager;
 
 void doShipyard(int type);
 

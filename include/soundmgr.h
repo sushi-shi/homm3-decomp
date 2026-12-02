@@ -43,7 +43,7 @@ void __cdecl waitEndSampleThread(void* arglist);
 
 // Retail .bss 0x699258, DC-attested name (?NULL_SAMPLE2@@3USAMPLE2@@A):
 // the empty pair LoadPlaySample returns on either failure path.
-extern SAMPLE2 g_nullSample2;
+extern SAMPLE2 NULL_SAMPLE2;
 
 SAMPLE2 loadPlaySample(const char* sampleName);
 void clearMemSample(SAMPLE2 sample2);
@@ -178,7 +178,7 @@ public:
 
 // Retail .bss 0x699290: non-zero suppresses every sound path (a
 // no-sound / silent-mode latch; name provisional).
-extern int g_noSound;
+extern int gbNoSound;
 
 extern short g_ailDriverState[14];
 
@@ -265,7 +265,7 @@ extern const char* g_terrainMusic[9];
 DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[9];
 
 // Retail .bss 0x2993c4 (DC ?gpSoundManager@@3PAVsoundManager@@A).
-DATA(0x006993c4) extern soundManager* g_soundManager;
+DATA(0x006993c4) extern soundManager* gpSoundManager;
 
 
 #endif  /* HOMM3_SOUNDMGR_H */

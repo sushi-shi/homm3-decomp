@@ -312,7 +312,7 @@ void TRecruitWindow::addCreatureWidgets(long startX, long startY, long nameY, TC
 {
     m_widgets.push_back(new bitmapBorder(startX, startY, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
-        g_creatureBackgroundNames[g_game->getAlignment(creature) + 1],
+        g_creatureBackgroundNames[gpGame->getAlignment(creature) + 1],
         0x800));
 
     m_creatureWidgets[slot] = new iconWidget(startX, startY, 100, 130,
@@ -345,7 +345,7 @@ int recruitUnit::open(int newPriority)
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.m_codeY = 0;
-    msg.m_extra = g_game->getLocalPlayerGamePos();
+    msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_recruitWindow->broadcastMessage(msg);
 
     const char* creatureName = getArmyName(m_monsterType, 2);
@@ -409,17 +409,17 @@ int recruitUnit::open(int newPriority)
         g_recruitWindow->broadcastMessage(msg);
     }
 
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
 
     for (int slot = 3; slot >= 0; slot--) {
         if (g_recruitWindow->m_creatureWidgets[slot])
             update(true, slot);
     }
 
-    g_windowManager->broadcastMessage(MESSAGE_WIDGET,
+    gpWindowManager->broadcastMessage(MESSAGE_WIDGET,
         widget::WIDGET_SET_STATUS, DIALOG_RETURN_CLOSE,
         widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-    g_windowManager->addWindow(g_recruitWindow, -1, true);
+    gpWindowManager->addWindow(g_recruitWindow, -1, true);
 
     g_recruitWindow->m_quantitySlider->setResolution(m_maxAvail + 1);
     m_updateNeeded = 0;
@@ -455,15 +455,15 @@ DC_ADDRESS(0x119ce4, 0x80)
 MAC_ADDRESS(0x14f300, 0xcc)
 void recruitUnit::close()
 {
-    g_windowManager->removeWindow(g_recruitWindow);
+    gpWindowManager->removeWindow(g_recruitWindow);
     delete g_recruitWindow;
     // DIALOG_RETURN_CLOSE is the exit-button id the whole window family
     // uses.
-    g_windowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
+    gpWindowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (m_type == RECRUIT_SOURCE_TOWN && m_updateNeeded && m_inTownMainScreen) {
-        g_townManager->resetStrips();
-        g_townManager->m_resourceDisplay->update(true, false);
+        gpTownManager->resetStrips();
+        gpTownManager->m_resourceDisplay->update(true, false);
     }
     m_status = 0;
     kbChangeMenu(g_recruitSavedMenu);
@@ -703,7 +703,7 @@ inline void recruitUnit::setRolloverText(int codeY)
         widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(gText));
     g_recruitWindow->drawWindow(false, RECRUIT_STATUS_BAR_ID,
         RECRUIT_STATUS_ID);
-    g_windowManager->updateScreen(g_recruitWindow->m_x + 8,
+    gpWindowManager->updateScreen(g_recruitWindow->m_x + 8,
         g_recruitWindow->m_y + 0x172, 0x1d4, 0x12);
 }
 
@@ -713,7 +713,7 @@ DC_ADDRESS(0x11a2f4, 0x18)
 MAC_ADDRESS(0x14fb24, 0x30)
 int exitRecruitUnit(message& msg)
 {
-    g_windowManager->m_dialogReturn = DIALOG_RETURN_CLOSE;
+    gpWindowManager->m_dialogReturn = DIALOG_RETURN_CLOSE;
     msg.m_id = MESSAGE_EXECUTIVE;
     msg.m_codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
     msg.m_codeY = widget::WIDGET_END_DIALOG;
@@ -960,7 +960,7 @@ int recruitUnit::main(message& msg)
                     exitFlag = 1;
                 } else {
                     update(true, m_selectedPosition);
-                    g_advManager->updBottomView(true, true, true);
+                    gpAdvManager->updBottomView(true, true, true);
                     g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                                 WINDOW_ALL_WIDGETS_HIGH);
                 }
@@ -985,10 +985,10 @@ int recruitUnit::main(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        g_windowManager->convertToHover(msg);
-        if (msg.m_codeY == g_windowManager->m_lastHover)
+        gpWindowManager->convertToHover(msg);
+        if (msg.m_codeY == gpWindowManager->m_lastHover)
             return MESSAGE_DISPATCH_CONSUME;
-        g_windowManager->m_lastHover = msg.m_codeY;
+        gpWindowManager->m_lastHover = msg.m_codeY;
         setRolloverText(msg.m_codeY);
         break;
     }
@@ -1199,7 +1199,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.m_codeY = 0;
-    msg.m_extra = g_game->getLocalPlayerGamePos();
+    msg.m_extra = gpGame->getLocalPlayerGamePos();
     recruitWindow->broadcastMessage(msg);
 
     recruitWindow->addWidget(new textWidget(0, 20, 161, 20,
@@ -1210,7 +1210,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
 
     recruitWindow->addWidget(new bitmapBorder(30, 44, 100, 130,
         RECRUIT_CREATURE_BACKGROUND_0_ID,
-        g_creatureBackgroundNames[g_game->getAlignment(monType) + 1],
+        g_creatureBackgroundNames[gpGame->getAlignment(monType) + 1],
         0x800), -1);
     recruitWindow->addWidget(new iconWidget(30, 44, 100, 130,
         RECRUIT_CREATURE_ICON_0_ID,
@@ -1290,7 +1290,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
         recruitWindow->broadcastMessage(msg);
     }
 
-    g_windowManager->doQuickView(recruitWindow);
+    gpWindowManager->doQuickView(recruitWindow);
 }
 
 // COMDAT pairing: vector<widget*>::insert, the single shared COMDAT window

@@ -48,11 +48,11 @@ type_combat_sub_window::type_combat_sub_window(
 
     bitmapBorder* background = new bitmapBorder(0, 0, 800, 44, 0x7d0,
         backgroundSpriteName, 0x800);
-    int gamePos = g_combatManager->m_playerIds[g_combatManager->m_currentSide];
+    int gamePos = gpCombatManager->m_playerIds[gpCombatManager->m_currentSide];
     if (gamePos >= 0)
         background->setPlayerPaletteColors(gamePos);
     else
-        background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+        background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
@@ -118,7 +118,7 @@ type_combat_sub_window::type_combat_sub_window(
             addWidget(*it, -1);
     }
 
-    if (g_combatManager->IsHuman[0] && g_combatManager->IsHuman[1])
+    if (gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1])
         parent->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
                                 widget::WIDGET_DIMMED_NODRAW);
 }
@@ -259,7 +259,7 @@ void type_combat_sub_window::disableAllButtons()
                                     widget::WIDGET_DIMMED_NODRAW);
     m_parentWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                              WINDOW_ALL_WIDGETS_HIGH);
-    g_windowManager->updateScreen(m_x, m_y, m_width, m_height);
+    gpWindowManager->updateScreen(m_x, m_y, m_width, m_height);
 }
 
 // DC271 calls the ordinary base implementation; the override and its
@@ -478,7 +478,7 @@ void TCombatHeroSubWindow::show()
         draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
-        g_windowManager->updateScreen(
+        gpWindowManager->updateScreen(
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width + 1, m_height);
         m_shown = true;
     }
@@ -660,7 +660,7 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
     char buffer[64];
 
     m_backgroundWidget->setPlayerPaletteColors(
-        owner != NULL ? owner->m_owner : g_game->getLocalPlayerGamePos());
+        owner != NULL ? owner->m_owner : gpGame->getLocalPlayerGamePos());
 
     if (m_viewLevel == 1) {
         m_creatureIcon->setIconFrame(info.m_creatureType + 2);
@@ -731,7 +731,7 @@ void TCombatCreatureSubWindow::show()
         }
         draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         // DC 0x6695c retains the four-coordinate combat facade.
-        g_combatManager->updateCombatArea(
+        gpCombatManager->updateCombatArea(
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
         m_shown = true;
     }

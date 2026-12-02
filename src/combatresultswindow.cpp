@@ -146,7 +146,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     m_widgets.push_back(new bitmapBorder(
         0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", 0x800));
     static_cast<bitmapBorder*>(m_widgets.back())->setPlayerPaletteColors(
-        g_game->getLocalPlayerGamePos());
+        gpGame->getLocalPlayerGamePos());
 
     m_widgets.push_back(new textWidget(
         0, 290, 466, 100, (*g_generalText)[GENERAL_TEXT_BATTLEFIELD_CASUALTIES], "BigFont.fnt",
@@ -174,7 +174,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         type = TCreatureType(0);
         int numMons = 0;
         for (int slot = 0; slot < 20; slot++) {
-            army& stack = g_combatManager->m_armies[0][slot];
+            army& stack = gpCombatManager->m_armies[0][slot];
             if (stack.m_creatureType != CREATURE_NONE &&
                     stack.m_creatureType != CREATURE_ARROW_TOWER) {
                 numMons++;
@@ -188,15 +188,15 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         m_widgets.push_back(new textWidget(
             89, 37, 115, 20,
             numMons > 1
-                ? g_combatManager->m_armies[0][type].m_monInfo.m_plural_name
-                : g_combatManager->m_armies[0][type].m_monInfo.m_name,
+                ? gpCombatManager->m_armies[0][type].m_monInfo.m_plural_name
+                : gpCombatManager->m_armies[0][type].m_monInfo.m_name,
             "smalfont.fnt", font::WHITE, ATTACKER_NAME, font::LEFT_JUSTIFIED,
             0, 8));
         m_widgets.push_back(new iconWidget(
             21, 38, 58, 64, ATTACKER_PORTRAIT, "TwCrPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         static_cast<iconWidget*>(m_widgets.back())->setIconFrame(
-            g_combatManager->m_armies[0][type].m_creatureType + 2);
+            gpCombatManager->m_armies[0][type].m_creatureType + 2);
     }
 
     m_widgets.push_back(new textWidget(
@@ -215,7 +215,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         type = TCreatureType(0);
         int numMons = 0;
         for (int slot = 0; slot < 20; slot++) {
-            army& stack = g_combatManager->m_armies[1][slot];
+            army& stack = gpCombatManager->m_armies[1][slot];
             if (stack.m_creatureType != CREATURE_NONE &&
                     stack.m_creatureType != CREATURE_ARROW_TOWER) {
                 numMons++;
@@ -229,15 +229,15 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         m_widgets.push_back(new textWidget(
             266, 37, 115, 20,
             numMons > 1
-                ? g_combatManager->m_armies[1][type].m_monInfo.m_plural_name
-                : g_combatManager->m_armies[1][type].m_monInfo.m_name,
+                ? gpCombatManager->m_armies[1][type].m_monInfo.m_plural_name
+                : gpCombatManager->m_armies[1][type].m_monInfo.m_name,
             "smalfont.fnt", font::WHITE, DEFENDER_NAME, font::RIGHT_JUSTIFIED,
             0, 8));
         m_widgets.push_back(new iconWidget(
             392, 38, 58, 64, DEFENDER_PORTRAIT, "TwCrPort.def",
             0, 0, true, 0, iconWidget::ICON_STYLE_PLAIN));
         static_cast<iconWidget*>(m_widgets.back())->setIconFrame(
-            g_combatManager->m_armies[1][type].m_creatureType + 2);
+            gpCombatManager->m_armies[1][type].m_creatureType + 2);
     }
 
     // Retail's defender status text repeats the defender NAME rectangle
@@ -343,9 +343,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     for (int side = 0; side < 2; side++) {
         ttlDeadArmies[side] = 0;
         for (int slot = 0; slot < 20; slot++) {
-            type = g_combatManager->m_armies[side][slot].m_creatureType;
-            amount = g_combatManager->m_armies[side][slot].m_origNumTroops
-                - g_combatManager->m_armies[side][slot].m_numTroops;
+            type = gpCombatManager->m_armies[side][slot].m_creatureType;
+            amount = gpCombatManager->m_armies[side][slot].m_origNumTroops
+                - gpCombatManager->m_armies[side][slot].m_numTroops;
             if (type != CREATURE_NONE && amount > 0) {
                 int row;
                 for (row = 0; row < ttlDeadArmies[side]; row++)
@@ -427,7 +427,7 @@ int TCombatResultsWindow::open(int newPriority, bool update)
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     videoDrawCurrentFrame();
     if (update)
-        g_windowManager->updateScreen();
+        gpWindowManager->updateScreen();
     return result;
 }
 
@@ -448,7 +448,7 @@ DC_ADDRESS(0x069268, 0x64)
 MAC_ADDRESS(0x07fbfc, 0x34)
 void TCombatResultsWindow::doModal()
 {
-    g_windowManager->doDialog(this, combatResultsWindowHandler, 0);
+    gpWindowManager->doDialog(this, combatResultsWindowHandler, 0);
 }
 
 VA(0x00471b90, 0x84)
@@ -477,7 +477,7 @@ static int combatResultsWindowHandler(message& msg)
 
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;

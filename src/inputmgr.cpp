@@ -21,11 +21,11 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
 {
     message* e;
 
-    if (g_inputManager == NULL)
+    if (gpInputManager == NULL)
         return 1;
-    if (g_inputManager->m_status != baseManager::STATUS_ACTIVE)
+    if (gpInputManager->m_status != baseManager::STATUS_ACTIVE)
         return 1;
-    e = &g_inputManager->m_buffer[g_inputManager->m_tail];
+    e = &gpInputManager->m_buffer[gpInputManager->m_tail];
     e->m_id = e->m_codeX = e->m_codeY = e->m_mouseX = e->m_mouseY = e->m_qualifier = 0;
     switch (winMsg) {
     case WM_KEYDOWN:
@@ -38,18 +38,18 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
         break;
     }
     if (e->m_id != 0) {
-        int quals = g_inputManager->getCurrQuals();
+        int quals = gpInputManager->getCurrQuals();
         e->m_qualifier = quals;
-        g_inputManager->m_tail++;
-        g_inputManager->m_tail %= 64;
-        if (g_inputManager->m_head == g_inputManager->m_tail) {
-            g_inputManager->m_head++;
-            g_inputManager->m_head %= 64;
+        gpInputManager->m_tail++;
+        gpInputManager->m_tail %= 64;
+        if (gpInputManager->m_head == gpInputManager->m_tail) {
+            gpInputManager->m_head++;
+            gpInputManager->m_head %= 64;
         }
-        g_inputManager->m_extendFlag = 0;
-        if (g_windowManager->m_status == baseManager::STATUS_ACTIVE) {
-            if (g_advManager == NULL || g_advManager->m_advWindow == NULL
-                || g_advManager->m_advWindow->m_chatEdit->m_hasFocus == 0) {
+        gpInputManager->m_extendFlag = 0;
+        if (gpWindowManager->m_status == baseManager::STATUS_ACTIVE) {
+            if (gpAdvManager == NULL || gpAdvManager->m_advWindow == NULL
+                || gpAdvManager->m_advWindow->m_chatEdit->m_hasFocus == 0) {
                 if (e->m_id == MESSAGE_KEY_DOWN && e->m_codeX == KEYCODE_F1)
                     appCommand(g_hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
                 if (e->m_id == MESSAGE_KEY_DOWN && e->m_codeX == KEYCODE_F4)
@@ -68,14 +68,14 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
     int x;
     int y;
 
-    if (g_inputManager == NULL)
+    if (gpInputManager == NULL)
         return 1;
-    if (g_inputManager->m_status != baseManager::STATUS_ACTIVE)
+    if (gpInputManager->m_status != baseManager::STATUS_ACTIVE)
         return 1;
-    if (g_inputManager->m_bufferBusy != 0)
+    if (gpInputManager->m_bufferBusy != 0)
         return 1;
-    g_inputManager->m_bufferBusy = 1;
-    e = &g_inputManager->m_buffer[g_inputManager->m_tail];
+    gpInputManager->m_bufferBusy = 1;
+    e = &gpInputManager->m_buffer[gpInputManager->m_tail];
     e->m_id = e->m_codeX = e->m_codeY = e->m_mouseX = e->m_mouseY = e->m_qualifier = 0;
     bool hasPosition = true;
     switch (winMsg) {
@@ -117,16 +117,16 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
         e->m_mouseY = y;
     }
     if (e->m_id != 0) {
-        int quals = g_inputManager->getCurrQuals();
+        int quals = gpInputManager->getCurrQuals();
         e->m_qualifier = quals;
-        g_inputManager->m_tail++;
-        g_inputManager->m_tail %= 64;
-        if (g_inputManager->m_head == g_inputManager->m_tail) {
-            g_inputManager->m_head++;
-            g_inputManager->m_head %= 64;
+        gpInputManager->m_tail++;
+        gpInputManager->m_tail %= 64;
+        if (gpInputManager->m_head == gpInputManager->m_tail) {
+            gpInputManager->m_head++;
+            gpInputManager->m_head %= 64;
         }
     }
-    g_inputManager->m_bufferBusy = 0;
+    gpInputManager->m_bufferBusy = 0;
     return e->m_id == 0;
 }
 
@@ -419,7 +419,7 @@ void inputManager::forceMouseMove()
     m_bufferBusy = 1;
     e = &m_buffer[m_tail];
     e->m_id = MESSAGE_MOUSE_MOVE;
-    g_mouseManager->mouseCoords(e->m_codeX, e->m_codeY);
+    gpMouseManager->mouseCoords(e->m_codeX, e->m_codeY);
     e->m_mouseX = e->m_codeX;
     e->m_mouseY = e->m_codeY;
     quals = getCurrQuals();

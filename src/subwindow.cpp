@@ -86,7 +86,7 @@ void TSubWindow::draw(unsigned char update, int lowID, int highID)
     if (update) {
         // DC selects a full combat refresh for its combat-mode branch;
         // Complete has only this ordinary parent-relative rectangle path.
-        g_windowManager->updateScreen(
+        gpWindowManager->updateScreen(
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     }
 }
@@ -98,7 +98,7 @@ void TSubWindow::saveBackground()
 {
     m_background = new Bitmap16Bit(m_width, m_height);
     pollSound();
-    m_background->Grab(g_windowManager->m_screenBitmap,
+    m_background->Grab(gpWindowManager->m_screenBitmap,
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y);
     pollSound();
 }
@@ -111,11 +111,11 @@ void TSubWindow::restoreBackground()
     if (m_background) {
         int drawX = m_x + m_parentWindow->m_x;
         int drawY = m_y + m_parentWindow->m_y;
-        Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+        Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
         // The Bitmap16Bit-destination Draw overload.
         m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
             screen, drawX, drawY, false);
-        g_windowManager->updateScreen(drawX, drawY, m_width + 1, m_height);
+        gpWindowManager->updateScreen(drawX, drawY, m_width + 1, m_height);
         delete m_background;
         m_background = NULL;
     }

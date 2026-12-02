@@ -56,16 +56,16 @@ static void getCreatureSpellMessage(char* buffer,
     army* targetArmy;
     switch (currentArmy->m_creatureType) {
     case CREATURE_ARCHANGEL:
-        targetArmy = g_combatManager->findResurrectionTarget(
+        targetArmy = gpCombatManager->findResurrectionTarget(
             currentSide, currentHex, 1);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->getName());
         break;
     case CREATURE_MASTER_GENIE:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->getName());
         break;
     case CREATURE_PIT_LORD:
-        targetArmy = g_combatManager->findDemonicResurrectionTarget(
+        targetArmy = gpCombatManager->findDemonicResurrectionTarget(
             currentSide, currentHex);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT), targetArmy->getName());
         break;
@@ -73,7 +73,7 @@ static void getCreatureSpellMessage(char* buffer,
     // retail expansion places format 27 before the named format 28; both
     // a negative if/else and an early switch break reproduce that ordering.
     case CREATURE_FAERIE_DRAGON:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         if (!targetArmy) {
             sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_FORMAT),
                     akSpellTraits[currentArmy->m_faerieDragonSpell].m_name);
@@ -84,31 +84,31 @@ static void getCreatureSpellMessage(char* buffer,
         }
         break;
     case CREATURE_STORM_ELEMENTAL:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_AIR].m_name,
                 targetArmy->getName());
         break;
     case CREATURE_ICE_ELEMENTAL:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_WATER].m_name,
                 targetArmy->getName());
         break;
     case CREATURE_ENERGY_ELEMENTAL:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_FIRE].m_name,
                 targetArmy->getName());
         break;
     case CREATURE_MAGMA_ELEMENTAL:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_EARTH].m_name,
                 targetArmy->getName());
         break;
     case CREATURE_OGRE_MAGE:
-        targetArmy = g_combatManager->m_cells[currentHex].getArmy();
+        targetArmy = gpCombatManager->m_cells[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_BLOODLUST].m_name,
                 targetArmy->getName());
@@ -475,7 +475,7 @@ void combatManager::updateCombatArea()
 {
     if (!isQuickCombat()
             && m_combatShowIt) {
-        g_windowManager->updateScreen(
+        gpWindowManager->updateScreen(
             combatManager::s_combatAreaLimits.m_minX,
             combatManager::s_combatAreaLimits.m_minY,
             combatManager::s_combatAreaLimits.width(),
@@ -611,7 +611,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
     memset(m_curDrawGridShade, 0, sizeof(m_curDrawGridShade));
 
     int side = thisArmy->getControllingSide();
-    g_searchArray->seedCombatPosition(thisArmy, side, thisArmy->getSpeed(),
+    gpSearchArray->seedCombatPosition(thisArmy, side, thisArmy->getSpeed(),
                                       m_creaturePlacement, -1);
 
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
@@ -797,7 +797,7 @@ void combatManager::drawBackground()
                      m_saveScreenPreGrid, 0, 0, false);
     updateGrid(1, 0);
     m_saveScreenPostGrid->Draw(0, 0, 800, 556,
-                     g_windowManager->m_screenBitmap, 0, 0, false);
+                     gpWindowManager->m_screenBitmap, 0, 0, false);
     m_backgroundDrawn = 1;
 }
 
@@ -892,7 +892,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
     m_saveScreenPostGrid->Draw(
         m_extent.m_minX, m_extent.m_minY,
         m_extent.width(), m_extent.height(),
-        g_windowManager->m_screenBitmap,
+        gpWindowManager->m_screenBitmap,
         m_extent.m_minX, m_extent.m_minY, false);
     drawFrame(false, false, false, 0, true, false);
     updateCombatArea(m_extent);
@@ -976,7 +976,7 @@ void combatManager::drawFrame(bool update,
                 m_combatWindow->m_chatWidget->m_y,
                 m_combatWindow->m_chatWidget->m_width,
                 m_combatWindow->m_chatWidget->m_height,
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_combatWindow->m_chatWidget->m_x,
                 m_combatWindow->m_chatWidget->m_y, false);
         } else {
@@ -988,11 +988,11 @@ void combatManager::drawFrame(bool update,
                 m_saveScreenPostGrid->Draw(
                     m_extent.m_minX, m_extent.m_minY,
                     m_extent.width(), m_extent.height(),
-                    g_windowManager->m_screenBitmap,
+                    gpWindowManager->m_screenBitmap,
                     m_extent.m_minX, m_extent.m_minY, false);
             } else {
                 m_saveScreenPostGrid->Draw(0, 0, 800, 556,
-                                 g_windowManager->m_screenBitmap,
+                                 gpWindowManager->m_screenBitmap,
                                  0, 0, false);
             }
         } else {
@@ -1349,7 +1349,7 @@ int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame,
     unsigned int paletteIndex = 0;
     if (colorRow)
         paletteIndex = 96;
-    Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), 232, screen,
         x, y, isFlipped, g_systemPalette->Palette[paletteIndex]);
@@ -1379,7 +1379,7 @@ int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame,
             return 0;
     }
 
-    Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(), screen,
         x, y, isFlipped, color);
@@ -1405,7 +1405,7 @@ int combatManager::drawCreatureAlpha(const CSprite* sprite, int sequence,
             return 0;
     }
     sprite->DrawCreatureAlpha(sequence, frame, 0, 0,
-        sprite->GetWidth(), sprite->GetHeight(), g_windowManager->m_screenBitmap,
+        sprite->GetWidth(), sprite->GetHeight(), gpWindowManager->m_screenBitmap,
         x, y, isFlipped, static_cast<unsigned short>(color));
     return 1;
 }
@@ -1434,7 +1434,7 @@ int combatManager::drawCombatHero(const CSprite* sprite, int sequence,
             return 0;
     }
 
-    Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
     sprite->DrawCombatHero(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(), screen,
         x, y, isFlipped);
@@ -1469,7 +1469,7 @@ int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
             return 0;
     }
 
-    Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
     sprite->DrawSpellEffect(
         0, frame, 0, 0, sprite->GetWidth(), limits.m_maxY - y + 1,
         screen, x, y, isFlipped, isAlpha);
@@ -1500,7 +1500,7 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
             return 0;
     }
 
-    Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
     sprite->Draw(
         0, frame, 0, 0, sprite->GetWidth(), limits.m_maxY - y + 1,
         screen, x, y, isFlipped, true);
@@ -1571,7 +1571,7 @@ int combatManager::drawWall(const Bitmap816* image, int x, int y,
     }
 
     image->Draw(x, y, width, limits.m_maxY - dy + 1,
-                g_windowManager->m_screenBitmap, dx, dy, true);
+                gpWindowManager->m_screenBitmap, dx, dy, true);
     return 1;
 }
 
@@ -1599,7 +1599,7 @@ int combatManager::drawObject(const Bitmap816* image, int x, int y)
     }
 
     image->Draw(0, 0, image->GetWidth(), limits.m_maxY - y + 1,
-                g_windowManager->m_screenBitmap, x, y, true);
+                gpWindowManager->m_screenBitmap, x, y, true);
     return 1;
 }
 
@@ -1651,7 +1651,7 @@ int combatManager::drawMoatOverlay(int index)
 
     image->Draw(sourceX, sourceY,
                 moatExtent.width(), moatExtent.height(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 moatExtent.m_minX, moatExtent.m_minY, true);
     return 1;
 }
@@ -1846,7 +1846,7 @@ void combatManager::cycleCombatScreen()
         } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
                    && !m_dohPlayedThisRound[side] && m_playDoh[side]) {
             int player = m_playerIds[m_currentSide];
-            if (player != -1 && g_game->isLocalHuman(player)) {
+            if (player != -1 && gpGame->isLocalHuman(player)) {
                 m_playYeah[side] = 0;
                 m_playDoh[side] = 0;
                 m_dohPlayedThisRound[side] = 1;
@@ -1863,7 +1863,7 @@ void combatManager::cycleCombatScreen()
         } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
                    && !m_yeahPlayedThisRound[side] && m_playYeah[side]) {
             int player = m_playerIds[m_currentSide];
-            if (player != -1 && g_game->isLocalHuman(player)) {
+            if (player != -1 && gpGame->isLocalHuman(player)) {
                 m_playYeah[side] = 0;
                 m_playDoh[side] = 0;
                 m_yeahPlayedThisRound[side] = 1;
@@ -2040,7 +2040,7 @@ void combatManager::spellEffect(int effect, int hex, int delay,
     for (int frame = 0; frame < m_powSprite->GetNumFrames(cs_walk); frame++) {
         drawFrame(false, false, false, delay, true, true);
 
-        Bitmap16Bit* screen = g_windowManager->m_screenBitmap;
+        Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
         m_powSprite->DrawSpellEffect(
             0, frame, 0, 0, m_powSprite->GetWidth(), m_powSprite->GetHeight(),
             screen, x, y, false, (traits.m_flags >> 8) & 1);

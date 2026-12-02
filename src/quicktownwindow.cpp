@@ -46,7 +46,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     background->setPlayerPaletteColors(
         thisTown->m_owner != -1
             ? thisTown->m_owner
-            : g_game->getLocalPlayerGamePos());
+            : gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     m_widgets.push_back(new iconWidget(
@@ -250,7 +250,7 @@ DC_ADDRESS(0x1187f8, 0x50)
 MAC_ADDRESS(0x14cfb0, 0x2c)
 void TQuickTownWindow::quickWindowWait()
 {
-    g_windowManager->doQuickView(this);
+    gpWindowManager->doQuickView(this);
 }
 
 // E:\gamedcs\quicktownwindow.cpp:139

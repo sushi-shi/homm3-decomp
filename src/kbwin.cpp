@@ -128,10 +128,10 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_ACTIVATE:
             if (window != g_hwndApp)
                 break;
-            if (g_mouseManager) {
+            if (gpMouseManager) {
                 unsigned char minimized = HIWORD(messageParam) != 0;
                 if ((IsIconic(g_hwndApp) != 0) != minimized)
-                    g_mouseManager->reset();
+                    gpMouseManager->reset();
             }
             return 0;
         case WM_MOVE:
@@ -172,7 +172,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                 normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 videoResume();
-                if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                     DestroyWindow(window);
                 return 0;
             }
@@ -193,21 +193,21 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             if (active) {
                 if (g_appDeactivated) {
                     g_musicWasPlaying = 0;
-                    g_soundManager->resumeStream();
-                    g_soundManager->resumeSamples();
+                    gpSoundManager->resumeStream();
+                    gpSoundManager->resumeSamples();
                     if (!g_remoteOn)
                         videoResume();
-                    g_mouseManager->showSystemCursor(false);
+                    gpMouseManager->showSystemCursor(false);
                     g_appDeactivated = 0;
                 }
             } else {
-                if (g_soundManager->musicPlaying() || g_soundManager->m_mp3Playing)
+                if (gpSoundManager->musicPlaying() || gpSoundManager->m_mp3Playing)
                     g_musicWasPlaying = 1;
-                g_soundManager->pauseSamples();
+                gpSoundManager->pauseSamples();
                 if (!g_remoteOn)
                     videoPause();
                 if (!g_appDeactivated)
-                    g_mouseManager->showSystemCursor(true);
+                    gpMouseManager->showSystemCursor(true);
                 g_appDeactivated = 1;
             }
             return 0;
@@ -272,10 +272,10 @@ LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
     command = LOWORD(messageParam);
     switch (command) {
         case KBWIN_MENU_ABOUT:
-            g_mouseManager->showSystemCursor(true);
+            gpMouseManager->showSystemCursor(true);
             DialogBoxParamA(g_instance, MAKEINTRESOURCEA(0x67), window,
                 (DLGPROC)appAbout, 0);
-            g_mouseManager->showSystemCursor(false);
+            gpMouseManager->showSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
             if (gConfig.m_windowConfig.m_fullScreen)

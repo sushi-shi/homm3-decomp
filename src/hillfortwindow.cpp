@@ -68,7 +68,7 @@ THillFortWindow::THillFortWindow()
     : heroWindow(0x32, 0x32, 0x28c, 0x15c, WINDOW_FLAG_SAVE_BACKGROUND)
 {
     g_hillFortWindow = this;
-    hero* currentHero = g_game->getCurrHero();
+    hero* currentHero = gpGame->getCurrHero();
 
     m_widgets.reserve(NWIDGETS);
 
@@ -215,7 +215,7 @@ MAC_ADDRESS(0x109310, 0x48)
 void THillFortWindow::doModal()
 {
     recalculate(0);
-    g_windowManager->doDialog(this, hillFortWindowHandler, 0);
+    gpWindowManager->doDialog(this, hillFortWindowHandler, 0);
 }
 
 // E:\gamedcs\hillfortwindow.cpp:192
@@ -253,7 +253,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     msg.m_extra = 0;
     msg.m_window = NULL;
 
-    hero* currHero = g_game->getCurrHero();
+    hero* currHero = gpGame->getCurrHero();
 
     unsigned char upgradeAllValid = 0;
     unsigned char allUpgraded = 1;
@@ -273,7 +273,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
         TCreatureType type = s.m_type;
-        if (g_game->isBaseCreature(type)) {
+        if (gpGame->isBaseCreature(type)) {
             upgradeAllValid = 1;
             allUpgraded = 0;
             if (s.m_level == 0) {
@@ -282,7 +282,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             } else {
                 TCreatureType upgraded;
                 TCreatureType baseType = s.m_type;
-                upgraded = g_game->upgradedCreatureType(baseType);
+                upgraded = gpGame->upgradedCreatureType(baseType);
                 {
                     TCreatureType baseType = s.m_type;
                     getUpgradeCost(baseType, upgraded, s.m_count, s.m_cost);
@@ -354,7 +354,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             }
 
             TCreatureType stateType = s.m_type;
-            if (!g_game->isBaseCreature(stateType)) {
+            if (!gpGame->isBaseCreature(stateType)) {
                 s.m_state = UPGRADE_STATE_NONE;
             } else if (canAfford(s.m_cost, g_currentPlayer->m_resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
@@ -456,12 +456,12 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
     case UPGRADE_STATE_AFFORDABLE:
         if (m_slot[which].m_type != CREATURE_NONE && m_slot[which].m_count > 0) {
             TCreatureType type = m_slot[which].m_type;
-            if (g_game->isBaseCreature(type)) {
+            if (gpGame->isBaseCreature(type)) {
                 TCreatureType upgraded;
                 TCreatureType baseType = m_slot[which].m_type;
-                upgraded = g_game->upgradedCreatureType(baseType);
+                upgraded = gpGame->upgradedCreatureType(baseType);
 
-                g_game->getCurrHero()->m_army.m_armies[which] = upgraded;
+                gpGame->getCurrHero()->m_army.m_armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)
                     g_currentPlayer->m_resources[i] -= m_slot[which].m_cost[i];
             }
@@ -511,7 +511,7 @@ void THillFortWindow::handleClick(message& msg)
     case HERO_PORTRAIT_ID:
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
-                g_game->getCurrHero()->m_name, g_game->getCurrHero()->getClassName());
+                gpGame->getCurrHero()->m_name, gpGame->getCurrHero()->getClassName());
         if (rightClick)
             normalDialog(gText,
                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -605,13 +605,13 @@ static int hillFortWindowHandler(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
 
         g_hillFortHoverId = hoverID;
-        g_mouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+        gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
 
         switch (hoverID) {
         case THillFortWindow::HERO_PORTRAIT_ID:
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    g_game->getCurrHero()->m_name, g_game->getCurrHero()->getClassName());
+                    gpGame->getCurrHero()->m_name, gpGame->getCurrHero()->getClassName());
             msg.m_extraText = gText;
             break;
 
@@ -646,7 +646,7 @@ static int hillFortWindowHandler(message& msg)
             break;
 
         default:
-            g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             msg.m_extraText = "";
             break;
         }
@@ -662,7 +662,7 @@ static int hillFortWindowHandler(message& msg)
 
     if (closeWindow) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -683,7 +683,7 @@ static void updateHillFort(unsigned char firstUpdate)
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.m_codeY = THillFortWindow::BACKGROUND_ID;
-        msg.m_extra = g_game->getLocalPlayerGamePos();
+        msg.m_extra = gpGame->getLocalPlayerGamePos();
         g_hillFortWindow->broadcastMessage(msg);
     } else {
         g_hillFortWindow->recalculate(1);

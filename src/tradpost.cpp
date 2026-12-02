@@ -1347,7 +1347,7 @@ static void countMarkets()
 {
     g_marketCount = 0;
     for (int i = 0; i < g_currentPlayer->m_numTowns; ++i) {
-        town* currentTown = g_game->getTown(g_currentPlayer->m_townIds[i]);
+        town* currentTown = gpGame->getTown(g_currentPlayer->m_townIds[i]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true))
             ++g_marketCount;
     }
@@ -1360,18 +1360,18 @@ DC_ADDRESS(0x188454, 0xc4)
 MAC_ADDRESS(0x1f4ba0, 0x138)
 void doArtifactMerchants()
 {
-    if (g_townManager->m_townToView->m_visitingHeroId == -1) {
+    if (gpTownManager->m_townToView->m_visitingHeroId == -1) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
-                g_specialBuildingNames[g_townManager->m_townToView->m_type][0]);
+                g_specialBuildingNames[gpTownManager->m_townToView->m_type][0]);
         normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
 
-    g_marketArtifacts = g_game->m_marketArtifacts;
+    g_marketArtifacts = gpGame->m_marketArtifacts;
     countMarkets();
-    g_marketHero = g_game->getHero(
-        g_townManager->m_townToView->m_visitingHeroId);
+    g_marketHero = gpGame->getHero(
+        gpTownManager->m_townToView->m_visitingHeroId);
     g_marketWindow = MARKET_WINDOW_BUY;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     doMarket();
@@ -1383,7 +1383,7 @@ void doFreelancersGuild(hero* inHero)
 {
     g_marketCount = 5;
     g_marketHero = inHero;
-    g_marketArtifacts = g_game->m_marketArtifacts;
+    g_marketArtifacts = gpGame->m_marketArtifacts;
     g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_FREELANCER;
     doMarket();
@@ -1404,9 +1404,9 @@ void doFreelancersGuild(town* currentTown)
         return;
     }
 
-    g_marketArtifacts = g_game->m_marketArtifacts;
+    g_marketArtifacts = gpGame->m_marketArtifacts;
     countMarkets();
-    g_marketHero = g_game->getHero(currentTown->m_visitingHeroId);
+    g_marketHero = gpGame->getHero(currentTown->m_visitingHeroId);
     g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     doMarket();
@@ -1417,10 +1417,10 @@ DC_ADDRESS(0x188640, 0x5c)
 MAC_ADDRESS(0x1f4e48, 0xb0)
 void doMarketplace()
 {
-    g_marketArtifacts = g_game->m_marketArtifacts;
+    g_marketArtifacts = gpGame->m_marketArtifacts;
     countMarkets();
-    g_marketHero = g_game->getHero(
-        g_townManager->m_townToView->m_visitingHeroId);
+    g_marketHero = gpGame->getHero(
+        gpTownManager->m_townToView->m_visitingHeroId);
     g_marketWindow = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     doMarket();
@@ -1432,7 +1432,7 @@ MAC_ADDRESS(0x1f4ef8, 0x4c)
 void doTradingPost()
 {
     g_marketCount = 5;
-    g_marketArtifacts = g_game->m_marketArtifacts;
+    g_marketArtifacts = gpGame->m_marketArtifacts;
     g_marketWindow = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_TRADING_POST;
     doMarket();
@@ -1473,8 +1473,8 @@ static void doMarket()
 
     g_marketWindowX = 0x64;
     g_marketWindowY = 3;
-    g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    g_mouseManager->showPointer(true);
+    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->showPointer(true);
 
     while (g_marketWindow != MARKET_COMMAND_ID) {
         switch (g_marketWindow) {
@@ -1485,7 +1485,7 @@ static void doMarket()
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.m_codeY = 0;
-            msg.m_extra = g_game->getLocalPlayerGamePos();
+            msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_tradeWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1495,7 +1495,7 @@ static void doMarket()
             g_tradeWindow->update(false);
             g_tradeWindow->doModal(false);
             delete g_tradeWindow;
-            g_marketWindow = g_windowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->m_dialogReturn;
             break;
 
         case MARKET_WINDOW_GIVE: {
@@ -1505,7 +1505,7 @@ static void doMarket()
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.m_codeY = 0;
-            msg.m_extra = g_game->getLocalPlayerGamePos();
+            msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_giveWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1514,7 +1514,7 @@ static void doMarket()
             g_rightAmount = 0;
             g_giveWindow->m_recipientCount = 0;
             for (int i = 0; i < NUM_PLAYERS; ++i) {
-                if (i != g_netLocalGamePos && g_game->m_playerDisabled[i] == 0) {
+                if (i != g_netLocalGamePos && gpGame->m_playerDisabled[i] == 0) {
                     g_giveWindow->m_slotPlayerColor[g_giveWindow->m_recipientCount] = i;
                     ++g_giveWindow->m_recipientCount;
                 }
@@ -1522,7 +1522,7 @@ static void doMarket()
             g_giveWindow->update(false);
             g_giveWindow->doModal(false);
             delete g_giveWindow;
-            g_marketWindow = g_windowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->m_dialogReturn;
             break;
         }
 
@@ -1533,7 +1533,7 @@ static void doMarket()
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.m_codeY = 0;
-            msg.m_extra = g_game->getLocalPlayerGamePos();
+            msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_buyWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1543,7 +1543,7 @@ static void doMarket()
             g_buyWindow->update(false);
             g_buyWindow->doModal(false);
             delete g_buyWindow;
-            g_marketWindow = g_windowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->m_dialogReturn;
             break;
 
         case MARKET_WINDOW_SELL_ARTIFACT:
@@ -1553,7 +1553,7 @@ static void doMarket()
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.m_codeY = 0;
-            msg.m_extra = g_game->getLocalPlayerGamePos();
+            msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_sellArtWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1563,7 +1563,7 @@ static void doMarket()
             g_sellArtWindow->update(false);
             g_sellArtWindow->doModal(false);
             delete g_sellArtWindow;
-            g_marketWindow = g_windowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->m_dialogReturn;
             break;
 
         case MARKET_WINDOW_SELL_CREATURE:
@@ -1573,7 +1573,7 @@ static void doMarket()
             msg.m_id = MESSAGE_WIDGET;
             msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.m_codeY = 0;
-            msg.m_extra = g_game->getLocalPlayerGamePos();
+            msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_sellCreatureWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1583,7 +1583,7 @@ static void doMarket()
             g_sellCreatureWindow->update(false);
             g_sellCreatureWindow->doModal(false);
             delete g_sellCreatureWindow;
-            g_marketWindow = g_windowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->m_dialogReturn;
             break;
 
         default:
@@ -1907,9 +1907,9 @@ void TTradeResourceWindow::update(bool update)
 
     if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_marketHero == NULL ||
         g_marketSource == MARKET_SOURCE_FREELANCER ||
-        (g_townManager->m_townToView->m_type != TOWN_TOWER &&
-         g_townManager->m_townToView->m_type != TOWN_DUNGEON) ||
-        !g_townManager->m_townToView->hasBuilding(17, false)) {
+        (gpTownManager->m_townToView->m_type != TOWN_TOWER &&
+         gpTownManager->m_townToView->m_type != TOWN_DUNGEON) ||
+        !gpTownManager->m_townToView->hasBuilding(17, false)) {
         setWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         setWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
@@ -1917,8 +1917,8 @@ void TTradeResourceWindow::update(bool update)
 
     if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_marketHero == NULL ||
         g_marketSource == MARKET_SOURCE_FREELANCER ||
-        g_townManager->m_townToView->m_type != TOWN_STRONGHOLD ||
-        !g_townManager->m_townToView->hasBuilding(21, false)) {
+        gpTownManager->m_townToView->m_type != TOWN_STRONGHOLD ||
+        !gpTownManager->m_townToView->hasBuilding(21, false)) {
         setWidgetOff(MARKET_TAB_SELL_CREATURE_ID);
     } else {
         setWidgetOn(MARKET_TAB_SELL_CREATURE_ID);
@@ -2100,9 +2100,9 @@ void TGiveResourceWindow::update(bool update)
 
     if (g_marketSource != MARKET_SOURCE_TRADING_POST && g_marketHero
         && g_marketSource != MARKET_SOURCE_FREELANCER
-        && (g_townManager->m_townToView->m_type == TOWN_TOWER
-            || g_townManager->m_townToView->m_type == TOWN_DUNGEON)
-        && g_townManager->m_townToView->hasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
+        && (gpTownManager->m_townToView->m_type == TOWN_TOWER
+            || gpTownManager->m_townToView->m_type == TOWN_DUNGEON)
+        && gpTownManager->m_townToView->hasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
         setWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         setWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
@@ -3128,7 +3128,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
         case MARKET_TAB_GIVE_ID:
         case MARKET_TAB_BUY_ARTIFACT_ID:
         case MARKET_TAB_SELL_CREATURE_ID:
-            g_windowManager->m_dialogReturn = msg.m_codeY - MARKET_TAB_TRADE_ID;
+            gpWindowManager->m_dialogReturn = msg.m_codeY - MARKET_TAB_TRADE_ID;
             exit = 1;
             g_leftResource = -1;
             g_selectedArtifact = -1;
@@ -3184,7 +3184,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
     return 1;
     }
 
-    g_windowManager->convertToHover(msg);
+    gpWindowManager->convertToHover(msg);
     if (msg.m_codeY != m_lastHoverId) {
         m_lastHoverId = msg.m_codeY;
         setRolloverText(msg.m_codeY);
@@ -3223,7 +3223,7 @@ void TTradeResourceWindow::setRolloverText(int codeY)
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.m_extra);
     drawWindow(false, 0x92, 0x93);
-    g_windowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
+    gpWindowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:2566
@@ -3291,9 +3291,9 @@ int TGiveResourceWindow::windowHandler(message& msg)
                     break;
                 g_currentPlayer->m_resources[g_selectedArtifact] -= g_rightAmount;
                 int color = m_slotPlayerColor[g_leftResource];
-                g_game->m_players[color].m_resources[g_selectedArtifact] += g_rightAmount;
-                if (g_remoteOn && g_game->m_players[color].isHuman()) {
-                    CGiftMsg m(g_game->getLocalPlayerGamePos(),
+                gpGame->m_players[color].m_resources[g_selectedArtifact] += g_rightAmount;
+                if (g_remoteOn && gpGame->m_players[color].isHuman()) {
+                    CGiftMsg m(gpGame->getLocalPlayerGamePos(),
                                g_selectedArtifact, g_rightAmount);
                     transmitRemoteData(&m, color, false, true);
                 }
@@ -3312,7 +3312,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
             case MARKET_TAB_BUY_ARTIFACT_ID:
                 updateFlag = 1;
                 exit = 1;
-                g_windowManager->m_dialogReturn = msg.m_codeY - MARKET_TAB_TRADE_ID;
+                gpWindowManager->m_dialogReturn = msg.m_codeY - MARKET_TAB_TRADE_ID;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;
                 g_leftDenominated = 0;
@@ -3329,7 +3329,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        g_windowManager->convertToHover(msg);
+        gpWindowManager->convertToHover(msg);
         if (msg.m_codeY != m_lastHoverId) {
             m_lastHoverId = msg.m_codeY;
             setRolloverText(msg.m_codeY);
@@ -3380,7 +3380,7 @@ void TGiveResourceWindow::setRolloverText(int codeY)
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.m_extra);
     drawWindow(false, 0x92, 0x93);
-    g_windowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
+    gpWindowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:2743
@@ -3427,7 +3427,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
             case MARKET_TAB_SELL_ARTIFACT_ID:
-                g_windowManager->m_dialogReturn =
+                gpWindowManager->m_dialogReturn =
                     msg.m_codeY - MARKET_TAB_TRADE_ID;
                 exitFlag = 1;
                 g_leftResource = -1;
@@ -3498,7 +3498,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        g_windowManager->convertToHover(msg);
+        gpWindowManager->convertToHover(msg);
         if (msg.m_codeY != m_lastHoverId) {
             m_lastHoverId = msg.m_codeY;
             setRolloverText(msg.m_codeY);
@@ -3544,7 +3544,7 @@ void TBuyArtifactWindow::setRolloverText(int codeY)
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.m_extra);
     drawWindow(false, 0x92, 0x93);
-    g_windowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
+    gpWindowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:2932
@@ -3691,7 +3691,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
             case MARKET_TAB_BUY_ARTIFACT_ID:
-                g_windowManager->m_dialogReturn =
+                gpWindowManager->m_dialogReturn =
                     msg.m_codeY - MARKET_TAB_TRADE_ID;
                 exitFlag = 1;
                 g_leftResource = -1;
@@ -3711,7 +3711,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        g_windowManager->convertToHover(msg);
+        gpWindowManager->convertToHover(msg);
         if (msg.m_codeY != m_lastHoverId) {
             m_lastHoverId = msg.m_codeY;
             setRolloverText(msg.m_codeY);
@@ -3776,7 +3776,7 @@ void TSellArtifactWindow::setRolloverText(int codeY)
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.m_extra);
     drawWindow(false, 0x92, 0x93);
-    g_windowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
+    gpWindowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:3189
@@ -3800,7 +3800,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.m_codeY >= MARKET_CREATURE_SLOT_0_ID
                 && msg.m_codeY <= MARKET_CREATURE_SLOT_6_ID) {
-                g_game->viewArmy(
+                gpGame->viewArmy(
                     g_marketHero->m_army,
                     msg.m_codeY - MARKET_CREATURE_SLOT_0_ID,
                     g_marketHero, NULL, 0x77, 0x14, false, true);
@@ -3839,7 +3839,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
 
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
-                g_windowManager->m_dialogReturn =
+                gpWindowManager->m_dialogReturn =
                     msg.m_codeY - MARKET_TAB_TRADE_ID;
                 switchWindow = 1;
                 g_leftResource = -1;
@@ -3900,7 +3900,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        g_windowManager->convertToHover(msg);
+        gpWindowManager->convertToHover(msg);
         if (msg.m_codeY != m_lastHoverId) {
             m_lastHoverId = msg.m_codeY;
             setRolloverText(msg.m_codeY);
@@ -3955,5 +3955,5 @@ void TSellCreatureWindow::setRolloverText(int codeY)
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.m_extra);
     drawWindow(false, 0x92, 0x93);
-    g_windowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
+    gpWindowManager->updateScreen(m_x + 8, m_y + 0x238, 0x249, 0x12);
 }

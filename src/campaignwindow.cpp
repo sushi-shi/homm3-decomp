@@ -136,7 +136,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
     m_currentCampVideo = -1;
 
     if (newGame)
-        g_game->m_campaign = SCampaign();
+        gpGame->m_campaign = SCampaign();
 
     std::fill_n(m_campaignAvailable, sizeof(m_campaignAvailable), 0);
 
@@ -148,16 +148,16 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
         m_campaignAvailable[0] = 1;
         m_campaignAvailable[2] = 1;
         m_campaignAvailable[4] = 1;
-        if (g_game->m_campaign.isCampaignCompleted(0)
-                && g_game->m_campaign.isCampaignCompleted(2)
-                && g_game->m_campaign.isCampaignCompleted(4)) {
+        if (gpGame->m_campaign.isCampaignCompleted(0)
+                && gpGame->m_campaign.isCampaignCompleted(2)
+                && gpGame->m_campaign.isCampaignCompleted(4)) {
             m_campaignAvailable[1] = 1;
             m_campaignAvailable[5] = 1;
         }
-        if (g_game->m_campaign.isCampaignCompleted(1)
-                && g_game->m_campaign.isCampaignCompleted(5))
+        if (gpGame->m_campaign.isCampaignCompleted(1)
+                && gpGame->m_campaign.isCampaignCompleted(5))
             m_campaignAvailable[3] = 1;
-        if (g_game->m_campaign.isCampaignCompleted(3))
+        if (gpGame->m_campaign.isCampaignCompleted(3))
             m_campaignAvailable[6] = 1;
         break;
     case CAMPAIGN_SET_AB: {
@@ -169,7 +169,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
         m_campaignAvailable[12] = 1;
         m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = 1;
         for (int chain = 7; chain <= 12; ++chain) {
-            if (!g_game->m_campaign.isCampaignCompleted(chain)
+            if (!gpGame->m_campaign.isCampaignCompleted(chain)
                     && chain != CAMPAIGN_ROW_AB_SEALED) {
                 m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = 0;
                 break;
@@ -183,14 +183,14 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
         m_campaignAvailable[14] = 1;
         m_campaignAvailable[15] = 1;
         m_campaignAvailable[16] = 1;
-        if (g_game->m_campaign.isCampaignCompleted(13)
-                && g_game->m_campaign.isCampaignCompleted(14)
-                && g_game->m_campaign.isCampaignCompleted(15)
-                && g_game->m_campaign.isCampaignCompleted(16))
+        if (gpGame->m_campaign.isCampaignCompleted(13)
+                && gpGame->m_campaign.isCampaignCompleted(14)
+                && gpGame->m_campaign.isCampaignCompleted(15)
+                && gpGame->m_campaign.isCampaignCompleted(16))
             m_campaignAvailable[17] = 1;
-        if (g_game->m_campaign.isCampaignCompleted(17))
+        if (gpGame->m_campaign.isCampaignCompleted(17))
             m_campaignAvailable[18] = 1;
-        if (g_game->m_campaign.isCampaignCompleted(18))
+        if (gpGame->m_campaign.isCampaignCompleted(18))
             m_campaignAvailable[19] = 1;
         break;
     }
@@ -235,7 +235,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
 
     for (int campaign = m_firstCampaign; campaign <= last; ++campaign) {
         SCampaignPreview* preview = &g_campaignPreviews[campaign];
-        if (g_game->m_campaign.isCampaignCompleted(campaign))
+        if (gpGame->m_campaign.isCampaignCompleted(campaign))
             m_widgets.push_back(new bitmapBorder(
                 preview->m_x + 6,
                 preview->m_y + 74, 42, 40,
@@ -307,8 +307,8 @@ DC_ADDRESS(0x05bd68, 0x2c)
 MAC_ADDRESS(0x06ad48, 0x58)
 void TCampaignWindow::doModal()
 {
-    g_soundManager->startMP3("MainMenu", 0, 1);
-    g_windowManager->doDialog(this, campaignWindowHandler, 0);
+    gpSoundManager->startMP3("MainMenu", 0, 1);
+    gpWindowManager->doDialog(this, campaignWindowHandler, 0);
 }
 
 // File-static hover latch: the handler is its only image-wide reader and
@@ -329,7 +329,7 @@ static int campaignWindowHandler(message& msg)
     if (BinkManager::g_needsUpdate) {
         g_campaignWindow->drawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
                                      TCampaignWindow::CHECK_FIRST_ID + 6);
-        g_windowManager->updateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
+        gpWindowManager->updateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
             BinkManager::g_playingBink.m_w, BinkManager::g_playingBink.m_h);
     }
     if (msg.m_id == MESSAGE_WIDGET) {
@@ -356,7 +356,7 @@ static int campaignWindowHandler(message& msg)
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 17:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 18:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 19:
-                g_game->m_campaign.selectCampaign(
+                gpGame->m_campaign.selectCampaign(
                     id - TCampaignWindow::CAMPAIGN_FIRST_ID,
                     g_campaignFileNames[
                         id - TCampaignWindow::CAMPAIGN_FIRST_ID]);
@@ -413,13 +413,13 @@ static int campaignWindowHandler(message& msg)
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
             g_campaignWindow->drawWindow(false,
                 WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-            g_windowManager->updateScreen();
+            gpWindowManager->updateScreen();
         }
     }
     if (!exitFlag)
         return MESSAGE_DISPATCH_CONSUME;
     msg.m_id = MESSAGE_WIDGET;
-    g_windowManager->m_dialogReturn = msg.m_codeY;
+    gpWindowManager->m_dialogReturn = msg.m_codeY;
     msg.m_codeY = widget::WIDGET_END_DIALOG;
     msg.m_codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;

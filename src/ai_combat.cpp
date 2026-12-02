@@ -187,7 +187,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
             break;
         case CURSED_GROUND:
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
-            if (g_game->m_gameVersion >= 2)
+            if (gpGame->m_gameVersion >= 2)
                 break;
             // fall through: older versions forbid spells on cursed ground
         case GARRISON:
@@ -373,7 +373,7 @@ void type_AI_combat_data::adjustArmy(unsigned char dismissHero)
         for (short i = 0; i != armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             m_currentArmy->dismiss(i);
         if (m_currentHero && dismissHero)
-            g_advManager->heroLoses(m_currentHero, 0);
+            gpAdvManager->heroLoses(m_currentHero, 0);
         return;
     }
     for (short i = static_cast<short>(m_creatures.size()); i-- > 0; ) {
@@ -1260,10 +1260,10 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
             int experience;
             if (defeatedHero && random(0, 100) < 60) {
                 retreated = 1;
-                experience = g_game->experienceValueOfStack(
+                experience = gpGame->experienceValueOfStack(
                     defeatedArmy, NULL);
             } else {
-                experience = g_game->experienceValueOfStack(
+                experience = gpGame->experienceValueOfStack(
                     defeatedArmy, defeatedHero);
             }
             experience = static_cast<int>(
@@ -1276,7 +1276,7 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
                 defeatedHero->transferArtifacts(m_currentHero);
 
             if (enemyTown)
-                g_game->claimTown(enemyTown->m_id, m_currentHero->m_owner, false, true);
+                gpGame->claimTown(enemyTown->m_id, m_currentHero->m_owner, false, true);
         }
     } else if (m_currentHero) {
         m_currentHero->removeArtifact(ARTIFACT_HOLY_GRAIL);
@@ -1359,8 +1359,8 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     double defenderLuck = 1.25;
     unsigned char humanCombat = 0;
 
-    if (g_game->m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_HERO
-        && g_game->m_mapHeader.m_victoryCondition.m_heroId == attackingHero->m_id)
+    if (gpGame->m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_HERO
+        && gpGame->m_mapHeader.m_victoryCondition.m_heroId == attackingHero->m_id)
         aggression *= 0.5;
 
     if (attackingHero
@@ -1370,9 +1370,9 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
         && defendingHero->belongsToHuman())
         humanCombat = 1;
     if ((defendingTown && defendingTown->m_owner >= 0
-         && g_game->isHuman(defendingTown->m_owner))
+         && gpGame->isHuman(defendingTown->m_owner))
         || humanCombat)
-        defenderLuck = g_defenseEstimates[g_game->m_setup.m_difficulty];
+        defenderLuck = g_defenseEstimates[gpGame->m_setup.m_difficulty];
 
     type_AI_combat_data attacker(attackingHero, &localArmy, aggression,
                                  defendingHero, defendingTown, cell);
@@ -1383,7 +1383,7 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
         return -1000000000;
 
     attacker.adjustArmy(1);
-    long experience = g_game->experienceValueOfStack(&defendingArmy, NULL);
+    long experience = gpGame->experienceValueOfStack(&defendingArmy, NULL);
     float experienceValue = static_cast<float>(experience);
     experience = static_cast<long>(
         experienceValue
@@ -1413,14 +1413,14 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
             + static_cast<float>(value));
 
         if (defendingHero) {
-            if (g_game->m_mapHeader.m_victoryCondition.m_type
+            if (gpGame->m_mapHeader.m_victoryCondition.m_type
                     == VICTORY_CONDITION_DEFEAT_HERO
-                && g_game->m_mapHeader.m_victoryCondition.m_heroId == defendingHero->m_id
-                && static_cast<unsigned char>(g_game->m_mapHeader.m_victoryCondition
+                && gpGame->m_mapHeader.m_victoryCondition.m_heroId == defendingHero->m_id
+                && static_cast<unsigned char>(gpGame->m_mapHeader.m_victoryCondition
                     .appliesToPlayer(g_netLocalGamePos)))
                 value += 5000000;
-            if (g_game->m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO
-                && g_game->m_mapHeader.m_lossCondition.m_heroId == defendingHero->m_id)
+            if (gpGame->m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO
+                && gpGame->m_mapHeader.m_lossCondition.m_heroId == defendingHero->m_id)
                 value += 5000000;
         }
     }

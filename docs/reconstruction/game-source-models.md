@@ -807,7 +807,7 @@ consumers do preserve their complete raw objects: advmgr **308/4091**, ai
 Retail verification agrees on all **54 CFG blocks, 32 branches, two returns,
 and seventeen named call targets/addends**, with no differing instruction
 row. The existing 100% metric still ignores thirteen data-name differences:
-five `g_game`/`gpGame` name aliases, six unclaimed data/vtable references, one
+five `gpGame`/`gpGame` name aliases, six unclaimed data/vtable references, one
 source-claimed resource-name table and one generated empty-string label.
 No data-name normalization or retail target is changed to obtain this result.
 

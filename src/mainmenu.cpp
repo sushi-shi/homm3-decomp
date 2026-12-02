@@ -118,8 +118,8 @@ DC_ADDRESS(0x0ea5ec, 0x2c)
 MAC_ADDRESS(0x11cc78, 0x58)
 void TMainMenu::doModal()
 {
-    g_soundManager->startMP3("MainMenu", 0, 1);
-    g_windowManager->doDialog(this, mainMenuHandler, 0);
+    gpSoundManager->startMP3("MainMenu", 0, 1);
+    gpWindowManager->doDialog(this, mainMenuHandler, 0);
 }
 
 // E:\gamedcs\mainmenu.cpp:135
@@ -173,7 +173,7 @@ static int mainMenuHandler(message& msg)
             normalDialog((*g_generalText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             done = 1;
-            g_windowManager->m_dialogReturn = TMainMenu::QUIT_ID;
+            gpWindowManager->m_dialogReturn = TMainMenu::QUIT_ID;
         }
         checkDiskSpace = 0;
     }
@@ -210,8 +210,8 @@ static int mainMenuHandler(message& msg)
     }
 
     pollSound();
-    if (g_windowManager->m_isWaitingForFadeIn)
-        g_windowManager->fadeScreen(0, 4, 0);
+    if (gpWindowManager->m_isWaitingForFadeIn)
+        gpWindowManager->fadeScreen(0, 4, 0);
 
     if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
         if ((msg.m_codeX == widget::WIDGET_SELECT ||
@@ -243,14 +243,14 @@ static int mainMenuHandler(message& msg)
                                  2, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
                     videoResume();
-                    if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT) {
+                    if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT) {
                         done = 0;
                         break;
                     }
                 }
             }
             done = 1;
-            g_windowManager->m_dialogReturn = msg.m_codeY;
+            gpWindowManager->m_dialogReturn = msg.m_codeY;
             break;
         }
     } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
@@ -281,14 +281,14 @@ static int mainMenuHandler(message& msg)
     if (videoNeedsUpdate() || updatePlease) {
         g_mainMenu->drawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
-        g_windowManager->updateScreen(520, 4, 250, 567);
+        gpWindowManager->updateScreen(520, 4, 250, 567);
         videoDrawRects();
     }
 
     if (!done) {
         if (g_lobbyLaunched) {
             if (GameTime::elapsedSince(g_lastDiskSpaceCheck) > 10000) {
-                g_windowManager->m_dialogReturn = TMainMenu::NEW_GAME_ID;
+                gpWindowManager->m_dialogReturn = TMainMenu::NEW_GAME_ID;
                 done = 1;
             }
         }

@@ -51,7 +51,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
     g_levelUpWindow = this;
     if (g_remoteOn && !g_currentPlayer->isLocalHuman())
         giDialogTimeout = GameTime::get() + 15000;
-    g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bitmapBorder* background = new bitmapBorder(
         0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
@@ -192,7 +192,7 @@ int TLevelUpWindow::windowHandler(message& msg)
         int result = CAdvPopup::windowHandler(msg);
         if (result) {
             if (g_turnDuration.isExpired())
-                g_windowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
+                gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
             return result;
         }
     }
@@ -202,7 +202,7 @@ int TLevelUpWindow::windowHandler(message& msg)
     unsigned long deadline = giDialogTimeout;
     if (deadline && GameTime::isPast(deadline)) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
+        gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
@@ -249,7 +249,7 @@ int TLevelUpWindow::windowHandler(message& msg)
         if (hoverID != g_lastImHoverId) {
             g_lastImHoverId = hoverID;
             if (hoverID != -1)
-                g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         }
     } else if (msg.m_id == MESSAGE_WIDGET) {
         switch (msg.m_codeX) {
@@ -313,7 +313,7 @@ int TLevelUpWindow::windowHandler(message& msg)
 
             case LEVELUP_ACCEPT_ID:
                 msg.m_id = MESSAGE_WIDGET;
-                g_windowManager->m_dialogReturn = g_levelUpWindow->m_selected;
+                gpWindowManager->m_dialogReturn = g_levelUpWindow->m_selected;
                 msg.m_codeY = widget::WIDGET_END_DIALOG;
                 msg.m_codeX = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;

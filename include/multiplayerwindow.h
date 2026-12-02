@@ -17,8 +17,8 @@ struct _DPCOMPORTADDRESS;
 
 // multiplayerwindow.cpp owns this 21-byte preference-backed player name.
 // DoNewGame and the campaign launch copy it into a player cName slot.
-extern int g_mpExtendedType;
-extern int g_waitForRemoteReceive;
+extern int iMPExtendedType;
+extern int gbWaitForRemoteReceive;
 
 // Cast-free storage for the Winsock bind call in GetIPAddress. Both views are
 // the same 16-byte IPv4 socket-address record; keeping the union in the domain

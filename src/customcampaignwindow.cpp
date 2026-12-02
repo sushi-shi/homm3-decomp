@@ -62,7 +62,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
         0x800);
     m_widgets.push_back(border);
     border->m_image->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                          g_windowManager->m_screenBitmap, 0, 0, false);
+                          gpWindowManager->m_screenBitmap, 0, 0, false);
 
     textWidget* title = new textWidget(
         25, 23, 366, 22,
@@ -248,7 +248,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
     if (GameTime::elapsedSince(m_lastClickTime) < 400) {
         if (acceptSelection()) {
             exitFlag = true;
-            g_windowManager->m_dialogReturn = 1;
+            gpWindowManager->m_dialogReturn = 1;
             return 1;
         }
     }
@@ -267,7 +267,7 @@ bool TCustomCampaignWindow::acceptSelection()
     int index = m_selected + m_firstVisible;
     if (index >= m_campaignHeaders.size())
         return false;
-    g_game->m_campaign.selectCampaign(
+    gpGame->m_campaign.selectCampaign(
         20, m_campaignHeaders[index]->getFileName().c_str());
     return true;
 }

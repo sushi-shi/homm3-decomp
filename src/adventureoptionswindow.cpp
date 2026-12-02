@@ -35,7 +35,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     bitmapBorder* background = new bitmapBorder(
         0, 0, 289, 387, ADVENTURE_OPTION_BACKGROUND_ID,
         "AdvOpts.pcx", 0x800);
-    background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+    background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     button* action = new button(
@@ -65,7 +65,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     action = new button(
         25, 256, 49, 51, REPLAY_ID,
         "AdvTurn.def", 0, 1, false, 0, 2);
-    action->enable(g_game->replayAvailable());
+    action->enable(gpGame->replayAvailable());
     action->setHotkey(ADVENTURE_OPTION_TURN_HOTKEY);
     m_widgets.push_back(action);
 
@@ -93,7 +93,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
         } while (++it != m_widgets.end());
     }
 
-    if (g_game->getCurrHeroId() == -1) {
+    if (gpGame->getCurrHeroId() == -1) {
         widget* dig = getWidget(DIG_ID);
         dig->enable(0);
     }
@@ -179,12 +179,12 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
             g_lastImHoverId = hoverID;
             const char* rollover = "";
             if (hoverID != -1) {
-                g_mouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
                 if (helpID != -1)
                     rollover = g_adventureOptionsHelp[helpID].m_text;
             } else {
-                g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             }
             m_rolloverWidget->setText(rollover);
             drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -193,7 +193,7 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
 
     if (closeDialog) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

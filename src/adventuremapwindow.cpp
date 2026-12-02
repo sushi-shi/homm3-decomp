@@ -466,14 +466,14 @@ void CAdventurMapChatEdit::sendChat(const char* chat, int toWho)
 {
     std::string chatString = chat;
 
-    if (!g_game->isMultiplayer())
+    if (!gpGame->isMultiplayer())
         checkAdvCheatCode(chatString);
 
     if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
         if (!g_remoteOn)
             g_mapVisibilityBit = 0xff;
         g_goSolo = true;
-        g_soloPos = g_game->getLocalPlayerGamePos();
+        g_soloPos = gpGame->getLocalPlayerGamePos();
         gConfig.m_combatBallista = 1;
         gConfig.m_combatCatapult = 1;
         gConfig.m_combatAutoCreatures = 1;
@@ -512,7 +512,7 @@ static void checkAdvCheatCode(std::string& chatString)
     DATA(0x0063a544) static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
     DATA(0x0063a558) static const char zionCode[] = "ajpmvba";
     DATA(0x0063a560) static const char phisherPriceCode[] = "ajpcuvfurecevpr";
-    hero* currentHero = g_game->getCurrHero();
+    hero* currentHero = gpGame->getCurrHero();
     TCheatCode code(chatString.c_str());
     bool cheatUsed = false;
 
@@ -523,7 +523,7 @@ static void checkAdvCheatCode(std::string& chatString)
             if (currentHero->m_army.m_armies[slot] == CREATURE_NONE)
                 currentHero->m_army.add(CREATURE_ARCHANGEL, 5, slot);
         }
-        g_advManager->updBottomView(true, true, true);
+        gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(agentsCode)
                && currentHero) {
         cheatUsed = true;
@@ -531,7 +531,7 @@ static void checkAdvCheatCode(std::string& chatString)
             if (currentHero->m_army.m_armies[slot] == CREATURE_NONE)
                 currentHero->m_army.add(CREATURE_BLACK_KNIGHT, 10, slot);
         }
-        g_advManager->updBottomView(true, true, true);
+        gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(lotsOfGunsCode)
                && currentHero) {
         cheatUsed = true;
@@ -556,7 +556,7 @@ static void checkAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->m_flags |= hero::HERO_FLAG_CHEAT_LUCK;
-        g_advManager->updBottomView(true, true, true);
+        gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(nebuchadnezzarCode)
                && currentHero) {
         cheatUsed = true;
@@ -568,32 +568,32 @@ static void checkAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->m_flags |= hero::HERO_FLAG_CHEAT_MORALE;
-        g_advManager->updBottomView(true, true, true);
+        gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
         g_currentPlayer->m_extraPuzzlePieces = 0x30;
-        g_advManager->viewPuzzle();
+        gpAdvManager->viewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
-        for (int level = 0; level < g_game->getNumMapLevels(); level++)
-            g_game->setVisibility(0, 0, level, g_netLocalGamePos, 200, 0);
+        for (int level = 0; level < gpGame->getNumMapLevels(); level++)
+            gpGame->setVisibility(0, 0, level, g_netLocalGamePos, 200, 0);
         if (currentHero)
-            g_advManager->reseed(0, 0);
-        g_advManager->redrawAdvScreen(1, 0);
+            gpAdvManager->reseed(0, 0);
+        gpAdvManager->redrawAdvScreen(1, 0);
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
-        for (int level = 0; level < g_game->getNumMapLevels(); level++)
-            g_game->resetVisibility(0, 0, level, -1, 200);
-        g_game->resetAllPlayerVisibility();
+        for (int level = 0; level < gpGame->getNumMapLevels(); level++)
+            gpGame->resetVisibility(0, 0, level, -1, 200);
+        gpGame->resetAllPlayerVisibility();
         if (currentHero)
-            g_advManager->reseed(0, 0);
-        g_advManager->redrawAdvScreen(1, 0);
+            gpAdvManager->reseed(0, 0);
+        gpAdvManager->redrawAdvScreen(1, 0);
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
             g_currentPlayer->m_resources[resource] +=
                 resource == GOLD ? 100000 : 100;
-        g_advManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
         checkEndGame(2);
@@ -610,7 +610,7 @@ static void checkAdvCheatCode(std::string& chatString)
         }
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++)
             currentHero->addSpell(spell);
-        g_advManager->updBottomView(true, true, true);
+        gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
         g_buildAllBuildings = !g_buildAllBuildings;
@@ -620,7 +620,7 @@ static void checkAdvCheatCode(std::string& chatString)
             ResourceManager::RemapGraphics();
         else
             ResourceManager::SaturateGraphics();
-        g_advManager->redrawAdvScreen(1, 0);
+        gpAdvManager->redrawAdvScreen(1, 0);
     }
 
     if (cheatUsed) {
@@ -662,7 +662,7 @@ void TAdventureMapWindow::drawBottomView(unsigned char update)
     if (m_bottomView) {
         m_bottomView->draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         if (update)
-            g_windowManager->updateScreen(m_bottomView->m_x, m_bottomView->m_y,
+            gpWindowManager->updateScreen(m_bottomView->m_x, m_bottomView->m_y,
                 m_bottomView->m_width, m_bottomView->m_height);
     }
 }
@@ -772,7 +772,7 @@ DC_ADDRESS(0x000d88, 0x14e)
 MAC_ADDRESS(0x00251c, 0x204)
 unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
 
     switch (msg->m_codeY) {
     case HERO_0_ID:
@@ -796,7 +796,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
         if (m_topHero + slot >= player->m_numHeroes)
             return 0;
 
-        g_advManager->heroQuickView(player->m_heroes[m_topHero + slot], 508,
+        gpAdvManager->heroQuickView(player->m_heroes[m_topHero + slot], 508,
             portrait->m_y + portrait->m_height / 2, false);
         return 1;
     }
@@ -810,7 +810,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
         if (!portrait)
             return 0;
 
-        g_advManager->townQuickView(
+        gpAdvManager->townQuickView(
             player->m_townIds[m_topTown + msg->m_codeY - TOWN_0_ID], 508,
             portrait->m_y + portrait->m_height / 2, false);
         return 1;
@@ -838,7 +838,7 @@ DC_ADDRESS(0x000ed8, 0x204)
 MAC_ADDRESS(0x002720, 0x2ec)
 bool TAdventureMapWindow::processHover(int hx, int hy)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
     if (m_chatEdit->m_hasFocus)
         return true;
 
@@ -849,7 +849,7 @@ bool TAdventureMapWindow::processHover(int hx, int hy)
         g_lastAdventureHover = hoverID;
 
         if (hoverID == -1) {
-            g_mouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         } else if (hoverID <= HERO_LOCATOR_4_ID) {
             if (hoverID >= HERO_LOCATOR_0_ID)
                 goto hero_rollover;
@@ -897,7 +897,7 @@ hero_rollover: {
                 if (heroID == -1)
                     break;
 
-                hero* mapHero = g_game->getHero(heroID);
+                hero* mapHero = gpGame->getHero(heroID);
                 // Dreamcast adventuremapwindow.cpp:733 names operator[].
                 sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
@@ -912,7 +912,7 @@ town_rollover: {
                 if (townID == -1)
                     break;
 
-                const town* mapTown = g_game->getTown(townID);
+                const town* mapTown = gpGame->getTown(townID);
                 // basic_string::_Nullstr's byte: c_str().
                 const char* townName = mapTown->m_name.c_str();
                 sprintf(gText, DATA_COMPGEN(
@@ -938,7 +938,7 @@ generic_help:
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_TEXT_ID, reinterpret_cast<int>(rolloverText));
         drawWindow(false, ROLLOVER_TEXT_ID, ROLLOVER_TEXT_ID);
-        g_windowManager->updateScreen(m_x + m_rolloverTextWidget->m_x,
+        gpWindowManager->updateScreen(m_x + m_rolloverTextWidget->m_x,
             m_y + m_rolloverTextWidget->m_y, m_rolloverTextWidget->m_width,
             m_rolloverTextWidget->m_height);
     }
@@ -950,7 +950,7 @@ DC_ADDRESS(0x0010dc, 0x4)
 MAC_ADDRESS(0x002a1c, 0x94)
 void TAdventureMapWindow::doHeroKnob(bool up)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
     if (up) {
         if (m_topHero > 0)
             m_topHero--;
@@ -966,7 +966,7 @@ DC_ADDRESS(0x0010e0, 0x4)
 MAC_ADDRESS(0x002ab0, 0x94)
 void TAdventureMapWindow::doTownKnob(bool up)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
     if (up) {
         if (m_topTown > 0)
             m_topTown--;
@@ -983,7 +983,7 @@ MAC_ADDRESS(0x002b44, 0x204)
 void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
                                              bool update)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
     if (!player->isHuman())
         return;
 
@@ -1025,7 +1025,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
     }
 
     if (update)
-        g_windowManager->updateScreen();
+        gpWindowManager->updateScreen();
 }
 
 VA(0x00403420, 0x131)
@@ -1034,7 +1034,7 @@ MAC_ADDRESS(0x002d48, 0x208)
 void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
                                              bool update)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
     if (!player->isHuman())
         return;
 
@@ -1076,7 +1076,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
     }
 
     if (update)
-        g_windowManager->updateScreen();
+        gpWindowManager->updateScreen();
 }
 
 // The visibility predicate goes directly to setVisible.
@@ -1086,7 +1086,7 @@ MAC_ADDRESS(0x002f50, 0x3a4)
 void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
                                             bool update)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
 
     if (which < 0) {
         if (player->m_currHeroId != -1) {
@@ -1103,7 +1103,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
 
     int heroId = player->m_heroes[m_topHero + which];
     if (heroId != -1 && !g_completeDrawAllCells) {
-        hero* thisHero = g_game->getHero(heroId);
+        hero* thisHero = gpGame->getHero(heroId);
         widgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         m_heroPortraits[which]->setImage(
             akHeroTraits[thisHero->m_portrait].m_small_portrait_name);
@@ -1139,7 +1139,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
             m_heroLocators[which]->draw();
         }
         if (update)
-            g_windowManager->updateScreen(0x261, 32 * which + 0xd4, 0x30, 0x20);
+            gpWindowManager->updateScreen(0x261, 32 * which + 0xd4, 0x30, 0x20);
     }
 }
 
@@ -1149,13 +1149,13 @@ MAC_ADDRESS(0x0032f4, 0x1ac)
 void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
                                             bool update)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
     int townId = player->m_townIds[m_topTown + which];
 
     if (which < player->m_numTowns && !g_completeDrawAllCells) {
         widgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            TOWN_0_ID + which, g_game->getTown(townId)->getPortraitFrame(true));
+            TOWN_0_ID + which, gpGame->getTown(townId)->getPortraitFrame(true));
     } else {
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, 0);
@@ -1171,7 +1171,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
             drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         }
         if (update)
-            g_windowManager->updateScreen(0x2eb, 32 * which + 0xd4, 0x30, 0x20);
+            gpWindowManager->updateScreen(0x2eb, 32 * which + 0xd4, 0x30, 0x20);
     }
 }
 
@@ -1180,7 +1180,7 @@ DC_ADDRESS(0x0010f4, 0x40)
 MAC_ADDRESS(0x0034a0, 0x174)
 void TAdventureMapWindow::highlightLocators(bool update)
 {
-    playerData* player = g_game->getLocalPlayer();
+    playerData* player = gpGame->getLocalPlayer();
 
     int i;
     for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
@@ -1215,20 +1215,20 @@ MAC_ADDRESS(0x003614, 0x2b0)  // ; MAC_ABSTRACTION_FROM(tokens1:283a696f3572,30.
 void TAdventureMapWindow::updateQuestLogButton(bool update)
 {
     unsigned char enabled = 0;
-    int player = g_game->getLocalPlayerGamePos();
+    int player = gpGame->getLocalPlayerGamePos();
 
-    if (g_game->m_players[player].isLocalHuman()) {
+    if (gpGame->m_players[player].isLocalHuman()) {
         unsigned i;
-        for (i = 0; i < g_game->m_worldMap.m_seerHutList.size(); i++) {
-            TSeerHut& hut = g_game->m_worldMap.m_seerHutList[i];
+        for (i = 0; i < gpGame->m_worldMap.m_seerHutList.size(); i++) {
+            TSeerHut& hut = gpGame->m_worldMap.m_seerHutList[i];
             if (hut.questActiveforPlayer(player)) {
                 enabled = 1;
                 break;
             }
         }
 
-        for (i = 0; i < g_game->m_worldMap.m_questGuardList.size(); i++) {
-            TQuestGuard& guard = g_game->m_worldMap.m_questGuardList[i];
+        for (i = 0; i < gpGame->m_worldMap.m_questGuardList.size(); i++) {
+            TQuestGuard& guard = gpGame->m_worldMap.m_questGuardList[i];
             if (guard.questActiveforPlayer(player)) {
                 enabled = 1;
                 break;
@@ -1241,7 +1241,7 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
         questButton->enable(enabled);
         questButton->draw();
         if (update)
-            g_windowManager->updateScreen(questButton->m_x, questButton->m_y,
+            gpWindowManager->updateScreen(questButton->m_x, questButton->m_y,
                 questButton->m_width, questButton->m_height);
     }
 }
@@ -1307,7 +1307,7 @@ bool TAdventureMapWindow::setElevationToggleImage(int level)
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
             ELEVATION_TOGGLE_ID, reinterpret_cast<int>(g_aszElevationIcons[level]));
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
-            ELEVATION_TOGGLE_ID, g_game->getLocalPlayerGamePos());
+            ELEVATION_TOGGLE_ID, gpGame->getLocalPlayerGamePos());
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
             ELEVATION_TOGGLE_ID, 0);
         widgetSetStatus(ELEVATION_TOGGLE_ID, widget::WIDGET_UPDATE);
@@ -1333,7 +1333,7 @@ void TAdventureMapWindow::setSleepImage(int image)
             SLEEP_ID, reinterpret_cast<int>(g_aszSleepIcons[image]));
         broadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
-            g_game->getLocalPlayerGamePos());
+            gpGame->getLocalPlayerGamePos());
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW, SLEEP_ID, 0);
         widgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
 
@@ -1377,20 +1377,20 @@ void TAdventureMapWindow::drawChatText(bool update)
 {
     drawWindow(false, CHAT_TEXT_ID, CHAT_TEXT_ID);
     if (update)
-        g_windowManager->updateScreen(m_chatTextWidget->m_x, m_chatTextWidget->m_y,
+        gpWindowManager->updateScreen(m_chatTextWidget->m_x, m_chatTextWidget->m_y,
             m_chatTextWidget->m_width, m_chatTextWidget->m_height);
 }
 
 // Original: TAdvMenu::SetAdvWinButtonPalette; adventuremapwindow.cpp:1273
 // Complete owns these menu buttons directly in TAdventureMapWindow; its
 // updateButtons body inlines GetWidget and the button palette call. Mac
-// receives id and player and loads the window through g_advManager; no
+// receives id and player and loads the window through gpAdvManager; no
 // instance pointer is passed.
 DC_ADDRESS(0x001238, 0x22)
 MAC_ADDRESS(0x003c94, 0x4c)
 void TAdventureMapWindow::setAdvWinButtonPalette(int id, int player)
 {
-    widget* w = g_advManager->m_advWindow->getWidget(id);
+    widget* w = gpAdvManager->m_advWindow->getWidget(id);
     if (w)
         static_cast<button*>(w)->setPlayerPaletteColors(player);
 }
@@ -1400,7 +1400,7 @@ DC_ADDRESS(0x00125c, 0x28)
 MAC_ADDRESS(0x003ce0, 0xfc)
 void TAdventureMapWindow::updateButtons(bool draw, bool update)
 {
-    int player = g_game->getLocalPlayerGamePos();
+    int player = gpGame->getLocalPlayerGamePos();
 
     setAdvWinButtonPalette(KINGDOM_OVERVIEW_ID, player);
     setAdvWinButtonPalette(ELEVATION_TOGGLE_ID, player);

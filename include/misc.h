@@ -49,7 +49,7 @@ enum ECDRomSetupResult {
 // paths at 350 bytes, which also proves CDDrive's extent.
 extern char gcRegAppPath[351];       // .bss 0x6985c4
 extern char gcRegCDRomPath[350];     // .bss 0x698838
-extern int g_showIntro;              // .bss 0x6993c0
+extern int giShowIntro;              // .bss 0x6993c0, kb.cpp's
 
 long fileSize(char* filename);
 

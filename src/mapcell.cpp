@@ -32,10 +32,10 @@ void ExtraInfoUnion::setCellVisited(short player)
         return;
 
     // DC mapcell.cpp:49 calls the canonical Game.h GetTeam member.
-    int team = g_game->getTeam(player);
+    int team = gpGame->getTeam(player);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (g_game->m_mapHeader.m_teamInfo[i] == team)
+        if (gpGame->m_mapHeader.m_teamInfo[i] == team)
             m_cellVisitedInfo.m_visited |= 1 << i;
     }
 }
@@ -325,7 +325,7 @@ DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
 CObject* NewmapCell::TObjectCell::getObject() const
 {
-    return &g_game->m_worldMap.m_objects[m_objectIndex];
+    return &gpGame->m_worldMap.m_objects[m_objectIndex];
 }
 
 VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
@@ -343,15 +343,15 @@ NewmapCell* NewmapCell::getTriggerCell()
         return NULL;
 
     if (m_objectTypeIndex < 0
-        || m_objectTypeIndex >= g_game->m_worldMap.m_objects.size())
+        || m_objectTypeIndex >= gpGame->m_worldMap.m_objects.size())
         return NULL;
 
-    CObject* object = &g_game->m_worldMap.m_objects[m_objectTypeIndex];
+    CObject* object = &gpGame->m_worldMap.m_objects[m_objectTypeIndex];
     type_point location = object->getTrigger();
 
     if (location.m_x < 0)
         return NULL;
-    return g_game->getCell(location);
+    return gpGame->getCell(location);
 }
 
 VA(0x004fcbd0, 0x5C)
@@ -360,11 +360,11 @@ MAC_ADDRESS(0x11e34c, 0x98)
 TAdventureObjectType NewmapCell::getMapObject() const
 {
     if (m_type == HERO) {
-        const hero* currentHero = g_game->getHero(m_extraInfo);
+        const hero* currentHero = gpGame->getHero(m_extraInfo);
         return currentHero->getObscuredObject();
     }
     if (m_type == BOAT) {
-        const boat* currentBoat = g_game->getBoat(m_extraInfo);
+        const boat* currentBoat = gpGame->getBoat(m_extraInfo);
         return currentBoat->getObscuredObject();
     }
     return m_type;
@@ -376,9 +376,9 @@ MAC_ADDRESS(0x11e3e4, 0x70)
 unsigned long NewmapCell::getMapExtraInfo() const
 {
     if (m_type == HERO)
-        return g_game->getHero(m_extraInfo)->getObscuredExtraInfo();
+        return gpGame->getHero(m_extraInfo)->getObscuredExtraInfo();
     if (m_type == BOAT)
-        return g_game->getBoat(m_extraInfo)->getObscuredExtraInfo();
+        return gpGame->getBoat(m_extraInfo)->getObscuredExtraInfo();
     return m_extraInfo;
 }
 
@@ -389,11 +389,11 @@ MAC_ADDRESS(0x11e454, 0xc0)
 bool NewmapCell::cellIsTrigger() const
 {
     if (m_type == HERO) {
-        hero* obscurer = g_game->getHero(m_extraInfo);
+        hero* obscurer = gpGame->getHero(m_extraInfo);
         return obscurer->getObscuredTrigger();
     }
     if (m_type == BOAT) {
-        boat* obscurer = g_game->getBoat(m_extraInfo);
+        boat* obscurer = gpGame->getBoat(m_extraInfo);
         return obscurer->getObscuredTrigger();
     }
     return m_isTrigger;
@@ -449,7 +449,7 @@ MAC_ADDRESS(0x11e6ac, 0x14c)
 TAdventureObjectType NewmapCell::getSpecialTerrain() const
 {
     if (m_type == HERO && (m_cellFlags & 0x1000)) {
-        const hero* ourHero = g_game->getHero(m_extraInfo);
+        const hero* ourHero = gpGame->getHero(m_extraInfo);
         if (ourHero->getObscuredObject() == GARRISON
                 && ourHero->obscuredIsTrigger()
                 && m_objectIndex == 1)
@@ -599,16 +599,16 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
     m_timedEventList.clear();
     m_townEventList.clear();
     m_heroPlaceholders.clear();
-    g_game->m_towns.clear();
-    g_game->m_scenarioTowns.clear();
-    g_game->m_signs.clear();
-    g_game->m_mines.clear();
-    g_game->m_generators.clear();
-    g_game->m_garrisons.clear();
-    g_game->m_boats.clear();
-    g_game->m_blackMarkets.clear();
-    g_game->m_universities.clear();
-    g_game->m_creatureBanks.clear();
+    gpGame->m_towns.clear();
+    gpGame->m_scenarioTowns.clear();
+    gpGame->m_signs.clear();
+    gpGame->m_mines.clear();
+    gpGame->m_generators.clear();
+    gpGame->m_garrisons.clear();
+    gpGame->m_boats.clear();
+    gpGame->m_blackMarkets.clear();
+    gpGame->m_universities.clear();
+    gpGame->m_creatureBanks.clear();
 
     if (readMapObjects(infile, mapVersion) < 0)
         return -1;
@@ -738,15 +738,15 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
     m_questGuardList.clear();
     m_timedEventList.clear();
     m_townEventList.clear();
-    g_game->m_towns.clear();
-    g_game->m_scenarioTowns.clear();
-    g_game->m_signs.clear();
-    g_game->m_mines.clear();
-    g_game->m_generators.clear();
-    g_game->m_garrisons.clear();
-    g_game->m_boats.clear();
-    g_game->m_universities.clear();
-    g_game->m_creatureBanks.clear();
+    gpGame->m_towns.clear();
+    gpGame->m_scenarioTowns.clear();
+    gpGame->m_signs.clear();
+    gpGame->m_mines.clear();
+    gpGame->m_generators.clear();
+    gpGame->m_garrisons.clear();
+    gpGame->m_boats.clear();
+    gpGame->m_universities.clear();
+    gpGame->m_creatureBanks.clear();
 
     count = loadMapObjects(infile);
     if (count < 0)
@@ -1182,7 +1182,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
     int x;
     int y;
     boatObject->findTrigger(x, y);
-    boatObject->m_extraInfo = g_game->createBoat(
+    boatObject->m_extraInfo = gpGame->createBoat(
         x, y, boatObject->m_z, -1, true, boatType);
     return 0;
 }
@@ -1192,7 +1192,7 @@ DC_ADDRESS(0x0eda1c, 0x2e)
 MAC_ADDRESS(0x120a98, 0x20)
 CObjectType* CObject::getObjectTypePtr() const
 {
-    return &g_game->m_worldMap.m_objectTypes[m_typeIndex];
+    return &gpGame->m_worldMap.m_objectTypes[m_typeIndex];
 }
 
 // E:\gamedcs\mapcell.cpp:1119. Dreamcast retains this source helper out of
@@ -1261,8 +1261,8 @@ int NewfullMap::readGeneratorData(
     tempGenerator.m_mapZ = generatorObject->m_z;
     tempGenerator.initialize(owner);
 
-    g_game->m_generators.push_back(tempGenerator);
-    generatorObject->m_extraInfo = g_game->m_generators.size() - 1;
+    gpGame->m_generators.push_back(tempGenerator);
+    generatorObject->m_extraInfo = gpGame->m_generators.size() - 1;
     return 0;
 }
 
@@ -1276,10 +1276,10 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
         return -1;
-    g_game->m_ultimateArtifactX = grailObject->m_x;
-    g_game->m_ultimateArtifactY = grailObject->m_y;
-    g_game->m_ultimateArtifactZ = grailObject->m_z;
-    g_game->m_ultimateRadius = charBuffer;
+    gpGame->m_ultimateArtifactX = grailObject->m_x;
+    gpGame->m_ultimateArtifactY = grailObject->m_y;
+    gpGame->m_ultimateArtifactZ = grailObject->m_z;
+    gpGame->m_ultimateRadius = charBuffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -1321,7 +1321,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 
     if (treasure->m_hasCustomGuardians) {
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (g_game->m_mapHeader.m_version
+            if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 signed char creature;
                 infile->read(&creature, sizeof(creature));
@@ -1532,7 +1532,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 // Two things separate it from the save-file reader.  readTreasureData is
 // CALLED where loadBlackBox inlines its twin, and the two narrow/wide width
 // tests read from DIFFERENT sources: the artifact ids consult
-// g_game->m_mapHeader.m_version while the creature ids consult the
+// gpGame->m_mapHeader.m_version while the creature ids consult the
 // mapVersion PARAMETER.  Both gates are retail's, and the asymmetry is the
 // same one readGarrisonData carries.
 
@@ -1694,7 +1694,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     } else {
         thisBox.m_artifacts.resize(number);
         for (x = 0; x < number; ++x) {
-            if (g_game->m_mapHeader.m_version
+            if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 thisBox.m_artifacts[x] =
                     TArtifact(readValue<signed char>(infile));
@@ -2162,7 +2162,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             for (TSecondarySkill skill = eSecSkillPathfinding;
                  skill < kNumSecSkills;
                  skill = H3_ENUM_DECODE(TSecondarySkill, skill + 1)) {
-                if (!g_game->m_ssDisabled[skill])
+                if (!gpGame->m_ssDisabled[skill])
                     candidates.push_back(skill);
             }
             scholarInfo->m_secondary =
@@ -2179,7 +2179,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                  spell < hero::NUM_SPELLS;
                  spell = H3_ENUM_DECODE(ESpellId, spell + 1)) {
                 if (akSpellTraits[spell].m_schoolBits
-                    && !g_game->m_spellDisabledInfo[spell])
+                    && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);
             }
             scholarInfo->m_spell =
@@ -2306,8 +2306,8 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     tempMine.m_mapY = static_cast<unsigned char>(y);
     tempMine.m_mapZ = mineObject->m_z;
 
-    g_game->m_mines.push_back(tempMine);
-    mineObject->m_extraInfo = g_game->m_mines.size() - 1;
+    gpGame->m_mines.push_back(tempMine);
+    mineObject->m_extraInfo = gpGame->m_mines.size() - 1;
     return 0;
 }
 
@@ -2356,8 +2356,8 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     tempMine.m_mapZ = mineObject->m_z;
     tempMine.m_isAbandoned = 1;
 
-    g_game->m_mines.push_back(tempMine);
-    mineObject->m_extraInfo = g_game->m_mines.size() - 1;
+    gpGame->m_mines.push_back(tempMine);
+    mineObject->m_extraInfo = gpGame->m_mines.size() - 1;
     return 0;
 }
 
@@ -2372,8 +2372,8 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
     if (NewSMapHeader::readString(infile, tempSign.m_signText) > 0)
         tempSign.m_hasText = 1;
 
-    g_game->m_signs.push_back(tempSign);
-    signObject->m_extraInfo = g_game->m_signs.size() - 1;
+    gpGame->m_signs.push_back(tempSign);
+    signObject->m_extraInfo = gpGame->m_signs.size() - 1;
 
     if (static_cast<unsigned>(infile->read(padding, 4)) < 4)
         return -1;
@@ -2390,7 +2390,7 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 // Random(4,10), grade 4 is a flat 10, and anything past 4 passes the stream
 // byte through unchanged.
 
-// Two version tests, both on g_game->m_mapHeader.m_version rather than a
+// Two version tests, both on gpGame->m_mapHeader.m_version rather than a
 // parameter: the leading identifier dword is skipped entirely on the oldest
 // map format, and the custom record's artifact is a byte there and a short
 // after.
@@ -2413,7 +2413,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     monsterObject->m_extraInfo = 0;
 
     int identifier;
-    if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         identifier = 0;
     } else {
         // The else arm reads into its own local and assigns.
@@ -2474,7 +2474,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
             tempMonster.m_resQty[i] = quantityRead;
         }
 
-        if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             signed char narrow;
             infile->read(&narrow, sizeof(narrow));
             tempMonster.m_artifact = H3_ENUM_DECODE(TArtifact, narrow);
@@ -2508,7 +2508,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
     type_point point(monsterObject->m_x, monsterObject->m_y,
                      monsterObject->m_z);
-    g_game->recordMonsterIdentifier(identifier, point);
+    gpGame->recordMonsterIdentifier(identifier, point);
     return 0;
 }
 
@@ -2604,7 +2604,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 
 // THREE version tests, and they do not read the same source.  The leading
 // identifier dword and the obligatory-spell mask consult
-// g_game->m_mapHeader.m_version; the creature field's WIDTH and the trailing
+// gpGame->m_mapHeader.m_version; the creature field's WIDTH and the trailing
 // alignment byte consult the mapVersion PARAMETER.  That asymmetry is
 // retail's, the same one readGarrisonData and readBlackBox carry.
 
@@ -2640,10 +2640,10 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     char charBuffer;
     unsigned char spellBuf[9];
 
-    townObject->m_extraInfo = g_game->m_scenarioTowns.size();
+    townObject->m_extraInfo = gpGame->m_scenarioTowns.size();
     tempTown.m_townType = m_objectTypes[townObject->m_typeIndex].m_extra;
 
-    if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
     } else {
         intBuffer = readLittleEndianValue<int>(infile);
@@ -2705,7 +2705,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         tempTown.m_hasFort = charBuffer;
     }
 
-    if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         memset(spellBuf, 0, sizeof(spellBuf));
     } else {
         infile->read(spellBuf, sizeof(spellBuf));
@@ -2730,7 +2730,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     for (x = 0; x < count; ++x) {
         TTownEvent thisEvent;
         thisEvent.read(infile, mapVersion);
-        thisEvent.m_townNum = g_game->m_scenarioTowns.size();
+        thisEvent.m_townNum = gpGame->m_scenarioTowns.size();
         m_townEventList.push_back(thisEvent);
     }
 
@@ -2743,10 +2743,10 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     if (m_objectTypes[townObject->m_typeIndex].m_objectType == RANDOM_TOWN) {
         if (alignmentPlayer != -1
-            && (g_game->m_mapHeader.m_playerSlotAttributes[alignmentPlayer].m_canBeHuman
-                || g_game->m_mapHeader.m_playerSlotAttributes[alignmentPlayer]
+            && (gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer].m_canBeHuman
+                || gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer]
                        .m_canBeComputer)) {
-            tempTown.m_townType = g_game->m_setup.m_alignment[alignmentPlayer];
+            tempTown.m_townType = gpGame->m_setup.m_alignment[alignmentPlayer];
         } else if (tempTown.m_playerOwner == -1) {
             // Eight town bits, widened to the ninth only for an
             // expansion-era scenario in the two game states that allow it.
@@ -2757,15 +2757,15 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
             int legalAlignments = 0xff;
             if ((g_videoGameState == GAME_CONTEXT_AB
                  || g_videoGameState == GAME_CONTEXT_COMPLETE)
-                && g_game->m_gameVersion >= GAME_VERSION_AB)
+                && gpGame->m_gameVersion >= GAME_VERSION_AB)
                 legalAlignments = 0x1ff;
             tempTown.m_townType = pickAlignment(legalAlignments, false);
         } else {
-            tempTown.m_townType = g_game->m_setup.m_alignment[tempTown.m_playerOwner];
+            tempTown.m_townType = gpGame->m_setup.m_alignment[tempTown.m_playerOwner];
         }
     }
 
-    g_game->m_scenarioTowns.push_back(tempTown);
+    gpGame->m_scenarioTowns.push_back(tempTown);
 
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
@@ -2775,13 +2775,13 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
 // E:\gamedcs\mapcell.cpp:2951
 // The map file's hero record, and the widest one this compiland reads: it
-// fills a whole HeroExtra out of g_game's 156-record setup pool at +0xa4 and
+// fills a whole HeroExtra out of gpGame's 156-record setup pool at +0xa4 and
 // leaves the object's extraInfo holding the hero id.
 
 // THREE version gates, and they do not read the same source.  The leading
 // quest identifier and the experience block test the mapVersion PARAMETER;
 // the armies width tests the parameter again out of its stack home;
-// everything from the artifacts on tests g_game->m_mapHeader.m_version.  That is
+// everything from the artifacts on tests gpGame->m_mapHeader.m_version.  That is
 // readBlackBox's and readTownData's asymmetry again, not a slip.
 
 // EXACTLY ONE READ IS CHECKED - the sixteen trailing padding bytes, whose
@@ -2892,14 +2892,14 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             heroID = g_startingHeroOverrides[owner];
             g_startingHeroOverrides[owner] = eHeroNone;
         } else {
-            heroID = g_game->getStartingHeroId(g_game->m_setup.m_alignment[owner],
+            heroID = gpGame->getStartingHeroId(gpGame->m_setup.m_alignment[owner],
                 owner, experience);
         }
     }
-    if (g_game->m_setup.m_startingHero[owner] == -1)
-        g_game->m_setup.m_startingHero[owner] = heroID;
+    if (gpGame->m_setup.m_startingHero[owner] == -1)
+        gpGame->m_setup.m_startingHero[owner] = heroID;
 
-    heroData = &g_game->m_heroSetup[heroID];
+    heroData = &gpGame->m_heroSetup[heroID];
     heroData->m_objRef = identifier;
     heroData->m_owner = owner;
     heroData->m_id = heroID;
@@ -2961,10 +2961,10 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         heroData->m_customArtifacts = 1;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
-        count = (g_game->m_mapHeader.m_version
+        count = (gpGame->m_mapHeader.m_version
                  == MAP_FORMAT_SHADOW_OF_DEATH) + 18;
         for (x = 0; x < count; ++x) {
-            if (g_game->m_mapHeader.m_version
+            if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
                 heroData->m_artifacts[x].m_artifactId =
@@ -2979,7 +2979,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         shortBuffer = readLittleEndianValue<short>(infile);
         heroData->m_numInBackpack = static_cast<unsigned char>(shortBuffer);
         for (x = 0; x < heroData->m_numInBackpack; ++x) {
-            if (g_game->m_mapHeader.m_version
+            if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
                 heroData->m_backpack[x].m_artifactId =
@@ -3000,7 +3000,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     charBuffer = readValue<char>(infile);
     heroData->m_patrolRadius = charBuffer;
 
-    if (g_game->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         charBuffer = readValue<char>(infile);
         if (charBuffer) {
             heroData->m_hasCustomBiography = 1;
@@ -3012,7 +3012,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         if (intBuffer != -1)
             heroData->m_sex = intBuffer;
 
-        if (g_game->m_mapHeader.m_version == MAP_FORMAT_ARMAGEDDONS_BLADE) {
+        if (gpGame->m_mapHeader.m_version == MAP_FORMAT_ARMAGEDDONS_BLADE) {
             charBuffer = readValue<char>(infile);
             intBuffer = charBuffer;
             if (intBuffer != -2) {
@@ -3050,9 +3050,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // A prison hero is not owned and not in any tavern pool.
     if (m_objectTypes[heroObject->m_typeIndex].m_objectType == PRISON)
-        g_game->m_heroAvailability[heroID] = 0x41;
+        gpGame->m_heroAvailability[heroID] = 0x41;
     else
-        g_game->m_heroAvailability[heroID] = owner;
+        gpGame->m_heroAvailability[heroID] = owner;
 
     heroData->m_location = heroObject->getTrigger();
     return 0;
@@ -3087,7 +3087,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         newGarrison.m_garrisonArmy.m_numTroops[slot] = count;
     }
 
-    if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         newGarrison.m_removableTroops = 1;
     } else {
         newGarrison.m_removableTroops = readValue<unsigned char>(infile) != 0;
@@ -3100,8 +3100,8 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     newGarrison.m_mapY = static_cast<unsigned char>(triggerY);
     newGarrison.m_mapZ = garrisonObject->m_z;
 
-    g_game->m_garrisons.push_back(newGarrison);
-    garrisonObject->m_extraInfo = g_game->m_garrisons.size() - 1;
+    gpGame->m_garrisons.push_back(newGarrison);
+    garrisonObject->m_extraInfo = gpGame->m_garrisons.size() - 1;
 
     unsigned char padding[8];
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))
@@ -3120,13 +3120,13 @@ void NewfullMap::resolveRandomDwellings()
 
         int alignment;
         if (dwelling.m_castleId) {
-            int townIndex = g_game->m_scenarioTowns.size();
+            int townIndex = gpGame->m_scenarioTowns.size();
             while (townIndex--) {
-                if (g_game->m_scenarioTowns[townIndex].m_objRef
+                if (gpGame->m_scenarioTowns[townIndex].m_objRef
                     == dwelling.m_castleId)
                     break;
             }
-            alignment = g_game->m_scenarioTowns[townIndex].m_townType;
+            alignment = gpGame->m_scenarioTowns[townIndex].m_townType;
         } else {
             alignment = pickAlignment(dwelling.m_factionMask, false);
         }
@@ -3167,8 +3167,8 @@ void NewfullMap::resolveRandomDwellings()
         newGenerator.m_mapZ = dwelling.m_object->m_z;
         newGenerator.initialize(dwelling.m_owner);
 
-        g_game->m_generators.push_back(newGenerator);
-        dwelling.m_object->m_extraInfo = g_game->m_generators.size() - 1;
+        gpGame->m_generators.push_back(newGenerator);
+        dwelling.m_object->m_extraInfo = gpGame->m_generators.size() - 1;
     }
 }
 
@@ -3191,7 +3191,7 @@ void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
 MAC_ADDRESS(0x1257bc, 0x74)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
-    if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempObject->m_extraInfo = 0xefbf;
     } else {
         tempObject->m_extraInfo = readValue<int>(infile);
@@ -4182,7 +4182,7 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
                     int objBeingPlacedY = newObject->m_y - y;
                     int objOnMapY = belowObject->m_y - y;
                     int objBeingPlacedHeight = heightMap[objBeingPlacedX][objBeingPlacedY];
-                    NewmapCell* cell = g_game->m_worldMap.cell(
+                    NewmapCell* cell = gpGame->m_worldMap.cell(
                         x, y, newObject->m_z);
                     std::vector<NewmapCell::TObjectCell>& onMapList = cell->m_objects;
                     const NewmapCell::TObjectCell* scan = onMapList.begin();
@@ -4328,13 +4328,13 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
         return;
 
     if (thisCell->m_type == HERO) {
-        obscuringHero = g_game->getHero(thisCell->m_extraInfo);
+        obscuringHero = gpGame->getHero(thisCell->m_extraInfo);
         restoreHero = 1;
         obscuringHero->restoreCell();
     }
 
     if (thisCell->m_type == BOAT) {
-        obscuringBoat = g_game->getBoat(thisCell->m_extraInfo);
+        obscuringBoat = gpGame->getBoat(thisCell->m_extraInfo);
         restoreBoat = 1;
         obscuringBoat->restoreCell();
     }
@@ -4379,7 +4379,7 @@ int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
             if (object->m_y - row < 0 || object->m_y - row >= MAP_HEIGHT)
                 continue;
 
-            NewmapCell* cell = g_game->m_worldMap.cell(
+            NewmapCell* cell = gpGame->m_worldMap.cell(
                 object->m_x - col, object->m_y - row, object->m_z);
 
             if (objectClass == HOLY_GRAIL || objectClass == HERO

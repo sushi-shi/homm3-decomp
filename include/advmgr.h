@@ -197,7 +197,7 @@ DATA(0x0069873c) extern int giOverviewReturnActionExtra;
 
 DATA(0x00682a38) extern unsigned char g_followPlayerMode;
 extern int gbDrawingPuzzle;
-extern int g_blackoutPlayer;
+extern int gbBlackoutPlayer;
 extern bool g_goSolo;
 
 extern int g_soloPos;
@@ -213,13 +213,13 @@ extern unsigned long g_forceSwitchMusic;
 // Complete InitMainClasses calls philAI::philAI (0x524360) and stores
 // the result at 0x69928c; Main calls philAI::doAI (0x525e80).
 class philAI;
-extern philAI* g_philAI;
+extern philAI* gpPhilAI;
 
-// Retail .bss 0x6972b8, kb.cpp's game-over latch, also published by
+// Retail .bss 0x6972b8, game.cpp's game-over latch, also published by
 // kb.h as gbGameOver; advManager::Main tests it twice - once on entry
 // and once after the dispatch - and turns a set latch into the
 // executive's terminate-loop message.
-DATA(0x006972b8) extern int g_gameOver;
+DATA(0x006972b8) extern int gbGameOver;
 
 // giOverviewReturnAction's domain. ONE value is byte-proven - the kingdom-
 // overview arm answers 2 by viewing giOverviewReturnActionExtra's town and suppressing the
@@ -1513,7 +1513,7 @@ inline int getMapExtra(type_point point)
 
 // Retail .bss 0x699268 (DC ?gpAdvManager@@3PAVadvManager@@A).
 DATA(0x00699268)
-extern advManager* g_advManager;
+extern advManager* gpAdvManager;
 extern int gbThisNetGotAdventureControl;
 
 // Two town.obj-owned globals advManager::Close reads (retail .data

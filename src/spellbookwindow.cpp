@@ -192,7 +192,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     if (h.m_owner >= 0)
         background->setPlayerPaletteColors(h.m_owner);
     else
-        background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+        background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     int spellLevelWidgetsIndex = m_widgets.size();
@@ -772,7 +772,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             std::string rollover;
             g_lastImHoverId = id;
             if (id != -1) {
-                g_mouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                     SpellID spell = m_spellMap[id - SPELL_0_ID];
                     rollover = getSpellDescription(spell, &m_hero, 1);
@@ -784,14 +784,14 @@ int TSpellbookWindow::windowHandler(message& msg)
                         rollover = "";
                 }
             } else {
-                g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
                 rollover = "";
             }
 
             textWidget* rolloverWidget = m_rolloverWidget;
             rolloverWidget->setText(rollover.c_str());
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            g_windowManager->updateScreen(
+            gpWindowManager->updateScreen(
                 m_x + rolloverWidget->m_x, m_y + rolloverWidget->m_y,
                 rolloverWidget->m_width, rolloverWidget->m_height);
         }
@@ -799,7 +799,7 @@ int TSpellbookWindow::windowHandler(message& msg)
 
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

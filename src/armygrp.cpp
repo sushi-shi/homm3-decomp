@@ -116,7 +116,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         1, font::CENTER_JUSTIFIED, 0, 8));
 
     strcpy(gText, g_creatureBackgroundNames[
-        g_game->getAlignment(m_creature) + 1]);
+        gpGame->getAlignment(m_creature) + 1]);
 
     m_widgets.push_back(new bitmapBorder(
         20, 54, 100, 130, -1, gText, 0x800));
@@ -199,7 +199,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.m_codeY = 0;
-    msg.m_extra = g_game->getLocalPlayerGamePos();
+    msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_splitWindow->broadcastMessage(msg);
 
     msg.m_codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
@@ -228,7 +228,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     g_splitWindow->updateSplitArmy(0);
     g_splitWindow->doModal(false);
 
-    if (g_windowManager->m_dialogReturn == DIALOG_RETURN_OK) {
+    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_OK) {
         int maximumTransfer = g_splitWindow->m_totalTroops
             - g_splitWindow->m_sourceMustKeep;
         g_splitWindow->m_destinationTroops = limit(
@@ -273,7 +273,7 @@ void TSplitWindow::setRolloverText(int codeY)
 
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
     drawWindow(false, 7, 8);
-    g_windowManager->updateScreen(m_x + 8, m_y + 0x138, 0x11a, 0x11);
+    gpWindowManager->updateScreen(m_x + 8, m_y + 0x138, 0x11a, 0x11);
 }
 
 // E:\gamedcs\armygrp.cpp:229
@@ -320,10 +320,10 @@ int TSplitWindow::windowHandler(message& msg)
             switch (msg.m_codeY) {
             case DIALOG_RETURN_CLOSE:
             case DIALOG_RETURN_CANCEL:
-                g_windowManager->m_dialogReturn = msg.m_codeY;
+                gpWindowManager->m_dialogReturn = msg.m_codeY;
                 break;
             case DIALOG_RETURN_OK:
-                g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
+                gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
                 break;
             default:
                 return MESSAGE_DISPATCH_CONSUME;
@@ -333,9 +333,9 @@ int TSplitWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        g_windowManager->convertToHover(msg);
-        if (msg.m_codeY != g_windowManager->m_lastHover) {
-            g_windowManager->m_lastHover = msg.m_codeY;
+        gpWindowManager->convertToHover(msg);
+        if (msg.m_codeY != gpWindowManager->m_lastHover) {
+            gpWindowManager->m_lastHover = msg.m_codeY;
             setRolloverText(msg.m_codeY);
         }
         return MESSAGE_DISPATCH_CONSUME;
@@ -687,7 +687,7 @@ int armyGroup::getAlignments(unsigned char* alignments) const
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
         if (traits.attributes & creatureSiegeWeapon)
             continue;
-        int alignment = g_game->getAlignment(creature);
+        int alignment = gpGame->getAlignment(creature);
         alignments[alignment + 1]++;
     }
     int count = 0;
@@ -934,14 +934,14 @@ int armyGroup::getArmyMorale(int index, const hero* ownerHero,
                            groupAlignments, false);
     if (mode == MAGIC_TERRAIN_HOLY_GROUND) {
         int type = m_armies[index];
-        int alignment = classifyTownAlignment(g_game->getAlignment(type));
+        int alignment = classifyTownAlignment(gpGame->getAlignment(type));
         if (alignment == moralAlignmentGood)
             morale++;
         else if (alignment == moralAlignmentEvil)
             morale--;
     } else if (mode == MAGIC_TERRAIN_EVIL_FOG) {
         int type = m_armies[index];
-        int alignment = classifyTownAlignment(g_game->getAlignment(type));
+        int alignment = classifyTownAlignment(gpGame->getAlignment(type));
         if (alignment == moralAlignmentGood)
             morale--;
         else if (alignment == moralAlignmentEvil)
@@ -996,7 +996,7 @@ int armyGroup::getArmyLuck(int index, const hero* ownerHero, const town* ownerTo
     int luck = getLuck(ownerHero, ownerTown, NULL, NULL, false, false);
     if (mode == MAGIC_TERRAIN_CLOVER_FIELD) {
         int creature = m_armies[index];
-        if (classifyTownAlignment(g_game->getAlignment(creature))
+        if (classifyTownAlignment(gpGame->getAlignment(creature))
             == moralAlignmentNeutral)
             luck += 2;
     }
@@ -1207,7 +1207,7 @@ std::string armyGroup::getMoraleDescription(
 
     // Complete terrain adjustments use the original incoming morale value.
     if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
-        int alignment = classifyTownAlignment(g_game->getAlignment(creature));
+        int alignment = classifyTownAlignment(gpGame->getAlignment(creature));
         if (alignment == moralAlignmentGood) {
             --morale;
             result += g_moraleInfo[38];
@@ -1216,7 +1216,7 @@ std::string armyGroup::getMoraleDescription(
             result += g_moraleInfo[39];
         }
     } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
-        int alignment = classifyTownAlignment(g_game->getAlignment(creature));
+        int alignment = classifyTownAlignment(gpGame->getAlignment(creature));
         if (alignment == moralAlignmentGood) {
             ++morale;
             result += g_moraleInfo[41];
@@ -1349,7 +1349,7 @@ std::string armyGroup::getLuckDescription(
     // Complete adds the clover-field luck bonus before applying enemy-group
     // modifiers. Dreamcast has only the cursed-ground terrain parameter.
     if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
-        if (classifyTownAlignment(g_game->getAlignment(creature))
+        if (classifyTownAlignment(gpGame->getAlignment(creature))
             == moralAlignmentNeutral) {
             luck -= 2;
             result += g_luckInfo[24];
@@ -1398,7 +1398,7 @@ TTerrainType armyGroup::getNativeTerrain() const
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] == CREATURE_NONE)
             continue;
-        int alignment = g_game->getAlignment(m_armies[i]);
+        int alignment = gpGame->getAlignment(m_armies[i]);
         TTerrainType terrain = townManager::getNativeTerrain(alignment);
         if (native != TERRAIN_NONE) {
             if (terrain != native)

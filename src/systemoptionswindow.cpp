@@ -56,7 +56,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
     bitmapBorder* background = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", 0x800);
-    background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+    background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     m_widgets.push_back(new button(246, 298, 100, 48,
@@ -227,7 +227,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     getWidget(SHOW_PATH_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_showRoute);
 
-    if (!g_game->m_isTutorial) {
+    if (!gpGame->m_isTutorial) {
         getWidget(MOVE_REMINDER_ID)->sendMessage(
             widget::WIDGET_SET_ICON_FRAME, gConfig.m_moveReminder);
         getWidget(QUICK_COMBAT_ID)->sendMessage(
@@ -319,7 +319,7 @@ void TSystemOptionsWindow::doModal()
     if (m_prefsChanged) {
         if (g_remoteOn
                 && gConfig.m_quickCombat != m_quickCombatSave) {
-            g_game->getLocalPlayer()->m_quickCombat =
+            gpGame->getLocalPlayer()->m_quickCombat =
                 gConfig.m_quickCombat;
             CCombatTypeMsg msg(gConfig.m_quickCombat);
             transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
@@ -378,7 +378,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     button::s_clickSample->memSample.memLooping =
                         MESSAGE_DISPATCH_CONSUME;
                     button::s_clickSample->memSample.memCindex = 3;
-                    g_soundManager->memorySample(button::s_clickSample);
+                    gpSoundManager->memorySample(button::s_clickSample);
                 }
                 break;
             }
@@ -391,7 +391,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     normalDialog(
                         (*g_generalText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                    if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                         exitFlag = true;
                 }
                 else if (id == TMainMenu::SAVE_GAME_ID || id == TMainMenu::RESTART_ID ||
@@ -485,7 +485,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case MUSIC_VOLUME_8_ID:
                     case MUSIC_VOLUME_9_ID:
                     {
-                        if (!gConfig.m_musicVolume && !g_soundManager->m_ds)
+                        if (!gConfig.m_musicVolume && !gpSoundManager->m_ds)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
@@ -501,10 +501,10 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                                 widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
                         getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME, gConfig.m_musicVolume);
-                        save = g_soundManager->m_playSounds;
-                        g_soundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
-                        g_soundManager->adjustMusicVolumes();
-                        g_soundManager->m_playSounds = save;
+                        save = gpSoundManager->m_playSounds;
+                        gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
+                        gpSoundManager->adjustMusicVolumes();
+                        gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
                         m_prefsChanged = 1;
                         break;
@@ -521,7 +521,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case EFFECTS_VOLUME_8_ID:
                     case EFFECTS_VOLUME_9_ID:
                     {
-                        if (!gConfig.m_soundVolume && !g_soundManager->m_ds)
+                        if (!gConfig.m_soundVolume && !gpSoundManager->m_ds)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
@@ -539,10 +539,10 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                                 widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
                         getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME, gConfig.m_soundVolume);
-                        save = g_soundManager->m_playSounds;
-                        g_soundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
-                        g_soundManager->adjustSoundVolumes();
-                        g_soundManager->m_playSounds = save;
+                        save = gpSoundManager->m_playSounds;
+                        gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
+                        gpSoundManager->adjustSoundVolumes();
+                        gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
                         m_prefsChanged = 1;
                         break;
@@ -615,7 +615,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
     {
         int command = msg.m_codeY;
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = command;
+        gpWindowManager->m_dialogReturn = command;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

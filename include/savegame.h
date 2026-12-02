@@ -7,8 +7,8 @@
 // Retail .bss 0x699274. game::SaveGame formats it into "%s.GM%d" for an
 // ordinary (non-campaign, non-tutorial) save, which is what makes the
 // familiar .GM1 / .GM2 extensions - so it is a save-slot or player-count
-// selector. No native name survives; remote.cpp owns the definition.
-extern int g_numHumanPlayers;
+// selector. Dreamcast's giNumHumanPlayers; kb.cpp owns the definition.
+extern int giNumHumanPlayers;
 
 // Retail 0x69fda4: saved human-player flags shared by game::load and the
 // selection window's saved-game and lobby slot restoration.

@@ -136,7 +136,7 @@ unsigned char type_quest::hasExpired() const
 {
     if (m_limit < 0)
         return 0;
-    return m_limit < g_game->getCurrentTurn();
+    return m_limit < gpGame->getCurrentTurn();
 }
 
 // Slot 11's base body is the savegame counterpart of LoadFromMap: flag,
@@ -264,7 +264,7 @@ VA(0x0056d040, 0x1F7)
 MAC_ADDRESS(0x16450c, 0x108)  // anchor-caller(both base dialog getters) + the row-column-51 read, retail-only
 std::string type_quest::getTimeLimitText()
 {
-    int days = g_game->getCurrentTurn();
+    int days = gpGame->getCurrentTurn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
     int remainingDays = m_limit - days;
     const TSeerHutTextColumn* row = getTextColumn();
@@ -636,7 +636,7 @@ VA(0x0056e240, 0xF2)
 MAC_ADDRESS(0x165520, 0x54)
 std::string type_defeat_hero_quest::getRequirementText()
 {
-    return g_game->getHero(m_defeatedHero)->m_name;
+    return gpGame->getHero(m_defeatedHero)->m_name;
 }
 
 VA(0x0056e340, 0x8B)
@@ -644,7 +644,7 @@ MAC_ADDRESS(0x165574, 0xc8)
 std::string type_defeat_hero_quest::getQuestDescription()
 {
     return formatString(questTexts().m_text3.c_str(),
-                         g_game->getHero(m_defeatedHero)->m_name);
+                         gpGame->getHero(m_defeatedHero)->m_name);
 }
 
 VA(0x0056e3d0, 0x06)
@@ -741,7 +741,7 @@ void type_defeat_hero_quest::setDefaultText()
     hero* defeatedHero;
     for (m_defeatedHero = kNumHeroes - 1; m_defeatedHero > -1;
          --m_defeatedHero) {
-        defeatedHero = g_game->getHero(m_defeatedHero);
+        defeatedHero = gpGame->getHero(m_defeatedHero);
         if (defeatedHero->m_order == m_mapHero)
             break;
     }
@@ -898,12 +898,12 @@ VA(0x0056ef20, 0x57C)
 MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster pool
 void type_monster_quest::setDefaultText()
 {
-    m_position = g_game->getMonsterLocationByIdentifier(m_mapMonster);
+    m_position = gpGame->getMonsterLocationByIdentifier(m_mapMonster);
     if (m_position.m_x < 0)
         return;
 
     const TSeerHutQuestText& texts = questTexts();
-    m_monsterId = g_game->getCell(m_position)->m_objectIndex;
+    m_monsterId = gpGame->getCell(m_position)->m_objectIndex;
     const char* monsterName = getArmyName(m_monsterId, 0);
 
     std::string direction;
@@ -1107,7 +1107,7 @@ void type_artifact_quest::loadFromMap(TAbstractFile* file)
         TArtifact artifact;
         artifact = TArtifact(id);
         m_artifacts.push_back(artifact);
-        g_game->m_artifactDisabled[artifact] = 1;
+        gpGame->m_artifactDisabled[artifact] = 1;
     }
     type_quest::loadFromMap(file);
 }
@@ -1434,7 +1434,7 @@ unsigned char type_resource_quest::isSatisfied(hero* currentHero)
     if (owner < 0)
         return 0;
 
-    long* playerResources = g_game->m_players[owner].m_resources;
+    long* playerResources = gpGame->m_players[owner].m_resources;
     int i = 0;
     while (i <= GOLD) {
         if (playerResources[i] < m_resources[i])
@@ -1448,7 +1448,7 @@ VA(0x00571800, 0x3D)
 MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
 void type_resource_quest::takePayment(hero* currentHero)
 {
-    long* playerResource = g_game->m_players[currentHero->m_owner].m_resources;
+    long* playerResource = gpGame->m_players[currentHero->m_owner].m_resources;
     for (int i = 0; i < NUM_RESOURCES; ++i)
         playerResource[i] -= m_resources[i];
 }
@@ -1462,7 +1462,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
     long* playerResources =
-        g_game->m_players[currentHero->m_owner].m_resources;
+        gpGame->m_players[currentHero->m_owner].m_resources;
 
     for (int i = 0; i <= GOLD; ++i) {
         if (playerResources[i] < m_resources[i]) {
@@ -1592,7 +1592,7 @@ VA(0x00572060, 0xF2)
 MAC_ADDRESS(0x168900, 0x54)
 std::string type_be_hero_quest::getRequirementText()
 {
-    return g_game->getHero(m_requiredHero)->m_name;
+    return gpGame->getHero(m_requiredHero)->m_name;
 }
 
 VA(0x00572160, 0x8B)
@@ -1600,7 +1600,7 @@ MAC_ADDRESS(0x168954, 0xc8)
 std::string type_be_hero_quest::getQuestDescription()
 {
     return formatString(questTexts().m_text3.c_str(),
-                         g_game->getHero(m_requiredHero)->m_name);
+                         gpGame->getHero(m_requiredHero)->m_name);
 }
 
 VA(0x005721f0, 0x06)
@@ -1647,7 +1647,7 @@ VA(0x00572270, 0x276)
 MAC_ADDRESS(0x168b6c, 0x184)
 void type_be_hero_quest::setDefaultText()
 {
-    hero* requiredHero = g_game->getHero(m_requiredHero);
+    hero* requiredHero = gpGame->getHero(m_requiredHero);
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
         m_proposalText = formatString(texts.m_text0.c_str(),
@@ -1812,13 +1812,13 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     if (humanPlayer) {
         normalDialog(m_quest->getCompletionText().c_str(),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT
-            && g_windowManager->m_dialogReturn != DIALOG_RETURN_CHOICE_1)
+        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT
+            && gpWindowManager->m_dialogReturn != DIALOG_RETURN_CHOICE_1)
             return;
     }
 
     m_quest->takePayment(currentHero);
-    g_advManager->eraseAndFizzle(eventCell, point, 1);
+    gpAdvManager->eraseAndFizzle(eventCell, point, 1);
     m_quest = NULL;
 }
 
@@ -1884,7 +1884,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textRow)
 {
     m_artifacts.push_back(artifact);
     m_textVariant = textRow;
-    g_game->m_artifactDisabled[artifact] = 1;
+    gpGame->m_artifactDisabled[artifact] = 1;
     setDefaultText();
 }
 
@@ -2044,8 +2044,8 @@ void TSeerHut::doSeerEvent(hero* currentHero, bool humanPlayer)
                          m_reward.getRewardExtra(currentHero),
                          -1, 0, -1, 0, -1, 0);
 
-            if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT
-                && g_windowManager->m_dialogReturn
+            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT
+                && gpWindowManager->m_dialogReturn
                        != DIALOG_RETURN_CHOICE_1)
                 return;
         } else if (getValue(currentHero) <= 0)
@@ -2088,8 +2088,8 @@ void TSeerHut::doCompletionDialog(
                  m_reward.getRewardExtra(currentHero),
                  -1, 0, -1, 0, -1, 0);
 
-    if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT
-        || g_windowManager->m_dialogReturn == DIALOG_RETURN_CHOICE_1) {
+    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT
+        || gpWindowManager->m_dialogReturn == DIALOG_RETURN_CHOICE_1) {
         m_quest->takePayment(currentHero);
         m_reward.giveReward(currentHero, humanPlayer);
         m_quest = NULL;
@@ -2476,7 +2476,7 @@ VA(0x00574610, 0x480)
 MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seerhut..singleselectionpopups
 void TSeerHut::read(TAbstractFile* infile)
 {
-    if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         int textRow = rand() % 3;
         // The signed serialized ordinal is promoted before the sentinel guard
         // and kept for the artifact constructor.
@@ -2542,7 +2542,7 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     case eRewardArtifact:
-        if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_dwords[0] = readValue<unsigned char>(infile);
         } else {
             m_reward.m_value.m_dwords[0] = readLittleEndianValue<short>(infile);
@@ -2555,7 +2555,7 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     case eRewardCreature: {
-        if (g_game->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_creature.m_creatureType =
                 readValue<unsigned char>(infile);
         } else {
@@ -2580,11 +2580,11 @@ void TSeerHut::read(TAbstractFile* infile)
         nameAvailable[name] = true;
 
     unsigned int hut;
-    for (hut = 0; hut < g_game->m_worldMap.m_seerHutList.size(); ++hut)
-        nameAvailable[g_game->m_worldMap.m_seerHutList[hut].m_nameIndex] = false;
+    for (hut = 0; hut < gpGame->m_worldMap.m_seerHutList.size(); ++hut)
+        nameAvailable[gpGame->m_worldMap.m_seerHutList[hut].m_nameIndex] = false;
 
     int pick = rand()
-        % (nameAvailable.size() - g_game->m_worldMap.m_seerHutList.size());
+        % (nameAvailable.size() - gpGame->m_worldMap.m_seerHutList.size());
     unsigned int chosen;
     for (chosen = 0; chosen < nameAvailable.size(); ++chosen) {
         if (nameAvailable[chosen]) {

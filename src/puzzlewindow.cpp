@@ -138,7 +138,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     bitmapBorder* background =
         new bitmapBorder(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", 0x800);
-    background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+    background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     m_widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,
@@ -165,7 +165,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
             memError();
     }
 
-    g_soundManager->stopAllSamples(1);
+    gpSoundManager->stopAllSamples(1);
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         m_puzzlePieces[i] = getPuzzleBitmap(m_puzWhich, i);
@@ -237,7 +237,7 @@ int TPuzzleWindow::windowHandler(message& msg)
     }
 
     msg.m_id = MESSAGE_WIDGET;
-    g_windowManager->m_dialogReturn = msg.m_codeY;
+    gpWindowManager->m_dialogReturn = msg.m_codeY;
     msg.m_codeY = widget::WIDGET_END_DIALOG;
     msg.m_codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
@@ -257,7 +257,7 @@ int TPuzzleWindow::updatePuzzle(int full)
             const short* xCoordinate = g_puzzleCoordinates[m_puzWhich].m_x;
             const short* yCoordinate = g_puzzleCoordinates[m_puzWhich].m_y;
             bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
-                         g_windowManager->m_screenBitmap,
+                         gpWindowManager->m_screenBitmap,
                          xCoordinate[piece], yCoordinate[piece], true);
             ++piecesNotFound;
         }
@@ -324,13 +324,13 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     m_road = cell->m_roadSet;
     m_diggable = cell->isDiggable();
 
-    m_hasGrail = point.m_x == g_game->m_ultimateArtifactX &&
-                point.m_y == g_game->m_ultimateArtifactY &&
-                point.m_z == g_game->m_ultimateArtifactZ;
+    m_hasGrail = point.m_x == gpGame->m_ultimateArtifactX &&
+                point.m_y == gpGame->m_ultimateArtifactY &&
+                point.m_z == gpGame->m_ultimateArtifactZ;
 
     if (cell->m_objectTypeIndex >= 0) {
         CObject& cellObject =
-            g_game->m_worldMap.m_objects[cell->m_objectTypeIndex];
+            gpGame->m_worldMap.m_objects[cell->m_objectTypeIndex];
         m_objectType = cellObject.getType();
         m_objectX = cellObject.m_x - point.m_x;
         m_objectY = cellObject.m_y - point.m_y;
@@ -414,11 +414,11 @@ MAC_ADDRESS(0x147f70, 0x148)
 static unsigned char markAIPuzzle(long player, unsigned char* visible)
 {
     long puzzle;
-    if (player < 0 || (puzzle = g_game->m_setup.m_alignment[player]) == -1)
+    if (player < 0 || (puzzle = gpGame->m_setup.m_alignment[player]) == -1)
         puzzle = 0;
-    if (g_game->m_ultimateArtifactX < 0 || !g_game->m_ultimateArtifactPresent)
+    if (gpGame->m_ultimateArtifactX < 0 || !gpGame->m_ultimateArtifactPresent)
         return 0;
-    if (!g_game->setupPuzzlePieces(player, 0))
+    if (!gpGame->setupPuzzlePieces(player, 0))
         return 0;
     memset(visible, 1, 17 * 19);
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
@@ -445,14 +445,14 @@ static void createAIPuzzleMap(long player, unsigned char* visible,
                             type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     type_point point;
-    point.m_z = g_game->m_ultimateArtifactZ;
+    point.m_z = gpGame->m_ultimateArtifactZ;
 
     for (int row = 0; row < 17; ++row) {
         point.m_y = puzzleY + row;
         for (int col = 0; col < 19; ++col) {
             point.m_x = puzzleX + col;
             if (point.isValid() && visible[row * 19 + col]) {
-                NewmapCell* mapCell = g_game->getCell(point);
+                NewmapCell* mapCell = gpGame->getCell(point);
                 puzzleMap[col][row] =
                     type_AI_puzzle_tile(mapCell, point);
             }
@@ -468,13 +468,13 @@ DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
 type_point aiAttemptPuzzleGuess(long player)
 {
-    int found = g_game->setupPuzzlePieces(player, 1);
+    int found = gpGame->setupPuzzlePieces(player, 1);
     double uncovered =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (g_puzzleGuessThreshold[g_game->m_setup.m_difficulty] <= uncovered) {
+    if (g_puzzleGuessThreshold[gpGame->m_setup.m_difficulty] <= uncovered) {
         unsigned char visible[17 * 19];
         if (markAIPuzzle(player, visible)) {
-            type_point origin = g_game->getPuzzleOrigin();
+            type_point origin = gpGame->getPuzzleOrigin();
             type_AI_puzzle_tile puzzleMap[19][17];
 
             createAIPuzzleMap(player, visible, origin.m_x, origin.m_y, puzzleMap);
@@ -494,7 +494,7 @@ type_point aiAttemptPuzzleGuess(long player)
                      ++current.m_y) {
                     if (!current.isValid())
                         continue;
-                    if (!g_game->getCell(current)->isDiggable())
+                    if (!gpGame->getCell(current)->isDiggable())
                         continue;
 
                     type_point index;
@@ -553,7 +553,7 @@ static long checkMatch(long player, long firstX, long firstY,
                 continue;
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.
-            if (type_AI_puzzle_tile(g_game->getCell(point), point)
+            if (type_AI_puzzle_tile(gpGame->getCell(point), point)
                 == puzzleMap[firstX][firstY])
                 ++matches;
             else
@@ -642,7 +642,7 @@ static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][
                       MAP_WIDTH - extents.bottom + firstY);
     rect.bottom = min(rect.bottom, MAP_HEIGHT);
 
-    for (point.m_z = 0; point.m_z < g_game->getNumMapLevels(); ++point.m_z) {
+    for (point.m_z = 0; point.m_z < gpGame->getNumMapLevels(); ++point.m_z) {
         for (point.m_y = rect.top; point.m_y < rect.bottom; ++point.m_y) {
             for (point.m_x = rect.left; point.m_x < rect.right; ++point.m_x) {
                 int count =

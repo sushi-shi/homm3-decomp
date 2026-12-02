@@ -30,11 +30,11 @@ DC_ADDRESS(0x09e520, 0x74)
 MAC_ADDRESS(0x0c3928, 0xdc)
 int executive::initSystem()
 {
-    if (g_inputManager->open(-1))
+    if (gpInputManager->open(-1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR));
-    if (addManager(g_mouseManager, -1))
+    if (addManager(gpMouseManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_MOUSE_INITIALIZATION_ERROR));
-    if (addManager(g_windowManager, -1))
+    if (addManager(gpWindowManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_WINDOWS_INITIALIZATION_ERROR));
     return 0;
 }
@@ -45,21 +45,21 @@ MAC_ADDRESS(0x0c3a04, 0xf0)
 void executive::shutDownSystem()
 {
     g_shutDownDone = 1;
-    g_soundManager->close();
+    gpSoundManager->close();
     earlyShutDownSystem();
 
     baseManager* thisManager = m_headManager;
     while (thisManager) {
         baseManager* nextManager = thisManager->m_nextManager;
-        if (thisManager != g_windowManager && thisManager != g_mouseManager)
+        if (thisManager != gpWindowManager && thisManager != gpMouseManager)
             removeManager(thisManager);
         thisManager = nextManager;
     }
-    if (g_windowManager->m_status == baseManager::STATUS_ACTIVE)
-        removeManager(g_windowManager);
-    if (g_mouseManager->m_status == baseManager::STATUS_ACTIVE)
-        removeManager(g_mouseManager);
-    g_inputManager->close();
+    if (gpWindowManager->m_status == baseManager::STATUS_ACTIVE)
+        removeManager(gpWindowManager);
+    if (gpMouseManager->m_status == baseManager::STATUS_ACTIVE)
+        removeManager(gpMouseManager);
+    gpInputManager->close();
 }
 
 VA(0x004b0a10, 0x10B)
@@ -83,9 +83,9 @@ int executive::doDialog(baseManager* newDialog)
     }
     if (addManager(newDialog, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.addManager(g_mouseManager, -1))
+    if (dialogExec.addManager(gpMouseManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.addManager(g_windowManager, -1))
+    if (dialogExec.addManager(gpWindowManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
     if (dialogExec.addManager(newDialog, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
@@ -178,10 +178,10 @@ void executive::callManager(baseManager* newManager)
     baseManager* saved = m_currentManager;
 
     try {
-        if (saved == g_advManager) {
-            g_advManager->m_status = baseManager::STATUS_SUSPENDED;
-            g_advManager->m_advWindow->sleepAllWidgets(1);
-            g_advManager->m_heroLogoShowing = 0;
+        if (saved == gpAdvManager) {
+            gpAdvManager->m_status = baseManager::STATUS_SUSPENDED;
+            gpAdvManager->m_advWindow->sleepAllWidgets(1);
+            gpAdvManager->m_heroLogoShowing = 0;
         } else {
             removeManager(m_currentManager);
         }
@@ -196,25 +196,25 @@ void executive::callManager(baseManager* newManager)
             }
             removeManager(newManager);
         } catch (...) {
-            if (saved == g_advManager) {
-                g_advManager->m_status = baseManager::STATUS_ACTIVE;
-                g_advManager->m_advWindow->sleepAllWidgets(0);
+            if (saved == gpAdvManager) {
+                gpAdvManager->m_status = baseManager::STATUS_ACTIVE;
+                gpAdvManager->m_advWindow->sleepAllWidgets(0);
             } else {
                 if (addManager(saved, -1))
                     shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
             }
             throw;
         }
-        if (saved == g_advManager) {
-            g_advManager->m_status = baseManager::STATUS_ACTIVE;
-            g_advManager->m_advWindow->sleepAllWidgets(0);
-            g_advManager->redrawAdvScreen(1, 0);
+        if (saved == gpAdvManager) {
+            gpAdvManager->m_status = baseManager::STATUS_ACTIVE;
+            gpAdvManager->m_advWindow->sleepAllWidgets(0);
+            gpAdvManager->redrawAdvScreen(1, 0);
             kbChangeMenu(gDefaultMenu);
-            g_advManager->forceNewHover();
-            g_advManager->overrideBottomView(
+            gpAdvManager->forceNewHover();
+            gpAdvManager->overrideBottomView(
                 advManager::BOTTOM_VIEW_DEFAULT, -1);
-            if (g_windowManager->m_isWaitingForFadeIn)
-                g_windowManager->fadeScreen(0, 4, 0);
+            if (gpWindowManager->m_isWaitingForFadeIn)
+                gpWindowManager->fadeScreen(0, 4, 0);
         } else {
             if (addManager(saved, -1))
                 shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
@@ -237,10 +237,10 @@ void executive::mainLoop()
 
     if (!m_headManager)
         return;
-    g_inputManager->flush();
+    gpInputManager->flush();
     while (!done) {
         process1WindowsMessage();
-        msg = g_inputManager->getEvent();
+        msg = gpInputManager->getEvent();
         dispatch = 1;
         m_currentManager = m_headManager;
         if (!m_currentManager)
@@ -248,7 +248,7 @@ void executive::mainLoop()
         while (m_currentManager && dispatch && !done) {
             if (m_currentManager->m_status == baseManager::STATUS_ACTIVE
                     && (msg.m_id != MESSAGE_MOUSE_MOVE
-                        || m_currentManager != g_windowManager)) {
+                        || m_currentManager != gpWindowManager)) {
                 switch (m_currentManager->main(msg)) {
                     case MESSAGE_DISPATCH_CONSUME:
                         dispatch = 0;

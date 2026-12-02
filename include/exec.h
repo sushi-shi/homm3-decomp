@@ -26,8 +26,8 @@ public:
 };
 
 // events.obj's refugee camp (0x4a4600) runs its recruit dialog through
-// g_executive->doDialog.
-extern executive* g_executive;
+// gpExec->doDialog.
+extern executive* gpExec;
 
 void aiShutDown();
 

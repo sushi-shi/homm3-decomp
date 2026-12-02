@@ -655,11 +655,11 @@ int combatManager::open(int newPriority)
 {
     SAMPLE2 sample;
 
-    g_mouseManager->m_noChangePointer = 1;
+    gpMouseManager->m_noChangePointer = 1;
     int savedShowMouseHex = gConfig.m_showCombatMouseHex;
     gConfig.m_showCombatMouseHex = 0;
     m_combatShowIt = 0;
-    g_soundManager->stopAllSamples(1);
+    gpSoundManager->stopAllSamples(1);
     ResourceManager::del_Spr_from_Cache();  // DC cmbtmgr.cpp:599
 
     if (!isQuickCombat()) {
@@ -669,7 +669,7 @@ int combatManager::open(int newPriority)
                              "battle%02d.wav"),
                 random(1, 8) - 1);
         sample = loadPlaySample(name);
-        g_windowManager->fadeScreen(1, 4, 1);
+        gpWindowManager->fadeScreen(1, 4, 1);
     }
 
     m_saveScreenPreGrid = new Bitmap16Bit(683, 472);
@@ -713,14 +713,14 @@ int combatManager::open(int newPriority)
         m_combatWindow = new TCombatWindow(m_creaturePlacement);
         if (!m_combatWindow)
             memError();
-        g_windowManager->addWindow(m_combatWindow, -1, true);
+        gpWindowManager->addWindow(m_combatWindow, -1, true);
     }
 
     updateArmyLuckAndMorale();
     m_inSecondPhase = 0;
     if (m_creaturePlacement && !isQuickCombat()) {
         m_currentSide = m_placementBoundaryDepth <= 0;
-        if (!g_game->isLocalHuman(m_playerIds[m_currentSide])) {
+        if (!gpGame->isLocalHuman(m_playerIds[m_currentSide])) {
             m_combatWindow->widgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
@@ -739,24 +739,24 @@ int combatManager::open(int newPriority)
         CheckMenuItem(g_activeMenu, 0xb798, 0);
         CheckMenuItem(g_activeMenu, 0xb79c, 0);
         CheckMenuItem(g_activeMenu, 0xb79b, 0);
-        g_windowManager->updateScreen();
+        gpWindowManager->updateScreen();
         gConfig.m_showCombatMouseHex = savedShowMouseHex;
-        g_mouseManager->m_noChangePointer = 0;
-        g_mouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        g_mouseManager->showPointer(false);
-        g_windowManager->fadeScreen(0, 4, 0);
+        gpMouseManager->m_noChangePointer = 0;
+        gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+        gpMouseManager->showPointer(false);
+        gpWindowManager->fadeScreen(0, 4, 0);
         waitEndSample(sample, 10000);
 
         char music[100];
         sprintf(music,
                 DATA_COMPGEN(0x0066fedc, combatMusicFormat, "combat%02d"),
                 sRandom(1, 4));
-        g_soundManager->startMP3(music, 0, 1);
+        gpSoundManager->startMP3(music, 0, 1);
     }
 
     glTimers[8] = GameTime::get();
     resetCycleTimers();
-    g_inputManager->flush();
+    gpInputManager->flush();
     resetMouse();
 
     m_combatCommand = 0;
@@ -767,14 +767,14 @@ int combatManager::open(int newPriority)
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
     if (m_creaturePlacement
-            && g_game->isLocalHuman(m_playerIds[m_currentSide])
-            && g_game->m_players[m_playerIds[m_currentSide]]
+            && gpGame->isLocalHuman(m_playerIds[m_currentSide])
+            && gpGame->m_players[m_playerIds[m_currentSide]]
                    .m_placementHelpEnabled
             && !isQuickCombat()) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        g_game->m_players[m_playerIds[m_currentSide]].m_placementHelpEnabled = 0;
+        gpGame->m_players[m_playerIds[m_currentSide]].m_placementHelpEnabled = 0;
     }
 
     g_chatMan.resumeTimeOuts();
@@ -789,14 +789,14 @@ MAC_ADDRESS(0x06e7e4, 0x154)
 void combatManager::close()
 {
     if (!isQuickCombat())
-        g_windowManager->fadeScreen(1, 4, 1);
+        gpWindowManager->fadeScreen(1, 4, 1);
 
     giCycleType = 0;
     delete m_saveScreenPreGrid;
     delete m_saveScreenPostGrid;
     delete m_combatMouseBackground;
     if (m_combatWindow)
-        g_windowManager->removeWindow(m_combatWindow);
+        gpWindowManager->removeWindow(m_combatWindow);
     freeArmies();
     freeIcons();
     if (m_combatWindow) {
@@ -828,7 +828,7 @@ void combatManager::loadIcons()
         TWallTraits* traits = s_wallTraits[m_defendingTown->m_type];
         for (int wall = 0; wall < kNumWallSections; wall++) {
             for (int icon = 0; icon < 5; icon++) {
-                if ((g_game->m_gameVersion >= 2
+                if ((gpGame->m_gameVersion >= 2
                         || m_defendingTown->m_type != TOWN_STRONGHOLD
                         || wall != WALL_TRAITS_ROW_MOAT)
                         && traits[wall].m_filenames[icon] != NULL)
@@ -1021,7 +1021,7 @@ DC_ADDRESS(0x05e3d8, 0x8c)
 MAC_ADDRESS(0x06f08c, 0x2c)
 void combatManager::freeArmies()
 {
-    g_soundManager->stopAllSamples(1);
+    gpSoundManager->stopAllSamples(1);
 }
 
 // Original: combatManager::CheckNativeTerrain; cmbtmgr.cpp:1498
@@ -1051,7 +1051,7 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
     g_combatSeed = seed;
     sRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     m_mapPoint = point;
-    m_combatCell = g_advManager->getCell(point);
+    m_combatCell = gpAdvManager->getCell(point);
     m_autoRetreatOn = 1;
     if (leftHero)
         m_playerIds[0] = leftHero->m_owner;
@@ -1064,10 +1064,10 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
     m_armyGroups[1] = rightArmyGroup;
     for (int side = 0; side < 2; side++) {
         if (m_playerIds[side] >= 0) {
-            IsHuman[side] = g_game->isHuman(m_playerIds[side]);
-            IsLocalHuman[side] = g_game->isLocalHuman(m_playerIds[side]);
+            IsHuman[side] = gpGame->isHuman(m_playerIds[side]);
+            IsLocalHuman[side] = gpGame->isLocalHuman(m_playerIds[side]);
             m_hasAngelicAlliance[side] =
-                g_game->m_players[m_playerIds[side]].hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+                gpGame->m_players[m_playerIds[side]].hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
         } else {
             IsHuman[side] = 0;
             IsLocalHuman[side] = 0;
@@ -1086,13 +1086,13 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
             m_fortificationLevel = eFortificationCitadel;
             m_moatOn = rightTown->m_type != TOWN_TOWER
                          && (rightTown->m_type != TOWN_STRONGHOLD
-                             || g_game->m_gameVersion >= 2);
+                             || gpGame->m_gameVersion >= 2);
             m_moatIsWide = rightTown->m_type == TOWN_FORTRESS;
         } else if (rightTown->hasBuilding(CASTLE_CASTLE_ID, false)) {
             m_fortificationLevel = eFortificationCastle;
             m_moatOn = rightTown->m_type != TOWN_TOWER
                          && (rightTown->m_type != TOWN_STRONGHOLD
-                             || g_game->m_gameVersion >= 2);
+                             || gpGame->m_gameVersion >= 2);
             m_moatIsWide = rightTown->m_type == TOWN_FORTRESS;
         } else {
             m_fortificationLevel = eFortificationNone;
@@ -1378,11 +1378,11 @@ void combatManager::determineCombatTerrain()
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
     } else if (m_combatCell->getMapObject() == MINE
             && m_combatCell->m_isTrigger
-            && (g_game->getMine(m_combatCell->getMapExtraInfo())->m_type
+            && (gpGame->getMine(m_combatCell->getMapExtraInfo())->m_type
                     == COMBAT_MINE_TYPE_6
-                || g_game->getMine(m_combatCell->getMapExtraInfo())->m_type
+                || gpGame->getMine(m_combatCell->getMapExtraInfo())->m_type
                     == COMBAT_MINE_TYPE_4
-                || g_game->getMine(m_combatCell->getMapExtraInfo())->m_isAbandoned)) {
+                || gpGame->getMine(m_combatCell->getMapExtraInfo())->m_isAbandoned)) {
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
     } else if (m_combatCell->m_flags0011 & 0x200) {
         m_magicTerrain = 0;
@@ -1451,7 +1451,7 @@ const char* combatManager::getBackgroundName()
                 background = DATA_COMPGEN(
                     0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
             } else {
-                int nearbyTrees = g_advManager->moreTreesNear(m_mapPoint);
+                int nearbyTrees = gpAdvManager->moreTreesNear(m_mapPoint);
                 int combatTerrain = m_terrainType;
                 background = g_terrainCombatBackgrounds[combatTerrain]
                     [nearbyTrees];
@@ -2206,7 +2206,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
         if (overlap)
             continue;
 
-        if (g_game->m_gameVersion < 2 && m_fortificationLevel >= 2
+        if (gpGame->m_gameVersion < 2 && m_fortificationLevel >= 2
                 && m_defendingTown->m_type == TOWN_STRONGHOLD) {
             int wallColumn = g_castleWallColumns[row];
             if (wallColumn == COMBAT_HEX_GATE)
@@ -2287,7 +2287,7 @@ void combatManager::setupAndLoadObstacles()
                 int hex = g_moatHexes[row];
 
                 long damage;
-                if (g_game->m_gameVersion >= 2) {
+                if (gpGame->m_gameVersion >= 2) {
                     damage = g_moatDamage[TOWN_TOWER];
                     if (m_heroes[1]) {
                         long cast = computeSpellDamage(
@@ -2325,7 +2325,7 @@ void combatManager::setupAndLoadObstacles()
             }
         }
 
-        if (g_game->m_gameVersion >= 2)
+        if (gpGame->m_gameVersion >= 2)
             return;
         if (m_defendingTown->m_type != TOWN_STRONGHOLD)
             return;
@@ -2591,9 +2591,9 @@ void combatManager::makeCreaturesVanish()
     }
 
     if (!isQuickCombat()) {
-        g_windowManager->saveFizzleSourceX(x, y, width, height);
+        gpWindowManager->saveFizzleSourceX(x, y, width, height);
         drawFrame(false, false, true, 0, true, false);
-        g_windowManager->fizzleForwardX(
+        gpWindowManager->fizzleForwardX(
             x, y, width, height,
             static_cast<int>(
                 combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
@@ -2637,7 +2637,7 @@ void combatManager::lowerDoor()
         m_drawbridgeState = state;
         drawFrame(true, false, true, 100, true, true);
     }
-    g_searchArray->lowerDoor();
+    gpSearchArray->lowerDoor();
     waitEndSample(sample, -1);
 }
 
@@ -2893,16 +2893,16 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
                 (deltaY - flatness * (nframes - step)) * step
                 / static_cast<double>(nframes) + startY);
         }
-        saved.Grab(g_windowManager->m_screenBitmap, x, y);
+        saved.Grab(gpWindowManager->m_screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      g_windowManager->m_screenBitmap, x, y, false, true);
+                      gpWindowManager->m_screenBitmap, x, y, false, true);
         updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3717
         updateArea.clip(combatManager::s_combatAreaLimits);
         updateCombatArea(updateArea);
         saved.Draw(0, 0, width, height,
-                   g_windowManager->m_screenBitmap, x, y, false);
+                   gpWindowManager->m_screenBitmap, x, y, false);
         ++frame;
         if (frame >= missile->GetNumFrames(0))
             frame = 0;
@@ -2985,15 +2985,15 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       g_windowManager->m_screenBitmap, x, y, false);
+                       gpWindowManager->m_screenBitmap, x, y, false);
             updateArea = SLimitData(
                 x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(g_windowManager->m_screenBitmap, x, y);
+        saved.Grab(gpWindowManager->m_screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      g_windowManager->m_screenBitmap, x, y, flipped, true);
+                      gpWindowManager->m_screenBitmap, x, y, flipped, true);
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3865
         updateArea.include(SLimitData(
@@ -3007,7 +3007,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
     }
 
     saved.Draw(0, 0, width, height,
-               g_windowManager->m_screenBitmap, x, y, false);
+               gpWindowManager->m_screenBitmap, x, y, false);
     updateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:3890
     ResourceManager::Dispose(missile);
 }
@@ -3098,15 +3098,15 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       g_windowManager->m_screenBitmap, x, y, false);
+                       gpWindowManager->m_screenBitmap, x, y, false);
             updateArea = SLimitData(x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(g_windowManager->m_screenBitmap, x, y);
+        saved.Grab(gpWindowManager->m_screenBitmap, x, y);
         // DC cmbtmgr.cpp:4008 calls the const bitmap-forwarding overload.
         missile->Draw(0, frame, 0, 0, width, height,
-                      g_windowManager->m_screenBitmap, x, y, flipped, true);
+                      gpWindowManager->m_screenBitmap, x, y, flipped, true);
         updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 4016
@@ -3116,7 +3116,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
     }
 
     saved.Draw(0, 0, width, height,
-               g_windowManager->m_screenBitmap, x, y, false);
+               gpWindowManager->m_screenBitmap, x, y, false);
     updateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:4033
 }
 
@@ -3193,7 +3193,7 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
             view->quickView();
         } else {
             view->doModal();
-            if (g_windowManager->m_dialogReturn == TViewArmyWindow::OK_ID) {
+            if (gpWindowManager->m_dialogReturn == TViewArmyWindow::OK_ID) {
                 initiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                 if (m_nextAction == AI_ORDER_CAST_SPELL)
@@ -3735,7 +3735,7 @@ MAC_ADDRESS(0x076598, 0x144)
 unsigned char combatManager::applyMoatDamage(
     int hex, army* stack, unsigned char playSound)
 {
-    if (g_game->m_gameVersion >= 2 && stack->m_numTroops && isInMoat(hex, NULL)) {
+    if (gpGame->m_gameVersion >= 2 && stack->m_numTroops && isInMoat(hex, NULL)) {
         if (playSound)
             stack->stopSample(army::WALK_SAMPLE);
 
@@ -3765,7 +3765,7 @@ void combatManager::raiseSkeletons(int side)
             m_raisedCreatureType, m_raisedCreatureCount, -1);
         if (!added) {
             TCreatureType upgradedType =
-                g_game->upgradedCreatureType(m_raisedCreatureType);
+                gpGame->upgradedCreatureType(m_raisedCreatureType);
 
             m_raisedCreatureType = upgradedType;
             m_raisedCreatureCount = (m_raisedCreatureCount * 2 + 2) / 3;
@@ -3887,13 +3887,13 @@ DC_ADDRESS(0x063900, 0xc4)
 MAC_ADDRESS(0x076bc8, 0xac)
 bool combatManager::isQuickCombat() const
 {
-    if (g_game->m_isTutorial)
+    if (gpGame->m_isTutorial)
         return false;
     if (!g_remoteOn || !IsHuman[0] || !IsHuman[1])
         return gConfig.m_quickCombat != 0;
 
-    const playerData& firstPlayer = g_game->m_players[m_playerIds[0]];
-    const playerData& secondPlayer = g_game->m_players[m_playerIds[1]];
+    const playerData& firstPlayer = gpGame->m_players[m_playerIds[0]];
+    const playerData& secondPlayer = gpGame->m_players[m_playerIds[1]];
     if (firstPlayer.m_quickCombat && secondPlayer.m_quickCombat)
         return true;
     return false;

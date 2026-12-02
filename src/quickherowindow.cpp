@@ -63,7 +63,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
     if (thisHero->m_owner >= 0)
         background->setPlayerPaletteColors(thisHero->m_owner);
     else
-        background->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+        background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     widgets.push_back(background);
 
     widgets.push_back(new bitmapBorder(
@@ -123,13 +123,13 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                     disguiseCreature = creature;
             }
         } else if (thisHero->m_disguiseLevel == TQuickHeroWindow::DisguiseExpert) {
-            int creature = g_game->getGameVersion() ? kNumCreatureTypes : 118;
+            int creature = gpGame->getGameVersion() ? kNumCreatureTypes : 118;
             while (creature--) {
                 int owner = thisHero->m_owner;
-                int townType = g_game->getAlignment(creature);
+                int townType = gpGame->getAlignment(creature);
 
                 int alignment = owner >= 0
-                    ? g_game->m_setup.m_alignment[owner]
+                    ? gpGame->m_setup.m_alignment[owner]
                     : -1;
                 if (townType == alignment &&
                     (disguiseCreature == CREATURE_NONE ||
@@ -216,7 +216,7 @@ DC_ADDRESS(0x117818, 0x30)
 MAC_ADDRESS(0x14b4d0, 0x2c)
 void TQuickHeroWindow::quickWindowWait()
 {
-    g_windowManager->doQuickView(this);
+    gpWindowManager->doQuickView(this);
 }
 
 // E:\gamedcs\quickherowindow.cpp:209

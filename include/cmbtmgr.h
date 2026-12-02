@@ -1881,7 +1881,7 @@ private:
 SIZE(combatManager::TWallTraits, 0x24);
 
 // Retail .bss 0x6993d0 (DC ?gpCombatManager@@3PAVcombatManager@@A).
-extern combatManager* g_combatManager;
+extern combatManager* gpCombatManager;
 
 // Two single-byte .bss flags that are always read as a PAIR, in this
 // order, and always to suppress something: CalculateGainedExperience
@@ -2059,12 +2059,12 @@ extern const long g_castleWallGateTargets[5];   // 0x63abe0
 // the stub in the class body instead perturbs events.cpp's doCombat.
 inline void combatManager::updateCombatArea(int x, int y, int width, int height)
 {
-    g_windowManager->updateScreen(x, y, width, height);
+    gpWindowManager->updateScreen(x, y, width, height);
 }
 
 inline void combatManager::updateCombatArea(const SLimitData& area)
 {
-    g_windowManager->updateScreen(area.m_minX, area.m_minY, area.width(), area.height());
+    gpWindowManager->updateScreen(area.m_minX, area.m_minY, area.width(), area.height());
 }
 
 inline bool combatManager::scrollTo(SLimitData, bool, bool, bool)

@@ -125,7 +125,7 @@ void slider::keyAccel(int x1, int x2, int x3, int x4, int key)
     m_status |= WIDGET_SELECTED;
     m_sliderSprite->DrawInterface(
         x1, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-        g_windowManager->m_screenBitmap,
+        gpWindowManager->m_screenBitmap,
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
         false);
     int endY = m_parentWindow->m_y + m_y;
@@ -133,20 +133,20 @@ void slider::keyAccel(int x1, int x2, int x3, int x4, int key)
     endY += m_length;
     m_sliderSprite->DrawInterface(
         x2, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-        g_windowManager->m_screenBitmap,
+        gpWindowManager->m_screenBitmap,
         m_x + m_parentWindow->m_x,
         endY,
         false);
     m_sliderBitmap->Draw(
         x3, 0, m_width, m_length - m_knobStart * 2,
-        g_windowManager->m_screenBitmap,
+        gpWindowManager->m_screenBitmap,
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y + m_knobStart, false);
     m_sliderSprite->DrawInterface(
         x4, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-        g_windowManager->m_screenBitmap,
+        gpWindowManager->m_screenBitmap,
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y + m_knobPos,
         false);
-    g_windowManager->updateScreen(
+    gpWindowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + 60;
 
@@ -182,7 +182,7 @@ void slider::keyAccel(int x1, int x2, int x3, int x4, int key)
         process1WindowsMessage();
         repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     }
-    g_windowManager->updateScreen(
+    gpWindowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
 
     if (m_oldState != m_currentState) {
@@ -261,7 +261,7 @@ int slider::main(message& msg)
                 || msg.m_id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
             pollSound();
-            g_mouseManager->main(msg);
+            gpMouseManager->main(msg);
             if (msg.m_id == MESSAGE_MOUSE_MOVE) {
                 m_clickX = msg.m_codeX - m_parentWindow->m_x;
                 m_clickY = msg.m_codeY - m_parentWindow->m_y;
@@ -290,7 +290,7 @@ int slider::main(message& msg)
                 }
             }
             process1WindowsMessage();
-            msg = g_inputManager->getEvent();
+            msg = gpInputManager->getEvent();
             if (msg.m_id == MESSAGE_LEFT_BUTTON_UP)
                 break;
         }
@@ -385,7 +385,7 @@ int slider::select(message* msg, unsigned char dragging)
     }
 
     draw();
-    g_windowManager->updateScreen(
+    gpWindowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     msg->m_id = MESSAGE_WIDGET;
     msg->m_codeX = WIDGET_SELECT;
@@ -436,7 +436,7 @@ int slider::deselect(message* msg)
     }
 
     draw();
-    g_windowManager->updateScreen(
+    gpWindowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     msg->m_id = MESSAGE_WIDGET;
     msg->m_codeY = m_id;
@@ -479,12 +479,12 @@ void slider::draw() const
         if ((m_status & WIDGET_SELECTED) && m_clickX - m_x < m_knobStart) {
             m_sliderSprite->DrawInterface(
                 1, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
         } else {
             m_sliderSprite->DrawInterface(
                 0, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
         }
 
@@ -492,35 +492,35 @@ void slider::draw() const
             && m_clickX - m_x > m_length - m_knobStart) {
             m_sliderSprite->DrawInterface(
                 3, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x + m_length - m_knobStart,
                 m_y + m_parentWindow->m_y, false);
         } else {
             m_sliderSprite->DrawInterface(
                 2, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x + m_length - m_knobStart,
                 m_y + m_parentWindow->m_y, false);
         }
 
         m_sliderBitmap->Draw(
             0, 0, m_length - m_knobStart * 2, m_height,
-            g_windowManager->m_screenBitmap,
+            gpWindowManager->m_screenBitmap,
             m_x + m_parentWindow->m_x + m_knobStart, m_y + m_parentWindow->m_y, false);
         m_sliderSprite->DrawInterface(
             4, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-            g_windowManager->m_screenBitmap,
+            gpWindowManager->m_screenBitmap,
             m_x + m_parentWindow->m_x + m_knobPos, m_y + m_parentWindow->m_y, false);
     } else {
         if ((m_status & WIDGET_SELECTED) && m_clickY - m_y < m_knobStart) {
             m_sliderSprite->DrawInterface(
                 1, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
         } else {
             m_sliderSprite->DrawInterface(
                 0, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
         }
 
@@ -528,24 +528,24 @@ void slider::draw() const
             && m_clickY - m_y > m_length - m_knobStart) {
             m_sliderSprite->DrawInterface(
                 3, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x,
                 m_y + m_parentWindow->m_y + m_length - m_knobStart, false);
         } else {
             m_sliderSprite->DrawInterface(
                 2, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 m_x + m_parentWindow->m_x,
                 m_y + m_parentWindow->m_y + m_length - m_knobStart, false);
         }
 
         m_sliderBitmap->Draw(
             0, 0, m_width, m_length - m_knobStart * 2,
-            g_windowManager->m_screenBitmap,
+            gpWindowManager->m_screenBitmap,
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y + m_knobStart, false);
         m_sliderSprite->DrawInterface(
             4, 0, 0, m_sliderSprite->GetWidth(), m_sliderSprite->GetHeight(),
-            g_windowManager->m_screenBitmap,
+            gpWindowManager->m_screenBitmap,
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y + m_knobPos, false);
     }
 }

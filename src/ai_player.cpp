@@ -267,21 +267,21 @@ void type_town_threat_checker::checkTowns()
     clearMarks();
 
     for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        const playerData& player = g_game->m_players[playerId];
-        if (!g_game->onSameTeam(playerId, m_currentPlayerId)
-            && !g_game->m_playerDisabled[playerId]) {
+        const playerData& player = gpGame->m_players[playerId];
+        if (!gpGame->onSameTeam(playerId, m_currentPlayerId)
+            && !gpGame->m_playerDisabled[playerId]) {
             for (int heroIndex = 0; heroIndex < player.m_numHeroes;
                  ++heroIndex) {
-                hero* enemyHero = g_game->getHero(player.m_heroes[heroIndex]);
+                hero* enemyHero = gpGame->getHero(player.m_heroes[heroIndex]);
                 long mobility = enemyHero->getMobility() + 800;
                 type_point start = enemyHero->getLocation();
                 type_point target(-1, -1, -1);
                 enemyHero->m_bounty = 0;
-                g_searchArray->seedPosition(
+                gpSearchArray->seedPosition(
                     enemyHero, start, target, mobility,
                     (enemyHero->m_flags >> 18) & 1,
                     const_AI_enemy_search, mobility, 0);
-                markTowns(enemyHero, g_searchArray);
+                markTowns(enemyHero, gpSearchArray);
             }
         }
     }
@@ -292,8 +292,8 @@ DC_ADDRESS(0x02de68, 0x42)
 MAC_ADDRESS(0x02aff8, 0x44)
 void type_town_threat_checker::clearMarks() const
 {
-    for (unsigned int i = 0; i < g_game->m_towns.size(); ++i)
-        g_game->m_towns[i].m_threateningHeroes = 0;
+    for (unsigned int i = 0; i < gpGame->m_towns.size(); ++i)
+        gpGame->m_towns[i].m_threateningHeroes = 0;
 }
 
 VA(0x004282b0, 0x157)
@@ -302,10 +302,10 @@ MAC_ADDRESS(0x02b03c, 0x1ac)
 void type_town_threat_checker::markTowns(hero* enemyHero,
                                          searchArray* currentSearchArray)
 {
-    playerData& player = g_game->m_players[m_currentPlayerId];
+    playerData& player = gpGame->m_players[m_currentPlayerId];
 
     for (int townIndex = 0; townIndex < player.m_numTowns; ++townIndex) {
-        town* ourTown = g_game->getTown(player.m_townIds[townIndex]);
+        town* ourTown = gpGame->getTown(player.m_townIds[townIndex]);
         if (!isMarked(ourTown)) {
             type_point location = ourTown->getLocation();
             if (currentSearchArray->getCell(location, false)->m_visited
@@ -324,7 +324,7 @@ static unsigned char canTakeTown(const hero* attackingHero, const town* defendin
 {
     armyGroup attackingArmy = attackingHero->m_army;
     armyGroup defendingArmy = defendingTown->getArmy();
-    NewmapCell* cell = g_game->getCell(defendingTown->getLocation());
+    NewmapCell* cell = gpGame->getCell(defendingTown->getLocation());
     type_AI_combat_data attacker(attackingHero, &attackingArmy, 1.25, NULL,
                                  defendingTown, cell);
     type_AI_combat_data defender(NULL, &defendingArmy, 0.75, attackingHero, NULL,
@@ -384,7 +384,7 @@ MAC_ADDRESS(0x02b244, 0xc0)
 void type_garrison_purchaser::markTown(town* ourTown) const
 {
     type_AI_creature_purchaser purchaser(m_currentPlayerId, ourTown);
-    playerData* player = &g_game->m_players[m_currentPlayerId];
+    playerData* player = &gpGame->m_players[m_currentPlayerId];
     unsigned char hasAngelicAlliance = player->hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
     purchaser.setSubtractMode(false);
     purchaser.doPurchase(&ourTown->getArmy(), 3, NULL, player->m_resources,
@@ -419,7 +419,7 @@ float type_AI_player::getAttackBonus(short player)
 {
     if (player < 0)
         return 0.0f;
-    if (g_game->isHuman(player))
+    if (gpGame->isHuman(player))
         return s_attackHumanBonus;
     return s_attackComputerBonus;
 }
@@ -465,7 +465,7 @@ void type_AI_player::calculateDemand()
     double average_value;
     type_creature_value creature;
     int* build_cost;
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     memset(m_resourceSupply, 0, sizeof(m_resourceSupply));
     memset(m_resourceDemand, 0, sizeof(m_resourceDemand));
 
@@ -477,7 +477,7 @@ void type_AI_player::calculateDemand()
     int buildingTownIndex;
     for (buildingTownIndex = 0; buildingTownIndex < player->m_numTowns;
          buildingTownIndex++) {
-        town* currentTown = g_game->getTown(
+        town* currentTown = gpGame->getTown(
             player->m_townIds[buildingTownIndex]);
         build_mask = currentTown->getBuildableMask();
         int building;
@@ -504,11 +504,11 @@ void type_AI_player::calculateDemand()
     int dwellingTownIndex;
     for (dwellingTownIndex = 0; dwellingTownIndex < player->m_numTowns;
          dwellingTownIndex++) {
-        town* currentTown = g_game->getTown(
+        town* currentTown = gpGame->getTown(
             player->m_townIds[dwellingTownIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.m_amount = currentTown->m_population[dwelling];
-            if (g_game->m_day >= 5) {
+            if (gpGame->m_day >= 5) {
                 creature.m_amount += currentTown->getGrowthRate(dwelling);
             }
             if (creature.m_amount > 0) {
@@ -541,7 +541,7 @@ void type_AI_player::calculateDemand()
     int marketTownIndex;
     for (marketTownIndex = 0; marketTownIndex < player->m_numTowns;
          marketTownIndex++) {
-        town* currentTown = g_game->getTown(
+        town* currentTown = gpGame->getTown(
             player->m_townIds[marketTownIndex]);
         if (currentTown->isLegalBuilding(MARKETPLACE_ID))
             markets++;
@@ -589,8 +589,8 @@ DC_ADDRESS(0x02e7d8, 0x248)
 MAC_ADDRESS(0x02bba4, 0x3a8)
 void type_AI_player::endTurn()
 {
-    playerData* player = &g_game->m_players[m_team];
-    g_game->calculateProduction();
+    playerData* player = &gpGame->m_players[m_team];
+    gpGame->calculateProduction();
 
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
         m_reservedFunds[resource] -= player->m_ai.m_turnProductionResource[resource];
@@ -608,21 +608,21 @@ void type_AI_player::endTurn()
     calculateDemand();
 
     for (short townIndex = 0; townIndex < player->m_numTowns; townIndex++) {
-        town* currentTown = g_game->getTown(player->m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true)) {
             for (short playerId = 0; playerId < NUM_PLAYERS; playerId++) {
-                if (!g_game->m_playerDisabled[playerId]
+                if (!gpGame->m_playerDisabled[playerId]
                     && playerId != m_team
-                    && g_game->onSameTeam(playerId, m_team)
-                    && !g_game->m_players[playerId].isHuman())
+                    && gpGame->onSameTeam(playerId, m_team)
+                    && !gpGame->m_players[playerId].isHuman())
                     makeGift(playerId);
             }
             for (short humanPlayerId = 0; humanPlayerId < NUM_PLAYERS;
                  humanPlayerId++) {
-                if (!g_game->m_playerDisabled[humanPlayerId]
+                if (!gpGame->m_playerDisabled[humanPlayerId]
                     && humanPlayerId != m_team
-                    && g_game->onSameTeam(humanPlayerId, m_team)
-                    && g_game->m_players[humanPlayerId].isHuman())
+                    && gpGame->onSameTeam(humanPlayerId, m_team)
+                    && gpGame->m_players[humanPlayerId].isHuman())
                     makeGift(humanPlayerId);
             }
             break;
@@ -663,7 +663,7 @@ DC_ADDRESS(0x02ea20, 0x5a6)
 MAC_ADDRESS(0x02bf4c, 0x6e0)  // linkorder
 void type_AI_player::makeGift(long playerId)
 {
-    playerData& player = g_game->m_players[m_team];
+    playerData& player = gpGame->m_players[m_team];
     long surplus[NUM_RESOURCES];
     int resource;
 
@@ -674,7 +674,7 @@ void type_AI_player::makeGift(long playerId)
             surplus[resource] = min(
                 surplus[resource],
                 (player.m_resources[resource]
-                    - g_game->m_players[playerId].m_resources[resource]) / 2L);
+                    - gpGame->m_players[playerId].m_resources[resource]) / 2L);
             if (resource == GOLD)
                 surplus[resource] = min(
                     surplus[resource], player.m_resources[resource] - 10000L);
@@ -689,7 +689,7 @@ void type_AI_player::makeGift(long playerId)
             } else if (surplus[resource] < 5) {
                 surplus[resource] = 0;
             }
-            if (surplus[resource] < 5 * g_game->m_players[playerId].m_resources[resource])
+            if (surplus[resource] < 5 * gpGame->m_players[playerId].m_resources[resource])
                 surplus[resource] = 0;
             surplus[resource] = max(surplus[resource], 0L);
         }
@@ -703,7 +703,7 @@ void type_AI_player::makeGift(long playerId)
     if (!hasSurplus)
         return;
 
-    if (!g_game->m_players[playerId].isHuman()) {
+    if (!gpGame->m_players[playerId].isHuman()) {
         g_aiPlayers[playerId].calculateDemand();
         for (resource = 0; resource < NUM_RESOURCES; resource++) {
             surplus[resource] = min(
@@ -711,7 +711,7 @@ void type_AI_player::makeGift(long playerId)
                 g_aiPlayers[playerId].m_resourceDemand[resource]
                     - g_aiPlayers[playerId].m_resourceSupply[resource]);
             if (surplus[resource] > 0) {
-                g_game->m_players[playerId].m_resources[resource] += surplus[resource];
+                gpGame->m_players[playerId].m_resources[resource] += surplus[resource];
                 player.m_resources[resource] -= surplus[resource];
             }
         }
@@ -720,12 +720,12 @@ void type_AI_player::makeGift(long playerId)
 
     for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (surplus[resource] > 0) {
-            g_game->m_players[playerId].m_resources[resource] += surplus[resource];
+            gpGame->m_players[playerId].m_resources[resource] += surplus[resource];
             player.m_resources[resource] -= surplus[resource];
         }
     }
 
-    if (!g_game->m_players[playerId].isHuman())
+    if (!gpGame->m_players[playerId].isHuman())
         return;
 
     std::vector<type_dialog_resource> list;
@@ -734,7 +734,7 @@ void type_AI_player::makeGift(long playerId)
             type_dialog_resource displayedResource;
             displayedResource.m_resource = resource;
             displayedResource.m_qualifier = surplus[resource];
-            if (g_game->m_players[playerId].isLocalHuman()) {
+            if (gpGame->m_players[playerId].isLocalHuman()) {
                 list.push_back(displayedResource);
             } else if (g_remoteOn) {
                 CGiftMsg msg(g_netLocalGamePos, displayedResource.m_resource,
@@ -745,7 +745,7 @@ void type_AI_player::makeGift(long playerId)
     }
 
     std::string message;
-    if (g_game->m_players[playerId].isLocalHuman()) {
+    if (gpGame->m_players[playerId].isLocalHuman()) {
         message = formatString(
             g_generalText->GetText(GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT),
             g_colors[m_team]);
@@ -758,7 +758,7 @@ void type_AI_player::makeGift(long playerId)
             type_dialog_resource requestedResource;
             requestedResource.m_resource = resource;
             requestedResource.m_qualifier = 0;
-            if (g_game->m_players[playerId].isLocalHuman()) {
+            if (gpGame->m_players[playerId].isLocalHuman()) {
                 list.push_back(requestedResource);
             } else if (g_remoteOn) {
                 CGiftRequestMsg msg(g_netLocalGamePos, requestedResource.m_resource);
@@ -767,7 +767,7 @@ void type_AI_player::makeGift(long playerId)
         }
     }
 
-    if (g_game->m_players[playerId].isLocalHuman() && list.size()) {
+    if (gpGame->m_players[playerId].isLocalHuman() && list.size()) {
         if (list.size() == 1) {
             message = formatString(
                 g_generalText->GetText(
@@ -792,26 +792,26 @@ DC_ADDRESS(0x02f148, 0x11e)
 MAC_ADDRESS(0x02c7f0, 0x1b0)
 void type_AI_player::startTurn()
 {
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
 
     for (int i = 0; i < player->m_numHeroes; i++) {
-        hero* currentHero = g_game->getHero(player->m_heroes[i]);
+        hero* currentHero = gpGame->getHero(player->m_heroes[i]);
         currentHero->m_targetIsCritical = 0;
         currentHero->m_isSleeping = 0;
     }
 
     for (int j = 0; j < player->m_numTowns; j++) {
-        town* currentTown = g_game->getTown(player->m_townIds[j]);
+        town* currentTown = gpGame->getTown(player->m_townIds[j]);
         if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = g_game->getHero(currentTown->m_garrisonHeroId);
+            hero* currentHero = gpGame->getHero(currentTown->m_garrisonHeroId);
             currentHero->m_targetIsCritical = 0;
             currentHero->m_isSleeping = 0;
         }
     }
 
-    g_game->calculateProduction();
+    gpGame->calculateProduction();
     m_magusHutValue = findMagusHutValue(
-        m_team, g_game->m_setup.m_difficulty > 0 && player->m_numTowns > 0);
+        m_team, gpGame->m_setup.m_difficulty > 0 && player->m_numTowns > 0);
 
     type_garrison_purchaser garrisonPurchaser(m_team);
     garrisonPurchaser.checkTowns();
@@ -830,10 +830,10 @@ static long findMagusHutValue(long playerId, unsigned char exploreMode)
 {
     long value = 0;
     type_point point;
-    for (point.m_z = 0; point.m_z < g_game->getNumMapLevels(); point.m_z++) {
+    for (point.m_z = 0; point.m_z < gpGame->getNumMapLevels(); point.m_z++) {
         for (point.m_x = 0; point.m_x < MAP_WIDTH; point.m_x++) {
             for (point.m_y = 0; point.m_y < MAP_HEIGHT; point.m_y++) {
-                NewmapCell* cell = g_game->getCell(point);
+                NewmapCell* cell = gpGame->getCell(point);
                 if (cell->m_type == EYE_OF_MAGI && cell->m_isTrigger)
                     value += aiValueOfObservatory(point, playerId, 10);
             }
@@ -862,7 +862,7 @@ DC_ADDRESS(0x02f280, 0x22e)
 MAC_ADDRESS(0x02c9d8, 0x2ac)  // anchor-callee
 void type_AI_player::calculateReserve()
 {
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     int cost[NUM_RESOURCES];
     long total_cost[NUM_RESOURCES];
     type_creature_value creature_info;
@@ -872,7 +872,7 @@ void type_AI_player::calculateReserve()
     town* currentTown;
 
     for (short townIndex = 0; townIndex < player->m_numTowns; townIndex++) {
-        currentTown = g_game->getTown(player->m_townIds[townIndex]);
+        currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         creatures.clear();
 
         dwelling = 0;
@@ -915,9 +915,9 @@ MAC_ADDRESS(0x02cf4c, 0xf0)
 static long sumPlayerDwellings(long playerId)
 {
     long value = 0;
-    playerData* player = &g_game->m_players[playerId];
+    playerData* player = &gpGame->m_players[playerId];
     for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
-        town* currentTown = g_game->getTown(player->m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             long growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
@@ -943,7 +943,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
         income[i] = player->m_ai.m_turnProductionResource[i] * 7;
 
     for (i = 0; i < player->m_numTowns; ++i) {
-        town* currentTown = g_game->getTown(player->m_townIds[i]);
+        town* currentTown = gpGame->getTown(player->m_townIds[i]);
         short dwelling;
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             short growth = currentTown->getGrowthRate(dwelling);
@@ -959,11 +959,11 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
 
     long localGrowth = 0;
     humanStrength = 0;
-    if (g_game->m_setup.m_difficulty == 0) {
-        if (!g_game->isHumanAlly(g_netLocalGamePos)) {
+    if (gpGame->m_setup.m_difficulty == 0) {
+        if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
             for (i = 0; i < NUM_PLAYERS; ++i) {
-                if (!g_game->m_playerDisabled[i]
-                    && g_game->isHuman(i)) {
+                if (!gpGame->m_playerDisabled[i]
+                    && gpGame->isHuman(i)) {
                     humanStrength = max(humanStrength, sumPlayerDwellings(i));
                 }
             }
@@ -980,8 +980,8 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
                 prohibited[creature] = true;
         }
 
-        if (g_game->m_setup.m_difficulty == 0) {
-            if (!g_game->isHumanAlly(g_netLocalGamePos)) {
+        if (gpGame->m_setup.m_difficulty == 0) {
+            if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
                 if (akCreatureTypeTraits[creature].level
                         == TOWN_DWELLING_COUNT - 1)
                     prohibited[creature] = true;
@@ -1003,7 +1003,7 @@ MAC_ADDRESS(0x02df5c, 0x13c)
 // from the header's int* const; DC's CodeView parameter is plain int*.
 long type_AI_player::getTotalValue(long basicValue, int* cost)
 {
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     unsigned char tradeNeeded = 0;
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > player->m_resources[i]
@@ -1042,7 +1042,7 @@ bool type_AI_player::checkTradeSupply(const int* cost, long number,
 {
     unsigned char tradeNeeded = 0;
     unsigned char supplyAvailable = 0;
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     long limit;
 
     tradeQty.push_back(number);
@@ -1125,14 +1125,14 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
     // `else if (flag && canBuild)` arm. Player-first falls to 84.54%.
     long markets = 0;
     unsigned char canBuildMarket = 0;
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     if (supply[0] >= 0
         && player->m_ai.m_turnProductionResource[0] > 0)
         canBuildMarket = 1;
 
     for (int townIndex = 0; townIndex < player->m_numTowns;
          ++townIndex) {
-        town* currentTown = g_game->getTown(
+        town* currentTown = gpGame->getTown(
             player->m_townIds[townIndex]);
         // Mac 0x2e64c/0x2e66c retains distinct market increments;
         // DC lines 1489/1491/1492 support the separate acquisitions.
@@ -1215,12 +1215,12 @@ DC_ADDRESS(0x0309d4, 0x9a)
 MAC_ADDRESS(0x02e9a4, 0x124)  // MAC_ABSTRACTION_FROM(tokens1:fd4723e15545,94.1781): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 bool type_AI_player::buildMarkets(int* supply)
 {
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     bool built = false;
     if (supply[0] < 0 || player->m_ai.m_turnProductionResource[0] <= 0)
         return false;
     for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
-        town* currentTown = g_game->getTown(player->m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         if (!currentTown->hasBuilding(MARKETPLACE_ID, true)
             && currentTown->canBuild(MARKETPLACE_ID)) {
             if (!canBuy(currentTown, MARKETPLACE_ID))
@@ -1238,9 +1238,9 @@ MAC_ADDRESS(0x02eac8, 0x290)
 void type_AI_player::doResourceTrade(int* supply)
 {
     int marketCount = 0;
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
-        town* currentTown = g_game->getTown(player->m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
     }
@@ -1311,7 +1311,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
                             bool* prohibitedCreatures,
                             int* extraCost)
 {
-    playerData* player = &g_game->m_players[currentTown->m_owner];
+    playerData* player = &gpGame->m_players[currentTown->m_owner];
     switch (building) {
     case CASTLE_CITADEL_ID:
     case CASTLE_CASTLE_ID:
@@ -1365,7 +1365,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
         case TOWN_RAMPART:
             if (building == EXTRA_1_ID) {
                 // DC line 1227 and Mac 0x2dc04 keep this early return 0.
-                if (g_game->m_day != DAY_OF_WEEK_SUNDAY)
+                if (gpGame->m_day != DAY_OF_WEEK_SUNDAY)
                     return 0;
                 return static_cast<long>(
                     player->m_resources[GOLD]
@@ -1388,7 +1388,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
             if (building == EXTRA_0_ID) {
                 long value = 0;
                 for (int i = 0; i < player->m_numHeroes; ++i) {
-                    if (g_game->getHero(player->m_heroes[i])->m_heroClass
+                    if (gpGame->getHero(player->m_heroes[i])->m_heroClass
                         == classNecromancer)
                         value += 1000;
                 }
@@ -1532,13 +1532,13 @@ bool type_AI_player::purchaseBuilding(
     __int64 requirements;
     __int64 buildMask;
     int cost[NUM_RESOURCES];
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
 
     for (short townIndex = 0; townIndex < player->m_numTowns;
          ++townIndex) {
-        town* currentTown = g_game->getTown(player->m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         buildMask = currentTown->getBuildableMask();
-        if (g_game->townAlreadyBuiltOn(currentTown->m_id))
+        if (gpGame->townAlreadyBuiltOn(currentTown->m_id))
             continue;
 
         memset(extraCosts, 0, sizeof(extraCosts));
@@ -1587,7 +1587,7 @@ bool type_AI_player::purchaseBuilding(
 
     bestTown->getBuildCost(H3_ENUM_DECODE(type_building_id, bestBuilding), cost);
     tradeResources(cost, 1);
-    if (g_game->townAlreadyBuiltOn(bestTown->m_id))
+    if (gpGame->townAlreadyBuiltOn(bestTown->m_id))
         return false;
     if (bestBuilding >= HALL_VILLAGE_ID
         && bestBuilding <= MARKETPLACE_SILO_ID) {
@@ -1617,7 +1617,7 @@ static long valueOfDwelling(town* currentTown, short dwelling, bool* prohibited,
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
     long growth = traits.growthRate;
-    if (g_game->m_day >= 5)
+    if (gpGame->m_day >= 5)
         growth = currentTown->getCastleGrowthBonus(creature) + 2 * growth;
     for (int i = 0; i < NUM_RESOURCES; i++)
         extraCost[i] += traits.cost[i] * growth;
@@ -1633,7 +1633,7 @@ static long valueOfDwellingUpgrade(town* currentTown, short dwelling, int* extra
     TCreatureType creature = g_dwellingType[currentTown->m_type][baseDwelling];
     TCreatureType upgraded = g_dwellingType[currentTown->m_type][dwelling];
     long amount = currentTown->m_population[baseDwelling];
-    if (g_game->m_day >= 5)
+    if (gpGame->m_day >= 5)
         amount += currentTown->getGrowthRate(baseDwelling);
     const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
     const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
@@ -1649,16 +1649,16 @@ MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.56
 static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
 {
     long value = 0;
-    if (g_game->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.m_type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && g_game->m_mapHeader.m_victoryCondition.m_townX == currentTown->m_mapX
-        && g_game->m_mapHeader.m_victoryCondition.m_townY == currentTown->m_mapY
-        && g_game->m_mapHeader.m_victoryCondition.m_townZ == currentTown->m_mapZ
+        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->m_mapX
+        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->m_mapY
+        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->m_mapZ
         && !currentTown->hasBuilding(
-            CASTLE_FORT_ID + g_game->m_mapHeader.m_victoryCondition.m_castleLevel,
+            CASTLE_FORT_ID + gpGame->m_mapHeader.m_victoryCondition.m_castleLevel,
             true))
         value = 5000000;
-    if (g_game->m_day >= 5) {
+    if (gpGame->m_day >= 5) {
         for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             if (currentTown->getGrowthRate(dwelling) > 0) {
                 int creature = g_dwellingType[currentTown->m_type][dwelling];
@@ -1715,15 +1715,15 @@ static long valueOfHall(town* currentTown, type_building_id building)
     long value = 0;
     if (currentTown->m_threateningHeroes > 0)
         return -1;
-    if (g_game->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.m_type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && g_game->m_mapHeader.m_victoryCondition.m_townX == currentTown->m_mapX
-        && g_game->m_mapHeader.m_victoryCondition.m_townY == currentTown->m_mapY
-        && g_game->m_mapHeader.m_victoryCondition.m_townZ == currentTown->m_mapZ
-        && building >= g_game->m_mapHeader.m_victoryCondition.m_hallLevel
+        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->m_mapX
+        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->m_mapY
+        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->m_mapZ
+        && building >= gpGame->m_mapHeader.m_victoryCondition.m_hallLevel
                            + HALL_TOWN_ID)
         value = 5000000;
-    playerData* player = &g_game->m_players[currentTown->m_owner];
+    playerData* player = &gpGame->m_players[currentTown->m_owner];
     switch (building) {
     case HALL_VILLAGE_ID:
         return static_cast<long>(
@@ -1776,7 +1776,7 @@ MAC_ADDRESS(0x02f20c, 0x60)
 void type_AI_player::purchaseBuildings()
 {
     bool prohibitedCreatures[kNumCreatureTypes];
-    fillProhibitedArray(&g_game->m_players[m_team], prohibitedCreatures);
+    fillProhibitedArray(&gpGame->m_players[m_team], prohibitedCreatures);
     while (purchaseBuilding(prohibitedCreatures)) {
     }
 }
@@ -1793,14 +1793,14 @@ DC_ADDRESS(0x0310f4, 0x2a2)
 MAC_ADDRESS(0x02f26c, 0x3f4)  // retail callee set + arity
 void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
 {
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     type_AI_creature_purchaser purchaser(currentHero->m_owner, currentTown);
 
     hero* garrisonHero = NULL;
     if (currentTown->m_garrisonHeroId > -1)
-        garrisonHero = g_game->getHero(currentTown->m_garrisonHeroId);
+        garrisonHero = gpGame->getHero(currentTown->m_garrisonHeroId);
 
-    unsigned char alliance = g_game->m_players[currentHero->m_owner]
+    unsigned char alliance = gpGame->m_players[currentHero->m_owner]
         .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
     purchaser.doSwap(currentHero, &currentTown->getArmy(),
                      garrisonHero, alliance);
@@ -1830,10 +1830,10 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
     // purchaser destructor leaves Mac flat, and modeling the MSL vector as
     // implicit without its base destructor emits an unsupported call, so
     // neither probe is retained.
-    if (g_game->townAlreadyBuiltOn(currentTown->m_id))
+    if (gpGame->townAlreadyBuiltOn(currentTown->m_id))
         return;
-    if (!g_game->m_setup.m_difficulty
-        && !g_game->isHumanAlly(g_netLocalGamePos))
+    if (!gpGame->m_setup.m_difficulty
+        && !gpGame->isHumanAlly(g_netLocalGamePos))
         return;
     short amount;
     const TCreatureTypeTraits* traits;
@@ -1909,10 +1909,10 @@ void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
     if (building > 0
         || m_resourceSupply[WOOD] < m_resourceDemand[WOOD]
         || m_resourceSupply[ORE] < m_resourceDemand[ORE]) {
-        playerData* player = &g_game->m_players[m_team];
+        playerData* player = &gpGame->m_players[m_team];
         for (int townIndex = 0; townIndex < player->m_numTowns;
              ++townIndex) {
-            town* otherTown = g_game->getTown(player->m_townIds[townIndex]);
+            town* otherTown = gpGame->getTown(player->m_townIds[townIndex]);
             int otherLevel = otherTown->m_mageLevel;
             if (otherLevel > building
                 && otherLevel < currentHero->m_skillLevel[eSecSkillWisdom] + 2
@@ -1926,7 +1926,7 @@ void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
     tradeResources(cost, 1);
     // Dreamcast ai_player.cpp:2011 calls game::TownAlreadyBuiltOn here.
     if (canBuy(currentTown, building)
-        && !g_game->townAlreadyBuiltOn(currentTown->m_id))
+        && !gpGame->townAlreadyBuiltOn(currentTown->m_id))
         currentTown->buyBuilding(type_building_id(building));
 }
 
@@ -2238,7 +2238,7 @@ long type_AI_creature_swapper::chooseWeakestArmy(
         int groupedAlignment;
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[m_army->m_armyTypes[slot]];
         if (checkAlignments) {
-            int alignment = g_game->getAlignment(m_army->m_armyTypes[slot]);
+            int alignment = gpGame->getAlignment(m_army->m_armyTypes[slot]);
             groupedAlignment = normalizeAlignment(alignment);
             if (m_alignments[groupedAlignment + 1] != 1)
                 continue;
@@ -2283,7 +2283,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     bool badMorale = false;
     long moraleArmyValue = 0;
 
-    int alignment = g_game->getAlignment(type);
+    int alignment = gpGame->getAlignment(type);
     alignment = normalizeAlignment(alignment);
 
     if (m_alignments[alignment + 1] == 0 && m_army->getNumArmies() > 0) {
@@ -2292,7 +2292,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
         // body (0x30354..0x30390) has no game-version arm and re-expands
         // getCreatureAlignment instead, a platform/edition difference.
         int minimumMorale;
-        if (g_game->getAlignment(type) == TOWN_NECROPOLIS)
+        if (gpGame->getAlignment(type) == TOWN_NECROPOLIS)
             minimumMorale = 2;
         else
             minimumMorale = 1;
@@ -2826,15 +2826,15 @@ static void markDangerZones(const hero* ourHero, hero* enemyHero,
         checkDoMain(0, 0);
         type_point start = enemyHero->getLocation();
         type_point target(-1, -1, -1);
-        g_searchArray->seedPosition(
+        gpSearchArray->seedPosition(
             enemyHero, start, target, mobility,
             (enemyHero->m_flags >> 18) & 1,
             const_AI_enemy_search, mobility, 0);
 
         for (long visitedIndex =
-                 g_searchArray->getVisitedCount();
+                 gpSearchArray->getVisitedCount();
              visitedIndex--;) {
-            const type_point& point = *g_searchArray->getVisitedCell(visitedIndex);
+            const type_point& point = *gpSearchArray->getVisitedCell(visitedIndex);
             if (value >= -500000000) {
                 getDangerCell(dangerZones, point) += value;
             } else {
@@ -2852,12 +2852,12 @@ MAC_ADDRESS(0x0316f4, 0x118)  // outer census + MoveHero caller
 void aiMarkDangerZones(hero* currentHero, long* dangerZones)
 {
     for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        const playerData& player = g_game->m_players[playerId];
-        if (!g_game->onSameTeam(playerId, currentHero->m_owner)
-            && !g_game->m_playerDisabled[playerId]) {
+        const playerData& player = gpGame->m_players[playerId];
+        if (!gpGame->onSameTeam(playerId, currentHero->m_owner)
+            && !gpGame->m_playerDisabled[playerId]) {
             for (int heroIndex = 0; heroIndex < player.m_numHeroes;
                  ++heroIndex) {
-                hero* enemyHero = g_game->getHero(player.m_heroes[heroIndex]);
+                hero* enemyHero = gpGame->getHero(player.m_heroes[heroIndex]);
                 markDangerZones(currentHero, enemyHero, dangerZones);
             }
         }
@@ -2890,7 +2890,7 @@ static void checkHolyGrail(
     std::vector<HeroDestination>& destinations,
     const unsigned short* friendlyDistances)
 {
-    playerData* player = &g_game->m_players[currentHero->m_owner];
+    playerData* player = &gpGame->m_players[currentHero->m_owner];
     if (player->m_puzzleGuess.m_x < 0)
         return;
     HeroDestination point;
@@ -2901,7 +2901,7 @@ static void checkHolyGrail(
     pathCell* guessCell = currentSearchArray->getCell(point, false);
     if (!guessCell->m_visited)
         return;
-    NewmapCell* mapCell = g_game->getCell(point);
+    NewmapCell* mapCell = gpGame->getCell(point);
     if (mapCell->m_type == HERO && mapCell->m_isTrigger
         && mapCell->m_extraInfo
             != static_cast<unsigned long>(currentHero->m_id))
@@ -2914,7 +2914,7 @@ static void checkHolyGrail(
                 * MAP_WIDTH
             + point.m_x])
         return;
-    if (g_game->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.m_type
         == VICTORY_CONDITION_BUILD_GRAIL) {
         // Windows0x42f4f4 and Mac0x31edc/0x31ee0
         // store the five-million victory objective value.
@@ -2948,7 +2948,7 @@ static void markStrategicMap(
 
     for (short i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
-        NewmapCell* cell = g_advManager->getCell(point);
+        NewmapCell* cell = gpAdvManager->getCell(point);
         int type = cell->m_type;
         if (!(getMapExtra(point)
               & g_curPlayerBit)) {
@@ -2967,7 +2967,7 @@ static void markStrategicMap(
         rect.right = min(static_cast<long>(point.m_x) + 6, MAP_WIDTH);
         rect.bottom = min(static_cast<long>(point.m_y) + 6, MAP_HEIGHT);
         currentSearchArray.setRectangle(rect);
-        g_advManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->m_advWindow->animateBottomView(0);
         currentSearchArray.seedPosition(
             currentHero, point, type_point(-1, -1, -1), 500,
             cell->m_groundSet == eTerrainWater, const_AI_treasure_search,
@@ -3025,7 +3025,7 @@ static void unblockLith(hero* currentHero,
     unsigned char wasOnMap = currentHero->isOnMap();
     currentHero->restoreCell();
     NewmapCell* cell =
-        g_game->getCell(currentHero->getLocation());
+        gpGame->getCell(currentHero->getLocation());
 
     if (!cell->m_isTrigger) {
         if (wasOnMap)
@@ -3033,7 +3033,7 @@ static void unblockLith(hero* currentHero,
         return;
     }
     if (cell->m_type == TOWN) {
-        town* currentTown = g_game->getTown(cell->m_extraInfo);
+        town* currentTown = gpGame->getTown(cell->m_extraInfo);
         if (currentTown->m_owner == currentHero->m_owner) {
             if (wasOnMap)
                 currentHero->obscureCell();
@@ -3054,17 +3054,17 @@ static void unblockLith(hero* currentHero,
         point.m_y = currentHero->m_y + normalDirTable[direction].m_y;
         if (!point.isValid())
             continue;
-        if (g_game->m_worldMap.cell(point.m_x, point.m_y, point.m_z)->m_isTrigger)
+        if (gpGame->m_worldMap.cell(point.m_x, point.m_y, point.m_z)->m_isTrigger)
             continue;
         if (getMapExtra(point.m_x, point.m_y, point.m_z) & MAP_EXTRA_MONSTER)
             continue;
         pathCell* currentPathCell =
-            g_searchArray->getCell(point, false);
+            gpSearchArray->getCell(point, false);
         if (!currentPathCell->m_visited)
             continue;
         if (destination.m_x >= 0 && closest <= currentPathCell->m_cost)
             continue;
-        if (g_searchArray->getDangerValue(point) < 0)
+        if (gpSearchArray->getDangerValue(point) < 0)
             continue;
         closest = currentPathCell->m_cost;
         static_cast<type_point&>(destination) = point;
@@ -3135,8 +3135,8 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
     HeroDestination point;
     long bestDistance;
 
-    long mapCells = g_game->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
-    rawValue = findAllDestinations(currentHero, g_searchArray,
+    long mapCells = gpGame->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
+    rawValue = findAllDestinations(currentHero, gpSearchArray,
                                       destinations, maxDistance, 0,
                                       allowSpells, exploreMode);
     long* strategicMap = new long[mapCells];
@@ -3151,7 +3151,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
     // the cached pointer: 0x42e397 loads gpGame and reads
     // [eax + 8*edx + 0x20b0e] with edx = 45 * gNetLocalGamePos, i.e.
     // players[gNetLocalGamePos].numTowns at the 360-byte stride.
-    if (!g_game->m_players[g_netLocalGamePos].m_numTowns)
+    if (!gpGame->m_players[g_netLocalGamePos].m_numTowns)
         noTowns = 1;
     bestPoint.m_isCritical = 0;
 
@@ -3161,7 +3161,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
             bestPoint.m_value = 0;
         } else {
             bestPoint.m_value = 1;
-            if (!g_searchArray->limitWasReached())
+            if (!gpSearchArray->limitWasReached())
                 unblockLith(currentHero, bestPoint, bestDistance);
         }
     } else {
@@ -3169,7 +3169,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         rawValue = bestRawValue;
         if (bestDistance > 100)
             rawValue = rawValue * 100 / bestDistance;
-        pathCell* bestCell = g_searchArray->getCell(bestPoint,
+        pathCell* bestCell = gpSearchArray->getCell(bestPoint,
                                                       false);
         bestPoint.m_isNearby =
             bestCell->m_lastPoint == start
@@ -3186,10 +3186,10 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         if (bestPoint.m_value > 0 && point.m_value == 0)
             continue;
 
-        pathCell* currentPathCell = g_searchArray->getCell(point, false);
+        pathCell* currentPathCell = gpSearchArray->getCell(point, false);
         unsigned char isNearby = 0;
         if (currentPathCell->m_lastPoint == start
-            && g_game->getCell(currentPathCell->m_lastPoint)->m_isTrigger) {
+            && gpGame->getCell(currentPathCell->m_lastPoint)->m_isTrigger) {
             isNearby = 1;
         }
         if (currentPathCell->m_cost <= nearbyCost
@@ -3199,7 +3199,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
             isNearby = 0;
 
         long candidateRaw = netValueOfLocation(
-            currentHero, point, strategicMap, currentPathCell, g_searchArray);
+            currentHero, point, strategicMap, currentPathCell, gpSearchArray);
         long value = candidateRaw;
         if (candidateRaw > 0) {
             if (point.m_moveCost > 100)
@@ -3209,7 +3209,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         } else if (candidateRaw < 0) {
             isNearby = 0;
         }
-        g_advManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->m_advWindow->animateBottomView(0);
 
         if (point.m_value == 0 && value <= rawValue)
             continue;
@@ -3311,7 +3311,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
     long levelSize;
 
     levelSize = MAP_HEIGHT * MAP_WIDTH;
-    int levelCells = g_game->getNumMapLevels() * levelSize;
+    int levelCells = gpGame->getNumMapLevels() * levelSize;
     unsigned short* friendlyDistances = new unsigned short[levelCells];
     memset(friendlyDistances, -1, levelCells * sizeof(unsigned short));
 
@@ -3326,10 +3326,10 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
         searchType);
 
     protectingTown = 0;
-    int townId = g_game->getTownId(currentHero->m_x, currentHero->m_y,
+    int townId = gpGame->getTownId(currentHero->m_x, currentHero->m_y,
                                     currentHero->m_z);
     if (townId >= 0) {
-        town* currentTown = g_game->getTown(townId);
+        town* currentTown = gpGame->getTown(townId);
         if (currentTown->m_threateningHeroes > 0) {
             protectingTown = 1;
             if (currentTown->m_threateningHeroes > 1) {
@@ -3343,22 +3343,22 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
         pathCell* cell = currentSearchArray->getVisitedCell(j);
         if (!allowSpells && cell->m_cost < cell->m_adjustedCost)
             continue;
-        NewmapCell* mapCell = g_advManager->getCell(*cell);
+        NewmapCell* mapCell = gpAdvManager->getCell(*cell);
         if (!mapCell->m_isTrigger
             && ((getMapExtra(*cell) & g_curPlayerBit)
                 || g_currentPlayer->m_numTowns == 0))
             continue;
         if (!currentHero->isInPatrolRadius(*cell))
             continue;
-        g_advManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->m_advWindow->animateBottomView(0);
         checkDoMain(0, 0);
 
         point.m_isCritical = 0;
         if (protectingTown) {
             if (mapCell->m_type != HERO)
                 continue;
-            hero* other = g_game->getHero(mapCell->m_extraInfo);
-            if (g_game->onSameTeam(other->m_owner, currentHero->m_owner))
+            hero* other = gpGame->getHero(mapCell->m_extraInfo);
+            if (gpGame->onSameTeam(other->m_owner, currentHero->m_owner))
                 continue;
             if (static_cast<int>(cell->m_cost) > currentHero->m_movePoints)
                 continue;
@@ -3442,7 +3442,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
     long levelSize = MAP_WIDTH * MAP_HEIGHT;
     // DC 3054 evaluates the whole-map cell count and discards it; the
     // inline accessor leaves no retail code but stays in the body.
-    long mapSize = g_game->getNumMapLevels() * levelSize;
+    long mapSize = gpGame->getNumMapLevels() * levelSize;
     searchArray friendlySearch;
     long movePoints = currentHero->m_movePoints;
     long heroDanger;
@@ -3450,7 +3450,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
     NewmapCell* targetCell;
     heroDanger = currentSearchArray->getDangerValue(
         currentHero->getLocation());
-    g_advManager->m_advWindow->animateBottomView(0);
+    gpAdvManager->m_advWindow->animateBottomView(0);
     currentSearchArray->seedPosition(currentHero, currentHero->getLocation(),
                                type_point(-1, -1, -1),
                                maxDistance,
@@ -3463,7 +3463,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
 
     for (int i = 0; i < g_currentPlayer->m_numHeroes; ++i) {
         int heroId = g_currentPlayer->m_heroes[i];
-        hero* friendly = g_game->getHero(heroId);
+        hero* friendly = gpGame->getHero(heroId);
         if (friendly == currentHero)
             continue;
         pathCell* friendCell = currentSearchArray->getCell(
@@ -3491,8 +3491,8 @@ static long markDestinations(hero* currentHero, long maxDistance,
                 extraCost -= friendly->m_movePoints;
         }
 
-        targetCell = g_advManager->getCell(point);
-        g_advManager->m_advWindow->animateBottomView(0);
+        targetCell = gpAdvManager->getCell(point);
+        gpAdvManager->m_advWindow->animateBottomView(0);
         friendlySearch.seedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->m_maxMovePoints,
@@ -3535,7 +3535,7 @@ int netValueOfLocation(hero* currentHero, HeroDestination& destination,
                        searchArray* currentSearchArray)
 {
     type_point point = destination;
-    NewmapCell* cell = g_advManager->getCell(point);
+    NewmapCell* cell = gpAdvManager->getCell(point);
     int type = cell->m_type;
     if (cell->m_isTrigger && akAdvObjectTypeTraits[type].m_blocksLanding
         && (getMapExtra(point) & g_curPlayerBit)) {
@@ -3556,7 +3556,7 @@ int netValueOfLocation(hero* currentHero, HeroDestination& destination,
     type_point monsterPos;
     if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
         point = destination;
-        if (g_advManager->findAdjacentMonster(point, monsterPos, point)) {
+        if (gpAdvManager->findAdjacentMonster(point, monsterPos, point)) {
             if (currentPathCell->m_monster != monsterPos
                 && value >= -500000000)
                 value += aiValueOfEvent(currentHero, monsterPos,
@@ -3612,11 +3612,11 @@ DC_ADDRESS(0x034164, 0x90)
 MAC_ADDRESS(0x033a78, 0x80)
 static void considerHidingMouse(hero* currentHero, int direction)
 {
-    if (g_mouseManager->isVis()
-        && g_advManager->getMoveShowIt(currentHero, direction)) {
+    if (gpMouseManager->isVis()
+        && gpAdvManager->getMoveShowIt(currentHero, direction)) {
         int saveDraw = bShowIt;
         bShowIt = 1;
-        g_mouseManager->hidePointer();
+        gpMouseManager->hidePointer();
         bShowIt = saveDraw;
     }
 }
@@ -3635,14 +3635,14 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
     considerHidingMouse(currentHero, direction);
 
     triggerPoint = currentPathCell;
-    NewmapCell* cell = g_game->getCell(triggerPoint);
+    NewmapCell* cell = gpGame->getCell(triggerPoint);
 
     if (currentPathCell.m_inBoat && !(currentHero->m_flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->m_type == BOAT && cell->m_isTrigger)) {
-            g_advManager->stopCursor(true);
+            gpAdvManager->stopCursor(true);
             if (currentHero->canSummonBoat()) {
                 if (firstStep)
-                    g_advManager->castSpell(SPELL_SUMMON_BOAT);
+                    gpAdvManager->castSpell(SPELL_SUMMON_BOAT);
                 return false;
             }
             if (cell->m_canBuildShip)
@@ -3665,7 +3665,7 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
 
     int noMove;
     int foughtBattle;
-    NewmapCell* eventCell = g_advManager->moveHero(
+    NewmapCell* eventCell = gpAdvManager->moveHero(
         currentPathCell.m_direction, standEnd, triggerPoint, &noMove, true,
         &foughtBattle, false);
     if (retargeted) {
@@ -3681,7 +3681,7 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
         if (noMove != 0)
             currentHero->m_movePoints = 0;
     } else {
-        g_advManager->doAIEvent(eventCell, currentHero, triggerPoint);
+        gpAdvManager->doAIEvent(eventCell, currentHero, triggerPoint);
         if (g_currentPlayer->m_currHeroId == -1)
             return false;
         if (eventCell->getMapObject() == HUT_OF_MAGI
@@ -3699,15 +3699,15 @@ static void buildPath(hero* currentHero, searchArray* currentSearchArray,
                       HeroDestination& destination)
 {
     path.clear();
-    g_searchArray->buildPath(currentHero, 99999);
-    long i = g_searchArray->getPathSteps();
+    gpSearchArray->buildPath(currentHero, 99999);
+    long i = gpSearchArray->getPathSteps();
     if (i == 0) {
         currentHero->m_movePoints = 0;
         return;
     }
 
     while (i-- > 0) {
-        const pathCell* currentPathCell = g_searchArray->getStepCell(i);
+        const pathCell* currentPathCell = gpSearchArray->getStepCell(i);
         if (currentPathCell->m_flying
             && (abs(currentPathCell->m_x - currentPathCell->m_lastPoint.m_x) > 1
                 || abs(currentPathCell->m_y - currentPathCell->m_lastPoint.m_y) > 1
@@ -3753,8 +3753,8 @@ static unsigned char checkMoveSpell(hero* currentHero,
     }
 
     if (!alreadyActive) {
-        g_advManager->stopCursor(true);
-        g_advManager->castSpell(spell);
+        gpAdvManager->stopCursor(true);
+        gpAdvManager->castSpell(spell);
     }
     return 1;
 }
@@ -3809,7 +3809,7 @@ static unsigned char attemptTeleport(hero* current_hero,
 
     long castsRemaining = (current_hero->m_mana - 20) / mana_cost;
     TAdventureObjectType targetType =
-        g_game->getCell(current_hero->getTarget())->m_type;
+        gpGame->getCell(current_hero->getTarget())->m_type;
     atManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
@@ -3846,7 +3846,7 @@ static unsigned char attemptTeleport(hero* current_hero,
                 || abs(path[i].m_y - start_point.m_y) > 8
                 || path[i].m_z != start_point.m_z)
                 continue;
-            if (g_game->getCell(path[i])->m_isTrigger)
+            if (gpGame->getCell(path[i])->m_isTrigger)
                 continue;
             if (path[i].m_inBoat != in_boat)
                 continue;
@@ -3884,7 +3884,7 @@ static unsigned char attemptTeleport(hero* current_hero,
     } while (pathIndex < destination_index);
 
     type_point destination = path[destination_index];
-    g_advManager->teleportTo(current_hero, destination, NULL, false, true, false);
+    gpAdvManager->teleportTo(current_hero, destination, NULL, false, true, false);
     current_hero->useSpell(mana_cost);
     ++current_hero->m_dWalkSpellsCast;
     return 1;
@@ -3895,9 +3895,9 @@ DC_ADDRESS(0x034a7c, 0x8c)
 MAC_ADDRESS(0x034618, 0xbc)
 static inline void checkGatePurchase(type_point point)
 {
-    int townId = g_game->getTownId(point.m_x, point.m_y, point.m_z);
+    int townId = gpGame->getTownId(point.m_x, point.m_y, point.m_z);
     if (townId >= 0) {
-        town* currentTown = g_game->getTown(townId);
+        town* currentTown = gpGame->getTown(townId);
         if (!currentTown->hasBuilding(EXTRA_1_ID, true))
             currentTown->buyBuilding(EXTRA_1_ID);
     }
@@ -3954,24 +3954,24 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
     if (g_currentPlayer->m_puzzleGuess == currentHero->getLocation()
         && currentHero->getLocation() == currentHero->getTarget()) {
         if (currentHero->m_movePoints == currentHero->m_maxMovePoints)
-            g_advManager->processSearch(currentHero->m_x, currentHero->m_y,
+            gpAdvManager->processSearch(currentHero->m_x, currentHero->m_y,
                                         currentHero->m_z);
         else
             currentHero->m_movePoints = 0;
         return;
     }
 
-    buildPath(currentHero, g_searchArray, path, bestPoint);
+    buildPath(currentHero, gpSearchArray, path, bestPoint);
     if (path.size() == 0) {
         currentHero->m_movePoints = 0;
         return;
     }
 
     if (path[0].m_startAtTrigger) {
-        g_advManager->mobilizeCurrHero(0, false, true);
+        gpAdvManager->mobilizeCurrHero(0, false, true);
         type_point point = currentHero->getLocation();
-        NewmapCell* cell = g_game->getCell(point);
-        g_advManager->doAIEvent(cell, currentHero,
+        NewmapCell* cell = gpGame->getCell(point);
+        gpAdvManager->doAIEvent(cell, currentHero,
                                 currentHero->getLocation());
         return;
     }
@@ -3991,13 +3991,13 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
             checkGatePurchase(gatePoint);
             checkGatePurchase(path[step]);
             currentHero->m_movePoints = max(currentHero->m_movePoints - 100, 0);
-            g_advManager->teleportTo(currentHero, path[step], NULL,
+            gpAdvManager->teleportTo(currentHero, path[step], NULL,
                                      false, true, false);
             return;
         }
 
         if (path[step].m_townPortal && step == 0) {
-            g_advManager->teleportTo(currentHero, path[step], NULL,
+            gpAdvManager->teleportTo(currentHero, path[step], NULL,
                                      false, true, false);
             currentHero->useSpell(
                 currentHero->getManaCost(SPELL_TOWN_PORTAL));
@@ -4058,7 +4058,7 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
             aiChooseDestination(currentHero, maxDistance, bestPoint,
                                   bestRawValue, false, exploreMode);
             if (destination != bestPoint) {
-                buildPath(currentHero, g_searchArray, path, bestPoint);
+                buildPath(currentHero, gpSearchArray, path, bestPoint);
                 totalCost = 0;
                 firstStep = true;
                 step = -1;
@@ -4126,7 +4126,7 @@ static town* getShipyardTown(const playerData* player, long x, long y,
                              long z)
 {
     for (long i = 0; i < player->m_numTowns; ++i) {
-        town* currentTown = g_game->getTown(player->m_townIds[i]);
+        town* currentTown = gpGame->getTown(player->m_townIds[i]);
         if (currentTown->boatX == x && currentTown->boatY == y
             && currentTown->m_mapZ == z)
             return currentTown;
@@ -4142,7 +4142,7 @@ static unsigned char getMapShipyard(const playerData* player, long x,
 {
     for (unsigned long i = 0; i < player->m_shipyards.size(); ++i) {
         if (player->m_shipyards[i].m_z == z) {
-            NewmapCell* cell = g_game->getCell(player->m_shipyards[i]);
+            NewmapCell* cell = gpGame->getCell(player->m_shipyards[i]);
             const ShipyardInfo* shipyard = static_cast<const ShipyardInfo*>(
                 static_cast<const void*>(&cell->m_extraInfo));
             if (shipyard->boatX == x && shipyard->boatY == y)
@@ -4161,7 +4161,7 @@ void aiBuildShip(const hero* ourHero, long x, long y, long z)
     if (ourHero->belongsToHuman() && !g_goSolo)
         return;
 
-    playerData* player = &g_game->m_players[ourHero->m_owner];
+    playerData* player = &gpGame->m_players[ourHero->m_owner];
     town* shipyardTown = getShipyardTown(player, x, y, z);
     if (!shipyardTown) {
         if (!getMapShipyard(player, x, y, z))
@@ -4173,7 +4173,7 @@ void aiBuildShip(const hero* ourHero, long x, long y, long z)
 
     if (player->m_resources[WOOD] < 10 || player->m_resources[GOLD] < 1000)
         return;
-    if (g_game->createBoat(x, y, z, ourHero->m_owner, false, 1) == -1)
+    if (gpGame->createBoat(x, y, z, ourHero->m_owner, false, 1) == -1)
         return;
     player->m_resources[GOLD] -= 1000;
     player->m_resources[WOOD] -= 10;
@@ -4184,7 +4184,7 @@ DC_ADDRESS(0x035a10, 0xb6)
 MAC_ADDRESS(0x0360c8, 0x12c)  // MAC_ABSTRACTION_FROM(tokens1:43a2ba7d1807,51.3158): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 long aiGetShipCost(const hero* ourHero, type_point point)
 {
-    const playerData* player = &g_game->m_players[ourHero->m_owner];
+    const playerData* player = &gpGame->m_players[ourHero->m_owner];
     town* shipyardTown =
         getShipyardTown(player, point.m_x, point.m_y, point.m_z);
     int cost[NUM_RESOURCES];
@@ -4207,38 +4207,38 @@ DC_ADDRESS(0x035ac8, 0x178)
 MAC_ADDRESS(0x0361f4, 0x240)
 bool type_AI_player::hireHeroes()
 {
-    playerData* player = &g_game->m_players[m_team];
+    playerData* player = &gpGame->m_players[m_team];
     hero* first = NULL;
     hero* second = NULL;
     if (player->m_numHeroes >= playerData::HERO_SLOT_COUNT)
         return false;
     if (player->m_resources[GOLD] < gHeroGoldCost)
         return false;
-    if (player->m_numHeroes >= g_heroLimits[g_game->m_setup.m_difficulty])
+    if (player->m_numHeroes >= g_heroLimits[gpGame->m_setup.m_difficulty])
         return false;
 
     long globalHeroes = 0;
     for (long playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (!g_game->m_playerDisabled[playerId]
-            && !g_game->isHuman(playerId)) {
-            globalHeroes += g_game->m_players[playerId].m_numHeroes;
+        if (!gpGame->m_playerDisabled[playerId]
+            && !gpGame->isHuman(playerId)) {
+            globalHeroes += gpGame->m_players[playerId].m_numHeroes;
         }
     }
     if (player->m_numHeroes > 0
-        && globalHeroes >= g_globalLimits[g_game->m_setup.m_difficulty]) {
+        && globalHeroes >= g_globalLimits[gpGame->m_setup.m_difficulty]) {
         return false;
     }
 
     long firstId = player->m_recruits[0];
     long firstValue;
     if (firstId != -1) {
-        first = g_game->getHero(firstId);
+        first = gpGame->getHero(firstId);
         firstValue = totalArtifactValue(first, m_team);
     }
     long secondId = player->m_recruits[1];
     long secondValue;
     if (secondId != -1) {
-        second = g_game->getHero(secondId);
+        second = gpGame->getHero(secondId);
         secondValue = totalArtifactValue(second, m_team);
     }
 
@@ -4268,7 +4268,7 @@ DC_ADDRESS(0x0354bc, 0x32e)
 MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 static bool considerHiring(long playerId, hero* candidate)
 {
-    playerData& player = g_game->m_players[playerId];
+    playerData& player = gpGame->m_players[playerId];
     long total = totalArtifactValue(candidate, playerId);
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -4293,7 +4293,7 @@ static bool considerHiring(long playerId, hero* candidate)
         return false;
 
     for (int i = 0; i < player.m_numTowns; ++i) {
-        town* currentTown = g_game->getTown(player.m_townIds[i]);
+        town* currentTown = gpGame->getTown(player.m_townIds[i]);
         if (currentTown->m_visitingHeroId >= 0)
             continue;
         long value = total;
@@ -4368,7 +4368,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
                           searchArray& currentSearchArray)
 {
     short playerId = currentTown->m_owner;
-    playerData* player = &g_game->m_players[currentTown->m_owner];
+    playerData* player = &gpGame->m_players[currentTown->m_owner];
     armyGroup heroArmy = candidate->m_army;
     armyGroup townArmy = currentTown->getArmy();
     type_AI_creature_purchaser purchaser(playerId, currentTown);
@@ -4403,9 +4403,9 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     for (i = 0; i < destinations.size(); ++i) {
         destination = destinations[i];
         pathCell* cell = currentSearchArray.getCell(destination, false);
-        NewmapCell* mapCell = g_advManager->getCell(destination);
+        NewmapCell* mapCell = gpAdvManager->getCell(destination);
         if (mapCell->m_type == HERO && mapCell->m_isTrigger
-            && g_game->getHero(mapCell->m_extraInfo)->m_owner == playerId) {
+            && gpGame->getHero(mapCell->m_extraInfo)->m_owner == playerId) {
             cell->m_barrierValue = destination.m_value;
         } else if (cell->m_barrierValue < 0
                    && cell->m_monster.m_x < 255) {
@@ -4428,7 +4428,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     long heroesTouched = 1;
     long bestHeroValue = 0;
     for (int heroIndex = 0; heroIndex < player->m_numHeroes; ++heroIndex) {
-        hero* other = g_game->getHero(player->m_heroes[heroIndex]);
+        hero* other = gpGame->getHero(player->m_heroes[heroIndex]);
         if (other->m_z == candidate->m_z) {
             pathCell* cell = currentSearchArray.getCell(
                 type_point(other->m_x, other->m_y, other->m_z), false);
@@ -4483,7 +4483,7 @@ long aiValueOfObservatory(type_point origin, long playerId, long range)
                 continue;
 
             ++value;
-            NewmapCell* cell = g_game->getCell(point);
+            NewmapCell* cell = gpGame->getCell(point);
             if (cell->m_isTrigger)
                 value += g_aiEventVisibilityValues[cell->m_type];
         }
@@ -4814,14 +4814,14 @@ long type_creature_growth_artifact::getValue(const hero* owner,
                                              unsigned char exact) const
 {
     long value = 0;
-    const playerData& player = g_game->m_players[owner->m_owner];
+    const playerData& player = gpGame->m_players[owner->m_owner];
 
     if (exact) {
-        int townId = g_game->getTownId(owner->m_x, owner->m_y, owner->m_z);
+        int townId = gpGame->getTownId(owner->m_x, owner->m_y, owner->m_z);
         if (townId < 0)
             return 0;
 
-        town* currentTown = g_game->getTown(townId);
+        town* currentTown = gpGame->getTown(townId);
         if (!currentTown->hasBuilding(DWELLING_0_ID + m_bonus, true))
             return 0;
         if (currentTown->m_garrisonHeroId != owner->m_id)
@@ -4835,7 +4835,7 @@ long type_creature_growth_artifact::getValue(const hero* owner,
     }
 
     for (int i = 0; i < player.m_numTowns; ++i) {
-        town* currentTown = g_game->getTown(player.m_townIds[i]);
+        town* currentTown = gpGame->getTown(player.m_townIds[i]);
         if (!currentTown->hasBuilding(DWELLING_0_ID + m_bonus, true))
             continue;
         int dwelling = m_bonus;
@@ -4893,19 +4893,19 @@ long type_angelic_alliance_artifact::getValue(
     const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     std::bitset<kNumTownTypes> alliedAlignments = getAngelicAllianceAlignments();
-    playerData* player = &g_game->m_players[owner->m_owner];
+    playerData* player = &gpGame->m_players[owner->m_owner];
     long total = 0;
     int heroIndex = 0;
 
     for (; heroIndex < player->m_numHeroes; ++heroIndex) {
-        hero* currentHero = g_game->getHero(player->m_heroes[heroIndex]);
+        hero* currentHero = gpGame->getHero(player->m_heroes[heroIndex]);
         for (int heroSlot = 0;
              heroSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++heroSlot) {
             int creature = currentHero->m_army.m_armies[heroSlot];
             if (creature == CREATURE_NONE)
                 continue;
-            int alignment = g_game->getAlignment(creature);
+            int alignment = gpGame->getAlignment(creature);
             if (alignment != -1 && alliedAlignments.test(alignment)) {
                 total += akCreatureTypeTraits[creature].AI_value
                          * currentHero->m_army.m_numTroops[heroSlot];
@@ -4916,14 +4916,14 @@ long type_angelic_alliance_artifact::getValue(
     for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
         const armyGroup& townArmy =
             static_cast<const town*>(
-                g_game->getTown(player->m_townIds[townIndex]))->getArmy();
+                gpGame->getTown(player->m_townIds[townIndex]))->getArmy();
         for (int townSlot = 0;
              townSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++townSlot) {
             int creature = townArmy.m_armies[townSlot];
             if (creature == CREATURE_NONE)
                 continue;
-            int alignment = g_game->getAlignment(creature);
+            int alignment = gpGame->getAlignment(creature);
             if (alignment != -1 && alliedAlignments.test(alignment)) {
                 total += akCreatureTypeTraits[creature].AI_value
                          * townArmy.m_numTroops[townSlot];
@@ -4987,10 +4987,10 @@ long type_statue_of_legion_artifact::getValue(
     const hero* owner, unsigned char, unsigned char) const
 {
     long total = 0;
-    playerData* player = &g_game->m_players[owner->m_owner];
+    playerData* player = &gpGame->m_players[owner->m_owner];
     for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
         const town* currentTown =
-            g_game->getTown(player->m_townIds[townIndex]);
+            gpGame->getTown(player->m_townIds[townIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
             if (!(currentTown->getBuildingMask()
                   & bitNumber[DWELLING_0_ID + dwelling])) {
@@ -5091,10 +5091,10 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
 
     const std::vector<type_artifact_effect*>& effects =
         g_constArtifactEffects[artifact.m_artifactId];
-    signed char victoryType = g_game->m_mapHeader.m_victoryCondition.m_type;
+    signed char victoryType = gpGame->m_mapHeader.m_victoryCondition.m_type;
     if ((victoryType == VICTORY_CONDITION_ARTIFACT
          || victoryType == VICTORY_CONDITION_TRANSPORT_ARTIFACT)
-        && g_game->m_mapHeader.m_victoryCondition.m_artifactNum
+        && gpGame->m_mapHeader.m_victoryCondition.m_artifactNum
                == artifact.m_artifactId) {
         value = 5000000;
     }
@@ -5161,10 +5161,10 @@ long aiGetValueOfArtifact(const type_artifact& artifact, long playerId)
 {
     if (artifact.m_artifactId == ARTIFACT_NONE)
         return 0;
-    playerData* player = &g_game->m_players[playerId];
+    playerData* player = &gpGame->m_players[playerId];
     long best = 10;
     for (int i = 0; i < player->m_numHeroes; ++i) {
-        hero* bestHero = g_game->getHero(player->m_heroes[i]);
+        hero* bestHero = gpGame->getHero(player->m_heroes[i]);
         long value = aiGetEquipValue(artifact, bestHero, 0);
         if (value > best)
             best = value;
@@ -5243,7 +5243,7 @@ static long getFullValue(const hero* ourHero)
         if (creature != CREATURE_NONE) {
             unsigned char hasAlliance;
             if (ourHero->m_owner >= 0)
-                hasAlliance = g_game->m_players[ourHero->m_owner]
+                hasAlliance = gpGame->m_players[ourHero->m_owner]
                                   .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
             else
                 hasAlliance = ourHero->isWieldingArtifact(

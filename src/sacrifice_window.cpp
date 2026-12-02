@@ -330,7 +330,7 @@ void type_sacrifice_window::createArtifactWidgets(
 
     bitmapBorder* background = new bitmapBorder(
         0, 0, 600, 593, widgetId++,
-        g_game->m_gameVersion >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
+        gpGame->m_gameVersion >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
         0x800);
     background->setPlayerPaletteColors(curPlayer);
     m_widgets.push_back(background);
@@ -341,7 +341,7 @@ void type_sacrifice_window::createArtifactWidgets(
     def.m_width = 44;
     def.m_height = 44;
     def.m_image = "artifact.def";
-    long count = g_game->m_gameVersion >= GAME_VERSION_SOD
+    long count = gpGame->m_gameVersion >= GAME_VERSION_SOD
         ? kNumArtifactSlots + 1 : kNumArtifactSlots;
     long i;
     for (i = 0; i < count; ++i) {
@@ -791,7 +791,7 @@ DC_ADDRESS(0x125c34, 0x2a)
 MAC_ADDRESS(0x15938c, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:9acbb51c4bc7,94.3548): canonical game::getGameVersion replaces the direct version read; same instructions, but the inline boundary grows the CW frame by 16 bytes.
 void type_sacrifice_window::updateAllSlots()
 {
-    long slotCount = g_game->getGameVersion() >= 2 ? 19 : 18;
+    long slotCount = gpGame->getGameVersion() >= 2 ? 19 : 18;
     for (long slot = 0; slot < slotCount; ++slot)
         updateSlot(slot);
 }
@@ -986,7 +986,7 @@ void type_sacrifice_window::pickUpArtifact(
     }
     updateOffering(m_currentArtifactWidget, m_currentArtifactValue,
                     m_holdingArtifact);
-    g_mouseManager->setPointer(m_holdingArtifact.m_artifactId,
+    gpMouseManager->setPointer(m_holdingArtifact.m_artifactId,
                                mouseManager::ARTIFACT_SET);
     updateAllSlots();
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1008,7 +1008,7 @@ void type_sacrifice_window::putDownArtifact(
     m_holdingArtifact.m_artifactId = ARTIFACT_NONE;
     updateOffering(m_currentArtifactWidget, m_currentArtifactValue,
                     m_holdingArtifact);
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     updateAllSlots();
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
@@ -1479,7 +1479,7 @@ int type_sacrifice_window::exitClick(message& msg)
             static_cast<type_sacrifice_window*>(msg.m_window);
         window->clear();
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = 0;
+        gpWindowManager->m_dialogReturn = 0;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1727,7 +1727,7 @@ int type_sacrifice_window::windowHandler(message& msg)
     if (result)
         return result;
     if (msg.m_id == MESSAGE_MOUSE_MOVE)
-        return g_windowManager->convertToHover(msg);
+        return gpWindowManager->convertToHover(msg);
     return 0;
 }
 
@@ -1743,7 +1743,7 @@ int type_sacrifice_window::exitDialog(message& msg)
 {
     type_artifact_offering* artifact = &m_holdingArtifact;
     msg.m_id = MESSAGE_WIDGET;
-    g_windowManager->m_dialogReturn = 0;
+    gpWindowManager->m_dialogReturn = 0;
     msg.m_codeY = widget::WIDGET_END_DIALOG;
     msg.m_codeX = widget::WIDGET_END_DIALOG;
 
@@ -1806,7 +1806,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
     bitmapBorder* background = new bitmapBorder(
         0, 0, 600, 485, widgetId++, "SkTrnBk.pcx", 0x800);
     background->setPlayerPaletteColors(
-        g_game->getLocalPlayerGamePos());
+        gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
 
     // DC shows push_back; this is an end insert through a reference.
@@ -1881,7 +1881,7 @@ MAC_ADDRESS(0x15c320, 0xd8)
 type_skeleton_window::~type_skeleton_window()
 {
     for (unsigned int i = 0; i < m_deathSamples.size(); i++) {
-        g_soundManager->stopSample(m_deathSamples[i]->memSample.memHSample);
+        gpSoundManager->stopSample(m_deathSamples[i]->memSample.memHSample);
         // The preceding dereference and Complete release are unguarded.
         ResourceManager::Dispose(static_cast<resource*>(m_deathSamples[i]));
     }
@@ -2042,7 +2042,7 @@ int type_skeleton_window::windowHandler(message& msg)
     if (result)
         return result;
     if (msg.m_id == MESSAGE_MOUSE_MOVE)
-        return g_windowManager->convertToHover(msg);
+        return gpWindowManager->convertToHover(msg);
     return 0;
 }
 
@@ -2054,7 +2054,7 @@ MAC_ADDRESS(0x15cc44, 0x2c)
 int type_skeleton_window::exitDialog(message& msg)
 {
     msg.m_id = MESSAGE_WIDGET;
-    g_windowManager->m_dialogReturn = 0;
+    gpWindowManager->m_dialogReturn = 0;
     msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
@@ -2185,7 +2185,7 @@ int type_skeleton_window::exitClick(message& msg)
             static_cast<type_skeleton_window*>(msg.m_window);
         moveAllArmies(window->m_armies[1], window->m_armies[0]);
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = 0;
+        gpWindowManager->m_dialogReturn = 0;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2223,7 +2223,7 @@ int type_skeleton_window::sacrifice(message& msg)
                     akCreatureTypeTraits[type].cSamplePrefix);
             sample* newSample = ResourceManager::GetSample(gText);
             window->m_deathSamples.push_back(newSample);
-            g_soundManager->memorySample(newSample);
+            gpSoundManager->memorySample(newSample);
             window->m_armies[1]->m_armyTypes[i] = g_deathCreature[type];
             window->update(1, i);
         }

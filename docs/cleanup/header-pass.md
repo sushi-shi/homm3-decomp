@@ -82,7 +82,7 @@ Comment-only commits (token streams unchanged), one or two headers each:
 - Comments displaced from the declaration they describe put back
   (game.h's extern block, advmgr.h's extern block, the hero-screen globals,
   `hero` method notes, `cmbtmgr.h` per-side pairs and globals, `kb.h`
-  memError/g_totalHighMem, `army.h` yModify/iDrawPriority).
+  memError/giTotalHighMem, `army.h` yModify/iDrawPriority).
 - Wrong facts corrected: `kb.h`'s font-run cell order; "no DC layout exists
   for combatManager"; "the 0x4d9b30 prompt" attached to heroScreenUpdate.
 - Orphans removed: comments whose declaration moved to another header

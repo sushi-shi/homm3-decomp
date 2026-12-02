@@ -51,7 +51,7 @@ MAC_ADDRESS(0x19aff0, 0x50)
 void strip::draw(TCreatureType divideCreature)
 {
     drawIcons(1, divideCreature);
-    g_windowManager->updateScreen(m_x, m_y, 494, 64);
+    gpWindowManager->updateScreen(m_x, m_y, 494, 64);
 }
 
 // DC 0x15892a constructs an unused message before DrawOwner and only

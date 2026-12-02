@@ -73,7 +73,7 @@ void game::initNewGame(int difficulty, int campaignMap,
     m_setup.m_fileInitialized = 0;
     m_setup.m_curSelectedPlayer = -1;
     m_setup.m_initializationNumHumans =
-        static_cast<signed char>(g_numHumanPlayers);
+        static_cast<signed char>(giNumHumanPlayers);
 
     if (mapHeader) {
         this->m_mapHeader = *mapHeader;
@@ -129,7 +129,7 @@ void game::initNewGame(int difficulty, int campaignMap,
         if (m_setup.m_playerPos[slot] != -1)
             continue;
 
-        if (humanCount < g_numHumanPlayers && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman) {
+        if (humanCount < giNumHumanPlayers && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman) {
             m_setup.m_playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
         } else if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
@@ -149,7 +149,7 @@ void game::showScenInfo()
     if (gbInCampaign) {
         TCampaignBrief campaignBrief(false, true);
         campaignBrief.doModal();
-        if (g_windowManager->m_dialogReturn == NEWGAME_CAMPAIGN_BRIEF_EXIT)
+        if (gpWindowManager->m_dialogReturn == NEWGAME_CAMPAIGN_BRIEF_EXIT)
             gGameCommand = NEWGAME_COMMAND_QUIT;
     } else {
         CScenarioInfoDlg scenarioInfo;

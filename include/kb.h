@@ -270,7 +270,7 @@ void showCredits();
 void lostGame();
 // Retail-only dword paired with the Dreamcast-named giHighMemBuffer in
 // oldmain's low-debug-memory defaults. No surviving source symbol names it.
-extern int g_totalHighMem;
+extern int giTotalHighMem;
 // The image-wide allocation-failure handler: every `new` site that
 // null-checks its result calls it (67 B at 0x4f42c0, no args, sprintf
 // into gText then ShutDown). DC kb.obj MemError, dc 0xe44f0/64 B,
@@ -288,11 +288,11 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
 // 36 image-wide references, the bulk of them inside kb.obj's own band
 // beside CheckEndGame itself. The Dreamcast carries exactly one int
 // public that fits the role, `?gbGameOver@@3HA`; the name comes from
-// there and the address from retail. kb.cpp owns the definition.
-extern int g_gameOver;
+// there and the address from retail. game.cpp owns the definition.
+extern int gbGameOver;
 // PC-only zero-fill storage.  The command-line initialization path clears
 // this word and philAI::DoAI is its only reader; no source symbol survives.
-extern int g_limitPlayer;
+extern int giLimitPlayer;
 int trueFalseDialogHandler(message* msg);
 
 // kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;

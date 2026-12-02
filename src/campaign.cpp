@@ -236,9 +236,9 @@ VA(0x004574a0, 0x2C)
 MAC_ADDRESS(0x21e9d0, 0x58)
 void TCampaignSetWindow::doModal()
 {
-    g_soundManager->startMP3(
+    gpSoundManager->startMP3(
         DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, 1);
-    g_windowManager->doDialog(this, heroWindowHandler, 0);
+    gpWindowManager->doDialog(this, heroWindowHandler, 0);
 }
 
 VA(0x004574d0, 0xC4)
@@ -269,7 +269,7 @@ int TCampaignSetWindow::handleMessage(message& msg)
         if (g_videoGameState == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         drawWindow(false, SOD_PLATE_ID, lastPlate);
-        g_windowManager->updateScreen(482, 9, 308, 562);
+        gpWindowManager->updateScreen(482, 9, 308, 562);
         videoDrawRects();
     }
 

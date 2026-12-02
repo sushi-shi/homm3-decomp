@@ -73,7 +73,7 @@ DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
 // run, where VC6 puts an object defined with an explicit zero. Dreamcast's
 // game.obj holds gbGameOver as a zero in .data at this place, between
 // gArtifactSpritePrefix and saveBuffer.
-DATA(0x006972b8) int g_gameOver = 0;
+DATA(0x006972b8) int gbGameOver = 0;
 
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
@@ -402,13 +402,13 @@ void generator::removeBonus()
     if (m_playerOwner < 0)
         return;
 
-    playerData& player = g_game->m_players[m_playerOwner];
-    int alignment = g_game->getAlignment(m_type[0]);
+    playerData& player = gpGame->m_players[m_playerOwner];
+    int alignment = gpGame->getAlignment(m_type[0]);
     if (alignment == -1)
         return;
 
     for (long i = 0; i < player.m_numTowns; i++) {
-        town* currentTown = g_game->getTown(player.m_townIds[i]);
+        town* currentTown = gpGame->getTown(player.m_townIds[i]);
         if (currentTown->m_type == alignment)
             currentTown->changeGeneratorBonus(m_type[0], -1);
     }
@@ -422,14 +422,14 @@ inline void generator::updateBonus()
     if (m_playerOwner < 0)
         return;
 
-    playerData& player = g_game->m_players[m_playerOwner];
+    playerData& player = gpGame->m_players[m_playerOwner];
     int creature = m_type[0];
-    int townType = g_game->getAlignment(creature);
+    int townType = gpGame->getAlignment(creature);
     if (townType == -1)
         return;
 
     for (int index = 0; index < player.m_numTowns; index++) {
-        town* currentTown = g_game->getTown(player.m_townIds[index]);
+        town* currentTown = gpGame->getTown(player.m_townIds[index]);
         if (currentTown->m_type == townType)
             currentTown->changeGeneratorBonus(m_type[0], 1);
     }
@@ -1107,7 +1107,7 @@ bool playerData::hasCapitol()
     if (towns <= 0)
         return false;
     do {
-        if (g_game->getTown(m_townIds[i])->isCapitol())
+        if (gpGame->getTown(m_townIds[i])->isCapitol())
             return true;
     } while (++i < towns);
     return false;
@@ -1127,11 +1127,11 @@ bool playerData::addGarrisonHero(town* ourTown)
     if (ourTown->m_garrisonHeroId >= 0)
         return false;
 
-    ourHero = g_game->getHero(ourTown->m_visitingHeroId);
+    ourHero = gpGame->getHero(ourTown->m_visitingHeroId);
     if (!ourHero->m_army.merge(&ourTown->getArmy()))
         return false;
 
-    g_game->recordHideHero(ourHero, ourHero->m_owner, 0);
+    gpGame->recordHideHero(ourHero, ourHero->m_owner, 0);
 
     if (g_remoteOn) {
         CMCHideHero hideHero(ourHero->m_id);
@@ -1148,8 +1148,8 @@ bool playerData::addGarrisonHero(town* ourTown)
     if (m_currHeroId == ourHero->m_id) {
         m_currHeroId = -1;
         if (g_netLocalGamePos == ourHero->m_owner) {
-            g_advManager->m_drawCursor = 0;
-            g_advManager->m_curHeroMobile = 0;
+            gpAdvManager->m_drawCursor = 0;
+            gpAdvManager->m_curHeroMobile = 0;
         }
     }
     --m_numHeroes;
@@ -1597,12 +1597,12 @@ int playerData::nextHero()
     int cur = findHero(m_currHeroId);
 
     for (int i = cur + 1; i < m_numHeroes; i++) {
-        hero* h = g_game->getHero(m_heroes[i]);
+        hero* h = gpGame->getHero(m_heroes[i]);
         if (h->isMobile() && !h->m_isSleeping)
             return m_heroes[i];
     }
     for (int j = 0; j <= cur; j++) {
-        hero* h = g_game->getHero(m_heroes[j]);
+        hero* h = gpGame->getHero(m_heroes[j]);
         if (h->isMobile() && !h->m_isSleeping)
             return m_heroes[j];
     }
@@ -1643,7 +1643,7 @@ int getNumObelisks(int whichPlayer)
     int numFound = 0;
 
     for (int i = 0; i < g_obeliskCount; i++) {
-        if (g_game->m_obeliskFlags[i] & (1 << whichPlayer))
+        if (gpGame->m_obeliskFlags[i] & (1 << whichPlayer))
             numFound++;
     }
     return numFound;
@@ -1655,7 +1655,7 @@ int playerData::buildingsOwned(int townType, int buildingId, int mageLevel)
 {
     int count = 0;
     for (int i = 0; i < m_numTowns; ++i) {
-        town* currentTown = g_game->getTown(m_townIds[i]);
+        town* currentTown = gpGame->getTown(m_townIds[i]);
         if (buildingId < DWELLING_0_ID || currentTown->m_type == townType) {
             if (buildingId == MAGE_GUILD_ID) {
                 if (currentTown->hasBuilding(MAGE_GUILD_ID, false)
@@ -1677,7 +1677,7 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
     int count = 0;
 
     for (int heroIndex = 0; heroIndex < m_numHeroes; heroIndex++) {
-        hero* currentHero = g_game->getHero(m_heroes[heroIndex]);
+        hero* currentHero = gpGame->getHero(m_heroes[heroIndex]);
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (currentHero->getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
                 count++;
@@ -1685,9 +1685,9 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
     }
 
     for (int townIndex = 0; townIndex < m_numTowns; townIndex++) {
-        town* currentTown = g_game->getTown(m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(m_townIds[townIndex]);
         if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = g_game->getHero(currentTown->m_garrisonHeroId);
+            hero* currentHero = gpGame->getHero(currentTown->m_garrisonHeroId);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
                 if (currentHero->getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
                     count++;
@@ -1703,15 +1703,15 @@ MAC_ADDRESS(0x0cda7c, 0x128)  // hd-crossbuild + anchor-callee
 bool playerData::hasGivenArtifact(int artifact)
 {
     for (int heroIndex = 0; heroIndex < m_numHeroes; heroIndex++) {
-        hero* currentHero = g_game->getHero(m_heroes[heroIndex]);
+        hero* currentHero = gpGame->getHero(m_heroes[heroIndex]);
         if (currentHero->isWieldingArtifact(artifact))
             return true;
     }
 
     for (int townIndex = 0; townIndex < m_numTowns; townIndex++) {
-        town* currentTown = g_game->getTown(m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(m_townIds[townIndex]);
         if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = g_game->getHero(currentTown->m_garrisonHeroId);
+            hero* currentHero = gpGame->getHero(currentTown->m_garrisonHeroId);
             if (currentHero->isWieldingArtifact(artifact))
                 return true;
         }
@@ -1783,7 +1783,7 @@ DC_ADDRESS(0x0a6328, 0x28)
 MAC_ADDRESS(0x0cdd64, 0x3c)
 void computeUALoc(int whichPlayer)
 {
-    g_game->m_players[whichPlayer].guessGrailLocation(whichPlayer);
+    gpGame->m_players[whichPlayer].guessGrailLocation(whichPlayer);
 }
 
 // E:\gamedcs\game.cpp:1999
@@ -2095,7 +2095,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
             weights[heroClass] = 0;
     }
 
-    if (g_game->m_gameVersion >= 2
+    if (gpGame->m_gameVersion >= 2
         && g_videoGameState == GAME_CONTEXT_SOD
         && alignment != TOWN_CONFLUX
         && counts[classPlanesWalker] + counts[classElementalist]
@@ -2394,18 +2394,18 @@ void game::setupShipyards()
     // Original bug: y is bounded by MAP_WIDTH and x by MAP_HEIGHT
     // (harmless: maps are square).
     for (location.m_z = 0;
-         location.m_z < g_game->getNumMapLevels();
+         location.m_z < gpGame->getNumMapLevels();
          ++location.m_z) {
         for (location.m_y = 0; location.m_y < MAP_WIDTH; ++location.m_y) {
             for (location.m_x = 0; location.m_x < MAP_HEIGHT; ++location.m_x) {
-                NewmapCell* mapCell = g_game->getCell(location);
+                NewmapCell* mapCell = gpGame->getCell(location);
 
                 if (mapCell->m_type == HERO) {
-                    obscuringHero = g_game->getHero(mapCell->m_extraInfo);
+                    obscuringHero = gpGame->getHero(mapCell->m_extraInfo);
                     obscuringHero->restoreCell();
                 }
                 if (mapCell->m_type == BOAT) {
-                    obscuringBoat = g_game->getBoat(mapCell->m_extraInfo);
+                    obscuringBoat = gpGame->getBoat(mapCell->m_extraInfo);
                     obscuringBoat->restoreCell();
                 }
 
@@ -2614,23 +2614,23 @@ void SavedGameHeader::reset()
         strcpy(m_id, "H3SVG");
 
     m_version = 42;
-    m_gameVersion = g_game->m_gameVersion;
+    m_gameVersion = gpGame->m_gameVersion;
 
-    m_campaign = g_game->m_campaign;
+    m_campaign = gpGame->m_campaign;
 
-    m_mapHeader = g_game->m_mapHeader;
+    m_mapHeader = gpGame->m_mapHeader;
 
     m_currentPlayer = g_netLocalGamePos;
-    m_mapSetup = g_game->m_setup;
+    m_mapSetup = gpGame->m_setup;
     m_campaignGame = gbInCampaign;
-    m_fileName = g_game->m_saveFileName;
-    m_difficultyRating = g_game->m_difficultyRating;
-    m_numDeadPlayers = g_game->m_numDeadPlayers;
-    memcpy(m_deadPlayer, g_game->m_playerDisabled, sizeof(m_deadPlayer));
+    m_fileName = gpGame->m_saveFileName;
+    m_difficultyRating = gpGame->m_difficultyRating;
+    m_numDeadPlayers = gpGame->m_numDeadPlayers;
+    memcpy(m_deadPlayer, gpGame->m_playerDisabled, sizeof(m_deadPlayer));
 
     int* human = m_humanPlayer;
     for (int i = 0; i < NUM_PLAYERS; ++i)
-        *human++ = g_game->m_players[i].isHuman();
+        *human++ = gpGame->m_players[i].isHuman();
 }
 
 // Complete serializes the expanded snapshot through its abstract stream.
@@ -2689,16 +2689,16 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     // edx`, then `mov ecx,[gpGame]` again for mapHeader, again for
     // setup, again for campaign, again for the filename. Do not cache
     // what retail reloads.
-    g_game->m_gameVersion = saved.m_gameVersion;
-    g_game->m_mapHeader = saved.m_mapHeader;
-    g_game->m_setup = saved.m_mapSetup;
+    gpGame->m_gameVersion = saved.m_gameVersion;
+    gpGame->m_mapHeader = saved.m_mapHeader;
+    gpGame->m_setup = saved.m_mapSetup;
     gbInCampaign = saved.m_campaignGame;
-    g_game->m_campaign = saved.m_campaign;
-    strcpy(g_game->m_saveFileName, saved.m_fileName.c_str());
-    g_game->m_difficultyRating = saved.m_difficultyRating;
-    g_game->m_numDeadPlayers = saved.m_numDeadPlayers;
-    memcpy(g_game->m_playerDisabled, saved.m_deadPlayer,
-           sizeof(g_game->m_playerDisabled));
+    gpGame->m_campaign = saved.m_campaign;
+    strcpy(gpGame->m_saveFileName, saved.m_fileName.c_str());
+    gpGame->m_difficultyRating = saved.m_difficultyRating;
+    gpGame->m_numDeadPlayers = saved.m_numDeadPlayers;
+    memcpy(gpGame->m_playerDisabled, saved.m_deadPlayer,
+           sizeof(gpGame->m_playerDisabled));
     g_netLocalGamePos = saved.m_currentPlayer;
     memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
 }
@@ -2732,9 +2732,9 @@ int game::load(TAbstractFile* infile)
     setMapSize(m_mapHeader.m_size, m_mapHeader.m_size);
 
     if (saved.m_version >= 41) {
-        g_grailOwner = readValue<char>(infile);
+        iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
-        g_grailOwner = -1;
+        iWhichPlayerFoundGrail = -1;
     }
 
     if (saved.m_version >= 34) {
@@ -2907,7 +2907,7 @@ int game::load(TAbstractFile* infile)
 
     // The map-extra plane, the mirror of game::Save's write: HasTwoLevels
     // read through the GLOBAL gpGame rather than this->worldMap.
-    int mapExtraSize = (MAP_HEIGHT * MAP_WIDTH) * g_game->getNumMapLevels();
+    int mapExtraSize = (MAP_HEIGHT * MAP_WIDTH) * gpGame->getNumMapLevels();
     count = infile->read(mapExtra, mapExtraSize * sizeof(unsigned short));
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;
@@ -2926,14 +2926,14 @@ int game::load(TAbstractFile* infile)
     if (!loadRecordedEvents(infile, saved.m_version))
         return -1;
 
-    g_advManager->m_curHeroMobile = 0;
-    g_currentPlayer = &g_game->m_players[g_netLocalGamePos];
+    gpAdvManager->m_curHeroMobile = 0;
+    g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
     if (!g_remoteOn)
         giCurWatchPlayer = g_netLocalGamePos;
     setupShipyards();
     g_mapVisibilityBit = 1 << giCurWatchPlayer;
-    bShowIt = g_game->isLocalHuman(g_netLocalGamePos);
+    bShowIt = gpGame->isLocalHuman(g_netLocalGamePos);
     setupAdjacentMons();
     aiExamineMap();
 
@@ -3063,7 +3063,7 @@ int game::save(TAbstractFile* outfile)
     if (saved.save(outfile) < 0)
         return -1;
 
-    writeValue<char>(outfile, g_grailOwner);
+    writeValue<char>(outfile, iWhichPlayerFoundGrail);
     outfile->write(m_artifactDisabled, sizeof(m_artifactDisabled));
     outfile->write(m_artifactUsed, sizeof(m_artifactUsed));
     outfile->write(m_ssDisabled, sizeof(m_ssDisabled));
@@ -3235,7 +3235,7 @@ int game::save(TAbstractFile* outfile)
     // `lea edi,[eax+eax]` follows both imuls. The count is computed once
     // into one local because a virtual call sits between its two uses.
     int mapExtraSize =
-        g_game->getNumMapLevels() * MAP_HEIGHT * MAP_WIDTH;
+        gpGame->getNumMapLevels() * MAP_HEIGHT * MAP_WIDTH;
     count = outfile->write(mapExtra, mapExtraSize * sizeof(unsigned short));
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;
@@ -3280,7 +3280,7 @@ bool game::saveGame(const char* filename, bool determineSuffix,
 
     saveGameTimer.start();
     if (!campaignWinMode)
-        g_advManager->demobilizeCurrHero(false, true);
+        gpAdvManager->demobilizeCurrHero(false, true);
 
     if (determineSuffix) {
         strcpy(nameNoExtension, filename);
@@ -3299,7 +3299,7 @@ bool game::saveGame(const char* filename, bool determineSuffix,
         else
             sprintf(saveName,
                     DATA_COMPGEN(0x00677d90, saveSlotNameFormat, "%s.GM%d"),
-                    nameNoExtension, g_numHumanPlayers);
+                    nameNoExtension, giNumHumanPlayers);
     } else {
         strcpy(saveName, filename);
     }
@@ -3318,7 +3318,7 @@ bool game::saveGame(const char* filename, bool determineSuffix,
         // a save under either of them does not become the remembered one.
         if (strnicmp(saveName, g_generalText->GetText(GENERAL_TEXT_AUTOSAVE_NAME), 8)
             && strnicmp(saveName, g_generalText->GetText(GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME), 8))
-            strcpy(g_game->m_saveFileName, filename);
+            strcpy(gpGame->m_saveFileName, filename);
     }
 
     const char* compression =
@@ -3351,7 +3351,7 @@ void game::setupOrigData()
     int i;
 
     g_normalVictory = 0;
-    g_grailOwner = -1;
+    iWhichPlayerFoundGrail = -1;
     m_difficultyRating = 1;
     giMonthType = 0;
     giMonthTypeExtra = 0;
@@ -3377,7 +3377,7 @@ void game::setupOrigData()
         m_uniqueSystemId[i][0] = 0;
 
     m_numObelisks = 0;
-    advManager* manager = g_advManager;
+    advManager* manager = gpAdvManager;
     manager->m_curHeroMobile = 0;
     MEMSET(m_heroAvailability, -1, sizeof(m_heroAvailability), i);
 
@@ -3406,7 +3406,7 @@ int game::loadGame(const char* filename, int isOrigData, int isQuickLoad)
         return 0;
 
     char buf[450];
-    g_gameOver = 0;
+    gbGameOver = 0;
     if (strnicmp(filename,
                   DATA_COMPGEN(0x00677da8, remoteSavePrefix, "RMT"),
                   3) == 0) {
@@ -3727,8 +3727,8 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 THeroID heroId = playerHeroFaces[facePlayer];
                 if (heroId != eHeroNone) {
                     m_heroAvailability[heroId] = static_cast<signed char>(facePlayer);
-                    if (g_game->m_setup.m_startingHero[facePlayer] == -1)
-                        g_game->m_setup.m_startingHero[facePlayer] = heroId;
+                    if (gpGame->m_setup.m_startingHero[facePlayer] == -1)
+                        gpGame->m_setup.m_startingHero[facePlayer] = heroId;
                 }
             }
         }
@@ -3753,7 +3753,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     processOnMapTowns();
     aiExamineMap();
     if (campaignContext != NULL)
-        g_game->m_campaign.doPreLoadCustomization();
+        gpGame->m_campaign.doPreLoadCustomization();
     processOnMapHeroes();
     if (campaignContext != NULL)
         campaignContext->placeCrossoverHeroes();
@@ -3817,12 +3817,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 else
                     bonus = random(1, 2);
             }
-            g_game->m_setup.m_startingBonus[setupPlayer] =
+            gpGame->m_setup.m_startingBonus[setupPlayer] =
                 static_cast<signed char>(bonus);
 
             switch (bonus) {
             case NEW_MAP_BONUS_ARTIFACT: {
-                int heroId = g_game->m_setup.m_startingHero[setupPlayer];
+                int heroId = gpGame->m_setup.m_startingHero[setupPlayer];
                 if (heroId == -1)
                     heroId = m_players[setupPlayer].m_heroes[0];
                 if (heroId == -1)
@@ -3992,7 +3992,7 @@ static void randomizeArtifact(NewmapCell* cell)
 MAC_ADDRESS(0x0d65d0, 0x5c)
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = g_game->getRandomMonster(0, 6);
+    TCreatureType creature = gpGame->getRandomMonster(0, 6);
     cell->m_objectIndex = creature;
     cell->m_extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -4012,7 +4012,7 @@ static void randomizeSeaChest(NewmapCell* cell)
     else {
         cell->m_seaChestInfo.m_reward = 2;
         cell->m_seaChestInfo.m_artifact =
-            g_game->getRandomArtifactId(ArtifactClassTreasure);
+            gpGame->getRandomArtifactId(ArtifactClassTreasure);
     }
 }
 
@@ -4022,7 +4022,7 @@ static void randomizeShrine(NewmapCell* cell, const int level)
 {
     ESpellId spell = cell->getShrineSpell();
     if (spell == -1) {
-        spell = g_game->getRandomSpell(level);
+        spell = gpGame->getRandomSpell(level);
         cell->m_shrineInfo.m_spell = spell;
     }
     cell->clearVisitedBits();
@@ -4042,7 +4042,7 @@ static void randomizeWagon(NewmapCell* cell)
     if (i < 10)
         cell->emptyWagon();
     else if (i < 50) {
-        TArtifact artifact = g_game->getRandomArtifactId(
+        TArtifact artifact = gpGame->getRandomArtifactId(
             ArtifactClassTreasure | ArtifactClassMinor);
         cell->setWagon(artifact);
     }
@@ -4066,7 +4066,7 @@ MAC_ADDRESS(0x0d68a4, 0xe8)
 static void randomizeTreasure(NewmapCell* cell)
 {
     int i = random(0, 99);
-    if (g_game->m_isTutorial)
+    if (gpGame->m_isTutorial)
         i = 60;
     cell->m_treasureInfo.m_hasArtifact = 0;
     if (i < 32)
@@ -4077,7 +4077,7 @@ static void randomizeTreasure(NewmapCell* cell)
         cell->m_treasureInfo.m_gold = 4;
     else {
         cell->m_treasureInfo.m_artifact =
-            g_game->getRandomArtifactId(ArtifactClassTreasure);
+            gpGame->getRandomArtifactId(ArtifactClassTreasure);
         cell->m_treasureInfo.m_hasArtifact = 1;
     }
 }
@@ -4098,7 +4098,7 @@ static void randomizeTomb(NewmapCell* cell)
         level = ArtifactClassMajor;
     else
         level = ArtifactClassRelic;
-    cell->setTomb(g_game->getRandomArtifactId(level));
+    cell->setTomb(gpGame->getRandomArtifactId(level));
 }
 
 // E:\gamedcs\game.cpp:4753.
@@ -4111,7 +4111,7 @@ static void randomizePyramid(NewmapCell* cell)
     for (i = 0; i < hero::NUM_SPELLS; ++i) {
         if (akSpellTraits[i].m_school != const_invalid_school
             && akSpellTraits[i].m_level == g_pyramidSpellLevel
-            && !g_game->m_spellDisabledInfo[i])
+            && !gpGame->m_spellDisabledInfo[i])
             possibleSpells.push_back(i);
     }
 
@@ -4139,7 +4139,7 @@ void game::randomizeUniversity(NewmapCell* cell)
     long i;
     TSecondarySkill skill;
     for (i = 0; i < kNumSecSkills; ++i)
-        availableSkills[i] = !g_game->m_ssDisabled[i];
+        availableSkills[i] = !gpGame->m_ssDisabled[i];
 
     int availableCount = availableSkills.count();
     for (i = 0; i < 4; ++i) {
@@ -4183,7 +4183,7 @@ static void randomizeWitchHut(NewmapCell* cell)
     int i;
     for (i = 0; i < kNumSecSkills; ++i)
         possibleSkills[i] = possibleSkills[i]
-            && !g_game->m_ssDisabled[i];
+            && !gpGame->m_ssDisabled[i];
 
     TSecondarySkill skill;
     int count = possibleSkills.count();
@@ -4848,9 +4848,9 @@ void game::randomizeEvents()
 
                 case OBELISK:
                     // DC 5410 stores the obelisk index; 5411 advances it.
-                    if (g_game->m_numObelisks < g_obeliskCount) {
-                        tempCell->m_extraInfo = g_game->m_numObelisks;
-                        g_game->m_numObelisks++;
+                    if (gpGame->m_numObelisks < g_obeliskCount) {
+                        tempCell->m_extraInfo = gpGame->m_numObelisks;
+                        gpGame->m_numObelisks++;
                     }
                     break;
 
@@ -5472,7 +5472,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
     }
     }
 
-    g_game->validateVictoryLossConditions(false);
+    gpGame->validateVictoryLossConditions(false);
     return 0;
 }
 
@@ -6034,7 +6034,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         readVictoryCondition(x, infile);
 
     if (gbInCampaign) {
-        switch (g_game->m_campaign.m_currentCampaign) {
+        switch (gpGame->m_campaign.m_currentCampaign) {
         case g_campaignVictoryOverrideFirst:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.m_type = VICTORY_CONDITION_DEFEAT_ALL_MONSTERS;
@@ -6624,7 +6624,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
         if (isComputerTeam(getTeam(thisTown->m_owner))
             && isHumanTeam(getTeam(newPlayerOwner)))
             thisTown->m_builtThisTurn = 0;
-        g_game->getTown(townId)->deallocate();
+        gpGame->getTown(townId)->deallocate();
     }
 
     thisTown->m_owner = newPlayerOwner;
@@ -6647,14 +6647,14 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
 
         if (thisTown->m_type == TOWN_TOWER) {
             if (thisTown->hasBuilding(EXTRA_0_ID, false))
-                g_game->setVisibility(thisTown->m_mapX, thisTown->m_mapY,
+                gpGame->setVisibility(thisTown->m_mapX, thisTown->m_mapY,
                                       thisTown->m_mapZ, newPlayerOwner,
                                       20, false);
             if (thisTown->hasBuilding(HOLY_GRAIL_ID, false)) {
-                g_game->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
+                gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                                       newPlayerOwner, MAP_WIDTH, 0);
-                if (g_game->getNumMapLevels() > 1)
-                    g_game->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
+                if (gpGame->getNumMapLevels() > 1)
+                    gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
                                           newPlayerOwner, MAP_WIDTH, 0);
             }
         }
@@ -6737,7 +6737,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
     NewmapCell* cell = m_worldMap.cell(location.m_x, location.m_y, location.m_z);
     hero* thisHero = NULL;
     if (cell->m_type == HERO) {
-        thisHero = g_game->getHero(cell->m_extraInfo);
+        thisHero = gpGame->getHero(cell->m_extraInfo);
         thisHero->restoreCell();
     }
 
@@ -6828,7 +6828,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
         viewArmyWindow->quickView();
     } else {
         viewArmyWindow->doModal();
-        switch (g_windowManager->m_dialogReturn) {
+        switch (gpWindowManager->m_dialogReturn) {
         case TViewArmyWindow::DISMISS_ID:
             group.dismiss(iarmy);
             break;
@@ -6863,7 +6863,7 @@ void startAITheme()
 
     sprintf(name, DATA_COMPGEN(0x00677eac, aiThemeFormat, "AITheme%d"),
             random(1, 3) - 1);
-    g_soundManager->startMP3(name, 0, 1);
+    gpSoundManager->startMP3(name, 0, 1);
 }
 
 VA(0x004c6f80, 0x4F)
@@ -6872,7 +6872,7 @@ MAC_ADDRESS(0x0dd798, 0x30)
 void game::turnOnAIMusic()
 {
     startAITheme();
-    g_soundManager->m_playSounds = 0;
+    gpSoundManager->m_playSounds = 0;
 }
 
 VA(0x004c6fd0, 0x10)
@@ -6880,7 +6880,7 @@ DC_ADDRESS(0x0b1fc0, 0x10)
 MAC_ADDRESS(0x0dd7c8, 0x14)
 void game::turnOffAIMusic()
 {
-    g_soundManager->m_playSounds = 1;
+    gpSoundManager->m_playSounds = 1;
 }
 
 // E:\gamedcs\game.cpp:7603
@@ -6907,7 +6907,7 @@ void game::nextPlayer()
     m_mapHeader.m_victoryCondition.checkForUpgradedTown();
     m_mapHeader.m_victoryCondition.checkForGrailBuildingWin();
     checkEndGame(0);
-    if (g_gameOver)
+    if (gbGameOver)
         return;
 
     giCurPlayerSave = g_netLocalGamePos;
@@ -6928,17 +6928,17 @@ void game::nextPlayer()
             if (!m_playerDisabled[i] && isHuman(i))
                 ++humans;
         }
-        g_advManager->drawRolloverText(
+        gpAdvManager->drawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
         saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        g_advManager->drawRolloverText(
+        gpAdvManager->drawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerEmptyRollover, ""));
     }
 
-    if (g_game->m_players[g_netLocalGamePos].m_deathCountDown > 0)
-        --g_game->m_players[g_netLocalGamePos].m_deathCountDown;
-    g_advManager->deactivateCurrTown(false);
-    g_advManager->deactivateCurrHero(false);
+    if (gpGame->m_players[g_netLocalGamePos].m_deathCountDown > 0)
+        --gpGame->m_players[g_netLocalGamePos].m_deathCountDown;
+    gpAdvManager->deactivateCurrTown(false);
+    gpAdvManager->deactivateCurrHero(false);
 
     lastWasHuman = m_players[g_netLocalGamePos].isHuman();
     weekSave = false;
@@ -6958,7 +6958,7 @@ void game::nextPlayer()
                 if (g_remoteOn) {
                     m_mapHeader.m_lossCondition.checkForTimeLimitExpired();
                     ::checkEndGame(0);
-                    if (g_gameOver)
+                    if (gbGameOver)
                         return;
                 }
             }
@@ -6967,11 +6967,11 @@ void game::nextPlayer()
     } while (g_netLocalGamePos == -1);
 
     if (g_goSolo && weekSave
-        && (!g_remoteOn || g_numHumanPlayers == 1)) {
-        g_advManager->drawRolloverText(
+        && (!g_remoteOn || giNumHumanPlayers == 1)) {
+        gpAdvManager->drawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
         saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        g_advManager->drawRolloverText(
+        gpAdvManager->drawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerSoloEmptyRollover, ""));
 
         int save = g_remoteOn;
@@ -6981,9 +6981,9 @@ void game::nextPlayer()
             (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         g_remoteOn = save;
-        if (g_windowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
-            g_game->m_players[g_soloPos].m_isHuman = 1;
-            g_game->m_players[g_soloPos].m_isLocal = 1;
+        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
+            gpGame->m_players[g_soloPos].m_isHuman = 1;
+            gpGame->m_players[g_soloPos].m_isLocal = 1;
             g_goSolo = false;
             g_mapVisibilityBit = 1 << g_soloPos;
         } else {
@@ -6991,7 +6991,7 @@ void game::nextPlayer()
         }
     }
 
-    g_currentPlayer = &g_game->m_players[g_netLocalGamePos];
+    g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
 
     if (g_remoteOn && !g_currentPlayer->isHuman()) {
@@ -7020,11 +7020,11 @@ void game::nextPlayer()
     }
 
     if (!g_currentPlayer->isLocalHuman()) {
-        g_mouseManager->setPointer(2, mouseManager::DEFAULT_SET);
-        g_advManager->hideRoute(1, 0, 1);
+        gpMouseManager->setPointer(2, mouseManager::DEFAULT_SET);
+        gpAdvManager->hideRoute(1, 0, 1);
         turnOnAIMusic();
         setNoDialogMenus(0);
-        g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_8, -1);
+        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_8, -1);
         showComputerScreen();
         bShowIt = 0;
 
@@ -7036,31 +7036,31 @@ void game::nextPlayer()
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
                 g_playerDrop = 0;
             }
-            if (g_game->isLastHuman(g_game->getLocalPlayerGamePos())) {
+            if (gpGame->isLastHuman(gpGame->getLocalPlayerGamePos())) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
                 g_playerDrop = 0;
                 makeOrig = true;
             }
-            int save = g_game->transmitSaveGame(toWho, 0, true, makeOrig);
+            int save = gpGame->transmitSaveGame(toWho, 0, true, makeOrig);
             if (!save && g_playerDrop) {
                 g_netLocalGamePos = giCurPlayerSave;
                 g_playerDrop = 0;
-                g_currentPlayer = &g_game->m_players[g_netLocalGamePos];
+                g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
                 g_curPlayerBit = 1 << g_netLocalGamePos;
                 nextPlayer();
                 return;
             }
-            g_advManager->updateRadar(true, true, false, false, false);
+            gpAdvManager->updateRadar(true, true, false, false, false);
             g_playerTurn = g_netLocalGamePos;
         }
-        g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, -1);
+        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, -1);
     } else {
         setNoDialogMenus(1);
-        g_inputManager->flush();
+        gpInputManager->flush();
         g_mapVisibilityBit = g_curPlayerBit;
         giCurWatchPlayer = g_netLocalGamePos;
 
-        if (g_blackoutPlayer && g_numHumanPlayers > 1) {
+        if (gbBlackoutPlayer && giNumHumanPlayers > 1) {
             char textBuffer[256];
             sprintf(textBuffer, (*g_generalText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
@@ -7078,7 +7078,7 @@ void game::nextPlayer()
         g_turnDuration.start();
     doNewTurn();
     if (g_currentPlayer->isLocalHuman())
-        g_advManager->forceNewHover();
+        gpAdvManager->forceNewHover();
 }
 
 // Original DC public ?ComputeDailyGold@game@@QAAHH_N@Z proves bool
@@ -7142,7 +7142,7 @@ bool game::growCoverOfDarkness()
     for (int i = 0; i < m_towns.size(); ++i) {
         if (m_towns[i].m_type == TOWN_NECROPOLIS
             && m_towns[i].hasBuilding(SPECIAL_BUILDING_ID, false)) {
-            g_game->resetVisibility(m_towns[i].m_mapX, m_towns[i].m_mapY,
+            gpGame->resetVisibility(m_towns[i].m_mapX, m_towns[i].m_mapY,
                                     m_towns[i].m_mapZ, m_towns[i].m_owner,
                                     20);
             changed = true;
@@ -7210,10 +7210,10 @@ void game::resetAllPlayerVisibility()
         }
     }
 
-    for (int z = 0; z < g_game->getNumMapLevels(); ++z) {
+    for (int z = 0; z < gpGame->getNumMapLevels(); ++z) {
         for (int y = 0; y < MAP_HEIGHT; ++y) {
             for (int x = 0; x < MAP_WIDTH; ++x) {
-                NewmapCell* tempCell = g_game->m_worldMap.cell(x, y, z);
+                NewmapCell* tempCell = gpGame->m_worldMap.cell(x, y, z);
                 ShipyardInfo* shipyardInfo = static_cast<ShipyardInfo*>(
                     static_cast<void*>(&tempCell->m_extraInfo));
                 if (tempCell->m_isTrigger && tempCell->m_type == SHIPYARD
@@ -7234,7 +7234,7 @@ MAC_ADDRESS(0x0de818, 0x6e4)
 void game::perDay()
 {
     ++m_day;
-    if (!g_gameOver) {
+    if (!gbGameOver) {
         if (m_day > 7) {
             m_day = 1;
             perWeek();
@@ -7247,7 +7247,7 @@ void game::perDay()
 
     int i;
     for (i = 0; i < m_towns.size(); ++i) {
-        if (g_game->m_setup.m_difficulty >= 2
+        if (gpGame->m_setup.m_difficulty >= 2
             || isHumanAlly(m_towns[i].m_owner)
             || !townAlreadyBuiltOn(i)) {
             m_towns[i].m_builtThisTurn = 0;
@@ -7368,8 +7368,8 @@ static THeroID getNewHero(THeroClass heroClass)
 {
     THeroID heroId = THeroID(0);
     for (; heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
-        if (g_game->getHero(heroId)->m_heroClass == heroClass
-            && g_game->m_heroAvailability[heroId] == -1)
+        if (gpGame->getHero(heroId)->m_heroClass == heroClass
+            && gpGame->m_heroAvailability[heroId] == -1)
             return heroId;
     }
     return heroId;
@@ -7732,7 +7732,7 @@ void game::perMonth()
     }
 
     setMarketArtifacts();
-    g_advManager->completeDraw(false);
+    gpAdvManager->completeDraw(false);
 }
 
 // E:\gamedcs\game.cpp:8707
@@ -8088,7 +8088,7 @@ void game::convertObject(NewmapCell* tempCell)
             break;
         case RANDOM_TOWN:
         case TOWN: {
-            town* thisTown = g_game->getTown(tempCell->getMapExtraInfo());
+            town* thisTown = gpGame->getTown(tempCell->getMapExtraInfo());
             if (thisTown->isCapitol()) {
                 strcpy(tempText, g_townCapitolObjectDefs[tempCell->m_objectIndex]);
             } else {
@@ -8128,7 +8128,7 @@ void game::convertObject(NewmapCell* tempCell)
                         newCell->m_type = type;
                 }
             }
-            g_game->m_worldMap.calculateCellExtra(newCell, 0);
+            gpGame->m_worldMap.calculateCellExtra(newCell, 0);
         }
     }
 }
@@ -8279,10 +8279,10 @@ void game::createTownHeroes(THeroID* startingHeroIds)
         thisTown->giveSpells(NULL);
 
         if (gbInCampaign
-            && g_game->m_campaign.m_currentCampaign == g_startLevelCampaign
-            && g_game->m_campaign.m_currentMap == g_startLevelScenario)
+            && gpGame->m_campaign.m_currentCampaign == g_startLevelCampaign
+            && gpGame->m_campaign.m_currentMap == g_startLevelScenario)
             m_heroes[heroId].giveExperience(
-                hero::getExperience(g_game->getHero(g_startLevelHeroId)->m_level
+                hero::getExperience(gpGame->getHero(g_startLevelHeroId)->m_level
                                     + g_startLevelBonus),
                 1, false);
     }
@@ -8362,7 +8362,7 @@ void game::setupAdjacentMons()
     for (z = 0; z < getNumMapLevels(); ++z) {
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
-                if (g_advManager->findAdjacentMonster(
+                if (gpAdvManager->findAdjacentMonster(
                         type_point(x, y, z), monster, excluded)) {
                     unsigned short* extraByte = getMapExtraPtr(x, y, z);
                     *extraByte |= MAP_EXTRA_MONSTER;
@@ -8380,13 +8380,13 @@ void game::setupAdjacentMons()
 MAC_ADDRESS(0x0e1910, 0xc4)
 static void setComputerScreenWidgetsEnabled(unsigned char enabled)
 {
-    g_advManager->m_advWindow->getWidget(
+    gpAdvManager->m_advWindow->getWidget(
         TAdventureMapWindow::CAST_SPELL_ID)->enable(enabled);
-    g_advManager->m_advWindow->getWidget(
+    gpAdvManager->m_advWindow->getWidget(
         TAdventureMapWindow::MOVE_ID)->enable(enabled);
-    g_advManager->m_advWindow->getWidget(
+    gpAdvManager->m_advWindow->getWidget(
         TAdventureMapWindow::SLEEP_ID)->enable(enabled);
-    g_advManager->m_advWindow->getWidget(
+    gpAdvManager->m_advWindow->getWidget(
         TAdventureMapWindow::END_TURN_ID)->enable(enabled);
 }
 
@@ -8396,7 +8396,7 @@ MAC_ADDRESS(0x0e19d4, 0x50)
 void game::cancelComputerScreen()
 {
     bShowIt = 1;
-    g_advManager->updateRadar(true, true, false, false, false);
+    gpAdvManager->updateRadar(true, true, false, false, false);
     setComputerScreenWidgetsEnabled(1);
 }
 
@@ -8411,24 +8411,24 @@ void game::showComputerScreen()
         unsigned char wasLocalHuman = g_currentPlayer->isLocalHuman();
         g_currentPlayer->m_isLocal = 1;
         g_completeDrawAllCells = 1;
-        g_advManager->completeDraw(true);
-        g_advManager->m_advWindow->updateHeroLocators(-1, true, false);
-        g_advManager->m_advWindow->updateTownLocators(-1, true, false);
-        g_advManager->m_advWindow->updateQuestLogButton(true);
-        g_advManager->updBottomView(true, true, true);
-        g_advManager->m_advWindow->updateResourceDisplay(true, true);
-        g_advManager->updateScreen(0, 1);
+        gpAdvManager->completeDraw(true);
+        gpAdvManager->m_advWindow->updateHeroLocators(-1, true, false);
+        gpAdvManager->m_advWindow->updateTownLocators(-1, true, false);
+        gpAdvManager->m_advWindow->updateQuestLogButton(true);
+        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->updateScreen(0, 1);
         g_completeDrawAllCells = 0;
         g_currentPlayer->m_isLocal = wasLocalHuman;
     } else {
-        g_advManager->m_advWindow->updateHeroLocators(-1, true, false);
-        g_advManager->m_advWindow->updateTownLocators(-1, true, false);
-        g_advManager->m_advWindow->updateQuestLogButton(true);
-        g_advManager->updBottomView(true, true, true);
-        g_advManager->m_advWindow->updateResourceDisplay(true, true);
-        g_advManager->m_advWindow->drawWindow(
+        gpAdvManager->m_advWindow->updateHeroLocators(-1, true, false);
+        gpAdvManager->m_advWindow->updateTownLocators(-1, true, false);
+        gpAdvManager->m_advWindow->updateQuestLogButton(true);
+        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->m_advWindow->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        g_windowManager->updateScreen(
+        gpWindowManager->updateScreen(
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     }
 
@@ -8454,18 +8454,18 @@ void game::showHeroesLogo()
             return;
     }
 
-    if (g_advManager->m_heroLogoShowing)
+    if (gpAdvManager->m_heroLogoShowing)
         return;
 
-    g_advManager->m_heroLogoShowing = 1;
+    gpAdvManager->m_heroLogoShowing = 1;
     heroLogo = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
-    x = g_advManager->m_advWindow->m_radarWidget->m_x;
-    y = g_advManager->m_advWindow->m_radarWidget->m_y;
-    w = g_advManager->m_advWindow->m_radarWidget->m_width;
-    h = g_advManager->m_advWindow->m_radarWidget->m_height;
-    heroLogo->Draw(0, 0, w, h, g_windowManager->m_screenBitmap, x, y, false);
-    g_windowManager->updateScreen(x, y, w, h);
+    x = gpAdvManager->m_advWindow->m_radarWidget->m_x;
+    y = gpAdvManager->m_advWindow->m_radarWidget->m_y;
+    w = gpAdvManager->m_advWindow->m_radarWidget->m_width;
+    h = gpAdvManager->m_advWindow->m_radarWidget->m_height;
+    heroLogo->Draw(0, 0, w, h, gpWindowManager->m_screenBitmap, x, y, false);
+    gpWindowManager->updateScreen(x, y, w, h);
     heroLogo->dispose();
 }
 
@@ -8474,29 +8474,29 @@ DC_ADDRESS(0x0b6640, 0x236)
 MAC_ADDRESS(0x0e1cfc, 0x21c)
 void game::waitForPlayer(char* text, int playerId)
 {
-    if (!g_blackoutPlayer || g_numHumanPlayers <= 1 || g_remoteOn)
+    if (!gbBlackoutPlayer || giNumHumanPlayers <= 1 || g_remoteOn)
         return;
 
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     g_completeDrawAllCells = 1;
     if (g_currentPlayer->isLocalHuman())
-        g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_1, 9999999);
+        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_1, 9999999);
     else
-        g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, 9999999);
+        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, 9999999);
 
-    g_soundManager->m_playSounds = 1;
-    g_soundManager->stopMP3();
+    gpSoundManager->m_playSounds = 1;
+    gpSoundManager->stopMP3();
     SAMPLE2 sample2 = loadPlaySample(
         DATA_COMPGEN(0x00677ec8, newWeekSample, "NewWeek.wav"));
 
-    g_advManager->completeDraw(true);
-    g_advManager->m_advWindow->updateHeroLocators(0, true, false);
-    g_advManager->m_advWindow->updateTownLocators(0, true, false);
-    g_advManager->m_advWindow->updateQuestLogButton(true);
-    g_advManager->m_advWindow->updateButtons(true, false);
-    g_advManager->m_advWindow->m_resourceDisplay->clear();
+    gpAdvManager->completeDraw(true);
+    gpAdvManager->m_advWindow->updateHeroLocators(0, true, false);
+    gpAdvManager->m_advWindow->updateTownLocators(0, true, false);
+    gpAdvManager->m_advWindow->updateQuestLogButton(true);
+    gpAdvManager->m_advWindow->updateButtons(true, false);
+    gpAdvManager->m_advWindow->m_resourceDisplay->clear();
     showHeroesLogo();
-    g_windowManager->updateScreen(
+    gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     g_completeDrawAllCells = 0;
@@ -8504,9 +8504,9 @@ void game::waitForPlayer(char* text, int playerId)
                  -1, 0, -1, 0, -1, 0);
     waitEndSample(sample2, -1);
 
-    g_advManager->m_advWindow->updateHeroLocators(0, true, false);
-    g_advManager->m_advWindow->updateTownLocators(0, true, false);
-    g_advManager->m_advWindow->updateQuestLogButton(true);
+    gpAdvManager->m_advWindow->updateHeroLocators(0, true, false);
+    gpAdvManager->m_advWindow->updateTownLocators(0, true, false);
+    gpAdvManager->m_advWindow->updateQuestLogButton(true);
 }
 
 // Original: game::SetupTowns; game.cpp:9798
@@ -8580,7 +8580,7 @@ void game::processOnMapTowns()
     m_towns.resize(m_scenarioTowns.size());
 
     numMapLayers = 1;
-    if (g_game->m_mapHeader.m_hasTwoLayers)
+    if (gpGame->m_mapHeader.m_hasTwoLayers)
         numMapLayers = 2;
 
     for (z = 0; z < numMapLayers; ++z) {
@@ -8687,7 +8687,7 @@ void game::processOnMapHeroes()
 // Complete uses bool useGuaranteed: DC's unsigned char introduces a test/setne
 // conversion before the send loop that retail lacks (81.4869 control).
 // Array new in CreateMsg and removing the artificial send-only scope are
-// byte-flat. The three player scans use g_game->getLocalPlayerGamePos(), but
+// byte-flat. The three player scans use gpGame->getLocalPlayerGamePos(), but
 // access this->m_players; substituting global player-array reads was worse.
 // The first destroy-player path reloads its dpid across opaque calls; the
 // broadcast loop has a named killDPID, as DC also records. Preserve both.
@@ -8736,19 +8736,19 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                            bool inGame, bool makeOrig)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
-    g_advManager->trimLoopingSounds(4);
+    gpAdvManager->trimLoopingSounds(4);
 
     CGameTransmitMainMsg* gameTransmitMainMsg =
         CGameTransmitMainMsg::createMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
     bool isDiff = false;
     unsigned long diffSize = 0;
-    int changeSounds = g_soundManager->m_playSounds;
-    g_soundManager->m_playSounds = 1;
-    g_soundManager->switchAmbientMusic(-1);
-    g_soundManager->m_playSounds = changeSounds;
+    int changeSounds = gpSoundManager->m_playSounds;
+    gpSoundManager->m_playSounds = 1;
+    gpSoundManager->switchAmbientMusic(-1);
+    gpSoundManager->m_playSounds = changeSounds;
 
-    if (g_advManager->m_status == baseManager::STATUS_ACTIVE)
-        g_advManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
+    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
+        gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
 
     saveGame(gConfig.m_scFile, false, false, !inGame, true);
 
@@ -8919,7 +8919,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                 normalDialog(
                     g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (g_windowManager->m_dialogReturn
+                if (gpWindowManager->m_dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     if (inGame && toWho != NET_MESSAGE_RECIPIENT_ALL) {
                         unsigned long killDPID = m_players[toWho].m_dpid;
@@ -8933,7 +8933,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                     } else {
                         for (int i = 0; i < NUM_PLAYERS; ++i) {
                             if (m_players[i].isHuman() && !playerDone[i]
-                                    && i != g_game->getLocalPlayerGamePos()) {
+                                    && i != gpGame->getLocalPlayerGamePos()) {
                                 unsigned long killDPID =
                                     m_players[i].m_dpid;
                                 g_dPlay->DestroyPlayer(m_players[i].m_dpid);
@@ -8953,7 +8953,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
             dataTimeOutStart = GameTime::get();
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 if (m_players[i].isHuman() && !playerDone[i]
-                        && i != g_game->getLocalPlayerGamePos()) {
+                        && i != gpGame->getLocalPlayerGamePos()) {
                     CGameTransmitEndMsg resendEnd(
                         giMonthType, giMonthTypeExtra,
                         giWeekType, giWeekTypeExtra, diffSize);
@@ -9014,7 +9014,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                     playerDone[pConfirmMsg->m_from] = 1;
                     for (int i = 0; i < NUM_PLAYERS; ++i) {
                         if (m_players[i].isHuman() && !playerDone[i]
-                                && i != g_game->getLocalPlayerGamePos()) {
+                                && i != gpGame->getLocalPlayerGamePos()) {
                             done = 0;
                             break;
                         }
@@ -9026,8 +9026,8 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(pConfirmMsg);
                 receiveChat(receivedMsg->m_text, receivedMsg->m_from);
                 if (inGame) {
-                    g_advManager->completeDraw(false);
-                    g_advManager->updateScreen(0, 0);
+                    gpAdvManager->completeDraw(false);
+                    gpAdvManager->updateScreen(0, 0);
                 }
                 break;
             }
@@ -9051,17 +9051,17 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
                           unsigned char inGame, unsigned char isDiff)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
-    g_advManager->trimLoopingSounds(4);
+    gpAdvManager->trimLoopingSounds(4);
 
-    if (g_advManager->m_status == baseManager::STATUS_ACTIVE)
-        g_advManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
+    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
+        gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
 
     int lastDataReceiveTime = GameTime::get();
-    int changeSounds = g_soundManager->m_currentTerrainMusic;
-    char soundWasEnabled = g_soundManager->m_playSounds;
-    g_soundManager->m_playSounds = 1;
-    g_soundManager->switchAmbientMusic(-1);
-    g_soundManager->m_playSounds = soundWasEnabled;
+    int changeSounds = gpSoundManager->m_currentTerrainMusic;
+    char soundWasEnabled = gpSoundManager->m_playSounds;
+    gpSoundManager->m_playSounds = 1;
+    gpSoundManager->switchAmbientMusic(-1);
+    gpSoundManager->m_playSounds = soundWasEnabled;
 
     unsigned char* data = new unsigned char[fileSize];
     CNetMsg* netMsg = NULL;
@@ -9087,7 +9087,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     if (fromWho >= NUM_PLAYERS || fromWho < 0)
         fromWho = 0;
 
-    unsigned long fromDPID = g_game->m_players[fromWho].m_dpid;
+    unsigned long fromDPID = gpGame->m_players[fromWho].m_dpid;
 
     if (inGame) {
         smack.setup(622, 403, 0, 1);
@@ -9111,7 +9111,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
                 lastDataReceiveTime = GameTime::get();
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
@@ -9274,8 +9274,8 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(netMsg);
                 receiveChat(receivedMsg->m_text, receivedMsg->m_from);
                 if (inGame) {
-                    g_advManager->completeDraw(false);
-                    g_advManager->updateScreen(0, 0);
+                    gpAdvManager->completeDraw(false);
+                    gpAdvManager->updateScreen(0, 0);
                 }
                 break;
             }
@@ -9371,17 +9371,17 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     delete[] blockReceived;
     delete[] data;
 
-    if (g_advManager->m_status == baseManager::STATUS_ACTIVE) {
-        g_advManager->overrideBottomView(
+    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE) {
+        gpAdvManager->overrideBottomView(
             advManager::BOTTOM_VIEW_DEFAULT, -1);
-        g_advManager->updBottomView(true, true, true);
+        gpAdvManager->updBottomView(true, true, true);
     }
 
     if (changeSounds != -1) {
-        char restoreSoundWasEnabled = g_soundManager->m_playSounds;
-        g_soundManager->m_playSounds = 1;
-        g_soundManager->switchAmbientMusic(changeSounds);
-        g_soundManager->m_playSounds = restoreSoundWasEnabled;
+        char restoreSoundWasEnabled = gpSoundManager->m_playSounds;
+        gpSoundManager->m_playSounds = 1;
+        gpSoundManager->switchAmbientMusic(changeSounds);
+        gpSoundManager->m_playSounds = restoreSoundWasEnabled;
     }
 
     if (inGame && m_playerDisabled[g_netLocalGamePos])
@@ -9415,13 +9415,13 @@ void game::doNewTurn()
     checkForTownEvent();
 
     if (g_currentPlayer->isLocalHuman())
-        g_soundManager->m_playSounds = 1;
-    g_advManager->m_advWindow->updateResourceDisplay(true, true);
-    g_advManager->setInitialMapOrigin();
-    g_advManager->redrawAdvScreen(0, 0);
-    g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_1, -1);
-    g_advManager->updBottomView(true, true, false);
-    g_windowManager->updateScreen(
+        gpSoundManager->m_playSounds = 1;
+    gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+    gpAdvManager->setInitialMapOrigin();
+    gpAdvManager->redrawAdvScreen(0, 0);
+    gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_1, -1);
+    gpAdvManager->updBottomView(true, true, false);
+    gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     if (g_currentPlayer->m_deathCountDown >= 0) {
@@ -9440,14 +9440,14 @@ void game::doNewTurn()
         }
     }
 
-    g_advManager->deactivateCurrHero(false);
+    gpAdvManager->deactivateCurrHero(false);
     newHero = g_currentPlayer->nextHero();
     if (newHero >= 0) {
-        g_advManager->setHeroContext(newHero, 0, false, true);
+        gpAdvManager->setHeroContext(newHero, 0, false, true);
     } else if (g_currentPlayer->m_numTowns > 0) {
-        g_advManager->setTownContext(g_currentPlayer->m_townIds[0], false, true);
+        gpAdvManager->setTownContext(g_currentPlayer->m_townIds[0], false, true);
     }
-    g_advManager->checkDimNextHeroBut();
+    gpAdvManager->checkDimNextHeroBut();
 
     if (m_day != 1
         || (m_month == 1 && m_week == 1)) {
@@ -9500,11 +9500,11 @@ void game::doNewTurn()
     turnOffAIMusic();
     // Mac uses channel 2 here; Windows retail passes 3.
     launchSample(sample, 30000, 3);
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    g_advManager->m_advWindow->setBackgroundAnimation(1);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpAdvManager->m_advWindow->setBackgroundAnimation(1);
     normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
-    g_advManager->m_advWindow->setBackgroundAnimation(0);
+    gpAdvManager->m_advWindow->setBackgroundAnimation(0);
 }
 
 VA(0x004ccdd0, 0x56)
@@ -9529,7 +9529,7 @@ int game::getNumThievesGuilds(int whichPlayer)
 {
     int count = 0;
     for (int i = 0; i < m_players[whichPlayer].m_numTowns; i++) {
-        const game& gameState = *g_game;
+        const game& gameState = *gpGame;
         const town* currentTown = gameState.getTown(m_players[whichPlayer].m_townIds[i]);
         if (currentTown->hasBuilding(TAVERN_ID, false) ||
             (currentTown->m_type == TOWN_CASTLE &&
@@ -9547,7 +9547,7 @@ void game::setMapSize(int width, int height)
 {
     MAP_WIDTH = width;
     MAP_HEIGHT = height;
-    g_searchArray->close();
+    gpSearchArray->close();
 }
 
 // Original: game::HeroIDToHeroPos; game.cpp:11221
@@ -9806,7 +9806,7 @@ void game::setSpecialRumour()
     } else {
         type_point point(m_ultimateArtifactX, m_ultimateArtifactY,
                                     m_ultimateArtifactZ);
-        const NewmapCell* cell = g_advManager->getCell(point);
+        const NewmapCell* cell = gpAdvManager->getCell(point);
         sprintf(m_currentRumour,
                 g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
                 g_rumourTerrainDescriptions[cell->m_groundSet]);
@@ -9827,15 +9827,15 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
     for (j = 0; j < NUM_RESOURCES; ++j) {
         resToShow = thisEvent->ResQty[j];
         if (-resToShow
-            > g_game->m_players[g_netLocalGamePos].m_resources[j]) {
+            > gpGame->m_players[g_netLocalGamePos].m_resources[j]) {
             resToShow =
-                -g_game->m_players[g_netLocalGamePos].m_resources[j];
+                -gpGame->m_players[g_netLocalGamePos].m_resources[j];
         }
 
-        g_game->m_players[g_netLocalGamePos].m_resources[j]
+        gpGame->m_players[g_netLocalGamePos].m_resources[j]
             += thisEvent->ResQty[j];
-        if (g_game->m_players[g_netLocalGamePos].m_resources[j] < 0)
-            g_game->m_players[g_netLocalGamePos].m_resources[j] = 0;
+        if (gpGame->m_players[g_netLocalGamePos].m_resources[j] < 0)
+            gpGame->m_players[g_netLocalGamePos].m_resources[j] = 0;
 
         if (j <= GOLD && resToShow < 0)
             resToShow -= 100000;
@@ -9847,7 +9847,7 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
     }
 
     if (g_currentPlayer->isLocalHuman()) {
-        g_advManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
         extendedDialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {
@@ -10229,10 +10229,10 @@ void game::resetGame(int difficulty, int campaignMap,
                      NewSMapHeader* defaultMapHeader)
 {
     for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex)
-        g_game->m_players[playerIndex].init();
+        gpGame->m_players[playerIndex].init();
 
     m_setup.m_fileInitialized = 0;
-    g_gameOver = 0;
+    gbGameOver = 0;
     g_buildAllBuildings = 0;
     setupOrigData();
     initNewGame(difficulty, campaignMap, defaultMapHeader, NULL);

@@ -348,7 +348,7 @@ extern const int g_moatDamage[];
 
 // Retail .bss 0x699284. The Mac AI view binds its zero-filled pointer
 // storage through the loader pointer at TOC 1+0x720.
-DATA(0x00699284) extern searchArray* g_searchArray;
+DATA(0x00699284) extern searchArray* gpSearchArray;
 
 // The eight-direction step table at 0x678150, four bytes a row:
 // (dx, dy, 0x10, 0) for N, NE, E, SE, S, SW, W, NW in that order.

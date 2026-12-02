@@ -172,7 +172,7 @@ MAC_ADDRESS(0x16d230, 0x9c)
 void CSpriteWidget::draw() const
 {
     m_sprite->Draw(0, m_frame, 0, 0, m_width, m_height,
-        g_windowManager->m_screenBitmap, m_x + m_parentWindow->m_x,
+        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->m_x,
         m_y + m_parentWindow->m_y, false, true);
 }
 
@@ -234,7 +234,7 @@ MAC_ADDRESS(0x16d144, 0x68)
 void CBitmapWidget::draw() const
 {
     m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
-        g_windowManager->m_screenBitmap, m_x + m_parentWindow->m_x,
+        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->m_x,
         m_y + m_parentWindow->m_y, true);
 }
 
@@ -473,16 +473,16 @@ void CTeamAlignmentDlg::getTeams()
     memset(m_teamMasks, 0, sizeof(m_teamMasks));
     m_numTeams = 0;
     for (player = 0; player < NUM_PLAYERS; ++player) {
-        if (g_game->m_setup.m_playerPos[player] < 0)
+        if (gpGame->m_setup.m_playerPos[player] < 0)
             continue;
         if (assigned[player])
             continue;
         assigned[player] = 1;
         m_teamMasks[m_numTeams] = 1 << player;
         for (int other = player + 1; other < NUM_PLAYERS; ++other) {
-            if (g_game->m_setup.m_playerPos[other] < 0)
+            if (gpGame->m_setup.m_playerPos[other] < 0)
                 continue;
-            if (g_game->onSameTeam(player, other)) {
+            if (gpGame->onSameTeam(player, other)) {
                 assigned[other] = 1;
                 m_teamMasks[m_numTeams] |= 1 << other;
             }
@@ -523,9 +523,9 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
 
     for (unsigned int i = 0; i < m_widgets.size(); i++)
         m_window->addWidget(m_widgets[i], -1);
-    g_windowManager->addWindow(m_window, -1, true);
+    gpWindowManager->addWindow(m_window, -1, true);
     updateProgressBar();
-    g_windowManager->updateScreen();
+    gpWindowManager->updateScreen();
 }
 
 // Slot 0 of the progress vtable.
@@ -535,7 +535,7 @@ VA(0x005770C0, 0xBE)
 MAC_ADDRESS(0x16d870, 0x118)
 TRandomMapProgress::~TRandomMapProgress()
 {
-    g_windowManager->removeWindow(m_window);
+    gpWindowManager->removeWindow(m_window);
     delete m_window;
     if (m_barSprite)
         ResourceManager::Dispose(m_barSprite);
@@ -563,19 +563,19 @@ void TRandomMapProgress::updateProgressBar()
 
     for (int i = 0; i < fullRow; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
-                        g_windowManager->m_screenBitmap,
+                        gpWindowManager->m_screenBitmap,
                         m_window->m_x + i * 18 + 16, m_window->m_y + 0x3c,
                         false, false);
     }
     for (int j = 0; j < partialRow; j++) {
         m_barSprite->Draw(0, j, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
-                        g_windowManager->m_screenBitmap,
+                        gpWindowManager->m_screenBitmap,
                         m_window->m_x + j * 18 + 16, m_window->m_y + 0x50,
                         false, false);
     }
 
-    g_windowManager->updateScreen(m_window->m_x + 16, m_window->m_y + 0x3c, 0x120, 16);
-    g_windowManager->updateScreen(m_window->m_x + 16, m_window->m_y + 0x50, 0x120, 16);
+    gpWindowManager->updateScreen(m_window->m_x + 16, m_window->m_y + 0x3c, 0x120, 16);
+    gpWindowManager->updateScreen(m_window->m_x + 16, m_window->m_y + 0x50, 0x120, 16);
 }
 
 // The base's SetTotal override.

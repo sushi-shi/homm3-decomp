@@ -421,8 +421,8 @@ void writeHighScores()
     if (file == -1) {
         fileError(g_highScoreFileName);
     } else {
-        ::write(file, g_highScoreManager->m_highScores,
-               sizeof(g_highScoreManager->m_highScores));
+        ::write(file, gpHighScoreManager->m_highScores,
+               sizeof(gpHighScoreManager->m_highScores));
         ::close(file);
     }
 }
@@ -434,12 +434,12 @@ MAC_ADDRESS(0x10a980, 0x5b8)
 int highScoreManager::addScoreToHighScore(int score, int days,
     int difficulty, int scoreType, const char* land)
 {
-    unsigned char cheater = g_game->m_isCheater == 1;
+    unsigned char cheater = gpGame->m_isCheater == 1;
     m_highScoreType = scoreType;
     HighScoreRec* scores = m_highScores[scoreType];
     int rank;
 
-    if (!scoreType && g_game->m_campaign.m_isCheater) {
+    if (!scoreType && gpGame->m_campaign.m_isCheater) {
         cheater = 1;
         rank = 10;
     } else if (cheater) {
@@ -457,12 +457,12 @@ int highScoreManager::addScoreToHighScore(int score, int days,
             scores[source + 1] = scores[source];
     }
 
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    g_mouseManager->showPointer(false);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->showPointer(false);
 
     {
         CHSInputDlg hsDlg(40);
-        hsDlg.m_field1->setText(g_game->getLocalPlayer()->getName());
+        hsDlg.m_field1->setText(gpGame->getLocalPlayer()->getName());
         hsDlg.doModal(false);
 
         memset(&scores[rank], 0, sizeof(scores[rank]));
@@ -527,7 +527,7 @@ int CHSInputDlg::onWidgetDeselect(int id, bool& exitFlag)
     if (id == OKAY_ID) {
         if (onOK()) {
             exitFlag = true;
-            g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
+            gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
             return 1;
         }
     }
@@ -566,9 +566,9 @@ int highScoreManager::getMonType(int score, int scoreType)
 MAC_ADDRESS(0x10b024, 0x60)
 static const char* highScoreCreatureImageName(int index, int scoreType)
 {
-    int score = g_highScoreManager->m_highScores[scoreType][index].m_score;
+    int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     int monsterType = highScoreManager::getMonType(score, scoreType);
-    return g_game->m_worldMap.findObjectType(
+    return gpGame->m_worldMap.findObjectType(
         MONSTER, monsterType)->m_imageName.c_str();
 }
 
@@ -584,7 +584,7 @@ THighScoreWindow::THighScoreWindow()
     int i;
     button* okay;
 
-    m_isStandard = g_highScoreManager->m_highScoreType == 1;
+    m_isStandard = gpHighScoreManager->m_highScoreType == 1;
     m_creatureFrame = 0;
     m_lastServe = GameTime::get();
     g_highScoreWindow = this;
@@ -655,7 +655,7 @@ MAC_ADDRESS(0x10b708, 0x44)
 void THighScoreWindow::doModal()
 {
     update();
-    g_windowManager->doDialog(this, highScoreWindowHandler, 0);
+    gpWindowManager->doDialog(this, highScoreWindowHandler, 0);
 }
 
 // DC 0xd92c8 proves destructor -> conditional operator-delete.
@@ -695,15 +695,15 @@ void THighScoreWindow::update()
                                              widget::WIDGET_HIGHLIGHTED);
 
     m_hiScoreBack[m_isStandard]->Draw(m_x, m_y, m_width, m_height,
-                                   g_windowManager->m_screenBitmap, 0, 0,
+                                   gpWindowManager->m_screenBitmap, 0, 0,
                                    false);
 
     medFont->DrawBoundedString(
-        g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_RANK), g_windowManager->m_screenBitmap,
+        g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_RANK), gpWindowManager->m_screenBitmap,
         0x58, 0xb, 0x3a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     medFont->DrawBoundedString(
-        g_generalText->GetText(GENERAL_TEXT_PLAYER), g_windowManager->m_screenBitmap,
+        g_generalText->GetText(GENERAL_TEXT_PLAYER), gpWindowManager->m_screenBitmap,
         0xa3, 0xb, 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     const char* landHeading;
@@ -712,7 +712,7 @@ void THighScoreWindow::update()
     else
         landHeading = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN);
     medFont->DrawBoundedString(
-        landHeading, g_windowManager->m_screenBitmap,
+        landHeading, gpWindowManager->m_screenBitmap,
         0x12f, 0xb, 0xd2, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
@@ -722,12 +722,12 @@ void THighScoreWindow::update()
     else
         valueHeading = g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE);
     medFont->DrawBoundedString(
-        valueHeading, g_windowManager->m_screenBitmap,
+        valueHeading, gpWindowManager->m_screenBitmap,
         0x213, 0xb, m_isStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (m_isStandard) {
         medFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE), g_windowManager->m_screenBitmap,
+            g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE), gpWindowManager->m_screenBitmap,
             0x259, 0xb, 0x34, 0x1a, font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
@@ -738,20 +738,20 @@ void THighScoreWindow::update()
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
         highScoreManager::HighScoreRec& currentRec =
-            g_highScoreManager->m_highScores[m_isStandard][i];
+            gpHighScoreManager->m_highScores[m_isStandard][i];
 
         sprintf(gText, DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                 i + 1);
         medFont->DrawBoundedString(
-            gText, g_windowManager->m_screenBitmap,
+            gText, gpWindowManager->m_screenBitmap,
             0x58, y, 0x3a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
-            currentRec.m_playerName, g_windowManager->m_screenBitmap,
+            currentRec.m_playerName, gpWindowManager->m_screenBitmap,
             0xa3, y, 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
-            currentRec.m_land, g_windowManager->m_screenBitmap,
+            currentRec.m_land, gpWindowManager->m_screenBitmap,
             0x12f, y, 0xd2, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
@@ -763,7 +763,7 @@ void THighScoreWindow::update()
         sprintf(gText, DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                 value);
         medFont->DrawBoundedString(
-            gText, g_windowManager->m_screenBitmap,
+            gText, gpWindowManager->m_screenBitmap,
             0x213, y, m_isStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
@@ -772,7 +772,7 @@ void THighScoreWindow::update()
                     DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                     currentRec.m_score);
             medFont->DrawBoundedString(
-                gText, g_windowManager->m_screenBitmap,
+                gText, gpWindowManager->m_screenBitmap,
                 0x259, y, 0x34, 0x1a, font::TColor(color),
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
@@ -839,10 +839,10 @@ static int highScoreWindowHandler(message& msg)
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (g_windowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
                 return MESSAGE_DISPATCH_CONSUME;
 
-            g_highScoreManager->resetHighScores();
+            gpHighScoreManager->resetHighScores();
 
             writeHighScores();
 
@@ -889,7 +889,7 @@ static int highScoreWindowHandler(message& msg)
 
     if (endDialog) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

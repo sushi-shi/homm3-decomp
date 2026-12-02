@@ -56,28 +56,28 @@ DC_ADDRESS(0x14b07c, 0xf4)
 MAC_ADDRESS(0x21832c, 0x108)
 void soundManager::setMusicVolume()
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
 
     int vol = convertVolume(127, VOLUME_TYPE_101);
 
-    EnterCriticalSection(&g_soundManager->m_sectionMp3Change);
-    EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
+    EnterCriticalSection(&gpSoundManager->m_sectionMp3Change);
+    EnterCriticalSection(&gpSoundManager->m_sectionSoundCall);
     if (vol != 0) {
         if (g_mp3Stream) {
             if (m_mp3Playing)
                 AIL_set_stream_volume(g_mp3Stream, vol);
             else
                 resumeStream();
-        } else if (g_combatManager->m_status) {
+        } else if (gpCombatManager->m_status) {
             char name[100];
 
             sprintf(name, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
                                         "combat%02d"),
                     sRandom(1, 4));
-            g_soundManager->startMP3(name, 0, 1);
+            gpSoundManager->startMP3(name, 0, 1);
         } else {
-            int musicFileId = giTerrainToMusicTrack[g_advManager->m_lastTerrain];
+            int musicFileId = giTerrainToMusicTrack[gpAdvManager->m_lastTerrain];
             switchAmbientMusic(musicFileId);
         }
     } else {
@@ -137,7 +137,7 @@ soundManager::soundManager()
 MAC_ADDRESS(0x2186d8, 0x11c)
 void soundManager::initializeSamples()
 {
-    if (!g_noSound && m_ds) {
+    if (!gbNoSound && m_ds) {
         int count;
         for (count = 0; count < 12; ++count) {
             m_sampleHandles[count] = AIL_allocate_sample_handle(m_ds);
@@ -167,7 +167,7 @@ int soundManager::open(int newPriority)
     memset(&m_samples, 0,
            sizeof(m_samples) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
 
-    if (!g_noSound) {
+    if (!gbNoSound) {
         AIL_startup();
         if (!gbDontTryDigital && !m_ds) {
             AIL_set_preference(DIG_USE_WAVEOUT, 0);
@@ -237,13 +237,13 @@ int soundManager::open(int newPriority)
         if (!m_ds) {
             gConfig.m_soundVolume = 0;
         } else {
-            if (g_soundManager->m_ds->lppdsb) {
+            if (gpSoundManager->m_ds->lppdsb) {
                 LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
-                    g_soundManager->m_ds->lppdsb);
+                    gpSoundManager->m_ds->lppdsb);
                 buffer->SetVolume(0);
             }
-            SmackSoundUseMSS(g_soundManager->m_ds);
-            BinkSoundUseMiles(g_soundManager->m_ds);
+            SmackSoundUseMSS(gpSoundManager->m_ds);
+            BinkSoundUseMiles(gpSoundManager->m_ds);
         }
         m_playSounds = 1;
 
@@ -265,11 +265,11 @@ MAC_ADDRESS(0x2187f4, 0xf4)
 void soundManager::close()
 {
     if (m_status == STATUS_ACTIVE) {
-        g_soundManager->m_playSounds = 1;
+        gpSoundManager->m_playSounds = 1;
         g_goSolo = false;
         videoShutDown();
 
-        if (!g_noSound) {
+        if (!gbNoSound) {
             for (int waits = 0; waits < 20; ++waits) {
                 if (g_sampleWorkerCount <= 0)
                     break;
@@ -294,7 +294,7 @@ void soundManager::close()
         }
 
         m_status = 0;
-        g_noSound = 1;
+        gbNoSound = 1;
     }
 }
 
@@ -303,7 +303,7 @@ void soundManager::close()
 VA(0x00599b90, 0xAB)
 void soundManager::resumeSamples()
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -320,7 +320,7 @@ void soundManager::resumeSamples()
 VA(0x00599c40, 0x14B)
 void soundManager::pauseSamples()
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -349,7 +349,7 @@ DC_ADDRESS(0x14b2a8, 0x18)
 MAC_ADDRESS(0x2188f0, 0x78)
 void soundManager::stopAllSamples(int stopMusicToo)
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -369,7 +369,7 @@ DC_ADDRESS(0x14b2c0, 0x18)
 MAC_ADDRESS(0x218968, 0x50)
 void soundManager::stopSample(ds_memsample* inSample)
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -388,7 +388,7 @@ void soundManager::waitSample(ds_memsample* sample, int time)
     if (time < 0)
         time = 4000;
     unsigned long deadline = GameTime::get() + time;
-    while (g_soundManager->getSampleInfo(sample, SAMPLE_INFO_PLAYING)) {
+    while (gpSoundManager->getSampleInfo(sample, SAMPLE_INFO_PLAYING)) {
         if (GameTime::isPast(deadline))
             return;
         process1WindowsMessage();
@@ -401,7 +401,7 @@ DC_ADDRESS(0x14b37c, 0xb0)
 MAC_ADDRESS(0x218a48, 0x100)
 void soundManager::modifySample(ds_memsample* inSample, short functionId, long value)
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -438,7 +438,7 @@ MAC_ADDRESS(0x218b48, 0xac)
 // initialization after them.
 int soundManager::getSampleInfo(ds_memsample* inSample, short operation)
 {
-    if (g_noSound)
+    if (gbNoSound)
         return 0;
     if (!m_ds)
         return 0;
@@ -464,7 +464,7 @@ DC_ADDRESS(0x14b42c, 0xa8)
 MAC_ADDRESS(0x218bf4, 0xcc)
 void soundManager::adjustSoundVolumes()
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -486,7 +486,7 @@ DC_ADDRESS(0x14b4d4, 0x2a)
 MAC_ADDRESS(0x218cc0, 0x4c)
 void soundManager::adjustMusicVolumes()
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (m_playSounds == 0 && !g_goSolo)
         return;
@@ -507,7 +507,7 @@ DC_ADDRESS(0x14b528, 0x11c)
 MAC_ADDRESS(0x218d54, 0x194)
 ds_memsample* soundManager::memorySample(sample* samplePointer)
 {
-    if (!g_noSound && m_ds && (m_playSounds || g_goSolo) && gConfig.m_soundVolume && samplePointer
+    if (!gbNoSound && m_ds && (m_playSounds || g_goSolo) && gConfig.m_soundVolume && samplePointer
         && m_samples && samplePointer->memSample.memVolume) {
         SoundChannelRange* range = &g_soundChannels[samplePointer->memSample.memCindex];
         EnterCriticalSection(&m_sectionSoundCall);
@@ -542,7 +542,7 @@ ds_memsample* soundManager::memorySample(sample* samplePointer)
         samplePointer->memSample.memHSample = handle;
         LeaveCriticalSection(&m_sectionSoundCall);
 
-        g_soundManager->serviceSounds();
+        gpSoundManager->serviceSounds();
         return handle;
     }
     return NULL;
@@ -553,7 +553,7 @@ DC_ADDRESS(0x14b644, 0x16)
 MAC_ADDRESS(0x218ee8, 0x20)
 int soundManager::musicPlaying()
 {
-    if (g_noSound)
+    if (gbNoSound)
         return 0;
     return m_mp3Playing;
 }
@@ -569,7 +569,7 @@ void clearMemSample(SAMPLE2 sample2)
         return;
     // soundManager::StopSample on the global, written out: guard trio,
     // section, AIL_end_sample, section.
-    g_soundManager->stopSample(sample2.m_playSample);
+    gpSoundManager->stopSample(sample2.m_playSample);
     sample2.m_resSample->dispose();
 }
 
@@ -579,14 +579,14 @@ MAC_ADDRESS(0x218f58, 0xa8)
 SAMPLE2 loadPlaySample(const char* sampleName)
 {
     if (!sampleName)
-        return g_nullSample2;
+        return NULL_SAMPLE2;
     sample* loaded = ResourceManager::GetSample(sampleName);
     if (!loaded)
-        return g_nullSample2;
+        return NULL_SAMPLE2;
     loaded->memSample.memCindex = 2;
     SAMPLE2 played;
     played.m_resSample = loaded;
-    played.m_playSample = g_soundManager->memorySample(loaded);
+    played.m_playSample = gpSoundManager->memorySample(loaded);
     return played;
 }
 
@@ -598,7 +598,7 @@ void waitEndSample(SAMPLE2 sample2, int milliWait)
     if (milliWait < 0)
         milliWait = 4000;
     unsigned long deadline = GameTime::get() + milliWait;
-    while (sample2.m_playSample && g_soundManager->getSampleInfo(
+    while (sample2.m_playSample && gpSoundManager->getSampleInfo(
                sample2.m_playSample, soundManager::SAMPLE_INFO_PLAYING)) {
         if (GameTime::isPast(deadline))
             break;
@@ -613,11 +613,11 @@ DC_ADDRESS(0x14b780, 0x5e)
 MAC_ADDRESS(0x219150, 0x118)
 void launchSample(const char* sampleName, int maxTime, int channel)
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
-    if (!g_soundManager->m_ds)
+    if (!gpSoundManager->m_ds)
         return;
-    if (g_soundManager->m_playSounds == 0 && !g_goSolo)
+    if (gpSoundManager->m_playSounds == 0 && !g_goSolo)
         return;
     if (!gConfig.m_soundVolume)
         return;
@@ -634,8 +634,8 @@ void launchSample(const char* sampleName, int maxTime, int channel)
     }
     launched->m_sample2.m_resSample->memSample.memCindex = channel;
     launched->m_sample2.m_playSample =
-        g_soundManager->memorySample(launched->m_sample2.m_resSample);
-    g_soundManager->serviceSounds();
+        gpSoundManager->memorySample(launched->m_sample2.m_resSample);
+    gpSoundManager->serviceSounds();
     if (!g_shutDownDone)
         _beginthread(waitEndSampleThread, 0, launched);
 }
@@ -653,7 +653,7 @@ void __cdecl waitEndSampleThread(void* arglist)
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
     int elapsed = 0;
     if (launched->m_sample2.m_playSample) {
-        while (!g_shutDownDone && g_soundManager->getSampleInfo(
+        while (!g_shutDownDone && gpSoundManager->getSampleInfo(
                    launched->m_sample2.m_playSample, soundManager::SAMPLE_INFO_PLAYING)
                && elapsed < launched->m_maxTime) {
             Sleep(100);
@@ -680,7 +680,7 @@ void soundManager::serviceSounds()
     AIL_serve();
     HSTREAM stream = g_mp3Stream;
     if (stream) {
-        if (g_soundManager->m_mp3Playing) {
+        if (gpSoundManager->m_mp3Playing) {
             if (!g_shutDownDone)
                 AIL_service_stream(stream, 1);
         }
@@ -693,7 +693,7 @@ VA(0x0059a830, 0x10)
 DC_ADDRESS(0x14b7e0, 0x12)
 void __cdecl processMP3Stop(void* nothing)
 {
-    g_soundManager->threadStopMP3();
+    gpSoundManager->threadStopMP3();
     _endthread();
 }
 
@@ -701,28 +701,28 @@ VA(0x0059a840, 0x3BB)
 DC_ADDRESS(0x14b7f4, 0xf4)
 void __cdecl processStopAndPlayMP3(void* arglist)
 {
-    EnterCriticalSection(&g_soundManager->m_sectionMp3Change);
-    int volume = g_soundManager->convertVolume(127, VOLUME_TYPE_101);
-    EnterCriticalSection(&g_soundManager->m_sectionMp3NameChange);
+    EnterCriticalSection(&gpSoundManager->m_sectionMp3Change);
+    int volume = gpSoundManager->convertVolume(127, VOLUME_TYPE_101);
+    EnterCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
     if (!g_waitingStream[0]) {
-        LeaveCriticalSection(&g_soundManager->m_sectionMp3NameChange);
-        LeaveCriticalSection(&g_soundManager->m_sectionMp3Change);
+        LeaveCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
+        LeaveCriticalSection(&gpSoundManager->m_sectionMp3Change);
         _endthread();
         return;
     }
-    LeaveCriticalSection(&g_soundManager->m_sectionMp3NameChange);
+    LeaveCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
 
-    g_soundManager->threadStopMP3();
-    EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
+    gpSoundManager->threadStopMP3();
+    EnterCriticalSection(&gpSoundManager->m_sectionSoundCall);
     if (!g_shutDownDone && g_mp3Stream)
         AIL_close_stream(g_mp3Stream);
     g_mp3Stream = NULL;
-    LeaveCriticalSection(&g_soundManager->m_sectionSoundCall);
+    LeaveCriticalSection(&gpSoundManager->m_sectionSoundCall);
 
-    EnterCriticalSection(&g_soundManager->m_sectionMp3NameChange);
+    EnterCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
     if (!g_waitingStream[0]) {
-        LeaveCriticalSection(&g_soundManager->m_sectionMp3NameChange);
-        LeaveCriticalSection(&g_soundManager->m_sectionMp3Change);
+        LeaveCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
+        LeaveCriticalSection(&gpSoundManager->m_sectionMp3Change);
         _endthread();
         return;
     }
@@ -733,12 +733,12 @@ void __cdecl processStopAndPlayMP3(void* arglist)
     sprintf(filename, DATA_COMPGEN(
         0x00684b34, mp3PathFormat, "mp3\\%s.mp3"), g_waitingStream);
     g_waitingStream[0] = 0;
-    LeaveCriticalSection(&g_soundManager->m_sectionMp3NameChange);
+    LeaveCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
 
     if (volume && !g_shutDownDone) {
-        g_soundManager->m_mp3Playing = 1;
-        EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
-        g_mp3Stream = AIL_open_stream(g_soundManager->m_ds, filename, 0);
+        gpSoundManager->m_mp3Playing = 1;
+        EnterCriticalSection(&gpSoundManager->m_sectionSoundCall);
+        g_mp3Stream = AIL_open_stream(gpSoundManager->m_ds, filename, 0);
         if (g_mp3Stream && !g_shutDownDone && gbForegroundApp) {
             AIL_set_stream_volume(
                 g_mp3Stream, g_currentLoop ? volume : 0);
@@ -746,8 +746,8 @@ void __cdecl processStopAndPlayMP3(void* arglist)
             AIL_service_stream(g_mp3Stream, 1);
 
             if (!g_currentLoop) {
-                EnterCriticalSection(&g_soundManager->m_sectionMp3Change);
-                EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
+                EnterCriticalSection(&gpSoundManager->m_sectionMp3Change);
+                EnterCriticalSection(&gpSoundManager->m_sectionSoundCall);
                 for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
                     if (strcmp(g_mp3ResumePositions[slot].m_name, g_currentStream) == 0) {
                         AIL_set_stream_position(
@@ -755,8 +755,8 @@ void __cdecl processStopAndPlayMP3(void* arglist)
                         break;
                     }
                 }
-                LeaveCriticalSection(&g_soundManager->m_sectionSoundCall);
-                LeaveCriticalSection(&g_soundManager->m_sectionMp3Change);
+                LeaveCriticalSection(&gpSoundManager->m_sectionSoundCall);
+                LeaveCriticalSection(&gpSoundManager->m_sectionMp3Change);
             }
 
             if (!g_shutDownDone)
@@ -770,17 +770,17 @@ void __cdecl processStopAndPlayMP3(void* arglist)
                     currentVolume += static_cast<float>(volume) / 10.0f;
                     AIL_set_stream_volume(
                         g_mp3Stream, static_cast<int>(currentVolume));
-                    LeaveCriticalSection(&g_soundManager->m_sectionSoundCall);
+                    LeaveCriticalSection(&gpSoundManager->m_sectionSoundCall);
                     Sleep(100);
-                    EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
+                    EnterCriticalSection(&gpSoundManager->m_sectionSoundCall);
                 }
                 if (!g_shutDownDone)
                     AIL_set_stream_volume(g_mp3Stream, volume);
             }
         }
-        LeaveCriticalSection(&g_soundManager->m_sectionSoundCall);
+        LeaveCriticalSection(&gpSoundManager->m_sectionSoundCall);
     }
-    LeaveCriticalSection(&g_soundManager->m_sectionMp3Change);
+    LeaveCriticalSection(&gpSoundManager->m_sectionMp3Change);
     _endthread();
 }
 
@@ -813,7 +813,7 @@ DC_ADDRESS(0x14b924, 0x50)
 MAC_ADDRESS(0x21938c, 0x344)
 void soundManager::startMP3(const char* filename, int loopCount, unsigned char stopSamples)
 {
-    if (g_noSound)
+    if (gbNoSound)
         return;
     if (!m_ds)
         return;
@@ -877,8 +877,8 @@ void soundManager::threadStopMP3()
     EnterCriticalSection(&m_sectionMp3Change);
     EnterCriticalSection(&m_sectionSoundCall);
     if (g_mp3Stream && m_mp3Playing && !g_shutDownDone) {
-        EnterCriticalSection(&g_soundManager->m_sectionMp3NameChange);
-        EnterCriticalSection(&g_soundManager->m_sectionSoundCall);
+        EnterCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
+        EnterCriticalSection(&gpSoundManager->m_sectionSoundCall);
 
         int slot;
         for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
@@ -897,8 +897,8 @@ void soundManager::threadStopMP3()
             ++g_mp3ResumePositionCount;
         }
 
-        LeaveCriticalSection(&g_soundManager->m_sectionSoundCall);
-        LeaveCriticalSection(&g_soundManager->m_sectionMp3NameChange);
+        LeaveCriticalSection(&gpSoundManager->m_sectionSoundCall);
+        LeaveCriticalSection(&gpSoundManager->m_sectionMp3NameChange);
 
         float originalVolume =
             static_cast<float>(AIL_stream_volume(g_mp3Stream));

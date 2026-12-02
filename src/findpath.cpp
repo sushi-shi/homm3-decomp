@@ -68,7 +68,7 @@ void searchArray::init()
     m_validRectangle.right = MAP_WIDTH;
     m_validRectangle.top = 0;
     m_validRectangle.bottom = MAP_HEIGHT;
-    m_cellData = new pathCell[g_game->getNumMapLevels() * MAP_HEIGHT
+    m_cellData = new pathCell[gpGame->getNumMapLevels() * MAP_HEIGHT
             * MAP_WIDTH * 2];
     m_isMoatSlowed = new bool[COMBAT_GRID_CELLS];
 }
@@ -224,9 +224,9 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
 {
     const int destX = start.m_x + normalDirTable[direction].m_x;
     const int destY = start.m_y + normalDirTable[direction].m_y;
-    NewmapCell* from = g_game->getCell(start);
+    NewmapCell* from = gpGame->getCell(start);
     type_point to(destX, destY, start.m_z);
-    NewmapCell* dest = g_game->getCell(to);
+    NewmapCell* dest = gpGame->getCell(to);
     long flying = currentHero->m_flightLevel;
     long waterWalking = currentHero->m_waterWalkLevel;
     if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
@@ -339,7 +339,7 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
         point.m_magicForbidden = 0;
         if (m_canCastTeleport || m_canSummonBoat || m_canCastFlight
                 || m_canCastWaterWalk) {
-            NewmapCell* mapCell = g_game->getCell(point);
+            NewmapCell* mapCell = gpGame->getCell(point);
             TAdventureObjectType special = mapCell->getSpecialTerrain();
             if (special == CURSED_GROUND || special == GARRISON)
                 point.m_magicForbidden = 1;
@@ -518,7 +518,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                                          type_search_type searchType,
                                          TTerrainType nativeTerrain)
 {
-    const NewmapCell* const srcCell = g_advManager->getCell(source);
+    const NewmapCell* const srcCell = gpAdvManager->getCell(source);
     TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->m_groundSet);
     unsigned char hasNomad =
         currentHero->m_army.getCreatureTotal(CREATURE_NOMAD) > 0;
@@ -536,7 +536,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 continue;
         }
 
-        NewmapCell* destCell = g_advManager->getCell(dest);
+        NewmapCell* destCell = gpAdvManager->getCell(dest);
         const int terrain = destCell->m_groundSet;
         unsigned char teleportRequired = 0;
         unsigned char flyingRequired = 0;
@@ -634,9 +634,9 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     type_point corner2 = source;
                     corner1.m_x = corner1.m_x + normalDirTable[direction].m_x;
                     corner2.m_y = corner2.m_y + normalDirTable[direction].m_y;
-                    if (g_game->getCell(corner1)->m_groundSet
+                    if (gpGame->getCell(corner1)->m_groundSet
                                 != eTerrainWater
-                            || g_game->getCell(corner2)->m_groundSet
+                            || gpGame->getCell(corner2)->m_groundSet
                                 != eTerrainWater)
                         teleportRequired = 1;
                 }
@@ -679,7 +679,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         }
 
         if (destCell->m_type == HERO && destCell->m_isTrigger) {
-            hero* other = g_game->getHero(destCell->m_extraInfo);
+            hero* other = gpGame->getHero(destCell->m_extraInfo);
             if (other->obscuredIsTrigger() && other->getObscuredType() == SANCTUARY
                     && other->m_owner != currentHero->m_owner) {
                 flyingRequired = 1;
@@ -827,15 +827,15 @@ DC_ADDRESS(0x0a02c8, 0xc6)
 unsigned char searchArray::validMoveAdjacent(const army* currentArmy, int hex)
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int adjacent = g_combatManager->m_adjacentCells[hex][i];
+        int adjacent = gpCombatManager->m_adjacentCells[hex][i];
         if (combatManager::validHex(adjacent)
-            && g_combatManager->m_cells[adjacent].m_validMove
+            && gpCombatManager->m_cells[adjacent].m_validMove
             && !isMoat(adjacent))
             return 1;
         if (currentArmy->is(creatureDoubleWide)) {
             adjacent -= currentArmy->offsetToFront(-1);
             if (combatManager::validHex(adjacent)
-                && g_combatManager->m_cells[adjacent].m_validMove
+                && gpCombatManager->m_cells[adjacent].m_validMove
                 && !isMoat(adjacent))
                 return 1;
         }
@@ -889,18 +889,18 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
         if (cell->m_visited && static_cast<long>(cell->m_cost) <= baseSpeed
                 && cell->m_flightCost == 0
                 && (!inPlacementPhase
-                    || !g_combatManager->isOutsidePlacementBoundry(
+                    || !gpCombatManager->isOutsidePlacementBoundry(
                             currentGroup, i))) {
-            g_combatManager->m_cells[i].m_validMove = 1;
+            gpCombatManager->m_cells[i].m_validMove = 1;
             if (thisArmy->is(creatureDoubleWide) && !thisArmy->is(creatureSiegeWeapon)) {
                 long second = i + thisArmy->offsetToFront(-1);
-                if (!g_combatManager->inInvisibleColumn(second)) {
+                if (!gpCombatManager->inInvisibleColumn(second)) {
                     if (inPlacementPhase
-                            && g_combatManager->isOutsidePlacementBoundry(
+                            && gpCombatManager->isOutsidePlacementBoundry(
                                     currentGroup, second))
-                        g_combatManager->m_cells[i].m_validMove = 0;
+                        gpCombatManager->m_cells[i].m_validMove = 0;
                     else
-                        g_combatManager->m_cells[second].m_frontMove = 1;
+                        gpCombatManager->m_cells[second].m_frontMove = 1;
                 }
             }
         }
@@ -909,13 +909,13 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
     if (thisArmy->canShoot(NULL) && !inPlacementPhase
             && thisArmy->m_creatureType != CREATURE_CATAPULT) {
         long other = 1 - currentGroup;
-        const army* enemy = g_combatManager->m_armies[other];
-        for (long j = 0; j < g_combatManager->m_numArmies[other]; j++, enemy++) {
+        const army* enemy = gpCombatManager->m_armies[other];
+        for (long j = 0; j < gpCombatManager->m_numArmies[other]; j++, enemy++) {
             if (!enemy->is(creatureImmobilized)
                     && enemy->m_creatureType != CREATURE_ARROW_TOWER) {
-                g_combatManager->m_cells[enemy->m_gridIndex].m_validMove = 1;
+                gpCombatManager->m_cells[enemy->m_gridIndex].m_validMove = 1;
                 if (enemy->is(creatureDoubleWide))
-                    g_combatManager->m_cells[enemy->getSecondGridIndex()]
+                    gpCombatManager->m_cells[enemy->getSecondGridIndex()]
                             .m_validMove = 1;
             }
         }
@@ -934,15 +934,15 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
     for (long hex = 0; hex < COMBAT_GRID_CELLS; ++hex) {
         pathCell* cell = getHex(hex);
         cell->m_x = static_cast<short>(hex);
-        if (!g_combatManager->inInvisibleColumn(hex)
+        if (!gpCombatManager->inInvisibleColumn(hex)
                 && currentArmy->canFit(hex, 0, NULL)
-                && g_combatManager->isValidTeleport(currentArmy, hex)) {
-            g_combatManager->m_cells[hex].m_validMove = 1;
+                && gpCombatManager->isValidTeleport(currentArmy, hex)) {
+            gpCombatManager->m_cells[hex].m_validMove = 1;
             cell->m_flightCost = 0;
             cell->m_cost = 1;
             cell->m_visited = 1;
         } else {
-            g_combatManager->m_cells[hex].m_validMove = 0;
+            gpCombatManager->m_cells[hex].m_validMove = 0;
             cell->m_visited = 0;
         }
     }
@@ -951,9 +951,9 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
     for (long enemyGroup = 0; enemyGroup < 2; ++enemyGroup) {
         if (enemyGroup == currentGroup)
             continue;
-        const army* enemy = &g_combatManager->m_armies[enemyGroup][0];
+        const army* enemy = &gpCombatManager->m_armies[enemyGroup][0];
         for (long enemyIndex = 0;
-                enemyIndex < g_combatManager->m_numArmies[otherGroup];
+                enemyIndex < gpCombatManager->m_numArmies[otherGroup];
                 ++enemyIndex, ++enemy) {
             if (enemy == currentArmy
                     || enemy->is(creatureImmobilized)
@@ -963,7 +963,7 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
             long direction = enemy->is(creatureDoubleWide) ? 8 : 6;
             while (direction-- > 0) {
                 long adjacent = enemy->getAdjacentHex(direction);
-                if (g_combatManager->validHex(adjacent)) {
+                if (gpCombatManager->validHex(adjacent)) {
                     pathCell* adjacentCell = getHex(adjacent);
                     if (adjacentCell->m_visited)
                         break;
@@ -1011,23 +1011,23 @@ void searchArray::setMoat(const army* currentArmy)
         return;
     if (currentArmy->m_creatureType == CREATURE_DEVIL)
         return;
-    if (g_combatManager->m_moatOn) {
+    if (gpCombatManager->m_moatOn) {
         { for (int hex = 0; hex < 11; ++hex) {
             m_isMoatSlowed[g_moatHexes[hex]] = true;
-            if (g_combatManager->m_moatIsWide)
+            if (gpCombatManager->m_moatIsWide)
                 m_isMoatSlowed[g_innerMoatHexes[hex]] = true;
         } }
-        if (g_combatManager->m_drawbridgeState != DRAWBRIDGE_UP
+        if (gpCombatManager->m_drawbridgeState != DRAWBRIDGE_UP
                 || currentArmy->getControllingSide() == 1) {
             m_isMoatSlowed[g_moatHexes[5]] = false;
-            if (g_combatManager->m_moatIsWide)
+            if (gpCombatManager->m_moatIsWide)
                 m_isMoatSlowed[g_innerMoatHexes[5]] = false;
         }
     }
     { for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
-        if (g_combatManager->m_cells[cell].m_attributes & hexcell::quicksand) {
+        if (gpCombatManager->m_cells[cell].m_attributes & hexcell::quicksand) {
             const combatManager::TObstacle* obstacle =
-                &g_combatManager->getObstacle(g_combatManager->m_cells[cell].m_obstacleIndex);
+                &gpCombatManager->getObstacle(gpCombatManager->m_cells[cell].m_obstacleIndex);
             if (obstacle->isVisible(currentArmy->getOwningSide()))
                 m_isMoatSlowed[cell] = true;
         }
@@ -1068,7 +1068,7 @@ DC_ADDRESS(0x0a0a44, 0x48)
 MAC_ADDRESS(0x0c6d48, 0x58)
 void searchArray::markEnemy(long hex, long cost)
 {
-    hexcell* combatCell = &g_combatManager->m_cells[hex];
+    hexcell* combatCell = &gpCombatManager->m_cells[hex];
     pathCell* cell = getHex(hex);
     if (combatCell->m_validMove && cell->m_cost <= cost)
         return;
@@ -1087,7 +1087,7 @@ bool searchArray::checkEnemyArmies(long hex, long cost,
 {
     if (!combatManager::validHex(hex))
         return false;
-    const army* enemy = g_combatManager->m_cells[hex].getArmy();
+    const army* enemy = gpCombatManager->m_cells[hex].getArmy();
     if (enemy == NULL)
         return false;
     if (enemy->getOwningSide() == currentGroup)
@@ -1127,25 +1127,25 @@ bool searchArray::findCombatPath(const army* currentArmy,
         return false;
 
     unsigned char siegePressure = 0;
-    if (g_combatManager->m_defendingTown != NULL
-            && g_combatManager->isComputerAction(currentArmy)) {
+    if (gpCombatManager->m_defendingTown != NULL
+            && gpCombatManager->isComputerAction(currentArmy)) {
         if (currentGroup == 1
-                || g_combatManager->m_drawbridgeState != DRAWBRIDGE_UP)
+                || gpCombatManager->m_drawbridgeState != DRAWBRIDGE_UP)
             siegePressure = 1;
         if (currentArmy->getTotalHitPoints(false)
                 <= g_moatDamage[
-                        g_combatManager->m_defendingTown->m_type] * 4)
+                        gpCombatManager->m_defendingTown->m_type] * 4)
             siegePressure = 1;
         if (siegePressure
                 && currentArmy->getTotalHitPoints(false)
                     > g_moatDamage[
-                            g_combatManager->m_defendingTown->m_type] * 40)
+                            gpCombatManager->m_defendingTown->m_type] * 40)
             siegePressure = 0;
     }
 
     for (long clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
-        g_combatManager->m_cells[clearHex].m_validMove = 0;
-        g_combatManager->m_cells[clearHex].m_frontMove = 0;
+        gpCombatManager->m_cells[clearHex].m_validMove = 0;
+        gpCombatManager->m_cells[clearHex].m_frontMove = 0;
     }
 
     if (inPlacementPhase) {

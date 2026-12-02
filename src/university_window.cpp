@@ -113,7 +113,7 @@ type_university_window::type_university_window(
     bitmapBorder* background = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);
     background->setPlayerPaletteColors(
-        g_game->getLocalPlayerGamePos());
+        gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
     m_selectionWidgets.push_back(background);
 
@@ -398,7 +398,7 @@ int type_university_window::windowHandler(message& msg)
     if (result)
         return result;
     if (msg.m_id == MESSAGE_MOUSE_MOVE)
-        return g_windowManager->convertToHover(msg);
+        return gpWindowManager->convertToHover(msg);
     return 0;
 }
 
@@ -455,7 +455,7 @@ int type_university_window::exitClick(message& msg)
     if (msg.m_codeX == widget::WIDGET_DESELECT
         && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = 0;
+        gpWindowManager->m_dialogReturn = 0;
         msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -512,7 +512,7 @@ MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14
 int type_university_window::exitDialog(message& msg)
 {
     msg.m_id = MESSAGE_WIDGET;
-    g_windowManager->m_dialogReturn = 0;
+    gpWindowManager->m_dialogReturn = 0;
     msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }

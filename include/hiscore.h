@@ -51,8 +51,8 @@ SIZE(highScoreManager::HighScoreRec, 0x64);
 SIZE(highScoreManager, 0x8d4);
 
 // Retail oldmain opens this manager and invokes ViewHiScore through the
-// pointer at 0x6993cc; hiscore.cpp owns the DATA definition.
-extern highScoreManager* g_highScoreManager;
+// pointer at 0x6993cc; kb.cpp owns the DATA definition.
+extern highScoreManager* gpHighScoreManager;
 DATA(0x0069955c) extern int g_showHighScore;
 
 // DC names the three CHeroWindowEx-tail pointers at +0x4c/+0x50/+0x54.

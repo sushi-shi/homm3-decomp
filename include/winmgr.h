@@ -172,7 +172,7 @@ public:
 
 // Retail .bss 0x699280 (DC ?gpWindowManager@@3PAVheroWindowManager@@A),
 // defined in kb.cpp.
-DATA(0x00699280) extern heroWindowManager* g_windowManager;
+DATA(0x00699280) extern heroWindowManager* gpWindowManager;
 
 // Three cross-TU dialog globals DoDialog drives, defined in winmgr.cpp.
 //   0x6989cc  DC public ?gbInDialog@@3HA (int) - set 1 on entry, 0 on

@@ -85,7 +85,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
     m_widgets.reserve(125);
 
     const char* background =
-        g_game->m_gameVersion == GAME_VERSION_SOD ? "trade2.pcx" : "trade.pcx";
+        gpGame->m_gameVersion == GAME_VERSION_SOD ? "trade2.pcx" : "trade.pcx";
     m_widgets.push_back(new bitmapBorder(
         0, 0, m_width, m_height, 0, background, 0x800));
 
@@ -109,7 +109,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
             "trrecb.def", 0, 1, false, 0, 2);
         updateArrows();
     } else {
-        if (heroes[1]->m_owner != g_game->getLocalPlayerGamePos()) {
+        if (heroes[1]->m_owner != gpGame->getLocalPlayerGamePos()) {
             m_widgets.push_back(new bitmapBorder(
                 0x16e, 0xfa, 0x43, 0x10f, 0,
                 "trarrowr.pcx", 0x800));
@@ -383,7 +383,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
     m_widgets.push_back(new iconWidget(
         0x113, 0x1cd, 0x2c, 0x2c, 0xa7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (g_game->m_gameVersion == GAME_VERSION_SOD) {
+    if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         m_widgets.push_back(new iconWidget(
             0x2e, 0x1bd, 0x2c, 0x2c, 0xa8, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -443,7 +443,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
     m_widgets.push_back(new iconWidget(
         0x2c3, 0x1cd, 0x2c, 0x2c, 0xba, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (g_game->m_gameVersion == GAME_VERSION_SOD) {
+    if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         m_widgets.push_back(new iconWidget(
             0x1de, 0x1bd, 0x2c, 0x2c, 0xbb, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -503,7 +503,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
     m_widgets.push_back(new iconWidget(
         0x113, 0x1cd, 0x2c, 0x2c, 0x2c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (g_game->m_gameVersion == GAME_VERSION_SOD) {
+    if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         m_widgets.push_back(new iconWidget(
             0x2e, 0x1bd, 0x2c, 0x2c, 0x2d, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -563,7 +563,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
     m_widgets.push_back(new iconWidget(
         0x2c3, 0x1cd, 0x2c, 0x2c, 0x3f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (g_game->m_gameVersion == GAME_VERSION_SOD) {
+    if (gpGame->m_gameVersion == GAME_VERSION_SOD) {
         m_widgets.push_back(new iconWidget(
             0x1de, 0x1bd, 0x2c, 0x2c, 0x40, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -769,8 +769,8 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_humanPlayerTrade = 0;
     if (g_remoteOn
         && leftHero->m_owner != rightHero->m_owner
-        && g_game->isHuman(leftHero->m_owner)
-        && g_game->isHuman(rightHero->m_owner))
+        && gpGame->isHuman(leftHero->m_owner)
+        && gpGame->isHuman(rightHero->m_owner))
     {
         m_humanPlayerTrade = 1;
         if (isLeftHero())
@@ -828,7 +828,7 @@ int swapManager::drawSwapWin()
 {
     m_parent->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                          WINDOW_ALL_WIDGETS_HIGH);
-    g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     return 0;
 }
@@ -856,7 +856,7 @@ int swapManager::open(int newPriority)
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.m_codeY = 0;
-    msg.m_extra = g_game->getLocalPlayerGamePos();
+    msg.m_extra = gpGame->getLocalPlayerGamePos();
     m_parent->broadcastMessage(msg);
 
     msg.m_codeX = widget::WIDGET_SET_STATUS;
@@ -918,17 +918,17 @@ int swapManager::open(int newPriority)
 
     updateBackpack(0);
     updateBackpack(1);
-    g_advManager->disableButtons();
+    gpAdvManager->disableButtons();
     update();
 
-    g_windowManager->addWindow(m_parent, -1, true);
+    gpWindowManager->addWindow(m_parent, -1, true);
     kbChangeMenu(gDefaultMenu);
     m_border = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00688524, swapTradeSelectorBitmapName,
                      "TradeSel.pcx"));
-    g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
 
     m_id = 0x100;
     m_priority = newPriority;
@@ -958,7 +958,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
             return NULL;
         }
         int otherPlayer = g_swapManager->getOtherHero()->m_owner;
-        if (g_game->getGamePosFromDPID(netMsg->m_dpidFrom)
+        if (gpGame->getGamePosFromDPID(netMsg->m_dpidFrom)
             == otherPlayer)
             m_field0c = 1;
         handlePlayerDrop(netMsg->m_dpidFrom);
@@ -1008,15 +1008,15 @@ void swapManager::close()
         g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
     }
     m_border->dispose();
-    g_windowManager->removeWindow(m_parent);
+    gpWindowManager->removeWindow(m_parent);
     delete m_parent;
     m_status = 0;
     if (g_dPlay)
         g_dPlay->setNetMsgHandler(m_previousNetMsgHandler);
     delete m_netMsgHandler;
-    g_advManager->setStatus(STATUS_ACTIVE);
-    g_advManager->enableButtons();
-    g_advManager->reseed(0, 0);
+    gpAdvManager->setStatus(STATUS_ACTIVE);
+    gpAdvManager->enableButtons();
+    gpAdvManager->reseed(0, 0);
 }
 
 VA(0x005aedc0, 0x140)
@@ -1046,9 +1046,9 @@ void swapManager::drawSelector()
                     if (creature == -1 || creature == selectedType)
                     {
                         m_border->Draw(0, 0, 0x24, 0x24,
-                                     g_windowManager->m_screenBitmap,
+                                     gpWindowManager->m_screenBitmap,
                                      x - 2, 0x81, true);
-                        g_windowManager->updateScreen(x - 2, 0x81,
+                        gpWindowManager->updateScreen(x - 2, 0x81,
                                                       0x24, 0x24);
                     }
                 }
@@ -1075,9 +1075,9 @@ void swapManager::drawSelector()
             }
             break;
         }
-        m_border->Draw(0, 0, 0x24, 0x24, g_windowManager->m_screenBitmap,
+        m_border->Draw(0, 0, 0x24, 0x24, gpWindowManager->m_screenBitmap,
                      x, y, true);
-        g_windowManager->updateScreen(x, y, 0x24, 0x24);
+        gpWindowManager->updateScreen(x, y, 0x24, 0x24);
     }
 }
 
@@ -1245,7 +1245,7 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
     if (rightMouse)
     {
         if (m_heroes[hero]->m_army.m_armies[monster] != CREATURE_NONE)
-            g_game->viewArmy(m_heroes[hero]->m_army, monster, m_heroes[hero],
+            gpGame->viewArmy(m_heroes[hero]->m_army, monster, m_heroes[hero],
                              NULL, 0x77, 0x14, false, true);
         return;
     }
@@ -1263,11 +1263,11 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
 
             if (m_heroes[m_sourceHeroIndex]->m_owner == g_netLocalGamePos)
             {
-                g_windowManager->broadcastMessage(
+                gpWindowManager->broadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                     kSwapSplitLeft,
                     widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-                g_windowManager->broadcastMessage(
+                gpWindowManager->broadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                     kSwapSplitRight,
                     widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
@@ -1328,7 +1328,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
                     (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                     NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
-                if (g_game->m_gameVersion >= GAME_VERSION_SOD) {
+                if (gpGame->m_gameVersion >= GAME_VERSION_SOD) {
                     int targetCombo =
                         akArtifactTraits[oldArtifact.m_artifactId].m_targetCombo;
                     if (akArtifactTraits[oldArtifact.m_artifactId].m_comboType
@@ -1376,7 +1376,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
             g_heroScreenDraggedArtifact = oldArtifact;
             ourHero->removeArtifact(slot);
             this->update();
-            g_mouseManager->setPointer(
+            gpMouseManager->setPointer(
                 g_heroScreenDraggedArtifact.m_artifactId,
                 mouseManager::ARTIFACT_SET);
             reset();
@@ -1392,7 +1392,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
 
     if (gbInCampaign
         && oldArtifact.m_artifactId == ARTIFACT_ARMAGEDDONS_BLADE
-        && g_game->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
+        && gpGame->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->m_id != ARMAGEDDONS_BLADE_EXEMPT_HERO) {
         normalDialog(
@@ -1403,20 +1403,20 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
 
     if (oldArtifact.m_artifactId == ARTIFACT_NONE) {
         ourHero->equipArtifact(g_heroScreenDraggedArtifact, slot);
-        if (g_game->m_gameVersion >= GAME_VERSION_SOD)
+        if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
         g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
         this->update();
-        g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
         reset();
     } else if (canModHero(side)) {
         ourHero->removeArtifact(slot);
         ourHero->equipArtifact(g_heroScreenDraggedArtifact, slot);
-        if (g_game->m_gameVersion >= GAME_VERSION_SOD)
+        if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
         g_heroScreenDraggedArtifact = oldArtifact;
         this->update();
-        g_mouseManager->setPointer(
+        gpMouseManager->setPointer(
             g_heroScreenDraggedArtifact.m_artifactId,
             mouseManager::ARTIFACT_SET);
         reset();
@@ -1442,7 +1442,7 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
             ourHero->removeBackpackArtifact(id);
             updateBackpack(side);
             updateAllSlots();
-            g_mouseManager->setPointer(
+            gpMouseManager->setPointer(
                 g_heroScreenDraggedArtifact.m_artifactId,
                 mouseManager::ARTIFACT_SET);
         }
@@ -1459,7 +1459,7 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
         g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
         updateBackpack(side);
         updateAllSlots();
-        g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     }
 }
 
@@ -1816,7 +1816,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverMoraleLeft:
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
-                        g_game->showMoraleInfo(
+                        gpGame->showMoraleInfo(
                             m_heroes[0],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1826,7 +1826,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLuckLeft:
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
-                        g_game->showLuckInfo(
+                        gpGame->showLuckInfo(
                             m_heroes[0],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1886,7 +1886,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverMoraleRight:
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
-                        g_game->showMoraleInfo(
+                        gpGame->showMoraleInfo(
                             m_heroes[1],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1896,7 +1896,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLuckRight:
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
-                        g_game->showLuckInfo(
+                        gpGame->showLuckInfo(
                             m_heroes[1],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -2004,10 +2004,10 @@ int swapManager::main(message& msg)
             break;
 
         case MESSAGE_MOUSE_MOVE:
-            g_windowManager->convertToHover(msg);
-            if (msg.m_codeY == g_windowManager->m_lastHover)
+            gpWindowManager->convertToHover(msg);
+            if (msg.m_codeY == gpWindowManager->m_lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
-            g_windowManager->m_lastHover = msg.m_codeY;
+            gpWindowManager->m_lastHover = msg.m_codeY;
             setRolloverText(msg.m_codeY);
             break;
         }
@@ -2214,7 +2214,7 @@ void swapManager::setRolloverText(int codeY)
     m_parent->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              0x7b, converted.m_payload);
     m_parent->drawWindow(false, 0x7a, 0x7b);
-    g_windowManager->updateScreen(4, 0x242, 0x2d4, 0x12);
+    gpWindowManager->updateScreen(4, 0x242, 0x2d4, 0x12);
 }
 
 // E:\gamedcs\swapmgr.cpp:2024
@@ -2225,7 +2225,7 @@ DC_ADDRESS(0x15e85c, 0x5e)
 MAC_ADDRESS(0x1a8cd4, 0xa0)
 void swapManager::viewMon()
 {
-    g_game->viewArmy(m_heroes[m_sourceHeroIndex]->m_army, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
+    gpGame->viewArmy(m_heroes[m_sourceHeroIndex]->m_army, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
                      NULL, 0x77, 0x14,
                      m_heroes[m_sourceHeroIndex]->m_army.getNumArmies() > 1, false);
 }
@@ -2349,8 +2349,8 @@ MAC_ADDRESS(0x1a91f8, 0x7a0)
 void swapManager::handleHeroUpdateMsg(CNetMsg* netMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(netMsg);
-    g_game->m_heroes[update->m_leftHero.m_id] = update->m_leftHero;
-    g_game->m_heroes[update->m_rightHero.m_id] = update->m_rightHero;
+    gpGame->m_heroes[update->m_leftHero.m_id] = update->m_leftHero;
+    gpGame->m_heroes[update->m_rightHero.m_id] = update->m_rightHero;
 
     if (!m_netMsgHandler->isInPopup())
     {
@@ -2441,7 +2441,7 @@ DC_ADDRESS(0x15edf8, 0x2a)
 MAC_ADDRESS(0x1a9bcc, 0x4c)
 inline bool swapManager::isLeftHero()
 {
-    if (m_heroes[0]->m_owner == g_game->getLocalPlayerGamePos())
+    if (m_heroes[0]->m_owner == gpGame->getLocalPlayerGamePos())
         return true;
     return false;
 }
@@ -2452,7 +2452,7 @@ DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
 inline bool swapManager::isRightHero()
 {
-    if (m_heroes[1]->m_owner == g_game->getLocalPlayerGamePos())
+    if (m_heroes[1]->m_owner == gpGame->getLocalPlayerGamePos())
         return true;
     return false;
 }
@@ -2485,15 +2485,15 @@ bool swapManager::canModHero(int whichHero)
     // direct-return expressions do not. The calls, predicates and statement
     // order are the DC-proved ones.
     if (iMPNetProtocol == MP_HOTSEAT) {
-        if (!g_game->onSameTeam(
+        if (!gpGame->onSameTeam(
                 m_heroes[whichHero]->m_owner,
-                g_game->getLocalPlayerGamePos()))
+                gpGame->getLocalPlayerGamePos()))
             return false;
         return true;
     }
     if (m_humanPlayerTrade && !m_givingToAlly)
         return false;
-    return m_heroes[whichHero]->m_owner == g_game->getLocalPlayerGamePos();
+    return m_heroes[whichHero]->m_owner == gpGame->getLocalPlayerGamePos();
 }
 
 // E:\gamedcs\swapmgr.cpp:2287

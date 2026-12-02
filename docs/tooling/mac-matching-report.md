@@ -438,7 +438,7 @@ caller also mapped the player, so its candidate looked up the team twice,
 while retail performs one lookup. Removing the duplicate lookup closed the
 whole Windows body in a focused GAME build. Remaining relocation-name rows
 refer to source-renamed globals at their annotated retail addresses, including
-`g_game`/`gpGame`, `g_bitNumber`/`bitNumber` and `g_resources`. The Mac body
+`gpGame`/`gpGame`, `g_bitNumber`/`bitNumber` and `g_resources`. The Mac body
 is independently bounded at 0:0xde818..0xdeefc (1764 bytes) by its day/week
 updates, 7/4 rollover checks, town loop, globals and sole turn-dispatcher
 caller. The pair is admitted and the GAME Mac view now compiles a named

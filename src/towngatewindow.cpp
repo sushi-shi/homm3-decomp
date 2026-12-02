@@ -39,7 +39,7 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     const char* selectTown = m_adventureSpell
         ? g_generalText->GetText(GENERAL_TEXT_SELECT_DESTINATION) : NULL;
 
-    m_towns.reserve(72 * g_game->getNumAllies(g_netLocalGamePos));
+    m_towns.reserve(72 * gpGame->getNumAllies(g_netLocalGamePos));
     m_widgets.reserve(17);
 
     m_widgets.push_back(new bitmapBorder(
@@ -111,7 +111,7 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.m_codeY = 0;
-    msg.m_extra = g_game->getLocalPlayerGamePos();
+    msg.m_extra = gpGame->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
     msg.m_id = MESSAGE_WIDGET;
@@ -160,13 +160,13 @@ void TTownGateWindow::updateTownLocator(int i)
         msg.m_codeX = widget::WIDGET_SET_STATUS;
         broadcastMessage(msg);
 
-        strcpy(gText, g_game->getTownName(m_towns[m_topTown + i]));
+        strcpy(gText, gpGame->getTownName(m_towns[m_topTown + i]));
         msg.m_codeX = widget::WIDGET_SET_TEXT;
         msg.m_extraText = gText;
         broadcastMessage(msg);
 
         msg.m_codeX = widget::WIDGET_SET_COLOR;
-        const town* whichTown = g_game->getTown(m_towns[m_topTown + i]);
+        const town* whichTown = gpGame->getTown(m_towns[m_topTown + i]);
         if ((whichTown->hasBuilding(EXTRA_1_ID, true) || m_adventureSpell)
             && whichTown->m_visitingHeroId < 0) {
             msg.m_extra = font::PRIMARY;
@@ -258,11 +258,11 @@ int TTownGateWindow::windowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.m_codeY) {
             case DIALOG_RETURN_CANCEL:
-                g_windowManager->m_dialogReturn = -1;
+                gpWindowManager->m_dialogReturn = -1;
                 msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             case DIALOG_RETURN_OK:
-                g_windowManager->m_dialogReturn =
+                gpWindowManager->m_dialogReturn =
                     g_townGateWindow->m_towns[g_townGateWindow->m_selectedTown];
                 msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;

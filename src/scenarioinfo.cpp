@@ -125,7 +125,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // 4364..4405). Three source facts close them together: the row
     // constructor assigns town in its body (vptr-first store order, 99.56%),
     // the setter selects the portrait name into one call, and the player
-    // slot attributes are read through g_game rather than a slot-pointer
+    // slot attributes are read through gpGame rather than a slot-pointer
     // alias (cb 4359 alone). Each alone is short of 100%. Rejected: staging
     // the difficulty buttons through one reused pointer (DC lines 432..436
     // record one new/construct/push_back statement per button), inlining
@@ -184,14 +184,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE, 386,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
 
-    NewSMapHeader& mapHeader = g_game->m_mapHeader;
+    NewSMapHeader& mapHeader = gpGame->m_mapHeader;
     // DC locals and lines 299..300 prove pointers, with initialization
     // before the map-name widget. Retail keeps both addresses until icons.
     // Initialize from the game fields independently of the map-header alias:
     // retail +0x5b8..+0x5c9 materializes both addresses here. Deriving them
     // from mapHeader postpones that work and drops 98.2671% to 98.0916%.
-    VictoryConditionStruct* vc = &g_game->m_mapHeader.m_victoryCondition;
-    LossConditionStruct* lc = &g_game->m_mapHeader.m_lossCondition;
+    VictoryConditionStruct* vc = &gpGame->m_mapHeader.m_victoryCondition;
+    LossConditionStruct* lc = &gpGame->m_mapHeader.m_lossCondition;
 
     m_widgets.push_back(new textWidget(
         419, 39, 324, 30, mapHeader.m_mapName.c_str(),
@@ -209,13 +209,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(tempText, "%d%%",
-            g_difficultyRatingPercent[g_game->m_setup.m_difficulty]);
+            g_difficultyRatingPercent[gpGame->m_setup.m_difficulty]);
     m_widgets.push_back(new textWidget(
         663, 448, 83, 48, tempText, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    g_game->getVictoryConditionText(victoryText);
-    g_game->getLossConditionText(lossText);
+    gpGame->getVictoryConditionText(victoryText);
+    gpGame->getLossConditionText(lossText);
     m_widgets.push_back(new textWidget(
         453, 299, 288, 32, victoryText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -278,7 +278,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     slider* durationSlider = new slider(
         55, 551, 194, 16, 338, 11, NULL, slider::BLUE, 0, false);
-    durationSlider->setState(g_game->m_setup.m_turnDuration);
+    durationSlider->setState(gpGame->m_setup.m_turnDuration);
     m_widgets.push_back(durationSlider);
 
     m_widgets.push_back(new textWidget(
@@ -286,7 +286,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::HEADING_HIGHLIGHT, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
-        253, 550, 134, 18, g_turnDurationText[g_game->m_setup.m_turnDuration],
+        253, 550, 134, 18, g_turnDurationText[gpGame->m_setup.m_turnDuration],
         "smalfont.fnt", font::WHITE, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -298,16 +298,16 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // Retail +0xf86 reads hero traits +0x30 (small portrait), not +0x34.
     int rowPosition = 0;
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        if (g_game->m_setup.m_playerPos[i] < 0)
+        if (gpGame->m_setup.m_playerPos[i] < 0)
             continue;
 
         int playerType;
-        // Retail +0xe19..+0xe37 addresses each attribute from g_game.
-        if (g_game->m_mapHeader.m_playerSlotAttributes[i].m_canBeHuman)
+        // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
+        if (gpGame->m_mapHeader.m_playerSlotAttributes[i].m_canBeHuman)
             playerType =
-                g_game->m_mapHeader.m_playerSlotAttributes[i].m_canBeComputer
+                gpGame->m_mapHeader.m_playerSlotAttributes[i].m_canBeComputer
                     ? 0 : 1;
-        else if (g_game->m_mapHeader.m_playerSlotAttributes[i].m_canBeComputer)
+        else if (gpGame->m_mapHeader.m_playerSlotAttributes[i].m_canBeComputer)
             playerType = 2;
         else
             continue;
@@ -316,15 +316,15 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         // still contains getHero's inner check. CodeWarrior -O3 reproduces
         // that pair for this guarded call, unlike a plain call or ternary.
         hero* startingHero = NULL;
-        int startingHeroId = g_game->m_setup.m_startingHero[i];
+        int startingHeroId = gpGame->m_setup.m_startingHero[i];
         if (startingHeroId != -1)
-            startingHero = g_game->getHero(startingHeroId);
+            startingHero = gpGame->getHero(startingHeroId);
         CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
             m_townPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
-        row->setPlayerInfo(rowPosition, g_game->m_players[i].m_name,
-            g_handiText[g_game->m_setup.m_handicap[i]], g_humanCpu[playerType],
-            m_panels[i], m_flags[i], g_game->m_setup.m_alignment[i],
-            m_bonusSprite, g_game->m_setup.m_startingBonus[i], startingHero);
+        row->setPlayerInfo(rowPosition, gpGame->m_players[i].m_name,
+            g_handiText[gpGame->m_setup.m_handicap[i]], g_humanCpu[playerType],
+            m_panels[i], m_flags[i], gpGame->m_setup.m_alignment[i],
+            m_bonusSprite, gpGame->m_setup.m_startingBonus[i], startingHero);
         m_widgets.push_back(row);
 
         int y = 124 + rowPosition * 50;
@@ -367,7 +367,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     updateAllyEnemyFlags();
 
     int mapSizeFrame;
-    switch (g_game->m_mapHeader.m_size) {
+    switch (gpGame->m_mapHeader.m_size) {
     case MAP_DIMENSION_SMALL:       mapSizeFrame = 0; break;
     case MAP_DIMENSION_MEDIUM:      mapSizeFrame = 1; break;
     case MAP_DIMENSION_LARGE:       mapSizeFrame = 2; break;
@@ -396,24 +396,24 @@ void CScenarioPlayerInfoWidget::draw() const
     int windowY = m_parentWindow->m_y;
 
     m_panel->Draw(0, 0, m_panel->GetWidth(), m_panel->GetHeight(),
-                g_windowManager->m_screenBitmap,
+                gpWindowManager->m_screenBitmap,
                 windowX + 54, windowY + m_playerPosition * 50 + 122, true);
     m_flag->Draw(0, 0, m_flag->GetWidth(), m_flag->GetHeight(),
-               g_windowManager->m_screenBitmap,
+               gpWindowManager->m_screenBitmap,
                windowX + 11, windowY + m_playerPosition * 50 + 124, true);
 
     smallFont->DrawBoundedString(
-        m_playerName, g_windowManager->m_screenBitmap,
+        m_playerName, gpWindowManager->m_screenBitmap,
         windowX + 59, windowY + m_playerPosition * 50 + 124,
         97, 17, font::PRIMARY, font::CENTER_JUSTIFIED, -1);
     tinyFont->DrawBoundedString(
-        m_playerTypeText, g_windowManager->m_screenBitmap,
+        m_playerTypeText, gpWindowManager->m_screenBitmap,
         windowX + 59, windowY + m_playerPosition * 50 + 145,
         46, 24, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    if (g_game->isMultiplayer()) {
+    if (gpGame->isMultiplayer()) {
         tinyFont->DrawBoundedString(
-            m_handicapText, g_windowManager->m_screenBitmap,
+            m_handicapText, gpWindowManager->m_screenBitmap,
             windowX + 107, windowY + m_playerPosition * 50 + 145,
             50, 24, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -421,30 +421,30 @@ void CScenarioPlayerInfoWidget::draw() const
 
     m_townSprite->Draw(0, m_townType * 2 + 2, 0, 0,
                      m_townSprite->GetWidth(), m_townSprite->GetHeight(),
-                     g_windowManager->m_screenBitmap,
+                     gpWindowManager->m_screenBitmap,
                      windowX + 173, windowY + m_playerPosition * 50 + 124,
                      false, true);
     tinyFont->DrawBoundedString(
-        g_townTypeNames[m_townType + 1], g_windowManager->m_screenBitmap,
+        g_townTypeNames[m_townType + 1], gpWindowManager->m_screenBitmap,
         windowX + 161, windowY + m_playerPosition * 50 + 156,
         71, 16, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
     if (m_heroPortrait) {
         m_heroPortrait->Draw(0, 0, m_heroPortrait->GetWidth(), m_heroPortrait->GetHeight(),
-                           g_windowManager->m_screenBitmap,
+                           gpWindowManager->m_screenBitmap,
                            windowX + 249,
                            windowY + m_playerPosition * 50 + 124, false);
     }
     if (m_startingHero) {
         tinyFont->DrawBoundedString(
-            m_startingHero->m_name, g_windowManager->m_screenBitmap,
+            m_startingHero->m_name, gpWindowManager->m_screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_NO_HERO), g_windowManager->m_screenBitmap,
+            g_generalText->GetText(GENERAL_TEXT_NO_HERO), gpWindowManager->m_screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -468,19 +468,19 @@ void CScenarioPlayerInfoWidget::draw() const
     }
     m_bonusSprite->Draw(0, bonusFrame, 0, 0,
                       m_bonusSprite->GetWidth(), m_bonusSprite->GetHeight(),
-                      g_windowManager->m_screenBitmap,
+                      gpWindowManager->m_screenBitmap,
                       windowX + 325, windowY + m_playerPosition * 50 + 124,
                       false, true);
 
     if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
         tinyFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO), g_windowManager->m_screenBitmap,
+            g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO), gpWindowManager->m_screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
-            g_agrText[m_startingBonus], g_windowManager->m_screenBitmap,
+            g_agrText[m_startingBonus], gpWindowManager->m_screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -533,7 +533,7 @@ DC_ADDRESS(0x12ab20, 0x108)
 MAC_ADDRESS(0x160548, 0x158)
 void CScenarioInfoDlg::updateAllyEnemyFlags()
 {
-    int localPlayer = g_game->getLocalPlayerGamePos();
+    int localPlayer = gpGame->getLocalPlayerGamePos();
     widget* flag;
     int i = 0;
     int nextEnemy = SCENARIO_INFO_ENEMY_FIRST_ID;
@@ -545,8 +545,8 @@ void CScenarioInfoDlg::updateAllyEnemyFlags()
         flag = getWidget(i + SCENARIO_INFO_ALLY_FIRST_ID);
         flag->hide();
 
-        if (g_game->m_setup.m_playerPos[i] >= 0) {
-            if (g_game->onSameTeam(i, localPlayer)) {
+        if (gpGame->m_setup.m_playerPos[i] >= 0) {
+            if (gpGame->onSameTeam(i, localPlayer)) {
                 flag = getWidget(nextAlly);
                 flag->show();
                 getWidget(nextAlly)->sendMessage(
@@ -577,7 +577,7 @@ void CScenarioInfoDlg::setDifficultyHiLite()
 
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_STATUS;
-    msg.m_codeY = g_game->m_setup.m_difficulty + 107;
+    msg.m_codeY = gpGame->m_setup.m_difficulty + 107;
     msg.m_extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg);
 }
@@ -604,7 +604,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
     case SCENARIO_INFO_TOWN_FIRST_ID + 6:
     case SCENARIO_INFO_TOWN_FIRST_ID + 7: {
         int townType =
-            g_game->m_setup.m_alignment[id - SCENARIO_INFO_TOWN_FIRST_ID];
+            gpGame->m_setup.m_alignment[id - SCENARIO_INFO_TOWN_FIRST_ID];
         if (townType != -1) {
             CTownDlg dlg(false);
             dlg.createWin(
@@ -624,12 +624,12 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
     case SCENARIO_INFO_HERO_FIRST_ID + 6:
     case SCENARIO_INFO_HERO_FIRST_ID + 7: {
         int playerPosition = id - SCENARIO_INFO_HERO_FIRST_ID;
-        int heroId = g_game->m_setup.m_startingHero[playerPosition];
+        int heroId = gpGame->m_setup.m_startingHero[playerPosition];
         if (heroId != -1) {
             CScenarioPlayerInfoWidget* row =
                 static_cast<CScenarioPlayerInfoWidget*>(getWidget(
                     playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
-            hero* startingHero = g_game->getHero(heroId);
+            hero* startingHero = gpGame->getHero(heroId);
             CHeroDlg dlg(false);
             dlg.createWin(row->m_heroPortrait, startingHero->m_name,
                           m_heroSpecificAbility, heroId,
@@ -658,7 +658,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
         const char* description =
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, "");
 
-        switch (g_game->m_setup.m_startingBonus[playerPosition]) {
+        switch (gpGame->m_setup.m_startingBonus[playerPosition]) {
         case NEW_MAP_BONUS_ARTIFACT:
             frame = 9;
             title = g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BONUS);
@@ -674,13 +674,13 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             // Conflux shares Inferno's icon frame exactly as it shares
             // Inferno's text row in GetResourceBonusCaption.
             frame = TOWN_INFERNO;
-            if (g_game->m_setup.m_alignment[playerPosition] != TOWN_CONFLUX)
-                frame = g_game->m_setup.m_alignment[playerPosition];
+            if (gpGame->m_setup.m_alignment[playerPosition] != TOWN_CONFLUX)
+                frame = gpGame->m_setup.m_alignment[playerPosition];
             title = g_generalText->GetText(GENERAL_TEXT_RESOURCE_BONUS);
             botTitle = getResourceBonusCaption(
-                g_game->m_setup.m_alignment[playerPosition]);
+                gpGame->m_setup.m_alignment[playerPosition]);
             description = getResourceBonusDescription(
-                g_game->m_setup.m_alignment[playerPosition]);
+                gpGame->m_setup.m_alignment[playerPosition]);
             break;
         case NEW_MAP_BONUS_RANDOM:
             frame = 10;

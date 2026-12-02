@@ -146,7 +146,7 @@ private:
 };
 
 // Retail .bss 0x699260 (DC ?gpMouseManager@@3PAVmouseManager@@A).
-DATA(0x00699260) extern mouseManager* g_mouseManager;
+DATA(0x00699260) extern mouseManager* gpMouseManager;
 
 // The three DirectDraw surfaces owned and loaded by mousemgr.cpp. The
 // wingraph lifecycle releases the same cells during graphics shutdown.

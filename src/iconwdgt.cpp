@@ -234,39 +234,39 @@ void iconWidget::draw() const
         switch (m_sprite->get_resType()) {
         case RESOURCE_TYPE_SPRITE:
             m_sprite->Draw(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped, true);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped, true);
             break;
         case RESOURCE_TYPE_CREATURE:
             m_sprite->DrawCreature(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped, 0);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped, 0);
             break;
         case RESOURCE_TYPE_ADVENTURE_OBJECT:
             m_sprite->DrawAdvObj(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_HERO:
             m_sprite->DrawHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_TILESET:
             m_sprite->DrawTile(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped, false);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped, false);
             break;
         case RESOURCE_TYPE_POINTER:
-            m_sprite->DrawPointer(m_frame, g_windowManager->m_screenBitmap,
+            m_sprite->DrawPointer(m_frame, gpWindowManager->m_screenBitmap,
                 drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_INTERFACE:
             m_sprite->DrawInterface(m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_COMBAT_HERO:
             m_sprite->DrawCombatHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         }
         break;
@@ -279,39 +279,39 @@ void iconWidget::draw() const
         switch (m_sprite->get_resType()) {
         case RESOURCE_TYPE_SPRITE:
             m_sprite->Draw(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped, true);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped, true);
             break;
         case RESOURCE_TYPE_CREATURE:
             m_sprite->DrawCreature(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped, 0);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped, 0);
             break;
         case RESOURCE_TYPE_ADVENTURE_OBJECT:
             m_sprite->DrawAdvObj(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_HERO:
             m_sprite->DrawHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_TILESET:
             m_sprite->DrawTile(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped, false);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped, false);
             break;
         case RESOURCE_TYPE_POINTER:
-            m_sprite->DrawPointer(m_frame, g_windowManager->m_screenBitmap,
+            m_sprite->DrawPointer(m_frame, gpWindowManager->m_screenBitmap,
                 drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_INTERFACE:
             m_sprite->DrawInterface(m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         case RESOURCE_TYPE_COMBAT_HERO:
             m_sprite->DrawCombatHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
                 m_sprite->GetHeight(),
-                g_windowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
+                gpWindowManager->m_screenBitmap, drawX, drawY, m_isFlipped);
             break;
         }
         break;
@@ -345,7 +345,7 @@ void iconWidget::draw() const
         if (offY + sh > m_height)
             sh = m_height - offY;
         m_sprite->DrawCreature(m_seqId, m_frame, sx, sy, sw, sh,
-            g_windowManager->m_screenBitmap, offX + drawX, offY + drawY, false, 0);
+            gpWindowManager->m_screenBitmap, offX + drawX, offY + drawY, false, 0);
         break;
     }
 

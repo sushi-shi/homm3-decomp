@@ -180,24 +180,24 @@ void robAppBlit(tagRECT* combRect)
     ClientToScreen(g_hwndApp, &origin);
     OffsetRect(&screenRect, origin.x, origin.y);
 
-    if (g_mouseManager->m_savedRect.right > combRect->left
-        && combRect->right > g_mouseManager->m_savedRect.left
-        && g_mouseManager->m_savedRect.bottom > combRect->top
-        && combRect->bottom > g_mouseManager->m_savedRect.top) {
+    if (gpMouseManager->m_savedRect.right > combRect->left
+        && combRect->right > gpMouseManager->m_savedRect.left
+        && gpMouseManager->m_savedRect.bottom > combRect->top
+        && combRect->bottom > gpMouseManager->m_savedRect.top) {
         RECT pointerRect;
         RECT sourceRect;
-        if (g_mouseManager) {
-            while (g_mouseManager->m_busy)
+        if (gpMouseManager) {
+            while (gpMouseManager->m_busy)
                 ;
             IntersectRect(&pointerRect, combRect,
-                          &g_mouseManager->m_savedRect);
+                          &gpMouseManager->m_savedRect);
             sourceRect = pointerRect;
-            OffsetRect(&sourceRect, -g_mouseManager->m_savedRect.left,
-                       -g_mouseManager->m_savedRect.top);
+            OffsetRect(&sourceRect, -gpMouseManager->m_savedRect.left,
+                       -gpMouseManager->m_savedRect.top);
             ddBlitOpaque(g_ddsMouseSaveSurface, sourceRect, g_ddsBack,
                          pointerRect);
-            if (g_mouseManager->isVis() && g_mouseManager->m_sprite
-                && g_mouseManager->getFrame() >= 0) {
+            if (gpMouseManager->isVis() && gpMouseManager->m_sprite
+                && gpMouseManager->getFrame() >= 0) {
                 DDSURFACEDESC surfaceDesc;
                 memset(&surfaceDesc, 0, sizeof(surfaceDesc));
                 surfaceDesc.dwSize = sizeof(surfaceDesc);
@@ -205,9 +205,9 @@ void robAppBlit(tagRECT* combRect)
                 if (result != DD_OK)
                     ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x119);
-                g_mouseManager->m_sprite->Draw(0, g_mouseManager->getFrame(),
-                    pointerRect.left - g_mouseManager->m_imageX,
-                    pointerRect.top - g_mouseManager->m_imageY,
+                gpMouseManager->m_sprite->Draw(0, gpMouseManager->getFrame(),
+                    pointerRect.left - gpMouseManager->m_imageX,
+                    pointerRect.top - gpMouseManager->m_imageY,
                     pointerRect.right - pointerRect.left,
                     pointerRect.bottom - pointerRect.top,
                     static_cast<unsigned short*>(surfaceDesc.lpSurface),
@@ -223,8 +223,8 @@ void robAppBlit(tagRECT* combRect)
 
         ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *combRect, DDBLT_WAIT);
 
-        if (g_mouseManager && g_mouseManager->isVis()
-            && g_mouseManager->m_sprite && g_mouseManager->getFrame() >= 0) {
+        if (gpMouseManager && gpMouseManager->isVis()
+            && gpMouseManager->m_sprite && gpMouseManager->getFrame() >= 0) {
             ddBlitOpaque(g_ddsBack, pointerRect, g_ddsMouseSaveSurface,
                          sourceRect);
         }
@@ -240,8 +240,8 @@ void robAppBlit(tagRECT* combRect)
         ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x13e);
 
-    if (g_windowManager->m_screenBitmap) {
-        g_windowManager->m_screenBitmap->reference(
+    if (gpWindowManager->m_screenBitmap) {
+        gpWindowManager->m_screenBitmap->reference(
             surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
     }
@@ -470,8 +470,8 @@ IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x26a);
 
-        if (g_windowManager->m_screenBitmap) {
-            g_windowManager->m_screenBitmap->reference(
+        if (gpWindowManager->m_screenBitmap) {
+            gpWindowManager->m_screenBitmap->reference(
                 surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
                 static_cast<unsigned short*>(surfaceDesc.lpSurface));
         }
@@ -1326,9 +1326,9 @@ unsigned char setFullScreenStatus(int fullScreenOn)
         return 1;
 
     unsigned char changed = ddSetFullScreenStatus(fullScreenOn);
-    g_windowManager->updateScreen();
+    gpWindowManager->updateScreen();
     if (fullScreenOn)
-        g_mouseManager->update(true);
+        gpMouseManager->update(true);
     writePrefs();
     return changed;
 }
@@ -1384,7 +1384,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
     unsigned long savedGreen = 0;
     unsigned long savedBlue = 0;
     if (!gbClosingApp) {
-        savedScreen.Grab(g_windowManager->m_screenBitmap, 0, 0);
+        savedScreen.Grab(gpWindowManager->m_screenBitmap, 0, 0);
         savedRed = Bitmap16Bit::red_mask;
         savedGreen = Bitmap16Bit::green_mask;
         savedBlue = Bitmap16Bit::blue_mask;
@@ -1419,11 +1419,11 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
         }
-        savedScreen.Draw(0, 0, 800, 600, g_windowManager->m_screenBitmap, 0, 0, false);
+        savedScreen.Draw(0, 0, 800, 600, gpWindowManager->m_screenBitmap, 0, 0, false);
     }
 
-    g_mouseManager->reset();
-    g_mouseManager->loadFrame(g_mouseManager->getFrame());
+    gpMouseManager->reset();
+    gpMouseManager->loadFrame(gpMouseManager->getFrame());
 
     resizeWindow(gConfig.m_windowConfig.m_x, gConfig.m_windowConfig.m_y);
 

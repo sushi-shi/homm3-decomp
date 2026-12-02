@@ -153,12 +153,12 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     int side = thisArmy->getOwningSide();
     hero* thisHero = thisArmy->getOwner();
     const town* ourTown = NULL;
-    hero* enemyHero = g_combatManager->m_heroes[1 - side];
-    armyGroup* group = g_combatManager->m_armyGroups[side];
-    armyGroup* enemies = g_combatManager->m_armyGroups[1 - side];
-    unsigned char groupAlignments = g_combatManager->m_hasAngelicAlliance[side];
+    hero* enemyHero = gpCombatManager->m_heroes[1 - side];
+    armyGroup* group = gpCombatManager->m_armyGroups[side];
+    armyGroup* enemies = gpCombatManager->m_armyGroups[1 - side];
+    unsigned char groupAlignments = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
-        ourTown = g_combatManager->m_defendingTown;
+        ourTown = gpCombatManager->m_defendingTown;
     // DC 81..86 fix side, owner, enemy hero, group, enemy group, alignment
     // byte; DC's town null-init row is 87. Declaring ourTown with the owner
     // gives retail's whole frame: town/alignment take the dead thisArmy/x0
@@ -186,13 +186,13 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // append calls. Complete reloads ArmyType for each added creature arg.
     m_moraleHelp += group->getMoraleDescription(
         m_armyType, getMorale(), thisHero, ourTown,
-        enemyHero, enemies, g_combatManager->m_magicTerrain,
+        enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
     createLuckWidget(thisArmy->getLuck(0));
     m_luckHelp += group->getLuckDescription(
         m_armyType, m_luck, thisHero, ourTown,
-        enemyHero, enemies, g_combatManager->m_magicTerrain);
+        enemyHero, enemies, gpCombatManager->m_magicTerrain);
 
     createSpellInfluenceWidgets(thisArmy);
     if (showOk)
@@ -209,10 +209,10 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // otherwise the creature's special-ability blurb.
     if (showOk
             && thisArmy->getControllingSide()
-                   == g_combatManager->m_currentSide
+                   == gpCombatManager->m_currentSide
             && thisArmy->m_creatureType == CREATURE_FAERIE_DRAGON
             && stackTraits->m_hasSpell > 0
-            && !g_combatManager->m_creaturePlacement) {
+            && !gpCombatManager->m_creaturePlacement) {
         m_widgets.push_back(new bitmapBorder(
             74, 236, 48, 34, -1,
             "Box46x32.pcx",  // pooled with create_upgrade_widget's 0x68c664
@@ -287,7 +287,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
     createNameWidget(getArmyName(m_armyType, 2));
 
-    int townType = g_game->getAlignment(m_armyType);
+    int townType = gpGame->getAlignment(m_armyType);
     createPortraitWidget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                            group->m_numTroops[iarmy]);
 
@@ -374,7 +374,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
     createBackgroundWidget(NULL);
     createNameWidget(traits->m_plural_name);
 
-    int townType = g_game->getAlignment(armyType);
+    int townType = gpGame->getAlignment(armyType);
     createPortraitWidget(traits->m_sprite_name, static_cast<TTownType>(townType), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
 
     createAttackWidget(traits->attackSkill, traits->attackSkill);
@@ -461,7 +461,7 @@ DC_ADDRESS(0x191764, 0x40)
 MAC_ADDRESS(0x200790, 0x2c)
 void TViewArmyWindow::quickView()
 {
-    g_windowManager->doQuickView(this);
+    gpWindowManager->doQuickView(this);
 }
 
 VA(0x005f47f0, 0x5C)
@@ -585,14 +585,14 @@ int TViewArmyWindow::windowHandler(message& msg)
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
-                if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
                 break;
             }
             case DISMISS_ID:
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (g_windowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
                 break;
             case ACCEPT_ID:
@@ -606,7 +606,7 @@ int TViewArmyWindow::windowHandler(message& msg)
             const char* rollover = "";
             g_lastViewArmyHoverId = hoverID;
             if (hoverID != -1) {
-                g_mouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
                 if (helpID >= 0) {
                     if (hoverID >= AFFECTING_SPELLS_0_ID
@@ -640,11 +640,11 @@ int TViewArmyWindow::windowHandler(message& msg)
                     }
                 }
             } else {
-                g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             }
             m_rolloverWidget->setText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            g_windowManager->updateScreen(m_x + m_rolloverWidget->m_x,
+            gpWindowManager->updateScreen(m_x + m_rolloverWidget->m_x,
                                           m_y + m_rolloverWidget->m_y,
                                           m_rolloverWidget->m_width,
                                           m_rolloverWidget->m_height);
@@ -653,7 +653,7 @@ int TViewArmyWindow::windowHandler(message& msg)
 
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -708,7 +708,7 @@ void TViewArmyWindow::createBackgroundWidget(const hero* thisHero)
     if (thisHero != NULL && thisHero->m_owner >= 0) {
         plate->setPlayerPaletteColors(thisHero->m_owner);
     } else {
-        plate->setPlayerPaletteColors(g_game->getLocalPlayerGamePos());
+        plate->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     }
     m_widgets.push_back(plate);
 }

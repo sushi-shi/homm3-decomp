@@ -199,13 +199,13 @@ void initializeCreatureBank(type_creature_bank& bank,
 
     int drawn;
     for (drawn = 0; drawn < level->m_relicArtifacts; ++drawn)
-        bank.m_artifacts.push_back(g_game->getRandomArtifactId(ArtifactClassRelic));
+        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassRelic));
     for (drawn = 0; drawn < level->m_majorArtifacts; ++drawn)
-        bank.m_artifacts.push_back(g_game->getRandomArtifactId(ArtifactClassMajor));
+        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMajor));
     for (drawn = 0; drawn < level->m_minorArtifacts; ++drawn)
-        bank.m_artifacts.push_back(g_game->getRandomArtifactId(ArtifactClassMinor));
+        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMinor));
     for (drawn = 0; drawn < level->m_treasureArtifacts; ++drawn)
-        bank.m_artifacts.push_back(g_game->getRandomArtifactId(ArtifactClassTreasure));
+        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassTreasure));
 
     long slot = 0;
     switch (bank.m_guards.getNumArmies()) {
@@ -227,9 +227,9 @@ void initializeCreatureBank(type_creature_bank& bank,
 
     if (random(1, 100) <= level->m_upgradeChance) {
         TCreatureType current = bank.m_guards.m_armyTypes[slot];
-        if (g_game->isBaseCreature(current)) {
+        if (gpGame->isBaseCreature(current)) {
             TCreatureType promoted = bank.m_guards.m_armyTypes[slot];
-            int upgraded = g_game->upgradedCreatureType(promoted);
+            int upgraded = gpGame->upgradedCreatureType(promoted);
             bank.m_guards.m_armies[slot] = upgraded;
         }
     }

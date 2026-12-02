@@ -126,15 +126,15 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         "NewWeek1.def", "NewWeek2.def", "NewWeek3.def", "NewWeek4.def"
     };
     const char* iconName;
-    if (g_game->m_day == 1
-        && !(g_game->m_week == 1 && g_game->m_month == 1)) {
-        iconName = names[static_cast<unsigned short>(g_game->m_week) - 1];
+    if (gpGame->m_day == 1
+        && !(gpGame->m_week == 1 && gpGame->m_month == 1)) {
+        iconName = names[static_cast<unsigned short>(gpGame->m_week) - 1];
         text = formatString("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_WEEK],
-            static_cast<unsigned short>(g_game->m_week));
+            static_cast<unsigned short>(gpGame->m_week));
     } else {
         iconName = "NewDay.def";
         text = formatString("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_DAY],
-            static_cast<unsigned short>(g_game->m_day));
+            static_cast<unsigned short>(gpGame->m_day));
         launchSample("newday.wav", 30000, 3);
     }
 
@@ -396,7 +396,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     m_widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatHr.pcx", 0x800));
 
-    hero* who = g_game->getCurrHero();
+    hero* who = gpGame->getCurrHero();
 
     m_widgets.push_back(new bitmapBorder(3, 2, 58, 64,
         BOTTOM_VIEW_HERO_PORTRAIT_ID,
@@ -634,7 +634,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     m_widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatCs.pcx", 0x800));
 
-    town* which = g_game->getCurrTown();
+    town* which = gpGame->getCurrTown();
 
     m_widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
         which->getPortraitFrame(false), 0, false, 0, 0x10));
@@ -770,7 +770,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     memset(townCount, 0, sizeof(townCount));
 
     for (i = 0; i < g_currentPlayer->m_numTowns; i++) {
-        town* which = g_game->getTown(g_currentPlayer->m_townIds[i]);
+        town* which = gpGame->getTown(g_currentPlayer->m_townIds[i]);
         if (which->hasBuilding(HALL_CAPITOL_ID, true))
             townCount[3]++;
         else if (which->hasBuilding(HALL_CITY_ID, true))
@@ -802,8 +802,8 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     int allyX, enemyX;
     allyX = enemyX = 67;
     for (i = 0; i < NUM_PLAYERS; i++) {
-        if (!g_game->m_playerDisabled[i]) {
-            if (g_game->onSameTeam(i, giCurWatchPlayer)) {
+        if (!gpGame->m_playerDisabled[i]) {
+            if (gpGame->onSameTeam(i, giCurWatchPlayer)) {
                 m_widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
                     "itgflags.def", i, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN));
@@ -875,7 +875,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     m_lastPlayerPos = g_netLocalGamePos;
 
     for (int i = 0; i < NUM_PLAYERS; i++) {
-        if (g_game->m_playerDisabled[i] || g_game->m_players[i].isHuman())
+        if (gpGame->m_playerDisabled[i] || gpGame->m_players[i].isHuman())
             m_mobility[i] = 0;
         else
             m_mobility[i] = sumMobility(i);
@@ -915,10 +915,10 @@ DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)
 long TBottomViewEnemyTurn::sumMobility(long playerId)
 {
-    playerData* player = &g_game->m_players[playerId];
+    playerData* player = &gpGame->m_players[playerId];
     long total = 1000;
     for (int i = 0; i < player->m_numHeroes; i++)
-        total += g_game->getHero(player->m_heroes[i])->getMobility();
+        total += gpGame->getHero(player->m_heroes[i])->getMobility();
     return total;
 }
 
@@ -959,7 +959,7 @@ void TBottomViewEnemyTurn::animate()
     int movePointsLeft = 0;
     for (int i = 0; i < g_currentPlayer->m_numHeroes; i++)
         movePointsLeft +=
-            g_game->getHero(g_currentPlayer->m_heroes[i])->m_movePoints;
+            gpGame->getHero(g_currentPlayer->m_heroes[i])->m_movePoints;
 
     int total = m_mobility[g_netLocalGamePos];
     if (movePointsLeft > total)

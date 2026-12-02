@@ -73,8 +73,8 @@ int heroWindowManager::open(int newPriority)
     tempRect.bottom = WINDOW_SCREEN_HEIGHT;
     robAppBlit(&tempRect);
 
-    g_mouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    g_mouseManager->showPointer(true);
+    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->showPointer(true);
 
     m_priority = newPriority;
     m_id = 32;
@@ -248,8 +248,8 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     addWindow(dialogWindow, -1, true);
                 try {
                     if (fadeIn)
-                        g_windowManager->fadeScreen(0, 4, 0);
-                    g_inputManager->flush();
+                        gpWindowManager->fadeScreen(0, 4, 0);
+                    gpInputManager->flush();
                     message msg;
                     m_dialogReturn = -1;
                     endFlag = 0;
@@ -264,9 +264,9 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     while (!endFlag) {
                         pollSound();
                         process1WindowsMessage();
-                        msg = g_inputManager->getEvent();
+                        msg = gpInputManager->getEvent();
                         msg.m_window = dialogWindow;
-                        g_mouseManager->main(msg);
+                        gpMouseManager->main(msg);
                         if (dialogWindow
                             && (msg.m_id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
@@ -352,15 +352,15 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                     msg.m_window = NULL;
                     dialogDrawFunction(msg);
                     if (fadeIn)
-                        g_windowManager->fadeScreen(0, 4, 0);
-                    g_inputManager->flush();
+                        gpWindowManager->fadeScreen(0, 4, 0);
+                    gpInputManager->flush();
                     m_dialogReturn = -1;
                     while (!endFlag) {
                         pollSound();
                         process1WindowsMessage();
-                        msg = g_inputManager->getEvent();
+                        msg = gpInputManager->getEvent();
                         msg.m_window = dialogWindow;
-                        g_mouseManager->main(msg);
+                        gpMouseManager->main(msg);
                         if (dialogWindow
                             && (msg.m_id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
@@ -392,7 +392,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                 }
                 if (dialogWindow)
                     removeWindow(dialogWindow);
-                g_inputManager->flush();
+                gpInputManager->flush();
             } catch (...) {
                 sleepAllWindows(0);
                 throw;
@@ -418,7 +418,7 @@ DC_ADDRESS(0x19b0fc, 0xf2)
 MAC_ADDRESS(0x20dd08, 0x224)
 void heroWindowManager::doQuickView(heroWindow* window)
 {
-    g_mouseManager->hidePointer();
+    gpMouseManager->hidePointer();
     try {
         sleepAllWindows(1);
         try {
@@ -429,7 +429,7 @@ void heroWindowManager::doQuickView(heroWindow* window)
                     message msg;
                     pollSound();
                     process1WindowsMessage();
-                    msg = g_inputManager->getEvent();
+                    msg = gpInputManager->getEvent();
                     unsigned char done =
                         msg.m_id == MESSAGE_RIGHT_BUTTON_UP
                         || msg.m_id == MESSAGE_LEFT_BUTTON_DOWN
@@ -459,10 +459,10 @@ void heroWindowManager::doQuickView(heroWindow* window)
         }
         sleepAllWindows(0);
     } catch (...) {
-        g_mouseManager->showPointer(false);
+        gpMouseManager->showPointer(false);
         throw;
     }
-    g_mouseManager->showPointer(false);
+    gpMouseManager->showPointer(false);
 }
 
 VA(0x00602bd0, 0x7C)
@@ -472,7 +472,7 @@ void heroWindowManager::updateScreen(int x, int y, int width, int height)
 {
     if (m_isWaitingForFadeIn)
         return;
-    g_mouseManager->disable();  // DC 0x19b280; no mutation in release.
+    gpMouseManager->disable();  // DC 0x19b280; no mutation in release.
     pollSound();
     if (x < 0)
         x = 0;
@@ -483,7 +483,7 @@ void heroWindowManager::updateScreen(int x, int y, int width, int height)
     if (y + height > WINDOW_SCREEN_HEIGHT)
         height = WINDOW_SCREEN_HEIGHT - y;
     blitToScreenWithPointer(x, y, width, height);
-    g_mouseManager->enable();  // DC winmgr.cpp:899.
+    gpMouseManager->enable();  // DC winmgr.cpp:899.
     pollSound();
 }
 
@@ -512,14 +512,14 @@ void heroWindowManager::fadeScreen(int inOut, int speed, unsigned char expectFad
 {
     if (inOut == 1) {
         if (expectFadein)
-            g_mouseManager->hidePointer();
+            gpMouseManager->hidePointer();
         fadeToBlack(speed, expectFadein);
         if (expectFadein)
             m_isWaitingForFadeIn = 1;
     } else {
         fadeFromBlack(speed);
         if (m_isWaitingForFadeIn)
-            g_mouseManager->showPointer(false);
+            gpMouseManager->showPointer(false);
         m_isWaitingForFadeIn = 0;
     }
 }
@@ -534,7 +534,7 @@ void heroWindowManager::screenShot()
     char name[16];
     sprintf(name, "SHOT%04d.PCX", g_currScreenShot);
     ++g_currScreenShot;
-    g_inputManager->flush();
+    gpInputManager->flush();
 }
 
 // Original: heroWindowManager::SaveFizzleSource; winmgr.cpp:1085
@@ -562,7 +562,7 @@ void heroWindowManager::saveFizzleSource(int startX, int startY, int width, int 
     if (m_bmpFizzleSource)
         delete m_bmpFizzleSource;
     m_bmpFizzleSource = new Bitmap16Bit(width, height);
-    m_bmpFizzleSource->Grab(g_windowManager->m_screenBitmap, startX, startY);
+    m_bmpFizzleSource->Grab(gpWindowManager->m_screenBitmap, startX, startY);
 }
 
 VA(0x00602cc0, 0xF2)
@@ -588,7 +588,7 @@ void heroWindowManager::saveFizzleSourceX(int startX, int startY, int width,
         if (width > 0 && height > 0) {
             delete m_bmpFizzleSource;
             m_bmpFizzleSource = new Bitmap16Bit(width, height);
-            m_bmpFizzleSource->Grab(g_windowManager->m_screenBitmap,
+            m_bmpFizzleSource->Grab(gpWindowManager->m_screenBitmap,
                                     startX, startY);
         }
     }
@@ -963,7 +963,7 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expectFadein)
 
     // DC winmgr.cpp:1793 calls mouseManager::Disable after Grab; its result
     // is unused.
-    g_mouseManager->disable();
+    gpMouseManager->disable();
 
     for (int shift = 0; shift < 3; shift++) {
         unsigned long nextFadeTime = GameTime::get() + fadePeriod;

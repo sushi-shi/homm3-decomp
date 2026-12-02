@@ -944,7 +944,7 @@ class game;
 // Retail .bss 0x6994e8 (the game record) and 0x69ccb0 (the acting
 // player's record). Names provisional. 2,264 dir32 references
 // image-wide make gpGame the central object.
-extern game* g_game;
+extern game* gpGame;
 extern playerData* g_currentPlayer;
 
 // The game record. GetWorldMapData hands out the embedded map record at
@@ -1487,7 +1487,7 @@ public:
         if (teamNum >= 0) {
             for (int player = 0; player < NUM_PLAYERS; ++player) {
                 if (m_mapHeader.m_teamInfo[player] == teamNum
-                    && g_game->isHuman(player))
+                    && gpGame->isHuman(player))
                     return true;
             }
         }
@@ -1795,7 +1795,7 @@ extern unsigned char g_playerDrop;
 // latch after rebuilding the session.
 extern int gbThisNetGotAdventureControl;
 extern int gHeroGoldCost;
-extern int g_grailOwner;
+extern int iWhichPlayerFoundGrail;
 // One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp
 // set it and game::SetupOrigData clears it.
 extern unsigned char g_normalVictory;
@@ -1876,7 +1876,7 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
     int count;
 
     if (!inputWasProvided) {
-        openedName = g_game->m_setup.m_filename;
+        openedName = gpGame->m_setup.m_filename;
         chdir("games");
         try {
             infile = new TGzFile(openedName.c_str(), "rb");
@@ -2022,16 +2022,16 @@ inline bool game::townAlreadyBuiltOn(int townId) const
 
 // Mac expands this complete global operation in checkAdvCheatCode
 // (0x908..0x930), checkCombatCheatCode (0x8004c..0x80074), and the
-// combat cheat worker (0x75a40..0x75a60). Each reloads g_game for the
+// combat cheat worker (0x75a40..0x75a60). Each reloads gpGame for the
 // campaign write; a game member caching this would change that operation.
 // The shared boundary/name and header visibility are inferred from those
 // cross-TU expansions. Inline supplies one ODR-safe header body, not a
 // Dreamcast qualifier claim: the older DC callers spell these stores out.
 inline void markGameAsCheated()
 {
-    g_game->m_isCheater = 1;
+    gpGame->m_isCheater = 1;
     if (gbInCampaign)
-        g_game->m_campaign.m_isCheater = 1;
+        gpGame->m_campaign.m_isCheater = 1;
 }
 
 // --- type_creature_bank ---

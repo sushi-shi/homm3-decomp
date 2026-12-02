@@ -590,11 +590,10 @@ CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
 unsigned long calcCrcLong(const unsigned char* buf, unsigned len);
 // DC remote.cpp:1411, dc 0x11ce68; retail ReceiveSaveGame keeps this
 // cleanup boundary out of line on both fatal in-game receive paths.
-// Retail .data 0x699510, remote.cpp's DATA claim. The kb.obj
-// adjudicator sets it beside gbGameOver on every terminal path, so kb
-// is a second reader and needs the declaration here rather than a
-// line-initial extern in the .cpp.
-extern int g_defeatedAllPlayers;
+// Retail .bss 0x699510, Dreamcast's giEndSequence, in kb.obj's
+// name-ordered run (kb.cpp owns the definition). The kb.obj adjudicator
+// sets it beside gbGameOver on every terminal path; remote.cpp reads it.
+extern int giEndSequence;
 void remoteCleanup();
 void pollRemote();
 void sendChat(const char* chatString, int toWho);
@@ -605,11 +604,11 @@ extern int giTCPHostStatus;
 bool testIfLobbyLaunched();
 // Dreamcast publishes the owning remote.obj buffer and Complete's tutorial
 // setup copies its selected filename here before loading the map header.
-extern char g_mapName[256];
+extern char gMapName[256];
 
 // Retail 0x69954c: enabled by network initialization, cleared on shutdown;
 // gates message transmission and prevents pausing for window deactivation.
 extern int g_remoteOn;
-extern int g_mpBaseType;
+extern int iMPBaseType;
 
 #endif  /* HOMM3_REMOTE_H */

@@ -421,7 +421,7 @@ static void readPrefsFromRegistry()
                 static_cast<const BYTE*>(static_cast<const void*>(
                     &showIntro)), 4);
         }
-        g_showIntro = showIntro;
+        giShowIntro = showIntro;
 
         cbData = 4;
         if (RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,

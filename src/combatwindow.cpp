@@ -43,16 +43,16 @@ void checkCombatCheatCode(std::string& chatString)
     DATA(0x0063d49c) static const char redPillCode[] = "ajperqcvyy";
     DATA(0x0063d4a8) static const char allSpellsCode[] = "ajpgurervfabfcbba";
     hero* currentHero =
-        g_combatManager->m_heroes[g_combatManager->m_currentSide];
+        gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
     bool recognized = false;
     TCheatCode code(chatString.c_str());
 
     if (code.compare(bluePillCode)) {
         recognized = true;
-        g_combatManager->cheatKillSide(g_combatManager->m_currentSide);
+        gpCombatManager->cheatKillSide(gpCombatManager->m_currentSide);
     } else if (code.compare(redPillCode)) {
         recognized = true;
-        g_combatManager->cheatKillSide(1 - g_combatManager->m_currentSide);
+        gpCombatManager->cheatKillSide(1 - gpCombatManager->m_currentSide);
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
@@ -164,7 +164,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
         setFocus(true);
         m_parentWindow->setFocus(m_id);
         draw();
-        g_windowManager->updateScreen(
+        gpWindowManager->updateScreen(
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
         return 1;
     }
@@ -178,7 +178,7 @@ MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
 void CCombatChatEdit::sendChat(const char* chat, int toWho)
 {
     std::string chatString(chat);
-    if (!g_game->isMultiplayer()) {
+    if (!gpGame->isMultiplayer()) {
         checkCombatCheatCode(chatString);
     }
 
@@ -211,7 +211,7 @@ void CCombatChatEdit::updateScreen()
 {
     if (m_activated) {
         draw();
-        g_windowManager->updateScreen(
+        gpWindowManager->updateScreen(
             m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
     }
 }
@@ -416,13 +416,13 @@ MAC_ADDRESS(0x080d48, 0x400)
 void TCombatWindow::combatMessage(const char* newText,
                                    bool keep, bool priority)
 {
-    if (g_combatManager->isQuickCombat())
+    if (gpCombatManager->isQuickCombat())
         return;
     if (!m_controlSubWindow->m_rolloverWidget)
         return;
-    if (!g_combatManager->m_combatShowIt)
+    if (!gpCombatManager->m_combatShowIt)
         return;
-    if (g_combatManager->m_battleOver)
+    if (gpCombatManager->m_battleOver)
         return;
 
     if (!keep) {
@@ -472,7 +472,7 @@ void TCombatWindow::endPlacementPhase()
     }
     m_controlSubWindow = new TCombatControlSubWindow(this);
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-    g_windowManager->updateScreen();
+    gpWindowManager->updateScreen();
 }
 
 VA(0x00473290, 0x52)
@@ -484,7 +484,7 @@ void TCombatWindow::drawChatText(unsigned char update)
         g_chatMan.updateWidget(m_chatWidget, true, 20);
         m_chatWidget->draw();
         if (update) {
-            g_windowManager->updateScreen(
+            gpWindowManager->updateScreen(
                 m_chatWidget->m_x, m_chatWidget->m_y,
                 m_chatWidget->m_width, m_chatWidget->m_height);
         }
@@ -499,7 +499,7 @@ void TCombatWindow::drawChatEdit(unsigned char update)
     if (m_chatEdit && m_chatEdit->m_hasFocus) {
         m_chatEdit->draw();
         if (update) {
-            g_windowManager->updateScreen(
+            gpWindowManager->updateScreen(
                 m_chatEdit->m_x, m_chatEdit->m_y,
                 m_chatEdit->m_width, m_chatEdit->m_height);
         }

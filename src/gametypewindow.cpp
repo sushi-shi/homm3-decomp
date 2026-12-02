@@ -44,7 +44,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     : heroWindow(0, 0, 800, 600, 0)
 {
     g_gameTypeWindow = this;
-    g_game->m_isTutorial = false;
+    gpGame->m_isTutorial = false;
 
     m_widgets.reserve(NWIDGETS);
     m_widgets.push_back(new bitmapBorder16(
@@ -112,9 +112,9 @@ DC_ADDRESS(0x0c94f8, 0x2c)
 MAC_ADDRESS(0x0f15e8, 0x58)
 void TGameTypeWindow::doModal()
 {
-    g_soundManager->startMP3(
+    gpSoundManager->startMP3(
         DATA_COMPGEN(0x00660e08, gameTypeMainMenuMusic, "MainMenu"), 0, 1);
-    g_windowManager->doDialog(this, gameTypeWindowHandler, 0);
+    gpWindowManager->doDialog(this, gameTypeWindowHandler, 0);
 }
 
 VA(0x004d5940, 0x220)
@@ -159,7 +159,7 @@ static int gameTypeWindowHandler(message& msg)
         if (msg.m_codeX == widget::WIDGET_DESELECT
             && msg.m_codeY >= TGameTypeWindow::SINGLE_ID
             && msg.m_codeY <= TGameTypeWindow::QUIT_ID) {
-            g_windowManager->m_dialogReturn = msg.m_codeY;
+            gpWindowManager->m_dialogReturn = msg.m_codeY;
             exitFlag = 1;
         }
     } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
@@ -197,14 +197,14 @@ static int gameTypeWindowHandler(message& msg)
         g_gameTypeWindow->drawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
-        g_windowManager->updateScreen(526, 7, 250, 560);
-        g_windowManager->updateScreen(114, 312, 300, 48);
+        gpWindowManager->updateScreen(526, 7, 250, 560);
+        gpWindowManager->updateScreen(114, 312, 300, 48);
         videoDrawRects();
     }
 
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = msg.m_codeY;
+        gpWindowManager->m_dialogReturn = msg.m_codeY;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

@@ -240,9 +240,9 @@ MAC_ADDRESS(0x25e3f8, 0x6c)
 void videoSoundOnOff(int on)
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
-        g_soundManager->serviceSounds();
+        gpSoundManager->serviceSounds();
     else if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2)
-        g_soundManager->serviceSounds();
+        gpSoundManager->serviceSounds();
 }
 
 VA(0x005971f0, 0xD9)
@@ -254,19 +254,19 @@ void videoRealignBuffers()
                             ? SMACKBUFFER565 : SMACKBUFFER555;
     if (SmackManager::g_playingSmack.m_smack)
         SmackToBuffer(SmackManager::g_playingSmack.m_smack, SmackManager::g_playingSmack.m_x, SmackManager::g_playingSmack.m_y,
-            g_windowManager->m_screenBitmap->GetPitch(),
-            g_windowManager->m_screenBitmap->GetHeight(),
-            g_windowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+            gpWindowManager->m_screenBitmap->GetPitch(),
+            gpWindowManager->m_screenBitmap->GetHeight(),
+            gpWindowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
     if (SmackManager::g_playingSmack.m_smack2)
         SmackToBuffer(SmackManager::g_playingSmack.m_smack2, SmackManager::g_playingSmack.m_x, SmackManager::g_playingSmack.m_y,
-            g_windowManager->m_screenBitmap->GetPitch(),
-            g_windowManager->m_screenBitmap->GetHeight(),
-            g_windowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+            gpWindowManager->m_screenBitmap->GetPitch(),
+            gpWindowManager->m_screenBitmap->GetHeight(),
+            gpWindowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
     BinkManager::g_surfaceType = BinkDDSurfaceType(g_ddsBack);
-    BinkManager::g_playingBink.m_screen = g_windowManager->m_screenBitmap->GetMap(
+    BinkManager::g_playingBink.m_screen = gpWindowManager->m_screenBitmap->GetMap(
         BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y);
-    BinkManager::g_playingBink.m_pitch = g_windowManager->m_screenBitmap->GetPitch();
-    BinkManager::g_playingBink.m_height = g_windowManager->m_screenBitmap->GetHeight();
+    BinkManager::g_playingBink.m_pitch = gpWindowManager->m_screenBitmap->GetPitch();
+    BinkManager::g_playingBink.m_height = gpWindowManager->m_screenBitmap->GetHeight();
 }
 
 VA(0x005972d0, 0x29D)
@@ -311,7 +311,7 @@ void videoClose()
 {
     while (g_videoPauseCount != 0)
         videoResume();
-    g_soundManager->serviceSounds();
+    gpSoundManager->serviceSounds();
     SmackManager::closeSmacker();
     BinkManager::closeBink();
 }
@@ -524,7 +524,7 @@ void videoDrawRects()
             if (smk->LastRecth + smk->LastRecty > h + y)
                 h = smk->LastRecth + smk->LastRecty - y;
         }
-        g_windowManager->updateScreen(x, y, w, h);
+        gpWindowManager->updateScreen(x, y, w, h);
     } else if ((BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) && !BinkManager::g_playingBink.m_paused) {
         HBINK bnk;
 
@@ -549,7 +549,7 @@ void videoDrawRects()
                 if (bnk->FrameRects[i].Height + bnk->FrameRects[i].Top > h + y)
                     h = bnk->FrameRects[i].Height + bnk->FrameRects[i].Top - y;
             }
-            g_windowManager->updateScreen(BinkManager::g_playingBink.m_x + x, BinkManager::g_playingBink.m_y + y, w, h);
+            gpWindowManager->updateScreen(BinkManager::g_playingBink.m_x + x, BinkManager::g_playingBink.m_y + y, w, h);
         } else {
             RECT dst;
 
@@ -816,7 +816,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     if (g_videoGameState == GAME_CONTEXT_AB) {
         for (i = 0; i < g_videoCount1; i++) {
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
-                g_soundManager->serviceSounds();
+                gpSoundManager->serviceSounds();
                 SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_videoFile1),
@@ -828,7 +828,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
     for (i = 0; i < g_videoCount2; i++) {
         if (strcmpi(g_videoHeader2[i].m_name, name) == 0) {
-            g_soundManager->serviceSounds();
+            gpSoundManager->serviceSounds();
             SetFilePointer(g_videoFile2, g_videoHeader2[i].m_offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_videoFile2),
                 flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
@@ -839,7 +839,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     if (g_videoFile3) {
         for (i = 0; i < g_videoCount3; i++) {
             if (strcmpi(g_videoHeader3[i].m_name, name) == 0) {
-                g_soundManager->serviceSounds();
+                gpSoundManager->serviceSounds();
                 SetFilePointer(g_videoFile3, g_videoHeader3[i].m_offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_videoFile3),
@@ -852,7 +852,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
         for (i = 0; i < g_videoCount1; i++) {
             if (strcmpi(g_videoHeader1[i].m_name, name) == 0) {
-                g_soundManager->serviceSounds();
+                gpSoundManager->serviceSounds();
                 SetFilePointer(g_videoFile1, g_videoHeader1[i].m_offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_videoFile1),
@@ -911,7 +911,7 @@ MAC_ADDRESS(0x25f6e4, 0x264)
 void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
-    if (g_noSound == 0 && g_soundManager->m_ds != NULL
+    if (gbNoSound == 0 && gpSoundManager->m_ds != NULL
         && gConfig.m_soundVolume != 0)
         g_smackSound = 1;
     else
@@ -944,9 +944,9 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
         SmackVolumePan(SmackManager::g_playingSmack.m_smack2, SMACKTRACKS,
             3640 * gConfig.m_soundVolume, 0x8000);
         SmackToBuffer(SmackManager::g_playingSmack.m_smack2, x, y,
-            g_windowManager->m_screenBitmap->GetPitch(),
-            g_windowManager->m_screenBitmap->GetHeight(),
-            g_windowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+            gpWindowManager->m_screenBitmap->GetPitch(),
+            gpWindowManager->m_screenBitmap->GetHeight(),
+            gpWindowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
     }
 
     SmackManager::g_playingSmack.m_smack = openSmackerTrack(g_videoDescriptors[id].m_smkStem,
@@ -969,14 +969,14 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
     SmackVolumePan(SmackManager::g_playingSmack.m_smack, SMACKTRACKS,
         3640 * gConfig.m_soundVolume, 0x8000);
     SmackToBuffer(SmackManager::g_playingSmack.m_smack, x, y,
-        g_windowManager->m_screenBitmap->GetPitch(),
-        g_windowManager->m_screenBitmap->GetHeight(),
-        g_windowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+        gpWindowManager->m_screenBitmap->GetPitch(),
+        gpWindowManager->m_screenBitmap->GetHeight(),
+        gpWindowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
     if (SmackManager::g_playingSmack.m_smack2)
         SmackToBuffer(SmackManager::g_playingSmack.m_smack2, x, y,
-            g_windowManager->m_screenBitmap->GetPitch(),
-            g_windowManager->m_screenBitmap->GetHeight(),
-            g_windowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+            gpWindowManager->m_screenBitmap->GetPitch(),
+            gpWindowManager->m_screenBitmap->GetHeight(),
+            gpWindowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
     SmackManager::g_playingSmacker = true;
 }
 
@@ -1015,13 +1015,13 @@ void nextSmackerFrame()
     } else if (SmackManager::g_playingSmack.m_loop) {
         if (SmackManager::g_playingSmack.m_smack && SmackManager::g_playingSmack.m_smack2) {
             if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
-                g_windowManager->fadeScreen(1, 4, 0);
-            g_soundManager->serviceSounds();
+                gpWindowManager->fadeScreen(1, 4, 0);
+            gpSoundManager->serviceSounds();
             SmackClose(SmackManager::g_playingSmack.m_smack);
             SmackManager::g_playingSmack.m_smack = NULL;
             if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeInSecondTrack) {
                 SmackDoFrame(SmackManager::g_playingSmack.m_smack2);
-                g_windowManager->fadeScreen(0, 4, 0);
+                gpWindowManager->fadeScreen(0, 4, 0);
             }
         } else {
             SmackNextFrame(smk);
@@ -1029,9 +1029,9 @@ void nextSmackerFrame()
     } else {
         closeSmacker();
         if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
-            g_windowManager->fadeScreen(1, 4, 0);
+            gpWindowManager->fadeScreen(1, 4, 0);
         else
-            g_windowManager->updateScreen(0, 0, 0x320, 0x258);
+            gpWindowManager->updateScreen(0, 0, 0x320, 0x258);
         return;
     }
     if (SmackManager::g_updateScreen)
@@ -1060,7 +1060,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h);
 MAC_ADDRESS(0x25fcec, 0x54)
 int playSmacker(int id, int x, int y, int w, int h)
 {
-    g_soundManager->m_playSounds = 1;
+    gpSoundManager->m_playSounds = 1;
     unsigned char result = playSmackerCore(id, x, y, w, h);
     SmackManager::g_playingSmack.m_paused = 0;
     g_playingSmacker = false;
@@ -1091,7 +1091,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
     if (!SmackManager::g_playingSmack.m_smack) {
         result = 0;
     } else {
-        g_mouseManager->hidePointer();
+        gpMouseManager->hidePointer();
         if (viewWidth < 0)
             viewWidth = SmackManager::g_playingSmack.m_smack->Width;
         if (viewHeight < 0)
@@ -1101,17 +1101,17 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
         videoPosition.x = SmackManager::g_playingSmack.m_x;
         videoPosition.y = SmackManager::g_playingSmack.m_y;
         SmackToBuffer(SmackManager::g_playingSmack.m_smack, SmackManager::g_playingSmack.m_x, SmackManager::g_playingSmack.m_y,
-            g_windowManager->m_screenBitmap->GetPitch(),
-            g_windowManager->m_screenBitmap->GetHeight(),
-            g_windowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
+            gpWindowManager->m_screenBitmap->GetPitch(),
+            gpWindowManager->m_screenBitmap->GetHeight(),
+            gpWindowManager->m_screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
         aborted = 0;
-        g_inputManager->flush();
+        gpInputManager->flush();
         while (1) {
             if (SmackManager::g_playingSmack.m_smack == NULL)
                 break;
             pollSound();
             process1WindowsMessage();
-            message msg = g_inputManager->getEvent();
+            message msg = gpInputManager->getEvent();
             switch (msg.m_id) {
                 case MESSAGE_KEY_DOWN:
                     if (msg.m_codeX == KEYCODE_F4)
@@ -1132,10 +1132,10 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
         }
         SmackManager::closeSmacker();
         if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
-            g_windowManager->fadeScreen(1, 4, 0);
+            gpWindowManager->fadeScreen(1, 4, 0);
         else
-            g_windowManager->updateScreen(videoPosition.x, videoPosition.y, viewWidth, viewHeight);
-        g_mouseManager->showPointer(false);
+            gpWindowManager->updateScreen(videoPosition.x, videoPosition.y, viewWidth, viewHeight);
+        gpMouseManager->showPointer(false);
         result = !aborted;
     }
     return result;
