@@ -33,7 +33,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     Widgets.reserve(8);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 289, 387, ADVENTURE_OPTION_BACKGROUND_ID,
+        0, 0, 289, 387, BACKGROUND_ID,
         "AdvOpts.pcx", 0x800);
     backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
@@ -78,7 +78,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
 
     m_rolloverWidget = new textWidget(
         6, 360, 275, 20, "", "smalfont.fnt", font::PRIMARY,
-        ADVENTURE_OPTION_ROLLOVER_ID,
+        ROLLOVER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(m_rolloverWidget);
 

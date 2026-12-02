@@ -12,14 +12,16 @@ class textWidget;
 // advManager::DoAdventureOptions allocates exactly 0x64 bytes on its stack.
 class TAdventureOptionsWindow : public CAdvPopup {
 public:
+    // Dreamcast CodeView spellings: VIEW_WORLD_ID .. REPLAY_ID are its
+    // EWidgetIDs, BACKGROUND_ID and ROLLOVER_ID its EOtherWidgetIDs.
     enum EWidgetIDs {
         VIEW_WORLD_ID = 1,
         VIEW_PUZZLE_ID = 2,
         VIEW_SCENARIO_ID = 3,
         DIG_ID = 4,
         REPLAY_ID = 5,
-        ADVENTURE_OPTION_BACKGROUND_ID = 200,
-        ADVENTURE_OPTION_ROLLOVER_ID = 201,
+        BACKGROUND_ID = 200,
+        ROLLOVER_ID = 201,
         ADVENTURE_OPTION_ACCEPT_ID = 0x7802
     };
 
