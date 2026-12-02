@@ -93,7 +93,8 @@ DC_ADDRESS(0x190abc, 0x3bc)
 MAC_ADDRESS(0x1ff748, 0x650)  // direct caller + CrStkPU.pcx
 TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
                                  bool showOk)
-    : CAdvPopup(x0, y0, 298, 311, 0x12),
+    : CAdvPopup(x0, y0, 298, 311,
+                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_armyType(thisArmy->m_creatureType),
       m_armySize(thisArmy->m_numTroops),
       m_showingUpgradeButton(0),
@@ -106,10 +107,11 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     const TCreatureTypeTraits& typeTraits =
         akCreatureTypeTraits[thisArmy->m_creatureType];
 
-    // 97.20%: 67/67 blocks exact, every reloc and call agrees, and the
-    // sole residual is one stack slot - retail spills the shooting-attack
-    // max to [ebp-0x1c] where we use [ebp-0x18]. Everything stored before
-    // it matches; that offset alone does not prove another source local.
+    // At 97.20% (before the 2026-11-29 reorder noted below) every block,
+    // reloc and call agreed, and the sole residual was one stack slot -
+    // retail spills the shooting-attack max to [ebp-0x1c] where we use
+    // [ebp-0x18]. Everything stored before it matched; that offset alone
+    // does not prove another source local.
     // Unsuccessful isolated probes: hoisting `side`'s declaration (no change -
     // VC6 slots by first use, not declaration), `int shooting` (96.73,
     // and the divergence moves earlier), and an added early int (folded
@@ -222,7 +224,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     } else if (stackTraits->special_ability) {
         m_widgets.push_back(new textWidget(
             20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
-            font::WHITE, -1, 0, 0, 8));
+            font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
