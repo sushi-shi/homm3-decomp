@@ -60,9 +60,12 @@ lines and definition positions to lane C.
   ai_combat, swapmgr, cspriteframe, event_record, domains, lineplacement,
   findpath, sacrifice_window, csprite, campaignbrief, customcampaign,
   dxplay, rmg, platform, systemoptionswindow (triage hits only).
-- Pilot rename: hero's 65 Dreamcast-named data members take the exact
-  Dreamcast spellings (c8d7fffed); census of the rest in
-  docs/reference/original-member-names.tsv.
+- Member pass (tree-wide): data members take their exact Dreamcast
+  CodeView spellings, one pure commit per class; the census
+  docs/reference/original-member-names.tsv marks each renamed row.
+  Batch 1: hero (65 members), message (7), advManager (44). Parameters
+  and locals the new spellings would shadow are renamed (the Dreamcast
+  spelling where one exists, e.g. getLevel's iExperience).
 
 ## Adopted
 
@@ -132,8 +135,9 @@ worktree's ignored `build/headers/notes.md`.
   `ai_tactical.h`, `netmsg.h`, `singleselectionwindow.h`, `quest.h`,
   `events.h`, `textntry.h`, `soundmgr.h`, `herospec.h`, `mousemgr.h`,
   `hexcell.h`, `tradpost.h`, `rmg.h`, `remote.h`, `font.h`, ...).
-- Member renames to Dreamcast spellings: hero done; 1165 more members in
-  159 classes listed in docs/reference/original-member-names.tsv (25,479
+- Member renames to Dreamcast spellings: batch 1 (hero, message,
+  advManager) done; the remaining candidate rows of the census (1165
+  members in 159 classes before batch 1) are listed in docs/reference/original-member-names.tsv (25,479
   uses in 147 files, 36 members with a collision to resolve first). The
   automatic pairing covers only same-name-modulo-normalization members and
   the 39 documented notes; 555 Dreamcast members have no normalized

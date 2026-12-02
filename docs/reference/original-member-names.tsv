@@ -1,54 +1,54 @@
 # Data members whose Dreamcast CodeView spelling differs from the current name.
-# source: pilot = hero, renamed in this pass; documented = a "Before normalization (Dreamcast)" note;
+# status: renamed or candidate. source: pilot = hero; documented = a "Before normalization (Dreamcast)" note;
 #   normalized = same name modulo m_/case/underscores, paired automatically from the DC class member list.
 # uses/files: references to the member in game and editor sources (libclang; uses for pilot rows were counted before the rename).
 # collisions: in a member function of the class (or a derived class), a local/parameter of the Dreamcast
 #   spelling, or a reference to another entity of that spelling; another member of that name; a macro.
 class	current_member	dreamcast_member	source	status	evidence	declaration	uses	files	collisions
-advManager	m_advCommand	advCommand	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:809	29	1	
-advManager	m_advWindow	advWindow	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:810	212	14	
-advManager	m_animCtr	animCtr	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:878	45	3	
-advManager	m_animCtrPaused	animCtrPaused	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:881	8	2	
-advManager	m_animFrame	animFrame	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:877	1	1	
-advManager	m_arrowTileset	arrowTileset	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:834	9	1	
-advManager	m_boatFlagIcons	boatFlagIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:895	14	3	
-advManager	m_boatFrothIcons	boatFrothIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:893	21	3	
-advManager	m_boatIcons	boatIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:892	23	3	
-advManager	m_borderTileset	borderTileset	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:833	6	2	
-advManager	m_bottomViewOverride	BottomViewOverride	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:951	7	1	
-advManager	m_cachedGraphics	CachedGraphics	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:853	5	2	
-advManager	m_cloudIcons	cloudIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:838	6	2	
-advManager	m_cursorBaseFrame	cursorBaseFrame	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:912	2	1	
-advManager	m_cursorDirection	cursorDirection	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:911	8	4	
-advManager	m_cursorDrawn	cursorDrawn	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:916	1	1	
-advManager	m_cursorFrameCount	cursorFrameCount	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:914	20	2	
-advManager	m_cursorIcons	cursorIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:891	16	3	
-advManager	m_cursorSequence	cursorSequence	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:913	21	3	
-advManager	m_cursorTurning	cursorTurning	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:915	2	2	
-advManager	m_cursorType	cursorType	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:907	9	2	
-advManager	m_debugShowFps	DebugShowFPS	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:803	2	1	
-advManager	m_debugViewAll	DebugViewAll	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:804	12	2	
-advManager	m_flagFrame	flagFrame	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:888	1	1	
-advManager	m_flagIcons	flagIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:894	14	3	
-advManager	m_fullMap	map	documented	candidate	"Before normalization (Dreamcast)" note include/advmgr.h:826	include/advmgr.h:827	69	4	
-advManager	m_fullySeeded	fullySeeded	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:817	4	2	
-advManager	m_gemIcons	gemIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:835	20	1	
-advManager	m_groundTileset	groundTileset	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:830	13	3	
-advManager	m_lastHoverX	lastHoverX	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:871	22	2	
-advManager	m_lastHoverY	lastHoverY	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:872	19	2	
-advManager	m_lastMapHover	last_map_hover	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:870	36	1	
-advManager	m_lastTerrain	lastTerrain	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:823	22	6	
-advManager	m_loopedSample	loopedSample	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:934	19	1	
-advManager	m_radarIcons	radarIcons	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:837	6	1	
-advManager	m_radarOrigin	map_origin	documented	candidate	"Before normalization (Dreamcast)" note include/advmgr.h:868	include/advmgr.h:869	113	5	
-advManager	m_riverTileset	riverTileset	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:831	15	3	
-advManager	m_roadTileset	roadTileset	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:832	6	2	
-advManager	m_scrollX	scrollX	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:873	16	2	
-advManager	m_scrollY	scrollY	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:874	16	2	
-advManager	m_seedingValid	seedingValid	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:816	4	2	
-advManager	m_soundArray	soundArray	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:933	27	1	
-advManager	m_starTileset	starTileset	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:836	4	2	
-advManager	m_touchedSounds	touchedSounds	normalized	candidate	DC CodeView member list of advManager	include/advmgr.h:932	5	1	
+advManager	m_advCommand	advCommand	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:809	29	1	
+advManager	m_advWindow	advWindow	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:810	212	14	
+advManager	m_animCtr	animCtr	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:878	45	3	
+advManager	m_animCtrPaused	animCtrPaused	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:881	8	2	
+advManager	m_animFrame	animFrame	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:877	1	1	
+advManager	m_arrowTileset	arrowTileset	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:834	9	1	
+advManager	m_boatFlagIcons	boatFlagIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:895	14	3	
+advManager	m_boatFrothIcons	boatFrothIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:893	21	3	
+advManager	m_boatIcons	boatIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:892	23	3	
+advManager	m_borderTileset	borderTileset	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:833	6	2	
+advManager	m_bottomViewOverride	BottomViewOverride	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:951	7	1	
+advManager	m_cachedGraphics	CachedGraphics	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:853	5	2	
+advManager	m_cloudIcons	cloudIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:838	6	2	
+advManager	m_cursorBaseFrame	cursorBaseFrame	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:912	2	1	
+advManager	m_cursorDirection	cursorDirection	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:911	8	4	
+advManager	m_cursorDrawn	cursorDrawn	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:916	1	1	
+advManager	m_cursorFrameCount	cursorFrameCount	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:914	20	2	
+advManager	m_cursorIcons	cursorIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:891	16	3	
+advManager	m_cursorSequence	cursorSequence	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:913	21	3	
+advManager	m_cursorTurning	cursorTurning	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:915	2	2	
+advManager	m_cursorType	cursorType	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:907	9	2	
+advManager	m_debugShowFps	DebugShowFPS	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:803	2	1	
+advManager	m_debugViewAll	DebugViewAll	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:804	12	2	
+advManager	m_flagFrame	flagFrame	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:888	1	1	
+advManager	m_flagIcons	flagIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:894	14	3	
+advManager	m_fullMap	map	documented	renamed	"Before normalization (Dreamcast)" note include/advmgr.h:826	include/advmgr.h:827	69	4	
+advManager	m_fullySeeded	fullySeeded	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:817	4	2	
+advManager	m_gemIcons	gemIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:835	20	1	
+advManager	m_groundTileset	groundTileset	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:830	13	3	
+advManager	m_lastHoverX	lastHoverX	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:871	22	2	
+advManager	m_lastHoverY	lastHoverY	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:872	19	2	
+advManager	m_lastMapHover	last_map_hover	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:870	36	1	
+advManager	m_lastTerrain	lastTerrain	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:823	22	6	
+advManager	m_loopedSample	loopedSample	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:934	19	1	
+advManager	m_radarIcons	radarIcons	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:837	6	1	
+advManager	m_radarOrigin	map_origin	documented	renamed	"Before normalization (Dreamcast)" note include/advmgr.h:868	include/advmgr.h:869	113	5	
+advManager	m_riverTileset	riverTileset	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:831	15	3	
+advManager	m_roadTileset	roadTileset	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:832	6	2	
+advManager	m_scrollX	scrollX	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:873	16	2	
+advManager	m_scrollY	scrollY	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:874	16	2	
+advManager	m_seedingValid	seedingValid	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:816	4	2	
+advManager	m_soundArray	soundArray	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:933	27	1	
+advManager	m_starTileset	starTileset	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:836	4	2	
+advManager	m_touchedSounds	touchedSounds	normalized	renamed	DC CodeView member list of advManager	include/advmgr.h:932	5	1	
 AI	m_averageResourceValue	average_resource_value	normalized	candidate	DC CodeView member list of AI	include/game.h:834	5	2	
 AI	m_gameAttentionValue	gameAttentionValue	normalized	candidate	DC CodeView member list of AI	include/game.h:830	0	0	
 AI	m_resourceValue	resource_value	normalized	candidate	DC CodeView member list of AI	include/game.h:833	42	3	
@@ -357,71 +357,71 @@ generator	m_playerOwner	playerOwner	normalized	candidate	DC CodeView member list
 generator	m_population	population	normalized	candidate	DC CodeView member list of generator	include/game.h:612	24	3	
 generator	m_townId	town_id	normalized	candidate	DC CodeView member list of generator	include/game.h:620	8	1	
 generator	m_type	type	normalized	candidate	DC CodeView member list of generator	include/game.h:608	31	5	
-hero	m_aggression	aggression	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:691	3	2	
-hero	m_arenaFlags	ArenaFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:479	7	2	
-hero	m_army	heroArmy	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:507	311	25	
-hero	m_availableSpells	available_spells	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:680	21	2	
-hero	m_backpack	backpack	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:621	32	2	
-hero	m_backpackCount	backpack_count	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:626	8	1	
-hero	m_bounty	bounty	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:601	3	2	
-hero	m_dWalkSpellsCast	dWalkSpellsCast	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:577	8	4	
-hero	m_defenseTowerFlags	DefenseTowerFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:460	8	4	
-hero	m_disguiseLevel	disguiseLevel	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:582	9	4	
-hero	m_equipped	equipped	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:611	30	2	
-hero	m_experience	experience	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:452	31	7	local/param experience in hero::getLevel; references other experience in hero::getLevel
-hero	m_facing	facing	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:439	18	6	
-hero	m_flags	flags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:575	246	15	
-hero	m_flightLevel	flightLevel	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:583	15	7	
-hero	m_formation	formation	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:440	11	2	
-hero	m_gardenOfRevelationFlags	GardenOfRevelationFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:461	8	4	
-hero	m_heroClass	hero_class	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:385	54	12	
-hero	m_id	id	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:364	212	23	local/param id in hero::getEquippedArtifacts; local/param id in hero::getNumberInBackpack; references other id in hero::getEquippedArtifacts; references other id in hero::getNumberInBackpack
-hero	m_identifyLevel	identifyLevel	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:608	7	3	local/param identifyLevel in hero::isInIdentifyRange; references other identifyLevel in hero::isInIdentifyRange
-hero	m_inSpellbook	in_spellbook	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:679	15	2	
-hero	m_isSleeping	IsSleeping	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:600	23	6	
-hero	m_lastMagicSchoolLevel	last_magic_school_level	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:412	7	3	
-hero	m_lastWisdom	lastWisdom	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:500	6	3	
-hero	m_level	Level	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:458	58	12	
-hero	m_levelSeed	iLevelSeed	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:499	5	3	
-hero	m_libraryFlags	LibraryFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:467	8	4	
-hero	m_luckBonus	luckBonus	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:593	15	3	
-hero	m_magicSchoolFlags	MagicSchoolFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:480	8	4	
-hero	m_mana	mana	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:360	86	24	
-hero	m_maxMovePoints	maxMobility	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:444	38	10	
-hero	m_mercCampFlags	MercCampFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:462	8	4	
-hero	m_moraleBonus	moraleBonus	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:592	18	3	
-hero	m_movePoints	currMobility	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:451	118	13	
-hero	m_name	name	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:381	121	24	
-hero	m_owner	playerOwner	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:378	341	27	
-hero	m_pathTargetX	targetX	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:395	30	8	
-hero	m_pathTargetY	targetY	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:397	26	8	
-hero	m_pathTargetZ	targetZ	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:408	16	6	
-hero	m_patrolRadius	patrolRadius	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:438	9	3	
-hero	m_patrolX	patrolX	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:436	16	3	
-hero	m_patrolY	patrolY	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:437	8	3	
-hero	m_portrait	portrait	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:389	35	14	
-hero	m_powerSchoolFlags	PowerSchoolFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:463	8	4	
-hero	m_shrine1Flags	Shrine1Flags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:483	3	1	
-hero	m_shrine2Flags	Shrine2Flags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:484	3	1	
-hero	m_shrine3Flags	Shrine3Flags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:485	3	1	
-hero	m_skillCount	numSSs	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:521	34	9	
-hero	m_skillLevel	SSLevel	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:509	84	8	
-hero	m_skillOrder	SSOrder	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:516	20	2	
-hero	m_stats	stats	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:685	17	4	local/param stats in hero::setPrimarySkills; references other stats in hero::setPrimarySkills
-hero	m_targetDistance	target_distance	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:413	5	3	
-hero	m_targetIsCritical	target_is_critical	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:414	5	2	
-hero	m_townSpecialGrantedMask	TownSpecialGrantedMask	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:604	10	3	
-hero	m_trainingGroundsFlags	TrainingGroundFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:459	8	4	
-hero	m_treeOfKnowledgeFlags	TreeOfKnowledgeFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:466	7	4	
-hero	m_turnExperienceToRvRatio	turnExperienceToRVRatio	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:576	25	3	
-hero	m_universityFlags	UniversityFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:482	3	1	
-hero	m_valueOfDuration	value_of_duration	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:712	4	1	
-hero	m_valueOfKnowledge	value_of_knowledge	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:713	4	1	
-hero	m_valueOfPower	value_of_power	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:711	4	1	
-hero	m_valueOfSpring	value_of_spring	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:714	4	1	
-hero	m_valueOfWell	value_of_well	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:715	4	1	
-hero	m_warSchoolFlags	WarSchoolFlags	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:481	8	4	
-hero	m_waterWalkLevel	waterWalkLevel	pilot	renamed (pilot)	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:584	15	7	
+hero	m_aggression	aggression	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:691	3	2	
+hero	m_arenaFlags	ArenaFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:479	7	2	
+hero	m_army	heroArmy	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:507	311	25	
+hero	m_availableSpells	available_spells	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:680	21	2	
+hero	m_backpack	backpack	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:621	32	2	
+hero	m_backpackCount	backpack_count	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:626	8	1	
+hero	m_bounty	bounty	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:601	3	2	
+hero	m_dWalkSpellsCast	dWalkSpellsCast	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:577	8	4	
+hero	m_defenseTowerFlags	DefenseTowerFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:460	8	4	
+hero	m_disguiseLevel	disguiseLevel	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:582	9	4	
+hero	m_equipped	equipped	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:611	30	2	
+hero	m_experience	experience	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:452	31	7	local/param experience in hero::getLevel; references other experience in hero::getLevel
+hero	m_facing	facing	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:439	18	6	
+hero	m_flags	flags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:575	246	15	
+hero	m_flightLevel	flightLevel	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:583	15	7	
+hero	m_formation	formation	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:440	11	2	
+hero	m_gardenOfRevelationFlags	GardenOfRevelationFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:461	8	4	
+hero	m_heroClass	hero_class	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:385	54	12	
+hero	m_id	id	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:364	212	23	local/param id in hero::getEquippedArtifacts; local/param id in hero::getNumberInBackpack; references other id in hero::getEquippedArtifacts; references other id in hero::getNumberInBackpack
+hero	m_identifyLevel	identifyLevel	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:608	7	3	local/param identifyLevel in hero::isInIdentifyRange; references other identifyLevel in hero::isInIdentifyRange
+hero	m_inSpellbook	in_spellbook	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:679	15	2	
+hero	m_isSleeping	IsSleeping	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:600	23	6	
+hero	m_lastMagicSchoolLevel	last_magic_school_level	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:412	7	3	
+hero	m_lastWisdom	lastWisdom	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:500	6	3	
+hero	m_level	Level	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:458	58	12	
+hero	m_levelSeed	iLevelSeed	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:499	5	3	
+hero	m_libraryFlags	LibraryFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:467	8	4	
+hero	m_luckBonus	luckBonus	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:593	15	3	
+hero	m_magicSchoolFlags	MagicSchoolFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:480	8	4	
+hero	m_mana	mana	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:360	86	24	
+hero	m_maxMovePoints	maxMobility	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:444	38	10	
+hero	m_mercCampFlags	MercCampFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:462	8	4	
+hero	m_moraleBonus	moraleBonus	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:592	18	3	
+hero	m_movePoints	currMobility	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:451	118	13	
+hero	m_name	name	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:381	121	24	
+hero	m_owner	playerOwner	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:378	341	27	
+hero	m_pathTargetX	targetX	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:395	30	8	
+hero	m_pathTargetY	targetY	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:397	26	8	
+hero	m_pathTargetZ	targetZ	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:408	16	6	
+hero	m_patrolRadius	patrolRadius	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:438	9	3	
+hero	m_patrolX	patrolX	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:436	16	3	
+hero	m_patrolY	patrolY	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:437	8	3	
+hero	m_portrait	portrait	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:389	35	14	
+hero	m_powerSchoolFlags	PowerSchoolFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:463	8	4	
+hero	m_shrine1Flags	Shrine1Flags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:483	3	1	
+hero	m_shrine2Flags	Shrine2Flags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:484	3	1	
+hero	m_shrine3Flags	Shrine3Flags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:485	3	1	
+hero	m_skillCount	numSSs	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:521	34	9	
+hero	m_skillLevel	SSLevel	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:509	84	8	
+hero	m_skillOrder	SSOrder	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:516	20	2	
+hero	m_stats	stats	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:685	17	4	local/param stats in hero::setPrimarySkills; references other stats in hero::setPrimarySkills
+hero	m_targetDistance	target_distance	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:413	5	3	
+hero	m_targetIsCritical	target_is_critical	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:414	5	2	
+hero	m_townSpecialGrantedMask	TownSpecialGrantedMask	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:604	10	3	
+hero	m_trainingGroundsFlags	TrainingGroundFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:459	8	4	
+hero	m_treeOfKnowledgeFlags	TreeOfKnowledgeFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:466	7	4	
+hero	m_turnExperienceToRvRatio	turnExperienceToRVRatio	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:576	25	3	
+hero	m_universityFlags	UniversityFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:482	3	1	
+hero	m_valueOfDuration	value_of_duration	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:712	4	1	
+hero	m_valueOfKnowledge	value_of_knowledge	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:713	4	1	
+hero	m_valueOfPower	value_of_power	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:711	4	1	
+hero	m_valueOfSpring	value_of_spring	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:714	4	1	
+hero	m_valueOfWell	value_of_well	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:715	4	1	
+hero	m_warSchoolFlags	WarSchoolFlags	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:481	8	4	
+hero	m_waterWalkLevel	waterWalkLevel	pilot	renamed	DC CodeView hero records 0x1a6e/0x4d63/0x6311/0x71dc (member list by offset, -5/-7/-14 repack)	include/hero.h:584	15	7	
 HeroDestination	m_isCritical	is_critical	normalized	candidate	DC CodeView member list of HeroDestination	include/ai_player.h:248	11	2	
 HeroDestination	m_isNearby	is_nearby	normalized	candidate	DC CodeView member list of HeroDestination	include/ai_player.h:247	7	2	
 HeroDestination	m_moveCost	move_cost	normalized	candidate	DC CodeView member list of HeroDestination	include/ai_player.h:246	20	1	
@@ -528,13 +528,13 @@ MapArtifactInfo	m_guard	guard	normalized	candidate	DC CodeView member list of Ma
 MapArtifactInfo	m_guardQty	guard_qty	normalized	candidate	DC CodeView member list of MapArtifactInfo	include/mapcell.h:425	3	3	
 MapArtifactInfo	m_price	price	normalized	candidate	DC CodeView member list of MapArtifactInfo	include/mapcell.h:422	5	2	
 MapArtifactInfo	m_resourcePrice	resource_price	normalized	candidate	DC CodeView member list of MapArtifactInfo	include/mapcell.h:424	3	2	
-message	m_codeX	codeX	normalized	candidate	DC CodeView member list of message	include/message_record.h:18	660	58	
-message	m_codeY	codeY	normalized	candidate	DC CodeView member list of message	include/message_record.h:19	819	53	
-message	m_id	id	normalized	candidate	DC CodeView member list of message	include/message_record.h:17	415	57	
-message	m_mouseX	mouseX	normalized	candidate	DC CodeView member list of message	include/message_record.h:21	47	24	
-message	m_mouseY	mouseY	normalized	candidate	DC CodeView member list of message	include/message_record.h:22	47	24	
-message	m_qualifier	qualifier	normalized	candidate	DC CodeView member list of message	include/message_record.h:20	123	36	
-message	m_window	window	normalized	candidate	DC CodeView member list of message	include/message_record.h:27	52	16	
+message	m_codeX	codeX	normalized	renamed	DC CodeView member list of message	include/message_record.h:18	660	58	
+message	m_codeY	codeY	normalized	renamed	DC CodeView member list of message	include/message_record.h:19	819	53	
+message	m_id	id	normalized	renamed	DC CodeView member list of message	include/message_record.h:17	415	57	
+message	m_mouseX	mouseX	normalized	renamed	DC CodeView member list of message	include/message_record.h:21	47	24	
+message	m_mouseY	mouseY	normalized	renamed	DC CodeView member list of message	include/message_record.h:22	47	24	
+message	m_qualifier	qualifier	normalized	renamed	DC CodeView member list of message	include/message_record.h:20	123	36	
+message	m_window	window	normalized	renamed	DC CodeView member list of message	include/message_record.h:27	52	16	
 mine	m_isAbandoned	is_abandoned	normalized	candidate	DC CodeView member list of mine	include/game.h:660	10	6	
 mine	m_mapX	mapX	normalized	candidate	DC CodeView member list of mine	include/game.h:664	10	4	
 mine	m_mapY	mapY	normalized	candidate	DC CodeView member list of mine	include/game.h:666	10	4	
