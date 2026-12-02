@@ -153,9 +153,9 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     int side = thisArmy->getOwningSide();
     hero* thisHero = thisArmy->getOwner();
     const town* ourTown = NULL;
-    hero* enemyHero = gpCombatManager->m_heroes[1 - side];
-    armyGroup* group = gpCombatManager->m_armyGroups[side];
-    armyGroup* enemies = gpCombatManager->m_armyGroups[1 - side];
+    hero* enemyHero = gpCombatManager->Heroes[1 - side];
+    armyGroup* group = gpCombatManager->ArmyGroups[side];
+    armyGroup* enemies = gpCombatManager->ArmyGroups[1 - side];
     unsigned char groupAlignments = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
         ourTown = gpCombatManager->m_defendingTown;

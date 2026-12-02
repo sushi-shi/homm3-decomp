@@ -97,7 +97,7 @@ int army::validAttack(int currIndex, int direction, int criteria, int literalInd
         return 0;
     if (literalIndex != -1 && *testCellIndex != literalIndex)
         return 0;
-    hexcell* hc = &gpCombatManager->m_cells[*testCellIndex];
+    hexcell* hc = &gpCombatManager->cell[*testCellIndex];
     switch (criteria) {
         case ATTACK_CRITERIA_SELF:
             if (hc->m_armySide == groupToAttack && hc->m_armySlot == indexToAttack)

@@ -43,7 +43,7 @@ void checkCombatCheatCode(std::string& chatString)
     DATA(0x0063d49c) static const char redPillCode[] = "ajperqcvyy";
     DATA(0x0063d4a8) static const char allSpellsCode[] = "ajpgurervfabfcbba";
     hero* currentHero =
-        gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+        gpCombatManager->Heroes[gpCombatManager->m_currentSide];
     bool recognized = false;
     TCheatCode code(chatString.c_str());
 

@@ -6244,9 +6244,9 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                         *rightArmyGroup = *trightArmyGroup;
                         delete trightArmyGroup;
                     }
-                    gpCombatManager->m_winner = winnerId;
+                    gpCombatManager->winner = winnerId;
                 } else {
-                    gpCombatManager->m_winner = 0;
+                    gpCombatManager->winner = 0;
                 }
                 goto combatFinished;
             }
@@ -6289,7 +6289,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         leftHero->checkLevel();
     if (rightHero) {
         if (gbRemoteOn && rightHuman && leftHuman
-            && gpCombatManager->m_winner == 1) {
+            && gpCombatManager->winner == 1) {
             if (gpGame->isLocalHuman(rightHero->playerOwner)) {
                 rightHero->checkLevel();
                 CHeroLevelUpdateMsg msg(rightHero->id, rightHero->numSSs,
@@ -6308,7 +6308,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
 
 
 combatFinished:
-    int winner = gpCombatManager->m_winner;
+    int winner = gpCombatManager->winner;
     if (winner != 0)
         gpGame->m_worldMap.notifyHeroDefeated(leftHero->id, rightPlayer);
     if (winner != 1) {
@@ -6357,7 +6357,7 @@ combatFinished:
     }
 
     if (finishHeroes) {
-        switch (gpCombatManager->m_winner) {
+        switch (gpCombatManager->winner) {
         case COMBAT_WINNER_LEFT:
             if (rightTown && rightHero
                 && rightTown->m_garrisonHeroId == rightHero->id)
@@ -6397,7 +6397,7 @@ combatFinished:
     gbInCombat = 0;
     gpMouseManager->showPointer(true);
     checkEndGame(0);
-    return gpCombatManager->m_winner;
+    return gpCombatManager->winner;
 }
 
 VA(0x004aeb50, 0x390)

@@ -116,13 +116,13 @@ int combatManager::viewSpells() const
 {
     int i;
 
-    if (!m_heroes[m_currentSide])
+    if (!Heroes[m_currentSide])
         return -1;
 
-    if (m_spellsCast[m_currentSide] && !m_debugNoSpellLimit)
+    if (m_spellsCast[m_currentSide] && !DebugNoSpellLimit)
         return -1;
 
-    if (m_onAntiMagicGarrison) {
+    if (OnAntiMagicGarrison) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
@@ -130,11 +130,11 @@ int combatManager::viewSpells() const
     }
 
     for (i = 0; i < 2; ++i) {
-        if (m_heroes[i]
-            && m_heroes[i]->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION)) {
+        if (Heroes[i]
+            && Heroes[i]->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION)) {
             normalDialog(
                 formatString(
-                    g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), m_heroes[i]->name,
+                    g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), Heroes[i]->name,
                     akArtifactTraits[ARTIFACT_ORB_OF_INHIBITION].m_name)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -148,8 +148,8 @@ int combatManager::viewSpells() const
     // names: the CONTEXT is the literal eContextCombat and `magicTerrain`
     // receives the combat's spell-restriction code.
     {
-        TSpellbookWindow spellbook(*m_heroes[m_currentSide],
-                                   m_armyGroups[1 - m_currentSide],
+        TSpellbookWindow spellbook(*Heroes[m_currentSide],
+                                   ArmyGroups[1 - m_currentSide],
                                    TSpellbookWindow::eContextCombat,
                                    m_magicTerrain);
         spellbook.doModal(false);
@@ -168,12 +168,12 @@ int combatManager::viewSpells() const
 
     if (level > 2) {
         for (i = 0; i < 2; ++i) {
-            if (m_heroes[i]
-                && m_heroes[i]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)) {
+            if (Heroes[i]
+                && Heroes[i]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)) {
                 std::string message = formatString(
                     g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
                     akArtifactTraits[ARTIFACT_RECANTERS_CLOAK].m_name,
-                    m_heroes[m_currentSide]->name);
+                    Heroes[m_currentSide]->name);
                 normalDialog(message.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return -1;
@@ -227,7 +227,7 @@ MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
 // fact fixes the interface without resolving that ordinary-helper boundary.
 void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 {
-    if (m_spellsCast[m_currentSide] && !m_debugNoSpellLimit)
+    if (m_spellsCast[m_currentSide] && !DebugNoSpellLimit)
         return;
     if (spellToCast == -1)
         return;
@@ -237,7 +237,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     m_nextActionGridIndex = -1;
     m_nextActionGridIndex2 = -1;
 
-    TSkillMastery mastery = m_heroes[m_currentSide]->getSpellLevel(spellToCast,
+    TSkillMastery mastery = Heroes[m_currentSide]->getSpellLevel(spellToCast,
                                                         m_magicTerrain);
     switch (spellToCast) {
     case SPELL_QUICKSAND:
@@ -246,7 +246,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         break;
 
     case SPELL_LAND_MINE:
-        if (m_onNativeTerrain[1 - m_currentSide]) {
+        if (OnNativeTerrain[1 - m_currentSide]) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
@@ -257,7 +257,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         break;
 
     case SPELL_EARTHQUAKE:
-        if (m_fortificationLevel <= 0) {
+        if (fortificationLevel <= 0) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_EARTHQUAKE_NO_WALLS),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
@@ -332,16 +332,16 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                     && !target->is(creatureImmobilized)) {
                 int mirrorChance = target->getMagicMirrorChance();
                 if (mirrorChance >= random(1, 100)) {
-                    TPickANumber picker(0, m_numArmies[m_currentSide] - 1);
+                    TPickANumber picker(0, numArmies[m_currentSide] - 1);
                     int picked;
                     // Both retail builds test creature type (+0x34), not hex (+0x38).
                     do {
                         picked = picker.pick();
                     } while (picked >= 0
-                             && (m_armies[m_currentSide][picked].is(creatureImmobilized)
-                                 || m_armies[m_currentSide][picked].m_creatureType
+                             && (Armies[m_currentSide][picked].is(creatureImmobilized)
+                                 || Armies[m_currentSide][picked].m_creatureType
                                         == CREATURE_ARROW_TOWER));
-                    m_nextActionGridIndex2 = m_armies[m_currentSide][picked].m_gridIndex;
+                    m_nextActionGridIndex2 = Armies[m_currentSide][picked].m_gridIndex;
                 }
             }
         }
@@ -432,9 +432,9 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         break;
 
     case SPELL_CLONE:
-        if (m_numArmies[m_currentSide] >= 20) {
+        if (numArmies[m_currentSide] >= 20) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT),
-                    m_numArmies[m_currentSide]);
+                    numArmies[m_currentSide]);
             normalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
@@ -459,13 +459,13 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
             m_nextAction = AI_ORDER_CAST_SPELL;
             m_nextActionExtra = spellToCast;
         } else {
-            hero* castingHero = m_heroes[side];
+            hero* castingHero = Heroes[side];
             const char* gender;
             if (castingHero->isMale())
                 gender = g_generalText->GetText(GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN);
             else
                 gender = g_generalText->GetText(GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN);
-            const char* creatureNameText = getArmyName(m_summonedElemental[side], 2);
+            const char* creatureNameText = getArmyName(SummonedElemental[side], 2);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->name,
                     creatureNameText, gender);
             normalDialog(gText,
@@ -494,7 +494,7 @@ static int updateSpellTarget(long hex)
     combatManager* manager = gpCombatManager;
     unsigned char markArea = 0;
     SpellID spell = manager->m_nextActionExtra;
-    hero* castingHero = manager->m_heroes[manager->m_currentSide];
+    hero* castingHero = manager->Heroes[manager->m_currentSide];
     int creatureSpell = manager->m_nextAction == AI_ORDER_CREATURE_SPELL;
     unsigned int spellFlags = akSpellTraits[spell].m_flags;
     TSkillMastery mastery;
@@ -513,8 +513,8 @@ static int updateSpellTarget(long hex)
                 static_cast<ESpellId>(spell), mastery, hex, gpCombatManager->m_currentSide, true,
                 creatureSpell)
             && (spell != SPELL_CHAIN_LIGHTNING
-                || !gpCombatManager->m_cells[hex].hasArmy()
-                || gpCombatManager->m_cells[hex].getArmy()->getOwningSide()
+                || !gpCombatManager->cell[hex].hasArmy()
+                || gpCombatManager->cell[hex].getArmy()->getOwningSide()
                     != gpCombatManager->m_currentSide)) {
         result = hex;
         gpMouseManager->setPointer(spell + 1, mouseManager::SPELL_SET);
@@ -553,10 +553,10 @@ bool combatManager::checkLandmine(long hex, army* currentArmy,
 {
     if (!currentArmy->m_numTroops)
         return false;
-    if ((m_cells[hex].m_attributes & hexcell::landMine) == 0)
+    if ((cell[hex].m_attributes & hexcell::landMine) == 0)
         return false;
 
-    TObstacle* obstacle = &getObstacle(m_cells[hex].m_obstacleIndex);
+    TObstacle* obstacle = &getObstacle(cell[hex].m_obstacleIndex);
 
     if (obstacle->isVisible(currentArmy->getOwningSide()))
         return false;
@@ -570,14 +570,14 @@ bool combatManager::checkLandmine(long hex, army* currentArmy,
 
     long base = obstacle->m_damage;
     long damage = modifySpellDamage(base, SPELL_LAND_MINE,
-                                    m_heroes[obstacle->m_owner],
+                                    Heroes[obstacle->m_owner],
                                     currentArmy->getController(),
                                     currentArmy, 1);
     int deaths = currentArmy->damage(damage);
 
     damageMessage(akSpellTraits[SPELL_LAND_MINE].m_name, 1, damage,
                    currentArmy, deaths);
-    removeObstacle(m_cells[hex].m_obstacleIndex);
+    removeObstacle(cell[hex].m_obstacleIndex);
 
     SAMPLE2 sample;
 
@@ -606,10 +606,10 @@ bool combatManager::checkFireWall(long hex, army* currentArmy,
 {
     if (!currentArmy->m_numTroops)
         return false;
-    if ((m_cells[hex].m_attributes & hexcell::fireWall) == 0)
+    if ((cell[hex].m_attributes & hexcell::fireWall) == 0)
         return false;
 
-    TObstacle* obstacle = &getObstacle(m_cells[hex].m_obstacleIndex);
+    TObstacle* obstacle = &getObstacle(cell[hex].m_obstacleIndex);
 
     if (spellCastWorkChance(SPELL_FIRE_WALL, obstacle->m_owner, currentArmy,
                             false, true, 0) <= 0.0f)
@@ -620,7 +620,7 @@ bool combatManager::checkFireWall(long hex, army* currentArmy,
 
     long base = obstacle->m_damage;
     long damage = modifySpellDamage(base, SPELL_FIRE_WALL,
-                                    m_heroes[obstacle->m_owner],
+                                    Heroes[obstacle->m_owner],
                                     currentArmy->getController(),
                                     currentArmy, 1);
     int deaths = currentArmy->damage(damage);
@@ -683,7 +683,7 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // declared once and reused, which also puts them in retail's parameter
 // slots.
 // Residual (99.98%): the two frame loads ahead of the mass-damage
-// `m_effected[group][index]` store come in the other order, and three
+// `ArmyEffected[group][index]` store come in the other order, and three
 // base+index operands in the mass Bloodlust loops are commuted. Hoisting
 // side and index declarations in any order is flat.
 VA(0x0059fe30, 0x2A4F)
@@ -696,8 +696,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
 {
     const int otherSide = 1 - m_currentSide;
     hero* castingHero = isMonsterSpell == SPELL_CASTER_CREATURE
-        ? NULL : m_heroes[m_currentSide];
-    hero* const otherHero = m_heroes[otherSide];
+        ? NULL : Heroes[m_currentSide];
+    hero* const otherHero = Heroes[otherSide];
     const TSpellTraits* traits = &akSpellTraits[spellId];
 
     TSkillMastery mastery;
@@ -730,11 +730,11 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         }
 
         manaCost = castingHero->getManaCost(spellId,
-                                              m_armyGroups[otherSide],
+                                              ArmyGroups[otherSide],
                                               m_magicTerrain);
         castingHero->useSpell(manaCost);
         m_spellsCast[m_currentSide] = 1;
-        if (gpGame->isHuman(m_playerIds[m_currentSide]) && !m_debugNoSpellLimit
+        if (gpGame->isHuman(m_playerIds[m_currentSide]) && !DebugNoSpellLimit
             && !isQuickCombat())
             m_combatWindow->widgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
@@ -856,9 +856,9 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 hex = picker.pick();
             } while (hex >= 0
                      && (inInvisibleColumn(hex)
-                         || (m_cells[hex].m_attributes & hexcell::obstacleMask)
-                         || m_cells[hex].hasArmy()
-                         || m_cells[hex].m_bodiesInHex > 0));
+                         || (cell[hex].m_attributes & hexcell::obstacleMask)
+                         || cell[hex].hasArmy()
+                         || cell[hex].m_bodiesInHex > 0));
             if (hex < 0)
                 break;
 
@@ -873,13 +873,13 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 &s_quicksandInfo[0],
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(m_currentSide),
-                m_onNativeTerrain[1 - m_currentSide],
+                OnNativeTerrain[1 - m_currentSide],
                 0,
                 0,
                 eSpellEffectDispelQuicksand
             };
-            m_obstacles.push_back(newQuicksand);
-            placeObstacle(newQuicksand, m_obstacles.size() - 1, hex, hexcell::quicksand);
+            Obstacles.push_back(newQuicksand);
+            placeObstacle(newQuicksand, Obstacles.size() - 1, hex, hexcell::quicksand);
             drawFrame(true, false, false, 0, true, false);
 
             if (!isQuickCombat())
@@ -910,9 +910,9 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 hex = picker.pick();
             } while (hex >= 0
                      && (inInvisibleColumn(hex)
-                         || (m_cells[hex].m_attributes & hexcell::obstacleMask)
-                         || m_cells[hex].hasArmy()
-                         || m_cells[hex].m_bodiesInHex > 0));
+                         || (cell[hex].m_attributes & hexcell::obstacleMask)
+                         || cell[hex].hasArmy()
+                         || cell[hex].m_bodiesInHex > 0));
             if (hex < 0)
                 break;
 
@@ -927,13 +927,13 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 &s_landMineInfo[0],
                 static_cast<unsigned char>(hex),
                 static_cast<signed char>(m_currentSide),
-                m_onNativeTerrain[1 - m_currentSide],
+                OnNativeTerrain[1 - m_currentSide],
                 damage,
                 0,
                 eSpellEffectDispelLandMine
             };
-            m_obstacles.push_back(newLandmine);
-            placeObstacle(newLandmine, m_obstacles.size() - 1, hex, hexcell::landMine);
+            Obstacles.push_back(newLandmine);
+            placeObstacle(newLandmine, Obstacles.size() - 1, hex, hexcell::landMine);
             drawFrame(true, false, false, 0, true, false);
 
             if (!isQuickCombat())
@@ -966,8 +966,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             mastery >= eMasteryAdvanced ? eSpellEffectDispelForcefield3
                                        : eSpellEffectDispelForcefield2
         };
-        m_obstacles.push_back(newWall);
-        placeObstacle(newWall, m_obstacles.size() - 1, targetIndex, hexcell::stoneWall | hexcell::blocked);
+        Obstacles.push_back(newWall);
+        placeObstacle(newWall, Obstacles.size() - 1, targetIndex, hexcell::stoneWall | hexcell::blocked);
         showSpellMessage(isMonsterSpell, spellId, NULL);
         break;
     }
@@ -991,10 +991,10 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 2,
                 eSpellEffectDispelFirewall1
             };
-            m_obstacles.push_back(newWall);
+            Obstacles.push_back(newWall);
             // Placement rereads the stored byte after push_back:
             // retail +0xb0a, Mac 0x191228, DC 0x1502e0.
-            placeObstacle(newWall, m_obstacles.size() - 1, newWall.m_hex, hexcell::fireWall);
+            placeObstacle(newWall, Obstacles.size() - 1, newWall.m_hex, hexcell::fireWall);
             drawFrame(true, false, false, 0, true, false);
         }
         showSpellMessage(isMonsterSpell, spellId, NULL);
@@ -1111,11 +1111,11 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         unsigned char multipleVictims = 0;
         int damage;
         for (int group = 0; group < 2; ++group) {
-            for (int index = 0; index < m_numArmies[group]; ++index) {
-                army* targetArmy = &m_armies[group][index];
+            for (int index = 0; index < numArmies[group]; ++index) {
+                army* targetArmy = &Armies[group][index];
                 if (spellCastWorks(SPELL_DEATH_RIPPLE, m_currentSide,
                                    targetArmy, false, isMonsterSpell)) {
-                    m_effected[group][index] = true;
+                    ArmyEffected[group][index] = true;
                     damage = computeSpellDamage(
                         SPELL_DEATH_RIPPLE, power, mastery,
                         castingHero, targetArmy->getController(),
@@ -1139,7 +1139,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             m_combatWindow->combatMessage(gText, true, false);
         }
         if (anyEffects)
-            showMassSpell(m_effected, traits->m_effect, true);
+            showMassSpell(ArmyEffected, traits->m_effect, true);
         drawFrame(true, false, false, 0, true, false);
         checkRebirth();
         break;
@@ -1152,11 +1152,11 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         unsigned char multipleVictims = 0;
         int damage;
         for (int group = 0; group < 2; ++group) {
-            for (int index = 0; index < m_numArmies[group]; ++index) {
-                army* targetArmy = &m_armies[group][index];
+            for (int index = 0; index < numArmies[group]; ++index) {
+                army* targetArmy = &Armies[group][index];
                 if (spellCastWorks(SPELL_DESTROY_UNDEAD, m_currentSide,
                                    targetArmy, false, isMonsterSpell)) {
-                    m_effected[group][index] = true;
+                    ArmyEffected[group][index] = true;
                     damage = computeSpellDamage(
                         SPELL_DESTROY_UNDEAD, power, mastery,
                         castingHero, targetArmy->getController(),
@@ -1169,7 +1169,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             }
         }
         if (anyEffects)
-            showMassSpell(m_effected, traits->m_effect, true);
+            showMassSpell(ArmyEffected, traits->m_effect, true);
         if (!isQuickCombat()) {
             if (!multipleVictims && anyEffects) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
@@ -1234,7 +1234,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                   power, m_currentSide,
                                   isMonsterSpell);
             showSpellMessage(isMonsterSpell, spellId, NULL);
-            showMassSpell(m_effected, traits->m_effect, false);
+            showMassSpell(ArmyEffected, traits->m_effect, false);
         }
         break;
 
@@ -1286,9 +1286,9 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 break;
             resetLimitCreature();
             for (int side = 0; side < 2; ++side) {
-                for (int index = 0; index < m_numArmies[side]; ++index) {
-                    if (m_effected[side][index]) {
-                        m_armies[side][index].m_monInfo.attributes |= creatureRedColoring;
+                for (int index = 0; index < numArmies[side]; ++index) {
+                    if (ArmyEffected[side][index]) {
+                        Armies[side][index].m_monInfo.attributes |= creatureRedColoring;
                         markCreatureEffect(side, index);
                     }
                 }
@@ -1297,26 +1297,26 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
 
             for (int frame = 0; frame < 10; ++frame) {
                 for (side = 0; side < 2; ++side) {
-                    for (int index = 0; index < m_numArmies[side]; ++index) {
-                        if (m_effected[side][index])
-                            m_armies[side][index].m_paletteEffect = frame * 0.1;
+                    for (int index = 0; index < numArmies[side]; ++index) {
+                        if (ArmyEffected[side][index])
+                            Armies[side][index].m_paletteEffect = frame * 0.1;
                     }
                 }
                 drawFrame(true, true, false, 100, true, true);
             }
             for (frame = 10; frame > 0; --frame) {
                 for (side = 0; side < 2; ++side) {
-                    for (int index = 0; index < m_numArmies[side]; ++index) {
-                        if (m_effected[side][index])
-                            m_armies[side][index].m_paletteEffect = frame * 0.1;
+                    for (int index = 0; index < numArmies[side]; ++index) {
+                        if (ArmyEffected[side][index])
+                            Armies[side][index].m_paletteEffect = frame * 0.1;
                     }
                 }
                 drawFrame(true, true, false, 100, true, true);
             }
             for (side = 0; side < 2; ++side) {
-                for (int index = 0; index < m_numArmies[side]; ++index) {
-                    if (m_effected[side][index])
-                        m_armies[side][index].m_monInfo.attributes &= ~creatureRedColoring;
+                for (int index = 0; index < numArmies[side]; ++index) {
+                    if (ArmyEffected[side][index])
+                        Armies[side][index].m_monInfo.attributes &= ~creatureRedColoring;
                 }
             }
         }
@@ -1353,10 +1353,10 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         } else {
             clearEffects();
             for (int side = 0; side < 2; ++side) {
-                for (int index = 0; index < m_numArmies[side]; ++index) {
+                for (int index = 0; index < numArmies[side]; ++index) {
                     // DC this_army is army& in the lexical scope at
                     // 0x151080..0x1510e2, spells.cpp:1452.
-                    army& thisArmy = m_armies[side][index];
+                    army& thisArmy = Armies[side][index];
                     if (validSpellTargetArmy(spellId, m_currentSide,
                                              &thisArmy, true,
                                              isMonsterSpell)) {
@@ -1366,18 +1366,18 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                 thisArmy.cancelIndividualSpell(
                                     dispelledSpell);
                         }
-                        m_effected[side][index] = true;
+                        ArmyEffected[side][index] = true;
                     }
                 }
             }
             showSpellMessage(isMonsterSpell, spellId, NULL);
-            showMassSpell(m_effected, traits->m_effect, false);
+            showMassSpell(ArmyEffected, traits->m_effect, false);
 
-            for (TObstacle* obstacle = m_obstacles.begin();
-                 obstacle != m_obstacles.end(); ++obstacle) {
+            for (TObstacle* obstacle = Obstacles.begin();
+                 obstacle != Obstacles.end(); ++obstacle) {
                 if (obstacle->m_sprite
-                    && (m_cells[obstacle->m_hex].m_attributes & hexcell::magicObstacleMask)) {
-                    removeObstacle(obstacle - m_obstacles.begin());
+                    && (cell[obstacle->m_hex].m_attributes & hexcell::magicObstacleMask)) {
+                    removeObstacle(obstacle - Obstacles.begin());
                     if (obstacle->m_dispelEffect != -1)
                         spellEffect(obstacle->m_dispelEffect, obstacle->m_hex,
                                     100, false);
@@ -1414,21 +1414,21 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             showSpellMessage(isMonsterSpell, SPELL_CURE, target);
         } else {
             clearEffects();
-            for (int index = 0; index < m_numArmies[m_currentSide]; ++index) {
+            for (int index = 0; index < numArmies[m_currentSide]; ++index) {
                 // DC this_army is army& in the lexical scope at
                 // 0x15126e..0x1512da, spells.cpp:1517.
-                army& thisArmy = m_armies[m_currentSide][index];
+                army& thisArmy = Armies[m_currentSide][index];
                 if (!thisArmy.getSpellTime(SPELL_HYPNOTIZE)
                     && validSpellTargetArmy(SPELL_CURE, m_currentSide,
                                              &thisArmy, true,
                                              isMonsterSpell)) {
                     thisArmy.cure(mastery, power,
                                       castingHero);
-                    m_effected[m_currentSide][index] = true;
+                    ArmyEffected[m_currentSide][index] = true;
                 }
             }
             showSpellMessage(isMonsterSpell, SPELL_CURE, NULL);
-            showMassSpell(m_effected, traits->m_effect, false);
+            showMassSpell(ArmyEffected, traits->m_effect, false);
         }
         break;
 
@@ -1447,7 +1447,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // the two stack-state writes independently.
     case SPELL_SACRIFICE:
         if (validHex(secondaryIndex)) {
-            army* sacrificeArmy = m_cells[secondaryIndex].getArmy();
+            army* sacrificeArmy = cell[secondaryIndex].getArmy();
             long hitPointsResurrected =
                 (akCreatureTypeTraits[sacrificeArmy->m_creatureType].hitPoints
                  + traits->m_mastery_bonus[mastery] + power)
@@ -1522,19 +1522,19 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // 97.64). Retail fixes both the cell's obstacle index and the
     // obstacle's optional replacement effect (m_dispelEffect).
     case SPELL_REMOVE_OBSTACLE: {
-        int obstacleIndex = m_cells[targetIndex].m_obstacleIndex;
+        int obstacleIndex = cell[targetIndex].m_obstacleIndex;
         int replacementEffect = getObstacle(obstacleIndex).m_dispelEffect;
         spellEffect(traits->m_effect, targetIndex, 100, false);
         if (replacementEffect == -1) {
-            m_saveBiggestExtent = true;
-            m_computeExtentOnly = 1;
-            drawObstacle(m_cells[targetIndex]);
-            m_computeExtentOnly = 0;
-            m_saveBiggestExtent = false;
-            gpWindowManager->saveFizzleSourceX(m_extent);
+            SaveBiggestExtent = true;
+            ComputeExtentOnly = 1;
+            drawObstacle(cell[targetIndex]);
+            ComputeExtentOnly = 0;
+            SaveBiggestExtent = false;
+            gpWindowManager->saveFizzleSourceX(Extent);
             removeObstacle(obstacleIndex);
             drawFrame(false, false, false, 0, true, false);
-            gpWindowManager->fizzleForwardX(m_extent, replacementEffect);
+            gpWindowManager->fizzleForwardX(Extent, replacementEffect);
         } else {
             removeObstacle(obstacleIndex);
             spellEffect(replacementEffect, targetIndex, 100, false);
@@ -1580,13 +1580,13 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             army* thisArmy = *it;
             if (!spellCastWorks(spellId, m_currentSide, thisArmy, false,
                                 isMonsterSpell)) {
-                m_effected[thisArmy->group][thisArmy->index] = false;
+                ArmyEffected[thisArmy->group][thisArmy->index] = false;
             } else {
                 thisArmy->setSpellInfluence(spellId, power,
                                              mastery, castingHero);
             }
         }
-        showMassSpell(m_effected, eSpellEffectBerserk, false);
+        showMassSpell(ArmyEffected, eSpellEffectBerserk, false);
         break;
     }
 
@@ -1633,8 +1633,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // +0x2228 walk proves the four surviving reset stores and omits two
     // older Dreamcast-only animation flags.
     for (int side = 0; side < 2; ++side) {
-        for (int index = 0; index < m_numArmies[side]; ++index) {
-            army* currentArmy = &m_armies[side][index];
+        for (int index = 0; index < numArmies[side]; ++index) {
+            army* currentArmy = &Armies[side][index];
             currentArmy->m_someUnitsDamaged = 0;
             currentArmy->m_drawPriority = 4;
             currentArmy->m_showAttackFrames = 0;
@@ -1672,8 +1672,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         // Both row scans use the opposing side's count (DC line 1760,
         // retail +0x2382), even though the army row advances separately.
         for (int side = 0; side < 2; ++side) {
-            for (int index = 0; index < m_numArmies[otherSide]; ++index) {
-                army* currentArmy = &m_armies[side][index];
+            for (int index = 0; index < numArmies[otherSide]; ++index) {
+                army* currentArmy = &Armies[side][index];
                 if (currentArmy->m_creatureType == CREATURE_FAMILIAR
                     && currentArmy->getControllingSide() != m_currentSide) {
                     numFamiliars += currentArmy->m_numTroops;
@@ -1728,7 +1728,7 @@ std::string combatManager::getFailureReason(ESpellId spell, const char* msg,
                | SPELL_TARGET_MASS_AT_EXPERT)) {
         if (!validHex(hex))
             return msg;
-        army* target = m_cells[hex].getArmy();
+        army* target = cell[hex].getArmy();
         if (!target)
             return msg;
         if (target->getSpellTime(SPELL_ANTI_MAGIC)
@@ -1745,7 +1745,7 @@ std::string combatManager::getFailureReason(ESpellId spell, const char* msg,
             return formatString((*g_generalText)[GENERAL_TEXT_SPELL_FRIENDLY_TARGET_ONLY_FORMAT],
                                  spellTraits->m_name);
         if (getSpellWorkChance(spell, target->m_creatureType,
-                                  m_heroes[m_currentSide], NULL) <= 0.0) {
+                                  Heroes[m_currentSide], NULL) <= 0.0) {
             if (spell == SPELL_RESURRECTION || spell == SPELL_ANIMATE_DEAD
                 || spell == SPELL_SACRIFICE)
                 return formatString((*g_generalText)[GENERAL_TEXT_SPELL_NO_EFFECT_ON_TARGET_FORMAT],
@@ -1793,7 +1793,7 @@ MAC_ADDRESS(0x1932a8, 0x238)
 static int handleSacrificeBeneficiary(message& msg)
 {
     hero* castingHero =
-        gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+        gpCombatManager->Heroes[gpCombatManager->m_currentSide];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
@@ -1853,7 +1853,7 @@ MAC_ADDRESS(0x1934e0, 0x270)
 static int handleCastSacrifice(message& msg)
 {
     hero* castingHero =
-        gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+        gpCombatManager->Heroes[gpCombatManager->m_currentSide];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
@@ -1865,8 +1865,8 @@ static int handleCastSacrifice(message& msg)
         if (gpCombatManager->validSpellTarget(SPELL_SACRIFICE, mastery, hex,
                                               gpCombatManager->m_currentSide,
                                               false, 0)
-            && gpCombatManager->m_cells[hex].getArmy()
-                != gpCombatManager->m_cells[gpCombatManager->m_nextActionGridIndex]
+            && gpCombatManager->cell[hex].getArmy()
+                != gpCombatManager->cell[gpCombatManager->m_nextActionGridIndex]
                        .getArmy()) {
             g_sacrificeIndexIsValid = 1;
             gpMouseManager->setPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
@@ -1925,8 +1925,8 @@ static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
     unsigned char changed = 0;
     gpCombatManager->markAreaEffect(spell, hex, mastery, targets);
     for (int side = 0; side < 2; side++) {
-        army* thisArmy = gpCombatManager->m_armies[side];
-        for (int i = 0; i < gpCombatManager->m_numArmies[side];
+        army* thisArmy = gpCombatManager->Armies[side];
+        for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
             if (thisArmy->is(creatureImmobilized))
                 continue;
@@ -1934,7 +1934,7 @@ static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
                     spell, gpCombatManager->m_currentSide, thisArmy, true, 0))
                 continue;
             if (thisArmy->setInsideAreaEffect(
-                    gpCombatManager->m_effected[side][i]))
+                    gpCombatManager->ArmyEffected[side][i]))
                 changed = 1;
         }
     }
@@ -1952,7 +1952,7 @@ static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
         while (i--) {
             if (!combatManager::validHex(hexes[i]))
                 continue;
-            army* target = gpCombatManager->m_cells[hexes[i]].getArmy();
+            army* target = gpCombatManager->cell[hexes[i]].getArmy();
             if (target && !target->isInAreaHighlight())
                 hexes.erase(hexes.begin() + i);
         }
@@ -1972,8 +1972,8 @@ MAC_ADDRESS(0x193750, 0x90)
 static void clearAreaHighlights()
 {
     for (int side = 0; side < 2; side++) {
-        army* thisArmy = gpCombatManager->m_armies[side];
-        for (int i = 0; i < gpCombatManager->m_numArmies[side];
+        army* thisArmy = gpCombatManager->Armies[side];
+        for (int i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
             if (!thisArmy->is(creatureImmobilized))
                 thisArmy->setInsideAreaEffect(0);
@@ -2040,7 +2040,7 @@ MAC_ADDRESS(0x193928, 0x2a8)  // retail order+handler call
 static int handleCastWallSpell(message& msg)
 {
     hero* castingHero =
-        gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+        gpCombatManager->Heroes[gpCombatManager->m_currentSide];
     SpellID spell = static_cast<SpellID>(gpCombatManager->m_nextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     gpCombatManager->doAnimations();
     switch (msg.id) {
@@ -2117,7 +2117,7 @@ static int handleCastTeleport(message& msg)
         if (hex == g_castTeleportPreviousHex)
             break;
         hero* currentHero =
-            gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+            gpCombatManager->Heroes[gpCombatManager->m_currentSide];
         if (gpCombatManager->validSpellTarget(
                 SPELL_TELEPORT,
                 currentHero->getSpellLevel(SPELL_TELEPORT,
@@ -2173,7 +2173,7 @@ bool combatManager::isValidTeleport(const army* thisArmy, long newHex)
         return false;
 
     int mastery;
-    hero* castingHero = m_heroes[m_currentSide];
+    hero* castingHero = Heroes[m_currentSide];
     if (castingHero)
         mastery = castingHero->getSpellLevel(SPELL_TELEPORT, m_magicTerrain);
     else
@@ -2203,7 +2203,7 @@ static int handleGetTeleportDestination(message& msg)
         if (hex == g_teleportHoverHex)
             break;
         long sourceHex = gpCombatManager->m_nextActionGridIndex;
-        const hexcell* sourceCell = &gpCombatManager->m_cells[sourceHex];
+        const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
         if (!gpCombatManager->validHex(sourceHex))
             break;
         army* sourceArmy = sourceCell->getArmy();
@@ -2266,7 +2266,7 @@ army* combatManager::findSpellTarget(ESpellId spell, long side, long hex,
         if (firstTarget)
             target = findResurrectionTarget(side, hex, creatureSpell);
         else
-            target = m_cells[hex].getArmy();
+            target = cell[hex].getArmy();
         break;
     case SPELL_RESURRECTION:
         target = findResurrectionTarget(side, hex, creatureSpell);
@@ -2275,7 +2275,7 @@ army* combatManager::findSpellTarget(ESpellId spell, long side, long hex,
         target = findAnimateDeadTarget(side, hex);
         break;
     default:
-        target = m_cells[hex].getArmy();
+        target = cell[hex].getArmy();
         break;
     }
     return target;
@@ -2304,7 +2304,7 @@ army* combatManager::findSpellTarget(ESpellId spell, long side, long hex,
 // count `mastery < eMasteryAdvanced ? 2 : 3` takes retail's setge and
 // register allocation, and the force-field shape uses the same less-than
 // test. The cell pointer is named above the guards because retail
-// computes &m_cells[hex] before the range and column tests. Mac retains
+// computes &cell[hex] before the range and column tests. Mac retains
 // findSpellTarget, validSpellTargetArmy and getSpellWallHex in this order.
 // The original ValidSpellTarget/HasValidSpellTarget DC publics encode
 // W4SpellID@@ and int index/side (H), unlike findSpellTarget's long
@@ -2331,15 +2331,15 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
                                               firstTarget, creatureSpell);
     }
     if (akSpellTraits[spellId].m_flags & SPELL_TARGET_OBSTACLE) {
-        if (m_cells[targetIndex].m_obstacleIndex >= 0) {
+        if (cell[targetIndex].m_obstacleIndex >= 0) {
             switch (mastery) {
             case eMasteryNone:
             case eMasteryBasic:
-                if (!(m_cells[targetIndex].m_attributes & hexcell::magicObstacleMask))
+                if (!(cell[targetIndex].m_attributes & hexcell::magicObstacleMask))
                     return true;
                 break;
             case eMasteryAdvanced: {
-                const unsigned int attributes = m_cells[targetIndex].m_attributes;
+                const unsigned int attributes = cell[targetIndex].m_attributes;
                 if (!(attributes & hexcell::magicObstacleMask) || (attributes & hexcell::fireWall))
                     return true;
                 break;
@@ -2353,9 +2353,9 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
         long wallCells = mastery < eMasteryAdvanced ? 2 : 3;
         for (long i = 0; i < wallCells; i++) {
             long hex = getSpellWallHex(targetIndex, i, m_currentSide);
-            const hexcell* cell = &m_cells[hex];
+            const hexcell* tcell = &cell[hex];
             if (!validHex(hex) || inInvisibleColumn(hex)
-                || (cell->m_attributes & hexcell::obstacleMask) || cell->hasArmy())
+                || (tcell->m_attributes & hexcell::obstacleMask) || tcell->hasArmy())
                 return false;
         }
         return true;
@@ -2367,9 +2367,9 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
             long hex = targetIndex + shape->m_extraHexOffsets[i];
             if (baseRowIsOdd && !rowIsOdd(gridY(hex)))
                 hex--;
-            const hexcell* cell = &m_cells[hex];
+            const hexcell* tcell = &cell[hex];
             if (!validHex(hex) || inInvisibleColumn(hex)
-                || (cell->m_attributes & hexcell::obstacleMask) || cell->hasArmy())
+                || (tcell->m_attributes & hexcell::obstacleMask) || tcell->hasArmy())
                 return false;
         }
         return true;
@@ -2399,9 +2399,9 @@ army* combatManager::findResurrectionTarget(int side, int hex,
 {
     if (!validHex(hex))
         return NULL;
-    const hexcell& cell = m_cells[hex];
-    if (cell.hasArmy()) {
-        army* target = cell.getArmy();
+    const hexcell& tcell = cell[hex];
+    if (tcell.hasArmy()) {
+        army* target = tcell.getArmy();
         if (target->getOwningSide() != side)
             return NULL;
         if (!target->is(creatureAlive))
@@ -2413,25 +2413,25 @@ army* combatManager::findResurrectionTarget(int side, int hex,
             return target;
         return NULL;
     }
-    if (cell.m_attributes & hexcell::blocked)
+    if (tcell.m_attributes & hexcell::blocked)
         return NULL;
-    for (int i = cell.m_bodiesInHex - 1; i >= 0; --i) {
-        army* corpse = &m_armies[cell.m_deadArmySide[i]]
-                              [cell.m_deadArmySlot[i]];
-        if (cell.m_deadArmySide[i] != side)
+    for (int i = tcell.m_bodiesInHex - 1; i >= 0; --i) {
+        army* corpse = &Armies[tcell.m_deadArmySide[i]]
+                              [tcell.m_deadArmySlot[i]];
+        if (tcell.m_deadArmySide[i] != side)
             continue;
         if (!corpse->is(creatureAlive))
             continue;
-        if (cell.m_deadPartOfDouble[i] == 0) {
-            if (m_cells[hex + 1].hasArmy())
+        if (tcell.m_deadPartOfDouble[i] == 0) {
+            if (cell[hex + 1].hasArmy())
                 continue;
-            if (m_cells[hex + 1].m_attributes & hexcell::blocked)
+            if (cell[hex + 1].m_attributes & hexcell::blocked)
                 continue;
         }
-        if (cell.m_deadPartOfDouble[i] == 1) {
-            if (m_cells[hex - 1].hasArmy())
+        if (tcell.m_deadPartOfDouble[i] == 1) {
+            if (cell[hex - 1].hasArmy())
                 continue;
-            if (m_cells[hex - 1].m_attributes & hexcell::blocked)
+            if (cell[hex - 1].m_attributes & hexcell::blocked)
                 continue;
         }
         if (validSpellTargetArmy(SPELL_RESURRECTION, side, corpse, true,
@@ -2452,31 +2452,31 @@ army* combatManager::findDemonicResurrectionTarget(int side, int hex)
 {
     if (!validHex(hex))
         return NULL;
-    hexcell* cell = &m_cells[hex];
-    if (cell->m_attributes & hexcell::blocked)
+    hexcell* tcell = &cell[hex];
+    if (tcell->m_attributes & hexcell::blocked)
         return NULL;
-    if (cell->hasArmy())
+    if (tcell->hasArmy())
         return NULL;
-    for (int i = cell->m_bodiesInHex - 1; i >= 0; i--) {
-        int deadSide = cell->m_deadArmySide[i];
-        int deadSlot = cell->m_deadArmySlot[i];
+    for (int i = tcell->m_bodiesInHex - 1; i >= 0; i--) {
+        int deadSide = tcell->m_deadArmySide[i];
+        int deadSlot = tcell->m_deadArmySlot[i];
         if (deadSide != side)
             continue;
-        if (!(m_armies[deadSide][deadSlot].is(creatureAlive)))
+        if (!(Armies[deadSide][deadSlot].is(creatureAlive)))
             continue;
-        if (cell->m_deadPartOfDouble[i] == 0) {
-            if (m_cells[hex + 1].hasArmy())
+        if (tcell->m_deadPartOfDouble[i] == 0) {
+            if (cell[hex + 1].hasArmy())
                 continue;
-            if (m_cells[hex + 1].m_attributes & hexcell::blocked)
-                continue;
-        }
-        if (cell->m_deadPartOfDouble[i] == 1) {
-            if (m_cells[hex - 1].hasArmy())
-                continue;
-            if (m_cells[hex - 1].m_attributes & hexcell::blocked)
+            if (cell[hex + 1].m_attributes & hexcell::blocked)
                 continue;
         }
-        return &m_armies[deadSide][deadSlot];
+        if (tcell->m_deadPartOfDouble[i] == 1) {
+            if (cell[hex - 1].hasArmy())
+                continue;
+            if (cell[hex - 1].m_attributes & hexcell::blocked)
+                continue;
+        }
+        return &Armies[deadSide][deadSlot];
     }
     return NULL;
 }
@@ -2488,9 +2488,9 @@ army* combatManager::findAnimateDeadTarget(int side, int hex)
 {
     if (!validHex(hex))
         return NULL;
-    hexcell* cell = &m_cells[hex];
-    if (cell->hasArmy()) {
-        army* target = cell->getArmy();
+    hexcell* tcell = &cell[hex];
+    if (tcell->hasArmy()) {
+        army* target = tcell->getArmy();
         if (target->getOwningSide() != side)
             return NULL;
         if (!target->is(creatureUndead))
@@ -2501,25 +2501,25 @@ army* combatManager::findAnimateDeadTarget(int side, int hex)
             return target;
         return NULL;
     }
-    if (cell->m_attributes & hexcell::blocked)
+    if (tcell->m_attributes & hexcell::blocked)
         return NULL;
-    for (int i = cell->m_bodiesInHex - 1; i >= 0; --i) {
-        army* corpse = &m_armies[cell->m_deadArmySide[i]]
-                              [cell->m_deadArmySlot[i]];
-        if (cell->m_deadArmySide[i] != side)
+    for (int i = tcell->m_bodiesInHex - 1; i >= 0; --i) {
+        army* corpse = &Armies[tcell->m_deadArmySide[i]]
+                              [tcell->m_deadArmySlot[i]];
+        if (tcell->m_deadArmySide[i] != side)
             continue;
         if (!corpse->is(creatureUndead))
             continue;
-        if (cell->m_deadPartOfDouble[i] == 0) {
-            if (m_cells[hex + 1].hasArmy())
+        if (tcell->m_deadPartOfDouble[i] == 0) {
+            if (cell[hex + 1].hasArmy())
                 continue;
-            if (m_cells[hex + 1].m_attributes & hexcell::blocked)
+            if (cell[hex + 1].m_attributes & hexcell::blocked)
                 continue;
         }
-        if (cell->m_deadPartOfDouble[i] == 1) {
-            if (m_cells[hex - 1].hasArmy())
+        if (tcell->m_deadPartOfDouble[i] == 1) {
+            if (cell[hex - 1].hasArmy())
                 continue;
-            if (m_cells[hex - 1].m_attributes & hexcell::blocked)
+            if (cell[hex - 1].m_attributes & hexcell::blocked)
                 continue;
         }
         if (validSpellTargetArmy(SPELL_ANIMATE_DEAD, side, corpse, true, 0))
@@ -2542,8 +2542,8 @@ bool combatManager::hasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
     for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         if (inInvisibleColumn(hex))
             continue;
-        if (spellId == SPELL_CHAIN_LIGHTNING && m_cells[hex].hasArmy()
-            && m_cells[hex].getArmy()->getOwningSide() == castingSide)
+        if (spellId == SPELL_CHAIN_LIGHTNING && cell[hex].hasArmy()
+            && cell[hex].getArmy()->getOwningSide() == castingSide)
             continue;
         if (validSpellTarget(spellId, mastery, hex, castingSide, firstTarget,
                              creatureSpell))
@@ -2682,14 +2682,14 @@ void combatManager::markAreaEffect(long hex, long radius,
     while (i-- > 0) {
         if (!validHex(hexes[i]))
             continue;
-        army* target = m_cells[hexes[i]].getArmy();
+        army* target = cell[hexes[i]].getArmy();
         if (target == NULL)
             continue;
         if (target->is(creatureImmobilized))
             continue;
-        if (m_effected[target->group][target->index])
+        if (ArmyEffected[target->group][target->index])
             continue;
-        m_effected[target->group][target->index] = true;
+        ArmyEffected[target->group][target->index] = true;
         targets.push_back(target);
     }
 }
@@ -2707,14 +2707,14 @@ void combatManager::markBerserkAreaEffect(long hex, long mastery,
     while (i-- > 0) {
         if (!validHex(hexes[i]))
             continue;
-        army* target = m_cells[hexes[i]].getArmy();
+        army* target = cell[hexes[i]].getArmy();
         if (target == NULL)
             continue;
         if (target->is(creatureImmobilized))
             continue;
-        if (m_effected[target->group][target->index])
+        if (ArmyEffected[target->group][target->index])
             continue;
-        m_effected[target->group][target->index] = true;
+        ArmyEffected[target->group][target->index] = true;
         targets.push_back(target);
     }
 }
@@ -2775,13 +2775,13 @@ void combatManager::areaEffect(long targetCell, SpellID spellType,
     markAreaEffect(spellType, targetCell, mastery, targets);
     long deaths = 0;
     army* victim = NULL;
-    castingHero = m_heroes[m_currentSide];
+    castingHero = Heroes[m_currentSide];
     multipleTargets = 0;
     int i = targets.size();
     while (i--) {
         army* target = targets[i];
         if (!spellCastWorks(spellType, m_currentSide, target, false, 0)) {
-            m_effected[target->group][target->index] = false;
+            ArmyEffected[target->group][target->index] = false;
             continue;
         }
         damage = computeSpellDamage(spellType, power, mastery, castingHero,
@@ -2849,14 +2849,14 @@ void combatManager::armageddon(int level, int power)
     damageDone = 0;
 
     { for (int side = 0; side < 2; side++) {
-        { for (i = 0; i < m_numArmies[side]; i++) {
+        { for (i = 0; i < numArmies[side]; i++) {
             if (spellCastWorks(SPELL_ARMAGEDDON, m_currentSide,
-                               &m_armies[side][i], false, 0)) {
-                m_armies[side][i].damage(computeSpellDamage(
-                    SPELL_ARMAGEDDON, power, level, m_heroes[m_currentSide],
-                    m_armies[side][i].getController(), &m_armies[side][i], 0));
+                               &Armies[side][i], false, 0)) {
+                Armies[side][i].damage(computeSpellDamage(
+                    SPELL_ARMAGEDDON, power, level, Heroes[m_currentSide],
+                    Armies[side][i].getController(), &Armies[side][i], 0));
                 damageDone = 1;
-                m_effected[side][i] = true;
+                ArmyEffected[side][i] = true;
             }
         } }
     } }
@@ -2873,9 +2873,9 @@ void combatManager::armageddon(int level, int power)
         // death sequence, and the animation runs for however many frames
         // the LONGEST of them needs - the fire sheet included.
         { for (int side = 0; side < 2; side++) {
-            { for (i = 0; i < m_numArmies[side]; i++) {
-                army* currentArmy = &m_armies[side][i];
-                if (m_effected[side][i]) {
+            { for (i = 0; i < numArmies[side]; i++) {
+                army* currentArmy = &Armies[side][i];
+                if (ArmyEffected[side][i]) {
                     if (currentArmy->m_numTroops <= 0) {
                         if (currentArmy->m_stdIcon->GetNumFrames(cs_death)
                             > maxFrames)
@@ -2902,9 +2902,9 @@ void combatManager::armageddon(int level, int power)
         const int ytiles = (theight + 599) / theight;
         { for (int frame = 0; frame < maxFrames; frame++) {
             { for (int side = 0; side < 2; side++) {
-                { for (i = 0; i < m_numArmies[side]; i++) {
-                    army* currentArmy = &m_armies[side][i];
-                    if (m_effected[side][i]) {
+                { for (i = 0; i < numArmies[side]; i++) {
+                    army* currentArmy = &Armies[side][i];
+                    if (ArmyEffected[side][i]) {
                         // A wincing stack falls back to cs_wait once its
                         // sequence runs out; a dying one holds its last
                         // frame, which is why only cs_wince is reset.
@@ -2940,22 +2940,22 @@ void combatManager::armageddon(int level, int power)
     }
 
     { for (int side = 0; side < 2; side++) {
-        { for (i = 0; i < m_numArmies[side]; i++)
-            m_armies[side][i].m_showPowEffect = 0; }
+        { for (i = 0; i < numArmies[side]; i++)
+            Armies[side][i].m_showPowEffect = 0; }
     } }
 
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
     unsigned char deaths = 0;
     { for (int side = 0; side < 2; side++) {
-        { for (i = 0; i < m_numArmies[side]; i++) {
-            army* currentArmy = &m_armies[side][i];
-            if (m_effected[side][i] && currentArmy->m_numTroops == 0) {
+        { for (i = 0; i < numArmies[side]; i++) {
+            army* currentArmy = &Armies[side][i];
+            if (ArmyEffected[side][i] && currentArmy->m_numTroops == 0) {
                 currentArmy->processDeath(0);
                 // A siege weapon (creatureSiegeWeapon) killed here also
                 // destroys the artifact its owner carries it as.
                 if (currentArmy->is(creatureSiegeWeapon))
-                    m_heroes[side]->destroySiegeWeaponArtifact(
+                    Heroes[side]->destroySiegeWeaponArtifact(
                         currentArmy->m_creatureType);
                 deaths = 1;
             }
@@ -3544,9 +3544,9 @@ int combatManager::getNextChainLightningTarget(army* lastTargetArmy,
     int curX = lastTargetArmy->midX();
     int curY = lastTargetArmy->midY();
     for (int side = 0; side < 2; side++) {
-        for (int i = 0; i < m_numArmies[side]; i++) {
-            army* target = &m_armies[side][i];
-            if (m_effected[side][i])
+        for (int i = 0; i < numArmies[side]; i++) {
+            army* target = &Armies[side][i];
+            if (ArmyEffected[side][i])
                 continue;
             if (useSRandom) {
                 if (!spellCastWorks(SPELL_CHAIN_LIGHTNING, 1 - side, target, false, 0))
@@ -3647,7 +3647,7 @@ void combatManager::chainLightning(int index, int level, int power)
 
     { for (int i = 0; i < g_chainLightningTargets[level]; i++) {
         if (validHex(index)) {
-            army* target = m_cells[index].getArmy();
+            army* target = cell[index].getArmy();
             if (!isQuickCombat()) {
                 if (i == 0) {
                     spellEffect(eSpellEffectChainLightningBolt, target, 0,
@@ -3676,12 +3676,12 @@ void combatManager::chainLightning(int index, int level, int power)
                     drawFrame(true, false, false, 0, true, false);
                 }
                 if (i <= 2 && target->getOwningSide() == m_currentSide)
-                    m_playDoh[m_currentSide] = 1;
+                    PlayDoh[m_currentSide] = 1;
             }
             totalKilled += target->damage(modifySpellDamage(
-                currentDamage, SPELL_CHAIN_LIGHTNING, m_heroes[m_currentSide],
+                currentDamage, SPELL_CHAIN_LIGHTNING, Heroes[m_currentSide],
                 target->getController(), target, 0));
-            m_effected[target->getOwningSide()][target->index] = true;
+            ArmyEffected[target->getOwningSide()][target->index] = true;
             index = getNextChainLightningTarget(target, 1);
             if (index == -1)
                 break;
@@ -3690,13 +3690,13 @@ void combatManager::chainLightning(int index, int level, int power)
     } }
 
     { for (int side = 0; side < 2; side++) {
-        { for (int i = 0; i < m_numArmies[side]; i++)
-            m_armies[side][i].m_showPowEffect = m_effected[side][i]; }
+        { for (int i = 0; i < numArmies[side]; i++)
+            Armies[side][i].m_showPowEffect = ArmyEffected[side][i]; }
     } }
 
     long shownDamage = modifySpellDamage(
-        baseDamage, SPELL_CHAIN_LIGHTNING, m_heroes[m_currentSide],
-        m_heroes[1 - m_currentSide], NULL, 0);
+        baseDamage, SPELL_CHAIN_LIGHTNING, Heroes[m_currentSide],
+        Heroes[1 - m_currentSide], NULL, 0);
     powEffect(akSpellTraits[SPELL_CHAIN_LIGHTNING].m_effect, 1);
     damageMessage(akSpellTraits[SPELL_CHAIN_LIGHTNING].m_name, 1,
                    shownDamage, NULL, totalKilled);
@@ -3709,7 +3709,7 @@ DC_ADDRESS(0x155a08, 0x18)
 MAC_ADDRESS(0x1975a4, 0x28)
 void combatManager::clearEffects()
 {
-    memset(m_effected, 0, sizeof(m_effected));
+    memset(ArmyEffected, 0, sizeof(ArmyEffected));
 }
 
 // The mass-spell applier ClearEffects clears `effected` for, and the
@@ -3727,14 +3727,14 @@ void combatManager::setMassSpellInfluence(const hero* castingHero, SpellID spell
 {
     clearEffects();
     for (int side = 0; side < 2; side++) {
-        for (int i = 0; i < m_numArmies[side]; i++) {
-            if (m_armies[side][i].getSpellTime(SPELL_HYPNOTIZE))
+        for (int i = 0; i < numArmies[side]; i++) {
+            if (Armies[side][i].getSpellTime(SPELL_HYPNOTIZE))
                 continue;
-            if (spellCastWorks(spell, castingSide, &m_armies[side][i], false,
+            if (spellCastWorks(spell, castingSide, &Armies[side][i], false,
                                creatureSpell)) {
-                m_armies[side][i].setSpellInfluence(spell, power, level,
+                Armies[side][i].setSpellInfluence(spell, power, level,
                                                   castingHero);
-                m_effected[side][i] = true;
+                ArmyEffected[side][i] = true;
             }
         }
     }
@@ -3770,7 +3770,7 @@ void combatManager::setMassSpellInfluence(const hero* castingHero, SpellID spell
 
 // Original DC ?ShowMassSpell@combatManager@@QAAXAAY11BE@_NH_N@Z
 // proves bool [2][20] and bool showWince; CodeView's byte primitive is their
-// lowered encoding. All callers pass m_effected, preserving its bool domain.
+// lowered encoding. All callers pass ArmyEffected, preserving its bool domain.
 // DC records iMaxFrames in procedure scope, outside the animation block.
 // Its assignment follows LoadSpellEffect; it is not initialized on entry.
 // Complete uses a dword death latch before clearing the vanish state.
@@ -3788,8 +3788,8 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
         else
             frames = 0;
         for (int side = 0; side < 2; side++) {
-            for (int i = 0; i < m_numArmies[side]; i++) {
-                army& stack = m_armies[side][i];
+            for (int i = 0; i < numArmies[side]; i++) {
+                army& stack = Armies[side][i];
                 if (effected[side][i] && m_powSprite)
                     stack.m_showPowEffect = 1;
                 if (showWince && effected[side][i]
@@ -3807,8 +3807,8 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
             }
         }
         { for (int side = 0; side < 2; side++) {
-            for (int i = 0; i < m_numArmies[side]; i++) {
-                army& stack = m_armies[side][i];
+            for (int i = 0; i < numArmies[side]; i++) {
+                army& stack = Armies[side][i];
                 if (showWince && effected[side][i]) {
                     if (stack.m_numTroops <= 0) {
                         if (stack.m_currFrameType != cs_death) {
@@ -3827,8 +3827,8 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
         playImmEffect(g_spellEffectTraits[spellEffect].m_immName, 1);
         { for (int frame = 0; frame < frames; frame++) {
             { for (int side = 0; side < 2; side++) {
-                for (int i = 0; i < m_numArmies[side]; i++) {
-                    army& stack = m_armies[side][i];
+                for (int i = 0; i < numArmies[side]; i++) {
+                    army& stack = Armies[side][i];
                     if (showWince && effected[side][i]) {
                         int sequence = stack.m_currFrameType;
                         if (stack.m_currFrameIndex
@@ -3847,8 +3847,8 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
             drawFrame(true, false, false, 100, true, true);
         } }
         { for (int side = 0; side < 2; side++) {
-            for (int i = 0; i < m_numArmies[side]; i++)
-                m_armies[side][i].m_showPowEffect = 0;
+            for (int i = 0; i < numArmies[side]; i++)
+                Armies[side][i].m_showPowEffect = 0;
         } }
     }
 
@@ -3856,12 +3856,12 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = 0;
     for (int side = 0; side < 2; side++) {
-        for (int i = 0; i < m_numArmies[side]; i++) {
-            army& stack = m_armies[side][i];
+        for (int i = 0; i < numArmies[side]; i++) {
+            army& stack = Armies[side][i];
             if (effected[side][i] && stack.m_numTroops == 0) {
                 stack.processDeath(0);
                 if (stack.is(creatureSiegeWeapon))
-                    m_heroes[side]->destroySiegeWeaponArtifact(
+                    Heroes[side]->destroySiegeWeaponArtifact(
                         stack.m_creatureType);
                 anyDied = 1;
             }
@@ -3881,7 +3881,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
 {
     if (!validHex(targetIndex))
         return;
-    army* source = m_cells[targetIndex].getArmy();
+    army* source = cell[targetIndex].getArmy();
     long hex;
     {
         for (int distance = 1; distance < 11; distance++) {
@@ -3932,22 +3932,22 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                         addArmy(m_currentSide, source->m_creatureType,
                                                 source->m_numTroops, hex,
                                                 creatureClone, 0);
-                                        army* mirror = m_cells[hex].getArmy();
+                                        army* mirror = cell[hex].getArmy();
                                         mirror->m_monInfo.attributes |= creatureSummoned;
                                         mirror->m_roundsLeftBeforeVanish =
-                                            m_heroes[m_currentSide]->getSpellDurationBonus()
+                                            Heroes[m_currentSide]->getSpellDurationBonus()
                                             + m_spellPower[m_currentSide];
                                         source->m_mirrorDestIndex = mirror->index;
                                         mirror->m_mirrorSourceIndex = source->index;
-                                        long dx = m_cells[source->m_gridIndex].m_refX
-                                            - m_cells[mirror->m_gridIndex].m_refX;
-                                        long dy = m_cells[source->m_gridIndex].m_refY
-                                            - m_cells[mirror->m_gridIndex].m_refY;
+                                        long dx = cell[source->m_gridIndex].m_refX
+                                            - cell[mirror->m_gridIndex].m_refX;
+                                        long dy = cell[source->m_gridIndex].m_refY
+                                            - cell[mirror->m_gridIndex].m_refY;
                                         resetLimitCreature();
-                                        markCreatureEffect(m_cells[hex].m_armySide,
-                                                           m_cells[hex].m_armySlot);
-                                        markCreatureEffect(m_cells[targetIndex].m_armySide,
-                                                           m_cells[targetIndex].m_armySlot);
+                                        markCreatureEffect(cell[hex].m_armySide,
+                                                           cell[hex].m_armySlot);
+                                        markCreatureEffect(cell[targetIndex].m_armySide,
+                                                           cell[targetIndex].m_armySlot);
                                         computeMaxExtent();
                                         {
                                             for (int frame = 0; frame < 16; frame++) {
@@ -4032,7 +4032,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType monType,
         if (rightColumn <= 0)
             break;
     }
-    m_summonedElemental[m_currentSide] = monType;
+    SummonedElemental[m_currentSide] = monType;
     if (shouldLowerDoor(&summoned, hex)) {
         drawFrame(true, false, false, 0, true, false);
         lowerDoor();
@@ -4041,7 +4041,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType monType,
     if (!isQuickCombat()) {
         m_combatWindow->combatMessage(
             formatString((*g_generalText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
-                          m_heroes[m_currentSide]->name, count,
+                          Heroes[m_currentSide]->name, count,
                           getArmyName(monType, count))
                 .c_str(),
             true, false);
@@ -4076,10 +4076,10 @@ DC_ADDRESS(0x15668c, 0x6a)
 MAC_ADDRESS(0x19846c, 0x80)
 void combatManager::removeCorpse(army* corpse)
 {
-    removeCorpse(m_cells[corpse->m_gridIndex], corpse->group,
+    removeCorpse(cell[corpse->m_gridIndex], corpse->group,
                 corpse->index);
     if (corpse->is(creatureDoubleWide))
-        removeCorpse(m_cells[corpse->getSecondGridIndex()],
+        removeCorpse(cell[corpse->getSecondGridIndex()],
                     corpse->group, corpse->index);
 }
 
@@ -4403,14 +4403,14 @@ void combatManager::earthquake(int level)
     int counts[WALL_TARGET_COUNT];
     if (!isQuickCombat()) {
         gpMouseManager->hidePointer();
-        m_saveScreenPostGrid->Grab(gpWindowManager->m_screenBitmap, 0, 0);
+        SaveScreenPostGrid->Grab(gpWindowManager->m_screenBitmap, 0, 0);
         const int shakeDelay = static_cast<int>(
             combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
                 unsigned long shakeTil = GameTime::get() + shakeDelay;
                 pollSound();
-                m_saveScreenPostGrid->Draw(0, 0, m_saveScreenPostGrid->GetWidth(), m_saveScreenPostGrid->GetHeight(),
+                SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->m_screenBitmap,
                                  g_earthquakeShakeOffsets[step][0],
                                  g_earthquakeShakeOffsets[step][1], false);
@@ -4462,24 +4462,24 @@ void combatManager::earthquake(int level)
                     continue;
                 long x = s_wallTargets[i].m_hitX;
                 long y = s_wallTargets[i].m_hitY;
-                m_extent = SLimitData(
+                Extent = SLimitData(
                     x - blast->GetWidth() / 2,
                     y - blast->GetHeight() / 2,
                     x - blast->GetWidth() / 2 + blast->GetWidth() - 1,
                     y - blast->GetHeight() / 2 + blast->GetHeight() - 1);
-                m_extent.clip(combatManager::s_combatAreaLimits);
+                Extent.clip(combatManager::s_combatAreaLimits);
                 if (frame == g_earthquakeImpactFrame) {
                     damageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
                 }
                 blast->Draw(0, frame, 0, 0,
-                            m_extent.width(), m_extent.height(),
+                            Extent.width(), Extent.height(),
                             gpWindowManager->m_screenBitmap,
                             x - blast->GetWidth() / 2, y - blast->GetHeight() / 2,
                             false, true);
                 // DC spells.cpp:5292/5293 passes the extent by value through
                 // the global combat manager.
-                if (!gpCombatManager->scrollTo(m_extent, true, true, true))
-                    gpCombatManager->updateCombatArea(m_extent);
+                if (!gpCombatManager->scrollTo(Extent, true, true, true))
+                    gpCombatManager->updateCombatArea(Extent);
             }
             GameTime::delayTil(frameTil);
         }
@@ -4502,7 +4502,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
                                          bool firstTarget,
                                          long creatureSpell) const
 {
-    const hero* const castingHero = m_heroes[side];
+    const hero* const castingHero = Heroes[side];
     hero* targetHero = target->getController();
     TCreatureType creature = target->m_creatureType;
     const TSpellTraits* traits = &akSpellTraits[spell];
@@ -4510,10 +4510,10 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
     if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND && traits->m_level > 1)
         return 0.0f;
     if (traits->m_level > 2) {
-        if ((m_heroes[0]
-             && m_heroes[0]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
-            || (m_heroes[1]
-                && m_heroes[1]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)))
+        if ((Heroes[0]
+             && Heroes[0]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+            || (Heroes[1]
+                && Heroes[1]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)))
             return 0.0f;
     }
     if (spell == SPELL_DISPEL) {
@@ -4671,7 +4671,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
     if (isQuickCombat())
         return;
 
-    hexcell* cell = &m_cells[targetIndex];
+    hexcell* tcell = &cell[targetIndex];
     army* target;
     switch (spellId) {
     case SPELL_SACRIFICE:
@@ -4680,7 +4680,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
                     target->getName());
         } else {
-            target = cell->getArmy();
+            target = tcell->getArmy();
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
                     target->getName());
         }
@@ -4694,7 +4694,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
             m_combatWindow->combatMessage((*g_generalText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }
-        target = cell->getArmy();
+        target = tcell->getArmy();
         break;
     case SPELL_REMOVE_OBSTACLE:
         strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
@@ -4715,7 +4715,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
         target = NULL;
         break;
     default:
-        target = cell->getArmy();
+        target = tcell->getArmy();
         break;
     }
 
@@ -4886,11 +4886,11 @@ void combatManager::showSpellMessage(int isMonsterSpell, SpellID spellId,
     default:
         if (targetName)
             message = formatString(g_generalText->GetText(GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT),
-                                    m_heroes[m_currentSide]->name, spellName,
+                                    Heroes[m_currentSide]->name, spellName,
                                     targetName);
         else
             message = formatString(g_generalText->GetText(GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT),
-                                    m_heroes[m_currentSide]->name, spellName);
+                                    Heroes[m_currentSide]->name, spellName);
         break;
     }
     m_combatWindow->combatMessage(message.c_str(), true, false);
@@ -4942,11 +4942,11 @@ DC_ADDRESS(0x1580c4, 0x42)
 MAC_ADDRESS(0x19aabc, 0x74)
 bool combatManager::ableToSummonElemental(SpellID spell, long side)
 {
-    if (m_numArmies[side] >= 20)
+    if (numArmies[side] >= 20)
         return false;
-    if (m_summonedElemental[side] == -1)
+    if (SummonedElemental[side] == -1)
         return true;
-    return getElementalType(spell) == m_summonedElemental[side];
+    return getElementalType(spell) == SummonedElemental[side];
 }
 
 // DC line 5934 calls the canonical GridY and RowIsOdd header helpers. One

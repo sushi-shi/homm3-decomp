@@ -3840,8 +3840,8 @@ int handleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_ORDINAL_B798:
         markGameAsCheated();
-        gpCombatManager->m_debugNoSpellLimit = !gpCombatManager->m_debugNoSpellLimit;
-        if (gpCombatManager->m_debugNoSpellLimit)
+        gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
+        if (gpCombatManager->DebugNoSpellLimit)
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B798, MF_CHECKED);
         else
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B798, MF_UNCHECKED);
@@ -3859,8 +3859,8 @@ int handleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_ORDINAL_B79B:
         markGameAsCheated();
-        gpCombatManager->m_debugShowHiddenObjects = !gpCombatManager->m_debugShowHiddenObjects;
-        if (gpCombatManager->m_debugShowHiddenObjects)
+        gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
+        if (gpCombatManager->DebugShowHiddenObjects)
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79B, MF_CHECKED);
         else
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79B, MF_UNCHECKED);
@@ -3869,8 +3869,8 @@ int handleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_ORDINAL_B79C:
         markGameAsCheated();
-        gpCombatManager->m_debugShowBlockedHexes = !gpCombatManager->m_debugShowBlockedHexes;
-        if (gpCombatManager->m_debugShowBlockedHexes)
+        gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
+        if (gpCombatManager->DebugShowBlockedHexes)
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_CHECKED);
         else
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
@@ -3903,7 +3903,7 @@ int handleAppSpecificMenuCommands(int idItem)
                 && idItem < APP_MENU_SECONDARY_LAST) {
             markGameAsCheated();
             if (gpCombatManager->m_status == baseManager::STATUS_ACTIVE)
-                currentHero = gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+                currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
             if (currentHero) {
                 currentHero->setSS(
                     (idItem - APP_MENU_SECONDARY_FIRST)
@@ -3925,7 +3925,7 @@ int handleAppSpecificMenuCommands(int idItem)
         else if (idItem >= APP_MENU_SPELL_ALL
                 && idItem < APP_MENU_SPELL_LAST) {
             if (gpCombatManager->m_status == baseManager::STATUS_ACTIVE)
-                currentHero = gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
+                currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
             if (currentHero) {
                 type_artifact artifact(ARTIFACT_NONE);
                 markGameAsCheated();

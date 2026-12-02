@@ -85,7 +85,7 @@ bool army::validFlight(int destIndex, bool literalTest) const
         if (!canFit(destIndex, 0, NULL))
             return false;
     } else {
-        const army* enemy = &gpCombatManager->m_armies[groupToAttack][indexToAttack];
+        const army* enemy = &gpCombatManager->Armies[groupToAttack][indexToAttack];
         long enemyHex = enemy->m_gridIndex;
         if (!findFlyerAttackCell(enemyHex)) {
             if (!enemy->is(creatureDoubleWide)
@@ -126,7 +126,7 @@ int army::flyTo(int destIndex, bool restoreFacing)
 // THE PACING PAIR is GameTime::DelayTil followed by the struct.h inline
 // GameTime::NextFrameTime in kbwin.h, with its elapsed-time clamp.
 
-// The typed m_saveScreenPostGrid bitmap restores the previous draw bounds.
+// The typed SaveScreenPostGrid bitmap restores the previous draw bounds.
 // Keep the by-value frame extent and the canonical renderer calls.
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
@@ -158,10 +158,10 @@ int army::fly(int destIndex)
     if (turn)
         this->turn(true);
 
-    int startX = gpCombatManager->m_cells[m_gridIndex].m_refX;
-    long startY = gpCombatManager->m_cells[m_gridIndex].m_refY;
-    long spanX = gpCombatManager->m_cells[destIndex].m_refX - startX;
-    long spanY = gpCombatManager->m_cells[destIndex].m_refY - startY;
+    int startX = gpCombatManager->cell[m_gridIndex].m_refX;
+    long startY = gpCombatManager->cell[m_gridIndex].m_refY;
+    long spanX = gpCombatManager->cell[destIndex].m_refX - startX;
+    long spanY = gpCombatManager->cell[destIndex].m_refY - startY;
     int ttlLoops = static_cast<int>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
     if (m_monFrameInfo.m_flightPixelSpan > 0)
@@ -195,28 +195,28 @@ int army::fly(int destIndex)
         for (loop = 0; loop < ttlLoops; loop++) {
             for (m_currFrameIndex = 0; m_currFrameIndex < numFlapFrames;
                     m_currFrameIndex++) {
-                SLimitData ttlExtent = gpCombatManager->m_extent;
+                SLimitData ttlExtent = gpCombatManager->Extent;
                 x += stepX / static_cast<float>(numFlapFrames);
                 y += stepY / static_cast<float>(numFlapFrames);
-                gpCombatManager->m_saveScreenPostGrid->Draw(
-                           gpCombatManager->m_extent.m_minX,
-                           gpCombatManager->m_extent.m_minY,
-                           gpCombatManager->m_extent.width(),
-                           gpCombatManager->m_extent.height(),
+                gpCombatManager->SaveScreenPostGrid->Draw(
+                           gpCombatManager->Extent.m_minX,
+                           gpCombatManager->Extent.m_minY,
+                           gpCombatManager->Extent.width(),
+                           gpCombatManager->Extent.height(),
                            gpWindowManager->m_screenBitmap->GetMap(0, 0),
-                           gpCombatManager->m_extent.m_minX,
-                           gpCombatManager->m_extent.m_minY,
+                           gpCombatManager->Extent.m_minX,
+                           gpCombatManager->Extent.m_minY,
                            gpWindowManager->m_screenBitmap->GetWidth(),
                            gpWindowManager->m_screenBitmap->GetHeight(),
                            gpWindowManager->m_screenBitmap->GetPitch(),
                            false);
-                gpCombatManager->m_extent = heroWindowManager::s_nullLimits;
-                gpCombatManager->m_saveBiggestExtent = true;
+                gpCombatManager->Extent = heroWindowManager::s_nullLimits;
+                gpCombatManager->SaveBiggestExtent = true;
                 drawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
-                gpCombatManager->m_saveBiggestExtent = false;
+                gpCombatManager->SaveBiggestExtent = false;
                 bool scrolled = gpCombatManager->scrollTo(
-                    gpCombatManager->m_extent, true, true, true);
-                ttlExtent.include(gpCombatManager->m_extent);
+                    gpCombatManager->Extent, true, true, true);
+                ttlExtent.include(gpCombatManager->Extent);
                 GameTime::delayTil(glTimers[0]);
                 glTimers[0] = GameTime::nextFrameTime(glTimers[0], flyPeriod);
                 if (!scrolled)
