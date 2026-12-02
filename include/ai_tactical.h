@@ -90,32 +90,32 @@ SIZE(type_spell_choice, 0x24);
 // because type_AI_spellcaster embeds it at +0x20 and owns +0x48.
 struct type_AI_combat_parameters {
 public:
-    long m_lowestAttack;  // +0x00
-    long m_lowestDefense;  // +0x04
+    long lowest_attack;  // +0x00
+    long lowest_defense;  // +0x04
     // Bool inference: killsOnly is written only 0/1; simulated is written
     // 0 or native bool choose-action parameters. Retail forwards both fields
     // unchanged to native bool getLossCombatValue/getTotalHitPoints parameters.
     // The lowered DC member byte types alone do not distinguish bool/uchar.
-    bool m_killsOnly;  // +0x08
-    bool m_simulated;  // +0x09
+    bool kills_only;  // +0x08
+    bool simulated;  // +0x09
     // Dreamcast and retail byte-field boundaries agree: this gap
     // aligns the following four-byte field or aggregate.
     char m_paddingBeforeFriendlyCombatValue[0x2];
     // Original Dreamcast type_AI_combat_parameters::friendly_combat_value; retail field role agrees.
-    long m_friendlyCombatValue;  // +0x0c  get_total_combat_value(side, .., 1)
+    long friendly_combat_value;  // +0x0c  get_total_combat_value(side, .., 1)
     // Original Dreamcast type_AI_combat_parameters::enemy_combat_value; retail field role agrees.
-    long m_enemyCombatValue;  // +0x10  ... (enemy_side, .., 1)
+    long enemy_combat_value;  // +0x10  ... (enemy_side, .., 1)
     // Original Dreamcast type_AI_combat_parameters::awake_friendly_value; retail field role agrees.
-    long m_awakeFriendlyValue;  // +0x14  ... (side, .., 0)
+    long awake_friendly_value;  // +0x14  ... (side, .., 0)
     // Original Dreamcast type_AI_combat_parameters::awake_enemy_value; retail field role agrees.
-    long m_awakeEnemyValue;  // +0x18  ... (enemy_side, .., 0)
+    long awake_enemy_value;  // +0x18  ... (enemy_side, .., 0)
     // Original Dreamcast type_AI_combat_parameters::rounds_left; retail field role agrees.
-    long m_roundsLeft;  // +0x1c  1..7, from the 0x63b798 ladder
+    long rounds_left;  // +0x1c  1..7, from the 0x63b798 ladder
     // Original Dreamcast type_AI_combat_parameters::our_group; retail field role agrees.
 
-    long m_ourGroup;  // +0x20
+    long our_group;  // +0x20
     // Original Dreamcast type_AI_combat_parameters::enemy_group; retail field role agrees.
-    long m_enemyGroup;  // +0x24
+    long enemy_group;  // +0x24
 
 public:
     type_AI_combat_parameters(const combatManager* combat, long side);
@@ -124,10 +124,10 @@ public:
 
     // Original: type_AI_combat_parameters::get_enemy_group; ai_tactical.h:82
     DC_ADDRESS(0x027fd4, 0x4)
-    long getEnemyGroup() const { return m_enemyGroup; }
+    long getEnemyGroup() const { return enemy_group; }
 
     DC_ADDRESS(0x027fd8, 0x4)
-    long getGroup() const { return m_ourGroup; }
+    long getGroup() const { return our_group; }
     long getRangedAttackValue(const army& currentArmy, const army& enemy) const;
     long getSimpleAttackEffect(const army& currentArmy, long ourTotal,
                                   const army& enemy, long enemyTotal,

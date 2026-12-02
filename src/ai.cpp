@@ -58,8 +58,8 @@ int combatManager::chooseBallistaTarget(int targetGroup, int attackSkill, int av
                 damage * currentArmy->computeDefenderDamageReduction(true));
 #endif
             value = currentArmy->getLossCombatValue(
-                estimate.m_lowestAttack, estimate.m_lowestDefense, true, value,
-                estimate.m_killsOnly);
+                estimate.lowest_attack, estimate.lowest_defense, true, value,
+                estimate.kills_only);
             if (currentArmy->cannotAttack() || !currentArmy->getAITarget()
                     || currentArmy->getAITargetTime() > 5)
                 value /= 5;
@@ -72,7 +72,7 @@ int combatManager::chooseBallistaTarget(int targetGroup, int attackSkill, int av
         }
     }
 
-    if (!estimate.m_killsOnly || (result >= 0 && bestValue > 0))
+    if (!estimate.kills_only || (result >= 0 && bestValue > 0))
         return result;
 
     { for (i = 0; i < numArmies[targetGroup]; i++) {
@@ -88,7 +88,7 @@ int combatManager::chooseBallistaTarget(int targetGroup, int attackSkill, int av
                 damage * currentArmy->computeDefenderDamageReduction(true));
 #endif
             value = currentArmy->getLossCombatValue(
-                estimate.m_lowestAttack, estimate.m_lowestDefense, true, value, false);
+                estimate.lowest_attack, estimate.lowest_defense, true, value, false);
             if (currentArmy->cannotAttack() || !currentArmy->getAITarget()
                     || currentArmy->getAITargetTime() > 5)
                 value /= 5;
@@ -445,7 +445,7 @@ long combatManager::chooseShooterTarget(const army* currentArmy, type_AI_combat_
         const army* target = &Armies[enemyGroup][i];
         if (target->is(creatureImmobilized) || target->armyType == eCreatureArrowTower)
             continue;
-        if (data.m_simulated && target->getTotalHitPoints(true) == 0)
+        if (data.simulated && target->getTotalHitPoints(true) == 0)
             continue;
 
         hex = target->gridIndex;
@@ -512,13 +512,13 @@ bool combatManager::chooseCyclopsAction(long bestValue, long side, type_AI_comba
             army* currentArmy = &Armies[side][i];
             if (!currentArmy->getAITarget())
                 count += currentArmy->getTotalCombatValue(
-                    estimate.m_lowestAttack, estimate.m_lowestDefense);
+                    estimate.lowest_attack, estimate.lowest_defense);
         }
     }
 
     // Retail +0xee multiplies by the double 3.0 at 0x63ac28, not 1.2.
-    if (static_cast<double>(count) / estimate.m_friendlyCombatValue
-            <= static_cast<double>(bestValue) * 3.0 / estimate.m_enemyCombatValue)
+    if (static_cast<double>(count) / estimate.friendly_combat_value
+            <= static_cast<double>(bestValue) * 3.0 / estimate.enemy_combat_value)
         return false;
 
     long weakest = 100;
@@ -558,7 +558,7 @@ void combatManager::chooseShooterAction(const army* currentArmy, bool simulated,
 {
     long bestValue = 0;
     type_AI_combat_parameters data(this, side);
-    data.m_simulated = simulated;
+    data.simulated = simulated;
     findAITargets(1 - side, NULL, 0, &data, NULL);
     long actionValue = chooseShooterTarget(currentArmy, data, bestValue);
     if (!simulated && currentArmy->is(creatureCatapult)
@@ -568,8 +568,8 @@ void combatManager::chooseShooterAction(const army* currentArmy, bool simulated,
         m_nextAction = 3;
         return;
     }
-    if (data.m_killsOnly && !bestValue) {
-        data.m_killsOnly = false;
+    if (data.kills_only && !bestValue) {
+        data.kills_only = false;
         actionValue = chooseShooterTarget(currentArmy, data, bestValue);
     }
     m_nextAction = AI_ORDER_SHOOT;
@@ -667,13 +667,13 @@ static long getAttackValue(const army* currentArmy, const army* enemy,
 {
     if (enemyHitPoints <= 0)
         return 0;
-    long currentHits = currentArmy->getTotalHitPoints(data.m_simulated);
+    long currentHits = currentArmy->getTotalHitPoints(data.simulated);
     long damage = aiGetAttackDamage(*currentArmy, currentHits, *enemy, false, 0);
     if (damage > enemyHitPoints)
         damage = enemyHitPoints;
-    double combatValue = enemy->getUnitCombatValue(data.m_lowestAttack,
-                                                   data.m_lowestDefense, false, NULL);
-    if (data.m_killsOnly) {
+    double combatValue = enemy->getUnitCombatValue(data.lowest_attack,
+                                                   data.lowest_defense, false, NULL);
+    if (data.kills_only) {
         return ((enemyHitPoints % enemy->m_monInfo.hitPoints + damage)
                 / enemy->m_monInfo.hitPoints) * combatValue;
     }
@@ -689,8 +689,8 @@ long combatManager::getAttackChange(const army* currentArmy, const army* enemy, 
         return 0;
     if (enemy->retaliationCount > 1)
         return 0;
-    long enemyHits = enemy->getTotalHitPoints(data.m_simulated);
-    long ourHits = currentArmy->getTotalHitPoints(data.m_simulated);
+    long enemyHits = enemy->getTotalHitPoints(data.simulated);
+    long ourHits = currentArmy->getTotalHitPoints(data.simulated);
     long committed = 0;
     long bestOther = 0;
     enemyHits -= aiGetAttackDamage(*currentArmy, ourHits, *enemy, false, 0);
@@ -876,8 +876,8 @@ long combatManager::getAreaEffect(long side, const army* ourArmy, long markedEne
     }
     if (total <= 0)
         return total;
-    return ourArmy->getLossCombatValue(estimate.m_lowestAttack,
-                                           estimate.m_lowestDefense,
+    return ourArmy->getLossCombatValue(estimate.lowest_attack,
+                                           estimate.lowest_defense,
                                            ourArmy->canShoot(NULL), total, false);
 }
 
@@ -887,9 +887,9 @@ MAC_ADDRESS(0x0217e8, 0x78)
 static long getEnemyAttackLimit(const army* ourArmy,
                                 const type_AI_combat_parameters& estimate)
 {
-    long hitPoints = ourArmy->getTotalHitPoints(estimate.m_simulated);
+    long hitPoints = ourArmy->getTotalHitPoints(estimate.simulated);
     return -ourArmy->getLossCombatValue(
-        estimate.m_lowestAttack, estimate.m_lowestDefense,
+        estimate.lowest_attack, estimate.lowest_defense,
         ourArmy->canShoot(NULL), hitPoints, false);
 }
 
@@ -918,7 +918,7 @@ void combatManager::markFriendlyArmies(const army* ourArmy, long* enemyAttacks, 
                                                        friendly->numTroops,
                                                        true, 0);
             meleeValue = ourArmy->getLossCombatValue(
-                    estimate.m_lowestAttack, estimate.m_lowestDefense,
+                    estimate.lowest_attack, estimate.lowest_defense,
                     ourArmy->canShoot(NULL), damage, false);
         } else {
             meleeValue = 0;
@@ -1016,7 +1016,7 @@ void combatManager::markMultiheadedEnemy(const army* ourArmy, const army* enemy,
             continue;
         if (other->armyType == eCreatureArrowTower)
             continue;
-        if (estimate.m_simulated && other->getTotalHitPoints(true) == 0)
+        if (estimate.simulated && other->getTotalHitPoints(true) == 0)
             continue;
         if (!cell[other->gridIndex].m_validMove)
             continue;
@@ -1243,8 +1243,8 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
         long time = m_creaturePlacement
                 ? 1
                 : currentSearchArray->getTravelTime(currentArmy, hex);
-        long value = client->getTotalCombatValue(estimate->m_lowestAttack,
-                                                    estimate->m_lowestDefense);
+        long value = client->getTotalCombatValue(estimate->lowest_attack,
+                                                    estimate->lowest_defense);
         if (openHexes > 1)
             value /= openHexes;
         if (bestClient != NULL) {
@@ -1342,7 +1342,7 @@ bool combatManager::hasRangedAdvantage(type_AI_combat_parameters& data)
                     && !stack->isIncapacitated()
                     && stack->armyType != eCreatureArrowTower) {
                 long value = stack->getTotalCombatValue(
-                    data.m_lowestAttack, data.m_lowestDefense);
+                    data.lowest_attack, data.lowest_defense);
                 totalValue[side] += value;
                 if (stack->canShoot(NULL))
                     shooterValue[side] += value;
@@ -1407,7 +1407,7 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
     long i = numArmies[side];
     long bestHex = -1;
     long ourValue = currentArmy->getTotalCombatValue(
-            estimate.m_lowestAttack, estimate.m_lowestDefense);
+            estimate.lowest_attack, estimate.lowest_defense);
     type_AI_spellcaster caster(this, estimate.getGroup(), 1);
     if (bestValue != 0 && random(1, 100) <= 30)
         return false;
@@ -1421,7 +1421,7 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
             continue;
         if (bestValue > 0
                 && ourValue > target->getTotalCombatValue(
-                        estimate.m_lowestAttack, estimate.m_lowestDefense))
+                        estimate.lowest_attack, estimate.lowest_defense))
             continue;
         long value;
         switch (currentArmy->armyType) {
@@ -1548,17 +1548,17 @@ bool combatManager::chooseResurrectAction(const army* currentArmy, long& bestVal
         long value;
         if (currentArmy->armyType == eCreaturePitLord)
             value = static_cast<long>(demonArmy.getUnitCombatValue(
-                                          estimate.m_lowestAttack,
-                                          estimate.m_lowestDefense, false, NULL)
+                                          estimate.lowest_attack,
+                                          estimate.lowest_defense, false, NULL)
                                       * size);
         else
             value = static_cast<long>(target->getUnitCombatValue(
-                                           estimate.m_lowestAttack,
-                                           estimate.m_lowestDefense,
+                                           estimate.lowest_attack,
+                                           estimate.lowest_defense,
                                            target->canShoot(NULL), NULL)
                                        * size);
-        if (estimate.m_awakeFriendlyValue > estimate.m_awakeEnemyValue
-                && estimate.m_roundsLeft <= 1)
+        if (estimate.awake_friendly_value > estimate.awake_enemy_value
+                && estimate.rounds_left <= 1)
             value += value;
         if (value > bestValue) {
             bestValue = value;
@@ -1639,7 +1639,7 @@ bool combatManager::shouldStayInCastle(type_AI_combat_parameters* estimate)
 VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)
 MAC_ADDRESS(0x023520, 0xdc)
-// Original bug (here and in markMoat): m_lowestAttack is passed as both the
+// Original bug (here and in markMoat): lowest_attack is passed as both the
 // attack and the defence floor of getLossCombatValue.
 void combatManager::markFirewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
 {
@@ -1653,8 +1653,8 @@ void combatManager::markFirewalls(const army* currentArmy, long* enemyAttacks, t
                                         Heroes[estimate->getGroup()],
                                         currentArmy, 0);
         enemyAttacks[i] -= currentArmy->getLossCombatValue(
-                estimate->m_lowestAttack, estimate->m_lowestAttack, false, damage,
-                estimate->m_killsOnly);
+                estimate->lowest_attack, estimate->lowest_attack, false, damage,
+                estimate->kills_only);
     }
 }
 
@@ -1673,8 +1673,8 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
                 || hex != COMBAT_HEX_GATE_MOAT) {
             long damage = g_moatDamage[m_defendingTown->townType];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
-                    estimate->m_lowestAttack, estimate->m_lowestAttack, false,
-                    damage, estimate->m_killsOnly);
+                    estimate->lowest_attack, estimate->lowest_attack, false,
+                    damage, estimate->kills_only);
         }
     }
 
@@ -1686,8 +1686,8 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
                 || hex != COMBAT_HEX_OUTER_MOAT) {
             long damage = g_moatDamage[m_defendingTown->townType];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
-                    estimate->m_lowestAttack, estimate->m_lowestAttack, false,
-                    damage, estimate->m_killsOnly);
+                    estimate->lowest_attack, estimate->lowest_attack, false,
+                    damage, estimate->kills_only);
         }
     }
 }
@@ -1762,7 +1762,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
             continue;
         if (enemy->armyType == eCreatureArrowTower)
             continue;
-        if (estimate.m_simulated && enemy->getTotalHitPoints(true) == 0)
+        if (estimate.simulated && enemy->getTotalHitPoints(true) == 0)
             continue;
         if (currentArmy->getSpeed() == 0 || currentArmy->getSpellTime(SPELL_BIND)) {
             const pathCell* stand = gpSearchArray->getHex(enemy->gridIndex);
@@ -1864,7 +1864,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         m_nextAction = 3;
         return true;
     }
-    if (!estimate.m_simulated && !m_creaturePlacement
+    if (!estimate.simulated && !m_creaturePlacement
             && chooseSpellAction(currentArmy, &actionValue, &estimate))
         return true;
     if (bestIsBlockingAction) {
@@ -1872,7 +1872,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         if (bestHex == currentArmy->gridIndex)
             return false;
         moveToward(currentArmy, bestHex, enemyAttacks,
-                    static_cast<unsigned char>(!estimate.m_simulated
+                    static_cast<unsigned char>(!estimate.simulated
                                                && bestTime > 1));
         return true;
     }
@@ -1906,14 +1906,14 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
                 && (gpGame->m_setup.difficulty > 0 || IsHuman[ourGroup])
                 && hasRangedAdvantage(estimate))) {
         actionValue = 0;
-        if (!estimate.m_simulated
+        if (!estimate.simulated
                 && getAreaEffect(enemyGroup, currentArmy,
                                    markedEnemies,
                                    estimate) == 0
                 && attemptShooterDefense(currentArmy, gpSearchArray, &estimate))
             return true;
         if (bestTarget == NULL) {
-            if (!estimate.m_simulated
+            if (!estimate.simulated
                     && chooseToRun(currentArmy, enemyAttacks, gpSearchArray))
                 return true;
             return false;
@@ -1930,7 +1930,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
     if (bestHex == currentArmy->gridIndex)
         return false;
     // An ordinary int 0/1 argument.
-    int shouldMoveToward = !estimate.m_simulated && bestTime > 1;
+    int shouldMoveToward = !estimate.simulated && bestTime > 1;
     moveToward(currentArmy, bestHex, enemyAttacks,
                shouldMoveToward);
     return true;
@@ -1943,7 +1943,7 @@ MAC_ADDRESS(0x0242d4, 0x124)
 long combatManager::chooseMeleeAction(const army* currentArmy, bool teleport, bool simulated, long side)
 {
     type_AI_combat_parameters data(this, side);
-    data.m_simulated = simulated;
+    data.simulated = simulated;
     findMoveOrder(NULL);
     findAITargets(side, currentArmy, 1, &data, NULL);
     long actionValue = 0;
@@ -2321,7 +2321,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
         if (ours->is(creatureSiegeWeapon)
             && ours->armyType != eCreatureBallista)
             continue;
-        if (data->m_simulated && ours->getTotalHitPoints(true) == 0)
+        if (data->simulated && ours->getTotalHitPoints(true) == 0)
             continue;
         if (ours->getSpellTime(SPELL_STONE) > 1)
             continue;
@@ -2354,7 +2354,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
                 continue;
             if (!shooter && !cell[theirs->gridIndex].m_validMove)
                 continue;
-            if (data->m_simulated && theirs->getTotalHitPoints(true) == 0)
+            if (data->simulated && theirs->getTotalHitPoints(true) == 0)
                 continue;
 
             long time;
