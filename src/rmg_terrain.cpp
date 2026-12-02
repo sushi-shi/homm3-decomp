@@ -231,9 +231,6 @@ s32 TNormalTerrainTypeTraits::pickTransitionTile(
     return frame;
 }
 
-DATA(0x006a4158)
-TRmgTerrainPatternTable g_rmgTerrainPatternRanges;
-
 VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
 TRmgTerrainPatternTable::TRmgTerrainPatternTable()
@@ -256,6 +253,11 @@ TRmgTerrainPatternTable::TRmgTerrainPatternTable()
         ++range->m_frameCount;
     }
 }
+
+// Defined after its constructor: retail runs the initializer at 0x5b3a10,
+// right behind the constructor at 0x5b3940.
+DATA(0x006a4158)
+TRmgTerrainPatternTable g_rmgTerrainPatternRanges;
 
 VA(0x005b3a20, 0x11)
 MAC_ADDRESS(0x254f4c, 0x20)  // Complete-only table terrain rule
@@ -314,6 +316,195 @@ s32 TRockTraits::pickTransitionTile(
     selectedFlip = TRmgTerrainFlip(false, false);
     return oldFrame;
 }
+
+// The frame tables and rules are defined here: retail runs the ten rule
+// initializers at 0x5b3b60..0x5b3dc9, between TRockTraits::pickTransitionTile
+// (0x5b3ae0) and initializePackedCell (0x5b3dd0), and lays the tables out in
+// .rdata (0x6424a8..0x642bff) ahead of g_rmgReflectedNeighbours (0x642c00).
+// Complete terrain data, read from the pinned retail image. The initializer
+// calls at 0x5b3b60..0x5b3da0 prove entry counts, arguments and object order;
+// the table at 0x642bd8 proves terrain-index order. Names are role-derived.
+// Terrain frame tables and the per-terrain rules built from them.
+// Rock's fixed frames, as {shape, flipX, flipY}. The flips are drawn into the
+// art, so each reflection has its own frames and no sprite flip. A flip
+// mirrors the canonical shape; North is up and e is an edge, here for N_W:
+//   none   flipX  flipY  both
+//   . e .  . e .  . . .  . . .
+//   e C .  . C e  e C .  . C e
+//   . . .  . . .  . e .  . e .
+// Frames: 0-7 base, then two per shape and flip, all hard: N_W 8-15 (none,
+// flipX, flipY, both), W 16-19 (none, flipX), N 20-23 (none, flipY),
+// SE 24-31, N_W_DIAG 32-39 and SE_DIAG 40-47.
+DATA(0x006424a8)
+const TRmgTerrainTransitionEntry g_rmgTerrainPatterns[48] = {
+    {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
+    {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
+    {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
+    {SHAPE_N_W_HARD, false, false}, {SHAPE_N_W_HARD, false, false}, {SHAPE_N_W_HARD, true, false},
+    {SHAPE_N_W_HARD, true, false}, {SHAPE_N_W_HARD, false, true}, {SHAPE_N_W_HARD, false, true},
+    {SHAPE_N_W_HARD, true, true}, {SHAPE_N_W_HARD, true, true},
+    {SHAPE_W_HARD, false, false}, {SHAPE_W_HARD, false, false}, {SHAPE_W_HARD, true, false},
+    {SHAPE_W_HARD, true, false},
+    {SHAPE_N_HARD, false, false}, {SHAPE_N_HARD, false, false}, {SHAPE_N_HARD, false, true},
+    {SHAPE_N_HARD, false, true},
+    {SHAPE_SE_HARD, false, false}, {SHAPE_SE_HARD, false, false}, {SHAPE_SE_HARD, true, false},
+    {SHAPE_SE_HARD, true, false}, {SHAPE_SE_HARD, false, true}, {SHAPE_SE_HARD, false, true},
+    {SHAPE_SE_HARD, true, true}, {SHAPE_SE_HARD, true, true},
+    {SHAPE_N_W_DIAG_HARD, false, false}, {SHAPE_N_W_DIAG_HARD, false, false},
+    {SHAPE_N_W_DIAG_HARD, true, false}, {SHAPE_N_W_DIAG_HARD, true, false},
+    {SHAPE_N_W_DIAG_HARD, false, true}, {SHAPE_N_W_DIAG_HARD, false, true},
+    {SHAPE_N_W_DIAG_HARD, true, true}, {SHAPE_N_W_DIAG_HARD, true, true},
+    {SHAPE_SE_DIAG_HARD, false, false}, {SHAPE_SE_DIAG_HARD, false, false},
+    {SHAPE_SE_DIAG_HARD, true, false}, {SHAPE_SE_DIAG_HARD, true, false},
+    {SHAPE_SE_DIAG_HARD, false, true}, {SHAPE_SE_DIAG_HARD, false, true},
+    {SHAPE_SE_DIAG_HARD, true, true}, {SHAPE_SE_DIAG_HARD, true, true},
+};
+
+DATA(0x00642628)
+static const TRmgTerrainPatternEntry g_rmgLandPatternEntries[79] = {
+    {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false},
+    {SHAPE_N_W_BLEND, false},
+    {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false},
+    {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false},
+    {SHAPE_SE_BLEND, false}, {SHAPE_SE_BLEND, false}, {SHAPE_SE_BLEND, false},
+    {SHAPE_SE_BLEND, false}, {SHAPE_N_W_DIAG_BLEND, false}, {SHAPE_N_W_DIAG_BLEND, false},
+    {SHAPE_SE_DIAG_BLEND, false}, {SHAPE_SE_DIAG_BLEND, false},
+    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
+    {SHAPE_N_W_HARD, false},
+    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
+    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
+    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
+    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
+    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_BLEND, false},
+    {SHAPE_NW_BLEND_SE_HARD, false}, {SHAPE_NW_SE_HARD, false}, {SHAPE_E_BLEND_SW_HARD, false},
+    {SHAPE_S_BLEND_NE_HARD, false}, {SHAPE_E_BLEND_SE_HARD, false}, {SHAPE_S_BLEND_SE_HARD, false},
+    {SHAPE_E_HARD_SW_BLEND, false}, {SHAPE_S_HARD_NE_BLEND, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_N_W_SE_BLEND, false}, {SHAPE_N_W_SE_HARD, false}, {SHAPE_N_W_BLEND_SE_HARD, false},
+    {SHAPE_N_W_HARD_SE_BLEND, false}, {SHAPE_E_S_BLEND_NE_SW_HARD, false},
+    {SHAPE_E_S_BLEND_SE_HARD, false},
+};
+
+DATA(0x006428a0)
+static const TRmgTerrainPatternEntry g_rmgDirtPatternEntries[46] = {
+    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
+    {SHAPE_N_W_HARD, false},
+    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
+    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
+    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
+    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
+    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_HARD, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_N_W_SE_HARD, false},
+};
+
+DATA(0x00642a10)
+static const TRmgTerrainPatternEntry g_rmgSandPatternEntries[24] = {
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
+};
+
+DATA(0x00642ad0)
+static const TRmgTerrainPatternEntry g_rmgWaterPatternEntries[33] = {
+    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
+    {SHAPE_N_W_HARD, false},
+    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
+    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
+    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
+    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
+    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_HARD, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
+};
+
+// Retail's nine atexit callbacks load the matching rule into ecx and tail-call
+// TTerrainTypeTraits::~TTerrainTypeTraits (0x005B3850). VC6 emits the same callbacks
+// through the implicit derived destructor, whose bytes and vtable relocation
+// are identical to the retained base destructor (LINK folds the two bodies).
+DATA(0x006a48d0)
+static TNormalTerrainTypeTraits g_rmgDirtRule(1, 1, 50, 46, g_rmgDirtPatternEntries);
+
+VA_COMPGEN(0x005b3b60, 0x23, STATIC_CTOR, g_rmgDirtRule)
+
+VA_COMPGEN(0x005b3b90, 0x0a, STATIC_DTOR, g_rmgDirtRule)
+DATA(0x006a44f8)
+static TNormalTerrainTypeTraits g_rmgSandRule(0, 1, 70, 24, g_rmgSandPatternEntries);
+
+VA_COMPGEN(0x005b3ba0, 0x23, STATIC_CTOR, g_rmgSandRule)
+
+VA_COMPGEN(0x005b3bd0, 0x0a, STATIC_DTOR, g_rmgSandRule)
+DATA(0x006a3d88)
+static TNormalTerrainTypeTraits g_rmgGrassRule(1, 1, 50, 79, g_rmgLandPatternEntries);
+
+VA_COMPGEN(0x005b3be0, 0x23, STATIC_CTOR, g_rmgGrassRule)
+
+VA_COMPGEN(0x005b3c10, 0x0a, STATIC_DTOR, g_rmgGrassRule)
+DATA(0x006a3f70)
+static TNormalTerrainTypeTraits g_rmgSnowRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+
+VA_COMPGEN(0x005b3c20, 0x23, STATIC_CTOR, g_rmgSnowRule)
+
+VA_COMPGEN(0x005b3c50, 0x0a, STATIC_DTOR, g_rmgSnowRule)
+DATA(0x006a46e0)
+static TNormalTerrainTypeTraits g_rmgSwampRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+
+VA_COMPGEN(0x005b3c60, 0x23, STATIC_CTOR, g_rmgSwampRule)
+
+VA_COMPGEN(0x005b3c90, 0x0a, STATIC_DTOR, g_rmgSwampRule)
+DATA(0x006a4ab8)
+static TNormalTerrainTypeTraits g_rmgRoughRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+
+VA_COMPGEN(0x005b3ca0, 0x23, STATIC_CTOR, g_rmgRoughRule)
+
+VA_COMPGEN(0x005b3cd0, 0x0a, STATIC_DTOR, g_rmgRoughRule)
+DATA(0x006a5070)
+static TNormalTerrainTypeTraits g_rmgSubterraneanRule(1, 1, 60, 79, g_rmgLandPatternEntries);
+
+VA_COMPGEN(0x005b3ce0, 0x23, STATIC_CTOR, g_rmgSubterraneanRule)
+
+VA_COMPGEN(0x005b3d10, 0x0a, STATIC_DTOR, g_rmgSubterraneanRule)
+DATA(0x006a4e88)
+static TNormalTerrainTypeTraits g_rmgLavaRule(1, 1, 80, 79, g_rmgLandPatternEntries);
+
+VA_COMPGEN(0x005b3d20, 0x23, STATIC_CTOR, g_rmgLavaRule)
+
+VA_COMPGEN(0x005b3d50, 0x0a, STATIC_DTOR, g_rmgLavaRule)
+DATA(0x006a4ca0)
+static TNormalTerrainTypeTraits g_rmgWaterRule(0, 0, 0, 33, g_rmgWaterPatternEntries);
+
+VA_COMPGEN(0x005b3d60, 0x23, STATIC_CTOR, g_rmgWaterRule)
+VA_COMPGEN_AT(h3maped, 0x004bacce, 0x17, STATIC_CTOR, g_rmgWaterRule)
+
+VA_COMPGEN(0x005b3d90, 0x0a, STATIC_DTOR, g_rmgWaterRule)
+DATA(0x006a48c8)
+static TRockTraits g_rmgRockRule;
+
+// Same owner/atexit and folded base-destructor proof as the pattern rules.
+VA_COMPGEN(0x005b3da0, 0x16, STATIC_CTOR, g_rmgRockRule)
+
+VA_COMPGEN(0x005b3dc0, 0x0a, STATIC_DTOR, g_rmgRockRule)
+
+DATA(0x00642bd8)
+TTerrainTypeTraits* const g_rmgTerrainRules[10] = {
+    &g_rmgDirtRule, &g_rmgSandRule, &g_rmgGrassRule, &g_rmgSnowRule,
+    &g_rmgSwampRule, &g_rmgRoughRule, &g_rmgSubterraneanRule,
+    &g_rmgLavaRule, &g_rmgWaterRule, &g_rmgRockRule
+};
 
 // paintTransitions calls this fastcall selector at 0x5b5f5b.
 s32 selectTerrainTransition(
@@ -1709,189 +1900,3 @@ VA_COMPGEN_AT(h3maped, 0x004bb67c, 0x5, IMPLICIT_DTOR, set)
 VA_COMPGEN(0x005b8c70, 0x2b, STD_DISTANCE, TPoint_unsigned_int)
 
 VA_COMPGEN(0x005b8cd0, 0x28, STD_DISTANCE_TAGGED, TPoint_unsigned_int)
-
-
-// Complete terrain data, read from the pinned retail image. The initializer
-// calls at 0x5b3b60..0x5b3da0 prove entry counts, arguments and object order;
-// the table at 0x642bd8 proves terrain-index order. Names are role-derived.
-// Terrain frame tables and the per-terrain rules built from them.
-// Rock's fixed frames, as {shape, flipX, flipY}. The flips are drawn into the
-// art, so each reflection has its own frames and no sprite flip. A flip
-// mirrors the canonical shape; North is up and e is an edge, here for N_W:
-//   none   flipX  flipY  both
-//   . e .  . e .  . . .  . . .
-//   e C .  . C e  e C .  . C e
-//   . . .  . . .  . e .  . e .
-// Frames: 0-7 base, then two per shape and flip, all hard: N_W 8-15 (none,
-// flipX, flipY, both), W 16-19 (none, flipX), N 20-23 (none, flipY),
-// SE 24-31, N_W_DIAG 32-39 and SE_DIAG 40-47.
-DATA(0x006424a8)
-const TRmgTerrainTransitionEntry g_rmgTerrainPatterns[48] = {
-    {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
-    {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
-    {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
-    {SHAPE_N_W_HARD, false, false}, {SHAPE_N_W_HARD, false, false}, {SHAPE_N_W_HARD, true, false},
-    {SHAPE_N_W_HARD, true, false}, {SHAPE_N_W_HARD, false, true}, {SHAPE_N_W_HARD, false, true},
-    {SHAPE_N_W_HARD, true, true}, {SHAPE_N_W_HARD, true, true},
-    {SHAPE_W_HARD, false, false}, {SHAPE_W_HARD, false, false}, {SHAPE_W_HARD, true, false},
-    {SHAPE_W_HARD, true, false},
-    {SHAPE_N_HARD, false, false}, {SHAPE_N_HARD, false, false}, {SHAPE_N_HARD, false, true},
-    {SHAPE_N_HARD, false, true},
-    {SHAPE_SE_HARD, false, false}, {SHAPE_SE_HARD, false, false}, {SHAPE_SE_HARD, true, false},
-    {SHAPE_SE_HARD, true, false}, {SHAPE_SE_HARD, false, true}, {SHAPE_SE_HARD, false, true},
-    {SHAPE_SE_HARD, true, true}, {SHAPE_SE_HARD, true, true},
-    {SHAPE_N_W_DIAG_HARD, false, false}, {SHAPE_N_W_DIAG_HARD, false, false},
-    {SHAPE_N_W_DIAG_HARD, true, false}, {SHAPE_N_W_DIAG_HARD, true, false},
-    {SHAPE_N_W_DIAG_HARD, false, true}, {SHAPE_N_W_DIAG_HARD, false, true},
-    {SHAPE_N_W_DIAG_HARD, true, true}, {SHAPE_N_W_DIAG_HARD, true, true},
-    {SHAPE_SE_DIAG_HARD, false, false}, {SHAPE_SE_DIAG_HARD, false, false},
-    {SHAPE_SE_DIAG_HARD, true, false}, {SHAPE_SE_DIAG_HARD, true, false},
-    {SHAPE_SE_DIAG_HARD, false, true}, {SHAPE_SE_DIAG_HARD, false, true},
-    {SHAPE_SE_DIAG_HARD, true, true}, {SHAPE_SE_DIAG_HARD, true, true},
-};
-
-DATA(0x00642628)
-static const TRmgTerrainPatternEntry g_rmgLandPatternEntries[79] = {
-    {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false},
-    {SHAPE_N_W_BLEND, false},
-    {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false},
-    {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false},
-    {SHAPE_SE_BLEND, false}, {SHAPE_SE_BLEND, false}, {SHAPE_SE_BLEND, false},
-    {SHAPE_SE_BLEND, false}, {SHAPE_N_W_DIAG_BLEND, false}, {SHAPE_N_W_DIAG_BLEND, false},
-    {SHAPE_SE_DIAG_BLEND, false}, {SHAPE_SE_DIAG_BLEND, false},
-    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
-    {SHAPE_N_W_HARD, false},
-    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
-    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
-    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
-    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
-    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_BLEND, false},
-    {SHAPE_NW_BLEND_SE_HARD, false}, {SHAPE_NW_SE_HARD, false}, {SHAPE_E_BLEND_SW_HARD, false},
-    {SHAPE_S_BLEND_NE_HARD, false}, {SHAPE_E_BLEND_SE_HARD, false}, {SHAPE_S_BLEND_SE_HARD, false},
-    {SHAPE_E_HARD_SW_BLEND, false}, {SHAPE_S_HARD_NE_BLEND, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_N_W_SE_BLEND, false}, {SHAPE_N_W_SE_HARD, false}, {SHAPE_N_W_BLEND_SE_HARD, false},
-    {SHAPE_N_W_HARD_SE_BLEND, false}, {SHAPE_E_S_BLEND_NE_SW_HARD, false},
-    {SHAPE_E_S_BLEND_SE_HARD, false},
-};
-
-DATA(0x006428a0)
-static const TRmgTerrainPatternEntry g_rmgDirtPatternEntries[46] = {
-    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
-    {SHAPE_N_W_HARD, false},
-    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
-    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
-    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
-    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
-    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_HARD, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_N_W_SE_HARD, false},
-};
-
-DATA(0x00642a10)
-static const TRmgTerrainPatternEntry g_rmgSandPatternEntries[24] = {
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-    {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true}, {SHAPE_FILL, true},
-};
-
-DATA(0x00642ad0)
-static const TRmgTerrainPatternEntry g_rmgWaterPatternEntries[33] = {
-    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
-    {SHAPE_N_W_HARD, false},
-    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
-    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
-    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
-    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
-    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_HARD, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-    {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false}, {SHAPE_FILL, false},
-};
-
-// Retail's nine atexit callbacks load the matching rule into ecx and tail-call
-// TTerrainTypeTraits::~TTerrainTypeTraits (0x005B3850). VC6 emits the same callbacks
-// through the implicit derived destructor, whose bytes and vtable relocation
-// are identical to the retained base destructor (LINK folds the two bodies).
-DATA(0x006a48d0)
-static TNormalTerrainTypeTraits g_rmgDirtRule(1, 1, 50, 46, g_rmgDirtPatternEntries);
-
-VA_COMPGEN(0x005b3b60, 0x23, STATIC_CTOR, g_rmgDirtRule)
-
-VA_COMPGEN(0x005b3b90, 0x0a, STATIC_DTOR, g_rmgDirtRule)
-DATA(0x006a44f8)
-static TNormalTerrainTypeTraits g_rmgSandRule(0, 1, 70, 24, g_rmgSandPatternEntries);
-
-VA_COMPGEN(0x005b3ba0, 0x23, STATIC_CTOR, g_rmgSandRule)
-
-VA_COMPGEN(0x005b3bd0, 0x0a, STATIC_DTOR, g_rmgSandRule)
-DATA(0x006a3d88)
-static TNormalTerrainTypeTraits g_rmgGrassRule(1, 1, 50, 79, g_rmgLandPatternEntries);
-
-VA_COMPGEN(0x005b3be0, 0x23, STATIC_CTOR, g_rmgGrassRule)
-
-VA_COMPGEN(0x005b3c10, 0x0a, STATIC_DTOR, g_rmgGrassRule)
-DATA(0x006a3f70)
-static TNormalTerrainTypeTraits g_rmgSnowRule(1, 1, 80, 79, g_rmgLandPatternEntries);
-
-VA_COMPGEN(0x005b3c20, 0x23, STATIC_CTOR, g_rmgSnowRule)
-
-VA_COMPGEN(0x005b3c50, 0x0a, STATIC_DTOR, g_rmgSnowRule)
-DATA(0x006a46e0)
-static TNormalTerrainTypeTraits g_rmgSwampRule(1, 1, 80, 79, g_rmgLandPatternEntries);
-
-VA_COMPGEN(0x005b3c60, 0x23, STATIC_CTOR, g_rmgSwampRule)
-
-VA_COMPGEN(0x005b3c90, 0x0a, STATIC_DTOR, g_rmgSwampRule)
-DATA(0x006a4ab8)
-static TNormalTerrainTypeTraits g_rmgRoughRule(1, 1, 80, 79, g_rmgLandPatternEntries);
-
-VA_COMPGEN(0x005b3ca0, 0x23, STATIC_CTOR, g_rmgRoughRule)
-
-VA_COMPGEN(0x005b3cd0, 0x0a, STATIC_DTOR, g_rmgRoughRule)
-DATA(0x006a5070)
-static TNormalTerrainTypeTraits g_rmgSubterraneanRule(1, 1, 60, 79, g_rmgLandPatternEntries);
-
-VA_COMPGEN(0x005b3ce0, 0x23, STATIC_CTOR, g_rmgSubterraneanRule)
-
-VA_COMPGEN(0x005b3d10, 0x0a, STATIC_DTOR, g_rmgSubterraneanRule)
-DATA(0x006a4e88)
-static TNormalTerrainTypeTraits g_rmgLavaRule(1, 1, 80, 79, g_rmgLandPatternEntries);
-
-VA_COMPGEN(0x005b3d20, 0x23, STATIC_CTOR, g_rmgLavaRule)
-
-VA_COMPGEN(0x005b3d50, 0x0a, STATIC_DTOR, g_rmgLavaRule)
-DATA(0x006a4ca0)
-static TNormalTerrainTypeTraits g_rmgWaterRule(0, 0, 0, 33, g_rmgWaterPatternEntries);
-
-VA_COMPGEN(0x005b3d60, 0x23, STATIC_CTOR, g_rmgWaterRule)
-VA_COMPGEN_AT(h3maped, 0x004bacce, 0x17, STATIC_CTOR, g_rmgWaterRule)
-
-VA_COMPGEN(0x005b3d90, 0x0a, STATIC_DTOR, g_rmgWaterRule)
-DATA(0x006a48c8)
-static TRockTraits g_rmgRockRule;
-
-// Same owner/atexit and folded base-destructor proof as the pattern rules.
-VA_COMPGEN(0x005b3da0, 0x16, STATIC_CTOR, g_rmgRockRule)
-
-VA_COMPGEN(0x005b3dc0, 0x0a, STATIC_DTOR, g_rmgRockRule)
-
-DATA(0x00642bd8)
-TTerrainTypeTraits* const g_rmgTerrainRules[10] = {
-    &g_rmgDirtRule, &g_rmgSandRule, &g_rmgGrassRule, &g_rmgSnowRule,
-    &g_rmgSwampRule, &g_rmgRoughRule, &g_rmgSubterraneanRule,
-    &g_rmgLavaRule, &g_rmgWaterRule, &g_rmgRockRule
-};
