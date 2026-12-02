@@ -19,6 +19,7 @@
 #include "quest.h"
 #include "resourcemanager.h"
 #include "seerhuttext.h"
+#include "terrain.h"
 #include "textresource.h"
 #include "winmgr.h"
 
