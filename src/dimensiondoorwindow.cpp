@@ -76,7 +76,7 @@ int TDimensionDoorWindow::windowHandler(message& msg)
     bool exitFlag = false;
     switch (msg.m_id) {
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX == DIALOG_CLOSE_KEY) {
+        if (msg.m_codeX == KEYCODE_ESCAPE) {
             g_windowManager->m_dialogReturn = 0;
             exitFlag = true;
         }
@@ -214,7 +214,7 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
     bool exitFlag = false;
     switch (msg.m_id) {
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX == DIALOG_CLOSE_KEY) {
+        if (msg.m_codeX == KEYCODE_ESCAPE) {
             g_windowManager->m_dialogReturn = 0;
             exitFlag = true;
         }

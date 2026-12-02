@@ -371,7 +371,7 @@ static int campaignWindowHandler(message& msg)
         }
     } else if (msg.m_id == MESSAGE_KEY_DOWN) {
         switch (msg.m_codeX) {
-        case TCampaignWindow::DIALOG_CLOSE_KEY:
+        case KEYCODE_ESCAPE:
             exitFlag = 1;
             msg.m_codeY = DIALOG_RETURN_CANCEL;
             break;

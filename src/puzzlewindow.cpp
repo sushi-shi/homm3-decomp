@@ -224,8 +224,8 @@ int TPuzzleWindow::windowHandler(message& msg)
     pollSound();
     if (msg.m_id == MESSAGE_KEY_DOWN) {
         switch (msg.m_codeX) {
-        case DIALOG_CLOSE_KEY:
-        case DIALOG_ACCEPT_KEY:
+        case KEYCODE_ESCAPE:
+        case KEYCODE_ENTER:
             msg.m_codeY = ACCEPT_ID;
             break;
         default:

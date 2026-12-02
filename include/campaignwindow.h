@@ -2,6 +2,8 @@
 #define HOMM3_CAMPAIGNWINDOW_H
 
 #include "binkmanager.h"
+// EKeyCodes: the handler closes on KEYCODE_ESCAPE.
+#include "inputmgr.h"
 #include "window.h"
 
 class message;
@@ -63,13 +65,10 @@ public:
         CAMPAIGN_ROW_AB_SEALED = 11
     };
 
-    // The escape key, as puzzlewindow's DIALOG_CLOSE_KEY. The handler
-    // dispatches on it with a switch: retail's `mov eax,[esi+4]; dec eax`
-    // is a switch selector load, not a `cmp mem,1`, and keeping it a switch
-    // is what stops VC6 caching the literal 1 in a callee-saved register.
-    enum EKeys {
-        DIALOG_CLOSE_KEY = 1
-    };
+    // The handler dispatches on the escape key (KEYCODE_ESCAPE) with a
+    // switch: retail's `mov eax,[esi+4]; dec eax` is a switch selector
+    // load, not a `cmp mem,1`, and keeping it a switch is what stops VC6
+    // caching the literal 1 in a callee-saved register.
 
     // +0x4c/+0x50: the constructor seeds 0 and -1 into them before any
     // other derived store. Dreamcast names these two retained words;

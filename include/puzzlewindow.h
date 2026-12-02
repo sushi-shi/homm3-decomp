@@ -4,6 +4,8 @@
 #include <bitset>
 
 #include "advmgr_popup.h"
+// EKeyCodes: the handler accepts on KEYCODE_ESCAPE and KEYCODE_ENTER.
+#include "inputmgr.h"
 #include "struct.h"
 
 struct type_point;
@@ -20,8 +22,6 @@ public:
     enum {
         ACCEPT_ID = 0x7802,
         ACCEPT_HELP_ID = 5,
-        DIALOG_CLOSE_KEY = 1,
-        DIALOG_ACCEPT_KEY = 28,
         BACKGROUND_ID = 200,
         ROLLOVER_ID = 201,
         NWIDGETS = 5,
