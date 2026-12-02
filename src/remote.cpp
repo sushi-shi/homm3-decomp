@@ -2475,7 +2475,8 @@ MAC_ADDRESS(0x21510c, 0x4c)
 void CGameTransferSmack::start()
 {
     m_started = 1;
-    openSmackerVideo(0x3f, m_x, m_y, 160, 160, 0, false, false);
+    openSmackerVideo(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
+                     false);
 }
 
 // DrawCurrentFrame is defined in remote.cpp:2784 in DC. Mac additionally

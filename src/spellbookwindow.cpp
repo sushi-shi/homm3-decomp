@@ -538,7 +538,7 @@ void TSpellbookWindow::displayNewSchool(int position)
         return;
 
     if (g_config.m_animateSpellBook)
-        videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
+        videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, m_x + 13, m_y + 14, -1, -1);
     setSchool(getSchoolFromPosition(position));
     gotoPage(0);
     m_schoolTabsWidget->setIconFrame(position);
@@ -612,7 +612,8 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_KP_4: // left
             if (m_previousPageWidget->m_status & widget::WIDGET_ACTIVE) {
                 if (g_config.m_animateSpellBook)
-                    videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
+                    videoPlay(VIDEO_ID_PAGE_TURN_LEFT, m_x + 13, m_y + 14,
+                              -1, -1);
                 previousPage();
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
@@ -621,7 +622,8 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_KP_6: // right
             if (m_nextPageWidget->m_status & widget::WIDGET_ACTIVE) {
                 if (g_config.m_animateSpellBook)
-                    videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
+                    videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, m_x + 13, m_y + 14,
+                              -1, -1);
                 nextPage();
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             }
@@ -648,7 +650,8 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_A: // adventure spells
             if (m_contextMask != eAdventureContextMask) {
                 if (g_config.m_animateSpellBook)
-                    videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
+                    videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, m_x + 13, m_y + 14,
+                              -1, -1);
                 setContext(eContextAdventure);
                 gotoPage(0);
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -658,7 +661,8 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_C: // combat spells
             if (m_contextMask != eCombatContextMask) {
                 if (g_config.m_animateSpellBook)
-                    videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
+                    videoPlay(VIDEO_ID_PAGE_TURN_LEFT, m_x + 13, m_y + 14,
+                              -1, -1);
                 setContext(eContextCombat);
                 gotoPage(0);
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -722,7 +726,8 @@ int TSpellbookWindow::windowHandler(message& msg)
             case COMBAT_SPELLS_ID:
                 if (getContextMask() != eCombatContextMask) {
                     if (g_config.m_animateSpellBook)
-                        videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
+                        videoPlay(VIDEO_ID_PAGE_TURN_LEFT, m_x + 13, m_y + 14,
+                                  -1, -1);
                     setContext(eContextCombat);
                     gotoPage(0);
                     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -732,7 +737,8 @@ int TSpellbookWindow::windowHandler(message& msg)
             case ADVENTURE_SPELLS_ID:
                 if (getContextMask() != eAdventureContextMask) {
                     if (g_config.m_animateSpellBook)
-                        videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
+                        videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, m_x + 13, m_y + 14,
+                                  -1, -1);
                     setContext(eContextAdventure);
                     gotoPage(0);
                     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -741,14 +747,16 @@ int TSpellbookWindow::windowHandler(message& msg)
 
             case PREVIOUS_PAGE_ID:
                 if (g_config.m_animateSpellBook)
-                    videoPlay(0x24, m_x + 13, m_y + 14, -1, -1);
+                    videoPlay(VIDEO_ID_PAGE_TURN_LEFT, m_x + 13, m_y + 14,
+                              -1, -1);
                 previousPage();
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
                 break;
 
             case NEXT_PAGE_ID:
                 if (g_config.m_animateSpellBook)
-                    videoPlay(0x25, m_x + 13, m_y + 14, -1, -1);
+                    videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, m_x + 13, m_y + 14,
+                              -1, -1);
                 nextPage();
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
                 break;

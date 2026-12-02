@@ -113,7 +113,13 @@ extern int g_firstTimeThrough;        // .bss 0x699524 - nonzero blocks the user
 enum EVideoId {
     VIDEO_ID_FIRST_TABLED = 0x1c,
     VIDEO_ID_OVERLAY_BLIT = 0x1d,
-    VIDEO_ID_STATE_GATED = 0x21
+    VIDEO_ID_STATE_GATED = 0x21,
+    // Rows of g_videoDescriptors by their file stems: the spell book's
+    // two page turns ("PgTrnLft", "PgTrnRgh") and the game-transfer
+    // animation ("ProgressBar").
+    VIDEO_ID_PAGE_TURN_LEFT = 0x24,
+    VIDEO_ID_PAGE_TURN_RIGHT = 0x25,
+    VIDEO_ID_PROGRESS_BAR = 0x3f
 };
 
 // GreenBits' one attested value: the RGB565 screen mode that selects
