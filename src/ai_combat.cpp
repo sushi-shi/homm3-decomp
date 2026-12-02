@@ -37,13 +37,6 @@ const unsigned int g_aiSpellClassMask = 0x1f8000;
 // TCreatureType: CastSpell and this AI projection independently prove it.
 const int g_artifactRecantersCloak = 0x53;
 
-// Attribute roles byte-proven by initialize_creatures. Kept TU-local for
-// the same shared-header codegen reason as the cast_spell constants above.
-const unsigned int g_ctaFlying = 0x2;
-const unsigned int g_ctaShooter = 0x4;
-const unsigned int g_ctaNoMeleePenalty = 0x1000;
-const unsigned int g_ctaDoubleRangedValue = 0x8000;
-
 // Retail .data 0x6604d0: five doubles selected by the game's signed
 // difficulty byte. AI_value_of_combat uses the row when either combat
 // side belongs to a human. DC's static-global roster supplies the name;
@@ -307,12 +300,12 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
         unit.m_rangedModifier = 0.0;
 
         if (unit.m_catagory == const_ranged) {
-            if (!(attributes & g_ctaNoMeleePenalty)) {
+            if (!(attributes & creatureNoMeleePenalty)) {
                 unit.m_meleeModifier = 0.1;
                 unit.m_finalMeleeModifier = 0.7;
             }
             unit.m_rangedModifier = archeryModifier;
-            if (attributes & g_ctaDoubleRangedValue)
+            if (attributes & creatureTwoAttacks)
                 unit.m_rangedModifier *= 2.0;
             if (m_wallArcheryPenalty && creature != CREATURE_ARCH_MAGE)
                 unit.m_rangedModifier /= 2.0;
@@ -373,13 +366,13 @@ type_speed_catagory type_AI_combat_data::getCatagory(
     long speed) const
 {
     unsigned int attributes = akCreatureTypeTraits[creature].attributes;
-    if (attributes & g_ctaShooter)
+    if (attributes & creatureShootingArmy)
         return const_ranged;
 
     long catagory = (speed + 2 * (7 - m_tacticsAdvantage)) / speed;
     if (catagory > const_slow)
         catagory = const_slow;
-    if (m_wallSpeedLimit > catagory && !(attributes & g_ctaFlying))
+    if (m_wallSpeedLimit > catagory && !(attributes & creatureFlyingArmy))
         catagory = m_wallSpeedLimit;
     return H3_ENUM_DECODE(type_speed_catagory, catagory);
 }

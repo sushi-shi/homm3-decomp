@@ -39,12 +39,6 @@
 // would put an unpaired function in this object.
 int viewArmyCastSpellHandler(message& msg);
 
-// The shooter bit, byte-proven by initialize_creatures and consumed here
-// by create_shots_widget's single `test byte [traits+0x10], 4` guard.
-// TU-local for the reason ai_combat.cpp keeps its own copy: the shared
-// header stays as small as its own consumers need.
-const unsigned int g_ctaShooter = 0x4;
-
 // The two rows of convertID2HelpID's compact 0..15 domain that
 // WindowHandler builds text for instead of reading HELP.TXT.
 const int g_moraleHelpIndex = 9;
@@ -857,7 +851,7 @@ MAC_ADDRESS(0x201b98, 0x210)  // widget IDs + text-record field + format literal
 void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
                                           int normalShots, int currentShots)
 {
-    if (traits.attributes & g_ctaShooter) {
+    if (traits.attributes & creatureShootingArmy) {
         m_widgets.push_back(new textWidget(
             154, 85, 122, 17,
             (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SHOTS],

@@ -797,19 +797,13 @@ struct TCreatureTypeTraits {
 };
 SIZE(TCreatureTypeTraits, 116);
 
-// attributes bits proven by retail tests: 0x40000 by HasAllUndead
-// (0x44ab20); 0x40 by GetAlignments (0x44abb0), which skips such
-// creatures in the alignment census - the war-machine bit.
-const unsigned int g_ctaUndead = 0x40000;
-const unsigned int g_ctaSiegeWeapon = 0x40;
-// 0x20000 zeroes a stack's morale outright (GetArmyMorale 0x44b11e) -
-// the no-morale trait (undead/elemental/war-machine family).
-const unsigned int g_ctaNoMorale = 0x20000;
-// Bit 4, byte-proven by army::new_turn (0x446e30): the Elixir of Life
-// regenerates a stack only when its traits row carries this bit - the
-// living-creature marker (the Elixir does nothing for the undead and
-// the war machines).
-const unsigned int g_ctaAlive = 0x10;
+// TCreatureTypeTraits::attributes holds creature_flags.h's creatureFlags.
+// Retail witnesses of four of them: creatureUndead by HasAllUndead
+// (0x44ab20); creatureSiegeWeapon by GetAlignments (0x44abb0), which skips
+// such creatures in the alignment census; creatureNoMorale zeroes a stack's
+// morale outright (GetArmyMorale 0x44b11e); creatureAlive by army::new_turn
+// (0x446e30), where the Elixir of Life regenerates only a stack whose row
+// carries it.
 
 // Artifact ids as the IsWieldingArtifact gates surface them (NH3API
 // artifact.hpp spellings; every name is corroborated by the byte-

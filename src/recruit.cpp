@@ -560,7 +560,7 @@ void recruitUnit::update(bool newMonster, long slot)
     g_recruitWindow->broadcastMessage(msg);
 
     m_numAvail = m_available[slot];
-    if (akCreatureTypeTraits[m_monsterType].attributes & g_ctaSiegeWeapon) {
+    if (akCreatureTypeTraits[m_monsterType].attributes & creatureSiegeWeapon) {
         *m_numAvail = 1 - m_thisHero->hasArtifact(
             siegeMonsterToSiegeArtifact(m_monsterType));
         if (*m_numAvail < 0)
@@ -911,7 +911,7 @@ int recruitUnit::main(message& msg)
                 }
 
                 if (akCreatureTypeTraits[m_monsterType].attributes
-                    & g_ctaSiegeWeapon) {
+                    & creatureSiegeWeapon) {
                     if (m_thisHero->getNumberInBackpack(true) + m_numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],

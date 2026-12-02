@@ -223,7 +223,6 @@ const std::bitset<TOWN_TYPE_COUNT>& getAngelicAllianceAlignments();
 int canBuy(const town* currTown, int buildingId);
 double getTradeRatio(EGameResource source, EGameResource dest,
                      double efficiency);
-const unsigned int g_ctaShooter = 0x4;
 
 // DC source63 has the global initializer's generated call to its ordinary
 // constructor (0x37bbc). Retail startup entry0x428070 expands that body.
@@ -2223,7 +2222,7 @@ long type_AI_creature_swapper::chooseWeakestArmy(
          ++shooterSlot) {
         TCreatureType type = m_army->m_armyTypes[shooterSlot];
         if (type != CREATURE_NONE
-            && (akCreatureTypeTraits[type].attributes & g_ctaShooter)) {
+            && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             ++shooterCount;
         }
     }
@@ -2247,9 +2246,9 @@ long type_AI_creature_swapper::chooseWeakestArmy(
                 continue;
         }
 
-        if (replaceShooter && !(traits.attributes & g_ctaShooter))
+        if (replaceShooter && !(traits.attributes & creatureShootingArmy))
             continue;
-        if (preserveShooter && (traits.attributes & g_ctaShooter))
+        if (preserveShooter && (traits.attributes & creatureShootingArmy))
             continue;
 
         long value = m_army->m_numTroops[slot] * traits.AI_value;
@@ -2309,7 +2308,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
                 TCreatureType current = m_army->m_armyTypes[index];
                 if (current != CREATURE_NONE
                     && !(akCreatureTypeTraits[current].attributes
-                         & g_ctaNoMorale)
+                         & creatureNoMorale)
                     && current != CREATURE_MINOTAUR
                     && current != CREATURE_MINOTAUR_KING) {
                     moraleArmyValue +=
@@ -2317,7 +2316,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
                         * m_army->m_numTroops[index];
                 }
             }
-            if (!(traits->attributes & g_ctaNoMorale)
+            if (!(traits->attributes & creatureNoMorale)
                 && type != CREATURE_MINOTAUR
                 && type != CREATURE_MINOTAUR_KING) {
                 moraleArmyValue += value;
@@ -2366,7 +2365,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     }
 
     slot = chooseWeakestArmy(
-        (traits->attributes & g_ctaShooter) != 0, badMorale);
+        (traits->attributes & creatureShootingArmy) != 0, badMorale);
     if (slot < 0)
         return 0;
     return value - akCreatureTypeTraits[m_army->m_armyTypes[slot]].AI_value
@@ -2645,7 +2644,8 @@ void aiArrangeArmy(armyGroup& currentArmy)
     for (int shooter = static_cast<int>(values.size()) - 1; shooter >= 0;
          --shooter) {
         entry = values[shooter];
-        if (akCreatureTypeTraits[entry.m_type].attributes & g_ctaShooter) {
+        if (akCreatureTypeTraits[entry.m_type].attributes
+            & creatureShootingArmy) {
             currentArmy.add(entry.m_type, entry.m_amount, slot);
             slot += 2;
             if (slot >= armyGroup::ARMY_GROUP_SLOT_COUNT)
@@ -2656,7 +2656,8 @@ void aiArrangeArmy(armyGroup& currentArmy)
     int freeSlot = 0;
     for (unsigned int walker = 0; walker < values.size(); ++walker) {
         entry = values[walker];
-        if (!(akCreatureTypeTraits[entry.m_type].attributes & g_ctaShooter)) {
+        if (!(akCreatureTypeTraits[entry.m_type].attributes
+              & creatureShootingArmy)) {
             while (currentArmy.m_armyTypes[freeSlot] != CREATURE_NONE)
                 ++freeSlot;
             currentArmy.add(entry.m_type, entry.m_amount, freeSlot);
@@ -2702,7 +2703,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
         long value = static_cast<long>(
             enemy.m_numTroops[k] * akCreatureTypeTraits[type].AI_value
             * ratio);
-        if (akCreatureTypeTraits[type].attributes & g_ctaShooter) {
+        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy) {
             ++enemyShooterCount;
             enemyShooterValue += value;
         }
@@ -2716,7 +2717,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         TCreatureType type = currentArmy.m_armyTypes[slot];
         if (type != CREATURE_NONE
-            && (akCreatureTypeTraits[type].attributes & g_ctaShooter)) {
+            && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             openSlots -= splitArmy(&currentArmy, slot, enemyMaxValue * 5,
                                      openSlots);
             if (openSlots == 0) {
@@ -2735,7 +2736,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
         TCreatureType type = currentArmy.m_armyTypes[m];
         if (type == CREATURE_NONE)
             continue;
-        if (akCreatureTypeTraits[type].attributes & g_ctaShooter)
+        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
             heroShooterValue += currentArmy.m_numTroops[m]
                 * akCreatureTypeTraits[type].AI_value;
         else
@@ -2758,7 +2759,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
         TCreatureType type = currentArmy.m_armyTypes[slot];
         if (type == CREATURE_NONE)
             continue;
-        if (akCreatureTypeTraits[type].attributes & g_ctaShooter)
+        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
             continue;
         openSlots -= splitArmy(&currentArmy, slot, enemyMaxValue,
                                openSlots);
@@ -4881,7 +4882,8 @@ long type_shooter_bonus_artifact::getValue(const hero* owner, unsigned char, uns
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         int type = owner->m_army.m_armies[i];
-        if (type != -1 && (akCreatureTypeTraits[type].attributes & creatureShootingArmy))
+        if (type != -1
+            && (akCreatureTypeTraits[type].attributes & creatureShootingArmy))
             total += akCreatureTypeTraits[type].AI_value * owner->m_army.m_numTroops[i];
     }
     return m_bonus * total / 100;
@@ -5058,7 +5060,8 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creature = owner->m_army.m_armyTypes[i];
             if (creature != CREATURE_NONE
-                && (akCreatureTypeTraits[creature].attributes & g_ctaShooter)) {
+                && (akCreatureTypeTraits[creature].attributes
+                    & creatureShootingArmy)) {
                 value += akCreatureTypeTraits[creature].AI_value
                          * owner->m_army.m_numTroops[i] / 40;
             }

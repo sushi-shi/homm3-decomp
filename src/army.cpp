@@ -4123,7 +4123,7 @@ void army::newTurn()
             || m_creatureType == ARMY_CREATURE_WRAITH
             || m_creatureType == CREATURE_TROLL
             || ((akCreatureTypeTraits[m_creatureType].attributes
-                 & g_ctaAlive)
+                 & creatureAlive)
                 && g_combatManager->m_heroes[group] != NULL
                 && g_combatManager->m_heroes[group]
                        ->isWieldingArtifact(ARTIFACT_ELIXIR_OF_LIFE))) {
