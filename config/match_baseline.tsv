@@ -1165,7 +1165,7 @@ cspriteframe	?DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2
 cspriteframe	?DrawSpellEffect@CSpriteFrame@@QBEXHHHHPAGHHHHHAAVTPalette16@@_N2@Z	100.0000	100.0000	100.0000	0x7ef60	tokens1:1891bb123c78
 cspriteframe	?DrawTile@CSpriteFrame@@QBEXHHHHPAGHHHHHAAVTPalette16@@_N2@Z	100.0000	100.0000	100.0000	0x7dd40	tokens1:23f9e61f08e3
 cspriteframe	?DrawTileShadow@CSpriteFrame@@QBEXHHHHPAGHHHHHAAVTPalette16@@_N2@Z	100.0000	100.0000	100.0000	0x7e820	tokens1:7517b10ff28d
-cspriteframe	?SetPixelFormat@CSpriteFrame@@SIXIII@Z	100.0000	100.0000	100.0000	0x7c460	tokens1:0172ccda01da
+cspriteframe	?SetPixelFormat@CSpriteFrame@@SIXIII@Z	100.0000	100.0000	100.0000	0x7c460	tokens1:51926f24a40f
 cspriteframe	?getSize@CSpriteFrame@@UBEIXZ	100.0000	100.0000	100.0000	0x7c560	tokens1:e80f98ba113c
 cursor	??9type_point@@QBE_NABU0@@Z	100.0000	100.0000	100.0000	0x82340	tokens1:964dd1e46326
 cursor	?animateMove@advManager@@QAEXPAVhero@@HHH@Z	100.0000	100.0000	100.0000	0x80380	tokens1:59e281596672
@@ -1935,7 +1935,7 @@ game	?_Xran@?$bitset@$0IA@@std@@ABEXXZ	100.0000	100.0000	100.0000	0xd5000	-
 game	?_Xran@?$bitset@$0IB@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x8edf0	-
 game	?_Xran@?$bitset@$0JM@@std@@ABEXXZ	100.0000	100.0000	100.0000	0xd2090	-
 game	?_Xran@?$bitset@$0M@@std@@ABEXXZ	100.0000	100.0000	100.0000	0xd4eb0	-
-game	?addGarrisonHero@playerData@@QAE_NPAVtown@@@Z	100.0000	100.0000	100.0000	0xb9fc0	tokens1:9388c9b46f76
+game	?addGarrisonHero@playerData@@QAE_NPAVtown@@@Z	100.0000	100.0000	100.0000	0xb9fc0	tokens1:94d22a0ae2ba
 game	?any@?$bitset@$0BM@@std@@QBE_NXZ	100.0000	100.0000	100.0000	0xd1810	-
 game	?applyMapHeaderAvailability@game@@QAEXXZ	100.0000	100.0000	100.0000	0xc4e30	tokens1:1eb4e4d5fce7
 game	?assignNetInfo@playerData@@QAEXPAVCNetPlayerInfo@@@Z	100.0000	100.0000	100.0000	0xba130	tokens1:27e5da111b66
@@ -2004,7 +2004,7 @@ game	?getWorldMapData@game@@QAEPAVNewfullMap@@XZ	100.0000	100.0000	100.0000	0xbb
 game	?giveArmy@game@@QAEXPAVarmyGroup@@HHH@Z	100.0000	100.0000	100.0000	0xca340	tokens1:60b2e39cc5ee
 game	?giveTimeEventReward@game@@QAEXPBVTTimedEvent@@@Z	100.0000	100.0000	100.0000	0xcd710	tokens1:5969874ac7ba
 game	?giveTroopsToNeutralTown@game@@QAEXH@Z	100.0000	100.0000	100.0000	0xbf570	tokens1:59c6238aa2fd
-game	?grow@generator@@QAEXH@Z	100.0000	100.0000	100.0000	0xb8a60	tokens1:2cdba872653d
+game	?grow@generator@@QAEXH@Z	100.0000	100.0000	100.0000	0xb8a60	tokens1:ea84104aaf53
 game	?growCoverOfDarkness@game@@QAE_NXZ	100.0000	100.0000	100.0000	0xc7ba0	tokens1:dfc52e9173c5
 game	?guessGrailLocation@playerData@@QAEXJ@Z	100.0000	100.0000	100.0000	0xbae50	tokens1:08e3c1bc0eb3
 game	?hasCapitol@playerData@@QAE_NXZ	100.0000	100.0000	100.0000	0xb9f40	tokens1:2cf187fd762a
