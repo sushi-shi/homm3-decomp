@@ -351,7 +351,7 @@ MAC_ADDRESS(0x107c38, 0x1d8)
 static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& values)
 {
     assert(id >= 0 && id < kNumHeroClasses);
-    assert(values.size() >= 42 + TOWN_TYPE_COUNT);
+    assert(values.size() >= 42 + kNumTownTypes);
     THeroClassTraits& traits = g_heroClassTraits[id];
 
     DATA_COMPGEN_GUARD(0x00698b9a, heroClassStringsGuard,
@@ -378,7 +378,7 @@ static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStrin
     for (column = 0; column < kNumSecSkills; ++column)
         traits.m_gainSecondarySkillChance[column] =
             static_cast<signed char>(atoi(values[column + 14]));
-    for (column = 0; column < TOWN_TYPE_COUNT; ++column)
+    for (column = 0; column < kNumTownTypes; ++column)
         traits.m_foundInTownType[column] =
             static_cast<signed char>(atoi(values[column + 42]));
 }

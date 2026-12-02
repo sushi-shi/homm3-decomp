@@ -204,8 +204,8 @@ static void createIncludedMask(const int* includeList, __int64* includedBuilding
 {
     const int* const commonList = g_commonIncludeList;
     MEMSET_LOCAL(includedBuildings, 0,
-                 TOWN_BUILDING_SLOTS * sizeof(includedBuildings[0]),
-                 TOWN_BUILDING_SLOTS, index);
+                 MAX_BUILDING_TYPE * sizeof(includedBuildings[0]),
+                 MAX_BUILDING_TYPE, index);
     addToIncludedMask(commonList, includedBuildings);
     addToIncludedMask(includeList, includedBuildings);
 }

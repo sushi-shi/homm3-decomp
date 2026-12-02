@@ -225,7 +225,7 @@ DATA(0x006973d8) char g_text[768];
 // loop ends.
 DATA(0x006976d8) int g_gameCommand;
 DATA(0x006976dc) int g_tcpHostStatus;
-DATA(0x006976f0) __int64 g_townEligibleBuildMask[TOWN_TYPE_COUNT];
+DATA(0x006976f0) __int64 g_townEligibleBuildMask[kNumTownTypes];
 DATA(0x00697738) int g_heroScreenArmySlot;
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x0069773c) int g_combatControlNetPos[2];
@@ -252,7 +252,7 @@ DATA(0x00697784) unsigned long g_dialogDeadline;
 // every remote-turn consumer.
 DATA(0x00697788) int g_thisNetGotAdventureControl;
 DATA(0x0069778c) int g_curWatchPlayer;
-DATA(0x00697798) __int64 g_hierarchyMask[TOWN_TYPE_COUNT][MAX_BUILDING_TYPE];
+DATA(0x00697798) __int64 g_hierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 // Dreamcast names this shared cursor-suppression flag bSpecialHideCursor.
 // Its retail cell immediately follows the nine-row town hierarchy table; this
 // is its sole retail code reference, so this TU owns the public definition.

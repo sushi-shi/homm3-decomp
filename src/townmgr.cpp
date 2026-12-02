@@ -56,7 +56,7 @@
 // record is THREE shorts and the constructor reads the SECOND and THIRD of
 // them - the first is read nowhere in the image (the only two references to
 // either table are the constructor's own). Names are provisional.
-DATA(0x0068a38c) const char* g_townObjectNames[TOWN_TYPE_COUNT][TOWN_BUILDING_SLOTS] = {
+DATA(0x0068a38c) const char* g_townObjectNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     { "TOCsMag1", "TOCsMag2", "TOCsM301", "TOCsM401", "", "TOCsTav1", "TOCsDkNN", "TOCsCas1", "TOCsCas2", "TOCsCas3", "TOCsH101",
       "TOCsH201", "TOCsH301", "TOCsH401", "TOCsMrk1", "TOCsMrk2", "TOCsBlak", "TOCsLt01", "TOCsGr1H", "TOCsGr2H", "TOCsDkNS", "TOCsCavM",
       "TOCsTav2", "", "", "", "TOCsHoly", "", "", "", "TOCsPik1", "TOCsCrs1", "TOCsGr1N",
@@ -94,7 +94,7 @@ DATA(0x0068a38c) const char* g_townObjectNames[TOWN_TYPE_COUNT][TOWN_BUILDING_SL
       "", "", "", "", "ToElHoly", "", "", "", "ToElDw_0", "ToElDw_1", "ToElDw_2",
       "ToElDw_3", "ToElDw_4", "ToElDw_5", "ToElDw_6", "ToElUp_0", "ToElUp_1", "ToElUp_2", "ToElUp_3", "ToElUp_4", "ToElUp_5", "ToElUp_6" }
 };
-DATA(0x0068a9bc) short g_townObjectPositions[TOWN_TYPE_COUNT][TOWN_BUILDING_SLOTS][3] = {
+DATA(0x0068a9bc) short g_townObjectPositions[kNumTownTypes][MAX_BUILDING_TYPE][3] = {
     {
         { 0, 707, 166 },
         { 0, 707, 135 },
@@ -512,7 +512,7 @@ DATA(0x0068a9bc) short g_townObjectPositions[TOWN_TYPE_COUNT][TOWN_BUILDING_SLOT
 };
 
 // Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00642eb4) const signed char g_townBuildOrder[TOWN_TYPE_COUNT][MAX_BUILDING_TYPE] = {
+DATA(0x00642eb4) const signed char g_townBuildOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     26, 23, 7, 8, 9, 0, 1, 2,
     3, 14, 15, 36, 43, 30, 37, 31,
@@ -586,8 +586,8 @@ DATA(0x00642eb4) const signed char g_townBuildOrder[TOWN_TYPE_COUNT][MAX_BUILDIN
     18, 19, -1, -1
 }
 };
-DATA(0x00643040) const char* const g_townBackgroundPrefix[TOWN_TYPE_COUNT] = { "TBCs", "TBRm", "TBTw", "TBIn", "TBNc", "TBDn", "TBSt", "TBFr", "TBEl" };
-DATA(0x00643064) const char* const g_townBuildingSprites[TOWN_TYPE_COUNT][MAX_BUILDING_TYPE] = {
+DATA(0x00643040) const char* const g_townBackgroundPrefix[kNumTownTypes] = { "TBCs", "TBRm", "TBTw", "TBIn", "TBNc", "TBDn", "TBSt", "TBFr", "TBEl" };
+DATA(0x00643064) const char* const g_townBuildingSprites[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     "TBCsmage", "TBCsmag2", "TBCsmag3", "TBCsmag4", "TBCsmag5", "TBCstvrn", "TBCsdock", "TBCscstl",
     "TBCscas2", "TBCscas3", "TBCshall", "TBCshal2", "TBCshal3", "TBCshal4", "TBCsmark", "TBCssilo",
@@ -661,7 +661,7 @@ DATA(0x00643064) const char* const g_townBuildingSprites[TOWN_TYPE_COUNT][MAX_BU
     "TbElUp_3", "TbElUp_4", "TbElUp_5", "TbElUp_6"
 }
 };
-DATA(0x006436bc) const char* const g_townMusic[TOWN_TYPE_COUNT] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
+DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
 
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: castleOpen; DoTavern brackets the modal window lifetime.
@@ -713,7 +713,7 @@ DATA(0x006436e0) static const int g_resourceIconPos[8][2] = {
 // publishes the shared name townBuildingSpriteNames; retail's two local
 // readers plus type_dialog_icon::set in kb.obj prove townmgr.obj ownership
 // and cross-TU linkage.
-DATA(0x0067f578) const char* g_townBuildingSpriteNames[TOWN_TYPE_COUNT] = {
+DATA(0x0067f578) const char* g_townBuildingSpriteNames[kNumTownTypes] = {
     "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def",
     "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def",
     "HALLelem.def"
@@ -734,7 +734,7 @@ DATA(0x0068a2f4) static const char* g_townCastleDefNames[10] = {
 // The mage guild background for each town type, indexed by town::type.
 // The table's ONE image-wide reference is the load inside
 // TMageGuildWindow's constructor, so this compiland owns it.
-DATA(0x0068a31c) static const char* g_mageGuildDefNames[TOWN_TYPE_COUNT] = {
+DATA(0x0068a31c) static const char* g_mageGuildDefNames[kNumTownTypes] = {
     "TPMageCs.pcx", "TPMageRm.pcx", "TPMageTw.pcx", "TPMageIn.pcx",
     "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx", "TPMageFr.pcx",
     "TPMageEl.pcx"
@@ -744,7 +744,7 @@ DATA(0x0068a31c) static const char* g_mageGuildDefNames[TOWN_TYPE_COUNT] = {
 // type; the five towns with no boat of their own share the empty
 // rollover string. The table's ONE image-wide reference is the load
 // inside TShipWindow's constructor, so this compiland owns it.
-DATA(0x0068a340) static const char* g_boatDefNames[TOWN_TYPE_COUNT] = {
+DATA(0x0068a340) static const char* g_boatDefNames[kNumTownTypes] = {
     "AB02_.def",       "", "",
     "", "AB01_.def",       "",
     "", "AB03_.def",       "AB01_.def"
@@ -761,7 +761,7 @@ DATA(0x0068a340) static const char* g_boatDefNames[TOWN_TYPE_COUNT] = {
 // SetRightClickText 0x5d1aa0 copies both dwords of a row into an 8-byte
 // local and calls type_artifact::get_description on it, which is the
 // artifact record's own member. The pair spelling was a placeholder.
-DATA(0x00642e90) static const int g_blacksmithMachines[TOWN_TYPE_COUNT] = {
+DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
     CREATURE_BALLISTA, CREATURE_FIRST_AID_TENT, CREATURE_AMMO_CART,
     CREATURE_AMMO_CART, CREATURE_FIRST_AID_TENT, CREATURE_BALLISTA,
     CREATURE_AMMO_CART, CREATURE_FIRST_AID_TENT, CREATURE_BALLISTA
@@ -773,7 +773,7 @@ DATA(0x006aa660) armyGroup g_creatureArmies[8];
 // Original: blacksmithArtifactType (const type_artifact[] in Dreamcast).
 // Retail CRT initializer 0x5c2e20 constructs these nine records, in town
 // order, with the ordinary artifact constructor's -1 extra field.
-DATA(0x006aa9f8) const type_artifact g_blacksmithArtifacts[TOWN_TYPE_COUNT] = {
+DATA(0x006aa9f8) const type_artifact g_blacksmithArtifacts[kNumTownTypes] = {
     ARTIFACT_BALLISTA, ARTIFACT_FIRST_AID_TENT, ARTIFACT_AMMO_CART,
     ARTIFACT_AMMO_CART, ARTIFACT_FIRST_AID_TENT, ARTIFACT_BALLISTA,
     ARTIFACT_AMMO_CART, ARTIFACT_FIRST_AID_TENT, ARTIFACT_BALLISTA
@@ -822,7 +822,7 @@ DATA(0x006aa62c) static TThievesGuildWindow* g_thievesGuildWindow;
 // dendroids 4/11, and so on. SetCommandAndText's HORDE arms fold the
 // -HORDE_ID bias into the relocation (0x68a352 / 0x68a360). Names
 // invented (no DC symbol).
-DATA(0x0068a364) unsigned char g_hordeDwellingSlot[TOWN_TYPE_COUNT][2] = {
+DATA(0x0068a364) unsigned char g_hordeDwellingSlot[kNumTownTypes][2] = {
     { 2, 9 },
     { 1, 8 },
     { 1, 8 },
@@ -833,7 +833,7 @@ DATA(0x0068a364) unsigned char g_hordeDwellingSlot[TOWN_TYPE_COUNT][2] = {
     { 0, 7 },
     { 0, 7 }
 };
-DATA(0x0068a378) unsigned char g_horde2DwellingSlot[TOWN_TYPE_COUNT][2] = {
+DATA(0x0068a378) unsigned char g_horde2DwellingSlot[kNumTownTypes][2] = {
     { 0, 0 },
     { 4, 11 },
     { 0, 0 },
@@ -2900,7 +2900,7 @@ THallWindow::THallWindow(int which)
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:4303
     const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
     const int slotY[5] = { 37, 141, 245, 349, 453 };
-    const int hallX[TOWN_TYPE_COUNT][CASTLE_HALL_SLOT_COUNT] = {
+    const int hallX[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
         { 0, 2, 4, 6, 1, 3, 5, 3, 4, 5, 1, 2, 0, 6, 4, 2, 0, 0 },
         { 0, 2, 4, 6, 1, 3, 5, 3, 4, 1, 2, 0, 6, 5, 3, 1, 5, 0 },
         { 0, 2, 4, 6, 1, 3, 5, 2, 4, 4, 0, 2, 0, 6, 5, 3, 6, 1 },
@@ -2911,7 +2911,7 @@ THallWindow::THallWindow(int which)
         { 0, 2, 4, 6, 1, 3, 5, 3, 4, 5, 1, 2, 0, 6, 5, 3, 1, 0 },
         { 0, 2, 4, 6, 1, 3, 5, 3, 4, 5, 1, 2, 0, 6, 5, 3, 1, 0 }
     };
-    const int hallY[TOWN_TYPE_COUNT][CASTLE_HALL_SLOT_COUNT] = {
+    const int hallY[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
         { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 2, 0, 0 },
         { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 0, 0, 0, 2, 2, 2, 1, 0 },
         { 3, 3, 3, 3, 4, 4, 4, 1, 0, 1, 1, 0, 0, 0, 2, 2, 1, 2 },

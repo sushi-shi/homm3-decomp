@@ -354,13 +354,13 @@ int TSplitWindow::windowHandler(message& msg)
 
 VA(0x0044a460, 0x55)
 MAC_ADDRESS(0x0578b4, 0x108)
-const std::bitset<TOWN_TYPE_COUNT>& getAngelicAllianceAlignments()
+const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
 {
     // A function-local static, also inlined in getMorale and
     // getMoraleDescription.
     DATA_COMPGEN_GUARD(0x0069385c, groupedAlignmentsGuard, groupedAlignments)
     DATA(0x00693884)
-    static std::bitset<TOWN_TYPE_COUNT> groupedAlignments;
+    static std::bitset<kNumTownTypes> groupedAlignments;
     DATA(0x00693890)
     static unsigned char groupedAlignmentsBuilt = 0;
     if (!groupedAlignmentsBuilt) {
@@ -883,11 +883,11 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
     int morale = 0;
     if (ownerHero)
         morale = ownerHero->getMorale(otherHero, false, false);
-    unsigned char alignments[TOWN_TYPE_COUNT + 1];
+    unsigned char alignments[kNumTownTypes + 1];
     int numAlignments = getAlignments(alignments);
     if (groupAlignments) {
         int grouped = 0;
-        for (int a = -1; a < TOWN_TYPE_COUNT; ++a) {
+        for (int a = -1; a < kNumTownTypes; ++a) {
             if (alignments[a + 1] > 0 && a != -1) {
                 if (getAngelicAllianceAlignments().test(a))
                     ++grouped;
@@ -1226,11 +1226,11 @@ std::string armyGroup::getMoraleDescription(
         }
     }
 
-    unsigned char alignments[TOWN_TYPE_COUNT + 1];
+    unsigned char alignments[kNumTownTypes + 1];
     int numAlignments = getAlignments(alignments);
     if (groupAlignments) {
         int grouped = 0;
-        for (int alignment = -1; alignment < TOWN_TYPE_COUNT; ++alignment) {
+        for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
             if (alignments[alignment + 1] > 0 && alignment != -1) {
                 if (getAngelicAllianceAlignments().test(alignment))
                     ++grouped;

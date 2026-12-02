@@ -161,7 +161,7 @@ enum ETownCommand {
 // arithmetic; every one of them is declared under this file's narrowest
 // gate, the include-set reason gSystemPalette's note above gives. The
 // extents are spelled as literals rather than as town.h's
-// TOWN_TYPE_COUNT / MAX_BUILDING_TYPE because this header is parsed
+// kNumTownTypes / MAX_BUILDING_TYPE because this header is parsed
 // BEFORE town.h in its one consumer's include order.
 
 // gTownBuildOrder: `movsx esi,byte [i + type*44 + 0x642eb4]` - a signed

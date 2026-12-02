@@ -761,13 +761,15 @@ extern int g_townInitArmyHigh[4];
 enum ETownConstants {
     // The "no dock site" sentinel CanBuildDock tests for.
     TOWN_DOCK_SITE_NONE = 0xff,
-    // Nine town types x 44 building-id slots, byte-derived from
-    // initialize_game_data's mask walks (0x160 row stride, rows 0..8,
-    // building ids to 43 in the requirement tables).
-    TOWN_TYPE_COUNT = TOWN_CONFLUX + 1,
+    // The town-type count is TTownType's kNumTownTypes and the building
+    // row width type_building_id's MAX_BUILDING_TYPE (nine town types x 44
+    // building-id slots, byte-derived from initialize_game_data's mask
+    // walks: 0x160 row stride, rows 0..8). This second name of the count
+    // stays only for tools/homm3-rmg-data, which exports it to the Rust
+    // generator by name; the sources spell kNumTownTypes.
+    TOWN_TYPE_COUNT = kNumTownTypes,
     // Restoration of Erathia has the first eight; Conflux came later.
     TOWN_TYPE_ROE_COUNT = TOWN_CONFLUX,
-    TOWN_BUILDING_SLOTS = MAX_BUILDING_TYPE,
     // The four horde columns of a const_horde_effects row - also the
     // length of gHordeBuildings, which get_horde_effect scans.
     TOWN_HORDE_SLOTS = 4,
@@ -790,18 +792,18 @@ enum ETownConstants {
 // give_event_reward translates TTownEvent::BuildBuildings through it.
 // Name INVENTED (no DC symbol); owner TU unlocated - extern only.
 // Gated: town.obj is the only consumer.
-extern int g_eventBuildingIds[TOWN_TYPE_COUNT][TOWN_EVENT_BUILDING_SLOTS];
+extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
 // Per-town-type legal-building rollup create_requirement_masks
 // accumulates (DC public ?gTownEligibleBuildMask@@3PA_JA; retail .bss
 // 0x6976f0, nine qwords). Owner TU unlocated - extern only.
-extern __int64 g_townEligibleBuildMask[TOWN_TYPE_COUNT];
+extern __int64 g_townEligibleBuildMask[kNumTownTypes];
 
 // Transitive building-requirement masks, one 44-slot row per town type
 // (DC public ?gHierarchyMask@@3PAY0CM@_JA; retail .bss 0x697798,
 // 0x160-stride rows to 0x6983f8). Owner TU unlocated - extern only.
 DATA(0x00697798)
-extern __int64 g_hierarchyMask[TOWN_TYPE_COUNT][TOWN_BUILDING_SLOTS];
+extern __int64 g_hierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // One-based dwelling tier used by the retail artifact-growth helper.
 // Tier one has no corresponding growth artifact, so only the switch's
@@ -826,13 +828,13 @@ extern const char* g_townTypeNames[10];
 // Inferno/Conflux, crystal for Rampart, gems for Tower, sulfur for
 // Dungeon - and the gold column is zero in every row. Name INVENTED
 // (no DC symbol covers this table); owner TU unlocated.
-extern int g_siloIncome[TOWN_TYPE_COUNT][NUM_RESOURCES];
+extern int g_siloIncome[kNumTownTypes][NUM_RESOURCES];
 
 // Original gDwellingType: DC public ?gDwellingType@@3PAY0O@W4TCreatureType@@A
 // proves fourteen-entry rows. Retail has nine towns, with seven base dwelling
 // creatures followed by their seven upgrades in each row.
 DATA(0x006747b4)
-extern TCreatureType g_dwellingType[TOWN_TYPE_COUNT][TOWN_DWELLING_SLOTS];
+extern TCreatureType g_dwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 
 // Retail .data 0x6782a4: ordinary spell counts for guild levels one
 // through five. initialize_spells generates one extra candidate per row so

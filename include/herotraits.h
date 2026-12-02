@@ -12,6 +12,7 @@
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
+#include "town_type.h"
 
 // THeroTraits - the per-hero static-traits record, 92 B stride
 // byte-proven by strip::DrawOwner 0x5aa060/0x5aa230-adjacent bodies:
@@ -88,7 +89,7 @@ public:
     signed char m_gainPrimarySkillChance[kNumPrimarySkills];  // +0x10
     signed char m_gainPrimarySkillChance10P[kNumPrimarySkills];  // +0x14
     signed char m_gainSecondarySkillChance[kNumSecSkills];  // +0x18
-    signed char m_foundInTownType[9];  // +0x34
+    signed char m_foundInTownType[kNumTownTypes];  // +0x34
     // Complete expands foundInTownType to nine bytes at +0x34.
     // NH3API confirms the three trailing alignment bytes and 0x40-byte PC stride.
     char m_paddingAfterTownChances[3];
