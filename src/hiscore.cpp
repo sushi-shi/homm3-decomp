@@ -478,7 +478,7 @@ int highScoreManager::addScoreToHighScore(int score, int days,
 
     writeHighScores();
 
-    g_showHighScore = 1;
+    gbShowHighScore = 1;
     return 0;
 }
 

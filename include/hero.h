@@ -268,7 +268,7 @@ extern unsigned char gbSurrenderWin;
 std::string readLengthPrefixedString(TAbstractFile* infile);
 
 // 0x69954c, defined in kbwin.cpp.
-extern int g_remoteOn;
+extern int gbRemoteOn;
 // 0x6aa9d8, defined in townmgr.cpp. hero.obj reads it at 0x4db7d3,
 // 0x4dd9f1, 0x4dda8d, 0x4e1bad and 0x4e1c13; SetupHeroView treats it as
 // the "hero list is suppressed" latch.

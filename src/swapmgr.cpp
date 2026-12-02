@@ -97,7 +97,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
         font::WHITE, font::LEFT_JUSTIFIED, "TStatBar.pcx",
         0, 0x12c, 0x100, 0, 7, 5);
 
-    if (g_remoteOn && g_swapManager->m_humanPlayerTrade) {
+    if (gbRemoteOn && g_swapManager->m_humanPlayerTrade) {
         m_leftArrow = new bitmapBorder(
             0x16e, 0xfa, 0x43, 0x10f, 0, "trarrowl.pcx", 0x800);
         m_rightArrow = new bitmapBorder(
@@ -767,7 +767,7 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_destinationArmySlot = -1;
     m_givingToAlly = 1;
     m_humanPlayerTrade = 0;
-    if (g_remoteOn
+    if (gbRemoteOn
         && leftHero->playerOwner != rightHero->playerOwner
         && gpGame->isHuman(leftHero->playerOwner)
         && gpGame->isHuman(rightHero->playerOwner))
@@ -1468,7 +1468,7 @@ DC_ADDRESS(0x15d440, 0x6a)
 MAC_ADDRESS(0x1a779c, 0x144)
 void swapManager::sendHeroUpdate()
 {
-    if (g_remoteOn && m_humanPlayerTrade && m_givingToAlly) {
+    if (gbRemoteOn && m_humanPlayerTrade && m_givingToAlly) {
         int otherPlayer = getOtherHero()->playerOwner;
         if (!m_netMsgHandler->getAbortPopupMsg()) {
             hero* leftHero = m_heroes[0];
@@ -1539,14 +1539,14 @@ int swapManager::main(message& msg)
 
     if (g_turnDuration.isExpired())
     {
-        if (g_remoteOn)
+        if (gbRemoteOn)
         {
             transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
         }
         return exitSwapManager(msg);
     }
 
-    if (g_remoteOn)
+    if (gbRemoteOn)
     {
         m_netMsgHandler->checkHandleNet(0, NULL);
         if (static_cast<CSwapMgrNetMsgHandler*>(m_netMsgHandler)->m_field0c)
@@ -1581,7 +1581,7 @@ int swapManager::main(message& msg)
                 break;
 
             case widget::WIDGET_END_DIALOG:
-                if (g_remoteOn && m_humanPlayerTrade)
+                if (gbRemoteOn && m_humanPlayerTrade)
                 {
                     transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner,
                                        false, true);
@@ -2423,7 +2423,7 @@ void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
         break;
 
     case kSwapTradeRequestDone:
-        if (g_remoteOn
+        if (gbRemoteOn
             && g_currentPlayer->isLocalHuman()
             && m_humanPlayerTrade)
         {

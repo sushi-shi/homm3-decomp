@@ -1929,7 +1929,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         g_scenarioListVisibleRows = 16;
     }
 
-    if (!m_loadMode && !m_saveMode && g_remoteOn && g_dPlay)
+    if (!m_loadMode && !m_saveMode && gbRemoteOn && g_dPlay)
         g_dPlay->setNetMsgHandler(&m_netMsgHandler);
 
     g_logFile.log(
@@ -2047,7 +2047,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         422, 344, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    if (g_remoteOn && !m_saveMode) {
+    if (gbRemoteOn && !m_saveMode) {
         m_chatToggle = new textButton(
             622, 81, 128, 20, 131, "gspbut2.def", "",
             "smalfont.fnt", 0, 1, false, 15, 2, font::WHITE);
@@ -2252,7 +2252,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
 
-    if (g_remoteOn && !m_saveMode) {
+    if (gbRemoteOn && !m_saveMode) {
         m_chatWidget = new CChatWidget(
             416, 131, 315, 128, NULL,
             "smalfont.fnt", font::CHAT, 179,
@@ -2402,10 +2402,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         setDifficultyHiLite();
     setHumanSlot();
 
-    if (g_remoteOn && !m_saveMode)
+    if (gbRemoteOn && !m_saveMode)
         m_newPlayerUpdateMan = new CNewPlayerUpdateMan;
 
-    if ((m_loadMode && !g_remoteOn) || m_saveMode) {
+    if ((m_loadMode && !gbRemoteOn) || m_saveMode) {
         setupScenarioOptions(0);
     } else {
         hideRandomMapOptions();
@@ -2414,7 +2414,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
     updateMainWindow();
 
-    if (g_remoteOn && !m_saveMode) {
+    if (gbRemoteOn && !m_saveMode) {
         turnChatOn(false);
         if (!isHost())
             getWidget(186)->enable(0);
@@ -2932,7 +2932,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
 {
     m_durationIndex = gpGame->m_setup.m_turnDuration;
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         getWidget(105)->hide();
         if (isHost()) {
             setNewPlayerSlot(&g_thisNetPlayerInfo);
@@ -2994,7 +2994,7 @@ void TSingleSelectionWindow::setupNewGameMode()
     gpGame->m_setup.m_turnDuration = 10;
     m_durationIndex = 10;
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         getWidget(105)->hide();
         if (isHost()) {
             setNewPlayerSlot(&g_thisNetPlayerInfo);
@@ -3252,7 +3252,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     update();
 
-    if (g_remoteOn && isHost())
+    if (gbRemoteOn && isHost())
         sendPlayerPositions(0);
 }
 
@@ -3279,7 +3279,7 @@ void TSingleSelectionWindow::setupScenarioOptions(unsigned char randomMaps)
         m_randomMapMode = randomMaps;
         if (randomMaps) {
             if (m_transferHeaders.size() == 0) {
-                if (!g_remoteOn || isHost()) {
+                if (!gbRemoteOn || isHost()) {
                     getHeaders(&m_transferHeaders);
                 } else {
                     CNetMsg msg(RS_HEADERS_REQUEST, sizeof(CNetMsg));
@@ -3371,7 +3371,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         return;
     }
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         if (m_loadMode) {
             int gameVersionClass;
             if (m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_SOD)
@@ -3543,7 +3543,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
     makeHeroFilter();
     checkFaces();
 
-    if (g_remoteOn && isHost()) {
+    if (gbRemoteOn && isHost()) {
         sendPlayerPositions(0);
     }
     m_inAdvancedOptions = 1;
@@ -4848,7 +4848,7 @@ void TSingleSelectionWindow::sortMaps(int how, bool sendSortMsg,
             m_selectionHeaders.push_back((*src)[x]);
         }
     }
-    if (g_remoteOn != 0 && isHost() && sendSortMsg != 0) {
+    if (gbRemoteOn != 0 && isHost() && sendSortMsg != 0) {
         CSortMapsMsg msg(how, m_sortDirection);
         transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
@@ -5029,7 +5029,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
         broadcastMessage(msg);
         if (isHost())
             updateAllyEnemyFlags(update);
-        if (g_remoteOn && !m_saveMode && isHost()
+        if (gbRemoteOn && !m_saveMode && isHost()
                 && !m_randomMapSelected) {
             CScrollMsg scrollMsg(m_currentMap, m_currentIndex);
             transmitRemoteDataDPID(&scrollMsg, NET_BROADCAST_DPID, false, true);
@@ -5092,7 +5092,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
             }
         }
     }
-    if (g_remoteOn && isHost() && m_mapChanged) {
+    if (gbRemoteOn && isHost() && m_mapChanged) {
         sendPlayerPositions(0);
     }
 }
@@ -5153,7 +5153,7 @@ void TSingleSelectionWindow::setFilter(int size)
     setCurrentMap(m_selectionHeaders.size() > 0 ? 0 : -1, false);
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     update();
-    if (g_remoteOn != 0 && isHost()) {
+    if (gbRemoteOn != 0 && isHost()) {
         CSetFilterMsg filterMsg(size);
         transmitRemoteDataDPID(&filterMsg, NET_BROADCAST_DPID, false, true);
     }
@@ -5392,7 +5392,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                                               unsigned char* exitFlag,
                                               unsigned char remoteClick)
 {
-    if (g_remoteOn && !m_saveMode && isHost()) {
+    if (gbRemoteOn && !m_saveMode && isHost()) {
         switch (msg->codeY) {
         case SSW_DIFFICULTY_FIRST:
         case SSW_DIFFICULTY_FIRST + 1:
@@ -5741,7 +5741,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
         break;
 
     case SSW_CHAT_TOGGLE:
-        if (g_remoteOn && !m_receivingMaps) {
+        if (gbRemoteOn && !m_receivingMaps) {
             if (m_chatShowing)
                 turnChatOff(1);
             else
@@ -5757,7 +5757,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
     case SSW_HANDICAP_FIRST + 5:
     case SSW_HANDICAP_FIRST + 6:
     case SSW_HANDICAP_LAST: {
-        if (!g_remoteOn || isHost() || remoteClick) {
+        if (!gbRemoteOn || isHost() || remoteClick) {
             int pos = msg->codeY - SSW_HANDICAP_FIRST;
             CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(pos);
             if (!player)
@@ -5850,7 +5850,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             } else {
                 m_clickTime = GameTime::get();
                 if (m_selectionHeaders.size() > map
-                        && (!g_remoteOn || isHost()))
+                        && (!gbRemoteOn || isHost()))
                     setCurrentMap(map, true);
             }
         }
@@ -5881,7 +5881,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             if (getDisplayTown(i) == -1
                     && thisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
-            if (g_remoteOn) {
+            if (gbRemoteOn) {
                 CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
                 transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
@@ -5913,7 +5913,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             if (getDisplayTown(i) == -1
                     && thisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
-            if (g_remoteOn) {
+            if (gbRemoteOn) {
                 CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
                 transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
@@ -6009,11 +6009,11 @@ MAC_ADDRESS(0x17f3a0, 0x130)  // anchor-vtable vtbl 0x241cac slot14 (ExitDialog 
 int TSingleSelectionWindow::exitDialog(message& msg)
 {
     if (!m_loadMode && !m_saveMode) {
-        if (g_remoteOn)
+        if (gbRemoteOn)
             g_dPlay->setNetMsgHandler(NULL);
     }
 
-    if (g_remoteOn && !m_saveMode) {
+    if (gbRemoteOn && !m_saveMode) {
         g_chatMan.clearChat();
         g_logFile.log(DATA_COMPGEN(0x0068385c, exitLobbyLog,
             "Starting multiplayer game!!! Or maybe exiting??"));
@@ -6231,21 +6231,21 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
             }
         }
         if (iMPNetProtocol != MP_HOTSEAT) {
-            g_localGamePos = getThisPlayerGamePos();
-            if (g_localGamePos != -1) {
-                gpGame->m_players[g_localGamePos].m_isLocal = 1;
-                gpGame->m_players[g_localGamePos].m_isHuman = 1;
+            giThisGamePos = getThisPlayerGamePos();
+            if (giThisGamePos != -1) {
+                gpGame->m_players[giThisGamePos].m_isLocal = 1;
+                gpGame->m_players[giThisGamePos].m_isHuman = 1;
             }
             if (isHost() && updateCurPlayer)
-                g_netLocalGamePos = g_localGamePos;
+                g_netLocalGamePos = giThisGamePos;
         }
     } else {
         giNumHumanPlayers = 0;
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player) {
-            g_localGamePos = player->m_playerPos;
-            gpGame->m_players[g_localGamePos].m_isHuman = 1;
-            gpGame->m_players[g_localGamePos].m_isLocal = 1;
+            giThisGamePos = player->m_playerPos;
+            gpGame->m_players[giThisGamePos].m_isHuman = 1;
+            gpGame->m_players[giThisGamePos].m_isLocal = 1;
             giNumHumanPlayers = 1;
         }
     }
@@ -6285,8 +6285,8 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
         giCurWatchPlayer = g_netLocalGamePos;
         g_mapVisibilityBit = 1 << g_netLocalGamePos;
     } else {
-        giCurWatchPlayer = g_localGamePos;
-        g_mapVisibilityBit = 1 << g_localGamePos;
+        giCurWatchPlayer = giThisGamePos;
+        g_mapVisibilityBit = 1 << giThisGamePos;
     }
     bShowIt = gpGame->isLocalHuman(g_netLocalGamePos);
 }
@@ -6863,8 +6863,8 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* netMsg)
     giMonthTypeExtra = monthTypeExtra;
     giWeekType = weekType;
     giWeekTypeExtra = weekTypeExtra;
-    giCurWatchPlayer = g_localGamePos;
-    g_mapVisibilityBit = 1 << g_localGamePos;
+    giCurWatchPlayer = giThisGamePos;
+    g_mapVisibilityBit = 1 << giThisGamePos;
     g_playerTurn = g_netLocalGamePos;
     updateTurnDuration();
     return true;
@@ -7110,7 +7110,7 @@ DC_ADDRESS(0x141410, 0x38)
 MAC_ADDRESS(0x18262c, 0x40)
 bool TSingleSelectionWindow::isHost()
 {
-    if (!g_remoteOn)
+    if (!gbRemoteOn)
         return true;
     return g_dPlay->isHost();
 }
@@ -7143,7 +7143,7 @@ inline void TSingleSelectionWindow::onDurationSlider(int newIndex)
 {
     m_durationIndex = newIndex;
     gpGame->m_setup.m_turnDuration = static_cast<signed char>(m_durationIndex);
-    if (g_remoteOn && isHost())
+    if (gbRemoteOn && isHost())
         sendSetupInfo(0);
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     update();
@@ -7194,7 +7194,7 @@ DC_ADDRESS(0x1416f4, 0x12e)
 MAC_ADDRESS(0x18291c, 0x104)
 void TSingleSelectionWindow::displayChat()
 {
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         g_chatMan.updateWidget(m_chatWidget, false, 8);
         m_chatSlider->setResolution(g_chatMan.getCount());
         m_chatSlider->setState(g_chatMan.getPosition());
@@ -7421,7 +7421,7 @@ void TSingleSelectionWindow::onPlayerPosClick(int pos)
         if (mp->m_playerSlotAttributes[pos].m_canBeHuman) {
             m_players.setNextPlayer(pos);
             makeHeroFilter();
-            if (g_remoteOn) {
+            if (gbRemoteOn) {
                 sendPlayerPositions(0);
                 checkFaces();
                 sendPlayerFaces();
@@ -7542,7 +7542,7 @@ bool TSingleSelectionWindow::onBeginGame()
 {
     if (m_randomMapSelected) {
         std::string name = getRandomMapName();
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CNetMsg msg(RS_GAME_TRANSMIT_PENDING, sizeof(CNetMsg));
             transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
@@ -7633,7 +7633,7 @@ bool TSingleSelectionWindow::onBeginGame()
 
     gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         DPSESSIONDESC2* sessionDesc = g_dPlay->getCurrSession();
         sessionDesc->dwFlags |=
             DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
@@ -7662,7 +7662,7 @@ bool TSingleSelectionWindow::beginSavedGame()
 
     incProgressBar(true);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CLaunchingGameMsg msg;
         transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
@@ -7694,7 +7694,7 @@ bool TSingleSelectionWindow::beginSavedGame()
 
     updatePlayerPositions(false);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         sendPlayerPositions(0);
         g_playerTurn = g_netLocalGamePos;
         if (!gpGame->transmitSaveGame(0x7f, 0, false, true)) {
@@ -7729,7 +7729,7 @@ bool TSingleSelectionWindow::beginNewGame()
     updatePlayerPositions(true);
     incProgressBar(true);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CLaunchingGameMsg msg;
         transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
@@ -7749,7 +7749,7 @@ bool TSingleSelectionWindow::beginNewGame()
                    gameVersionClass);
     incProgressBar(true);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->m_mapHeader);
         // The player-recipient overload with toWho=0 (Mac uses the DPID
         // overload).
@@ -7774,7 +7774,7 @@ DC_ADDRESS(0x142c9c, 0x22)
 MAC_ADDRESS(0x184098, 0x34)
 bool TSingleSelectionWindow::isMultiPlayer()
 {
-    if (g_remoteOn)
+    if (gbRemoteOn)
         return true;
     if (iMPNetProtocol == MP_HOTSEAT)
         return true;
@@ -8396,7 +8396,7 @@ void TSingleSelectionWindow::onDeleteFile()
 {
     if (m_selectionHeaders.size() == 0)
         return;
-    if (g_remoteOn && !m_saveMode)
+    if (gbRemoteOn && !m_saveMode)
         return;
     if (!m_loadMode && !m_saveMode)
         return;
@@ -8525,7 +8525,7 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 {
     int i;
 
-    if (!m_loadMode && !m_saveMode && g_remoteOn && g_dPlay)
+    if (!m_loadMode && !m_saveMode && gbRemoteOn && g_dPlay)
         g_dPlay->setNetMsgHandler(NULL);
 
     delete m_flagBack;

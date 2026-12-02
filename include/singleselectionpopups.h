@@ -83,7 +83,7 @@ public:
     virtual int handleMessage(message& msg)
     {
         if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
-            if (g_remoteOn && g_dPlay) {
+            if (gbRemoteOn && g_dPlay) {
                 CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
                 if (handler) {
                     handler->checkHandleNet(1, NULL);

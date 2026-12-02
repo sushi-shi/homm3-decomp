@@ -128,8 +128,8 @@ DATA(0x006993e0) char gMapName[256];
 DATA(0x006994e4) int iMPBaseType;
 DATA(0x0069950c) int iWhichPlayerFoundGrail;
 // Dreamcast's giEndSequence at this place of kb.obj's run: its CheckEndGame
-// sets giEndSequence on every terminal path and bDefeatedAllPlayers (this
-// tree's g_normalVictory) once, as retail sets these two cells.
+// sets giEndSequence on every terminal path and bDefeatedAllPlayers once, as
+// retail sets these two cells.
 DATA(0x00699510) int giEndSequence;
 
 // kb.obj's explicit-zero .bss tail (0x699514..0x699593). VC6 puts an
@@ -145,45 +145,45 @@ DATA(0x00699510) int giEndSequence;
 // Dreamcast publishes mainBack. Complete adds a second, game-selection
 // backdrop beside it; both are private to oldmain's retail image range.
 DATA(0x00699514)
-Bitmap16Bit* g_mainBack = NULL;
+Bitmap16Bit* mainBack = NULL;
 DATA(0x00699518)
 static Bitmap16Bit* g_gameSelectBack = NULL;
-DATA(0x0069951c) unsigned char g_normalVictory = 0;
+DATA(0x0069951c) unsigned char bDefeatedAllPlayers = 0;
 DATA(0x00699520)
-int g_normalDialogMbType = 0;
+int giNormalDialogMBType = 0;
 DATA(0x00699524)
-int g_firstTimeThrough = 0;
+int gbFirstTimeThrough = 0;
 DATA(0x00699528)
-int g_testDecomp = 0;
+int giTestDecomp = 0;
 DATA(0x0069952c)
-int g_testRead = 0;
+int giTestRead = 0;
 DATA(0x00699530)
-int g_testBlit = 0;
+int giTestBlit = 0;
 DATA(0x00699538) int g_completeDrawAllCells = 0;
 // Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
 DATA(0x0069953c)
-int g_directConnect = 0;
-DATA(0x00699540) int g_adventureCombatActive = 0;
+int gbDirectConnect = 0;
+DATA(0x00699540) int gbInCombat = 0;
 // Original DC name: giForceSwitchMusic; StartLocalPlayerTurn timestamps the music switch.
-DATA(0x00699544) unsigned long g_forceSwitchMusic = 0;
-DATA(0x00699548) int g_adventureGraphicsPreserveMode = 0;
+DATA(0x00699544) unsigned long giForceSwitchMusic = 0;
+DATA(0x00699548) int gAdvDisposeLevel = 0;
 // The network-session latch: it prevents local window deactivation from
 // pausing a live network game.
 // Original DC name: gbRemoteOn; StartLocalPlayerTurn and remote message paths.
 DATA(0x0069954c)
-int g_remoteOn = 0;
+int gbRemoteOn = 0;
 // These adjacent PC bytes are the packed counterparts of Dreamcast's bool
 // gbMPlayer/gbMPlayerHost pair. TestIfLobbyLaunched and HandleMPlayerLaunch
 // independently distinguish their roles.
-DATA(0x00699550) bool g_mPlayer = false;
-DATA(0x00699551) bool g_mPlayerHost = false;
-DATA(0x00699554) int g_localGamePos = 0;
+DATA(0x00699550) bool gbMPlayer = false;
+DATA(0x00699551) bool gbMPlayerHost = false;
+DATA(0x00699554) int giThisGamePos = 0;
 // Original DC name: gbGameInitialized; oldmain sets it before entering the adventure loop.
 DATA(0x00699558)
-int g_gameInitialized = 0;
-DATA(0x0069955c) int g_showHighScore = 0;
+int gbGameInitialized = 0;
+DATA(0x0069955c) int gbShowHighScore = 0;
 // Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
-DATA(0x00699560) int g_lowMemory = 0;
+DATA(0x00699560) int gbLowMemory = 0;
 // The loading-screen progress bar, kb.obj's own .bss triple right below
 // PollSound's latch: the backdrop loadbar.pcx, the loadprog.def segment
 // sprite and the number of segments lit (capped at twenty). DC's S_PUB32
@@ -192,15 +192,15 @@ DATA(0x00699560) int g_lowMemory = 0;
 // Complete changes the backdrop from Bitmap816 to Bitmap16Bit. Restoring
 // names/linkage is byte-flat across the four helpers and oldmain.
 DATA(0x0069956c)
-Bitmap16Bit* g_loadBar = NULL;
+Bitmap16Bit* loadBar = NULL;
 DATA(0x00699570)
-CSprite* g_progDots = NULL;
+CSprite* progDots = NULL;
 DATA(0x00699574)
-int g_progressCount = 0;
+int progressCount = 0;
 // The re-entrancy latch PollSound holds while it runs; DC ?gbInPollSound@@3HA,
 // retail .bss 0x699578, kb.obj's own.
 DATA(0x00699578)
-int g_inPollSound = 0;
+int gbInPollSound = 0;
 // SetupCDDrive's result is stored by kb.obj's startup path and consumed here
 // to select the localized missing-CD wording. No public DC name survives.
 DATA(0x0069957c) int g_cdRomErr = 0;
@@ -212,11 +212,11 @@ DATA(0x0069957c) int g_cdRomErr = 0;
 // `?gPalette@@3PAVpalette@@A`).
 // Original DC name: bEarlySetupDone.
 DATA(0x00699580)
-int g_earlySetupDone = 0;
+int bEarlySetupDone = 0;
 DATA(0x00699584)
 static int g_runStartEventsOnEntry = 0;
 DATA(0x00699588)
-int g_normalDialogStart = 0;
+int giNormalDialogStart = 0;
 // The re-entry latch CheckEndGame holds while it runs; its only five
 // references in the whole image are that row's own read and four writes, so
 // kb.cpp owns it under the same rule as oldmain's private cells.
@@ -224,7 +224,7 @@ DATA(0x0069958c)
 static unsigned char g_inCheckEndGame = 0;
 // DC ?bInShutDown@@3_NA; retail .bss 0x69958d, ShutDown's re-entry guard.
 DATA(0x0069958d)
-bool g_inShutDown = false;
+bool bInShutDown = false;
 // kb.obj-owned recursion guard: both writers (the credits loop 0x4edda0
 // and MemError below) live in this TU, and the .bss slot sits in kb's
 // band.  Name provisional, role byte-proven.
@@ -250,12 +250,12 @@ DC_ADDRESS(0x0df160, 0x7c)
 MAC_ADDRESS(0x10e850, 0xb8)
 void drawProgressCount()
 {
-    if (!g_progDots)
+    if (!progDots)
         return;
-    for (int i = 0; i < g_progressCount; i++) {
-        g_progDots->Draw(0, i, 0, 0,
-                         g_progDots->GetWidth(),
-                         g_progDots->GetHeight(),
+    for (int i = 0; i < progressCount; i++) {
+        progDots->Draw(0, i, 0, 0,
+                         progDots->GetWidth(),
+                         progDots->GetHeight(),
                          gpWindowManager->m_screenBitmap,
                          395 + i * 18, 548, false, false);
     }
@@ -266,11 +266,11 @@ DC_ADDRESS(0x0df1dc, 0x4a)
 MAC_ADDRESS(0x10e908, 0x90)
 void incProgressBar(bool update)
 {
-    if (!g_progDots)
+    if (!progDots)
         return;
-    g_progressCount++;
-    if (g_progressCount > 20)
-        g_progressCount = 20;
+    progressCount++;
+    if (progressCount > 20)
+        progressCount = 20;
     drawProgressCount();
     if (update)
         gpWindowManager->updateScreen(395, 548, 358, 16);
@@ -281,16 +281,16 @@ DC_ADDRESS(0x0df228, 0x7c)
 MAC_ADDRESS(0x10e998, 0xd8)
 void showProgressBar()
 {
-    if (!g_loadBar) {
-        g_loadBar = ResourceManager::GetBitmap16(
+    if (!loadBar) {
+        loadBar = ResourceManager::GetBitmap16(
             DATA_COMPGEN(0x0067f5bc, progressBarBackName, "loadbar.pcx"));
-        g_progDots = ResourceManager::GetSprite(
+        progDots = ResourceManager::GetSprite(
             DATA_COMPGEN(0x0067f5ac, progressBarSpriteName, "loadprog.def"));
-        g_progressCount = 0;
+        progressCount = 0;
     }
-    if (g_loadBar) {
-        g_loadBar->Draw(0, 0, g_loadBar->GetWidth(),
-                        g_loadBar->GetHeight(),
+    if (loadBar) {
+        loadBar->Draw(0, 0, loadBar->GetWidth(),
+                        loadBar->GetHeight(),
                         gpWindowManager->m_screenBitmap, 0, 0, false);
         drawProgressCount();
         gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -303,13 +303,13 @@ DC_ADDRESS(0x0df2a4, 0x8c)
 MAC_ADDRESS(0x10ea70, 0x80)
 void unloadProgressBar()
 {
-    if (g_loadBar)
-        ResourceManager::Dispose(g_loadBar);
-    if (g_progDots)
-        ResourceManager::Dispose(g_progDots);
-    g_progressCount = 0;
-    g_progDots = NULL;
-    g_loadBar = NULL;
+    if (loadBar)
+        ResourceManager::Dispose(loadBar);
+    if (progDots)
+        ResourceManager::Dispose(progDots);
+    progressCount = 0;
+    progDots = NULL;
+    loadBar = NULL;
 }
 
 VA(0x004ed490, 0x1B5)
@@ -317,8 +317,8 @@ DC_ADDRESS(0x0df330, 0x1b4)
 MAC_ADDRESS(0x10eaf0, 0x1e0)
 void pollSound()
 {
-    if (!g_inPollSound) {
-        g_inPollSound = 1;
+    if (!gbInPollSound) {
+        gbInPollSound = 1;
         gpMouseManager->checkUpdate();
         if (GameTime::isPast(glTimers[7])) {
             const int fastCycleType = 3;
@@ -352,7 +352,7 @@ void pollSound()
             pollRemote();
             g_turnDuration.checkForWarning();
         }
-        g_inPollSound = 0;
+        gbInPollSound = 0;
     }
 }
 
@@ -458,7 +458,7 @@ int earlySetup()
 {
     int openResult;
 
-    if (g_earlySetupDone)
+    if (bEarlySetupDone)
         return 0;
     initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
     initMainClasses();
@@ -526,7 +526,7 @@ int earlySetup()
     button::s_clickSample = ResourceManager::GetSample(
         DATA_COMPGEN(0x0067f5d4, buttonClickSampleName, "button.wav"));
     initVars();
-    g_earlySetupDone = 1;
+    bEarlySetupDone = 1;
     return 1;
 }
 
@@ -814,7 +814,7 @@ static void playFramedVideo(int videoId, const char* frameName)
             // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!g_firstTimeThrough) {
+            if (!gbFirstTimeThrough) {
                 done = true;
                 break;
             }
@@ -858,7 +858,7 @@ void lostGame()
             // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!g_firstTimeThrough) {
+            if (!gbFirstTimeThrough) {
                 done = 1;
                 break;
             }
@@ -884,7 +884,7 @@ void lostGame()
 
 // Complete's front-end keeps these process globals beside the multiplayer
 // setup state. Their declarations live with their owning/domain headers;
-// g_directConnect and g_gameInitialized (in the explicit-zero tail above)
+// gbDirectConnect and gbGameInitialized (in the explicit-zero tail above)
 // are only referenced by oldmain in retail, but Dreamcast publishes both
 // (`?gbDirectConnect@@3HA`, `?gbGameInitialized@@3HA`), as it does gcWinText
 // and giSetupGameType.
@@ -903,7 +903,7 @@ char gcWinText[300];
 // boundaries and let /Ob2 make that per-caller decision.
 // The two numeric domains oldmain's end-of-game arm screens on, named
 // here rather than in a shared header because oldmain is their only
-// reader. bDefeatedAllPlayers is remote.obj's cell: remote.cpp writes 0
+// reader. The value is giEndSequence (kb.obj's cell): remote.cpp writes 0
 // and 1 for lost/won, and the campaign-map arm below writes 2 for "this
 // campaign map was already scored". In the campaign arm, CAMPAIGN_GOOD3
 // and CAMPAIGN_FINAL are the two campaigns whose completion runs the
@@ -947,11 +947,11 @@ MAC_ADDRESS(0x10f884, 0xdc)
 void showCredits()
 {
     videoDrawCurrentFrame();
-    g_mainBack->Draw(0, 0, g_mainBack->GetWidth(), g_mainBack->GetHeight(),
+    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
                    gpWindowManager->m_screenBitmap, 460, 0, false);
     creditsWait();
     videoDrawCurrentFrame();
-    g_mainBack->Draw(0, 0, g_mainBack->GetWidth(), g_mainBack->GetHeight(),
+    mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
                    gpWindowManager->m_screenBitmap, 460, 0, false);
 }
 
@@ -1088,18 +1088,18 @@ int oldmain()
     }
     g_chatMan.init();
 
-    if (g_firstTimeThrough && !gbNoCDRom) {
+    if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.m_binkVideo = 0;
         videoPlay(27, 0, 0, 800, 600);
 
         // Numerator first, as retail orders it; see the oldmain note.
         float decompTime = static_cast<float>(g_binkSummary.TotalDecompTime * 100);
-        g_testDecomp = static_cast<int>(
+        giTestDecomp = static_cast<int>(
             decompTime / static_cast<float>(g_binkSummary.TotalTime));
-        g_testBlit = static_cast<int>(
+        giTestBlit = static_cast<int>(
             static_cast<float>(g_binkSummary.TotalBlitTime * 100)
             / static_cast<float>(g_binkSummary.TotalTime));
-        g_testRead = static_cast<int>(
+        giTestRead = static_cast<int>(
             static_cast<float>(g_binkSummary.TotalReadTime * 100)
             / static_cast<float>(g_binkSummary.TotalTime));
 
@@ -1107,9 +1107,9 @@ int oldmain()
                 <= static_cast<float>(
                     1000 * (g_binkSummary.TotalFrames / g_binkSummary.FrameRate)
                     + 500)
-            && g_testDecomp < 40
-            && g_testBlit < 25
-            && g_testRead < 10)
+            && giTestDecomp < 40
+            && giTestBlit < 25
+            && giTestRead < 10)
             gConfig.m_binkVideo = 1;
 
         if (g_lobbyLaunched)
@@ -1121,7 +1121,7 @@ int oldmain()
 
     if (!g_lobbyLaunched) {
         gpMouseManager->hidePointer();
-        if (giShowIntro || g_firstTimeThrough) {
+        if (giShowIntro || gbFirstTimeThrough) {
             if (videoPlay(28, 0, 0, 800, 600)
                 && videoPlay(29, 0, 0, 800, 600)) {
                 playFramedVideo(
@@ -1131,8 +1131,8 @@ int oldmain()
             }
         }
 
-        if (g_firstTimeThrough) {
-            g_firstTimeThrough = 0;
+        if (gbFirstTimeThrough) {
+            gbFirstTimeThrough = 0;
             writePrefs();
         }
     }
@@ -1144,8 +1144,8 @@ int oldmain()
 
     unused = 0;
     while (!unused) {
-        if (!g_mainBack) {
-            g_mainBack = ResourceManager::GetBitmap16(
+        if (!mainBack) {
+            mainBack = ResourceManager::GetBitmap16(
                 DATA_COMPGEN(0x0067f708, oldMainMenuBackground,
                              "mainmenu.pcx"));
             g_gameSelectBack = ResourceManager::GetBitmap16(
@@ -1235,7 +1235,7 @@ int oldmain()
             gpHighScoreManager->viewHiScore();
             videoResume();
             videoRestart();
-            g_mainBack->Draw(0, 0, g_mainBack->GetWidth(), g_mainBack->GetHeight(),
+            mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
                            gpWindowManager->m_screenBitmap, 0, 0, false);
             continue;
 
@@ -1282,7 +1282,7 @@ int oldmain()
                         ->getStartOptions()->getPlayer(briefingChoice);
                 gpGame->m_players[playerPos].m_isHuman = 1;
                 gpGame->m_players[playerPos].m_isLocal = 1;
-                g_localGamePos = playerPos;
+                giThisGamePos = playerPos;
                 incProgressBar(true);
                 gpGame->setupFirstPlayer();
                 campaignBrief.startScenario(currentMap, briefingChoice);
@@ -1320,8 +1320,8 @@ int oldmain()
             break;
         }
 
-        ResourceManager::Dispose(g_mainBack);
-        g_mainBack = NULL;
+        ResourceManager::Dispose(mainBack);
+        mainBack = NULL;
         ResourceManager::Dispose(g_gameSelectBack);
         g_gameSelectBack = NULL;
         videoClose();
@@ -1332,13 +1332,13 @@ int oldmain()
             campaignScored = false;
             gpWindowManager->m_colorCyclingOn = 1;
             computeAdvNetControl();
-            g_gameInitialized = 1;
+            gbGameInitialized = 1;
             gpSoundManager->stopAllSamples(1);
 
             if (gbInCampaign
                 && gpGame->m_campaign.m_mapScores[gpGame->m_campaign.m_currentMap]
                        .m_completed) {
-                g_progressCount = 20;
+                progressCount = 20;
                 showProgressBar();
                 giEndSequence = g_gameResultCampaignMapScored;
                 unloadProgressBar();
@@ -1349,7 +1349,7 @@ int oldmain()
                     shutDown((*g_generalText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
                 unloadProgressBar();
 
-                if (g_remoteOn) {
+                if (gbRemoteOn) {
                     waitForReadyToPlayMsg();
                     gpGame->getLocalPlayer()->m_quickCombat = gConfig.m_quickCombat;
                     CCombatTypeMsg combatTypeMsg(gConfig.m_quickCombat);
@@ -1415,8 +1415,8 @@ int oldmain()
                                              oldMainCampaignIntroFrame,
                                              "IntroRim.pcx"));
                         showCongrats(0);
-                        if (g_showHighScore) {
-                            g_showHighScore = 0;
+                        if (gbShowHighScore) {
+                            gbShowHighScore = 0;
                             gpHighScoreManager->viewHiScore();
                         }
                         gbGameOver = 0;
@@ -1435,8 +1435,8 @@ int oldmain()
                     && giEndSequence
                            != g_gameResultCampaignMapScored) {
                     showCongrats(0);
-                    if (g_showHighScore) {
-                        g_showHighScore = 0;
+                    if (gbShowHighScore) {
+                        gbShowHighScore = 0;
                         gpHighScoreManager->viewHiScore();
                     }
                     if (campaign.m_currentCampaign != CAMPAIGN_CUSTOM) {
@@ -1464,7 +1464,7 @@ int oldmain()
                 }
             } else {
                 showCongrats(1);
-                if (!g_showHighScore)
+                if (!gbShowHighScore)
                     gpWindowManager->m_colorCyclingOn = 1;
                 else
                     gpSoundManager->startMP3(
@@ -1474,13 +1474,13 @@ int oldmain()
             }
 
             gbGameOver = 0;
-            if (g_showHighScore) {
-                g_showHighScore = 0;
+            if (gbShowHighScore) {
+                gbShowHighScore = 0;
                 gpHighScoreManager->viewHiScore();
             }
         }
 
-        if (g_remoteOn)
+        if (gbRemoteOn)
             unused = 1;
     }
 
@@ -1502,7 +1502,7 @@ static int doNewGame()
     iMPBaseType = 10;
     giNumHumanPlayers = 1;
     gbWaitForRemoteReceive = 0;
-    g_directConnect = 0;
+    gbDirectConnect = 0;
     gpGame->m_isTutorial = false;
     giSetupGameType = 0;
 
@@ -1578,7 +1578,7 @@ static int doNewGame()
                 gpGame->m_setup.m_startingHero[i] = -1;
             }
             gpGame->m_setup.m_turnDuration = 10;
-            g_localGamePos = 0;
+            giThisGamePos = 0;
             gpGame->setupFirstPlayer();
 
             if (gpGame->newMap(gpGame->m_setup.m_path,
@@ -1797,7 +1797,7 @@ static int doLoadGame()
     iMPBaseType = 10;
     giNumHumanPlayers = 1;
     gbWaitForRemoteReceive = 0;
-    g_directConnect = 0;
+    gbDirectConnect = 0;
     gpGame->m_isTutorial = false;
     giSetupGameType = 1;
 
@@ -1904,7 +1904,7 @@ static int interpretCommandLine()
 
     giScreenScroll = 1;
     gbBlackoutPlayer = 1;
-    g_mPlayer = false;
+    gbMPlayer = false;
     gbUseWaveout = 0;
     giDebugLevel = 0;
     gbNoSound = 0;
@@ -1970,7 +1970,7 @@ DC_ADDRESS(0x0e1bf8, 0xd4)
 MAC_ADDRESS(0x111c64, 0xd4)
 int exitNormalDialog(message& msg)
 {
-    switch (g_normalDialogMbType) {
+    switch (giNormalDialogMBType) {
     case NORMAL_DIALOG_DEFAULT:
     case NORMAL_DIALOG_ORDINAL_5:
         gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
@@ -2003,21 +2003,21 @@ int normalDialogHandler(message& msg)
     if (gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->advWindow->animateBottomView(1);
     if (!giDialogTimeout && g_turnDuration.isExpired()) {
-        if (GameTime::elapsedSince(g_normalDialogStart) < 15000)
-            giDialogTimeout = 15000 - GameTime::elapsedSince(g_normalDialogStart);
+        if (GameTime::elapsedSince(giNormalDialogStart) < 15000)
+            giDialogTimeout = 15000 - GameTime::elapsedSince(giNormalDialogStart);
         else
             return exitNormalDialog(msg);
     }
-    if (g_remoteOn && !giDialogTimeout) {
+    if (gbRemoteOn && !giDialogTimeout) {
         bool msgReceived = 0;
         if (g_dPlay) {
             CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
             if (handler) {
                 handler->checkHandleNet(1, &msgReceived);
                 if (msgReceived && handler->getAbortPopupMsg()) {
-                    if (GameTime::elapsedSince(g_normalDialogStart) < 15000)
+                    if (GameTime::elapsedSince(giNormalDialogStart) < 15000)
                         giDialogTimeout =
-                            15000 - GameTime::elapsedSince(g_normalDialogStart);
+                            15000 - GameTime::elapsedSince(giNormalDialogStart);
                     else
                         return exitNormalDialog(msg);
                 }
@@ -2160,8 +2160,8 @@ int eventWindowHandler(message& msg)
         && msg.codeX == widget::WIDGET_DESELECT) {
         switch (msg.codeY) {
         case DIALOG_RETURN_CHOICE_1:
-            if (g_normalDialogMbType == NORMAL_DIALOG_CHOOSE_OPTIONAL
-                || g_normalDialogMbType == NORMAL_DIALOG_CHOOSE) {
+            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 widget* first =
                     getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_1);
                 first->setVisible(true);
@@ -2176,8 +2176,8 @@ int eventWindowHandler(message& msg)
             break;
 
         case DIALOG_RETURN_CHOICE_2:
-            if (g_normalDialogMbType == NORMAL_DIALOG_CHOOSE_OPTIONAL
-                || g_normalDialogMbType == NORMAL_DIALOG_CHOOSE) {
+            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 widget* first =
                     getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_1);
                 first->setVisible(false);
@@ -2192,8 +2192,8 @@ int eventWindowHandler(message& msg)
             break;
 
         case DIALOG_RETURN_OK: {
-            if (g_normalDialogMbType == NORMAL_DIALOG_CHOOSE_OPTIONAL
-                || g_normalDialogMbType == NORMAL_DIALOG_CHOOSE) {
+            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 gpWindowManager->m_dialogReturn = g_normalDialogSelection;
             } else {
                 gpWindowManager->m_dialogReturn = msg.codeY;
@@ -2282,7 +2282,7 @@ void playerDead(int whichPlayer)
             gpGame->m_heroAvailability[recruitId] = -1;
     }
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         if (gpGame->isHuman(whichPlayer)) {
             handleRemoteDeadPlayerExit(whichPlayer, 0);
         } else {
@@ -2419,7 +2419,7 @@ DC_ADDRESS(0x0e2930, 0x3a)
 MAC_ADDRESS(0x113068, 0xc4)
 void sendPlayerWon()
 {
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CPlayerWonMsg msg(
             gpGame->m_mapHeader.m_victoryCondition.m_playerWinner,
             gpGame->m_mapHeader.m_victoryCondition);
@@ -2439,7 +2439,7 @@ DC_ADDRESS(0x0e296c, 0x3a)
 MAC_ADDRESS(0x11312c, 0xdc)
 void sendPlayerLost()
 {
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CPlayerLostMsg msg(gpGame->m_mapHeader.m_lossCondition.m_playerLoser,
                            gpGame->m_mapHeader.m_lossCondition);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
@@ -3074,11 +3074,11 @@ void checkEndGame(int forceWin)
         giEndSequence = 1;
     }
     if (standardVictoryAllowed && liveOpponents == 0) {
-        g_normalVictory = 1;
+        bDefeatedAllPlayers = 1;
         gbGameOver = 1;
         gameWon = 1;
         giEndSequence = 1;
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CNormalWinMsg winMsg(gpGame->getLocalPlayerGamePos());
             transmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
@@ -3211,8 +3211,8 @@ DC_ADDRESS(0x0e3ce4, 0x116)
 MAC_ADDRESS(0x115448, 0x1c4)
 void shutDown(const char* inExitMessage)
 {
-    if (!g_inShutDown) {
-        g_inShutDown = true;
+    if (!bInShutDown) {
+        bInShutDown = true;
         gbClosingApp = 1;
         g_shutDownDone = 1;
         gpSoundManager->close();
@@ -3261,7 +3261,7 @@ void shutDown(const char* inExitMessage)
         ResourceManager::Close();
         appExit();
         timeEndPeriod(1);
-        g_inShutDown = false;
+        bInShutDown = false;
         exit(0);
     }
 }
@@ -3625,7 +3625,7 @@ short game::getBaseMapScore() const
 
     return static_cast<short>((iWhichPlayerFoundGrail == gamePos ? 25 : 0)
                               - (turn + 10) / (player->m_numTowns + 5)
-                              + (g_normalVictory ? 25 : 0)
+                              + (bDefeatedAllPlayers ? 25 : 0)
                               + 200);
 }
 
@@ -3981,7 +3981,7 @@ DC_ADDRESS(0x0e5214, 0x94)
 MAC_ADDRESS(0x1164bc, 0x2c4)
 void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
 {
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         if (dpGamePos == gpGame->getLocalPlayerGamePos()) {
             int nextPlayer = getNextHumanPlayer(dpGamePos);
             if (nextPlayer != -1) {
@@ -4627,7 +4627,7 @@ DC_ADDRESS(0x0e60dc, 0xc14)
 MAC_ADDRESS(0x1181e0, 0x12f8)
 void doNormalDialog(TNormalDialogInfo dialogInfo)
 {
-    if (!g_remoteOn
+    if (!gbRemoteOn
             && !g_turnDuration.isOn()
             && !g_goSolo)
         dialogInfo.m_timeout = 0;
@@ -4654,11 +4654,11 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
     int saveNormalDialogType;
     int saveNormalDialogSelection;
     TDialogBox* saveNormalDialogWindow;
-    g_normalDialogStart = GameTime::get();
+    giNormalDialogStart = GameTime::get();
     saveNormalDialogWindow = g_normalDialogWindow;
-    saveNormalDialogType = g_normalDialogMbType;
+    saveNormalDialogType = giNormalDialogMBType;
     saveNormalDialogSelection = g_normalDialogSelection;
-    g_normalDialogMbType = dialogInfo.m_mbType;
+    giNormalDialogMBType = dialogInfo.m_mbType;
     g_normalDialogSelection = -1;
 
     g_normalDialogWindow = new TDialogBox(
@@ -4912,7 +4912,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
         delete widgets[deleteIndex];
 
     g_normalDialogSelection = saveNormalDialogSelection;
-    g_normalDialogMbType = saveNormalDialogType;
+    giNormalDialogMBType = saveNormalDialogType;
 }
 
 VA(0x004f7620, 0x66)

@@ -736,7 +736,7 @@ void type_AI_player::makeGift(long playerId)
             displayedResource.m_qualifier = surplus[resource];
             if (gpGame->m_players[playerId].isLocalHuman()) {
                 list.push_back(displayedResource);
-            } else if (g_remoteOn) {
+            } else if (gbRemoteOn) {
                 CGiftMsg msg(g_netLocalGamePos, displayedResource.m_resource,
                              displayedResource.m_qualifier);
                 transmitRemoteData(&msg, playerId, false, true);
@@ -760,7 +760,7 @@ void type_AI_player::makeGift(long playerId)
             requestedResource.m_qualifier = 0;
             if (gpGame->m_players[playerId].isLocalHuman()) {
                 list.push_back(requestedResource);
-            } else if (g_remoteOn) {
+            } else if (gbRemoteOn) {
                 CGiftRequestMsg msg(g_netLocalGamePos, requestedResource.m_resource);
                 transmitRemoteData(&msg, playerId, false, true);
             }

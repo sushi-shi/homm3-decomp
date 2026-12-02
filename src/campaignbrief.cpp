@@ -1244,7 +1244,7 @@ static int campaignBriefHandler(message& msg)
         int gamePos = brief->m_campaign->getScenario(selected)
                           ->getStartOptionPlayer(choice);
         strcpy(gpGame->m_players[gamePos].m_name, gConfig.m_networkDefaultName);
-        g_localGamePos = gamePos;
+        giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
         incProgressBar(true);
         gpSoundManager->stopMP3();

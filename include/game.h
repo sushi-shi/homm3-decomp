@@ -1798,7 +1798,7 @@ extern int gHeroGoldCost;
 extern int iWhichPlayerFoundGrail;
 // One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp
 // set it and game::SetupOrigData clears it.
-extern unsigned char g_normalVictory;
+extern unsigned char bDefeatedAllPlayers;
 // Eight ints indexed by PLAYER, and readHeroData (0x5021c0) CONSUMES an
 // entry: `movsx eax,[owner] / mov ecx,[4*eax + 0x69fb24]`, and when that is
 // not -1 it becomes the hero id and the slot is stored -1 again. A reserved
@@ -1823,7 +1823,7 @@ extern int g_sandAnim;
 // no Dreamcast or NH3API symbol covers this byte.
 extern unsigned char g_curPlayerBit;
 // Network-session latch; canonical storage is owned by kbwin.cpp.
-extern int g_remoteOn;
+extern int gbRemoteOn;
 // E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
 // philai.cpp, called by game::newMap and game::load.
 void __cdecl aiExamineMap();
@@ -1848,7 +1848,7 @@ extern unsigned char g_curPlayerBit;
 void startAITheme();
 // 0x699554: the same answer for every other protocol, handed back
 // unchecked.
-extern int g_localGamePos;                   // .bss 0x699554
+extern int giThisGamePos;                   // .bss 0x699554
 
 // forcefeedback.cpp's Immersion hooks, repeated from forcefeedback.h so the
 // kbwin, cmbtmgr, spells, townmgr and drawing callers need not include the

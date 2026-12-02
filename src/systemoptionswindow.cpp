@@ -317,7 +317,7 @@ void TSystemOptionsWindow::doModal()
     heroWindow::doModal(false);
 
     if (m_prefsChanged) {
-        if (g_remoteOn
+        if (gbRemoteOn
                 && gConfig.m_quickCombat != m_quickCombatSave) {
             gpGame->getLocalPlayer()->m_quickCombat =
                 gConfig.m_quickCombat;
@@ -632,7 +632,7 @@ void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
-    if (firstUpdate && g_remoteOn) {
+    if (firstUpdate && gbRemoteOn) {
         getWidget(TMainMenu::RESTART_ID)->enable(0);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_ACTIVE;

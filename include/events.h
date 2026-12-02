@@ -572,7 +572,7 @@ extern int g_stablesMovementBonus;
 // battle (set to 1 right after the mouse pointer swap, cleared just
 // before the final ShowPointer) - an "a combat is on screen" latch by
 // role. The name is role-derived; advmgr.cpp owns the definition.
-extern int g_adventureCombatActive;
+extern int gbInCombat;
 
 // advManager::FizzleCenter's (0x4acbb0) sound selector, also the second
 // argument of advManager::HeroLoses. Retail lowers the two arms as a

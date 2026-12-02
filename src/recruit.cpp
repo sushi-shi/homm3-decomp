@@ -441,7 +441,7 @@ int recruitUnit::open(int newPriority)
     strcpy(m_mgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
 
-    if (g_remoteOn && !g_currentPlayer->isLocalHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -586,7 +586,7 @@ void recruitUnit::update(bool newMonster, long slot)
         m_maxAvail = *m_numAvail;
     m_numberToBuy = min(m_numberToBuy, m_maxAvail);
 
-    if (g_remoteOn && !g_currentPlayer->isLocalHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
         g_recruitWindow->m_quantitySlider->enable(0);
@@ -750,7 +750,7 @@ int recruitUnit::main(message& msg)
         return exitRecruitUnit(msg);
     }
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         bool msgReceived = 0;
         CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
         if (handler) {

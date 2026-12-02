@@ -835,7 +835,7 @@ void advManager::close()
         gpSoundManager->stopAllSamples(0);
     }
 
-    if (g_adventureGraphicsPreserveMode <= 0) {
+    if (gAdvDisposeLevel <= 0) {
         ResourceManager::Dispose(radarIcons);
         radarIcons = NULL;
         ResourceManager::Dispose(cloudIcons);
@@ -1147,13 +1147,13 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
             // Before normalization: currHero.
             hero* currentHero = gpGame->getHero(viewingPlayer->m_currHeroId);
             gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            if (g_lowMemory)
+            if (gbLowMemory)
                 setEnvironmentOrigin(type_point(-1, -1, 0), 1);
             trimLoopingSounds(0);
             heroView(viewingPlayer->m_currHeroId, 0, 0, 0);
-            if (g_lowMemory)
+            if (gbLowMemory)
                 setEnvironmentOrigin(getMapCenter(), 1);
-            if (g_remoteOn && g_dPlay) {
+            if (gbRemoteOn && g_dPlay) {
                 // Before normalization: pNetMsgHandler.
                 CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
                 if (handler)
@@ -1226,7 +1226,7 @@ int advManager::main(message& msg)
 
     if ((!g_currentPlayer->isHuman()
          || (g_goSolo && g_netLocalGamePos == g_soloPos))
-        && (!g_remoteOn
+        && (!gbRemoteOn
             || gpGame->isLastHuman(gpGame->getLocalPlayerGamePos())
             || (g_goSolo && g_netLocalGamePos == g_soloPos))) {
         if (g_goSolo && g_netLocalGamePos == g_soloPos) {
@@ -1237,7 +1237,7 @@ int advManager::main(message& msg)
         if (g_goSolo && g_netLocalGamePos == g_soloPos) {
             g_currentPlayer->m_isHuman = 1;
             g_currentPlayer->m_isLocal = 1;
-            if (!g_remoteOn)
+            if (!gbRemoteOn)
                 g_mapVisibilityBit = 0xff;
         }
         gpGame->nextPlayer();
@@ -1248,9 +1248,9 @@ int advManager::main(message& msg)
         checkScreenScroll();
 
     if (!gbNoSound && gConfig.m_musicVolume) {
-        unsigned long ambientStamp = g_forceSwitchMusic;
+        unsigned long ambientStamp = giForceSwitchMusic;
         if (ambientStamp && GameTime::elapsedSince(ambientStamp) > 6000) {
-            g_forceSwitchMusic = 0;
+            giForceSwitchMusic = 0;
             gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             setEnvironmentOrigin(getMapCenter(), 1);
@@ -1759,7 +1759,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case TAdventureMapWindow::KINGDOM_OVERVIEW_ID: {
-        if (g_lowMemory) {
+        if (gbLowMemory) {
             type_point invalidOrigin(-1, -1, 0);
             setEnvironmentOrigin(invalidOrigin, 1);
         }
@@ -1773,7 +1773,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             gpGame->getTown(giOverviewReturnActionExtra)->view(1);
             fadeOut = 0;
-        } else if (g_lowMemory) {
+        } else if (gbLowMemory) {
             setEnvironmentOrigin(getMapCenter(), 1);
         }
         redrawAdvScreen(1, 0);
@@ -4067,10 +4067,10 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
 {
     pollSound();
 
-    if (!forceDraw && !bShowIt && !g_remoteOn)
+    if (!forceDraw && !bShowIt && !gbRemoteOn)
         return;
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CNetMsgHandler* messageHandler =
             g_dPlay->getNetMsgHandler();
         if (messageHandler && messageHandler->isInPopup()
@@ -5451,7 +5451,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int radar_w = advWindow->m_radarWidget->m_width;
     int radar_h = advWindow->m_radarWidget->m_height;
 
-    if (g_remoteOn && !g_currentPlayer->isLocalHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
         CNetMsgHandler* pNetMsgHandler = g_dPlay->getNetMsgHandler();
         if (pNetMsgHandler && pNetMsgHandler->isInPopup() && !g_completeDrawMessageBypass
             && !g_inViewWorld)
@@ -5465,10 +5465,10 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     playerData* player = gpGame->getLocalPlayer();
 
     if (!g_currentPlayer->isHuman() && m_heroLogoShowing == 0
-        && (!g_remoteOn || g_goSolo))
+        && (!gbRemoteOn || g_goSolo))
         gpGame->showHeroesLogo();
 
-    if (!g_remoteOn && !g_currentPlayer->isHuman()
+    if (!gbRemoteOn && !g_currentPlayer->isHuman()
         && !g_goSolo)
         return;
     if (m_heroLogoShowing && !g_currentPlayer->isHuman())
@@ -7711,7 +7711,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         cursorDirection = curr->facing;
         cursorSequence = curr->getStandSequence();
         cursorFrameCount = 0;
-        if (g_remoteOn && !g_followPlayerMode && !g_completeDrawMessageBypass) {
+        if (gbRemoteOn && !g_followPlayerMode && !g_completeDrawMessageBypass) {
             if (g_currentPlayer->isHuman()) {
                 if (!g_currentPlayer->isLocalHuman())
                     return;
@@ -7829,7 +7829,7 @@ bool saveGame(bool campaignWinMode)
         strcat(g_saveGameName, g_saveGameSuffix);
         bFreshSave = 1;
         int oldPos = g_netLocalGamePos;
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             int pos = gpGame->getLocalPlayerGamePos();
             g_netLocalGamePos = pos;
             g_currentPlayer = &gpGame->m_players[pos];
@@ -7839,7 +7839,7 @@ bool saveGame(bool campaignWinMode)
         result = gpGame->saveGame(g_saveGameName, gpGame->m_isTutorial,
                                   campaignWinMode, true, false);
         hourGlass.stop();
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             g_netLocalGamePos = oldPos;
             g_currentPlayer = &gpGame->m_players[oldPos];
             g_curPlayerBit = 1 << oldPos;
@@ -8705,11 +8705,11 @@ void advManager::startLocalPlayerTurn()
 
     if ((gpGame->m_day != 1
          || (gpGame->m_week == 1 && gpGame->m_month == 1))
-        && g_remoteOn && g_currentPlayer->isLocalHuman()) {
+        && gbRemoteOn && g_currentPlayer->isLocalHuman()) {
         gpSoundManager->m_playSounds = 1;
         startAITheme();
         gpSoundManager->m_playSounds = 0;
-        g_forceSwitchMusic = GameTime::get();
+        giForceSwitchMusic = GameTime::get();
     }
     gpGame->doNewTurn();
 
@@ -8935,7 +8935,7 @@ DC_ADDRESS(0x01dde4, 0x196)
 MAC_ADDRESS(0x01b1d0, 0x160)
 void computeAdvNetControl()
 {
-    if (!g_remoteOn) {
+    if (!gbRemoteOn) {
         gbThisNetGotAdventureControl = 1;
         return;
     }
@@ -9231,7 +9231,7 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
     m_exitCommand = DIALOG_RETURN_CANCEL;
     m_savedPlayerState = 0;
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
         if (netMsgHandler) {
             if (netMsgHandler->isInPopup())
@@ -9252,7 +9252,7 @@ DC_ADDRESS(0x0034c8, 0x18)
 MAC_ADDRESS(0x01be60, 0x9c)
 CAdvPopup::~CAdvPopup()
 {
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
         if (netMsgHandler)
             netMsgHandler->setInPopup(m_savedPlayerState);
@@ -9276,7 +9276,7 @@ int CAdvPopup::exitDialog(message& msg)
 
 // E:\gamedcs\advmgr.cpp:11539
 // Dreamcast proves the local inventory and statement order; Complete gates
-// the network pump on g_remoteOn: base handler, expired-turn exit,
+// the network pump on gbRemoteOn: base handler, expired-turn exit,
 // CheckHandleNet, abort-message exit.
 VA(0x0041b1c0, 0x87)
 DC_ADDRESS(0x01ecb4, 0xf4)
@@ -9290,7 +9290,7 @@ int CAdvPopup::windowHandler(message& msg)
     if (g_turnDuration.isExpired())
         return exitDialog(msg);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         bool msgReceived = false;
         CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
         if (netMsgHandler)

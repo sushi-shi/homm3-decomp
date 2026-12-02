@@ -1131,7 +1131,7 @@ bool playerData::addGarrisonHero(town* ourTown)
 
     gpGame->recordHideHero(ourHero, ourHero->playerOwner, 0);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CMCHideHero hideHero(ourHero->id);
         sendMapChange(&hideHero);
     }
@@ -2927,7 +2927,7 @@ int game::load(TAbstractFile* infile)
     gpAdvManager->m_curHeroMobile = 0;
     g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
-    if (!g_remoteOn)
+    if (!gbRemoteOn)
         giCurWatchPlayer = g_netLocalGamePos;
     setupShipyards();
     g_mapVisibilityBit = 1 << giCurWatchPlayer;
@@ -3348,7 +3348,7 @@ void game::setupOrigData()
 {
     int i;
 
-    g_normalVictory = 0;
+    bDefeatedAllPlayers = 0;
     iWhichPlayerFoundGrail = -1;
     m_difficultyRating = 1;
     giMonthType = 0;
@@ -6953,7 +6953,7 @@ void game::nextPlayer()
             if (lastWasHuman) {
                 weekSave = true;
                 perDay();
-                if (g_remoteOn) {
+                if (gbRemoteOn) {
                     m_mapHeader.m_lossCondition.checkForTimeLimitExpired();
                     ::checkEndGame(0);
                     if (gbGameOver)
@@ -6965,20 +6965,20 @@ void game::nextPlayer()
     } while (g_netLocalGamePos == -1);
 
     if (g_goSolo && weekSave
-        && (!g_remoteOn || giNumHumanPlayers == 1)) {
+        && (!gbRemoteOn || giNumHumanPlayers == 1)) {
         gpAdvManager->drawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
         saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->drawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerSoloEmptyRollover, ""));
 
-        int save = g_remoteOn;
-        g_remoteOn = 1;
+        int save = gbRemoteOn;
+        gbRemoteOn = 1;
         g_goSolo = false;
         normalDialogTimeOut(
             (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        g_remoteOn = save;
+        gbRemoteOn = save;
         if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
             gpGame->m_players[g_soloPos].m_isHuman = 1;
             gpGame->m_players[g_soloPos].m_isLocal = 1;
@@ -6992,7 +6992,7 @@ void game::nextPlayer()
     g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
 
-    if (g_remoteOn && !g_currentPlayer->isHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->isHuman()) {
         CTurnUpdateMsg msg(g_netLocalGamePos);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
@@ -7026,7 +7026,7 @@ void game::nextPlayer()
         showComputerScreen();
         bShowIt = 0;
 
-        if (g_remoteOn && isHuman(g_netLocalGamePos)) {
+        if (gbRemoteOn && isHuman(g_netLocalGamePos)) {
             bool makeOrig = false;
             gbThisNetGotAdventureControl = 0;
             toWho = g_netLocalGamePos;
@@ -7067,7 +7067,7 @@ void game::nextPlayer()
         }
 
         if (g_currentPlayer->isLocalHuman()
-            || (g_remoteOn && g_currentPlayer->isHuman())) {
+            || (gbRemoteOn && g_currentPlayer->isHuman())) {
             cancelComputerScreen();
         }
     }
@@ -8446,7 +8446,7 @@ void game::showHeroesLogo()
     int x;
     int y;
 
-    if (g_remoteOn && g_dPlay) {
+    if (gbRemoteOn && g_dPlay) {
         netMsgHandler = g_dPlay->getNetMsgHandler();
         if (netMsgHandler && netMsgHandler->isInPopup())
             return;
@@ -8472,7 +8472,7 @@ DC_ADDRESS(0x0b6640, 0x236)
 MAC_ADDRESS(0x0e1cfc, 0x21c)
 void game::waitForPlayer(char* text, int playerId)
 {
-    if (!gbBlackoutPlayer || giNumHumanPlayers <= 1 || g_remoteOn)
+    if (!gbBlackoutPlayer || giNumHumanPlayers <= 1 || gbRemoteOn)
         return;
 
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
@@ -10153,7 +10153,7 @@ int game::getLocalPlayerGamePos() const
             return pos;
         return getLastHuman();
     }
-    return g_localGamePos;
+    return giThisGamePos;
 }
 
 VA(0x004cea70, 0xE7)
@@ -10216,7 +10216,7 @@ DC_ADDRESS(0x0bc300, 0x20)
 MAC_ADDRESS(0x0e6fc4, 0x30)
 bool game::isMultiplayer() const
 {
-    if (g_remoteOn || iMPNetProtocol == MP_HOTSEAT)
+    if (gbRemoteOn || iMPNetProtocol == MP_HOTSEAT)
         return true;
     return false;
 }

@@ -350,7 +350,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
                     // fall through
                 case MESSAGE_LEFT_BUTTON_DOWN:
                 case MESSAGE_RIGHT_BUTTON_DOWN:
-                    if (!g_firstTimeThrough) {
+                    if (!gbFirstTimeThrough) {
                         aborted = 1;
                         break;
                     }

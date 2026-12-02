@@ -322,7 +322,7 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
 {
     if (wasCompressed)
         *wasCompressed = false;
-    if (!g_remoteOn)
+    if (!gbRemoteOn)
         return NULL;
     if (m_msgQueue.empty())
         return NULL;
@@ -428,7 +428,7 @@ bool CDPlayHeroes::transmitRemoteDataDPID(CNetMsg* msg,
                                           unsigned long dpidTo,
                                           bool compressMsg, bool guaranteed)
 {
-    msg->m_from = g_localGamePos;
+    msg->m_from = giThisGamePos;
     CNetMsg* compressedMsg = NULL;
     msg->m_dpidFrom = g_thisNetPlayerInfo.m_dpid;
     if (compressMsg) {
@@ -1158,7 +1158,7 @@ unsigned char initRemote(eNetGameType mpType, const char* userName)
     strcpy(g_thisNetPlayerInfo.m_name,
            gConfig.m_networkDefaultName);
     writePrefs();
-    g_remoteOn = 1;
+    gbRemoteOn = 1;
     return 1;
 }
 
@@ -1171,7 +1171,7 @@ void remoteCleanup()
     iMPNetProtocol = MP_SINGLE;
     g_chatMan.clearChat();
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         if (g_dPlay) {
             if (g_thisNetPlayerInfo.m_dpid)
                 g_dPlay->DestroyPlayer(g_thisNetPlayerInfo.m_dpid);
@@ -1180,7 +1180,7 @@ void remoteCleanup()
             g_dPlay = NULL;
         }
 
-        g_remoteOn = 0;
+        gbRemoteOn = 0;
         CNetPlayerInfo playerInfo;
         g_thisNetPlayerInfo = playerInfo;
     }
@@ -1192,7 +1192,7 @@ MAC_ADDRESS(0x212b88, 0x68)
 int transmitRemoteDataDPID(CNetMsg* msg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed)
 {
-    if (g_remoteOn && g_dPlay)
+    if (gbRemoteOn && g_dPlay)
         return g_dPlay->transmitRemoteDataDPID(
             msg, dpidTo, compressMsg, guaranteed);
     return 0;
@@ -1204,7 +1204,7 @@ MAC_ADDRESS(0x212bf0, 0x68)
 int transmitRemoteData(CNetMsg* msg, int toWho,
                        bool compressMsg, bool guaranteed)
 {
-    if (g_remoteOn && g_dPlay)
+    if (gbRemoteOn && g_dPlay)
         return g_dPlay->transmitRemoteData(
             msg, toWho, compressMsg, guaranteed);
     return 0;
@@ -1215,7 +1215,7 @@ DC_ADDRESS(0x11cf94, 0x8a)
 MAC_ADDRESS(0x212c58, 0x118)
 void pollRemote()
 {
-    if (gbGameOver || !g_remoteOn || !g_dPlay)
+    if (gbGameOver || !gbRemoteOn || !g_dPlay)
         return;
 
     if (g_currentPlayer && g_currentPlayer->isLocalHuman()) {
@@ -1463,7 +1463,7 @@ DC_ADDRESS(0x11f8b0, 0x78)
 CWaitForReadyPlayersDlg::CWaitForReadyPlayersDlg()
 {
     memset(m_playerReady, 0, sizeof(m_playerReady));
-    m_playerReady[g_localGamePos] = 1;
+    m_playerReady[giThisGamePos] = 1;
     m_startTime = 0;
     m_lastMsg = 0;
 }
@@ -1712,7 +1712,7 @@ bool testIfLobbyLaunched()
     char commandLine[256];
     char executableName[256];
 
-    if (g_mPlayer)
+    if (gbMPlayer)
         return true;
     if (!createDPlayObject())
         return false;
@@ -1754,7 +1754,7 @@ unsigned char handleMPlayerLaunch()
     iMPBaseType = 1;
     iMPNetProtocol = MP_TCP;
 
-    if (g_mPlayerHost) {
+    if (gbMPlayerHost) {
         g_logFile.log(DATA_COMPGEN(0x00682c34, remoteMPlayerHost,
                                 "We are the MPlayer host."));
         if (!initConnection(
@@ -1822,7 +1822,7 @@ unsigned char lobbyLaunchConnect()
     gpGame->m_mapHeader.get(
         gpGame->m_setup.m_path, gpGame->m_setup.m_filename, 0);
 
-    if (g_mPlayer) {
+    if (gbMPlayer) {
         if (handleMPlayerLaunch())
             return 1;
         remoteCleanup();
@@ -2086,7 +2086,7 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
 {
     gpGame->m_playerDisabled[deadGuy] = 1;
 
-    if (deadGuy == g_localGamePos) {
+    if (deadGuy == giThisGamePos) {
         remoteCleanup();
 
         if (showMsg) {
@@ -2166,7 +2166,7 @@ void handleNormalWinMsg(CNetMsg* netMsg)
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 1;
-        g_normalVictory = 1;
+        bDefeatedAllPlayers = 1;
     } else {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

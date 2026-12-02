@@ -110,7 +110,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
     - combatresultswindow's "no EGeneralTextIndex name is coined" roster
       removed (the sites use `GENERAL_TEXT_*`).
     - recruit's "NAME CONTRADICTED bVideoPaused" note removed (kbwin.h now
-      names `g_remoteOn`).
+      names `gbRemoteOn`).
     - winmgr's fadeToBlack comment (winmgr.cpp:1707) moved from above
       `nextFlashFrame` to `fadeToBlack`.
     - A truncated fragment in seedPosition merged.
@@ -663,7 +663,7 @@ Adopted (exact functions only):
   `gGameCommand`, `g_inViewWorld` and removed above `screenScroll`;
   stale claims fixed (`setTownContext` caches the player; `setHeroContext`
   has more than three callers; `CAdvPopup::windowHandler` gates on
-  `g_remoteOn`; `viewPuzzle`).
+  `gbRemoteOn`; `viewPuzzle`).
 
 Original bugs and quirks marked:
 

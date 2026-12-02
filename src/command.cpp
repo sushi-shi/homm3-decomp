@@ -891,7 +891,7 @@ int combatManager::processCombatMsg(message& msg)
 
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID:
                 m_lastMovedArmy = NULL;
-                if (g_remoteOn) {
+                if (gbRemoteOn) {
                     transmitRemoteData(
                         &CEndPlacementPhaseMsg(),
                         iCombatControlNetPos[1 - m_currentSide],
@@ -1137,7 +1137,7 @@ void combatManager::resetRound()
             && (!m_anyActionTaken || m_turnNumber >= 3)) {
         finishCreaturePlacement();
 
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CEndPlacementPhaseMsg msg;
             transmitRemoteData(&msg,
                                iCombatControlNetPos[1 - m_currentSide],
@@ -1330,7 +1330,7 @@ int combatManager::getCommand(int newIndex)
     if (newIndex == -1)
         return SELECT_NULL;
 
-    if (g_remoteOn && m_thisNetHasControl == 0)
+    if (gbRemoteOn && m_thisNetHasControl == 0)
         return m_cells[newIndex].hasArmy() ? SELECT_ARMY_INFO
                                            : CBT_ARROW_POINTER;
 
@@ -1822,7 +1822,7 @@ void combatManager::doVictory(int winningGroup)
     }
 
     int dialogtimeout = 15000;
-    if (g_remoteOn && !gbThisNetGotAdventureControl) {
+    if (gbRemoteOn && !gbThisNetGotAdventureControl) {
         giDialogTimeout = GameTime::get() + dialogtimeout;
     } else {
         giDialogTimeout = 0;
@@ -2143,7 +2143,7 @@ void combatManager::getControl()
     // The repeated integer zero is spelled once.
     int zero = 0;
 
-    if (g_remoteOn != zero
+    if (gbRemoteOn != zero
             && m_playerIds[0] != -1
             && m_playerIds[1] != -1
             && gpGame->isHuman(m_playerIds[1])
@@ -2391,7 +2391,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
             drawFrame(true, false, false, 0, true, false);
     }
 
-    if (m_thisNetHasControl && g_remoteOn
+    if (m_thisNetHasControl && gbRemoteOn
             && m_playerIds[0] >= 0 && m_playerIds[1] >= 0
             && gpGame->isHuman(m_playerIds[1])
             && gpGame->isHuman(m_playerIds[0])) {

@@ -190,7 +190,7 @@ extern sample* g_newWalkSample;
 // Retail-only byte cleared after animateMove; original name and role unknown.
 extern unsigned char g_unnamed6968e8;
 extern int gbHitEvent;
-extern int g_lowMemory;
+extern int gbLowMemory;
 
 DATA(0x006985c0) extern int giOverviewReturnAction;
 DATA(0x0069873c) extern int giOverviewReturnActionExtra;
@@ -205,7 +205,7 @@ extern int g_soloPos;
 extern int g_lastCheaterState;
 extern int g_lastDebugState;
 
-extern unsigned long g_forceSwitchMusic;
+extern unsigned long giForceSwitchMusic;
 
 
 // Retail .bss 0x69928c and the manager that lives there. InitMainClasses
@@ -1523,7 +1523,7 @@ extern int gbThisNetGotAdventureControl;
 // the nesting Close tests: it skips the ambient-music switch and keeps the
 // shared tile and cursor sprite sets alive while a town is open.
 extern int g_townViewActive;
-extern int g_adventureGraphicsPreserveMode;
+extern int gAdvDisposeLevel;
 
 int mapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);
 void computeAdvNetControl();

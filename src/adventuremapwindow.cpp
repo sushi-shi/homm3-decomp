@@ -470,7 +470,7 @@ void CAdventurMapChatEdit::sendChat(const char* chat, int toWho)
         checkAdvCheatCode(chatString);
 
     if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
-        if (!g_remoteOn)
+        if (!gbRemoteOn)
             g_mapVisibilityBit = 0xff;
         g_goSolo = true;
         g_soloPos = gpGame->getLocalPlayerGamePos();

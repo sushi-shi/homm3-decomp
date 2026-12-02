@@ -145,8 +145,8 @@ SIZE(CDPlayHeroes, 0xf4);
 
 extern CDPlayHeroes* g_dPlay;
 extern bool g_lobbyLaunched;
-extern bool g_mPlayer;
-extern bool g_mPlayerHost;
+extern bool gbMPlayer;
+extern bool gbMPlayerHost;
 extern char gcTCPAddress[21];
 
 extern "C" const GUID guidHeroes3;
@@ -608,7 +608,7 @@ extern char gMapName[256];
 
 // Retail 0x69954c: enabled by network initialization, cleared on shutdown;
 // gates message transmission and prevents pausing for window deactivation.
-extern int g_remoteOn;
+extern int gbRemoteOn;
 extern int iMPBaseType;
 
 #endif  /* HOMM3_REMOTE_H */

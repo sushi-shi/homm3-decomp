@@ -1920,7 +1920,7 @@ void hero::checkLevel()
             if (!gbInNewGameSetup && playerOwner >= 0 &&
                 gpGame->isLocalHuman(playerOwner)) {
                 launchSample("nwherolv.82m", -1, 3);
-                if (g_remoteOn)
+                if (gbRemoteOn)
                     g_currentPlayer->isLocalHuman();
 
                 if (skills[0] == eSecSkillNone) {

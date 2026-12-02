@@ -473,7 +473,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
         oldBoat = gpGame->getHeroBoat(curr->id, true);
         getCell(curr->getLocation());
 
-        if (g_remoteOn && isRemoteMove) {
+        if (gbRemoteOn && isRemoteMove) {
             curr->restoreCell();
             curr->flags &= ~hero::HERO_FLAG_IN_BOAT;
         }
@@ -517,7 +517,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
                 gpGame->recordShowHero(curr, curr->playerOwner,
                                        triggerPoint, 1);
                 becameBoat = 1;
-                if (g_remoteOn && isRemoteMove) {
+                if (gbRemoteOn && isRemoteMove) {
                     curr->restoreCell();
                     enteredBoat = 1;
                 } else {
@@ -593,13 +593,13 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
                           curr->playerOwner, curr->getVisibility(),
                           isRemoteMove);
 
-    if (g_remoteOn && isRemoteMove
+    if (gbRemoteOn && isRemoteMove
         && (gpGame->getTeamMask(curr->playerOwner)
             & (1 << gpGame->getLocalPlayerGamePos())))
         updateRadar(true, true, false, false, false);
 
     m_forceCompleteDraw = 1;
-    if (g_remoteOn && !g_followPlayerMode
+    if (gbRemoteOn && !g_followPlayerMode
         && !g_currentPlayer->isLocalHuman() && isRemoteMove) {
         curr->m_x += xInc;
         curr->m_y += yInc;
@@ -1068,6 +1068,6 @@ DC_ADDRESS(0x07c9f8, 0x34)
 MAC_ADDRESS(0x0919f0, 0x4c)
 void sendMapChange(CMapChange* mapChange)
 {
-    if (gbThisNetGotAdventureControl && g_remoteOn)
+    if (gbThisNetGotAdventureControl && gbRemoteOn)
         transmitRemoteData(mapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
 }

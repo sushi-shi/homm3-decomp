@@ -1630,7 +1630,7 @@ void advManager::doEventCoverOfDarkness(NewmapCell* cell, type_point point,
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_COVER_OF_DARKNESS],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CResetVisibilityMsg message(point, g_netLocalGamePos, 20);
         transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
@@ -4277,7 +4277,7 @@ void advManager::doEventLithOneWay(hero* currentHero, NewmapCell* cell,
 
     NewmapCell* exitCell = gpGame->getCell(point);
     if (exitCell->m_type == HERO) {
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
             transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
@@ -4308,7 +4308,7 @@ void advManager::doEventLithTwoWay(hero* currentHero, NewmapCell* cell,
 
     NewmapCell* exitCell = gpGame->getCell(point);
     if (exitCell->m_type == HERO) {
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
             transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
@@ -4609,7 +4609,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             normalDialog((*g_adventureEventText)[
                              ADV_EVENT_TEXT_HUT_OF_MAGI],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (g_remoteOn && g_dPlay
+        if (gbRemoteOn && g_dPlay
             && g_netLocalGamePos == gpGame->getLocalPlayerGamePos()) {
             CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
             if (handler)
@@ -4724,7 +4724,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             normalDialog((*g_adventureEventText)[
                              ADV_EVENT_TEXT_OBSERVATORY],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
             transmitRemoteData(&message, 0x7f, 0, 1);
         }
@@ -4740,7 +4740,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             normalDialog((*g_adventureEventText)[
                              ADV_EVENT_TEXT_PILLAR_OF_FIRE],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (g_remoteOn) {
+        if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
             transmitRemoteData(&message, 0x7f, 0, 1);
         }
@@ -4931,7 +4931,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         }
         NewmapCell* exitCell = gpGame->getCell(exitPoint);
         if (exitCell->m_type == HERO) {
-            if (g_remoteOn) {
+            if (gbRemoteOn) {
                 CSetVisibilityMsg message(exitPoint, g_netLocalGamePos, 1);
                 transmitRemoteData(&message, 0x7f, 0, 1);
             }
@@ -5103,7 +5103,7 @@ void advManager::heroSwap(hero* leftHero, hero* rightHero)
     if (!manager)
         memError();
 
-    if (g_remoteOn
+    if (gbRemoteOn
         && g_currentPlayer->isLocalHuman()
         && gpGame->isHuman(rightHero->playerOwner)
         && rightHero->playerOwner != leftHero->playerOwner)
@@ -5938,7 +5938,7 @@ int advManager::doNetCombat(CNetMsg* netMsg)
                         &gbRetreatWin, &gbSurrenderWin);
 
     int leftPlayer = leftHero->playerOwner;
-    if (g_remoteOn && !gbThisNetGotAdventureControl) {
+    if (gbRemoteOn && !gbThisNetGotAdventureControl) {
         if (rightHero)
             setHeroContext(rightHero->id, 0, true, true);
         else if (rightTown)
@@ -6194,7 +6194,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
 
     gpMouseManager->setPointer(2, mouseManager::DEFAULT_SET);
     gpMouseManager->showPointer(true);
-    g_adventureCombatActive = 1;
+    gbInCombat = 1;
     int savePlayer = g_netLocalGamePos;
     int saveShowIt = bShowIt;
 
@@ -6278,17 +6278,17 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                > leftHero->SSLevel[eSecSkillBattleTactics])
         aiArrangeArmyForCombat(rightHero, leftHero, *leftArmyGroup);
     if (g_highMemBuffer > 2900)
-        g_adventureGraphicsPreserveMode = 2;
+        gAdvDisposeLevel = 2;
     else if (g_highMemBuffer > 900)
-        g_adventureGraphicsPreserveMode = 1;
+        gAdvDisposeLevel = 1;
     gpExec->callManager(gpCombatManager);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->showPointer(true);
-    g_adventureGraphicsPreserveMode = 0;
+    gAdvDisposeLevel = 0;
     if (leftHero)
         leftHero->checkLevel();
     if (rightHero) {
-        if (g_remoteOn && rightHuman && leftHuman
+        if (gbRemoteOn && rightHuman && leftHuman
             && gpCombatManager->m_winner == 1) {
             if (gpGame->isLocalHuman(rightHero->playerOwner)) {
                 rightHero->checkLevel();
@@ -6382,7 +6382,7 @@ combatFinished:
     bShowIt = saveShowIt;
     g_netLocalGamePos = savePlayer;
     if (!g_currentPlayer->isHuman()) {
-        if (!g_remoteOn)
+        if (!gbRemoteOn)
             gpGame->showComputerScreen();
         gpGame->turnOnAIMusic();
         setNoDialogMenus(0);
@@ -6394,7 +6394,7 @@ combatFinished:
         gbRetreatWin = 0;
         gbSurrenderWin = 0;
     }
-    g_adventureCombatActive = 0;
+    gbInCombat = 0;
     gpMouseManager->showPointer(true);
     checkEndGame(0);
     return gpCombatManager->m_winner;

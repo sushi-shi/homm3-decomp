@@ -25,7 +25,7 @@ DC_ADDRESS(0x0fd81c, 0x4c)
 MAC_ADDRESS(0x130c68, 0x8c)
 int safeRandom(int min, int max)
 {
-    if (!g_remoteOn)
+    if (!gbRemoteOn)
         return random(min, max);
     if (max == min)
         return max;
@@ -99,7 +99,7 @@ void checkConfigFile()
     gConfig.m_blackoutComputer &= 1;
     gConfig.m_windowConfig.m_showMenu &= 1;
     gConfig.m_windowConfig.m_fullScreen &= 1;
-    g_firstTimeThrough &= 1;
+    gbFirstTimeThrough &= 1;
     gConfig.m_firstInstall &= 1;
 
     if (gConfig.m_combatArmyInfoLevel < 0 ||
@@ -316,7 +316,7 @@ void setGameDefaults()
     gConfig.m_blackoutComputer = 0;
     gConfig.m_windowConfig.m_showMenu = 1;
     gConfig.m_windowConfig.m_fullScreen = 1;
-    g_firstTimeThrough = 1;
+    gbFirstTimeThrough = 1;
     strcpy(gConfig.m_networkDefaultName, "Player");
     generateUniqueSystemID();
     gConfig.m_firstInstall = 0;
@@ -471,16 +471,16 @@ static void readPrefsFromRegistry()
                 &gConfig.m_blackoutComputer)), &cbData);
         RegQueryValueExA(key, g_prefFirstTime, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &g_firstTimeThrough)), &cbData);
+                &gbFirstTimeThrough)), &cbData);
         RegQueryValueExA(key, g_prefTestDecomp, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &g_testDecomp)), &cbData);
+                &giTestDecomp)), &cbData);
         RegQueryValueExA(key, g_prefTestRead, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &g_testRead)), &cbData);
+                &giTestRead)), &cbData);
         RegQueryValueExA(key, g_prefTestBlit, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &g_testBlit)), &cbData);
+                &giTestBlit)), &cbData);
         RegQueryValueExA(key, g_prefBinkVideo, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 &gConfig.m_binkVideo)), &cbData);
@@ -633,16 +633,16 @@ void writePrefsToRegistry()
                 &gConfig.m_blackoutComputer)), 4);
         RegSetValueExA(key, g_prefFirstTime, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &g_firstTimeThrough)), 4);
+                &gbFirstTimeThrough)), 4);
         RegSetValueExA(key, g_prefTestDecomp, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &g_testDecomp)), 4);
+                &giTestDecomp)), 4);
         RegSetValueExA(key, g_prefTestRead, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &g_testRead)), 4);
+                &giTestRead)), 4);
         RegSetValueExA(key, g_prefTestBlit, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &g_testBlit)), 4);
+                &giTestBlit)), 4);
         RegSetValueExA(key, g_prefUniqueSystemId, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
                 gConfig.cUniqueSystemID)), sizeof(gConfig.cUniqueSystemID));

@@ -228,7 +228,7 @@ unsigned short* getMapExtraPtr(int x, int y, int z);
 void shutDown(const char* inExitMessage);               // 0x4f3690
 // DC ?bInShutDown@@3_NA, retail .bss 0x69958d: ShutDown's re-entry
 // guard (kb.cpp owns the definition).
-extern bool g_inShutDown;
+extern bool bInShutDown;
 // Dreamcast kb.cpp:4187 tears the CD/serial layer down; Complete's body
 // is EMPTY - executive::ShutDownSystem's call lands on the image-wide
 // `ret` at 0x5bc690 that /OPT:ICF folded every empty function onto.

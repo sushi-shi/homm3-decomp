@@ -79,9 +79,9 @@ extern configStruct gConfig;
 // published by Dreamcast CodeView and their roles/addresses are independently
 // confirmed by the retail preference I/O and oldmain benchmark block.
 // Definitions + DATA claims in src/misc.cpp.
-extern int g_firstTimeThrough;  // 0x699524, "First Time"
-extern int g_testDecomp;        // 0x699528, "Test Decomp"
-extern int g_testRead;          // 0x69952c, "Test Read"
-extern int g_testBlit;          // 0x699530, "Test Blit"
+extern int gbFirstTimeThrough;  // 0x699524, "First Time"
+extern int giTestDecomp;        // 0x699528, "Test Decomp"
+extern int giTestRead;          // 0x69952c, "Test Read"
+extern int giTestBlit;          // 0x699530, "Test Blit"
 
 #endif  /* HOMM3_PREFS_H */

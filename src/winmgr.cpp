@@ -434,7 +434,7 @@ void heroWindowManager::doQuickView(heroWindow* window)
                         msg.id == MESSAGE_RIGHT_BUTTON_UP
                         || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                         || msg.id == MESSAGE_LEFT_BUTTON_UP;
-                    if (g_remoteOn && g_dPlay) {
+                    if (gbRemoteOn && g_dPlay) {
                         CNetMsgHandler* pump =
                             g_dPlay->getNetMsgHandler();
                         if (pump) {

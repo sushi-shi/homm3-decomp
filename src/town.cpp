@@ -704,9 +704,9 @@ void town::view(int alreadyFaded)
     int threshold = g_highMemBuffer + 0x514;
     g_townViewActive = 1;
     if (threshold > 0xb54)
-        g_adventureGraphicsPreserveMode = 2;
+        gAdvDisposeLevel = 2;
     else if (threshold > 0x320)
-        g_adventureGraphicsPreserveMode = 1;
+        gAdvDisposeLevel = 1;
 
     gpTownManager->setTown(this);
     gpExec->callManager(gpTownManager);
@@ -717,12 +717,12 @@ void town::view(int alreadyFaded)
         hero* visitingHero = gpGame->getHero(heroId);
         if (visitingHero->playerOwner == giCurWatchPlayer) {
             gpAdvManager->setHeroContext(visitingHero->id, 0, false, true);
-            g_adventureGraphicsPreserveMode = 0;
+            gAdvDisposeLevel = 0;
             g_townViewActive = 0;
             return;
         }
     }
-    g_adventureGraphicsPreserveMode = 0;
+    gAdvDisposeLevel = 0;
     g_townViewActive = 0;
 }
 

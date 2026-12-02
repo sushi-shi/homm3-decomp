@@ -51,10 +51,10 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x00406df0 | TOC symbol '__vt__10advManager' needs one nonrelocatable emitted data payload |
 | advmgr | 0x00406fd0 | external TOC symbol 'bShowIt' must have an IL reference and no emitted initializer |
 | advmgr | 0x004077e0 | TOC symbol 'g_townViewActive' needs one nonrelocatable emitted data payload |
-| advmgr | 0x00407b80 | unreviewed UDATA symbol 'g_lowMemory' |
-| advmgr | 0x004087b0 | unreviewed UDATA symbol 'g_forceSwitchMusic' |
+| advmgr | 0x00407b80 | unreviewed UDATA symbol 'gbLowMemory' |
+| advmgr | 0x004087b0 | unreviewed UDATA symbol 'giForceSwitchMusic' |
 | advmgr | 0x00408c40 | TOC symbol 'normalDirTable' needs one nonrelocatable emitted data payload |
-| advmgr | 0x00409a70 | unreviewed UDATA symbol 'g_lowMemory' |
+| advmgr | 0x00409a70 | unreviewed UDATA symbol 'gbLowMemory' |
 | advmgr | 0x0040a0c0 | anonymous TOC literal '@3502' has 0 reviewed payload matches |
 | advmgr | 0x0040a5d0 | TOC symbol 'giCurWatchPlayer' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0040abe0 | anonymous TOC literal '@3944' has 0 reviewed payload matches |

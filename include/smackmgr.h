@@ -99,7 +99,7 @@ extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0
 // Foreign globals the video wrappers read (gamecontext.h and prefs.h
 // declare them too):
 extern int& g_videoGameState;    // .bss 0x69923c - the installed-game context (EGameContext)
-extern int g_firstTimeThrough;        // .bss 0x699524 - nonzero blocks the user abort
+extern int gbFirstTimeThrough;        // .bss 0x699524 - nonzero blocks the user abort
 
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids

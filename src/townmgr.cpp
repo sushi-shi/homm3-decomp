@@ -1695,7 +1695,7 @@ int townManager::open(int newPriority)
         m_townToView->applySpecialBuildingEffect(
             gpGame->getHero(m_townToView->m_visitingHeroId));
 
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         CTownNetMsgHandler* handler =
             new CTownNetMsgHandler(m_resourceDisplay);
         m_netMsgHandler = handler;
@@ -2107,7 +2107,7 @@ void townManager::close()
         m_resourceDisplay = NULL;
     }
     gpWindowManager->fadeScreen(1, 4, 1);
-    if (g_remoteOn && m_netMsgHandler) {
+    if (gbRemoteOn && m_netMsgHandler) {
         g_dPlay->setNetMsgHandler(m_netMsgHandlerSave);
         delete m_netMsgHandler;
         m_netMsgHandler = NULL;
@@ -4884,7 +4884,7 @@ int townManager::main(message& msg)
     gpSoundManager->serviceSounds();
     if (g_turnDuration.isExpired())
         return exitTownManager(msg);
-    if (g_remoteOn) {
+    if (gbRemoteOn) {
         msgReceived = 0;
         CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
         if (handler) {
@@ -5900,7 +5900,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
             memError();
     }
 
-    if (g_remoteOn && !g_currentPlayer->isLocalHuman()
+    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()
         || gpTownManager->m_townToView->m_owner != g_netLocalGamePos)
         getWidget(DIALOG_RETURN_OK)->enable(0);
 

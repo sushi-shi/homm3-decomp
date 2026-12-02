@@ -45,7 +45,7 @@ extern unsigned char g_inMessageLoop;    // 0x6995b8
 extern HMENU g_currMenu;                  // 0x6995bc
 extern HMENU g_activeMenu;                // 0x699604
 extern int g_menusSuppressed;            // 0x699618
-extern int g_remoteOn;                // 0x69954c
+extern int gbRemoteOn;                // 0x69954c
 extern HMENU gDefaultMenu;                  // 0x6989e4 (CallManager's resume
                                         // arm restores it; name provisional)
 // .bss 0x698a34, the single-player menu gate advmgr's Open tests: when

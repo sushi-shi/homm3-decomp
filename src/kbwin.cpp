@@ -195,7 +195,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                     g_musicWasPlaying = 0;
                     gpSoundManager->resumeStream();
                     gpSoundManager->resumeSamples();
-                    if (!g_remoteOn)
+                    if (!gbRemoteOn)
                         videoResume();
                     gpMouseManager->showSystemCursor(false);
                     g_appDeactivated = 0;
@@ -204,7 +204,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                 if (gpSoundManager->musicPlaying() || gpSoundManager->m_mp3Playing)
                     g_musicWasPlaying = 1;
                 gpSoundManager->pauseSamples();
-                if (!g_remoteOn)
+                if (!gbRemoteOn)
                     videoPause();
                 if (!g_appDeactivated)
                     gpMouseManager->showSystemCursor(true);
@@ -245,13 +245,13 @@ void process1WindowsMessage()
             DispatchMessageA(&message);
             continue;
         }
-        if (IsIconic(g_hwndApp) && !g_remoteOn) {
+        if (IsIconic(g_hwndApp) && !gbRemoteOn) {
             do {
                 if (GetMessageA(&message, NULL, 0, 0)) {
                     TranslateMessage(&message);
                     DispatchMessageA(&message);
                 }
-            } while (IsIconic(g_hwndApp) && !g_remoteOn);
+            } while (IsIconic(g_hwndApp) && !gbRemoteOn);
         } else {
             break;
         }
