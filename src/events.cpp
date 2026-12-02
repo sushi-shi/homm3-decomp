@@ -3661,7 +3661,7 @@ void advManager::monstersGiveReward(hero* currentHero, NewmapCell* cell,
     if (!cell->isCustomized())
         return;
 
-    MonsterData* reward = &map->m_customMonsterList[cell->getCustomIndex()];
+    MonsterData* reward = &map->CustomMonsterList[cell->getCustomIndex()];
     if (reward->m_artifact != eArtifactNone) {
         if (currentHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY) {
             if (humanPlayer)
@@ -3948,7 +3948,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
 
     if (cell->isCustomized()) {
         MonsterData* customMonster =
-            &map->m_customMonsterList[cell->getCustomIndex()];
+            &map->CustomMonsterList[cell->getCustomIndex()];
         if (humanPlayer && customMonster->m_message.size() > 0)
             normalDialog(customMonster->m_message.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -4798,7 +4798,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         doEventSeaChest(currentHero, cell, point, humanPlayer);
         break;
     case SEER:
-        map->m_seerHutList[cell->m_extraInfo].doSeerEvent(currentHero,
+        map->SeerHutList[cell->m_extraInfo].doSeerEvent(currentHero,
                                                           humanPlayer);
         break;
     case SEPULCHER:
@@ -5057,11 +5057,11 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
         return;
     if (objectIndex < 0)
         return;
-    if (objectIndex >= map->m_objects.size())
+    if (objectIndex >= map->Objects.size())
         return;
 
-    CObject* object = &map->m_objects[objectIndex];
-    CObjectType* objectType = &map->m_objectTypes[object->m_typeIndex];
+    CObject* object = &map->Objects[objectIndex];
+    CObjectType* objectType = &map->ObjectTypes[object->m_typeIndex];
 
     if (record)
         gpGame->recordEraseObject(thisCell, point);

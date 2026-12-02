@@ -2580,11 +2580,11 @@ void TSeerHut::read(TAbstractFile* infile)
         nameAvailable[name] = true;
 
     unsigned int hut;
-    for (hut = 0; hut < gpGame->worldMap.m_seerHutList.size(); ++hut)
-        nameAvailable[gpGame->worldMap.m_seerHutList[hut].m_nameIndex] = false;
+    for (hut = 0; hut < gpGame->worldMap.SeerHutList.size(); ++hut)
+        nameAvailable[gpGame->worldMap.SeerHutList[hut].m_nameIndex] = false;
 
     int pick = rand()
-        % (nameAvailable.size() - gpGame->worldMap.m_seerHutList.size());
+        % (nameAvailable.size() - gpGame->worldMap.SeerHutList.size());
     unsigned int chosen;
     for (chosen = 0; chosen < nameAvailable.size(); ++chosen) {
         if (nameAvailable[chosen]) {

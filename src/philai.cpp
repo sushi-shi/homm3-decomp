@@ -3922,7 +3922,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case SEA_CHEST:
         return valueOfSeaChest(currentHero, cell);
     case SEER:
-        return gpGame->worldMap.m_seerHutList[cell->m_extraInfo].getValue(
+        return gpGame->worldMap.SeerHutList[cell->m_extraInfo].getValue(
             const_cast<hero*>(currentHero));
     case SEPULCHER:
     case SHIPWRECK:

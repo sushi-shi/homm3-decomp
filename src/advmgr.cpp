@@ -3137,7 +3137,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case SEER: {
-        const TSeerHut& thisHut = map->m_seerHutList[testCell->m_extraInfo];
+        const TSeerHut& thisHut = map->SeerHutList[testCell->m_extraInfo];
         strcpy(gText, thisHut.getRolloverText(thisPlayer).c_str());
         break;
     }
@@ -4611,10 +4611,10 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                  ++numObj) {
                 NewmapCell::TObjectCell* objCell = &thisCell->m_objects[numObj];
                 if (objCell->m_layer == row) {
-                    CObjectType* objType = &map->m_objectTypes[
-                        map->m_objects[objCell->m_objectIndex].m_typeIndex];
-                    CSprite* sprite = map->m_sprites[
-                        map->m_objects[objCell->m_objectIndex].m_typeIndex];
+                    CObjectType* objType = &map->ObjectTypes[
+                        map->Objects[objCell->m_objectIndex].m_typeIndex];
+                    CSprite* sprite = map->Sprites[
+                        map->Objects[objCell->m_objectIndex].m_typeIndex];
                     if (objType->m_drawCells[CObjectType::_getBitPos(
                             objCell->m_cellX, objCell->m_cellY)]
                         && !objType->m_isUnderlay) {
@@ -4660,7 +4660,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             case TERRAIN_YUCCA_TREE:
                             case TERRAIN_REEF:
                                 sprite->DrawAdvObj(
-                                    (animCtr + map->m_objects[objCell->m_objectIndex].m_animationOffset)
+                                    (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
                                         % sprite->GetNumFrames(0),
                                     tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                     tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
@@ -4671,7 +4671,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         } else if (hasFlag(objType->m_objectType)) {
                             // DC line 6067 and Mac's call to 0+0x103cc retain
                             // hasFlag here; VC6 expands it without changing bytes.
-                            CObject* obj = &map->m_objects[objCell->m_objectIndex];
+                            CObject* obj = &map->Objects[objCell->m_objectIndex];
                             int triggerX;
                             int triggerY;
                             obj->findTrigger(triggerX, triggerY);
@@ -4680,7 +4680,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             int owner = getFlaggedObjectOwner(triggerCell);
 
                             sprite->DrawAdvObjWithFlag(
-                                (animCtr + map->m_objects[objCell->m_objectIndex].m_animationOffset)
+                                (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
                                     % sprite->GetNumFrames(0),
                                 tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
@@ -4697,7 +4697,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 baseX, baseY + 8, false);
                         } else {
                             sprite->DrawAdvObj(
-                                (animCtr + map->m_objects[objCell->m_objectIndex].m_animationOffset)
+                                (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
                                     % sprite->GetNumFrames(0),
                                 tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
@@ -4839,10 +4839,10 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
 
     for (int numObj = 0; numObj < thisCell->m_objects.size(); ++numObj) {
         NewmapCell::TObjectCell* objCell = &thisCell->m_objects[numObj];
-        CObjectType* objType = &map->m_objectTypes[
-            map->m_objects[objCell->m_objectIndex].m_typeIndex];
-        CSprite* sprite = map->m_sprites[
-            map->m_objects[objCell->m_objectIndex].m_typeIndex];
+        CObjectType* objType = &map->ObjectTypes[
+            map->Objects[objCell->m_objectIndex].m_typeIndex];
+        CSprite* sprite = map->Sprites[
+            map->Objects[objCell->m_objectIndex].m_typeIndex];
 
         if (!objType->m_shadowCells[CObjectType::_getBitPos(
                 objCell->m_cellX, objCell->m_cellY)] || objType->m_isUnderlay)
@@ -4894,7 +4894,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                 continue;
             }
             int frame = (animCtr
-                         + map->m_objects[objCell->m_objectIndex]
+                         + map->Objects[objCell->m_objectIndex]
                                .m_animationOffset)
                         % sprite->GetNumFrames(0);
             sprite->DrawAdvObjShadow(
@@ -4913,7 +4913,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                     baseX, baseY + 8, false);
             } else {
                 int frame = (animCtr
-                             + map->m_objects[objCell->m_objectIndex]
+                             + map->Objects[objCell->m_objectIndex]
                                    .m_animationOffset)
                             % sprite->GetNumFrames(0);
                 sprite->DrawAdvObjShadow(
@@ -5273,10 +5273,10 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
             NewmapCell::TObjectCell* objCell;
             CObjectType* objType;
             objCell = &thisCell->m_objects[numObj];
-            objType = &map->m_objectTypes[
-                map->m_objects[objCell->m_objectIndex].m_typeIndex];
-            sprite = map->m_sprites[
-                map->m_objects[objCell->m_objectIndex].m_typeIndex];
+            objType = &map->ObjectTypes[
+                map->Objects[objCell->m_objectIndex].m_typeIndex];
+            sprite = map->Sprites[
+                map->Objects[objCell->m_objectIndex].m_typeIndex];
             if (!objType->m_isUnderlay)
                 continue;
 
@@ -5287,7 +5287,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 int triggerX;
                 CObject* obj;
                 int owner;
-                obj = &map->m_objects[objCell->m_objectIndex];
+                obj = &map->Objects[objCell->m_objectIndex];
                 obj->findTrigger(triggerX, triggerY);
                 type_point triggerPoint;
                 triggerPoint = type_point(triggerX, triggerY, z);
@@ -5295,7 +5295,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 triggerCell = getCell(triggerPoint);
                 owner = getFlaggedObjectOwner(triggerCell);
                 int frame = (animCtr
-                             + map->m_objects[objCell->m_objectIndex]
+                             + map->Objects[objCell->m_objectIndex]
                                    .m_animationOffset)
                             % sprite->GetNumFrames(0);
 
@@ -5308,7 +5308,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                     g_systemPalette->Palette[64 + owner], false);
             } else {
                 int frame = (animCtr
-                             + map->m_objects[objCell->m_objectIndex]
+                             + map->Objects[objCell->m_objectIndex]
                                    .m_animationOffset)
                             % sprite->GetNumFrames(0);
 
@@ -6736,7 +6736,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 break;
             }
             case SEER: {
-                const TSeerHut& thisHut = map->m_seerHutList[testCell->m_extraInfo];
+                const TSeerHut& thisHut = map->SeerHutList[testCell->m_extraInfo];
                 strcpy(gText,
                        thisHut.getQuickInfoText(playerId).c_str());
                 break;

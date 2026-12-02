@@ -1083,9 +1083,9 @@ public:
     // +0x14 and objectTypes with a SIXTY-EIGHT-byte one out of +0x04, which
     // is sizeof(CObject) and sizeof(CObjectType) exactly; the three vectors
     // fill the same 0x30 the pad did.
-    std::vector<CObjectType> m_objectTypes;  // +0x00, first at +0x04
-    std::vector<CObject> m_objects;  // +0x10, first at +0x14
-    std::vector<CSprite*> m_sprites;  // +0x20
+    std::vector<CObjectType> ObjectTypes;  // +0x00, first at +0x04
+    std::vector<CObject> Objects;  // +0x10, first at +0x14
+    std::vector<CSprite*> Sprites;  // +0x20
     std::vector<TreasureData> m_customTreasure;  // +0x30, first at +0x34
     // +0x40, first at +0x44. DoWanderingMonsterResult indexes it with the
     // cell's eight-bit custom-record field and a 48-byte stride, which is
@@ -1094,12 +1094,12 @@ public:
     // DC roster names the member CustomMonsterList and carries the
     // matching std::vector<MonsterData> operator[]/begin rows in
     // events.obj.
-    std::vector<MonsterData> m_customMonsterList;
+    std::vector<MonsterData> CustomMonsterList;
     std::vector<BlackBoxData> m_blackBoxes;  // +0x50, first at +0x54
-    std::vector<TSeerHut> m_seerHutList;  // +0x60
+    std::vector<TSeerHut> SeerHutList;  // +0x60
     std::vector<TQuestGuard> m_questGuardList;  // +0x70
-    std::vector<TTimedEvent> m_timedEventList;  // +0x80
-    std::vector<TTownEvent> m_townEventList;  // +0x90
+    std::vector<TTimedEvent> TimedEventList;  // +0x80
+    std::vector<TTownEvent> TownEventList;  // +0x90
     // +0xa0 and +0xc0, proven by readObject: it appends a sixteen-byte
     // record to each through push_back's `insert(_Last, 1, x)`, reading
     // _Last at +0xa8 and +0xc8.
@@ -1108,9 +1108,9 @@ public:
     std::vector<RandomDwellingData> m_randomDwellings;  // +0xc0
 
 private:
-    NewmapCell* m_cellData;
-    int m_size;
-    unsigned char m_hasTwoLevels;
+    NewmapCell* cellData;
+    int Size;
+    unsigned char HasTwoLevels;
 
 public:
     std::vector<CObjectType> m_objectTypeIndex[232];
@@ -1120,7 +1120,7 @@ public:
     // The DC declaration survives, but no body source location does.
     // Header ownership is provisional; no source order is claimed.
     // @dc-declaration-only: 0x345c
-    int getMapSize() const { return m_size; }
+    int getMapSize() const { return Size; }
     const NewmapCell* cell(int x, int y, int z) const;
     NewmapCell* cell(int x, int y, int z);
     NewmapCell* cell(type_point point);
@@ -1291,14 +1291,14 @@ public:
 // retail row; advManager::ProcessDeSelect's elevation-toggle arm inlines
 // it.
 DC_ADDRESS(0x002e48, 0xa)
-inline int NewfullMap::getNumLevels() { return m_hasTwoLevels + 1; }
+inline int NewfullMap::getNumLevels() { return HasTwoLevels + 1; }
 
 // Const route lookup retains the recovered helper and level arithmetic.
 // E:\gamedcs\MapCell.h:847
 DC_ADDRESS(0x0bc8dc, 0x52)
 inline const NewmapCell* NewfullMap::zCell(int x, int y, int z) const
 {
-    return m_cellData + x + y * m_size + z * m_size * m_size;
+    return cellData + x + y * Size + z * Size * Size;
 }
 
 // MapCell.h:850. This worker is the retail body, including the boat callers'
@@ -1308,7 +1308,7 @@ VA(0x00408770, 0x31)  // exact body + anchor-callees
 DC_ADDRESS(0x01f974, 0x52)
 inline NewmapCell* NewfullMap::zCell(int x, int y, int z)
 {
-    return m_cellData + x + y * m_size + z * m_size * m_size;
+    return cellData + x + y * Size + z * Size * Size;
 }
 
 // E:\gamedcs\MapCell.h:889

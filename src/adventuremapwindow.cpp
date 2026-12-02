@@ -1219,8 +1219,8 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
 
     if (gpGame->player[player].isLocalHuman()) {
         unsigned i;
-        for (i = 0; i < gpGame->worldMap.m_seerHutList.size(); i++) {
-            TSeerHut& hut = gpGame->worldMap.m_seerHutList[i];
+        for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
+            TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
             if (hut.questActiveforPlayer(player)) {
                 enabled = 1;
                 break;

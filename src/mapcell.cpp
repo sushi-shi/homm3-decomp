@@ -49,9 +49,9 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int saveVersion)
     if (readValue(infile, count) < sizeof(count))
         return -1;
 
-    m_timedEventList.resize(count);
-    for (unsigned int i = 0; i < m_timedEventList.size(); ++i) {
-        if (m_timedEventList[i].Read(infile, saveVersion) < 0)
+    TimedEventList.resize(count);
+    for (unsigned int i = 0; i < TimedEventList.size(); ++i) {
+        if (TimedEventList[i].Read(infile, saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -131,13 +131,13 @@ int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
     int x;
     int err;
 
-    intBuffer = m_timedEventList.size();
+    intBuffer = TimedEventList.size();
     count = writeLittleEndianValue(outfile, intBuffer);
     if (count < sizeof(intBuffer))
         return -1;
 
-    for (x = 0; x < m_timedEventList.size(); ++x) {
-        err = m_timedEventList[x].Save(outfile);
+    for (x = 0; x < TimedEventList.size(); ++x) {
+        err = TimedEventList[x].Save(outfile);
         if (err < 0)
             return -1;
     }
@@ -175,9 +175,9 @@ int NewfullMap::loadTimedEventList(TAbstractFile* infile, int saveVersion)
     if (readValue(infile, count) < sizeof(count))
         return -1;
 
-    m_timedEventList.resize(count);
-    for (unsigned int i = 0; i < m_timedEventList.size(); ++i) {
-        if (m_timedEventList[i].Load(infile, saveVersion) < 0)
+    TimedEventList.resize(count);
+    for (unsigned int i = 0; i < TimedEventList.size(); ++i) {
+        if (TimedEventList[i].Load(infile, saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -244,13 +244,13 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
     int x;
     int err;
 
-    intBuffer = m_townEventList.size();
+    intBuffer = TownEventList.size();
     count = writeScalar(outfile, intBuffer);
     if (count < sizeof(intBuffer))
         return -1;
 
-    for (x = 0; x < m_townEventList.size(); ++x) {
-        err = m_townEventList[x].save(outfile);
+    for (x = 0; x < TownEventList.size(); ++x) {
+        err = TownEventList[x].save(outfile);
         if (err < 0)
             return -1;
     }
@@ -288,9 +288,9 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
     if (readValue(infile, count) < sizeof(count))
         return -1;
 
-    m_townEventList.resize(count);
-    for (unsigned int i = 0; i < m_townEventList.size(); ++i) {
-        if (m_townEventList[i].load(infile, saveVersion) < 0)
+    TownEventList.resize(count);
+    for (unsigned int i = 0; i < TownEventList.size(); ++i) {
+        if (TownEventList[i].load(infile, saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -325,7 +325,7 @@ DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
 CObject* NewmapCell::TObjectCell::getObject() const
 {
-    return &gpGame->worldMap.m_objects[m_objectIndex];
+    return &gpGame->worldMap.Objects[m_objectIndex];
 }
 
 VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
@@ -343,10 +343,10 @@ NewmapCell* NewmapCell::getTriggerCell()
         return NULL;
 
     if (m_objectTypeIndex < 0
-        || m_objectTypeIndex >= gpGame->worldMap.m_objects.size())
+        || m_objectTypeIndex >= gpGame->worldMap.Objects.size())
         return NULL;
 
-    CObject* object = &gpGame->worldMap.m_objects[m_objectTypeIndex];
+    CObject* object = &gpGame->worldMap.Objects[m_objectTypeIndex];
     type_point location = object->getTrigger();
 
     if (location.x < 0)
@@ -504,7 +504,7 @@ VA(0x004fd060, 0x15C)
 DC_ADDRESS(0x0ec4fc, 0x1a8)
 MAC_ADDRESS(0x11e880, 0x19c)
 NewfullMap::NewfullMap()
-    : m_cellData(NULL)
+    : cellData(NULL)
 {
 }
 
@@ -522,9 +522,9 @@ NewfullMap::~NewfullMap()
 
     unsigned int i;
 
-    for (i = 0; i < m_sprites.size(); ++i)
-        m_sprites[i]->dispose();
-    m_sprites.clear();
+    for (i = 0; i < Sprites.size(); ++i)
+        Sprites[i]->dispose();
+    Sprites.clear();
 }
 
 // Original: NewfullMap::Close, mapcell.cpp:537
@@ -535,9 +535,9 @@ DC_ADDRESS(0x0ec724, 0xe8)
 MAC_ADDRESS(0x11f184, 0xa0)
 void NewfullMap::close()
 {
-    if (m_cellData) {
-        delete[] m_cellData;
-        m_cellData = NULL;
+    if (cellData) {
+        delete[] cellData;
+        cellData = NULL;
     }
 
     for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
@@ -555,15 +555,15 @@ DC_ADDRESS(0x0ec80c, 0xe6)
 MAC_ADDRESS(0x11f28c, 0xc8)
 void NewfullMap::init(int size, unsigned char twoLayers)
 {
-    m_size = size;
-    m_hasTwoLevels = twoLayers;
+    Size = size;
+    HasTwoLevels = twoLayers;
 
     close();
 
     int cellCount = (twoLayers != 0) + 1;
-    cellCount *= m_size;
-    cellCount *= m_size;
-    m_cellData = new NewmapCell[cellCount];
+    cellCount *= Size;
+    cellCount *= Size;
+    cellData = new NewmapCell[cellCount];
 
     if (mapExtra)
         delete[] mapExtra;
@@ -588,16 +588,16 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
 
     incProgressBar(true);
 
-    m_objectTypes.clear();
-    m_objects.clear();
+    ObjectTypes.clear();
+    Objects.clear();
     m_randomDwellings.clear();
     m_customTreasure.clear();
-    m_customMonsterList.clear();
+    CustomMonsterList.clear();
     m_blackBoxes.clear();
-    m_seerHutList.clear();
+    SeerHutList.clear();
     m_questGuardList.clear();
-    m_timedEventList.clear();
-    m_townEventList.clear();
+    TimedEventList.clear();
+    TownEventList.clear();
     m_heroPlaceholders.clear();
     gpGame->townPool.clear();
     gpGame->m_scenarioTowns.clear();
@@ -671,12 +671,12 @@ int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
     if (readValue(infile, seerCount) < sizeof(seerCount))
         return -1;
 
-    m_seerHutList.resize(seerCount);
+    SeerHutList.resize(seerCount);
     int spriteNum;
-    for (spriteNum = 0; spriteNum < m_seerHutList.size(); ++spriteNum) {
-        m_seerHutList[spriteNum].load(infile, saveVersion);
+    for (spriteNum = 0; spriteNum < SeerHutList.size(); ++spriteNum) {
+        SeerHutList[spriteNum].load(infile, saveVersion);
         CMapObjectData* quest = static_cast<CMapObjectData*>(
-            static_cast<void*>(m_seerHutList[spriteNum].m_quest));
+            static_cast<void*>(SeerHutList[spriteNum].m_quest));
         if (quest)
             m_mapObjectData.push_back(quest);
     }
@@ -687,10 +687,10 @@ int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
 MAC_ADDRESS(0x11f5cc, 0xb0)
 int NewfullMap::saveSeerList(TAbstractFile* outfile)
 {
-    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(m_seerHutList.size()))) < 2)
+    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(SeerHutList.size()))) < 2)
         return -1;
-    for (unsigned int i = 0; i < m_seerHutList.size(); ++i)
-        m_seerHutList[i].save(outfile);
+    for (unsigned int i = 0; i < SeerHutList.size(); ++i)
+        SeerHutList[i].save(outfile);
     return 0;
 }
 
@@ -729,15 +729,15 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
 
     incProgressBar(true);
 
-    m_objectTypes.clear();
-    m_objects.clear();
+    ObjectTypes.clear();
+    Objects.clear();
     m_customTreasure.clear();
-    m_customMonsterList.clear();
+    CustomMonsterList.clear();
     m_blackBoxes.clear();
-    m_seerHutList.clear();
+    SeerHutList.clear();
     m_questGuardList.clear();
-    m_timedEventList.clear();
-    m_townEventList.clear();
+    TimedEventList.clear();
+    TownEventList.clear();
     gpGame->townPool.clear();
     gpGame->m_scenarioTowns.clear();
     gpGame->m_signs.clear();
@@ -1178,7 +1178,7 @@ MAC_ADDRESS(0x120a14, 0x84)
 int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 {
     signed char boatType = static_cast<signed char>(
-        m_objectTypes[boatObject->m_typeIndex].m_extra);
+        ObjectTypes[boatObject->m_typeIndex].m_extra);
     int x;
     int y;
     boatObject->findTrigger(x, y);
@@ -1192,7 +1192,7 @@ DC_ADDRESS(0x0eda1c, 0x2e)
 MAC_ADDRESS(0x120a98, 0x20)
 CObjectType* CObject::getObjectTypePtr() const
 {
-    return &gpGame->worldMap.m_objectTypes[m_typeIndex];
+    return &gpGame->worldMap.ObjectTypes[m_typeIndex];
 }
 
 // E:\gamedcs\mapcell.cpp:1119. Dreamcast retains this source helper out of
@@ -1249,7 +1249,7 @@ int NewfullMap::readGeneratorData(
     if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
         return -1;
 
-    CObjectType& objectType = m_objectTypes[generatorObject->m_typeIndex];
+    CObjectType& objectType = ObjectTypes[generatorObject->m_typeIndex];
     tempGenerator.m_genType = static_cast<char>(objectType.m_extra);
     tempGenerator.m_genClass = static_cast<char>(objectType.m_objectType);
 
@@ -2103,8 +2103,8 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 {
     TSeerHut seerData;
     seerData.read(infile);
-    m_seerHutList.push_back(seerData);
-    seerObject->m_extraInfo = m_seerHutList.size() - 1;
+    SeerHutList.push_back(seerData);
+    seerObject->m_extraInfo = SeerHutList.size() - 1;
     if (seerData.m_quest)
         m_mapObjectData.push_back(static_cast<CMapObjectData*>(
             static_cast<void*>(seerData.m_quest)));
@@ -2293,7 +2293,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
         return -1;
 
-    CObjectType& objectType = m_objectTypes[mineObject->m_typeIndex];
+    CObjectType& objectType = ObjectTypes[mineObject->m_typeIndex];
     if (objectType.m_objectType != LIGHTHOUSE)
         tempMine.m_type = static_cast<char>(objectType.m_extra);
     else
@@ -2408,7 +2408,7 @@ DC_ADDRESS(0x0f0390, 0x358)
 MAC_ADDRESS(0x123b10, 0x3dc)  // order-map: calls Random 0x50b230 + readString 0x4c6010 + vector<MonsterData> grow 0x506d70; called by readObject; EH-bearing; MAC_ABSTRACTION_FROM(tokens1:e0d3baad5b6f,42.5703): native little-endian readers replace the pasted read/swap pairs; Mac swaps before its count test, so the reader order costs masked 180 -> 172 of 247.
 int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 {
-    int customIndex = m_customMonsterList.size();
+    int customIndex = CustomMonsterList.size();
 
     monsterObject->m_extraInfo = 0;
 
@@ -2485,7 +2485,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         }
 
         if (customIndex < 4000) {
-            m_customMonsterList.push_back(tempMonster);
+            CustomMonsterList.push_back(tempMonster);
             monsterObject->m_monsterInfo.m_custom = 1;
             monsterObject->m_monsterInfo.m_index = customIndex;
         }
@@ -2525,13 +2525,13 @@ int NewfullMap::saveMonsterList(TAbstractFile* outfile)
     int x;
     int err;
 
-    shortBuffer = static_cast<short>(m_customMonsterList.size());
+    shortBuffer = static_cast<short>(CustomMonsterList.size());
     count = outfile->write(&shortBuffer, sizeof(shortBuffer));
     if (count < sizeof(shortBuffer))
         return -1;
 
-    for (x = 0; x < m_customMonsterList.size(); x++) {
-        err = saveMonsterData(outfile, &m_customMonsterList[x]);
+    for (x = 0; x < CustomMonsterList.size(); x++) {
+        err = saveMonsterData(outfile, &CustomMonsterList[x]);
         if (err < 0)
             return -1;
     }
@@ -2547,9 +2547,9 @@ int NewfullMap::loadMonsterList(TAbstractFile* infile)
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return -1;
 
-    m_customMonsterList.resize(count);
-    for (unsigned int i = 0; i < m_customMonsterList.size(); ++i) {
-        if (loadMonsterData(infile, m_customMonsterList[i]) < 0)
+    CustomMonsterList.resize(count);
+    for (unsigned int i = 0; i < CustomMonsterList.size(); ++i) {
+        if (loadMonsterData(infile, CustomMonsterList[i]) < 0)
             return -1;
     }
     return 0;
@@ -2641,7 +2641,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     unsigned char spellBuf[9];
 
     townObject->m_extraInfo = gpGame->m_scenarioTowns.size();
-    tempTown.m_townType = m_objectTypes[townObject->m_typeIndex].m_extra;
+    tempTown.m_townType = ObjectTypes[townObject->m_typeIndex].m_extra;
 
     if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
@@ -2731,7 +2731,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         TTownEvent thisEvent;
         thisEvent.read(infile, mapVersion);
         thisEvent.m_townNum = gpGame->m_scenarioTowns.size();
-        m_townEventList.push_back(thisEvent);
+        TownEventList.push_back(thisEvent);
     }
 
     char alignmentPlayer = -1;
@@ -2741,7 +2741,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         alignmentPlayer = value;
     }
 
-    if (m_objectTypes[townObject->m_typeIndex].m_objectType == RANDOM_TOWN) {
+    if (ObjectTypes[townObject->m_typeIndex].m_objectType == RANDOM_TOWN) {
         if (alignmentPlayer != -1
             && (gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer].m_canBeHuman
                 || gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer]
@@ -3049,7 +3049,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         return -1;
 
     // A prison hero is not owned and not in any tavern pool.
-    if (m_objectTypes[heroObject->m_typeIndex].m_objectType == PRISON)
+    if (ObjectTypes[heroObject->m_typeIndex].m_objectType == PRISON)
         gpGame->m_heroAvailability[heroID] = 0x41;
     else
         gpGame->m_heroAvailability[heroID] = owner;
@@ -3236,7 +3236,7 @@ void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
         dwelling.m_factionMask = readLittleEndianValue<short>(infile);
 
     dwelling.m_minLevel = static_cast<unsigned char>(
-        m_objectTypes[object->m_typeIndex].m_extra);
+        ObjectTypes[object->m_typeIndex].m_extra);
     // Native Mac 0x125a3c..0x125a4c stores the subtype into minLevel,
     // then reads it back into maxLevel. Retail shares that single byte;
     // repeating the table lookup gives it two independent source owners.
@@ -3260,7 +3260,7 @@ void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
     // Native Mac 0x125b08/0x125b0c stores the faction mask before the zero
     // castle id; retail readObject schedules the two stores in that order.
     dwelling.m_factionMask = static_cast<unsigned short>(
-        1 << m_objectTypes[object->m_typeIndex].m_extra);
+        1 << ObjectTypes[object->m_typeIndex].m_extra);
     dwelling.m_castleId = 0;
 
     dwelling.m_minLevel = readValue<char>(infile);
@@ -3354,7 +3354,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
     if (count < sizeof(padding))
         return -1;
 
-    switch (m_objectTypes[tempObject->m_typeIndex].m_objectType) {
+    switch (ObjectTypes[tempObject->m_typeIndex].m_objectType) {
     case ARTIFACT:
     case RANDOM_ARTIFACT:
     case RANDOM_ARTIFACT_1:
@@ -3440,7 +3440,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
         break;
 
     case MINE:
-        if (m_objectTypes[tempObject->m_typeIndex].m_extra == NUM_RESOURCES)
+        if (ObjectTypes[tempObject->m_typeIndex].m_extra == NUM_RESOURCES)
             readAbandonedMineData(infile, tempObject);
         else
             readMineData(infile, tempObject);
@@ -3879,10 +3879,10 @@ void NewfullMap::rebuildObjectTypeIndex()
         }
     }
 
-    for (int i = 0; i < m_objectTypes.size(); ++i) {
-        int objectClass = m_objectTypes[i].m_objectType;
-        int extra = m_objectTypes[i].m_extra;
-        const std::string& imageName = m_objectTypes[i].m_imageName;
+    for (int i = 0; i < ObjectTypes.size(); ++i) {
+        int objectClass = ObjectTypes[i].m_objectType;
+        int extra = ObjectTypes[i].m_extra;
+        const std::string& imageName = ObjectTypes[i].m_imageName;
         int typeIndex = m_objectTypeIndex[objectClass].size();
         while (typeIndex--) {
             CObjectType& candidate = m_objectTypeIndex[objectClass][typeIndex];
@@ -3920,12 +3920,12 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     DECODE_LITTLE_ENDIAN_LONG(intBuffer);
 
     numObjects = intBuffer;
-    m_objectTypes.resize(numObjects);
-    for (x = 0; x < m_objectTypes.size(); ++x) {
-        count = readObjectType(infile, m_objectTypes[x]);
+    ObjectTypes.resize(numObjects);
+    for (x = 0; x < ObjectTypes.size(); ++x) {
+        count = readObjectType(infile, ObjectTypes[x]);
         if (count < 0)
             return -1;
-        if (x == m_objectTypes.size() / 2)
+        if (x == ObjectTypes.size() / 2)
             incProgressBar(true);
         if (count == READ_OBJECT_TYPE_DEFAULT_MASK)
             g_invalidPlacementList.push_back(x);
@@ -3935,17 +3935,17 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     incProgressBar(true);
 
     std::vector<CSprite*> oldSprites;
-    oldSprites.resize(m_sprites.size());
-    for (x = 0; x < m_sprites.size(); ++x)
-        oldSprites[x] = m_sprites[x];
+    oldSprites.resize(Sprites.size());
+    for (x = 0; x < Sprites.size(); ++x)
+        oldSprites[x] = Sprites[x];
 
-    m_sprites.resize(numObjects);
-    for (x = 0; x < m_objectTypes.size(); ++x) {
-        m_sprites[x] =
-            ResourceManager::GetSprite(m_objectTypes[x].m_imageName.c_str());
-        if (x == m_objectTypes.size() / 3)
+    Sprites.resize(numObjects);
+    for (x = 0; x < ObjectTypes.size(); ++x) {
+        Sprites[x] =
+            ResourceManager::GetSprite(ObjectTypes[x].m_imageName.c_str());
+        if (x == ObjectTypes.size() / 3)
             incProgressBar(true);
-        if (x == m_objectTypes.size() / 3 * 2)
+        if (x == ObjectTypes.size() / 3 * 2)
             incProgressBar(true);
     }
 
@@ -3962,22 +3962,22 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     DECODE_LITTLE_ENDIAN_LONG(intBuffer);
 
     numObjects = intBuffer;
-    m_objects.resize(numObjects);
-    for (x = 0; x < m_objects.size(); ++x) {
-        count = readObject(infile, &m_objects[x], mapVersion);
+    Objects.resize(numObjects);
+    for (x = 0; x < Objects.size(); ++x) {
+        count = readObject(infile, &Objects[x], mapVersion);
         if (count < 0)
             return -1;
 
         for (int v = 0; v < g_invalidPlacementList.size();
              ++v) {
-            if (m_objects[x].m_typeIndex == g_invalidPlacementList[v]) {
+            if (Objects[x].m_typeIndex == g_invalidPlacementList[v]) {
                 sprintf(gText,
                         DATA_COMPGEN(0x0067fb48, readMapObjectsInvalidObject,
                                      "Invalid Object Referenced!\n\n"
                                      "x: %d y: %d z: %d - Type: %s"),
-                        m_objects[x].m_x, m_objects[x].m_y, m_objects[x].m_z,
+                        Objects[x].m_x, Objects[x].m_y, Objects[x].m_z,
                         g_quickViewText[
-                            m_objectTypes[m_objects[x].m_typeIndex].m_objectType]);
+                            ObjectTypes[Objects[x].m_typeIndex].m_objectType]);
                 MessageBoxA(g_hwndApp, gText,
                             DATA_COMPGEN(0x0067fb08,
                                          readMapObjectsErrorCaption, "Error!"),
@@ -3985,7 +3985,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
             }
         }
 
-        m_objects[x].m_animationOffset = static_cast<unsigned char>(random(0, 255));
+        Objects[x].m_animationOffset = static_cast<unsigned char>(random(0, 255));
     }
 
     incProgressBar(true);
@@ -4003,24 +4003,24 @@ int NewfullMap::saveMapObjects(TAbstractFile* outfile)
     int count;
     int x;
 
-    intBuffer = m_objectTypes.size();
+    intBuffer = ObjectTypes.size();
     count = outfile->write(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer))
         return -1;
 
-    for (x = 0; x < m_objectTypes.size(); ++x) {
-        count = saveObjectType(outfile, &m_objectTypes[x]);
+    for (x = 0; x < ObjectTypes.size(); ++x) {
+        count = saveObjectType(outfile, &ObjectTypes[x]);
         if (count < 0)
             return -1;
     }
 
-    intBuffer = m_objects.size();
+    intBuffer = Objects.size();
     count = outfile->write(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer))
         return -1;
 
-    for (x = 0; x < m_objects.size(); ++x) {
-        count = saveObject(outfile, m_objects[x]);
+    for (x = 0; x < Objects.size(); ++x) {
+        count = saveObject(outfile, Objects[x]);
         if (count < 0)
             return -1;
     }
@@ -4043,9 +4043,9 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     if (count < sizeof(intBuffer))
         return -1;
 
-    m_objectTypes.resize(intBuffer);
-    for (x = 0; x < m_objectTypes.size(); ++x) {
-        count = loadObjectType(infile, &m_objectTypes[x]);
+    ObjectTypes.resize(intBuffer);
+    for (x = 0; x < ObjectTypes.size(); ++x) {
+        count = loadObjectType(infile, &ObjectTypes[x]);
         if (count < 0)
             return -1;
     }
@@ -4054,17 +4054,17 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     rebuildObjectTypeIndex();
 
     std::vector<CSprite*> oldSprites;
-    oldSprites.resize(m_sprites.size());
-    for (x = 0; x < m_sprites.size(); ++x)
-        oldSprites[x] = m_sprites[x];
+    oldSprites.resize(Sprites.size());
+    for (x = 0; x < Sprites.size(); ++x)
+        oldSprites[x] = Sprites[x];
 
-    m_sprites.resize(m_objectTypes.size());
-    for (x = 0; x < m_objectTypes.size(); ++x) {
-        m_sprites[x] =
-            ResourceManager::GetSprite(m_objectTypes[x].m_imageName.c_str());
-        if (x == m_objectTypes.size() / 3)
+    Sprites.resize(ObjectTypes.size());
+    for (x = 0; x < ObjectTypes.size(); ++x) {
+        Sprites[x] =
+            ResourceManager::GetSprite(ObjectTypes[x].m_imageName.c_str());
+        if (x == ObjectTypes.size() / 3)
             incProgressBar(true);
-        if (x == m_objectTypes.size() / 3 * 2)
+        if (x == ObjectTypes.size() / 3 * 2)
             incProgressBar(true);
     }
 
@@ -4078,12 +4078,12 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     if (count < sizeof(intBuffer))
         return -1;
 
-    m_objects.resize(intBuffer);
-    for (x = 0; x < m_objects.size(); ++x) {
-        count = loadObject(infile, &m_objects[x]);
+    Objects.resize(intBuffer);
+    for (x = 0; x < Objects.size(); ++x) {
+        count = loadObject(infile, &Objects[x]);
         if (count < 0)
             return -1;
-        m_objects[x].m_animationOffset = static_cast<unsigned char>(random(0, 255));
+        Objects[x].m_animationOffset = static_cast<unsigned char>(random(0, 255));
     }
 
     incProgressBar(true);
@@ -4105,20 +4105,20 @@ void NewfullMap::generateHeightMap(const CObject* object,
 
     memset(heightMap, 0, OBJECT_MASK_CELLS);
 
-    if (m_objectTypes[typeIndex].m_isUnderlay)
+    if (ObjectTypes[typeIndex].m_isUnderlay)
         return;
 
-    for (int col = 0; col < m_objectTypes[typeIndex].m_width; ++col) {
+    for (int col = 0; col < ObjectTypes[typeIndex].m_width; ++col) {
         int depth = 1;
-        for (int row = 0; row < m_objectTypes[typeIndex].m_height; ++row) {
+        for (int row = 0; row < ObjectTypes[typeIndex].m_height; ++row) {
             if (row > 0) {
-                if (!m_objectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row)]
-                    && m_objectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row - 1)])
+                if (!ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row)]
+                    && ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row - 1)])
                     depth = 1;
             }
             if (col > 0) {
-                if (m_objectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row)]
-                    && !m_objectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col - 1, row)])
+                if (ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row)]
+                    && !ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col - 1, row)])
                     depth = heightMap[col - 1][row];
             }
             heightMap[col][row] = static_cast<signed char>(depth);
@@ -4136,7 +4136,7 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
     std::vector<NewmapCell::TObjectCell>& objectList = thisCell->m_objects;
     std::vector<NewmapCell::TObjectCell>::iterator position
         = objectList.end();
-    CObject* newObject = &m_objects[objectCell->m_objectIndex];
+    CObject* newObject = &Objects[objectCell->m_objectIndex];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     generateHeightMap(newObject, heightMap);
@@ -4148,19 +4148,19 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
 
         if (objectCell->m_layer == nextCellObjInfo.m_layer) {
             unsigned char mustCover = 0;
-            CObject* belowObject = &m_objects[nextCellObjInfo.m_objectIndex];
+            CObject* belowObject = &Objects[nextCellObjInfo.m_objectIndex];
 
             RECT newRect;
-            newRect.left = newObject->m_x - m_objectTypes[newObject->m_typeIndex].m_width + 1;
-            newRect.top = newObject->m_y - m_objectTypes[newObject->m_typeIndex].m_height + 1;
+            newRect.left = newObject->m_x - ObjectTypes[newObject->m_typeIndex].m_width + 1;
+            newRect.top = newObject->m_y - ObjectTypes[newObject->m_typeIndex].m_height + 1;
             newRect.right = newObject->m_x + 1;
             newRect.bottom = newObject->m_y + 1;
 
             RECT belowRect;
             belowRect.left = belowObject->m_x
-                - m_objectTypes[belowObject->m_typeIndex].m_width + 1;
+                - ObjectTypes[belowObject->m_typeIndex].m_width + 1;
             belowRect.top = belowObject->m_y
-                - m_objectTypes[belowObject->m_typeIndex].m_height + 1;
+                - ObjectTypes[belowObject->m_typeIndex].m_height + 1;
             belowRect.right = belowObject->m_x + 1;
             belowRect.bottom = belowObject->m_y + 1;
 
@@ -4216,8 +4216,8 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 {
     if (setExtraInfo) {
         short storedIndex = thisCell->m_objectTypeIndex;
-        if (storedIndex >= 0 && storedIndex < m_objects.size())
-            m_objects[storedIndex].m_extraInfo = thisCell->m_extraInfo;
+        if (storedIndex >= 0 && storedIndex < Objects.size())
+            Objects[storedIndex].m_extraInfo = thisCell->m_extraInfo;
     }
 
     thisCell->m_isBlocked = 0;
@@ -4235,15 +4235,15 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 
     for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
          ++it) {
-        CObject* object = &m_objects[it->m_objectIndex];
-        if (m_sprites[object->m_typeIndex]->GetNumFrames(0) > 1)
+        CObject* object = &Objects[it->m_objectIndex];
+        if (Sprites[object->m_typeIndex]->GetNumFrames(0) > 1)
             thisCell->m_animated = 1;
     }
 
     for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
          ++it) {
-        CObject* object = &m_objects[it->m_objectIndex];
-        CObjectType* objectType = &m_objectTypes[object->m_typeIndex];
+        CObject* object = &Objects[it->m_objectIndex];
+        CObjectType* objectType = &ObjectTypes[object->m_typeIndex];
         int row = it->m_cellY;
         int col = it->m_cellX;
         if (objectType->m_triggerCells.test(
@@ -4260,8 +4260,8 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 
     for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
          ++it) {
-        CObject* object = &m_objects[it->m_objectIndex];
-        CObjectType* objectType = &m_objectTypes[object->m_typeIndex];
+        CObject* object = &Objects[it->m_objectIndex];
+        CObjectType* objectType = &ObjectTypes[object->m_typeIndex];
         if (hasFlag(objectType->m_objectType)) {
             int row = it->m_cellY;
             int col = it->m_cellX;
@@ -4281,8 +4281,8 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 
     for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
          ++it) {
-        CObject* object = &m_objects[it->m_objectIndex];
-        CObjectType* objectType = &m_objectTypes[object->m_typeIndex];
+        CObject* object = &Objects[it->m_objectIndex];
+        CObjectType* objectType = &ObjectTypes[object->m_typeIndex];
         int row = it->m_cellY;
         int col = it->m_cellX;
         if (!objectType->m_passableCells.test(
@@ -4300,8 +4300,8 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 
     for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
          ++it) {
-        CObject* object = &m_objects[it->m_objectIndex];
-        CObjectType* objectType = &m_objectTypes[object->m_typeIndex];
+        CObject* object = &Objects[it->m_objectIndex];
+        CObjectType* objectType = &ObjectTypes[object->m_typeIndex];
         if (objectType->m_objectType == TERRAIN_HOLE) {
             thisCell->m_objectTypeIndex = it->m_objectIndex;
             thisCell->m_typeValue = objectType->m_objectType;
@@ -4363,8 +4363,8 @@ DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)
 int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
 {
-    CObject* object = &m_objects[objectIndex];
-    CObjectType* objectType = &m_objectTypes[object->m_typeIndex];
+    CObject* object = &Objects[objectIndex];
+    CObjectType* objectType = &ObjectTypes[object->m_typeIndex];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     generateHeightMap(object, heightMap);
@@ -4457,8 +4457,8 @@ CObjectType* NewfullMap::findObjectType(int objectType, int extra)
 // game::InsertObject's helper reverse-scans m_objectTypeIndex[objectType] for
 // the record matching `objectIndex` (its m_extra) and, when terrain != -1,
 // recommended for `terrain` (its mask bit). If the matched record has no
-// resolved m_objectTypes index yet (m_objectTypeIndex < 0), it appends a copy
-// to m_objectTypes and its sprite to m_sprites and records the new index,
+// resolved ObjectTypes index yet (m_objectTypeIndex < 0), it appends a copy
+// to ObjectTypes and its sprite to Sprites and records the new index,
 // then writes the resolved index into object->m_typeIndex.
 // No direct DC counterpart; Complete retains both vector count-insert
 // calls. There is no missing-record failure branch; the caller must supply
@@ -4480,9 +4480,9 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
 
     if (static_cast<short>(m_objectTypeIndex[objectType][i].m_objectTypeIndex) < 0) {
         m_objectTypeIndex[objectType][i].m_objectTypeIndex =
-            static_cast<unsigned short>(m_objectTypes.size());
-        m_objectTypes.push_back(m_objectTypeIndex[objectType][i]);
-        m_sprites.push_back(ResourceManager::GetSprite(
+            static_cast<unsigned short>(ObjectTypes.size());
+        ObjectTypes.push_back(m_objectTypeIndex[objectType][i]);
+        Sprites.push_back(ResourceManager::GetSprite(
             m_objectTypeIndex[objectType][i].m_imageName.c_str()));
     }
 
@@ -4686,7 +4686,7 @@ DC_ADDRESS(0x0f4740, 0x50)
 MAC_ADDRESS(0x128708, 0x5c)
 int NewfullMap::placeObjects()
 {
-    for (int x = 0; x < m_objects.size(); ++x)
+    for (int x = 0; x < Objects.size(); ++x)
         placeObject(x, 1);
     return 0;
 }

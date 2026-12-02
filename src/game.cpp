@@ -8010,8 +8010,8 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
             &object, objType, objectIndex, -1);
     }
 
-    worldMap.m_objects.push_back(object);
-    worldMap.placeObject(worldMap.m_objects.size() - 1, 1);
+    worldMap.Objects.push_back(object);
+    worldMap.placeObject(worldMap.Objects.size() - 1, 1);
 }
 
 // E:\gamedcs\game.cpp:9195
@@ -8049,7 +8049,7 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
 // Restoring that order, explicit iterator sequencing and the town predicates'
 // public-symbol-proven bool returns are all byte-flat; the latter also preserve
 // every measured consumer. SH4 cannot settle an x86 SIB operand-order choice.
-// A named m_objectTypes reference across push_back/back/size lowered the Mac
+// A named ObjectTypes reference across push_back/back/size lowered the Mac
 // match from 15.9672% to 15.1460%; the direct member uses were restored.
 VA(0x004c9990, 0x43A)
 DC_ADDRESS(0x0b54f8, 0x416)
@@ -8059,10 +8059,10 @@ void game::convertObject(NewmapCell* tempCell)
     char tempText[100];
 
     short objectToConvert = tempCell->m_objectTypeIndex;
-    CObject* object = &worldMap.m_objects[objectToConvert];
+    CObject* object = &worldMap.Objects[objectToConvert];
 
-    worldMap.m_objectTypes.push_back(worldMap.m_objectTypes[object->m_typeIndex]);
-    CObjectType* objectType = &worldMap.m_objectTypes.back();
+    worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->m_typeIndex]);
+    CObjectType* objectType = &worldMap.ObjectTypes.back();
 
     TAdventureObjectType type = NOTHING;
     if (tempCell->m_isTrigger) {
@@ -8106,7 +8106,7 @@ void game::convertObject(NewmapCell* tempCell)
     objectType->m_extra = tempCell->m_objectIndex;
     CSprite* tempSprite =
         ResourceManager::GetSprite(objectType->m_imageName.c_str());
-    worldMap.m_sprites.push_back(tempSprite);
+    worldMap.Sprites.push_back(tempSprite);
 
     for (int vert = 0; vert < objectType->m_height; vert++) {
         if (object->m_y - vert < 0 || object->m_y - vert >= MAP_HEIGHT)
@@ -8120,7 +8120,7 @@ void game::convertObject(NewmapCell* tempCell)
                  thisObj != newCell->m_objects.end(); thisObj++) {
                 if (thisObj->m_objectIndex == objectToConvert) {
                     object->m_typeIndex = static_cast<unsigned short>(
-                        worldMap.m_objectTypes.size() - 1);
+                        worldMap.ObjectTypes.size() - 1);
                     if (newCell->m_type == oldType && !newCell->m_isTrigger)
                         newCell->m_type = type;
                 }
@@ -9889,8 +9889,8 @@ void game::checkForTimeEvent()
 {
     int iDay = getCurrentTurn();
 
-    for (unsigned int i = 0; i < worldMap.m_timedEventList.size(); ++i) {
-        TTimedEvent* thisEvent = &worldMap.m_timedEventList[i];
+    for (unsigned int i = 0; i < worldMap.TimedEventList.size(); ++i) {
+        TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
         if (!(isHuman(g_netLocalGamePos)
                   ? thisEvent->m_applyToHuman
                   : thisEvent->ApplyToComputer)) {
@@ -9916,8 +9916,8 @@ void game::checkForTownEvent()
 {
     int iDay = getCurrentTurn();
 
-    for (unsigned int i = 0; i < worldMap.m_townEventList.size(); ++i) {
-        const TTownEvent& thisEvent = worldMap.m_townEventList[i];
+    for (unsigned int i = 0; i < worldMap.TownEventList.size(); ++i) {
+        const TTownEvent& thisEvent = worldMap.TownEventList[i];
         if (!(isHuman(g_netLocalGamePos)
                   ? thisEvent.m_applyToHuman
                   : thisEvent.ApplyToComputer)) {
