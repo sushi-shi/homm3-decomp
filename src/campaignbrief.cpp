@@ -690,14 +690,14 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                         0, 1, false, 47, 2));
     } else {
         m_widgets.push_back(new button(
-                        476, 536, 146, 40, 0x7802,
+                        476, 536, 146, 40, DIALOG_RETURN_OK,
                         DATA_COMPGEN(0x00660e84, campaignBriefBeginButton,
                                      "CBBEGIB.DEF"),
                         0, 1, false, 28, 2));
         m_widgets.back()->enable(0);
     }
     m_widgets.push_back(new button(
-                    624, 536, 146, 40, 0x7801,
+                    624, 536, 146, 40, DIALOG_RETURN_CANCEL,
                     DATA_COMPGEN(0x00660e78, campaignBriefCancelButton,
                                  "CBCANCB.DEF"),
                     0, 1, false, 1, 2));
