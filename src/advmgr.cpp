@@ -8275,7 +8275,7 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
     }
 
     seedTo(curr->getTarget());
-    steps = g_searchArray->buildPath(curr, 0xea5f);
+    steps = g_searchArray->buildPath(curr, 59999);
     if (g_searchArray->getPathSteps() > 0 && steps > 0) {
         memset(m_routeArray, 0,
                g_game->getNumMapLevels() * g_mapWidth * g_mapHeight
@@ -8380,9 +8380,13 @@ MAC_ADDRESS(0x019a20, 0x78)
 void advManager::checkDimNextHeroBut()
 {
     if (g_currentPlayer->isLocalHuman() && g_currentPlayer->hasMobileHero())
-        m_advWindow->widgetClearStatus(11, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+        m_advWindow->widgetClearStatus(
+            TAdventureMapWindow::NEXT_HERO_ID,
+            widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     else
-        m_advWindow->widgetSetStatus(11, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+        m_advWindow->widgetSetStatus(
+            TAdventureMapWindow::NEXT_HERO_ID,
+            widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
 // Dreamcast advmgr.cpp:10586 calls game::GetCurrHero.
@@ -8430,13 +8434,10 @@ void advManager::forceNewHover()
     }
 }
 
-
 // The per-speed scroll step. Dreamcast advmgr.obj publishes the static
 // (S_LDATA32 akScrollSpeedInc); retail's ScreenScroll indexes the same
 // three-int row.
 DATA(0x0063a66c) static const int g_scrollSpeedInc[3] = { 1, 2, 3 };
-
-// ScreenScroll stamps this tick and CheckScreenScroll reads it.
 
 // E:\gamedcs\advmgr.cpp:10624
 VA(0x004195c0, 0x258)
@@ -8487,12 +8488,12 @@ void advManager::screenScroll(int dir, int changeMouse)
         g_mouseManager->setPointer(dir + ADV_SCROLL_POINTER,
                                    mouseManager::ADVENTURE_SET);
 
-    if (x < -9)
-        x = -9;
+    if (x < -HERO_VIEW_TILE_X)
+        x = -HERO_VIEW_TILE_X;
     if (x > g_mapWidth - 10)
         x = g_mapWidth - 10;
-    if (y < -8)
-        y = -8;
+    if (y < -HERO_VIEW_TILE_Y)
+        y = -HERO_VIEW_TILE_Y;
     if (y > g_mapHeight - 9)
         y = g_mapHeight - 9;
 
@@ -8523,23 +8524,23 @@ void advManager::checkScreenScroll()
 
     if (x >= 0 && x < WINDOW_SCREEN_WIDTH && y >= 0
         && y < WINDOW_SCREEN_HEIGHT) {
-        if (x < 16) {
-            if (y < 16)
+        if (x < HOVER_SCROLL_MARGIN) {
+            if (y < HOVER_SCROLL_MARGIN)
                 dir = ADV_SCROLL_NORTHWEST - ADV_SCROLL_POINTER;
-            else if (y > WINDOW_SCREEN_HEIGHT - 16)
+            else if (y > HOVER_SCROLL_BOTTOM)
                 dir = ADV_SCROLL_SOUTHWEST - ADV_SCROLL_POINTER;
             else
                 dir = ADV_SCROLL_WEST - ADV_SCROLL_POINTER;
-        } else if (x > WINDOW_SCREEN_WIDTH - 16) {
-            if (y < 16)
+        } else if (x > HOVER_SCROLL_RIGHT) {
+            if (y < HOVER_SCROLL_MARGIN)
                 dir = ADV_SCROLL_NORTHEAST - ADV_SCROLL_POINTER;
-            else if (y > WINDOW_SCREEN_HEIGHT - 16)
+            else if (y > HOVER_SCROLL_BOTTOM)
                 dir = ADV_SCROLL_SOUTHEAST - ADV_SCROLL_POINTER;
             else
                 dir = ADV_SCROLL_EAST - ADV_SCROLL_POINTER;
-        } else if (y < 16) {
+        } else if (y < HOVER_SCROLL_MARGIN) {
             dir = ADV_SCROLL_NORTH - ADV_SCROLL_POINTER;
-        } else if (y > WINDOW_SCREEN_HEIGHT - 16) {
+        } else if (y > HOVER_SCROLL_BOTTOM) {
             dir = ADV_SCROLL_SOUTH - ADV_SCROLL_POINTER;
         }
     }
@@ -8572,8 +8573,8 @@ int advManager::mouseInScrollZone()
     int rx;
     int ry;
     g_mouseManager->mouseCoords(rx, ry);
-    if (rx < 0 || rx >= advManager::HOVER_SCREEN_WIDTH || ry < 0
-        || ry >= advManager::HOVER_SCREEN_HEIGHT)
+    if (rx < 0 || rx >= WINDOW_SCREEN_WIDTH || ry < 0
+        || ry >= WINDOW_SCREEN_HEIGHT)
         return 0;
     if (rx >= advManager::HOVER_SCROLL_MARGIN && rx <= advManager::HOVER_SCROLL_RIGHT
         && ry >= advManager::HOVER_SCROLL_MARGIN && ry <= advManager::HOVER_SCROLL_BOTTOM)
@@ -8592,26 +8593,28 @@ void advManager::setInitialMapOrigin()
 
     if (g_currentPlayer->isLocalHuman() && g_game->getCurrTownId() != -1) {
         town* startTown = g_game->getCurrTown();
-        m_radarOrigin.m_x = startTown->m_mapX - 9;
-        m_radarOrigin.m_y = startTown->m_mapY - 8;
+        m_radarOrigin.m_x = startTown->m_mapX - HERO_VIEW_TILE_X;
+        m_radarOrigin.m_y = startTown->m_mapY - HERO_VIEW_TILE_Y;
         m_radarOrigin.m_z = startTown->m_mapZ;
     } else if (g_currentPlayer->isLocalHuman()) {
         mobilizeCurrHero(0, false, false);
     } else {
+        // Both arms above already took the local-human case, so this
+        // always selects the local player.
         playerData* player = g_currentPlayer->isLocalHuman()
                                  ? g_currentPlayer
                                  : g_game->getLocalPlayer();
         if (player->m_numHeroes > 0) {
             // The hero pool is indexed directly, without getHero's -1 guard.
             hero* startHero = &g_game->m_heroes[player->m_heroes[0]];
-            m_radarOrigin.m_x = startHero->m_x - 9;
-            m_radarOrigin.m_y = startHero->m_y - 8;
+            m_radarOrigin.m_x = startHero->m_x - HERO_VIEW_TILE_X;
+            m_radarOrigin.m_y = startHero->m_y - HERO_VIEW_TILE_Y;
             m_radarOrigin.m_z = startHero->m_z;
         } else if (player->m_numTowns > 0) {
             // The town pool is indexed without a guard too.
             town* startTown = &g_game->m_towns[player->m_townIds[0]];
-            m_radarOrigin.m_x = startTown->m_mapX - 9;
-            m_radarOrigin.m_y = startTown->m_mapY - 8;
+            m_radarOrigin.m_x = startTown->m_mapX - HERO_VIEW_TILE_X;
+            m_radarOrigin.m_y = startTown->m_mapY - HERO_VIEW_TILE_Y;
             m_radarOrigin.m_z = startTown->m_mapZ;
         } else {
             m_radarOrigin.m_x = 0;
@@ -8794,7 +8797,7 @@ void advManager::trimLoopingSounds(int maxSoundsAllowed)
     int i;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; ++i) {
         int soundId = m_soundArray[i].m_soundId;
-        if (soundId >= minotaur_generator_sound && soundId < max_environment_sounds)
+        if (soundId >= 0 && soundId < max_environment_sounds)
             ++saveSounds[soundId];
     }
 
@@ -8938,6 +8941,10 @@ bool advManager::findAdjacentMonster(type_point point, type_point& result, type_
     return false;
 }
 
+// Quirk: the first walk tests a seat and then advances; the second
+// advances first, so it never examines the seat after the local one and
+// examines the local seat last. An enabled local human is therefore always
+// the second walk's result.
 VA(0x0041a660, 0xEB)
 DC_ADDRESS(0x01dde4, 0x196)
 MAC_ADDRESS(0x01b1d0, 0x160)
@@ -8951,19 +8958,19 @@ void computeAdvNetControl()
     int lastHuman = -1;
     int player;
     if (g_game->m_playerDisabled[g_netLocalGamePos]) {
-        player = (g_netLocalGamePos + 1) % 8;
+        player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
         while (player != g_netLocalGamePos) {
             if (!g_game->m_playerDisabled[player] && g_game->isHuman(player)) {
                 g_thisNetGotAdventureControl = g_game->isLocalHuman(player);
                 return;
             }
-            player = (player + 1) % 8;
+            player = (player + 1) % NUM_PLAYERS;
         }
     }
 
-    player = (g_netLocalGamePos + 1) % 8;
+    player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
     while (player != g_netLocalGamePos) {
-        player = (player + 1) % 8;
+        player = (player + 1) % NUM_PLAYERS;
         if (!g_game->m_playerDisabled[player] && g_game->isHuman(player))
             lastHuman = player;
     }
@@ -8996,9 +9003,7 @@ int mapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
 // X-mark is the arrow tileset's frame 0 centred on the ultimate-
 // artifact cell over a CompleteDraw of the puzzle origin, colorized
 // to 0.625 hue and fizzled forward over 220ms unless every piece is
-// already down (0x30 = all 48 revealed), and one type_point local is
-// reused for the puzzle origin and the closing view re-centre.
-
+// already revealed (PUZZLE_PIECE_COUNT).
 // PuzzleDraw keeps the Bitmap16Bit-taking DrawTile wrapper recorded by DC
 // at 0x1e398; both helpers are inlined here. DC advmgr.cpp:11281 calls
 // get_map_center at the closing recenter step.
@@ -9015,7 +9020,8 @@ void advManager::viewPuzzle()
     SAMPLE2 sample2 = loadPlaySample("Obelisk.wav");
     puzzle.updatePuzzle(1);
     drawAdventureMapGems();
-    g_windowManager->updateScreen(0, 0, 800, 600);
+    g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                  WINDOW_SCREEN_HEIGHT);
 
     if (g_game->m_numObelisks > 0) {
         g_windowManager->saveFizzleSourceX(8, 8, 592, 544);
@@ -9096,8 +9102,6 @@ void advManager::doAdventureOptions()
         mobilizeCurrHero(0, false, true);
 }
 
-bool saveGame(bool campaignWinMode);
-
 // Original public ?DoSystemOptions@advManager@@QAA_NXZ proves bool.
 VA(0x0041ac00, 0x1AC)
 DC_ADDRESS(0x01e5e8, 0x284)
@@ -9141,11 +9145,13 @@ bool advManager::doSystemOptions()
 
     if (g_config.m_walkSpeed[1] != walkSpeed) {
         int i;
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < kNumTerrainTypes; i++)
             cursorSamples[i]->dispose();
         getCursorSampleSet(g_config.m_walkSpeed[1]);
     }
 
+    // Retail repeats the remobilization; the first call normally leaves the
+    // hero mobile, which makes this one return at once.
     if (saveMobile)
         mobilizeCurrHero(0, false, true);
 
@@ -9235,9 +9241,9 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
                      unsigned winType)
     : CHeroWindowEx(winX, winY, winWidth, winHeight, winType)
 {
-    m_exitId = 0x200;
-    m_exitCodeX = 10;
-    m_exitCommand = 0x7801;
+    m_exitId = MESSAGE_WIDGET;
+    m_exitCodeX = widget::WIDGET_END_DIALOG;
+    m_exitCommand = DIALOG_RETURN_CANCEL;
     m_savedPlayerState = 0;
 
     if (g_remoteOn) {
@@ -9279,13 +9285,13 @@ int CAdvPopup::exitDialog(message& msg)
     g_windowManager->m_dialogReturn = m_exitCommand;
     msg.m_id = m_exitId;
     msg.m_codeX = m_exitCodeX;
-    msg.m_codeY = 10;
+    msg.m_codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
 // E:\gamedcs\advmgr.cpp:11539
 // Dreamcast proves the local inventory and statement order; Complete gates
-// the network pump on bVideoPaused: base handler, expired-turn exit,
+// the network pump on g_remoteOn: base handler, expired-turn exit,
 // CheckHandleNet, abort-message exit.
 VA(0x0041b1c0, 0x87)
 DC_ADDRESS(0x01ecb4, 0xf4)
@@ -9300,7 +9306,7 @@ int CAdvPopup::windowHandler(message& msg)
         return exitDialog(msg);
 
     if (g_remoteOn) {
-        bool msgReceived = 0;
+        bool msgReceived = false;
         CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
         if (netMsgHandler)
             netMsgHandler->checkHandleNet(1, &msgReceived);
