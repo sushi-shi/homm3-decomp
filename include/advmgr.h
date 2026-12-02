@@ -744,16 +744,12 @@ public:
         CURSOR_DEST_X1 = 9,
         CURSOR_DEST_X2 = 10
     };
-    // cursorType is DC-attested as a plain int. Retail ProcessHover proves
-    // only this distinguished state, so retain an ordinal spelling rather
-    // than inventing a semantic domain name.
-    enum ECursorTypeState {
-        CURSOR_TYPE_8 = 8,
-        // DoEventAnchor (0x49e670) parks the map cursor in this state as a
-        // hero steps ashore, where DoEventBoat parks it in 8 as one boards.
-        // Ordinal for the reason 8 is: no surviving name covers the domain.
-        CURSOR_TYPE_34 = 0x22
-    };
+    // m_cursorType (DC cursorType, a plain int) holds the adventure object
+    // type the moving cursor stands for: BOAT (8) or HERO (34) of
+    // TAdventureObjectType. setHeroContext picks between the two by
+    // HERO_FLAG_IN_BOAT, DoEventBoat stores BOAT as a hero boards and
+    // DoEventAnchor (0x49e670) HERO as one steps ashore; seedTo's in-boat
+    // argument is `m_cursorType == BOAT`.
     enum EObjectDrawLayer {
         OBJECT_DRAW_LAYER_HERO_FRONT = 1,
         OBJECT_DRAW_LAYER_HERO_BACK = 2,
@@ -764,16 +760,15 @@ public:
         COMPLETE_DRAW_LAST_Y = 17
     };
     // The view-relative tile the acting hero is always parked on. The
-    // adventure view is COMPLETE_DRAW_LAST_X+1 by COMPLETE_DRAW_LAST_Y+1
-    // tiles and every recentring path derives radarOrigin as
+    // adventure view shows 19 by 17 tiles (608 by 544 pixels); the draw
+    // loops run -1..COMPLETE_DRAW_LAST_X/Y, one margin cell on each side.
+    // Every recentring path derives radarOrigin as
     // `mapX - 9 / mapY - 8` (ProcessRadarSelect and the kingdom-overview
     // arm of ProcessDeSelect both spell it out), so this pair is that
     // offset read back: ProcessMapSelect compares lastHoverX/lastHoverY
-    // against it to recognise a click on the hero's own square.
-    // Gated to advmgr.obj's own view for the standing include-set reason,
-    // exactly as EAdvCommand is: ProcessMapSelect is the only reader, and
-    // an ungated nested enum is a type DEFINITION in the closure of every
-    // TU that includes this header.
+    // against it to recognise a click on the hero's own square,
+    // type_cell_adjuster::getTriggerCell its view cell, and getMapCenter
+    // adds it to the radar origin.
     enum EHeroViewTile {
         HERO_VIEW_TILE_X = 9,
         HERO_VIEW_TILE_Y = 8
@@ -799,7 +794,10 @@ public:
         ADVENTURE_SCREEN_Y = 8,
         ADVENTURE_SCREEN_WIDTH = 608,
         ADVENTURE_SCREEN_HEIGHT = 544,
-        ADVENTURE_ANIMATION_MAX_ELAPSED = 180
+        // Milliseconds between two adventure animation frames: the timer
+        // is set to `GameTime::get() + 180` and advanced by
+        // `max(180, elapsed)`, so it is the least step, not a ceiling.
+        ADVENTURE_ANIMATION_INTERVAL = 180
     };
     // The adventure screen's help-id band, proven by ProcessSelect's
     // shared tail: after the widget switch it answers a right-click
@@ -929,7 +927,7 @@ public:
     // retains it at +0x1ec. This gap aligns the following
     // original cursorType dword to four bytes.
     char m_paddingBeforeCursorType[3];
-    int m_cursorType;  // +0x1f0, hover cursor-mode discriminator
+    int m_cursorType;  // +0x1f0, BOAT or HERO (TAdventureObjectType)
     // Cursor animation run. Dreamcast supplies the five consecutive names
     // at +0x200..+0x210; retail's independently proven cursor-array extent
     // and TurnTo body place the same run twelve bytes earlier.

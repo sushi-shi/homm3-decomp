@@ -785,7 +785,9 @@ public:
     // that field and its single generated copy; no alternative view exists.
     TAdventureObjectType m_objectType;
     int m_extra;
-    unsigned char m_suppressDraw;
+    // Dreamcast IsUnderlay: the constructor copies TObjectType's
+    // getBUnderlay() and drawUnderlay draws exactly these objects.
+    unsigned char m_isUnderlay;
     // +0x41 remains implicit alignment, but retail's generated assignment
     // explicitly copies a word at +0x42; the old pad_41[3] hid that real
     // field and also made VC6 copy the otherwise-skipped +0x41 byte.

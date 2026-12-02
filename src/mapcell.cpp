@@ -3688,7 +3688,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     count = readValue(infile, byteValue);
     if (count < sizeof(byteValue))
         return -1;
-    tempObjectType.m_suppressDraw = byteValue != 0;
+    tempObjectType.m_isUnderlay = byteValue != 0;
 
     char unused[16];
     count = infile->read(unused, sizeof(unused));
@@ -3760,7 +3760,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     if (static_cast<unsigned>(writeScalar(outfile, extra)) < 4)
         return -1;
 
-    value = tempObjectType->m_suppressDraw;
+    value = tempObjectType->m_isUnderlay;
     return static_cast<unsigned>(writeScalar(outfile, value)) < 1 ? -1 : 1;
 }
 
@@ -3825,7 +3825,7 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
 
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    tempObjectType->m_suppressDraw = value != 0;
+    tempObjectType->m_isUnderlay = value != 0;
     return 1;
 }
 
@@ -4105,7 +4105,7 @@ void NewfullMap::generateHeightMap(const CObject* object,
 
     memset(heightMap, 0, OBJECT_MASK_CELLS);
 
-    if (m_objectTypes[typeIndex].m_suppressDraw)
+    if (m_objectTypes[typeIndex].m_isUnderlay)
         return;
 
     for (int col = 0; col < m_objectTypes[typeIndex].m_width; ++col) {
@@ -4560,7 +4560,7 @@ CObjectType::CObjectType(const TObjectType& source)
 
     m_objectType = source.getType();
     m_extra = source.getExtra();
-    m_suppressDraw = source.getBUnderlay();
+    m_isUnderlay = source.getBUnderlay();
 }
 
 VA_COMPGEN(0x00506260, 0x38, VECTOR_DTOR, CObjectType)

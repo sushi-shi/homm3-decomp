@@ -783,7 +783,7 @@ int advManager::open(int newPriority)
         setNoDialogMenus(1);
     }
     g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
-        GameTime::get() + ADVENTURE_ANIMATION_MAX_ELAPSED;
+        GameTime::get() + ADVENTURE_ANIMATION_INTERVAL;
     g_completeDrawEnabled = g_currentPlayer->isLocalHuman();
     g_currentPlayer = &g_game->m_players[g_netLocalGamePos];
     showProgressBar();
@@ -3652,7 +3652,7 @@ type_adventure_cursor advManager::getNormalCursor(NewmapCell* currCell)
         return ADV_SWORD_POINTER;
     }
 
-    if (m_cursorType == CURSOR_TYPE_8) {
+    if (m_cursorType == BOAT) {
         if (currCell->m_isTrigger && currCell->m_groundSet == eTerrainWater)
             return ADV_BOAT_EVENT_POINTER;
         return ADV_BOAT_POINTER;
@@ -3845,7 +3845,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     mouseOffset = turns * 6;
                     switch (currCell->m_type) {
                     case BOAT:
-                        if (m_cursorType != CURSOR_TYPE_8) {
+                        if (m_cursorType != BOAT) {
                             new_cursor = ADV_BOAT_POINTER;
                             m_advCommand = ADV_COMMAND_MOVE_HERO;
                         } else {
@@ -3854,7 +3854,7 @@ int advManager::processHover(int mouseX, int mouseY)
                         }
                         break;
                     case ANCHOR_POINT:
-                        if (m_cursorType == CURSOR_TYPE_8)
+                        if (m_cursorType == BOAT)
                             new_cursor = ADV_ANCHOR_POINTER;
                         else
                             new_cursor = getNormalCursor(currCell);
@@ -3893,7 +3893,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     new_cursor = ADV_ARROW_POINTER;
                 }
 
-                if (m_cursorType == CURSOR_TYPE_8
+                if (m_cursorType == BOAT
                     && new_cursor == ADV_BOAT_EVENT_POINTER)
                     mouseOffset = turns;
                 g_mouseManager->setPointer(mouseOffset + new_cursor,
@@ -4081,7 +4081,7 @@ void advManager::updateScreen(int allowIntermediateMouse, int forceDraw)
         unsigned long elapsedTime = GameTime::elapsed(
             curTime, g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
         g_timers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
-            max(ADVENTURE_ANIMATION_MAX_ELAPSED, elapsedTime);
+            max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
     }
     process1WindowsMessage();
 }
@@ -4660,7 +4660,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
                     if (objType->m_drawCells[CObjectType::_getBitPos(
                             objCell->m_cellX, objCell->m_cellY)]
-                        && !objType->m_suppressDraw) {
+                        && !objType->m_isUnderlay) {
                         if (g_drawingPuzzle) {
                             switch (objType->m_objectType) {
                             case TERRAIN_BRUSH:
@@ -4888,7 +4888,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
             m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
 
         if (!objType->m_shadowCells[CObjectType::_getBitPos(
-                objCell->m_cellX, objCell->m_cellY)] || objType->m_suppressDraw)
+                objCell->m_cellX, objCell->m_cellY)] || objType->m_isUnderlay)
             continue;
 
         if (g_drawingPuzzle) {
@@ -5320,7 +5320,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
             sprite = m_fullMap->m_sprites[
                 m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
-            if (!objType->m_suppressDraw)
+            if (!objType->m_isUnderlay)
                 continue;
 
             // DC line 6862 retains the canonical hasFlag boundary.
@@ -7740,8 +7740,8 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
 
     if (!waitingPlayer) {
         m_cursorType = (curr->m_flags & hero::HERO_FLAG_IN_BOAT)
-                           ? CURSOR_TYPE_8
-                           : CURSOR_TYPE_34;
+                           ? BOAT
+                           : HERO;
         m_cursorDirection = curr->m_facing;
         m_cursorSequence = curr->getStandSequence();
         m_cursorFrameCount = 0;
@@ -8424,14 +8424,14 @@ void advManager::seedTo(type_point target)
 
     if (!m_seedingValid) {
         g_searchArray->seedPosition(currentHero, start, target, 59999,
-                                    m_cursorType == CURSOR_TYPE_8,
+                                    m_cursorType == BOAT,
                                     const_normal_search,
                                     currentHero->m_movePoints, 0);
     } else {
         if (m_fullySeeded)
             return;
         g_searchArray->seedPosition(currentHero, start, target, 59999,
-                                    m_cursorType == CURSOR_TYPE_8,
+                                    m_cursorType == BOAT,
                                     const_normal_search,
                                     currentHero->m_movePoints, 1);
     }

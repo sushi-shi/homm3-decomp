@@ -559,7 +559,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     if (!objType->m_drawCells[
                             CObjectType::_getBitPos(objCell->m_cellX,
                                                     objCell->m_cellY)]
-                        || objType->m_suppressDraw)
+                        || objType->m_isUnderlay)
                         continue;
 
                     drewSomething = 1;
@@ -812,7 +812,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
         if (!objType->m_shadowCells[
                 CObjectType::_getBitPos(objCell->m_cellX, objCell->m_cellY)]
-            || objType->m_suppressDraw)
+            || objType->m_isUnderlay)
             continue;
 
         drewSomething = 1;
@@ -1096,7 +1096,7 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
             CSprite* sprPtr = m_fullMap->m_sprites[
                 m_fullMap->m_objects[objCell->m_objectIndex].m_typeIndex];
 
-            if (objType->m_suppressDraw) {
+            if (objType->m_isUnderlay) {
                 drewSomething = 1;
 
                 sprPtr->DrawAdvObj(

@@ -692,7 +692,7 @@ void advManager::doEventAnchor(hero* currentHero, bool humanPlayer)
         }
 
         currentHero->m_facing = m_cursorDirection;
-        m_cursorType = CURSOR_TYPE_34;
+        m_cursorType = HERO;
         m_cursorBaseFrame = 0;
         m_cursorSequence = currentHero->getStandSequence();
         m_drawCursor = 1;
@@ -1542,7 +1542,7 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
     char owner = currentHero->m_owner;
     heroBoat->m_playerOwner = owner;
     if (g_game->isLocalHuman(owner)) {
-        m_cursorType = CURSOR_TYPE_8;
+        m_cursorType = BOAT;
         m_cursorDirection = heroBoat->m_facing;
         m_cursorBaseFrame = 0;
         m_cursorSequence = heroBoat->getStandSequence();
