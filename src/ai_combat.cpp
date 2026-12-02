@@ -180,7 +180,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
         && m_currentHero->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION))
         m_canCastSpells = 0;
 
-    m_magicTerrain = -1;
+    m_magicTerrain = MAGIC_TERRAIN_INVALID;
     if (mapCell != NULL) {
         switch (mapCell->getSpecialTerrain()) {
         case MAGIC_PLAINS:
