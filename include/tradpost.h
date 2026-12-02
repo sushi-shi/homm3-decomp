@@ -291,7 +291,7 @@ void doBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 
 // Retail .data 0x678344. The public retail name carries this spelling;
 // calculate_demand indexes entries 1..10 after clamping the number of
-// owned legal Marketplaces. tradpost.cpp owns the admitted definition.
+// owned legal Marketplaces. global.cpp owns the admitted definition.
 extern float g_tradingPostEfficency[];
 
 // The two eleven-float efficiency rows immediately after fTradingPostEfficency
@@ -300,7 +300,7 @@ extern float g_tradingPostEfficency[];
 // divides a creature's gold cost by the second - both indexed by the owned
 // Marketplace count. fArtifactPurchaseEfficency carries philai.h's spelling
 // (get_artifact_purchase_price shares it); the creature row's name is
-// provisional. tradpost.cpp owns both admitted definitions.
+// provisional. global.cpp owns both admitted definitions.
 extern float g_artifactPurchaseEfficency[];
 extern float g_creatureSaleEfficency[];
 

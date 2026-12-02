@@ -66,7 +66,7 @@ void aiVisitWarFactory(hero* currentHero);
 // fTradingPostEfficency (0x678344): three consecutive eleven-float rows
 // fill 0x678344..0x6783c8, and get_artifact_purchase_price divides an
 // artifact's gold cost by THIS row indexed by the marketplace count.
-// Defined in tradpost.cpp beside its sibling (tradpost.h declares it too).
+// Defined in global.cpp beside its sibling (tradpost.h declares it too).
 extern float g_artifactPurchaseEfficency[];
 
 #endif  /* HOMM3_PHILAI_H */

@@ -23,7 +23,7 @@ enum eNetGameType {
     MP_MODEM = 5
 };
 
-// .bss 0x6989f0, defined in remote.cpp.
+// .bss 0x6989f0, defined in global.cpp.
 extern eNetGameType g_mpNetProtocol;
 
 #endif /* HOMM3_NETGAME_H */
