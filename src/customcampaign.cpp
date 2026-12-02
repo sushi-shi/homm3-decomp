@@ -1563,10 +1563,10 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     currentHero->m_sex = sourceHero->m_sex;
-    if (sourceHero->m_hasCustomName) {
+    if (sourceHero->m_hasCustomBiography) {
         const char* customName = sourceHero->getBiography();
-        currentHero->m_hasCustomName = 1;
-        currentHero->m_customName = customName;
+        currentHero->m_hasCustomBiography = 1;
+        currentHero->m_biography = customName;
     }
 
     currentHero->m_mana = static_cast<short>(currentHero->getMaxMana());

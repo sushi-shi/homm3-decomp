@@ -626,16 +626,14 @@ public:
     int m_sex;  // +0x3d5 (DC trait name)
 
 public:
-    // The custom BIOGRAPHY flag and text, despite the names: getBiography
-    // returns m_customName, and hero::initialize fills the pair from
-    // HeroExtra::m_hasCustomBiography/m_biography. The rename waits on
-    // TCampaignBrief::ScenarioStruct::initializeCrossoverHero, which uses
-    // both and is below CUR 100.
-    unsigned char m_hasCustomName;  // +0x3d9
+    // The custom BIOGRAPHY flag and text: getBiography returns the text,
+    // and hero::initialize fills the pair from
+    // HeroExtra::m_hasCustomBiography/m_biography.
+    unsigned char m_hasCustomBiography;  // +0x3d9
     // Dinkumware std::string object, not merely its internal +4 pointer.
     // hero::initialize assigns the shared empty string through the normal
     // operator= path, which proves the full 16-byte object at +0x3da.
-    std::string m_customName;  // +0x3da
+    std::string m_biography;  // +0x3da
 
     // TWO per-spell byte tables, stride 1, 70 entries each, byte-proven
     // by hero::AddSpell 0x4d9330 - all 26 bytes of it are

@@ -667,8 +667,8 @@ int hero::load(TAbstractFile* infile, int saveVersion)
 
     if (saveVersion >= 25) {
         m_sex = static_cast<signed char>(readValue<char>(infile));
-        m_hasCustomName = readValue<unsigned char>(infile) != 0;
-        m_customName = readLengthPrefixedString(infile);
+        m_hasCustomBiography = readValue<unsigned char>(infile) != 0;
+        m_biography = readLengthPrefixedString(infile);
     }
 
     m_owner = readValue<char>(infile);
@@ -767,10 +767,10 @@ int hero::save(TAbstractFile* outfile)
         return -1;
 
     writeValue(outfile, static_cast<char>(m_sex));
-    writeValue(outfile, static_cast<unsigned char>(m_hasCustomName));
+    writeValue(outfile, static_cast<unsigned char>(m_hasCustomBiography));
 
-    writeValue(outfile, static_cast<unsigned int>(m_customName.length()));
-    outfile->write(m_customName.c_str(), m_customName.length());
+    writeValue(outfile, static_cast<unsigned int>(m_biography.length()));
+    outfile->write(m_biography.c_str(), m_biography.length());
 
     writeValue(outfile, static_cast<char>(m_owner));
     writeValue(outfile, static_cast<char>(m_patrolRadius));
@@ -962,8 +962,8 @@ void hero::initialize(short index)
     m_disguiseLevel = eMasteryInvalid;
     m_dWalkSpellsCast = 0;
     m_identifyLevel = eMasteryInvalid;
-    m_hasCustomName = 0;
-    m_customName = "";
+    m_hasCustomBiography = 0;
+    m_biography = "";
     m_isSleeping = 0;
     m_formation = 2;
     m_flags = 0;
@@ -1079,8 +1079,8 @@ void hero::initialize(const HeroExtra* setup)
         m_sex = setup->m_sex;
 
     if (setup->m_hasCustomBiography) {
-        m_hasCustomName = 1;
-        m_customName = setup->m_biography;
+        m_hasCustomBiography = 1;
+        m_biography = setup->m_biography;
     }
 
     if (setup->m_customExperience) {
@@ -1125,8 +1125,8 @@ VA(0x004d8fb0, 0xA0)
 MAC_ADDRESS(0x0f4af8, 0xc8)
 const char* hero::getBiography()
 {
-    if (m_hasCustomName)
-        return m_customName.c_str();
+    if (m_hasCustomBiography)
+        return m_biography.c_str();
 
     if (g_inCampaign &&
         g_game->m_campaign.m_currentCampaign != CAMPAIGN_CUSTOM &&
