@@ -201,7 +201,7 @@ image that compiles them, no MAX change.
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
 | `hero::EHeroFlags` | Canonical (extended) | every bit of `hero::m_flags` that a body sets or tests; `game.cpp`'s `g_heroRecruitReservedFlag`/`g_heroWeeklyVisitFlag` retire into it. |
-| Dialog replies 0x7800..0x7802 | Merge | `DIALOG_RETURN_CLOSE` added; `TSplitDialogReturn` and `DIALOG_RETURN_SPLIT_ACCEPT` were second names for `CLOSE/CANCEL/OK`. `kb.cpp`'s `g_dialogReturnClose` retires. Window-local names of 0x7800 (`EXIT_ID`, `EXIT_BUTTON_ID`, `kSwapTradeRequestDone`) stay with their windows. |
+| Dialog replies 0x7800..0x7802 | Merge | `DIALOG_RETURN_CLOSE` added; `TSplitDialogReturn` and `DIALOG_RETURN_SPLIT_ACCEPT` were second names for `CLOSE/CANCEL/OK`. `kb.cpp`'s `g_dialogReturnClose` retires. Window-local names of 0x7800 (`EXIT_ID`, `kSwapTradeRequestDone`) stay with their windows; townmgr's `EXIT_BUTTON_ID` family was later merged on the evidence that `m_dialogReturn` is stored from and tested against it (see [the enum census](enum-census.md), batch 2). |
 | Creature attribute bits | Merge | `creatureFlags` (creature_flags.h) is the one domain; eight `g_cta*` constants in armygrp.h, ai_combat, ai_player and viewarmywindow retire. |
 | Spell-trait flags | Canonical (moved) | `ESpellTargetFlags`/`ESpellTraitFlags` beside `TSpellTraits` in armygrp.h; `SPELL_FLAG_DAMAGE` new. `RMG_SPELL_DISABLED_BY_DEFAULT` stays as the generator's alias because tools/homm3-rmg exports the `ERmg*` enums. |
 | DirectPlay connection flag | Reuse | the SDK's `DPLCONNECTION_CREATESESSION`; the project enum goes. |

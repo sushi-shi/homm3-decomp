@@ -23,6 +23,14 @@ ignored `build/gen/enums/` and the ledger check. In short:
   members, and blocks whose initializers alias at least half of each
   other. Ordinal placeholder names (`FOO_3 = 3`) and lone counts
   (`kNumStrings = 5` per struct) never join blocks.
+- `homm3 enums --rewrite "KEY OLD=NEW ..."` (`enum_rewrite.py`) replaces one
+  block's members at the references the census attributes to that block,
+  qualifier included, and lists unattributed ones without touching them.
+  `--blocked STATUS.json` (from `homm3 [--image K] status functions --json`
+  after a fresh build) leaves alone the references in functions whose CUR is
+  below their banked MAX: a changed token there would bank the lower score.
+  Rewrite first, then remove the declaration. `homm3 enums --decide FILE`
+  sets ledger rows from a decisions file and lowers the ceiling.
 - The ledger check fails on a block without a row, a decided row whose
   members changed, a `reuse` row whose mapping is wrong, and on more
   pending rows than the `#pending-ceiling` line allows. It is not part of
@@ -82,3 +90,56 @@ Ledger after the batch: 831 pending, 7 retain, 6 canonical, 1 reuse.
 | `ERmgSpellTraitFlags` / `ESpellTraitFlags` | retain the alias | `tools/homm3-rmg` imports the `ERmg*` enums |
 | `EGameVersion`, `TCampaignVersion` | retain | recorded in enums-constants.md: different file fields |
 | `ETileDirection` / `EMapDirection`, `EMagicTerrain` / `TMagicTerrain` | pending | leads written in the ledger; not decided |
+
+### Phase 2, batch 2 (2026-12-02)
+
+Ledger after the batch: 800 pending, 15 retain, 13 canonical, 20 reuse; 828
+blocks (845 at the first census); 20 strong clusters holding 41 blocks (28
+holding 61). The board's "casts to enum types" is 31, one below its floor.
+
+What blocks a rename is a function whose CUR is below its banked MAX, not
+a function below 100: a value-preserving rename leaves CUR where it is and
+MAX is re-banked at the same number. Batch 1's held-back merges went in
+under that rule.
+
+| Cluster | Decision | Evidence |
+| --- | --- | --- |
+| townmgr `EXIT/CANCEL/BUY/OK_BUTTON_ID` (seven blocks, three members of larger sets) | merged into `EDialogReturnType` | `m_dialogReturn` is stored from and tested against them; 45 references. The garrison's and tavern's cancel was 0x7800 (`DIALOG_RETURN_CLOSE`), the blacksmith's, shipyard's and build dialog's 0x7801 (`DIALOG_RETURN_CANCEL`) |
+| `EMapSize` | merged into `EMapDimension` | both switch `NewSMapHeader::m_size` for the size icon's frame |
+| `ECampaignStartOptionType` / editor `TScenarioOptionsType` | one declaration in `campaignmap.h`, editor spelling | one h3c byte, read by both programs; neither spelling is native (no Loki campaign code, no RTTI for an enum); the editor's follows its RTTI-proven option classes |
+| `TMagicTerrain` | merged into `EMagicTerrain` | `type_AI_combat_data::m_magicTerrain` was stored from both; `hero::getSpecialTerrain` returned either |
+| `type_cell_adjuster`'s `MOBILE_HERO_CELL_X/Y` | merged into `advManager::EHeroViewTile` | both test a view cell against the hero's centre tile (9, 8) |
+| `hero::kFacing*` | merged into `EMapDirection`, which moved to `struct.h` | `hero::m_facing` is stored from `m_cursorDirection` and from `startCursor`'s direction, which is switched over `MAP_DIRECTION_*` |
+| `ETileDirection` / `EMapDirection` | retain apart | same compass order, two tables (`akAdjOffset`, `g_normalDirTable`), no value passes between the Tile.cpp family and the path finder |
+| `DIALOG_CLOSE_KEY`, `DIALOG_ACCEPT_KEY` (three windows) | merged into `EKeyCodes` | cases on `m_codeX` of `MESSAGE_KEY_DOWN`; the three window headers include `inputmgr.h` |
+| `advManager::ECursorTypeState` | merged into `TAdventureObjectType` | `m_cursorType` is `BOAT` or `HERO` by `HERO_FLAG_IN_BOAT` (lane B's finding) |
+| `EVideoGameState`, `ESingleSelectionGameContext` | one `EGameContext` in `videogamestate.h` | one global, `g_videoGameState`, compared against both; rows named from the feature masks (lane B's finding) |
+| `g_artifactRecantersCloak` (three file constants) | merged into `ARTIFACT_RECANTERS_CLOAK` | all four are the argument of `isWieldingArtifact` for the level-3 spell ban |
+| file constants `g_mapFormatSod/Roe/Ab` (newgame), `g_aiDayOfWeekSunday` (ai_player), `g_heroXeron` (hero), `g_mapHeaderPlayerCount` (game), `g_gamePlayerCount` (kb) | merged into `EMapFormatVersion`, `DAY_OF_WEEK_SUNDAY`, `heroIdXeron`, `NUM_PLAYERS` | each compared the field its enum owns: `m_mapHeader.m_version`, `game::m_day`, `hero::m_id`, the per-seat loops |
+| `ERmgMapVersion` / `EGameVersion` | retain apart | the map editor converts with an identity switch in two places; the lobby's request version now spells `RMG_MAP_*` without a cast |
+| `ECampaignSets` / `EGameVersion` | retain apart | a page index passed as a literal; the set window's own ids run the other way |
+| `EFacing`, `ELastAliveSide`, `ECombatWinner`, `ESwapSelectSide` | retain apart | a stack's orientation, `1 - winner`, the combat verdict, the trade screen's source hero |
+| `EFileError` / `ERandomMapResult` | retain apart | two readers' results; only ok and open-failed coincide |
+| `CHotSeatMan::MAX_PLAYERS` | pending | `remote.h` does not reach `game.h`; five of its includers do not either |
+| editor-internal clusters | pending or untouched | per-class aliases already initialised from their owner (`IDD`, `_s_kNumCreatureStacks`, `s_kNumNumTeamsRadios`) need no merge; the map name limits and the two artifact dialogs' slot constants are leads |
+
+Open after the batch, in the order they pay:
+
+- Type-resolved contexts (libclang declaration identities) for the context
+  pairs; until then `m_flags` or `m_codeY` of one class stands for every
+  variable of that name.
+- `ESpellValueClass` (ai_spellvalue.h) and ai_combat.cpp's six
+  `g_aiSpell*` masks are bits of `TSpellTraits::m_flags`, the field
+  armygrp.h's `ESpellTraitFlags` owns; ai_combat.cpp does not reach
+  ai_spellvalue.h, so the merge belongs at armygrp.h.
+- `H3_ENUM_DECODE(E, value)` is a cast into an enum type at 53 sites that
+  the board's "casts to enum types" ratchet (it counts `static_cast<E>`)
+  does not see.
+- The remaining file constants of `enum_const_copies.tsv`
+  (`g_lossCampaign*`, `g_campaignOrdinal18`, `g_productionArtifact*`,
+  `g_artifactWizardsWellId`, the general-text rows in game.cpp).
+- `g_videoGameState` and `m_commonGameVersion` are named after other things
+  than the `EGameContext` they hold; the global carries a `DATA` claim.
+- 68 Dreamcast enums without a block under their spellings; the widget-id
+  families and placeholder members; the blocks no code refers to.
+

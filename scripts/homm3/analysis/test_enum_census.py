@@ -229,6 +229,18 @@ class LedgerTests(unittest.TestCase):
                              ["2 pending rows exceed the ceiling of 1"])
             self.assertEqual(census.extend_ledger(data, ledger), 0)
 
+    def test_reuse_target_with_an_unevaluated_initializer_is_not_missing(self):
+        data = self._census("enum EKey { KEY_ESCAPE = NATIVE(0x01, 0x35), KEY_TAB = 15 };")
+        canonical = census.Row("a.h:EKey", "KEY_ESCAPE=?;KEY_TAB=15", "canonical",
+                               "a.h:EKey", "", "owner")
+        copy = census.Row("b.h:EOld", "CLOSE_KEY=1", "reuse", "a.h:EKey",
+                          "CLOSE_KEY->a.h:EKey::KEY_ESCAPE", "same field")
+        self.assertEqual(census.check_ledger(data, [canonical, copy], 0), [])
+        gone = census.Row("b.h:EOld", "CLOSE_KEY=1", "reuse", "a.h:EKey",
+                          "CLOSE_KEY->a.h:EKey::KEY_NONE", "same field")
+        self.assertEqual(census.check_ledger(data, [canonical, gone], 0),
+                         ["b.h:EOld: CLOSE_KEY maps to missing a.h:EKey::KEY_NONE"])
+
     def test_decisions_file_sets_rows_refreshes_members_and_lowers_ceiling(self):
         with tempfile.TemporaryDirectory() as directory:
             ledger = Path(directory) / "enum-reuse.tsv"

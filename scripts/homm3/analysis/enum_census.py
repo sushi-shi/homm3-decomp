@@ -976,10 +976,13 @@ def check_ledger(census: Census, rows, ceiling, tree_words=None) -> list:
                     continue
                 target_key, _, target_member = target.rpartition("::")
                 reviewed = dict(part.split("=", 1) for part in row.members.split(";") if "=" in part)
-                value = members_now.get((target_key, target_member))
-                if value is None:
+                if (target_key, target_member) not in members_now:
                     problems.append(f"{row.source}: {member} maps to missing {target}")
-                elif str(value) != reviewed.get(member, str(value)):
+                    continue
+                # An initializer the index cannot evaluate (a macro call such
+                # as H3_NATIVE_KEY_CODE) has no value to compare.
+                value = members_now[(target_key, target_member)]
+                if value is not None and str(value) != reviewed.get(member, str(value)):
                     problems.append(f"{row.source}: {member}={reviewed[member]} maps to "
                                     f"{target}={value}")
             if not row.reuse.strip():
