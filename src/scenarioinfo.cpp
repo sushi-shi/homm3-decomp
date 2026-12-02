@@ -303,11 +303,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
         int playerType;
         // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
-        if (gpGame->m_mapHeader.m_playerSlotAttributes[i].m_canBeHuman)
+        if (gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeHuman)
             playerType =
-                gpGame->m_mapHeader.m_playerSlotAttributes[i].m_canBeComputer
+                gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeComputer
                     ? 0 : 1;
-        else if (gpGame->m_mapHeader.m_playerSlotAttributes[i].m_canBeComputer)
+        else if (gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeComputer)
             playerType = 2;
         else
             continue;
@@ -367,7 +367,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     updateAllyEnemyFlags();
 
     int mapSizeFrame;
-    switch (gpGame->m_mapHeader.m_size) {
+    switch (gpGame->m_mapHeader.Size) {
     case MAP_DIMENSION_SMALL:       mapSizeFrame = 0; break;
     case MAP_DIMENSION_MEDIUM:      mapSizeFrame = 1; break;
     case MAP_DIMENSION_LARGE:       mapSizeFrame = 2; break;

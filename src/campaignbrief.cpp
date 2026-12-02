@@ -90,7 +90,7 @@ void TCampaignBrief::select(int which)
         msg.id = MESSAGE_WIDGET;
         msg.codeY = WHICHMAP_ID;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        switch (m_scenarios[which].m_size) {
+        switch (m_scenarios[which].Size) {
         case MAP_DIMENSION_SMALL:
             msg.m_extra = 0;
             break;

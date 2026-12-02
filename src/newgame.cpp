@@ -90,14 +90,14 @@ void game::initNewGame(int difficulty, int campaignMap,
             && this->m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return;
 
-    setMapSize(this->m_mapHeader.m_size, this->m_mapHeader.m_size);
+    setMapSize(this->m_mapHeader.Size, this->m_mapHeader.Size);
 
     int slot;
     for (slot = 0; slot < NUM_PLAYERS; slot++)
         m_setup.color[slot] = static_cast<signed char>(slot);
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
-        if (!this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
+        if (!this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             m_setup.handicap[slot] = -1;
             m_setup.alignment[slot] = eTownNeutral;
             m_setup.playerPos[slot] = -1;
@@ -106,21 +106,21 @@ void game::initNewGame(int difficulty, int campaignMap,
             m_setup.handicap[slot] = 0;
 
             m_setup.alignment[slot] = pickAlignment(
-                this->m_mapHeader.m_playerSlotAttributes[slot].m_legalAlignments, false);
+                this->m_mapHeader.PlayerSlotAttributes[slot].m_legalAlignments, false);
             m_setup.playerPos[slot] = -1;
             m_setup.canFlipFromToComputer[slot] = -1;
         }
     }
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
-        if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
+        if (this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             m_setup.canFlipFromToComputer[slot] = 0;
             m_setup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
-        } else if (!this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
+        } else if (!this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             m_setup.playerPos[slot] = g_setupPlayerPosComputer;
             m_setup.canFlipFromToComputer[slot] = 0;
-        } else if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
+        } else if (this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             m_setup.canFlipFromToComputer[slot] = 1;
         }
     }
@@ -129,10 +129,10 @@ void game::initNewGame(int difficulty, int campaignMap,
         if (m_setup.playerPos[slot] != -1)
             continue;
 
-        if (humanCount < giNumHumanPlayers && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman) {
+        if (humanCount < giNumHumanPlayers && this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman) {
             m_setup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
-        } else if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
+        } else if (this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             m_setup.playerPos[slot] = g_setupPlayerPosComputer;
         }
     }
@@ -260,7 +260,7 @@ void game::getVictoryConditionText(char* text)
             int monsterX = victory.MonsterX;
             int monsterY = victory.MonsterY;
             int monsterZ = victory.MonsterZ;
-            int size = m_mapHeader.m_size;
+            int size = m_mapHeader.Size;
             int direction;
             // Original bug: the north (0) and south (4) tests repeat the x
             // conditions already taken above instead of testing y, so they

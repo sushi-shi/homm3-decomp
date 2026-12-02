@@ -506,7 +506,7 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
     CMapHeaderData::TPlayerSlotAttributes* slot =
-        &gpGame->m_mapHeader.m_playerSlotAttributes[whichPlayer];
+        &gpGame->m_mapHeader.PlayerSlotAttributes[whichPlayer];
     if (player->numTowns == 0)
         return;
     if (gpGame->m_campaign.isCurrentScenario(g_buildingBonusAllTownsCampaign,
@@ -1007,7 +1007,7 @@ MAC_ADDRESS(0x093700, 0x8c)
 void TCampaignStartBonusOption::setTown(CMapHeaderData* header)
 {
     for (unsigned int i = 0; i < m_bonuses.size(); ++i)
-        m_bonuses[i]->setTown(header->m_playerSlotAttributes[m_player].m_mainTownType);
+        m_bonuses[i]->setTown(header->PlayerSlotAttributes[m_player].m_mainTownType);
 }
 
 VA(0x00485410, 0x15)
@@ -2264,7 +2264,7 @@ static void applyCampaignMapHeader(
     scenario.m_heroPlaceholders = mapHeader.m_placeholders;
     for (int slotIndex = 0; slotIndex < NUM_PLAYERS; ++slotIndex)
         scenario.setCrossoverHeroCount(slotIndex,
-            mapHeader.m_playerSlotAttributes[slotIndex].m_defaultPlaceholders);
+            mapHeader.PlayerSlotAttributes[slotIndex].m_defaultPlaceholders);
 }
 
 // Region count of the campaign's map traits row. Name inferred.

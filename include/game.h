@@ -388,24 +388,24 @@ public:
         void readMapPlayerSlot(TAbstractFile* infile, int mapVersion);
     };
     int m_version;
-    unsigned char m_isPlayable;
+    unsigned char IsPlayable;
     unsigned char m_difficulty;
-    unsigned char m_numPlayers;
-    unsigned char m_minNumHumanPlayers;
-    unsigned char m_maxNumHumanPlayers;
-    unsigned char m_lastTownNameAssigned;
-    unsigned char m_mapHasNotBeenSaved;
+    unsigned char numPlayers;
+    unsigned char minNumHumanPlayers;
+    unsigned char maxNumHumanPlayers;
+    unsigned char lastTownNameAssigned;
+    unsigned char mapHasNotBeenSaved;
     unsigned char m_maxHeroLevel;
     // Original numTeams and teamInfo use plain char (DC 0x24ef/0x68fd).
     // The retained Windows getTeam body sign-extends each team byte.
-    char m_numTeams;
-    char m_teamInfo[NUM_PLAYERS];
+    char numTeams;
+    char teamInfo[NUM_PLAYERS];
     // +0x15..+0x17: alignment hole. Retail's synthesized GameSelection-
     // HeadersStruct copy ctor (0x5904f0) copies the dword at +0x11 and then
     // the dword at +0x18 with nothing between; a named pad adds a word+byte
     // pair retail lacks.
-    int m_size;
-    unsigned char m_hasTwoLayers;
+    int Size;
+    unsigned char HasTwoLayers;
     // +0x1d..+0x1f: alignment hole (0x5904f0 goes +0x1c byte -> +0x20 vector).
     // Native Mac clears the hero IDs through the element walk at 0x68f40;
     // the enum preserves that boundary instead of MSL's integer POD path.
@@ -415,7 +415,7 @@ public:
     // AI_value_of_combat's two objective-bonus branches.
     VictoryConditionStruct m_victoryCondition;
     LossConditionStruct m_lossCondition;
-    TPlayerSlotAttributes m_playerSlotAttributes[NUM_PLAYERS];
+    TPlayerSlotAttributes PlayerSlotAttributes[NUM_PLAYERS];
     // +0x2c0, and it belongs to THIS class, not to NewSMapHeader - byte-
     // proven by the two constructors. CMapHeaderData's own
     // compiler-generated ctor at 0x45a990 writes the Dinkumware _Tree
@@ -470,11 +470,11 @@ public:
     {
         m_version = 0;
         m_difficulty = 0;
-        m_numPlayers = 0;
-        m_minNumHumanPlayers = 0;
-        m_maxNumHumanPlayers = 0;
-        m_lastTownNameAssigned = 0;
-        m_mapHasNotBeenSaved = 0;
+        numPlayers = 0;
+        minNumHumanPlayers = 0;
+        maxNumHumanPlayers = 0;
+        lastTownNameAssigned = 0;
+        mapHasNotBeenSaved = 0;
         m_mapName = "";
         m_mapDescription = "";
     }
@@ -1441,7 +1441,7 @@ public:
     {
         if (player1 < 0 || player2 < 0)
             return false;
-        return m_mapHeader.m_teamInfo[player1] == m_mapHeader.m_teamInfo[player2];
+        return m_mapHeader.teamInfo[player1] == m_mapHeader.teamInfo[player2];
     }
     // Own the retained inline body here with the game interface. The selected
     // retail copy is in philai.obj; emission does not give that TU ownership.
@@ -1486,7 +1486,7 @@ public:
     {
         if (teamNum >= 0) {
             for (int playerPos = 0; playerPos < NUM_PLAYERS; ++playerPos) {
-                if (m_mapHeader.m_teamInfo[playerPos] == teamNum
+                if (m_mapHeader.teamInfo[playerPos] == teamNum
                     && gpGame->isHuman(playerPos))
                     return true;
             }
@@ -1511,7 +1511,7 @@ public:
     {
         if (playerNum < 0)
             return playerNum;
-        return m_mapHeader.m_teamInfo[playerNum];
+        return m_mapHeader.teamInfo[playerNum];
     }
 
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
@@ -1523,7 +1523,7 @@ public:
         if (playerNum >= 0 && playerNum < NUM_PLAYERS) {
             int team = getTeam(playerNum);
             for (int i = 0; i < NUM_PLAYERS; ++i) {
-                if (m_mapHeader.m_teamInfo[i] == team)
+                if (m_mapHeader.teamInfo[i] == team)
                     mask |= 1 << i;
             }
         }
@@ -1540,7 +1540,7 @@ public:
         if (playerNum >= 0 && playerNum < NUM_PLAYERS) {
             int team = getTeam(playerNum);
             for (int i = 0; i < NUM_PLAYERS; ++i) {
-                if (m_mapHeader.m_teamInfo[i] == team)
+                if (m_mapHeader.teamInfo[i] == team)
                     ++numAllies;
             }
         }
@@ -1562,7 +1562,7 @@ public:
             return;
         int team = getTeam(playerNum);
         for (int i = 0; i < NUM_PLAYERS; i++) {
-            if (m_mapHeader.m_teamInfo[i] == team)
+            if (m_mapHeader.teamInfo[i] == team)
                 InfoFlags[flag] |= 1 << i;
         }
     }

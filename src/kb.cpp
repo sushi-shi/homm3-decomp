@@ -1328,7 +1328,7 @@ int oldmain()
             } else {
                 for (int j = 0; j < NUM_PLAYERS; ++j) {
                     if ((1 << alignment[j])
-                        & gpGame->m_mapHeader.m_playerSlotAttributes[j]
+                        & gpGame->m_mapHeader.PlayerSlotAttributes[j]
                               .m_legalAlignments) {
                         gpGame->m_setup.alignment[j] = alignment[j];
                         g_startingHeroOverrides[j] =
@@ -1800,7 +1800,7 @@ static int doSinglePlayerWindow()
         game* currentGame = gpGame;
         if (!currentGame->m_mapHeader.get(currentGame->m_setup.m_path,
                                         currentGame->m_setup.m_filename, 0)
-            && gpGame->m_mapHeader.m_minNumHumanPlayers <= giNumHumanPlayers)
+            && gpGame->m_mapHeader.minNumHumanPlayers <= giNumHumanPlayers)
             strcpy(gMapName, gpGame->m_setup.m_filename);
         break;
     }

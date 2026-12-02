@@ -2726,7 +2726,7 @@ int game::load(TAbstractFile* infile)
     clearEventRecords();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
     // plane.
-    setMapSize(m_mapHeader.m_size, m_mapHeader.m_size);
+    setMapSize(m_mapHeader.Size, m_mapHeader.Size);
 
     if (saved.m_version >= 41) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
@@ -2753,7 +2753,7 @@ int game::load(TAbstractFile* infile)
     if (loadBlackMarkets(infile) < 0)
         return -1;
 
-    if (worldMap.load(infile, m_mapHeader.m_size, m_mapHeader.m_hasTwoLayers,
+    if (worldMap.load(infile, m_mapHeader.Size, m_mapHeader.HasTwoLayers,
                       saved.m_version) < 0)
         return -1;
     if (loadSignPool(infile) < 0)
@@ -3071,7 +3071,7 @@ int game::save(TAbstractFile* outfile)
     if (saveBlackMarkets(outfile) < 0)
         return -1;
 
-    if (worldMap.save(outfile, m_mapHeader.m_size, m_mapHeader.m_hasTwoLayers) < 0)
+    if (worldMap.save(outfile, m_mapHeader.Size, m_mapHeader.HasTwoLayers) < 0)
         return -1;
     // DC game.cpp:3515 names SaveSignPool; retail retains the call.
     // Restoring that helper's int result/index and separate char buffer
@@ -3720,7 +3720,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (playerHeroFaces != NULL) {
         for (int facePlayer = 0; facePlayer < NUM_PLAYERS; ++facePlayer) {
             if (player[facePlayer].IsHuman()
-                && m_mapHeader.m_playerSlotAttributes[facePlayer].m_generateHero) {
+                && m_mapHeader.PlayerSlotAttributes[facePlayer].m_generateHero) {
                 THeroID heroId = playerHeroFaces[facePlayer];
                 if (heroId != eHeroNone) {
                     m_heroAvailability[heroId] = static_cast<signed char>(facePlayer);
@@ -5096,7 +5096,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     }
 
     applyMapHeaderAvailability();
-    setMapSize(m_mapHeader.m_size, m_mapHeader.m_size);
+    setMapSize(m_mapHeader.Size, m_mapHeader.Size);
 
     if (m_gameVersion < 1) {
         for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
@@ -5226,7 +5226,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     underground_gate_exits.clear();
     m_monsterIdentifiers.clear();
 
-    return worldMap.read(mapFile, m_mapHeader.m_size, m_mapHeader.m_hasTwoLayers,
+    return worldMap.read(mapFile, m_mapHeader.Size, m_mapHeader.HasTwoLayers,
                          m_mapHeader.m_version) >= 0;
 }
 
@@ -5971,14 +5971,14 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     char boolBuffer;
     if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
         return -1;
-    m_isPlayable = boolBuffer != 0;
+    IsPlayable = boolBuffer != 0;
 
-    if (infile->read(&m_size, sizeof(m_size)) < sizeof(m_size))
+    if (infile->read(&Size, sizeof(Size)) < sizeof(Size))
         return -1;
 
     if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
         return -1;
-    m_hasTwoLayers = boolBuffer != 0;
+    HasTwoLayers = boolBuffer != 0;
 
     // DC game.cpp:6563/6569 stores each string-read result in count;
     // the next recorded source lines test that result separately.
@@ -6001,25 +6001,25 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         m_maxHeroLevel = 0;
     }
 
-    m_numPlayers = m_minNumHumanPlayers = m_maxNumHumanPlayers = 0;
+    numPlayers = minNumHumanPlayers = maxNumHumanPlayers = 0;
 
     // DC records this local; the Complete-only tail uses a separate
     // returned string per hero name.
     std::string strTemp;
 
-    TPlayerSlotAttributes* player = m_playerSlotAttributes;
+    TPlayerSlotAttributes* player = PlayerSlotAttributes;
     for (int i = 0; i < NUM_PLAYERS; ++i, ++player) {
         player->readMapPlayerSlot(infile, m_version);
         if (player->m_canBeHuman && !player->m_canBeComputer)
-            ++m_minNumHumanPlayers;
+            ++minNumHumanPlayers;
         if (player->m_canBeHuman)
-            ++m_maxNumHumanPlayers;
+            ++maxNumHumanPlayers;
         if (player->m_canBeComputer || player->m_canBeHuman)
-            ++m_numPlayers;
+            ++numPlayers;
     }
 
-    if (!m_minNumHumanPlayers)
-        m_minNumHumanPlayers = 1;
+    if (!minNumHumanPlayers)
+        minNumHumanPlayers = 1;
 
     int x;
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
@@ -6065,13 +6065,13 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
-    m_numTeams = x;
-    if (m_numTeams) {
-        if (infile->read(m_teamInfo, sizeof(m_teamInfo)) < sizeof(m_teamInfo))
+    numTeams = x;
+    if (numTeams) {
+        if (infile->read(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))
             return -1;
     } else {
         for (int i = 0; i < NUM_PLAYERS; ++i)
-            m_teamInfo[i] = i;
+            teamInfo[i] = i;
     }
 
     if (m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -6216,15 +6216,15 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     if (outfile->write(&m_version, sizeof(m_version)) < sizeof(m_version))
         return -1;
 
-    boolBuffer = m_isPlayable;
+    boolBuffer = IsPlayable;
     if (outfile->write(&boolBuffer, sizeof(boolBuffer))
         < sizeof(boolBuffer))
         return -1;
 
-    if (outfile->write(&m_size, sizeof(m_size)) < sizeof(m_size))
+    if (outfile->write(&Size, sizeof(Size)) < sizeof(Size))
         return -1;
 
-    boolBuffer = m_hasTwoLayers;
+    boolBuffer = HasTwoLayers;
     if (outfile->write(&boolBuffer, sizeof(boolBuffer))
         < sizeof(boolBuffer))
         return -1;
@@ -6243,61 +6243,61 @@ int NewSMapHeader::save(TAbstractFile* outfile)
 
     for (i = 0; i < NUM_PLAYERS; ++i) {
 
-        boolBuffer = m_playerSlotAttributes[i].m_canBeHuman;
+        boolBuffer = PlayerSlotAttributes[i].m_canBeHuman;
         if (outfile->write(&boolBuffer, sizeof(boolBuffer))
             < sizeof(boolBuffer))
             return -1;
 
-        boolBuffer = m_playerSlotAttributes[i].m_canBeComputer;
+        boolBuffer = PlayerSlotAttributes[i].m_canBeComputer;
         if (outfile->write(&boolBuffer, sizeof(boolBuffer))
             < sizeof(boolBuffer))
             return -1;
 
-        enumBuffer = m_playerSlotAttributes[i].m_aiStrategy;
+        enumBuffer = PlayerSlotAttributes[i].m_aiStrategy;
         if (outfile->write(&enumBuffer, sizeof(enumBuffer))
             < sizeof(enumBuffer))
             return -1;
 
         writeValue<unsigned short>(outfile,
-            LITTLE_ENDIAN_SHORT(m_playerSlotAttributes[i].m_legalAlignments));
+            LITTLE_ENDIAN_SHORT(PlayerSlotAttributes[i].m_legalAlignments));
 
-        boolBuffer = m_playerSlotAttributes[i].m_hasRandomAlignment;
+        boolBuffer = PlayerSlotAttributes[i].m_hasRandomAlignment;
         if (outfile->write(&boolBuffer, sizeof(boolBuffer))
             < sizeof(boolBuffer))
             return -1;
 
-        boolBuffer = m_playerSlotAttributes[i].m_generateHero;
+        boolBuffer = PlayerSlotAttributes[i].m_generateHero;
         if (outfile->write(&boolBuffer, sizeof(boolBuffer))
             < sizeof(boolBuffer))
             return -1;
 
-        if (m_playerSlotAttributes[i].m_generateHero) {
-            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.x;
+        if (PlayerSlotAttributes[i].m_generateHero) {
+            ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.x;
             if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.y;
+            ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.y;
             if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.z;
+            ucharBuffer = PlayerSlotAttributes[i].m_castleLoc.z;
             if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
         }
 
-        sbyteBuffer = m_playerSlotAttributes[i].m_nonRandomHeroId;
+        sbyteBuffer = PlayerSlotAttributes[i].m_nonRandomHeroId;
         if (outfile->write(&sbyteBuffer, sizeof(sbyteBuffer))
             < sizeof(sbyteBuffer))
             return -1;
 
-        if (m_playerSlotAttributes[i].m_nonRandomHeroId != eHeroNone) {
-            sbyteBuffer = m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait;
+        if (PlayerSlotAttributes[i].m_nonRandomHeroId != eHeroNone) {
+            sbyteBuffer = PlayerSlotAttributes[i].m_nonRandomHeroCustomPortrait;
             if (outfile->write(&sbyteBuffer, sizeof(sbyteBuffer))
                 < sizeof(sbyteBuffer))
                 return -1;
 
-            std::string s(m_playerSlotAttributes[i].m_nonRandomHeroCustomName);
+            std::string s(PlayerSlotAttributes[i].m_nonRandomHeroCustomName);
             if (game::saveString(outfile, s) < 0)
                 return -1;
         }
@@ -6318,12 +6318,12 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     if (m_lossCondition.m_type != LOSS_CONDITION_NONE)
         saveLossCondition(charBuffer, outfile);
 
-    charBuffer = m_numTeams;
+    charBuffer = numTeams;
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
-    if (m_numTeams) {
-        if (outfile->write(m_teamInfo, sizeof(m_teamInfo)) < sizeof(m_teamInfo))
+    if (numTeams) {
+        if (outfile->write(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))
             return -1;
     }
 
@@ -6382,14 +6382,14 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 
     if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
         return -1;
-    m_isPlayable = boolBuffer != 0;
+    IsPlayable = boolBuffer != 0;
 
-    if (infile->read(&m_size, sizeof(m_size)) < sizeof(m_size))
+    if (infile->read(&Size, sizeof(Size)) < sizeof(Size))
         return -1;
 
     if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
         return -1;
-    m_hasTwoLayers = boolBuffer != 0;
+    HasTwoLayers = boolBuffer != 0;
 
     count = game::loadString(infile, m_mapName);
     if (count < 0)
@@ -6408,79 +6408,79 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
         m_maxHeroLevel = 0;
     }
 
-    m_numPlayers = m_minNumHumanPlayers = m_maxNumHumanPlayers = 0;
+    numPlayers = minNumHumanPlayers = maxNumHumanPlayers = 0;
 
     for (i = 0; i < NUM_PLAYERS; ++i) {
         if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
             return -1;
-        m_playerSlotAttributes[i].m_canBeHuman = boolBuffer != 0;
+        PlayerSlotAttributes[i].m_canBeHuman = boolBuffer != 0;
 
         if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
             return -1;
-        m_playerSlotAttributes[i].m_canBeComputer = boolBuffer != 0;
+        PlayerSlotAttributes[i].m_canBeComputer = boolBuffer != 0;
 
         if (infile->read(&enumBuffer, sizeof(enumBuffer)) < sizeof(enumBuffer))
             return -1;
-        m_playerSlotAttributes[i].m_aiStrategy = enumBuffer;
+        PlayerSlotAttributes[i].m_aiStrategy = enumBuffer;
 
-        if (m_playerSlotAttributes[i].m_canBeHuman
-            && !m_playerSlotAttributes[i].m_canBeComputer)
-            ++m_minNumHumanPlayers;
-        if (m_playerSlotAttributes[i].m_canBeHuman)
-            ++m_maxNumHumanPlayers;
-        if (m_playerSlotAttributes[i].m_canBeComputer
-            || m_playerSlotAttributes[i].m_canBeHuman)
-            ++m_numPlayers;
+        if (PlayerSlotAttributes[i].m_canBeHuman
+            && !PlayerSlotAttributes[i].m_canBeComputer)
+            ++minNumHumanPlayers;
+        if (PlayerSlotAttributes[i].m_canBeHuman)
+            ++maxNumHumanPlayers;
+        if (PlayerSlotAttributes[i].m_canBeComputer
+            || PlayerSlotAttributes[i].m_canBeHuman)
+            ++numPlayers;
 
         if (saveVersion < g_saveVersionWideAlignments) {
-            m_playerSlotAttributes[i].m_legalAlignments =
+            PlayerSlotAttributes[i].m_legalAlignments =
                 readValue<unsigned char>(infile);
         } else {
-            m_playerSlotAttributes[i].m_legalAlignments =
+            PlayerSlotAttributes[i].m_legalAlignments =
                 readLittleEndianValue<unsigned short>(infile);
         }
 
         if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
             return -1;
-        m_playerSlotAttributes[i].m_hasRandomAlignment = boolBuffer != 0;
+        PlayerSlotAttributes[i].m_hasRandomAlignment = boolBuffer != 0;
 
         if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
             return -1;
-        m_playerSlotAttributes[i].m_generateHero = boolBuffer != 0;
+        PlayerSlotAttributes[i].m_generateHero = boolBuffer != 0;
 
-        if (m_playerSlotAttributes[i].m_generateHero) {
+        if (PlayerSlotAttributes[i].m_generateHero) {
             if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            m_playerSlotAttributes[i].m_castleLoc.x = ucharBuffer;
+            PlayerSlotAttributes[i].m_castleLoc.x = ucharBuffer;
             if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            m_playerSlotAttributes[i].m_castleLoc.y = ucharBuffer;
+            PlayerSlotAttributes[i].m_castleLoc.y = ucharBuffer;
             if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            m_playerSlotAttributes[i].m_castleLoc.z = ucharBuffer;
+            PlayerSlotAttributes[i].m_castleLoc.z = ucharBuffer;
         }
 
-        m_playerSlotAttributes[i].m_nonRandomHeroId =
+        PlayerSlotAttributes[i].m_nonRandomHeroId =
             static_cast<THeroID>(loadHeroId(infile, saveVersion));
-        if (m_playerSlotAttributes[i].m_nonRandomHeroId != eHeroNone) {
+        if (PlayerSlotAttributes[i].m_nonRandomHeroId != eHeroNone) {
             std::string strTemp;
-            m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
+            PlayerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
                 static_cast<THeroID>(loadHeroId(infile, saveVersion));
             game::loadString(infile, strTemp);
-            strcpy(m_playerSlotAttributes[i].m_nonRandomHeroCustomName,
+            strcpy(PlayerSlotAttributes[i].m_nonRandomHeroCustomName,
                    strTemp.c_str());
         } else {
-            m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
+            PlayerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
                 eHeroNone;
-            m_playerSlotAttributes[i].m_nonRandomHeroCustomName[0] = 0;
+            PlayerSlotAttributes[i].m_nonRandomHeroCustomName[0] = 0;
         }
     }
 
-    if (!m_minNumHumanPlayers)
-        m_minNumHumanPlayers = 1;
+    if (!minNumHumanPlayers)
+        minNumHumanPlayers = 1;
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
@@ -6500,14 +6500,14 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
-    m_numTeams = x;
-    if (m_numTeams) {
-        if (infile->read(m_teamInfo, sizeof(m_teamInfo))
-            < sizeof(m_teamInfo))
+    numTeams = x;
+    if (numTeams) {
+        if (infile->read(teamInfo, sizeof(teamInfo))
+            < sizeof(teamInfo))
             return -1;
     } else {
         for (i = 0; i < NUM_PLAYERS; ++i)
-            m_teamInfo[i] = i;
+            teamInfo[i] = i;
     }
 
     m_heroPlayerSetups.clear();
@@ -8252,13 +8252,13 @@ void game::createTownHeroes(THeroID* startingHeroIds)
     int i;
 
     for (i = 0; i < NUM_PLAYERS; i++) {
-        if (!m_mapHeader.m_playerSlotAttributes[i].m_generateHero)
+        if (!m_mapHeader.PlayerSlotAttributes[i].m_generateHero)
             continue;
 
         town* thisTown = getTown(
-            getTownId(m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.x,
-                      m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.y,
-                      m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.z));
+            getTownId(m_mapHeader.PlayerSlotAttributes[i].m_castleLoc.x,
+                      m_mapHeader.PlayerSlotAttributes[i].m_castleLoc.y,
+                      m_mapHeader.PlayerSlotAttributes[i].m_castleLoc.z));
 
         // Quirk: the campaign arm and the plain arm are the same call.
         if (startingHeroIds != NULL && player[i].IsHuman()
@@ -8577,7 +8577,7 @@ void game::processOnMapTowns()
     townPool.resize(m_scenarioTowns.size());
 
     numMapLayers = 1;
-    if (gpGame->m_mapHeader.m_hasTwoLayers)
+    if (gpGame->m_mapHeader.HasTwoLayers)
         numMapLayers = 2;
 
     for (z = 0; z < numMapLayers; ++z) {
@@ -9755,36 +9755,36 @@ void game::setSpecialRumour()
         // be taken: 7 (north-west) for the western third, 3 (south-east)
         // for the eastern third, 8 (centre) otherwise.
         if (static_cast<double>(m_ultimateArtifactX)
-                    < static_cast<double>(m_mapHeader.m_size) * 0.33
+                    < static_cast<double>(m_mapHeader.Size) * 0.33
             && static_cast<double>(m_ultimateArtifactX)
-                   < static_cast<double>(m_mapHeader.m_size) * 0.33)
+                   < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 7;
         else if (static_cast<double>(m_ultimateArtifactX)
-                         < static_cast<double>(m_mapHeader.m_size) * 0.33
+                         < static_cast<double>(m_mapHeader.Size) * 0.33
                      && static_cast<double>(m_ultimateArtifactX)
-                            > static_cast<double>(m_mapHeader.m_size) * 0.66)
+                            > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 5;
         else if (static_cast<double>(m_ultimateArtifactX)
-                 < static_cast<double>(m_mapHeader.m_size) * 0.33)
+                 < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 6;
         else if (static_cast<double>(m_ultimateArtifactX)
-                         > static_cast<double>(m_mapHeader.m_size) * 0.66
+                         > static_cast<double>(m_mapHeader.Size) * 0.66
                      && static_cast<double>(m_ultimateArtifactX)
-                            < static_cast<double>(m_mapHeader.m_size) * 0.33)
+                            < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 1;
         else if (static_cast<double>(m_ultimateArtifactX)
-                         > static_cast<double>(m_mapHeader.m_size) * 0.66
+                         > static_cast<double>(m_mapHeader.Size) * 0.66
                      && static_cast<double>(m_ultimateArtifactX)
-                            > static_cast<double>(m_mapHeader.m_size) * 0.66)
+                            > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 3;
         else if (static_cast<double>(m_ultimateArtifactX)
-                 > static_cast<double>(m_mapHeader.m_size) * 0.66)
+                 > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 2;
         else if (static_cast<double>(m_ultimateArtifactX)
-                 < static_cast<double>(m_mapHeader.m_size) * 0.33)
+                 < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 0;
         else if (static_cast<double>(m_ultimateArtifactX)
-                 > static_cast<double>(m_mapHeader.m_size) * 0.66)
+                 > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 4;
         else
             loc = 8;

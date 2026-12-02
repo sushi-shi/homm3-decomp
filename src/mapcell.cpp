@@ -35,7 +35,7 @@ void ExtraInfoUnion::setCellVisited(short player)
     int team = gpGame->getTeam(player);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->m_mapHeader.m_teamInfo[i] == team)
+        if (gpGame->m_mapHeader.teamInfo[i] == team)
             m_cellVisitedInfo.m_visited |= 1 << i;
     }
 }
@@ -2743,8 +2743,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     if (ObjectTypes[townObject->m_typeIndex].m_objectType == RANDOM_TOWN) {
         if (alignmentPlayer != -1
-            && (gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer].m_canBeHuman
-                || gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer]
+            && (gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer].m_canBeHuman
+                || gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer]
                        .m_canBeComputer)) {
             tempTown.m_townType = gpGame->m_setup.alignment[alignmentPlayer];
         } else if (tempTown.m_playerOwner == -1) {
