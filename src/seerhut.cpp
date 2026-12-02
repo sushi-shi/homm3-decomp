@@ -2124,13 +2124,13 @@ int TSeerReward::getRewardType()
         return m_value.m_resource.m_resourceType;
     case eRewardPrimarySkill:
         switch (m_value.m_primarySkill.m_skillType) {
-        case TSeerReward::ePriSkillAttack:
+        case ePriSkillAttack:
             return RES_PRIMARY_SKILL_ATTACK;
-        case TSeerReward::ePriSkillDefense:
+        case ePriSkillDefense:
             return RES_PRIMARY_SKILL_DEFENSE;
-        case TSeerReward::ePriSkillPower:
+        case ePriSkillPower:
             return RES_PRIMARY_SKILL_POWER;
-        case TSeerReward::ePriSkillKnowledge:
+        case ePriSkillKnowledge:
             return RES_PRIMARY_SKILL_KNOWLEDGE;
         default:
             return -1;

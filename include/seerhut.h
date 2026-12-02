@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "primaryskill.h"
 #include "quest.h"
 
 // E:\gamedcs\seerhut.cpp:50; native ?InitializeSeerHutText@@YA_NXZ.
@@ -94,16 +95,6 @@ enum TSeerRewardType {
 // word; the remaining eight bytes are the selected reward's payload.
 struct TSeerReward {
 public:
-    // DC TPrimarySkill values. Kept nested because the canonical global
-    // secondary-skill header is intentionally outside game.h's wide include
-    // closure; these are exactly the four case labels this record needs.
-    enum TPrimarySkillType {
-        ePriSkillAttack = 0,
-        ePriSkillDefense = 1,
-        ePriSkillPower = 2,
-        ePriSkillKnowledge = 3
-    };
-
     int m_rewardType;
     union {
         char m_payload[8];
