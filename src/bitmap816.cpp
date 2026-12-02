@@ -6,7 +6,6 @@
 #include "va.h"
 
 #include <string.h>
-#include <string>
 
 #include "bitmap816.h"
 

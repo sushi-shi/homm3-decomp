@@ -4,7 +4,6 @@
 #include <limits>
 #include <math.h>
 #include <string.h>
-#include <string>
 
 #include "bitmap24.h"
 

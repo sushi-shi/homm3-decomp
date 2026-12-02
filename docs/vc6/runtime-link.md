@@ -133,8 +133,18 @@ object initializes, and so which headers it parsed:
 Retail (2026-11-29) runs 1,145 initializers: 900 masks in 90 objects and 136
 guards. Almost every game object has the guard, including `basemgr`, whose
 one function calls `strcpy`. That fits a header every source includes, not
-per-file `<string>` includes; the direct includes in seventeen units stand
+per-file `<string>` includes; the direct includes in thirteen units stand
 in for it until that header is recovered.
+
+The guard says a unit reached `<string>`, not where. Including it at the
+top is wrong for cspriteframe and the three bitmap units: the editor images
+compile them without the game's forced `<new>`, and with `<string>` first
+their destructors call the array `operator delete` (47-97%), while the game's
+cspriteframe needs its local-static guards numbered as they are without the
+include (see the note in cspriteframe.cpp). Those four keep no `<string>`
+include; their retail guards stay unpaired. Check every image's current
+scores, not only MAX, after an include change: `homm3 status functions`
+rows with MAX 100 and CUR below it.
 
 `homm3 verify link-diff` pairs these functions between the two images and
 `--detail initializers` lists, per unit, those only one image runs. A mask

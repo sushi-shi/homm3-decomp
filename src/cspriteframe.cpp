@@ -3,7 +3,6 @@
 #include <assert.h>
 #include <limits>
 #include <string.h>
-#include <string>
 
 #include "cspriteframe.h"
 
@@ -2367,19 +2366,28 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 
 // The three-quarter blend's AND width follows div4mask's place in the unit's
 // .bss: VC6 ANDs a dword when it sits on a multiple of 4 and a word
-// otherwise. Retail h3maped has div4mask at +0xc, with Draw's kOpaqueRunCode
-// at +0, div2mask +8, kGeneralRLEOpaqueRunCode +0xb, Draw's guard +0xf,
-// kGeneralRLEMaxRunLength +0x10, DrawCreatureImpl's guard +0x14 and its
-// kOpaqueRunCode +0x16. The .bss order is a hash of each symbol's decorated
-// name (docs/vc6/data-layout.md), and a local static's guard is named by a
-// per-unit counter (`$S<n>`). The retail object also runs the
-// std::ctype<wchar_t>::id guard initializer (docs/vc6/runtime-link.md), so it
-// reached <string>; with that include the counter, and so every guard's
-// name and place, agrees with retail and DrawCreatureImpl,
-// DrawAdvObjShadowImpl and both DrawAdvObjShadowScaled bodies are exact in
-// the map editor. Without it div4mask sat at +0xe behind DrawCreatureImpl's
-// kOpaqueRunCode (99.96-99.97%); moving Draw's or DrawCreatureImpl's static
-// to the top of its function reordered them but reached neither.
+// otherwise. The .bss order is a hash of each symbol's decorated name
+// (docs/vc6/data-layout.md), and a local static's guard is named from the
+// unit's one running counter (`$S<n>`), so the layout follows how much the
+// compiler numbered before EncodeGeneral.
+// Game: exact as written; EncodeGeneral's guard is `$S12`.
+// h3maped (2026-11-29): DrawCreatureImpl, DrawAdvObjShadowImpl and both
+// DrawAdvObjShadowScaled bodies miss only that AND (99.96-99.97%). Retail
+// has div4mask at +0xc, with Draw's kOpaqueRunCode at +0, div2mask +8,
+// kGeneralRLEOpaqueRunCode +0xb, Draw's guard +0xf, kGeneralRLEMaxRunLength
+// +0x10, DrawCreatureImpl's guard +0x14 and its kOpaqueRunCode +0x16; ours
+// puts DrawCreatureImpl's kOpaqueRunCode at +0xc and div4mask at +0xe. A
+// counter 13 higher (`$S25`) gives retail's layout and all four exact:
+// `#include <string>` before cspriteframe.h supplies exactly that. It is not
+// the cause, though: with it the editors' ~CSpriteFrame calls the array
+// operator delete that <new> declares (47.16%), and the game's guards move
+// too (Draw, DrawCreatureImpl, DrawAdvObjShadowImpl, DrawTileShadow and
+// DrawSpellEffect 99.95-99.98%). The game's retail object does run the
+// std::ctype<wchar_t>::id guard (docs/vc6/runtime-link.md), yet needs `$S12`;
+// only an include after DrawSpellEffect gives both. What numbers thirteen
+// more entities before EncodeGeneral in the editor's object is open. Moving
+// Draw's or DrawCreatureImpl's static to the top of its function reordered
+// them but reached neither layout.
 // A single row cursor. The three-quarter blend evaluates its div2mask term
 // first, as Loki's h3maped does; div4mask's placement (and so its AND
 // width) depends on EncodeGeneral's dynamically initialized kMaxRunLength in
