@@ -307,3 +307,6 @@ commit lists those functions.
 | --- | --- | --- |
 | `TArtifact` | `ARTIFACT_*` -> `eArtifact*` | Dreamcast names for -1..126 by value; NH3API names in the same style for 127..143; `ARTIFACT_COUNT` (144) kept (Rust import; Dreamcast's `kNumArtifacts` is RoE's 127). 37 accepted resets in the game |
 | `THeroClass` | `classKnight` -> `eClassKnight` | the two Conflux classes in the same style. 3 game and 1 h3maped accepted resets |
+| `EResourceType` | `RESOURCE_TYPE_*` -> `RType_*` | by value; Dreamcast's `RType_misc`/`RType_bitmap8` (second names of 0 and 16) not added; the reserved 74..78 become `RType_reserved_74..78`. No new reset |
+| `TWallTargetId` | `WALL_TARGET_n` -> `eTarget*`, `kNumWallTargets` | roles checked against the ballistics and DamageWall arms. 3 new game resets |
+| `advManager::EBottomViewType` | `BOTTOM_VIEW_*` -> `BVTYPE_*` | roles checked against overrideBottomView's timeouts. 12 new game resets |
