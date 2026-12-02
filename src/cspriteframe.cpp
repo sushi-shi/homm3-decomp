@@ -153,7 +153,7 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
     int i;
     int rBits = 0;
     int gBits = 0;
-    int bits = 0;
+    int bBits = 0;
     for (i = 0; i < 16; i++)
         if (rmask & (1 << i))
             rBits++;
@@ -162,14 +162,14 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
             gBits++;
     for (i = 0; i < 16; i++)
         if (bmask & (1 << i))
-            bits++;
+            bBits++;
 
-    div2mask = ((((1 << rBits) - 1) / 2) << (gBits + bits))
-        | ((((1 << gBits) - 1) / 2) << bits)
-        | (((1 << bits) - 1) / 2);
-    div4mask = ((((1 << rBits) - 1) / 4) << (gBits + bits))
-        | ((((1 << gBits) - 1) / 4) << bits)
-        | (((1 << bits) - 1) / 4);
+    div2mask = ((((1 << rBits) - 1) / 2) << (gBits + bBits))
+        | ((((1 << gBits) - 1) / 2) << bBits)
+        | (((1 << bBits) - 1) / 2);
+    div4mask = ((((1 << rBits) - 1) / 4) << (gBits + bBits))
+        | ((((1 << gBits) - 1) / 4) << bBits)
+        | (((1 << bBits) - 1) / 4);
 }
 
 // Original: CSpriteFrame::importPCXFile; cspriteframe.cpp:283
@@ -1070,20 +1070,19 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 
 // E:\gamedcs\cspriteframe.cpp:1878
 // General-RLE creature drawing extends Draw's literal runs with optional
-// half-alpha blending.  Encoded control runs darken the destination by one
-// half or one quarter-plus-half, or install the caller's outline color.
+// half-alpha blending.  Encoded control runs darken the destination to
+// three quarters or to one half, or install the caller's outline color.
 
-// Exact. Loki's h3maped
-// (GCC -O0) supplies the shape that closed the rest together: m_map and the
-// palette load inside the positive-extent guard, a row cursor `lineDst`
-// separate from the `dst` parameter, the source row read before `skipped`,
-// and the reverse half shade reading through the decremented cursor without
-// a widening local. Measured singly in older TU states each of these lost
-// (93.52%, 94.73%, 95.33%); together they take 95.85 -> 99.95. CodeView also
-// proves the function-scope `TOffset`/`TDstPixel` identities and that
-// `aLineOffset` precedes the const `kOpaqueRunCode`. The last four bytes,
-// the three-quarter blends' word AND of div4mask, came from EncodeGeneral's
-// missing .bss static (99.95 -> 100).
+// Loki's h3maped (GCC -O0) supplies the shape, and its parts hold only
+// together: the map and palette loads inside the positive-extent guard, a
+// row cursor `lineDst` separate from the `dst` parameter, the source row
+// read before `skipped`, and the reverse half shade reading through the
+// decremented cursor without a widening local. Measured singly in older TU
+// states each of these lost (93.52%, 94.73%, 95.33%). CodeView also proves
+// the function-scope `TOffset`/`TDstPixel` identities and that
+// `aLineOffset` precedes the const `kOpaqueRunCode`. The three-quarter
+// blends' word AND of div4mask follows the unit's .bss order (the note above
+// DrawTileShadow), which needs EncodeGeneral's two statics.
 VA(0x0047c9e0, 0x6BC)
 DC_ADDRESS(0x075b20, 0x540)
 MAC_ADDRESS(0x08bb40, 0x6f4)  // unique PC/DC renderer identity; retail byte verdict
@@ -1381,7 +1380,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
     const TOffset* cellOffset;
 
     if (EncodingMethod == eEncodeGeneralRLE) {
-        // Retail passes sw in the first source-coordinate slot at 0x47d0e6.
+        // Original bug: sw is passed as the source x (retail 0x47d0e6), as in
+        // DrawTile's delegation to Draw.
         DrawCreature(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
                      flagcolor);
         return;
@@ -1739,14 +1739,12 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 
 // Loki's h3maped (GCC -O0) reads the row's cell source before its
 // skipped-pixel base and evaluates the three-quarter blend's div2mask term
-// first; the latter took 99.92 -> 99.98. The blend's word AND of div4mask
-// then came from EncodeGeneral's missing .bss static (-> 100), as
-// DrawTileShadow below records. The half blend DID have a
-// source cause: the widening `unsigned int color =
-// out[-1]` spelling cost nine flow-kind blocks and a whole missing block, and
-// dropping it took this row 98.5765 -> 99.9400 on one line.
-// The native row cursor restores 99.9404%; an extra base/offset pair changes
-// the surrounding lifetimes and leaves 94.3325%.
+// first. The blend's word AND of div4mask follows the unit's .bss order, as
+// DrawTileShadow below records. The forward half blend reads the
+// destination through a widening `unsigned int color`; the reverse one must
+// not (a widening `out[-1]` local there cost nine flow-kind blocks and a
+// whole missing block, 98.58%). The row cursor is single: an extra
+// base/offset pair changes the surrounding lifetimes (94.33%).
 VA(0x0047d930, 0x40F)
 DC_ADDRESS(0x076688, 0x2fe)
 MAC_ADDRESS(0x08cae4, 0x440)  // anchor-callee (CSprite::DrawAdvObjShadow/DrawHeroShadow) + DC source identity
@@ -1934,8 +1932,9 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
 // adventure cells.  Only code seven carries pixels in this renderer.
 
 // Four DC direction arms, the eight-statement Duff loop, raw do/while rows
-// and indexed encoded for-rows. Retail and Dreamcast agree on the surprising
-// general-RLE delegation `Draw(sw, sy, sw, ...)`. `pal.Palette` is loaded
+// and indexed encoded for-rows. Retail and Dreamcast agree on the
+// general-RLE delegation `Draw(sw, sy, sw, ...)`, an original bug: sw is
+// passed as the source x. `pal.Palette` is loaded
 // once, right after the line-table pointer and before the flip dispatch (as
 // in Loki). DC attributes both raw-row advances to one line (2938); the
 // destination row advances before the source row. DC's
@@ -2352,7 +2351,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 }
 
 // E:\gamedcs\cspriteframe.cpp:3365
-// The tileset shadow pass: same packed-cell walk as DrawTile above, where the
+// The tileset shadow pass: same packed-row walk as DrawTile above, where the
 // palette write becomes a blend of what is already on the destination.
 // Nothing here reads `pal` - the parameter survives because CSprite's two
 // wrappers (0x47bfa0, 0x47bff0) pass it - and nothing reads the raw encoding
@@ -2731,15 +2730,16 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 
 // E:\gamedcs\cspriteframe.cpp:3776
 // The general-RLE spell-effect pass. Without alpha it is Draw's transparent
-// blit verbatim (`tblit` 1), so the whole body below is the alpha case: literal
-// runs are blended half-and-half against what is already on the destination,
-// and every encoded control run is skipped rather than filled - which is the
-// one place it departs from Draw, whose non-literal arm installs pal.data[code].
+// blit verbatim (`tblit` true), so the whole body below is the alpha case:
+// literal runs are blended half-and-half against what is already on the
+// destination, and every encoded control run is skipped rather than filled -
+// which is the one place it departs from Draw, whose non-literal arm
+// installs palette[code].
 
 // Both delegations follow Draw: the tileset/raw encodings go to DrawTile
-// with a trailing 0, the adventure-object encoding to
-// DrawAdvObjWithFlagAlpha. The delegated member is spelled `Draw`, as in DC
-// (name-keyed TU state, docs/vc6/behavior-catalog.md C12).
+// with a trailing false, the adventure-object encoding through DrawHeroAlpha
+// to DrawAdvObjWithFlagAlpha. The delegated member is spelled `Draw`, as in
+// DC (name-keyed TU state, docs/vc6/behavior-catalog.md C12).
 VA(0x0047ef60, 0x47C)
 DC_ADDRESS(0x077664, 0x338)
 MAC_ADDRESS(0x08def8, 0x44c)  // anchor-callee (CSprite::DrawSpellEffect) + DC source identity
@@ -3049,6 +3049,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
                             *out++ = flagcolor;
                         break;
                     }
+                    // Without a flag colour the run falls through.
                 default: {
                     unsigned int count = runLength;
                     if (skip)
@@ -3729,7 +3730,10 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                         unsigned int count = runLength - skip;
                         while (count > 3) {
                             *out++ = flagcolor;
-                            // DC 5012 and both retail ports retain this decrement.
+                            // Original bug: this run steps by 2 where every
+                            // other quarter-size loop steps by 4, so a flag
+                            // run is drawn too wide. DC 5012 and both retail
+                            // ports retain the decrement.
                             count -= 2;
                         }
                         if (count > 0) {
@@ -3741,6 +3745,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                         }
                         break;
                     }
+                    // Without a flag colour the run falls through.
                 default: {
                     unsigned int count = runLength - skip;
                     out += (count + 3) / 4;
@@ -3845,7 +3850,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                     if (count > 0) {
                         *out = ((*out >> 1) & div2mask)
                                                + ((*out >> 2) & div4mask);
-                        // DC's partial quarter-size shadow run does not advance out.
+                        // Original bug: the partial quarter-size shadow
+                        // run does not advance out (as in DC).
                         skip = 4 - count;
                     }
                     else {
@@ -3862,7 +3868,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                     }
                     if (count > 0) {
                         *out = (*out >> 1) & div2mask;
-                        // DC's partial quarter-size shadow run does not advance out.
+                        // Original bug: the partial quarter-size shadow
+                        // run does not advance out (as in DC).
                         skip = 4 - count;
                     }
                     else {
