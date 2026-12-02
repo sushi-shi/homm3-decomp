@@ -34,10 +34,10 @@ public:
         BACKGROUND_ID = 2000,
         PORTRAIT_ID = 2001,
         NAME_ID = 2002,
-        PRIMARY_SKILL_1_ID = 2003,
+        ATTACK_ID = 2003,
         MORALE_ID = 2008,
         LUCK_ID = 2009,
-        MANA_ID = 2010,
+        SPELL_POINTS_ID = 2010,
         ARMY_1_SPRITE_ID = 2011
     };
 

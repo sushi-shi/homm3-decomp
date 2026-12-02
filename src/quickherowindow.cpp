@@ -75,7 +75,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
         NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     if (viewLevel >= ViewAll) {
-        int widgetId = PRIMARY_SKILL_1_ID;
+        int widgetId = ATTACK_ID;
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
             sprintf(gText, "%d", thisHero->getPrimarySkill(stat));
             widgets.push_back(new textWidget(
@@ -89,7 +89,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
         widgets.push_back(new textWidget(
             154, 104, 27, 13,
             formatString("%d", thisHero->mana).c_str(), "tiny.fnt",
-            font::WHITE, MANA_ID, font::CENTER_JUSTIFIED, 0, 8));
+            font::WHITE, SPELL_POINTS_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         int morale = limit(
             -3, thisHero->getMorale(NULL, false, true), 3);
