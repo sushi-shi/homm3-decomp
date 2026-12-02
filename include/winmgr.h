@@ -34,11 +34,9 @@ enum EDialogReturnType {
     // two wandering-stack refusals: advManager::monsters_join (0x4a7000)
     // and monsters_sell_out (0x4a7250) both ask with iMBType 2 and take
     // the DECLINE arm on 0x7806, where monsters_flee (0x4a6df0) tests the
-    // same dialog's reply against 0x7805 to take the ACCEPT arm. Gated to
-    // the events view: no other modeled consumer proves the value, and an
-    // ungated enumerator counts toward the include-set threshold.
-    // (advmgr's turn view joined 2026-08-20: StartLocalPlayerTurn takes
-    // the DECLINE arm of the gosolo hand-back dialog on the same value.)
+    // same dialog's reply against 0x7805 to take the ACCEPT arm.
+    // StartLocalPlayerTurn takes the DECLINE arm of the gosolo hand-back
+    // dialog on the same value.
     DIALOG_RETURN_DECLINE = 0x7806,
     // The two picture-choice replies of the iMBType-10 dialog, byte-proven
     // by advManager::DoEventWarSchool (0x4a7a40): it offers the two
@@ -50,12 +48,10 @@ enum EDialogReturnType {
     DIALOG_RETURN_CHOICE_2 = 0x780a
 };
 
-// Bootstrap VIEW of heroWindowManager (Dreamcast size 104): only the
-// screen bitmap is consumed so far. DC puts dialogReturn@56,
+// heroWindowManager (Dreamcast size 104). DC puts dialogReturn@56,
 // lastHover@60, lastHoverAK@64, screenBitmap@68; retail
 // widget::Dim reads the screen at [gpWindowManager+0x40], so retail
-// dropped one of the two hover ints - the pad below spans 0x38..0x3f
-// until those members earn byte-proven names.
+// dropped one of the two hover ints.
 class heroWindowManager : public baseManager {
 public:
     // +0x38: NormalDialog's result slot (AppWndProc's WM_CLOSE tests
@@ -155,7 +151,7 @@ public:
     }
     // 0x6030c0, the fizzle buffer's release. Order-mapped between
     // FizzleForwardX and FadeToBlack and byte-shaped: it deletes
-    // field_4C through the virtual slot-0 tail and nulls it.
+    // m_bmpFizzleSource through the virtual slot-0 tail and nulls it.
     void releaseFizzleSource();
     int convertToHover(message& msg);
     void fadeToBlack(int speed, unsigned char expectFadein);
@@ -174,13 +170,11 @@ public:
     heroWindow* m_activeWindow;
 };
 
-// Retail .bss 0x699280 (DC ?gpWindowManager@@3PAVheroWindowManager@@A);
-// the DATA claim lands with winmgr.cpp.
+// Retail .bss 0x699280 (DC ?gpWindowManager@@3PAVheroWindowManager@@A),
+// defined in kb.cpp.
 DATA(0x00699280) extern heroWindowManager* g_windowManager;
 
-// Three cross-TU dialog globals DoDialog drives. None of them is
-// winmgr-owned - they are declared here (the gUnnamed69d808 precedent)
-// until their own TU lands and takes the DATA claims.
+// Three cross-TU dialog globals DoDialog drives, defined in winmgr.cpp.
 //   0x6989cc  DC public ?gbInDialog@@3HA (int) - set 1 on entry, 0 on
 //             the level-1 cleanup, both normal and unwind paths.
 //   0x698a1c  DC public ?gbSendMouseMoveMessages@@3HA (int) - gates
@@ -192,8 +186,8 @@ extern int g_inDialog;
 extern int g_sendMouseMoveMessages;
 extern int g_dialogNestCount;
 
-// Shared absolute deadline consumed by modal-dialog handlers. The DATA claim
-// currently lives with levelupwindow.cpp, the first admitted owner/consumer.
+// Shared absolute deadline consumed by modal-dialog handlers, defined in
+// levelupwindow.cpp.
 extern unsigned long g_dialogDeadline;
 
 #endif  /* HOMM3_WINMGR_H */

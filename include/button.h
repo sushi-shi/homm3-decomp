@@ -31,8 +31,8 @@ void setPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 // Layout PROVEN by the retail ctor 0x455ef0 (member stores) and dtor
 // 0x4560f0 (member teardown): buttonIcon@0x30, normalFrame@0x34,
-// selectedFrame@0x38, disabled_frame@0x3c (ctor seeds 2), field_40@0x40
-// (ctor seeds 3 - retail-only, absent from the DC roster), endDialog@
+// selectedFrame@0x38, disabledFrame@0x3c (ctor seeds 2), highlightedFrame
+// @0x40 (ctor seeds 3 - retail-only, absent from the DC roster), endDialog@
 // 0x44, hotKeyCodes@0x48 (VC6 std::vector<int>, 16 B), Text@0x58 (VC6
 // std::string, 16 B; the dtor shows the native refcounted-string
 // teardown, so retail uses VC6's own STL, not DC's STLport). Total 104.

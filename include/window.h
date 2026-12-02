@@ -67,7 +67,7 @@ enum EWindowMetrics {
 // vector width): priority@4, nextWindow@8, prevWindow@0xc, type@0x10,
 // status@0x14, x@0x18, y@0x1c, width@0x20, height@0x24,
 // headWidget@0x28, tailWidget@0x2c, Widgets@0x30 (VC6 vector, 16 B),
-// focusId@0x40, background@0x44, field_48@0x48 - a retail-only sleep
+// focusId@0x40, background@0x44, sleepCount@0x48 - a retail-only sleep
 // nesting counter (SleepAllWidgets increments/decrements it around
 // virtual slot 8). Total 0x4c.
 
@@ -136,10 +136,9 @@ protected:
 
 public:
     // Slot 8 is NOT pure - 0x5ff5f0 is a real heroWindow body in
-    // window.obj's own band (reconstructed 2026-08-08, once widget's
-    // 13th slot was modelled). It runs widget::sleep over the whole
+    // window.obj's own band. It runs widget::sleep over the whole
     // Widgets vector, i.e. it is the window-wide half of the same
-    // nest-counter/edge-hook pair SleepAllWidgets runs on field_48.
+    // nest-counter/edge-hook pair SleepAllWidgets runs on m_sleepCount.
     virtual void onSleepChange(unsigned char on);           // slot 8, retail 0x5ff5f0, unidentified
 
     // DC field-list order: the data follows the methods, as in widget.

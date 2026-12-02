@@ -16,7 +16,7 @@ class message;
 // 0x5fe840 stores text/rclick/copyText to exactly those three - so
 // retail is RollOver@0x20, RightClick@0x24, freeText@0x28, and one
 // remaining dword lands at [0x2c]. DC's `focusable` and `on` have no
-// retail home: retail is exactly DC minus those two, plus field_2C.
+// retail home: retail is exactly DC minus those two, plus sleepCount@0x2c.
 
 // Virtual roster PROVEN by the retail widget vtable 0x243c90 -
 // THIRTEEN slots, not twelve (config/retail/vtables.tsv row 0x243c90;
