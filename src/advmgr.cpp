@@ -103,8 +103,6 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
 };
 
 DATA(0x00660388) char g_completeDrawFpsFormat[] = "FPS: %10.2f";
-// Original DC name: giForceSwitchMusic; StartLocalPlayerTurn timestamps the music switch.
-DATA(0x00699544) unsigned long g_forceSwitchMusic;
 // Original DC name: giViewWorldScaleFloat; ViewWorld selects the floating tile scale.
 DATA(0x0068c6b8) float g_viewWorldScaleFloat = 11.84f;
 DATA(0x0067f574) unsigned char g_colorCyclingEnabled = 1;
@@ -133,14 +131,11 @@ DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
 // Original DC name: gbGoSoloTest; the GoSolo combat-display gate.
 // Original DC public ?gbGoSoloTest@@3_NA proves this replay flag bool.
 DATA(0x00691208) bool g_goSoloTest;
-DATA(0x00699540) int g_adventureCombatActive;
 DATA(0x0069ccd4) int g_aiHeroMoveActive;
 // Original DC name: hWalkSample; StopCursor stops and clears this playback handle.
 DATA(0x006968e0) ds_memsample* g_walkSample;
 // Original DC name: newWalkSample; StopCursor clears the queued sample resource.
 DATA(0x006968e4) sample* g_newWalkSample;
-// Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
-DATA(0x00699560) int g_lowMemory;
 // Original DC name: gbGoSolo; StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
 // Original DC public ?gbGoSolo@@3_NA; Complete writers retain its 0/1 domain.
 DATA(0x00691209) bool g_goSolo;
@@ -153,7 +148,6 @@ DATA(0x00691678) int g_lastCheaterState;
 // debug-level notice once.
 DATA(0x0069167c) int g_lastDebugState;
 DATA(0x0069ccbc) unsigned char g_mapVisibilityBit;
-DATA(0x00699538) int g_completeDrawAllCells;
 DATA(0x00696a04) unsigned char g_completeDrawMessageBypass;
 
 // includes.h:134 supplies the shared limit calls below.

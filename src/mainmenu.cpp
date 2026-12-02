@@ -28,10 +28,6 @@ static int mainMenuHandler(message& msg);
 #include "widget.h"
 #include "winmgr.h"
 
-// SetupCDDrive's result is stored by kb.obj's startup path and consumed here
-// to select the localized missing-CD wording. No public DC name survives.
-DATA(0x0069957c) int g_cdRomErr;
-
 DATA(0x00699660) static TMainMenu* g_mainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has

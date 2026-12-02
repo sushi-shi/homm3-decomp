@@ -132,6 +132,107 @@ DATA(0x0069950c) int iWhichPlayerFoundGrail;
 // tree's g_normalVictory) once, as retail sets these two cells.
 DATA(0x00699510) int giEndSequence;
 
+// kb.obj's explicit-zero .bss tail (0x699514..0x699593). VC6 puts an
+// object defined with an explicit zero initializer behind the object's
+// name-ordered uninitialized run, in definition order (docs/vc6/data-
+// layout.md); Dreamcast's kb.obj holds the same objects as zeros in .data
+// in the same order (mainBack .. giNormalDialogStart, then three
+// function-local statics). In retail address order. Retail cells 0x699534
+// (beside g_completeDrawAllCells, where Dreamcast has gbSkipIntro,
+// gbDoMemCheck and gbAllBlack) and 0x699564/0x699568 (where it has
+// giHighMemBuffer, gLowPage and gbLowPageGrabbed) have no retail reference
+// and stay unclaimed: which two of the three each pair is is open.
+// Dreamcast publishes mainBack. Complete adds a second, game-selection
+// backdrop beside it; both are private to oldmain's retail image range.
+DATA(0x00699514)
+Bitmap16Bit* g_mainBack = NULL;
+DATA(0x00699518)
+static Bitmap16Bit* g_gameSelectBack = NULL;
+DATA(0x0069951c) unsigned char g_normalVictory = 0;
+DATA(0x00699520)
+int g_normalDialogMbType = 0;
+DATA(0x00699524)
+int g_firstTimeThrough = 0;
+DATA(0x00699528)
+int g_testDecomp = 0;
+DATA(0x0069952c)
+int g_testRead = 0;
+DATA(0x00699530)
+int g_testBlit = 0;
+DATA(0x00699538) int g_completeDrawAllCells = 0;
+// Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
+DATA(0x0069953c)
+int g_directConnect = 0;
+DATA(0x00699540) int g_adventureCombatActive = 0;
+// Original DC name: giForceSwitchMusic; StartLocalPlayerTurn timestamps the music switch.
+DATA(0x00699544) unsigned long g_forceSwitchMusic = 0;
+DATA(0x00699548) int g_adventureGraphicsPreserveMode = 0;
+// The network-session latch: it prevents local window deactivation from
+// pausing a live network game.
+// Original DC name: gbRemoteOn; StartLocalPlayerTurn and remote message paths.
+DATA(0x0069954c)
+int g_remoteOn = 0;
+// These adjacent PC bytes are the packed counterparts of Dreamcast's bool
+// gbMPlayer/gbMPlayerHost pair. TestIfLobbyLaunched and HandleMPlayerLaunch
+// independently distinguish their roles.
+DATA(0x00699550) bool g_mPlayer = false;
+DATA(0x00699551) bool g_mPlayerHost = false;
+DATA(0x00699554) int g_localGamePos = 0;
+// Original DC name: gbGameInitialized; oldmain sets it before entering the adventure loop.
+DATA(0x00699558)
+int g_gameInitialized = 0;
+DATA(0x0069955c) int g_showHighScore = 0;
+// Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
+DATA(0x00699560) int g_lowMemory = 0;
+// The loading-screen progress bar, kb.obj's own .bss triple right below
+// PollSound's latch: the backdrop loadbar.pcx, the loadprog.def segment
+// sprite and the number of segments lit (capped at twenty). DC's S_PUB32
+// names are loadBar, progDots and progressCount (data 0x137cc/0x137d0/0x137d4),
+// proving external identities, not the formerly inferred file-static ones.
+// Complete changes the backdrop from Bitmap816 to Bitmap16Bit. Restoring
+// names/linkage is byte-flat across the four helpers and oldmain.
+DATA(0x0069956c)
+Bitmap16Bit* g_loadBar = NULL;
+DATA(0x00699570)
+CSprite* g_progDots = NULL;
+DATA(0x00699574)
+int g_progressCount = 0;
+// The re-entrancy latch PollSound holds while it runs; DC ?gbInPollSound@@3HA,
+// retail .bss 0x699578, kb.obj's own.
+DATA(0x00699578)
+int g_inPollSound = 0;
+// SetupCDDrive's result is stored by kb.obj's startup path and consumed here
+// to select the localized missing-CD wording. No public DC name survives.
+DATA(0x0069957c) int g_cdRomErr = 0;
+// kb.obj's own once-only latch: a reloc census over the whole image finds
+// exactly two references to 0x699580 and both are in EarlySetup, so kb.cpp
+// owns it. The cell at 0x6985bc is the same case - InitVars' single zero
+// store is its only reference anywhere. Dreamcast publishes both as external
+// globals: bEarlySetupDone (kb.obj) and gPalette (global.obj,
+// `?gPalette@@3PAVpalette@@A`).
+// Original DC name: bEarlySetupDone.
+DATA(0x00699580)
+int g_earlySetupDone = 0;
+DATA(0x00699584)
+static int g_runStartEventsOnEntry = 0;
+DATA(0x00699588)
+int g_normalDialogStart = 0;
+// The re-entry latch CheckEndGame holds while it runs; its only five
+// references in the whole image are that row's own read and four writes, so
+// kb.cpp owns it under the same rule as oldmain's private cells.
+DATA(0x0069958c)
+static unsigned char g_inCheckEndGame = 0;
+// DC ?bInShutDown@@3_NA; retail .bss 0x69958d, ShutDown's re-entry guard.
+DATA(0x0069958d)
+bool g_inShutDown = false;
+// kb.obj-owned recursion guard: both writers (the credits loop 0x4edda0
+// and MemError below) live in this TU, and the .bss slot sits in kb's
+// band.  Name provisional, role byte-proven.
+DATA(0x0069958e)
+unsigned char g_inMemError = 0;
+DATA(0x00699590)
+static TDialogBox* g_normalDialogWindow = NULL;
+
 // type_dialog_icon::set's two Dreamcast min calls and retail's equality exit
 // use the same text-column clamp.
 static const int g_dialogIconMaxTextWidth = 110;
@@ -143,29 +244,6 @@ static const int g_dialogIconRowSingle = 1;
 static const int g_dialogIconRowPair = 2;
 static const int g_dialogIconRowTriple = 3;
 static const int g_dialogIconRowQuad = 4;
-
-// The re-entrancy latch PollSound holds while it runs; DC ?gbInPollSound@@3HA,
-// retail .bss 0x699578, kb.obj's own.
-DATA(0x00699578)
-int g_inPollSound;
-
-// DC ?bInShutDown@@3_NA; retail .bss 0x69958d, ShutDown's re-entry guard.
-DATA(0x0069958d)
-bool g_inShutDown;
-
-// The loading-screen progress bar, kb.obj's own .bss triple right below
-// PollSound's latch: the backdrop loadbar.pcx, the loadprog.def segment
-// sprite and the number of segments lit (capped at twenty). DC's S_PUB32
-// names are loadBar, progDots and progressCount (data 0x137cc/0x137d0/0x137d4),
-// proving external identities, not the formerly inferred file-static ones.
-// Complete changes the backdrop from Bitmap816 to Bitmap16Bit. Restoring
-// names/linkage is byte-flat across the four helpers and oldmain.
-DATA(0x0069956c)
-Bitmap16Bit* g_loadBar;
-DATA(0x00699570)
-CSprite* g_progDots;
-DATA(0x00699574)
-int g_progressCount;
 
 VA(0x004ed230, 0x6A)
 DC_ADDRESS(0x0df160, 0x7c)
@@ -277,16 +355,6 @@ void pollSound()
         g_inPollSound = 0;
     }
 }
-
-// kb.obj's own once-only latch: a reloc census over the whole image finds
-// exactly two references to 0x699580 and both are in EarlySetup, so kb.cpp
-// owns it. The cell at 0x6985bc is the same case - InitVars' single zero
-// store is its only reference anywhere. Dreamcast publishes both as external
-// globals: bEarlySetupDone (kb.obj) and gPalette (global.obj,
-// `?gPalette@@3PAVpalette@@A`).
-// Original DC name: bEarlySetupDone.
-DATA(0x00699580)
-int g_earlySetupDone;
 
 // LoadGameData's table run calls these readers; each body is claimed in its
 // own unit and opens the .txt or table named here. Names are the Dreamcast
@@ -814,24 +882,12 @@ void lostGame()
     } while (g_mp3Stream && !done && status == AIL_STREAM_PLAYING);
 }
 
-// Dreamcast publishes mainBack. Complete adds a second, game-selection
-// backdrop beside it; both are private to oldmain's retail image range.
-DATA(0x00699514)
-Bitmap16Bit* g_mainBack;
-DATA(0x00699518)
-static Bitmap16Bit* g_gameSelectBack;
-
 // Complete's front-end keeps these process globals beside the multiplayer
-// setup state. Their declarations live with their owning/domain headers; the
-// two cells below are only referenced by oldmain in retail, but Dreamcast
-// publishes both (`?gbDirectConnect@@3HA`, `?gbGameInitialized@@3HA`), as it
-// does gcWinText and giSetupGameType.
-// Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
-DATA(0x0069953c)
-int g_directConnect;
-// Original DC name: gbGameInitialized; oldmain sets it before entering the adventure loop.
-DATA(0x00699558)
-int g_gameInitialized;
+// setup state. Their declarations live with their owning/domain headers;
+// g_directConnect and g_gameInitialized (in the explicit-zero tail above)
+// are only referenced by oldmain in retail, but Dreamcast publishes both
+// (`?gbDirectConnect@@3HA`, `?gbGameInitialized@@3HA`), as it does gcWinText
+// and giSetupGameType.
 // oldmain's own scenario-summary scratch: the only retail reference to
 // this .bss cell is the sprintf that formats general text row 116 with
 // the finished game's turn number. The extent is NOT proven - nothing
@@ -840,8 +896,6 @@ int g_gameInitialized;
 // Original DC name: gcWinText; oldmain formats the completed game turn count.
 DATA(0x00699294)
 char gcWinText[300];
-DATA(0x00699584)
-static int g_runStartEventsOnEntry;
 
 // Dreamcast CodeView marks these menu helpers source-static.  Complete's
 // VC6 build expands DoNewGame and DoLoadGame into oldmain but retains the
@@ -1898,12 +1952,6 @@ static int interpretCommandLine()
 // cells and independently proves the saved selection/window companions.
 DATA(0x006993d4)
 static int g_normalDialogSelection;
-DATA(0x00699520)
-int g_normalDialogMbType;
-DATA(0x00699588)
-int g_normalDialogStart;
-DATA(0x00699590)
-static TDialogBox* g_normalDialogWindow;
 
 // Original: NullHandler; kb.cpp:2270
 // The complete SH4 body returns one. No distinct retail address is claimed.
@@ -2969,12 +3017,6 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
     return false;
 }
 
-// The re-entry latch CheckEndGame holds while it runs; its only five
-// references in the whole image are that row's own read and four writes, so
-// kb.cpp owns it under the same rule as oldmain's private cells.
-DATA(0x0069958c)
-static unsigned char g_inCheckEndGame;
-
 void playerDead(int gamePos);
 
 VA(0x004f2ce0, 0x5BA)
@@ -3660,12 +3702,6 @@ static void showCongrats(int hsType)
     gpWindowManager->m_colorCyclingOn = 1;
     gpWindowManager->fadeScreen(1, 4, 0);
 }
-
-// kb.obj-owned recursion guard: both writers (the credits loop 0x4edda0
-// and MemError below) live in this TU, and the .bss slot sits in kb's
-// band.  Name provisional, role byte-proven.
-DATA(0x0069958e)
-unsigned char g_inMemError;
 
 VA(0x004f42c0, 0x43)
 DC_ADDRESS(0x0e44f0, 0x40)

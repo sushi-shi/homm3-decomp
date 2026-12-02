@@ -80,7 +80,6 @@ DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
 
 DATA(0x0069ccb0) playerData* g_currentPlayer;
 DATA(0x0069cca8) int g_netLocalGamePos;
-DATA(0x00699554) int g_localGamePos;
 // Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
 DATA(0x00691680) int g_sandAnim;
 
@@ -111,7 +110,6 @@ DATA(0x00697294) TTextResource* g_randomTavernText;
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: g_playerTurn; StartLocalPlayerTurn and remote turn handoff.
 DATA(0x0069d810) int g_playerTurn;
-DATA(0x0069951c) unsigned char g_normalVictory;
 DATA(0x0069ccc4) unsigned char g_curPlayerBit;
 
 type_point aiAttemptPuzzleGuess(long player);

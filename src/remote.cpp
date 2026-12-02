@@ -231,11 +231,6 @@ DATA(0x0069d808) CDPlayHeroes* g_dPlay;
 // Original public ?g_lobbyLaunched@@3_NA. Retail oldmain stores the native
 // TestIfLobbyLaunched result directly here; main-menu host handling agrees.
 DATA(0x0069d80c) bool g_lobbyLaunched;
-// These adjacent PC bytes are the packed counterparts of Dreamcast's bool
-// gbMPlayer/gbMPlayerHost pair. TestIfLobbyLaunched and HandleMPlayerLaunch
-// independently distinguish their roles.
-DATA(0x00699550) bool g_mPlayer;
-DATA(0x00699551) bool g_mPlayerHost;
 // Dreamcast publishes gcTCPAddress as char[21]; retail's client launch arm
 // passes this exact cell both to the log formatter and InitConnection.
 

@@ -166,17 +166,9 @@ void setDefaultSystemOptions()
 // 16-byte stub, which is exactly what a Dreamcast port would leave
 // hollow.
 
-// The prefs block type and the four sibling dwords are defined in
-// include/prefs.h; their DEFINITIONS and DATA claims stay here, in
-// the owning TU.
-DATA(0x00699524)
-int g_firstTimeThrough;
-DATA(0x00699528)
-int g_testDecomp;
-DATA(0x0069952c)
-int g_testRead;
-DATA(0x00699530)
-int g_testBlit;
+// The prefs block type and the four sibling dwords are declared in
+// include/prefs.h; the dwords are defined in kb.cpp's explicit-zero tail
+// (retail 0x699524..0x699530 lie in kb.obj's .bss).
 
 // The registry key and value-name table. Retail LOADS each of these
 // (`mov ecx, dword ptr [0x63ff80]`) rather than pushing a literal

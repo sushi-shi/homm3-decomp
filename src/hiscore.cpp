@@ -230,7 +230,6 @@ static const char* g_highScoreFileName =
 DATA(0x0067f1f4) static int g_highScoreRanks[2] = { -1, -1 };
 
 DATA(0x006991c0) THighScoreWindow* g_highScoreWindow;
-DATA(0x0069955c) int g_showHighScore;
 
 // The dialog methods originate in hiscore.cpp; their declarations retain
 // the default branch's hiscore.h location.

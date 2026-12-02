@@ -452,13 +452,6 @@ HMENU g_activeMenu;
 DATA(0x00699618)
 int g_menusSuppressed;
 
-
-// The network-session latch: it prevents local window deactivation from
-// pausing a live network game.
-// Original DC name: gbRemoteOn; StartLocalPlayerTurn and remote message paths.
-DATA(0x0069954c)
-int g_remoteOn;
-
 DATA(0x0067f820)
 char g_appName[] = "Heroes III";
 
