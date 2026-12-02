@@ -903,7 +903,7 @@ void type_monster_quest::setDefaultText()
         return;
 
     const TSeerHutQuestText& texts = questTexts();
-    m_monsterId = gpGame->getCell(m_position)->m_objectIndex;
+    m_monsterId = gpGame->getCell(m_position)->objectIndex;
     const char* monsterName = getArmyName(m_monsterId, 0);
 
     std::string direction;

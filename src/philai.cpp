@@ -3066,7 +3066,7 @@ MAC_ADDRESS(0x143ec0, 0x108)
 static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_point point)
 {
     int typedCreature;
-    typedCreature = cell->m_objectIndex;
+    typedCreature = cell->objectIndex;
     TCreatureType type = TCreatureType(typedCreature);
     armyGroup monsters(type,
         static_cast<unsigned short>(cell->m_extraInfo) & 0xfff);
@@ -3207,7 +3207,7 @@ DC_ADDRESS(0x1121b8, 0x50)
 MAC_ADDRESS(0x144718, 0x2c)
 static int valueOfRefugeeCamp(const hero* currentHero, NewmapCell* cell)
 {
-    TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->m_objectIndex);
+    TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->objectIndex);
     return valueOfRecruiting(currentHero, creature,
         static_cast<short>(cell->m_extraInfo));
 }
@@ -3236,7 +3236,7 @@ static long valueOfResource(const hero* currentHero, NewmapCell* cell, playerDat
 {
     long combatValue = 0;
     long amount;
-    int resourceType = cell->m_objectIndex;
+    int resourceType = cell->objectIndex;
     if (!cell->isCustomized()) {
         amount = cell->m_extraInfo;
     } else {
@@ -3776,7 +3776,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         return valueOfBlackMarket(currentHero, cell);
 
     case BORDER_TENT:
-        if (gpGame->m_borderTentVisitFlags[cell->m_objectIndex]
+        if (gpGame->m_borderTentVisitFlags[cell->objectIndex]
             & g_curPlayerBit)
             return 0;
         return 5000;
@@ -4018,9 +4018,9 @@ void __cdecl aiExamineMap()
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
                 NewmapCell* cell = gpGame->getCell(point);
                 if ((cell->m_flags0011 & 0x40)
-                        && cell->m_groundSet != eTerrainRock) {
+                        && cell->GroundSet != eTerrainRock) {
                     passableCells++;
-                    if (cell->m_groundSet == eTerrainWater) {
+                    if (cell->GroundSet == eTerrainWater) {
                         waterCells++;
                     } else {
                         for (int skill = 0; skill < 3; skill++) {

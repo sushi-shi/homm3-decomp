@@ -1648,7 +1648,7 @@ static unsigned char checkShipyardSquare(town* currentTown, long x, long y)
                 if (y < MAP_HEIGHT) {
 
                     NewmapCell* cell = gpGame->worldMap.cell(x, y, currentTown->mapZ);
-                    if (cell->m_groundSet == eTerrainWater) {
+                    if (cell->GroundSet == eTerrainWater) {
                         unsigned short flags = cell->m_cellFlags;
                         if (!(flags & 0x100)) {
                             if (!(flags & 0x1000) || cell->m_type == BOAT) {

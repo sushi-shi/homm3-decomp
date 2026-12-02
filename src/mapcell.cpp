@@ -342,11 +342,11 @@ NewmapCell* NewmapCell::getTriggerCell()
         || m_type == HOLY_GRAIL)
         return NULL;
 
-    if (m_objectTypeIndex < 0
-        || m_objectTypeIndex >= gpGame->worldMap.Objects.size())
+    if (object_type_index < 0
+        || object_type_index >= gpGame->worldMap.Objects.size())
         return NULL;
 
-    CObject* object = &gpGame->worldMap.Objects[m_objectTypeIndex];
+    CObject* object = &gpGame->worldMap.Objects[object_type_index];
     type_point location = object->getTrigger();
 
     if (location.x < 0)
@@ -405,7 +405,7 @@ DC_ADDRESS(0x0ec254, 0xd0)
 MAC_ADDRESS(0x11e514, 0xe4)
 bool NewmapCell::isDiggable() const
 {
-    if (m_groundSet == eTerrainWater || m_groundSet == eTerrainRock)
+    if (GroundSet == eTerrainWater || GroundSet == eTerrainRock)
         return false;
     if (!(m_flags0011 & 0x40))
         return false;
@@ -452,13 +452,13 @@ TAdventureObjectType NewmapCell::getSpecialTerrain() const
         const hero* ourHero = gpGame->getHero(m_extraInfo);
         if (ourHero->getObscuredObject() == GARRISON
                 && ourHero->obscuredIsTrigger()
-                && m_objectIndex == 1)
+                && objectIndex == 1)
             return GARRISON;
     }
 
     if (m_type == GARRISON
             && (m_cellFlags & 0x1000)
-            && m_objectIndex == 1)
+            && objectIndex == 1)
         return m_type;
 
     for (int i = m_objects.size(); i-- > 0;) {
@@ -863,22 +863,22 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
             char charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_groundSet = charBuffer;
+            thisCell->GroundSet = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_groundIndex = charBuffer;
+            thisCell->GroundIndex = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_riverSet = charBuffer;
+            thisCell->RiverSet = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_riverIndex = charBuffer;
+            thisCell->RiverIndex = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_roadSet = charBuffer;
+            thisCell->RoadSet = charBuffer;
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_roadIndex = charBuffer;
+            thisCell->RoadIndex = charBuffer;
 
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
@@ -889,7 +889,7 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
             thisCell->m_roadFlippedHorizontal = (charBuffer & 0x10) != 0;
             thisCell->m_roadFlippedVertical = (charBuffer & 0x20) != 0;
 
-            if ((charBuffer & 0x40) && thisCell->m_groundSet != eTerrainWater) {
+            if ((charBuffer & 0x40) && thisCell->GroundSet != eTerrainWater) {
                 thisCell->m_type = ANCHOR_POINT;
                 thisCell->m_isTrigger = 0;
                 thisCell->m_isBeachBorder = 1;
@@ -897,18 +897,18 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 
             thisCell->m_isBlocked = 0;
             thisCell->m_passable = 1;
-            if (thisCell->m_groundSet == eTerrainRock) {
+            if (thisCell->GroundSet == eTerrainRock) {
                 thisCell->m_passable = 0;
                 thisCell->m_isBlocked = 1;
             }
 
-            if (thisCell->m_groundSet == eTerrainWater
-                && thisCell->m_groundIndex < 20)
+            if (thisCell->GroundSet == eTerrainWater
+                && thisCell->GroundIndex < 20)
                 thisCell->m_isBeachBorder = 1;
 
-            if (thisCell->m_groundSet == eTerrainWater
-                || thisCell->m_groundSet == eTerrainLava
-                || thisCell->m_riverSet != 0 || thisCell->m_roadSet != 0)
+            if (thisCell->GroundSet == eTerrainWater
+                || thisCell->GroundSet == eTerrainLava
+                || thisCell->RiverSet != 0 || thisCell->RoadSet != 0)
                 thisCell->m_animated = 1;
 
             ++thisCell;
@@ -936,27 +936,27 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 
     for (y = 0; y < size; ++y) {
         for (x = 0; x < size; ++x) {
-            charBuffer = thisCell->m_groundSet;
+            charBuffer = thisCell->GroundSet;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->m_groundIndex;
+            charBuffer = thisCell->GroundIndex;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->m_riverSet;
+            charBuffer = thisCell->RiverSet;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->m_riverIndex;
+            charBuffer = thisCell->RiverIndex;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->m_roadSet;
+            charBuffer = thisCell->RoadSet;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
-            charBuffer = thisCell->m_roadIndex;
+            charBuffer = thisCell->RoadIndex;
             count = writeScalar(outfile, charBuffer);
             if (count < sizeof(charBuffer))
                 return -1;
@@ -969,11 +969,11 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             count = writeScalar(outfile, ushortBuffer);
             if (count < sizeof(ushortBuffer))
                 return -1;
-            shortBuffer = thisCell->m_objectIndex;
+            shortBuffer = thisCell->objectIndex;
             count = writeScalar(outfile, shortBuffer);
             if (count < sizeof(shortBuffer))
                 return -1;
-            shortBuffer = thisCell->m_objectTypeIndex;
+            shortBuffer = thisCell->object_type_index;
             count = writeScalar(outfile, shortBuffer);
             if (count < sizeof(shortBuffer))
                 return -1;
@@ -1112,22 +1112,22 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             signed char value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->m_groundSet = value;
+            thisCell->GroundSet = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->m_groundIndex = value;
+            thisCell->GroundIndex = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->m_riverSet = value;
+            thisCell->RiverSet = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->m_riverIndex = value;
+            thisCell->RiverIndex = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->m_roadSet = value;
+            thisCell->RoadSet = value;
             if (readValue(infile, value) < sizeof(value))
                 return -1;
-            thisCell->m_roadIndex = value;
+            thisCell->RoadIndex = value;
 
             unsigned short wordValue;
             if (readValue(infile, wordValue) < sizeof(wordValue))
@@ -1141,11 +1141,11 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             if (readValue(infile, indexValue)
                 < sizeof(indexValue))
                 return -1;
-            thisCell->m_objectIndex = indexValue;
+            thisCell->objectIndex = indexValue;
             if (readValue(infile, indexValue)
                 < sizeof(indexValue))
                 return -1;
-            thisCell->m_objectTypeIndex = indexValue;
+            thisCell->object_type_index = indexValue;
 
             unsigned long extra;
             if (readValue(infile, extra) < sizeof(extra))
@@ -2254,7 +2254,7 @@ void NewfullMap::initializeShipyardBoatPositions()
                         continue;
 
                     NewmapCell* boatCell = this->cell(newPoint);
-                    if (boatCell->m_groundSet == eTerrainWater
+                    if (boatCell->GroundSet == eTerrainWater
                         && !boatCell->m_isBlocked
                         && (!boatCell->m_isTrigger
                             || boatCell->m_type == BOAT)) {
@@ -4215,20 +4215,20 @@ MAC_ADDRESS(0x127f6c, 0x48c)
 void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 {
     if (setExtraInfo) {
-        short storedIndex = thisCell->m_objectTypeIndex;
+        short storedIndex = thisCell->object_type_index;
         if (storedIndex >= 0 && storedIndex < Objects.size())
             Objects[storedIndex].m_extraInfo = thisCell->m_extraInfo;
     }
 
     thisCell->m_isBlocked = 0;
-    thisCell->m_objectTypeIndex = -1;
-    if (thisCell->m_groundSet == eTerrainRock)
+    thisCell->object_type_index = -1;
+    if (thisCell->GroundSet == eTerrainRock)
         thisCell->m_isBlocked = 1;
 
     thisCell->m_typeValue = NOTHING;
     thisCell->m_isTrigger = 0;
     thisCell->m_passable = 1;
-    if (thisCell->m_isBeachBorder && thisCell->m_groundSet != eTerrainWater)
+    if (thisCell->m_isBeachBorder && thisCell->GroundSet != eTerrainWater)
         thisCell->m_typeValue = ANCHOR_POINT;
 
     std::vector<NewmapCell::TObjectCell>::reverse_iterator it;
@@ -4248,10 +4248,10 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
         int col = it->m_cellX;
         if (objectType->m_triggerCells.test(
                 CObjectType::_getBitPos(col, row))) {
-            thisCell->m_objectTypeIndex = it->m_objectIndex;
+            thisCell->object_type_index = it->m_objectIndex;
             thisCell->m_typeValue = objectType->m_objectType;
             thisCell->m_isTrigger = 1;
-            thisCell->m_objectIndex = static_cast<short>(objectType->m_extra);
+            thisCell->objectIndex = static_cast<short>(objectType->m_extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
             return;
@@ -4267,9 +4267,9 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
             int col = it->m_cellX;
             if (!objectType->m_passableCells.test(
                     CObjectType::_getBitPos(col, row))) {
-                thisCell->m_objectTypeIndex = it->m_objectIndex;
+                thisCell->object_type_index = it->m_objectIndex;
                 thisCell->m_typeValue = objectType->m_objectType;
-                thisCell->m_objectIndex = static_cast<short>(objectType->m_extra);
+                thisCell->objectIndex = static_cast<short>(objectType->m_extra);
                 if (setExtraInfo)
                     thisCell->m_extraInfo = object->m_extraInfo;
                 thisCell->m_passable = 0;
@@ -4287,9 +4287,9 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
         int col = it->m_cellX;
         if (!objectType->m_passableCells.test(
                 CObjectType::_getBitPos(col, row))) {
-            thisCell->m_objectTypeIndex = it->m_objectIndex;
+            thisCell->object_type_index = it->m_objectIndex;
             thisCell->m_typeValue = objectType->m_objectType;
-            thisCell->m_objectIndex = static_cast<short>(objectType->m_extra);
+            thisCell->objectIndex = static_cast<short>(objectType->m_extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
             thisCell->m_passable = 0;
@@ -4303,9 +4303,9 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->m_typeIndex];
         if (objectType->m_objectType == TERRAIN_HOLE) {
-            thisCell->m_objectTypeIndex = it->m_objectIndex;
+            thisCell->object_type_index = it->m_objectIndex;
             thisCell->m_typeValue = objectType->m_objectType;
-            thisCell->m_objectIndex = static_cast<short>(objectType->m_extra);
+            thisCell->objectIndex = static_cast<short>(objectType->m_extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
             return;
@@ -4454,10 +4454,10 @@ CObjectType* NewfullMap::findObjectType(int objectType, int extra)
     return &m_objectTypeIndex[objectType][i];
 }
 
-// game::InsertObject's helper reverse-scans m_objectTypeIndex[objectType] for
+// game::InsertObject's helper reverse-scans object_type_index[objectType] for
 // the record matching `objectIndex` (its m_extra) and, when terrain != -1,
 // recommended for `terrain` (its mask bit). If the matched record has no
-// resolved ObjectTypes index yet (m_objectTypeIndex < 0), it appends a copy
+// resolved ObjectTypes index yet (object_type_index < 0), it appends a copy
 // to ObjectTypes and its sprite to Sprites and records the new index,
 // then writes the resolved index into object->m_typeIndex.
 // No direct DC counterpart; Complete retains both vector count-insert

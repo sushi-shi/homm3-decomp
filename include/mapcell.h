@@ -874,12 +874,12 @@ public:
     // compare through the bitfield: VC6 folds
     // `field == small_constant` on a byte-aligned 8-bit field into
     // `cmp byte ptr`, so the slice costs nothing there.
-    int m_groundSet : 8;
-    int m_groundIndex : 8;
-    int m_riverSet : 8;
-    int m_riverIndex : 8;
-    int m_roadSet : 8;
-    int m_roadIndex : 8;
+    int GroundSet : 8;
+    int GroundIndex : 8;
+    int RiverSet : 8;
+    int RiverIndex : 8;
+    int RoadSet : 8;
+    int RoadIndex : 8;
     // Dreamcast gives RoadSet/RoadIndex eight bits each in the unit
     // at +8, then starts cellFlags at +0xc. NH3API confirms that +0xa
     // and +0xb are unused. Retain the retail-proven int allocation unit.
@@ -977,8 +977,8 @@ public:
         TAdventureObjectType m_type;  // +0x1e
         unsigned long m_typeValue;
     };
-    short m_objectIndex;  // +0x22
-    short m_objectTypeIndex;  // +0x24
+    short objectIndex;  // +0x22
+    short object_type_index;  // +0x24
 
     // The retained vector-construction callback belongs to this header body
     // (emitted in mapcell.obj after NewfullMap::Init).
@@ -988,19 +988,19 @@ public:
     MAC_ADDRESS(0x11f354, 0x80)
     NewmapCell()
     {
-        m_groundSet = 0;
-        m_groundIndex = 0;
-        m_riverSet = 0;
-        m_riverIndex = 0;
-        m_roadSet = 0;
-        m_roadIndex = 0;
+        GroundSet = 0;
+        GroundIndex = 0;
+        RiverSet = 0;
+        RiverIndex = 0;
+        RoadSet = 0;
+        RoadIndex = 0;
         m_flags0011 = 0;
         m_isTrigger = 0;
         m_flags1315 = 0;
         m_type = NOTHING;
-        m_objectIndex = -1;
+        objectIndex = -1;
         m_extraInfo = 0;
-        m_objectTypeIndex = -1;
+        object_type_index = -1;
     }
     TAdventureObjectType getSpecialTerrain() const;
     // Implicit destructor; CodeView dc 0xf4bdc compgenx.
@@ -1272,7 +1272,7 @@ public:
     void setObjectType(CObject* object, int objectType,
                                int objectIndex, int terrain);
     // Retail-only helper at 0x505ea0, used by ConvertObject and hiscore.
-    // It scans m_objectTypeIndex[objectType] backwards for a matching extra
+    // It scans object_type_index[objectType] backwards for a matching extra
     // and returns its address. The array is a Complete addition absent in
     // CodeView NewfullMap type 0x3450. No surviving symbol names the helper;
     // findObjectType is a provisional role-based name.
@@ -1727,7 +1727,7 @@ inline TArtifact NewmapCell::getArtifactIndex() const
 {
     // The packed signed ordinal crosses the enum boundary in this source
     // accessor; no separate artifactFromInt helper is evidenced.
-    return TArtifact(m_objectIndex);
+    return TArtifact(objectIndex);
 }
 
 // E:\gamedcs\MapCell.h:1269. Dreamcast retains an out-of-line copy; Complete

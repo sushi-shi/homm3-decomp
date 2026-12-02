@@ -1646,7 +1646,7 @@ MAC_ADDRESS(0x0ac978, 0x274)
 void advManager::doEventCreatureBank(hero* currentHero, NewmapCell* cell,
                                      type_point point, bool humanPlayer)
 {
-    std::string name = g_constCreatureBankTraits[cell->m_objectIndex].m_name;
+    std::string name = g_constCreatureBankTraits[cell->objectIndex].m_name;
     std::string dialogText;
 
     cell->setCellVisited(currentHero->playerOwner);
@@ -1695,7 +1695,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                                           type_point point, bool humanPlayer)
 {
     TAdventureObjectType generatorCount = cell->m_type;
-    int index = cell->m_objectIndex;
+    int index = cell->objectIndex;
     const char* generatorName;
     if (generatorCount == CREATURE_GENERATOR_1)
         generatorName = g_creatureGenerator1RolloverNames[index];
@@ -2013,7 +2013,7 @@ inline void advManager::doEventBorderGuard(type_point point, NewmapCell* cell,
                                            unsigned char humanPlayer)
 {
     unsigned char visitedFlags =
-        gpGame->m_borderTentVisitFlags[cell->m_objectIndex];
+        gpGame->m_borderTentVisitFlags[cell->objectIndex];
     if (visitedFlags & g_curPlayerBit) {
         if (humanPlayer) {
             normalDialog(
@@ -2036,7 +2036,7 @@ MAC_ADDRESS(0x0abe24, 0x9c)
 void advManager::doEventBorderGate(type_point, NewmapCell* cell,
                                    unsigned char humanPlayer)
 {
-    if (!(gpGame->m_borderTentVisitFlags[cell->m_objectIndex]
+    if (!(gpGame->m_borderTentVisitFlags[cell->objectIndex]
           & g_curPlayerBit)) {
         if (humanPlayer)
             normalDialog(
@@ -2050,7 +2050,7 @@ MAC_ADDRESS(0x0abec0, 0x130)
 inline void advManager::doEventBorderTent(NewmapCell* cell,
                                           unsigned char humanPlayer)
 {
-    if (gpGame->m_borderTentVisitFlags[cell->m_objectIndex]
+    if (gpGame->m_borderTentVisitFlags[cell->objectIndex]
         & g_curPlayerBit) {
         if (humanPlayer)
             normalDialog(
@@ -2061,7 +2061,7 @@ inline void advManager::doEventBorderTent(NewmapCell* cell,
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BORDER_TENT),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        gpGame->m_borderTentVisitFlags[cell->m_objectIndex] |= g_curPlayerBit;
+        gpGame->m_borderTentVisitFlags[cell->objectIndex] |= g_curPlayerBit;
     }
 }
 
@@ -2882,7 +2882,7 @@ void advManager::doEventRefugeeCamp(hero* currentHero, NewmapCell* cell,
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
                 g_quickViewText[cell->m_type],
-                getArmyName(cell->m_objectIndex, 2));
+                getArmyName(cell->objectIndex, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -2890,7 +2890,7 @@ void advManager::doEventRefugeeCamp(hero* currentHero, NewmapCell* cell,
     }
 
     cell->m_extraInfo = recruitEvent(currentHero,
-        TCreatureType(cell->m_objectIndex), cell->m_extraInfo);
+        TCreatureType(cell->objectIndex), cell->m_extraInfo);
 }
 
 VA(0x004a4780, 0x45D)
@@ -2900,7 +2900,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* currentHero,
                                   type_point point, bool humanPlayer)
 {
     TreasureData* treasure = getTreasureData(cell);
-    int type = cell->m_objectIndex;
+    int type = cell->objectIndex;
     int amount = cell->m_extraInfo & 0x7ffff;
     if (type == GOLD)
         amount = amount * 100;
@@ -2966,7 +2966,7 @@ void advManager::doEventResource(NewmapCell* cell, hero* currentHero,
         return;
     }
 
-    int type = cell->m_objectIndex;
+    int type = cell->objectIndex;
     int amount;
     if (type == GOLD)
         amount = cell->m_extraInfo * 100;
@@ -3706,7 +3706,7 @@ void advManager::monstersFight(hero* currentHero, NewmapCell* cell,
                                type_point point, bool humanPlayer)
 {
     TCreatureType monType;
-    monType = TCreatureType(cell->m_objectIndex);
+    monType = TCreatureType(cell->objectIndex);
     int numMons = cell->m_monsterInfo.m_qty;
     int survived = combatMonsterEvent(currentHero, monType, &numMons,
                                       cell, point,
@@ -3742,7 +3742,7 @@ void advManager::monstersFlee(hero* currentHero, NewmapCell* cell,
                               type_point point, bool humanPlayer)
 {
     TCreatureType monType;
-    monType = TCreatureType(cell->m_objectIndex);
+    monType = TCreatureType(cell->objectIndex);
 
     if (humanPlayer) {
         sprintf(gText,
@@ -3779,7 +3779,7 @@ bool advManager::monstersJoin(hero* currentHero, NewmapCell* cell,
                               bool humanPlayer)
 {
     TCreatureType monType;
-    monType = TCreatureType(cell->m_objectIndex);
+    monType = TCreatureType(cell->objectIndex);
     int numMons = cell->m_monsterInfo.m_qty;
 
     if (humanPlayer) {
@@ -3825,7 +3825,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
                                  bool humanPlayer)
 {
     TCreatureType monType;
-    monType = TCreatureType(cell->m_objectIndex);
+    monType = TCreatureType(cell->objectIndex);
     int numMons = cell->m_monsterInfo.m_qty;
     int cost = akCreatureTypeTraits[monType].cost[GOLD] * numMons;
 
@@ -3942,7 +3942,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
                                           bool humanPlayer)
 {
     TCreatureType monType;
-    monType = TCreatureType(cell->m_objectIndex);
+    monType = TCreatureType(cell->objectIndex);
     int numTroops = cell->m_monsterInfo.m_qty;
     int disposition = cell->m_monsterInfo.m_disposition;
 
@@ -4006,8 +4006,8 @@ MAC_ADDRESS(0x0b4884, 0xd0)
 void advManager::doEventWanderingMonster(NewmapCell* cell, hero* currentHero,
                                          type_point point, bool humanPlayer)
 {
-    monAttackObjIndex = cell->m_objectTypeIndex;
-    monAttackSpriteIndex = cell->m_objectIndex;
+    monAttackObjIndex = cell->object_type_index;
+    monAttackSpriteIndex = cell->objectIndex;
     monAttackFlip = currentHero->mapX < point.x;
     completeDraw(false);
     updateScreen(0, 0);
@@ -4272,7 +4272,7 @@ void advManager::doEventLithOneWay(hero* currentHero, NewmapCell* cell,
                                    bool humanPlayer)
 {
     type_point point;
-    if (!gpGame->getRandomLithExit(cell->m_objectIndex, point))
+    if (!gpGame->getRandomLithExit(cell->objectIndex, point))
         return;
 
     NewmapCell* exitCell = gpGame->getCell(point);
@@ -4303,7 +4303,7 @@ void advManager::doEventLithTwoWay(hero* currentHero, NewmapCell* cell,
                                    bool humanPlayer)
 {
     type_point point;
-    if (!gpGame->getRandomLith(cell->m_objectIndex, cell->m_extraInfo, point))
+    if (!gpGame->getRandomLith(cell->objectIndex, cell->m_extraInfo, point))
         return;
 
     NewmapCell* exitCell = gpGame->getCell(point);
@@ -4462,7 +4462,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case CARTOGRAPHER:
         if (humanPlayer) {
-            if (gpGame->cartographerFlags[cell->m_objectIndex]
+            if (gpGame->cartographerFlags[cell->objectIndex]
                 & g_curPlayerBit) {
                 normalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
@@ -4475,7 +4475,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
-            switch (cell->m_objectIndex) {
+            switch (cell->objectIndex) {
             case CARTOGRAPHER_WATER:
                 normalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_WATER],
@@ -4497,8 +4497,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             g_currentPlayer->resources[GOLD] += -1000;
             gpGame->makeTerrainVisible(
                 g_netLocalGamePos,
-                gpGame->cartographerMask[cell->m_objectIndex]);
-            gpGame->cartographerFlags[cell->m_objectIndex]
+                gpGame->cartographerMask[cell->objectIndex]);
+            gpGame->cartographerFlags[cell->objectIndex]
                 |= g_curPlayerBit;
             completeDraw(false);
             updateScreen(0, 0);
@@ -5052,7 +5052,7 @@ MAC_ADDRESS(0x0b7cbc, 0x230)
 void advManager::eraseObj(NewmapCell* thisCell, type_point point,
                           bool record)
 {
-    int objectIndex = thisCell->m_objectTypeIndex;
+    int objectIndex = thisCell->object_type_index;
     if (objectIndex == -1)
         return;
     if (objectIndex < 0)

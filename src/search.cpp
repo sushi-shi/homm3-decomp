@@ -363,7 +363,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         // Falls through: the guard then answers as its gate.
     case BORDER_GATE: {
         bool visited =
-            (gpGame->m_borderTentVisitFlags[mapCell->m_objectIndex]
+            (gpGame->m_borderTentVisitFlags[mapCell->objectIndex]
              & g_curPlayerBit)
             != 0;
         return visited;
@@ -423,13 +423,13 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case LITH_ONEWAY_ENTRANCE:
         if (search_type < const_AI_enemy_search)
             return false;
-        enterLith(current_hero, gpGame->getLithExits(mapCell->m_objectIndex),
+        enterLith(current_hero, gpGame->getLithExits(mapCell->objectIndex),
                    LITH_ONEWAY_EXIT, -1, cell, limit, search_type);
         return false;
     case LITH_TWOWAY:
         if (search_type < const_AI_enemy_search)
             return false;
-        enterLith(current_hero, gpGame->getLiths(mapCell->m_objectIndex),
+        enterLith(current_hero, gpGame->getLiths(mapCell->objectIndex),
                    LITH_TWOWAY, mapCell->m_extraInfo, cell, limit,
                    search_type);
         return false;
@@ -742,7 +742,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
 
         bool adjacentMonster = false;
         if (cell.in_boat) {
-            if (gpAdvManager->getCell(cell)->m_groundSet
+            if (gpAdvManager->getCell(cell)->GroundSet
                 != eTerrainWater)
                 continue;
         }

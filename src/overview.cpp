@@ -2028,7 +2028,7 @@ TOverviewWindow::TOverviewWindow()
             NewmapCell* cell = gpGame->worldMap.cell(
                 gpGame->garrisonPool[i].m_mapX, gpGame->garrisonPool[i].m_mapY,
                 gpGame->garrisonPool[i].m_mapZ);
-            if (cell->m_objectIndex == 0) {
+            if (cell->objectIndex == 0) {
                 addFlaggableItem('S');
             } else {
                 addFlaggableItem('T');

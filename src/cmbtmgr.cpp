@@ -1388,7 +1388,7 @@ void combatManager::determineCombatTerrain()
         m_magicTerrain = 0;
         terrain = COMBAT_TERRAIN_SAND;
     } else {
-        terrain = m_combatCell->m_groundSet;
+        terrain = m_combatCell->GroundSet;
     }
     m_terrainType = terrain;
 
@@ -1421,7 +1421,7 @@ void combatManager::determineCombatTerrain()
         m_magicTerrain = 9;
         break;
     case GARRISON:
-        OnAntiMagicGarrison = m_combatCell->m_objectIndex == 1;
+        OnAntiMagicGarrison = m_combatCell->objectIndex == 1;
         break;
     }
 }

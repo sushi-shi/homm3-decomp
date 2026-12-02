@@ -151,7 +151,7 @@ void advManager::summonBoat(TSkillMastery level)
         return;
 
     type_point point = who->getLocation();
-    if (getCell(point)->m_groundSet == eTerrainWater) {
+    if (getCell(point)->GroundSet == eTerrainWater) {
         if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
@@ -172,7 +172,7 @@ void advManager::summonBoat(TSkillMastery level)
         if (x >= 0 && x < MAP_WIDTH && y >= 0
             && y < MAP_HEIGHT) {
             NewmapCell* cell = getCell(type_point(x, y, who->mapZ));
-            if (cell->m_typeValue == 0 && cell->m_groundSet == eTerrainWater) {
+            if (cell->m_typeValue == 0 && cell->GroundSet == eTerrainWater) {
                 foundWater = true;
                 break;
             }
@@ -350,9 +350,9 @@ void advManager::dimensionDoor(TSkillMastery level)
     if (destination.isValid() && gpWindowManager->dialogReturn == 1) {
         NewmapCell* cell = getCell(destination);
         if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
-             && cell->m_groundSet != eTerrainWater)
+             && cell->GroundSet != eTerrainWater)
             || ((who->flags & hero::HERO_FLAG_IN_BOAT) == 0
-                && cell->m_groundSet == eTerrainWater)) {
+                && cell->GroundSet == eTerrainWater)) {
             if (gpGame->isLocalHuman(who->playerOwner)) {
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
@@ -668,8 +668,8 @@ void advManager::teleportTo(hero* who, type_point destination,
         setEnvironmentOrigin(getMapCenter(), 1);
     }
 
-    if (newCell->m_groundSet != lastTerrain && bShowIt) {
-        lastTerrain = newCell->m_groundSet;
+    if (newCell->GroundSet != lastTerrain && bShowIt) {
+        lastTerrain = newCell->GroundSet;
         gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 

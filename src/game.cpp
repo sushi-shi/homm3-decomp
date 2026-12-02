@@ -3639,7 +3639,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             m_mapHeader.m_victoryCondition.CreatureType = eCreatureNone;
             m_mapHeader.m_victoryCondition.AllowNormalVictory = 1;
         } else {
-            m_mapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->m_objectIndex);
+            m_mapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->objectIndex);
         }
     }
 
@@ -3990,7 +3990,7 @@ MAC_ADDRESS(0x0d65d0, 0x5c)
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
     TCreatureType creature = gpGame->getRandomMonster(0, 6);
-    cell->m_objectIndex = creature;
+    cell->objectIndex = creature;
     cell->m_extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
 
@@ -4611,7 +4611,7 @@ void game::randomizeEvents()
                         tempCell->m_creatureBankInfo.m_empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
-                            type_creature_bank_type(tempCell->m_objectIndex));
+                            type_creature_bank_type(tempCell->objectIndex));
                         creature_banks.push_back(bank);
                     }
                     break;
@@ -4774,7 +4774,7 @@ void game::randomizeEvents()
                 case LITH_ONEWAY_EXIT:
                     {
                         std::vector<type_point>* pool =
-                            &lith_exits[tempCell->m_objectIndex];
+                            &lith_exits[tempCell->objectIndex];
                         tempCell->m_extraInfo = pool->size();
                         pool->push_back(type_point(x, y, z));
                     }
@@ -4791,7 +4791,7 @@ void game::randomizeEvents()
                 case LITH_TWOWAY:
                     {
                         std::vector<type_point>* pool =
-                            &two_way_liths[tempCell->m_objectIndex];
+                            &two_way_liths[tempCell->objectIndex];
                         tempCell->m_extraInfo = pool->size();
                         pool->push_back(type_point(x, y, z));
                     }
@@ -4831,7 +4831,7 @@ void game::randomizeEvents()
                 case MONSTER:
                     if ((tempCell->m_extraInfo & 0xfff) == 0) {
                         tempCell->m_monsterInfo.m_qty =
-                            getRandomNumTroops(tempCell->m_objectIndex);
+                            getRandomNumTroops(tempCell->objectIndex);
                     }
                     break;
 
@@ -4867,7 +4867,7 @@ void game::randomizeEvents()
                     // DC 5439 dispatches the resource type before the
                     // separate quantity tests at 5444 and 5453. Mac
                     // 0xd7e04..0xd7e78 retains those same two write arms.
-                    switch (tempCell->m_objectIndex) {
+                    switch (tempCell->objectIndex) {
                     case WOOD:
                     case ORE:
                     case GOLD:
@@ -7712,8 +7712,8 @@ void game::perMonth()
                     tempCell = worldMap.cell(x, y, z);
                     if (!tempCell->m_isTrigger
                         && tempCell->m_passable
-                        && tempCell->m_groundSet != eTerrainWater
-                        && tempCell->m_groundSet != eTerrainRock
+                        && tempCell->GroundSet != eTerrainWater
+                        && tempCell->GroundSet != eTerrainRock
                         && tempCell->m_type != EVENT
                         && random(1, g_monthMonsterSpawnRollMax) == 1) {
                         insertObject(x, y, z, RANDOM_MONSTER,
@@ -8004,7 +8004,7 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
 
     if (objType == TERRAIN_HOLE) {
         worldMap.setObjectType(
-            &object, TERRAIN_HOLE, 0, worldMap.cell(x, y, z)->m_groundSet);
+            &object, TERRAIN_HOLE, 0, worldMap.cell(x, y, z)->GroundSet);
     } else {
         worldMap.setObjectType(
             &object, objType, objectIndex, -1);
@@ -8058,7 +8058,7 @@ void game::convertObject(NewmapCell* tempCell)
 {
     char tempText[100];
 
-    short objectToConvert = tempCell->m_objectTypeIndex;
+    short objectToConvert = tempCell->object_type_index;
     CObject* object = &worldMap.Objects[objectToConvert];
 
     worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->m_typeIndex]);
@@ -8069,7 +8069,7 @@ void game::convertObject(NewmapCell* tempCell)
         type = tempCell->getMapObject();
         switch (type) {
         case RESOURCE:
-            strcpy(tempText, g_resourceObjectDefs[tempCell->m_objectIndex]);
+            strcpy(tempText, g_resourceObjectDefs[tempCell->objectIndex]);
             break;
         case ARTIFACT:
             sprintf(tempText, g_artifactObjectDefFormat, tempCell->getArtifactIndex());
@@ -8078,7 +8078,7 @@ void game::convertObject(NewmapCell* tempCell)
         case RANDOM_MONSTER:
             strcpy(tempText,
                    worldMap.findObjectType(MONSTER,
-                                                  tempCell->m_objectIndex)
+                                                  tempCell->objectIndex)
                        ->m_imageName.c_str());
             tempCell->m_type = MONSTER;
             type = MONSTER;
@@ -8087,12 +8087,12 @@ void game::convertObject(NewmapCell* tempCell)
         case TOWN: {
             town* thisTown = gpGame->getTown(tempCell->getMapExtraInfo());
             if (thisTown->isCapitol()) {
-                strcpy(tempText, g_townCapitolObjectDefs[tempCell->m_objectIndex]);
+                strcpy(tempText, g_townCapitolObjectDefs[tempCell->objectIndex]);
             } else {
                 if (thisTown->isCastle())
-                    strcpy(tempText, g_townFortObjectDefs[tempCell->m_objectIndex]);
+                    strcpy(tempText, g_townFortObjectDefs[tempCell->objectIndex]);
                 else
-                    strcpy(tempText, g_townVillageObjectDefs[tempCell->m_objectIndex]);
+                    strcpy(tempText, g_townVillageObjectDefs[tempCell->objectIndex]);
             }
             break;
         }
@@ -8103,7 +8103,7 @@ void game::convertObject(NewmapCell* tempCell)
     std::string& imageName = objectType->m_imageName;
     imageName = tempText;
     objectType->m_objectType = type;
-    objectType->m_extra = tempCell->m_objectIndex;
+    objectType->m_extra = tempCell->objectIndex;
     CSprite* tempSprite =
         ResourceManager::GetSprite(objectType->m_imageName.c_str());
     worldMap.Sprites.push_back(tempSprite);
@@ -8151,60 +8151,60 @@ void game::processRandomObjects()
                 switch (tempCell->m_type) {
                 case RANDOM_MONSTER:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(0, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_1:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(0, 0));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_2:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(1, 1));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_3:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(2, 2));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_4:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(3, 3));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_5:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(4, 4));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_6:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(5, 5));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_7:
                     tempCell->m_type = MONSTER;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(6, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_RESOURCE:
                     tempCell->m_type = RESOURCE;
-                    tempCell->m_objectIndex = static_cast<short>(random(0, 6));
+                    tempCell->objectIndex = static_cast<short>(random(0, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT:
                     tempCell->m_type = ARTIFACT;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(
                             ArtifactClassTreasure | ArtifactClassMinor
                             | ArtifactClassMajor));
@@ -8212,25 +8212,25 @@ void game::processRandomObjects()
                     break;
                 case RANDOM_ARTIFACT_1:
                     tempCell->m_type = ARTIFACT;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassTreasure));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_2:
                     tempCell->m_type = ARTIFACT;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassMinor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_3:
                     tempCell->m_type = ARTIFACT;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassMajor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_4:
                     tempCell->m_type = ARTIFACT;
-                    tempCell->m_objectIndex =
+                    tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassRelic));
                     convertObject(tempCell);
                     break;
@@ -8297,7 +8297,7 @@ void game::makeTerrainVisible(int whichPlayer, unsigned short visMask)
             for (int y = 0; y < MAP_HEIGHT; ++y) {
                 unsigned int mask = visMask;
                 NewmapCell* cell = worldMap.cell(x, y, z);
-                if (mask & (1 << cell->m_groundSet))
+                if (mask & (1 << cell->GroundSet))
                     *getMapExtraPtr(x, y, z) |= playerMask;
             }
         }
@@ -8598,7 +8598,7 @@ void game::processOnMapTowns()
 
                     if (tempCell->m_type == RANDOM_TOWN) {
                         tempCell->m_type = TOWN;
-                        tempCell->m_objectIndex = townExtra->m_townType;
+                        tempCell->objectIndex = townExtra->m_townType;
                         convertObject(tempCell);
                     }
 
@@ -9806,7 +9806,7 @@ void game::setSpecialRumour()
         const NewmapCell* cell = gpAdvManager->getCell(point);
         sprintf(m_currentRumour,
                 g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
-                g_rumourTerrainDescriptions[cell->m_groundSet]);
+                g_rumourTerrainDescriptions[cell->GroundSet]);
     }
 }
 

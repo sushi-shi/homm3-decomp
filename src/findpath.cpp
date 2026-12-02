@@ -165,8 +165,8 @@ int calcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
                     long waterWalking, long nativeTerrain,
                     unsigned char hasNomad)
 {
-    long terrain = cell->m_groundSet;
-    long road = cell->m_roadSet;
+    long terrain = cell->GroundSet;
+    long road = cell->RoadSet;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
     TAdventureObjectType special = cell->getSpecialTerrain();
@@ -210,9 +210,9 @@ int minimumTerrainCost(const NewmapCell* cell, int pointsLeft,
                        long pathfinding, long flying, long waterWalking,
                        unsigned char hasNomad)
 {
-    return calcTerrainCost(cell, 0, pointsLeft, pathfinding, cell->m_roadSet,
+    return calcTerrainCost(cell, 0, pointsLeft, pathfinding, cell->RoadSet,
                            flying, waterWalking,
-                           cell->m_groundSet, hasNomad);
+                           cell->GroundSet, hasNomad);
 }
 
 // Dreamcast findpath.cpp:237/239 calls game::get_cell twice, then Hero.h
@@ -237,7 +237,7 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
         waterWalking = flying = eMasteryInvalid;
     long mastery = currentHero->getSecondarySkill(eSecSkillPathfinding);
     return calcTerrainCost(from, direction, moveLeft, mastery,
-                           dest->m_roadSet, flying, waterWalking,
+                           dest->RoadSet, flying, waterWalking,
                            currentHero->heroArmy.getNativeTerrain(),
                            currentHero->heroArmy.getCreatureTotal(
                                eCreatureNomad) > 0);
@@ -519,7 +519,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                                          TTerrainType nativeTerrain)
 {
     const NewmapCell* const srcCell = gpAdvManager->getCell(source);
-    TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->m_groundSet);
+    TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->GroundSet);
     unsigned char hasNomad =
         currentHero->heroArmy.getCreatureTotal(eCreatureNomad) > 0;
 
@@ -537,7 +537,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         }
 
         NewmapCell* destCell = gpAdvManager->getCell(dest);
-        const int terrain = destCell->m_groundSet;
+        const int terrain = destCell->GroundSet;
         unsigned char teleportRequired = 0;
         unsigned char flyingRequired = 0;
         unsigned char waterWalkingRequired = 0;
@@ -559,7 +559,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                                    pathfinding, 0, -1, -1, -1, hasNomad);
         } else {
             cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                   pathfinding, destCell->m_roadSet,
+                                   pathfinding, destCell->RoadSet,
                                    dest.flying ? m_flightLevel : -1,
                                    dest.water_walking ? m_waterWalkLevel
                                                            : -1,
@@ -577,7 +577,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 dest.move_left = m_landMovement;
             if (dest.flying || dest.water_walking)
                 cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->m_roadSet,
+                                       pathfinding, destCell->RoadSet,
                                        -1, -1, nativeTerrain, hasNomad);
             dest.flying = 0;
             dest.water_walking = 0;
@@ -634,9 +634,9 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     type_point corner2 = source;
                     corner1.x = corner1.x + normalDirTable[direction].m_x;
                     corner2.y = corner2.y + normalDirTable[direction].m_y;
-                    if (gpGame->getCell(corner1)->m_groundSet
+                    if (gpGame->getCell(corner1)->GroundSet
                                 != eTerrainWater
-                            || gpGame->getCell(corner2)->m_groundSet
+                            || gpGame->getCell(corner2)->GroundSet
                                 != eTerrainWater)
                         teleportRequired = 1;
                 }
@@ -731,7 +731,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     continue;
                 dest.flying = 1;
                 cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->m_roadSet,
+                                       pathfinding, destCell->RoadSet,
                                        m_flightLevel,
                                        dest.water_walking
                                            ? m_waterWalkLevel : -1,
@@ -786,7 +786,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     dest.adjusted_cost += 500;
                 dest.water_walking = 1;
                 cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->m_roadSet,
+                                       pathfinding, destCell->RoadSet,
                                        dest.flying ? m_flightLevel : -1,
                                        m_waterWalkLevel, nativeTerrain,
                                        hasNomad);
@@ -796,7 +796,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     dest.adjusted_cost += 500;
                 dest.flying = 1;
                 cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->m_roadSet,
+                                       pathfinding, destCell->RoadSet,
                                        m_flightLevel,
                                        dest.water_walking
                                            ? m_waterWalkLevel : -1,

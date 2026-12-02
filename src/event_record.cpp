@@ -655,7 +655,7 @@ void type_record_erase::undo()
     gpGame->worldMap.placeObject(m_objectId, 0);
     NewmapCell* cell = gpGame->getCell(m_location);
     cell->m_extraInfo = m_extraInfo;
-    cell->m_objectIndex = m_objectIndex;
+    cell->objectIndex = m_objectIndex;
 }
 
 // E:\gamedcs\event_record.cpp:646
@@ -1083,9 +1083,9 @@ MAC_ADDRESS(0x0c1cd0, 0xec)  // anchor-vtable (constructs 0x63df1c)
 void game::recordEraseObject(NewmapCell* cell, type_point point)
 {
     m_eventRecords.push_back(new type_record_erase(point,
-                                                 cell->m_objectTypeIndex,
+                                                 cell->object_type_index,
                                                  cell->m_extraInfo,
-                                                 cell->m_objectIndex));
+                                                 cell->objectIndex));
 }
 
 // E:\gamedcs\event_record.cpp:1071

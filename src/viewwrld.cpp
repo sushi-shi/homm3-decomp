@@ -480,13 +480,13 @@ void advManager::vwDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
         break;
     case MINE:
         if (g_viewMines || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, thisCell->m_objectIndex + 5,
+            vwDrawSprite(g_csVwIcons, thisCell, thisCell->objectIndex + 5,
                          baseX, baseY + 8, z);
         break;
     case RANDOM_RESOURCE:
     case RESOURCE:
         if (g_viewResources || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, thisCell->m_objectIndex + 12,
+            vwDrawSprite(g_csVwIcons, thisCell, thisCell->objectIndex + 12,
                          baseX, baseY + 8, z);
         break;
     case RANDOM_TOWN:
@@ -896,7 +896,7 @@ void advManager::vwDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     if (!(playerBit & getMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
 
-    if (!thisCell->m_riverSet)
+    if (!thisCell->RiverSet)
         return;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
@@ -905,8 +905,8 @@ void advManager::vwDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     memset(g_memoryBuffer->GetMap(0, 0), 0,
            g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
 
-    riverTileset[thisCell->m_riverSet]->DrawTile(
-        thisCell->m_riverIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
+    riverTileset[thisCell->RiverSet]->DrawTile(
+        thisCell->RiverIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
         thisCell->m_riverFlippedHorizontal,
         thisCell->m_riverFlippedVertical);
 
@@ -945,7 +945,7 @@ void advManager::vwDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     if (!(playerBit & getMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
 
-    if (!thisCell->m_roadSet)
+    if (!thisCell->RoadSet)
         return;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
@@ -954,8 +954,8 @@ void advManager::vwDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     memset(g_memoryBuffer->GetMap(0, 0), 0,
            g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
 
-    roadTileset[thisCell->m_roadSet]->DrawTile(
-        thisCell->m_roadIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
+    roadTileset[thisCell->RoadSet]->DrawTile(
+        thisCell->RoadIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
         thisCell->m_roadFlippedHorizontal,
         thisCell->m_roadFlippedVertical);
 
@@ -1180,8 +1180,8 @@ void advManager::vwDrawGround(int srcX, int srcY, int z, int destX, int destY)
         memset(g_memoryBuffer->GetMap(0, 0), 0,
                g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
 
-        groundTileset[thisCell->m_groundSet]->DrawTile(
-            thisCell->m_groundIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
+        groundTileset[thisCell->GroundSet]->DrawTile(
+            thisCell->GroundIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
             thisCell->m_flags0011 & 1,
             (thisCell->m_flags0011 >> 1) & 1);
 

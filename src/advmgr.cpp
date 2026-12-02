@@ -1021,7 +1021,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         {
             // DC 1286 nests getLocation and GetCell in the terrain sample lookup.
             sample* sampleToPlay =
-                cursorSamples[getCell(currHero->getLocation())->m_groundSet];
+                cursorSamples[getCell(currHero->getLocation())->GroundSet];
             if (currHero->isFlying(false))
                 sampleToPlay = cursorSamples[10];
             sampleToPlay->memSample.memLooping = 0;
@@ -2109,7 +2109,7 @@ MAC_ADDRESS(0x00ae24, 0x6c)
 void setTownHelp(char* buffer, const NewmapCell* cell)
 {
     const town* mapTown = gpGame->getTown(cell->m_extraInfo);
-    const char* townTypeName = townManager::getTownTypeName(cell->m_objectIndex);
+    const char* townTypeName = townManager::getTownTypeName(cell->objectIndex);
     const char* townName = mapTown->m_name.c_str();
     sprintf(buffer, DATA_COMPGEN(
         0x0065f3d4, rolloverTownFormat, "%s, %s"),
@@ -2526,17 +2526,17 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     case BORDER_GUARD: {
         sprintf(gText, DATA_COMPGEN(
             0x00660344, rolloverBorderFormat, "%s %s"),
-            g_borderColorNames[testCell->m_objectIndex],
+            g_borderColorNames[testCell->objectIndex],
             g_quickViewText[testCell->m_type]);
         break;
     }
     case BORDER_TENT: {
         sprintf(gText, DATA_COMPGEN(
             0x00660344, rolloverBorderFormat, "%s %s"),
-            g_borderColorNames[testCell->m_objectIndex],
+            g_borderColorNames[testCell->objectIndex],
             g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
-            visited = (gpGame->m_borderTentVisitFlags[testCell->m_objectIndex] & playerBit);
+            visited = (gpGame->m_borderTentVisitFlags[testCell->objectIndex] & playerBit);
             if (visited) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2596,7 +2596,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     case CREATURE_BANK:
         getCreatureBankHelpText(gText, testCell,
-            type_creature_bank_type(testCell->m_objectIndex), giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
+            type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case CREATURE_GENERATOR_1: {
         // DC3321/3342 records generator&.
@@ -3018,7 +3018,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         if (testCell->m_isTrigger) {
             // DC 3918 calls GetArmyName(type, 2); retail expands the same
             // bounds check and plural-name selection. Preserve that helper.
-            const char* creatureName = getArmyName(testCell->m_objectIndex, 2);
+            const char* creatureName = getArmyName(testCell->objectIndex, 2);
             // Mac d588..d594 reads the low twelve-bit monster quantity;
             // DC 3918 and retail retain its dword mask. Use the named view.
             sprintf(gText, DATA_COMPGEN(
@@ -3133,7 +3133,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case RESOURCE: {
-        strcpy(gText, g_resourceNames[testCell->m_objectIndex]);
+        strcpy(gText, g_resourceNames[testCell->objectIndex]);
         break;
     }
     case SEER: {
@@ -3610,13 +3610,13 @@ type_adventure_cursor advManager::getNormalCursor(NewmapCell* currCell)
     }
 
     if (cursorType == BOAT) {
-        if (currCell->m_isTrigger && currCell->m_groundSet == eTerrainWater)
+        if (currCell->m_isTrigger && currCell->GroundSet == eTerrainWater)
             return ADV_BOAT_EVENT_POINTER;
         return ADV_BOAT_POINTER;
     }
 
     if (currCell->m_isTrigger) {
-        if (currCell->m_groundSet != eTerrainWater)
+        if (currCell->GroundSet != eTerrainWater)
             return ADV_EVENT_POINTER;
         // Both DC line 4548 and Mac recheck the trigger here.
         if (currCell->m_type == SHIPWRECK && currCell->m_isTrigger)
@@ -3764,7 +3764,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 }
 
                 if (!(currHero->flags & hero::HERO_FLAG_IN_BOAT)
-                    && currCell->m_groundSet == eTerrainWater
+                    && currCell->GroundSet == eTerrainWater
                     && (currCell->m_type != HERO || !currCell->m_isTrigger)
                     && (currCell->m_type != BOAT || !currCell->m_isTrigger)
                     && (currCell->m_type != SHIPWRECK || !currCell->m_isTrigger)) {
@@ -3774,7 +3774,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 }
 
                 if ((currHero->flags & hero::HERO_FLAG_IN_BOAT)
-                    && currCell->m_groundSet != eTerrainWater
+                    && currCell->GroundSet != eTerrainWater
                     && currCell->m_type != ANCHOR_POINT) {
                     gpSearchArray->clearPath();
                     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -3937,7 +3937,7 @@ int advManager::processSearch(int x, int y, int z)
         return 1;
     }
 
-    if (currCell->m_groundSet == eTerrainWater) {
+    if (currCell->GroundSet == eTerrainWater) {
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_WATER],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
@@ -4972,7 +4972,7 @@ void advManager::drawRiver(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
-    if (!thisCell->m_riverSet)
+    if (!thisCell->RiverSet)
         return;
 
     int baseX = scrollX + destX * 32;
@@ -4999,8 +4999,8 @@ void advManager::drawRiver(int srcX, int srcY, int z, int destX, int destY)
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    riverTileset[thisCell->m_riverSet]->DrawTile(
-        thisCell->m_riverIndex, tilex, tiley, tilew, tileh,
+    riverTileset[thisCell->RiverSet]->DrawTile(
+        thisCell->RiverIndex, tilex, tiley, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8,
         thisCell->m_riverFlippedHorizontal,
         thisCell->m_riverFlippedVertical);
@@ -5015,7 +5015,7 @@ void advManager::drawRoad(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
-    if (!thisCell->m_roadSet)
+    if (!thisCell->RoadSet)
         return;
 
     int baseX = scrollX + destX * 32;
@@ -5044,8 +5044,8 @@ void advManager::drawRoad(int srcX, int srcY, int z, int destX, int destY)
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    roadTileset[thisCell->m_roadSet]->DrawTile(
-        thisCell->m_roadIndex, tilex, tiley, tilew, tileh,
+    roadTileset[thisCell->RoadSet]->DrawTile(
+        thisCell->RoadIndex, tilex, tiley, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8,
         thisCell->m_roadFlippedHorizontal,
         thisCell->m_roadFlippedVertical);
@@ -5357,8 +5357,8 @@ void advManager::drawGround(int srcX, int srcY, int z, int destX, int destY)
 
     if (srcX >= 0 && srcY >= 0 && srcX < MAP_WIDTH
         && srcY < MAP_HEIGHT) {
-        groundTileset[thisCell->m_groundSet]->DrawTile(
-            thisCell->m_groundIndex, tilex, tiley, tilew, tileh,
+        groundTileset[thisCell->GroundSet]->DrawTile(
+            thisCell->GroundIndex, tilex, tiley, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             thisCell->m_flags0011 & 1,
             (thisCell->m_flags0011 >> 1) & 1);
@@ -5589,7 +5589,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
             if (!(view_towns && currCell->m_type == TOWN) && !visible) {
                 color = 0;
             } else {
-                color = groundTileset[currCell->m_groundSet]->GetPaletteColor(8);
+                color = groundTileset[currCell->GroundSet]->GetPaletteColor(8);
                 if (x == current_hero_x && y == current_hero_y) {
                     color = g_systemPalette->Palette[64 + current_hero->playerOwner];
                 } else if (currCell->m_type == HERO
@@ -5620,7 +5620,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                     case TERRAIN_WILLOW_TREE:
                     case TERRAIN_YUCCA_TREE:
                         if (!currCell->m_passable)
-                            color = groundTileset[currCell->m_groundSet]
+                            color = groundTileset[currCell->GroundSet]
                                          ->GetPaletteColor(9);
                         break;
                     case TOWN:
@@ -6033,7 +6033,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 TAdventureObjectType special =
                     testCell->getSpecialTerrain();
                 if (special == NOTHING)
-                    result = g_terrainNames[testCell->m_groundSet];
+                    result = g_terrainNames[testCell->GroundSet];
                 else
                     result =
                         g_quickViewText[special];
@@ -6070,18 +6070,18 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             case BORDER_GATE: {
                 sprintf(gText, DATA_COMPGEN(
                     0x00660344, rolloverBorderFormat, "%s %s"),
-                    g_borderColorNames[testCell->m_objectIndex],
+                    g_borderColorNames[testCell->objectIndex],
                     g_quickViewText[testCell->m_type]);
                 break;
             }
             case BORDER_TENT: {
                 sprintf(gText, DATA_COMPGEN(
                     0x00660344, rolloverBorderFormat, "%s %s"),
-                    g_borderColorNames[testCell->m_objectIndex],
+                    g_borderColorNames[testCell->objectIndex],
                     g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     visited = gpGame->m_borderTentVisitFlags[
-                        testCell->m_objectIndex] & playerBit;
+                        testCell->objectIndex] & playerBit;
                     if (visited) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6149,7 +6149,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             }
             case CREATURE_BANK:
                 getCreatureBankHelpText(
-                    gText, testCell, type_creature_bank_type(testCell->m_objectIndex), giCurWatchPlayer,
+                    gText, testCell, type_creature_bank_type(testCell->objectIndex), giCurWatchPlayer,
                     DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
                 break;
             case CREATURE_GENERATOR_1: {
@@ -6732,7 +6732,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 break;
             }
             case RESOURCE: {
-                strcpy(gText, g_resourceNames[testCell->m_objectIndex]);
+                strcpy(gText, g_resourceNames[testCell->objectIndex]);
                 break;
             }
             case SEER: {
@@ -7422,7 +7422,7 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
 {
     const int count = cell->m_extraInfo & 0xfff;
     TCreatureType type;
-    type = TCreatureType(cell->m_objectIndex);
+    type = TCreatureType(cell->objectIndex);
 
     playerData* localPlayer = gpGame->getLocalPlayer();
     gpGame->getLocalPlayerGamePos();
@@ -7655,7 +7655,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
 
     point = currTown->getLocation();
 
-    int ground = getCell(point)->m_groundSet;
+    int ground = getCell(point)->GroundSet;
     if (ground != lastTerrain) {
         lastTerrain = ground;
         gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[ground]);
@@ -7780,8 +7780,8 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     type_point viewCentre = getMapCenter();
     setEnvironmentOrigin(viewCentre, 1);
 
-    if (cell->m_groundSet != lastTerrain && drawChanges) {
-        lastTerrain = cell->m_groundSet;
+    if (cell->GroundSet != lastTerrain && drawChanges) {
+        lastTerrain = cell->GroundSet;
         gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
@@ -7963,13 +7963,13 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
 {
     NewmapCell* thisCell = map->cell(x, y, z);
 
-    if (thisCell->m_groundSet == eTerrainWater && thisCell->m_groundIndex < 21)
+    if (thisCell->GroundSet == eTerrainWater && thisCell->GroundIndex < 21)
         return shore_sound;
 
     if (thisCell->m_isTrigger) {
         switch (thisCell->m_type) {
         case CREATURE_BANK:
-            switch (thisCell->m_objectIndex) {
+            switch (thisCell->objectIndex) {
             case const_cyclops_bank: return cyclops_bank_sound;
             case const_dwarf_bank: return dwarf_bank_sound;
             case const_griffin_bank: return griffin_bank_sound;
@@ -7997,9 +7997,9 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
             }
         }
         case GARRISON:
-            if (thisCell->m_objectIndex == GARRISON_NORMAL)
+            if (thisCell->objectIndex == GARRISON_NORMAL)
                 return garrison_sound;
-            if (thisCell->m_objectIndex == GARRISON_ANTI_MAGIC)
+            if (thisCell->objectIndex == GARRISON_ANTI_MAGIC)
                 return anti_magic_garrison_sound;
             break;
         case WINDMILL:
@@ -8082,7 +8082,7 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
         case HILL_FORT:
             return hill_fort_sound;
         case CREATURE_GENERATOR_1:
-            switch (g_creatureGenerator1Types[thisCell->m_objectIndex]) {
+            switch (g_creatureGenerator1Types[thisCell->objectIndex]) {
             case eCreatureBasilisk: return basilisk_generator_sound;
             case eCreatureBehemoth: return behemoth_generator_sound;
             case eCreatureBeholder: return beholder_generator_sound;
@@ -8145,9 +8145,9 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
             default: return swordsman_generator_sound;
             }
         case CREATURE_GENERATOR_4:
-            if (thisCell->m_objectIndex == CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX)
+            if (thisCell->objectIndex == CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX)
                 return elemental_conflux_sound;
-            if (thisCell->m_objectIndex == CREATURE_GENERATOR_4_GOLEM_FACTORY)
+            if (thisCell->objectIndex == CREATURE_GENERATOR_4_GOLEM_FACTORY)
                 return golem_factory_sound;
             break;
         default:
@@ -8611,7 +8611,7 @@ void advManager::setInitialMapOrigin()
 
     type_point center = getMapCenter();
 
-    lastTerrain = getCell(center)->m_groundSet;
+    lastTerrain = getCell(center)->GroundSet;
     gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     setEnvironmentOrigin(center, 1);
     reseed(0, 0);
@@ -8903,7 +8903,7 @@ bool advManager::findAdjacentMonster(type_point point, type_point& result, type_
     rect.bottom = min(MAP_HEIGHT, point.y + 2);
 
     mapCell = map->cell(point.x, point.y, point.z);
-    unsigned char centerIsWater = mapCell->m_groundSet == eTerrainWater;
+    unsigned char centerIsWater = mapCell->GroundSet == eTerrainWater;
     if (mapCell->cellIsTrigger()
         && !akAdvObjectTypeTraits[mapCell->getMapObject()].m_enterableFromNorth)
         rect.top = point.y;
@@ -8912,7 +8912,7 @@ bool advManager::findAdjacentMonster(type_point point, type_point& result, type_
         for (y = rect.top; y < rect.bottom; ++y) {
             mapCell = map->cell(x, y, point.z);
             if (mapCell->m_type == MONSTER && mapCell->m_isTrigger
-                && (mapCell->m_groundSet == eTerrainWater) == centerIsWater
+                && (mapCell->GroundSet == eTerrainWater) == centerIsWater
                 && (x != excluded.x || y != excluded.y
                     || point.z != excluded.z)) {
                 result.x = x;

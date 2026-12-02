@@ -2970,7 +2970,7 @@ static void markStrategicMap(
         gpAdvManager->advWindow->animateBottomView(0);
         currentSearchArray.seedPosition(
             currentHero, point, type_point(-1, -1, -1), 500,
-            cell->m_groundSet == eTerrainWater, const_AI_treasure_search,
+            cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, 0);
 
         short nearbyCost;
@@ -3496,7 +3496,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
         friendlySearch.seedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->maxMobility,
-            targetCell->m_groundSet == eTerrainWater, const_AI_allied_search,
+            targetCell->GroundSet == eTerrainWater, const_AI_allied_search,
             friendly->maxMobility, 0);
 
         for (int j = static_cast<int>(friendlySearch.getVisitedCount());

@@ -319,18 +319,18 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     m_objectX = -1;
     m_objectY = -1;
 
-    m_terrain = cell->m_groundSet;
-    m_river = cell->m_riverSet;
-    m_road = cell->m_roadSet;
+    m_terrain = cell->GroundSet;
+    m_river = cell->RiverSet;
+    m_road = cell->RoadSet;
     m_diggable = cell->isDiggable();
 
     m_hasGrail = point.x == gpGame->m_ultimateArtifactX &&
                 point.y == gpGame->m_ultimateArtifactY &&
                 point.z == gpGame->m_ultimateArtifactZ;
 
-    if (cell->m_objectTypeIndex >= 0) {
+    if (cell->object_type_index >= 0) {
         CObject& cellObject =
-            gpGame->worldMap.Objects[cell->m_objectTypeIndex];
+            gpGame->worldMap.Objects[cell->object_type_index];
         m_objectType = cellObject.getType();
         m_objectX = cellObject.m_x - point.x;
         m_objectY = cellObject.m_y - point.y;

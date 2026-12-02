@@ -6034,7 +6034,7 @@ MAC_ADDRESS(0x106b98, 0x140)
 bool hero::canLand() const
 {
     NewmapCell* cell = gpGame->getCell(getLocation());
-    if ((cell->m_groundSet == eTerrainWater)
+    if ((cell->GroundSet == eTerrainWater)
         == ((flags & HERO_FLAG_IN_BOAT) == 0)) {
         return false;
     }

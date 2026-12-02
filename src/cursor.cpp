@@ -555,7 +555,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             break;
 
         case BORDER_GATE:
-            if (!(gpGame->m_borderTentVisitFlags[destCell->m_objectIndex]
+            if (!(gpGame->m_borderTentVisitFlags[destCell->objectIndex]
                   & g_curPlayerBit))
                 return handleStopOnTrigger(
                     curr, destCell, isRemoteMove, standEnd,
@@ -627,13 +627,13 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     }
 
     type_point point = getMapCenter();
-    int ground = getCell(point)->m_groundSet;
+    int ground = getCell(point)->GroundSet;
     if (ground != lastTerrain) {
         lastTerrain = ground;
         gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
         sample* walkSample = cursorSamples[
-            getCell(curr->getLocation())->m_groundSet];
+            getCell(curr->getLocation())->GroundSet];
         if (curr->isFlying(false))
             walkSample = cursorSamples[10];
         walkSample->memSample.memLooping = 0;
@@ -801,7 +801,7 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
     if (destCell->m_isBlocked)
         return 0;
 
-    if (destCell->m_groundSet == eTerrainWater) {
+    if (destCell->GroundSet == eTerrainWater) {
         if (!(currentHero->flags & hero::HERO_FLAG_IN_BOAT)
                 && !(currentHero->canWalkOnWater(false) && !normalMoveOnly)) {
             if (!(destCell->m_type == BOAT && destCell->m_isTrigger)
@@ -810,12 +810,12 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
                 return 0;
         }
 
-        if (srcCell->m_groundSet == eTerrainWater && stepX && stepY
+        if (srcCell->GroundSet == eTerrainWater && stepX && stepY
                 && !(currentHero->canWalkOnWater(false) && !normalMoveOnly)) {
-            if (map->cell(srcX + stepX, srcY, currentHero->mapZ)->m_groundSet
+            if (map->cell(srcX + stepX, srcY, currentHero->mapZ)->GroundSet
                     != eTerrainWater)
                 return 0;
-            if (map->cell(srcX, srcY + stepY, currentHero->mapZ)->m_groundSet
+            if (map->cell(srcX, srcY + stepY, currentHero->mapZ)->GroundSet
                     != eTerrainWater)
                 return 0;
         }
