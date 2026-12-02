@@ -243,6 +243,9 @@ blocks, and the list of Dreamcast enums still spelled differently.
 | victory and loss condition types | moved to `victorylossconditions.h`; `LOSS_CONDITION_NONE` and `g_savedConditionNone` new | the records' `m_type`; `g_savedHeroNone` had served the condition-type bytes |
 | perMonth | `NUM_CREATURE_MONTH_CREATURES` (Dreamcast local), `g_monthNameLast` | the month-name roll indexes `g_monthNames[10]`, not the creature-month roll |
 | `MonsterInfo::m_unused27`, `TSingleSelectionWindow::m_commonGameVersion` | `m_growthRemainder`, `m_commonGameContext` | perWeek's sixteenths; an `EGameContext` |
+| button hotkeys | `EKeyCodes` (Q W E R U O H K Z M added) | `button::setHotkey` stores a key message's `m_codeX`; 51 literal sites in 15 game sources (hiscore, puzzlewindow and viewwrld were named on main by lane B); `button.h` includes `inputmgr.h` |
+| `TSpellTraits::m_flags` | six bits named, `SPELL_TARGET_MARK_AREA` = `SPELL_TARGET_AREA \| SPELL_FLAG_DAMAGE` | each bit from the spell table's rows and its one reader (see `armygrp.h`); bits 0x1/0x2 are Dreamcast's `TSpellbookWindow::eCombatContextMask`/`eAdventureContextMask` (a lead) |
+| `TQuickHeroWindow::EWidgetIDs` | type renamed `EOtherWidgetIDs` | Dreamcast CodeView type name; no signature spells it |
 
 ## Dreamcast enumerator respellings (not applied)
 
