@@ -570,4 +570,140 @@ them, such as `setupCDRom`, `doNewGame`, `doLoadGame`, `loadGameData`,
 - Validation: `homm3 build --fast kb`, 60/62 at MAX 100, no MAX change;
   `earlySetup` and `oldmain` keep CUR.
 
-Not reached: advmgr.
+## Batch 10 (advmgr, shared sources)
+
+advmgr was reviewed by two workers. The first read it from the top to
+`insertSound` (three commits to `quickInfo`, and an edit from the bottom
+views to `insertSound` that it left uncommitted). The second audited that
+work against its base, re-read the bottom views to `insertSound`, and read
+`showRoute` to the end. `doAdvCommand`, `setRolloverText`, `updateRadar`
+and `quickInfo` are non-exact and received comments only.
+
+Audit of the inherited work: every token change is a named constant in an
+exact function whose callee parameter or written field fixes the domain.
+Three comments were corrected (the `g_inViewWorld` note named the wrong
+readers; the `inMapArea` bug note sat between the address lines and the
+signature; the cached-graphics note). The uncommitted edit was reapplied
+whole after checking each site.
+
+Adopted (exact functions only):
+- Dialog types `NORMAL_DIALOG_*` and `RES_COLOR` at the `normalDialog`
+  and `normalDialogTimeOut` sites; `NET_MESSAGE_RECIPIENT_ALL`.
+- `EAdvCommand` names for the `m_advCommand` stores in both hover
+  handlers; `processHover`'s body is re-indented (tokens unchanged).
+- `HERO_VIEW_TILE_X/Y` for every view-origin offset (`processRadarSelect`,
+  `setTownContext`, `setHeroContext`, `screenScroll`,
+  `setInitialMapOrigin`), as advmgr.h's note on that enum describes.
+- Widget and window names: `ELEVATION_TOGGLE_ID`, `NEXT_HERO_ID`,
+  `ROLLOVER_TEXT_ID`, `widget::WIDGET_DIMMED`, `MESSAGE_WIDGET` with
+  `widget::WIDGET_SET_TEXT`, `WINDOW_ALL_WIDGETS_LOW/HIGH`,
+  `WINDOW_SCREEN_WIDTH/HEIGHT`. `setHeroContext` and `mouseInScrollZone`
+  spelled the screen extent `HOVER_SCREEN_*`; `checkScreenScroll` now
+  uses `HOVER_SCROLL_MARGIN/RIGHT/BOTTOM`, as `mouseInScrollZone` does.
+- `CAdvPopup`: the exit message is `MESSAGE_WIDGET`,
+  `widget::WIDGET_END_DIALOG`, `DIALOG_RETURN_CANCEL` (the fields are
+  copied into `message::m_id`, `m_codeX` and `m_dialogReturn`).
+- `hero::HERO_FLAG_IN_BOAT`; `TREE_OF_KNOWLEDGE`/`WITCH_HUT` and
+  `TreeOfKnowledgeInfo`/`WitchHutInfo` as table indices; `GOLD`;
+  `CREATURE_NONE` in `townQuickView` (as `getArmyHelpText` spells it);
+  `SINGLE_SELECTION_SAVE_GAME`; `NUM_PLAYERS` for the seat walk;
+  `kNumTerrainTypes` for the walk-sample reload; `m_currTownId = -1`
+  (the field is a signed char; the store was spelled `0xff`); `false`/
+  `true` in the `bool` bottom-view updaters.
+- `trimLoopingSounds` bounded a sound id from below by
+  `minotaur_generator_sound` (the enumerator that happens to be 0); it now
+  reads `>= 0`. `showRoute`'s path limit `0xea5f` is spelled 59999 like
+  `seedTo`'s.
+- The second TU-local declaration of `saveGame`, which followed its
+  definition, is removed.
+- Comments: dated score chronicles condensed to source facts and failed
+  probes (`open`, `doAdvCommand`, `setRolloverText`, `drawAdvObj`,
+  `quickInfo`); `setRolloverText`'s note no longer says its four helper
+  arms stay direct (they call the helpers); orphaned notes moved onto
+  `g_gameCommand`, `g_inViewWorld` and removed above `screenScroll`;
+  stale claims fixed (`setTownContext` caches the player; `setHeroContext`
+  has more than three callers; `CAdvPopup::windowHandler` gates on
+  `g_remoteOn`; `viewPuzzle`).
+
+Original bugs and quirks marked:
+
+| Site | Bug |
+| --- | --- |
+| `inMapArea` | the right edge is `m_y + m_width` (the widget's origin is (8, 8), so the test holds) |
+| `close`, `doSystemOptions` | eleven walk samples are loaded, ten disposed: `cursorSamples[10]` (flying) leaks |
+| `processRadarSelect` | the drag clamps use `m_width` for y and `g_mapWidth` for the row (square maps) |
+| `drawGround` | the bottom border bounds `srcX` by `g_mapHeight` |
+| `insertSound`, `setEnvironmentOrigin` | `m_touchedSounds` is a 32-bit mask indexed by sound ids up to 69; ids 32 and up alias lower bits |
+| `computeAdvNetControl` | the second seat walk advances before it tests: it skips the seat after the local one and tests the local seat last, so an enabled local human is always its result |
+| `setInitialMapOrigin` | quirk: the last arm re-tests `isLocalHuman`, which is false there |
+| `doSystemOptions` | quirk: the remobilization is repeated |
+
+Rejected probe: `trimLoopingSounds` with `soundId > invalid_sound`
+(`checkLoadSample`'s spelling) scores 100 -> 95.59; reverted.
+
+Not applied:
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `doAdvCommand` | `buildPath(..., 0xea5f)` | non-exact |
+| `quickInfo` | `normalDialog(g_text, 4, ...)`, the 600/552 clamps | non-exact |
+| draw family (`drawAdvObj` ... `drawGround`) | the 600/544 view clip | no name (`ADVENTURE_SCREEN_WIDTH` is 608) |
+| `viewPuzzle` | the 8, 8, 592, 544 map rectangle | no name |
+| `showRoute` | `+= 0x19` (the out-of-range arrow set), route marks 1 and `+ 2` | no names |
+| `monsterQuickView` | `m_extraInfo & 0xfff`, `<< 15 >> 27`, `& 0x20000` | the monster cell fields have no accessor names here |
+| `insertSound`, `setEnvironmentOrigin` | priority sentinel `0x7f`, `memCindex = 3` | no names |
+| `checkScreenScroll` | the 70 ms scroll interval (four sites) | would need a new local |
+| `getMineHelpText` | `g_mineDescriptions[7]` (abandoned mine row) | no name |
+| `screenScroll`, `processRadarSelect` | upper clamps `g_mapWidth - 10`, `g_mapHeight - 9` | no name |
+
+Header proposals: `advmgr.h` `EHoverBounds::HOVER_SCREEN_WIDTH/HEIGHT`
+duplicate `WINDOW_SCREEN_*` and have no user left in advmgr.cpp; a name
+for the 600x544 clip of the draw family and for the 8, 8, 592, 544 map
+rectangle; `kb.h` or `advmgr.h` should declare `saveGame` (kb.cpp and
+advmgr.cpp each declare it locally).
+
+Shared sources (compiled by all three images). Read whole: bitmap16,
+bitmap24, bitmap816, csprite, lodfile, palette, font, gzinflatebuf.
+sample and csequence are recorded as read by the first lane. Not read:
+cspriteframe.
+- csprite: `GetNumSeqs` returns `hs_max` for the hero sequence count.
+- Comments and layout only elsewhere: bitmap816's destructor note is
+  joined to the destructor; lodfile's two evidence comments move above
+  their address lines (one ended in a comma); misaligned continuation
+  lines in bitmap24, palette and font; font's `DrawBoundedString` note
+  described a `for (;;)` backtrack and "three places" that the body does
+  not have; gzinflatebuf names gzio.c's header flag bits and the link
+  position of `TAllocationFailure`'s constructor.
+
+| Site | Bug |
+| --- | --- |
+| `lodfile.cpp` `LODFile::clear` | latent: `dataBuffer` is freed but not cleared and `open()` does not reset it, so the first `pointAt()` on a reopened archive deletes it again |
+| `csprite.cpp` `CSprite::CSprite(name, type, w, h)` | latent: `validSeqMask` is uninitialized for a type with no sequences; the destructor frees it |
+| `font.cpp` `DrawBoundedString` | two of the three bearing adjustments index `fs.abc[]` with a signed char: a character of 0x80 or above reads before the table |
+| `font.cpp` `LineWidth` | nothing steps over a newline: a text containing one never leaves the outer loop |
+| `font.cpp` `fillLinesVector` | quirk: a character wider than the box makes no progress (empty lines without end) |
+| `gzinflatebuf.cpp` `underflow` | quirk: the trailer's CRC and length are read and discarded; `m_crc` is never compared |
+| `palette.cpp` `TPalette16::AdjustHSV` | quirk: adjusts saturation before value and lacks the bright, unsaturated arm of the 24-bit versions |
+
+Not applied in the shared sources: bitmap816 `zBufferDraw`'s 800, 600,
+1600 (window.h is not included); `Palette[256]` loop bounds and the first
+adjustable palette index 10 (no names); `LODFile::open`'s `flags & 1`
+(no name); csprite's 22 creature and 5 combat-hero sequence counts (no
+count enumerators); the `@carcass` blocks in bitmap16 and palette whose
+"not reconstructed" lines are stale (the label tooling parses them).
+Seen and left: palette's function-local `max` macro in
+`TPalette16::Gray`, bitmap16's two byte-offset macros, csprite's
+`#ifdef __clang__` arm.
+
+Validation (on `a25ea0121`): advmgr was built after each step with
+`homm3 build --fast advmgr` (123/127 at MAX 100, no MAX change; the four
+non-exact functions keep MAX and CUR). After the last edit, one all-units
+fast build per image: game 4757/4830, h3maped 6212/6271, h3ccmped
+1596/1606, each with no per-function MAX change; the max-drops check
+prints 0 for all three. The cleanliness board is unchanged (casts to enum
+types 32, reinterpret_casts 24, .cpp-local enums 48).
+
+Remaining for this lane: cspriteframe (not read); the sources taken over
+from the first lane (game, resourcemanager, herodefs, artifact,
+objecttype, textresource, spelldefs, creaturetype, rmg*, victor*); the
+final consistency pass.
