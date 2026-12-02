@@ -66,6 +66,15 @@
 
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0067f558) float g_mapScoreDifficultyFactor[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
+// Retail kb.obj .data 0x67f56c holds 1 between the difficulty factors and
+// 0x67f570 (5; Dreamcast's giHighMemBuffer), and no retail code names it.
+// Dreamcast's kb.obj has gbSkipIntro, gbDoMemCheck and gbAllBlack between
+// giTestBlit and gbDirectConnect; retail keeps gbAllBlack (0x699538) and one
+// more zero cell (0x699534) in the explicit-zero tail, so this initialized
+// one is the third. Which of gbSkipIntro and gbDoMemCheck it is, no retail
+// reference shows; by position the tail cell next to gbAllBlack is
+// gbDoMemCheck (its Dreamcast neighbour), which leaves gbSkipIntro here.
+DATA(0x0067f56c) int gbSkipIntro = 1;
 
 // Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int giLimitPlayer;
@@ -159,6 +168,11 @@ DATA(0x0069952c)
 int giTestRead = 0;
 DATA(0x00699530)
 int giTestBlit = 0;
+// No retail reference. Dreamcast has gbSkipIntro, gbDoMemCheck, gbAllBlack
+// here; gbAllBlack is the referenced cell behind it, and the one next to it
+// in Dreamcast's order is gbDoMemCheck (the alternative, gbSkipIntro, is
+// then retail's initialized 0x67f56c; see there).
+DATA(0x00699534) int gbDoMemCheck = 0;
 DATA(0x00699538) int g_completeDrawAllCells = 0;
 // Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
 DATA(0x0069953c)
@@ -184,6 +198,13 @@ int gbGameInitialized = 0;
 DATA(0x0069955c) int gbShowHighScore = 0;
 // Original DC name: gbLowMemory; ProcessDeselect drops/restores environment sounds around overview.
 DATA(0x00699560) int gbLowMemory = 0;
+// No retail reference. Dreamcast has giHighMemBuffer, gLowPage and
+// gbLowPageGrabbed between gbLowMemory and loadBar; Complete initializes
+// giHighMemBuffer (retail .data 0x67f570 = 5, read by the sound and event
+// code as this tree's g_highMemBuffer), which leaves these two here, with
+// the types their Dreamcast decorated names give.
+DATA(0x00699564) void* gLowPage = NULL;
+DATA(0x00699568) int gbLowPageGrabbed = 0;
 // The loading-screen progress bar, kb.obj's own .bss triple right below
 // PollSound's latch: the backdrop loadbar.pcx, the loadprog.def segment
 // sprite and the number of segments lit (capped at twenty). DC's S_PUB32
