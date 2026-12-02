@@ -7584,13 +7584,13 @@ void game::perWeek()
                 case MONSTER: {
                     if (!mapCell->m_monsterInfo.m_dontGrow) {
                         count = (mapCell->m_monsterInfo.m_qty << 4)
-                                + mapCell->m_monsterInfo.m_unused27;
+                                + mapCell->m_monsterInfo.m_growthRemainder;
                         increase = count / 10;
                         count += increase;
                         if (count > 64000)
                             count = 64000;
                         mapCell->m_monsterInfo.m_qty = count >> 4;
-                        mapCell->m_monsterInfo.m_unused27 = count;
+                        mapCell->m_monsterInfo.m_growthRemainder = count;
                     }
                     break;
                 }

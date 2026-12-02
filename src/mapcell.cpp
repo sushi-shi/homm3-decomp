@@ -1053,7 +1053,7 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
         cell->m_monsterInfo.m_neverFlee = legacy.m_monsterInfo.m_neverFlee;
         cell->m_monsterInfo.m_dontGrow = legacy.m_monsterInfo.m_dontGrow;
         cell->m_monsterInfo.m_index = legacy.m_monsterInfo.m_index;
-        cell->m_monsterInfo.m_unused27 = 0;
+        cell->m_monsterInfo.m_growthRemainder = 0;
         cell->m_monsterInfo.m_custom = legacy.m_monsterInfo.m_custom;
         break;
 
@@ -2498,9 +2498,9 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     if (readValue(infile, charBuffer) < sizeof(charBuffer))
         return -1;
     // Retail clears bits 27..30 in the same masked store as this flag
-    // (bit 18; mask 0x87fbffff), hence the m_unused27 store.
+    // (bit 18; mask 0x87fbffff), hence the m_growthRemainder store.
     monsterObject->m_monsterInfo.m_dontGrow = charBuffer & 1;
-    monsterObject->m_monsterInfo.m_unused27 = 0;
+    monsterObject->m_monsterInfo.m_growthRemainder = 0;
 
     char padding[2];
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))

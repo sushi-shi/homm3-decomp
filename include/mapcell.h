@@ -133,7 +133,9 @@ public:
     unsigned long m_neverFlee : 1;
     unsigned long m_dontGrow : 1;
     unsigned long m_index : 8;
-    unsigned long m_unused27 : 4;
+    // The weekly growth's fraction in sixteenths of a creature: perWeek
+    // grows (m_qty << 4) + this by a tenth and keeps the low four bits.
+    unsigned long m_growthRemainder : 4;
     unsigned long m_custom : 1;
 };
 #if defined(__MWERKS__)
