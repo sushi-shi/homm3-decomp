@@ -16,13 +16,13 @@ executables.
 **Windows `HEROES3.EXE`: 99.75% matched (MAX)**
 
 - Functions exact: 4,707 / 4,785 (98.4%)
-- Linked executable: code 95.6%, data 87.3% of retail bytes in place
+- Linked executable: code 95.5%, data 87.5% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 1,999,585 bytes of code. CUR 4,701 exact (99.73%), HIST 4,715 exact (99.78%).
+Weighted by size over 1,999,585 bytes of code. CUR 4,702 exact (99.73%), HIST 4,715 exact (99.78%).
 
-**Linked executable vs retail:** code 95.6% (102,907 of 2,328,058 bytes differ or are misplaced; 98.7% leaving aside the inside of non-exact functions), data 87.3% (45,385 of 358,684 initialized bytes), resources exact; 288 code-order breaks, 257 import differences, 190 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 95.5% (104,189 of 2,328,058 bytes differ or are misplaced; 98.7% leaving aside the inside of non-exact functions), data 87.5% (44,783 of 358,684 initialized bytes), resources exact; 288 code-order breaks, 257 import differences, 190 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -52,7 +52,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
 
-- Functions exact: 6,102 / 6,161 (99.0%)
+- Functions exact: 6,101 / 6,161 (99.0%)
 - Linked executable: not built yet
 
 <details><summary>Details</summary>
@@ -61,7 +61,7 @@ Weighted by size over 821,520 bytes of code. CUR 6,052 exact (99.77%), HIST 6,10
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |   164 | 5520 / 5546 (99.5%) |    99.85% |
+| `game`       |   164 | 5519 / 5546 (99.5%) |    99.84% |
 | `rmg`        |     6 |   447 / 480 (93.1%) |    99.49% |
 | `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
 | `codec`      |     3 |    53 / 53 (100.0%) |   100.00% |
@@ -76,7 +76,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 2,755 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 2,756 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
