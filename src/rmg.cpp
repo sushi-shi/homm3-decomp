@@ -265,12 +265,6 @@ enum ERmgDwellingSubtypeCounts {
     RMG_ROE_DWELLING_SUBTYPE_COUNT = 58
 };
 
-// Boundary displacement divisors relative to the segment length.
-enum ERmgBoundaryDisplacement {
-    RMG_FULL_LENGTH_DISPLACEMENT = 1,
-    RMG_HALF_LENGTH_DISPLACEMENT = 2
-};
-
 // Indices of TRmgNoiseRegion::m_corners, named by their bounds corner.
 enum ERmgNoiseCorner {
     RMG_NOISE_MIN_X_MIN_Y = 0,
@@ -382,11 +376,6 @@ enum ERmgRiverType {
 // Artifact ids an AB map knows: it ends before the SoD combination artifacts.
 enum ERmgArtifactCount {
     RMG_AB_ARTIFACT_COUNT = ARTIFACT_ANGELIC_ALLIANCE
-};
-
-enum ERmgPrototypeCellMask {
-    RMG_PROTOTYPE_PASSABLE_CELLS,
-    RMG_PROTOTYPE_TRIGGER_CELLS
 };
 
 // Quest zone ranking. A zone's score is its connection distance from the
@@ -4974,7 +4963,7 @@ void type_random_map_generator::initializeZones(TRmgTemplate* mapTemplate)
                 + slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] > 0
             && slot->m_playerIndex >= 0
             && m_playerIndexMap[slot->m_playerIndex + 1] >= 0
-            && m_townChoices[m_playerIndexMap[slot->m_playerIndex + 1]] != -1)
+            && m_townChoices[m_playerIndexMap[slot->m_playerIndex + 1]] != eTownNeutral)
             zone->m_alignment = m_townChoices[m_playerIndexMap[slot->m_playerIndex + 1]];
         positionZone(zone, mapSize);
         m_zones.push_back(zone);
@@ -8521,10 +8510,10 @@ void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
         && tryPlacePrimaryTown(zone, alignment, player, 0))
         return;
     if (slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT] > 0
-        && tryPlacePrimaryTown(zone, alignment, -1, 1))
+        && tryPlacePrimaryTown(zone, alignment, RMG_NEUTRAL_PLAYER, 1))
         return;
     if (slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] > 0)
-        tryPlacePrimaryTown(zone, alignment, -1, 0);
+        tryPlacePrimaryTown(zone, alignment, RMG_NEUTRAL_PLAYER, 0);
 }
 
 // Retail generation places its primary town before this pass. The first
@@ -8657,7 +8646,8 @@ unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
     int alignment, int player, unsigned char hasFort, int spacing)
 {
     TRmgTemplateZone* slot = zone->m_templateZone;
-    if ((player == -1 && !slot->m_neutralTownsMatchZone) || alignment == eTownNeutral) {
+    if ((player == RMG_NEUTRAL_PLAYER && !slot->m_neutralTownsMatchZone)
+        || alignment == eTownNeutral) {
         alignment = slot->selectAllowedTown();
         if (alignment == eTownNeutral) {
             int townCount = m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : TOWN_TYPE_ROE_COUNT;

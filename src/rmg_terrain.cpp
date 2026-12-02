@@ -24,17 +24,6 @@ enum ERmgFixedTransitionTableLimits {
     RMG_FIXED_TRANSITION_FRAME_COUNT = 48
 };
 
-// One-cell (offsetX, offsetY) steps toward a neighbour; x grows east and y
-// grows south.
-enum ERmgNeighbourStep {
-    RMG_STEP_NONE = 0,
-    RMG_STEP_WEST = -1,
-    RMG_STEP_EAST = 1,
-    RMG_STEP_NORTH = -1,
-    RMG_STEP_SOUTH = 1
-};
-
-
 // The terrain-type traits of the map editor's TerrainPlacement.cpp. The map
 // editor's RTTI names the three classes TTerrainTypeTraits,
 // TNormalTerrainTypeTraits and TRockTraits in that file's anonymous namespace

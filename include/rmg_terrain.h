@@ -66,16 +66,6 @@ enum ERmgTerrainNeighbourKind {
     RMG_NEIGHBOUR_HARD_EDGE = 2
 };
 
-// A gap cell C has other terrain x on both sides along one axis. North is up:
-//   horizontal  vertical
-//                   x
-//     x C x         C
-//                   x
-enum ERmgTerrainGapAxis {
-    RMG_HORIZONTAL_GAP,
-    RMG_VERTICAL_GAP
-};
-
 struct TRmgTerrainPatternEntry {
     ERmgTerrainShape m_transition;
     b8 m_special;

@@ -22,6 +22,12 @@ enum ERmgPlayerLimits {
     RMG_PLAYER_COUNT = 8
 };
 
+// The player a neutral town belongs to: the town placers' player argument
+// (tryPlacePrimaryTown, tryPlaceAdditionalTown).
+enum ERmgTownOwner {
+    RMG_NEUTRAL_PLAYER = -1
+};
+
 // Requested water content; the generator resolves RANDOM to one of the
 // other three.
 enum ERmgWaterContent {
@@ -42,7 +48,7 @@ class TRandomMapRequest {
 public:
     // Lobby human seats are 1; computer seats remain zero.
     b8 m_isHumanSeat[RMG_PLAYER_COUNT];  // +0x00
-    // -1 selects a random town.
+    // eTownNeutral (-1) selects a random town.
     TTownType m_townChoices[RMG_PLAYER_COUNT]; // +0x08
     // Map size in tiles; the lobby passes its map dimension for both.
     s32 m_width;                         // +0x28

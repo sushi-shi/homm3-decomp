@@ -721,16 +721,6 @@ void subdivideRmgNoiseRegion(std::vector<TRmgNoiseRegion>& pending,
     TRmgNoiseMidpoints midpoints,
     int centerValue);
 
-
-
-// Complete's guard selector 0x540b20 uses these bounds, not the full combat
-// creature array. Its RoE exclusion starts at 118 even though evaluation
-// stops before 117; keep that observed boundary distinct.
-enum ERmgGuardSelectionBounds {
-    RMG_GUARD_ROE_CREATURE_LIMIT = 117,
-
-    };
-
 class type_object;
 
 struct TRmgMovementCost {
