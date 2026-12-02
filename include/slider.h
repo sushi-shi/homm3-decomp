@@ -1,5 +1,6 @@
-// slider.h - retail slider widget (compiland slider.obj)
-// and signatures; the Complete x86 bodies and vtable prove the retail layout.
+// slider.h - retail slider widget (compiland slider.obj). Dreamcast CodeView
+// supplies the public names and signatures; the Complete x86 bodies and
+// vtable prove the retail layout.
 #ifndef HOMM3_SLIDER_H
 #define HOMM3_SLIDER_H
 

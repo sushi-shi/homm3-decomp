@@ -8,9 +8,9 @@ class message;
 
 // Retail's vtable at 0x63fe60 has the inherited CAdvPopup shape: slot 0 is
 // the scalar-deleting destructor at 0x4f9700 and slot 9 is WindowHandler at
-// 0x4f9780.  The destructor touches no tail state, and the constructor's
-// allocation/call sites allocate only the CAdvPopup-sized object; no derived
-// data members are presently evidenced.
+// 0x4f9780. The destructor touches no tail state. The three members are the
+// Dreamcast left_skill/right_skill/Selected (+0x58/+0x5c/+0x60 there),
+// moved by retail's eight-byte wider CAdvPopup.
 class TLevelUpWindow : public CAdvPopup {
 public:
     enum EOtherWidgetIDs {

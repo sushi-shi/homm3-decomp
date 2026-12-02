@@ -1,5 +1,5 @@
-// hotseat.h - the local hot-seat player-name roster shared by the
-// multiplayer setup dialog and the game-selection window.
+// hotseat.h - declares nothing of its own and only forwards remote.h;
+// the hot-seat dialog (CHotSeatDlg) lives in multiplayerwindow.h.
 #ifndef HOMM3_HOTSEAT_H
 #define HOMM3_HOTSEAT_H
 

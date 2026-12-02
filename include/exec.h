@@ -25,9 +25,8 @@ public:
     void mainLoop();
 };
 
-// events.obj joins the gate for the refugee camp (0x4a4600), whose
-// recruit dialog is run through gpExecutive->DoDialog. The pointer stays
-// invisible to every TU with no consumer.
+// events.obj's refugee camp (0x4a4600) runs its recruit dialog through
+// g_executive->doDialog.
 extern executive* g_executive;
 
 void aiShutDown();

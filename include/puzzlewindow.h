@@ -69,7 +69,6 @@ extern const char* g_puzzleFilePrefixes[];
 // nothing attests it, the table sits immediately below this TU's string
 // pool and only AI_attempt_puzzle_guess reads it.
 extern double g_puzzleGuessThreshold[];
-// --- globals ---
 // Retail 0x52c9b0; CODEVIEW(E:\gamedcs\puzzlewindow.cpp:614, dc 0x115f64).
 // The explicit Dreamcast return-buffer marker is represented by C++'s normal
 // by-value return. Retail's call from playerData::guess_grail_location has the

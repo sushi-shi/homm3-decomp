@@ -25,8 +25,5 @@ extern unsigned char g_boltGreenSpanColors[5][3];
 extern unsigned char g_boltWhiteSpanColors[5][3];
 extern unsigned char g_boltSpectrumColors[15][3];
 
-// --- combatManager ---
-// Complete expands this helper into CastSpell's failure path while Dreamcast
-// also emits the standalone inline body.
 
 #endif  /* HOMM3_SPELLS_H */

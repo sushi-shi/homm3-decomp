@@ -4,6 +4,5 @@
 class army;
 struct type_AI_combat_parameters;
 
-// --- globals ---
 
 #endif  /* HOMM3_AI_H */

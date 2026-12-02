@@ -8,10 +8,9 @@
 // `== 3`, and 3 is MP_HOTSEAT, which is exactly the mode where "the
 // local player" is whoever's turn it is rather than a fixed slot.
 
-// Its real declaring header is a remote/net one (the DC attributes
-// InitRemote(eNetGameType, const char*) to remote.obj); that TU is not
-// located, so the enum gets its own domain header here rather than
-// riding into anyone's include closure uninvited.
+// The DC attributes InitRemote(eNetGameType, const char*) to remote.obj;
+// the enum keeps its own domain header so the game.obj readers need not
+// include remote.h.
 #ifndef HOMM3_NETGAME_H
 #define HOMM3_NETGAME_H
 
@@ -24,8 +23,7 @@ enum eNetGameType {
     MP_MODEM = 5
 };
 
-// .bss 0x6989f0. Defined by the TU that owns the network setup (not
-// located) - extern only, no DATA claim, the bitNumber pattern.
+// .bss 0x6989f0, defined in remote.cpp.
 extern eNetGameType g_mpNetProtocol;
 
 #endif /* HOMM3_NETGAME_H */

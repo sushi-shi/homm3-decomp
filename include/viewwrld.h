@@ -76,13 +76,10 @@ SIZE(TViewWorldWindow, 0x78);
 int viewWorldSurfaceHandler(message& msg);
 int viewWorldUndergroundHandler(message& msg);
 
-// The "adventure repaint suppressed" latch whose DATA claim advmgr.cpp
-// holds (src/advmgr.cpp:6277), recorded there as having no located writer.
-// advManager::ViewWorld IS that writer - it raises the latch on entry and
-// drops it just before the closing UpdateRadar - and 0x6aac3c sits inside
-// viewwrld.obj's own .bss run (0x6aab68 .. 0x6aac3c), so this compiland
-// owns the definition. The claim stays in advmgr.cpp; this is the
-// declaration its writer compiles against.
+// The "adventure repaint suppressed" latch (Dreamcast gbInViewWorld),
+// defined in advmgr.cpp. advManager::ViewWorld raises it on entry and
+// drops it just before the closing UpdateRadar; 0x6aac3c sits inside
+// viewwrld.obj's own .bss run (0x6aab68 .. 0x6aac3c).
 extern int g_inViewWorld;
 // cmbtmgr.h's modal-screen latch (retail .bss 0x698a18). ViewWorld parks
 // it at 2 for the life of the view-world dialog, which is what kb.cpp's

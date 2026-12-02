@@ -51,7 +51,6 @@ extern char g_regAppPath[351];       // .bss 0x6985c4
 extern char g_regCdRomPath[350];     // .bss 0x698838
 extern int g_showIntro;              // .bss 0x6993c0
 
-// --- globals ---
 long fileSize(char* filename);
 
 // --- std ---

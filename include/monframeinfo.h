@@ -6,8 +6,10 @@
 // PROVEN layout (retail parser 0x50ca00): 0x54 stride byte-derived from
 // the &table[id] scaling (id*7*3*4), every field offset from the parse
 // stores - shorts at +0..+0xa, the float fill at +0xc..+0x38, ints at
-// +0x3c..+0x50. Member names are the Dreamcast field list verbatim
-// (type 0x1fe4/0x3d94, size 84 on both builds).
+// +0x3c..+0x50. Member names follow the Dreamcast field list (type
+// 0x1fe4/0x3d94, size 84 on both builds: iMissileOffset, fArrowAngle,
+// iExtraNumTroopsXOffset, iAttackFrames, iFidgetFrequency, iWalkCycleTime,
+// iAttackStartCycleTime, iFlightPixelSpan), normalized.
 struct SMonFrameInfo {
     // Dreamcast iMissileOffset[3][2]: an x/y pair for each of the
     // upper, middle and lower missile directions.

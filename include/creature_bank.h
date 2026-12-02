@@ -43,8 +43,8 @@ enum type_creature_bank_guard_shape {
 };
 
 // Retail's constructor at 0x47aad0 walks four records at a 0x60 stride and
-// invokes armyGroup::armyGroup at the start of each. The still-unread tail
-// is kept opaque until initialize_creature_bank names its reward fields.
+// invokes armyGroup::armyGroup at the start of each; the trait loader
+// fills the reward fields after the guards.
 struct type_creature_bank_level {
     armyGroup m_guards;
     int m_resources[NUM_RESOURCES];

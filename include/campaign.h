@@ -28,14 +28,14 @@ public:
     // The five plate widgets, in construction order.  The Armageddon's
     // Blade plate is built only in video-game-state 3, so every id after
     // it shifts down by one when that state is not held - which is what
-    // the handler's `*gpVideoGameState == 3 ? 104 : 103` high bound
+    // the handler's `g_videoGameState == 3 ? 104 : 103` high bound
     // spells.
     enum EWidgetIDs {
         SOD_PLATE_ID = 100,
         LAST_PLATE_ID = 103,
         LAST_PLATE_WITH_AB_ID = 104
     };
-    // The gpGeneralText rows each plate answers a right-click with. Retail
+    // The g_generalText rows each plate answers a right-click with. Retail
     // folds them into the load offset (`[ecx + 0xb7c]` = GetText(735)); the
     // values are those offsets divided by four. Names describe the plate.
     enum ECampaignSetHelpText {

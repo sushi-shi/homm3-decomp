@@ -28,8 +28,8 @@ public:
     // Raw DC publics encode bool (QAA_N) for both record operations.
     bool load(void* input);
     bool save(void* output);
-    // Implicit vector cleanup: DC0xbd58c has only the borrowed game.cpp5595
-    // line and vector<TArtifact> destruction. Retail0x4c2420 owns the emitted
+    // Implicit vector cleanup: DC 0xbd58c has only the borrowed game.cpp:5595
+    // line and vector<TArtifact> destruction. Retail 0x4c2420 owns the emitted
     // destructor; loadObjectVector expands the temporary cleanup.
 };
 SIZE(type_creature_bank, 0x6c);

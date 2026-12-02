@@ -7,8 +7,8 @@ class town;
 class garrison;
 class armyGroup;
 
-// Retail .bss 0x6a7a70. This is the quick-view label consumed by the
-// garrison constructor; storage ownership remains with the text-loading TU.
+// The garrison constructor's quick-view label is g_quickViewText[GARRISON]
+// (text.h; retail .bss 0x6a7a70), owned by the text-loading TU.
 
 // Both retail constructors initialize heroWindow directly, install vtable
 // 0x6406f4, and touch no storage beyond heroWindow's proven 0x4c-byte extent.

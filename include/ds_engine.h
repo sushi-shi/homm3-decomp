@@ -1,6 +1,5 @@
-// Dreamcast-only DirectSound backend. Retail PC uses Miles/AIL in soundmgr;
-// these prototypes remain evidence comments and this header exposes no retail
-// class layout.
+// Dreamcast-only DirectSound backend. Retail PC uses Miles/AIL in soundmgr,
+// so this header declares nothing and no source includes it.
 #ifndef HOMM3_DS_ENGINE_H
 #define HOMM3_DS_ENGINE_H
 

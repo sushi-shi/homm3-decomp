@@ -36,10 +36,8 @@ enum ECampaignMusicConstants {
     CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22
 };
 
-// Retail .data 0x66c090. The row NAMES are part of the image's initialized
-// data and this compiland's own static initializer emits them; declared here
-// without a definition (the bitNumber pattern) so the loader's relocations
-// have source authority without fabricating the initializer.
+// Retail .data 0x66c090, defined with its initial row names in
+// campaignmusic.cpp.
 extern SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT];
 extern const SCampaignMusicCue* g_campaignMusicTraits;
 

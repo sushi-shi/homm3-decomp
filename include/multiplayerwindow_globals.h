@@ -2,7 +2,8 @@
 #ifndef HOMM3_MULTIPLAYERWINDOW_GLOBALS_H
 #define HOMM3_MULTIPLAYERWINDOW_GLOBALS_H
 
-// multiplayerwindow.obj owns the persisted multiplayer save name at
-// 0x69880a; game::TransmitSaveGame is its cross-TU reader.
+// It declares nothing now: the extern for the persisted multiplayer save
+// name (0x69880a, read by game::TransmitSaveGame) is gone, while
+// game.cpp and multiplayerwindow.cpp still include the header.
 
 #endif /* HOMM3_MULTIPLAYERWINDOW_GLOBALS_H */

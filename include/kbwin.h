@@ -80,11 +80,9 @@ extern SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
                                         // unproven, defined in kbwin.cpp as
                                         // its only known consumer)
 
-// --- globals ---
 // The video bring-up hook. Retail's body is EMPTY - it ICF-folded onto the
 // image's shared one-byte `ret` - but the CALL survives in
-// heroWindowManager::Open, which is what makes the declarator needed here
-// rather than only in the CODEVIEW roster below.
+// heroWindowManager::Open.
 void initVideo();                                        // 0x5bc690 (ICF)
 
 #endif  /* HOMM3_KBWIN_H */

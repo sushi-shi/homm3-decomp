@@ -14,9 +14,9 @@ class type_combat_sub_window;
 class message;
 class Bitmap16Bit;
 
-// Eleven interleaved rollover/right-click rows at retail 0x6a6968. The
-// combat-window right-click handler consumes the same table as the combat
-// sub-window constructors.
+// g_combatWindowHelp (text.h) holds eleven interleaved rollover/right-click
+// rows at retail 0x6a6968. The combat-window right-click handler consumes
+// the same table as the combat sub-window constructors.
 
 // Retail vtable 0x63d528 and Close independently prove the heroWindow base;
 // combatManager::Open allocates the complete 0x8c-byte object. Close deletes
