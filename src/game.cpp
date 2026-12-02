@@ -3213,7 +3213,7 @@ int game::save(TAbstractFile* outfile)
     if (count < sizeof(byteValue)) {
         return -1;
     }
-    // f_1f698 is an int member and retail writes only its low byte.
+    // m_gameVersion is an int member and retail writes only its low byte.
     byteValue = static_cast<char>(m_gameVersion);
     count = outfile->write(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue)) {
@@ -3242,9 +3242,9 @@ int game::save(TAbstractFile* outfile)
     }
 
     // Six array writes. The first is retail's own inconsistency: it ASKS
-    // for sizeof(field_1f644) == 0x20 and accepts 8. The compare is
+    // for sizeof(m_uniqueSystemId) == 0x20 and accepts 8. The compare is
     // unsigned (`jae`), so the bound has to be an unsigned expression;
-    // sizeof(borderTentVisitFlags) is the one in scope that equals 8.
+    // sizeof(m_borderTentVisitFlags) is the one in scope that equals 8.
     // The original expression is not recoverable from the bytes - only
     // its value and its unsignedness are.
     count = outfile->write(m_uniqueSystemId, sizeof(m_uniqueSystemId));
@@ -3288,6 +3288,8 @@ int game::save(TAbstractFile* outfile)
         return -1;
 
     // Keep the canonical pool writers; retail retains all seven calls.
+    // Only the two lith loops test the result: the last five writes are
+    // unchecked.
     for (i = 0; i < 8; ++i) {
         if (!saveVector(outfile, two_way_liths[i]))
             return -1;
@@ -3751,7 +3753,7 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
 
     randomizeHeroPool();
 
-    m_numPlayers = 8;
+    m_numPlayers = NUM_PLAYERS;
     m_numDeadPlayers = 0;
     if (gameVersion == -1 || g_inCampaign) {
         m_gameVersion = 2;
@@ -3770,7 +3772,7 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
             if (m_players[facePlayer].isHuman()
                 && m_mapHeader.m_playerSlotAttributes[facePlayer].m_generateHero) {
                 HeroId heroId = playerHeroFaces[facePlayer];
-                if (heroId != -1) {
+                if (heroId != heroIdNone) {
                     m_heroAvailability[heroId] = static_cast<signed char>(facePlayer);
                     if (g_game->m_setup.m_startingHero[facePlayer] == -1)
                         g_game->m_setup.m_startingHero[facePlayer] = heroId;
@@ -3823,7 +3825,7 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
     if (g_inCampaign && m_campaign.m_currentCampaign == GAME_CAMPAIGN_14) {
         hero* campaignHero = getHero(45);
         if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).m_artifactId
-            != -1)
+            != ARTIFACT_NONE)
             campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
         if (m_campaign.m_currentMap == GAME_SCENARIO_2) {
             type_artifact alliance(ARTIFACT_ANGELIC_ALLIANCE);
@@ -4277,6 +4279,7 @@ void game::randomizeHolyGrail()
         ultimateXHigh = g_mapWidth - 10;
     if (ultimateYLow < 9)
         ultimateYLow = 9;
+    // Original bug: the upper y bound uses g_mapWidth (maps are square).
     if (ultimateYHigh > g_mapWidth - 9)
         ultimateYHigh = g_mapWidth - 9;
 
@@ -4294,6 +4297,8 @@ void game::randomizeHolyGrail()
         m_ultimateArtifactZ = 1 - m_ultimateArtifactZ;
     }
 
+    // Quirk: with no diggable cell in range this rolls random(0, -1), and on
+    // a one-level map the level has been flipped to 1 by then.
     int i = random(0, numValidCells - 1);
     numValidCells = 0;
     for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
@@ -4388,7 +4393,7 @@ void game::matchUndergroundGates()
 // recovered from retail 0x4c0cc0.  Five creature-bank cases deliberately own
 // separate block locals: retail carries five EH states and five independent
 // vector<TArtifact> teardown paths for exactly those records.
-
+//
 // Historical probes below predate the recovered helper calls and removal of
 // all inline-depth controls; their scores describe that older source model.
 // 86.92752% wall, 2026-08-22. The semantic skeleton is closed at 213 blocks
@@ -5062,7 +5067,7 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // artifact/spell masks into the Complete-width live rows, then reads the
 // rumour and hero customization records before handing the remainder to the
 // map-cell owner.
-
+//
 // MAX 78.2855. On 2026-09-07 the inherited body measured 74.47679.
 // Restoring all clear calls alone gives 63.79606, separate reads with the
 // failure-return pin removed give 68.89874, and both give 64.73558. Keep
@@ -5260,7 +5265,6 @@ bool game::loadMap(TAbstractFile* mapFile)
 // intact; present fields overlay only the editor-selected portions. The
 // second argument is part of the proved retail arity (`ret 8`) but this body
 // never reads it.
-
 // The artifact records are assigned as complete two-dword values, and the
 // custom name assigns the complete returned string.
 VA(0x004c2ce0, 0x3A8)
@@ -5912,6 +5916,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     }
 
     m_hasRandomAlignment = readValue<signed char>(infile) != 0;
+    // Bit 8 is Conflux (1 << TOWN_CONFLUX), the Armageddon's Blade town.
     if (m_hasRandomAlignment)
         m_legalAlignments |= 0x100;
     if (!g_gameContextFeatures[g_videoGameState][GAME_VERSION_AB])
@@ -6179,7 +6184,7 @@ void game::applyMapHeaderAvailability()
         if (m_mapHeader.m_availableHeroes.test(heroId))
             m_heroAvailability[heroId] = -1;
         else
-            m_heroAvailability[heroId] = 0x40;
+            m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
     }
 
     for (std::map<int, type_map_hero_info>::iterator it =
@@ -6316,7 +6321,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
             < sizeof(sbyteBuffer))
             return -1;
 
-        if (m_playerSlotAttributes[i].m_nonRandomHeroId != -1) {
+        if (m_playerSlotAttributes[i].m_nonRandomHeroId != heroIdNone) {
             sbyteBuffer = m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait;
             if (outfile->write(&sbyteBuffer, sizeof(sbyteBuffer))
                 < sizeof(sbyteBuffer))
@@ -6332,7 +6337,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
-    if (m_victoryCondition.m_type != -1)
+    if (m_victoryCondition.m_type != VICTORY_CONDITION_NONE)
         saveVictoryCondition(charBuffer, outfile);
 
     charBuffer = m_lossCondition.m_type;
@@ -6389,11 +6394,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
 // statement (7032, 7038, ...) indexes the slot array by i again; DC records
 // no slot-pointer local. A walking slot pointer scored higher (99.83% with
 // the counter hoisted before it, 99.67% inside the for header) but has no
-// native support. Residual (98.41%): the indexed statements raise the
-// caller's cost, so the custom-hero map insert's pair constructor stays out
-// of line (+0x729) where retail expands it; and the AI-strategy store and
-// human-flag load exchange order, which naming the flag as a byte or bool
-// does not recover.
+// native support.
 VA(0x004c5630, 0x7CD)
 DC_ADDRESS(0x0b0754, 0x752)
 MAC_ADDRESS(0x0dbef4, 0x8b8)  // DC Load + saved-header callers + helper edges
@@ -6494,7 +6495,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 
         m_playerSlotAttributes[i].m_nonRandomHeroId =
             static_cast<HeroId>(loadHeroId(infile, saveVersion));
-        if (m_playerSlotAttributes[i].m_nonRandomHeroId != -1) {
+        if (m_playerSlotAttributes[i].m_nonRandomHeroId != heroIdNone) {
             std::string strTemp;
             m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
                 static_cast<HeroId>(loadHeroId(infile, saveVersion));
@@ -6556,7 +6557,8 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
         std::string strTemp = readLengthPrefixedString(infile);
         std::bitset<NUM_PLAYERS> availability =
             saveVersion >= g_saveVersionCustomHeroAvailability
-                ? readPackedBits<8>(infile) : ~std::bitset<8>();
+                ? readPackedBits<NUM_PLAYERS>(infile)
+                : ~std::bitset<NUM_PLAYERS>();
 
         m_heroPlayerSetups.insert(
             std::pair<const int, type_map_hero_info>(
@@ -6795,11 +6797,11 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
     }
 }
 
+// Original DC public ?ViewArmy@game@@QAAXAAVarmyGroup@@HPBVhero@@PBVtown@@HH_N3@Z
+// proves both flag parameters are bool despite lowered byte CodeView records.
 VA(0x004c6c50, 0x2EB)
 DC_ADDRESS(0x0b1c8c, 0x28e)
 MAC_ADDRESS(0x0dd324, 0x3e8)
-// Original DC public ?ViewArmy@game@@QAAXAAVarmyGroup@@HPBVhero@@PBVtown@@HH_N3@Z
-// proves both flag parameters are bool despite lowered byte CodeView records.
 void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
                     const town* thisTown, int x, int y,
                     bool showDismiss, bool isQuickView)
@@ -6912,7 +6914,6 @@ void game::turnOffAIMusic()
 // The HoMM2 turn-transition skeleton plus Complete's victory-condition
 // sweep, local-human turn timer, network-state transfer/retry and
 // visiting/recruit hero refreshes.
-
 // The owned hero is acquired directly, without getHero's -1 guard (DC 7741);
 // the later recruit/garrison refreshes use getHero.
 VA(0x004c6fe0, 0x947)
@@ -7031,7 +7032,7 @@ void game::nextPlayer()
         temp->m_maxMovePoints = temp->m_movePoints = temp->getMobility();
     }
     for (i = 0; i < 2; ++i) {
-        if (m_players[g_netLocalGamePos].m_recruits[i] == -1)
+        if (m_players[g_netLocalGamePos].m_recruits[i] == heroIdNone)
             continue;
         hero* temp = getHero(m_players[g_netLocalGamePos].m_recruits[i]);
         temp->m_maxMovePoints = temp->m_movePoints = temp->getMobility();
@@ -7059,11 +7060,11 @@ void game::nextPlayer()
             g_thisNetGotAdventureControl = 0;
             toWho = g_netLocalGamePos;
             if (g_playerDrop) {
-                toWho = 0x7f;
+                toWho = NET_MESSAGE_RECIPIENT_ALL;
                 g_playerDrop = 0;
             }
             if (g_game->isLastHuman(g_game->getLocalPlayerGamePos())) {
-                toWho = 0x7f;
+                toWho = NET_MESSAGE_RECIPIENT_ALL;
                 g_playerDrop = 0;
                 makeOrig = true;
             }
@@ -7107,11 +7108,11 @@ void game::nextPlayer()
         g_advManager->forceNewHover();
 }
 
+// Original DC public ?ComputeDailyGold@game@@QAAHH_N@Z proves bool
+// includeSilo.
 VA(0x004c7930, 0x266)
 DC_ADDRESS(0x0b2ad4, 0x55c)
 MAC_ADDRESS(0x0de078, 0x308)
-// Original DC public ?ComputeDailyGold@game@@QAAHH_N@Z proves bool
-// includeSilo.
 int game::computeDailyGold(int whichPlayer, bool includeSilo)
 {
     const playerData& p = m_players[whichPlayer];
@@ -7253,10 +7254,10 @@ void game::resetAllPlayerVisibility()
 
 // Dreamcast game.cpp:8123 passes town.m_owner directly to is_human_ally;
 // lines 8124 and 8126 place the zero store before the decrement.
+// DC game.cpp:8094..8254 records hero/array references and a long town_id.
 VA(0x004c7fe0, 0x462)
 DC_ADDRESS(0x0b3858, 0x532)
 MAC_ADDRESS(0x0de818, 0x6e4)
-// DC game.cpp:8094..8254 records hero/array references and a long town_id.
 void game::perDay()
 {
     ++m_day;
@@ -7385,6 +7386,9 @@ void game::clearRecruits(HeroId recruits[2])
 
 // Original: get_new_hero; game.cpp:8290. The static function's THeroID
 // result and hero_id loop local retain the native hero-ID domain.
+// Original bug: with no free hero of the class the result is HERO_COUNT, not
+// heroIdNone, and setWeeklyRecruits (the tutorial's only caller) tests for -1:
+// it would store 156 as the recruit and write m_heroAvailability[156].
 DC_ADDRESS(0x0b3e00, 0x5e)
 MAC_ADDRESS(0x0def98, 0x114)
 static HeroId getNewHero(THeroClass heroClass)
@@ -7440,15 +7444,15 @@ void game::setWeeklyRecruits(int playerPos)
         }
 
         player->m_recruits[recruitSlot] = heroId;
-        if (heroId == -1)
+        if (heroId == heroIdNone)
             continue;
 
-        m_heroAvailability[heroId] = 64;
+        m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         newHero = getHero(heroId);
         backpackSlot = HERO_BACKPACK_CAPACITY;
         while (backpackSlot--) {
             artifact = newHero->getBackpack(backpackSlot);
-            if (artifact.m_artifactId != -1
+            if (artifact.m_artifactId != ARTIFACT_NONE
                 && newHero->equipArtifact(artifact, -1))
                 newHero->removeBackpackArtifact(backpackSlot);
         }
@@ -7464,15 +7468,15 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
 {
     THeroClass otherClass = kNumHeroClasses;
     playerData* player = &m_players[playerPos];
-    if (player->m_recruits[1 - recruitSlot] != -1)
+    if (player->m_recruits[1 - recruitSlot] != heroIdNone)
     {
         otherClass = getHero(player->m_recruits[1 - recruitSlot])->m_heroClass;
     }
 
     HeroId heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     player->m_recruits[recruitSlot] = heroId;
-    if (heroId != -1) {
-        m_heroAvailability[heroId] = 64;
+    if (heroId != heroIdNone) {
+        m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         m_heroes[heroId].m_mana = static_cast<short>(m_heroes[heroId].getMaxMana());
         setRandomHeroArmies(heroId, 0, true);
     }
@@ -7499,7 +7503,6 @@ void game::setRecruits()
 // Complete's weekly pass keeps the Dreamcast phase order and call graph;
 // its creature domain includes the Complete roster and its map-cell
 // monster count uses the split 16-bit encoding.
-
 // DC game.cpp:8514/8529/8534 passes map_cell directly to its inherited
 // garden, wheel and windmill setters; DC 8543/8547 writes the signed
 // fountain bitfield. DC 8563 takes the weekly-visit hero row directly, not
@@ -7705,6 +7708,9 @@ void game::perMonth()
     }
 
     for (i = 0; i < m_towns.size(); ++i) {
+        // Quirk: `<=` runs j to 14, one past the fourteen dwelling slots;
+        // getGrowthRate(14) asks for building id MAX_BUILDING_TYPE, which
+        // is not a building, so that pass does nothing.
         for (j = 0; j <= numcreaturemonthcreatures; ++j) {
             currTown = getTown(i);
             growth = currTown->getGrowthRate(j);
@@ -7729,6 +7735,8 @@ void game::perMonth()
 
     if (g_monthType == g_monthEffectCreature) {
         for (z = 0; z < getNumMapLevels(); ++z) {
+            // Original bug: y is bounded by the width and x by the height
+            // (maps are square).
             for (y = 0; y < g_mapWidth; ++y) {
                 for (x = 0; x < g_mapHeight; ++x) {
                     tempCell = m_worldMap.cell(x, y, z);
@@ -7758,16 +7766,16 @@ void game::perMonth()
 // Roll a creature id whose level falls in [minLevel, maxLevel], out of a
 // bitset that starts all-ones and is punched down by the expansion and
 // campaign filters.
-
+//
 // The width is 145, CREATURE_CATAPULT: the traits table holds 150 rows but
 // the last five are war machines, so the roll domain is every id below the
 // first of them.
-
-// f_1f698 == 0 is the no-expansion map - everything from CREATURE_PIXIE
-// up is struck out. On an expansion map only the six Armageddon's Blade
-// neutral specials go, plus, in a Shadow of Death campaign, the ten
-// Conflux-exclusive creatures.
-
+//
+// m_gameVersion == 0 is the no-expansion map - everything from
+// CREATURE_PIXIE up is struck out. On an expansion map only the six
+// Armageddon's Blade neutral specials go, plus, in a Shadow of Death
+// campaign, the ten Conflux-exclusive creatures.
+//
 // The final scan has NO bound and no `count() == 0` guard: on an empty
 // bitset retail rolls Random(0, -1) and walks off the end. Transcribed
 // faithfully.
@@ -8042,24 +8050,24 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
 // overwrites the clone's .def name / type / extra for the concrete
 // object, registers the new sprite, and re-points every map cell the
 // object covers at the clone.
-
+//
 // The dispatch is a real jump table: five entries at 0x4c9d58 and a
 // 94-byte `type - ARTIFACT` index table at 0x4c9d6c, both inside this
 // function's own extent. RANDOM_MONSTER shares MONSTER's arm and
 // RANDOM_TOWN shares TOWN's; every other value falls to the default.
 // Arm order below is retail's physical order, i.e. the source order.
-
+//
 // The !is_trigger path reaches the tail with tempText UNINITIALIZED. That
 // is retail: ProcessRandomObjects only ever calls this for trigger cells,
 // so the arm is unreachable in practice. Transcribed, not repaired.
-
+//
 // All three tail loops RE-READ their bounds - objectType's height and
 // width are reloaded with movsx at each increment, and
 // newCell->m_objects.end() at the bottom of every iteration - and
 // objectTypes.size() is recomputed at every match rather than hoisted.
 // The sprite push_back goes through this->worldMap while
 // CalculateCellExtra RELOADS gpGame; do not unify them.
-
+//
 // DC's twelve locals include short objectToConvert (sp+0x12), not int;
 // the entry load and later comparison preserve that signed interpretation.
 // Keep its recorded local identities, named tempSprite, and the canonical
@@ -8282,8 +8290,9 @@ void game::createTownHeroes(HeroId* startingHeroIds)
                       m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.m_y,
                       m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.m_z));
 
+        // Quirk: the campaign arm and the plain arm are the same call.
         if (startingHeroIds != NULL && m_players[i].isHuman()
-            && startingHeroIds[i] != -1)
+            && startingHeroIds[i] != heroIdNone)
             heroId = startingHeroIds[i];
         else if (g_inCampaign)
             heroId = getStartingHeroId(m_setup.m_alignment[i], i, 0);
@@ -8398,10 +8407,14 @@ void game::setupAdjacentMons()
 MAC_ADDRESS(0x0e1910, 0xc4)
 static void setComputerScreenWidgetsEnabled(unsigned char enabled)
 {
-    g_advManager->m_advWindow->getWidget(8)->enable(enabled);
-    g_advManager->m_advWindow->getWidget(7)->enable(enabled);
-    g_advManager->m_advWindow->getWidget(6)->enable(enabled);
-    g_advManager->m_advWindow->getWidget(12)->enable(enabled);
+    g_advManager->m_advWindow->getWidget(
+        TAdventureMapWindow::CAST_SPELL_ID)->enable(enabled);
+    g_advManager->m_advWindow->getWidget(
+        TAdventureMapWindow::MOVE_ID)->enable(enabled);
+    g_advManager->m_advWindow->getWidget(
+        TAdventureMapWindow::SLEEP_ID)->enable(enabled);
+    g_advManager->m_advWindow->getWidget(
+        TAdventureMapWindow::END_TURN_ID)->enable(enabled);
 }
 
 VA(0x004ca530, 0x80)
@@ -8510,7 +8523,8 @@ void game::waitForPlayer(char* text, int playerId)
     g_advManager->m_advWindow->updateButtons(true, false);
     g_advManager->m_advWindow->m_resourceDisplay->clear();
     showHeroesLogo();
-    g_windowManager->updateScreen(0, 0, 800, 600);
+    g_windowManager->updateScreen(
+        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     g_completeDrawAllCells = 0;
     normalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, playerId,
@@ -8680,14 +8694,14 @@ void game::processOnMapHeroes()
 // Its line 10382 tests done before the confirmation loop; line 10391 combines
 // the null-message and timeout predicates. Keep CMessageKill alive through
 // abort returns, and keep the end-message temporary scoped before resends.
-
+//
 // Retail corrections: +0xa6 tests status 1 (active); +0x21c/+0x247 call
 // fileError on compression failure, as DC lines 10215/10222 also do. Only
 // the initial removal calls File::Delete. At +0x39f, idiv uses the quotient
 // totalBlocks as dividend and fileSize as divisor. DC line 10289 also passes
 // those operands to __modls: preserve totalBlocks % fileSize despite its
 // unusual behavior; fileSize % payloadSize is a different algorithm.
-
+//
 // MAX 85.0958 (2026-09-07), source hash 9fbd6fc3c561: the retail fixes,
 // while loop and done initialized before the player bitmap, verified through
 // normalized production objects. DC lines 10279..10286 initialize bytesLeft,
@@ -8696,7 +8710,7 @@ void game::processOnMapHeroes()
 // Scratch controls: top-tested loop 84.0000%; combined timeout byte-flat;
 // remainder plus earlier done 84.4738%; complete DC initializer order 83.6804%.
 // Production normalization scores differ from those raw-object probes.
-
+//
 // Complete uses bool useGuaranteed: DC's unsigned char introduces a test/setne
 // conversion before the send loop that retail lacks (81.4869 control).
 // Array new in CreateMsg and removing the artificial send-only scope are
@@ -8704,7 +8718,7 @@ void game::processOnMapHeroes()
 // access this->m_players; substituting global player-array reads was worse.
 // The first destroy-player path reloads its dpid across opaque calls; the
 // broadcast loop has a named killDPID, as DC also records. Preserve both.
-
+//
 // Mac 0xe2904..0xe2a48 retains the initial-send completion loop, with
 // bytesLeft/current/curBlock reset inside it; 0xe2a08 sets done before the
 // end-message send. Restoring that loop raises Windows 83.8044% -> 85.0897%.
@@ -8741,10 +8755,10 @@ void game::processOnMapHeroes()
 // Original publics prove bool inGame/makeOrig and both transfer-init flags.
 // Keep the matching isDiff Boolean state: a byte local adds normalization
 // at the canonical constructor call (96.63% versus 97.40% in isolation).
+// Original DC public ?TransmitSaveGame@game@@QAAHHH_N0@Z proves both bool flags.
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
-// Original DC public ?TransmitSaveGame@game@@QAAHHH_N0@Z proves both bool flags.
 int game::transmitSaveGame(int toWho, int thisPlayerDead,
                            bool inGame, bool makeOrig)
 {
@@ -9434,7 +9448,8 @@ void game::doNewTurn()
     g_advManager->redrawAdvScreen(0, 0);
     g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_1, -1);
     g_advManager->updBottomView(1, 1, 0);
-    g_windowManager->updateScreen(0, 0, 800, 600);
+    g_windowManager->updateScreen(
+        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     if (g_currentPlayer->m_deathCountDown >= 0) {
         if (g_currentPlayer->m_deathCountDown == 1) {
@@ -9635,27 +9650,31 @@ DC_ADDRESS(0x0b9d58, 0x122)
 MAC_ADDRESS(0x0e456c, 0x1a4)
 void game::setCannedRumour()
 {
-    int available = 0;
-    int i;
-    for (i = 0; i < 256; i++) {
-        if (!m_rumourState[i])
-            available++;
+    int numValidRumours = 0;
+    int x;
+    for (x = 0; x < 256; x++) {
+        if (!m_rumourState[x])
+            numValidRumours++;
     }
 
-    if (!available) {
+    if (!numValidRumours) {
         int rumourSlot;
         MEMSET(m_rumourState, 0, sizeof(m_rumourState), rumourSlot);
-        available = 256;
+        numValidRumours = 256;
     }
 
-    int selected = random(1, available);
+    int rumourIndex = random(1, numValidRumours);
     int seen = 0;
-    for (i = 0; i < 256; i++) {
-        if (!m_rumourState[i])
+    for (x = 0; x < 256; x++) {
+        if (!m_rumourState[x])
             seen++;
-        if (seen == selected) {
-            m_rumourState[i] = 1;
-            strcpy(m_currentRumour, g_cannedRumours[selected]);
+        if (seen == rumourIndex) {
+            // Original bug: the text is taken by the roll, not by the slot
+            // x that was just marked (setMapRumour indexes with x). Row 0 is
+            // never told, a roll of 256 reads one past the table, and the
+            // used marks do not follow the rumours shown.
+            m_rumourState[x] = 1;
+            strcpy(m_currentRumour, g_cannedRumours[rumourIndex]);
             return;
         }
     }
@@ -9760,6 +9779,11 @@ void game::setSpecialRumour()
     if (roll2 <= g_specialRumourLocationChance) {
         int loc;
 
+        // Original bug: every test reads m_ultimateArtifactX; the y
+        // coordinate is never consulted (type_monster_quest's direction
+        // chain in seerhut.cpp is the intended shape). Only three arms can
+        // be taken: 7 (north-west) for the western third, 3 (south-east)
+        // for the eastern third, 8 (centre) otherwise.
         if (static_cast<double>(m_ultimateArtifactX)
                     < static_cast<double>(m_mapHeader.m_size) * 0.33
             && static_cast<double>(m_ultimateArtifactX)
@@ -9865,8 +9889,8 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
                     for (j = 0; j < 4; ++j) {
                         currentTown->m_population[j]
                             = currentTown->m_population[j] / 2;
-                        currentTown->m_population[j + 7]
-                            = currentTown->m_population[j + 7] / 2;
+                        currentTown->m_population[j + TOWN_DWELLING_COUNT]
+                            = currentTown->m_population[j + TOWN_DWELLING_COUNT] / 2;
                     }
                 }
             }
@@ -9970,7 +9994,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
     }
 
     if (openCount == 0)
-        return 0;
+        return false;
 
     openCount = random(1, openCount);
     for (i = 0; i < lithCount; ++i) {
@@ -9982,18 +10006,18 @@ bool game::getRandomLith(const std::vector<type_point>& points,
                 m_heroes[exitCell->m_extraInfo].m_owner, g_netLocalGamePos)) {
             if (--openCount == 0) {
                 result = exitPoint;
-                return 1;
+                return true;
             }
         } else if (exitCell->m_type == cellType
                    && exitCell->m_extraInfo != excluded
                    && exitCell->m_isTrigger) {
             if (--openCount == 0) {
                 result = exitPoint;
-                return 1;
+                return true;
             }
         }
     }
-    return 0;
+    return false;
 }
 
 VA(0x004cddc0, 0x22)
@@ -10001,7 +10025,7 @@ DC_ADDRESS(0x0bb3e0, 0x3c)
 MAC_ADDRESS(0x0e55ac, 0x38)
 bool game::getRandomLithExit(long color, type_point& result) const
 {
-    return getRandomLith(getLithExits(color), result, 0x2c, -1);
+    return getRandomLith(getLithExits(color), result, LITH_ONEWAY_EXIT, -1);
 }
 
 VA(0x004cddf0, 0x24)
@@ -10009,7 +10033,7 @@ DC_ADDRESS(0x0bb41c, 0x3e)
 MAC_ADDRESS(0x0e55e4, 0x3c)
 bool game::getRandomLith(long color, long excluded, type_point& result) const
 {
-    return getRandomLith(getLiths(color), result, 0x2d, excluded);
+    return getRandomLith(getLiths(color), result, LITH_TWOWAY, excluded);
 }
 
 VA(0x004cde20, 0x1D)
@@ -10017,7 +10041,7 @@ DC_ADDRESS(0x0bb45c, 0x32)
 MAC_ADDRESS(0x0e5620, 0x30)
 bool game::getRandomWhirlpool(long excluded, type_point& result) const
 {
-    return getRandomLith(getWhirlpools(), result, 0x6f, excluded);
+    return getRandomLith(getWhirlpools(), result, WHIRLPOOL, excluded);
 }
 
 VA(0x004cde40, 0xE0)
@@ -10074,9 +10098,11 @@ game::game()
     std::fill_n(m_globalInfoFlags, sizeof(m_globalInfoFlags), 0);
     std::fill_n(m_borderTentVisitFlags, sizeof(m_borderTentVisitFlags), 0);
     std::fill_n(m_cartographerFlags, sizeof(m_cartographerFlags), 0);
-    m_cartographerMask[0] = 0x100;
+    // One terrain mask per cartographer: the sea, the surface land (every
+    // terrain below water but subterranean) and the underground.
+    m_cartographerMask[0] = 1 << eTerrainWater;
     m_cartographerMask[1] = 0xbf;
-    m_cartographerMask[2] = 0x40;
+    m_cartographerMask[2] = 1 << eTerrainSubterranean;
     initializeGameData();
     std::fill_n(m_rumourState, sizeof(m_rumourState), static_cast<char>(0));
     m_isTutorial = false;
@@ -10490,7 +10516,7 @@ bool loadObjectVector(TAbstractFile* infile,
 }
 #endif
 
-// Retained instantiation of the canonical template at game.cpp2733.
+// Retained instantiation of the canonical loadObjectVector template above.
 #if 0  // @carcass -- claim-only template instance
 
 VA(0x004d2870, 0x24D)
@@ -10562,7 +10588,7 @@ DC_ADDRESS(0x0bc320, 0x64)
 MAC_ADDRESS(0x0e6ff4, 0x60)
 int game::getLastHuman() const
 {
-    for (int i = 7; i >= 0; --i) {
+    for (int i = NUM_PLAYERS - 1; i >= 0; --i) {
         if (m_players[i].isHuman())
             return i;
     }
