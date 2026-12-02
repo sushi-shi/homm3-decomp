@@ -25,36 +25,6 @@ enum EWaitDialogCreatures {
     WAIT_CREATURE_ARCH_DEVIL = 0x37
 };
 
-// Update (0x584550) remaps a campaign scenario's version icon from the
-// row's campaign ordinal: rows 0..6 are Restoration of Erathia's seven
-// campaigns, 7..12 Armageddon's Blade's six, 13..19 Shadow of Death's
-// seven - the same shipping-order split campaignwindow.h's
-// ECampaignSets pages by (byte table at 0x584bd4: 7x0, 6x1, 7x2).
-// Title identities are deliberately not imported (the
-// EGameCampaignOrdinal precedent).
-enum ECampaignOrdinal {
-    CAMPAIGN_ROE_0 = 0,
-    CAMPAIGN_ROE_1 = 1,
-    CAMPAIGN_ROE_2 = 2,
-    CAMPAIGN_ROE_3 = 3,
-    CAMPAIGN_ROE_4 = 4,
-    CAMPAIGN_ROE_5 = 5,
-    CAMPAIGN_ROE_6 = 6,
-    CAMPAIGN_AB_0 = 7,
-    CAMPAIGN_AB_1 = 8,
-    CAMPAIGN_AB_2 = 9,
-    CAMPAIGN_AB_3 = 10,
-    CAMPAIGN_AB_4 = 11,
-    CAMPAIGN_AB_5 = 12,
-    CAMPAIGN_SOD_0 = 13,
-    CAMPAIGN_SOD_1 = 14,
-    CAMPAIGN_SOD_2 = 15,
-    CAMPAIGN_SOD_3 = 16,
-    CAMPAIGN_SOD_4 = 17,
-    CAMPAIGN_SOD_5 = 18,
-    CAMPAIGN_SOD_6 = 19
-};
-
 // The sort columns SortMaps' jump table dispatches (`how`), in the file
 // list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
 // Players. These values are carried in RS_SORT_MAPS messages.

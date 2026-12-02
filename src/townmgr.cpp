@@ -3522,7 +3522,7 @@ void townManager::handleMageGuildClick()
         if (g_inCampaign
             && currentHero->m_id == hero::LEVEL_UP_OVERRIDE_HERO_ID
             && g_game->m_campaign.m_currentCampaign
-                   == hero::LEVEL_UP_CAMPAIGN_OVERRIDE) {
+                   == CAMPAIGN_YOG) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;

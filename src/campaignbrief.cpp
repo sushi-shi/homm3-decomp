@@ -1227,7 +1227,7 @@ static int campaignBriefHandler(message& msg)
 
         g_game->m_campaign.m_currentMap = static_cast<signed char>(selected);
         ResourceManager::del_Spr_from_Cache();
-        if (g_game->m_campaign.m_currentCampaign != GAME_CAMPAIGN_2
+        if (g_game->m_campaign.m_currentCampaign != CAMPAIGN_NEUTRAL1
             || selected != GAME_SCENARIO_2)
             g_game->m_campaign.playScenarioPrologue(brief->m_campaign);
 

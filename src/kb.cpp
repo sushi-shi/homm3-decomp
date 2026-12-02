@@ -822,9 +822,9 @@ static int g_runStartEventsOnEntry;
 // neither the Dreamcast dump nor retail names these rows.
 const int g_gameResultLocalPlayerLost = 0;
 const int g_gameResultCampaignMapScored = 2;
-const int g_campaignOrdinal03 = 3;
-const int g_campaignOrdinal18 = 18;
-const int g_campaignOrdinalLast = 20;
+const int g_campaignOrdinal03 = CAMPAIGN_GOOD3;
+const int g_campaignOrdinal18 = CAMPAIGN_FINAL;
+const int g_campaignOrdinalLast = CAMPAIGN_CUSTOM;
 
 // remote.cpp owns the body (0x51d900); declared here rather than in
 // remote.h so oldmain's one call site adds no declarator to the header's
@@ -2415,15 +2415,15 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
 
             if (g_inCampaign
-                && g_game->m_campaign.m_currentCampaign == GAME_CAMPAIGN_7
+                && g_game->m_campaign.m_currentCampaign == CAMPAIGN_AB
                 && g_game->m_campaign.m_currentMap == GAME_SCENARIO_1) {
                 strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE));
             } else if (g_inCampaign
-                && g_game->m_campaign.m_currentCampaign == GAME_CAMPAIGN_18
+                && g_game->m_campaign.m_currentCampaign == CAMPAIGN_FINAL
                 && g_game->m_campaign.m_currentMap == GAME_SCENARIO_8) {
                 strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED));
             } else if (g_inCampaign
-                && g_game->m_campaign.m_currentCampaign == GAME_CAMPAIGN_18
+                && g_game->m_campaign.m_currentCampaign == CAMPAIGN_FINAL
                 && g_game->m_campaign.m_currentMap == GAME_SCENARIO_9) {
                 strcpy(g_text, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED));
             } else {

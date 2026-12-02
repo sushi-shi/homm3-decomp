@@ -70,19 +70,52 @@ SIZE(CampaignScenarioInfo, 0x14);
 // pools, and is called directly by oldmain. These retired interfaces are
 // recorded individually in config/source/dc_only.tsv.
 
+// The campaign ordinal, SCampaign::m_currentCampaign. TCampaignWindow
+// selects a built-in campaign by its index into campaignwindow.cpp's
+// g_campaignFileNames (retail .data 0x66cadc), and the members are named
+// after those files: Restoration of Erathia's seven (0..6), Armageddon's
+// Blade's six (7..12) and Shadow of Death's seven (13..19), the split
+// TCampaignWindow's pages and the save list's version icons follow.
+// TCustomCampaignWindow::acceptSelection selects a campaign file of the
+// player's as CAMPAIGN_CUSTOM (saves before version 36 stored it as 13,
+// which SCampaign::load moves), and the constructor's CAMPAIGN_NONE is no
+// campaign. Invented names: no source spelling of this enum survives.
+enum ECampaignOrdinal {
+    CAMPAIGN_GOOD1 = 0,
+    CAMPAIGN_GOOD2 = 1,
+    CAMPAIGN_NEUTRAL1 = 2,
+    CAMPAIGN_GOOD3 = 3,
+    CAMPAIGN_EVIL1 = 4,
+    CAMPAIGN_EVIL2 = 5,
+    CAMPAIGN_SECRET1 = 6,
+    CAMPAIGN_AB = 7,
+    CAMPAIGN_BLOOD = 8,
+    CAMPAIGN_SLAYER = 9,
+    CAMPAIGN_FESTIVAL = 10,
+    CAMPAIGN_FOOL = 11,
+    CAMPAIGN_FIRE = 12,
+    CAMPAIGN_CRAG = 13,
+    CAMPAIGN_YOG = 14,
+    CAMPAIGN_GEM = 15,
+    CAMPAIGN_GELU = 16,
+    CAMPAIGN_SANDRO = 17,
+    CAMPAIGN_FINAL = 18,
+    CAMPAIGN_SECRET = 19,
+    CAMPAIGN_CUSTOM = 20,
+    CAMPAIGN_NONE = 21
+};
+
 class SCampaign {
 public:
     enum {
+        // A custom campaign's ordinal in saves before version 36, which
+        // load moves to CAMPAIGN_CUSTOM.
         PRE36_CAMPAIGN_REMAP_SOURCE = 13,
-        PRE36_CAMPAIGN_REMAP_TARGET = 20,
-        // The constructor's currentCampaign sentinel, one past the last
-        // built-in campaign ordinal.
-        CAMPAIGN_NONE = 21,
         // ApplyBriefingChoice's two alignment-choice sites: the third map
         // of campaigns 0 and 4 rewrites setup.alignment[2] (names
         // provisional, from the retail compares).
-        ALIGNMENT_CHOICE_CAMPAIGN_A = 0,
-        ALIGNMENT_CHOICE_CAMPAIGN_B = 4,
+        ALIGNMENT_CHOICE_CAMPAIGN_A = CAMPAIGN_GOOD1,
+        ALIGNMENT_CHOICE_CAMPAIGN_B = CAMPAIGN_EVIL1,
         ALIGNMENT_CHOICE_MAP = 2,
         BRIEFING_CHOICE_FIRST = 0,
         BRIEFING_CHOICE_SECOND = 1

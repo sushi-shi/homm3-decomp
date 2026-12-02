@@ -134,7 +134,7 @@ static const int g_heroScreenWinText = 6;
 // whose hero starts at another scenario hero's level plus five. The
 // displacements are exact (g_game + 0x4c893 IS m_heroes[151].m_level), but
 // the campaign's identity is inference, so the names stay role-based.
-static const int g_startLevelCampaign = 8;
+static const int g_startLevelCampaign = CAMPAIGN_BLOOD;
 static const int g_startLevelScenario = 3;
 static const int g_startLevelHeroId = 151;
 static const int g_startLevelBonus = 5;
@@ -1110,7 +1110,7 @@ MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
 {
     if (m_id == CLASS_NAME_OVERRIDE_HERO_ID && g_inCampaign &&
-        g_game->m_campaign.m_currentCampaign == CLASS_NAME_OVERRIDE_SCENARIO)
+        g_game->m_campaign.m_currentCampaign == CAMPAIGN_GEM)
         return g_generalText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
     return akHeroClassTraits[m_heroClass].m_name;
 }
@@ -1129,7 +1129,7 @@ const char* hero::getBiography()
         return m_customName.c_str();
 
     if (g_inCampaign &&
-        g_game->m_campaign.m_currentCampaign != CUSTOM_NAME_CAMPAIGN_EXCLUDED_SCENARIO &&
+        g_game->m_campaign.m_currentCampaign != CAMPAIGN_CUSTOM &&
         g_currentHero->m_portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
         return g_heroBio[156];
 
@@ -1680,11 +1680,11 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
 
     if (g_inCampaign) {
         switch (g_game->m_campaign.m_currentCampaign) {
-        case DEALLOCATE_CAMPAIGN_BY_PORTRAIT:
+        case CAMPAIGN_BLOOD:
             if (m_portrait == DEALLOCATE_KEPT_PORTRAIT)
                 g_game->m_heroAvailability[m_id] = HERO_AVAILABILITY_TAVERN_POOL;
             break;
-        case DEALLOCATE_CAMPAIGN_BY_HERO_ID:
+        case CAMPAIGN_FIRE:
             if (m_id == DEALLOCATE_KEPT_HERO_ID)
                 g_game->m_heroAvailability[DEALLOCATE_KEPT_HERO_ID] =
                     HERO_AVAILABILITY_TAVERN_POOL;
@@ -1834,7 +1834,7 @@ bool hero::isLevelUpCampaignOverride() const
 {
     if (!g_inCampaign)
         return false;
-    if (g_game->m_campaign.m_currentCampaign != LEVEL_UP_CAMPAIGN_OVERRIDE)
+    if (g_game->m_campaign.m_currentCampaign != CAMPAIGN_YOG)
         return false;
     return m_id == LEVEL_UP_OVERRIDE_HERO_ID;
 }
@@ -1994,7 +1994,7 @@ void hero::checkLevel()
 // table, then the general 28-skill draw. The per-scenario disabled-skill
 // row is g_game->m_ssDisabled, swapped for a private campaign row under
 // the SAME campaign/hero gate hero::checkLevel uses - which is what pins
-// LEVEL_UP_CAMPAIGN_OVERRIDE / _OVERRIDE_HERO_ID as a shared pair rather
+// CAMPAIGN_YOG / LEVEL_UP_OVERRIDE_HERO_ID as a shared pair rather
 // than two coincidences. `minLevel` is assigned in the body, so it stays
 // a by-value parameter.
 

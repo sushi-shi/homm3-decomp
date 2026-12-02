@@ -4493,30 +4493,30 @@ int TSingleSelectionWindow::update()
                         if ((m_saveMode != 0 || m_loadMode != 0)
                                 && hdr->m_saved.m_campaignGame != 0) {
                             switch (hdr->m_saved.m_campaign.m_currentCampaign) {
-                            case CAMPAIGN_ROE_0:
-                            case CAMPAIGN_ROE_1:
-                            case CAMPAIGN_ROE_2:
-                            case CAMPAIGN_ROE_3:
-                            case CAMPAIGN_ROE_4:
-                            case CAMPAIGN_ROE_5:
-                            case CAMPAIGN_ROE_6:
+                            case CAMPAIGN_GOOD1:
+                            case CAMPAIGN_GOOD2:
+                            case CAMPAIGN_NEUTRAL1:
+                            case CAMPAIGN_GOOD3:
+                            case CAMPAIGN_EVIL1:
+                            case CAMPAIGN_EVIL2:
+                            case CAMPAIGN_SECRET1:
                                 frame = 0;
                                 break;
-                            case CAMPAIGN_AB_0:
-                            case CAMPAIGN_AB_1:
-                            case CAMPAIGN_AB_2:
-                            case CAMPAIGN_AB_3:
-                            case CAMPAIGN_AB_4:
-                            case CAMPAIGN_AB_5:
+                            case CAMPAIGN_AB:
+                            case CAMPAIGN_BLOOD:
+                            case CAMPAIGN_SLAYER:
+                            case CAMPAIGN_FESTIVAL:
+                            case CAMPAIGN_FOOL:
+                            case CAMPAIGN_FIRE:
                                 frame = 1;
                                 break;
-                            case CAMPAIGN_SOD_0:
-                            case CAMPAIGN_SOD_1:
-                            case CAMPAIGN_SOD_2:
-                            case CAMPAIGN_SOD_3:
-                            case CAMPAIGN_SOD_4:
-                            case CAMPAIGN_SOD_5:
-                            case CAMPAIGN_SOD_6:
+                            case CAMPAIGN_CRAG:
+                            case CAMPAIGN_YOG:
+                            case CAMPAIGN_GEM:
+                            case CAMPAIGN_GELU:
+                            case CAMPAIGN_SANDRO:
+                            case CAMPAIGN_FINAL:
+                            case CAMPAIGN_SECRET:
                                 frame = 2;
                                 break;
                             }

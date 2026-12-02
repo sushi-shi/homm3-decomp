@@ -151,9 +151,9 @@ const int g_mapHeaderHeroCount = game::HERO_COUNT;
 const int g_mapHeaderCompleteLegacyHeroFirst = 128;
 const int g_mapHeaderCompleteLegacyHeroLast = 143;
 const int g_mapHeaderPaddingSize = 31;
-const int g_campaignVictoryOverrideFirst = 10;
-const int g_campaignVictoryOverrideSecond = 11;
-const int g_campaignVictoryOverrideThird = 12;
+const int g_campaignVictoryOverrideFirst = CAMPAIGN_FESTIVAL;
+const int g_campaignVictoryOverrideSecond = CAMPAIGN_FOOL;
+const int g_campaignVictoryOverrideThird = CAMPAIGN_FIRE;
 const int g_campaignVictoryOverrideDays = 112;
 
 // E:\gamedcs\game.cpp's file-static `resources` row (dc game.obj static
@@ -176,7 +176,6 @@ DATA(0x0063e678) static const char g_monType[12] = {
     CREATURE_TROGLODYTE, CREATURE_HARPY, CREATURE_LIZARDMAN,
     CREATURE_PEGASUS, CREATURE_WOLF_RIDER, CREATURE_WIGHT
 };
-
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_weekNameLast = 14;
@@ -205,7 +204,7 @@ DATA(0x00696d9c) const char* g_cannedRumours[256];
 const int g_allRandomArtifactClasses = ArtifactClassTreasure
     | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
 const int g_campaignArmyOverrideHero = 45;
-const int g_campaignArmyOverrideCampaign = 14;
+const int g_campaignArmyOverrideCampaign = CAMPAIGN_YOG;
 const int g_campaignArmyOverrideTraits = 96;
 // game::GetRandomMonster gates the Conflux strike-out on
 // `campaign.currentCampaign >= 13`. Thirteen is where TCampaignWindow's
@@ -213,7 +212,7 @@ const int g_campaignArmyOverrideTraits = 96;
 // of Erathia), page 1 rows 7-12 (Armageddon's Blade), page 2 rows 13-19.
 // campaignwindow.h is not in this TU's closure, so the value lives here as a
 // local constant, exactly as CAMPAIGN_ARMY_OVERRIDE_CAMPAIGN does.
-const int g_firstShadowOfDeathCampaign = 13;
+const int g_firstShadowOfDeathCampaign = CAMPAIGN_CRAG;
 // game::CreateTownHeroes carries the SAME start-level override
 // hero.cpp's hero::initialize does, on the same campaign/scenario pair
 // and the same donor hero - both bodies spell `campaign == 8 &&
@@ -225,12 +224,12 @@ const int g_firstShadowOfDeathCampaign = 13;
 // names it aBlood_h3c), and hero.cpp's own kArtifactVialOfDragonBlood
 // sits in the same block - but the ordinal is what retail compares, so
 // the constants stay role-named rather than importing a title.
-const int g_startLevelCampaign = 8;
+const int g_startLevelCampaign = CAMPAIGN_BLOOD;
 const int g_startLevelScenario = 3;
 const int g_startLevelHeroId = 151;
 const int g_startLevelBonus = 5;
 
-const int g_campaignPopulationEventCampaign = 8;
+const int g_campaignPopulationEventCampaign = CAMPAIGN_BLOOD;
 const int g_campaignPopulationEventScenario = 0;
 const int g_campaignPopulationEventDay = 36;
 
@@ -240,7 +239,7 @@ const int g_specialRumourAttempts = 200;
 const int g_specialRumourChance = 80;
 const int g_specialRumourLocationChance = 50;
 
-const int g_firstArmageddonsBladeCampaign = 7;
+const int g_firstArmageddonsBladeCampaign = CAMPAIGN_AB;
 // The map's full obelisk roster and the puzzle it uncovers are the same
 // 48: game::obeliskFlags is 0x30 entries, puzzlePiecesRemoved is a
 // std::bitset<48>, and GetNumObelisks scans exactly 48. The placement
@@ -3576,25 +3575,25 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         if (numLivingPlayers == 1) {
             m_mapHeader.m_victoryCondition.m_allowNormalVictory = 0;
         } else if (g_inCampaign) {
-            if ((campaign == GAME_CAMPAIGN_5 && map == GAME_SCENARIO_0)
-                || (campaign == GAME_CAMPAIGN_3 && map == GAME_SCENARIO_0)
-                || (campaign == GAME_CAMPAIGN_2 && map == GAME_SCENARIO_1)
-                || (campaign == GAME_CAMPAIGN_8 && map == GAME_SCENARIO_2)
-                || (campaign == GAME_CAMPAIGN_7 && map == GAME_SCENARIO_1)
-                || (campaign == GAME_CAMPAIGN_7 && map == GAME_SCENARIO_3)
-                || (campaign == GAME_CAMPAIGN_7 && map == GAME_SCENARIO_6)
-                || (campaign == GAME_CAMPAIGN_15 && map == GAME_SCENARIO_1)
-                || (campaign == GAME_CAMPAIGN_15 && map == GAME_SCENARIO_2)
-                || (campaign == GAME_CAMPAIGN_15 && map == GAME_SCENARIO_3)
-                || (campaign == GAME_CAMPAIGN_18 && map == GAME_SCENARIO_1)
-                || (campaign == GAME_CAMPAIGN_18 && map == GAME_SCENARIO_8)
-                || (campaign == GAME_CAMPAIGN_18 && map == GAME_SCENARIO_9)
-                || (campaign == GAME_CAMPAIGN_16 && map == GAME_SCENARIO_1)
-                || (campaign == GAME_CAMPAIGN_16 && map == GAME_SCENARIO_2)
-                || (campaign == GAME_CAMPAIGN_16 && map == GAME_SCENARIO_3)
-                || (campaign == GAME_CAMPAIGN_14 && map == GAME_SCENARIO_2)
-                || (campaign == GAME_CAMPAIGN_14 && map == GAME_SCENARIO_3)
-                || (campaign == GAME_CAMPAIGN_14 && map == GAME_SCENARIO_4))
+            if ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
+                || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
+                || (campaign == CAMPAIGN_NEUTRAL1 && map == GAME_SCENARIO_1)
+                || (campaign == CAMPAIGN_BLOOD && map == GAME_SCENARIO_2)
+                || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_1)
+                || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_3)
+                || (campaign == CAMPAIGN_AB && map == GAME_SCENARIO_6)
+                || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_1)
+                || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_2)
+                || (campaign == CAMPAIGN_GEM && map == GAME_SCENARIO_3)
+                || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_1)
+                || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_8)
+                || (campaign == CAMPAIGN_FINAL && map == GAME_SCENARIO_9)
+                || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_1)
+                || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_2)
+                || (campaign == CAMPAIGN_GELU && map == GAME_SCENARIO_3)
+                || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
+                || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
+                || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))
                 m_mapHeader.m_victoryCondition.m_allowNormalVictory = 0;
             else
                 m_mapHeader.m_victoryCondition.m_allowNormalVictory = 1;
@@ -3708,7 +3707,7 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
         if (g_inCampaign) {
             if (m_campaign.m_currentCampaign < g_firstArmageddonsBladeCampaign)
                 m_gameVersion = 0;
-            else if (m_campaign.m_currentCampaign < 13)
+            else if (m_campaign.m_currentCampaign < g_firstShadowOfDeathCampaign)
                 m_gameVersion = 1;
         }
     } else {
@@ -3770,7 +3769,7 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
 
     validateVictoryLossConditions(true);
 
-    if (g_inCampaign && m_campaign.m_currentCampaign == GAME_CAMPAIGN_14) {
+    if (g_inCampaign && m_campaign.m_currentCampaign == CAMPAIGN_YOG) {
         hero* campaignHero = getHero(45);
         if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).m_artifactId
             != ARTIFACT_NONE)

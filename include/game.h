@@ -297,21 +297,9 @@ enum ELossConditionType {
     LOSS_CONDITION_TIME_LIMIT = 2
 };
 
-// Campaign/scenario ordinals used by the new-map and condition-validation
-// blocks. Retail proves the values; title identities are deliberately not
-// imported from external tables.
-enum EGameCampaignOrdinal {
-    GAME_CAMPAIGN_2 = 2,
-    GAME_CAMPAIGN_3 = 3,
-    GAME_CAMPAIGN_5 = 5,
-    GAME_CAMPAIGN_7 = 7,
-    GAME_CAMPAIGN_8 = 8,
-    GAME_CAMPAIGN_14 = 14,
-    GAME_CAMPAIGN_15 = 15,
-    GAME_CAMPAIGN_16 = 16,
-    GAME_CAMPAIGN_18 = 18
-};
-
+// Scenario (map) ordinals within a campaign, used by the new-map and
+// condition-validation blocks; the campaign ordinals are
+// customcampaign.h's ECampaignOrdinal. Retail proves the values.
 enum EGameScenarioOrdinal {
     GAME_SCENARIO_0 = 0,
     GAME_SCENARIO_1 = 1,

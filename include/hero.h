@@ -317,8 +317,6 @@ class hero : public type_obscuring_object {
 public:
     enum {
         CLASS_NAME_OVERRIDE_HERO_ID = 27,
-        CLASS_NAME_OVERRIDE_SCENARIO = 15,
-        CUSTOM_NAME_CAMPAIGN_EXCLUDED_SCENARIO = 20,
         CUSTOM_NAME_CAMPAIGN_PORTRAIT = 156,
         PRIMARY_STAT_DIALOG_TYPE = 1,
         PRIMARY_STAT_QUICK_DIALOG_TYPE = 4,
@@ -345,16 +343,14 @@ public:
     };
     // hero::Deallocate's domain, same gate and same reason. The
     // availability byte's 0x40 rung is the "sits in a tavern recruit
-    // pool" sentinel game::Load memsets the whole array with; the two
-    // campaign rungs are the scenarios that keep one specific hero
+    // pool" sentinel game::Load memsets the whole array with; two
+    // campaigns (CAMPAIGN_BLOOD and CAMPAIGN_FIRE) keep one specific hero
     // recruitable after death, addressed once by portrait and once by id
     // (retail stores through a CONSTANT displacement for the second, so
     // the id really is written twice in the source).
     enum {
         HERO_AVAILABILITY_TAVERN_POOL = 0x40,
         HERO_AVAILABILITY_PRISON = 0x41,
-        DEALLOCATE_CAMPAIGN_BY_PORTRAIT = 8,
-        DEALLOCATE_CAMPAIGN_BY_HERO_ID = 12,
         DEALLOCATE_KEPT_PORTRAIT = 0x9e,
         DEALLOCATE_KEPT_HERO_ID = 150
     };
@@ -364,13 +360,11 @@ public:
     // a 16-bit signed test on the already-incremented level). The
     // campaign/hero pair is the one scenario that swaps in the Barbarian
     // class row instead of the hero's own, and re-rolls against that
-    // row's first two chances rather than a percentile. Note that
-    // LEVEL_UP_CAMPAIGN_OVERRIDE's 14 collides in VALUE with
-    // eSecSkillSchoolOfAirMagic - different domains, which is exactly
-    // why both want names.
+    // row's first two chances rather than a percentile; the campaign is
+    // CAMPAIGN_YOG, whose 14 collides in VALUE with
+    // eSecSkillSchoolOfAirMagic - different domains.
     enum {
         LEVEL_UP_LOW_LEVEL_LAST = 9,
-        LEVEL_UP_CAMPAIGN_OVERRIDE = 14,
         LEVEL_UP_OVERRIDE_HERO_ID = 45,
         LEVEL_UP_SKILL_CHOICES = 2
     };

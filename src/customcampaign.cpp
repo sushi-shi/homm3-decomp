@@ -157,7 +157,7 @@ static const int g_crossoverLegacyArtifactBits = 129;
 static const int g_crossoverPrimaryArtifactSlots = 16;
 static const int g_crossoverEquippedArtifactSlots = 19;
 static const int g_crossoverPrimarySkills = 4;
-static const int g_crossoverSplitCampaign = 9;
+static const int g_crossoverSplitCampaign = CAMPAIGN_SLAYER;
 static const int g_crossoverSplitFirstScenario = 0;
 static const int g_crossoverSplitLastScenario = 1;
 static const int g_crossoverBonusCampaign = 8;
@@ -165,7 +165,7 @@ static const int g_crossoverBonusScenario = 3;
 static const int g_crossoverBonusHero = 151;
 static const int g_crossoverBonusPortrait = 153;
 static const int g_crossoverBonusAmount = 4;
-static const int g_crossoverPatrolCampaign = 7;
+static const int g_crossoverPatrolCampaign = CAMPAIGN_AB;
 static const int g_crossoverPatrolFirstScenario = 6;
 static const int g_crossoverPatrolLastScenario = 7;
 static const int g_crossoverPatrolHero = 155;
@@ -178,9 +178,9 @@ static const int g_crossoverBackpackSlots = 64;
 // on campaign 1's first map and campaign 3's second, and the building
 // bonus grants a zero building index to EVERY town on campaign 1's fourth
 // map. Names are role inventions.
-static const int g_creatureBonusTownCampaignA = 1;
+static const int g_creatureBonusTownCampaignA = CAMPAIGN_GOOD2;
 static const int g_creatureBonusTownScenarioA = 0;
-static const int g_creatureBonusTownCampaignB = 3;
+static const int g_creatureBonusTownCampaignB = CAMPAIGN_GOOD3;
 static const int g_creatureBonusTownScenarioB = 1;
 static const int g_buildingBonusAllTownsCampaign = 1;
 static const int g_buildingBonusAllTownsScenario = 3;
@@ -2461,7 +2461,7 @@ void TCampaignBrief::MapTextStruct::play()
     const char* speechName = NULL;
 
     if (g_game->m_campaign.m_currentCampaign
-        != SCampaign::PRE36_CAMPAIGN_REMAP_TARGET) {
+        != CAMPAIGN_CUSTOM) {
         speechName = g_campaignVideoSounds[m_video];
         if (!*speechName)
             speechName = NULL;
@@ -2717,12 +2717,8 @@ void SCampaign::selectCampaign(int campaignIndex, const char* filename)
         m_mapScores.push_back(blank);
 }
 
-// The campaign and map ordinals retail's end-of-map bookkeeping compares
-// against literally; the same spelling kb.cpp uses for oldmain's own pair.
-const int g_campaignOrdinal02 = 2;
-const int g_campaignOrdinal07 = 7;
-const int g_campaignOrdinal13 = 13;
-const int g_campaignOrdinal18 = 18;
+// The map ordinals retail's end-of-map bookkeeping compares against
+// literally (the campaigns are ECampaignOrdinal's).
 const int g_campaignMapOrdinal06 = 6;
 const int g_campaignMapOrdinal07 = 7;
 
@@ -2825,13 +2821,13 @@ void SCampaign::completeCurrentMap(
         }
     }
 
-    if (m_currentCampaign == g_campaignOrdinal07
+    if (m_currentCampaign == CAMPAIGN_AB
         && m_currentMap == g_campaignMapOrdinal06) {
         if (g_game->getHero(155)->m_owner != gamePos) {
             crossover.push_back(*g_game->getHero(155));
         }
     }
-    if (m_currentCampaign == g_campaignOrdinal18
+    if (m_currentCampaign == CAMPAIGN_FINAL
         && m_currentMap == g_campaignMapOrdinal07) {
         if (g_game->getHero(27)->m_owner != gamePos) {
             crossover.push_back(*g_game->getHero(27));
@@ -2851,8 +2847,8 @@ void SCampaign::completeCurrentMap(
 
     if (campaignComplete()) {
         m_campaignCompleted[m_currentCampaign] = 1;
-        if (m_currentCampaign >= g_campaignOrdinal07
-            && m_currentCampaign < g_campaignOrdinal13 && !m_isCheater) {
+        if (m_currentCampaign >= CAMPAIGN_AB
+            && m_currentCampaign < CAMPAIGN_CRAG && !m_isCheater) {
             // Mac completeCurrentMap +0x480 calls the retained getScore
             // body, then compares its result with 350.
             if (getScore() >= 350) {
@@ -2977,7 +2973,7 @@ void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* heade
 {
     int map = m_currentMap;
     header->playScenarioText(map, true);
-    if (m_currentCampaign == g_campaignOrdinal02 && m_mapScores[0].m_completed
+    if (m_currentCampaign == CAMPAIGN_NEUTRAL1 && m_mapScores[0].m_completed
         && m_mapScores[1].m_completed && !m_mapScores[2].m_completed) {
         header->playScenarioText(2, false);
     }
@@ -3135,7 +3131,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
     m_currentCampaign = readValue<unsigned char>(infile);
     if (saveVersion < 36
             && m_currentCampaign == PRE36_CAMPAIGN_REMAP_SOURCE)
-        m_currentCampaign = PRE36_CAMPAIGN_REMAP_TARGET;
+        m_currentCampaign = CAMPAIGN_CUSTOM;
     m_numMapRegions = static_cast<signed char>(readValue<unsigned char>(infile));
     m_crossoverArrayIndex = readValue<unsigned char>(infile);
     m_briefingChoice = static_cast<signed char>(readValue<unsigned char>(infile));

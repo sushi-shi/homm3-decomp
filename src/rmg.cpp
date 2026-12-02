@@ -1504,14 +1504,14 @@ MAC_ADDRESS(0x22f6c8, 0xb4)
 int TRmgTemplateZone::selectAllowedTown()
 {
     int available = 0;
-    for (int town = 0; town < TOWN_TYPE_COUNT; ++town) {
+    for (int town = 0; town < kNumTownTypes; ++town) {
         if (m_allowedTowns[town])
             ++available;
     }
     if (!available)
         return eTownNeutral;
     int selected = rand() % available;
-    for (town = 0; town < TOWN_TYPE_COUNT; ++town) {
+    for (town = 0; town < kNumTownTypes; ++town) {
         if (m_allowedTowns[town] && --selected < 0)
             return town;
     }
@@ -4336,7 +4336,7 @@ void readRmgTemplateZones(
                 // RoE maps have no Conflux.
                 int townCount;
                 if (mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
-                    townCount = TOWN_TYPE_COUNT;
+                    townCount = kNumTownTypes;
                 else {
                     townCount = TOWN_TYPE_ROE_COUNT;
                     slot->m_allowedTowns[TOWN_CONFLUX] = 0;
@@ -4371,7 +4371,7 @@ void readRmgTemplateZones(
                 }
                 slot->m_guardsMatchZone = isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_GUARDS_MATCH_ZONE]);
                 // Neutral, then one slot per town type.
-                for (index = 0; index < TOWN_TYPE_COUNT + 1; ++index)
+                for (index = 0; index < kNumTownTypes + 1; ++index)
                     slot->m_allowedMonsters[index] =
                         isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_MONSTERS + index]);
                 // Retail bug: monster slots are offset by one (neutral first),
@@ -8660,7 +8660,7 @@ unsigned char type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
     if ((player == -1 && !slot->m_neutralTownsMatchZone) || alignment == eTownNeutral) {
         alignment = slot->selectAllowedTown();
         if (alignment == eTownNeutral) {
-            int townCount = m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? TOWN_TYPE_COUNT : TOWN_TYPE_ROE_COUNT;
+            int townCount = m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : TOWN_TYPE_ROE_COUNT;
             alignment = rand() % townCount;
         }
     }
