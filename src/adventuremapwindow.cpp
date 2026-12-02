@@ -269,35 +269,35 @@ TAdventureMapWindow::TAdventureMapWindow()
         679, 196, 32, 32, KINGDOM_OVERVIEW_ID,
         DATA_COMPGEN(0x0065F3C0, adventureIam002, "iam002.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x25);
+    newButton->setHotkey(KEYCODE_K);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         711, 196, 32, 32, ELEVATION_TOGGLE_ID,
         DATA_COMPGEN(0x0065F268, adventureIam010, "iam010.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x16);
+    newButton->setHotkey(KEYCODE_U);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         679, 228, 32, 32, QUEST_LOG_ID,
         DATA_COMPGEN(0x0065F3B4, adventureIam004, "iam004.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x10);
+    newButton->setHotkey(KEYCODE_Q);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         711, 228, 32, 32, SLEEP_ID,
         DATA_COMPGEN(0x0065F250, adventureIam005, "iam005.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x2c);
+    newButton->setHotkey(KEYCODE_Z);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         679, 260, 32, 32, MOVE_ID,
         DATA_COMPGEN(0x0065F3A8, adventureIam006, "iam006.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x32);
+    newButton->setHotkey(KEYCODE_M);
     m_widgets.push_back(newButton);
 
     newButton = new button(
@@ -318,21 +318,21 @@ TAdventureMapWindow::TAdventureMapWindow()
         711, 292, 32, 32, SYSTEM_OPTIONS_ID,
         DATA_COMPGEN(0x0065F384, adventureIam009, "iam009.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x18);
+    newButton->setHotkey(KEYCODE_O);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         679, 324, 64, 32, NEXT_HERO_ID,
         DATA_COMPGEN(0x0065F378, adventureIam000, "iam000.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x23);
+    newButton->setHotkey(KEYCODE_H);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         679, 356, 64, 32, END_TURN_ID,
         DATA_COMPGEN(0x0065F36C, adventureIam001, "iam001.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x12);
+    newButton->setHotkey(KEYCODE_E);
     m_widgets.push_back(newButton);
 
     m_widgets.push_back(new button(

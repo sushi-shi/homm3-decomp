@@ -61,7 +61,7 @@ type_combat_sub_window::type_combat_sub_window(
         0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[0].m_text,
         g_combatWindowHelp[0].m_rclick, true);
-    b->setHotkey(0x1f);
+    b->setHotkey(KEYCODE_S);
     m_widgets.push_back(b);
 
     b = new button(105, 5, 48, 36,
@@ -69,7 +69,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_LEFT_COMMAND_1_ID, "icm002.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[1].m_text,
         g_combatWindowHelp[1].m_rclick, true);
-    b->setHotkey(0x13);
+    b->setHotkey(KEYCODE_R);
     m_widgets.push_back(b);
 
     b = new button(3, 5, 48, 36,
@@ -77,7 +77,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_LEFT_COMMAND_2_ID, "icm003.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[2].m_text,
         g_combatWindowHelp[2].m_rclick, true);
-    b->setHotkey(0x18);
+    b->setHotkey(KEYCODE_O);
     m_widgets.push_back(b);
 
     b = new button(156, 5, 48, 36,
@@ -85,7 +85,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_LEFT_COMMAND_3_ID, "icm004.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[3].m_text,
         g_combatWindowHelp[3].m_rclick, true);
-    b->setHotkey(0x1e);
+    b->setHotkey(KEYCODE_A);
     m_widgets.push_back(b);
 
     b = new button(645, 5, 48, 36,
@@ -93,7 +93,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID, "icm005.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[6].m_text,
         g_combatWindowHelp[6].m_rclick, true);
-    b->setHotkey(0x2e);
+    b->setHotkey(KEYCODE_C);
     m_widgets.push_back(b);
 
     b = new button(696, 5, 48, 36,
@@ -101,7 +101,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID, "icm006.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[7].m_text,
         g_combatWindowHelp[7].m_rclick, true);
-    b->setHotkey(0x11);
+    b->setHotkey(KEYCODE_W);
     m_widgets.push_back(b);
 
     b = new button(747, 5, 48, 36,
@@ -109,8 +109,8 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID, "icm007.def", 0, 1, false, 0, 2);
     b->setHelpText(g_combatWindowHelp[8].m_text,
         g_combatWindowHelp[8].m_rclick, true);
-    b->setHotkey(0x20);
-    b->setHotkey(0x39);
+    b->setHotkey(KEYCODE_D);
+    b->setHotkey(KEYCODE_SPACE);
     m_widgets.push_back(b);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {

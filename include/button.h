@@ -11,6 +11,7 @@
 
 #include "csprite.h"
 #include "font.h"
+#include "inputmgr.h"
 #include "resource.h"
 #include "widget.h"
 

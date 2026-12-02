@@ -243,7 +243,7 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
         0, 1, true, 28, 2);
-    okButton->setHotkey(1);
+    okButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -467,7 +467,7 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
         0, 1, true, 28, 2);
-    okButton->setHotkey(1);
+    okButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -687,7 +687,7 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
         0, 1, true, 28, 2);
-    okButton->setHotkey(1);
+    okButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -981,7 +981,7 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
         0, 1, true, 28, 2);
-    okButton->setHotkey(1);
+    okButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -1210,7 +1210,7 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
         0, 1, true, 28, 2);
-    okButton->setHotkey(1);
+    okButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {

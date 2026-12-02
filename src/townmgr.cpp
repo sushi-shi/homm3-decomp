@@ -1344,7 +1344,7 @@ TTownScreenWindow::TTownScreenWindow()
     {
         button* control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
                                  "tsbtns.def", 4, 5, true, 28, 2);
-        control->setHotkey(1);
+        control->setHotkey(KEYCODE_ESCAPE);
         m_widgets.push_back(control);
     }
 
@@ -2727,7 +2727,7 @@ TThievesGuildWindow::TThievesGuildWindow(int numGuilds)
 
     button* mageButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
-    mageButton->setHotkey(1);
+    mageButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(mageButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -3143,7 +3143,7 @@ THallWindow::THallWindow(int which)
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
-    exitButton->setHotkey(1);
+    exitButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(exitButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -3319,7 +3319,7 @@ TMageGuildWindow::TMageGuildWindow()
 
     button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
-    exitButton->setHotkey(1);
+    exitButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(exitButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -3726,7 +3726,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
 
     button* okButton = new button(399, 314, 64, 30, DIALOG_RETURN_OK,
                                   "iOK6432.def", 0, 1, true, 28, 2);
-    okButton->setHotkey(1);
+    okButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
@@ -7515,7 +7515,7 @@ TCastleWindow::TCastleWindow()
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
-    exitButton->setHotkey(1);
+    exitButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(exitButton);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {

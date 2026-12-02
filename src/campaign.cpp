@@ -86,14 +86,14 @@ TCampaignSetWindow::TCampaignSetWindow()
         534, 8, 201, 119, widgetId++,
         DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),
         campaignSetSodHandler, 0, 1));
-    plate->setHotkey(0x1f);
+    plate->setHotkey(KEYCODE_S);
 
     if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
         m_widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
             DATA_COMPGEN(0x00660df0, campaignSetArmSprite, "CSSarm.def"),
             campaignSetArmHandler, 0, 1));
-        plate->setHotkey(0x1e);
+        plate->setHotkey(KEYCODE_A);
     }
 
     m_widgets.push_back(plate = new type_func_button(
@@ -101,21 +101,21 @@ TCampaignSetWindow::TCampaignSetWindow()
         g_campaignSetRoeRect[2], g_campaignSetRoeRect[3], widgetId++,
         DATA_COMPGEN(0x00660de4, campaignSetRoeSprite, "CSSroe.def"),
         campaignSetRoeHandler, 0, 1));
-    plate->setHotkey(0x13);
+    plate->setHotkey(KEYCODE_R);
 
     m_widgets.push_back(plate = new type_func_button(
         g_campaignSetCusRect[0], g_campaignSetCusRect[1],
         g_campaignSetCusRect[2], g_campaignSetCusRect[3], widgetId++,
         DATA_COMPGEN(0x00660dd8, campaignSetCusSprite, "CSScus.def"),
         campaignSetCusHandler, 0, 1));
-    plate->setHotkey(0x2e);
+    plate->setHotkey(KEYCODE_C);
 
     m_widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect[0], g_campaignSetExitRect[1],
         g_campaignSetExitRect[2], g_campaignSetExitRect[3], widgetId,
         DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"),
         campaignSetExitHandler, 0, 1));
-    plate->setHotkey(1);
+    plate->setHotkey(KEYCODE_ESCAPE);
 
     addWidgetsToMessageStream();
 }

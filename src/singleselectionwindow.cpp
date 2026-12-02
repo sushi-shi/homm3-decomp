@@ -2343,7 +2343,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         414, 535, 166, 40, 186, t,
         0, 1, false, key, 2);
     if (m_loadMode)
-        b->setHotkey(28);
+        b->setHotkey(KEYCODE_ENTER);
     m_widgets.push_back(b);
 
     // Complete campaign saves may only return from an unfinished scenario.

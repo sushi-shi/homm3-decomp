@@ -81,7 +81,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
         584, 535, 166, 40, widgetId++,
         DATA_COMPGEN(0x00675564, customCampaignBackSprite, "scnrback.def"),
         customCampaignBackHandler, 0, 1);
-    backButton->setHotkey(1);
+    backButton->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(backButton);
 
     m_selectedName = new textWidget(422, 46, 324, 30, "", "bigfont.fnt",

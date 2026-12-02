@@ -47,7 +47,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     button* accept = new button(
         357, 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
         1, 0, false, 28, 2);
-    accept->setHotkey(1);
+    accept->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(accept);
 
     for (int musicSlot = 0; musicSlot < 10; ++musicSlot)

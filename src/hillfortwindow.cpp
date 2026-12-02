@@ -100,8 +100,8 @@ THillFortWindow::THillFortWindow()
         0x126, 0x113, 0x40, 0x1e, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x00670160, hillFortOkayButton, "iOkay.def"),
         0, 1, false, 0, 2);
-    okay->setHotkey(1);
-    okay->setHotkey(0x1c);
+    okay->setHotkey(KEYCODE_ESCAPE);
+    okay->setHotkey(KEYCODE_ENTER);
     m_widgets.push_back(okay);
 
     int i;
@@ -171,7 +171,7 @@ THillFortWindow::THillFortWindow()
         0x1e, 0xe8, 0x3a, 0x1d, UPGRADE_ALL_BUTTON_ID,
         DATA_COMPGEN(0x0067f1a0, hillFortUpgradeAllButton, "aphlf4y.def"),
         0, 1, false, 0, 2);
-    upgradeAll->setHotkey(0x1e);
+    upgradeAll->setHotkey(KEYCODE_A);
     m_widgets.push_back(upgradeAll);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {

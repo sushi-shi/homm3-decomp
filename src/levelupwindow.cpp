@@ -155,8 +155,8 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
     button* accept = new button(
         296, 413, 64, 30, LEVELUP_ACCEPT_ID, "iokay.def",
         0, 1, false, 0, 2);
-    accept->setHotkey(1);
-    accept->setHotkey(28);
+    accept->setHotkey(KEYCODE_ESCAPE);
+    accept->setHotkey(KEYCODE_ENTER);
     accept->enable(firstChoice == -1 || secondChoice == -1);
     m_widgets.push_back(accept);
 
