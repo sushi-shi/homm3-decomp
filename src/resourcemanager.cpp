@@ -233,7 +233,7 @@ static void reportMissingResource(const char* caller, const char* typeName,
         GetForegroundWindow(), message.str().c_str(),
         DATA_COMPGEN(0x00682f08, resourceManagerCaption,
                      "ResourceManager"),
-        0);
+        MB_OK);
 }
 
 // Complete's common missing-resource reporter has no Dreamcast identity.
@@ -1278,6 +1278,8 @@ void ResourceManager::Expunge()
 // A cache hit adds a reference before returning the resource.
 // Mac's cache backend is a hash/resource array; Windows has the typed
 // std::map lookup below.
+// Dreamcast resourcemanager.cpp:2377/2380/2382/2391: one map lookup, end
+// test, resource extraction and AddRef; inlined in the getters.
 DC_ADDRESS(0x122928, 0x5c)
 MAC_ADDRESS(0x152194, 0x3c)
 resource* ResourceManager::GetFromCache(const char* name)
@@ -1382,12 +1384,8 @@ namespace ResourceManager {
 sample* loadSample(const char* name);
 }
 
-// The shared diagnostic restores all 25 retail blocks (23 exact) and leaves
-// only the two message-stream vbase-destructor closures over-expanded:
-// 98.2289 MAX, with the former pasted-body implementation's 100 retained in
-// HIST. The reproduced VC6 trace has caller cb=445 (budget floor 1000);
-// the closures cost 43 and receive 96/62 inside reportMissingResource.
-// Do not paste the helper back or add an inline-depth control to suppress them.
+// loadSample's two reports go through the shared diagnostic. Do not paste
+// that helper's body back here or add an inline-depth control.
 static void reportMissingSample(const char* name)
 {
     reportMissingResource(
@@ -1643,6 +1641,9 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         croppedHeader.m_croppedHeight,
                         croppedHeader.m_croppedX, croppedHeader.m_croppedY);
                 } else {
+                    // Original bug: the compact arm passes the cropped
+                    // header's encoding, which this arm never read (the
+                    // map editor's copy of this function is exact).
                     frame = new CSpriteFrame(
                         sequences[sequenceIndex].m_frameNames[frameIndex],
                         compactHeader.m_width, compactHeader.m_height,
@@ -1853,8 +1854,6 @@ void CSprite::dispose()
     }
 }
 
-// Dreamcast resourcemanager.cpp:2377/2380/2382/2391: one map lookup, end
-// test, resource extraction and AddRef; inlined in the getters.
 VA_COMPGEN(0x0055D2C0, 0xBE, CLASS_CTOR, map)
 
 VA_COMPGEN(0x0055d380, 0x2C, MAP_INSERT, TCacheMapKey)

@@ -266,10 +266,14 @@ TObjectType& TObjectType::setImageName(
             unsigned char placedBits[6];
             unsigned char shadowBits[6];
 
-            ResourceManager::ReadFromBitmapResource(maskFile, &width, 1);
-            ResourceManager::ReadFromBitmapResource(maskFile, &height, 1);
-            ResourceManager::ReadFromBitmapResource(maskFile, placedBits, 6);
-            ResourceManager::ReadFromBitmapResource(maskFile, shadowBits, 6);
+            ResourceManager::ReadFromBitmapResource(
+                maskFile, &width, sizeof(width));
+            ResourceManager::ReadFromBitmapResource(
+                maskFile, &height, sizeof(height));
+            ResourceManager::ReadFromBitmapResource(
+                maskFile, placedBits, sizeof(placedBits));
+            ResourceManager::ReadFromBitmapResource(
+                maskFile, shadowBits, sizeof(shadowBits));
             imageInfo._m_width = width;
             imageInfo._m_height = height;
             for (unsigned int bit = 0; bit < OBJECT_MASK_CELLS; ++bit) {
@@ -316,7 +320,7 @@ TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& 
     if (_m_bHasTrigger) {
         for (int y = 0;; ++y) {
             assert(y < kMaxObjHeight);
-            for (unsigned x = 0; x < 8; ++x) {
+            for (unsigned x = 0; x < kMaxObjWidth; ++x) {
                 if (_m_triggerMask[_getBitPos(x, y)]) {
                     _m_triggerLoc = TTilePoint(x, y);
                     // A direct return is game-exact but lowers the map editor
@@ -412,8 +416,8 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
     std::string imageName;
     std::bitset<OBJECT_MASK_CELLS> passable;
     std::bitset<OBJECT_MASK_CELLS> trigger;
-    std::bitset<9> terrainRead;
-    std::bitset<9> recommendedRead;
+    std::bitset<kNumTerrainTypes - 1> terrainRead;
+    std::bitset<kNumTerrainTypes - 1> recommendedRead;
     int typeRead;
     int subtype;
     int slotCategory;
@@ -440,12 +444,8 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
 // nine-bit stored form, type, subtype, slot category and underlay, then
 // sixteen reserved bytes. Only the map editor keeps them (h3maped 0x490944,
 // 0x490a11); the game links them unreferenced.
-// The writer's wall (90.58): retail expands the reserved fill_n (four
-// stosd). Here the vetoed calls before it charge 959 of the 1000 budget
-// and leave 41 against fill_n's cb 43 (`vc6 predict-inline --root`);
-// a ternary or const getImageName, `bits[i]` in writeBitset and an
-// out-of-line string writer do not free it. The nine-bit masks as
-// implicit conversions (explicit template argument) give retail's
+// Retail expands the writer's reserved fill_n (four stosd). The nine-bit
+// masks as implicit conversions (explicit template argument) give retail's
 // recomputed temporary addresses.
 VA_AT(h3maped, 0x00490944, 0xcd)
 TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType)

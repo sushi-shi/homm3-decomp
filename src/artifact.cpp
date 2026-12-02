@@ -184,7 +184,15 @@ static const int g_disabledArtifacts[3] = { 141, 142, 143 };
 
 DATA(0x0063b998)
 static const int g_spellGivingArtifacts[9] = {
-    1, 128, 123, 124, 86, 87, 88, 89, 135
+    ARTIFACT_SPELL_SCROLL,
+    ARTIFACT_ARMAGEDDONS_BLADE,
+    ARTIFACT_SEA_CAPTAINS_HAT,
+    ARTIFACT_SPELLBINDERS_HAT,
+    ARTIFACT_TOME_OF_FIRE_MAGIC,
+    ARTIFACT_TOME_OF_AIR_MAGIC,
+    ARTIFACT_TOME_OF_WATER_MAGIC,
+    ARTIFACT_TOME_OF_EARTH_MAGIC,
+    ARTIFACT_TITANS_THUNDER
 };
 
 // Complete traits storage. These addresses and enlarged record counts are
