@@ -85,7 +85,8 @@ class ImagesTest(unittest.TestCase):
         for rel in ("build/gen/claims", "build/objdiff/base/x.obj", "config/retail/relocs.tsv",
                     "config/units.toml", "config/match_baseline.tsv",
                     "config/generated_code_baseline.tsv", "build.ninja",
-                    "build/wineprefix"):
+                    "config/link_diff.tsv", "config/link_unplaced.tsv",
+                    "config/link_state.tsv", "build/wineprefix"):
             self.assertEqual(images.path(rel, "game"), rel)
 
     def test_image_paths(self):
@@ -98,6 +99,10 @@ class ImagesTest(unittest.TestCase):
             "config/units.toml": "config/units.h3maped.toml",
             "config/match_baseline.tsv": "config/match_baseline.h3maped.tsv",
             "config/generated_code_baseline.tsv": "config/generated_code_baseline.h3maped.tsv",
+            "config/link_diff.tsv": "config/link_diff.h3maped.tsv",
+            "config/link_unplaced.tsv": "config/link_unplaced.h3maped.tsv",
+            "config/link_state.tsv": "config/link_state.h3maped.tsv",
+            "build/exe/h3maped.candidate.exe": "build/h3maped/exe/h3maped.candidate.exe",
             "build.ninja": "build/h3maped/build.ninja",
             # shared state keeps its spelling
             "build/wineprefix": "build/wineprefix",

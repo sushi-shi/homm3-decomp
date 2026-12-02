@@ -250,10 +250,12 @@ class RefreshPathTests(unittest.TestCase):
         for path in ("README.md", "build.ninja", "config/match_baseline.tsv",
                      "config/match_baseline.h3ccmped.tsv", "config/retail/h3maped/placements.tsv",
                      "config/mac/match_baseline.tsv", "config/cleanliness/baseline.tsv",
-                     "config/cleanliness/baseline.h3maped.tsv"):
+                     "config/cleanliness/baseline.h3maped.tsv", "config/link_state.tsv",
+                     "config/link_state.h3ccmped.tsv"):
             self.assertTrue(land._generated(path), path)
         for path in ("src/hero.cpp", "config/units.toml", "config/retail/h3maped/census.tsv",
-                     "docs/README.md"):
+                     "docs/README.md", "config/link_diff.h3maped.tsv",
+                     "config/link_unplaced.h3maped.tsv"):
             self.assertFalse(land._generated(path), path)
 
 

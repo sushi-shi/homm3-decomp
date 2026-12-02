@@ -22,8 +22,9 @@ build first to establish those targets.
 Images (docs/tooling/images.md): a full game build then builds every other
 pinned image, each in its own process (`homm3 --image KEY build`):
 configure -> ninja -> placements check -> delink -> report -> ledger ->
-banked-rows and VA-claim gates -> the image's cleanliness board -> README
-block. A pinned image whose
+candidate link and link-diff (an image with a reviewed retail line,
+homm3.build.link.retail_line) -> banked-rows and VA-claim gates -> the
+image's cleanliness board -> README block. A pinned image whose
 executable (staged copy or `$HOMM3_<KEY>_EXE`) or SP3 MFC overlay is missing
 fails the build before anything compiles; `--skip-image KEY` is the only
 opt-out, and the summary names every skipped image. `--fast` and
@@ -52,17 +53,13 @@ def _run(*command: str) -> int:
 
 
 def _link() -> int:
-    return _run(sys.executable, "-m", "homm3.build.link", "--out",
-                _image_path("build/exe/HEROES3.candidate.EXE"))
+    from homm3.build.link import candidate
+    return _run(sys.executable, "-m", "homm3.build.link", "--out", candidate())
 
 
 def _link_diff() -> list[str]:
-    """The link-diff ceiling gate (homm3.verify.link_diff) over the game's
-    candidate; other images have no reconstructed link line yet."""
-    import os
-    from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
-    if os.environ.get(IMAGE_ENV, DEFAULT_IMAGE) != DEFAULT_IMAGE:
-        return []
+    """The link-diff ceiling gate (homm3.verify.link_diff) over the selected
+    image's candidate."""
     from homm3.verify import link_diff
     try:
         report = link_diff.measure()
@@ -230,6 +227,19 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
     history_patch = status.baseline_history()
     status.cmd_check(report, fingerprint_pair=fingerprint_pair)
     status.cmd_update(report, fingerprint_pair=fingerprint_pair, history_patch=history_patch)
+    # An image with a reviewed retail link line links as the game does; the
+    # others have no candidate to compare yet.
+    from homm3.build.link import retail_line
+    try:
+        linked = retail_line() is not None
+    except (ValueError, OSError) as exc:
+        failures.append(f"candidate link (retail line: {exc})")
+        linked = False
+    if linked:
+        if _link() != 0:
+            failures.append("candidate link")
+        else:
+            failures += _link_diff()
     from homm3.match import banked_rows, verify_va_claims
     for gate in (banked_rows, verify_va_claims):
         try:

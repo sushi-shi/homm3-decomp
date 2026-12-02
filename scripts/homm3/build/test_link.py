@@ -1,6 +1,7 @@
 """Link diagnostics must retain identities and vendor imports must be exact."""
 import struct
 import unittest
+from pathlib import Path
 from homm3.build.link import unresolved_symbols, link_succeeded, run_wine, main
 from homm3.build.import_libraries import named_imports, export_table
 
@@ -18,7 +19,7 @@ class LinkDiagnosticsTest(unittest.TestCase):
             with self.subTest(output=output, rc=rc, exists=exists):
                 self.assertFalse(link_succeeded(output, rc, exists))
 
-    def _linked_response(self, argv, *, objects=None):
+    def _linked_response(self, argv, *, objects=None, image='game'):
         from contextlib import ExitStack, redirect_stdout
         from io import StringIO
         from pathlib import Path
@@ -41,8 +42,9 @@ class LinkDiagnosticsTest(unittest.TestCase):
                 'homm3.build.link.ensure_wineserver': lambda: None,
                 'homm3.build.link.winepath_w': str,
                 'homm3.build.link.collect_objs': lambda _: [root / 'game.obj'],
-                'homm3.build.link.retail_inputs': lambda out, link, objs: (
-                    [root / 'b.obj', root / 'a.obj'], [root / 'zlib.lib', root / 'victor.lib']),
+                'homm3.build.link.retail_inputs': lambda out, link, objs, merges=None: (
+                    [root / 'b.obj', root / 'a.obj'],
+                    [root / 'zlib.lib', root / 'victor.lib', root / 'Libraries.lib']),
                 'homm3.build.link.run_wine': run,
                 'homm3.build.resources.compile_resources':
                     lambda out: out.parent / 'heroes3.res',
@@ -54,7 +56,7 @@ class LinkDiagnosticsTest(unittest.TestCase):
             for name, value in patches.items():
                 stack.enter_context(patch(name, value))
             stack.enter_context(patch.dict('os.environ', {'WINEPREFIX': directory}))
-            stack.enter_context(patch.dict('os.environ', {'HOMM3_IMAGE': 'game'}))
+            stack.enter_context(patch.dict('os.environ', {'HOMM3_IMAGE': image}))
             with redirect_stdout(StringIO()):
                 self.assertEqual(main(['--out', str(output), *argv]), 0)
             self.assertEqual(output.with_suffix('.unresolved.txt').read_text(), '')
@@ -81,6 +83,54 @@ class LinkDiagnosticsTest(unittest.TestCase):
         self.assertEqual(names[:3], ['b.obj', 'a.obj', 'heroes3.res'])
         self.assertEqual(names[3:6], ['victor.lib', 'zlib.lib', 'version.lib'])
         self.assertIn('binkw32.lib', names)
+
+    def test_line_table_keeps_its_order_and_needs_evidence(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from homm3.build.link import read_line
+        with TemporaryDirectory() as directory:
+            table = Path(directory) / 'link-line.tsv'
+            table.write_text('# reviewed\nkind\tvalue\tevidence\n'
+                             'library\tnafxcw.lib\tfirst\nlibrary\tzlib.lib\tsecond\n'
+                             'merge\tLibraries.lib zlib.lib\tdependency\n'
+                             'flag\t/OPT:REF\tno COMDAT kept\nlibpath\tbuild/mfc\tSP3\n')
+            line = read_line(table)
+            self.assertEqual(line.libraries, ['nafxcw.lib', 'zlib.lib'])
+            self.assertEqual(line.merges, {'Libraries.lib': ['zlib.lib']})
+            self.assertEqual((line.flags, line.libpaths), (['/OPT:REF'], ['build/mfc']))
+            self.assertFalse(line.resources or line.vendor)
+            for bad in ('library\tx.lib\t\n', 'object\tx.obj\twhy\n', 'merge\ta.lib\twhy\n'):
+                table.write_text('kind\tvalue\tevidence\n' + bad)
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    read_line(table)
+
+    def test_each_image_has_its_candidate_and_line(self):
+        from unittest.mock import patch
+        from homm3.build.link import candidate, retail_line, RETAIL_LIBRARIES
+        self.assertEqual(candidate('game'), 'build/exe/HEROES3.candidate.EXE')
+        self.assertEqual(candidate('h3maped'), 'build/h3maped/exe/h3maped.candidate.exe')
+        game = retail_line('game')
+        self.assertEqual(game.libraries, RETAIL_LIBRARIES)
+        self.assertTrue(game.resources and game.vendor)
+        with patch('homm3.build.link.HOMM3_DIR', Path('/nonexistent')):
+            self.assertIsNone(retail_line('h3maped'))
+
+    def test_editor_link_follows_its_reviewed_line(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from homm3.build.link import LinkLine
+        line = LinkLine(['nafxcw.lib', 'Libraries.lib', 'version.lib'], ['/OPT:REF'],
+                        ['build/mfc-sp3/lib'], {'Libraries.lib': ['zlib.lib']})
+        with patch('homm3.build.link.retail_line', lambda image=None: line), \
+             patch.dict('os.environ', {'HOMM3_IMAGE': 'h3maped'}):
+            response = self._linked_response([], image='h3maped').splitlines()
+        names = [entry.strip('"').rsplit('/', 1)[-1] for entry in response
+                 if not entry.startswith('/')]
+        self.assertEqual(names, ['b.obj', 'a.obj', 'nafxcw.lib', 'Libraries.lib', 'version.lib'])
+        self.assertIn('/OPT:REF', response)
+        self.assertTrue(any(entry.startswith('/LIBPATH:') and 'mfc-sp3' in entry
+                            for entry in response))
+        self.assertNotIn('binkw32.lib', names)
 
     def test_timeout_does_not_accept_an_existing_executable(self):
         import subprocess

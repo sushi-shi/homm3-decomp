@@ -1,13 +1,19 @@
 """homm3.verify.link_diff - how far the candidate link is from retail.
 
     homm3 verify link-diff            # compare build/exe/HEROES3.candidate.EXE
+    homm3 --image h3maped verify link-diff   # an editor's candidate (build/<image>/exe)
     homm3 verify link-diff --update   # bank the current counts as the ceiling
     homm3 verify link-diff --detail code-exact   # list one region's findings
+
+Every image with a retail link line (homm3.build.link.retail_line) is
+compared with its own retail executable; the tables below are the selected
+image's (config/retail/<image>/, config/link_*.<image>.tsv).
 
 The comparison target is retail with the post-link edits of
 config/retail/post-link-edits.tsv reverted to the bytes LINK wrote (the
 same-timestamp Collector's Edition link). Each edit row is checked against
-the retail bytes first; a row that no longer describes retail fails.
+the retail bytes first; a row that no longer describes retail fails. An
+image without that table has no post-link edits.
 
 While non-exact functions still change size, every later address of the
 candidate differs from retail, so a byte-for-byte file comparison says
@@ -70,14 +76,15 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from homm3.build.link import candidate as _candidate
 from homm3.core import common
 from homm3.core.images import path as _image_path
 
 ROOT = common.HOMM3_DIR
-EDITS = ROOT / "config/retail/post-link-edits.tsv"
-CEILING = ROOT / "config/link_diff.tsv"
-UNPLACED = ROOT / "config/link_unplaced.tsv"
-CANDIDATE = ROOT / _image_path("build/exe/HEROES3.candidate.EXE")
+EDITS = ROOT / _image_path("config/retail/post-link-edits.tsv")
+CEILING = ROOT / _image_path("config/link_diff.tsv")
+UNPLACED = ROOT / _image_path("config/link_unplaced.tsv")
+CANDIDATE = ROOT / _candidate()
 #: Regions that fail `homm3 build` when they rise: they measure the link's
 #: own inputs (flags, libraries, objects read, resources) and do not move
 #: with matching work elsewhere.
@@ -155,6 +162,8 @@ class Edits:
 def read_edits(path: Path = EDITS) -> Edits:
     from homm3.core.tsv import read as read_tsv
     edits = Edits()
+    if not path.is_file():
+        return edits                     # an image whose retail LINK wrote as is
     for row in read_tsv(path)[2]:
         kind = row["kind"]
         if kind == "bytes":
@@ -377,13 +386,15 @@ def unit_of(tag: str) -> str:
 
 
 class Identities:
-    """Retail RVAs by (unit, name) and by name, from the source claims, the
-    proven extra names of folded addresses, the reviewed runtime and zlib
-    placements and the synth-PDB inventory's data names."""
+    """Retail RVAs by (unit, name) and by name, from the source claims (and
+    an editor image's placements of its shared units), the proven extra
+    names of folded addresses, the reviewed runtime and zlib placements and
+    the synth-PDB inventory's data names."""
 
     def __init__(self) -> None:
         from homm3.core.tsv import read as read_tsv
         from homm3.retail_labels.fragments import all_claims
+        from homm3.retail_labels.providers import placements
         self.by_unit: dict[tuple[str, str], set[int]] = defaultdict(set)
         self.by_name: dict[str, set[int]] = defaultdict(set)
 
@@ -391,17 +402,17 @@ class Identities:
             self.by_unit[(unit, name)].add(rva)
             self.by_name[name].add(rva)
 
-        for claim in all_claims():
+        for claim in [*all_claims(), *placements()]:
             add(claim.unit, claim.name, claim.rva)
         identities = ROOT / _image_path("build/gen/address_identities.tsv")
         if identities.is_file():
             for row in read_tsv(identities)[2]:
                 add(row.get("unit", ""), row["name"], int(row["rva"], 16))
-        for row in read_tsv(ROOT / "config/retail/runtime-contributions.tsv")[2]:
+        for row in read_tsv(ROOT / _image_path("config/retail/runtime-contributions.tsv"))[2]:
             if row["symbol"] not in ("", "-"):
                 member = row["member"].removesuffix(".obj")
                 add(member, row["symbol"], int(row["rva"], 16))
-        for row in read_tsv(ROOT / "config/retail/zlib-map.tsv")[2]:
+        for row in read_tsv(ROOT / _image_path("config/retail/zlib-map.tsv"))[2]:
             add(row["unit"], row["name"], int(row["rva"], 16))
         inventory = ROOT / _image_path("build/gen/symbol_names.csv")
         if inventory.is_file():
@@ -712,6 +723,25 @@ def _initializer_table(pe: Pe, start: int, end: int) -> list[int]:
             if value]
 
 
+def retail_initializer_bounds(identities: Identities, expected: Pe) -> tuple[int, int] | None:
+    """The retail RVAs of `__xc_a` and `__xc_z`: their reviewed identities,
+    else the operands of the C++ `_initterm(__xc_a, __xc_z)` call in the
+    retail `__cinit` (LIBCMT's crt0dat.obj pushes `__xi_z, __xi_a` and then
+    `__xc_z, __xc_a`, each pair right before its call)."""
+    want_a, want_z = identities.by_name.get("___xc_a"), identities.by_name.get("___xc_z")
+    if want_a and want_z:
+        return min(want_a), min(want_z)
+    cinit = identities.by_name.get("__cinit")
+    if not cinit or len(cinit) != 1:
+        return None
+    body = expected.read_at(next(iter(cinit)), 0x40) or b""
+    pairs = [(struct.unpack_from("<I", body, i + 6)[0] - expected.base,
+              struct.unpack_from("<I", body, i + 1)[0] - expected.base)
+             for i in range(len(body) - 10)
+             if body[i] == 0x68 and body[i + 5] == 0x68 and body[i + 10] == 0xE8]
+    return pairs[1] if len(pairs) >= 2 else None
+
+
 def _same_initializer(c: Contribution, expected: Pe, rva: int, size: int) -> bool:
     """`c`'s section and the retail function at `rva` agree outside `c`'s
     relocated fields; the section may carry alignment padding after it."""
@@ -762,11 +792,11 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     their description."""
     by_name = {s.name: s.va for s in symbols}
     got_a, got_z = by_name.get("___xc_a"), by_name.get("___xc_z")
-    want_a, want_z = identities.by_name.get("___xc_a"), identities.by_name.get("___xc_z")
-    if not got_a or not got_z or not want_a or not want_z:
+    bounds = retail_initializer_bounds(identities, expected)
+    if not got_a or not got_z or bounds is None:
         return 0, []
     got = _initializer_table(candidate, got_a - candidate.base, got_z - candidate.base)
-    want = _initializer_table(expected, min(want_a), min(want_z))
+    want = _initializer_table(expected, *bounds)
     sizes = dict(retail_code())
     placed = {c.retail for c in contribs.values() if c.retail is not None}
     free = sorted(rva for rva in want if rva not in placed)
@@ -777,7 +807,7 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     # a retail address far outside it and is no neighbour.
     objects: dict[str, list[Contribution]] = defaultdict(list)
     for (tag, _index), c in sorted(contribs.items(), key=lambda item: item[0]):
-        if ":" not in tag and c.code and c.candidate is not None:
+        if c.code and c.candidate is not None:
             objects[tag].append(c)
     main: dict[str, tuple[int, int]] = {}
     for tag, sections in objects.items():
@@ -865,11 +895,14 @@ def ledger_scores() -> dict[int, float]:
     for line in (ROOT / _image_path("config/match_baseline.tsv")).read_text().splitlines():
         cells = line.split("\t")
         if len(cells) > 5 and cells[5].startswith("0x"):
-            out[int(cells[5], 16)] = float(cells[2])
+            # CUR is `-` for a banked body the current compile lacks: its MAX
+            # stands for it
+            out[int(cells[5], 16)] = float(cells[2] if cells[2] != "-" else cells[3])
     return out
 
 
-def retail_code(path: Path = ROOT / "config/retail/functions.tsv") -> list[tuple[int, int]]:
+def retail_code(path: Path = ROOT / _image_path("config/retail/functions.tsv")
+                ) -> list[tuple[int, int]]:
     from homm3.core.tsv import read as read_tsv
     return [(int(r["rva"], 16), int(r["size"])) for r in read_tsv(path)[2]]
 
@@ -912,10 +945,13 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     counts["imports"], details["imports"] = import_difference(expected, candidate, edits)
 
     symbols = read_map(candidate_path.with_suffix(".map"))
+    from homm3.build.link import retail_line
     from homm3.core.cc_wrap import msvc_dir
     identities = Identities()
+    line = retail_line()
+    searched = [ROOT / folder for folder in (line.libpaths if line else ())]
     contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
-                             [candidate_path.parent, msvc_dir() / "lib"])
+                             [candidate_path.parent, *searched, msvc_dir() / "lib"])
     counts["initializers"], details["initializers"] = pair_initializers(
         contribs, symbols, identities, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
@@ -1066,15 +1102,15 @@ def gate_findings(report: Report, ceiling: dict[str, int],
 
 # ------------------------------------------------------------ link state ---
 
-STATE = ROOT / "config/link_state.tsv"
+STATE = ROOT / _image_path("config/link_state.tsv")
 #: Regions recorded for the README, in order: the gated and tracked
 #: regions, the informational ones the progress line uses, and its
 #: denominators.
 STATE_REGIONS = GATED + TRACKED + ("code-nonexact", "initializers",
                                    "retail-code", "retail-data", "retail-rsrc")
-STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for the game, which\n"
+STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for this image, which\n"
                 "# the README's linked-executable line renders. Rewritten by every full\n"
-                "# game build (and committed by `homm3 land`); not a gate.\n"
+                "# build of the image (and committed by `homm3 land`); not a gate.\n"
                 "region\tcount\n")
 
 

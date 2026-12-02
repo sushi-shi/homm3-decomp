@@ -35,9 +35,17 @@ LIBCPMT, OLDNAMES), with
 No /ENTRY: LINK's default for a Windows subsystem is the CRT's
 WinMainCRTStartup, and naming it would pull wincrt0.obj ahead of the rest.
 
-`--study` keeps the layout study of other images and experiments: objects
-in name order, /OPT:NOREF /OPT:NOICF (every COMDAT kept, so the map is
-complete) and /NODEFAULTLIB with explicit libraries.
+An editor image links with its own retail line the same way: the image's
+objects in retail object order, the units a `library` key archives, and the
+library line, flags and library paths of its reviewed
+config/retail/<image>/link-line.tsv (docs/reference/editor-link.md). It has
+no resource script yet and imports no vendor DLLs. Each image writes its
+candidate to `candidate()`: build/exe/HEROES3.candidate.EXE for the game,
+build/<image>/exe/<image>.candidate.exe for another image.
+
+`--study` keeps the layout study of images without a retail line and of
+experiments: objects in name order, /OPT:NOREF /OPT:NOICF (every COMDAT
+kept, so the map is complete) and /NODEFAULTLIB with explicit libraries.
 
 Run inside `nix develop .#build`:
     homm3 link [-- <extra link flags>]
@@ -54,6 +62,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from homm3.core.cc_wrap import (HOMM3_DIR, ensure_wineserver, find_ci, msvc_dir,
@@ -111,6 +120,68 @@ RETAIL_LIBRARIES = [
 
 #: Retail links LIBCMT only; the /ML victor and zlib objects name LIBC.
 RETAIL_FLAGS = ["/OPT:REF", "/NODEFAULTLIB:LIBC"]
+
+#: An editor image's reviewed retail line (relative to config/retail/<image>).
+LINE_TABLE = "link-line.tsv"
+_LINE_KINDS = ("library", "flag", "libpath", "merge")
+
+
+@dataclass
+class LinkLine:
+    """One image's retail link line: the libraries after the objects (before
+    their default libraries), the flags, the directories LINK searches before
+    the toolchain's lib/, the archives that also hold another archive's
+    members ({archive: [merged archive, ...]}, file names), and whether the
+    image links the game's resource script and vendor import libraries."""
+    libraries: list[str]
+    flags: list[str]
+    libpaths: list[str] = field(default_factory=list)
+    merges: dict[str, list[str]] = field(default_factory=dict)
+    resources: bool = False
+    vendor: bool = False
+
+
+def read_line(path: Path) -> LinkLine:
+    """An image's link-line.tsv: `kind  value  evidence` rows in line order;
+    `library` and `libpath` values keep their order, every row needs its
+    evidence, a `libpath` names a directory relative to the checkout, and a
+    `merge` row `A.lib B.lib` archives B's members into A after A's own."""
+    from homm3.core.tsv import read as read_tsv
+    line = LinkLine([], [])
+    for row in read_tsv(path)[2]:
+        kind, value = row["kind"], row["value"].strip()
+        if kind not in _LINE_KINDS:
+            raise ValueError(f"{path.name}: unknown kind {kind!r}")
+        if not value or not row.get("evidence", "").strip():
+            raise ValueError(f"{path.name}: {kind} row needs a value and its evidence")
+        if kind == "merge":
+            archive, *merged = value.split()
+            if not merged:
+                raise ValueError(f"{path.name}: merge {archive} names no archive to merge")
+            line.merges.setdefault(archive, []).extend(merged)
+            continue
+        {"library": line.libraries, "flag": line.flags, "libpath": line.libpaths}[kind].append(value)
+    return line
+
+
+def retail_line(image: str | None = None) -> LinkLine | None:
+    """The selected image's retail link line; None for an image without a
+    reviewed config/retail/<image>/link-line.tsv (a layout study)."""
+    from homm3.core.images import DEFAULT_IMAGE
+    key = image or os.environ.get("HOMM3_IMAGE") or DEFAULT_IMAGE
+    if key == DEFAULT_IMAGE:
+        return LinkLine(list(RETAIL_LIBRARIES), list(RETAIL_FLAGS), resources=True, vendor=True)
+    table = HOMM3_DIR / _image_path("config/retail", key) / LINE_TABLE
+    return read_line(table) if table.is_file() else None
+
+
+def candidate(image: str | None = None) -> str:
+    """The checkout-relative path of an image's linked candidate."""
+    from homm3.core.images import DEFAULT_IMAGE
+    key = image or os.environ.get("HOMM3_IMAGE") or DEFAULT_IMAGE
+    if key == DEFAULT_IMAGE:
+        return "build/exe/HEROES3.candidate.EXE"
+    return _image_path(f"build/exe/{key}.candidate.exe", key)
 
 
 def retail_clock() -> dict[str, str]:
@@ -299,8 +370,11 @@ def build_library(link: Path, library: Path, members: list[Path], cwd: Path) -> 
         die(f"LIB failed for {library.name} (exit {rc}):\n{output.strip()}")
 
 
-def retail_inputs(out_dir: Path, link: Path, objs_dir: Path | None = None) -> tuple[list[Path], list[Path]]:
-    """(objects in retail order, archived libraries) of the game link."""
+def retail_inputs(out_dir: Path, link: Path, objs_dir: Path | None = None,
+                  merges: dict[str, list[str]] | None = None) -> tuple[list[Path], list[Path]]:
+    """(objects in retail order, archived libraries) of an image's link; an
+    archive named in `merges` also holds the merged archives' members, after
+    its own (a library project that depends on another)."""
     from homm3.build import link_order
     objects, libraries = game_objects(objs_dir)
     missing = [str(p) for p in objects.values() if not p.is_file()]
@@ -308,13 +382,23 @@ def retail_inputs(out_dir: Path, link: Path, objs_dir: Path | None = None) -> tu
         die("missing objects: " + ", ".join(missing[:5]))
     units, _how = link_order.order(objects)
     objs_dir = Path(objs_dir or _image_path("build/objdiff/base"))
-    archives = []
+    ordered: dict[str, list[Path]] = {}
     for name, members in libraries.items():
         paths = {unit: objs_dir / f"{unit}.obj" for unit in members}
         keys = link_order.unit_keys(paths)
-        ordered = sorted(members, key=lambda unit: keys.get(unit, (1 << 32,))[0])
+        ordered[f"{name}.lib".lower()] = [paths[u] for u in sorted(
+            members, key=lambda unit: keys.get(unit, (1 << 32,))[0])]
+    merged = {archive.lower(): [m.lower() for m in more] for archive, more in (merges or {}).items()}
+    for archive, more in merged.items():
+        unknown = [name for name in [archive, *more] if name not in ordered]
+        if unknown:
+            die(f"merge {archive}: no archived units for {', '.join(unknown)}")
+    archives = []
+    for name, members in libraries.items():
         library = out_dir / f"{name}.lib"
-        build_library(link, library, [paths[u] for u in ordered], out_dir)
+        inputs = ordered[library.name.lower()] + [path for other in merged.get(
+            library.name.lower(), ()) for path in ordered[other]]
+        build_library(link, library, inputs, out_dir)
         archives.append(library)
     return [objects[u] for u in units], archives
 
@@ -369,7 +453,7 @@ def link_succeeded(output: str, rc: int, exists: bool) -> bool:
 def main(argv: list[str] | None = None) -> int:
     from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
     ap = argparse.ArgumentParser(description="VC6 link.exe wrapper (candidate link).")
-    ap.add_argument("--out", default=_image_path("build/exe/HEROES3.candidate.EXE"))
+    ap.add_argument("--out", default=str(HOMM3_DIR / candidate()))
     ap.add_argument("--map", dest="mapfile", default=None,
                     help="map path (default: <out> with .map suffix).")
     ap.add_argument("--objs-dir", default=_image_path("build/objdiff/base"))
@@ -389,10 +473,13 @@ def main(argv: list[str] | None = None) -> int:
     extra = args.flags[1:] if args.flags and args.flags[0] == "--" else args.flags
     if any(re.match(r"^[-/]force(?:[:=]|$)", flag, re.I) for flag in extra):
         ap.error("/FORCE is unsupported: the game must link without unresolved or duplicate symbols")
-    # Only the game has a reconstructed retail link line; other images and
-    # explicit object lists stay layout studies.
-    study = (args.study or args.order or args.obj
-             or os.environ.get(IMAGE_ENV, DEFAULT_IMAGE) != DEFAULT_IMAGE)
+    # An image without a reviewed retail line, and explicit object lists,
+    # stay layout studies.
+    try:
+        line = retail_line()
+    except (ValueError, OSError) as exc:
+        die(f"retail link line: {exc}")
+    study = bool(args.study or args.order or args.obj or line is None)
     if args.base is None:
         from homm3.core import common
         args.base = hex(common.load_image()[0].image_base)
@@ -416,10 +503,12 @@ def main(argv: list[str] | None = None) -> int:
     os.environ.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
     ensure_wineserver()
 
-    from homm3.build.import_libraries import build_vendor_libraries
-    from homm3.core.common import load_image
-    vendor = {path.name.lower(): path for path in build_vendor_libraries(
-        load_image()[0].data, out.parent / "imports")}
+    vendor = {}
+    if os.environ.get(IMAGE_ENV, DEFAULT_IMAGE) == DEFAULT_IMAGE:
+        from homm3.build.import_libraries import build_vendor_libraries
+        from homm3.core.common import load_image
+        vendor = {path.name.lower(): path for path in build_vendor_libraries(
+            load_image()[0].data, out.parent / "imports")}
 
     rsp_lines = [
         f'/OUT:"{winepath_w(out)}"',
@@ -443,21 +532,25 @@ def main(argv: list[str] | None = None) -> int:
         rsp_lines += ["/NODEFAULTLIB", "/ENTRY:WinMainCRTStartup"]
         rsp_lines += ["/OPT:NOREF", "/OPT:NOICF"] if args.keep_all else ["/OPT:REF"]
     else:
-        objs, archives = retail_inputs(out.parent, link, Path(args.objs_dir))
+        objs, archives = retail_inputs(out.parent, link, Path(args.objs_dir), line.merges)
         built = {path.name.lower(): path for path in archives}
+        searched = [HOMM3_DIR / folder for folder in line.libpaths] + [msvc / "lib"]
         libraries = list(args.lib)
-        for name in RETAIL_LIBRARIES:
-            library = built.get(name) or vendor.get(name) or find_ci(msvc / "lib", name)
+        for name in line.libraries:
+            library = built.get(name.lower()) or vendor.get(name.lower()) or next(
+                (found for folder in searched for found in [find_ci(folder, name)] if found),
+                None)
             if library is None:
                 die(f"missing library {name}")
             libraries.append(str(library))
-        rsp_lines += RETAIL_FLAGS + [f'/LIBPATH:"{winepath_w(msvc / "lib")}"']
-        from homm3.build import resources
-        try:
-            res = resources.compile_resources(out=out.parent / "heroes3.res")
-        except (ValueError, OSError) as exc:
-            die(f"resources: {exc}")
-        objs = objs + [res]
+        rsp_lines += line.flags + [f'/LIBPATH:"{winepath_w(folder)}"' for folder in searched]
+        if line.resources:
+            from homm3.build import resources
+            try:
+                res = resources.compile_resources(out=out.parent / "heroes3.res")
+            except (ValueError, OSError) as exc:
+                die(f"resources: {exc}")
+            objs = objs + [res]
     rsp_lines += list(extra)
     rsp_lines += [f'"{winepath_w(o)}"' for o in objs]
     rsp_lines += [f'"{winepath_w(Path(lib)) if os.path.exists(lib) else lib}"'

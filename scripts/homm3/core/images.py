@@ -100,6 +100,9 @@ def input_key(image: str) -> str:
 
 _PREFIXES = ("build/gen", "build/objdiff", "build/delink", "build/pdb",
              "build/exe", "config/retail")
+#: Per-image tables spelled `<stem>.<image>.tsv` beside the game's.
+_SUFFIXED = ("config/match_baseline.tsv", "config/generated_code_baseline.tsv",
+             "config/link_diff.tsv", "config/link_unplaced.tsv", "config/link_state.tsv")
 
 
 def path(rel: str, image: str | None = None) -> str:
@@ -108,7 +111,8 @@ def path(rel: str, image: str | None = None) -> str:
     `build/{gen,objdiff,delink,pdb,exe}...` gain the image directory
     (`build/<image>/gen...`), `config/retail...` its table directory
     (`config/retail/<image>...`), and the ledger and unit manifest their
-    image suffix (`config/match_baseline.<image>.tsv`, `config/units.<image>.toml`).
+    image suffix (`config/match_baseline.<image>.tsv`, `config/units.<image>.toml`,
+    the link comparison's `config/link_{diff,unplaced,state}.<image>.tsv`).
     The game's spellings are returned unchanged."""
     key = image or os.environ.get(IMAGE_ENV) or DEFAULT_IMAGE
     if key == DEFAULT_IMAGE:
@@ -118,10 +122,8 @@ def path(rel: str, image: str | None = None) -> str:
             head, _, tail = prefix.partition("/")
             return f"{head}/{tail}/{key}{rel[len(prefix):]}" if head == "config" \
                 else f"build/{key}/{tail}{rel[len(prefix):]}"
-    if rel == "config/match_baseline.tsv":
-        return f"config/match_baseline.{key}.tsv"
-    if rel == "config/generated_code_baseline.tsv":
-        return f"config/generated_code_baseline.{key}.tsv"
+    if rel in _SUFFIXED:
+        return f"{rel.removesuffix('.tsv')}.{key}.tsv"
     if rel == "config/units.toml":
         return f"config/units.{key}.toml"
     if rel == "build.ninja":

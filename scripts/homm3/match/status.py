@@ -1157,15 +1157,21 @@ def image_title(image: str | None = None) -> str:
 
 
 def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
-    """(headline clause, detail paragraph) for the linked executable,
-    rendered from the committed config/link_state.tsv (the last full
-    build's link-diff counts). Other images have no reconstructed link
-    line yet."""
+    """(headline clause, detail paragraph) for the image's linked
+    executable, rendered from its committed config/link_state[.<image>].tsv
+    (the last full build's link-diff counts). An image without a reviewed
+    retail link line (homm3.build.link.retail_line) is not built yet."""
+    from homm3.build.link import retail_line
     from homm3.core import paths
-    if not paths.is_game(image or paths.image_key()):
+    from homm3.core.images import path as image_path
+    key = image or paths.image_key()
+    try:
+        if retail_line(key) is None:
+            return "not built yet", None
+    except (ValueError, OSError):
         return "not built yet", None
     from homm3.verify import link_diff
-    state = link_diff.read_state()
+    state = link_diff.read_state(paths.ROOT / image_path("config/link_state.tsv", key))
     summary = link_diff.readme_summary(state)
     if summary is None:
         return "not measured yet", None

@@ -1,4 +1,4 @@
-"""homm3.build.link_order - the retail object order of the game link.
+"""homm3.build.link_order - the retail object order of an image's link.
 
     python3 -m homm3.build.link_order            # print the derived order
     python3 -m homm3.build.link_order --runs     # with each unit's key
@@ -38,8 +38,8 @@ from homm3.core import common
 from homm3.core.images import path as _image_path
 
 ROOT = common.HOMM3_DIR
-REVIEWED = ROOT / "config/retail/link-order.tsv"
-ZLIB_MAP = ROOT / "config/retail/zlib-map.tsv"
+REVIEWED = ROOT / _image_path("config/retail/link-order.tsv")
+ZLIB_MAP = ROOT / _image_path("config/retail/zlib-map.tsv")
 IDENTITIES = ROOT / _image_path("build/gen/address_identities.tsv")
 
 _CODE = 0x20
@@ -81,19 +81,26 @@ def defined_functions(path: Path) -> list[tuple[str, bool]]:
     return out
 
 
+def function_claims() -> list:
+    """The image's function claims: its source claims and, for an editor
+    image, the placements of the units it shares with the game
+    (config/retail/<image>/placements.tsv; the game has none)."""
+    from homm3.retail_labels.fragments import all_claims
+    from homm3.retail_labels.providers import placements
+    return [claim for claim in [*all_claims(), *placements()] if claim.kind == "func"]
+
+
 def retail_functions() -> tuple[dict[str, set[int]], dict[int, set[str]]]:
-    """({name: retail RVAs}, {RVA: names}) over the source claims, the zlib
+    """({name: retail RVAs}, {RVA: names}) over the function claims, the zlib
     provider table and the proven extra names of folded addresses."""
     from homm3.core.tsv import read as read_tsv
-    from homm3.retail_labels.fragments import all_claims
     by_name: dict[str, set[int]] = {}
 
     def add(name: str, rva: int) -> None:
         by_name.setdefault(name, set()).add(rva)
 
-    for claim in all_claims():
-        if claim.kind == "func":
-            add(claim.name, claim.rva)
+    for claim in function_claims():
+        add(claim.name, claim.rva)
     for row in read_tsv(ZLIB_MAP)[2]:
         if row["kind"] == "func":
             add(row["name"], int(row["rva"], 16))
@@ -109,11 +116,9 @@ def retail_functions() -> tuple[dict[str, set[int]], dict[int, set[str]]]:
 
 def claimed_by_unit() -> dict[str, set[str]]:
     from homm3.core.tsv import read as read_tsv
-    from homm3.retail_labels.fragments import all_claims
     out: dict[str, set[str]] = {}
-    for claim in all_claims():
-        if claim.kind == "func":
-            out.setdefault(claim.unit, set()).add(claim.name)
+    for claim in function_claims():
+        out.setdefault(claim.unit, set()).add(claim.name)
     for row in read_tsv(ZLIB_MAP)[2]:
         if row["kind"] == "func":
             out.setdefault(row["unit"], set()).add(row["name"])
@@ -172,15 +177,15 @@ def order(objects: dict[str, Path]) -> tuple[list[str], dict[str, str]]:
             row = rows.get(unit)
             if row is None:
                 raise ValueError(
-                    f"{unit}: no retail-placed code and no config/retail/"
-                    "link-order.tsv row places it")
+                    f"{unit}: no retail-placed code and no "
+                    f"{REVIEWED.relative_to(ROOT)} row places it")
             if row["after"] in ordered:
                 ordered.insert(ordered.index(row["after"]) + 1, unit)
                 how[unit] = f"reviewed after {row['after']}"
                 pending.remove(unit)
                 progress = True
         if not progress:
-            raise ValueError("config/retail/link-order.tsv places "
+            raise ValueError(f"{REVIEWED.relative_to(ROOT)} places "
                              + ", ".join(pending) + " after unplaced units")
     return ordered, how
 

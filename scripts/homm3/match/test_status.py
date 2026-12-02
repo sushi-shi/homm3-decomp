@@ -64,6 +64,33 @@ class ReadmeUniverseTest(unittest.TestCase):
             self.assertEqual(text.count(kept), 1)
 
 
+class ImageLinkLinesTest(unittest.TestCase):
+    STATE = ("region\tcount\nretail-code\t1000\nretail-data\t500\ncode-exact\t10\n"
+             "code-nonexact\t0\ncode-unplaced\t0\ncode-absent\t40\ndata\t50\n"
+             "data-unplaced\t0\n")
+
+    def test_each_image_renders_its_own_link_state(self):
+        from homm3.build.link import LinkLine
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "config").mkdir()
+            (root / "config/link_state.h3maped.tsv").write_text(self.STATE)
+            with mock.patch("homm3.core.paths.ROOT", root), \
+                 mock.patch("homm3.build.link.retail_line",
+                            lambda image=None: LinkLine([], []) if image == "h3maped" else None):
+                short, detail = status.image_link_lines("h3maped")
+                self.assertEqual(short, "code 95.0%, data 90.0% of retail bytes in place")
+                self.assertIn("**Linked executable vs retail:**", detail)
+                self.assertEqual(status.image_link_lines("h3ccmped"), ("not built yet", None))
+
+    def test_an_image_with_a_line_but_no_state_is_not_measured(self):
+        from homm3.build.link import LinkLine
+        with tempfile.TemporaryDirectory() as directory, \
+             mock.patch("homm3.core.paths.ROOT", Path(directory)), \
+             mock.patch("homm3.build.link.retail_line", lambda image=None: LinkLine([], [])):
+            self.assertEqual(status.image_link_lines("h3maped"), ("not measured yet", None))
+
+
 class UpdateRowsTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(mock.patch("homm3.match.status.require_built_sources"))
