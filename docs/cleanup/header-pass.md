@@ -25,6 +25,45 @@ lines and definition positions to lane C.
   No source in the tree uses `__LINE__`, so a token-identical edit cannot
   change object code; the all-units builds confirm it.
 
+## Second worker (2026-12-02)
+
+- Read in full (every line): the 85 headers of 100 lines or fewer that
+  were not reached (videogamestate, magicterrain, ownership, ai, ...,
+  dxplay_records; the list is in the hand-back), plus hero.h's class body
+  again for the pilot.
+- Comment-block review (every comment with the code line after it, not
+  every declaration): slider, gzinflatebuf, textwdgt, viewwrld,
+  combatwindow, creaturetype, kbwin, creature_bank, prefs, pcx, lodfile,
+  retailobjecttype, message, puzzlewindow, resourceptr, misc, rmg_request,
+  resourcemanager_archive, terrainplacement, philai, castle, bitmap24,
+  binkmanager, resourcedisplay, bitset_iterator, forcefeedback, timer,
+  mainmenu, exceptions, customcampaignwindow, campaign, towngatewindow,
+  textscroller, autoarrayptr, message_record, subwindow, quicktownwindow,
+  levelupwindow, quickherowindow, gametypewindow, campaignmap, objnames,
+  dxplay_com, dialogbox, armygrp_split, scenarioinfo,
+  resourcemanager_sprite_headers, questlogwindow, UniqueSet,
+  campaignmusic, adventureoptionswindow, strip, codewarrior_prefix,
+  seerhuttext, packed_bits, combatresultswindow, university_window,
+  herotraits, resrce, border, combatoptionswindow, includes,
+  spelleffect_type, resourcemanager, winfile, overview, inputmgr,
+  campaignwindow.
+- Pattern triage over every header: stale markers (stale.sh), ownership
+  phrases (no DATA / declaration only / owner unlocated), truncated
+  comments (a comment opening mid-sentence right after code: nine found,
+  most left by an earlier sweep that dropped "Before normalization: X."
+  first lines), '--- globals ---' markers over functions.
+- Not reached beyond triage: viewarmywindow, victor, text, customcampaign_
+  legacy, Point, abstractfile, victorylossconditions, bottomviewsubwindow,
+  array, hiscore, va, combatcontrolsubwindow, artifact, hillfortwindow,
+  smackmgr (read), spellbookwindow, multiplayerwindow, singleselection
+  popups, recruit, seerhut, remotedlg, struct, rmg_terrain, objecttype,
+  ai_combat, swapmgr, cspriteframe, event_record, domains, lineplacement,
+  findpath, sacrifice_window, csprite, campaignbrief, customcampaign,
+  dxplay, rmg, platform, systemoptionswindow (triage hits only).
+- Pilot rename: hero's 65 Dreamcast-named data members take the exact
+  Dreamcast spellings (c8d7fffed); census of the rest in
+  docs/reference/original-member-names.tsv.
+
 ## Adopted
 
 Comment-only commits (token streams unchanged), one or two headers each:
@@ -93,6 +132,12 @@ worktree's ignored `build/headers/notes.md`.
   `ai_tactical.h`, `netmsg.h`, `singleselectionwindow.h`, `quest.h`,
   `events.h`, `textntry.h`, `soundmgr.h`, `herospec.h`, `mousemgr.h`,
   `hexcell.h`, `tradpost.h`, `rmg.h`, `remote.h`, `font.h`, ...).
-- Member renames of normalized Dreamcast spellings (the "Before
-  normalization (Dreamcast): X" notes, 49 sites) are a policy decision for
-  the coordinator; none was renamed here.
+- Member renames to Dreamcast spellings: hero done; 1165 more members in
+  159 classes listed in docs/reference/original-member-names.tsv (25,479
+  uses in 147 files, 36 members with a collision to resolve first). The
+  automatic pairing covers only same-name-modulo-normalization members and
+  the 39 documented notes; 555 Dreamcast members have no normalized
+  counterpart and need offset alignment class by class.
+- After the rebase onto main: header notes that name another .cpp as the
+  owner of a global now in src/global.cpp (game.h, kb.h, town.h,
+  wingraph.h; list in build/headers/notes.md).
