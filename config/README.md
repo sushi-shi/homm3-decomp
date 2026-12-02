@@ -12,6 +12,7 @@
 | [`source/`](source/) | Exact Dreamcast/Windows source exclusions, Dreamcast audit suppressions and accepted address-claim exceptions. |
 | [`cleanliness/`](cleanliness/) | Source-cleanliness baseline. |
 | [`matching/`](matching/) | Reviewed banked-match withdrawals and parked matching candidates. |
+| [`reviews/`](reviews/) | The enum-reuse ledger: one reviewed decision per enum declaration, checked by `homm3 enums`. |
 
 For source review, start with [`source/dc_only.tsv`](source/dc_only.tsv) and
 [`source/win_only.tsv`](source/win_only.tsv). Compiler/library entries and whole

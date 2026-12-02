@@ -30,6 +30,7 @@ literal result is a completed H2 review, not an assertion about H3.
 | Naming and ownership | Proven names, understood local roles and canonical declarations | [Naming and ownership](naming-ownership.md) |
 | Editors | Editor enum reuse, structured flow and source hygiene | [Editors](editors.md) |
 | Game code review | Round 2 whole-file review of game sources: domain reuse, names, comments, header ownership | [Game code review](code-review.md) |
+| Enum census | Every enum declaration with its uses, look-alikes and native counterpart; the ledger of per-enum decisions | [Enum census](enum-census.md) |
 
 Each record distinguishes adopted changes, retained source, rejected probes
 and pending work. It identifies owning functions/files, evidence, validation

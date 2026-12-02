@@ -112,6 +112,12 @@ Subcommands
         src/include, plus Dreamcast CodeView and NH3API enumerators.
         --literals ranks bare integer literals that should be tied to one.
 
+  enums [--summary] [--show TEXT] [--extend-ledger] [--json]
+        Enum census (homm3.analysis.enum_census): every enum block with its
+        members, images, use contexts and Dreamcast counterpart; duplicate
+        clusters and look-alike reports in build/gen/enums/; then the
+        ledger check of config/reviews/enum-reuse.tsv.
+
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
         once (homm3.analysis.patterns): calling-convention signatures and
@@ -389,6 +395,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.census.placements", *argv[1:])
     if argv and argv[0] == "constants":
         return run_module("homm3.analysis.constants", *argv[1:])
+    if argv and argv[0] == "enums":
+        return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
         return run_module("homm3.analysis.patterns", *argv[1:])
     if argv and argv[0] == "clean":
@@ -420,6 +428,9 @@ def _dispatch(argv: list[str]) -> int:
                         "(homm3 --image KEY census --help)")
     sub.add_parser("constants", add_help=False,
                    help="value -> named constants index and literal scan (homm3 constants --help)")
+    sub.add_parser("enums", add_help=False,
+                   help="enum census, duplicate reports and the enum-reuse ledger check "
+                        "(homm3 enums --help)")
     sub.add_parser("patterns", add_help=False,
                    help="image-wide sweeps: calling conventions, profile flags, /Ob1 "
                         "expansion, loop shapes, constructor stores (homm3 patterns --help)")

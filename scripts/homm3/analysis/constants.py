@@ -59,7 +59,7 @@ from homm3.core.cpp_tokens import tokens as _lex
 
 CACHE_NAME = "constants-index.pickle"
 ORIGINS = ("tree", "dc", "nh3api")
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 
 #: Macros whose numeric arguments are addresses, sizes or offsets of the
 #: retail image rather than program quantities.
@@ -99,6 +99,9 @@ class Entry:
     where: str         # file:line, or the DC enum record
     scope: str = ""    # enum or class qualification
     expression: str = ""
+    #: For a tree enumerator, its enum declaration: "line|name" of the
+    #: `enum` keyword in `where`'s file (name empty for an anonymous enum).
+    block: str = ""
 
     @property
     def qualified(self) -> str:
@@ -196,6 +199,7 @@ class _Raw:
     previous: "_Raw | None" = None   # implicit enumerator chain
     value: int | None = None
     resolved: bool = False
+    block: str = ""
 
 
 def _skip_balanced(toks: list[_Tok], at: int, open_: str, close: str) -> int:
@@ -212,7 +216,7 @@ def _skip_balanced(toks: list[_Tok], at: int, open_: str, close: str) -> int:
     return at
 
 
-def _enum_body(toks, at, scope, path, raws, end_texts=("}",)):
+def _enum_body(toks, at, scope, path, raws, end_texts=("}",), block=""):
     """Parse enumerators from toks[at] (just after `{`). Returns end index."""
     previous = None
     while at < len(toks) and toks[at].text not in end_texts:
@@ -238,7 +242,7 @@ def _enum_body(toks, at, scope, path, raws, end_texts=("}",)):
                 expression.append(text)
                 at += 1
         raw = _Raw(name, "enumerator", f"{path}:{line}", scope, expression,
-                   None if expression else previous)
+                   None if expression else previous, block=block)
         if not expression and previous is None:
             raw.expression = ["0"]
         raws.append(raw)
@@ -323,7 +327,8 @@ def scan_source(source: str, path: str) -> list[_Raw]:
             name = toks[i + 2].text
             close = _skip_balanced(toks, i + 1, "(", ")")
             scope = "::".join([s for s in scope_stack if s] + [name])
-            i = _enum_body(toks, close, scope, path, raws, end_texts=())
+            i = _enum_body(toks, close, scope, path, raws, end_texts=(),
+                           block=f"{tok.line}|{name}")
             continue
         if text == "enum":
             j = i + 1
@@ -338,7 +343,8 @@ def scan_source(source: str, path: str) -> list[_Raw]:
                     j += 1
             if j < n and toks[j].text == "{":
                 parts = [s for s in scope_stack if s] + ([name] if name else [])
-                end = _enum_body(toks, j + 1, "::".join(parts), path, raws)
+                end = _enum_body(toks, j + 1, "::".join(parts), path, raws,
+                                 block=f"{tok.line}|{name}")
                 i = end + 1
                 continue
             i = j
@@ -458,7 +464,7 @@ def scan_tree(root: Path, directories=("include", "src")) -> list[Entry]:
         raws.extend(scan_source(path.read_text(encoding="latin-1"), relative))
     resolve(raws)
     return [Entry(r.value if r.resolved else None, r.name, r.kind, "tree", r.where,
-                  r.scope, " ".join(r.expression)) for r in raws]
+                  r.scope, " ".join(r.expression), r.block) for r in raws]
 
 
 def tree_files(root: Path, directories=("include", "src")) -> list[Path]:
