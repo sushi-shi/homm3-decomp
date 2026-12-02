@@ -2347,7 +2347,7 @@ NewmapCell* type_cell_adjuster::getTriggerCell(NewmapCell* mapCell, int x, int y
 {
     restoreCell();
 
-    if (x == MOBILE_HERO_CELL_X && y == MOBILE_HERO_CELL_Y
+    if (x == advManager::HERO_VIEW_TILE_X && y == advManager::HERO_VIEW_TILE_Y
             && g_game->getCurrHeroId() != -1) {
         m_mobileHero = g_game->getCurrHero();
         if (m_mobileHero && !m_mobileHero->isOnMap()) {

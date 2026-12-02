@@ -19,10 +19,6 @@ class boat;
 // confirm the same offsets and pointer roles.
 class type_cell_adjuster {
 public:
-    enum {
-        MOBILE_HERO_CELL_X = 9,
-        MOBILE_HERO_CELL_Y = 8
-    };
     // Ordinary DC constructor; body stays in advmgr.cpp before its callers.
     type_cell_adjuster();
     ~type_cell_adjuster();

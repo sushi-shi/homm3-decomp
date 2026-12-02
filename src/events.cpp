@@ -5044,8 +5044,8 @@ void advManager::doEvent(NewmapCell* eventCell, type_point point)
 
 // The 0x18-byte CMCEraseObject goes out through SendMapChange, and the
 // final SetEnvironmentOrigin re-centres on the radar origin offset by the
-// adventure viewport's own (9, 8) - the same pair type_cell_adjuster
-// carries as MOBILE_HERO_CELL_X/Y.
+// adventure viewport's own (9, 8) - advManager::HERO_VIEW_TILE_X/Y, the
+// pair type_cell_adjuster::getTriggerCell tests its view cell against.
 VA(0x004aabb0, 0x239)
 DC_ADDRESS(0x099bac, 0x1ea)
 MAC_ADDRESS(0x0b7cbc, 0x230)
