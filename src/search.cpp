@@ -29,7 +29,7 @@ DC_ADDRESS(0x12b2e0, 0x110)
 MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
 int searchArray::buildPath(const hero* currentHero, long limit)
 {
-    type_point source(currentHero->m_x, currentHero->m_y, currentHero->m_z);
+    type_point source(currentHero->mapX, currentHero->mapY, currentHero->mapZ);
     type_point dest(currentHero->targetX, currentHero->targetY,
                     currentHero->targetZ);
     pathCell* currentPathCell;

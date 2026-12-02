@@ -3048,10 +3048,10 @@ static void unblockLith(hero* currentHero,
 
     type_point point;
     long closest = 0;
-    point.z = currentHero->m_z;
+    point.z = currentHero->mapZ;
     for (long direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
-        point.x = currentHero->m_x + normalDirTable[direction].m_x;
-        point.y = currentHero->m_y + normalDirTable[direction].m_y;
+        point.x = currentHero->mapX + normalDirTable[direction].m_x;
+        point.y = currentHero->mapY + normalDirTable[direction].m_y;
         if (!point.isValid())
             continue;
         if (gpGame->worldMap.cell(point.x, point.y, point.z)->m_isTrigger)
@@ -3326,8 +3326,8 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
         searchType);
 
     protectingTown = 0;
-    int townId = gpGame->getTownId(currentHero->m_x, currentHero->m_y,
-                                    currentHero->m_z);
+    int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
+                                    currentHero->mapZ);
     if (townId >= 0) {
         town* currentTown = gpGame->getTown(townId);
         if (currentTown->threatening_heroes > 0) {
@@ -3459,7 +3459,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
     // DC 3090 looks up the hero's own search cell and drops the result;
     // the inline lookup leaves no retail code (byte-flat).
     currentSearchArray->getCell(
-        type_point(currentHero->m_x, currentHero->m_y, currentHero->m_z), false);
+        type_point(currentHero->mapX, currentHero->mapY, currentHero->mapZ), false);
 
     for (int i = 0; i < g_currentPlayer->numHeroes; ++i) {
         int heroId = g_currentPlayer->heroes[i];
@@ -3467,7 +3467,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
         if (friendly == currentHero)
             continue;
         pathCell* friendCell = currentSearchArray->getCell(
-            type_point(friendly->m_x, friendly->m_y, friendly->m_z), false);
+            type_point(friendly->mapX, friendly->mapY, friendly->mapZ), false);
         if (!friendCell->visited)
             continue;
 
@@ -3476,9 +3476,9 @@ static long markDestinations(hero* currentHero, long maxDistance,
         point.z = friendly->targetZ;
         unsigned short extraCost;
         if (!point.isValid()) {
-            point.x = friendly->m_x;
-            point.y = friendly->m_y;
-            point.z = friendly->m_z;
+            point.x = friendly->mapX;
+            point.y = friendly->mapY;
+            point.z = friendly->mapZ;
             extraCost = 0;
         } else {
             // Original bug: the test is the reverse of aiChooseDestination's
@@ -3954,8 +3954,8 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
     if (g_currentPlayer->puzzle_guess == currentHero->getLocation()
         && currentHero->getLocation() == currentHero->getTarget()) {
         if (currentHero->currMobility == currentHero->maxMobility)
-            gpAdvManager->processSearch(currentHero->m_x, currentHero->m_y,
-                                        currentHero->m_z);
+            gpAdvManager->processSearch(currentHero->mapX, currentHero->mapY,
+                                        currentHero->mapZ);
         else
             currentHero->currMobility = 0;
         return;
@@ -4389,9 +4389,9 @@ static long valueOfHiring(town* currentTown, hero* candidate,
                           &townArmy, player->resources, false, hasAlliance);
 
     std::vector<HeroDestination> destinations;
-    candidate->m_x = currentTown->mapX;
-    candidate->m_y = currentTown->mapY;
-    candidate->m_z = currentTown->mapZ;
+    candidate->mapX = currentTown->mapX;
+    candidate->mapY = currentTown->mapY;
+    candidate->mapZ = currentTown->mapZ;
     findAllDestinations(candidate, &currentSearchArray, destinations, 0x7fff,
                           1, 0, 0);
 
@@ -4429,9 +4429,9 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     long bestHeroValue = 0;
     for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         hero* other = gpGame->getHero(player->heroes[heroIndex]);
-        if (other->m_z == candidate->m_z) {
+        if (other->mapZ == candidate->mapZ) {
             pathCell* cell = currentSearchArray.getCell(
-                type_point(other->m_x, other->m_y, other->m_z), false);
+                type_point(other->mapX, other->mapY, other->mapZ), false);
 
             if (cell->visited) {
                 ++heroesTouched;
@@ -4817,7 +4817,7 @@ long type_creature_growth_artifact::getValue(const hero* owner,
     const playerData& player = gpGame->player[owner->playerOwner];
 
     if (exact) {
-        int townId = gpGame->getTownId(owner->m_x, owner->m_y, owner->m_z);
+        int townId = gpGame->getTownId(owner->mapX, owner->mapY, owner->mapZ);
         if (townId < 0)
             return 0;
 

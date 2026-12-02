@@ -193,9 +193,9 @@ void type_record_move_hero::undo()
     unsigned char wasOnMap = m_currentHero->isOnMap();
     m_currentHero->restoreCell();
     m_currentHero->facing = m_restoreFlag;
-    m_currentHero->m_x = m_source.x;
-    m_currentHero->m_y = m_source.y;
-    m_currentHero->m_z = m_source.z;
+    m_currentHero->mapX = m_source.x;
+    m_currentHero->mapY = m_source.y;
+    m_currentHero->mapZ = m_source.z;
     if (wasOnMap)
         m_currentHero->obscureCell();
 }
@@ -547,9 +547,9 @@ MAC_ADDRESS(0x0c03c4, 0xf8)
 void type_record_show_boat::replay(bool draw)
 {
     m_currentBoat->m_occupied = m_occupied;
-    m_currentBoat->m_x = m_location.x;
-    m_currentBoat->m_y = m_location.y;
-    m_currentBoat->m_z = m_location.z;
+    m_currentBoat->mapX = m_location.x;
+    m_currentBoat->mapY = m_location.y;
+    m_currentBoat->mapZ = m_location.z;
     m_currentBoat->obscureCell();
     if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
@@ -565,9 +565,9 @@ void type_record_show_boat::undo()
 {
     m_currentBoat->m_occupied = m_previousOccupied;
     m_currentBoat->restoreCell();
-    m_currentBoat->m_x = m_previousLocation.x;
-    m_currentBoat->m_y = m_previousLocation.y;
-    m_currentBoat->m_z = m_previousLocation.z;
+    m_currentBoat->mapX = m_previousLocation.x;
+    m_currentBoat->mapY = m_previousLocation.y;
+    m_currentBoat->mapZ = m_previousLocation.z;
 }
 
 // DC cpp:533 defaults m_location before the line-534 assignment.
@@ -832,9 +832,9 @@ void type_record_show_hero::replay(bool draw)
 {
     setPlayer(m_playerId);
 
-    m_currentHero->m_x = m_location.x;
-    m_currentHero->m_y = m_location.y;
-    m_currentHero->m_z = m_location.z;
+    m_currentHero->mapX = m_location.x;
+    m_currentHero->mapY = m_location.y;
+    m_currentHero->mapZ = m_location.z;
     m_currentHero->obscureCell();
     m_currentHero->playerOwner = m_newOwner;
     if (m_onBoat)
@@ -864,9 +864,9 @@ void type_record_show_hero::undo()
         gpAdvManager->m_curHeroMobile = 0;
     }
     m_currentHero->playerOwner = m_prevOwner;
-    m_currentHero->m_x = m_previousLocation.x;
-    m_currentHero->m_y = m_previousLocation.y;
-    m_currentHero->m_z = m_previousLocation.z;
+    m_currentHero->mapX = m_previousLocation.x;
+    m_currentHero->mapY = m_previousLocation.y;
+    m_currentHero->mapZ = m_previousLocation.z;
     if (m_previousBoat)
         m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
     else

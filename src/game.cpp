@@ -1919,9 +1919,9 @@ int game::createBoat(int x, int y, int z, int owner, bool isRemoteMove, signed c
 
     thisBoat.initialize();
     thisBoat.m_type = type;
-    thisBoat.m_x = x;
-    thisBoat.m_y = y;
-    thisBoat.m_z = z;
+    thisBoat.mapX = x;
+    thisBoat.mapY = y;
+    thisBoat.mapZ = z;
     thisBoat.m_id = static_cast<unsigned char>(id);
     thisBoat.m_allocated = 1;
     thisBoat.m_facing = 2;
@@ -3616,8 +3616,8 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                             m_mapHeader.m_victoryCondition.HeroZ);
         m_mapHeader.m_victoryCondition.HeroID = -1;
         for (i = 0; i < kNumHeroes; ++i) {
-            type_point poolheroLoc(heroPool[i].m_x, heroPool[i].m_y,
-                                   heroPool[i].m_z);
+            type_point poolheroLoc(heroPool[i].mapX, heroPool[i].mapY,
+                                   heroPool[i].mapZ);
             if (vcheroLoc == poolheroLoc) {
                 if (isHumanTeam(heroPool[i].playerOwner)) {
                     m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
@@ -3654,8 +3654,8 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         type_point lcheroLoc(m_mapHeader.m_lossCondition.m_heroX, m_mapHeader.m_lossCondition.m_heroY, m_mapHeader.m_lossCondition.m_heroZ);
         m_mapHeader.m_lossCondition.m_heroId = -1;
         for (i = 0; i < kNumHeroes; ++i) {
-            type_point poolheroLoc(heroPool[i].m_x, heroPool[i].m_y,
-                                   heroPool[i].m_z);
+            type_point poolheroLoc(heroPool[i].mapX, heroPool[i].mapY,
+                                   heroPool[i].mapZ);
             if (lcheroLoc == poolheroLoc) {
                 int numHumanTeams = 0;
                 for (int team = 0; team < NUM_PLAYERS; ++team) {
@@ -7156,7 +7156,7 @@ void game::resetAllPlayerVisibility()
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
         if (heroPool[i].playerOwner != -1) {
-            setVisibility(heroPool[i].m_x, heroPool[i].m_y, heroPool[i].m_z,
+            setVisibility(heroPool[i].mapX, heroPool[i].mapY, heroPool[i].mapZ,
                           heroPool[i].playerOwner, heroPool[i].getVisibility(), 0);
         }
     }
@@ -8648,7 +8648,7 @@ void game::processOnMapHeroes()
                     player[currHero->playerOwner].numHeroes] = currHero->id;
                 ++player[currHero->playerOwner].numHeroes;
                 currHero->obscureCell();
-                setVisibility(currHero->m_x, currHero->m_y, currHero->m_z,
+                setVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
                               currHero->playerOwner, currHero->getVisibility(), 1);
             }
         } else {

@@ -1462,9 +1462,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     int triggerX;
     int triggerY;
     object->findTrigger(triggerX, triggerY);
-    currentHero->m_x = static_cast<short>(triggerX);
-    currentHero->m_y = static_cast<short>(triggerY);
-    currentHero->m_z = object->m_z;
+    currentHero->mapX = static_cast<short>(triggerX);
+    currentHero->mapY = static_cast<short>(triggerY);
+    currentHero->mapZ = object->m_z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     currentHero->hero_class = sourceHero->hero_class;
     currentHero->patrolRadius = -1;
@@ -1578,7 +1578,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
         if (cell->m_type == TOWN && cell->m_isTrigger)
-            --currentHero->m_x;
+            --currentHero->mapX;
     }
 
     gpGame->player[currentHero->playerOwner].heroes[
@@ -1587,7 +1587,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->obscureCell();
     gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
-    gpGame->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
+    gpGame->setVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->getVisibility(), 1);
     gpGame->m_campaign.m_assignedCarryover.push_back(currentHero->id);
 }
@@ -1639,9 +1639,9 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     int triggerX;
     int triggerY;
     object->findTrigger(triggerX, triggerY);
-    currentHero->m_x = static_cast<short>(triggerX);
-    currentHero->m_y = static_cast<short>(triggerY);
-    currentHero->m_z = object->m_z;
+    currentHero->mapX = static_cast<short>(triggerX);
+    currentHero->mapY = static_cast<short>(triggerY);
+    currentHero->mapZ = object->m_z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     gpGame->setRandomHeroArmies(currentHero->id, 0, false);
     currentHero->maxMobility = currentHero->currMobility
@@ -1652,7 +1652,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
         if (cell->m_type == TOWN && cell->m_isTrigger)
-            --currentHero->m_x;
+            --currentHero->mapX;
     }
 
     gpGame->player[currentHero->playerOwner].heroes[
@@ -1661,7 +1661,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->obscureCell();
     gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
-    gpGame->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
+    gpGame->setVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->getVisibility(), 1);
 }
 

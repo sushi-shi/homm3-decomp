@@ -247,8 +247,8 @@ DC_ADDRESS(0x10d5b4, 0x8c)
 MAC_ADDRESS(0x13d788, 0x7c)
 static void checkForTown(hero* currentHero)
 {
-    int townId = gpGame->getTownId(currentHero->m_x, currentHero->m_y,
-                                    currentHero->m_z);
+    int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
+                                    currentHero->mapZ);
     if (townId < 0)
         return;
     aiEnterTown(currentHero, gpGame->getTown(townId));
@@ -670,8 +670,8 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
 
     if (currentHero->patrolX != hero::kPatrolNone) {
         maximumDistance = 200
-            * (abs(currentHero->m_x - currentHero->patrolX)
-               + abs(currentHero->m_y - currentHero->patrolY)
+            * (abs(currentHero->mapX - currentHero->patrolX)
+               + abs(currentHero->mapY - currentHero->patrolY)
                + currentHero->patrolRadius);
         maxDistance = min(maxDistance, maximumDistance);
     }
@@ -701,8 +701,8 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
     unsigned char destinationWasUnvisited =
         !(getMapExtra(originalDestination)
           & g_curPlayerBit);
-    int townId = gpGame->getTownId(currentHero->m_x, currentHero->m_y,
-                                    currentHero->m_z);
+    int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
+                                    currentHero->mapZ);
     if (townId != -1) {
         gpGame->getTown(townId);
         if (rv < 75
@@ -2230,7 +2230,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
     if (currentHero->currMobility > 0) {
         if (!gConfig.m_blackoutComputer && !gbRemoteOn
             && mapExtraPosAndAdjacentsSet(
-                currentHero->m_x, currentHero->m_y, currentHero->m_z,
+                currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                 g_mapVisibilityBit))
             bShowIt = 1;
         else
@@ -2258,8 +2258,8 @@ static void moveHero(hero* currentHero, long* dangerZones,
 
     if (currentHero->playerOwner >= 0
         && (currentHero->currMobility <= 0 || currentHero->IsSleeping)) {
-        int townId = gpGame->getTownId(currentHero->m_x, currentHero->m_y,
-                                        currentHero->m_z);
+        int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
+                                        currentHero->mapZ);
         if (townId >= 0) {
             town* currentTown = gpGame->getTown(townId);
             gpAdvManager->demobilizeCurrHero(false, true);

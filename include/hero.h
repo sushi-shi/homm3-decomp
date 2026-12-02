@@ -66,23 +66,23 @@ enum EHeroBackpackLimit {
 struct type_obscuring_object {
 public:
     // Before normalization (Dreamcast): mapX.
-    short m_x;  // +0x00 (DC mapX)
+    short mapX;  // +0x00 (DC mapX)
     // Before normalization (Dreamcast): mapY.
-    short m_y;  // +0x02 (DC mapY)
+    short mapY;  // +0x02 (DC mapY)
     // Before normalization (Dreamcast): mapZ.
-    short m_z;  // +0x04 (DC mapZ)
+    short mapZ;  // +0x04 (DC mapZ)
 
 private:
     // Native bool accessors return these bytes directly, without conversion.
-    bool m_valid;  // +0x06
-    type_point m_obscuredLocation;  // +0x07
+    bool valid;  // +0x06
+    type_point obscured_location;  // +0x07
 
 public:
     char m_paddingBeforeObscuredType;
     TAdventureObjectType m_obscuredType;  // +0x0c (DC type)
 
 private:
-    bool m_wasTrigger;  // +0x10
+    bool was_trigger;  // +0x10
 
 public:
     char m_paddingBeforeExtraInfo[3];
@@ -100,27 +100,27 @@ public:
     DC_ADDRESS(0x0a113c, 0x8)
     bool obscuredIsTrigger() const
     {
-        return m_wasTrigger;
+        return was_trigger;
     }
 
     // DC records the public const accessor; inlined in
     // NewmapCell::getExtraInfo for obscuring heroes and boats.
     DC_ADDRESS(0x01fb10, 0xc)
-    unsigned long getObscuredExtraInfo() const { return m_extraInfo; }
+    unsigned long getObscuredExtraInfo() const { return extra_info; }
     void initialize();
 
     // E:\\gamedcs\\Hero.h:145. The DC tiny helper is the validity byte;
     // inlined in unblock_lith.
     DC_ADDRESS(0x01fb1c, 0x10)
     // Original public: is_on_map@type_obscuring_object@@QBA_NXZ.
-    bool isOnMap() const { return m_valid; }
+    bool isOnMap() const { return valid; }
 
     // E:\gamedcs\Hero.h:150. Dreamcast retains an out-of-line copy; inlined
     // at every Windows caller.
     DC_ADDRESS(0x0f4a9c, 0x1e)
     TAdventureObjectType getObscuredObject() const
     {
-        if (m_valid)
+        if (valid)
             return m_obscuredType;
         return NOTHING;
     }
@@ -130,7 +130,7 @@ public:
     DC_ADDRESS(0x01fb2c, 0x60)
     type_point getLocation() const
     {
-        return type_point(m_x, m_y, m_z);
+        return type_point(mapX, mapY, mapZ);
     }
     bool load(void* inputHandle);
 
@@ -139,13 +139,13 @@ public:
     // Original public: obscures_town@type_obscuring_object@@QBA_NXZ.
     bool obscuresTown() const
     {
-        return m_valid && m_wasTrigger && m_obscuredType == TOWN;
+        return valid && was_trigger && m_obscuredType == TOWN;
     }
 
     // Original: type_obscuring_object::get_obscured_trigger; Hero.h:167
     DC_ADDRESS(0x0f4abc, 0x32)
     // Original public: get_obscured_trigger@type_obscuring_object@@QBA_NXZ.
-    bool getObscuredTrigger() const { return m_valid && m_wasTrigger; }
+    bool getObscuredTrigger() const { return valid && was_trigger; }
     void restoreCell();
     bool save(void* outputHandle);
 
@@ -153,7 +153,7 @@ protected:
     void obscureCell(TAdventureObjectType newType, long id);
 
 private:
-    unsigned long m_extraInfo;  // +0x14
+    unsigned long extra_info;  // +0x14
 };
 SIZE(type_obscuring_object, 0x18);
 

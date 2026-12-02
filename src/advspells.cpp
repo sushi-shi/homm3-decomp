@@ -167,11 +167,11 @@ void advManager::summonBoat(TSkillMastery level)
     int direction;
     bool foundWater = false;
     for (direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
-        x = who->m_x + normalDirTable[direction].m_x;
-        y = who->m_y + normalDirTable[direction].m_y;
+        x = who->mapX + normalDirTable[direction].m_x;
+        y = who->mapY + normalDirTable[direction].m_y;
         if (x >= 0 && x < MAP_WIDTH && y >= 0
             && y < MAP_HEIGHT) {
-            NewmapCell* cell = getCell(type_point(x, y, who->m_z));
+            NewmapCell* cell = getCell(type_point(x, y, who->mapZ));
             if (cell->m_typeValue == 0 && cell->m_groundSet == eTerrainWater) {
                 foundWater = true;
                 break;
@@ -193,25 +193,25 @@ void advManager::summonBoat(TSkillMastery level)
             theBoat->restoreCell();
             // Only fizzle the boat's OLD square while it is on the radar
             // window - 19 cells across and 17 down from radarOrigin.
-            if (theBoat->m_z == map_origin.z
-                && theBoat->m_x >= map_origin.x
-                && theBoat->m_x < map_origin.x + 19
-                && theBoat->m_y >= map_origin.y
-                && theBoat->m_y < map_origin.y + 17) {
-                SLimitData boatLimits(32 * (theBoat->m_x - map_origin.x) - 32, 32 * (theBoat->m_y - map_origin.y) - 32,
-                                      32 * ((theBoat->m_x - map_origin.x) + 3), 32 * ((theBoat->m_y - map_origin.y) + 2));
+            if (theBoat->mapZ == map_origin.z
+                && theBoat->mapX >= map_origin.x
+                && theBoat->mapX < map_origin.x + 19
+                && theBoat->mapY >= map_origin.y
+                && theBoat->mapY < map_origin.y + 17) {
+                SLimitData boatLimits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
+                                      32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
                 boatLimits.clip(g_advMapViewLimits);
                 gpWindowManager->saveFizzleSourceX(boatLimits);
                 completeDraw(false);
                 gpWindowManager->fizzleForwardX(boatLimits, -1);
             }
-            theBoat->m_x = x;
-            theBoat->m_y = y;
-            theBoat->m_z = who->m_z;
+            theBoat->mapX = x;
+            theBoat->mapY = y;
+            theBoat->mapZ = who->mapZ;
             theBoat->obscureCell();
         } else {
             if (level < eMasteryAdvanced
-                || gpGame->createBoat(x, y, who->m_z, who->playerOwner, false, 0)
+                || gpGame->createBoat(x, y, who->mapZ, who->playerOwner, false, 0)
                        < 0) {
                 if (gpGame->isLocalHuman(who->playerOwner)) {
                     normalDialog(
@@ -279,10 +279,10 @@ void advManager::skuttleBoat(TSkillMastery level)
         // left and above, three cells wide and two deep, in 32-pixel map
         // cells relative to the current radar origin.
         SLimitData boatLimits(
-            32 * (theBoat.m_x - map_origin.x) - 32,
-            32 * (theBoat.m_y - map_origin.y) - 32,
-            32 * (theBoat.m_x - map_origin.x + 3),
-            32 * (theBoat.m_y - map_origin.y + 2));
+            32 * (theBoat.mapX - map_origin.x) - 32,
+            32 * (theBoat.mapY - map_origin.y) - 32,
+            32 * (theBoat.mapX - map_origin.x + 3),
+            32 * (theBoat.mapY - map_origin.y + 2));
         boatLimits.clip(g_advMapViewLimits);
 
         SAMPLE2 sample = loadPlaySample(traits.m_sample);
@@ -612,7 +612,7 @@ void advManager::teleportTo(hero* who, type_point destination,
         completeDraw(false);
         if (drawChanges && !g_currentPlayer->isLocalHuman()) {
             if ((gConfig.m_blackoutComputer == 0
-                 && mapExtraPosAndAdjacentsSet(who->m_x, who->m_y, who->m_z,
+                 && mapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                                g_mapVisibilityBit))
                 || mapExtraPosAndAdjacentsSet(destination.x, destination.y,
                                               destination.z,
@@ -639,9 +639,9 @@ void advManager::teleportTo(hero* who, type_point destination,
         who->restoreCell();
     }
 
-    who->m_x = destination.x;
-    who->m_y = destination.y;
-    who->m_z = destination.z;
+    who->mapX = destination.x;
+    who->mapY = destination.y;
+    who->mapZ = destination.z;
     gpGame->setVisibility(destination.x, destination.y, destination.z,
                           g_netLocalGamePos, who->getVisibility(),
                           isRemoteMove);

@@ -1088,8 +1088,8 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
                 }
             }
             reseed(0, 0);
-            if ((i <= 0 && currHero->m_x == currHero->targetX
-                 && currHero->m_y == currHero->targetY)
+            if ((i <= 0 && currHero->mapX == currHero->targetX
+                 && currHero->mapY == currHero->targetY)
                 || (interrupted && !gConfig.m_showRoute) || eventCell) {
                 hideRoute(0, 1, 1);
             } else if (advCommand == ADV_COMMAND_WALK_ROUTE || gConfig.m_showRoute) {
@@ -1557,9 +1557,9 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             hideRoute(1, 1, 1);
 
             gpMouseManager->hidePointer();
-            walker->targetX = walker->m_x + normalDirTable[moveDir].m_x;
-            walker->targetY = walker->m_y + normalDirTable[moveDir].m_y;
-            walker->targetZ = walker->m_z;
+            walker->targetX = walker->mapX + normalDirTable[moveDir].m_x;
+            walker->targetY = walker->mapY + normalDirTable[moveDir].m_y;
+            walker->targetZ = walker->mapZ;
 
             peventCell = moveHero(moveDir, true, walkTrigger, &noMove, false,
                                    &foughtBattle, false);
@@ -1994,8 +1994,8 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
         currHero = gpGame->getHero(thisPlayer->m_currHeroId);
         heroMobile = currHero->isMobile();
     }
-    if (currHero && currHero->m_z == last_map_hover.z) {
-        if (currHero->m_x == last_map_hover.x && currHero->m_y == last_map_hover.y) {
+    if (currHero && currHero->mapZ == last_map_hover.z) {
+        if (currHero->mapX == last_map_hover.x && currHero->mapY == last_map_hover.y) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             doAdvCommand(triggerPoint);
         } else {
@@ -3529,7 +3529,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
         if (last_map_hover.isValid()
             && (getMapExtra(last_map_hover) & thisPlayerBit)
             && (thisPlayer->m_currHeroId == -1
-                || gpGame->getHero(thisPlayer->m_currHeroId)->m_z
+                || gpGame->getHero(thisPlayer->m_currHeroId)->mapZ
                     == map_origin.z)) {
             NewmapCell* currCell = getCell(get_mouse_map_point());
 
@@ -3686,7 +3686,7 @@ int advManager::processHover(int mouseX, int mouseY)
             setRolloverText(currCell, rx, ry);
 
             if (g_currentPlayer->m_currHeroId != -1
-                && gpGame->getHero(g_currentPlayer->m_currHeroId)->m_z
+                && gpGame->getHero(g_currentPlayer->m_currHeroId)->mapZ
                    != last_map_hover.z) {
                 gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
@@ -3924,9 +3924,9 @@ int advManager::processSearch(int x, int y, int z)
     mobilizeCurrHero(0, false, false);
 
     if (x == -1) {
-        x = currHero->m_x;
-        y = currHero->m_y;
-        z = currHero->m_z;
+        x = currHero->mapX;
+        y = currHero->mapY;
+        z = currHero->mapZ;
     }
 
     currCell = getCell(type_point(x, y, z));
@@ -5483,9 +5483,9 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int current_hero_x = -1;
     int current_hero_y = -1;
     const hero* current_hero = gpGame->getHero(player->m_currHeroId);
-    if (current_hero && current_hero->m_z == origin.z) {
-        current_hero_x = current_hero->m_x;
-        current_hero_y = current_hero->m_y;
+    if (current_hero && current_hero->mapZ == origin.z) {
+        current_hero_x = current_hero->mapX;
+        current_hero_y = current_hero->mapY;
     }
 
     int xTwoThirds = 0;
@@ -7724,15 +7724,15 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
 
     unsigned char screenRedrawn = 0;
     if ((player->isLocalHuman() || !gConfig.m_blackoutComputer)
-        && mapExtraPosAndAdjacentsSet(curr->m_x, curr->m_y, curr->m_z,
+        && mapExtraPosAndAdjacentsSet(curr->mapX, curr->mapY, curr->mapZ,
                                       g_mapVisibilityBit)) {
         if (drawChanges)
             bShowIt = 1;
         if (!waitingPlayer && drawChanges)
             m_drawCursor = 1;
-        map_origin.x = curr->m_x - HERO_VIEW_TILE_X;
-        map_origin.y = curr->m_y - HERO_VIEW_TILE_Y;
-        map_origin.z = curr->m_z;
+        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
+        map_origin.z = curr->mapZ;
         if (advWindow->setElevationToggleImage(map_origin.z))
             gpAdvManager->redrawAdvScreen(0, 0);
     }
@@ -8591,9 +8591,9 @@ void advManager::setInitialMapOrigin()
         if (player->numHeroes > 0) {
             // The hero pool is indexed directly, without getHero's -1 guard.
             hero* startHero = &gpGame->heroPool[player->heroes[0]];
-            map_origin.x = startHero->m_x - HERO_VIEW_TILE_X;
-            map_origin.y = startHero->m_y - HERO_VIEW_TILE_Y;
-            map_origin.z = startHero->m_z;
+            map_origin.x = startHero->mapX - HERO_VIEW_TILE_X;
+            map_origin.y = startHero->mapY - HERO_VIEW_TILE_Y;
+            map_origin.z = startHero->mapZ;
         } else if (player->numTowns > 0) {
             // The town pool is indexed without a guard too.
             town* startTown = &gpGame->townPool[player->m_townIds[0]];

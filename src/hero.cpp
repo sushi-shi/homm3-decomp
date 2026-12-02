@@ -474,8 +474,8 @@ type_obscuring_object::type_obscuring_object()
 DC_ADDRESS(0x0caac8, 0x3a)
 mine* type_obscuring_object::getObscuredMine() const
 {
-    if (m_valid && m_obscuredType == MINE && m_wasTrigger)
-        return gpGame->getMine(m_extraInfo);
+    if (valid && m_obscuredType == MINE && was_trigger)
+        return gpGame->getMine(extra_info);
     return NULL;
 }
 
@@ -484,8 +484,8 @@ DC_ADDRESS(0x0cab04, 0x36)
 MAC_ADDRESS(0x0f2244, 0x60)
 town* type_obscuring_object::getObscuredTown() const
 {
-    if (m_valid && m_obscuredType == TOWN && m_wasTrigger)
-        return gpGame->getTown(m_extraInfo);
+    if (valid && m_obscuredType == TOWN && was_trigger)
+        return gpGame->getTown(extra_info);
     return NULL;
 }
 
@@ -494,13 +494,13 @@ DC_ADDRESS(0x0cab3c, 0x18)
 MAC_ADDRESS(0x0f22a4, 0x3c)
 void type_obscuring_object::initialize()
 {
-    m_x = -1;
-    m_y = -1;
-    m_z = -1;
-    m_valid = false;
+    mapX = -1;
+    mapY = -1;
+    mapZ = -1;
+    valid = false;
     m_obscuredType = NOTHING;
-    m_wasTrigger = false;
-    m_extraInfo = 0;
+    was_trigger = false;
+    extra_info = 0;
 }
 
 VA(0x004d74f0, 0xD6)
@@ -509,25 +509,25 @@ MAC_ADDRESS(0x0f22e0, 0x194)
 bool type_obscuring_object::load(void* inputHandle)
 {
     TAbstractFile* infile = static_cast<TAbstractFile*>(inputHandle);
-    if (infile->read(&m_x, sizeof(m_x)) < sizeof(m_x))
+    if (infile->read(&mapX, sizeof(mapX)) < sizeof(mapX))
         return false;
-    if (infile->read(&m_y, sizeof(m_y)) < sizeof(m_y))
+    if (infile->read(&mapY, sizeof(mapY)) < sizeof(mapY))
         return false;
-    if (infile->read(&m_z, sizeof(m_z)) < sizeof(m_z))
+    if (infile->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
         return false;
-    if (infile->read(&m_valid, sizeof(m_valid)) < sizeof(m_valid))
+    if (infile->read(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (infile->read(&m_obscuredLocation, sizeof(m_obscuredLocation))
-            < sizeof(m_obscuredLocation))
+    if (infile->read(&obscured_location, sizeof(obscured_location))
+            < sizeof(obscured_location))
         return false;
     if (infile->read(&m_obscuredType, sizeof(m_obscuredType))
             < sizeof(m_obscuredType))
         return false;
-    if (infile->read(&m_wasTrigger, sizeof(m_wasTrigger))
-            < sizeof(m_wasTrigger))
+    if (infile->read(&was_trigger, sizeof(was_trigger))
+            < sizeof(was_trigger))
         return false;
-    bool success = infile->read(&m_extraInfo, sizeof(m_extraInfo))
-        >= sizeof(m_extraInfo);
+    bool success = infile->read(&extra_info, sizeof(extra_info))
+        >= sizeof(extra_info);
     return success;
 }
 
@@ -537,19 +537,19 @@ DC_ADDRESS(0x0cac58, 0xa4)
 MAC_ADDRESS(0x0f2474, 0x170)
 void type_obscuring_object::obscureCell(TAdventureObjectType newType, long id)
 {
-    if (!m_valid) {
-        m_obscuredLocation = getLocation();
-        NewmapCell* cell = gpGame->getCell(m_obscuredLocation);
-        m_valid = true;
+    if (!valid) {
+        obscured_location = getLocation();
+        NewmapCell* cell = gpGame->getCell(obscured_location);
+        valid = true;
         m_obscuredType = cell->m_type;
-        m_wasTrigger = cell->m_isTrigger;
-        m_extraInfo = cell->m_extraInfo;
+        was_trigger = cell->m_isTrigger;
+        extra_info = cell->m_extraInfo;
         cell->m_isTrigger = 1;
         cell->m_type = newType;
         cell->m_extraInfo = id;
 
-        if (m_obscuredType == TOWN && m_wasTrigger)
-            gpGame->getTown(m_extraInfo)->occupyingHero = id;
+        if (m_obscuredType == TOWN && was_trigger)
+            gpGame->getTown(extra_info)->occupyingHero = id;
     }
 }
 
@@ -559,15 +559,15 @@ DC_ADDRESS(0x0cacfc, 0x82)
 MAC_ADDRESS(0x0f25e4, 0x104)
 void type_obscuring_object::restoreCell()
 {
-    if (m_valid) {
-        NewmapCell* cell = gpGame->getCell(m_obscuredLocation);
-        m_valid = false;
+    if (valid) {
+        NewmapCell* cell = gpGame->getCell(obscured_location);
+        valid = false;
         cell->m_type = m_obscuredType;
-        cell->m_isTrigger = m_wasTrigger;
-        cell->m_extraInfo = m_extraInfo;
+        cell->m_isTrigger = was_trigger;
+        cell->m_extraInfo = extra_info;
 
-        if (m_obscuredType == TOWN && m_wasTrigger)
-            gpGame->getTown(m_extraInfo)->occupyingHero = -1;
+        if (m_obscuredType == TOWN && was_trigger)
+            gpGame->getTown(extra_info)->occupyingHero = -1;
     }
 }
 
@@ -577,25 +577,25 @@ MAC_ADDRESS(0x0f26e8, 0x194)
 bool type_obscuring_object::save(void* outputHandle)
 {
     TAbstractFile* outfile = static_cast<TAbstractFile*>(outputHandle);
-    if (outfile->write(&m_x, sizeof(m_x)) < sizeof(m_x))
+    if (outfile->write(&mapX, sizeof(mapX)) < sizeof(mapX))
         return false;
-    if (outfile->write(&m_y, sizeof(m_y)) < sizeof(m_y))
+    if (outfile->write(&mapY, sizeof(mapY)) < sizeof(mapY))
         return false;
-    if (outfile->write(&m_z, sizeof(m_z)) < sizeof(m_z))
+    if (outfile->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
         return false;
-    if (outfile->write(&m_valid, sizeof(m_valid)) < sizeof(m_valid))
+    if (outfile->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (outfile->write(&m_obscuredLocation, sizeof(m_obscuredLocation))
-            < sizeof(m_obscuredLocation))
+    if (outfile->write(&obscured_location, sizeof(obscured_location))
+            < sizeof(obscured_location))
         return false;
     if (outfile->write(&m_obscuredType, sizeof(m_obscuredType))
             < sizeof(m_obscuredType))
         return false;
-    if (outfile->write(&m_wasTrigger, sizeof(m_wasTrigger))
-            < sizeof(m_wasTrigger))
+    if (outfile->write(&was_trigger, sizeof(was_trigger))
+            < sizeof(was_trigger))
         return false;
-    bool success = outfile->write(&m_extraInfo, sizeof(m_extraInfo))
-        >= sizeof(m_extraInfo);
+    bool success = outfile->write(&extra_info, sizeof(extra_info))
+        >= sizeof(extra_info);
     return success;
 }
 
@@ -632,9 +632,9 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     gpGame->m_heroPoolMap[id][playerId] = true;
 
     playerOwner = static_cast<signed char>(playerId);
-    m_x = point.x;
-    m_y = point.y;
-    m_z = point.z;
+    mapX = point.x;
+    mapY = point.y;
+    mapZ = point.z;
     facing = MAP_DIRECTION_EAST;
     if (resetFlags)
         flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
@@ -851,8 +851,8 @@ hero::hero()
 {
     id = eHeroNone;
     playerOwner = -1;
-    m_x = 0;
-    m_y = 0;
+    mapX = 0;
+    mapY = 0;
     hero_class = eClassKnight;
     portrait = 0;
     name[0] = 0;
@@ -1004,17 +1004,17 @@ void hero::initialize(const HeroExtra* setup)
 {
     long i;
     m_order = setup->m_objRef;
-    m_x = setup->m_location.x;
-    m_y = setup->m_location.y;
-    m_z = setup->m_location.z;
+    mapX = setup->m_location.x;
+    mapY = setup->m_location.y;
+    mapZ = setup->m_location.z;
     playerOwner = setup->m_owner;
     id = static_cast<THeroID>(setup->m_id);
     hero_class = akHeroTraits[setup->m_id].m_class;
 
     patrolRadius = setup->m_patrolRadius;
     if (setup->m_patrolRadius >= 0) {
-        patrolX = m_x;
-        patrolY = m_y;
+        patrolX = mapX;
+        patrolY = mapY;
     } else {
         patrolY = kPatrolNone;
         patrolX = kPatrolNone;
@@ -1610,7 +1610,7 @@ MAC_ADDRESS(0x0f5d3c, 0x554)
 void hero::deallocate(bool gameLoaded, bool remoteMove)
 {
     unsigned char freedTownVisitor = 0;
-    int townId = gpGame->getTownId(m_x, m_y, m_z);
+    int townId = gpGame->getTownId(mapX, mapY, mapZ);
     if (townId >= 0) {
         town* visited = gpGame->getTown(townId);
         if (visited->garrisonHero == id) {
@@ -5893,7 +5893,7 @@ boat* hero::findSummonableBoat() const
         if (candidate->m_allocated && !candidate->m_occupied
             && (candidate->m_playerOwner == g_netLocalGamePos
                 || candidate->m_playerOwner == -1)) {
-            int distance = abs(candidate->m_x - m_x) + abs(candidate->m_y - m_y);
+            int distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
             if (!result || distance <= closestDistance) {
                 result = candidate;
                 closestDistance = distance;
@@ -5942,7 +5942,7 @@ bool hero::isInPatrolRadius(type_point point) const
 {
     if (patrolRadius < 0 || patrolX == kPatrolNone)
         return 1;
-    if (point.z != m_z)
+    if (point.z != mapZ)
         return 0;
     long distance = abs(point.x - patrolX) + abs(point.y - patrolY);
     return distance <= patrolRadius;
@@ -6079,8 +6079,8 @@ bool hero::isInIdentifyRange(const type_point& location) const
     if (range < 3)
         range = 3;
 
-    if (m_z == location.z) {
-        type_point heroLocation(m_x, m_y, m_z);
+    if (mapZ == location.z) {
+        type_point heroLocation(mapX, mapY, mapZ);
 
         // Dreamcast hero.cpp:6395 passes location as the DistanceSquared
         // receiver and the constructed hero point as its argument.

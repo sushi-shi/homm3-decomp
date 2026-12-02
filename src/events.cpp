@@ -2736,9 +2736,9 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     g_currentPlayer->heroes[g_currentPlayer->numHeroes] =
         static_cast<THeroID>(heroID);
     ++g_currentPlayer->numHeroes;
-    prisoner->m_x = point.x;
-    prisoner->m_y = point.y;
-    prisoner->m_z = point.z;
+    prisoner->mapX = point.x;
+    prisoner->mapY = point.y;
+    prisoner->mapZ = point.z;
     prisoner->flags = 0;
     prisoner->facing = MAP_DIRECTION_EAST;
     prisoner->currMobility = prisoner->getMobility();
@@ -4008,7 +4008,7 @@ void advManager::doEventWanderingMonster(NewmapCell* cell, hero* currentHero,
 {
     monAttackObjIndex = cell->m_objectTypeIndex;
     monAttackSpriteIndex = cell->m_objectIndex;
-    monAttackFlip = currentHero->m_x < point.x;
+    monAttackFlip = currentHero->mapX < point.x;
     completeDraw(false);
     updateScreen(0, 0);
     doWanderingMonsterResult(cell, currentHero, point, humanPlayer);
