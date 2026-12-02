@@ -22,30 +22,48 @@ The guard always ENDS an object. A guard directly in front of a unit's
 first function belongs to the previous object (tiles.cpp's old comment
 read textwdgt's guard at 0x5bc870 as its own).
 
-## Objects retail links that this tree does not
+## Functionless objects
 
-Retail's Rich header counts more C++ objects than we link. The table shows
-objects without any surviving function, each between two alphabetical
-neighbours; the Dreamcast module roster names three of them:
+Retail's Rich header counts more C++ objects than the tree first linked.
+The table shows objects without any surviving function, each between two
+alphabetical neighbours. Dreamcast's module roster (its `sstModule`
+records, in link order, which is the same alphabetical order reversed)
+names most of them; four are units now:
 
 | Retail entries | Between | Object |
 | --- | --- | --- |
-| guard 0x44f7b0 | bitmap24, bitmap816 | `bitmap8` (Dreamcast module, 9 procedures; all unreferenced in Complete) |
-| guard 0x4d5b80 | gametypewindow, `global` | `genericresource` (Dreamcast module, 3 procedures) |
-| mask run 0x4d5ba0, 0x4d5f70, 0x4d5f90, guard 0x4d5fb0 | `genericresource`, gzinflatebuf | `global` (Dreamcast module, 26 procedures): defines `CTimer g_globalTimer(0)` (0x6985a8) and `std::bitset<48> g_puzzlePiecesRemoved` (0x6976e8), in that order |
-| guard 0x491f00 | dimensiondoorwindow, drawing | unknown |
-| 0x52bda0 (a `std::vector` global at 0x69ccd8, destructor 0x52bdd0), guard 0x52bdf0 | philai, puzzlewindow | unknown; the Dreamcast roster has `playvideo` in that slot |
-| mask run 0x54df90, guard 0x54e360 | rmg, recruit | unknown; the map editor's `random_object_placer` would sort there if rmg's source was named `random_map*` |
-| mask run 0x59b2c0, guard 0x59b690 | soundmgr, spellbookwindow | unknown |
+| guard 0x44f7b0 | bitmap24, bitmap816 | `bitmap8` (unit). Dreamcast defines `Bitmap8Bit` there (9 procedures); `/OPT:REF` removed all of it |
+| guard 0x4d5b80 | gametypewindow, `global` | `genericresource` (unit). Dreamcast defines `TGenericResource` (constructor, destructor); removed likewise |
+| mask run 0x4d5ba0, 0x4d5f70, 0x4d5f90, guard 0x4d5fb0 | `genericresource`, gzinflatebuf | `global` (unit): see below |
+| 0x52bda0 (a `std::vector` at 0x69ccd8, cleanup 0x52bdd0), guard 0x52bdf0 | philai, puzzlewindow | `playvideo` (unit). Dreamcast has `playvideo` and, behind it, `precompiledheaders` in this slot; the second contributes nothing in Dreamcast. If retail linked it too, the guard may be its and the vector's source reached no `<string>` |
+| guard 0x491f00 | dimensiondoorwindow, drawing | not a unit. Dreamcast's `dpnetwin.obj` sits exactly there and is functionless in Dreamcast too (its one contribution is `_GUID_Heroes3` in `.rdata`) |
+| mask run 0x54df90, guard 0x54e360 | rmg, recruit | not a unit. Dreamcast has nothing between quicktownwindow and recruit; the map editor's `random_object_placer` would sort there if rmg's source was named `random_map*` |
+| mask run 0x59b2c0, guard 0x59b690 | soundmgr, spellbookwindow | not a unit. Dreamcast has nothing between soundmgr and spellbookwindow: a source added after it |
 
-`global` is why `kb` and `puzzlewindow` each run one initializer retail's
-objects do not: this tree defines the timer in kb.cpp and the puzzle bitset
-in puzzlewindow.cpp. The data claims that follow gametypewindow's own in
-each data region (`.data` 0x677d88..0x678288, `.bss` 0x6972e8..0x6976f0,
-and 0x698a04..0x698a38 around gametypewindow's 0x698a2c) are attributed to
-kb, game, misc, findpath, advmgr, remote, town, cmbtmgr, winmgr and
-soundmgr today. They lie in `global`'s link slot; they have not been
-checked one by one.
+### `global`
+
+`global.cpp` defines the game's shared globals. Its retail data is
+`.data` 0x67814c..0x6783df and `.bss` 0x6972e8..0x698a3f, between
+gametypewindow's and hero's contributions; Dreamcast's `global.obj`
+(segment contributions 3:0xca64+0x8a0 and 3:0x2c5b4+0x1530) owns the same
+objects in the same order. All 92 data claims in those ranges were moved
+there from the 23 units that referenced them.
+
+- `.data` and the trailing `.bss` run 0x6989c8..0x698a3b (objects with an
+  explicit zero initializer, see [data layout](../vc6/data-layout.md)) give
+  the definition order; Dreamcast's `.data` interleaves the two the same
+  way.
+- The leading `.bss` run is in name order: it reproduces only under the
+  original spellings (`giSetupGameType`, `gText`, `GlobalTimer`, ...).
+- Slots no claim covers, named by Dreamcast's object at the same position:
+  0x6783d4 `gbAllowTextEntryEscape` (1 in Dreamcast), 0x6976e0
+  `giTCPNumPlayers`, 0x697794 `giTCPType`, 0x698a00 `glMilliCounter`,
+  0x698a20 `gbDontTryRedbook`, 0x698a24 `gbDontTryMIDI`, 0x698a3c
+  `gbShowAllMaps`.
+- Three claims sit where Dreamcast has another name: 0x698a18
+  (`g_combatActive`) at `giCycleType`, 0x6989d4
+  (`g_fullScreenChangesDisabled`) at `gbInSmackMgr`, 0x6989c0
+  (`g_completeDrawEnabled`) at `bShowIt`.
 
 Objects with no guard (the source reached no `<string>`): `gzfile`
 (0x4d6c50..0x4d6dbf), `tiles` (0x5bc890..0x5bc98f, Loki's `TilePoint.cpp`)
@@ -60,20 +78,22 @@ runtime-link, "A precompiled header defers its initializers"). They are
 not split objects. `objecttype`'s precompiled part also held `<iostream>`
 after `terrain.h`.
 
-## Seer hut: two objects, divided differently from our two units
+## Seer hut: two objects
 
 - Object A, 0x56bd90..0x56c58f, no mask run: the `g_seerHutTextB`
   initializer (0x56bd90), `TSeerHutTextColumn`'s and `TSeerHutQuestText`'s
   members, the `g_seerHutTextA` (0x56c030) and `g_seerHutNames` (0x56c080)
   initializers, `loadSeerHutTextColumn` (0x56c120), the `g_seerHutNameList`
   reference initializer (0x56c3d0), `initializeSeerHutText` (0x56c3e0),
-  guard 0x56c570.
+  guard 0x56c570. This tree's `seerhuttext`.
 - Object B, 0x56c590..0x574e4f: mask run, `joinTextList` (0x56c960) and
-  the quest classes, guard 0x574e30.
+  the quest classes, guard 0x574e30. This tree's `seerhut`.
 
-This tree's `seerhuttext` owns `joinTextList` (object B) and defines text A
-before text B; `seerhut` owns `initializeSeerHutText` and the name-list
-reference (object A).
+Both units follow that division now. Dreamcast's `seerhut.obj` runs the
+masks and holds `TSeerHut`, so object B is the original `seerhut.cpp`;
+object A is a source added for Complete's spreadsheet text. It links
+between `search` and `seerhut`, so its name sorted before `seerhut`
+(`seerhuttext` would not).
 
 ## Definition order and position, per unit
 

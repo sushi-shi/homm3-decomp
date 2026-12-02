@@ -11,19 +11,31 @@ these rules.
 ## Order
 
 - `.data` (initialized) is emitted in definition order.
-- `.bss` is not in source order. It is scrambled, apparently by a symbol
-  hash, and independent C1 runs of one source can order it differently
-  (see [inliner](inliner.md)). The retail order of a compiland's `.bss`
-  therefore says nothing about its declarations; the retail addresses
-  themselves give the neighbour of each object.
-- Within one compiland the order is a function of each symbol's own
-  decorated name (measured on the editors' cspriteframe.obj): renaming one
-  local static moves only that static, and adding an unrelated global
-  inserts it without reordering the rest. A local static's name carries its
-  scope number (`?kOpaqueRunCode@?8??Draw...`) and a guard's its `$S` count,
-  so moving a declaration to another scope moves it and its guard. No
-  simple polynomial, shift/xor, ELF or FNV hash modulo a bucket count up to
-  8191 fits the measured orders.
+- `.bss` holds two runs. Objects defined without an initializer come
+  first, in an order VC6 derives from each symbol's own decorated name;
+  objects defined with an explicit zero initializer (`int x = 0;`) follow,
+  in definition order. Measured on a scratch source of fourteen globals,
+  and visible in retail: the `global` object's `.bss` ends with 26 objects
+  (0x6989c8..0x698a3b) in the order Dreamcast's `global.cpp` defines them,
+  each a zero in Dreamcast's `.data`.
+- The name order is a property of the names alone: renaming one local
+  static moves only that static, and adding an unrelated global inserts it
+  without reordering the rest (measured on the editors' cspriteframe.obj).
+  A local static's name carries its scope number
+  (`?kOpaqueRunCode@?8??Draw...`) and a guard's its `$S` count, so moving a
+  declaration to another scope moves it and its guard. No simple
+  polynomial, shift/xor, ELF or FNV hash modulo a bucket count up to 8191
+  fits the measured orders.
+- So the retail order of an object's uninitialized globals verifies their
+  original spellings. Compiled under Dreamcast's names, in reversed
+  definition order, the 45 uninitialized objects of `global`
+  (`giSetupGameType` .. `bShowIt`) come out in retail's address order
+  exactly, the byte flag `gbRetreatWin` flush behind `gLastFilename[351]`
+  included; under this tree's `g_` names they do not. The ten `terrain.h`
+  masks under Dreamcast's names (`kDirtMask` .. `kRockMask`) come out as
+  Lava, Rock, Dirt, Snow, Rough, Swamp, Subterranean, Water, Grass, Sand,
+  the order of every retail mask run's stores. Independent C1 runs of one
+  source can still order `.bss` differently (see [inliner](inliner.md)).
 
 ## Packing
 
