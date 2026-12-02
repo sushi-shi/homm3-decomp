@@ -143,7 +143,6 @@ static const int g_startLevelBonus = 5;
 // NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
 // specialty also grants +1 speed - NH3API names him Xeron, and only that
 // spelling is borrowed.
-static const int g_artifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
 static const int g_vialOfDragonBloodBonus = 5;
 
 void setWinText(heroWindow* win, int winId);
@@ -6161,7 +6160,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
 
     const THeroSpecificAbility& ability = g_heroSpecificAbilities[m_id];
 
-    if (isWieldingArtifact(g_artifactVialOfDragonBlood)
+    if (isWieldingArtifact(ARTIFACT_VIAL_OF_DRAGON_BLOOD)
         && (traits->attributes & creatureDragon)) {
         int bonus = g_vialOfDragonBloodBonus;
         traits->attackSkill += bonus;

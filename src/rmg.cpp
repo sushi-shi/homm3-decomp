@@ -11350,10 +11350,6 @@ unsigned char type_random_map_generator::placeQuestGroup(
     return 0;
 }
 
-// Artifact's table loader maps class 'T' to bit 2. The quest worker tests
-// that same treasure-class bit at 0x54b4db/0x54b536. No separate data body.
-static const int g_rmgQuestArtifactClass = ArtifactClassTreasure;
-
 // Inline-budget note: retail keeps one type_random_map::getMapItem call inside
 // the expanded replaceObjectWithTreasure fallback. The caller's front-end size
 // (cb 620 here) sets that nested site's budget: cb 625 or more expands it, and
@@ -11401,9 +11397,11 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     type_seer_hut* seerHut = object->m_seerHut;
     int available = 0;
     int index;
+    // Only treasure-class artifacts (retail tests bit 2 at 0x54b4db and
+    // 0x54b536).
     for (index = 0; index < ARTIFACT_COUNT; ++index) {
         if (!akArtifactTraits[index].m_disabled && !m_usedQuestArtifacts[index]
-            && (akArtifactTraits[index].m_class & g_rmgQuestArtifactClass)) {
+            && (akArtifactTraits[index].m_class & ArtifactClassTreasure)) {
             ++available;
         }
     }
@@ -11414,7 +11412,7 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     int selected = rand() % available;
     for (index = 0; index < ARTIFACT_COUNT; ++index) {
         if (!akArtifactTraits[index].m_disabled && !m_usedQuestArtifacts[index]
-            && (akArtifactTraits[index].m_class & g_rmgQuestArtifactClass)
+            && (akArtifactTraits[index].m_class & ArtifactClassTreasure)
             && selected-- <= 0)
             break;
     }
