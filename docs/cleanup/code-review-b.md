@@ -703,7 +703,7 @@ fast build per image: game 4757/4830, h3maped 6212/6271, h3ccmped
 prints 0 for all three. The cleanliness board is unchanged (casts to enum
 types 32, reinterpret_casts 24, .cpp-local enums 48).
 
-## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to 2750)
+## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to 3097)
 
 advmgr: the three ranges the batch-10 audit had not read line by line
 (330-600, 2640-3344, 3690-6992) are read; the whole file now has a
@@ -740,18 +740,22 @@ static or declaration was added, removed, renamed or moved.
   check): `importCroppedPCXFile` and `Crop` index the source with offsets
   of -1 for a fully transparent image; `GetPixel`'s switch has no default.
 
-game.cpp, lines 1-2750 (data and constants, generator, the pool loaders
+game.cpp, lines 1-3097 (data and constants, generator, the pool loaders
 and savers, playerData, puzzle pieces, boats, the hero pickers, the
 string, rumour and vector serializers, setupShipyards, SavedGameHeader,
-up to `game::load`). The rest is not read. `loadMap`, `randomizeEvents`,
+`game::load`, `SGameSetupOptions`, up to the body of the `game::save`
+lever). The rest is not read. `loadMap`, `randomizeEvents`,
 `readMapPlayerSlot`, `validateVictoryLossConditions` (non-exact) and
 `transmitSaveGame` (CUR 99.98) lie beyond that line; the `volatile` lever
 in `setupPuzzlePieces` is untouched.
 - `g_monType` spells its twelve creatures (the compiled object carries the
   same twelve bytes); `generator::grow` tests `CREATURE_NONE`;
   `playerData::addGarrisonHero` returns `false`/`true`.
-- Bug mark: `loadSignPool`/`saveSignPool` carry the sign count in a
-  signed char, so more than 127 signs resize to a negative count on load.
+- Bug marks: `SGameSetupOptions::save` writes `m_color` twice and never
+  `m_handicap` (retail pushes `this` and 8 twice), and `load` mirrors it:
+  the handicaps are not saved. `loadSignPool`/`saveSignPool` carry the
+  sign count in a signed char, so more than 127 signs resize to a
+  negative count on load.
   `setupShipyards` bounds y by `g_mapWidth` and x by `g_mapHeight`
   (square maps). Quirks: `playerData::nextTown` reads
   `g_currentPlayer`'s selected town; `SavedGameHeader::save` writes its 32
@@ -809,7 +813,7 @@ buffer on a short read or write; the rumour serializers test the
 with `random(1, 0) - 1` when no hero is free; the black-market count is a
 signed char like the sign count.
 
-Remaining for this lane: game.cpp from line 2750 (`game::load`); the shared sources
+Remaining for this lane: game.cpp from line 3097 (`game::save`); the shared sources
 resourcemanager, herodefs, artifact, objecttype (textresource, spelldefs
 and creaturetype have a recorded read by the first lane); rmg* and
 victor*; the final consistency pass.

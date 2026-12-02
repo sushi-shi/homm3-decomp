@@ -2900,8 +2900,8 @@ int game::load(TAbstractFile* infile)
         return -1;
     m_ultimateArtifactPresent = byteValue != 0;
     // A separate guarded byte, read into the same slot again before the
-    // version test; game::Save's mirror writes `static_cast<char>(f_1f698)`
-    // as its own eighth scalar.
+    // version test; game::save's mirror writes m_gameVersion as its own
+    // eighth scalar.
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
         return -1;
@@ -2996,6 +2996,9 @@ DC_ADDRESS(0x0a8b48, 0x2a)
 MAC_ADDRESS(0x0d2508, 0x228)
 int SGameSetupOptions::save(TAbstractFile* outfile)
 {
+    // Original bug: the second write sends m_color again (retail pushes
+    // `this` and 8 twice, 0x4be14c..0x4be15d), so the handicaps are never
+    // saved; load mirrors it and leaves m_handicap as constructed.
     outfile->write(m_color, sizeof(m_color));
     outfile->write(m_color, sizeof(m_handicap));
     outfile->write(m_alignment, sizeof(m_alignment));
@@ -3026,6 +3029,8 @@ MAC_ADDRESS(0x0d2730, 0x224)
 int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 {
     TAbstractFile* input = infile;
+    // Original bug, as in save: the colours are read twice and m_handicap
+    // is not read.
     input->read(m_color, sizeof(m_color));
     input->read(m_color, sizeof(m_handicap));
     input->read(m_alignment, sizeof(m_alignment));
