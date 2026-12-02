@@ -196,12 +196,12 @@ bool combatManager::showCreatureSpellError(
         tcell = &cell[lastCellIndex];
         targetArmy = tcell->getArmy();
         if (!targetArmy) {
-            if (tcell->m_attributes & hexcell::IS_BLOCKED) {
+            if (tcell->attributes & hexcell::IS_BLOCKED) {
                 return false;
             }
             for (i = tcell->m_bodiesInHex - 1; i >= 0; i--) {
-                int deadSide = tcell->m_deadArmySide[i];
-                int deadSlot = tcell->m_deadArmySlot[i];
+                int deadSide = tcell->deadArmyGroup[i];
+                int deadSlot = tcell->deadArmyIndex[i];
                 if (deadSide == m_currentSide) {
                     targetArmy = &Armies[deadSide][deadSlot];
                     break;
@@ -423,7 +423,7 @@ void combatManager::combatMessage(int command)
         // by get_current_army.
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT),
                 Armies[currArmyGroup]
-                    [cell[lastCellIndex].m_armySlot].getName());
+                    [cell[lastCellIndex].armyIndex].getName());
         break;
 
     default:
@@ -621,7 +621,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
                    && i == thisArmy->gridIndex
                        + thisArmy->offsetToFront(-1)) {
             m_curDrawGridShade[i] = 1;
-        } else if (cell[i].m_validMove || cell[i].m_frontMove) {
+        } else if (cell[i].m_validMove || cell[i].front_move) {
             if (cell[i].hasArmy()) {
                 if (cell[i].getArmy()->getOwningSide()
                         != thisArmy->getControllingSide())
@@ -660,10 +660,10 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
 
     if (DebugShowBlockedHexes) {
         for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-            if (cell[i].m_attributes & hexcell::IS_BLOCKED) {
+            if (cell[i].attributes & hexcell::IS_BLOCKED) {
                 CombatCellShaded->Draw(
                     0, 0, 45, 52, SaveScreenPostGrid,
-                    cell[i].m_hexUlx, cell[i].m_hexUly, true);
+                    cell[i].hexULX, cell[i].hexULY, true);
                 update = 1;
             }
         }
@@ -725,7 +725,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
             for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                 if (m_curDrawGridShade[i]) {
                     SaveScreenPostGrid->Darken(
-                        cell[i].m_hexUlx, cell[i].m_hexUly, 45, 52,
+                        cell[i].hexULX, cell[i].hexULY, 45, 52,
                         CombatCellShaded, 0, 0);
                     update = 1;
                 }
@@ -740,7 +740,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
                 CombatCellGrid->Draw(
                     0, 0, CombatCellGrid->GetWidth(),
                     CombatCellGrid->GetHeight(), SaveScreenPostGrid,
-                    cell[i].m_hexUlx, cell[i].m_hexUly, true);
+                    cell[i].hexULX, cell[i].hexULY, true);
             }
         }
         update = 1;
@@ -835,13 +835,13 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
     for (i = 0; i < oldHexes.size(); ++i) {
         hexcell& tcell = cell[oldHexes[i]];
         copyHeight = 52;
-        if (tcell.m_hexUly > 504)
-            copyHeight = 556 - tcell.m_hexUly;
+        if (tcell.hexULY > 504)
+            copyHeight = 556 - tcell.hexULY;
 
         combatMouseBackground->Draw(
-            tcell.m_backgroundOffset * 45, 0, 45, copyHeight,
-            SaveScreenPostGrid, tcell.m_hexUlx, tcell.m_hexUly, false);
-        tcell.m_backgroundOffset = -1;
+            tcell.background_offset * 45, 0, 45, copyHeight,
+            SaveScreenPostGrid, tcell.hexULX, tcell.hexULY, false);
+        tcell.background_offset = -1;
     }
 
     unsigned char offsetUsed[19];
@@ -853,20 +853,20 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
         while (offsetUsed[offset] && offset < 19)
             ++offset;
 
-        tcell.m_backgroundOffset = offset;
+        tcell.background_offset = offset;
         offsetUsed[offset] = 1;
         copyHeight = 52;
-        if (tcell.m_hexUly > 504)
-            copyHeight = 556 - tcell.m_hexUly;
+        if (tcell.hexULY > 504)
+            copyHeight = 556 - tcell.hexULY;
 
         SaveScreenPostGrid->Draw(
-            tcell.m_hexUlx, tcell.m_hexUly, 45, copyHeight,
+            tcell.hexULX, tcell.hexULY, 45, copyHeight,
             combatMouseBackground, offset * 45, 0, false);
     }
 
     for (i = 0; i < hexes.size(); ++i) {
         hexcell& tcell = cell[hexes[i]];
-        SaveScreenPostGrid->Darken(tcell.m_hexUlx, tcell.m_hexUly, 45, 52,
+        SaveScreenPostGrid->Darken(tcell.hexULX, tcell.hexULY, 45, 52,
                            CombatCellShaded, 0, 0);
     }
 
@@ -877,15 +877,15 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
 
     for (i = 0; i < oldHexes.size(); ++i) {
         const hexcell& tcell = cell[oldHexes[i]];
-        Extent.include(SLimitData(tcell.m_hexUlx, tcell.m_hexUly,
-                                  tcell.m_hexUlx + 44,
-                                  tcell.m_hexUly + 51));
+        Extent.include(SLimitData(tcell.hexULX, tcell.hexULY,
+                                  tcell.hexULX + 44,
+                                  tcell.hexULY + 51));
     }
     for (i = 0; i < hexes.size(); ++i) {
         const hexcell& tcell = cell[hexes[i]];
-        Extent.include(SLimitData(tcell.m_hexUlx, tcell.m_hexUly,
-                                  tcell.m_hexUlx + 44,
-                                  tcell.m_hexUly + 51));
+        Extent.include(SLimitData(tcell.hexULX, tcell.hexULY,
+                                  tcell.hexULX + 44,
+                                  tcell.hexULY + 51));
     }
 
     Extent.clip(combatManager::s_combatAreaLimits);
@@ -1005,8 +1005,8 @@ void combatManager::drawFrame(bool update,
     for (row = 0; row < 11; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
             hexcell& tcell = cell[getHexIndex(column, row)];
-            if (tcell.m_attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-                TObstacle& obstacle = getObstacle(tcell.m_obstacleIndex);
+            if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
+                TObstacle& obstacle = getObstacle(tcell.obstacleIndex);
                 if (obstacle.m_shape->m_underlay) {
                     if (obstacle.m_isVisible
                             || (obstacle.m_owner == m_currentSide
@@ -1142,8 +1142,8 @@ MAC_ADDRESS(0x0a66c4, 0xb4)
 void combatManager::drawObstacleAt(int hexIndex)
 {
     hexcell& tcell = cell[hexIndex];
-    if (tcell.m_attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-        TObstacle& obstacle = getObstacle(tcell.m_obstacleIndex);
+    if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
+        TObstacle& obstacle = getObstacle(tcell.obstacleIndex);
         if (!obstacle.m_shape->m_underlay) {
             if (obstacle.m_isVisible
                     || (obstacle.m_owner == m_currentSide
@@ -1181,7 +1181,7 @@ void combatManager::drawWallAt(int hexIndex, int dx)
                     == wallHex + dx * COMBAT_GRID_ROW_STRIDE
                         - rowIsOdd(gridY(wallHex))
                     || (hexIndex == wallHex && !gridY(wallHex))) {
-                const int sw = cell[wallHex].m_hexUlx - traits.m_x;
+                const int sw = cell[wallHex].hexULX - traits.m_x;
                 if (sw > 0)
                     drawWall(image, 0, 0, sw, image->GetHeight(),
                              traits.m_x, traits.m_y);
@@ -1189,21 +1189,21 @@ void combatManager::drawWallAt(int hexIndex, int dx)
                     == wallHex - dx * COMBAT_GRID_ROW_STRIDE
                         - rowIsOdd(gridY(wallHex)) + 1) {
                 const hexcell& c = cell[wallHex];
-                const int sw = image->GetWidth() - c.m_hexUlx + traits.m_x
+                const int sw = image->GetWidth() - c.hexULX + traits.m_x
                                - COMBAT_WALL_HEX_WIDTH;
                 if (sw > 0) {
-                    const int sx = c.m_hexUlx - traits.m_x
+                    const int sx = c.hexULX - traits.m_x
                                    + COMBAT_WALL_HEX_WIDTH;
                     drawWall(image, sx, 0, sw, image->GetHeight(),
-                             c.m_hexUlx + COMBAT_WALL_HEX_WIDTH, traits.m_y);
+                             c.hexULX + COMBAT_WALL_HEX_WIDTH, traits.m_y);
                 }
             }
 
             if (hexIndex == wallHex) {
                 int width = COMBAT_WALL_HEX_WIDTH;
                 const hexcell& c = cell[wallHex];
-                int sourceX = c.m_hexUlx - traits.m_x;
-                int destX = c.m_hexUlx;
+                int sourceX = c.hexULX - traits.m_x;
+                int destX = c.hexULX;
                 if (sourceX < 0) {
                     width += sourceX;
                     destX = traits.m_x;
@@ -1275,8 +1275,8 @@ void combatManager::drawDeadOccupants(int index)
     hexcell& tcell = cell[index];
     for (int body = 0; body < tcell.m_bodiesInHex; body++) {
         army* dead = tcell.getDeadArmy(body);
-        if (tcell.m_deadPartOfDouble[body] != dead->facing)
-            dead->drawToBuffer(tcell.m_refX, tcell.m_refY, 0);
+        if (tcell.deadPartOfDouble[body] != dead->facing)
+            dead->drawToBuffer(tcell.refX, tcell.refY, 0);
     }
 }
 
@@ -1297,10 +1297,10 @@ void combatManager::drawOccupant(int index, int drawPriority,
         return;
     if (occupant->LetsPretendImNotHere)
         return;
-    if (hex.m_partOfDouble == occupant->facing)
+    if (hex.partOfDouble == occupant->facing)
         return;
 
-    occupant->drawToBuffer(hex.m_refX, hex.m_refY, numBoxOnly);
+    occupant->drawToBuffer(hex.refX, hex.refY, numBoxOnly);
     if (!m_moatOn)
         return;
     if (row == COMBAT_GATE_ROW && m_drawbridgeState != DOOR_UP)
@@ -1319,7 +1319,7 @@ void combatManager::drawOccupant(int index, int drawPriority,
             drawMoatOverlay(front);
     }
 
-    occupant->drawToBuffer(hex.m_refX, hex.m_refY, 1);
+    occupant->drawToBuffer(hex.refX, hex.refY, 1);
 }
 
 VA(0x00495090, 0x114)
@@ -1540,12 +1540,12 @@ DC_ADDRESS(0x085f70, 0x64)
 MAC_ADDRESS(0x0a7724, 0x9c)
 int combatManager::drawObstacle(const hexcell& c)
 {
-    TObstacle& obstacle = getObstacle(c.m_obstacleIndex);
+    TObstacle& obstacle = getObstacle(c.obstacleIndex);
     int yOffset = 42 * (obstacle.m_shape->m_minRow - 1);
     return drawSpriteObject(
         obstacle.m_sprite,
         ObstacleAnimationFrame % obstacle.m_sprite->GetNumFrames(0),
-        c.m_hexUlx, c.m_hexUly - yOffset, false);
+        c.hexULX, c.hexULY - yOffset, false);
 }
 
 VA(0x004957b0, 0x125)
@@ -1611,8 +1611,8 @@ int combatManager::drawMoatOverlay(int index)
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
         s_wallTraits[m_defendingTown->townType][WALL_TRAITS_ROW_MOAT];
-    SLimitData moatExtent(tcell.m_hexUlx, tcell.m_hexUly + 36,
-                           tcell.m_hexUlx + 43, tcell.m_hexUly + 41);
+    SLimitData moatExtent(tcell.hexULX, tcell.hexULY + 36,
+                           tcell.hexULX + 43, tcell.hexULY + 41);
     moatExtent.clip(combatManager::s_combatAreaLimits);
 
     Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
@@ -1668,8 +1668,8 @@ void combatManager::computeMaxExtent()
                 SaveBiggestExtent = true;
                 ComputeExtentOnly = 1;
                 Armies[side][slot].drawToBuffer(
-                    cell[Armies[side][slot].gridIndex].m_refX,
-                    cell[Armies[side][slot].gridIndex].m_refY, 0);
+                    cell[Armies[side][slot].gridIndex].refX,
+                    cell[Armies[side][slot].gridIndex].refY, 0);
                 ComputeExtentOnly = 0;
                 SaveBiggestExtent = false;
             }
@@ -1696,8 +1696,8 @@ void combatManager::computeMaxExtent()
                 int yOffset = 42 * (obstacle->m_shape->m_minRow - 1);
                 computeExtent(
                     sprite, 0, ObstacleAnimationFrame % sprite->GetNumFrames(0),
-                    cell[obstacle->m_hex].m_hexUlx,
-                    cell[obstacle->m_hex].m_hexUly - yOffset,
+                    cell[obstacle->m_hex].hexULX,
+                    cell[obstacle->m_hex].hexULY - yOffset,
                     NULL, 0, true);
             }
         }
@@ -1798,8 +1798,8 @@ void combatManager::cycleCombatScreen()
     int highlighterGroup;
     int highlighterSlot;
     if (highlighterOn) {
-        highlighterGroup = cell[highlighterIndex].m_armySide;
-        highlighterSlot = cell[highlighterIndex].m_armySlot;
+        highlighterGroup = cell[highlighterIndex].armyGroup;
+        highlighterSlot = cell[highlighterIndex].armyIndex;
     } else {
         highlighterGroup = -1;
         highlighterSlot = -1;
@@ -2023,16 +2023,16 @@ void combatManager::spellEffect(int effect, int hex, int delay,
     int y;
     switch (traits.m_flags & 0xf) {
     case SPELL_EFFECT_PLACE_OVERHEAD:
-        x = cell[hex].m_refX - m_powSprite->GetWidth() / 2;
-        y = cell[hex].m_hexUly - m_powSprite->GetHeight() + 52;
+        x = cell[hex].refX - m_powSprite->GetWidth() / 2;
+        y = cell[hex].hexULY - m_powSprite->GetHeight() + 52;
         break;
     case SPELL_EFFECT_PLACE_CENTERED:
-        x = cell[hex].m_refX - m_powSprite->GetWidth() / 2;
-        y = cell[hex].m_refY - m_powSprite->GetHeight() / 2 - 37;
+        x = cell[hex].refX - m_powSprite->GetWidth() / 2;
+        y = cell[hex].refY - m_powSprite->GetHeight() / 2 - 37;
         break;
     case SPELL_EFFECT_PLACE_HEX:
-        x = cell[hex].m_hexUlx;
-        y = cell[hex].m_hexUly - m_powSprite->GetHeight() + 52;
+        x = cell[hex].hexULX;
+        y = cell[hex].hexULY - m_powSprite->GetHeight() + 52;
         break;
     }
 

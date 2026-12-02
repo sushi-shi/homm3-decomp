@@ -100,7 +100,7 @@ int army::validAttack(int currIndex, int direction, int criteria, int literalInd
     hexcell* hc = &gpCombatManager->cell[*testCellIndex];
     switch (criteria) {
         case ATTACK_CRITERIA_SELF:
-            if (hc->m_armySide == groupToAttack && hc->m_armySlot == indexToAttack)
+            if (hc->armyGroup == groupToAttack && hc->armyIndex == indexToAttack)
                 return 1;
             break;
         case ATTACK_CRITERIA_ENEMY:

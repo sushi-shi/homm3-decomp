@@ -1000,10 +1000,10 @@ int combatManager::processCombatMsg(message& msg)
                             break;
                         }
                     } else if (DebugShowBlockedHexes
-                               && (cell[gridIndex].m_attributes & hexcell::IS_BLOCKED)
-                               && cell[gridIndex].m_obstacleIndex != -1) {
+                               && (cell[gridIndex].attributes & hexcell::IS_BLOCKED)
+                               && cell[gridIndex].obstacleIndex != -1) {
                         TObstacle& obstacle =
-                            getObstacle(cell[gridIndex].m_obstacleIndex);
+                            getObstacle(cell[gridIndex].obstacleIndex);
                         sprintf(gText,
                                 "Obstacle name: %s, owner: %d, visible:%s",
                                 obstacle.m_shape->m_spriteName, obstacle.m_owner,
@@ -1119,8 +1119,8 @@ int combatManager::processCombatMsg(message& msg)
 DC_ADDRESS(0x06ce2c, 0x32)
 void combatManager::getHexXY(int hex, int& x, int& y)
 {
-    x = (cell[hex].m_hexUlx + cell[hex].m_hexBrx) / 2;
-    y = (cell[hex].m_hexUly + cell[hex].m_hexBry) / 2;
+    x = (cell[hex].hexULX + cell[hex].hexBRX) / 2;
+    y = (cell[hex].hexULY + cell[hex].hexBRY) / 2;
 }
 
 // E:\gamedcs\command.cpp:1746. The DC statement table supplies the
@@ -1404,8 +1404,8 @@ int combatManager::getCommand(int newIndex)
         if (targetSide == m_currentSide)
             return SELECT_ARMY_INFO;
 
-        currentArmy->groupToAttack = tcell->m_armySide;
-        currentArmy->indexToAttack = tcell->m_armySlot;
+        currentArmy->groupToAttack = tcell->armyGroup;
+        currentArmy->indexToAttack = tcell->armyIndex;
 
         if (currentArmy->canShoot(NULL)) {
             if (currentArmy->armyType == eCreatureArrowTower)
@@ -1453,7 +1453,7 @@ int combatManager::getCommand(int newIndex)
         gpSearchArray->seedCombatPosition(currentArmy, m_currentSide,
                                           currentArmy->m_monInfo.speed,
                                           m_creaturePlacement, -1);
-        if (cell[newIndex].m_validMove || cell[newIndex].m_frontMove)
+        if (cell[newIndex].m_validMove || cell[newIndex].front_move)
             return (currentArmy->is(creatureFlyingArmy)) ? SELECT_FLY
                                                          : SELECT_MOVE;
     }
@@ -1521,7 +1521,7 @@ int combatManager::rightClick(int newIndex)
 // m_nextActionExtra the companion hex - and only the melee case has a real
 // second hex (lastMoveToIndex); the rest park -1 there. The move/fly
 // arm's extra step is the wide-stack shift: when the destination cell's
-// m_frontMove marks it as a tail hex, the anchor moves one column against
+// front_move marks it as a tail hex, the anchor moves one column against
 // the stack's facing.
 VA(0x00476bd0, 0x402)
 DC_ADDRESS(0x06db78, 0x2aa)
@@ -1535,7 +1535,7 @@ void combatManager::doCommand(int command)
     case SELECT_FLY:
         m_nextAction = g_combatActionMove;
         m_nextActionGridIndex = lastCellIndex;
-        if (currentArmy->is(creatureDoubleWide) && cell[lastCellIndex].m_frontMove)
+        if (currentArmy->is(creatureDoubleWide) && cell[lastCellIndex].front_move)
             m_nextActionGridIndex = lastCellIndex - currentArmy->offsetToFront(-1);
         m_nextActionExtra = -1;
         break;
@@ -1965,8 +1965,8 @@ void combatManager::checkChangeHighlighter(int currentIndex)
     resetLimitCreature();
     if (highlighterOn) {
         if (cell[highlighterIndex].hasArmy())
-            markCreatureEffect(cell[highlighterIndex].m_armySide,
-                               cell[highlighterIndex].m_armySlot);
+            markCreatureEffect(cell[highlighterIndex].armyGroup,
+                               cell[highlighterIndex].armyIndex);
         highlighterOn = 0;
         highlighterIndex = -1;
     }
@@ -1999,8 +1999,8 @@ void combatManager::turnOffHighlighter(bool drawIt)
 
     if (drawIt) {
         resetLimitCreature();
-        markCreatureEffect(cell[highlighterIndex].m_armySide,
-                           cell[highlighterIndex].m_armySlot);
+        markCreatureEffect(cell[highlighterIndex].armyGroup,
+                           cell[highlighterIndex].armyIndex);
     }
 
     highlighterOn = 0;

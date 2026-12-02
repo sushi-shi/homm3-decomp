@@ -900,7 +900,7 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
                                     currentGroup, second))
                         gpCombatManager->cell[i].m_validMove = 0;
                     else
-                        gpCombatManager->cell[second].m_frontMove = 1;
+                        gpCombatManager->cell[second].front_move = 1;
                 }
             }
         }
@@ -1025,9 +1025,9 @@ void searchArray::setMoat(const army* currentArmy)
         }
     }
     { for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
-        if (gpCombatManager->cell[cell].m_attributes & hexcell::IS_QUICKSAND) {
+        if (gpCombatManager->cell[cell].attributes & hexcell::IS_QUICKSAND) {
             const combatManager::TObstacle* obstacle =
-                &gpCombatManager->getObstacle(gpCombatManager->cell[cell].m_obstacleIndex);
+                &gpCombatManager->getObstacle(gpCombatManager->cell[cell].obstacleIndex);
             if (obstacle->isVisible(currentArmy->getOwningSide()))
                 m_isMoatSlowed[cell] = true;
         }
@@ -1145,7 +1145,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
 
     for (long clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
         gpCombatManager->cell[clearHex].m_validMove = 0;
-        gpCombatManager->cell[clearHex].m_frontMove = 0;
+        gpCombatManager->cell[clearHex].front_move = 0;
     }
 
     if (inPlacementPhase) {

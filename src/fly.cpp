@@ -120,7 +120,7 @@ int army::flyTo(int destIndex, bool restoreFacing)
 // The animation is a two-level loop: `steps` straight-line hops of
 // m_flightPixelSpan pixels each, and inside every hop one pass over the walk
 // sequence's frames. The pixel geometry is the combat grid's own -
-// cells[hex].m_refX/m_refY are the hex's screen x/y, and the flight
+// cells[hex].refX/refY are the hex's screen x/y, and the flight
 // distance is the plain euclidean one through `sqrt`.
 
 // THE PACING PAIR is GameTime::DelayTil followed by the struct.h inline
@@ -158,10 +158,10 @@ int army::fly(int destIndex)
     if (turn)
         this->turn(true);
 
-    int startX = gpCombatManager->cell[gridIndex].m_refX;
-    long startY = gpCombatManager->cell[gridIndex].m_refY;
-    long spanX = gpCombatManager->cell[destIndex].m_refX - startX;
-    long spanY = gpCombatManager->cell[destIndex].m_refY - startY;
+    int startX = gpCombatManager->cell[gridIndex].refX;
+    long startY = gpCombatManager->cell[gridIndex].refY;
+    long spanX = gpCombatManager->cell[destIndex].refX - startX;
+    long spanY = gpCombatManager->cell[destIndex].refY - startY;
     int ttlLoops = static_cast<int>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
     if (m_monFrameInfo.m_flightPixelSpan > 0)

@@ -32,31 +32,31 @@ public:
     // Screen-space bounds initialized by combatManager::GenerateMap.
     // Names remain ordinal until drawing/hit-test readers establish the
     // individual edge roles; the seven geometry fields are shorts.
-    short m_refX;
-    short m_refY;
-    short m_hexUlx;
-    short m_hexUly;
-    short m_hexBrx;
-    short m_hexBry;
-    short m_fullHexBry;
+    short refX;
+    short refY;
+    short hexULX;
+    short hexULY;
+    short hexBRX;
+    short hexBRY;
+    short fullHexBRY;
     // Dreamcast ends its seven geometry shorts with fullHexBRY at +12
     // and starts attributes at +16, matching retail. No eighth semantic
     // short exists: these two bytes align the integer.
     short m_paddingBeforeAttributes;
-    unsigned int m_attributes;
-    int m_obstacleIndex;
+    unsigned int attributes;
+    int obstacleIndex;
     // Signed: get_army (0x4e7170) movsx-loads the pair and treats a
     // negative side as empty; the dead arrays hold 14 slots each and
     // get_dead_army (0x4e71b0) indexes both by the same i.
     // Before normalization (Dreamcast): armyGroup.
-    signed char m_armySide;         // +0x18
+    signed char armyGroup;         // +0x18
     // Before normalization (Dreamcast): armyIndex.
-    signed char m_armySlot;         // +0x19
+    signed char armyIndex;         // +0x19
     // Signed like the pair above: the ctor feeds all four -1 byte
     // fields from the SAME register as the int -1 (cl); an unsigned
     // declaration splits (uchar)-1 = 0xff into a separately
     // materialized constant, which retail's bytes rule out.
-    signed char m_partOfDouble;
+    signed char partOfDouble;
     // Dreamcast armyGroup/armyIndex/partOfDouble occupy bytes 24..26;
     // retail preserves the gap before the corpse-count dword at +28.
     unsigned char m_paddingBeforeBodiesInHex;
@@ -66,9 +66,9 @@ public:
     // rows, shifts the tail down over the match, and decrements it.
     int m_bodiesInHex;             // +0x1c
     // Before normalization (Dreamcast): deadArmyGroup.
-    signed char m_deadArmySide[14]; // +0x20
+    signed char deadArmyGroup[14]; // +0x20
     // Before normalization (Dreamcast): deadArmyIndex.
-    signed char m_deadArmySlot[14]; // +0x2e
+    signed char deadArmyIndex[14]; // +0x2e
     // A THIRD parallel dead-army row: remove_corpse shifts +0x20, +0x2e and +0x3c together,
     // one byte per slot per iteration, so the third one is 14 bytes wide
     // and indexed by the same i. The DC dump names it - members.csv
@@ -79,7 +79,7 @@ public:
     // three offsets corroborate each other. Only the first two rows take
     // the -1 "empty" sentinel at the tail; this one is left as it lies,
     // which is what a partOfDouble flag would want.
-    signed char m_deadPartOfDouble[14];  // +0x3c
+    signed char deadPartOfDouble[14];  // +0x3c
     // "This cell is reachable / interesting for the combat search":
     // ai_tactical's get_hypnotize_value (0x43a500) skips any stack
     // whose gridIndex cell has it clear, right after seeding the
@@ -88,12 +88,12 @@ public:
     // Set for the TAIL hex of a two-hex stack while its anchor hex gets
     // m_validMove: searchArray::SeedCombatPosition (0x4b2da0) marks the two
     // halves through the two different bytes. Name pending a writer.
-    unsigned char m_frontMove;       // +0x4b
-    unsigned char m_mouseShaded;
+    unsigned char front_move;       // +0x4b
+    unsigned char mouse_shaded;
     // DC members.csv names +0x4d background_offset. Complete's
     // UpdateMouseGrid stores the clean-background atlas lane here before
     // shading a cell, then consumes lane*45 while restoring that cell.
-    signed char m_backgroundOffset;
+    signed char background_offset;
     // Object stride is 0x70, byte-proven by ValidAttack's cell access
     // (0x523bb0: index*112 + 0x1c4 into combatManager).
     // Dreamcast hexcell type 0x6665 names
@@ -101,8 +101,8 @@ public:
     // NH3API independently gives the same PC offsets. Retail confirms the
     // preceding background_offset byte at +0x4d and the 0x70 cell stride.
     // +0x4e..+0x4f align the first four-int bounds record.
-    SLimitData m_obstacleLimitData; // +0x50
-    SLimitData m_cloudLimitData;    // +0x60
+    SLimitData obstacleLimitData; // +0x50
+    SLimitData cloudLimitData;    // +0x60
 
     hexcell();
     // Const on their own S_PUB32 publics (?get_army@hexcell@@QBAPAVarmy@@XZ,
@@ -117,7 +117,7 @@ public:
     DC_ADDRESS(0x087300, 0x44)
     SLimitData limits() const
     {
-        return SLimitData(m_hexUlx, m_hexUly, m_hexBrx, m_fullHexBry);
+        return SLimitData(hexULX, hexULY, hexBRX, fullHexBRY);
     }
 
     // The DC roster's hexcell::HasArmy (HexCell.h:90), a class-body inline
@@ -128,7 +128,7 @@ public:
     DC_ADDRESS(0x04cc68, 0xa)
     bool hasArmy() const
     {
-        return m_armySide >= 0;
+        return armyGroup >= 0;
     }
 };
 SIZE(hexcell, 0x70);

@@ -553,10 +553,10 @@ bool combatManager::checkLandmine(long hex, army* currentArmy,
 {
     if (!currentArmy->numTroops)
         return false;
-    if ((cell[hex].m_attributes & hexcell::IS_LANDMINE) == 0)
+    if ((cell[hex].attributes & hexcell::IS_LANDMINE) == 0)
         return false;
 
-    TObstacle* obstacle = &getObstacle(cell[hex].m_obstacleIndex);
+    TObstacle* obstacle = &getObstacle(cell[hex].obstacleIndex);
 
     if (obstacle->isVisible(currentArmy->getOwningSide()))
         return false;
@@ -577,7 +577,7 @@ bool combatManager::checkLandmine(long hex, army* currentArmy,
 
     damageMessage(akSpellTraits[SPELL_LAND_MINE].m_name, 1, damage,
                    currentArmy, deaths);
-    removeObstacle(cell[hex].m_obstacleIndex);
+    removeObstacle(cell[hex].obstacleIndex);
 
     SAMPLE2 sample;
 
@@ -606,10 +606,10 @@ bool combatManager::checkFireWall(long hex, army* currentArmy,
 {
     if (!currentArmy->numTroops)
         return false;
-    if ((cell[hex].m_attributes & hexcell::IS_FIREWALL) == 0)
+    if ((cell[hex].attributes & hexcell::IS_FIREWALL) == 0)
         return false;
 
-    TObstacle* obstacle = &getObstacle(cell[hex].m_obstacleIndex);
+    TObstacle* obstacle = &getObstacle(cell[hex].obstacleIndex);
 
     if (spellCastWorkChance(SPELL_FIRE_WALL, obstacle->m_owner, currentArmy,
                             false, true, 0) <= 0.0f)
@@ -856,7 +856,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 hex = picker.pick();
             } while (hex >= 0
                      && (inInvisibleColumn(hex)
-                         || (cell[hex].m_attributes & hexcell::IS_OBSTACLIZED)
+                         || (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
                          || cell[hex].hasArmy()
                          || cell[hex].m_bodiesInHex > 0));
             if (hex < 0)
@@ -910,7 +910,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 hex = picker.pick();
             } while (hex >= 0
                      && (inInvisibleColumn(hex)
-                         || (cell[hex].m_attributes & hexcell::IS_OBSTACLIZED)
+                         || (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
                          || cell[hex].hasArmy()
                          || cell[hex].m_bodiesInHex > 0));
             if (hex < 0)
@@ -1376,7 +1376,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             for (TObstacle* obstacle = Obstacles.begin();
                  obstacle != Obstacles.end(); ++obstacle) {
                 if (obstacle->m_sprite
-                    && (cell[obstacle->m_hex].m_attributes & hexcell::IS_MAGIC_OBSTACLE)) {
+                    && (cell[obstacle->m_hex].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
                     removeObstacle(obstacle - Obstacles.begin());
                     if (obstacle->m_dispelEffect != -1)
                         spellEffect(obstacle->m_dispelEffect, obstacle->m_hex,
@@ -1522,7 +1522,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // 97.64). Retail fixes both the cell's obstacle index and the
     // obstacle's optional replacement effect (m_dispelEffect).
     case SPELL_REMOVE_OBSTACLE: {
-        int obstacleIndex = cell[targetIndex].m_obstacleIndex;
+        int obstacleIndex = cell[targetIndex].obstacleIndex;
         int replacementEffect = getObstacle(obstacleIndex).m_dispelEffect;
         spellEffect(traits->m_effect, targetIndex, 100, false);
         if (replacementEffect == -1) {
@@ -2331,15 +2331,15 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
                                               firstTarget, creatureSpell);
     }
     if (akSpellTraits[spellId].m_flags & SPELL_TARGET_OBSTACLE) {
-        if (cell[targetIndex].m_obstacleIndex >= 0) {
+        if (cell[targetIndex].obstacleIndex >= 0) {
             switch (mastery) {
             case eMasteryNone:
             case eMasteryBasic:
-                if (!(cell[targetIndex].m_attributes & hexcell::IS_MAGIC_OBSTACLE))
+                if (!(cell[targetIndex].attributes & hexcell::IS_MAGIC_OBSTACLE))
                     return true;
                 break;
             case eMasteryAdvanced: {
-                const unsigned int attributes = cell[targetIndex].m_attributes;
+                const unsigned int attributes = cell[targetIndex].attributes;
                 if (!(attributes & hexcell::IS_MAGIC_OBSTACLE) || (attributes & hexcell::IS_FIREWALL))
                     return true;
                 break;
@@ -2355,7 +2355,7 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
             long hex = getSpellWallHex(targetIndex, i, m_currentSide);
             const hexcell* tcell = &cell[hex];
             if (!validHex(hex) || inInvisibleColumn(hex)
-                || (tcell->m_attributes & hexcell::IS_OBSTACLIZED) || tcell->hasArmy())
+                || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->hasArmy())
                 return false;
         }
         return true;
@@ -2369,7 +2369,7 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
                 hex--;
             const hexcell* tcell = &cell[hex];
             if (!validHex(hex) || inInvisibleColumn(hex)
-                || (tcell->m_attributes & hexcell::IS_OBSTACLIZED) || tcell->hasArmy())
+                || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->hasArmy())
                 return false;
         }
         return true;
@@ -2413,25 +2413,25 @@ army* combatManager::findResurrectionTarget(int side, int hex,
             return target;
         return NULL;
     }
-    if (tcell.m_attributes & hexcell::IS_BLOCKED)
+    if (tcell.attributes & hexcell::IS_BLOCKED)
         return NULL;
     for (int i = tcell.m_bodiesInHex - 1; i >= 0; --i) {
-        army* corpse = &Armies[tcell.m_deadArmySide[i]]
-                              [tcell.m_deadArmySlot[i]];
-        if (tcell.m_deadArmySide[i] != side)
+        army* corpse = &Armies[tcell.deadArmyGroup[i]]
+                              [tcell.deadArmyIndex[i]];
+        if (tcell.deadArmyGroup[i] != side)
             continue;
         if (!corpse->is(creatureAlive))
             continue;
-        if (tcell.m_deadPartOfDouble[i] == 0) {
+        if (tcell.deadPartOfDouble[i] == 0) {
             if (cell[hex + 1].hasArmy())
                 continue;
-            if (cell[hex + 1].m_attributes & hexcell::IS_BLOCKED)
+            if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
-        if (tcell.m_deadPartOfDouble[i] == 1) {
+        if (tcell.deadPartOfDouble[i] == 1) {
             if (cell[hex - 1].hasArmy())
                 continue;
-            if (cell[hex - 1].m_attributes & hexcell::IS_BLOCKED)
+            if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
         if (validSpellTargetArmy(SPELL_RESURRECTION, side, corpse, true,
@@ -2453,27 +2453,27 @@ army* combatManager::findDemonicResurrectionTarget(int side, int hex)
     if (!validHex(hex))
         return NULL;
     hexcell* tcell = &cell[hex];
-    if (tcell->m_attributes & hexcell::IS_BLOCKED)
+    if (tcell->attributes & hexcell::IS_BLOCKED)
         return NULL;
     if (tcell->hasArmy())
         return NULL;
     for (int i = tcell->m_bodiesInHex - 1; i >= 0; i--) {
-        int deadSide = tcell->m_deadArmySide[i];
-        int deadSlot = tcell->m_deadArmySlot[i];
+        int deadSide = tcell->deadArmyGroup[i];
+        int deadSlot = tcell->deadArmyIndex[i];
         if (deadSide != side)
             continue;
         if (!(Armies[deadSide][deadSlot].is(creatureAlive)))
             continue;
-        if (tcell->m_deadPartOfDouble[i] == 0) {
+        if (tcell->deadPartOfDouble[i] == 0) {
             if (cell[hex + 1].hasArmy())
                 continue;
-            if (cell[hex + 1].m_attributes & hexcell::IS_BLOCKED)
+            if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
-        if (tcell->m_deadPartOfDouble[i] == 1) {
+        if (tcell->deadPartOfDouble[i] == 1) {
             if (cell[hex - 1].hasArmy())
                 continue;
-            if (cell[hex - 1].m_attributes & hexcell::IS_BLOCKED)
+            if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
         return &Armies[deadSide][deadSlot];
@@ -2501,25 +2501,25 @@ army* combatManager::findAnimateDeadTarget(int side, int hex)
             return target;
         return NULL;
     }
-    if (tcell->m_attributes & hexcell::IS_BLOCKED)
+    if (tcell->attributes & hexcell::IS_BLOCKED)
         return NULL;
     for (int i = tcell->m_bodiesInHex - 1; i >= 0; --i) {
-        army* corpse = &Armies[tcell->m_deadArmySide[i]]
-                              [tcell->m_deadArmySlot[i]];
-        if (tcell->m_deadArmySide[i] != side)
+        army* corpse = &Armies[tcell->deadArmyGroup[i]]
+                              [tcell->deadArmyIndex[i]];
+        if (tcell->deadArmyGroup[i] != side)
             continue;
         if (!corpse->is(creatureUndead))
             continue;
-        if (tcell->m_deadPartOfDouble[i] == 0) {
+        if (tcell->deadPartOfDouble[i] == 0) {
             if (cell[hex + 1].hasArmy())
                 continue;
-            if (cell[hex + 1].m_attributes & hexcell::IS_BLOCKED)
+            if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
-        if (tcell->m_deadPartOfDouble[i] == 1) {
+        if (tcell->deadPartOfDouble[i] == 1) {
             if (cell[hex - 1].hasArmy())
                 continue;
-            if (cell[hex - 1].m_attributes & hexcell::IS_BLOCKED)
+            if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
         if (validSpellTargetArmy(SPELL_ANIMATE_DEAD, side, corpse, true, 0))
@@ -3939,15 +3939,15 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                             + m_spellPower[m_currentSide];
                                         source->m_mirrorDestIndex = mirror->index;
                                         mirror->m_mirrorSourceIndex = source->index;
-                                        long dx = cell[source->gridIndex].m_refX
-                                            - cell[mirror->gridIndex].m_refX;
-                                        long dy = cell[source->gridIndex].m_refY
-                                            - cell[mirror->gridIndex].m_refY;
+                                        long dx = cell[source->gridIndex].refX
+                                            - cell[mirror->gridIndex].refX;
+                                        long dy = cell[source->gridIndex].refY
+                                            - cell[mirror->gridIndex].refY;
                                         resetLimitCreature();
-                                        markCreatureEffect(cell[hex].m_armySide,
-                                                           cell[hex].m_armySlot);
-                                        markCreatureEffect(cell[targetIndex].m_armySide,
-                                                           cell[targetIndex].m_armySlot);
+                                        markCreatureEffect(cell[hex].armyGroup,
+                                                           cell[hex].armyIndex);
+                                        markCreatureEffect(cell[targetIndex].armyGroup,
+                                                           cell[targetIndex].armyIndex);
                                         computeMaxExtent();
                                         {
                                             for (int frame = 0; frame < 16; frame++) {
@@ -4057,16 +4057,16 @@ void combatManager::removeCorpse(hexcell& hex, long side, long slot)
 {
     int i;
     for (i = 0; i < hex.m_bodiesInHex; i++) {
-        if (hex.m_deadArmySide[i] == side && hex.m_deadArmySlot[i] == slot)
+        if (hex.deadArmyGroup[i] == side && hex.deadArmyIndex[i] == slot)
             break;
     }
     for (; i < hex.m_bodiesInHex; i++) {
-        hex.m_deadArmySide[i] = hex.m_deadArmySide[i + 1];
-        hex.m_deadArmySlot[i] = hex.m_deadArmySlot[i + 1];
-        hex.m_deadPartOfDouble[i] = hex.m_deadPartOfDouble[i + 1];
+        hex.deadArmyGroup[i] = hex.deadArmyGroup[i + 1];
+        hex.deadArmyIndex[i] = hex.deadArmyIndex[i + 1];
+        hex.deadPartOfDouble[i] = hex.deadPartOfDouble[i + 1];
     }
-    hex.m_deadArmySide[i] = -1;
-    hex.m_deadArmySlot[i] = -1;
+    hex.deadArmyGroup[i] = -1;
+    hex.deadArmyIndex[i] = -1;
     hex.m_bodiesInHex--;
 }
 

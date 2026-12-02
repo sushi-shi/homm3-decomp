@@ -1199,9 +1199,9 @@ bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client
                     continue;
                 if (hexesCovered == bestHexesCovered) {
                     if (client->facing == 1) {
-                        if (tcell->m_refX < cell[*bestHex].m_refX)
+                        if (tcell->refX < cell[*bestHex].refX)
                             continue;
-                    } else if (tcell->m_refX > cell[*bestHex].m_refX) {
+                    } else if (tcell->refX > cell[*bestHex].refX) {
                         continue;
                     }
                 }
@@ -1644,9 +1644,9 @@ MAC_ADDRESS(0x023520, 0xdc)
 void combatManager::markFirewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
 {
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if ((cell[i].m_attributes & hexcell::IS_FIREWALL) == 0)
+        if ((cell[i].attributes & hexcell::IS_FIREWALL) == 0)
             continue;
-        TObstacle* obstacle = &getObstacle(cell[i].m_obstacleIndex);
+        TObstacle* obstacle = &getObstacle(cell[i].obstacleIndex);
         long base = obstacle->m_damage;
         long damage = modifySpellDamage(base, SPELL_FIRE_WALL,
                                         Heroes[obstacle->m_owner],
