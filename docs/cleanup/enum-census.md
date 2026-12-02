@@ -310,3 +310,5 @@ commit lists those functions.
 | `EResourceType` | `RESOURCE_TYPE_*` -> `RType_*` | by value; Dreamcast's `RType_misc`/`RType_bitmap8` (second names of 0 and 16) not added; the reserved 74..78 become `RType_reserved_74..78`. No new reset |
 | `TWallTargetId` | `WALL_TARGET_n` -> `eTarget*`, `kNumWallTargets` | roles checked against the ballistics and DamageWall arms. 3 new game resets |
 | `advManager::EBottomViewType` | `BOTTOM_VIEW_*` -> `BVTYPE_*` | roles checked against overrideBottomView's timeouts. 12 new game resets |
+| `type_creature_bank_type` | `CREATURE_BANK_*` -> `const_*_bank`, `const_creature_bank_types` | 2 new game resets (quickInfo, setRolloverText) |
+| `type_event_record_type` | `RECORD_*` -> `const_record_*` | no new reset |
