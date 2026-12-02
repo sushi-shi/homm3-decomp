@@ -1,0 +1,103 @@
+# The editors' retail link lines
+
+`homm3 --image h3ccmped build` and `homm3 --image h3maped build` link each
+editor as retail was linked (homm3.build.link) and compare the candidate with
+retail contribution by contribution (`homm3 --image KEY verify link-diff`).
+Each image's line is the reviewed table `config/retail/<image>/link-line.tsv`;
+its object order is derived from the objects themselves like the game's
+(homm3.build.link_order, the image's placements standing in for VA() claims),
+and the units a `library` key names in `config/units.<image>.toml` are
+archived as libraries. This file records how the line was read from the
+retail executables.
+
+## What the executables say
+
+Both editors were linked by LINK 6.00 at base 0x400000 for the Windows
+subsystem, with characteristics 0x10f, no post-link edits (every import
+descriptor's timestamp is 0, there is no load-configuration directory) and
+the header TimeDateStamps 0x39b53878 (h3ccmped) and 0x39b53731 (h3maped),
+which the candidate takes from the retail image through LINK's frozen clock.
+
+They link MFC 4.2 statically: NAFXCW.LIB (the SP3 build, whose members
+`config/retail/<image>/runtime-contributions.tsv` verifies) and its static
+CTL3D32S.LIB, with LIBCMT and LIBCPMT. Every import is a system DLL, in
+the order VERSION, KERNEL32, USER32, GDI32, comdlg32, WINSPOOL.DRV,
+ADVAPI32, SHELL32, COMCTL32, oledlg, ole32, OLEPRO32, OLEAUT32: VERSION and
+then `afx.h`'s `#pragma comment(lib)` order. No vendor import library and no
+`/ENTRY` are needed.
+
+## Reading the library line from `.text`
+
+MFC puts its own code in `.text$AFX_*` sections, which LINK sorts after the
+plain `.text` of every input. The plain `.text` is laid out object by object
+in command-line order, then library member by member in LOAD order: LINK
+searches its library list in order, and repeats the whole list (a pass) while
+a search still resolves something; each member's code goes where it loaded.
+Read that way, the retail campaign editor's plain `.text` is
+
+| Retail | Contents | Read as |
+| --- | --- | --- |
+| 0x401000.. | the objects | object order: homm3.build.link_order |
+| 0x436f20..0x43e884 | NAFXCW members' plain code (`AfxGetMainWnd`, monitor stubs, exception constructors) | `nafxcw.lib` searched first |
+| 0x43e8c0 | three VERSION import thunks | `version.lib` next |
+| 0x43e8e0..0x443db0 | zlib, in pull order (deflate, crc32, inflate, zutil, adler32, trees, infblock, infcodes, inftrees, infutil, inffast) | `zlib.lib` |
+| 0x444170..0x44c7f0 | the Libraries archive | `Libraries.lib` |
+| 0x44c800 | zlib's `uncompr`, in the same search | the Libraries archive also holds zlib's members |
+| 0x44c890.. | LIBCPMT, LIBCMT, import thunks, CTL3D32S | the default libraries, pass 1 |
+| 0x462ab7 | NAFXCW `appmodul` (`_WinMain@16`, first wanted by LIBCMT's `wincrt0`) | pass 2 |
+| 0x462b30..0x463d50 | victor | pass 2: searched before the Libraries members that call it loaded |
+
+The map editor's (h3maped) plain `.text` has the same shape: NAFXCW's plain
+members up to 0x4d53bd, the VERSION thunks at 0x4d53be, zlib from 0x4d53d0,
+the Libraries archive with `uncompr` (0x4e5ba0) after it, LIBCMT, LIBCPMT,
+CTL3D32S, then pass 2: NAFXCW's `appmodul`, victor (0x4fbdd0) and sixteen
+LIBCMT members victor needs (0x4fd070..).
+
+So the line is `nafxcw.lib version.lib victor.lib zlib.lib Libraries.lib`
+before the default libraries, with zlib's members archived into
+Libraries.lib as well: an explicit `nafxcw.lib` (the documented cure for
+MFC's `operator new` clash with LIBCMT: MFC's `afxmem` copy is the one both
+editors use) and VERSION in the project's library list, and the three
+library projects as dependencies, Libraries depending on zlib. victor's
+position between NAFXCW and the Libraries archive is all the layout fixes;
+the order of the empty searches is not observable.
+
+`/OPT:REF` (Libraries members such as `csprite` and `sample` load and leave
+no code) and `/NODEFAULTLIB:LIBC` (the `/ML` zlib and victor objects) are
+kept from the game's line.
+
+## Differences that are object content, not the line
+
+- The campaign editor's default libraries run LIBCPMT before LIBCMT, the
+  map editor's LIBCMT before LIBCPMT: the first object's `.drectve` decides.
+  The map editor's first object includes `afx.h` first (`nafxcw`, `libcmt`,
+  ...), the campaign editor's first object named `libcpmt` first (it reached
+  `<yvals.h>` before any MFC header, or included none). The candidate's
+  first campaign-editor object, `Army`, starts with `afx.h`.
+- Unresolved symbols (2026-12-02): the shared `creaturetype` references
+  `g_dwellingType` (`town.cpp`, linked by neither editor) from
+  `IsBaseCreature`, `UpgradedCreatureType` and `downgradedCreatureType` in
+  both editors. The map editor also misses `g_creatureGenerator1Types`
+  (`game.cpp`) and `TGzFile`'s constructor and destructor (`gzfile.cpp`),
+  which `rmg` references, and `akMapFileVersion`, which `GameMap.h` declares
+  at 0x541460 and `MapDoc`, `Monster`, `ObjectSpecializations` and
+  `TimedEvent` read but no editor source defines. Retail either defines
+  them in the editor or its objects never referenced them; until the
+  sources say which, each editor's build fails its candidate link. The
+  first measurements (`config/link_state.<image>.tsv`) were taken from a
+  `/FORCE:UNRESOLVED` relink of the same response file.
+- Each object's initializers, header COMDATs and anonymous-namespace
+  destructors without a retail identity are listed with their reason in
+  `config/link_unplaced.<image>.tsv`. Most editor objects run the
+  `<string>` guard and many the ten `terrain.h` masks that the retail
+  objects do not run.
+
+## Not reconstructed yet
+
+- Resources: the editors' `.rsrc` (dialogs, menus, string tables,
+  accelerators, toolbars, bitmaps, icons, cursors, version) has no `.rc`
+  source yet, so the candidate links none and `rsrc` counts all of it; the
+  Rich header lacks CVTRES's 6/1735 object for the same reason.
+- The import thunk order inside a DLL (LINK sorts it with the C runtime's
+  `qsort`, whose result follows the order LINK first saw each import) and
+  fourteen import (1/0) and unmarked (0/0) Rich entries in each editor.

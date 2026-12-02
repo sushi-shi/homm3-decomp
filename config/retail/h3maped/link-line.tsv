@@ -1,0 +1,16 @@
+# REVIEWED - the map editor's retail link line (homm3.build.link.retail_line):
+# the libraries after the objects, before the objects' default libraries, the
+# archives that hold another's members, the flags, and the directories LINK
+# searches before the toolchain's lib/. Derived from retail's plain `.text`,
+# which LINK fills in library load order, search pass by search pass (MFC's
+# own code is in `.text$AFX_*`, sorted after it); docs/reference/editor-link.md.
+kind	value	evidence
+library	nafxcw.lib	searched first: NAFXCW's plain .text members follow the objects up to 0x4d53bd, ahead of every other library; MFC's operator new (afxmem) wins over LIBCMT's
+library	version.lib	VERSION's three import thunks (0x4d53be) sit between NAFXCW's members and zlib's, and VERSION.dll is the first import descriptor
+library	victor.lib	searched before the Libraries archive whose members call it: empty in pass 1, its members load in pass 2 right after NAFXCW's appmodul (victor 0x4fbdd0), followed by the sixteen LIBCMT members it needs (0x4fd070..)
+library	zlib.lib	zlib's members load in pull order after VERSION (deflate 0x4d53d0 .. inffast 0x4da8a0), before the Libraries archive's
+library	Libraries.lib	the Libraries archive's members follow zlib's (up to csequence 0x4e5b10)
+merge	Libraries.lib zlib.lib	uncompr (0x4e5ba0) loads right after the Libraries members, before LIBCMT, in the same search: the archive holds zlib's members too (a library project depending on zlib)
+flag	/OPT:REF	retail keeps no unreferenced COMDAT
+flag	/NODEFAULTLIB:LIBC	the /ML zlib and victor objects name LIBC; retail links LIBCMT only
+libpath	build/mfc-sp3/lib	NAFXCW.LIB is the SP3 library (config/retail/h3maped/runtime-contributions.tsv verifies its members)
