@@ -375,6 +375,23 @@ source = "src/global.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
+unit = "genericresource"
+source = "src/genericresource.cpp"
+flags = "game_o2_mt_gr_windows"
+compare = false
+
+[[unit]]
+unit = "bitmap8"
+source = "src/bitmap8.cpp"
+flags = "game_o2_mt_gr_windows"
+compare = false
+
+[[unit]]
+unit = "playvideo"
+source = "src/playvideo.cpp"
+flags = "game_o2_mt_gr_windows"
+
+[[unit]]
 unit = "quickinfowindow"
 source = "src/quickinfowindow.cpp"
 flags = "game_o2_mt_gr_windows"

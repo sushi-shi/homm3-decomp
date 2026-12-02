@@ -9,4 +9,7 @@
 unit	after	evidence
 log	lodfile	initLogFile folds into textWidget::dim (0x5bc690); alphabetical position
 campaignmovie	campaignmap	its loader is stripped (/OPT:REF); its .CRT$XCU initializer 0x45e210 sits between campaignmap's (0x45dec0) and campaignmusic's (0x45e230), its table at .data 0x66b7d0 between theirs
-global	gametypewindow	no function survives; its initializers 0x4d5ba0..0x4d5fcf (masks, g_globalTimer, g_puzzlePiecesRemoved, guard) follow gametypewindow's guard-only neighbour 0x4d5b80 and precede gzinflatebuf, its data lies between gametypewindow's and hero's
+genericresource	gametypewindow	no function survives (/OPT:REF); its guard 0x4d5b80 follows gametypewindow's 0x4d5b60 and precedes global's masks 0x4d5ba0; Dreamcast module order gametypewindow, genericresource, global
+global	genericresource	no function survives; its initializers 0x4d5ba0..0x4d5fcf (masks, g_globalTimer, g_puzzlePiecesRemoved, guard) follow gametypewindow's guard-only neighbour 0x4d5b80 and precede gzinflatebuf, its data lies between gametypewindow's and hero's
+bitmap8	bitmap24	no function survives (/OPT:REF); its guard 0x44f7b0 follows bitmap24's 0x44f790 and precedes Bitmap816's deleting destructor 0x44f7d0; Dreamcast module order bitmap24, bitmap8, bitmap816
+playvideo	philai	no function survives; its vector initializer 0x52bda0, cleanup 0x52bdd0 and guard 0x52bdf0 follow philai's sort helper 0x52bd50 and precede puzzlewindow's masks 0x52be10; Dreamcast module order philai, playvideo, precompiledheaders, puzzlewindow
