@@ -690,20 +690,20 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                         705, 214, 64, 30, VIDEO_ID,
                         DATA_COMPGEN(0x00660e90, campaignBriefVideoButton,
                                      "CBVIDEB.DEF"),
-                        0, 1, false, 47, 2));
+                        0, 1, false, KEYCODE_V, 2));
     } else {
         m_widgets.push_back(new button(
                         476, 536, 146, 40, DIALOG_RETURN_OK,
                         DATA_COMPGEN(0x00660e84, campaignBriefBeginButton,
                                      "CBBEGIB.DEF"),
-                        0, 1, false, 28, 2));
+                        0, 1, false, KEYCODE_ENTER, 2));
         m_widgets.back()->enable(0);
     }
     m_widgets.push_back(new button(
                     624, 536, 146, 40, DIALOG_RETURN_CANCEL,
                     DATA_COMPGEN(0x00660e78, campaignBriefCancelButton,
                                  "CBCANCB.DEF"),
-                    0, 1, false, 1, 2));
+                    0, 1, false, KEYCODE_ESCAPE, 2));
 
     if (m_campaign->getCampaignName().length() > 0) {
         m_widgets.push_back(new textWidget(

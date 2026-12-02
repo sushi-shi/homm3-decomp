@@ -153,10 +153,10 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
 
     m_widgets.push_back(new button(
         20, 263, 64, 32, DIALOG_RETURN_OK,
-        "iOk6432.def", 0, 1, true, 0x1c, 2));
+        "iOk6432.def", 0, 1, true, KEYCODE_ENTER, 2));
     m_widgets.push_back(new button(
         214, 263, 64, 30, DIALOG_RETURN_CANCEL,
-        "iCancel.def", 0, 1, true, 1, 2));
+        "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
         if (*it)

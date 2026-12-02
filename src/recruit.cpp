@@ -237,7 +237,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         0x800));
     m_acceptButton = new button(0xd4, 0x139, 0x40, 0x20, RECRUIT_ACCEPT_ID,
         DATA_COMPGEN(0x006829e0, recruitAcceptButton, "iBY6432.def"),
-        0, 1, false, 0x1c, 2);
+        0, 1, false, KEYCODE_ENTER, 2);
     m_widgets.push_back(m_acceptButton);
 
     m_widgets.push_back(new bitmapBorder(0x121, 0x138, 0x42,
@@ -247,7 +247,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     m_widgets.push_back(new button(0x122, 0x139, 0x40, 0x20,
         RECRUIT_CANCEL_ID,
         DATA_COMPGEN(0x006829d4, recruitCancelButton, "iCN6432.def"),
-        0, 1, false, 1, 2));
+        0, 1, false, KEYCODE_ESCAPE, 2));
 
     for (int i = 0; i < 4; i++)
         m_creatureWidgets[i] = NULL;

@@ -1973,10 +1973,10 @@ TOverviewWindow::TOverviewWindow()
         0, 1, false, 35, 2));
     m_widgets.push_back(new button(
         748, 528, 48, 32, OVERVIEW_SELECT_TOWNS_ID, "OvButn6.def",
-        0, 1, false, 20, 2));
+        0, 1, false, KEYCODE_T, 2));
     m_widgets.push_back(new button(
         748, 563, 48, 32, DIALOG_RETURN_CLOSE, "OvButn1.def",
-        3, 4, true, 28, 2));
+        3, 4, true, KEYCODE_ENTER, 2));
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
         if (*it)

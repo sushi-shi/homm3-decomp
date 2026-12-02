@@ -4651,7 +4651,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             leftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_ACCEPT,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, 0x1c, 2);
+            0, 1, false, KEYCODE_ENTER, 2);
         widgets.push_back(acceptBorder);
         widgets.push_back(acceptButton);
 
@@ -4664,7 +4664,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             DIALOG_RETURN_DECLINE,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
-            0, 1, false, 1, 2);
+            0, 1, false, KEYCODE_ESCAPE, 2);
         widgets.push_back(declineBorder);
         widgets.push_back(declineButton);
         break;
@@ -4681,7 +4681,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
-            0, 1, false, 1, 2);
+            0, 1, false, KEYCODE_ESCAPE, 2);
         widgets.push_back(cancelBorder);
         widgets.push_back(cancelButton);
 
@@ -4693,7 +4693,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             leftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, 0x1c, 2);
+            0, 1, false, KEYCODE_ENTER, 2);
         if (dialogInfo.m_mbType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
             okayButton->enable(0);
         widgets.push_back(okayBorder);
@@ -4711,7 +4711,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, 0x1c, 2);
+            0, 1, false, KEYCODE_ENTER, 2);
         widgets.push_back(okayBorder);
         widgets.push_back(okayButton);
         break;
@@ -4726,7 +4726,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
-            0, 1, false, 0x1c, 2);
+            0, 1, false, KEYCODE_ENTER, 2);
         okayButton->enable(0);
         widgets.push_back(okayBorder);
         widgets.push_back(okayButton);
@@ -4743,7 +4743,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
-            0, 1, false, 1, 2);
+            0, 1, false, KEYCODE_ESCAPE, 2);
         widgets.push_back(cancelBorder);
         widgets.push_back(cancelButton);
         break;

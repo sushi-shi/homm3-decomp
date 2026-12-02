@@ -304,14 +304,14 @@ TAdventureMapWindow::TAdventureMapWindow()
         711, 260, 32, 32, CAST_SPELL_ID,
         DATA_COMPGEN(0x0065F39C, adventureIam007, "iam007.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x2e);
+    newButton->setHotkey(KEYCODE_C);
     m_widgets.push_back(newButton);
 
     newButton = new button(
         679, 292, 32, 32, ADVENTURE_OPTIONS_ID,
         DATA_COMPGEN(0x0065F390, adventureIam008, "iam008.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(0x1e);
+    newButton->setHotkey(KEYCODE_A);
     m_widgets.push_back(newButton);
 
     newButton = new button(

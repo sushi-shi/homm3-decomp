@@ -1333,7 +1333,7 @@ TViewWorldWindow::TViewWorldWindow()
     // Dreamcast 0x1952b8 proves the ordered widget append family; Complete
     // adds this puzzle row.
     m_widgets.push_back(new button(
-        612, 538, 66, 32, PUZZLE_ID, "VWPuz.def", 0, 1, false, 25, 2));
+        612, 538, 66, 32, PUZZLE_ID, "VWPuz.def", 0, 1, false, KEYCODE_P, 2));
 
     m_undergroundButton = new type_func_button(
         686, 538, 32, 32, -1, "iam010.def",
@@ -1351,8 +1351,9 @@ TViewWorldWindow::TViewWorldWindow()
     m_widgets.push_back(new bitmapBorder(
         725, 537, 68, 34, -1, "box66x32.pcx", 0x800));
     button* ok = new button(
-        726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def", 0, 1, false, 1, 2);
-    ok->setHotkey(28);
+        726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def", 0, 1, false,
+        KEYCODE_ESCAPE, 2);
+    ok->setHotkey(KEYCODE_ENTER);
     m_widgets.push_back(ok);
 
     for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {

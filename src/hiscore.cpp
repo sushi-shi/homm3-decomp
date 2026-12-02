@@ -293,7 +293,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
     m_widgets.push_back(new button(
         84, 143, 64, 32, OKAY_ID,
         DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
-        0, 1, false, 28, 2));
+        0, 1, false, KEYCODE_ENTER, 2));
 
     m_rollover = new textWidget(
         8, 186, 216, 18, NULL,
@@ -595,8 +595,8 @@ THighScoreWindow::THighScoreWindow()
     okay = new button(
         726, 346, 41, 199, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0067f538, highScoreExitButton, "HiScExt.def"),
-        0, 1, false, 28, 2);
-    okay->setHotkey(1);
+        0, 1, false, KEYCODE_ENTER, 2);
+    okay->setHotkey(KEYCODE_ESCAPE);
     m_widgets.push_back(okay);
     m_widgets.push_back(new button(
         726, 114, 41, 199, RESET_ID,
@@ -605,11 +605,11 @@ THighScoreWindow::THighScoreWindow()
     m_widgets.push_back(new button(
         31, 114, 41, 199, CAMPAIGN_ID,
         DATA_COMPGEN(0x0067f520, highScoreCampaignButton, "HiScCam.def"),
-        0, 1, false, 46, 2));
+        0, 1, false, KEYCODE_C, 2));
     m_widgets.push_back(new button(
         31, 346, 41, 199, STANDARD_ID,
         DATA_COMPGEN(0x0067f514, highScoreStandardButton, "HiScSta.def"),
-        0, 1, false, 31, 2));
+        0, 1, false, KEYCODE_S, 2));
 
     memset(m_creatureFrames, 0, sizeof(m_creatureFrames));
     for (i = 0; i < 11; ++i) {
