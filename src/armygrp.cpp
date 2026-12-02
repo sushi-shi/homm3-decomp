@@ -66,16 +66,16 @@ MAC_ADDRESS(0x0564e8, 0xf4)
 void TSplitWindow::updateSplitArmy(unsigned char update)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
 
     sprintf(gText, "%d", m_sourceTroops);
-    msg.m_codeY = SPLIT_WIDGET_SOURCE_ENTRY;
+    msg.codeY = SPLIT_WIDGET_SOURCE_ENTRY;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
     sprintf(gText, "%d", m_destinationTroops);
-    msg.m_codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
+    msg.codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -196,14 +196,14 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
         g_splitWindow->m_sourceTroops + g_splitWindow->m_destinationTroops;
 
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.m_codeY = 0;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+    msg.codeY = 0;
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_splitWindow->broadcastMessage(msg);
 
-    msg.m_codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
-    msg.m_codeY = 6;
+    msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
+    msg.codeY = 6;
     if ((inSrcRestricted && getNumArmies() == 1)
         || (inDestRestricted && ag->getNumArmies() == 1)) {
         g_splitWindow->m_sourceMustKeep = 1;
@@ -219,7 +219,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     else
         g_splitWindow->m_minimumTransfer = 0;
 
-    msg.m_codeX = widget::WIDGET_SET_SLIDER_STATE;
+    msg.codeX = widget::WIDGET_SET_SLIDER_STATE;
     msg.m_extra = g_splitWindow->m_destinationTroops
         - g_splitWindow->m_minimumTransfer;
     g_splitWindow->broadcastMessage(msg);
@@ -287,14 +287,14 @@ int TSplitWindow::windowHandler(message& msg)
     if (result)
         return result;
 
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            msg.m_codeX = widget::WIDGET_GET_TEXT;
+            msg.codeX = widget::WIDGET_GET_TEXT;
             broadcastMessage(msg);
 
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case SPLIT_WIDGET_SOURCE_ENTRY:
                 m_sourceTroops = atoi(msg.m_extraText);
                 m_sourceTroops = limit(0, m_sourceTroops, m_totalTroops);
@@ -317,10 +317,10 @@ int TSplitWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case DIALOG_RETURN_CLOSE:
             case DIALOG_RETURN_CANCEL:
-                gpWindowManager->m_dialogReturn = msg.m_codeY;
+                gpWindowManager->m_dialogReturn = msg.codeY;
                 break;
             case DIALOG_RETURN_OK:
                 gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
@@ -334,17 +334,17 @@ int TSplitWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.m_codeY != gpWindowManager->m_lastHover) {
-            gpWindowManager->m_lastHover = msg.m_codeY;
-            setRolloverText(msg.m_codeY);
+        if (msg.codeY != gpWindowManager->m_lastHover) {
+            gpWindowManager->m_lastHover = msg.codeY;
+            setRolloverText(msg.codeY);
         }
         return MESSAGE_DISPATCH_CONSUME;
 
     }
 
     if (closeDialog == true) {
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     if (updateArmy)

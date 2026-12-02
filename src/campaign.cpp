@@ -136,17 +136,17 @@ VA(0x00457280, 0x64)
 MAC_ADDRESS(0x21e638, 0xb8)
 static int campaignSetSodHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_SOD_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = TCampaignSetWindow::CAMPAIGN_SET_SOD_ID;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = TCampaignSetWindow::CAMPAIGN_SET_SOD_ID;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -156,17 +156,17 @@ VA(0x004572f0, 0x64)
 MAC_ADDRESS(0x21e6f0, 0xb8)
 static int campaignSetArmHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_ARM_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = TCampaignSetWindow::CAMPAIGN_SET_AB_ID;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = TCampaignSetWindow::CAMPAIGN_SET_AB_ID;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -176,17 +176,17 @@ VA(0x00457360, 0x64)
 MAC_ADDRESS(0x21e7a8, 0xb8)
 static int campaignSetCusHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_CUS_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = TCampaignSetWindow::CUSTOM_CAMPAIGN_ID;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = TCampaignSetWindow::CUSTOM_CAMPAIGN_ID;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -196,17 +196,17 @@ VA(0x004573d0, 0x64)
 MAC_ADDRESS(0x21e860, 0xb8)
 static int campaignSetExitHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_EXIT_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = DIALOG_RETURN_CANCEL;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = DIALOG_RETURN_CANCEL;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -216,17 +216,17 @@ VA(0x00457440, 0x60)
 MAC_ADDRESS(0x21e918, 0xb8)
 static int campaignSetRoeHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_ROE_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = TCampaignSetWindow::CAMPAIGN_SET_ROE_ID;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = TCampaignSetWindow::CAMPAIGN_SET_ROE_ID;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -249,8 +249,8 @@ int TCampaignSetWindow::handleMessage(message& msg)
 
     pollSound();
 
-    if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hovered = findWidget(msg.m_mouseX, msg.m_mouseY);
+    if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hovered = findWidget(msg.mouseX, msg.mouseY);
         if (hovered != g_campaignSetHoverId) {
             hoverChanged = 1;
             if (g_campaignSetHoverId != -1)

@@ -87,7 +87,7 @@ int textWidget::main(message& msg)
     }
 
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id == MESSAGE_WIDGET) {
+        if (msg.id == MESSAGE_WIDGET) {
             return widget::main(msg);
         } else {
             return 0;
@@ -98,17 +98,17 @@ int textWidget::main(message& msg)
     if (m_status & WIDGET_DISABLED)
         isDisabled = true;
 
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case WIDGET_SET_TEXT:
-            if (msg.m_codeY == m_id) {
+            if (msg.codeY == m_id) {
                 setText(msg.m_extraText);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_COLOR:
-            if (msg.m_codeY == m_id) {
+            if (msg.codeY == m_id) {
                 setColor(font::TColor(msg.m_extra));
                 return MESSAGE_DISPATCH_CONSUME;
             }
@@ -123,19 +123,19 @@ int textWidget::main(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN: {
         if (!(m_status & WIDGET_DRAWN))
             return 0;
-        short mouseX = msg.m_codeX - m_parentWindow->m_x;
-        short mouseY = msg.m_codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->m_x;
+        short mouseY = msg.codeY - m_parentWindow->m_y;
         if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
             && mouseY < m_y + m_height) {
-            if (msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN) {
-                msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
-                msg.m_codeX = WIDGET_RIGHT_SELECT;
+            if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                msg.codeX = WIDGET_RIGHT_SELECT;
             } else {
                 m_status |= WIDGET_SELECTED;
-                msg.m_codeX = WIDGET_SELECT;
+                msg.codeX = WIDGET_SELECT;
             }
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeY = m_id;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = m_id;
             return MESSAGE_DISPATCH_FORWARD;
         } else {
             return 0;
@@ -152,12 +152,12 @@ int textWidget::main(message& msg)
         }
         if (m_status & WIDGET_SELECTED) {
             m_status &= ~WIDGET_SELECTED;
-            if (msg.m_id == MESSAGE_RIGHT_BUTTON_UP) {
-                msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
+            if (msg.id == MESSAGE_RIGHT_BUTTON_UP) {
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
             }
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = WIDGET_DESELECT;
-            msg.m_codeY = m_id;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = WIDGET_DESELECT;
+            msg.codeY = m_id;
             return MESSAGE_DISPATCH_FORWARD;
         } else {
             return 0;

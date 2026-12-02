@@ -201,16 +201,16 @@ int TLevelUpWindow::windowHandler(message& msg)
 
     unsigned long deadline = giDialogTimeout;
     if (deadline && GameTime::isPast(deadline)) {
-        msg.m_id = MESSAGE_WIDGET;
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
 
-    if (msg.m_id == MESSAGE_KEY_DOWN) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
         case LEVELUP_SELECT_RIGHT_KEY: {
             if (g_levelUpWindow->m_rightSkill == -1)
                 break;
@@ -244,17 +244,17 @@ int TLevelUpWindow::windowHandler(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
         }
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_levelUpWindow->findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hoverID = g_levelUpWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != g_lastImHoverId) {
             g_lastImHoverId = hoverID;
             if (hoverID != -1)
                 gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_RIGHT_SELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case SKILLICON_1_ID:
             case SKILLBORDER_1_ID:
                 normalDialog(
@@ -272,10 +272,10 @@ int TLevelUpWindow::windowHandler(message& msg)
             }
             // The right-click arm shares the selection tail below.
         case widget::WIDGET_DESELECT:
-            if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)
+            if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
                 break;
 
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case SKILLICON_1_ID:
             case SKILLBORDER_1_ID: {
                 widget* rightBorder =
@@ -312,10 +312,10 @@ int TLevelUpWindow::windowHandler(message& msg)
             }
 
             case LEVELUP_ACCEPT_ID:
-                msg.m_id = MESSAGE_WIDGET;
+                msg.id = MESSAGE_WIDGET;
                 gpWindowManager->m_dialogReturn = g_levelUpWindow->m_selected;
-                msg.m_codeY = widget::WIDGET_END_DIALOG;
-                msg.m_codeX = widget::WIDGET_END_DIALOG;
+                msg.codeY = widget::WIDGET_END_DIALOG;
+                msg.codeX = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             }
             return 0;

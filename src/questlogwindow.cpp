@@ -134,7 +134,7 @@ MAC_ADDRESS(0x14a0c0, 0x134)
 void TQuestLogWindow::updateQuestLocator(int i)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     if (m_firstVisibleQuest + i < m_seerHutLogList.size()) {
         int quest = m_seerHutLogList[m_firstVisibleQuest + i];
@@ -147,8 +147,8 @@ void TQuestLogWindow::updateQuestLocator(int i)
             strcpy(gText, gpGame->m_worldMap.m_seerHutList[quest]
                        .getSeerLogText().c_str());
 
-        msg.m_codeX = widget::WIDGET_SET_TEXT;
-        msg.m_codeY = i + 1;
+        msg.codeX = widget::WIDGET_SET_TEXT;
+        msg.codeY = i + 1;
         msg.m_extraText = gText;
         broadcastMessage(msg);
     }
@@ -205,9 +205,9 @@ void doQuestLog(int player)
             g_questLogWindow->m_seerHutLogList.push_back(numberSeerHuts + i);
     }
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
-    msg.m_codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
+    msg.codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
     msg.m_extra = g_questLogWindow->m_seerHutLogList.size()
         - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
     g_questLogWindow->broadcastMessage(msg);

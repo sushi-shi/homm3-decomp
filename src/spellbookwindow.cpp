@@ -590,10 +590,10 @@ int TSpellbookWindow::windowHandler(message& msg)
 
     pollSound();
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (msg.m_codeX == widget::WIDGET_SELECT
-            || msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-            int id = msg.m_codeY;
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        if (msg.codeX == widget::WIDGET_SELECT
+            || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+            int id = msg.codeY;
             if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                 SpellID spell = m_spellMap[id - SPELL_0_ID];
                 normalDialog(getSpellDescription(spell, &m_hero, 0).c_str(),
@@ -607,8 +607,8 @@ int TSpellbookWindow::windowHandler(message& msg)
                                  -1, 0, -1, 0);
             }
         }
-    } else if (msg.m_id == MESSAGE_KEY_DOWN) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
         case KEYCODE_KP_4: // left
             if (m_previousPageWidget->m_status & widget::WIDGET_ACTIVE) {
                 if (gConfig.m_animateSpellBook)
@@ -671,13 +671,13 @@ int TSpellbookWindow::windowHandler(message& msg)
 
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
-            msg.m_codeY = DIALOG_RETURN_CANCEL;
+            msg.codeY = DIALOG_RETURN_CANCEL;
             exitFlag = 1;
             break;
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeX == widget::WIDGET_SELECT) {
-            switch (msg.m_codeY) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeX == widget::WIDGET_SELECT) {
+            switch (msg.codeY) {
             case SPELL_0_ID:
             case SPELL_1_ID:
             case SPELL_2_ID:
@@ -690,7 +690,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             case SPELL_9_ID:
             case SPELL_10_ID:
             case SPELL_11_ID: {
-                SpellID spell = m_spellMap[msg.m_codeY - SPELL_0_ID];
+                SpellID spell = m_spellMap[msg.codeY - SPELL_0_ID];
                 if ((m_allowedContext == eContextCombat
                      && getContextMask() == eCombatContextMask)
                     || (m_allowedContext == eContextAdventure
@@ -699,7 +699,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                         spell, m_enemyGroup, m_magicTerrain);
                     if (manaCost <= m_hero.mana) {
                         exitFlag = 1;
-                        msg.m_codeY = m_spellMap[msg.m_codeY - SPELL_0_ID];
+                        msg.codeY = m_spellMap[msg.codeY - SPELL_0_ID];
                     } else {
                         sprintf(gText, (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, m_hero.mana);
@@ -720,7 +720,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             case WATER_SCHOOL_ID:
             case EARTH_SCHOOL_ID:
             case ALL_SCHOOL_ID:
-                displayNewSchool(msg.m_codeY - AIR_SCHOOL_ID);
+                displayNewSchool(msg.codeY - AIR_SCHOOL_ID);
                 break;
 
             case COMBAT_SPELLS_ID:
@@ -766,8 +766,8 @@ int TSpellbookWindow::windowHandler(message& msg)
                 break;
             }
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int id = findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int id = findWidget(msg.mouseX, msg.mouseY);
         if (id != g_lastImHoverId) {
             std::string rollover;
             g_lastImHoverId = id;
@@ -798,10 +798,10 @@ int TSpellbookWindow::windowHandler(message& msg)
     }
 
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

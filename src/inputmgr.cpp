@@ -26,20 +26,20 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
     if (gpInputManager->m_status != baseManager::STATUS_ACTIVE)
         return 1;
     e = &gpInputManager->m_buffer[gpInputManager->m_tail];
-    e->m_id = e->m_codeX = e->m_codeY = e->m_mouseX = e->m_mouseY = e->m_qualifier = 0;
+    e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     switch (winMsg) {
     case WM_KEYDOWN:
-        e->m_id = MESSAGE_KEY_DOWN;
-        e->m_codeX = HIWORD(longParam) & 0xff;
+        e->id = MESSAGE_KEY_DOWN;
+        e->codeX = HIWORD(longParam) & 0xff;
         break;
     case WM_KEYUP:
-        e->m_id = MESSAGE_KEY_UP;
-        e->m_codeX = HIWORD(longParam) & 0xff;
+        e->id = MESSAGE_KEY_UP;
+        e->codeX = HIWORD(longParam) & 0xff;
         break;
     }
-    if (e->m_id != 0) {
+    if (e->id != 0) {
         int quals = gpInputManager->getCurrQuals();
-        e->m_qualifier = quals;
+        e->qualifier = quals;
         gpInputManager->m_tail++;
         gpInputManager->m_tail %= 64;
         if (gpInputManager->m_head == gpInputManager->m_tail) {
@@ -50,14 +50,14 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
         if (gpWindowManager->m_status == baseManager::STATUS_ACTIVE) {
             if (gpAdvManager == NULL || gpAdvManager->m_advWindow == NULL
                 || gpAdvManager->m_advWindow->m_chatEdit->m_hasFocus == 0) {
-                if (e->m_id == MESSAGE_KEY_DOWN && e->m_codeX == KEYCODE_F1)
+                if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
                     appCommand(g_hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
-                if (e->m_id == MESSAGE_KEY_DOWN && e->m_codeX == KEYCODE_F4)
+                if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
                     appCommand(g_hwndApp, WM_COMMAND, KBWIN_MENU_FULLSCREEN, 0);
             }
         }
     }
-    return e->m_id == 0;
+    return e->id == 0;
 }
 
 VA(0x004ec290, 0x1CC)
@@ -76,32 +76,32 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
         return 1;
     gpInputManager->m_bufferBusy = 1;
     e = &gpInputManager->m_buffer[gpInputManager->m_tail];
-    e->m_id = e->m_codeX = e->m_codeY = e->m_mouseX = e->m_mouseY = e->m_qualifier = 0;
+    e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     bool hasPosition = true;
     switch (winMsg) {
     case WM_MOUSEMOVE:
-        e->m_id = MESSAGE_MOUSE_MOVE;
+        e->id = MESSAGE_MOUSE_MOVE;
         break;
     case WM_LBUTTONDBLCLK:
-        e->m_id = MESSAGE_LEFT_BUTTON_DOWN;
+        e->id = MESSAGE_LEFT_BUTTON_DOWN;
         break;
     case WM_LBUTTONDOWN:
-        e->m_id = MESSAGE_LEFT_BUTTON_DOWN;
+        e->id = MESSAGE_LEFT_BUTTON_DOWN;
         SetCapture(g_hwndApp);
         break;
     case WM_RBUTTONDOWN:
-        e->m_id = MESSAGE_RIGHT_BUTTON_DOWN;
+        e->id = MESSAGE_RIGHT_BUTTON_DOWN;
         SetCapture(g_hwndApp);
         break;
     case WM_RBUTTONDBLCLK:
-        e->m_id = MESSAGE_RIGHT_BUTTON_DOWN;
+        e->id = MESSAGE_RIGHT_BUTTON_DOWN;
         break;
     case WM_LBUTTONUP:
-        e->m_id = MESSAGE_LEFT_BUTTON_UP;
+        e->id = MESSAGE_LEFT_BUTTON_UP;
         ReleaseCapture();
         break;
     case WM_RBUTTONUP:
-        e->m_id = MESSAGE_RIGHT_BUTTON_UP;
+        e->id = MESSAGE_RIGHT_BUTTON_UP;
         ReleaseCapture();
         break;
     default:
@@ -111,14 +111,14 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
     if (hasPosition) {
         x = static_cast<short>(longParam);
         y = static_cast<short>(static_cast<unsigned long>(longParam) >> 16);
-        e->m_codeX = x;
-        e->m_codeY = y;
-        e->m_mouseX = x;
-        e->m_mouseY = y;
+        e->codeX = x;
+        e->codeY = y;
+        e->mouseX = x;
+        e->mouseY = y;
     }
-    if (e->m_id != 0) {
+    if (e->id != 0) {
         int quals = gpInputManager->getCurrQuals();
-        e->m_qualifier = quals;
+        e->qualifier = quals;
         gpInputManager->m_tail++;
         gpInputManager->m_tail %= 64;
         if (gpInputManager->m_head == gpInputManager->m_tail) {
@@ -127,7 +127,7 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
         }
     }
     gpInputManager->m_bufferBusy = 0;
-    return e->m_id == 0;
+    return e->id == 0;
 }
 
 // The message array is built by its canonical default constructor during
@@ -206,13 +206,13 @@ message inputManager::getEvent()
     if (m_status == STATUS_ACTIVE && m_head != m_tail) {
         msg = m_buffer[m_head];
         m_head = (m_head + 1) % 64;
-        if (msg.m_id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
+        if (msg.id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
             asciiConvert(&msg);
     } else {
-        msg.m_id = 0;
-        msg.m_codeY = 0;
-        msg.m_codeX = 0;
-        msg.m_qualifier = 0;
+        msg.id = 0;
+        msg.codeY = 0;
+        msg.codeX = 0;
+        msg.qualifier = 0;
     }
     return msg;
 }
@@ -228,13 +228,13 @@ message inputManager::peekEvent()
     if (m_status == STATUS_ACTIVE && m_head != m_tail) {
         msg = m_buffer[m_head];
         m_head = m_head % 64;
-        if (msg.m_id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
+        if (msg.id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
             asciiConvert(&msg);
     } else {
-        msg.m_id = 0;
-        msg.m_codeY = 0;
-        msg.m_codeX = 0;
-        msg.m_qualifier = 0;
+        msg.id = 0;
+        msg.codeY = 0;
+        msg.codeX = 0;
+        msg.qualifier = 0;
     }
     return msg;
 }
@@ -276,36 +276,36 @@ DC_ADDRESS(0x0ddd60, 0x114)
 MAC_ADDRESS(0x10e55c, 0xc)
 void inputManager::asciiConvert(message* msg)
 {
-    if ((msg->m_codeX >= KEYCODE_F1 && msg->m_codeX <= KEYCODE_F10)
-        || msg->m_codeX == KEYCODE_F11 || msg->m_codeX == KEYCODE_F12)
-        msg->m_codeX = m_scanCodeTable[msg->m_codeX];
+    if ((msg->codeX >= KEYCODE_F1 && msg->codeX <= KEYCODE_F10)
+        || msg->codeX == KEYCODE_F11 || msg->codeX == KEYCODE_F12)
+        msg->codeX = m_scanCodeTable[msg->codeX];
     else
-        msg->m_codeX = m_scanCodeTable[msg->m_codeX] & 0xff;
-    if ((msg->m_qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
-        if (msg->m_codeX > '@' && msg->m_codeX < '[')
-            msg->m_codeX += 'a' - 'A';
+        msg->codeX = m_scanCodeTable[msg->codeX] & 0xff;
+    if ((msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
+        if (msg->codeX > '@' && msg->codeX < '[')
+            msg->codeX += 'a' - 'A';
     }
-    if ((msg->m_qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0)
+    if ((msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0)
         return;
-    switch (msg->m_codeX) {
-    case '1': msg->m_codeX = '!'; break;
-    case '2': msg->m_codeX = '@'; break;
-    case '3': msg->m_codeX = '#'; break;
-    case '4': msg->m_codeX = '$'; break;
-    case '5': msg->m_codeX = '%'; break;
-    case '6': msg->m_codeX = '^'; break;
-    case '7': msg->m_codeX = '&'; break;
-    case '8': msg->m_codeX = '*'; break;
-    case '9': msg->m_codeX = '('; break;
-    case '0': msg->m_codeX = ')'; break;
-    case '-': msg->m_codeX = '_'; break;
-    case '=': msg->m_codeX = '+'; break;
-    case '\\': msg->m_codeX = '|'; break;
-    case ';': msg->m_codeX = ':'; break;
-    case '\'': msg->m_codeX = '"'; break;
-    case ',': msg->m_codeX = '<'; break;
-    case '.': msg->m_codeX = '>'; break;
-    case '/': msg->m_codeX = '?'; break;
+    switch (msg->codeX) {
+    case '1': msg->codeX = '!'; break;
+    case '2': msg->codeX = '@'; break;
+    case '3': msg->codeX = '#'; break;
+    case '4': msg->codeX = '$'; break;
+    case '5': msg->codeX = '%'; break;
+    case '6': msg->codeX = '^'; break;
+    case '7': msg->codeX = '&'; break;
+    case '8': msg->codeX = '*'; break;
+    case '9': msg->codeX = '('; break;
+    case '0': msg->codeX = ')'; break;
+    case '-': msg->codeX = '_'; break;
+    case '=': msg->codeX = '+'; break;
+    case '\\': msg->codeX = '|'; break;
+    case ';': msg->codeX = ':'; break;
+    case '\'': msg->codeX = '"'; break;
+    case ',': msg->codeX = '<'; break;
+    case '.': msg->codeX = '>'; break;
+    case '/': msg->codeX = '?'; break;
     }
 }
 
@@ -418,12 +418,12 @@ void inputManager::forceMouseMove()
         return;
     m_bufferBusy = 1;
     e = &m_buffer[m_tail];
-    e->m_id = MESSAGE_MOUSE_MOVE;
-    gpMouseManager->mouseCoords(e->m_codeX, e->m_codeY);
-    e->m_mouseX = e->m_codeX;
-    e->m_mouseY = e->m_codeY;
+    e->id = MESSAGE_MOUSE_MOVE;
+    gpMouseManager->mouseCoords(e->codeX, e->codeY);
+    e->mouseX = e->codeX;
+    e->mouseY = e->codeY;
     quals = getCurrQuals();
-    e->m_qualifier = quals;
+    e->qualifier = quals;
     m_tail = (m_tail + 1) % 64;
     if (m_head == m_tail)
         m_head = (m_head + 1) % 64;

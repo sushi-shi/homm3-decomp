@@ -1794,9 +1794,9 @@ static int handleSacrificeBeneficiary(message& msg)
 {
     hero* castingHero =
         gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->getGridIndex(msg.m_codeX, msg.m_codeY);
+        long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex == g_sacrificeBeneficiaryLastIndex)
             break;
         TSkillMastery mastery = castingHero->getSpellLevel(
@@ -1825,18 +1825,18 @@ static int handleSacrificeBeneficiary(message& msg)
         gpCombatManager->m_nextActionGridIndex = g_sacrificeBeneficiaryLastIndex;
         g_sacrificeBeneficiaryLastIndex = -1;
         g_sacrificeBeneficiaryValidTarget = 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != KEYCODE_ESCAPE)
+        if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->m_nextAction = 0;
         g_sacrificeBeneficiaryLastIndex = -1;
         g_sacrificeBeneficiaryValidTarget = 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -1854,9 +1854,9 @@ static int handleCastSacrifice(message& msg)
 {
     hero* castingHero =
         gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->getGridIndex(msg.m_codeX, msg.m_codeY);
+        long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex == g_sacrificeLastIndex)
             break;
         TSkillMastery mastery = castingHero->getSpellLevel(
@@ -1887,18 +1887,18 @@ static int handleCastSacrifice(message& msg)
         gpCombatManager->m_nextActionGridIndex2 = g_sacrificeLastIndex;
         g_sacrificeLastIndex = -1;
         g_sacrificeIndexIsValid = 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != KEYCODE_ESCAPE)
+        if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->m_nextAction = 0;
         g_sacrificeLastIndex = -1;
         g_sacrificeIndexIsValid = 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -1990,11 +1990,11 @@ MAC_ADDRESS(0x1937e0, 0x148)
 static int handleCastSpell(message& msg)
 {
     gpCombatManager->doAnimations();
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        if (gpInputManager->peekEvent().m_id == MESSAGE_MOUSE_MOVE)
+        if (gpInputManager->peekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        long hex = gpCombatManager->getGridIndex(msg.m_codeX, msg.m_codeY);
+        long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex != g_castSpellIndexToCastOn)
             g_castSpellIndexToCastOn = updateSpellTarget(hex);
         break;
@@ -2003,18 +2003,18 @@ static int handleCastSpell(message& msg)
         if (g_castSpellIndexToCastOn == -1)
             break;
         gpCombatManager->m_nextActionGridIndex = g_castSpellIndexToCastOn;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         clearAreaHighlights();
         g_castSpellIndexToCastOn = -1;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != KEYCODE_ESCAPE)
+        if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->m_nextAction = 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         g_castSpellIndexToCastOn = -1;
         clearAreaHighlights();
         return MESSAGE_DISPATCH_FORWARD;
@@ -2043,11 +2043,11 @@ static int handleCastWallSpell(message& msg)
         gpCombatManager->m_heroes[gpCombatManager->m_currentSide];
     SpellID spell = static_cast<SpellID>(gpCombatManager->m_nextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     gpCombatManager->doAnimations();
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        if (gpInputManager->peekEvent().m_id == MESSAGE_MOUSE_MOVE)
+        if (gpInputManager->peekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
-        long hex = gpCombatManager->getGridIndex(msg.m_codeX, msg.m_codeY);
+        long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex == g_castWallIndexToCastOn)
             break;
         TSkillMastery mastery = castingHero->getSpellLevel(
@@ -2086,16 +2086,16 @@ static int handleCastWallSpell(message& msg)
         if (g_castWallIndexToCastOn == -1)
             break;
         gpCombatManager->m_nextActionGridIndex = g_castWallIndexToCastOn;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != KEYCODE_ESCAPE)
+        if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->m_nextAction = 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2111,9 +2111,9 @@ DC_ADDRESS(0x152a14, 0x166)
 MAC_ADDRESS(0x193bd0, 0x228)
 static int handleCastTeleport(message& msg)
 {
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->getGridIndex(msg.m_codeX, msg.m_codeY);
+        long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex == g_castTeleportPreviousHex)
             break;
         hero* currentHero =
@@ -2144,18 +2144,18 @@ static int handleCastTeleport(message& msg)
         gpCombatManager->m_nextActionGridIndex = g_castTeleportArmyHex;
         g_castTeleportPreviousHex = -1;
         g_castTeleportArmyHex = -1;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX != KEYCODE_ESCAPE)
+        if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->m_nextAction = 0;
         g_castTeleportPreviousHex = -1;
         g_castTeleportArmyHex = -1;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2197,9 +2197,9 @@ DC_ADDRESS(0x152c80, 0x16c)
 MAC_ADDRESS(0x193f0c, 0x214)
 static int handleGetTeleportDestination(message& msg)
 {
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        long hex = gpCombatManager->getGridIndex(msg.m_codeX, msg.m_codeY);
+        long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex == g_teleportHoverHex)
             break;
         long sourceHex = gpCombatManager->m_nextActionGridIndex;
@@ -2226,19 +2226,19 @@ static int handleGetTeleportDestination(message& msg)
         gpCombatManager->m_nextActionGridIndex2 = g_teleportDestinationHex;
         g_teleportHoverHex = -1;
         g_teleportDestinationHex = -1;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
         // Escape falls into the right-click cancel below.
-        if (msg.m_codeX != KEYCODE_ESCAPE)
+        if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->m_nextAction = 0;
         g_teleportHoverHex = -1;
         g_teleportDestinationHex = -1;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

@@ -139,7 +139,7 @@ int button::main(message& msg)
     if (m_sleepCount > 0)
         return 0;
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id != MESSAGE_WIDGET)
+        if (msg.id != MESSAGE_WIDGET)
             return 0;
         return widget::main(msg);
     }
@@ -147,11 +147,11 @@ int button::main(message& msg)
     if (m_status & WIDGET_DISABLED)
         isDisabled = 1;
     unsigned int key;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET: {
-        if (msg.m_codeY != m_id)
+        if (msg.codeY != m_id)
             break;
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SET_PALETTE:
             setPalette(msg.m_extraText);
             return 1;
@@ -177,7 +177,7 @@ int button::main(message& msg)
         if (m_status & WIDGET_DIMMED)
             break;
         for (key = 0; key < m_hotKeyCodes.size(); key++) {
-            if (m_hotKeyCodes[key] == msg.m_codeX)
+            if (m_hotKeyCodes[key] == msg.codeX)
                 return select(msg);
         }
         return 0;
@@ -190,7 +190,7 @@ int button::main(message& msg)
         if (m_status & WIDGET_DIMMED)
             break;
         for (key = 0; key < m_hotKeyCodes.size(); key++) {
-            if (m_hotKeyCodes[key] == msg.m_codeX)
+            if (m_hotKeyCodes[key] == msg.codeX)
                 return deselect(msg);
         }
         return 0;
@@ -200,8 +200,8 @@ int button::main(message& msg)
             return 0;
         if (!(m_status & WIDGET_DRAWN))
             break;
-        short mouseX = msg.m_codeX - m_parentWindow->m_x;
-        short mouseY = msg.m_codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->m_x;
+        short mouseY = msg.codeY - m_parentWindow->m_y;
         if (m_status & WIDGET_DIMMED)
             return 0;
         if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
@@ -210,13 +210,13 @@ int button::main(message& msg)
         select(msg);
         // Both exits BREAK to one shared selection test and Deselect below.
         for (;;) {
-            if (msg.m_id == MESSAGE_LEFT_BUTTON_UP
-                || msg.m_id == MESSAGE_RIGHT_BUTTON_UP)
+            if (msg.id == MESSAGE_LEFT_BUTTON_UP
+                || msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
             gpMouseManager->main(msg);
-            if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-                short moveX = msg.m_codeX - m_parentWindow->m_x;
-                short moveY = msg.m_codeY - m_parentWindow->m_y;
+            if (msg.id == MESSAGE_MOUSE_MOVE) {
+                short moveX = msg.codeX - m_parentWindow->m_x;
+                short moveY = msg.codeY - m_parentWindow->m_y;
                 if (moveX >= m_x && moveY >= m_y && moveX < m_x + m_width
                     && moveY < m_y + m_height) {
                     if (!(m_status & WIDGET_SELECTED))
@@ -228,7 +228,7 @@ int button::main(message& msg)
             process1WindowsMessage();
             pollSound();
             msg = gpInputManager->getEvent();
-            if (msg.m_id == MESSAGE_LEFT_BUTTON_UP)
+            if (msg.id == MESSAGE_LEFT_BUTTON_UP)
                 break;
         }
         if (m_status & WIDGET_SELECTED) {
@@ -249,15 +249,15 @@ int button::main(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN: {
         if (!(m_status & WIDGET_DRAWN))
             break;
-        short rightX = msg.m_codeX - m_parentWindow->m_x;
-        short rightY = msg.m_codeY - m_parentWindow->m_y;
+        short rightX = msg.codeX - m_parentWindow->m_x;
+        short rightY = msg.codeY - m_parentWindow->m_y;
         if (rightX < m_x || rightY < m_y || rightX >= m_x + m_width
             || rightY >= m_y + m_height)
             return 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_RIGHT_SELECT;
-        msg.m_codeY = m_id;
-        msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_RIGHT_SELECT;
+        msg.codeY = m_id;
+        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
         return 2;
     }
     default:
@@ -291,11 +291,11 @@ int button::select(message& msg)
     }
     draw();
     gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SELECT;
-    msg.m_codeY = m_id;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SELECT;
+    msg.codeY = m_id;
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + BUTTON_REPEAT_DELAY_TICKS;
-    g_leftRightSave = msg.m_qualifier & MESSAGE_MODIFIER_MASK;
+    g_leftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
     return 2;
 }
 
@@ -310,13 +310,13 @@ int button::deselect(message& msg)
     m_status &= ~WIDGET_SELECTED;
     draw();
     gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = m_id;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = m_id;
     if (m_endDialog == 1)
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
     else
-        msg.m_codeX = widget::WIDGET_DESELECT;
-    msg.m_qualifier = g_leftRightSave;
+        msg.codeX = widget::WIDGET_DESELECT;
+    msg.qualifier = g_leftRightSave;
     g_leftRightSave = 0;
     return 2;
 }
@@ -505,8 +505,8 @@ int type_func_button::main(message& msg)
 {
     int result = button::main(msg);
     if (result != 1 && (m_status & WIDGET_ACTIVE) && m_sleepCount <= 0
-        && msg.m_id == MESSAGE_WIDGET && msg.m_codeY == m_id) {
-        msg.m_window = m_parentWindow;
+        && msg.id == MESSAGE_WIDGET && msg.codeY == m_id) {
+        msg.window = m_parentWindow;
         return m_handler(msg);
     }
     return result;

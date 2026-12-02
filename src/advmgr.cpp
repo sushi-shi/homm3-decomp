@@ -1078,11 +1078,11 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
                 if (!currHero->isFlying(true) && !currHero->canWalkOnWater(true)) {
                     process1WindowsMessage();
                     msg = gpInputManager->getEvent();
-                    while (msg.m_id) {
-                        if (msg.m_id == MESSAGE_KEY_DOWN
-                            || msg.m_id == MESSAGE_LEFT_BUTTON_DOWN
-                            || msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN
-                            || msg.m_id == MESSAGE_WIDGET) {
+                    while (msg.id) {
+                        if (msg.id == MESSAGE_KEY_DOWN
+                            || msg.id == MESSAGE_LEFT_BUTTON_DOWN
+                            || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
+                            || msg.id == MESSAGE_WIDGET) {
                             interrupted = 1;
                             stopCursor(true);
                             break;
@@ -1211,8 +1211,8 @@ int advManager::main(message& msg)
         return 0;
 
     if (gbGameOver) {
-        msg.m_id = MESSAGE_EXECUTIVE;
-        msg.m_codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
+        msg.id = MESSAGE_EXECUTIVE;
+        msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
         return MESSAGE_DISPATCH_FORWARD;
     }
 
@@ -1271,31 +1271,31 @@ int advManager::main(message& msg)
     exitFlag = false;
     eventCell = NULL;
 
-    if (msg.m_id != MESSAGE_NONE) {
-        switch (msg.m_id) {
+    if (msg.id != MESSAGE_NONE) {
+        switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             result = processKeyPress(msg, exitFlag, triggerPoint,
                                      eventCell);
             break;
 
         case MESSAGE_MOUSE_MOVE:
-            result = processHover(msg.m_mouseX, msg.m_mouseY);
+            result = processHover(msg.mouseX, msg.mouseY);
             break;
 
         case MESSAGE_WIDGET:
-            switch (msg.m_codeX) {
+            switch (msg.codeX) {
             case widget::WIDGET_SELECT:
                 result = processSelect(msg, triggerPoint, eventCell);
                 break;
 
             case widget::WIDGET_DESELECT:
-                if (!(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT))
+                if (!(msg.qualifier & MESSAGE_MODIFIER_RIGHT))
                     result = processDeSelect(msg, exitFlag, triggerPoint,
                                              eventCell);
                 break;
 
             case widget::WIDGET_RIGHT_SELECT:
-                if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
+                if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                     if (!m_advWindow->processRightSelect(&msg))
                         result = processSelect(msg, triggerPoint,
                                                eventCell);
@@ -1324,8 +1324,8 @@ int advManager::main(message& msg)
         doEvent(eventCell, triggerPoint);
 
     if (gbGameOver || exitFlag) {
-        msg.m_id = MESSAGE_EXECUTIVE;
-        msg.m_codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
+        msg.id = MESSAGE_EXECUTIVE;
+        msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return result;
@@ -1360,7 +1360,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     else
         currHero = NULL;
 
-    switch (msg.m_codeX) {
+    switch (msg.codeX) {
     case KEYCODE_SPACE: {
         if (!currHero)
             break;
@@ -1385,7 +1385,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     }
 
     case KEYCODE_KP_8:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(0, 0);
         } else {
             moveDir = 0;
@@ -1393,7 +1393,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_9:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(1, 0);
         } else {
             moveDir = 1;
@@ -1401,7 +1401,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_6:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(2, 0);
         } else {
             moveDir = 2;
@@ -1409,7 +1409,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_3:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(3, 0);
         } else {
             moveDir = 3;
@@ -1417,7 +1417,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_2:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(4, 0);
         } else {
             moveDir = 4;
@@ -1425,7 +1425,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_1:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(5, 0);
         } else {
             moveDir = 5;
@@ -1433,7 +1433,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_4:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(6, 0);
         } else {
             moveDir = 6;
@@ -1441,7 +1441,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_KP_7:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
+        if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
             screenScroll(7, 0);
         } else {
             moveDir = 7;
@@ -1604,7 +1604,7 @@ int advManager::processSelect(const message& msg, type_point& triggerPoint, Newm
     playerData* localPlayer = gpGame->getLocalPlayer();
     bool waitingPlayer = !g_currentPlayer->isLocalHuman();
 
-    switch (msg.m_codeY) {
+    switch (msg.codeY) {
     case TAdventureMapWindow::HERO_0_ID:
     case TAdventureMapWindow::HERO_1_ID:
     case TAdventureMapWindow::HERO_2_ID:
@@ -1615,9 +1615,9 @@ int advManager::processSelect(const message& msg, type_point& triggerPoint, Newm
     case TAdventureMapWindow::HERO_LOCATOR_2_ID:
     case TAdventureMapWindow::HERO_LOCATOR_3_ID:
     case TAdventureMapWindow::HERO_LOCATOR_4_ID: {
-        int heroSlot = msg.m_codeY - TAdventureMapWindow::HERO_0_ID;
+        int heroSlot = msg.codeY - TAdventureMapWindow::HERO_0_ID;
         if (heroSlot > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
-            heroSlot = msg.m_codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
+            heroSlot = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
         int heroId = localPlayer->m_heroes[m_advWindow->m_topHero + heroSlot];
         if (heroSlot < localPlayer->m_numHeroes) {
             if (heroId == localPlayer->m_currHeroId) {
@@ -1635,7 +1635,7 @@ int advManager::processSelect(const message& msg, type_point& triggerPoint, Newm
     case TAdventureMapWindow::TOWN_2_ID:
     case TAdventureMapWindow::TOWN_3_ID:
     case TAdventureMapWindow::TOWN_4_ID: {
-        int townSlot = msg.m_codeY - TAdventureMapWindow::TOWN_0_ID;
+        int townSlot = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
         int townId = localPlayer->m_townIds[m_advWindow->m_topTown + townSlot];
         if (!waitingPlayer)
             hideRoute(1, 0, 1);
@@ -1661,8 +1661,8 @@ int advManager::processSelect(const message& msg, type_point& triggerPoint, Newm
         break;
     }
 
-    if ((msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)
-        && msg.m_codeY >= ADV_HELP_ID_FIRST && msg.m_codeY <= ADV_HELP_ID_LAST) {
+    if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
+        && msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
         // Row 110 is the only help string the whole adventure-button band
         // answers with; its enum name describes that role.
         normalDialog(g_generalText->GetText(GENERAL_TEXT_STATUS_WINDOW_HELP),
@@ -1684,7 +1684,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     playerData* localPlayer = gpGame->getLocalPlayer();
     bool waitingPlayer = !g_currentPlayer->isLocalHuman();
 
-    switch (msg.m_codeY) {
+    switch (msg.codeY) {
     case TAdventureMapWindow::QUEST_LOG_ID:
         doQuestLog(gpGame->getLocalPlayerGamePos());
         break;
@@ -1805,7 +1805,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
     }
 
-    if (msg.m_codeY >= ADV_HELP_ID_FIRST && msg.m_codeY <= ADV_HELP_ID_LAST) {
+    if (msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
         if (m_bottomViewOverride == BOTTOM_VIEW_2) {
             overrideBottomView(BOTTOM_VIEW_1, -1);
         } else if (m_bottomViewOverride != BOTTOM_VIEW_DEFAULT) {
@@ -1827,7 +1827,7 @@ DC_ADDRESS(0x00a168, 0x722)
 MAC_ADDRESS(0x00a240, 0x59c)
 void advManager::processRadarSelect(const message* msg)
 {
-    if (msg->m_qualifier & MESSAGE_MODIFIER_RIGHT) {
+    if (msg->qualifier & MESSAGE_MODIFIER_RIGHT) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_WORLD_MAP_HELP),
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
@@ -1853,9 +1853,9 @@ void advManager::processRadarSelect(const message* msg)
     }
 
     int mapY = static_cast<int>(
-        (msg->m_mouseY - m_advWindow->m_radarWidget->m_y) / radarScale);
+        (msg->mouseY - m_advWindow->m_radarWidget->m_y) / radarScale);
     int mapX = static_cast<int>(
-        (msg->m_mouseX - m_advWindow->m_radarWidget->m_x) / radarScale);
+        (msg->mouseX - m_advWindow->m_radarWidget->m_x) / radarScale);
     m_radarOrigin.m_x = mapX - HERO_VIEW_TILE_X;
     m_radarOrigin.m_y = mapY - HERO_VIEW_TILE_Y;
 
@@ -1878,36 +1878,36 @@ void advManager::processRadarSelect(const message* msg)
         process1WindowsMessage();
         event = gpInputManager->getEvent();
         dragMsg = event;
-        while (event.m_id != MESSAGE_LEFT_BUTTON_UP) {
-            if (!event.m_id)
+        while (event.id != MESSAGE_LEFT_BUTTON_UP) {
+            if (!event.id)
                 break;
-            if (event.m_id == MESSAGE_MOUSE_MOVE)
+            if (event.id == MESSAGE_MOUSE_MOVE)
                 dragMsg = event;
             process1WindowsMessage();
             event = gpInputManager->getEvent();
         }
 
-        if (dragMsg.m_id == MESSAGE_MOUSE_MOVE) {
-            if (dragMsg.m_codeX < m_advWindow->m_radarWidget->m_x)
-                dragMsg.m_codeX = m_advWindow->m_radarWidget->m_x;
-            if (dragMsg.m_codeX >= m_advWindow->m_radarWidget->m_x
+        if (dragMsg.id == MESSAGE_MOUSE_MOVE) {
+            if (dragMsg.codeX < m_advWindow->m_radarWidget->m_x)
+                dragMsg.codeX = m_advWindow->m_radarWidget->m_x;
+            if (dragMsg.codeX >= m_advWindow->m_radarWidget->m_x
                                     + m_advWindow->m_radarWidget->m_width)
-                dragMsg.m_codeX = m_advWindow->m_radarWidget->m_x
+                dragMsg.codeX = m_advWindow->m_radarWidget->m_x
                                 + m_advWindow->m_radarWidget->m_width - 1;
-            if (dragMsg.m_codeY < m_advWindow->m_radarWidget->m_y)
-                dragMsg.m_codeY = m_advWindow->m_radarWidget->m_y;
+            if (dragMsg.codeY < m_advWindow->m_radarWidget->m_y)
+                dragMsg.codeY = m_advWindow->m_radarWidget->m_y;
             // Quirk: the y clamp ends at m_width (the radar is square).
-            if (dragMsg.m_codeY >= m_advWindow->m_radarWidget->m_y
+            if (dragMsg.codeY >= m_advWindow->m_radarWidget->m_y
                                     + m_advWindow->m_radarWidget->m_height)
-                dragMsg.m_codeY = m_advWindow->m_radarWidget->m_y
+                dragMsg.codeY = m_advWindow->m_radarWidget->m_y
                                 + m_advWindow->m_radarWidget->m_width - 1;
 
             gpMouseManager->main(dragMsg);
 
             int dragY = static_cast<int>(
-                (dragMsg.m_codeY - m_advWindow->m_radarWidget->m_y) / radarScale);
+                (dragMsg.codeY - m_advWindow->m_radarWidget->m_y) / radarScale);
             int dragX = static_cast<int>(
-                (dragMsg.m_codeX - m_advWindow->m_radarWidget->m_x) / radarScale);
+                (dragMsg.codeX - m_advWindow->m_radarWidget->m_x) / radarScale);
             dragX = max(dragX, 0);
             dragX = min(dragX, MAP_WIDTH - 1);
             dragY = max(dragY, 0);
@@ -1918,9 +1918,9 @@ void advManager::processRadarSelect(const message* msg)
             updateRadar(true, true, false, false, false);
             completeDraw(false);
             updateScreen(0, 0);
-            dragMsg.m_id = 0;
+            dragMsg.id = 0;
         }
-    } while (event.m_id != MESSAGE_LEFT_BUTTON_UP);
+    } while (event.id != MESSAGE_LEFT_BUTTON_UP);
 }
 
 // E:\gamedcs\advmgr.cpp:2434
@@ -1953,7 +1953,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
 
     NewmapCell* cell = getCell(point);
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (!visible) {
             quickInfo(m_lastHoverX, m_lastHoverY, m_lastMapHover.m_z);
             return;
@@ -2010,7 +2010,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
                 gpSearchArray->getCell(m_lastMapHover, false);
             if (g_currentPlayer->isLocalHuman() && pathAt && pathAt->m_visited) {
                 if (!heroMobile
-                    || (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
+                    || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                     || (gConfig.m_showRoute
                         && (currHero->targetX != m_lastMapHover.m_x
                             || currHero->targetY != m_lastMapHover.m_y))) {
@@ -9274,9 +9274,9 @@ MAC_ADDRESS(0x01befc, 0x30)  // CAdvPopup vtable 0x63a6a8 slot 14
 int CAdvPopup::exitDialog(message& msg)
 {
     gpWindowManager->m_dialogReturn = m_exitCommand;
-    msg.m_id = m_exitId;
-    msg.m_codeX = m_exitCodeX;
-    msg.m_codeY = widget::WIDGET_END_DIALOG;
+    msg.id = m_exitId;
+    msg.codeX = m_exitCodeX;
+    msg.codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 

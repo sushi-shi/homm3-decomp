@@ -1369,9 +1369,9 @@ TViewWorldWindow::TViewWorldWindow()
     }
 
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = MAGNIFY_MID_ID;
-    msg.m_codeX = widget::WIDGET_SET_STATUS;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = MAGNIFY_MID_ID;
+    msg.codeX = widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg);
 
@@ -1415,10 +1415,10 @@ VA(0x005fbdf0, 0xC6)
 MAC_ADDRESS(0x208e58, 0xe4)
 int viewWorldSurfaceHandler(message& msg)
 {
-    if (msg.m_codeX != widget::WIDGET_DESELECT
-        || (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT))
+    if (msg.codeX != widget::WIDGET_DESELECT
+        || (msg.qualifier & MESSAGE_MODIFIER_RIGHT))
         return 0;
-    TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.m_window);
+    TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
     window->m_origin.m_z = 0;
     window->m_surfaceButton->hide();
     window->m_undergroundButton->show();
@@ -1436,10 +1436,10 @@ VA(0x005fbec0, 0xD0)
 MAC_ADDRESS(0x208f3c, 0xe4)
 int viewWorldUndergroundHandler(message& msg)
 {
-    if (msg.m_codeX != widget::WIDGET_DESELECT
-        || (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT))
+    if (msg.codeX != widget::WIDGET_DESELECT
+        || (msg.qualifier & MESSAGE_MODIFIER_RIGHT))
         return 0;
-    TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.m_window);
+    TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
     window->m_origin.m_z = 1;
     window->m_surfaceButton->show();
     window->m_undergroundButton->hide();
@@ -1655,15 +1655,15 @@ void TViewWorldWindow::updateViewWorld(message& msg)
     int i;
 
     for (i = 0; i < 3; i++) {
-        msg2.m_id = MESSAGE_WIDGET;
-        msg2.m_codeY = i + MAGNIFY_FAR_ID;
-        msg2.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg2.id = MESSAGE_WIDGET;
+        msg2.codeY = i + MAGNIFY_FAR_ID;
+        msg2.codeX = widget::WIDGET_CLEAR_STATUS;
         msg2.m_extra = widget::WIDGET_HIGHLIGHTED;
         broadcastMessage(msg2);
     }
-    msg2.m_id = MESSAGE_WIDGET;
-    msg2.m_codeY = msg.m_codeY;
-    msg2.m_codeX = widget::WIDGET_SET_STATUS;
+    msg2.id = MESSAGE_WIDGET;
+    msg2.codeY = msg.codeY;
+    msg2.codeX = widget::WIDGET_SET_STATUS;
     msg2.m_extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg2);
 
@@ -1738,18 +1738,18 @@ int TViewWorldWindow::windowHandler(message& msg)
         gpSoundManager->switchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->m_lastTerrain]);
 
-    if (msg.m_id == MESSAGE_KEY_DOWN) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
-            gpWindowManager->m_dialogReturn = msg.m_codeY;
-            msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+            gpWindowManager->m_dialogReturn = msg.codeY;
+            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.m_codeY != RADAR_ID)
+            if (msg.codeY != RADAR_ID)
                 break;
             if (m_viewableWidth == MAP_WIDTH && m_viewableHeight == MAP_HEIGHT)
                 break;
@@ -1767,24 +1767,24 @@ int TViewWorldWindow::windowHandler(message& msg)
                 radarDivisor = 1.0f;
                 break;
             }
-            updateRadar(msg.m_mouseX, msg.m_mouseY, radarDivisor);
+            updateRadar(msg.mouseX, msg.mouseY, radarDivisor);
             do {
                 process1WindowsMessage();
                 rSaveMsg = rMsg = gpInputManager->getEvent();
-                while (rMsg.m_id != MESSAGE_LEFT_BUTTON_UP
-                       && rMsg.m_id != MESSAGE_NONE) {
-                    if (rMsg.m_id == MESSAGE_MOUSE_MOVE)
+                while (rMsg.id != MESSAGE_LEFT_BUTTON_UP
+                       && rMsg.id != MESSAGE_NONE) {
+                    if (rMsg.id == MESSAGE_MOUSE_MOVE)
                         rSaveMsg = rMsg;
                     process1WindowsMessage();
                     rMsg = gpInputManager->getEvent();
                 }
-                if (rSaveMsg.m_id == MESSAGE_MOUSE_MOVE)
-                    updateRadar(rSaveMsg.m_codeX, rSaveMsg.m_codeY,
+                if (rSaveMsg.id == MESSAGE_MOUSE_MOVE)
+                    updateRadar(rSaveMsg.codeX, rSaveMsg.codeY,
                                  radarDivisor);
-            } while (rMsg.m_id != MESSAGE_LEFT_BUTTON_UP);
+            } while (rMsg.id != MESSAGE_LEFT_BUTTON_UP);
             break;
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MAGNIFY_FAR_ID:
                 g_viewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FAR;
                 g_viewWorldScale = 7;
@@ -1814,8 +1814,8 @@ int TViewWorldWindow::windowHandler(message& msg)
                 gpWindowManager->updateScreen();
                 return MESSAGE_DISPATCH_CONSUME;
             case ACCEPT_ID:
-                gpWindowManager->m_dialogReturn = msg.m_codeY;
-                msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+                gpWindowManager->m_dialogReturn = msg.codeY;
+                msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             }
             break;

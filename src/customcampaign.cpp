@@ -2619,9 +2619,9 @@ void TCampaignBrief::MapTextStruct::play()
         }
 
         message msg = gpInputManager->getEvent();
-        switch (msg.m_id) {
+        switch (msg.id) {
         case MESSAGE_KEY_DOWN:
-            if (msg.m_codeX != g_campaignSkipKey)
+            if (msg.codeX != g_campaignSkipKey)
                 finished = 1;
             break;
         case MESSAGE_LEFT_BUTTON_DOWN:

@@ -70,13 +70,13 @@ int TDimensionDoorWindow::windowHandler(message& msg)
         gpAdvManager->updateScreen(0, 0);
     }
 
-    int mouseX = msg.m_mouseX;
-    int mouseY = msg.m_mouseY;
+    int mouseX = msg.mouseX;
+    int mouseY = msg.mouseY;
 
     bool exitFlag = false;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX == KEYCODE_ESCAPE) {
+        if (msg.codeX == KEYCODE_ESCAPE) {
             gpWindowManager->m_dialogReturn = 0;
             exitFlag = true;
         }
@@ -110,23 +110,23 @@ int TDimensionDoorWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.m_codeY != 0)
+            if (msg.codeY != 0)
                 break;
             if (gpWindowManager->m_dialogReturn != 1)
                 break;
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         case widget::WIDGET_DESELECT:
-            if (msg.m_codeY == DIALOG_RETURN_CANCEL) {
+            if (msg.codeY == DIALOG_RETURN_CANCEL) {
                 gpWindowManager->m_dialogReturn = 0;
                 exitFlag = true;
             }
             break;
         case widget::WIDGET_RIGHT_SELECT:
-            if (msg.m_codeY == 0) {
+            if (msg.codeY == 0) {
                 gpWindowManager->m_dialogReturn = 0;
                 exitFlag = true;
             }
@@ -135,8 +135,8 @@ int TDimensionDoorWindow::windowHandler(message& msg)
         break;
     }
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -151,8 +151,8 @@ DC_ADDRESS(0x082b84, 0x16)
 MAC_ADDRESS(0x0a300c, 0x2c)  // vtable slot 14 + source order
 int TDimensionDoorWindow::exitDialog(message& msg)
 {
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     gpWindowManager->m_dialogReturn = 0;
     return MESSAGE_DISPATCH_FORWARD;
 }
@@ -208,13 +208,13 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
         gpAdvManager->updateScreen(0, 0);
     }
 
-    int mouseX = msg.m_mouseX;
-    int mouseY = msg.m_mouseY;
+    int mouseX = msg.mouseX;
+    int mouseY = msg.mouseY;
 
     bool exitFlag = false;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_KEY_DOWN:
-        if (msg.m_codeX == KEYCODE_ESCAPE) {
+        if (msg.codeX == KEYCODE_ESCAPE) {
             gpWindowManager->m_dialogReturn = 0;
             exitFlag = true;
         }
@@ -248,17 +248,17 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.m_codeY != 0)
+            if (msg.codeY != 0)
                 break;
             if (gpWindowManager->m_dialogReturn != 1)
                 break;
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         case widget::WIDGET_RIGHT_SELECT:
-            if (msg.m_codeY == 0) {
+            if (msg.codeY == 0) {
                 gpWindowManager->m_dialogReturn = 0;
                 exitFlag = true;
             }
@@ -267,8 +267,8 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
         break;
     }
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -280,8 +280,8 @@ DC_ADDRESS(0x082ed0, 0x1c)
 MAC_ADDRESS(0x0a348c, 0x2c)  // vtable slot 14 + source order
 int TSkuttleBoatWindow::exitDialog(message& msg)
 {
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     gpWindowManager->m_dialogReturn = 0;
     return MESSAGE_DISPATCH_FORWARD;
 }

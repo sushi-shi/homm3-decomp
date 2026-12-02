@@ -265,15 +265,15 @@ int combatManager::main(message& msg)
     if (!isQuickCombat()
             && m_thisNetHasControl && (m_autoCombatOn || g_goSolo)) {
         if (isComputerAction()) {
-            while (msg.m_id != MESSAGE_KEY_DOWN
-                    && msg.m_id != MESSAGE_LEFT_BUTTON_DOWN
-                    && msg.m_id != MESSAGE_LEFT_BUTTON_UP
-                    && msg.m_id != MESSAGE_RIGHT_BUTTON_DOWN
-                    && msg.m_id != MESSAGE_RIGHT_BUTTON_UP
-                    && msg.m_id != MESSAGE_NONE)
+            while (msg.id != MESSAGE_KEY_DOWN
+                    && msg.id != MESSAGE_LEFT_BUTTON_DOWN
+                    && msg.id != MESSAGE_LEFT_BUTTON_UP
+                    && msg.id != MESSAGE_RIGHT_BUTTON_DOWN
+                    && msg.id != MESSAGE_RIGHT_BUTTON_UP
+                    && msg.id != MESSAGE_NONE)
                 msg = gpInputManager->getEvent();
 
-            if (msg.m_id != MESSAGE_NONE) {
+            if (msg.id != MESSAGE_NONE) {
                 gpInputManager->flush();
                 m_autoCombatOn = 0;
                 getControl();
@@ -790,19 +790,19 @@ DC_ADDRESS(0x06c070, 0xb08)
 MAC_ADDRESS(0x0831ac, 0xc64)  // exhaustive command order-map + callers + literal/call graph
 int combatManager::processCombatMsg(message& msg)
 {
-    int mouseX = msg.m_mouseX;
-    int mouseY = msg.m_mouseY;
+    int mouseX = msg.mouseX;
+    int mouseY = msg.mouseY;
     // Dreamcast places this sole named local in the function frame before
     // the dispatch switch. Retail's PeekEvent path retains the same
     // whole-function lifetime even though the default construction folds out.
     message msgTemp;
 
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-            if (msg.m_codeX == widget::WIDGET_SELECT
-                    || msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-                if (msg.m_codeY == 0 || msg.m_codeY == 1)
+        if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+            if (msg.codeX == widget::WIDGET_SELECT
+                    || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+                if (msg.codeY == 0 || msg.codeY == 1)
                     rightClick(m_lastCellIndex);
                 else
                     m_combatWindow->processRightSelect(msg);
@@ -810,9 +810,9 @@ int combatManager::processCombatMsg(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
         }
 
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (m_thisNetHasControl && msg.m_codeY >= 0 && msg.m_codeY <= 1) {
+            if (m_thisNetHasControl && msg.codeY >= 0 && msg.codeY <= 1) {
                 m_combatWindow->m_heroSubWindows[0]->unShow();
                 m_combatWindow->m_heroSubWindows[1]->unShow();
                 m_combatWindow->m_creatureSubWindows[0]->unShow();
@@ -828,7 +828,7 @@ int combatManager::processCombatMsg(message& msg)
             if (!m_thisNetHasControl)
                 break;
 
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case TCombatWindow::COMBAT_LEFT_COMMAND_3_ID:
                 m_autoCombatOn = !m_autoCombatOn;
                 if (m_autoCombatOn)
@@ -914,7 +914,7 @@ int combatManager::processCombatMsg(message& msg)
             break;
 
         msgTemp = gpInputManager->peekEvent();
-        if (msgTemp.m_id == MESSAGE_MOUSE_MOVE)
+        if (msgTemp.id == MESSAGE_MOUSE_MOVE)
             break;
 
         int gridIndex = getGridIndex(mouseX, mouseY);
@@ -1045,7 +1045,7 @@ int combatManager::processCombatMsg(message& msg)
     }
 
     case MESSAGE_KEY_DOWN:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case KEYCODE_F5:
             setCombatViewArmy(
                 (gConfig.m_combatArmyInfoLevel + 1) % 3);
@@ -1257,8 +1257,8 @@ int combatManager::checkWin(message* msg)
         gbSurrenderWin = 1;
 
     doVictory(m_winner);
-    msg->m_id = MESSAGE_EXECUTIVE;
-    msg->m_codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
+    msg->id = MESSAGE_EXECUTIVE;
+    msg->codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
     return 1;
 }
 
@@ -2808,8 +2808,8 @@ bool combatManager::handleCombatPlayerDrop(unsigned long dpid, message& msg)
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED),
             NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        msg.m_id = MESSAGE_EXECUTIVE;
-        msg.m_codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
+        msg.id = MESSAGE_EXECUTIVE;
+        msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
         return true;
     }
 

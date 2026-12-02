@@ -137,9 +137,9 @@ int heroWindowManager::broadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
 {
     message msg;
 
-    msg.m_id = msgId;
-    msg.m_codeX = msgCodeX;
-    msg.m_codeY = msgCodeY;
+    msg.id = msgId;
+    msg.codeX = msgCodeX;
+    msg.codeY = msgCodeY;
     msg.m_extra = msgExtra;
     return main(msg);
 }
@@ -253,37 +253,37 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     message msg;
                     m_dialogReturn = -1;
                     endFlag = 0;
-                    msg.m_id = 0;
-                    msg.m_codeX = 0;
-                    msg.m_codeY = 0;
-                    msg.m_qualifier = 0;
-                    msg.m_mouseX = 0;
-                    msg.m_mouseY = 0;
+                    msg.id = 0;
+                    msg.codeX = 0;
+                    msg.codeY = 0;
+                    msg.qualifier = 0;
+                    msg.mouseX = 0;
+                    msg.mouseY = 0;
                     msg.m_extra = 0;
-                    msg.m_window = NULL;
+                    msg.window = NULL;
                     while (!endFlag) {
                         pollSound();
                         process1WindowsMessage();
                         msg = gpInputManager->getEvent();
-                        msg.m_window = dialogWindow;
+                        msg.window = dialogWindow;
                         gpMouseManager->main(msg);
                         if (dialogWindow
-                            && (msg.m_id != MESSAGE_MOUSE_MOVE
+                            && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
                             int result = dialogWindow->broadcastMessage(msg);
                             if (result == MESSAGE_DISPATCH_CONSUME)
                                 continue;
                             if (result == MESSAGE_DISPATCH_FORWARD
-                                && msg.m_id == MESSAGE_WIDGET
-                                && msg.m_codeX == widget::WIDGET_END_DIALOG) {
-                                m_dialogReturn = msg.m_codeY;
+                                && msg.id == MESSAGE_WIDGET
+                                && msg.codeX == widget::WIDGET_END_DIALOG) {
+                                m_dialogReturn = msg.codeY;
                                 endFlag = 1;
                             }
                         }
-                        msg.m_window = dialogWindow;
+                        msg.window = dialogWindow;
                         if (dialogFunction(msg) == MESSAGE_DISPATCH_FORWARD
-                            && msg.m_id == MESSAGE_WIDGET
-                            && msg.m_codeX == widget::WIDGET_END_DIALOG)
+                            && msg.id == MESSAGE_WIDGET
+                            && msg.codeX == widget::WIDGET_END_DIALOG)
                             endFlag = 1;
                     }
                 } catch (...) {
@@ -342,14 +342,14 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                 try {
                     message msg;
                     endFlag = 0;
-                    msg.m_id = 0;
-                    msg.m_codeX = 0;
-                    msg.m_codeY = 0;
-                    msg.m_qualifier = 0;
-                    msg.m_mouseX = 0;
-                    msg.m_mouseY = 0;
+                    msg.id = 0;
+                    msg.codeX = 0;
+                    msg.codeY = 0;
+                    msg.qualifier = 0;
+                    msg.mouseX = 0;
+                    msg.mouseY = 0;
                     msg.m_extra = 0;
-                    msg.m_window = NULL;
+                    msg.window = NULL;
                     dialogDrawFunction(msg);
                     if (fadeIn)
                         gpWindowManager->fadeScreen(0, 4, 0);
@@ -359,23 +359,23 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                         pollSound();
                         process1WindowsMessage();
                         msg = gpInputManager->getEvent();
-                        msg.m_window = dialogWindow;
+                        msg.window = dialogWindow;
                         gpMouseManager->main(msg);
                         if (dialogWindow
-                            && (msg.m_id != MESSAGE_MOUSE_MOVE
+                            && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
                             if (dialogWindow->broadcastMessage(msg)
                                     == MESSAGE_DISPATCH_FORWARD
-                                && msg.m_id == MESSAGE_WIDGET
-                                && msg.m_codeX == widget::WIDGET_END_DIALOG) {
-                                m_dialogReturn = msg.m_codeY;
+                                && msg.id == MESSAGE_WIDGET
+                                && msg.codeX == widget::WIDGET_END_DIALOG) {
+                                m_dialogReturn = msg.codeY;
                                 endFlag = 1;
                             }
                         }
-                        msg.m_window = dialogWindow;
+                        msg.window = dialogWindow;
                         if (dialogFunction(msg) == MESSAGE_DISPATCH_FORWARD
-                            && msg.m_id == MESSAGE_WIDGET) {
-                            switch (msg.m_codeX) {
+                            && msg.id == MESSAGE_WIDGET) {
+                            switch (msg.codeX) {
                             case widget::WIDGET_END_DIALOG:
                                 endFlag = 1;
                                 break;
@@ -431,9 +431,9 @@ void heroWindowManager::doQuickView(heroWindow* window)
                     process1WindowsMessage();
                     msg = gpInputManager->getEvent();
                     unsigned char done =
-                        msg.m_id == MESSAGE_RIGHT_BUTTON_UP
-                        || msg.m_id == MESSAGE_LEFT_BUTTON_DOWN
-                        || msg.m_id == MESSAGE_LEFT_BUTTON_UP;
+                        msg.id == MESSAGE_RIGHT_BUTTON_UP
+                        || msg.id == MESSAGE_LEFT_BUTTON_DOWN
+                        || msg.id == MESSAGE_LEFT_BUTTON_UP;
                     if (g_remoteOn && g_dPlay) {
                         CNetMsgHandler* pump =
                             g_dPlay->getNetMsgHandler();

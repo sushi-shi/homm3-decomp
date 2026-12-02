@@ -221,25 +221,25 @@ int TPuzzleWindow::windowHandler(message& msg)
         return result;
 
     pollSound();
-    if (msg.m_id == MESSAGE_KEY_DOWN) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
-            msg.m_codeY = ACCEPT_ID;
+            msg.codeY = ACCEPT_ID;
             break;
         default:
             return MESSAGE_DISPATCH_CONSUME;
         }
-    } else if (msg.m_id != MESSAGE_WIDGET ||
-               msg.m_codeX != widget::WIDGET_DESELECT ||
-               msg.m_codeY != ACCEPT_ID) {
+    } else if (msg.id != MESSAGE_WIDGET ||
+               msg.codeX != widget::WIDGET_DESELECT ||
+               msg.codeY != ACCEPT_ID) {
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    msg.m_id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = msg.m_codeY;
-    msg.m_codeY = widget::WIDGET_END_DIALOG;
-    msg.m_codeX = widget::WIDGET_END_DIALOG;
+    msg.id = MESSAGE_WIDGET;
+    gpWindowManager->m_dialogReturn = msg.codeY;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 

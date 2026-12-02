@@ -218,10 +218,10 @@ DC_ADDRESS(0x081f98, 0x16)
 MAC_ADDRESS(0x0a2344, 0x2c)
 int CTextDialog::exitDialog(message& msg)
 {
-    msg.m_id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = msg.m_codeY;
-    msg.m_codeY = widget::WIDGET_END_DIALOG;
-    msg.m_codeX = widget::WIDGET_END_DIALOG;
+    msg.id = MESSAGE_WIDGET;
+    gpWindowManager->m_dialogReturn = msg.codeY;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 

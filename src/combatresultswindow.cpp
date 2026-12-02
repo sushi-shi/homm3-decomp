@@ -460,10 +460,10 @@ static int combatResultsWindowHandler(message& msg)
 
     pollSound();
 
-    if (msg.m_id != MESSAGE_KEY_DOWN) {
-        if (msg.m_id == MESSAGE_WIDGET
-            && msg.m_codeX == widget::WIDGET_DESELECT
-            && msg.m_codeY == DIALOG_RETURN_OK)
+    if (msg.id != MESSAGE_KEY_DOWN) {
+        if (msg.id == MESSAGE_WIDGET
+            && msg.codeX == widget::WIDGET_DESELECT
+            && msg.codeY == DIALOG_RETURN_OK)
             exitFlag = 1;
     }
 
@@ -471,15 +471,15 @@ static int combatResultsWindowHandler(message& msg)
     unsigned long deadline = giDialogTimeout;
     if (deadline > 0
         && GameTime::isPast(deadline)) {
-        msg.m_codeY = DIALOG_RETURN_OK;
+        msg.codeY = DIALOG_RETURN_OK;
         exitFlag = 1;
     }
 
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }

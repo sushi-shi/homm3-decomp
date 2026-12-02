@@ -1112,9 +1112,9 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             pollSound();
             process1WindowsMessage();
             message msg = gpInputManager->getEvent();
-            switch (msg.m_id) {
+            switch (msg.id) {
                 case MESSAGE_KEY_DOWN:
-                    if (msg.m_codeX == KEYCODE_F4)
+                    if (msg.codeX == KEYCODE_F4)
                         break;
                     // fall through
                 case MESSAGE_LEFT_BUTTON_DOWN:

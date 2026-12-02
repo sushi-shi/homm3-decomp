@@ -205,7 +205,7 @@ int slider::main(message& msg)
     }
 
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id != MESSAGE_WIDGET)
+        if (msg.id != MESSAGE_WIDGET)
             return 0;
         return widget::main(msg);
     }
@@ -214,7 +214,7 @@ int slider::main(message& msg)
     if (m_status & WIDGET_DISABLED)
         isDisabled = 1;
 
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_KEY_UP:
         if (isDisabled)
             return 0;
@@ -222,7 +222,7 @@ int slider::main(message& msg)
             break;
         if (!m_hotKeys)
             return 0;
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case KEYCODE_KP_9:
             keyAccel(1, 2, 0, 4, KEYCODE_KP_9);
             break;
@@ -247,8 +247,8 @@ int slider::main(message& msg)
             break;
         if (isDisabled)
             return 0;
-        m_clickX = msg.m_codeX - m_parentWindow->m_x;
-        m_clickY = msg.m_codeY - m_parentWindow->m_y;
+        m_clickX = msg.codeX - m_parentWindow->m_x;
+        m_clickY = msg.codeY - m_parentWindow->m_y;
         if (m_status & WIDGET_DIMMED)
             return 0;
         if (m_clickX < m_x || m_clickY < m_y || m_clickX >= m_x + m_width
@@ -257,14 +257,14 @@ int slider::main(message& msg)
 
         select(&msg, 0);
         for (;;) {
-            if (msg.m_id == MESSAGE_LEFT_BUTTON_UP
-                || msg.m_id == MESSAGE_RIGHT_BUTTON_UP)
+            if (msg.id == MESSAGE_LEFT_BUTTON_UP
+                || msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
             pollSound();
             gpMouseManager->main(msg);
-            if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-                m_clickX = msg.m_codeX - m_parentWindow->m_x;
-                m_clickY = msg.m_codeY - m_parentWindow->m_y;
+            if (msg.id == MESSAGE_MOUSE_MOVE) {
+                m_clickX = msg.codeX - m_parentWindow->m_x;
+                m_clickY = msg.codeY - m_parentWindow->m_y;
                 if (m_width > m_height) {
                     int distance = m_y - m_clickY;
                     if (distance < 40 && distance > 0)
@@ -291,7 +291,7 @@ int slider::main(message& msg)
             }
             process1WindowsMessage();
             msg = gpInputManager->getEvent();
-            if (msg.m_id == MESSAGE_LEFT_BUTTON_UP)
+            if (msg.id == MESSAGE_LEFT_BUTTON_UP)
                 break;
         }
         if (m_status & WIDGET_SELECTED) {
@@ -310,29 +310,29 @@ int slider::main(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN:
         if (!(m_status & WIDGET_DRAWN))
             break;
-        m_clickX = msg.m_codeX - m_parentWindow->m_x;
-        m_clickY = msg.m_codeY - m_parentWindow->m_y;
+        m_clickX = msg.codeX - m_parentWindow->m_x;
+        m_clickY = msg.codeY - m_parentWindow->m_y;
         if (m_clickX < m_x || m_clickY < m_y || m_clickX >= m_x + m_width
             || m_clickY >= m_y + m_height)
             return 0;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = WIDGET_RIGHT_SELECT;
-        msg.m_codeY = m_id;
-        msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = WIDGET_RIGHT_SELECT;
+        msg.codeY = m_id;
+        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
         return 2;
 
     case MESSAGE_WIDGET: {
         bool handled = false;
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case WIDGET_SET_SLIDER_STATE:
-            if (msg.m_codeY == m_id) {
+            if (msg.codeY == m_id) {
                 setState(msg.m_extra);
                 handled = true;
                 break;
             }
             break;
         case WIDGET_SET_SLIDER_RESOLUTION:
-            if (msg.m_codeY == m_id) {
+            if (msg.codeY == m_id) {
                 setResolution(msg.m_extra);
                 return 1;
             }
@@ -387,11 +387,11 @@ int slider::select(message* msg, unsigned char dragging)
     draw();
     gpWindowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
-    msg->m_id = MESSAGE_WIDGET;
-    msg->m_codeX = WIDGET_SELECT;
-    msg->m_codeY = m_id;
+    msg->id = MESSAGE_WIDGET;
+    msg->codeX = WIDGET_SELECT;
+    msg->codeY = m_id;
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + 60;
-    g_leftRightSave = msg->m_qualifier & MESSAGE_MODIFIER_MASK;
+    g_leftRightSave = msg->qualifier & MESSAGE_MODIFIER_MASK;
 
     if (m_oldState != m_currentState) {
         m_oldState = m_currentState;
@@ -438,10 +438,10 @@ int slider::deselect(message* msg)
     draw();
     gpWindowManager->updateScreen(
         m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
-    msg->m_id = MESSAGE_WIDGET;
-    msg->m_codeY = m_id;
-    msg->m_codeX = WIDGET_DESELECT;
-    msg->m_qualifier = g_leftRightSave;
+    msg->id = MESSAGE_WIDGET;
+    msg->codeY = m_id;
+    msg->codeX = WIDGET_DESELECT;
+    msg->qualifier = g_leftRightSave;
     g_leftRightSave = 0;
 
     if (m_oldState != m_currentState) {

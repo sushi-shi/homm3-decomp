@@ -244,14 +244,14 @@ MAC_ADDRESS(0x109408, 0x734)  // source/call order + DoModal/handler call sites
 void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
 {
     message msg;
-    msg.m_id = 0;
-    msg.m_codeX = 0;
-    msg.m_codeY = 0;
-    msg.m_qualifier = 0;
-    msg.m_mouseX = 0;
-    msg.m_mouseY = 0;
+    msg.id = 0;
+    msg.codeX = 0;
+    msg.codeY = 0;
+    msg.qualifier = 0;
+    msg.mouseX = 0;
+    msg.mouseY = 0;
     msg.m_extra = 0;
-    msg.m_window = NULL;
+    msg.window = NULL;
 
     hero* currHero = gpGame->getCurrHero();
 
@@ -316,39 +316,39 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         int buttonId = UPGRADE_BUTTON_1_ID + i;
 
         if (s.m_type != CREATURE_NONE && s.m_count > 0) {
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-            msg.m_codeY = portraitId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeY = portraitId;
             msg.m_extra = s.m_type + 2;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = numId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = numId;
             msg.m_extraText = s.m_countText;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = goldCostId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = goldCostId;
             msg.m_extraText = s.m_goldCost;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
+            msg.id = MESSAGE_WIDGET;
             if (s.m_resourceIndex == -1) {
-                msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = resIconId;
+                msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeY = resIconId;
                 msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_codeY = resIconId;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeY = resIconId;
                 msg.m_extra = s.m_resourceIndex;
                 broadcastMessage(msg);
 
-                msg.m_id = MESSAGE_WIDGET;
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = resCostId;
+                msg.id = MESSAGE_WIDGET;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = resCostId;
                 msg.m_extraText = s.m_resourceCost;
                 broadcastMessage(msg);
             }
@@ -362,39 +362,39 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
                 s.m_state = UPGRADE_STATE_TOO_EXPENSIVE;
             }
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_ICON_NAME;
-            msg.m_codeY = buttonId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_ICON_NAME;
+            msg.codeY = buttonId;
             msg.m_extraText = g_aszUpgradeIcons[s.m_state];
             broadcastMessage(msg);
         } else {
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = portraitId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeY = portraitId;
             msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = numId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeY = numId;
             msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = goldIconId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeY = goldIconId;
             msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = resIconId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeY = resIconId;
             msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_STATUS;
-            msg.m_codeY = buttonId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_STATUS;
+            msg.codeY = buttonId;
             msg.m_extra = drawDimmedButtons ? widget::WIDGET_DIMMED
                                           : widget::WIDGET_DIMMED_NODRAW;
             broadcastMessage(msg);
@@ -406,22 +406,22 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         int totalID = TOTAL_RES_COST_1_ID + t;
         if (m_totalCost[t] > 0) {
             sprintf(totalCostText, "%d", m_totalCost[t]);
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = totalID;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = totalID;
             msg.m_extraText = totalCostText;
             broadcastMessage(msg);
         } else {
             strcpy(totalCostText, "");
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = totalID;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = totalID;
             msg.m_extraText = totalCostText;
             broadcastMessage(msg);
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = totalID - (TOTAL_RES_COST_1_ID - TOTAL_RES_ICON_1_ID);
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeY = totalID - (TOTAL_RES_COST_1_ID - TOTAL_RES_ICON_1_ID);
             msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
         }
@@ -434,9 +434,9 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     else
         m_upgradeAllButtonState = UPGRADE_STATE_TOO_EXPENSIVE;
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_ICON_NAME;
-    msg.m_codeY = UPGRADE_ALL_BUTTON_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_ICON_NAME;
+    msg.codeY = UPGRADE_ALL_BUTTON_ID;
     msg.m_extraText = g_aszUpgradeAllIcons[m_upgradeAllButtonState];
     broadcastMessage(msg);
 }
@@ -505,9 +505,9 @@ MAC_ADDRESS(0x109eb8, 0x210)
 void THillFortWindow::handleClick(message& msg)
 {
     unsigned char rightClick =
-        (static_cast<unsigned int>(msg.m_qualifier) >> 9) & 1;
+        (static_cast<unsigned int>(msg.qualifier) >> 9) & 1;
 
-    switch (msg.m_codeY) {
+    switch (msg.codeY) {
     case HERO_PORTRAIT_ID:
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
@@ -527,7 +527,7 @@ void THillFortWindow::handleClick(message& msg)
     case CREATURE_NUM_5_ID:
     case CREATURE_NUM_6_ID:
     case CREATURE_NUM_7_ID:
-        msg.m_codeY -= CREATURE_NUM_1_ID - CREATURE_PORTRAIT_1_ID;
+        msg.codeY -= CREATURE_NUM_1_ID - CREATURE_PORTRAIT_1_ID;
         // fall through - the count row shares the portrait row's popup
     case CREATURE_PORTRAIT_1_ID:
     case CREATURE_PORTRAIT_2_ID:
@@ -538,7 +538,7 @@ void THillFortWindow::handleClick(message& msg)
     case CREATURE_PORTRAIT_7_ID:
         {
             int creature =
-                g_hillFortWindow->getCreatureType(msg.m_codeY - CREATURE_PORTRAIT_1_ID);
+                g_hillFortWindow->getCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature == CREATURE_NONE)
                 break;
             TViewArmyWindow viewArmy(creature, 0x77, 0x20, !rightClick);
@@ -561,19 +561,19 @@ static int hillFortWindowHandler(message& msg)
     pollSound();
     bool closeWindow = false;
 
-    if (msg.m_id == MESSAGE_KEY_DOWN) {
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_KEY_DOWN) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
             g_hillFortWindow->handleClick(msg);
             break;
         case widget::WIDGET_DESELECT:
-            if (msg.m_codeY == DIALOG_RETURN_OK) {
+            if (msg.codeY == DIALOG_RETURN_OK) {
                 closeWindow = true;
             } else {
                 bool refreshWindow = false;
-                switch (msg.m_codeY) {
+                switch (msg.codeY) {
                 case THillFortWindow::UPGRADE_BUTTON_1_ID:
                 case THillFortWindow::UPGRADE_BUTTON_2_ID:
                 case THillFortWindow::UPGRADE_BUTTON_3_ID:
@@ -582,7 +582,7 @@ static int hillFortWindowHandler(message& msg)
                 case THillFortWindow::UPGRADE_BUTTON_6_ID:
                 case THillFortWindow::UPGRADE_BUTTON_7_ID:
                     g_hillFortWindow->upgradeSlot(
-                        msg.m_codeY - THillFortWindow::UPGRADE_BUTTON_1_ID, 1);
+                        msg.codeY - THillFortWindow::UPGRADE_BUTTON_1_ID, 1);
                     refreshWindow = true;
                     break;
 
@@ -599,8 +599,8 @@ static int hillFortWindowHandler(message& msg)
             }
             break;
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_hillFortWindow->findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hoverID = g_hillFortWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID == g_hillFortHoverId)
             return MESSAGE_DISPATCH_CONSUME;
 
@@ -651,9 +651,9 @@ static int hillFortWindowHandler(message& msg)
             break;
         }
 
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_SET_TEXT;
-        msg.m_codeY = THillFortWindow::ROLLOVER_ID;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_SET_TEXT;
+        msg.codeY = THillFortWindow::ROLLOVER_ID;
         g_hillFortWindow->broadcastMessage(msg);
         g_hillFortWindow->drawWindow(true, THillFortWindow::ROLLOVER_ID,
                                      THillFortWindow::ROLLOVER_ID);
@@ -661,10 +661,10 @@ static int hillFortWindowHandler(message& msg)
     }
 
     if (closeWindow) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -680,9 +680,9 @@ static void updateHillFort(unsigned char firstUpdate)
 {
     if (firstUpdate) {
         message msg;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-        msg.m_codeY = THillFortWindow::BACKGROUND_ID;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+        msg.codeY = THillFortWindow::BACKGROUND_ID;
         msg.m_extra = gpGame->getLocalPlayerGamePos();
         g_hillFortWindow->broadcastMessage(msg);
     } else {

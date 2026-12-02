@@ -522,12 +522,12 @@ void creditsWait()
         pollSound();
         process1WindowsMessage();
         msg = gpInputManager->getEvent();
-        switch (msg.m_id) {
+        switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
             break;
         case MESSAGE_KEY_DOWN:
-            if (msg.m_codeX != KEYCODE_F4)
+            if (msg.codeX != KEYCODE_F4)
                 break;
             // fall through
         default:
@@ -739,9 +739,9 @@ static void playFramedVideo(int videoId, const char* frameName)
         bool done = false;
         process1WindowsMessage();
         message msg = gpInputManager->getEvent();
-        switch (msg.m_id) {
+        switch (msg.id) {
         case MESSAGE_KEY_DOWN:
-            if (msg.m_codeX == KEYCODE_F4)
+            if (msg.codeX == KEYCODE_F4)
                 break;
             // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -783,9 +783,9 @@ void lostGame()
             break;
         process1WindowsMessage();
         message msg = gpInputManager->getEvent();
-        switch (msg.m_id) {
+        switch (msg.id) {
         case MESSAGE_KEY_DOWN:
-            if (msg.m_codeX == KEYCODE_F4)
+            if (msg.codeX == KEYCODE_F4)
                 break;
             // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -1941,9 +1941,9 @@ int exitNormalDialog(message& msg)
         gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
         break;
     }
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = widget::WIDGET_END_DIALOG;
-    msg.m_codeX = widget::WIDGET_END_DIALOG;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -2101,16 +2101,16 @@ MAC_ADDRESS(0x112404, 0x25c)
 int eventWindowHandler(message& msg)
 {
     if (giDialogTimeout && GameTime::isPast(giDialogTimeout)) {
-        msg.m_id = MESSAGE_WIDGET;
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
-    if (msg.m_id == MESSAGE_WIDGET
-        && msg.m_codeX == widget::WIDGET_DESELECT) {
-        switch (msg.m_codeY) {
+    if (msg.id == MESSAGE_WIDGET
+        && msg.codeX == widget::WIDGET_DESELECT) {
+        switch (msg.codeY) {
         case DIALOG_RETURN_CHOICE_1:
             if (g_normalDialogMbType == NORMAL_DIALOG_CHOOSE_OPTIONAL
                 || g_normalDialogMbType == NORMAL_DIALOG_CHOOSE) {
@@ -2148,10 +2148,10 @@ int eventWindowHandler(message& msg)
                 || g_normalDialogMbType == NORMAL_DIALOG_CHOOSE) {
                 gpWindowManager->m_dialogReturn = g_normalDialogSelection;
             } else {
-                gpWindowManager->m_dialogReturn = msg.m_codeY;
+                gpWindowManager->m_dialogReturn = msg.codeY;
             }
-            msg.m_codeY = widget::WIDGET_END_DIALOG;
-            msg.m_codeX = widget::WIDGET_END_DIALOG;
+            msg.codeY = widget::WIDGET_END_DIALOG;
+            msg.codeX = widget::WIDGET_END_DIALOG;
             giDialogTimeout = 0;
             return MESSAGE_DISPATCH_FORWARD;
         }
@@ -2159,9 +2159,9 @@ int eventWindowHandler(message& msg)
         case DIALOG_RETURN_CANCEL:
         case DIALOG_RETURN_ACCEPT:
         case DIALOG_RETURN_DECLINE:
-            gpWindowManager->m_dialogReturn = msg.m_codeY;
-            msg.m_codeY = widget::WIDGET_END_DIALOG;
-            msg.m_codeX = widget::WIDGET_END_DIALOG;
+            gpWindowManager->m_dialogReturn = msg.codeY;
+            msg.codeY = widget::WIDGET_END_DIALOG;
+            msg.codeX = widget::WIDGET_END_DIALOG;
             giDialogTimeout = 0;
             return MESSAGE_DISPATCH_FORWARD;
         }
@@ -3515,14 +3515,14 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
         pollSound();
         process1WindowsMessage();
         msg = gpInputManager->getEvent();
-        switch (msg.m_id) {
+        switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_LEFT_BUTTON_UP:
         case MESSAGE_RIGHT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_UP:
             break;
         case MESSAGE_KEY_DOWN:
-            if (msg.m_codeX != KEYCODE_F4)
+            if (msg.codeX != KEYCODE_F4)
                 break;
             // fall through
         default:
@@ -4886,15 +4886,15 @@ static int waitHandler(message& msg)
 {
     gbFunctionComplete = 1;
     pollSound();
-    if (msg.m_id == MESSAGE_WIDGET
-            && msg.m_codeX == widget::WIDGET_DESELECT
-            && msg.m_codeY >= DIALOG_RETURN_CLOSE
-            && msg.m_codeY <= DIALOG_RETURN_OK) {
+    if (msg.id == MESSAGE_WIDGET
+            && msg.codeX == widget::WIDGET_DESELECT
+            && msg.codeY >= DIALOG_RETURN_CLOSE
+            && msg.codeY <= DIALOG_RETURN_OK) {
         gbFunctionComplete = 0;
         gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

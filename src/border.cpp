@@ -54,34 +54,34 @@ int border::main(message& msg)
         return 0;
 
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id == MESSAGE_WIDGET)
+        if (msg.id == MESSAGE_WIDGET)
             return widget::main(msg);
     } else {
         unsigned char isDisabled = 0;
         if (m_status & WIDGET_DISABLED)
             isDisabled = 1;
 
-        switch (msg.m_id) {
+        switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
             if (isDisabled)
                 break;
             // fall through
         case MESSAGE_RIGHT_BUTTON_DOWN: {
-            short mouseX = msg.m_codeX - m_parentWindow->m_x;
-            short mouseY = msg.m_codeY - m_parentWindow->m_y;
+            short mouseX = msg.codeX - m_parentWindow->m_x;
+            short mouseY = msg.codeY - m_parentWindow->m_y;
             if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
                 && mouseY < m_y + m_height) {
-                if (msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN) {
-                    msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
-                    msg.m_codeX = WIDGET_RIGHT_SELECT;
+                if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                    msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                    msg.codeX = WIDGET_RIGHT_SELECT;
                 } else {
                     m_status |= WIDGET_SELECTED;
-                    msg.m_codeX = WIDGET_SELECT;
+                    msg.codeX = WIDGET_SELECT;
                 }
-                if (handleClick(true, msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN))
+                if (handleClick(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
                     return 1;
-                msg.m_id = MESSAGE_WIDGET;
-                msg.m_codeY = m_id;
+                msg.id = MESSAGE_WIDGET;
+                msg.codeY = m_id;
                 return 2;
             }
             return 0;
@@ -94,11 +94,11 @@ int border::main(message& msg)
         case MESSAGE_RIGHT_BUTTON_UP:
             if (m_status & WIDGET_SELECTED) {
                 m_status &= ~WIDGET_SELECTED;
-                if (handleClick(false, msg.m_id == MESSAGE_RIGHT_BUTTON_UP))
+                if (handleClick(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
                     return 1;
-                msg.m_id = MESSAGE_WIDGET;
-                msg.m_codeX = WIDGET_DESELECT;
-                msg.m_codeY = m_id;
+                msg.id = MESSAGE_WIDGET;
+                msg.codeX = WIDGET_DESELECT;
+                msg.codeY = m_id;
                 return 2;
             }
             return 0;
@@ -200,19 +200,19 @@ int coloredBorderFrame::main(message& msg)
     if (m_sleepCount > 0)
         return 0;
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id == MESSAGE_WIDGET)
+        if (msg.id == MESSAGE_WIDGET)
             return border::main(msg);
         return 0;
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case WIDGET_SET_COLOR:
-            if (msg.m_codeY == m_id) {
+            if (msg.codeY == m_id) {
                 m_color = msg.m_extra & 0xFFFF;
                 return 1;
             }
             break;
         case WIDGET_SET_COLORIZE:
-            if (msg.m_codeY == m_id) {
+            if (msg.codeY == m_id) {
                 m_colorize = msg.m_extra != 0;
                 return 1;
             }
@@ -333,11 +333,11 @@ int bitmapBorder::main(message& msg)
     if (m_sleepCount > 0)
         return 0;
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id == MESSAGE_WIDGET)
+        if (msg.id == MESSAGE_WIDGET)
             return border::main(msg);
         return 0;
-    } else if (msg.m_id == MESSAGE_WIDGET && msg.m_codeY == m_id) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == m_id) {
+        switch (msg.codeX) {
         case WIDGET_SET_PALETTE:
             setPalette(msg.m_extraText);
             return 1;
@@ -450,11 +450,11 @@ int bitmapBorder16::main(message& msg)
     if (m_sleepCount > 0)
         return 0;
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id == MESSAGE_WIDGET)
+        if (msg.id == MESSAGE_WIDGET)
             return border::main(msg);
         return 0;
-    } else if (msg.m_id == MESSAGE_WIDGET && msg.m_codeY == m_id) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == m_id) {
+        switch (msg.codeX) {
         case WIDGET_SET_PALETTE:
             return 1;
         case WIDGET_SET_IMAGE:

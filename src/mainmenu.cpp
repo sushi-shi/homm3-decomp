@@ -213,11 +213,11 @@ static int mainMenuHandler(message& msg)
     if (gpWindowManager->m_isWaitingForFadeIn)
         gpWindowManager->fadeScreen(0, 4, 0);
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if ((msg.m_codeX == widget::WIDGET_SELECT ||
-             msg.m_codeX == widget::WIDGET_RIGHT_SELECT)) {
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        if ((msg.codeX == widget::WIDGET_SELECT ||
+             msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
             int helpID;
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case TMainMenu::NEW_GAME_ID:  helpID = 0; break;
             case TMainMenu::LOAD_GAME_ID: helpID = 1; break;
             case TMainMenu::HIGH_SCORE_ID: helpID = 2; break;
@@ -229,14 +229,14 @@ static int mainMenuHandler(message& msg)
                 normalDialog(g_mainMenuHelp[helpID].m_rclick, 4, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeY < TMainMenu::NEW_GAME_ID ||
-            msg.m_codeY > TMainMenu::QUIT_ID)
+    } else if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeY < TMainMenu::NEW_GAME_ID ||
+            msg.codeY > TMainMenu::QUIT_ID)
             return 0;
 
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            if (msg.m_codeY == TMainMenu::QUIT_ID) {
+            if (msg.codeY == TMainMenu::QUIT_ID) {
                 videoPause();
                 if (!g_lobbyLaunched) {
                     normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
@@ -250,11 +250,11 @@ static int mainMenuHandler(message& msg)
                 }
             }
             done = 1;
-            gpWindowManager->m_dialogReturn = msg.m_codeY;
+            gpWindowManager->m_dialogReturn = msg.codeY;
             break;
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_mainMenu->findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hoverID = g_mainMenu->findWidget(msg.mouseX, msg.mouseY);
         // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): binding a reference to this later local
         // makes it a stack-memory symbol for C2, which is promoted again but
         // lets the two formatString temporaries above share [ebp-0x20]
@@ -295,9 +295,9 @@ static int mainMenuHandler(message& msg)
     }
 
     if (done) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

@@ -350,27 +350,27 @@ int TSystemOptionsWindow::windowHandler(message& msg)
     pollSound();
 
     bool exitFlag = false;
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
     {
-        if (msg.m_codeX == widget::WIDGET_SELECT ||
-            msg.m_codeX == widget::WIDGET_RIGHT_SELECT)
+        if (msg.codeX == widget::WIDGET_SELECT ||
+            msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
-            int id = msg.m_codeY;
+            int id = msg.codeY;
             int helpID = convertID2HelpID(id);
             if (helpID >= 0)
                 normalDialog(g_systemOptionsHelp[helpID].m_rclick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }
-    else if (msg.m_id != MESSAGE_DISPATCH_CONSUME)
+    else if (msg.id != MESSAGE_DISPATCH_CONSUME)
     {
-        if (msg.m_id == MESSAGE_WIDGET)
+        if (msg.id == MESSAGE_WIDGET)
         {
-            switch (msg.m_codeX)
+            switch (msg.codeX)
             {
             case widget::WIDGET_SELECT:
             {
-                int id = findWidget(msg.m_mouseX, msg.m_mouseY);
+                int id = findWidget(msg.mouseX, msg.mouseY);
                 if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
                     button::s_clickSample)
                 {
@@ -384,7 +384,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
             }
             case widget::WIDGET_DESELECT:
             {
-                int id = msg.m_codeY;
+                int id = msg.codeY;
                 if (id == TMainMenu::LOAD_GAME_ID || id == TMainMenu::MAIN_MENU_ID ||
                     id == TMainMenu::QUIT_ID)
                 {
@@ -613,11 +613,11 @@ int TSystemOptionsWindow::windowHandler(message& msg)
     }
     if (exitFlag)
     {
-        int command = msg.m_codeY;
-        msg.m_id = MESSAGE_WIDGET;
+        int command = msg.codeY;
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = command;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -631,17 +631,17 @@ MAC_ADDRESS(0x1ad0d4, 0x12c)
 void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
     if (firstUpdate && g_remoteOn) {
         getWidget(TMainMenu::RESTART_ID)->enable(0);
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
-        msg.m_codeY = TMainMenu::LOAD_GAME_ID;
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeY = TMainMenu::LOAD_GAME_ID;
+        msg.codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
         broadcastMessage(msg);
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
     }

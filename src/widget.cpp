@@ -106,16 +106,16 @@ int widget::main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         if (!(m_status & WIDGET_ACTIVE))
             break;
-        short mouseX = msg.m_codeX - m_parentWindow->m_x;
-        short mouseY = msg.m_codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->m_x;
+        short mouseY = msg.codeY - m_parentWindow->m_y;
         if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
             || mouseY >= m_y + m_height)
             break;
-        msg.m_codeY = m_id;
+        msg.codeY = m_id;
         if (s_lastHoverWidget != this) {
             s_lastHoverWidget = this;
             processHover();
@@ -123,7 +123,7 @@ int widget::main(message& msg)
         return 2;
     }
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case WIDGET_DRAW:
             if (m_status & WIDGET_DRAWN)
                 draw();
@@ -132,7 +132,7 @@ int widget::main(message& msg)
                 dim();
             break;
         case WIDGET_SET_STATUS:
-            if (msg.m_codeY != m_id)
+            if (msg.codeY != m_id)
                 break;
             if (msg.m_extra == WIDGET_DIMMED_NODRAW) {
                 m_status |= WIDGET_DIMMED;
@@ -152,7 +152,7 @@ int widget::main(message& msg)
             }
             return 1;
         case WIDGET_CLEAR_STATUS: {
-            if (msg.m_codeY != m_id)
+            if (msg.codeY != m_id)
                 break;
             short flags = msg.m_extra;
             if (msg.m_extra == WIDGET_DIMMED_NODRAW) {
@@ -168,17 +168,17 @@ int widget::main(message& msg)
             return 1;
         }
         case WIDGET_SET_X:
-            if (msg.m_codeY != m_id)
+            if (msg.codeY != m_id)
                 break;
             m_x = msg.m_extra;
             return 1;
         case WIDGET_SET_Y:
-            if (msg.m_codeY != m_id)
+            if (msg.codeY != m_id)
                 break;
             m_y = msg.m_extra;
             return 1;
         case WIDGET_SET_WIDTH:
-            if (msg.m_codeY != m_id)
+            if (msg.codeY != m_id)
                 break;
             m_width = msg.m_extra;
             return 1;
@@ -194,11 +194,11 @@ MAC_ADDRESS(0x20aa0c, 0x74)
 int widget::sendMessage(widget::ECommands command, int extra)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = command;
-    msg.m_codeY = m_id;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = command;
+    msg.codeY = m_id;
     msg.m_extra = extra;
-    msg.m_window = m_parentWindow;
+    msg.window = m_parentWindow;
     return main(msg);
 }
 

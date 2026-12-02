@@ -14,17 +14,17 @@ class heroWindow;
 // canonical and VC6 may remove fields overwritten before their first read.
 class message {
 public:
-    int m_id;
-    int m_codeX;
-    int m_codeY;
-    int m_qualifier;
-    int m_mouseX;
-    int m_mouseY;
+    int id;
+    int codeX;
+    int codeY;
+    int qualifier;
+    int mouseX;
+    int mouseY;
     union {
         int m_extra;
         const char* m_extraText;
     };
-    heroWindow* m_window;
+    heroWindow* window;
 
     // DC type 0x1020 proves this overload's declaration, but no body or
     // inline source row has been recovered. Keep the declaration alone;
@@ -41,14 +41,14 @@ public:
     MAC_ADDRESS(0x10e0e4, 0x28)  // RS_CLICK constructor + field stores
     message()
     {
-        m_id = 0;
-        m_codeX = 0;
-        m_codeY = 0;
-        m_qualifier = 0;
-        m_mouseX = 0;
-        m_mouseY = 0;
+        id = 0;
+        codeX = 0;
+        codeY = 0;
+        qualifier = 0;
+        mouseX = 0;
+        mouseY = 0;
         m_extra = 0;
-        m_window = NULL;
+        window = NULL;
     }
 };
 SIZE(message, 32);

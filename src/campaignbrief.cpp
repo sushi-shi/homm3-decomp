@@ -87,9 +87,9 @@ void TCampaignBrief::select(int which)
         }
 
         message msg;
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = WHICHMAP_ID;
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = WHICHMAP_ID;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         switch (m_scenarios[which].m_size) {
         case MAP_DIMENSION_SMALL:
             msg.m_extra = 0;
@@ -126,9 +126,9 @@ VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
 static int decreaseCampaignDifficulty(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-            && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.m_window);
+    if (msg.codeX == widget::WIDGET_DESELECT
+            && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         --gpGame->m_setup.m_difficulty;
         window->updateDifficultyButtons();
         window->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
@@ -143,9 +143,9 @@ VA(0x00457fc0, 0x49)
 MAC_ADDRESS(0x064308, 0x94)
 static int increaseCampaignDifficulty(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-            && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.m_window);
+    if (msg.codeX == widget::WIDGET_DESELECT
+            && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         ++gpGame->m_setup.m_difficulty;
         window->updateDifficultyButtons();
         window->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
@@ -170,9 +170,9 @@ MAC_ADDRESS(0x06439c, 0xb0)
 void TCampaignBrief::resetMapAndDescription(int which)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = MAP_NAME_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = MAP_NAME_ID;
     msg.m_extraText = m_scenarios[which].m_mapName.c_str();
     broadcastMessage(msg);
     m_scroller->setText(m_scenarios[which].m_mapDescription.c_str());
@@ -1018,7 +1018,7 @@ DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
 static int campaignBriefHandler(message& msg)
 {
-    TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.m_window);
+    TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
     int exitFlag = 0;
 
     if (g_campaignBriefReady) {
@@ -1061,8 +1061,8 @@ static int campaignBriefHandler(message& msg)
         return 0;
     }
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        int id = msg.m_codeY;
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        int id = msg.codeY;
         if (id == TCampaignBrief::CHOICE_1_ID
             || id == TCampaignBrief::CHOICE_2_ID
             || id == TCampaignBrief::CHOICE_3_ID
@@ -1076,7 +1076,7 @@ static int campaignBriefHandler(message& msg)
                              -1, 0, -1, 0, -1, 0, -1, 0);
             }
         } else {
-            id = brief->m_zBuffer[msg.m_mouseY * brief->m_width + msg.m_mouseX];
+            id = brief->m_zBuffer[msg.mouseY * brief->m_width + msg.mouseX];
             if (id && id > TCampaignBrief::BACKGROUND_ID && id < 243) {
                 int helpID = brief->convertID2HelpID(id);
                 if (helpID >= 0) {
@@ -1103,11 +1103,11 @@ static int campaignBriefHandler(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_id != MESSAGE_WIDGET
-        || msg.m_codeX != widget::WIDGET_DESELECT)
+    if (msg.id != MESSAGE_WIDGET
+        || msg.codeX != widget::WIDGET_DESELECT)
         return MESSAGE_DISPATCH_CONSUME;
 
-    switch (msg.m_codeY) {
+    switch (msg.codeY) {
     case TCampaignBrief::RESTART_ID:
         exitFlag = 1;
         break;
@@ -1153,7 +1153,7 @@ static int campaignBriefHandler(message& msg)
     case TCampaignBrief::MAP_ENABLED_1_ID + 30:
     case TCampaignBrief::MAP_ENABLED_1_ID + 31:
         if (!g_campaignBriefViewFromGame)
-            brief->select(msg.m_codeY - TCampaignBrief::MAP_ENABLED_1_ID);
+            brief->select(msg.codeY - TCampaignBrief::MAP_ENABLED_1_ID);
         break;
 
     case TCampaignBrief::MAP_SELECTED_1_ID + 0:
@@ -1189,7 +1189,7 @@ static int campaignBriefHandler(message& msg)
     case TCampaignBrief::MAP_SELECTED_1_ID + 30:
     case TCampaignBrief::MAP_SELECTED_1_ID + 31:
         if (!g_campaignBriefViewFromGame)
-            brief->select(msg.m_codeY - TCampaignBrief::MAP_SELECTED_1_ID);
+            brief->select(msg.codeY - TCampaignBrief::MAP_SELECTED_1_ID);
         break;
 
     case TCampaignBrief::CHOICE_1_ID:
@@ -1199,9 +1199,9 @@ static int campaignBriefHandler(message& msg)
     case TCampaignBrief::CHOICE_2_HIGHLIGHT_ID:
     case TCampaignBrief::CHOICE_3_HIGHLIGHT_ID:
         if (!g_campaignBriefViewFromGame) {
-            int choice = msg.m_codeY < TCampaignBrief::CHOICE_1_HIGHLIGHT_ID
-                             ? msg.m_codeY - TCampaignBrief::CHOICE_1_ID
-                             : msg.m_codeY
+            int choice = msg.codeY < TCampaignBrief::CHOICE_1_HIGHLIGHT_ID
+                             ? msg.codeY - TCampaignBrief::CHOICE_1_ID
+                             : msg.codeY
                                    - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
             gpGame->m_campaign.m_briefingChoice = choice;
             for (int i = 0; i < 3; ++i) {
@@ -1255,10 +1255,10 @@ static int campaignBriefHandler(message& msg)
     }
 
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

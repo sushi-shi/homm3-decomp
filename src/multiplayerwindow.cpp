@@ -1133,14 +1133,14 @@ int CMPEdit::onKeyPress(message* msg)
     if (!m_hasFocus)
         return 0;
 
-    if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->m_codeX == KEYCODE_TAB)
-        || msg->m_codeX == KEYCODE_KP_8) {
+    if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->codeX == KEYCODE_TAB)
+        || msg->codeX == KEYCODE_KP_8) {
         onPrevEdit();
         return 1;
     }
 
-    if (msg->m_codeX == KEYCODE_TAB || msg->m_codeX == KEYCODE_ENTER
-        || msg->m_codeX == KEYCODE_KP_2) {
+    if (msg->codeX == KEYCODE_TAB || msg->codeX == KEYCODE_ENTER
+        || msg->codeX == KEYCODE_KP_2) {
         onNextEdit();
         return 1;
     }

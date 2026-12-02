@@ -247,15 +247,15 @@ void executive::mainLoop()
             return;
         while (m_currentManager && dispatch && !done) {
             if (m_currentManager->m_status == baseManager::STATUS_ACTIVE
-                    && (msg.m_id != MESSAGE_MOUSE_MOVE
+                    && (msg.id != MESSAGE_MOUSE_MOVE
                         || m_currentManager != gpWindowManager)) {
                 switch (m_currentManager->main(msg)) {
                     case MESSAGE_DISPATCH_CONSUME:
                         dispatch = 0;
                         break;
                     case MESSAGE_DISPATCH_FORWARD:
-                        if (msg.m_id & MESSAGE_EXECUTIVE) {
-                            switch (msg.m_codeX) {
+                        if (msg.id & MESSAGE_EXECUTIVE) {
+                            switch (msg.codeX) {
                                 case EXECUTIVE_COMMAND_TERMINATE_LOOP:
                                     done = 1;
                                     break;

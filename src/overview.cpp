@@ -810,9 +810,9 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
                     if (artifact.m_artifactId == ARTIFACT_NONE) {
                         message msg;
-                        msg.m_id = MESSAGE_WIDGET;
-                        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                        msg.m_codeY = rowWidgetId + item
+                        msg.id = MESSAGE_WIDGET;
+                        msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                        msg.codeY = rowWidgetId + item
                             + OVERVIEW_HERO_ARTIFACT_FIRST_ID;
                         msg.m_extra = widget::WIDGET_DRAWN;
                         g_overWin->broadcastMessage(msg);
@@ -910,18 +910,18 @@ void game::setupNewOverviewType(int whichType, bool update)
     // Dreamcast constructs this message after the slider branch; Complete
     // overwrites all eight fields before the first use.
     message msg;
-    msg.m_codeY = 195 + (g_overviewType != 1);
-    msg.m_qualifier = 0;
-    msg.m_mouseX = 0;
-    msg.m_mouseY = 0;
-    msg.m_window = NULL;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+    msg.codeY = 195 + (g_overviewType != 1);
+    msg.qualifier = 0;
+    msg.mouseX = 0;
+    msg.mouseY = 0;
+    msg.window = NULL;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.m_extra = widget::WIDGET_DIMMED;
     g_overWin->broadcastMessage(msg);
 
-    msg.m_codeY = 195 + (g_overviewType != 0);
-    msg.m_codeX = widget::WIDGET_SET_STATUS;
+    msg.codeY = 195 + (g_overviewType != 0);
+    msg.codeX = widget::WIDGET_SET_STATUS;
     g_overWin->broadcastMessage(msg);
 
     // DC names two-dimensional X/width tables.
@@ -978,20 +978,20 @@ MAC_ADDRESS(0x136128, 0x188)
 void TOverviewWindow::updateFlaggableIcon(int i)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = i + OVERVIEW_FLAGGABLE_FIRST_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = i + OVERVIEW_FLAGGABLE_FIRST_ID;
 
     if (g_overviewFlaggableTop + i >= m_flaggableItems.size()) {
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
         broadcastMessage(msg);
         m_flaggableCountWidgets[i]->hide();
     } else {
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
         broadcastMessage(msg);
 
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.m_extra = m_flaggableItems[g_overviewFlaggableTop + i].m_itemType;
         broadcastMessage(msg);
 
@@ -1066,7 +1066,7 @@ void game::overview()
     giOverviewReturnActionExtra = -1;
 
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     gpAdvManager->trimLoopingSounds(4);
     gpAdvManager->demobilizeCurrHero(0, 1);
@@ -1119,12 +1119,12 @@ void game::overview()
     if (!g_overWin)
         memError();
 
-    msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.m_codeY = 0;
+    msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+    msg.codeY = 0;
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_overWin->broadcastMessage(msg);
 
-    msg.m_codeY = 197;
+    msg.codeY = 197;
     g_overWin->broadcastMessage(msg);
 
     setWinText(g_overWin, 9);
@@ -1144,19 +1144,19 @@ void game::overview()
     }
 
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
-        msg.m_codeX = widget::WIDGET_SET_TEXT;
+        msg.codeX = widget::WIDGET_SET_TEXT;
         msg.m_extraText = gText;
         sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                 res[resource]);
-        msg.m_codeY = resource + 20;
+        msg.codeY = resource + 20;
         g_overWin->broadcastMessage(msg);
     }
 
     g_overviewFlaggableTop = 0;
     static_cast<TOverviewWindow*>(g_overWin)->updateFlaggableIcons();
 
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 27;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 27;
     msg.m_extraText = gText;
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
             computeDailyGold(gpGame->getLocalPlayerGamePos(), 1));
@@ -1217,16 +1217,16 @@ static void updateArtifacts(int slot)
     hero* currHero = gpGame->getHero(g_overviewHeroIds[heroNumber]);
     message msg;
     type_artifact artifact;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
     for (int i = 0; i < kNumArtifactSlots / 2; ++i) {
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
         artifact = currHero->getArtifact(TArtifactSlot(
             (g_overviewHeroArtifactPage[heroNumber] * (kNumArtifactSlots / 2)
                 + i) % kNumArtifactSlots));
         msg.m_extra = artifact.m_artifactId;
         g_overWin->broadcastMessage(msg);
-        msg.m_codeX = artifact.m_artifactId == ARTIFACT_NONE
+        msg.codeX = artifact.m_artifactId == ARTIFACT_NONE
             ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
         g_overWin->broadcastMessage(msg);
@@ -1252,11 +1252,11 @@ static void updateBackpack(int slot)
     // DC 0x1076c4 calls the default message constructor.
     message msg;
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
 
     for (; i < 8 && i < lastBackpackIndex; ++i) {
-        msg.m_codeY = i + slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
+        msg.codeY = i + slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->getBackpack(
             (g_overviewBackpackStart[heroNumber] + i) % lastBackpackIndex);
         msg.m_extra = artifact.m_artifactId;
@@ -2108,9 +2108,9 @@ MAC_ADDRESS(0x139f84, 0x94)
 void TOverviewWindow::updateRollover(char* text)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 37;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 37;
     msg.m_extraText = text;
     g_overWin->broadcastMessage(msg);
 
@@ -2647,19 +2647,19 @@ int TOverviewWindow::windowHandler(message& msg)
     int res = 0;
     bool rightMouse = false;
 
-    if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_RIGHT_SELECT:
             rightMouse = true;
             // The source intentionally shares the ordinary-select tail.
         case widget::WIDGET_SELECT:
-            if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)
+            if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
                 rightMouse = true;
-            res = gpGame->processIconSelect(msg.m_codeY, rightMouse);
+            res = gpGame->processIconSelect(msg.codeY, rightMouse);
             break;
 
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case OVERVIEW_SELECT_HEROES_ID:
                 if (g_overviewType != 0)
                     gpGame->setupNewOverviewType(0, true);
@@ -2818,23 +2818,23 @@ int TOverviewWindow::windowHandler(message& msg)
                 break;
             case OVERVIEW_CONTROL_14_ID:
                 res = 1;
-                gpWindowManager->m_dialogReturn = msg.m_codeY;
+                gpWindowManager->m_dialogReturn = msg.codeY;
                 break;
             }
             break;
         }
     }
 
-    if (msg.m_id == MESSAGE_MOUSE_MOVE) {
+    if (msg.id == MESSAGE_MOUSE_MOVE) {
         gpWindowManager->convertToHover(msg);
-        if (gpWindowManager->m_lastHover == msg.m_codeY)
+        if (gpWindowManager->m_lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
-        gpWindowManager->m_lastHover = msg.m_codeY;
-        doRollover(msg.m_codeY);
+        gpWindowManager->m_lastHover = msg.codeY;
+        doRollover(msg.codeY);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_id == MESSAGE_KEY_DOWN) {
+    if (msg.id == MESSAGE_KEY_DOWN) {
         // Retail 0x522444 dispatches the game's scan codes 0x47/49/4f/51,
         // not Win32 virtual keys. Mac 0x13b200 uses its native key codes
         // for the same page-up, page-down, home and end operations.
@@ -2842,7 +2842,7 @@ int TOverviewWindow::windowHandler(message& msg)
         // lower bound (setupNewOverviewType has one), so with fewer than four
         // heroes or towns the top row goes negative and setupDynamicStuff
         // reads ids before the start of the list.
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case KEYCODE_KP_9:
             g_overviewTop[g_overviewType] -= 4;
             if (g_overviewTop[g_overviewType] < 0)
@@ -2870,8 +2870,8 @@ int TOverviewWindow::windowHandler(message& msg)
     }
 
     if (res == 1) {
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

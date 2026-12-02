@@ -774,7 +774,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
 {
     playerData* player = gpGame->getLocalPlayer();
 
-    switch (msg->m_codeY) {
+    switch (msg->codeY) {
     case HERO_0_ID:
     case HERO_1_ID:
     case HERO_2_ID:
@@ -785,11 +785,11 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
     case HERO_LOCATOR_2_ID:
     case HERO_LOCATOR_3_ID:
     case HERO_LOCATOR_4_ID: {
-        int slot = msg->m_codeY - HERO_0_ID;
-        if (msg->m_codeY >= HERO_LOCATOR_0_ID)
-            slot = msg->m_codeY - HERO_LOCATOR_0_ID;
+        int slot = msg->codeY - HERO_0_ID;
+        if (msg->codeY >= HERO_LOCATOR_0_ID)
+            slot = msg->codeY - HERO_LOCATOR_0_ID;
 
-        widget* portrait = getWidget(msg->m_codeY);
+        widget* portrait = getWidget(msg->codeY);
         if (!portrait)
             return 0;
 
@@ -806,18 +806,18 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
     case TOWN_2_ID:
     case TOWN_3_ID:
     case TOWN_4_ID: {
-        widget* portrait = getWidget(msg->m_codeY);
+        widget* portrait = getWidget(msg->codeY);
         if (!portrait)
             return 0;
 
         gpAdvManager->townQuickView(
-            player->m_townIds[m_topTown + msg->m_codeY - TOWN_0_ID], 508,
+            player->m_townIds[m_topTown + msg->codeY - TOWN_0_ID], 508,
             portrait->m_y + portrait->m_height / 2, false);
         return 1;
     }
 
     default: {
-        int helpID = convertID2HelpID(msg->m_codeY);
+        int helpID = convertID2HelpID(msg->codeY);
         if (helpID < 0)
             return 0;
 

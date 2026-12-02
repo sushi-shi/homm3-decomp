@@ -332,9 +332,9 @@ static int campaignWindowHandler(message& msg)
         gpWindowManager->updateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
             BinkManager::g_playingBink.m_w, BinkManager::g_playingBink.m_h);
     }
-    if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeX == widget::WIDGET_DESELECT) {
-            int id = msg.m_codeY;
+    if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeX == widget::WIDGET_DESELECT) {
+            int id = msg.codeY;
             switch (id) {
             case TCampaignWindow::CAMPAIGN_FIRST_ID:
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 1:
@@ -369,16 +369,16 @@ static int campaignWindowHandler(message& msg)
                 break;
             }
         }
-    } else if (msg.m_id == MESSAGE_KEY_DOWN) {
-        switch (msg.m_codeX) {
+    } else if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
         case KEYCODE_ESCAPE:
             exitFlag = 1;
-            msg.m_codeY = DIALOG_RETURN_CANCEL;
+            msg.codeY = DIALOG_RETURN_CANCEL;
             break;
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE)
+    } else if (msg.id == MESSAGE_MOUSE_MOVE)
     {
-        int hoverID = g_campaignWindow->findWidget(msg.m_mouseX, msg.m_mouseY);
+        int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != g_lastCampaignHoverId) {
             g_lastCampaignHoverId = hoverID;
 
@@ -418,10 +418,10 @@ static int campaignWindowHandler(message& msg)
     }
     if (!exitFlag)
         return MESSAGE_DISPATCH_CONSUME;
-    msg.m_id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = msg.m_codeY;
-    msg.m_codeY = widget::WIDGET_END_DIALOG;
-    msg.m_codeX = widget::WIDGET_END_DIALOG;
+    msg.id = MESSAGE_WIDGET;
+    gpWindowManager->m_dialogReturn = msg.codeY;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 

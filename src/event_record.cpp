@@ -1333,11 +1333,11 @@ void game::playRecordedEvents()
         m_eventRecords[j]->replay(draw);
 
         msg = gpInputManager->getEvent();
-        if (msg.m_id != MESSAGE_NONE) {
-            if (msg.m_id == MESSAGE_KEY_DOWN
-                || msg.m_id == MESSAGE_LEFT_BUTTON_DOWN
-                || msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN
-                || msg.m_id == MESSAGE_WIDGET)
+        if (msg.id != MESSAGE_NONE) {
+            if (msg.id == MESSAGE_KEY_DOWN
+                || msg.id == MESSAGE_LEFT_BUTTON_DOWN
+                || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
+                || msg.id == MESSAGE_WIDGET)
                 interrupted = 1;
             else
                 process1WindowsMessage();

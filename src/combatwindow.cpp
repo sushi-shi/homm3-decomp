@@ -290,7 +290,7 @@ DC_ADDRESS(0x069cdc, 0x7e)
 MAC_ADDRESS(0x080974, 0xb4)
 unsigned char TCombatWindow::processRightSelect(const message& msg)
 {
-    int helpID = convertID2HelpID(msg.m_codeY);
+    int helpID = convertID2HelpID(msg.codeY);
     if (helpID < 0)
         return 0;
 
@@ -389,9 +389,9 @@ DC_ADDRESS(0x069f6c, 0x26)
 MAC_ADDRESS(0x080cb0, 0x4c)
 int TCombatWindow::scrollUp(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        static_cast<TCombatWindow*>(msg.m_window)->scrollRollover(-1);
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        static_cast<TCombatWindow*>(msg.window)->scrollRollover(-1);
         return 1;
     }
     return 0;
@@ -402,9 +402,9 @@ DC_ADDRESS(0x069f94, 0x26)
 MAC_ADDRESS(0x080cfc, 0x4c)
 int TCombatWindow::scrollDown(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        static_cast<TCombatWindow*>(msg.m_window)->scrollRollover(1);
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        static_cast<TCombatWindow*>(msg.window)->scrollRollover(1);
         return 1;
     }
     return 0;

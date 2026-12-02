@@ -82,7 +82,7 @@ public:
     MAC_ADDRESS(0x160ca4, 0x68)
     virtual int handleMessage(message& msg)
     {
-        if (msg.m_id != MESSAGE_RIGHT_BUTTON_UP) {
+        if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
             if (g_remoteOn && g_dPlay) {
                 CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
                 if (handler) {
@@ -102,10 +102,10 @@ public:
     DC_ADDRESS(0x12efc0, 0x1c)
     int exitDialog(message& msg)
     {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return 2;
     }
 

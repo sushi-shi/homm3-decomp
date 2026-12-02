@@ -265,9 +265,9 @@ MAC_ADDRESS(0x20b4ac, 0x58)
 int heroWindow::broadcastMessage(int id, int codeX, int codeY, int extra)
 {
     message msg;
-    msg.m_id = id;
-    msg.m_codeX = codeX;
-    msg.m_codeY = codeY;
+    msg.id = id;
+    msg.codeX = codeX;
+    msg.codeY = codeY;
     msg.m_extra = extra;
     return broadcastMessage(msg);
 }
@@ -310,8 +310,8 @@ MAC_ADDRESS(0x20b58c, 0x144)
 void heroWindow::drawWindow(bool update, int lowID, int highID)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_DRAW;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_DRAW;
     widget* current = m_headWidget;
     while (current) {
         pollSound();
@@ -528,7 +528,7 @@ DC_ADDRESS(0x197c74, 0x18)
 MAC_ADDRESS(0x20bc1c, 0x34)
 int heroWindow::heroWindowHandler(message& msg)
 {
-    return msg.m_window->handleMessage(msg);
+    return msg.window->handleMessage(msg);
 }
 
 VA(0x005ff510, 0x60)
@@ -648,24 +648,24 @@ int CHeroWindowEx::windowHandler(message& msg)
 {
     bool exitFlag = false;
 
-    if ((msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)
-        && (msg.m_codeX == widget::WIDGET_SELECT
-            || msg.m_codeX == widget::WIDGET_RIGHT_SELECT)) {
-        if (processRightSelect(msg.m_codeY))
+    if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
+        && (msg.codeX == widget::WIDGET_SELECT
+            || msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
+        if (processRightSelect(msg.codeY))
             return 1;
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        if (processHover(msg.m_mouseX, msg.m_mouseY))
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        if (processHover(msg.mouseX, msg.mouseY))
             return 1;
-    } else if (msg.m_id == MESSAGE_WIDGET
-               && msg.m_codeX == widget::WIDGET_DESELECT) {
-        onWidgetDeselect(msg.m_codeY, exitFlag);
+    } else if (msg.id == MESSAGE_WIDGET
+               && msg.codeX == widget::WIDGET_DESELECT) {
+        onWidgetDeselect(msg.codeY, exitFlag);
     } else {
         return 0;
     }
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return 2;
     }
     return 0;
@@ -761,19 +761,19 @@ MAC_ADDRESS(0x20c424, 0xa0)
 void setWinText(heroWindow* win, int winId)
 {
     message msg;
-    msg.m_id = 0;
-    msg.m_codeX = 0;
-    msg.m_codeY = 0;
-    msg.m_qualifier = 0;
-    msg.m_mouseX = 0;
-    msg.m_mouseY = 0;
+    msg.id = 0;
+    msg.codeX = 0;
+    msg.codeY = 0;
+    msg.qualifier = 0;
+    msg.mouseX = 0;
+    msg.mouseY = 0;
     msg.m_extra = 0;
-    msg.m_window = NULL;
+    msg.window = NULL;
     for (unsigned i = 0; i < sizeof(g_winSetup) / sizeof(g_winSetup[0]); ++i) {
         if (g_winSetup[i].m_windowId == winId) {
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = g_winSetup[i].m_widgetId;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = g_winSetup[i].m_widgetId;
             msg.m_extraText = g_winSetup[i].m_text;
             win->broadcastMessage(msg);
         }

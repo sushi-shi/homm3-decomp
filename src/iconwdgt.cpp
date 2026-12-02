@@ -88,7 +88,7 @@ int iconWidget::main(message& msg)
     }
 
     if (!(m_status & WIDGET_ACTIVE)) {
-        if (msg.m_id == MESSAGE_WIDGET)
+        if (msg.id == MESSAGE_WIDGET)
             return widget::main(msg);
         return 0;
     }
@@ -97,11 +97,11 @@ int iconWidget::main(message& msg)
     if (m_status & WIDGET_DISABLED)
         isDisabled = true;
 
-    int messageId = msg.m_id;
+    int messageId = msg.id;
     switch (messageId) {
     case MESSAGE_WIDGET:
-        if (msg.m_codeY == m_id) {
-            switch (msg.m_codeX) {
+        if (msg.codeY == m_id) {
+            switch (msg.codeX) {
             case WIDGET_SET_ICON_NAME:
                 setSprite(msg.m_extraText);
                 return 1;
@@ -131,21 +131,21 @@ int iconWidget::main(message& msg)
             return 0;
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        short mouseX = msg.m_codeX - m_parentWindow->m_x;
-        short mouseY = msg.m_codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->m_x;
+        short mouseY = msg.codeY - m_parentWindow->m_y;
         if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
             && mouseY < m_y + m_height) {
             if (handleClick(true, messageId == MESSAGE_RIGHT_BUTTON_DOWN))
                 return 1;
-            if (msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN) {
-                msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
-                msg.m_codeX = WIDGET_RIGHT_SELECT;
+            if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                msg.codeX = WIDGET_RIGHT_SELECT;
             } else {
                 m_status |= WIDGET_SELECTED;
-                msg.m_codeX = WIDGET_SELECT;
+                msg.codeX = WIDGET_SELECT;
             }
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeY = m_id;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = m_id;
             return 2;
         }
         return 0;
@@ -158,13 +158,13 @@ int iconWidget::main(message& msg)
     case MESSAGE_RIGHT_BUTTON_UP:
         if (m_status & WIDGET_SELECTED) {
             m_status &= ~WIDGET_SELECTED;
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = WIDGET_DESELECT;
-            msg.m_codeY = m_id;
-            if (handleClick(false, msg.m_id == MESSAGE_RIGHT_BUTTON_UP))
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = WIDGET_DESELECT;
+            msg.codeY = m_id;
+            if (handleClick(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
                 return 1;
-            if (msg.m_id == MESSAGE_RIGHT_BUTTON_UP)
-                msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
+            if (msg.id == MESSAGE_RIGHT_BUTTON_UP)
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
             return 2;
         }
         return 0;

@@ -397,7 +397,7 @@ int type_university_window::windowHandler(message& msg)
     int result = CAdvPopup::windowHandler(msg);
     if (result)
         return result;
-    if (msg.m_id == MESSAGE_MOUSE_MOVE)
+    if (msg.id == MESSAGE_MOUSE_MOVE)
         return gpWindowManager->convertToHover(msg);
     return 0;
 }
@@ -423,16 +423,16 @@ DC_ADDRESS(0x18f8b0, 0x6c)
 MAC_ADDRESS(0x1fcddc, 0xcc)
 int type_university_window::cancelClick(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(g_universityWindowHelp[0].m_rclick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_university_window* window =
-            static_cast<type_university_window*>(msg.m_window);
+            static_cast<type_university_window*>(msg.window);
         window->setSelectionMode();
         window->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -446,17 +446,17 @@ DC_ADDRESS(0x18f91c, 0x5e)
 MAC_ADDRESS(0x1fcea8, 0xb4)
 int type_university_window::exitClick(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(g_universityWindowHelp[1].m_rclick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = 0;
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -475,11 +475,11 @@ DC_ADDRESS(0x18f97c, 0x128)
 MAC_ADDRESS(0x1fcf5c, 0x164)  // constructor callback xref + selected-skill tail
 int type_university_window::purchaseClick(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         // DC 482 constructs result before the window/skill reads at 484/486.
         std::string result;
         type_university_window* window =
-            static_cast<type_university_window*>(msg.m_window);
+            static_cast<type_university_window*>(msg.window);
         int skill = window->m_selectedSkill.m_skill;
         const char* skillName = akSSkillTraits[skill].m_name;
         result = formatString(
@@ -490,10 +490,10 @@ int type_university_window::purchaseClick(message& msg)
         return 1;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_university_window* window =
-            static_cast<type_university_window*>(msg.m_window);
+            static_cast<type_university_window*>(msg.window);
         playerData* player = window->m_currentHero->getPlayer();
         player->m_resources[GOLD] -= TUITION;
         window->m_currentHero->giveSS(window->m_selectedSkill.m_skill, 1);
@@ -511,8 +511,8 @@ DC_ADDRESS(0x18faa4, 0x34)
 MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14
 int type_university_window::exitDialog(message& msg)
 {
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
     gpWindowManager->m_dialogReturn = 0;
-    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }

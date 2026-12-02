@@ -285,13 +285,13 @@ VA(0x00483880, 0x3C)
 MAC_ADDRESS(0x21fc2c, 0x7c)
 static int customCampaignBeginHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        if (static_cast<TCustomCampaignWindow*>(msg.m_window)
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        if (static_cast<TCustomCampaignWindow*>(msg.window)
                 ->acceptSelection()) {
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeY = 1;
-            msg.m_codeX = widget::WIDGET_END_DIALOG;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = 1;
+            msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         }
     }
@@ -302,11 +302,11 @@ VA(0x004838c0, 0x2E)
 MAC_ADDRESS(0x21fca8, 0x40)
 static int customCampaignBackHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeY = 0;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = 0;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

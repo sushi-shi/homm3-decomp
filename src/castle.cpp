@@ -89,9 +89,9 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
     message msg;
 
     g_castleWindow = inCasWin;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.m_codeY = 0;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+    msg.codeY = 0;
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_castleWindow->broadcastMessage(msg);
 
@@ -239,16 +239,16 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
             m_canBuyMask |= bitNumber[g_castleBuildOrder[i]];
     }
 
-    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
-        msg.m_codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
+        msg.codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
         msg.m_extra = g_castleBuildOrder[i];
         g_castleWindow->broadcastMessage(msg);
     }
 
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
+    msg.codeX = widget::WIDGET_SET_TEXT;
     for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
-        msg.m_codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
+        msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.m_extraText =
             getBuildingName(m_townToView->m_type, g_castleBuildOrder[i]);
         g_castleWindow->broadcastMessage(msg);
@@ -264,22 +264,22 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
             state = 2;
 
         if (state != -1) {
-            msg.m_codeX = widget::WIDGET_SET_STATUS;
-            msg.m_codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
+            msg.codeX = widget::WIDGET_SET_STATUS;
+            msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             msg.m_extra = widget::WIDGET_DRAWN;
             g_castleWindow->broadcastMessage(msg);
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.m_extra = state;
             g_castleWindow->broadcastMessage(msg);
         } else {
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             msg.m_extra = widget::WIDGET_DRAWN;
             // Mac retains this clear-status call at 0:0x6d498.
             g_castleWindow->broadcastMessage(msg);
         }
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_codeY = CASTLE_BUILD_FRAME_FIRST_ID + i;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeY = CASTLE_BUILD_FRAME_FIRST_ID + i;
         if (!state)
             msg.m_extra = 0;
         else if (state == -1)
@@ -311,29 +311,29 @@ int THallWindow::windowHandler(message& msg)
     int closeRequested = 0;
     int hover = 0;
 
-    if (msg.m_id == MESSAGE_MOUSE_MOVE || msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_id == MESSAGE_MOUSE_MOVE) {
+    if (msg.id == MESSAGE_MOUSE_MOVE || msg.id == MESSAGE_WIDGET) {
+        if (msg.id == MESSAGE_MOUSE_MOVE) {
             gpWindowManager->convertToHover(msg);
             hover = 1;
         }
 
-        if (msg.m_codeY >= CASTLE_BUILD_NAME_FIRST_ID
-            && msg.m_codeY < CASTLE_BUILD_NAME_FIRST_ID + CASTLE_HALL_SLOT_COUNT) {
-            building = msg.m_codeY - CASTLE_BUILD_NAME_FIRST_ID;
-        } else if (msg.m_codeY >= CASTLE_BUILD_ICON_FIRST_ID
-                   && msg.m_codeY < CASTLE_BUILD_ICON_FIRST_ID + CASTLE_HALL_SLOT_COUNT) {
-            building = msg.m_codeY - CASTLE_BUILD_ICON_FIRST_ID;
-        } else if (msg.m_codeY >= CASTLE_BUILD_BUTTON_FIRST_ID
-                   && msg.m_codeY < CASTLE_BUILD_BUTTON_FIRST_ID + CASTLE_HALL_SLOT_COUNT) {
-            building = msg.m_codeY - CASTLE_BUILD_BUTTON_FIRST_ID;
+        if (msg.codeY >= CASTLE_BUILD_NAME_FIRST_ID
+            && msg.codeY < CASTLE_BUILD_NAME_FIRST_ID + CASTLE_HALL_SLOT_COUNT) {
+            building = msg.codeY - CASTLE_BUILD_NAME_FIRST_ID;
+        } else if (msg.codeY >= CASTLE_BUILD_ICON_FIRST_ID
+                   && msg.codeY < CASTLE_BUILD_ICON_FIRST_ID + CASTLE_HALL_SLOT_COUNT) {
+            building = msg.codeY - CASTLE_BUILD_ICON_FIRST_ID;
+        } else if (msg.codeY >= CASTLE_BUILD_BUTTON_FIRST_ID
+                   && msg.codeY < CASTLE_BUILD_BUTTON_FIRST_ID + CASTLE_HALL_SLOT_COUNT) {
+            building = msg.codeY - CASTLE_BUILD_BUTTON_FIRST_ID;
         }
         if (building != CASTLE_BUILDING_NONE)
             building = g_castleBuildOrder[building];
 
         if (hover) {
-            if (gpTownManager->m_lastHover == msg.m_codeY)
+            if (gpTownManager->m_lastHover == msg.codeY)
                 return MESSAGE_DISPATCH_CONSUME;
-            gpTownManager->m_lastHover = msg.m_codeY;
+            gpTownManager->m_lastHover = msg.codeY;
 
             switch (building) {
             case MAGE_GUILD_ID:
@@ -409,7 +409,7 @@ int THallWindow::windowHandler(message& msg)
                 break;
 
             case CASTLE_BUILDING_NONE:
-                switch (msg.m_codeY) {
+                switch (msg.codeY) {
                 case CASTLE_RESOURCE_TEXT_0_ID:
                 case CASTLE_RESOURCE_TEXT_1_ID:
                 case CASTLE_RESOURCE_TEXT_2_ID:
@@ -419,7 +419,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_TEXT_6_ID:
                 case CASTLE_RESOURCE_TEXT_7_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_text);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_text);
                     break;
                 case CASTLE_RESOURCE_BORDER_0_ID:
                 case CASTLE_RESOURCE_BORDER_1_ID:
@@ -429,7 +429,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_BORDER_5_ID:
                 case CASTLE_RESOURCE_BORDER_6_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_text);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_text);
                     break;
                 case DIALOG_RETURN_CLOSE:
                     strcpy(gText, g_hallInfo[8]);
@@ -441,9 +441,9 @@ int THallWindow::windowHandler(message& msg)
                 break;
             }
 
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_TEXT;
-            msg.m_codeY = CASTLE_ROLLOVER_TEXT_ID;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
             msg.m_extraText = gText;
             gpTownManager->dialogWindow->broadcastMessage(msg);
             gpTownManager->dialogWindow->drawWindow(
@@ -453,17 +453,17 @@ int THallWindow::windowHandler(message& msg)
         }
     }
 
-    if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            if (msg.m_codeY == DIALOG_RETURN_CLOSE) {
+            if (msg.codeY == DIALOG_RETURN_CLOSE) {
                 closeRequested = 1;
             }
             break;
 
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT: {
-            int quickView = (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
+            int quickView = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
             switch (building) {
             case MAGE_GUILD_ID:
             case MAGE_GUILD2_ID:
@@ -518,7 +518,7 @@ int THallWindow::windowHandler(message& msg)
             }
 
             case CASTLE_BUILDING_NONE:
-                switch (msg.m_codeY) {
+                switch (msg.codeY) {
                 case CASTLE_RESOURCE_BORDER_0_ID:
                 case CASTLE_RESOURCE_BORDER_1_ID:
                 case CASTLE_RESOURCE_BORDER_2_ID:
@@ -527,7 +527,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_BORDER_5_ID:
                 case CASTLE_RESOURCE_BORDER_6_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_rclick);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_rclick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -545,7 +545,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_TEXT_6_ID:
                 case CASTLE_RESOURCE_TEXT_7_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.m_codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_rclick);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_rclick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -563,7 +563,7 @@ int THallWindow::windowHandler(message& msg)
     }
 
     if (closeRequested) {
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

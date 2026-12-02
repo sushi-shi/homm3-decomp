@@ -792,29 +792,29 @@ void swapManager::reset()
     m_sourceHeroIndex = m_destinationHeroIndex = m_armySelectionPending = m_sourceArmySlot = m_destinationArmySlot = -1;
     g_splitArmyMode = 0;
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_STATUS;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
-    msg.m_codeY = kSwapSplitLeft;
+    msg.codeY = kSwapSplitLeft;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeY = kSwapSplitRight;
+    msg.codeY = kSwapSplitRight;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.m_codeY = kSwapRolloverMoraleLeft;
+    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+    msg.codeY = kSwapRolloverMoraleLeft;
     msg.m_extra = limit(-3, m_heroes[0]->getMorale(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeY = kSwapRolloverMoraleRight;
+    msg.codeY = kSwapRolloverMoraleRight;
     msg.m_extra = limit(-3, m_heroes[1]->getMorale(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeY = kSwapRolloverLuckLeft;
+    msg.codeY = kSwapRolloverLuckLeft;
     msg.m_extra = limit(-3, m_heroes[0]->getLuck(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeY = kSwapRolloverLuckRight;
+    msg.codeY = kSwapRolloverLuckRight;
     msg.m_extra = limit(-3, m_heroes[1]->getLuck(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 }
@@ -853,17 +853,17 @@ int swapManager::open(int newPriority)
     reset();
 
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.m_codeY = 0;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+    msg.codeY = 0;
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeX = widget::WIDGET_SET_STATUS;
+    msg.codeX = widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
-    msg.m_codeY = kSwapSplitLeft;
+    msg.codeY = kSwapSplitLeft;
     m_parent->broadcastMessage(msg);
-    msg.m_codeY = kSwapSplitRight;
+    msg.codeY = kSwapSplitRight;
     m_parent->broadcastMessage(msg);
 
     for (int hero = 0; hero < 2; hero++) {
@@ -877,8 +877,8 @@ int swapManager::open(int newPriority)
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
                 m_heroes[hero]->name, m_heroes[hero]->Level,
                 m_heroes[hero]->getClassName());
-        msg.m_codeX = widget::WIDGET_SET_TEXT;
-        msg.m_codeY = hero + 87;
+        msg.codeX = widget::WIDGET_SET_TEXT;
+        msg.codeY = hero + 87;
         msg.m_extraText = gText;
         m_parent->broadcastMessage(msg);
 
@@ -886,30 +886,30 @@ int swapManager::open(int newPriority)
             sprintf(gText, "%d", m_heroes[hero]->experience);
         else
             sprintf(gText, "%dk", m_heroes[hero]->experience / 1000);
-        msg.m_codeY = hero + 81;
+        msg.codeY = hero + 81;
         m_parent->broadcastMessage(msg);
 
         sprintf(gText, "%d", m_heroes[hero]->mana);
-        msg.m_codeY = hero + 83;
+        msg.codeY = hero + 83;
         m_parent->broadcastMessage(msg);
 
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_codeY = kSwapRolloverSpecialtyLeft + hero;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeY = kSwapRolloverSpecialtyLeft + hero;
         msg.m_extra = m_heroes[hero]->id;
         m_parent->broadcastMessage(msg);
 
         for (int skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
             if (skillIndex < m_heroes[hero]->numSSs) {
                 int skill = m_heroes[hero]->getNthSS(skillIndex);
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
                 msg.m_extra = m_heroes[hero]->getSecondarySkill(
                                   TSecondarySkill(skill))
                     + 3 * skill + 2;
                 m_parent->broadcastMessage(msg);
             } else {
-                msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
+                msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
             }
@@ -1087,19 +1087,19 @@ MAC_ADDRESS(0x1a69dc, 0xc4)
 inline void swapManager::updateArtifactWidget(long id, TArtifact artifact)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = id;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = id;
     if (artifact == ARTIFACT_NONE)
     {
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
     }
     else
     {
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.m_extra = artifact;
         m_parent->broadcastMessage(msg);
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
     }
     m_parent->broadcastMessage(msg);
@@ -1187,21 +1187,21 @@ void swapManager::updateBackpackItem(int hero, int i)
 {
     message msg;
     type_artifact artifact = m_heroes[hero]->getBackpack(i);
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     // Complete shifts the backpack widget band by two from Dreamcast's 0x57.
-    msg.m_codeY = kSwapRolloverLeftBackpack0 + 5 * hero + i;
+    msg.codeY = kSwapRolloverLeftBackpack0 + 5 * hero + i;
     if (artifact.m_artifactId == ARTIFACT_NONE)
     {
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
     }
     else
     {
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.m_extra = artifact.m_artifactId;
         m_parent->broadcastMessage(msg);
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
     }
     m_parent->broadcastMessage(msg);
@@ -1213,27 +1213,27 @@ MAC_ADDRESS(0x1a6d94, 0x160)
 void swapManager::updateBackpack(int hero)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     for (int i = 0; i < 5; ++i)
         updateBackpackItem(hero, i);
 
-    msg.m_codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 > 5)
+    msg.codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 > 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
-    msg.m_codeY = kSwapLeftBackpackLeft + hero;
+    msg.codeY = kSwapLeftBackpackLeft + hero;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeY = kSwapLeftBackpackRight + hero;
+    msg.codeY = kSwapLeftBackpackRight + hero;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 <= 5)
+    msg.codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 <= 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_ACTIVE;
-    msg.m_codeY = kSwapLeftBackpackLeft + hero;
+    msg.codeY = kSwapLeftBackpackLeft + hero;
     m_parent->broadcastMessage(msg);
 
-    msg.m_codeY = kSwapLeftBackpackRight + hero;
+    msg.codeY = kSwapLeftBackpackRight + hero;
     m_parent->broadcastMessage(msg);
 }
 
@@ -1485,8 +1485,8 @@ DC_ADDRESS(0x15de34, 0xc)
 MAC_ADDRESS(0x1a8714, 0x18)
 inline int swapManager::exitSwapManager(message& msg)
 {
-    msg.m_id = MESSAGE_EXECUTIVE;
-    msg.m_codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
+    msg.id = MESSAGE_EXECUTIVE;
+    msg.codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -1527,12 +1527,12 @@ int swapManager::main(message& msg)
     int exitFlag = 0;
     // Inferred binary carriers for the native Boolean click/shift formals.
     bool rightMouse;
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightMouse = true;
     else
         rightMouse = false;
     bool shift;
-    if (msg.m_qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
+    if (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
         shift = true;
     else
         shift = false;
@@ -1561,7 +1561,7 @@ int swapManager::main(message& msg)
 
     if (!exitFlag)
     {
-        switch (msg.m_id)
+        switch (msg.id)
         {
         case MESSAGE_RIGHT_BUTTON_DOWN:
             if (!rightMouse)
@@ -1573,7 +1573,7 @@ int swapManager::main(message& msg)
             break;
 
         case MESSAGE_WIDGET:
-            switch (msg.m_codeX)
+            switch (msg.codeX)
             {
             case widget::WIDGET_DESELECT:
                 if (!rightMouse)
@@ -1591,7 +1591,7 @@ int swapManager::main(message& msg)
 
             case widget::WIDGET_SELECT:
             case widget::WIDGET_RIGHT_SELECT:
-                switch (msg.m_codeY)
+                switch (msg.codeY)
                 {
                 int skillHero;
                 int skillIndex;
@@ -1607,7 +1607,7 @@ int swapManager::main(message& msg)
                     != ARTIFACT_NONE)
                     break;
                 skillHero = 0;
-                skillIndex = msg.m_codeY - kSwapRolloverLeftSkill0;
+                skillIndex = msg.codeY - kSwapRolloverLeftSkill0;
                 goto show_secondary_skill;
 
             case kSwapRolloverRightSkill0:
@@ -1622,7 +1622,7 @@ int swapManager::main(message& msg)
                     != ARTIFACT_NONE)
                     break;
                 skillHero = 1;
-                skillIndex = msg.m_codeY - kSwapRolloverRightSkill0;
+                skillIndex = msg.codeY - kSwapRolloverRightSkill0;
 
             // DC lines 1311-1338 expose two side/index assignments and
             // one shared GetNthSS/string/dialog scope.
@@ -1689,7 +1689,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftArtifact17:
                 case kSwapRolloverLeftArtifact18:
                     handleArtifactClick(
-                        0, msg.m_codeY - kSwapRolloverLeftArtifact0,
+                        0, msg.codeY - kSwapRolloverLeftArtifact0,
                         rightMouse);
                     sendHeroUpdate();
                     break;
@@ -1714,7 +1714,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightArtifact17:
                 case kSwapRolloverRightArtifact18:
                     handleArtifactClick(
-                        1, msg.m_codeY - kSwapRolloverRightArtifact0,
+                        1, msg.codeY - kSwapRolloverRightArtifact0,
                         rightMouse);
                     sendHeroUpdate();
                     break;
@@ -1725,7 +1725,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftBackpack3:
                 case kSwapRolloverLeftBackpack4:
                     handleBackpackClick(
-                        0, msg.m_codeY - kSwapRolloverLeftBackpack0,
+                        0, msg.codeY - kSwapRolloverLeftBackpack0,
                         rightMouse);
                     sendHeroUpdate();
                     break;
@@ -1736,7 +1736,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightBackpack3:
                 case kSwapRolloverRightBackpack4:
                     handleBackpackClick(
-                        1, msg.m_codeY - kSwapRolloverRightBackpack0,
+                        1, msg.codeY - kSwapRolloverRightBackpack0,
                         rightMouse);
                     sendHeroUpdate();
                     swapSide();
@@ -1753,7 +1753,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         handleMonster(
-                            0, msg.m_codeY - kSwapRolloverLeftArmy0,
+                            0, msg.codeY - kSwapRolloverLeftArmy0,
                             rightMouse, shift);
                         sendHeroUpdate();
                     }
@@ -1770,7 +1770,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         handleMonster(
-                            0, msg.m_codeY - kSwapRolloverLeftArmyCount0,
+                            0, msg.codeY - kSwapRolloverLeftArmyCount0,
                             rightMouse, shift);
                         sendHeroUpdate();
                     }
@@ -1787,7 +1787,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         handleMonster(
-                            1, msg.m_codeY - kSwapRolloverRightArmy0,
+                            1, msg.codeY - kSwapRolloverRightArmy0,
                             rightMouse, shift);
                         sendHeroUpdate();
                     }
@@ -1804,7 +1804,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         handleMonster(
-                            1, msg.m_codeY - kSwapRolloverRightArmyCount0,
+                            1, msg.codeY - kSwapRolloverRightArmyCount0,
                             rightMouse, shift);
                         sendHeroUpdate();
                     }
@@ -1958,7 +1958,7 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                         m_heroes[0]->viewStat(
-                            msg.m_codeY - kSwapRolloverLeftPrimary0,
+                            msg.codeY - kSwapRolloverLeftPrimary0,
                             rightMouse);
                     break;
 
@@ -1969,7 +1969,7 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                         m_heroes[1]->viewStat(
-                            msg.m_codeY - kSwapRolloverRightPrimary0,
+                            msg.codeY - kSwapRolloverRightPrimary0,
                             rightMouse);
                     break;
 
@@ -1980,7 +1980,7 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                         m_heroes[1]->viewStat(
-                            msg.m_codeY - kSwapRolloverPrimaryIcon0,
+                            msg.codeY - kSwapRolloverPrimaryIcon0,
                             rightMouse);
                     break;
 
@@ -1993,7 +1993,7 @@ int swapManager::main(message& msg)
                     break;
                 }
 
-                if (!rightMouse && msg.m_codeY != kSwapNoRefreshWidget)
+                if (!rightMouse && msg.codeY != kSwapNoRefreshWidget)
                 {
                     this->update();
                     drawSwapWin();
@@ -2005,10 +2005,10 @@ int swapManager::main(message& msg)
 
         case MESSAGE_MOUSE_MOVE:
             gpWindowManager->convertToHover(msg);
-            if (msg.m_codeY == gpWindowManager->m_lastHover)
+            if (msg.codeY == gpWindowManager->m_lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
-            gpWindowManager->m_lastHover = msg.m_codeY;
-            setRolloverText(msg.m_codeY);
+            gpWindowManager->m_lastHover = msg.codeY;
+            setRolloverText(msg.codeY);
             break;
         }
     }
@@ -2270,16 +2270,16 @@ MAC_ADDRESS(0x1a8f20, 0x2a4)  // body/callee corroborates
 void swapManager::update()
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     int i;
     for (int side = 0; side < 2; ++side)
     {
-        msg.m_codeX = widget::WIDGET_SET_TEXT;
+        msg.codeX = widget::WIDGET_SET_TEXT;
         msg.m_extraText = gText;
         for (i = 0; i < kNumPrimarySkills; ++i)
         {
-            msg.m_codeY = kSwapRolloverLeftPrimary0 + side * 5 + i;
+            msg.codeY = kSwapRolloverLeftPrimary0 + side * 5 + i;
             sprintf(gText,
                     DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                     m_heroes[side]->getPrimarySkill(i));
@@ -2288,18 +2288,18 @@ void swapManager::update()
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
-            msg.m_codeY = kSwapRolloverLeftArmy0 + side * 7 + i;
+            msg.codeY = kSwapRolloverLeftArmy0 + side * 7 + i;
             if (m_heroes[side]->heroArmy.m_armies[i] == CREATURE_NONE)
             {
-                msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
             }
             else
             {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
+                msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.m_extra = m_heroes[side]->heroArmy.m_armies[i] + 2;
             }
             m_parent->broadcastMessage(msg);
@@ -2307,18 +2307,18 @@ void swapManager::update()
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
-            msg.m_codeY = kSwapRolloverLeftArmyCount0 + side * 7 + i;
+            msg.codeY = kSwapRolloverLeftArmyCount0 + side * 7 + i;
             if (m_heroes[side]->heroArmy.m_armies[i] == CREATURE_NONE)
             {
-                msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
             }
             else
             {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
+                msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
+                msg.codeX = widget::WIDGET_SET_TEXT;
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                         m_heroes[side]->heroArmy.m_numTroops[i]);
@@ -2370,7 +2370,7 @@ DC_ADDRESS(0x15ec58, 0x1a0)
 MAC_ADDRESS(0x1a9998, 0x234)  // switch ids/callees + ret 8
 void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
 {
-    switch (msg.m_codeY)
+    switch (msg.codeY)
     {
     case kSwapLeftBackpackLeft:
         m_heroes[0]->rotateBackpackLeft();

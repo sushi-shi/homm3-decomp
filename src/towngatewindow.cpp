@@ -108,15 +108,15 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     }
 
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.m_codeY = 0;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+    msg.codeY = 0;
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-    msg.m_codeY = SELECTOR_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_CLEAR_STATUS;
+    msg.codeY = SELECTOR_ID;
     msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     broadcastMessage(msg);
 
@@ -150,39 +150,39 @@ MAC_ADDRESS(0x1b86a0, 0x214)
 void TTownGateWindow::updateTownLocator(int i)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeY = TOWN_0_ID + i;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = TOWN_0_ID + i;
     msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
 
     if (m_topTown + i >= m_towns.size()) {
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
     } else {
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeX = widget::WIDGET_SET_STATUS;
         broadcastMessage(msg);
 
         strcpy(gText, gpGame->getTownName(m_towns[m_topTown + i]));
-        msg.m_codeX = widget::WIDGET_SET_TEXT;
+        msg.codeX = widget::WIDGET_SET_TEXT;
         msg.m_extraText = gText;
         broadcastMessage(msg);
 
-        msg.m_codeX = widget::WIDGET_SET_COLOR;
+        msg.codeX = widget::WIDGET_SET_COLOR;
         const town* whichTown = gpGame->getTown(m_towns[m_topTown + i]);
         if ((whichTown->hasBuilding(EXTRA_1_ID, true) || m_adventureSpell)
             && whichTown->m_visitingHeroId < 0) {
             msg.m_extra = font::PRIMARY;
             if (m_topTown + i == m_selectedTown) {
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
-                msg.m_codeY = SELECTOR_ID;
+                msg.codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = SELECTOR_ID;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_Y;
+                msg.codeX = widget::WIDGET_SET_Y;
                 msg.m_extra = 25 * i + 151;
             }
         } else {
             msg.m_extra = font::PRIMARY_HIGHLIGHT;
             broadcastMessage(msg);
-            msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+            msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.m_extra = widget::WIDGET_ACTIVE;
         }
     }
@@ -198,9 +198,9 @@ MAC_ADDRESS(0x1b88bc, 0xc0)
 void TTownGateWindow::updateTownLocators()
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-    msg.m_codeY = SELECTOR_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_CLEAR_STATUS;
+    msg.codeY = SELECTOR_ID;
     msg.m_extra = widget::WIDGET_DRAWN;
     broadcastMessage(msg);
 
@@ -216,9 +216,9 @@ MAC_ADDRESS(0x1b897c, 0xac)
 void TTownGateWindow::doModal()
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
-    msg.m_codeY = SLIDER_ID;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
+    msg.codeY = SLIDER_ID;
     msg.m_extra = m_towns.size() - (NUM_TOWN_ENTRIES - 1);
     broadcastMessage(msg);
 
@@ -244,27 +244,27 @@ int TTownGateWindow::windowHandler(message& msg)
     if (handled != 0)
         return handled;
 
-    if (msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.m_codeY >= TOWN_0_ID && msg.m_codeY <= TOWN_8_ID) {
+            if (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_8_ID) {
                 g_townGateWindow->m_selectedTown =
-                    g_townGateWindow->m_topTown + msg.m_codeY - TOWN_0_ID;
+                    g_townGateWindow->m_topTown + msg.codeY - TOWN_0_ID;
                 if (g_currentPlayer->isLocalHuman())
                     getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_townGateWindow->updateTownLocators();
             }
             break;
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case DIALOG_RETURN_CANCEL:
                 gpWindowManager->m_dialogReturn = -1;
-                msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+                msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             case DIALOG_RETURN_OK:
                 gpWindowManager->m_dialogReturn =
                     g_townGateWindow->m_towns[g_townGateWindow->m_selectedTown];
-                msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+                msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             default:
                 return MESSAGE_DISPATCH_CONSUME;

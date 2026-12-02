@@ -1169,7 +1169,7 @@ DC_ADDRESS(0x12671c, 0x90)
 MAC_ADDRESS(0x15a238, 0xd4)
 int type_sacrifice_window::scrollBackpackLeft(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_LEFT].m_rclick,
@@ -1177,10 +1177,10 @@ int type_sacrifice_window::scrollBackpackLeft(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         window->m_currentHero->rotateBackpackLeft();
         window->updateBackpack();
         window->drawWindow(
@@ -1195,7 +1195,7 @@ DC_ADDRESS(0x1267ac, 0x6e)
 MAC_ADDRESS(0x15a30c, 0xd4)
 int type_sacrifice_window::scrollBackpackRight(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_RIGHT].m_rclick,
@@ -1203,10 +1203,10 @@ int type_sacrifice_window::scrollBackpackRight(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         window->m_currentHero->rotateBackpackRight();
         window->updateBackpack();
         window->drawWindow(
@@ -1269,17 +1269,17 @@ DC_ADDRESS(0x126944, 0x68)
 MAC_ADDRESS(0x15a60c, 0xd4)
 int type_sacrifice_window::emptyBackpack(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         window->emptyBackpack();
         window->updateExperience();
         window->drawWindow(
@@ -1301,17 +1301,17 @@ DC_ADDRESS(0x1269ac, 0xc4)
 MAC_ADDRESS(0x15a6e0, 0x154)  // callback address-take + dc name/signature/order
 int type_sacrifice_window::allArtifacts(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         type_artifact artifact;
         for (long slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
             artifact = window->m_currentHero->getArtifact(TArtifactSlot(slot));
@@ -1336,7 +1336,7 @@ DC_ADDRESS(0x126a70, 0x1ec)
 MAC_ADDRESS(0x15a834, 0x2a8)
 int type_sacrifice_window::sacrifice(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS].m_rclick,
@@ -1344,10 +1344,10 @@ int type_sacrifice_window::sacrifice(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         if (window->m_sacrificingArtifacts) {
             for (unsigned long i = 0;
                  i < window->m_artifactOfferings.size(); ++i) {
@@ -1400,7 +1400,7 @@ DC_ADDRESS(0x126c5c, 0x66)
 MAC_ADDRESS(0x15aadc, 0xd4)
 int type_sacrifice_window::sacrificeCreatures(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].m_rclick,
@@ -1408,10 +1408,10 @@ int type_sacrifice_window::sacrificeCreatures(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         window->clear();
         window->setCreatureMode();
         window->drawWindow(
@@ -1466,22 +1466,22 @@ DC_ADDRESS(0x126d98, 0x8a)
 MAC_ADDRESS(0x15acf4, 0xc8)
 int type_sacrifice_window::exitClick(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         window->clear();
-        msg.m_id = MESSAGE_WIDGET;
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = 0;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -1540,17 +1540,17 @@ DC_ADDRESS(0x126f2c, 0xbe)
 MAC_ADDRESS(0x15afe0, 0x120)
 int type_sacrifice_window::allCreatures(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         long slot = armyGroup::ARMY_GROUP_SLOT_COUNT;
         while (slot--)
             window->setCreatureSacrifice(slot, window->getMaxAmount(slot));
@@ -1569,17 +1569,17 @@ DC_ADDRESS(0x126fec, 0x78)
 MAC_ADDRESS(0x15b100, 0xd0)
 int type_sacrifice_window::maxCreatures(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         int maximum = window->m_creatureSlider->getMaximum() - 1;
         window->m_creatureSlider->setState(maximum);
         creatureSliderChange(maximum, window);
@@ -1593,7 +1593,7 @@ DC_ADDRESS(0x127064, 0x8c)
 MAC_ADDRESS(0x15b1d0, 0xd4)
 int type_sacrifice_window::sacrificeArtifacts(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
             g_sacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS_BUTTON].m_rclick,
@@ -1601,10 +1601,10 @@ int type_sacrifice_window::sacrificeArtifacts(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
-            static_cast<type_sacrifice_window*>(msg.m_window);
+            static_cast<type_sacrifice_window*>(msg.window);
         window->clear();
         window->setArtifactMode();
         window->drawWindow(
@@ -1726,7 +1726,7 @@ int type_sacrifice_window::windowHandler(message& msg)
     int result = CAdvPopup::windowHandler(msg);
     if (result)
         return result;
-    if (msg.m_id == MESSAGE_MOUSE_MOVE)
+    if (msg.id == MESSAGE_MOUSE_MOVE)
         return gpWindowManager->convertToHover(msg);
     return 0;
 }
@@ -1742,10 +1742,10 @@ MAC_ADDRESS(0x15b7c8, 0x70)  // anchor-vtable slot 14
 int type_sacrifice_window::exitDialog(message& msg)
 {
     type_artifact_offering* artifact = &m_holdingArtifact;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
     gpWindowManager->m_dialogReturn = 0;
-    msg.m_codeY = widget::WIDGET_END_DIALOG;
-    msg.m_codeX = widget::WIDGET_END_DIALOG;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
 
     if (artifact->m_artifactId != ARTIFACT_NONE) {
         returnArtifact(*artifact);
@@ -2041,7 +2041,7 @@ int type_skeleton_window::windowHandler(message& msg)
     int result = CAdvPopup::windowHandler(msg);
     if (result)
         return result;
-    if (msg.m_id == MESSAGE_MOUSE_MOVE)
+    if (msg.id == MESSAGE_MOUSE_MOVE)
         return gpWindowManager->convertToHover(msg);
     return 0;
 }
@@ -2053,9 +2053,9 @@ DC_ADDRESS(0x128080, 0x16)
 MAC_ADDRESS(0x15cc44, 0x2c)
 int type_skeleton_window::exitDialog(message& msg)
 {
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
     gpWindowManager->m_dialogReturn = 0;
-    msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -2141,18 +2141,18 @@ DC_ADDRESS(0x128310, 0x9a)
 MAC_ADDRESS(0x15d0ac, 0x11c)
 int type_skeleton_window::allCreatures(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT
-        && (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT
+        && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
             g_transformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_skeleton_window* window =
-            static_cast<type_skeleton_window*>(msg.m_window);
+            static_cast<type_skeleton_window*>(msg.window);
         moveAllArmies(window->m_armies[0], window->m_armies[1]);
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             window->update(0, i);
@@ -2171,23 +2171,23 @@ DC_ADDRESS(0x1283ac, 0xbc)
 MAC_ADDRESS(0x15d1c8, 0xdc)
 int type_skeleton_window::exitClick(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT
-        && (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT
+        && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
             g_transformerWindowHelp[TRANSFORMER_HELP_EXIT].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_skeleton_window* window =
-            static_cast<type_skeleton_window*>(msg.m_window);
+            static_cast<type_skeleton_window*>(msg.window);
         moveAllArmies(window->m_armies[1], window->m_armies[0]);
-        msg.m_id = MESSAGE_WIDGET;
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = 0;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
@@ -2198,18 +2198,18 @@ DC_ADDRESS(0x128468, 0x134)
 MAC_ADDRESS(0x15d2a4, 0x1e0)
 int type_skeleton_window::sacrifice(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_RIGHT_SELECT
-        && (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT
+        && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
             g_transformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].m_rclick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-        && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_skeleton_window* window =
-            static_cast<type_skeleton_window*>(msg.m_window);
+            static_cast<type_skeleton_window*>(msg.window);
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType type = window->m_armies[1]->m_armyTypes[i];
             if (type == CREATURE_NONE)

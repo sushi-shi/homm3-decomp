@@ -159,22 +159,22 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
     unsigned char closeDialog = false;
     pollSound();
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (msg.m_codeX == widget::WIDGET_SELECT
-            || msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = convertID2HelpID(msg.m_codeY);
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        if (msg.codeX == widget::WIDGET_SELECT
+            || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+            int helpID = convertID2HelpID(msg.codeY);
             if (helpID != -1)
                 normalDialog(g_adventureOptionsHelp[helpID].m_rclick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeX == widget::WIDGET_DESELECT
-            && (msg.m_codeY == ADVENTURE_OPTION_ACCEPT_ID
-                || (msg.m_codeY > 0 && msg.m_codeY <= REPLAY_ID))) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeX == widget::WIDGET_DESELECT
+            && (msg.codeY == ADVENTURE_OPTION_ACCEPT_ID
+                || (msg.codeY > 0 && msg.codeY <= REPLAY_ID))) {
             closeDialog = true;
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != g_lastImHoverId) {
             g_lastImHoverId = hoverID;
             const char* rollover = "";
@@ -192,10 +192,10 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
     }
 
     if (closeDialog) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
 

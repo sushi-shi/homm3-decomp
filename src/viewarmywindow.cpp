@@ -516,10 +516,10 @@ int TViewArmyWindow::windowHandler(message& msg)
         return result;
 
     exitFlag = 0;
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (msg.m_codeX == widget::WIDGET_SELECT
-            || msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = convertID2HelpID(msg.m_codeY);
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        if (msg.codeX == widget::WIDGET_SELECT
+            || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+            int helpID = convertID2HelpID(msg.codeY);
             int resType = -1;
             std::string text;
             switch (helpID) {
@@ -564,9 +564,9 @@ int TViewArmyWindow::windowHandler(message& msg)
                 normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
                              resType, 0, -1, 0, -1, 0, -1, 0);
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeX == widget::WIDGET_DESELECT) {
-            switch (msg.m_codeY) {
+    } else if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeX == widget::WIDGET_DESELECT) {
+            switch (msg.codeY) {
             case UPGRADE_ID: {
                 long cost[NUM_RESOURCES];
                 int amount;
@@ -600,8 +600,8 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             }
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != g_lastViewArmyHoverId) {
             const char* rollover = "";
             g_lastViewArmyHoverId = hoverID;
@@ -652,10 +652,10 @@ int TViewArmyWindow::windowHandler(message& msg)
     }
 
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
 
@@ -680,11 +680,11 @@ VA(0x005f5030, 0x2B)
 MAC_ADDRESS(0x201078, 0x40)  // Complete-only callback: address taken by battle constructor
 int viewArmyCastSpellHandler(message& msg)
 {
-    if (msg.m_codeX == widget::WIDGET_DESELECT
-            && !(msg.m_qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        msg.m_id = MESSAGE_WIDGET;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
-        msg.m_codeY = TViewArmyWindow::OK_ID;
+    if (msg.codeX == widget::WIDGET_DESELECT
+            && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = TViewArmyWindow::OK_ID;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;

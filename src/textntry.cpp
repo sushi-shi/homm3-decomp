@@ -138,8 +138,8 @@ char textEntryWidget::getCharPressed(message* msg)
 {
     char pressed = 0;
 
-    if (msg->m_codeX >= 0x100) {
-        int code = msg->m_codeX;
+    if (msg->codeX >= 0x100) {
+        int code = msg->codeX;
         int scanCode = (code & 0xFF00) >> 8;
         switch (scanCode) {
             case KEYCODE_KP_0:  // numpad Ins
@@ -174,7 +174,7 @@ char textEntryWidget::getCharPressed(message* msg)
                 break;
         }
     } else {
-        pressed = static_cast<char>(msg->m_codeX);
+        pressed = static_cast<char>(msg->codeX);
         if (pressed == '{' || pressed == '}')
             pressed = 0;
     }
@@ -233,7 +233,7 @@ int textEntryWidget::onKeyPress(message* msg)
     if (m_cursorIndex > strlen(core))
         m_cursorIndex = static_cast<unsigned short>(strlen(core));
 
-    switch (msg->m_codeX) {
+    switch (msg->codeX) {
         case KEYCODE_KP_1:
             m_cursorIndex = static_cast<unsigned short>(strlen(core));
             break;
@@ -264,7 +264,7 @@ int textEntryWidget::onKeyPress(message* msg)
 
         default:
             gpInputManager->asciiConvert(msg);
-            if (msg->m_codeX == KEYCODE_ASCII_BACKSPACE) {
+            if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
                 if (m_cursorIndex > 0) {
                     strcpy(temp, &core[m_cursorIndex]);
                     strcpy(&core[m_cursorIndex - 1], temp);
@@ -272,7 +272,7 @@ int textEntryWidget::onKeyPress(message* msg)
                     if (m_cursorIndex < m_displayStart)
                         m_displayStart = m_cursorIndex;
                 }
-            } else if (strlen(core) + 1 < m_maxLength && msg->m_codeX) {
+            } else if (strlen(core) + 1 < m_maxLength && msg->codeX) {
                 strcpy(save, core);
                 char pressed = getCharPressed(msg);
                 if (pressed) {
@@ -300,9 +300,9 @@ int textEntryWidget::onKeyPress(message* msg)
         gpWindowManager->updateScreen(xLoc, yLoc, m_width, m_height);
     }
     gbTextEntryEscaped = 0;
-    msg->m_id = MESSAGE_WIDGET;
-    msg->m_codeX = WIDGET_SELECT;
-    msg->m_codeY = m_id;
+    msg->id = MESSAGE_WIDGET;
+    msg->codeX = WIDGET_SELECT;
+    msg->codeY = m_id;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -318,7 +318,7 @@ int textEntryWidget::main(message& msg)
     if (m_status & WIDGET_DISABLED)
         disabled = 1;
 
-    switch (msg.m_id) {
+    switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (disabled)
                 return 0;
@@ -334,15 +334,15 @@ int textEntryWidget::main(message& msg)
             if (!(m_status & WIDGET_DRAWN))
                 return 0;
             {
-                short hitX = msg.m_codeX - m_parentWindow->m_x;
-                short hitY = msg.m_codeY - m_parentWindow->m_y;
-                if (msg.m_id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                short hitX = msg.codeX - m_parentWindow->m_x;
+                short hitY = msg.codeY - m_parentWindow->m_y;
+                if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                     if (hitX >= m_x && hitY >= m_y && hitX < m_x + m_width
                         && hitY < m_y + m_height) {
-                        msg.m_id = MESSAGE_WIDGET;
-                        msg.m_codeX = WIDGET_RIGHT_SELECT;
-                        msg.m_codeY = m_id;
-                        msg.m_qualifier = MESSAGE_MODIFIER_RIGHT;
+                        msg.id = MESSAGE_WIDGET;
+                        msg.codeX = WIDGET_RIGHT_SELECT;
+                        msg.codeY = m_id;
+                        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
                         return MESSAGE_DISPATCH_FORWARD;
                     }
                 } else if (hitX >= m_x && hitY >= m_y && hitX < m_x + m_width
@@ -354,36 +354,36 @@ int textEntryWidget::main(message& msg)
                         if (m_parentWindow)
                             m_parentWindow->setFocus(m_id);
                     }
-                    msg.m_id = MESSAGE_WIDGET;
-                    msg.m_codeX = WIDGET_SELECT;
-                    msg.m_codeY = m_id;
+                    msg.id = MESSAGE_WIDGET;
+                    msg.codeX = WIDGET_SELECT;
+                    msg.codeY = m_id;
                     return MESSAGE_DISPATCH_FORWARD;
                 }
             }
             return 0;
 
         case MESSAGE_WIDGET:
-            switch (msg.m_codeX) {
+            switch (msg.codeX) {
                 case WIDGET_SET_TEXT_LEN:
-                    if (msg.m_codeY == m_id) {
+                    if (msg.codeY == m_id) {
                         m_maxLength = static_cast<unsigned short>(msg.m_extra);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_SET_TEXT:
-                    if (msg.m_codeY == m_id) {
+                    if (msg.codeY == m_id) {
                         setText(msg.m_extraText);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_GET_TEXT:
-                    if (msg.m_codeY == m_id) {
+                    if (msg.codeY == m_id) {
                         msg.m_extraText = const_cast<char*>(m_text.c_str());
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_SET_FOCUS:
-                    if (msg.m_codeY == m_id) {
+                    if (msg.codeY == m_id) {
                         if (!m_hasFocus)
                             setFocus(true);
                     } else if (m_hasFocus) {
@@ -502,7 +502,7 @@ DC_ADDRESS(0x163600, 0x1e)
 MAC_ADDRESS(0x1b0798, 0x38)
 unsigned char textEntryWidget::ignoreKey(message* msg)
 {
-    switch (msg->m_codeX) {
+    switch (msg->codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_TAB:
         case KEYCODE_ENTER:

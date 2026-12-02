@@ -807,11 +807,11 @@ static int highScoreWindowHandler(message& msg)
     bool endDialog = false;
     pollSound();
 
-    if (msg.m_id == MESSAGE_KEY_DOWN) {
-        switch (msg.m_codeX) {
+    if (msg.id == MESSAGE_KEY_DOWN) {
+        switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
-            msg.m_codeY = DIALOG_RETURN_OK;
+            msg.codeY = DIALOG_RETURN_OK;
             endDialog = true;
             break;
         default:
@@ -819,11 +819,11 @@ static int highScoreWindowHandler(message& msg)
         }
 
     }
-    else if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeX != widget::WIDGET_DESELECT)
+    else if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeX != widget::WIDGET_DESELECT)
             return MESSAGE_DISPATCH_CONSUME;
 
-        switch (msg.m_codeY) {
+        switch (msg.codeY) {
         case THighScoreWindow::STANDARD_ID:
             g_highScoreWindow->m_isStandard = 1;
             updateCreatures();
@@ -888,10 +888,10 @@ static int highScoreWindowHandler(message& msg)
     }
 
     if (endDialog) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

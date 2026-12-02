@@ -1482,9 +1482,9 @@ static void doMarket()
             g_tradeWindow = new TTradeResourceWindow(g_marketWindowX, g_marketWindowY);
             if (g_tradeWindow == NULL)
                 memError();
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-            msg.m_codeY = 0;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+            msg.codeY = 0;
             msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_tradeWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
@@ -1502,9 +1502,9 @@ static void doMarket()
             g_giveWindow = new TGiveResourceWindow(g_marketWindowX, g_marketWindowY);
             if (g_giveWindow == NULL)
                 memError();
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-            msg.m_codeY = 0;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+            msg.codeY = 0;
             msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_giveWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
@@ -1530,9 +1530,9 @@ static void doMarket()
             g_buyWindow = new TBuyArtifactWindow(g_marketWindowX, g_marketWindowY);
             if (g_buyWindow == NULL)
                 memError();
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-            msg.m_codeY = 0;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+            msg.codeY = 0;
             msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_buyWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
@@ -1550,9 +1550,9 @@ static void doMarket()
             g_sellArtWindow = new TSellArtifactWindow(g_marketWindowX, g_marketWindowY);
             if (g_sellArtWindow == NULL)
                 memError();
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-            msg.m_codeY = 0;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+            msg.codeY = 0;
             msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_sellArtWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
@@ -1570,9 +1570,9 @@ static void doMarket()
             g_sellCreatureWindow = new TSellCreatureWindow(g_marketWindowX, g_marketWindowY);
             if (g_sellCreatureWindow == NULL)
                 memError();
-            msg.m_id = MESSAGE_WIDGET;
-            msg.m_codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-            msg.m_codeY = 0;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
+            msg.codeY = 0;
             msg.m_extra = gpGame->getLocalPlayerGamePos();
             g_sellCreatureWindow->broadcastMessage(msg);
             g_leftDenominated = 0;
@@ -1611,25 +1611,25 @@ void TSellArtifactWindow::updateSellArtifactWidget(message& msg, long i)
     }
 
     if (art.m_artifactId == ARTIFACT_NONE) {
-        msg.m_codeY = i + 0x54;
+        msg.codeY = i + 0x54;
     } else {
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
-        msg.m_codeY = i + 0x54;
+        msg.codeX = widget::WIDGET_SET_STATUS;
+        msg.codeY = i + 0x54;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         broadcastMessage(msg);
-        msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.m_extra = art.m_artifactId;
     }
     broadcastMessage(msg);
     if (g_selectedArtifact == i)
-        msg.m_codeX = widget::WIDGET_SET_STATUS;
+        msg.codeX = widget::WIDGET_SET_STATUS;
     else
-        msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
+        msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.m_extra = widget::WIDGET_DRAWN;
-    msg.m_codeY = MARKET_ARTIFACT_SLOT_00_ID + i;
+    msg.codeY = MARKET_ARTIFACT_SLOT_00_ID + i;
 }
 
 // DC SetWidgetOff also clears widget::focusable after GetWidget (e.g.
@@ -1828,7 +1828,7 @@ void TTradeResourceWindow::update(bool update)
     int tempLeftDenominated;
     int tempTradeRatio;
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     if (g_selectedArtifact != -1 && g_leftResource != -1 &&
         g_selectedArtifact != g_leftResource) {
@@ -1855,9 +1855,9 @@ void TTradeResourceWindow::update(bool update)
         else
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 2;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 2;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -1872,16 +1872,16 @@ void TTradeResourceWindow::update(bool update)
         strcpy(gText, g_quickViewText[213]);
         break;
     }
-    msg.m_codeY = 1;
+    msg.codeY = 1;
     broadcastMessage(msg);
 
-    msg.m_codeY = 0xe;
+    msg.codeY = 0xe;
     sprintf(gText, (*g_generalText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
     broadcastMessage(msg);
 
     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TRADE_AVAILABLE]);
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0xf;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 0xf;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -1927,13 +1927,13 @@ void TTradeResourceWindow::update(bool update)
     for (int side = 0; side < 2; ++side) {
         if (g_selectedArtifact != -1 && g_leftResource != -1 &&
             g_selectedArtifact != g_leftResource) {
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
-                msg.m_codeY = 3;
+                msg.codeY = 3;
                 msg.m_extra = g_selectedArtifact;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 4;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 4;
                 msg.m_extraText = gText;
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -1942,8 +1942,8 @@ void TTradeResourceWindow::update(bool update)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount * g_giveQuantity);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_codeY = 0xb;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeY = 0xb;
                 msg.m_extra = g_leftResource;
                 broadcastMessage(msg);
                 if (g_ratioInverted)
@@ -1952,8 +1952,8 @@ void TTradeResourceWindow::update(bool update)
                 else
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 0xc;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 0xc;
                 msg.m_extraText = gText;
             }
             broadcastMessage(msg);
@@ -1961,41 +1961,41 @@ void TTradeResourceWindow::update(bool update)
 
         for (int i = 0; i < NUM_RESOURCES; ++i) {
             if (side == 0) {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
-                msg.m_codeY = 0x15 + i;
+                msg.codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = 0x15 + i;
                 msg.m_extra = 6;
                 broadcastMessage(msg);
-                msg.m_codeY = MARKET_SELL_WOOD_ID + i;
+                msg.codeY = MARKET_SELL_WOOD_ID + i;
                 broadcastMessage(msg);
-                msg.m_codeY = 0x23 + i;
+                msg.codeY = 0x23 + i;
                 broadcastMessage(msg);
                 msg.m_extraText = gText;
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 0x23 + i;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 0x23 + i;
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                         g_currentPlayer->m_resources[i]);
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_Y;
+                msg.codeX = widget::WIDGET_SET_Y;
                 msg.m_extra = g_resourceValueWidgetY[i];
                 broadcastMessage(msg);
                 if (g_selectedArtifact == i)
-                    msg.m_codeX = widget::WIDGET_SET_STATUS;
+                    msg.codeX = widget::WIDGET_SET_STATUS;
                 else
-                    msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = MARKET_SELL_WOOD_ID + i;
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeY = MARKET_SELL_WOOD_ID + i;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
-                msg.m_codeY = 0x2a + i;
+                msg.codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = 0x2a + i;
                 msg.m_extra = 6;
                 broadcastMessage(msg);
-                msg.m_codeY = MARKET_BUY_WOOD_ID + i;
+                msg.codeY = MARKET_BUY_WOOD_ID + i;
                 broadcastMessage(msg);
-                msg.m_codeY = 0x4d + i;
+                msg.codeY = 0x4d + i;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 0x4d + i;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 0x4d + i;
                 msg.m_extraText = gText;
                 if (g_selectedArtifact != -1) {
                     if (g_selectedArtifact == i) {
@@ -2014,10 +2014,10 @@ void TTradeResourceWindow::update(bool update)
                 }
                 broadcastMessage(msg);
                 if (g_leftResource == i)
-                    msg.m_codeX = widget::WIDGET_SET_STATUS;
+                    msg.codeX = widget::WIDGET_SET_STATUS;
                 else
-                    msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = MARKET_BUY_WOOD_ID + i;
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeY = MARKET_BUY_WOOD_ID + i;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             }
@@ -2034,7 +2034,7 @@ MAC_ADDRESS(0x1f63d8, 0x794)
 void TGiveResourceWindow::update(bool update)
 {
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     if (g_selectedArtifact != -1 && g_leftResource != -1) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_TRADE_GIVE_RESOURCE_FORMAT],
@@ -2048,9 +2048,9 @@ void TGiveResourceWindow::update(bool update)
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_TRADE_GIVE_INSTRUCTIONS]);
     }
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 2;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 2;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -2065,16 +2065,16 @@ void TGiveResourceWindow::update(bool update)
         strcpy(gText, g_quickViewText[213]);
         break;
     }
-    msg.m_codeY = 1;
+    msg.codeY = 1;
     broadcastMessage(msg);
 
-    msg.m_codeY = 14;
+    msg.codeY = 14;
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_KINGDOM_RESOURCES));
     broadcastMessage(msg);
 
     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_PLAYERS));
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 15;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 15;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -2110,13 +2110,13 @@ void TGiveResourceWindow::update(bool update)
 
     for (int side = 0; side < 2; ++side) {
         if (g_selectedArtifact != -1 && g_leftResource != -1) {
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
-                msg.m_codeY = 3;
+                msg.codeY = 3;
                 msg.m_extra = g_selectedArtifact;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 4;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 4;
                 msg.m_extraText = gText;
                 int quantityPerTrade = g_giveQuantity;
                 if (g_ratioInverted)
@@ -2131,13 +2131,13 @@ void TGiveResourceWindow::update(bool update)
                             g_rightAmount * quantityPerTrade);
             } else {
                 msg.m_extra = m_slotPlayerColor[g_leftResource];
-                msg.m_codeY = 13;
+                msg.codeY = 13;
                 broadcastMessage(msg);
                 strcpy(gText,
                        g_colors[
                            m_slotPlayerColor[g_leftResource]]);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 12;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 12;
                 msg.m_extraText = gText;
             }
             broadcastMessage(msg);
@@ -2145,72 +2145,72 @@ void TGiveResourceWindow::update(bool update)
 
         for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
             if (side == 0) {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
-                msg.m_codeY = resource + 21;
+                msg.codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = resource + 21;
                 msg.m_extra = widgetOff;
                 broadcastMessage(msg);
-                msg.m_codeY = MARKET_SELL_WOOD_ID + resource;
+                msg.codeY = MARKET_SELL_WOOD_ID + resource;
                 broadcastMessage(msg);
-                msg.m_codeY = resource + 35;
+                msg.codeY = resource + 35;
                 broadcastMessage(msg);
 
                 msg.m_extraText = gText;
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = resource + 35;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = resource + 35;
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, decimalFormat,
                                      "%d"),
                         g_currentPlayer->m_resources[resource]);
                 broadcastMessage(msg);
 
-                msg.m_codeX = widget::WIDGET_SET_Y;
+                msg.codeX = widget::WIDGET_SET_Y;
                 msg.m_extra = g_resourceValueWidgetY[resource];
                 broadcastMessage(msg);
 
-                msg.m_codeX =
+                msg.codeX =
                     g_selectedArtifact == resource ? widget::WIDGET_SET_STATUS
                                                    : widgetOff;
-                msg.m_codeY = MARKET_SELL_WOOD_ID + resource;
+                msg.codeY = MARKET_SELL_WOOD_ID + resource;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
                 if (resource < m_recipientCount) {
                     strcpy(gText,
                            g_colors[m_slotPlayerColor[resource]]);
-                    msg.m_codeX = widget::WIDGET_SET_TEXT;
-                    msg.m_codeY = resource + 77;
+                    msg.codeX = widget::WIDGET_SET_TEXT;
+                    msg.codeY = resource + 77;
                     msg.m_extraText = gText;
                     broadcastMessage(msg);
 
-                    msg.m_codeX = widget::WIDGET_SET_STATUS;
+                    msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.m_extra = widgetOff;
                     broadcastMessage(msg);
 
-                    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                    msg.m_codeY = resource + 49;
+                    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                    msg.codeY = resource + 49;
                     msg.m_extra = m_slotPlayerColor[resource];
                     broadcastMessage(msg);
 
-                    msg.m_codeX = widget::WIDGET_SET_STATUS;
+                    msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.m_extra = widgetOff;
                     broadcastMessage(msg);
                 } else {
-                    msg.m_codeX = widgetOff;
-                    msg.m_codeY = resource + 77;
+                    msg.codeX = widgetOff;
+                    msg.codeY = resource + 77;
                     msg.m_extra = widgetOff;
                     broadcastMessage(msg);
-                    msg.m_codeY = resource + 49;
+                    msg.codeY = resource + 49;
                     broadcastMessage(msg);
                 }
 
                 msg.m_extra = widget::WIDGET_ACTIVE;
-                msg.m_codeY = GIVE_RECIPIENT_SLOT_0_ID + resource;
+                msg.codeY = GIVE_RECIPIENT_SLOT_0_ID + resource;
                 broadcastMessage(msg);
 
-                msg.m_codeX =
+                msg.codeX =
                     g_leftResource == resource ? widget::WIDGET_SET_STATUS
                                                : widgetOff;
-                msg.m_codeY = GIVE_RECIPIENT_SLOT_0_ID + resource;
+                msg.codeY = GIVE_RECIPIENT_SLOT_0_ID + resource;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             }
@@ -2239,7 +2239,7 @@ void TBuyArtifactWindow::update(bool update)
     int tempLeftDenominated;
     int tempTradeRatio;
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     if (g_selectedArtifact != -1 && g_leftResource != -1) {
         int qty = g_ratioInverted ? 1 : g_giveQuantity;
@@ -2257,9 +2257,9 @@ void TBuyArtifactWindow::update(bool update)
         else
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 2;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 2;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -2272,16 +2272,16 @@ void TBuyArtifactWindow::update(bool update)
         break;
     }
 
-    msg.m_codeY = 1;
+    msg.codeY = 1;
     broadcastMessage(msg);
 
-    msg.m_codeY = 0xe;
+    msg.codeY = 0xe;
     sprintf(gText, (*g_generalText)[GENERAL_TEXT_KINGDOM_RESOURCES]);
     broadcastMessage(msg);
 
     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TRADE_AVAILABLE]);
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0xf;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 0xf;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -2316,13 +2316,13 @@ void TBuyArtifactWindow::update(bool update)
 
     for (int col = 0; col < 2; ++col) {
         if (g_selectedArtifact != -1 && g_leftResource != -1) {
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (col == 0) {
                 msg.m_extra = g_selectedArtifact;
-                msg.m_codeY = 3;
+                msg.codeY = 3;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 4;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 4;
                 msg.m_extraText = gText;
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -2331,14 +2331,14 @@ void TBuyArtifactWindow::update(bool update)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount * g_giveQuantity);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_codeY = 8;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeY = 8;
                 msg.m_extra = g_marketArtifacts[g_leftResource];
                 broadcastMessage(msg);
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                         g_rightAmount);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 0xc;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 0xc;
                 msg.m_extraText = gText;
             }
             // Both columns share the quantity-text broadcast.
@@ -2347,38 +2347,38 @@ void TBuyArtifactWindow::update(bool update)
 
         for (int i = 0; i < NUM_RESOURCES; ++i) {
             if (col == 0) {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
-                msg.m_codeY = 0x15 + i;
+                msg.codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = 0x15 + i;
                 msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
-                msg.m_codeY = MARKET_SELL_WOOD_ID + i;
+                msg.codeY = MARKET_SELL_WOOD_ID + i;
                 broadcastMessage(msg);
-                msg.m_codeY = 0x23 + i;
+                msg.codeY = 0x23 + i;
                 broadcastMessage(msg);
                 msg.m_extraText = gText;
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 0x23 + i;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 0x23 + i;
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                         g_currentPlayer->m_resources[i]);
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_Y;
+                msg.codeX = widget::WIDGET_SET_Y;
                 msg.m_extra = g_resourceValueWidgetY[i];
                 broadcastMessage(msg);
-                msg.m_codeX = (g_selectedArtifact == i) ? widget::WIDGET_SET_STATUS
+                msg.codeX = (g_selectedArtifact == i) ? widget::WIDGET_SET_STATUS
                                                      : widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = MARKET_SELL_WOOD_ID + i;
+                msg.codeY = MARKET_SELL_WOOD_ID + i;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
                 msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 if (g_marketArtifacts[i] != ARTIFACT_NONE) {
-                    msg.m_codeX = widget::WIDGET_SET_STATUS;
-                    msg.m_codeY = 0x38 + i;
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                    msg.codeY = 0x38 + i;
                     broadcastMessage(msg);
-                    msg.m_codeY = 0x4d + i;
+                    msg.codeY = 0x4d + i;
                     broadcastMessage(msg);
                     msg.m_extra = widget::WIDGET_ACTIVE;
-                    msg.m_codeY = BUY_ARTIFACT_SLOT_0_ID + i;
+                    msg.codeY = BUY_ARTIFACT_SLOT_0_ID + i;
                     broadcastMessage(msg);
                     if (g_selectedArtifact != -1) {
                         computeTradeRatios(g_selectedArtifact, i,
@@ -2388,27 +2388,27 @@ void TBuyArtifactWindow::update(bool update)
                     } else {
                         sprintf(gText, "");
                     }
-                    msg.m_codeX = widget::WIDGET_SET_TEXT;
-                    msg.m_codeY = 0x4d + i;
+                    msg.codeX = widget::WIDGET_SET_TEXT;
+                    msg.codeY = 0x4d + i;
                     msg.m_extraText = gText;
                     broadcastMessage(msg);
-                    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                    msg.m_codeY = 0x38 + i;
+                    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                    msg.codeY = 0x38 + i;
                     msg.m_extra = g_marketArtifacts[i];
                     broadcastMessage(msg);
                 } else {
-                    msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                    msg.m_codeY = 0x38 + i;
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                    msg.codeY = 0x38 + i;
                     broadcastMessage(msg);
-                    msg.m_codeY = 0x4d + i;
+                    msg.codeY = 0x4d + i;
                     broadcastMessage(msg);
                     msg.m_extra = widget::WIDGET_ACTIVE;
-                    msg.m_codeY = BUY_ARTIFACT_SLOT_0_ID + i;
+                    msg.codeY = BUY_ARTIFACT_SLOT_0_ID + i;
                     broadcastMessage(msg);
                 }
-                msg.m_codeX = (g_leftResource == i) ? widget::WIDGET_SET_STATUS
+                msg.codeX = (g_leftResource == i) ? widget::WIDGET_SET_STATUS
                                                  : widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = BUY_ARTIFACT_SLOT_0_ID + i;
+                msg.codeY = BUY_ARTIFACT_SLOT_0_ID + i;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             }
@@ -2430,7 +2430,7 @@ void TSellArtifactWindow::update(bool update)
     message msg;
     int art;
     int rightQty;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     if (g_selectedArtifact != -1 && g_leftResource != -1) {
         if (g_ratioInverted)
@@ -2454,23 +2454,23 @@ void TSellArtifactWindow::update(bool update)
     } else {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 2;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 2;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
     strcpy(gText, g_specialBuildingNames[2][0]);
-    msg.m_codeY = 1;
+    msg.codeY = 1;
     broadcastMessage(msg);
 
-    msg.m_codeY = 0xe;
+    msg.codeY = 0xe;
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_ARTIFACTS_FORMAT), g_marketHero->name);
     broadcastMessage(msg);
 
     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_TRADE_AVAILABLE));
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0xf;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 0xf;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -2495,9 +2495,9 @@ void TSellArtifactWindow::update(bool update)
 
     for (int i2 = 0; i2 < 2; ++i2) {
         if (g_selectedArtifact != -1 && g_leftResource != -1) {
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (i2 == 0) {
-                msg.m_codeY = 9;
+                msg.codeY = 9;
                 if (g_selectedArtifact < kNumArtifactSlots) {
                     msg.m_extra = g_marketHero->getArtifact(TArtifactSlot(
                         g_selectedArtifact)).m_artifactId;
@@ -2507,8 +2507,8 @@ void TSellArtifactWindow::update(bool update)
                         % g_marketHero->getNumberInBackpack(true)).m_artifactId;
                 }
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 4;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 4;
                 msg.m_extraText = gText;
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_rightAmount);
@@ -2516,17 +2516,17 @@ void TSellArtifactWindow::update(bool update)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount * g_giveQuantity);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.m_extra = g_leftResource;
-                msg.m_codeY = 0xb;
+                msg.codeY = 0xb;
                 broadcastMessage(msg);
                 if (g_ratioInverted)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                             g_rightAmount * g_giveQuantity);
                 else
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_rightAmount);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 0xc;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 0xc;
                 msg.m_extraText = gText;
             }
             broadcastMessage(msg);
@@ -2534,16 +2534,16 @@ void TSellArtifactWindow::update(bool update)
 
         for (int i = 0; i < NUM_RESOURCES; ++i) {
             if (i2 == 1) {
-                msg.m_codeY = i + 0x2a;
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = i + 0x2a;
+                msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
-                msg.m_codeY = MARKET_BUY_WOOD_ID + i;
+                msg.codeY = MARKET_BUY_WOOD_ID + i;
                 broadcastMessage(msg);
-                msg.m_codeY = i + 0x4d;
+                msg.codeY = i + 0x4d;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = i + 0x4d;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = i + 0x4d;
                 msg.m_extraText = gText;
                 if (g_selectedArtifact != -1) {
                     computeTradeRatios(g_selectedArtifact, i,
@@ -2556,17 +2556,17 @@ void TSellArtifactWindow::update(bool update)
                     sprintf(gText, "");
                 }
                 broadcastMessage(msg);
-                msg.m_codeX = (g_leftResource == i) ? widget::WIDGET_SET_STATUS
+                msg.codeX = (g_leftResource == i) ? widget::WIDGET_SET_STATUS
                                                  : widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = MARKET_BUY_WOOD_ID + i;
+                msg.codeY = MARKET_BUY_WOOD_ID + i;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             }
         }
         if (i2 == 0) {
             for (int slot = 0; slot < 0x17; ++slot) {
-                msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = MARKET_ARTIFACT_SLOT_00_ID + slot;
+                msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeY = MARKET_ARTIFACT_SLOT_00_ID + slot;
                 msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
                 updateSellArtifactWidget(msg, slot);
@@ -2598,7 +2598,7 @@ void TSellCreatureWindow::update(bool update)
     message msg;
     int rightQty;
     int leftQty;
-    msg.m_id = MESSAGE_WIDGET;
+    msg.id = MESSAGE_WIDGET;
 
     if (g_selectedArtifact != -1 && g_leftResource != -1) {
         if (g_ratioInverted) {
@@ -2626,23 +2626,23 @@ void TSellCreatureWindow::update(bool update)
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
     }
 
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 2;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 2;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
     strcpy(gText, g_specialBuildingNames[6][4]);
-    msg.m_codeY = 1;
+    msg.codeY = 1;
     broadcastMessage(msg);
 
-    msg.m_codeY = 14;
+    msg.codeY = 14;
     sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_CREATURES_FORMAT], g_marketHero->name);
     broadcastMessage(msg);
 
     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TRADE_AVAILABLE]);
-    msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 15;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 15;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
@@ -2676,13 +2676,13 @@ void TSellCreatureWindow::update(bool update)
 
     for (int side = 0; side < 2; ++side) {
         if (g_selectedArtifact != -1 && g_leftResource != -1) {
-            msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
-                msg.m_codeY = 10;
+                msg.codeY = 10;
                 msg.m_extra = g_marketHero->heroArmy.m_armies[g_selectedArtifact] + 2;
                 broadcastMessage(msg);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 4;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 4;
                 msg.m_extraText = gText;
                 if (g_ratioInverted)
                     sprintf(gText,
@@ -2695,8 +2695,8 @@ void TSellCreatureWindow::update(bool update)
                                          "%d"),
                             g_rightAmount * g_giveQuantity);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_codeY = 11;
+                msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeY = 11;
                 msg.m_extra = g_leftResource;
                 broadcastMessage(msg);
                 if (g_ratioInverted)
@@ -2709,8 +2709,8 @@ void TSellCreatureWindow::update(bool update)
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
                             g_rightAmount);
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = 12;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = 12;
                 msg.m_extraText = gText;
             }
             broadcastMessage(msg);
@@ -2718,29 +2718,29 @@ void TSellCreatureWindow::update(bool update)
 
         for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
             if (side == 0) {
-                msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_codeY = MARKET_CREATURE_SLOT_0_ID + resource;
+                msg.codeX = widget::WIDGET_CLEAR_STATUS;
+                msg.codeY = MARKET_CREATURE_SLOT_0_ID + resource;
                 msg.m_extra = widgetOff;
                 broadcastMessage(msg);
 
                 if (g_marketHero->heroArmy.m_numTroops[resource] == 0) {
-                    msg.m_codeY = resource + 132;
+                    msg.codeY = resource + 132;
                     broadcastMessage(msg);
-                    msg.m_codeY = resource + 35;
+                    msg.codeY = resource + 35;
                 } else {
-                    msg.m_codeX = widget::WIDGET_SET_STATUS;
+                    msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.m_extra = widget::WIDGET_ACTIVE;
                     broadcastMessage(msg);
 
-                    msg.m_codeY = resource + 132;
+                    msg.codeY = resource + 132;
                     msg.m_extra = widgetOff;
                     broadcastMessage(msg);
 
-                    msg.m_codeY = resource + 35;
+                    msg.codeY = resource + 35;
                     broadcastMessage(msg);
 
-                    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                    msg.m_codeY = resource + 132;
+                    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                    msg.codeY = resource + 132;
                     msg.m_extra = g_marketHero->heroArmy.m_armies[resource] + 2;
                     broadcastMessage(msg);
 
@@ -2748,33 +2748,33 @@ void TSellCreatureWindow::update(bool update)
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
                             g_marketHero->heroArmy.m_numTroops[resource]);
-                    msg.m_codeX = widget::WIDGET_SET_TEXT;
-                    msg.m_codeY = resource + 35;
+                    msg.codeX = widget::WIDGET_SET_TEXT;
+                    msg.codeY = resource + 35;
                     msg.m_extraText = gText;
                     broadcastMessage(msg);
 
-                    msg.m_codeX = widget::WIDGET_SET_Y;
+                    msg.codeX = widget::WIDGET_SET_Y;
                     msg.m_extra = g_creatureRowY[resource];
                 }
                 broadcastMessage(msg);
 
-                msg.m_codeX = g_selectedArtifact == resource
+                msg.codeX = g_selectedArtifact == resource
                     ? widget::WIDGET_SET_STATUS : widgetOff;
-                msg.m_codeY = MARKET_CREATURE_SLOT_0_ID + resource;
+                msg.codeY = MARKET_CREATURE_SLOT_0_ID + resource;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
-                msg.m_codeX = widget::WIDGET_SET_STATUS;
-                msg.m_codeY = resource + 42;
+                msg.codeX = widget::WIDGET_SET_STATUS;
+                msg.codeY = resource + 42;
                 msg.m_extra = widgetOff;
                 broadcastMessage(msg);
-                msg.m_codeY = MARKET_BUY_WOOD_ID + resource;
+                msg.codeY = MARKET_BUY_WOOD_ID + resource;
                 broadcastMessage(msg);
-                msg.m_codeY = resource + 77;
+                msg.codeY = resource + 77;
                 broadcastMessage(msg);
 
-                msg.m_codeX = widget::WIDGET_SET_TEXT;
-                msg.m_codeY = resource + 77;
+                msg.codeX = widget::WIDGET_SET_TEXT;
+                msg.codeY = resource + 77;
                 msg.m_extraText = gText;
                 if (g_selectedArtifact != -1) {
                     computeTradeRatios(g_selectedArtifact, resource,
@@ -2798,10 +2798,10 @@ void TSellCreatureWindow::update(bool update)
                 }
                 broadcastMessage(msg);
 
-                msg.m_codeX =
+                msg.codeX =
                     g_leftResource == resource ? widget::WIDGET_SET_STATUS
                                                : widgetOff;
-                msg.m_codeY = MARKET_BUY_WOOD_ID + resource;
+                msg.codeY = MARKET_BUY_WOOD_ID + resource;
                 msg.m_extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             }
@@ -3043,10 +3043,10 @@ void TSellArtifactWindow::updateMarketBackpack()
     int k = 0;
     long numInBackpack = g_marketHero->getNumberInBackpack(true);
     message msg;
-    msg.m_id = MESSAGE_WIDGET;
-    msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     while (k < 5 && k < numInBackpack) {
-        msg.m_codeY = k + 0x66;
+        msg.codeY = k + 0x66;
         msg.m_extra = g_marketHero->getBackpack(
             ((g_backpackStart & 0xff) + k) % numInBackpack).m_artifactId;
         broadcastMessage(msg);
@@ -3098,13 +3098,13 @@ int TTradeResourceWindow::windowHandler(message& msg)
 
     int exit = 0;
 
-    if (msg.m_id != MESSAGE_MOUSE_MOVE) {
-        if (msg.m_id != MESSAGE_WIDGET)
+    if (msg.id != MESSAGE_MOUSE_MOVE) {
+        if (msg.id != MESSAGE_WIDGET)
             return 1;
 
-    switch (msg.m_codeX) {
+    switch (msg.codeX) {
     case widget::WIDGET_DESELECT:
-        switch (msg.m_codeY) {
+        switch (msg.codeY) {
         case MARKET_DEAL_ID:
             if (g_rightAmount == 0)
                 return 1;
@@ -3128,7 +3128,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
         case MARKET_TAB_GIVE_ID:
         case MARKET_TAB_BUY_ARTIFACT_ID:
         case MARKET_TAB_SELL_CREATURE_ID:
-            gpWindowManager->m_dialogReturn = msg.m_codeY - MARKET_TAB_TRADE_ID;
+            gpWindowManager->m_dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
             exit = 1;
             g_leftResource = -1;
             g_selectedArtifact = -1;
@@ -3139,12 +3139,12 @@ int TTradeResourceWindow::windowHandler(message& msg)
         }
         break;
     case widget::WIDGET_SELECT:
-        switch (msg.m_codeY) {
+        switch (msg.codeY) {
         case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
         case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
         case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
         case MARKET_SELL_GOLD_ID: {
-            int sellRes = msg.m_codeY - MARKET_SELL_WOOD_ID;
+            int sellRes = msg.codeY - MARKET_SELL_WOOD_ID;
             if (sellRes == g_selectedArtifact)
                 return 1;
             int buyRes = g_leftResource;
@@ -3158,7 +3158,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
         case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
         case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
         case MARKET_BUY_GOLD_ID: {
-            int buyRes = msg.m_codeY - MARKET_BUY_WOOD_ID;
+            int buyRes = msg.codeY - MARKET_BUY_WOOD_ID;
             if (buyRes == g_leftResource)
                 return 1;
             int sellRes = g_selectedArtifact;
@@ -3178,16 +3178,16 @@ int TTradeResourceWindow::windowHandler(message& msg)
 
     update(true);
     if (exit) {
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return 2;
     }
     return 1;
     }
 
     gpWindowManager->convertToHover(msg);
-    if (msg.m_codeY != m_lastHoverId) {
-        m_lastHoverId = msg.m_codeY;
-        setRolloverText(msg.m_codeY);
+    if (msg.codeY != m_lastHoverId) {
+        m_lastHoverId = msg.codeY;
+        setRolloverText(msg.codeY);
     }
     return 1;
 }
@@ -3246,16 +3246,16 @@ int TGiveResourceWindow::windowHandler(message& msg)
     int exit = 0;
     int updateFlag = 0;
 
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
             case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
             case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
             case MARKET_SELL_GOLD_ID: {
-                int res = msg.m_codeY - MARKET_SELL_WOOD_ID;
+                int res = msg.codeY - MARKET_SELL_WOOD_ID;
                 if (res == g_selectedArtifact)
                     break;
                 updateFlag = 1;
@@ -3269,7 +3269,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
             case GIVE_RECIPIENT_SLOT_2_ID: case GIVE_RECIPIENT_SLOT_3_ID:
             case GIVE_RECIPIENT_SLOT_4_ID: case GIVE_RECIPIENT_SLOT_5_ID:
             case GIVE_RECIPIENT_SLOT_6_ID: {
-                int recip = msg.m_codeY - GIVE_RECIPIENT_SLOT_0_ID;
+                int recip = msg.codeY - GIVE_RECIPIENT_SLOT_0_ID;
                 if (recip == g_leftResource)
                     break;
                 updateFlag = 1;
@@ -3285,7 +3285,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_DEAL_ID: {
                 if (g_rightAmount == 0)
                     break;
@@ -3312,7 +3312,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
             case MARKET_TAB_BUY_ARTIFACT_ID:
                 updateFlag = 1;
                 exit = 1;
-                gpWindowManager->m_dialogReturn = msg.m_codeY - MARKET_TAB_TRADE_ID;
+                gpWindowManager->m_dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;
                 g_leftDenominated = 0;
@@ -3330,9 +3330,9 @@ int TGiveResourceWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.m_codeY != m_lastHoverId) {
-            m_lastHoverId = msg.m_codeY;
-            setRolloverText(msg.m_codeY);
+        if (msg.codeY != m_lastHoverId) {
+            m_lastHoverId = msg.codeY;
+            setRolloverText(msg.codeY);
         }
         return 1;
 
@@ -3343,7 +3343,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
     if (updateFlag)
         update(true);
     if (exit) {
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return 2;
     }
     return 1;
@@ -3399,11 +3399,11 @@ int TBuyArtifactWindow::windowHandler(message& msg)
         return result;
 
     int exitFlag = 0;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_DEAL_ID:
                 if (g_rightAmount == 0)
                     return MESSAGE_DISPATCH_CONSUME;
@@ -3428,7 +3428,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             case MARKET_TAB_GIVE_ID:
             case MARKET_TAB_SELL_ARTIFACT_ID:
                 gpWindowManager->m_dialogReturn =
-                    msg.m_codeY - MARKET_TAB_TRADE_ID;
+                    msg.codeY - MARKET_TAB_TRADE_ID;
                 exitFlag = 1;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;
@@ -3441,12 +3441,12 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_SELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
             case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
             case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
             case MARKET_SELL_GOLD_ID: {
-                int source = msg.m_codeY - MARKET_SELL_WOOD_ID;
+                int source = msg.codeY - MARKET_SELL_WOOD_ID;
                 if (source == g_selectedArtifact)
                     return MESSAGE_DISPATCH_CONSUME;
                 g_selectedArtifact = source;
@@ -3460,7 +3460,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             case BUY_ARTIFACT_SLOT_2_ID: case BUY_ARTIFACT_SLOT_3_ID:
             case BUY_ARTIFACT_SLOT_4_ID: case BUY_ARTIFACT_SLOT_5_ID:
             case BUY_ARTIFACT_SLOT_6_ID: {
-                int destination = msg.m_codeY - BUY_ARTIFACT_SLOT_0_ID;
+                int destination = msg.codeY - BUY_ARTIFACT_SLOT_0_ID;
                 if (destination == g_leftResource)
                     return MESSAGE_DISPATCH_CONSUME;
                 g_leftResource = destination;
@@ -3476,12 +3476,12 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_RIGHT_SELECT: {
-            if (msg.m_codeY < BUY_ARTIFACT_SLOT_0_ID
-                || msg.m_codeY > BUY_ARTIFACT_SLOT_6_ID)
+            if (msg.codeY < BUY_ARTIFACT_SLOT_0_ID
+                || msg.codeY > BUY_ARTIFACT_SLOT_6_ID)
                 return MESSAGE_DISPATCH_CONSUME;
             type_artifact artifact(
                 g_marketArtifacts[
-                    msg.m_codeY - BUY_ARTIFACT_SLOT_0_ID]);
+                    msg.codeY - BUY_ARTIFACT_SLOT_0_ID]);
             g_marketHero->viewArtifact(artifact, 1);
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -3492,16 +3492,16 @@ int TBuyArtifactWindow::windowHandler(message& msg)
 
         update(true);
         if (exitFlag) {
-            msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         }
         break;
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.m_codeY != m_lastHoverId) {
-            m_lastHoverId = msg.m_codeY;
-            setRolloverText(msg.m_codeY);
+        if (msg.codeY != m_lastHoverId) {
+            m_lastHoverId = msg.codeY;
+            setRolloverText(msg.codeY);
         }
         break;
     }
@@ -3577,16 +3577,16 @@ int TSellArtifactWindow::windowHandler(message& msg)
 
     int exitFlag = 0;
     int updateFlag = 0;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
             case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
             case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
             case MARKET_BUY_GOLD_ID: {
-                int destination = msg.m_codeY - MARKET_BUY_WOOD_ID;
+                int destination = msg.codeY - MARKET_BUY_WOOD_ID;
                 if (destination != g_leftResource) {
                     g_leftResource = destination;
                     updateFlag = 1;
@@ -3605,7 +3605,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_12_ID: case MARKET_ARTIFACT_SLOT_18_ID:
             case MARKET_ARTIFACT_SLOT_19_ID: case MARKET_ARTIFACT_SLOT_20_ID:
             case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID: {
-                int artifactSlot = msg.m_codeY - MARKET_ARTIFACT_SLOT_00_ID;
+                int artifactSlot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
                 if (artifactSlot != g_selectedArtifact) {
                     g_selectedArtifact = artifactSlot;
                     updateFlag = 1;
@@ -3629,7 +3629,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_RIGHT_SELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_ARTIFACT_SLOT_00_ID: case MARKET_ARTIFACT_SLOT_01_ID:
             case MARKET_ARTIFACT_SLOT_02_ID: case MARKET_ARTIFACT_SLOT_03_ID:
             case MARKET_ARTIFACT_SLOT_04_ID: case MARKET_ARTIFACT_SLOT_05_ID:
@@ -3641,7 +3641,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_16_ID: case MARKET_ARTIFACT_SLOT_18_ID:
             case MARKET_ARTIFACT_SLOT_19_ID: case MARKET_ARTIFACT_SLOT_20_ID:
             case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID: {
-                int artifactSlot = msg.m_codeY - MARKET_ARTIFACT_SLOT_00_ID;
+                int artifactSlot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
                 type_artifact artifact;
                 if (artifactSlot < kNumArtifactSlots)
                     artifact = g_marketHero->getArtifact(TArtifactSlot(artifactSlot));
@@ -3656,7 +3656,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_DEAL_ID:
                 if (g_rightAmount == 0)
                     break;
@@ -3692,7 +3692,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_TAB_GIVE_ID:
             case MARKET_TAB_BUY_ARTIFACT_ID:
                 gpWindowManager->m_dialogReturn =
-                    msg.m_codeY - MARKET_TAB_TRADE_ID;
+                    msg.codeY - MARKET_TAB_TRADE_ID;
                 exitFlag = 1;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;
@@ -3712,9 +3712,9 @@ int TSellArtifactWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.m_codeY != m_lastHoverId) {
-            m_lastHoverId = msg.m_codeY;
-            setRolloverText(msg.m_codeY);
+        if (msg.codeY != m_lastHoverId) {
+            m_lastHoverId = msg.codeY;
+            setRolloverText(msg.codeY);
         }
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -3722,7 +3722,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
     if (updateFlag)
         update(true);
     if (exitFlag) {
-        msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -3794,22 +3794,22 @@ int TSellCreatureWindow::windowHandler(message& msg)
         return result;
 
     int switchWindow = 0;
-    switch (msg.m_id) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
-        switch (msg.m_codeX) {
+        switch (msg.codeX) {
         case widget::WIDGET_RIGHT_SELECT:
-            if (msg.m_codeY >= MARKET_CREATURE_SLOT_0_ID
-                && msg.m_codeY <= MARKET_CREATURE_SLOT_6_ID) {
+            if (msg.codeY >= MARKET_CREATURE_SLOT_0_ID
+                && msg.codeY <= MARKET_CREATURE_SLOT_6_ID) {
                 gpGame->viewArmy(
                     g_marketHero->heroArmy,
-                    msg.m_codeY - MARKET_CREATURE_SLOT_0_ID,
+                    msg.codeY - MARKET_CREATURE_SLOT_0_ID,
                     g_marketHero, NULL, 0x77, 0x14, false, true);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             return MESSAGE_DISPATCH_CONSUME;
 
         case widget::WIDGET_DESELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_DEAL_ID:
                 if (g_rightAmount == 0)
                     return MESSAGE_DISPATCH_CONSUME;
@@ -3840,7 +3840,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
                 gpWindowManager->m_dialogReturn =
-                    msg.m_codeY - MARKET_TAB_TRADE_ID;
+                    msg.codeY - MARKET_TAB_TRADE_ID;
                 switchWindow = 1;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;
@@ -3853,12 +3853,12 @@ int TSellCreatureWindow::windowHandler(message& msg)
             break;
 
         case widget::WIDGET_SELECT:
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
             case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
             case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
             case MARKET_BUY_GOLD_ID: {
-                int destination = msg.m_codeY - MARKET_BUY_WOOD_ID;
+                int destination = msg.codeY - MARKET_BUY_WOOD_ID;
                 if (destination == g_leftResource)
                     return MESSAGE_DISPATCH_CONSUME;
                 g_leftResource = destination;
@@ -3873,7 +3873,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
             case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
             case MARKET_CREATURE_SLOT_6_ID: {
                 int creatureSlot =
-                    msg.m_codeY - MARKET_CREATURE_SLOT_0_ID;
+                    msg.codeY - MARKET_CREATURE_SLOT_0_ID;
                 if (creatureSlot == g_selectedArtifact)
                     return MESSAGE_DISPATCH_CONSUME;
                 g_selectedArtifact = creatureSlot;
@@ -3894,16 +3894,16 @@ int TSellCreatureWindow::windowHandler(message& msg)
 
         update(true);
         if (switchWindow) {
-            msg.m_codeX = msg.m_codeY = widget::WIDGET_END_DIALOG;
+            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         }
         break;
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.m_codeY != m_lastHoverId) {
-            m_lastHoverId = msg.m_codeY;
-            setRolloverText(msg.m_codeY);
+        if (msg.codeY != m_lastHoverId) {
+            m_lastHoverId = msg.codeY;
+            setRolloverText(msg.codeY);
         }
         break;
     }

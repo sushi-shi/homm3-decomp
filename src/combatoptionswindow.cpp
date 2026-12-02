@@ -316,10 +316,10 @@ static int combatOptionsWindowHandler(message& msg)
     unsigned char exitFlag = 0;
     pollSound();
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (msg.m_codeX == widget::WIDGET_SELECT
-                || msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
-            int id = msg.m_codeY;
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        if (msg.codeX == widget::WIDGET_SELECT
+                || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
+            int id = msg.codeY;
             if (id >= 0) {
                 int helpID = g_combatOptionsWindow->convertID2HelpID(id);
                 if (helpID >= 0)
@@ -327,10 +327,10 @@ static int combatOptionsWindowHandler(message& msg)
                         NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }
-    } else if (msg.m_id != MESSAGE_KEY_DOWN && msg.m_id == MESSAGE_WIDGET) {
-        switch (msg.m_codeX) {
+    } else if (msg.id != MESSAGE_KEY_DOWN && msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
         case widget::WIDGET_SELECT: {
-            int id = g_combatOptionsWindow->findWidget(msg.m_mouseX, msg.m_mouseY);
+            int id = g_combatOptionsWindow->findWidget(msg.mouseX, msg.mouseY);
             if (id >= TCombatOptionsWindow::AUTO_CREATURES_ID
                     && id <= TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                     && button::s_clickSample) {
@@ -342,7 +342,7 @@ static int combatOptionsWindowHandler(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
         }
         case widget::WIDGET_DESELECT: {
-            int id = msg.m_codeY;
+            int id = msg.codeY;
             if (id == DIALOG_RETURN_OK) {
                 exitFlag = 1;
             } else {
@@ -607,10 +607,10 @@ static int combatOptionsWindowHandler(message& msg)
         }
     }
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
+        msg.id = MESSAGE_WIDGET;
         gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;

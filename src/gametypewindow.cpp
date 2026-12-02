@@ -127,11 +127,11 @@ static int gameTypeWindowHandler(message& msg)
 
     pollSound();
 
-    if (msg.m_qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (msg.m_codeX == widget::WIDGET_SELECT
-            || msg.m_codeX == widget::WIDGET_RIGHT_SELECT) {
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+        if (msg.codeX == widget::WIDGET_SELECT
+            || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpIndex;
-            switch (msg.m_codeY) {
+            switch (msg.codeY) {
             case TGameTypeWindow::SINGLE_ID:
                 helpIndex = 0;
                 break;
@@ -155,15 +155,15 @@ static int gameTypeWindowHandler(message& msg)
                 normalDialog(g_newGameHelp[helpIndex].m_rclick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
-    } else if (msg.m_id == MESSAGE_WIDGET) {
-        if (msg.m_codeX == widget::WIDGET_DESELECT
-            && msg.m_codeY >= TGameTypeWindow::SINGLE_ID
-            && msg.m_codeY <= TGameTypeWindow::QUIT_ID) {
-            gpWindowManager->m_dialogReturn = msg.m_codeY;
+    } else if (msg.id == MESSAGE_WIDGET) {
+        if (msg.codeX == widget::WIDGET_DESELECT
+            && msg.codeY >= TGameTypeWindow::SINGLE_ID
+            && msg.codeY <= TGameTypeWindow::QUIT_ID) {
+            gpWindowManager->m_dialogReturn = msg.codeY;
             exitFlag = 1;
         }
-    } else if (msg.m_id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_gameTypeWindow->findWidget(msg.m_mouseX, msg.m_mouseY);
+    } else if (msg.id == MESSAGE_MOUSE_MOVE) {
+        int hoverID = g_gameTypeWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != g_lastImHoverId) {
             redraw = 1;
             g_lastImHoverId = hoverID;
@@ -203,10 +203,10 @@ static int gameTypeWindowHandler(message& msg)
     }
 
     if (exitFlag) {
-        msg.m_id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.m_codeY;
-        msg.m_codeY = widget::WIDGET_END_DIALOG;
-        msg.m_codeX = widget::WIDGET_END_DIALOG;
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->m_dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
