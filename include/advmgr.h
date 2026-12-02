@@ -695,6 +695,17 @@ private:
 };
 SIZE(TAdventureMapWindow, 0xa0);
 
+// The adventure map's visible area on the 800x600 screen: inside the
+// 8-pixel frame of the 608x544 view (advManager::ADVENTURE_SCREEN_*).
+// quickInfo keeps its popup inside it and the view-world drawing clips
+// to it. Names invented.
+enum EAdventureViewBounds {
+    ADVENTURE_VIEW_LEFT = 8,
+    ADVENTURE_VIEW_TOP = 8,
+    ADVENTURE_VIEW_RIGHT = 600,
+    ADVENTURE_VIEW_BOTTOM = 552
+};
+
 // Derives baseManager (0x38 bytes): executive::CallManager (0x4b0c70)
 // compares it against executive::currentManager and writes
 // baseManager::status (+0x34) as its suspend/resume mode.

@@ -174,9 +174,11 @@ void vwDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 DC_ADDRESS(0x1968d0, 0x148)
 inline void vwClipScaleToScreenBuffer(int destX, int destY)
 {
-    if (destX + g_viewWorldScale < 8 || destX >= 600)
+    if (destX + g_viewWorldScale < ADVENTURE_VIEW_LEFT
+        || destX >= ADVENTURE_VIEW_RIGHT)
         return;
-    if (destY + g_viewWorldScale < 8 || destY >= 552)
+    if (destY + g_viewWorldScale < ADVENTURE_VIEW_TOP
+        || destY >= ADVENTURE_VIEW_BOTTOM)
         return;
 
     int mwidth = g_memoryBuffer->GetWidth();
@@ -184,26 +186,27 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
 
     int screenX = destX;
     int screenY = destY;
-    if (screenX < 8)
-        screenX = 8;
-    else if (screenX > 600)
-        screenX = 600;
-    if (screenY < 8)
-        screenY = 8;
-    else if (screenY > 552)
-        screenY = 552;
+    if (screenX < ADVENTURE_VIEW_LEFT)
+        screenX = ADVENTURE_VIEW_LEFT;
+    else if (screenX > ADVENTURE_VIEW_RIGHT)
+        screenX = ADVENTURE_VIEW_RIGHT;
+    if (screenY < ADVENTURE_VIEW_TOP)
+        screenY = ADVENTURE_VIEW_TOP;
+    else if (screenY > ADVENTURE_VIEW_BOTTOM)
+        screenY = ADVENTURE_VIEW_BOTTOM;
 
     unsigned short* screenBufferLineStart =
         g_windowManager->m_screenBitmap->GetMap(screenX, screenY);
     unsigned short* sourceBufferLineStart = g_memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < g_viewWorldScale; ++y) {
-        if (destY + y < 8 || destY + y >= 552)
+        if (destY + y < ADVENTURE_VIEW_TOP || destY + y >= ADVENTURE_VIEW_BOTTOM)
             continue;
 
         unsigned short* screenBuffer = screenBufferLineStart;
         for (int x = 0; x < g_viewWorldScale; ++x) {
-            if (destX + x >= 8 && destX + x < 600) {
+            if (destX + x >= ADVENTURE_VIEW_LEFT
+                && destX + x < ADVENTURE_VIEW_RIGHT) {
                 unsigned short* sourcePixel =
                     sourceBufferLineStart + g_scaleLine[x];
                 if (*sourcePixel)
@@ -227,8 +230,10 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
 DC_ADDRESS(0x196a18, 0x100)
 inline void vwScaleToScreenBuffer(int destX, int destY)
 {
-    if (destX < 8 || destX + g_viewWorldScale >= 600
-        || destY < 8 || destY + g_viewWorldScale >= 552) {
+    if (destX < ADVENTURE_VIEW_LEFT
+        || destX + g_viewWorldScale >= ADVENTURE_VIEW_RIGHT
+        || destY < ADVENTURE_VIEW_TOP
+        || destY + g_viewWorldScale >= ADVENTURE_VIEW_BOTTOM) {
         vwClipScaleToScreenBuffer(destX, destY);
         return;
     }
