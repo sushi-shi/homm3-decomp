@@ -117,6 +117,8 @@ Subcommands
         members, images, use contexts and Dreamcast counterpart; duplicate
         clusters and look-alike reports in build/gen/enums/; then the
         ledger check of config/reviews/enum-reuse.tsv.
+        --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply] replaces
+        one block's members at the references the census attributes to it.
 
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall

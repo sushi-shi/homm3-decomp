@@ -69,7 +69,12 @@ Usage
   homm3 enums --summary          reports and counts, no ledger check
   homm3 enums --show TEXT        blocks whose key contains TEXT, with uses
   homm3 enums --extend-ledger    append unlisted blocks as pending
+  homm3 enums --decide FILE      set ledger rows from a decisions file and
+                                 lower the ceiling to the new pending count
   homm3 enums --json             the census as JSON on stdout
+  homm3 enums --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply]
+                                 replace a block's members at their resolved
+                                 references (see homm3.analysis.enum_rewrite)
 
 Ledger
 ------
@@ -363,8 +368,13 @@ def classify(toks, start, end, switches, functions, is_member) -> str:
 
 
 def scan_uses(source: str, path: str, by_name: dict, blocks_by_key: dict,
-              stats: Counter) -> None:
-    """Add this file's member references to their blocks' contexts."""
+              stats: Counter, sink=None) -> None:
+    """Add this file's member references to their blocks' contexts.
+
+    ``sink(block, toks, start, end, context)`` receives every resolved
+    reference: ``toks[start..end]`` is the name with its ``Scope::``
+    qualifiers.
+    """
     toks = constants._code_tokens(source)
     n = len(toks)
     switches: list = []       # (brace depth of the body, subject)
@@ -475,10 +485,14 @@ def scan_uses(source: str, path: str, by_name: dict, blocks_by_key: dict,
             block = _resolve(by_name[text], qualifiers, path, functions, classes)
             if block is None:
                 stats["ambiguous references"] += 1
+                if sink is not None:
+                    sink(None, toks, start, i, "")
             else:
                 context = classify(toks, start, i, switches, functions, is_member)
                 block.contexts[context] += 1
                 stats["references"] += 1
+                if sink is not None:
+                    sink(block, toks, start, i, context)
         i += 1
 
 
@@ -998,6 +1012,43 @@ def extend_ledger(census: Census, path: Path) -> int:
     return len(added)
 
 
+def apply_decisions(census: Census, path: Path, decisions: Path) -> tuple:
+    """Set ledger rows from a decisions file; (rows set, pending count).
+
+    Each line of the file is ``source_enum``, ``decision``, ``current_enums``
+    (empty for the enum itself), ``member_reuse`` and ``reason``, separated
+    by tabs. A row whose block exists takes the block's present members, so
+    a block that lost a merged member is reviewed as it now stands. The
+    ceiling drops to the new pending count; it never rises.
+    """
+    rows, ceiling, _ = read_ledger(path)
+    by_source = {row.source: row for row in rows}
+    by_key = census.by_key()
+    count = 0
+    for number, line in enumerate(decisions.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 5:
+            raise ValueError(f"{decisions.name}:{number}: expected 5 columns, found {len(cells)}")
+        source, decision, current, reuse, reason = cells
+        row = by_source.get(source)
+        if row is None:
+            raise ValueError(f"{decisions.name}:{number}: no ledger row for {source}")
+        if decision not in DECISIONS:
+            raise ValueError(f"{decisions.name}:{number}: unknown decision {decision!r}")
+        row.decision, row.current, row.reuse, row.reason = (
+            decision, current or source, reuse, reason)
+        if source in by_key:
+            row.members = by_key[source].member_text()
+        count += 1
+    pending = sum(1 for row in rows if row.decision == "pending")
+    ceiling = pending if ceiling is None else min(ceiling, pending)
+    path.write_text(f"#pending-ceiling {ceiling}\n{LEDGER_HEADER}\n"
+                    + "".join(row.text() + "\n" for row in rows), encoding="utf-8")
+    return count, pending
+
+
 # --------------------------------------------------------------------------
 # Command
 
@@ -1013,9 +1064,26 @@ def main(argv=None) -> int:
     parser.add_argument("--json", action="store_true", help="print the census as JSON")
     parser.add_argument("--no-cache", action="store_true")
     parser.add_argument("--no-ledger", action="store_true", help="skip the ledger check")
+    parser.add_argument("--decide", metavar="FILE",
+                        help="set ledger rows from FILE (source_enum, decision, "
+                             "current_enums, member_reuse, reason; tab separated)")
+    parser.add_argument("--rewrite", metavar='"KEY OLD=NEW ..."', action="append", default=[],
+                        help="list the edits that replace a block's members at their "
+                             "resolved references (homm3.analysis.enum_rewrite)")
+    parser.add_argument("--blocked", metavar="STATUS.json", action="append", default=[],
+                        help="with --rewrite: `status functions --json` output; references "
+                             "in functions whose CUR is below MAX are left alone")
+    parser.add_argument("--apply", action="store_true", help="with --rewrite: write the edits")
     args = parser.parse_args(argv)
     root = Path(common.HOMM3_DIR)
     census = build(root, use_cache=not args.no_cache)
+    if args.rewrite:
+        from homm3.analysis import enum_rewrite
+        try:
+            return enum_rewrite.run(root, census, args.rewrite, args.blocked, args.apply)
+        except ValueError as error:
+            print(f"[enums] {error}", file=sys.stderr)
+            return 2
     if args.json:
         json.dump([{"key": b.key, "path": b.path, "line": b.line, "name": b.name,
                     "scope": b.scope, "members": b.members, "images": b.images,
@@ -1046,6 +1114,13 @@ def main(argv=None) -> int:
     ledger = root / LEDGER
     if args.extend_ledger:
         print(f"ledger: {extend_ledger(census, ledger)} row(s) added to {LEDGER}")
+    if args.decide:
+        try:
+            count, pending = apply_decisions(census, ledger, Path(args.decide))
+        except ValueError as error:
+            print(f"[enums] {error}", file=sys.stderr)
+            return 2
+        print(f"ledger: {count} row(s) set; {pending} pending")
     if args.no_ledger or args.summary:
         return 0
     rows, ceiling, problems = read_ledger(ledger)

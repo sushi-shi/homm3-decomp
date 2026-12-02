@@ -122,6 +122,8 @@ class _Tok:
     kind: str
     text: str
     line: int
+    #: offset of the token in the lexed source (-1 for a synthetic token)
+    pos: int = -1
 
 
 def _code_tokens(source: str) -> list[_Tok]:
@@ -132,7 +134,7 @@ def _code_tokens(source: str) -> list[_Tok]:
             line += token.text.count("\n")
             continue
         result.append(_Tok("string" if token.kind == "literal" else token.kind,
-                           token.text, line))
+                           token.text, line, token.start))
         line += token.text.count("\n")
     return result
 

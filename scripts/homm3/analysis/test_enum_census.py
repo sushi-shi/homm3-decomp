@@ -229,6 +229,29 @@ class LedgerTests(unittest.TestCase):
                              ["2 pending rows exceed the ceiling of 1"])
             self.assertEqual(census.extend_ledger(data, ledger), 0)
 
+    def test_decisions_file_sets_rows_refreshes_members_and_lowers_ceiling(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "enum-reuse.tsv"
+            before = self._census("enum EA { A_ONE = 1 };\nenum EB { B_ONE = 1, B_TWO = 2 };")
+            census.extend_ledger(before, ledger)
+            # EA is merged away and EB lost a member since the rows were written.
+            after = self._census("enum EB { B_ONE = 1 };")
+            decisions = Path(directory) / "decisions.tsv"
+            decisions.write_text(
+                "# comment\n"
+                "a.h:EA\treuse\ta.h:EB\tA_ONE->a.h:EB::B_ONE\tsame field\n"
+                "a.h:EB\tcanonical\t\t\towner\n", encoding="utf-8")
+            self.assertEqual(census.apply_decisions(after, ledger, decisions), (2, 0))
+            rows, ceiling, problems = census.read_ledger(ledger)
+            self.assertEqual((ceiling, problems), (0, []))
+            self.assertEqual([(r.source, r.members, r.decision, r.current) for r in rows],
+                             [("a.h:EA", "A_ONE=1", "reuse", "a.h:EB"),
+                              ("a.h:EB", "B_ONE=1", "canonical", "a.h:EB")])
+            self.assertEqual(census.check_ledger(after, rows, ceiling), [])
+            decisions.write_text("a.h:ENone\tretain\t\t\twhy\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                census.apply_decisions(after, ledger, decisions)
+
     def test_missing_row_changed_members_and_reuse_mapping(self):
         data = self._census("enum EA { A_ONE = 1, A_TWO = 2 };")
         retained = census.Row("a.h:EA", "A_ONE=1", "retain", "a.h:EA", "", "why")
