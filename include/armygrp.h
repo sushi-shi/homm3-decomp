@@ -246,11 +246,6 @@ enum TCreatureType {
     // MAGIC_ELEMENTAL 0x79, AZURE_DRAGON 0x84 and CRYSTAL_DRAGON 0x85 are
     // NOT repeated here - get_spell_work_chance's immunity switch already
     // carries all three below, at the same values this body proves.
-
-    // GATED, like netmsg.h's RS_ERASE_OBJECT: ungated, these six enumerators
-    // change initialize_game_data and advManager::monsters_sell_out, neither
-    // of which mentions a creature id (the type/symbol-table population
-    // class). game.obj opens them for itself.
     CREATURE_PIXIE = 0x76,
     CREATURE_SPRITE = 0x77,
     CREATURE_PSYCHIC_ELEMENTAL = 0x78,
@@ -544,10 +539,6 @@ enum ESpellId {
     // removes a battlefield obstacle prints. It sits one above
     // SPELL_TELEPORT 0x3f and one below SPELL_CLONE 0x41, both already
     // proven, so no other value fits.
-
-    // UNGATED DELIBERATELY, although armygrp.h reaches initialize.cpp's
-    // include closure and a new enumerator is an input to the include-set
-    // class recorded on TSpellTraits below.
     SPELL_REMOVE_OBSTACLE = 0x40,
     // get_elemental_type's 0x5a9360 jump table independently proves this
     // contiguous summon family and its mapping to the four base elementals.
@@ -637,10 +628,8 @@ enum ESpellId {
     kNumCreatureEffects = kNumSpellsAndCreatureEffects - kNumSpells
 };
 
-// Bootstrap VIEW of the spell-traits record (136-byte stride proven
-// by get_spell_work_chance's spell*17*8 indexing at 0x44a4e2): only
-// the fields that function reads are modeled; the full roster gets
-// its own header when spell work begins in earnest.
+// The spell-traits record (136-byte stride proven by
+// get_spell_work_chance's spell*17*8 indexing at 0x44a4e2).
 struct TSpellTraits {
     int m_karma;              // <= 0 short-circuits to certain-work
     // DC TSpellTraits.m_sample (members.csv TSpellTraits@4) - the WAV
@@ -657,8 +646,7 @@ struct TSpellTraits {
     // `[akSpellTraits + spell*136 + 8]` and hands it straight to
     // drawing.obj's hex-taking SpellEffect overload (0x496a10) as the
     // effect argument, exactly as do_fire_shield hands +0x04 to
-    // LoadPlaySample. Both names are byte-proven, so both are declared for
-    // everyone.
+    // LoadPlaySample. Both names are byte-proven.
     const char* m_sample;     // +0x04
     // DC TSpellTraits record 0x1f65: member type 0x1f15, TSpellEffectID.
     TSpellEffectID m_effect;  // +0x08, int-wide enum
@@ -821,9 +809,9 @@ SIZE(TCreatureTypeTraits, 116);
 // (0x446e30), where the Elixir of Life regenerates only a stack whose row
 // carries it.
 
-// Artifact ids as the IsWieldingArtifact gates surface them (NH3API
-// artifact.hpp spellings; every name is corroborated by the byte-
-// proven behavior at its call site). 0x54 zeroes POSITIVE morale
+// The artifact ids (artifact.h) as the IsWieldingArtifact gates surface
+// them (NH3API artifact.hpp spellings; every name is corroborated by the
+// byte-proven behavior at its call site). 0x54 zeroes POSITIVE morale
 // (GetArmyMorale 0x44b23a); 0x55 zeroes luck for BOTH sides when
 // either hero wields it (GetLuck 0x44b2e4). The rest are
 // get_spell_work_chance's immunity gates: the eight pendants block
@@ -842,10 +830,10 @@ extern const TCreatureTypeTraits (&akCreatureTypeTraits)[150];
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.
 extern const char* g_creatureBackgroundNames[10];
 
-// Army-size name tables (BSS at 0x6a5bb8, runtime-filled from game
-// text): nine threshold bands x three name sets, 12-byte row stride
-// proven by GetArmySizeName's nine reloc targets. The NAME is a
-// bootstrap invention (no Dreamcast/NH3API name survives for these).
+// GetArmySizeName's name table, g_armySizeNames (text.h; BSS at
+// 0x6a5bb8, runtime-filled from game text): nine threshold bands x three
+// name sets, 12-byte row stride proven by GetArmySizeName's nine reloc
+// targets. No Dreamcast/NH3API name survives for it.
 
 // GetMorale's two town-building tests are bitNumber[5] and bitNumber[22]
 // (0x66cdc0 and 0x66ce48; `bitNumber[i] == 1i64 << i` for every i < 48 in
@@ -853,10 +841,8 @@ extern const char* g_creatureBackgroundNames[10];
 // `active & bitNumber[EXTRA_1_ID]` off town.h's own table - the Tavern and,
 // for a Castle, the Brotherhood of the Sword.
 
-// The game singleton and gpGame now live in their owner's header
-// (game.h); f_1f698 is the one field GetAlignments reads (nonzero ->
-// elementals keep their town alignment; zero -> they census as
-// neutral; likely the expansion/map-version gate).
+// GetAlignments reads one game field, game::m_gameVersion (nonzero ->
+// elementals keep their town alignment; zero -> they census as neutral).
 
 class armyGroup {
 public:
@@ -959,13 +945,5 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType,
                             const class hero* const castingHero,
                             const class hero* const targetHero);            // 0x44a4d0
 long modifySpellDamage(long damage, SpellID spell, TCreatureType creature);  // 0x44b4b0
-
-// --- TSplitWindow ---
-
-// E:\gamedcs\armygrp.cpp:668, dc 0x4eb88
-// E:\gamedcs\armygrp.cpp:748, dc 0x4ec98
-// E:\gamedcs\armygrp.cpp:885, dc 0x4ee08
-// E:\gamedcs\armygrp.cpp:1347, dc 0x4f708
-// E:\gamedcs\armygrp.cpp:1464, dc 0x4fab4
 
 #endif  /* HOMM3_ARMYGRP_H */
