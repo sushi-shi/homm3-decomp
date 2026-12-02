@@ -10,31 +10,31 @@
 
 // This object's copies of terrain.h's ten masks open its code: each
 // initializer (behind its five-byte jump) builds bitset<10>(1) << K.
-VA_COMPGEN(0x00492cdb, 0x27, STATIC_CTOR, g_dirtMask)
-VA_COMPGEN(0x00492d07, 0x27, STATIC_CTOR, g_sandMask)
-VA_COMPGEN(0x00492d33, 0x27, STATIC_CTOR, g_grassMask)
-VA_COMPGEN(0x00492d5f, 0x27, STATIC_CTOR, g_snowMask)
-VA_COMPGEN(0x00492d8b, 0x27, STATIC_CTOR, g_swampMask)
-VA_COMPGEN(0x00492db7, 0x27, STATIC_CTOR, g_roughMask)
-VA_COMPGEN(0x00492de3, 0x27, STATIC_CTOR, g_subterraneanMask)
-VA_COMPGEN(0x00492e0f, 0x27, STATIC_CTOR, g_lavaMask)
-VA_COMPGEN(0x00492e3b, 0x27, STATIC_CTOR, g_waterMask)
-VA_COMPGEN(0x00492e67, 0x27, STATIC_CTOR, g_rockMask)
+VA_COMPGEN(0x00492cdb, 0x27, STATIC_CTOR, kDirtMask)
+VA_COMPGEN(0x00492d07, 0x27, STATIC_CTOR, kSandMask)
+VA_COMPGEN(0x00492d33, 0x27, STATIC_CTOR, kGrassMask)
+VA_COMPGEN(0x00492d5f, 0x27, STATIC_CTOR, kSnowMask)
+VA_COMPGEN(0x00492d8b, 0x27, STATIC_CTOR, kSwampMask)
+VA_COMPGEN(0x00492db7, 0x27, STATIC_CTOR, kRoughMask)
+VA_COMPGEN(0x00492de3, 0x27, STATIC_CTOR, kSubterraneanMask)
+VA_COMPGEN(0x00492e0f, 0x27, STATIC_CTOR, kLavaMask)
+VA_COMPGEN(0x00492e3b, 0x27, STATIC_CTOR, kWaterMask)
+VA_COMPGEN(0x00492e67, 0x27, STATIC_CTOR, kRockMask)
 
 // Address metadata for this object's .bss copies of terrain.h's masks. VC6
 // must see only the header's definitions (an extern redeclaration makes it
 // emit a second initializer), so only Clang's label pass reads these.
 #ifdef __clang__
-DATA(0x005a23fc) extern std::bitset<10> g_dirtMask;
-DATA(0x005a23f8) extern std::bitset<10> g_sandMask;
-DATA(0x005a23f4) extern std::bitset<10> g_grassMask;
-DATA(0x005a23f0) extern std::bitset<10> g_snowMask;
-DATA(0x005a23ec) extern std::bitset<10> g_swampMask;
-DATA(0x005a23e8) extern std::bitset<10> g_roughMask;
-DATA(0x005a23e4) extern std::bitset<10> g_subterraneanMask;
-DATA(0x005a23e0) extern std::bitset<10> g_lavaMask;
-DATA(0x005a23dc) extern std::bitset<10> g_waterMask;
-DATA(0x005a23d8) extern std::bitset<10> g_rockMask;
+DATA(0x005a23fc) extern std::bitset<10> kDirtMask;
+DATA(0x005a23f8) extern std::bitset<10> kSandMask;
+DATA(0x005a23f4) extern std::bitset<10> kGrassMask;
+DATA(0x005a23f0) extern std::bitset<10> kSnowMask;
+DATA(0x005a23ec) extern std::bitset<10> kSwampMask;
+DATA(0x005a23e8) extern std::bitset<10> kRoughMask;
+DATA(0x005a23e4) extern std::bitset<10> kSubterraneanMask;
+DATA(0x005a23e0) extern std::bitset<10> kLavaMask;
+DATA(0x005a23dc) extern std::bitset<10> kWaterMask;
+DATA(0x005a23d8) extern std::bitset<10> kRockMask;
 #endif
 
 // The registry names sit in this object's .rdata (0x53fb3c..0x53fb94, in
