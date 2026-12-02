@@ -1743,7 +1743,7 @@ bool army::doAttack(army* armyToAttack, int direction)
     army* behind = NULL;
     g_combatManager->resetHitByCreature();
     if (is(creatureMultiHeaded)) {
-        if (m_spellInfluence[59])
+        if (m_spellInfluence[SPELL_BERSERK])
             attackMask = getAttackMask(m_gridIndex, 2, -1);
         else
             attackMask = getAttackMask(m_gridIndex, 1, -1);

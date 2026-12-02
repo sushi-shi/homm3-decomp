@@ -506,7 +506,7 @@ void type_AI_player::calculateDemand()
          dwellingTownIndex++) {
         town* currentTown = g_game->getTown(
             player->m_townIds[dwellingTownIndex]);
-        for (int dwelling = 0; dwelling < 14; dwelling++) {
+        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.m_amount = currentTown->m_population[dwelling];
             if (g_game->m_day >= 5) {
                 creature.m_amount += currentTown->getGrowthRate(dwelling);
@@ -4377,7 +4377,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     candidate->m_owner = static_cast<char>(playerId);
     int resources[NUM_RESOURCES];
     memcpy(resources, player->m_resources, sizeof(resources));
-    short population[14];
+    short population[TOWN_DWELLING_SLOTS];
     memcpy(population, currentTown->m_population, sizeof(population));
     player->m_resources[GOLD] -= g_heroGoldCost;
 
