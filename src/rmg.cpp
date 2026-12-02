@@ -444,63 +444,63 @@ DATA(0x0069D1F4)
 int g_rmgZoneObjectLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x00640718)
 static const TRmgObjectLimit g_rmgMapObjectLimitOverrides[30] = {
-    { 26, 200 },
-    { 6, 200 },
-    { 57, 48 },
-    { 8, 64 },
-    { 100, 32 },
-    { 23, 32 },
-    { 32, 32 },
-    { 51, 32 },
-    { 61, 32 },
-    { 102, 32 },
-    { 41, 32 },
-    { 4, 32 },
-    { 47, 32 },
-    { 107, 32 },
-    { 104, 32 },
-    { 113, 32 },
-    { 88, 32 },
-    { 89, 32 },
-    { 90, 32 },
-    { 92, 32 },
-    { 55, 32 },
-    { 109, 32 },
-    { 112, 32 },
-    { 48, 32 },
-    { 22, 32 },
-    { 39, 32 },
-    { 108, 32 },
-    { 105, 32 },
-    { 83, 48 },
-    { 7, 32 },
+    { EVENT, 200 },
+    { BLACK_BOX, 200 },
+    { OBELISK, 48 },
+    { BOAT, 64 },
+    { TRAINING_GROUNDS, 32 },
+    { DEFENSE_TOWER, 32 },
+    { GARDEN_OF_REVELATION, 32 },
+    { MERC_CAMP, 32 },
+    { POWER_SCHOOL, 32 },
+    { TREE_OF_KNOWLEDGE, 32 },
+    { LIBRARY, 32 },
+    { ARENA, 32 },
+    { MAGIC_SCHOOL, 32 },
+    { WAR_SCHOOL, 32 },
+    { UNIVERSITY, 32 },
+    { WITCH_HUT, 32 },
+    { SHRINE1, 32 },
+    { SHRINE2, 32 },
+    { SHRINE3, 32 },
+    { SIREN, 32 },
+    { MYSTICAL_GARDEN, 32 },
+    { WATER_WHEEL, 32 },
+    { WINDMILL, 32 },
+    { MAGIC_SPRING, 32 },
+    { DEAD_GUY, 32 },
+    { LEAN_TO, 32 },
+    { WARRIOR_TOMB, 32 },
+    { WAGON, 32 },
+    { SEER, 48 },
+    { BLACK_MARKET, 32 },
 };
 DATA(0x00640808)
 static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
-    { 2, 1 },
-    { 13, 1 },
-    { 14, 1 },
-    { 15, 1 },
-    { 27, 1 },
-    { 28, 1 },
-    { 30, 1 },
-    { 31, 1 },
-    { 35, 1 },
-    { 38, 1 },
-    { 42, 1 },
-    { 48, 1 },
-    { 49, 1 },
-    { 56, 1 },
-    { 58, 1 },
-    { 60, 1 },
-    { 64, 1 },
-    { 80, 1 },
-    { 94, 1 },
-    { 96, 1 },
-    { 99, 1 },
-    { 106, 1 },
-    { 110, 1 },
-    { 113, 3 },
+    { ALTAR_OF_SACRIFICE, 1 },
+    { CARTOGRAPHER, 1 },
+    { CLOVER_FIELD, 1 },
+    { COVER_OF_DARKNESS, 1 },
+    { EYE_OF_MAGI, 1 },
+    { FAERIE_RING, 1 },
+    { FOUNTAIN_OF_FORTUNE, 1 },
+    { FOUNTAIN_OF_YOUTH, 1 },
+    { HILL_FORT, 1 },
+    { IDOL_OF_FORTUNE, 1 },
+    { LIGHTHOUSE, 1 },
+    { MAGIC_SPRING, 1 },
+    { MAGIC_WELL, 1 },
+    { OASIS, 1 },
+    { OBSERVATORY, 1 },
+    { PILLAR_OF_FIRE, 1 },
+    { RALLY_FLAG, 1 },
+    { SANCTUARY, 1 },
+    { STABLES, 1 },
+    { TEMPLE, 1 },
+    { TRADING_POST, 1 },
+    { WAR_MACHINE_FACTORY, 1 },
+    { WATERING_HOLE, 1 },
+    { WITCH_HUT, 3 },
 };
 
 namespace {
@@ -579,21 +579,21 @@ static const int g_rmgTownNativeTerrains[9] = {
 };
 
 // Thirty-two radial directions used by the placement and boundary passes.
-// Radial directions used by the placement and boundary passes. Direction k
-// lies k * 11.25 degrees from east; y grows southward, so k turns clockwise.
+// Direction k lies k * 11.25 degrees from east; y grows southward, so k turns
+// clockwise.
 // North is up:
 //         24
 //   16     .     0
 //          8
 DATA(0x00682500)
-double g_rmgDirectionCosines[32] = {
+double g_rmgDirectionCosines[RMG_RADIAL_DIRECTION_COUNT] = {
     1.0, 0.9807, 0.9239, 0.8315, 0.7071, 0.5556, 0.3827, 0.1951,
     0.0, -0.1951, -0.3827, -0.5556, -0.7071, -0.8315, -0.9239, -0.9807,
     -1.0, -0.9807, -0.9239, -0.8315, -0.7071, -0.5556, -0.3827, -0.1951,
     0.0, 0.1951, 0.3827, 0.5556, 0.7071, 0.8315, 0.9239, 0.9807
 };
 DATA(0x00682600)
-double g_rmgDirectionSines[32] = {
+double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
     0.0, 0.1951, 0.3827, 0.5556, 0.7071, 0.8315, 0.9239, 0.9807,
     1.0, 0.9807, 0.9239, 0.8315, 0.7071, 0.5556, 0.3827, 0.1951,
     0.0, -0.1951, -0.3827, -0.5556, -0.7071, -0.8315, -0.9239, -0.9807,
@@ -695,7 +695,7 @@ void TRmgMapItem::clear()
 
     connection.m_present = 0;
     m_tile.m_landType = eTerrainWater;
-    m_tile.m_terrainFrame = 21;
+    m_tile.m_terrainFrame = RMG_WATER_BASE_FRAME;
     m_tile.m_riverType = 0;
     m_tile.m_riverFrame = 0;
     m_tile.m_roadType = 0;
@@ -719,12 +719,12 @@ void TRmgMapItem::clear()
     tileData.m_riverOutletTarget = 0;
     tileData.m_nearRiver = 0;
     m_connection = connection;
-    m_movement.m_cost = 32700;
-    m_movement.m_zonePathCost = 32700;
-    m_zoneState.m_objectDistance = 32700;
-    m_zoneState.m_zone = -1;
-    m_zoneState.m_connectionZone = -1;
-    m_previousTile.m_x = -1;
+    m_movement.m_cost = RMG_CLEARED_CELL_COST;
+    m_movement.m_zonePathCost = RMG_CLEARED_CELL_COST;
+    m_zoneState.m_objectDistance = RMG_CLEARED_CELL_COST;
+    m_zoneState.m_zone = RMG_NO_ZONE;
+    m_zoneState.m_connectionZone = RMG_NO_ZONE;
+    m_previousTile.m_x = RMG_NO_POSITION;
     m_tileData = tileData;
 }
 
@@ -898,9 +898,6 @@ static void insertRmgWorkItem(
 // position-lookup interface. The neighbour bounds read through
 // getWidth()/getHeight(), whose /Ob2 site after the cost pop_back leaves
 // erase out of line as retail calls it.
-// Residual: the seed insertion and popped-element erase wrappers still
-// over-expand, and retail retains the queued-cost read this form
-// eliminates.
 VA(0x00531460, 0x441)
 MAC_ADDRESS(0x22d9ac, 0x5cc)
 VA_AT(h3maped, 0x0049a318, 0x3e1)
@@ -912,7 +909,7 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, unsigned ch
     int zone = seed->m_zoneState.m_zone;
     positions.push_back(position);
     costs.push_back(0);
-    seed->setMovementCost(0, TRmgMapPosition(-1, -1, -1));
+    seed->setMovementCost(0, TRmgMapPosition(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
     while (positions.size() > 0) {
         TRmgMapPosition currentPosition = positions.back();
         int cost = costs.back();
@@ -922,11 +919,11 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, unsigned ch
         int currentZone = current->m_zoneState.m_zone;
         int currentCost = currentZone == zone
             ? current->m_movement.m_cost : current->m_movement.m_zonePathCost;
-        int direction = 8;
+        int direction = RMG_DIRECTION_COUNT;
         if (current->isObjectEntrance()) {
             int objectType = current->getObjectType();
             if (!akAdvObjectTypeTraits[objectType].m_enterableFromNorth)
-                direction = 5;
+                direction = RMG_FIRST_NORTHERN_DIRECTION;
         }
         while (direction--) {
             cost = currentCost + 1;
@@ -942,7 +939,8 @@ void type_random_map::floodConnectionCosts(TRmgMapPosition position, unsigned ch
                 const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
                 if (traits.m_blocksLanding && !traits.m_clearedOnVisit)
                     continue;
-                if (!traits.m_enterableFromNorth && direction > 0 && direction < 4)
+                if (!traits.m_enterableFromNorth
+                    && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST)
                     continue;
             }
             if (next->m_zoneState.m_zone != zone) {
@@ -1106,13 +1104,13 @@ unsigned char type_random_map::canPlaceObject(
 {
     TObjectType& prototype = *properties->m_prototype;
     int zoneIndex = zone->m_templateZone->m_zoneIndex;
-    if (isPlacementBlocked(properties, position, zoneIndex, 0))
+    if (isPlacementBlocked(properties, position, zoneIndex, RMG_ALLOW_OBSTACLE_ENTRANCES))
         return 0;
     int objectType = prototype.getType();
     properties->buildOutline();
     if (!hasConnectedOutline(properties->m_outline, position,
             akAdvObjectTypeTraits[objectType].m_clearedOnVisit && akAdvObjectTypeTraits[objectType].m_enterableFromNorth,
-            zone, 0))
+            zone, RMG_IGNORE_PATH_CLEARANCE))
         return 0;
     if (!prototype.hasTrigger())
         return 1;
@@ -1475,13 +1473,13 @@ void TRmgMapItem::write(TAbstractFile* outfile)
     value = m_tileData.m_roadFrame;
     outfile->write(&value, sizeof(value));
     char flags = 0;
-    if (m_tileData.m_terrainFlipX) flags |= 1;
-    if (m_tileData.m_terrainFlipY) flags |= 2;
-    if (m_tileData.m_riverFlipX) flags |= 4;
-    if (m_tileData.m_riverFlipY) flags |= 8;
-    if (m_tileData.m_roadFlipX) flags |= 16;
-    if (m_tileData.m_roadFlipY) flags |= 32;
-    if (m_tileData.m_coastal) flags |= 64;
+    if (m_tileData.m_terrainFlipX) flags |= RMG_TILE_TERRAIN_FLIP_X;
+    if (m_tileData.m_terrainFlipY) flags |= RMG_TILE_TERRAIN_FLIP_Y;
+    if (m_tileData.m_riverFlipX) flags |= RMG_TILE_RIVER_FLIP_X;
+    if (m_tileData.m_riverFlipY) flags |= RMG_TILE_RIVER_FLIP_Y;
+    if (m_tileData.m_roadFlipX) flags |= RMG_TILE_ROAD_FLIP_X;
+    if (m_tileData.m_roadFlipY) flags |= RMG_TILE_ROAD_FLIP_Y;
+    if (m_tileData.m_coastal) flags |= RMG_TILE_COASTAL;
     value = flags;
     outfile->write(&value, sizeof(value));
 }
@@ -1498,18 +1496,18 @@ MAC_ADDRESS(0x22f6c8, 0xb4)
 int TRmgTemplateZone::selectAllowedTown()
 {
     int available = 0;
-    for (int town = 0; town < 9; ++town) {
+    for (int town = 0; town < TOWN_TYPE_COUNT; ++town) {
         if (m_allowedTowns[town])
             ++available;
     }
     if (!available)
-        return -1;
+        return eTownNeutral;
     int selected = rand() % available;
-    for (town = 0; town < 9; ++town) {
+    for (town = 0; town < TOWN_TYPE_COUNT; ++town) {
         if (m_allowedTowns[town] && --selected < 0)
             return town;
     }
-    return -1;
+    return eTownNeutral;
 }
 
 VA(0x005329E0, 0xCF)
@@ -1532,19 +1530,19 @@ TRmgZone::TRmgZone(TRmgTemplateZone* newSlot)
 MAC_ADDRESS(0x22f9d8, 0xcc)
 void TRmgZone::chooseCreatureTownType(unsigned char expanded)
 {
-    if (m_alignment != -1) {
+    if (m_alignment != eTownNeutral) {
         m_creatureTownType = m_alignment;
     } else {
         int count = 0;
         // Retail 0x53bf8c..0x53bf98 continues on != -1, then on
         // expanded, then on != 8. Preserve this observed condition,
         // even though no table entry can satisfy both equalities.
-        while (count < 4 &&
-            (g_rmgTerrainTownChoices[m_terrain][count] != -1 || expanded ||
+        while (count < RMG_TERRAIN_TOWN_CHOICE_COUNT &&
+            (g_rmgTerrainTownChoices[m_terrain][count] != eTownNeutral || expanded ||
              g_rmgTerrainTownChoices[m_terrain][count] != TOWN_CONFLUX))
             ++count;
         if (count == 0)
-            m_creatureTownType = -1;
+            m_creatureTownType = eTownNeutral;
         else
             m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][rand() % count];
     }
@@ -1554,13 +1552,13 @@ VA(0x00532AB0, 0x96)
 MAC_ADDRESS(0x22faa4, 0x130)
 void TRmgZone::chooseTerrain()
 {
-    if (m_templateZone->m_useNativeTerrain && m_alignment != -1) {
+    if (m_templateZone->m_useNativeTerrain && m_alignment != eTownNeutral) {
         m_terrain = g_rmgTownNativeTerrains[m_alignment];
     } else {
         int count = 0;
         for (int terrain = 0; terrain < eTerrainWater; ++terrain) {
             if (m_templateZone->m_allowedTerrain[terrain]
-                && (terrain != eTerrainSubterranean || m_levelPosition.m_z == 1))
+                && (terrain != eTerrainSubterranean || m_levelPosition.m_z == RMG_UNDERGROUND_LEVEL))
                 ++count;
         }
         if (!count) {
@@ -1570,7 +1568,7 @@ void TRmgZone::chooseTerrain()
             int terrain;
             for (terrain = 0; terrain < eTerrainWater; ++terrain) {
                 if (m_templateZone->m_allowedTerrain[terrain]
-                    && (terrain != eTerrainSubterranean || m_levelPosition.m_z == 1)) {
+                    && (terrain != eTerrainSubterranean || m_levelPosition.m_z == RMG_UNDERGROUND_LEVEL)) {
                     if (selected-- <= 0)
                         break;
                 }
@@ -1578,7 +1576,7 @@ void TRmgZone::chooseTerrain()
             m_terrain = terrain;
         }
     }
-    if (m_levelPosition.m_z == 1 && m_terrain != eTerrainLava)
+    if (m_levelPosition.m_z == RMG_UNDERGROUND_LEVEL && m_terrain != eTerrainLava)
         m_terrain = eTerrainSubterranean;
 }
 
@@ -1625,17 +1623,7 @@ void TRmgZone::setLevelPosition(TRmgMapPosition position)
     m_levelPosition = position;
 }
 
-// FilterZonePositions calls this predicate at 0x53b4b7 and 0x53b5ae.
-// The two center coordinates, template sizes and map-level comparison prove
-// its role independently of the provisional name. Return value is in al.
-// Mac 0x22fdec calls the shared two-point distance helper. The point base,
-// this-size-before-other-size declarations and direct clearance difference
-// reproduce all 50 native instructions apart from that named call relocation.
-// Windows residual: a size-register exchange in five instructions.
-// Declaration-lifetime, canonical minimum/accessor
-// and reference-binding controls do not improve it. Keep the shared helper
-// and the native source order through that compiler-allocation residual.
-// One zone's row of the distance table: every original zone at the 32000
+// One zone's row of the distance table: every original zone at the unreached
 // sentinel, its own column zero. Mac 0x22fc74 and h3maped 0x49b61b (thiscall,
 // ret 4) keep it out of line, called from joinExtraZones' zone loop; the game
 // expands it. Role-derived name.
@@ -1645,7 +1633,7 @@ void TRmgZone::initializeDistances(int originalZones)
 {
     m_zoneDistances.resize(originalZones);
     for (int column = originalZones; column--;)
-        m_zoneDistances[column] = 32000;
+        m_zoneDistances[column] = RMG_UNREACHED_COST;
     if (m_templateZone->m_zoneIndex < originalZones)
         m_zoneDistances[m_templateZone->m_zoneIndex] = 0;
 }
@@ -1664,9 +1652,13 @@ void TRmgZone::extendBounds(TRmgMapPosition position)
     m_bounds.m_maximumY = max(m_bounds.m_maximumY, position.m_y + 1);
 }
 
-// Mac accumulates this zone's size before the other's and keeps both values
-// live across the level test. Separate size snapshots change VC6's allocation;
-// use the canonical accessors and retain the native signed minimum/division.
+// FilterZonePositions calls this predicate at 0x53b4b7 and 0x53b5ae.
+// The two center coordinates, template sizes and map-level comparison prove
+// its role independently of the provisional name. Return value is in al.
+// Mac 0x22fdec calls the shared two-point distance helper, accumulates this
+// zone's size before the other's and keeps both values live across the level
+// test. Separate size snapshots change VC6's allocation; use the canonical
+// accessors and retain the native signed minimum/division.
 VA(0x00532BD0, 0xA8)
 MAC_ADDRESS(0x22fdc0, 0xc8) // anchor-callee 0x53b4b7/0x53b5ae; thiscall, ret 4
 unsigned char TRmgZone::canConnect(const TRmgZone* other) const
@@ -1709,7 +1701,7 @@ void TRmgObjectPropertiesRef::buildOutline()
         return;
     position.m_y = 1;
     TRmgPoint start = position;
-    int direction = 6;
+    int direction = RMG_DIRECTION_NORTH;
     do {
         m_outline.push_back(position);
         int attempts = 0;
@@ -1836,9 +1828,9 @@ type_object::type_object(TRmgObjectPropertiesRef* newProperties)
 {
     m_properties = newProperties;
     ++m_properties->m_refCount;
-    m_position.m_x = -1;
-    m_position.m_y = -1;
-    m_position.m_z = -1;
+    m_position.m_x = RMG_NO_POSITION;
+    m_position.m_y = RMG_NO_POSITION;
+    m_position.m_z = RMG_NO_POSITION;
     clearPlacementMarks();
 }
 
@@ -1887,7 +1879,7 @@ type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
 type_black_box::type_black_box(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
 {
-    m_creatureType = -1;
+    m_creatureType = CREATURE_NONE;
     m_creatureCount = 0;
     m_experience = 0;
     memset(m_resources, 0, sizeof(m_resources));
@@ -1974,7 +1966,7 @@ MAC_ADDRESS(0x2307d8, 0x20c)
 void type_town::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    if (version >= 1) {
+    if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
         int value = m_objectId;
         outfile->write(&value, sizeof(value));
     }
@@ -1986,11 +1978,11 @@ void type_town::write(TAbstractFile* outfile, int version)
     writeValue<char>(outfile, m_hasFort);
     char spells[9];
     memset(spells, 0, sizeof(spells));
-    if (version >= 1)
+    if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
         outfile->write(spells, sizeof(spells));
     outfile->write(spells, sizeof(spells));
     writeValue<int>(outfile, 0);
-    if (version >= 2) {
+    if (version >= RMG_MAP_SHADOW_OF_DEATH) {
         char value = -1;
         outfile->write(&value, sizeof(value));
     }
@@ -2031,10 +2023,10 @@ type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
 {
     m_experience = 0;
-    m_artifact = -1;
-    m_resourceType = 6;
+    m_artifact = ARTIFACT_NONE;
+    m_resourceType = GOLD;
     m_resourceCount = 0;
-    m_creatureType = -1;
+    m_creatureType = CREATURE_NONE;
     m_creatureCount = 0;
 }
 
@@ -2096,7 +2088,7 @@ void type_black_box::write(TAbstractFile* outfile, int version)
         char spell = m_spells[i];
         outfile->write(&spell, sizeof(spell));
     }
-    if (m_creatureType == -1) {
+    if (m_creatureType == CREATURE_NONE) {
         char creatureCount = 0;
         outfile->write(&creatureCount, sizeof(creatureCount));
     } else {
@@ -2219,7 +2211,7 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
     if (m_experience > 0) {
         writeValue<char>(outfile, 1);
         writeValue<int>(outfile, m_experience);
-    } else if (m_creatureType != -1) {
+    } else if (m_creatureType != CREATURE_NONE) {
         writeValue<char>(outfile, 10);
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
             short creature = m_creatureType;
