@@ -199,26 +199,23 @@ extern unsigned short* g_mapExtra;
 // return of the same one-argument loader and the name is the string that
 // load passes, which fixes both the type and the identity; ShutDown's
 // `mov edx,[cell] / call [edx+4]` teardown independently proves they are
-// resource pointers. Only the calligraphic cell has a consumer in a
-// modeled TU so far - the hill fort constructor's per-slot count widget
+// resource pointers. The hill fort constructor's per-slot count widget
 // takes its y as `0x7c - font->height`, reading font+0x21, i.e.
-// TFontSpec::height at font+0x1c+5. Declare the rest as readers land.
+// TFontSpec::height at font+0x1c+5.
 class font;
 // DC ?Credits@@3PAPBDA / ?smallFont@@3PAVfont@@A. CreditsWait reads the
 // scrolling text from Credits[0] and its closing line from Credits[1]
-// (retail .bss 0x6a7700 / 0x6a7704) and draws the latter with smallFont
-// (.bss 0x698a08, one of the three fonts ShutDown disposes). Their owning
-// compilands are not located yet.
+// (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp) and draws the
+// latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).
 extern const char* g_credits[];
 extern font* g_smallFont;
-// The first cell of the same run: army::DrawToBuffer (0x43e140) draws
-// the troop-count box's number with it, which is the reader the note
-// above was waiting on.
+// The last cell of the run (Calli10R.fnt): army::DrawToBuffer (0x43e140)
+// draws the troop-count box's number with it.
 extern font* g_calligraphicFont;
-// The third cell of the same canonical font run.  CWaitForReadyPlayersDlg
-// passes it to CAnimatedDlg::Setup.
+// The first cell of the run (tiny.fnt). CWaitForReadyPlayersDlg passes it
+// to CAnimatedDlg::Setup.
 extern font* g_tinyFont;
-// The fourth cell of the run (bigfont.fnt): the lobby window's panel
+// The third cell of the run (medfont.fnt): the lobby window's panel
 // titles (TSingleSelectionWindow::Update, 0x584550) draw with it.
 extern font* g_mediumFont;
 extern font* g_bigFont;
@@ -260,8 +257,7 @@ void extendedDialog(const char* text,
     long x, long y, long timeout);
 void __fastcall getQuickviewSize(const char* text, int* width,
                                    int* height);                 // 0x4f62a0
-// Located kb.cpp bodies kbwin's WinMain / AppWndProc call (bodies not
-// yet reconstructed; the declarators match the kbwin call sites).
+// kb.cpp bodies kbwin's WinMain / AppWndProc call.
 // WinMain's first gate. The retail row at 0x4ed650 is the Dreamcast
 // EarlySetup - it guards on bEarlySetupDone, calls InitMainClasses,
 // GetDesktopInfo, ReadPrefs/WritePrefs, ResourceManager::SetPath/Open and
@@ -274,11 +270,11 @@ void showCredits();
 void lostGame();
 // Retail-only dword paired with the Dreamcast-named giHighMemBuffer in
 // oldmain's low-debug-memory defaults. No surviving source symbol names it.
+extern int g_totalHighMem;
 // The image-wide allocation-failure handler: every `new` site that
 // null-checks its result calls it (67 B at 0x4f42c0, no args, sprintf
 // into gText then ShutDown). DC kb.obj MemError, dc 0xe44f0/64 B,
 // kb.cpp:4168 - arity and role both agree.
-extern int g_totalHighMem;
 void memError();
 void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg);
 int gameUnsaved();                                       // 0x4f4310
@@ -292,19 +288,10 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
 // 36 image-wide references, the bulk of them inside kb.obj's own band
 // beside CheckEndGame itself. The Dreamcast carries exactly one int
 // public that fits the role, `?gbGameOver@@3HA`; the name comes from
-// there and the address from retail. NOT claimed - the owning TU is
-// kb.cpp and its data band has not landed.
-
-// GATED, and it has to be: ungated, this ONE `extern int` takes
-// recruit.obj's recruitUnit::Update 90.84 -> 88.24 - the same function
-// and the same two numbers the RS_ERASE_OBJECT enumerator produced last
-// round. So the standing note that plain externs are inert is wrong for
-// this consumer; kb.h reaches it and its include-set sensitivity counts
-// declarations of every kind. Measured both ways 2026-08-14.
+// there and the address from retail. kb.cpp owns the definition.
 extern int g_gameOver;
 // PC-only zero-fill storage.  The command-line initialization path clears
-// this word and philAI::DoAI is its only reader; no source symbol survives,
-// so keep the address-ordinal spelling instead of inventing a role name.
+// this word and philAI::DoAI is its only reader; no source symbol survives.
 extern int g_limitPlayer;
 int trueFalseDialogHandler(message* msg);
 
@@ -314,9 +301,8 @@ int trueFalseDialogHandler(message* msg);
 DATA(0x006973d8) extern char g_text[];
 
 // homm2 gbForegroundApp (KB.cpp) lineage: AppWndProc's WM_ACTIVATEAPP
-// arm stores the activation byte here. Retail address 0x6783d0 sits in
-// a .data band no claimed TU owns yet - PROVISIONAL owner kb.h until
-// the owning TU lands (kbwin is the only known writer).
+// arm stores the activation byte here (retail .data 0x6783d0, defined in
+// kb.cpp; kbwin is the only known writer).
 extern unsigned char g_foregroundApp;
 
 // Original IncProgressBar@@YAX_N@Z: the public symbol preserves native bool.
