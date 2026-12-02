@@ -489,3 +489,62 @@ only by these enumerator renames; its CUR held.
   smackmgr, spelldefs, hiscore, bottomviewsubwindow, armygrp, dxplay,
   spelleffect_type), campaignbrief.h bonus ids, game.cpp, the shared
   sources and the header pass.
+
+## Batch 7 (same round)
+
+The researched header names of batches 3 to 6, applied. Each addition
+was measured by all-units fast builds of all three images; the gate is
+the build's MAX report and the max-drops check (CUR of unchanged
+functions is not a gate, per the brief).
+
+### Header names
+
+| Header | Change | Evidence |
+| --- | --- | --- |
+| `hero.h` | `hero::EHeroFlags` covers the whole flag word: the visit marks (`HERO_FLAG_VISITED_*`, `_EMPTY_*`, the idol, temple and fountain variants), `HERO_FLAG_FLED_TO_TAVERN`, the three cheats | the event handler that sets each bit, `applyBattleWinTemps`, the morale and luck descriptions, the cheat handler, `deallocate`, `perDay`/`perWeek`/`nextPlayer`; no native enumerator exists |
+| `winmgr.h` | `DIALOG_RETURN_CLOSE = 0x7800`; `DIALOG_RETURN_SPLIT_ACCEPT` and armygrp_split.h's `TSplitDialogReturn` retire into `DIALOG_RETURN_CLOSE/CANCEL/OK` | the split dialog's names had spread as the generic OK id of four other windows |
+| `recruit.h` | `ERecruitWidgetId` names every constructor id | constructor, `open`, `update`, quick view |
+| `smackmgr.h` | `VIDEO_ID_PAGE_TURN_LEFT/RIGHT`, `VIDEO_ID_PROGRESS_BAR` | rows 36, 37 and 63 of `g_videoDescriptors` |
+| `armygrp.h`, `spelldefs.h` | `ESpellTargetFlags`/`ESpellTraitFlags` move beside `TSpellTraits`; new `SPELL_FLAG_DAMAGE = 0x200` | most readers of `akSpellTraits` include armygrp.h only; the spell book prints damage for such a spell |
+| `armygrp.h` | `g_ctaUndead/SiegeWeapon/NoMorale/Alive` removed | duplicates of `creature_flags.h`, which armygrp.h includes; the TU-local `g_ctaShooter/Flying/NoMeleePenalty/DoubleRangedValue` copies go too |
+| `hiscore.h` | `CHSInputDlg::BACKGROUND_ID`, `STANDARD_CREATURE_1_ID`, `CAMPAIGN_CREATURE_1_ID` | Dreamcast enumerators for 500, 1004 and 1015 |
+| `bottomviewsubwindow.h` | hero-banner ids and the resource message's two ids | the hero banner copies `TQuickHeroWindow`'s Dreamcast roster (2001..2011) |
+| `campaignbrief.h` | note: Complete renumbers the bonus row after `CHOICE_3_ID`; `addBonusIcons` uses `CHOICE_1..3_ID` | ids 229..242 hold other widgets than the Dreamcast names say, so they stay numeric |
+| `dxplay.h` | `EDPlayConnectionFlags` removed | duplicate of dplobby.h's `DPLCONNECTION_CREATESESSION` |
+| `armygrp.h` | `getArmyMorale`'s `arg5` is `groupAlignments` | forwarded to `getMorale`'s parameter of that name |
+| `kb.h` | `TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT` | array bound and kb.cpp's four loops |
+| `overview.h` | `*_SECOND_ROW_FIRST_ID` become `*_COUNT_FIRST_ID` | `setupDynamicStuff` creates the quantity labels there |
+| `spelleffect_type.h` | `eSpellEffectAcidBreath = 81`; `eSpellEffectPoof` moves to 82 | Complete's effect table rows; the header's earlier note that an added enumerator reschedules `doCombat` no longer holds (`doCombat` stays 100) |
+
+`TCombatResultsWindow`'s constructor (non-exact, CUR = MAX 99.8607)
+changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
+
+### Findings not applied (batch 7)
+
+| Site | Finding | Reason |
+| --- | --- | --- |
+| `events.cpp` `dispatchEvent` | the three undead-lair masks 0x800/0x400/0x200 are `HERO_FLAG_EMPTY_DERELICT_SHIP/SEPULCHER/SHIPWRECK` | CUR 99.997 (MAX 100): comments only |
+| `philai.cpp` `valueOfIdol`, `valueOfMoveSource`, `aiValueOfEvent` | hero visit bits | non-exact, or helpers inlined only into it |
+| `advmgr.cpp` `setRolloverText`, `quickInfo` | hero visit bits (`visited = currHero->m_flags & ...`) | non-exact; second lane's file |
+| `bottomviewsubwindow.cpp` `TBottomViewTown` constructor | ids 0x7d1..0x7d9 follow `TQuickTownWindow` (portrait, name, hall level, castle level, gold per day, resource bonus, garrison hero, first army) | non-exact (98.76): no enumerators added without a user |
+| `campaignbrief.cpp` | ids 229..242 | the Dreamcast names do not fit (header note) |
+| `game.cpp` `loadMap` | `m_flags & 0x2000` is `SPELL_FLAG_DISABLED_BY_DEFAULT` | non-exact |
+| `rmg.cpp` | `ERmgSpellTraitFlags` looked unused | tools/homm3-rmg reads every `ERmg*` enum through bindgen; it stays, now aliasing the header flag, and the three generators use it |
+| `ai_combat.cpp`, `spells.cpp` | `g_artifactRecantersCloak` file constants | not part of this batch; `ARTIFACT_RECANTERS_CLOAK` exists |
+| `swapmgr.h`, `townmgr.h` | `kSwapTradeRequestDone`, class-scoped `EXIT_BUTTON_ID`/`CANCEL_BUTTON_ID` (0x7800) | window-local names of the same id; left |
+| editors | five literal `m_flags & 0x2000` spell tests | editors lane; `SPELL_FLAG_DISABLED_BY_DEFAULT` is now visible through armygrp.h |
+
+### Validation and coverage after batch 7
+
+- All-units fast builds of game, h3maped and h3ccmped after the last
+  source edit: no per-function MAX change; max-drops 0 in each (4757,
+  6212, 1596 exact). Cleanliness board unchanged (C-style 0,
+  reinterpret 24, casts to enum 32, .cpp-local enums 48).
+- CUR movements seen on unchanged source (not a gate): rmg
+  `type_quest_creature_def::generate` 99.73 and
+  `CEnterNameEdit::onKeyPress`/`onKillFocus` 99.89/99.87, all MAX 100;
+  `game::transmitSaveGame` is back at 100.
+- Still to do in this lane: the game.cpp read (lines 1..330 were read
+  for leads only), the shared sources (resourcemanager, herodefs,
+  artifact, objecttype), rmg* and victor*, and the header pass.
+
