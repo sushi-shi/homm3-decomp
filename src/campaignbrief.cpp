@@ -91,16 +91,16 @@ void TCampaignBrief::select(int which)
         msg.m_codeY = WHICHMAP_ID;
         msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
         switch (m_scenarios[which].m_size) {
-        case MAP_SIZE_SMALL:
+        case MAP_DIMENSION_SMALL:
             msg.m_extra = 0;
             break;
-        case MAP_SIZE_MEDIUM:
+        case MAP_DIMENSION_MEDIUM:
             msg.m_extra = 1;
             break;
-        case MAP_SIZE_LARGE:
+        case MAP_DIMENSION_LARGE:
             msg.m_extra = 2;
             break;
-        case MAP_SIZE_EXTRA_LARGE:
+        case MAP_DIMENSION_EXTRA_LARGE:
             msg.m_extra = 3;
             break;
         default:

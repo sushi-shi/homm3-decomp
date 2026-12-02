@@ -28,15 +28,6 @@ class type_text_scroller;
 // Retail's vector insert and constructor cleanup both prove this exact
 // source-level aggregate: a NewSMapHeader, the trivially copied setup record,
 // and one availability byte at +0x4d0.
-// The four map extents NewSMapHeader::Size takes; TCampaignBrief::Select
-// maps them onto the WHICHMAP icon's frames 0..3 (anything else is frame
-// 4). Declared with its one consumer.
-enum EMapSize {
-    MAP_SIZE_SMALL = 36,
-    MAP_SIZE_MEDIUM = 72,
-    MAP_SIZE_LARGE = 108,
-    MAP_SIZE_EXTRA_LARGE = 144
-};
 
 // The scenario's "starting options" chooser, and it is a HIERARCHY: three
 // concrete 13-slot vftables (0x63d98c, 0x63dad8, 0x63db0c) sit under an
