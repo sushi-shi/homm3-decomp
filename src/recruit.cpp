@@ -80,7 +80,7 @@ DC_ADDRESS(0x118b68, 0x4a)
 MAC_ADDRESS(0x14d288, 0x88)
 void recruitSliderCallback(int state, heroWindow* parentWindow)
 {
-    g_recruitWindow->m_recruitInfo->m_numberToBuy = state;
+    g_recruitWindow->m_recruitInfo->numberToBuy = state;
     g_recruitWindow->m_acceptButton->enable(state != 0);
     g_recruitWindow->m_recruitInfo->update(false, -1);
     g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
@@ -252,30 +252,30 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     for (int i = 0; i < 4; i++)
         m_creatureWidgets[i] = NULL;
 
-    if (recruitInfo->m_monType4 != eCreatureNone) {
+    if (recruitInfo->MonType4 != eCreatureNone) {
         addCreatureWidgets(0x1c, 0x41, 0xb4,
-                             recruitInfo->m_monType1, 0);
+                             recruitInfo->MonType1, 0);
         addCreatureWidgets(0x8a, 0x41, 0xb4,
-                             recruitInfo->m_monType2, 1);
+                             recruitInfo->MonType2, 1);
         addCreatureWidgets(0xf8, 0x41, 0xb4,
-                             recruitInfo->m_monType3, 2);
+                             recruitInfo->MonType3, 2);
         addCreatureWidgets(0x166, 0x41, 0xb4,
-                             recruitInfo->m_monType4, 3);
-    } else if (recruitInfo->m_monType3 != eCreatureNone) {
+                             recruitInfo->MonType4, 3);
+    } else if (recruitInfo->MonType3 != eCreatureNone) {
         addCreatureWidgets(0x1e, 0x41, 0xb4,
-                             recruitInfo->m_monType1, 0);
+                             recruitInfo->MonType1, 0);
         addCreatureWidgets(0xc1, 0x41, 0xb4,
-                             recruitInfo->m_monType2, 1);
+                             recruitInfo->MonType2, 1);
         addCreatureWidgets(0x164, 0x41, 0xb4,
-                             recruitInfo->m_monType3, 2);
-    } else if (recruitInfo->m_monType2 != eCreatureNone) {
+                             recruitInfo->MonType3, 2);
+    } else if (recruitInfo->MonType2 != eCreatureNone) {
         addCreatureWidgets(0x85, 0x41, 0xb4,
-                             recruitInfo->m_monType1, 0);
+                             recruitInfo->MonType1, 0);
         addCreatureWidgets(0xfd, 0x41, 0xb4,
-                             recruitInfo->m_monType2, 1);
+                             recruitInfo->MonType2, 1);
     } else {
         addCreatureWidgets(0xc1, 0x41, 0xb4,
-                             recruitInfo->m_monType1, 0);
+                             recruitInfo->MonType1, 0);
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -333,14 +333,14 @@ int recruitUnit::open(int newPriority)
     message msg;
     int resCost[NUM_RESOURCES];
 
-    g_recruitWindow = new TRecruitWindow(143, 16, m_altResource, this);
+    g_recruitWindow = new TRecruitWindow(143, 16, altResource, this);
     if (!g_recruitWindow)
         memError();
 
     g_recruitWindow->m_recruitInfo = this;
-    m_numberToBuy = 0;
-    m_totalGold = 0;
-    m_totalResources = 0;
+    numberToBuy = 0;
+    totalGold = 0;
+    totalResources = 0;
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
@@ -348,7 +348,7 @@ int recruitUnit::open(int newPriority)
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_recruitWindow->broadcastMessage(msg);
 
-    const char* creatureName = getArmyName(m_monsterType, 2);
+    const char* creatureName = getArmyName(monsterType, 2);
     sprintf(gText, "%s %s",
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
     msg.id = MESSAGE_WIDGET;
@@ -357,15 +357,15 @@ int recruitUnit::open(int newPriority)
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    sprintf(gText, "%d", m_goldPerTroop);
+    sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    if (m_altResource != -1) {
-        sprintf(gText, "%d", m_resourcesPerTroop);
+    if (altResource != -1) {
+        sprintf(gText, "%d", resourcesPerTroop);
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
@@ -375,13 +375,13 @@ int recruitUnit::open(int newPriority)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = RECRUIT_COST_RESOURCE_ICON_ID;
-        msg.m_extra = m_altResource;
+        msg.m_extra = altResource;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = RECRUIT_TOTAL_RESOURCE_ICON_ID;
-        msg.m_extra = m_altResource;
+        msg.m_extra = altResource;
         g_recruitWindow->broadcastMessage(msg);
     } else {
         msg.id = MESSAGE_WIDGET;
@@ -421,13 +421,13 @@ int recruitUnit::open(int newPriority)
         widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     gpWindowManager->addWindow(g_recruitWindow, -1, true);
 
-    g_recruitWindow->m_quantitySlider->setResolution(m_maxAvail + 1);
-    m_updateNeeded = 0;
-    m_errorExit = 0;
+    g_recruitWindow->m_quantitySlider->setResolution(maxAvail + 1);
+    updateNeeded = 0;
+    errorExit = 0;
     g_recruitWindow->m_acceptButton->enable(0);
 
-    getMonsterCost(m_monsterType, resCost);
-    if (*m_numAvail == 0 || g_currentPlayer->resources[GOLD] < resCost[GOLD]) {
+    getMonsterCost(monsterType, resCost);
+    if (*numAvail == 0 || g_currentPlayer->resources[GOLD] < resCost[GOLD]) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -461,7 +461,7 @@ void recruitUnit::close()
     // uses.
     gpWindowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-    if (m_type == RECRUIT_SOURCE_TOWN && m_updateNeeded && m_inTownMainScreen) {
+    if (type == RECRUIT_SOURCE_TOWN && updateNeeded && m_inTownMainScreen) {
         gpTownManager->resetStrips();
         gpTownManager->m_resourceDisplay->update(true, false);
     }
@@ -543,31 +543,31 @@ void recruitUnit::update(bool newMonster, long slot)
     message msg;
 
     if (slot == -1)
-        slot = m_selectedPosition;
+        slot = selectedPosition;
 
     updateCost();
-    int& resourceCost = m_resourcesPerTroop;
-    long& goldCost = m_goldPerTroop;
-    int& quantity = m_numberToBuy;
+    int& resourceCost = resourcesPerTroop;
+    long& goldCost = goldPerTroop;
+    int& quantity = numberToBuy;
 
     sprintf(gText, "%s %s",
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
-        getArmyName(m_monsterType, 2));
+        getArmyName(monsterType, 2));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    m_numAvail = m_available[slot];
-    if (akCreatureTypeTraits[m_monsterType].attributes & creatureSiegeWeapon) {
-        *m_numAvail = 1 - m_thisHero->hasArtifact(
-            siegeMonsterToSiegeArtifact(m_monsterType));
-        if (*m_numAvail < 0)
-            *m_numAvail = 0;
-        sprintf(gText, "%d", *m_numAvail - m_numberToBuy);
+    numAvail = available[slot];
+    if (akCreatureTypeTraits[monsterType].attributes & creatureSiegeWeapon) {
+        *numAvail = 1 - thisHero->hasArtifact(
+            siegeMonsterToSiegeArtifact(monsterType));
+        if (*numAvail < 0)
+            *numAvail = 0;
+        sprintf(gText, "%d", *numAvail - numberToBuy);
     } else {
-        sprintf(gText, "%d", *m_numAvail - m_numberToBuy);
+        sprintf(gText, "%d", *numAvail - numberToBuy);
     }
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -575,65 +575,65 @@ void recruitUnit::update(bool newMonster, long slot)
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    long maxGold = g_currentPlayer->resources[GOLD] / m_goldPerTroop;
-    if (m_altResource != -1) {
-        int byResource = g_currentPlayer->resources[m_altResource] / m_resourcesPerTroop;
-        m_maxAvail = maxGold < byResource ? maxGold : byResource;
+    long maxGold = g_currentPlayer->resources[GOLD] / goldPerTroop;
+    if (altResource != -1) {
+        int byResource = g_currentPlayer->resources[altResource] / resourcesPerTroop;
+        maxAvail = maxGold < byResource ? maxGold : byResource;
     } else {
-        m_maxAvail = maxGold;
+        maxAvail = maxGold;
     }
-    if (m_maxAvail > *m_numAvail)
-        m_maxAvail = *m_numAvail;
-    m_numberToBuy = min(m_numberToBuy, m_maxAvail);
+    if (maxAvail > *numAvail)
+        maxAvail = *numAvail;
+    numberToBuy = min(numberToBuy, maxAvail);
 
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
         g_recruitWindow->m_quantitySlider->enable(0);
     } else {
-        g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0 && m_maxAvail > 0 && !m_viewOnly);
-        g_recruitWindow->m_maximumButton->enable(m_maxAvail > 0 && !m_viewOnly);
-        g_recruitWindow->m_quantitySlider->enable(m_maxAvail > 0 && !m_viewOnly);
+        g_recruitWindow->m_acceptButton->enable(numberToBuy != 0 && maxAvail > 0 && !view_only);
+        g_recruitWindow->m_maximumButton->enable(maxAvail > 0 && !view_only);
+        g_recruitWindow->m_quantitySlider->enable(maxAvail > 0 && !view_only);
     }
 
     if (newMonster) {
-        g_recruitWindow->m_quantitySlider->setResolution(m_maxAvail + 1);
-        g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
+        g_recruitWindow->m_quantitySlider->setResolution(maxAvail + 1);
+        g_recruitWindow->m_quantitySlider->setState(numberToBuy);
     }
 
-    sprintf(gText, "%d", m_numberToBuy);
+    sprintf(gText, "%d", numberToBuy);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_QUANTITY_ID;
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    m_totalGold = goldCost * quantity;
-    sprintf(gText, "%d", m_totalGold);
+    totalGold = goldCost * quantity;
+    sprintf(gText, "%d", totalGold);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_GOLD_ID;
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    sprintf(gText, "%d", m_goldPerTroop);
+    sprintf(gText, "%d", goldPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    if (m_altResource == -1)
-        m_resourcesPerTroop = 0;
-    m_totalResources = resourceCost * quantity;
-    sprintf(gText, "%d", m_totalResources);
+    if (altResource == -1)
+        resourcesPerTroop = 0;
+    totalResources = resourceCost * quantity;
+    sprintf(gText, "%d", totalResources);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TOTAL_RESOURCE_ID;
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    sprintf(gText, "%d", m_resourcesPerTroop);
+    sprintf(gText, "%d", resourcesPerTroop);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_RESOURCE_ID;
@@ -666,7 +666,7 @@ void recruitUnit::update(bool newMonster, long slot)
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
-    msg.codeY = m_selectedPosition + RECRUIT_CREATURE_0_ID;
+    msg.codeY = selectedPosition + RECRUIT_CREATURE_0_ID;
     msg.m_extra = g_systemPalette->Palette[36];
     g_recruitWindow->broadcastMessage(msg);
 }
@@ -734,7 +734,7 @@ int exitRecruitUnit(message& msg)
 // one test after the widget-command switch ends the dialog. VC6 threads the
 // three constant stores straight into that block. The right-click bit is a
 // separate value (DC r13 from the braced if/else at 754..761, Mac r24).
-// Mac reloads m_numberToBuy for every slider update and for the cancel
+// Mac reloads numberToBuy for every slider update and for the cancel
 // arm's accept-button state, and returns from the unchanged-hover test
 // (DC 1069/1070, Mac 0x1506a8).
 // The admitted Mac Main pair is currently unavailable: CodeWarrior emits an
@@ -769,7 +769,7 @@ int recruitUnit::main(message& msg)
             max(100, elapsed);
 
         const TCreatureType mon_type[4] = {
-            m_monType1, m_monType2, m_monType3, m_monType4
+            MonType1, MonType2, MonType3, MonType4
         };
         for (int slot = 0; slot < 4; slot++) {
             if (g_recruitWindow->m_creatureWidgets[slot]) {
@@ -803,27 +803,27 @@ int recruitUnit::main(message& msg)
                     break;
                 msg.codeX = widget::WIDGET_GET_TEXT;
                 g_recruitWindow->broadcastMessage(msg);
-                m_numberToBuy = atoi(msg.m_extraText);
-                if (m_numberToBuy < 0)
-                    m_numberToBuy = 0;
-                if (m_numberToBuy > m_maxAvail)
-                    m_numberToBuy = m_maxAvail;
-                g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                numberToBuy = atoi(msg.m_extraText);
+                if (numberToBuy < 0)
+                    numberToBuy = 0;
+                if (numberToBuy > maxAvail)
+                    numberToBuy = maxAvail;
+                g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 update(false, -1);
                 break;
 
             case RECRUIT_CREATURE_0_ID:
-                if (m_selectedPosition != RECRUIT_SLOT_0 && !rightClick) {
-                    m_selectedPosition = RECRUIT_SLOT_0;
-                    m_monsterType = m_monType1;
-                    m_numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                    g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                if (selectedPosition != RECRUIT_SLOT_0 && !rightClick) {
+                    selectedPosition = RECRUIT_SLOT_0;
+                    monsterType = MonType1;
+                    numberToBuy = 0;
+                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     update(true, 0);
                 } else {
                     TViewArmyWindow view_army_window(
-                        m_monType1, 0x77, 0x20, !rightClick);
+                        MonType1, 0x77, 0x20, !rightClick);
                     if (rightClick)
                         view_army_window.quickView();
                     else
@@ -832,16 +832,16 @@ int recruitUnit::main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_1_ID:
-                if (m_selectedPosition != RECRUIT_SLOT_1 && !rightClick) {
-                    m_selectedPosition = RECRUIT_SLOT_1;
-                    m_monsterType = m_monType2;
-                    m_numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                    g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                if (selectedPosition != RECRUIT_SLOT_1 && !rightClick) {
+                    selectedPosition = RECRUIT_SLOT_1;
+                    monsterType = MonType2;
+                    numberToBuy = 0;
+                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     update(true, 1);
                 } else {
                     TViewArmyWindow view_army_window(
-                        m_monType2, 0x77, 0x20, !rightClick);
+                        MonType2, 0x77, 0x20, !rightClick);
                     if (rightClick)
                         view_army_window.quickView();
                     else
@@ -850,16 +850,16 @@ int recruitUnit::main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_2_ID:
-                if (m_selectedPosition != RECRUIT_SLOT_2 && !rightClick) {
-                    m_selectedPosition = RECRUIT_SLOT_2;
-                    m_monsterType = m_monType3;
-                    m_numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                    g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                if (selectedPosition != RECRUIT_SLOT_2 && !rightClick) {
+                    selectedPosition = RECRUIT_SLOT_2;
+                    monsterType = MonType3;
+                    numberToBuy = 0;
+                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     update(true, 2);
                 } else {
                     TViewArmyWindow view_army_window(
-                        m_monType3, 0x77, 0x20, !rightClick);
+                        MonType3, 0x77, 0x20, !rightClick);
                     if (rightClick)
                         view_army_window.quickView();
                     else
@@ -868,16 +868,16 @@ int recruitUnit::main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_3_ID:
-                if (m_selectedPosition != RECRUIT_SLOT_3 && !rightClick) {
-                    m_selectedPosition = RECRUIT_SLOT_3;
-                    m_monsterType = m_monType4;
-                    m_numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                    g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                if (selectedPosition != RECRUIT_SLOT_3 && !rightClick) {
+                    selectedPosition = RECRUIT_SLOT_3;
+                    monsterType = MonType4;
+                    numberToBuy = 0;
+                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     update(true, 3);
                 } else {
                     TViewArmyWindow view_army_window(
-                        m_monType4, 0x77, 0x20, !rightClick);
+                        MonType4, 0x77, 0x20, !rightClick);
                     if (rightClick)
                         view_army_window.quickView();
                     else
@@ -894,9 +894,9 @@ int recruitUnit::main(message& msg)
             case RECRUIT_MAXIMUM_ID:
                 if (rightClick)
                     break;
-                m_numberToBuy = m_maxAvail;
-                g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                numberToBuy = maxAvail;
+                g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 update(false, -1);
                 g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                             WINDOW_ALL_WIDGETS_HIGH);
@@ -905,14 +905,14 @@ int recruitUnit::main(message& msg)
             case RECRUIT_ACCEPT_ID:
                 if (rightClick)
                     break;
-                if (m_numberToBuy == 0 && m_monType2 == eCreatureNone) {
+                if (numberToBuy == 0 && MonType2 == eCreatureNone) {
                     exitFlag = 1;
                     break;
                 }
 
-                if (akCreatureTypeTraits[m_monsterType].attributes
+                if (akCreatureTypeTraits[monsterType].attributes
                     & creatureSiegeWeapon) {
-                    if (m_thisHero->getNumberInBackpack(true) + m_numberToBuy
+                    if (thisHero->getNumberInBackpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -920,24 +920,24 @@ int recruitUnit::main(message& msg)
                         break;
                     }
 
-                    for (int i = 0; i < m_numberToBuy; i++) {
-                        if (m_monsterType == eCreatureBallista) {
-                            m_thisHero->giveArtifact(type_artifact(eArtifactBallista), 1, 1);
-                        } else if (m_monsterType == eCreatureFirstAidTent) {
-                            m_thisHero->giveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
-                        } else if (m_monsterType == eCreatureAmmoCart) {
-                            m_thisHero->giveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
+                    for (int i = 0; i < numberToBuy; i++) {
+                        if (monsterType == eCreatureBallista) {
+                            thisHero->giveArtifact(type_artifact(eArtifactBallista), 1, 1);
+                        } else if (monsterType == eCreatureFirstAidTent) {
+                            thisHero->giveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
+                        } else if (monsterType == eCreatureAmmoCart) {
+                            thisHero->giveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
                         }
                     }
-                } else if (m_currArmyGroup->canJoin(m_monsterType)) {
-                    m_currArmyGroup->add(m_monsterType, m_numberToBuy, -1);
+                } else if (currArmyGroup->canJoin(monsterType)) {
+                    currArmyGroup->add(monsterType, numberToBuy, -1);
                 } else {
                     if (m_currArmyGroupIsTownGarrison) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
                         const char* creatureName =
-                            getArmyName(m_monsterType, m_numberToBuy);
+                            getArmyName(monsterType, numberToBuy);
                         normalDialog(formatString(
                             (*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -946,20 +946,20 @@ int recruitUnit::main(message& msg)
                 }
 
                 g_currentPlayer->resources[GOLD] -=
-                    m_goldPerTroop * m_numberToBuy;
-                if (m_altResource != -1)
-                    g_currentPlayer->resources[m_altResource] -=
-                        m_resourcesPerTroop * m_numberToBuy;
-                *m_numAvail -= static_cast<short>(m_numberToBuy);
-                m_numberToBuy = 0;
-                g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
-                g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                    goldPerTroop * numberToBuy;
+                if (altResource != -1)
+                    g_currentPlayer->resources[altResource] -=
+                        resourcesPerTroop * numberToBuy;
+                *numAvail -= static_cast<short>(numberToBuy);
+                numberToBuy = 0;
+                g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
 
-                if (m_monType2 == eCreatureNone
-                    || m_type == RECRUIT_SOURCE_TOWN) {
+                if (MonType2 == eCreatureNone
+                    || type == RECRUIT_SOURCE_TOWN) {
                     exitFlag = 1;
                 } else {
-                    update(true, m_selectedPosition);
+                    update(true, selectedPosition);
                     gpAdvManager->updBottomView(true, true, true);
                     g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                                 WINDOW_ALL_WIDGETS_HIGH);
@@ -969,8 +969,8 @@ int recruitUnit::main(message& msg)
             case RECRUIT_CANCEL_ID:
                 if (rightClick)
                     break;
-                m_numberToBuy = 0;
-                g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
+                numberToBuy = 0;
+                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 exitFlag = 1;
                 break;
             }
@@ -1006,8 +1006,8 @@ MAC_ADDRESS(0x1506e0, 0xd8)
 void recruitUnit::updateCost()
 {
     int resCost[NUM_RESOURCES];
-    getMonsterCost(m_monsterType, resCost);
-    m_goldPerTroop = resCost[GOLD];
+    getMonsterCost(monsterType, resCost);
+    goldPerTroop = resCost[GOLD];
 
     int i;
     for (i = 0; i < 6; i++) {
@@ -1015,11 +1015,11 @@ void recruitUnit::updateCost()
             break;
     }
     if (i < 6) {
-        m_altResource = i;
-        m_resourcesPerTroop = resCost[i];
+        altResource = i;
+        resourcesPerTroop = resCost[i];
     } else {
-        m_altResource = -1;
-        m_resourcesPerTroop = 0;
+        altResource = -1;
+        resourcesPerTroop = 0;
     }
 }
 
@@ -1036,23 +1036,23 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
     TCreatureType monType3, short* numMon3,
     TCreatureType monType4, short* numMon4)
 {
-    m_type = RECRUIT_SOURCE_NONE;
-    m_viewOnly = 0;
+    type = RECRUIT_SOURCE_NONE;
+    view_only = 0;
     m_inTownMainScreen = 0;
-    m_thisHero = NULL;
-    m_currArmyGroup = newGroup;
+    thisHero = NULL;
+    currArmyGroup = newGroup;
     m_currArmyGroupIsTownGarrison = groupIsTownGarrison;
-    m_monsterType = monType1;
-    m_numAvail = numMon1;
-    m_selectedPosition = 0;
-    m_monType1 = monType1;
-    m_monType2 = monType2;
-    m_monType3 = monType3;
-    m_monType4 = monType4;
-    m_available[0] = numMon1;
-    m_available[1] = numMon2;
-    m_available[2] = numMon3;
-    m_available[3] = numMon4;
+    monsterType = monType1;
+    numAvail = numMon1;
+    selectedPosition = 0;
+    MonType1 = monType1;
+    MonType2 = monType2;
+    MonType3 = monType3;
+    MonType4 = monType4;
+    available[0] = numMon1;
+    available[1] = numMon2;
+    available[2] = numMon3;
+    available[3] = numMon4;
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
@@ -1064,7 +1064,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
 VA(0x00551460, 0xFE)
 DC_ADDRESS(0x11adb4, 0xa4)
 MAC_ADDRESS(0x15087c, 0xc0)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
-recruitUnit::recruitUnit(hero* thisHero,
+recruitUnit::recruitUnit(hero* _thisHero,
     TCreatureType monType1, short* numMon1,
     TCreatureType monType2, short* numMon2,
     TCreatureType monType3, short* numMon3,
@@ -1072,23 +1072,23 @@ recruitUnit::recruitUnit(hero* thisHero,
 {
     // DC lines 1159..1179 put the source fields in this order after
     // baseManager construction.
-    m_type = RECRUIT_SOURCE_NONE;
-    m_viewOnly = 0;
+    type = RECRUIT_SOURCE_NONE;
+    view_only = 0;
     m_inTownMainScreen = 0;
-    m_thisHero = thisHero;
-    m_currArmyGroup = NULL;
+    thisHero = _thisHero;
+    currArmyGroup = NULL;
     m_currArmyGroupIsTownGarrison = 0;
-    m_monsterType = monType1;
-    m_numAvail = numMon1;
-    m_selectedPosition = 0;
-    m_monType1 = monType1;
-    m_monType2 = monType2;
-    m_monType3 = monType3;
-    m_monType4 = monType4;
-    m_available[0] = numMon1;
-    m_available[1] = numMon2;
-    m_available[2] = numMon3;
-    m_available[3] = numMon4;
+    monsterType = monType1;
+    numAvail = numMon1;
+    selectedPosition = 0;
+    MonType1 = monType1;
+    MonType2 = monType2;
+    MonType3 = monType3;
+    MonType4 = monType4;
+    available[0] = numMon1;
+    available[1] = numMon2;
+    available[2] = numMon3;
+    available[3] = numMon4;
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
@@ -1099,25 +1099,25 @@ MAC_ADDRESS(0x15093c, 0x130)
 recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainScreen)
 {
     m_inTownMainScreen = inInTownMainScreen;
-    m_type = RECRUIT_SOURCE_TOWN;
-    m_thisHero = NULL;
-    m_monsterType = g_dwellingType[newTown->townType][newDwellingIndex];
-    m_numAvail = &newTown->population[newDwellingIndex];
-    m_currArmyGroup = &newTown->getArmy();
+    type = RECRUIT_SOURCE_TOWN;
+    thisHero = NULL;
+    monsterType = g_dwellingType[newTown->townType][newDwellingIndex];
+    numAvail = &newTown->population[newDwellingIndex];
+    currArmyGroup = &newTown->getArmy();
     m_currArmyGroupIsTownGarrison = 1;
-    m_viewOnly = newTown->m_owner != g_netLocalGamePos;
-    m_monType2 = eCreatureNone;
-    m_monType3 = eCreatureNone;
-    m_monType4 = eCreatureNone;
-    m_selectedPosition = 0;
-    m_monType1 = m_monsterType;
-    m_available[0] = m_numAvail;
-    m_available[1] = NULL;
-    m_available[2] = NULL;
-    m_available[3] = NULL;
+    view_only = newTown->m_owner != g_netLocalGamePos;
+    MonType2 = eCreatureNone;
+    MonType3 = eCreatureNone;
+    MonType4 = eCreatureNone;
+    selectedPosition = 0;
+    MonType1 = monsterType;
+    available[0] = numAvail;
+    available[1] = NULL;
+    available[2] = NULL;
+    available[3] = NULL;
     if (newDwellingIndex >= TOWN_DWELLING_COUNT) {
-        m_monType2 = g_dwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
-        m_available[1] = m_numAvail;
+        MonType2 = g_dwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
+        available[1] = numAvail;
     }
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();

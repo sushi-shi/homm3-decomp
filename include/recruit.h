@@ -161,47 +161,47 @@ public:
 class recruitUnit : public baseManager {
 public:
     // Dreamcast array type 0x3dcc: four ints; NH3API agrees at +0x38.
-    int m_currentSpriteFrame[4];
-    int m_type;
-    unsigned char m_viewOnly;
-    TCreatureType m_monsterType;
-    short* m_numAvail;
-    int m_selectedPosition;
-    TCreatureType m_monType1;
-    TCreatureType m_monType2;
-    TCreatureType m_monType3;
-    TCreatureType m_monType4;
-    short* m_available[4];
-    hero* m_thisHero;
+    int CurrentSpriteFrame[4];
+    int type;
+    unsigned char view_only;
+    TCreatureType monsterType;
+    short* numAvail;
+    int selectedPosition;
+    TCreatureType MonType1;
+    TCreatureType MonType2;
+    TCreatureType MonType3;
+    TCreatureType MonType4;
+    short* available[4];
+    hero* thisHero;
     // Dreamcast primitive pointer 0x474 and NH3API: int* at +0x80.
-    int* m_availSource;
-    long m_goldPerTroop;
-    int m_altResource;
-    int m_resourcesPerTroop;
+    int* availSource;
+    long goldPerTroop;
+    int altResource;
+    int resourcesPerTroop;
     int m_inTownMainScreen;
     // Dreamcast pointer 0x4811 and NH3API: heroWindow* at +0x94.
-    heroWindow* m_errorWin;
-    armyGroup* m_currArmyGroup;
+    heroWindow* errorWin;
+    armyGroup* currArmyGroup;
     unsigned char m_currArmyGroupIsTownGarrison;
     // Naturally aligned at +0xa0 between the +0x9c flag and +0xa4 updateNeeded.
-    int m_addIndex;
+    int addIndex;
 
     recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
         TCreatureType monType1, short* numMon1,
         TCreatureType monType2, short* numMon2,
         TCreatureType monType3, short* numMon3,
         TCreatureType monType4, short* numMon4);
-    recruitUnit(hero* thisHero,
+    recruitUnit(hero* _thisHero,
         TCreatureType monType1, short* numMon1,
         TCreatureType monType2, short* numMon2,
         TCreatureType monType3, short* numMon3,
         TCreatureType monType4, short* numMon4);
-    int m_updateNeeded;
-    int m_errorExit;
-    int m_maxAvail;
-    long m_totalGold;
-    int m_totalResources;
-    int m_numberToBuy;
+    int updateNeeded;
+    int errorExit;
+    int maxAvail;
+    long totalGold;
+    int totalResources;
+    int numberToBuy;
     // What opened this recruit. The two dialog flavours above leave -1;
     // only the town constructor tags itself, and ::Close tests the tag
     // before it refreshes the town page behind the dialog. The 0x62

@@ -5436,7 +5436,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
     if (!manager)
         memError();
 
-    manager->m_viewOnly = currentGenerator.getOwner() != g_netLocalGamePos
+    manager->view_only = currentGenerator.getOwner() != g_netLocalGamePos
                          && currentGenerator.getOwner() >= 0;
     gpExec->doDialog(manager);
     delete manager;
