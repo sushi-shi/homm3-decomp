@@ -1046,7 +1046,7 @@ ScenarioPropsProloguePage	?setPrologue@TScenarioPropsEpiloguePage@@MBEXAAVTScena
 ScenarioPropsProloguePage	?setPrologue@TScenarioPropsProloguePage@@MBEXAAVTScenario@@V?$auto_ptr@VTScenarioPrologue@@@std@@@Z	100.0000	100.0000	100.0000	0x2d570	tokens1:b1f7b2e3bfb9
 ScenarioPropsProloguePage	?update@TScenarioPropsProloguePageBase@@QAEXXZ	100.0000	100.0000	100.0000	0x2c310	tokens1:047429e14f63
 ScenarioPropsProloguePage	__h3cg$ScenarioPropsProloguePage$static_dtor$apPreviews	100.0000	100.0000	100.0000	0x2d470	-
-ScenarioPropsSheet	??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z	99.9751	100.0000	100.0000	0x2d940	tokens1:d3de15f06d9a
+ScenarioPropsSheet	??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z	100.0000	100.0000	100.0000	0x2d940	tokens1:d3de15f06d9a
 ScenarioPropsSheet	??1TScenarioPropsSheet@@UAE@XZ	100.0000	100.0000	100.0000	0x2df80	tokens1:5d48e173b89a
 ScenarioPropsSheet	??_GTScenarioPropsSheet@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x2df60	-
 ScenarioPropsSheet	?DoModal@TScenarioPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x2e220	tokens1:a6923d3b8437
@@ -1268,13 +1268,13 @@ artifact	__h3cg$artifact$static_ctor$g_combinationArtifactTable	100.0000	100.000
 artifact	__h3cg$artifact$static_dtor$artifactSlotStrings	100.0000	100.0000	100.0000	0x2ed0	-
 artifact	__h3cg$artifact$static_dtor$artifactStrings	100.0000	100.0000	100.0000	0x2ef0	-
 bitmap16	??0Bitmap16Bit@@QAE@PBDHH@Z	100.0000	100.0000	100.0000	0x49ac0	-
-bitmap16	??1Bitmap16Bit@@UAE@XZ	52.8214	100.0000	100.0000	0x49b60	-
+bitmap16	??1Bitmap16Bit@@UAE@XZ	100.0000	100.0000	100.0000	0x49b60	-
 bitmap16	??_GBitmap16Bit@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x49aa0	-
 bitmap16	?Draw@Bitmap16Bit@@QBEXHHHHPAGHHHHH_N@Z	100.0000	100.0000	100.0000	0x49be0	-
 bitmap16	?getSize@Bitmap16Bit@@UBEIXZ	100.0000	100.0000	100.0000	0x49bd0	-
 bitmap24	??0Bitmap24Bit@@QAE@PBD0@Z	100.0000	100.0000	100.0000	0x4b450	-
 bitmap24	??0Bitmap24Bit@@QAE@PBDHHPBEH@Z	100.0000	100.0000	100.0000	0x4b3a0	-
-bitmap24	??1Bitmap24Bit@@UAE@XZ	47.1600	100.0000	100.0000	0x4b520	-
+bitmap24	??1Bitmap24Bit@@UAE@XZ	100.0000	100.0000	100.0000	0x4b520	-
 bitmap24	??_GBitmap24Bit@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x4b380	-
 bitmap24	?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z	100.0000	100.0000	100.0000	0x4b830	-
 bitmap24	?Draw@Bitmap24Bit@@QBEXHHHHPAGHHHHH@Z	100.0000	100.0000	100.0000	0x4b6b0	-
@@ -1285,7 +1285,7 @@ bitmap24	?getSize@Bitmap24Bit@@UBEIXZ	100.0000	100.0000	100.0000	0x4b820	-
 bitmap24	?importPCXFile@Bitmap24Bit@@AAEHPBD@Z	100.0000	100.0000	100.0000	0x4b580	-
 bitmap816	??0Bitmap816@@QAE@PBD0HHHHHH@Z	100.0000	100.0000	100.0000	0x494e0	-
 bitmap816	??0Bitmap816@@QAE@PBDHHPAEPAVTPalette16@@H@Z	100.0000	100.0000	100.0000	0x49400	-
-bitmap816	??1Bitmap816@@UAE@XZ	96.5484	100.0000	100.0000	0x49610	-
+bitmap816	??1Bitmap816@@UAE@XZ	100.0000	100.0000	100.0000	0x49610	-
 bitmap816	??_GBitmap816@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x493e0	-
 bitmap816	?Draw@Bitmap816@@QBEXHHHHPAGHHHHH_N@Z	100.0000	100.0000	100.0000	0x498e0	-
 bitmap816	?SetPalette@Bitmap816@@QAEXPAVTPalette24@@@Z	100.0000	100.0000	100.0000	0x49a80	-

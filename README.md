@@ -17,7 +17,7 @@ executables.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           4,699 |   99.73% | last measured score                            |
+| CUR   |           4,701 |   99.73% | last measured score                            |
 | MAX   |           4,712 |   99.76% | best result for each function's current source |
 | HIST  |           4,715 |   99.77% | all-time peak across source revisions          |
 
@@ -57,7 +57,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           6,056 |   99.76% | last measured score                            |
+| CUR   |           6,052 |   99.77% | last measured score                            |
 | MAX   |           6,102 |   99.81% | best result for each function's current source |
 | HIST  |           6,102 |   99.87% | all-time peak across source revisions          |
 
@@ -90,7 +90,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           1,590 |   99.25% | last measured score                            |
+| CUR   |           1,594 |   99.28% | last measured score                            |
 | MAX   |           1,599 |   99.64% | best result for each function's current source |
 | HIST  |           1,599 |   99.65% | all-time peak across source revisions          |
 

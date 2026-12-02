@@ -3,7 +3,7 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-11-29
+# date: 2026-12-02
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001020	0x15d	func	??0runtime_error@std@@QAE@ABV01@@Z	gzinflatebuf	external	referenced by ?_Doraise@runtime_error@std@@MBEXXZ at +0x9
@@ -297,7 +297,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00015cf0	0x1e	func	??_G?$basic_ios@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	resourcemanager	external	vtable of ?$basic_ios@DU?$char_traits@D@std@@@std (RTTI) slot 0
 0x00015d10	0x2f	func	??_G?$basic_istream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	CampaignDoc	external	masked body (47 bytes, 3 relocations) unique at a census start
 0x00015d40	0x1e	func	??_G?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 0
-0x00015d60	0x1e	func	??_GTCampaign@@QAEPAXI@Z	CampaignDoc	external	referenced by 0x00013600 at +0x172
+0x00015d60	0x1e	func	??_GTCampaign@@QAEPAXI@Z	CampaignDoc	external	referenced by ??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z at +0x122
 0x00015d80	0x45	func	?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z	CampaignDoc	external	masked body (69 bytes, 3 relocations) unique at a census start
 0x00015dd0	0x3b	func	??0?$fpos@H@std@@QAE@J@Z	resourcemanager	external	masked body (59 bytes, 5 relocations) unique at a census start
 0x00015e10	0x187	func	?insert@?$vector@V?$auto_ptr@VTScenarioStartingBonus@@@std@@V?$allocator@V?$auto_ptr@VTScenarioStartingBonus@@@std@@@2@@std@@QAEPAV?$auto_ptr@VTScenarioStartingBonus@@@2@PAV32@ABV32@@Z	CampaignDoc	external	masked body (391 bytes, 13 relocations) unique at a census start
@@ -740,7 +740,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000493e0	0x1e	func	??_GBitmap816@@UAEPAXI@Z	bitmap816	external	vtable of Bitmap816 (RTTI) slot 0
 0x00049400	0xd3	func	??0Bitmap816@@QAE@PBDHHPAEPAVTPalette16@@H@Z	bitmap816	external	masked body (211 bytes, 10 relocations) unique at a census start
 0x000494e0	0x124	func	??0Bitmap816@@QAE@PBD0HHHHHH@Z	bitmap816	external	masked body (292 bytes, 9 relocations) unique at a census start
-0x00049610	0x77	func	??1Bitmap816@@UAE@XZ	bitmap816	external	referenced by ??_GBitmap816@@UAEPAXI@Z at +0x4
+0x00049610	0x77	func	??1Bitmap816@@UAE@XZ	bitmap816	external	masked body (119 bytes, 9 relocations) unique at a census start
 0x00049690	0x166	func	?importPCXFile@Bitmap816@@AAEHPBDHHHHHH@Z	bitmap816	external	masked body (358 bytes, 6 relocations) unique at a census start
 0x00049800	0xdd	func	?zBufferDraw@Bitmap816@@QBEXHHHHPAGHHHHHH@Z	bitmap816	external	masked body (221 bytes, 0 relocations) unique at a census start
 0x000498e0	0x142	func	?Draw@Bitmap816@@QBEXHHHHPAGHHHHH_N@Z	bitmap816	external	masked body (322 bytes, 0 relocations) unique at a census start
@@ -749,7 +749,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00049a80	0x13	func	?SetPalette@Bitmap816@@QAEXPAVTPalette24@@@Z	bitmap816	external	masked body (19 bytes, 1 relocations) unique at a census start
 0x00049aa0	0x1e	func	??_GBitmap16Bit@@UAEPAXI@Z	bitmap16	external	vtable of Bitmap16Bit (RTTI) slot 0
 0x00049ac0	0x96	func	??0Bitmap16Bit@@QAE@PBDHH@Z	bitmap16	external	masked body (150 bytes, 7 relocations) unique at a census start
-0x00049b60	0x61	func	??1Bitmap16Bit@@UAE@XZ	bitmap16	external	referenced by ??_GBitmap16Bit@@UAEPAXI@Z at +0x4
+0x00049b60	0x61	func	??1Bitmap16Bit@@UAE@XZ	bitmap16	external	masked body (97 bytes, 7 relocations) unique at a census start
 0x00049bd0	0x7	func	?getSize@Bitmap16Bit@@UBEIXZ	bitmap16	external	vtable of Bitmap16Bit (RTTI) slot 2
 0x00049be0	0x13a	func	?Draw@Bitmap16Bit@@QBEXHHHHPAGHHHHH_N@Z	bitmap16	external	masked body (314 bytes, 0 relocations) unique at a census start
 0x00049d20	0x70	func	?clear@LODFile@@QAEXXZ	lodfile	external	masked body (112 bytes, 2 relocations) unique at a census start
@@ -788,7 +788,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0004b380	0x1e	func	??_GBitmap24Bit@@UAEPAXI@Z	bitmap24	external	vtable of Bitmap24Bit (RTTI) slot 0
 0x0004b3a0	0xb0	func	??0Bitmap24Bit@@QAE@PBDHHPBEH@Z	bitmap24	external	masked body (176 bytes, 8 relocations) unique at a census start
 0x0004b450	0xcc	func	??0Bitmap24Bit@@QAE@PBD0@Z	bitmap24	external	masked body (204 bytes, 7 relocations) unique at a census start
-0x0004b520	0x5a	func	??1Bitmap24Bit@@UAE@XZ	bitmap24	external	referenced by ??_GBitmap24Bit@@UAEPAXI@Z at +0x4
+0x0004b520	0x5a	func	??1Bitmap24Bit@@UAE@XZ	bitmap24	external	masked body (90 bytes, 7 relocations) unique at a census start
 0x0004b580	0xe7	func	?importPCXFile@Bitmap24Bit@@AAEHPBD@Z	bitmap24	external	masked body (231 bytes, 6 relocations) unique at a census start
 0x0004b670	0x3a	func	?Draw@Bitmap24Bit@@QBEXHHHHPAVBitmap16Bit@@HH@Z	bitmap24	external	masked body (58 bytes, 1 relocations) unique at a census start
 0x0004b6b0	0x16c	func	?Draw@Bitmap24Bit@@QBEXHHHHPAGHHHHH@Z	bitmap24	external	masked body (364 bytes, 6 relocations) unique at a census start
@@ -4281,7 +4281,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c9ea8	0x10	data	_castleGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$castleGenerator3 at +0x2
 0x000c9eb8	0x10	data	_confluxGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$confluxGenerator4 at +0x2
 0x000c9ec8	0x10	data	_rampartGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator7 at +0x2
-0x000c9ed8	0x1f0	data	?aDungeonBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aDungeonBuildingTraits at +0xa
+0x000c9ed8	0x1ec	data	?aDungeonBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aDungeonBuildingTraits at +0xa
 0x000ca0c8	0x10	data	_castleGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$castleGenerator5 at +0x2
 0x000ca0d8	0x10	data	_confluxGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$confluxGenerator3 at +0x2
 0x000ca0e8	0x10	data	_dungeonGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$dungeonGenerator7 at +0x2
@@ -4302,7 +4302,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ca1d8	0x10	data	_towerGenerator2	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator2 at +0x2
 0x000ca1e8	0xc	data	_strongholdGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$strongholdGenerator3 at +0x2
 0x000ca1f4	0x1c	data	?_s_akUpgradeName@TIndeterminateGeneratorTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@0PAPBDA	TownTypeTraits	external	referenced by 0x00032b40 at +0x1de
-0x000ca210	0x10	data	_castleGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$castleGenerator7 at +0x2
+0x000ca210	0xc	data	_castleGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$castleGenerator7 at +0x2
 0x000ca220	0x10	data	_rampartGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator6 at +0x2
 0x000ca230	0x10	data	_necropolisGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$necropolisGenerator3 at +0x2
 0x000ca240	0x10	data	_towerGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator1 at +0x2
