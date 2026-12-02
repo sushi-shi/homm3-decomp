@@ -783,11 +783,6 @@ enum ETownDwellingTier {
     TOWN_DWELLING_TIER_6 = 6
 };
 
-// Original: gTownTypeNames. text.cpp owns the ten-entry table at 0x6a74f0;
-// entry zero is the neutral type -1. Retail's 0x6a74f4 operands are entry
-// one of that same allocation, not a separate nine-entry object.
-extern const char* g_townTypeNames[10];
-
 // Retail .data 0x688eb4: nine 7-int rows (one per town type) that
 // get_silo_income hands out whole and get_gold_income reads the GOLD
 // column of. The bytes are the Resource Silo's weekly yield -

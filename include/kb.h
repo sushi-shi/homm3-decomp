@@ -282,13 +282,6 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                       int& gameWon, int& gameLost, bool remoteCheck);
 bool displayLCWinLoss(LossConditionStruct& lossCondition,
                       int& gameWon, int& gameLost, bool remoteCheck);
-// Retail .bss 0x6972b8, an INT that every CheckEndGame caller which then
-// wants to keep touching the adventure UI reads immediately afterwards -
-// 36 image-wide references, the bulk of them inside kb.obj's own band
-// beside CheckEndGame itself. The Dreamcast carries exactly one int
-// public that fits the role, `?gbGameOver@@3HA`; the name comes from
-// there and the address from retail. game.cpp owns the definition.
-extern int gbGameOver;
 // PC-only zero-fill storage.  The command-line initialization path clears
 // this word and philAI::DoAI is its only reader; no source symbol survives.
 extern int giLimitPlayer;

@@ -15,10 +15,6 @@
 #include "primaryskill.h"
 #include "spellschool.h"
 
-// hero.obj's four primary-stat descriptions.  Dreamcast supplies the name
-// and type; Complete fixes the 0x6a7540 address and all four indexed readers.
-extern const char* g_statDesc[kNumPrimarySkills];
-
 #include "heroclass.h"
 #include "herotraits.h"
 
@@ -273,8 +269,13 @@ extern int gbRemoteOn;
 // 0x4dd9f1, 0x4dda8d, 0x4e1bad and 0x4e1c13; SetupHeroView treats it as
 // the "hero list is suppressed" latch.
 extern int g_castleOpen;
-// movement.txt row 6 column 5 (0x698a94). hero::GetMobility adds it on the
-// flag-bit-1 arm, the third reader that fixes its role.
+// movement.txt row 6 column 5 (0x698a94), the Stables bonus: three readers
+// fix the role. DoEventStables adds it to maxMovePoints and movePoints under
+// the flag-bit-1 guard, town.obj's 0x5bd8e0 makes the same pair of adds
+// under the same guard, and philai's ValueOfStables (0x52aac0) appraises a
+// visit as `(8 - dayOfWeek) * this / 2`; hero::GetMobility adds it on the
+// flag-bit-1 arm. The ballist.txt parser (0x4d7240) loads it with five
+// siblings at 0x698afc..0x698b0c; its definition is hero.cpp's.
 extern int g_stablesMovementBonus;
 
 // Data members carry their Dreamcast CodeView spellings (the four complete

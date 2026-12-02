@@ -52,6 +52,8 @@ extern THelpText g_viewArmyHelp[15];
 // occupied, 3 the selected recruit's name and class, 4 a portrait's name,
 // 5 the thieves' guild button, 6 the rumour panel, 7 cancel.
 extern const char* g_tavernInfo[8];
+// The four primary-stat descriptions (0x6a7540); Dreamcast supplies the
+// name and type, and hero.obj's four indexed readers fix the address.
 extern const char* g_statDesc[4];
 extern const char* g_weekNames[15];
 extern const char* g_monthNames[10];

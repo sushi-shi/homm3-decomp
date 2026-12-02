@@ -214,10 +214,12 @@ extern unsigned long giForceSwitchMusic;
 class philAI;
 extern philAI* gpPhilAI;
 
-// Retail .bss 0x6972b8, game.cpp's game-over latch, also published by
-// kb.h as gbGameOver; advManager::Main tests it twice - once on entry
-// and once after the dispatch - and turns a set latch into the
-// executive's terminate-loop message.
+// Retail .bss 0x6972b8, game.cpp's game-over latch (Dreamcast's
+// `?gbGameOver@@3HA`). Every CheckEndGame caller that then keeps touching
+// the adventure UI reads it right afterwards (36 references, most in kb.obj
+// beside CheckEndGame); advManager::Main tests it twice - once on entry and
+// once after the dispatch - and turns a set latch into the executive's
+// terminate-loop message.
 DATA(0x006972b8) extern int gbGameOver;
 
 // giOverviewReturnAction's domain. ONE value is byte-proven - the kingdom-
