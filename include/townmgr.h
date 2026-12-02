@@ -58,15 +58,14 @@ class textWidget;
 class town;
 class TResourceDisplay;
 
-// The .bss cell recruit.h models as SUnnamed6aacb0 is the game's 16-bit SYSTEM
-// PALETTE. CycleOutline
-// walks the band data[128..134] out of it with an induction variable,
+// Retail .bss 0x6aacb0 (defined in kb.cpp) is the game's 16-bit SYSTEM
+// PALETTE. CycleOutline walks the band data[128..134] out of it with an
+// induction variable,
 // and the offset VC6 strength-reduces that walk to - 0x11c stepping by
 // 2 to 0x12a, `mov cx,[eax+edx]` with the pointer RELOADED every
 // iteration - is exactly TPalette16's resource head (0x1c) plus 2*i,
-// which places that struct's backColors[31] at data[0..30]. The array
-// view is declared HERE, under this file's narrowest gate, rather than
-// beside the struct in recruit.h: an extern added there moved
+// which places that struct's backColors[31] at data[0..30]. It is
+// declared HERE rather than in recruit.h: an extern added there moved
 // recruitUnit::Update 90.84 -> 88.24 (the include-set wall), and this
 // page is its only consumer.
 class TPalette16;
@@ -158,9 +157,7 @@ enum ETownCommand {
 // The panorama's four per-town-type tables, all in townmgr.obj's own
 // .rdata band and all read by SetupTown 0x5c6870. Names INVENTED (no DC
 // symbol covers them) and the extents come off SetupTown's own index
-// arithmetic; every one of them is declared under this file's narrowest
-// gate, the include-set reason gSystemPalette's note above gives. The
-// extents are spelled as literals rather than as town.h's
+// arithmetic. The extents are spelled as literals rather than as town.h's
 // kNumTownTypes / MAX_BUILDING_TYPE because this header is parsed
 // BEFORE town.h in its one consumer's include order.
 
@@ -390,15 +387,14 @@ public:
     // +0x80: SetupThievesGuild's last act builds it -
     // `new TResourceDisplay(this, 1)` stored here and Update(0,0)'d -
     // and the destructor deletes it through slot 0 before the widget
-    // list. Retyped from widget* 2026-08-27 (rename-free; the virtual
-    // teardown is unchanged).
+    // list.
     // Role-derived name: setupThievesGuild creates TResourceDisplay
     // here, and the destructor deletes that same resource-strip object.
     TResourceDisplay* m_resourceDisplay;
     TThievesGuildWindow(int numGuilds);
     virtual ~TThievesGuildWindow();
     // Retail 0x5dda10, the compiland's second largest body and the
-    // constructor's last statement. Declared, not reconstructed.
+    // constructor's last statement.
     void setupThievesGuild(int iThievesGuilds);
     // Retail 0x5c9710 (dc 0x16e2f4). The page's rollover line.
     void setRolloverText(int codeY);
@@ -611,7 +607,7 @@ public:
     // Role-derived name: the portrait click stores slot 0 or 1, and
     // the hire/detail paths index the local player's recruits with this value.
     int m_selectedRecruit;  // +0x60  cleared by the constructor
-    // +0x64 / +0x68, NAMED 2026-08-21 by WindowHandler 0x5d7b30: the
+    // +0x64 / +0x68, named by WindowHandler 0x5d7b30: the
     // hover pair the whole compiland's dialog family carries, tested
     // together and refreshed together before the rollover line is
     // rewritten. Same shape as TBlacksmithWindow's lastHover, with the
@@ -766,15 +762,14 @@ public:
     // +0x3c: the panorama background, a bitmapBorder16 -
     // UpdateTownInfo builds it with `new bitmapBorder16(0, 0, 800,
     // 374, 147, gText, 0x800)` and Main paces its animation with the
-    // non-virtual Draw2. Retyped from widget* 2026-08-27 (rename-free:
-    // every existing site assigns or deletes it).
+    // non-virtual Draw2.
     // Dreamcast panorama at +0x44; retail background construction and
     // animation corroborate the corresponding PC pointer at +0x3c.
     bitmapBorder16* m_panorama;  // +0x3c
     // +0x40. The Dreamcast fieldlist's `MonPix` is an LF_ARRAY of seven
-    // CSprite* at its own 72, which is
-    // this offset under the same -8 shift that puts currTown/panorama/
-    // objects/numObjects at +0x38/+0x3c/+0x5c/+0x10c. Retail agrees at
+    // CSprite* at its own 72, which is this offset under the same -8
+    // shift that puts currTown/panorama/objects/numObjects at
+    // +0x38/+0x3c/+0x5c/+0x10c. Retail agrees at
     // both ends: SetupTown 0x5c6870 fills the seven slots from
     // GetSprite 0x55c7b0 (one per dwelling row, indexed through
     // currentDwellingIDOff), and UnloadTown 0x5c70b0 drives each
@@ -799,7 +794,7 @@ public:
     // and merges/splits/swaps it into the destination pair.
     strip* m_garrisonStrip;  // +0x11c
     strip* m_heroStrip;  // +0x120
-    // +0x124 / +0x128, NAMED AND TYPED 2026-08-14 by select_army
+    // +0x124 / +0x128, named and typed by select_army
     // 0x5c8080: it stores the strip that was clicked and the slot
     // inside it, in that order, before anything else it does.
     strip* m_currStrip;  // +0x124
@@ -812,18 +807,18 @@ public:
     // (0x550344), which calls ?Update@TResourceDisplay@@QAEXEE@Z through
     // it; the manager constructs it, owns it and deletes it in ::Close.
     TResourceDisplay* m_resourceDisplay;  // +0x13c
-    // +0x140, TYPED 2026-08-14 by DoHall 0x5d27b0: it deletes whatever
+    // +0x140, typed by DoHall 0x5d27b0: it deletes whatever
     // is here through vtable slot 0, puts a fresh
     // `TResourceDisplay(dialogWindow, 1)` in its place, calls Update on
     // it and hands it to the net handler - the same bar as +0x13c, but
     // the one a modal page owns for as long as it is up.
     TResourceDisplay* m_dialogResourceDisplay;  // +0x140
-    // +0x144, NAMED 2026-08-14: RedrawTownScreen 0x5d5410 hands its
+    // +0x144: RedrawTownScreen 0x5d5410 hands its
     // ADDRESS to the page's status widget as a message's extraText, so
     // the run is a buffer this object owns, not padding. The extent is
     // still only bounded by the next proven member at +0x194.
     char m_statusText[0x50];  // +0x144
-    // +0x194 / +0x198, NAMED 2026-08-14 from the Dreamcast fieldlist
+    // +0x194 / +0x198, named from the Dreamcast fieldlist
     // (lastHover@416, lastQualifier@420 - this pair under the same -8
     // shift, less the four bytes retail dropped with townMenu). The
     // fort page's WindowHandler 0x5dcf80 is the reader: it refreshes
@@ -842,7 +837,7 @@ public:
     // lastHover/lastQualifier and currentDwellingIDOff.
     __int64 m_canBuyMask;  // +0x1a0
     __int64 m_canBuildMask;  // +0x1a8
-    // +0x1b0, NAMED AND TYPED 2026-08-14 by DoHall 0x5d27b0, which
+    // +0x1b0, named and typed by DoHall 0x5d27b0, which
     // writes the page's resource bar into +0xc of this object twice -
     // once on the way in and once on the way out. That is
     // CTownNetMsgHandler::SetResourceDisplay against the +0xc this
