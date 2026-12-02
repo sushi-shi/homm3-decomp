@@ -1,6 +1,7 @@
-"""homm3.build.resources - compile src/heroes3.rc into the game's .res.
+"""homm3.build.resources - compile an image's resource script into its .res.
 
     python3 -m homm3.build.resources [--out build/exe/heroes3.res]
+    homm3 --image h3maped ...      # an editor's script (SCRIPTS)
 
 The pinned VC6 SP3 RC.EXE compiles the resource script; every payload of
 the produced .res (type, name, language, bytes and order) is then compared
@@ -9,16 +10,21 @@ and removes the .res. Retail payload order is the data order in `.rsrc`,
 which LINK and CVTRES take from the .res record order, so the script's
 statement order is retail's.
 
-The program icon is the one binary resource. The script is compiled from a
-temporary stage beside a copy of it, `heroes3.ico`, rebuilt as an ordinary
-.ico container from the user's retail RT_ICON payloads and RT_GROUP_ICON
-directory; it never becomes a repository input. LINK converts the .res with
-the pinned CVTRES 5.00.1736, whose objects carry the @comp.id 6/1735 that
+Binary resources never become repository inputs. The script is compiled
+from a temporary stage beside a copy of it, where every file an ICON,
+CURSOR or BITMAP statement names is rebuilt from the user's retail image:
+an .ico or .cur container from the RT_GROUP_ICON/RT_GROUP_CURSOR directory
+of that name and its RT_ICON/RT_CURSOR payloads, a .bmp from the RT_BITMAP
+payload behind a file header (the game's one binary is `heroes3.ico`).
+MFC's own resources come from the toolchain's MFC include directory, as an
+AppWizard script includes `afxres.rc`. LINK converts the .res with the
+pinned CVTRES 5.00.1736, whose objects carry the @comp.id 6/1735 that
 retail's Rich header records.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import struct
 import sys
@@ -29,10 +35,26 @@ from homm3.core import common
 from homm3.core.images import path as _image_path
 
 ROOT = common.HOMM3_DIR
-SCRIPT = ROOT / "src/heroes3.rc"
-OUT = ROOT / _image_path("build/exe/heroes3.res")
-ICON = "heroes3.ico"
-RT_ICON, RT_GROUP_ICON = 3, 14
+#: Each image's resource script, relative to the checkout.
+SCRIPTS = {"game": "src/heroes3.rc",
+           "h3ccmped": "src/campaign_editor/CampaignEditor.rc",
+           "h3maped": "src/editor/MapEditor.rc"}
+
+
+def script_of(image: str | None = None) -> Path:
+    import os
+    from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
+    return ROOT / SCRIPTS[image or os.environ.get(IMAGE_ENV) or DEFAULT_IMAGE]
+
+
+SCRIPT = script_of()
+OUT = ROOT / _image_path(f"build/exe/{SCRIPT.stem.lower()}.res")
+RT_CURSOR, RT_BITMAP, RT_ICON = 1, 2, 3
+RT_GROUP_CURSOR, RT_GROUP_ICON = 12, 14
+#: A statement whose payload is a file: `name ICON|CURSOR|BITMAP [flags] "file"`.
+_FILE_STATEMENT = re.compile(
+    r'^[ \t]*(\S+)[ \t]+(ICON|CURSOR|BITMAP)[ \t]+(?:(?:DISCARDABLE|MOVEABLE|FIXED|PURE|'
+    r'IMPURE|PRELOAD|LOADONCALL)[ \t]+)*"([^"]+)"', re.M)
 
 
 def _align4(value: int) -> int:
@@ -94,12 +116,19 @@ def retail_resources(data: bytes) -> list[dict]:
     return sorted(leaves, key=lambda leaf: leaf["rva"])
 
 
-def icon_container(retail: list[dict]) -> bytes:
-    """The .ico RC splits back into the retail RT_ICON + RT_GROUP_ICON."""
-    groups = [r for r in retail if r["type"] == RT_GROUP_ICON]
-    if len(groups) != 1:
-        raise ValueError(f"expected one retail RT_GROUP_ICON, found {len(groups)}")
-    group = groups[0]["data"]
+def _one(retail: list[dict], rtype: int, name) -> bytes:
+    found = [r["data"] for r in retail if r["type"] == rtype
+             and (r["name"] == name or name is None)]
+    if len(found) != 1:
+        raise ValueError(f"expected one retail resource type {rtype} named {name}, "
+                         f"found {len(found)}")
+    return found[0]
+
+
+def icon_container(retail: list[dict], name=None) -> bytes:
+    """The .ico RC splits back into the retail RT_ICON + RT_GROUP_ICON
+    `name` (the image's only group when None)."""
+    group = _one(retail, RT_GROUP_ICON, name)
     reserved, kind, count = struct.unpack_from("<HHH", group, 0)
     if (reserved, kind) != (0, 1) or not count or len(group) != 6 + 14 * count:
         raise ValueError(f"unexpected retail RT_GROUP_ICON directory {group.hex()}")
@@ -117,6 +146,53 @@ def icon_container(retail: list[dict]) -> bytes:
         images.append(image)
         offset += size
     return struct.pack("<HHH", 0, 1, count) + b"".join(entries) + b"".join(images)
+
+
+def cursor_container(retail: list[dict], name) -> bytes:
+    """The .cur RC splits back into the retail RT_CURSOR + RT_GROUP_CURSOR
+    `name`: each RT_CURSOR payload is its hotspot and then the image."""
+    group = _one(retail, RT_GROUP_CURSOR, name)
+    reserved, kind, count = struct.unpack_from("<HHH", group, 0)
+    if (reserved, kind) != (0, 2) or not count or len(group) != 6 + 14 * count:
+        raise ValueError(f"unexpected retail RT_GROUP_CURSOR directory {group.hex()}")
+    entries, images = [], []
+    offset = 6 + 16 * count
+    for index in range(count):
+        width, height, _planes, _bits, size, ordinal = struct.unpack_from(
+            "<HHHHIH", group, 6 + 14 * index)
+        payload = next((r["data"] for r in retail
+                        if r["type"] == RT_CURSOR and r["name"] == ordinal), None)
+        if payload is None or len(payload) != size:
+            raise ValueError(f"retail RT_CURSOR {ordinal} does not match its group entry")
+        x, y = struct.unpack_from("<HH", payload, 0)
+        image = payload[4:]
+        entries.append(struct.pack("<BBBBHHII", width & 0xFF, (height // 2) & 0xFF, 0, 0,
+                                   x, y, len(image), offset))
+        images.append(image)
+        offset += len(image)
+    return struct.pack("<HHH", 0, 2, count) + b"".join(entries) + b"".join(images)
+
+
+def bitmap_file(retail: list[dict], name) -> bytes:
+    """The .bmp whose file header RC strips from the retail RT_BITMAP `name`."""
+    dib = _one(retail, RT_BITMAP, name)
+    header, _w, _h, _planes, bits = struct.unpack_from("<IiiHH", dib, 0)
+    used = struct.unpack_from("<I", dib, 32)[0] if header >= 36 else 0
+    colors = used or (1 << bits if bits <= 8 else 0)
+    return (b"BM" + struct.pack("<IHHI", 14 + len(dib), 0, 0, 14 + header + 4 * colors)
+            + dib)
+
+
+def staged_files(script_text: str, retail: list[dict]) -> dict[str, bytes]:
+    """{file named by an ICON, CURSOR or BITMAP statement: its bytes rebuilt
+    from the retail resource of that type and name}."""
+    out = {}
+    for name, kind, path in _FILE_STATEMENT.findall(script_text):
+        key = int(name) if name.isdigit() else name.upper()
+        build = {"ICON": icon_container, "CURSOR": cursor_container,
+                 "BITMAP": bitmap_file}[kind]
+        out[path.replace("\\\\", "\\")] = build(retail, key)
+    return out
 
 
 def compare(ours: list[dict], retail: list[dict]) -> list[str]:
@@ -154,9 +230,14 @@ def compile_resources(script: Path = SCRIPT, out: Path = OUT) -> Path:
     with tempfile.TemporaryDirectory(prefix=".rc-", dir=out.parent) as stage:
         staged = Path(stage) / script.name
         shutil.copyfile(script, staged)
-        (Path(stage) / ICON).write_bytes(icon_container(leaves))
-        include = winepath_w(msvc_dir() / "include")
-        output, code = run_wine(["wine", str(rc), "/r", f"/i{include}",
+        for name, data in staged_files(script.read_text(encoding="latin-1"), leaves).items():
+            target = Path(stage).joinpath(*name.split("\\"))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        # the Windows headers, then MFC's (afxres.h, afxres.rc and its res\ files)
+        folders = [msvc_dir() / "include", find_ci(msvc_dir() / "mfc", "include")]
+        includes = [f"/i{winepath_w(folder)}" for folder in folders if folder]
+        output, code = run_wine(["wine", str(rc), "/r", *includes,
                                  f"/fo{winepath_w(out)}", staged.name], stage)
     if code or not out.is_file():
         tail = "\n".join(output.strip().splitlines()[-12:])

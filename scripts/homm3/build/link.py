@@ -38,8 +38,9 @@ WinMainCRTStartup, and naming it would pull wincrt0.obj ahead of the rest.
 An editor image links with its own retail line the same way: the image's
 objects in retail object order, the units a `library` key archives, and the
 library line, flags and library paths of its reviewed
-config/retail/<image>/link-line.tsv (docs/reference/editor-link.md). It has
-no resource script yet and imports no vendor DLLs. Each image writes its
+config/retail/<image>/link-line.tsv (docs/reference/editor-link.md), and its
+resource script (homm3.build.resources.SCRIPTS) once the file exists; it
+imports no vendor DLLs. Each image writes its
 candidate to `candidate()`: build/exe/HEROES3.candidate.EXE for the game,
 build/<image>/exe/<image>.candidate.exe for another image.
 
@@ -172,7 +173,13 @@ def retail_line(image: str | None = None) -> LinkLine | None:
     if key == DEFAULT_IMAGE:
         return LinkLine(list(RETAIL_LIBRARIES), list(RETAIL_FLAGS), resources=True, vendor=True)
     table = HOMM3_DIR / _image_path("config/retail", key) / LINE_TABLE
-    return read_line(table) if table.is_file() else None
+    if not table.is_file():
+        return None
+    from homm3.build.resources import SCRIPTS
+    line = read_line(table)
+    # an editor links its resource script once it has one
+    line.resources = key in SCRIPTS and (HOMM3_DIR / SCRIPTS[key]).is_file()
+    return line
 
 
 def candidate(image: str | None = None) -> str:
@@ -547,7 +554,8 @@ def main(argv: list[str] | None = None) -> int:
         if line.resources:
             from homm3.build import resources
             try:
-                res = resources.compile_resources(out=out.parent / "heroes3.res")
+                res = resources.compile_resources(
+                    out=out.parent / f"{resources.SCRIPT.stem.lower()}.res")
             except (ValueError, OSError) as exc:
                 die(f"resources: {exc}")
             objs = objs + [res]
