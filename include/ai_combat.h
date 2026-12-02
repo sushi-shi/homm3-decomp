@@ -124,7 +124,7 @@ class type_AI_combat_data {
 public:
     // DC ai_combat.h:245-246, dc 0x2c6a4; retained const mana getter.
     long getMana() const;
-    std::vector<type_monster_data> m_creatures;  // +0x00
+    std::vector<type_monster_data> creatures;  // +0x00
     // The battlefield's magic terrain, the value combatManager keeps as
     // m_magicTerrain: set from the cell's special terrain and passed with
     // it to hero::getSpellLevel and getManaCost. Dreamcast's byte here was
@@ -132,12 +132,12 @@ public:
     long m_magicTerrain;  // +0x10
 
 protected:
-    long m_mana;  // +0x14
+    long mana;  // +0x14
 
 public:
-    unsigned char m_canCastSpells;  // +0x18, natural padding to +0x1c
+    unsigned char can_cast_spells;  // +0x18, natural padding to +0x1c
     // Sum of the units' combat values, rather than their hit points.
-    long m_totalCombatValue;  // +0x1c
+    long total_combat_value;  // +0x1c
 
 protected:
     // The attacker's Tactics edge over the defender. A REAL FIELD, not
@@ -151,18 +151,18 @@ protected:
     // carries after `creatures` because VC6's std::vector is 16 B where
     // the DC's STLport is 12), and the semantics above corroborate it
     // independently.
-    long m_tacticsAdvantage;  // +0x20
+    long tactics_advantage;  // +0x20
 
 public:
-    hero* m_currentHero;  // +0x24
-    armyGroup* m_currentArmy;  // +0x28
+    hero* current_hero;  // +0x24
+    armyGroup* current_army;  // +0x28
 
 protected:
-    const hero* m_enemyHero;  // +0x2c, Dreamcast const hero*
+    const hero* enemy_hero;  // +0x2c, Dreamcast const hero*
 
 public:
-    unsigned char m_wallArcheryPenalty;  // +0x30, natural padding at +0x31
-    short m_wallSpeedLimit;  // +0x32
+    unsigned char wall_archery_penalty;  // +0x30, natural padding at +0x31
+    short wall_speed_limit;  // +0x32
 
     type_AI_combat_data(const hero* newHero, const armyGroup* newArmy,
                         double baseModifier, const hero* enemyHero,
@@ -242,25 +242,25 @@ protected:
 DC_ADDRESS(0x02c6a4, 0x4)
 inline long type_AI_combat_data::getMana() const
 {
-    return m_mana;
+    return mana;
 }
 
 DC_ADDRESS(0x02c6a8, 0x4)
 inline armyGroup* type_AI_combat_data::getArmy() const
 {
-    return m_currentArmy;
+    return current_army;
 }
 
 DC_ADDRESS(0x02c6ac, 0x4)
 inline long type_AI_combat_data::getTotal() const
 {
-    return m_totalCombatValue;
+    return total_combat_value;
 }
 
 DC_ADDRESS(0x02c6b0, 0x4)
 inline hero* type_AI_combat_data::getHero() const
 {
-    return m_currentHero;
+    return current_hero;
 }
 
 bool aiQuickCombat(hero* attackingHero, hero* defendingHero,
