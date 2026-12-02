@@ -13,20 +13,20 @@ class army;
 // fields are independently byte-proven by the retail GenerateMap body.
 class hexcell {
 public:
-    // DC TAttributes: IS_OBSTACLE_ORIGIN, IS_BLOCKED, IS_QUICKSAND,
-    // IS_LANDMINE, IS_FIREWALL, IS_STONEWALL, IS_OBSTACLIZED and
-    // IS_MAGIC_OBSTACLE. Retail spell placement and
-    // removal use these same bits on the unsigned int field DC records.
+    // Dreamcast CodeView's hexcell::TAttributes, spelling and values.
+    // Retail spell placement and removal use these same bits on the
+    // unsigned int field DC records.
     enum TAttributes {
-        obstacleOrigin = 0x01,
-        blocked = 0x02,
-        quicksand = 0x04,
-        landMine = 0x08,
-        fireWall = 0x10,
-        stoneWall = 0x20,
-        obstacleMask = obstacleOrigin | blocked | quicksand | landMine
-                       | fireWall | stoneWall,
-        magicObstacleMask = quicksand | landMine | fireWall | stoneWall
+        IS_OBSTACLE_ORIGIN = 0x01,
+        IS_BLOCKED = 0x02,
+        IS_QUICKSAND = 0x04,
+        IS_LANDMINE = 0x08,
+        IS_FIREWALL = 0x10,
+        IS_STONEWALL = 0x20,
+        IS_OBSTACLIZED = IS_OBSTACLE_ORIGIN | IS_BLOCKED | IS_QUICKSAND
+                         | IS_LANDMINE | IS_FIREWALL | IS_STONEWALL,
+        IS_MAGIC_OBSTACLE = IS_QUICKSAND | IS_LANDMINE | IS_FIREWALL
+                            | IS_STONEWALL
     };
 
     // Screen-space bounds initialized by combatManager::GenerateMap.

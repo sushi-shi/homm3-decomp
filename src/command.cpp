@@ -1000,7 +1000,7 @@ int combatManager::processCombatMsg(message& msg)
                             break;
                         }
                     } else if (DebugShowBlockedHexes
-                               && (cell[gridIndex].m_attributes & hexcell::blocked)
+                               && (cell[gridIndex].m_attributes & hexcell::IS_BLOCKED)
                                && cell[gridIndex].m_obstacleIndex != -1) {
                         TObstacle& obstacle =
                             getObstacle(cell[gridIndex].m_obstacleIndex);

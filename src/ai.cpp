@@ -1644,7 +1644,7 @@ MAC_ADDRESS(0x023520, 0xdc)
 void combatManager::markFirewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
 {
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if ((cell[i].m_attributes & hexcell::fireWall) == 0)
+        if ((cell[i].m_attributes & hexcell::IS_FIREWALL) == 0)
             continue;
         TObstacle* obstacle = &getObstacle(cell[i].m_obstacleIndex);
         long base = obstacle->m_damage;

@@ -1946,7 +1946,7 @@ void combatManager::damageWall(TWallTargetId targetWall, int damage)
         case eTargetMidLowerWall:
         case eTargetLowerWall: {
             int blockedHex = s_wallTargets[targetWall].getBlockedHex();
-            cell[blockedHex].m_attributes &= ~hexcell::blocked;
+            cell[blockedHex].m_attributes &= ~hexcell::IS_BLOCKED;
             break;
         }
         case eTargetGate:
@@ -2188,7 +2188,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
             continue;
         if (gridX(hex) == 0 || shape->m_width + gridX(hex) > 15)
             continue;
-        if (cell[hex].m_attributes & hexcell::obstacleMask)
+        if (cell[hex].m_attributes & hexcell::IS_OBSTACLIZED)
             continue;
         const unsigned char baseRowIsOdd = rowIsOdd(row);
         unsigned char overlap = 0;
@@ -2198,7 +2198,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
                 cellIndex--;
             int cellColumn = gridX(cellIndex);
             if (cellColumn <= 2 || cellColumn >= 14
-                    || (cell[cellIndex].m_attributes & hexcell::obstacleMask)) {
+                    || (cell[cellIndex].m_attributes & hexcell::IS_OBSTACLIZED)) {
                 overlap = 1;
                 break;
             }
@@ -2226,7 +2226,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
         obstacle.m_dispelEffect = eSpellEffectNone;
         Obstacles.push_back(obstacle);
         int obstacleSlot = Obstacles.size() - 1;
-        placeObstacle(obstacle, obstacleSlot, hex, hexcell::blocked);
+        placeObstacle(obstacle, obstacleSlot, hex, hexcell::IS_BLOCKED);
         return 1;
     }
 }
@@ -2273,7 +2273,7 @@ void combatManager::setupAndLoadObstacles()
         }
 
         for (int row = 0; row < 11; row++)
-            cell[g_castleWallColumns[row]].m_attributes |= hexcell::blocked;
+            cell[g_castleWallColumns[row]].m_attributes |= hexcell::IS_BLOCKED;
 
         // A Tower's moat is a minefield. Row 5 is the gate hex and is
         // skipped; every other row gets one obstacle whose damage is the
@@ -2321,7 +2321,7 @@ void combatManager::setupAndLoadObstacles()
                 newLandmine.m_dispelEffect = eSpellEffectDispelLandMine;
                 Obstacles.push_back(newLandmine);
                 placeObstacle(newLandmine, Obstacles.size() - 1, hex,
-                              hexcell::landMine);
+                              hexcell::IS_LANDMINE);
             }
         }
 
@@ -2340,7 +2340,7 @@ void combatManager::setupAndLoadObstacles()
             && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
         for (const int* hex = g_boatBlockedHexes;
                 hex < g_boatBlockedHexes + 32; hex++)
-            cell[*hex].m_attributes |= hexcell::blocked;
+            cell[*hex].m_attributes |= hexcell::IS_BLOCKED;
         return;
     }
 
@@ -2401,7 +2401,7 @@ int combatManager::placeLargeObstacle(unsigned terrainMask,
             int i = 0;
             const short* hex = sElevationOverlay[obstacleId].m_blockedSquares;
             for (; i < 25 && *hex != -1; ++i, ++hex) {
-                cell[*hex].m_attributes |= hexcell::blocked;
+                cell[*hex].m_attributes |= hexcell::IS_BLOCKED;
                 ++count;
             }
             m_largeObstacleId = obstacleId;
@@ -2426,7 +2426,7 @@ void combatManager::placeObstacle(const combatManager::TObstacle& obstacle, int 
         tcell.m_obstacleIndex = id;
     }
     hexcell& anchor = cell[hex];
-    anchor.m_attributes |= hexcell::obstacleOrigin;
+    anchor.m_attributes |= hexcell::IS_OBSTACLE_ORIGIN;
     anchor.m_obstacleIndex = id;
 }
 
@@ -2474,11 +2474,11 @@ void combatManager::removeObstacle(int index)
         if (oddRow && !rowIsOdd(gridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
-        tcell.m_attributes &= ~hexcell::obstacleMask;
+        tcell.m_attributes &= ~hexcell::IS_OBSTACLIZED;
         tcell.m_obstacleIndex = -1;
     }
     hexcell& anchor = cell[obstacle->m_hex];
-    anchor.m_attributes &= ~hexcell::obstacleOrigin;
+    anchor.m_attributes &= ~hexcell::IS_OBSTACLE_ORIGIN;
     anchor.m_obstacleIndex = -1;
     ResourceManager::Dispose(obstacle->m_sprite);
     obstacle->m_sprite = NULL;
@@ -2814,7 +2814,7 @@ bool combatManager::inLineOfSight(int sourceIndex, int destIndex) const
         } else {
             for (int wall = 0; wall < 11; wall++) {
                 if (hex == g_castleWallColumns[wall]) {
-                    if (cell[g_castleWallColumns[wall]].m_attributes & hexcell::blocked)
+                    if (cell[g_castleWallColumns[wall]].m_attributes & hexcell::IS_BLOCKED)
                         return false;
                 }
             }
@@ -3641,7 +3641,7 @@ bool combatManager::hexIsBlocked(int index) const
             && (index == COMBAT_HEX_GATE || index == COMBAT_HEX_GATE_MOAT)) {
         if (m_drawbridgeState == DRAWBRIDGE_UP && !doorCanBeLowered())
             return true;
-    } else if (cell[index].m_attributes & hexcell::blocked)
+    } else if (cell[index].m_attributes & hexcell::IS_BLOCKED)
         return true;
     return false;
 }

@@ -196,7 +196,7 @@ bool combatManager::showCreatureSpellError(
         tcell = &cell[lastCellIndex];
         targetArmy = tcell->getArmy();
         if (!targetArmy) {
-            if (tcell->m_attributes & hexcell::blocked) {
+            if (tcell->m_attributes & hexcell::IS_BLOCKED) {
                 return false;
             }
             for (i = tcell->m_bodiesInHex - 1; i >= 0; i--) {
@@ -660,7 +660,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
 
     if (DebugShowBlockedHexes) {
         for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-            if (cell[i].m_attributes & hexcell::blocked) {
+            if (cell[i].m_attributes & hexcell::IS_BLOCKED) {
                 CombatCellShaded->Draw(
                     0, 0, 45, 52, SaveScreenPostGrid,
                     cell[i].m_hexUlx, cell[i].m_hexUly, true);
@@ -1005,7 +1005,7 @@ void combatManager::drawFrame(bool update,
     for (row = 0; row < 11; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
             hexcell& tcell = cell[getHexIndex(column, row)];
-            if (tcell.m_attributes & hexcell::obstacleOrigin) {
+            if (tcell.m_attributes & hexcell::IS_OBSTACLE_ORIGIN) {
                 TObstacle& obstacle = getObstacle(tcell.m_obstacleIndex);
                 if (obstacle.m_shape->m_underlay) {
                     if (obstacle.m_isVisible
@@ -1142,7 +1142,7 @@ MAC_ADDRESS(0x0a66c4, 0xb4)
 void combatManager::drawObstacleAt(int hexIndex)
 {
     hexcell& tcell = cell[hexIndex];
-    if (tcell.m_attributes & hexcell::obstacleOrigin) {
+    if (tcell.m_attributes & hexcell::IS_OBSTACLE_ORIGIN) {
         TObstacle& obstacle = getObstacle(tcell.m_obstacleIndex);
         if (!obstacle.m_shape->m_underlay) {
             if (obstacle.m_isVisible

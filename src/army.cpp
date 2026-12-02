@@ -685,7 +685,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
         long neighborIndex = m_gridIndex + (m_facing == 0 ? -step : step);
         if ((gpCombatManager->cell[neighborIndex].hasArmy()
              && !gpCombatManager->cell[neighborIndex].getArmy()->m_isMoving)
-            || (gpCombatManager->cell[neighborIndex].m_attributes & hexcell::blocked)) {
+            || (gpCombatManager->cell[neighborIndex].m_attributes & hexcell::IS_BLOCKED)) {
             xoff -= 0x25;
             yoff = -0xf;
         } else {
@@ -1979,7 +1979,7 @@ bool army::walkTo(int destIndex, bool restoreFacing)
         if (gpSearchArray->isMoat(static_cast<short>(nextCell))) {
             stop = i;
             succeeded = false;
-        } else if (gpCombatManager->cell[nextCell].m_attributes & hexcell::quicksand) {
+        } else if (gpCombatManager->cell[nextCell].m_attributes & hexcell::IS_QUICKSAND) {
             stop = i;
             succeeded = false;
             gpCombatManager->getObstacle(
@@ -1993,7 +1993,7 @@ bool army::walkTo(int destIndex, bool restoreFacing)
                     ->isMoat(static_cast<short>(nextCell))) {
                 stop = i;
                 succeeded = false;
-            } else if (gpCombatManager->cell[nextCell].m_attributes & hexcell::quicksand) {
+            } else if (gpCombatManager->cell[nextCell].m_attributes & hexcell::IS_QUICKSAND) {
                 stop = i;
                 succeeded = false;
                 gpCombatManager->getObstacle(
