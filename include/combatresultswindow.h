@@ -21,38 +21,38 @@ public:
 
     // Dreamcast TCombatResultsWindow::EOtherWidgetIDs.
 
-    // Retail reaches only 200..207 and confirms BACKGROUND_ID..RESULTS one for one - the
+    // Retail reaches only 200..207 and confirms BACKGROUND_ID..RESULTS_ID one for one - the
     // CPResult background, the attacker/defender name texts (201/204), the
     // TwCrPort portrait pair (202/205), the two status texts (203/206) and
     // the results text (207) are pushed with exactly those ids. The
-    // fourteen ATTACKER_LOSS_*/DEFENDER_LOSS_* rows are NOT: every
+    // fourteen ATTACKER_LOSSES_*/DEFENDER_LOSSES_* rows are NOT: every
     // per-creature loss icon and count text the loss loop emits carries
     // BACKGROUND_ID, because Complete builds them from a data-driven
     // aggregation loop rather than from fourteen fixed slots. The 208..221
     // half of this roster is Dreamcast-only and does not name a retail widget.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 200,
-        ATTACKER_NAME = 201,
-        ATTACKER_PORTRAIT = 202,
-        ATTACKER_STATUS = 203,
-        DEFENDER_NAME = 204,
-        DEFENDER_PORTRAIT = 205,
-        DEFENDER_STATUS = 206,
-        RESULTS = 207,
-        ATTACKER_LOSS_1 = 208,
-        ATTACKER_LOSS_2 = 209,
-        ATTACKER_LOSS_3 = 210,
-        ATTACKER_LOSS_4 = 211,
-        ATTACKER_LOSS_5 = 212,
-        ATTACKER_LOSS_6 = 213,
-        ATTACKER_LOSS_7 = 214,
-        DEFENDER_LOSS_1 = 215,
-        DEFENDER_LOSS_2 = 216,
-        DEFENDER_LOSS_3 = 217,
-        DEFENDER_LOSS_4 = 218,
-        DEFENDER_LOSS_5 = 219,
-        DEFENDER_LOSS_6 = 220,
-        DEFENDER_LOSS_7 = 221,
+        ATTACKER_NAME_ID = 201,
+        ATTACKER_PORTRAIT_ID = 202,
+        ATTACKER_STATUS_ID = 203,
+        DEFENDER_NAME_ID = 204,
+        DEFENDER_PORTRAIT_ID = 205,
+        DEFENDER_STATUS_ID = 206,
+        RESULTS_ID = 207,
+        ATTACKER_LOSSES_0_ID = 208,
+        ATTACKER_LOSSES_1_ID = 209,
+        ATTACKER_LOSSES_2_ID = 210,
+        ATTACKER_LOSSES_3_ID = 211,
+        ATTACKER_LOSSES_4_ID = 212,
+        ATTACKER_LOSSES_5_ID = 213,
+        ATTACKER_LOSSES_6_ID = 214,
+        DEFENDER_LOSSES_0_ID = 215,
+        DEFENDER_LOSSES_1_ID = 216,
+        DEFENDER_LOSSES_2_ID = 217,
+        DEFENDER_LOSSES_3_ID = 218,
+        DEFENDER_LOSSES_4_ID = 219,
+        DEFENDER_LOSSES_5_ID = 220,
+        DEFENDER_LOSSES_6_ID = 221,
         NWIDGETS = 21
     };
 };

@@ -161,9 +161,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     if (attacker) {
         Widgets.push_back(new textWidget(
             89, 37, 115, 20, attacker->name, "smalfont.fnt", font::WHITE,
-            ATTACKER_NAME, font::LEFT_JUSTIFIED, 0, 8));
+            ATTACKER_NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
         Widgets.push_back(new bitmapBorder(
-            21, 38, 58, 64, ATTACKER_PORTRAIT,
+            21, 38, 58, 64, ATTACKER_PORTRAIT_ID,
             akHeroTraits[attacker->portrait].m_large_portrait_name, 0x800));
     } else {
         // No hero on this side: name the side's strongest surviving stack
@@ -190,10 +190,10 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             numMons > 1
                 ? gpCombatManager->Armies[0][type].m_monInfo.m_plural_name
                 : gpCombatManager->Armies[0][type].m_monInfo.m_name,
-            "smalfont.fnt", font::WHITE, ATTACKER_NAME, font::LEFT_JUSTIFIED,
+            "smalfont.fnt", font::WHITE, ATTACKER_NAME_ID, font::LEFT_JUSTIFIED,
             0, 8));
         Widgets.push_back(new iconWidget(
-            21, 38, 58, 64, ATTACKER_PORTRAIT, "TwCrPort.def",
+            21, 38, 58, 64, ATTACKER_PORTRAIT_ID, "TwCrPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         static_cast<iconWidget*>(Widgets.back())->setIconFrame(
             gpCombatManager->Armies[0][type].m_creatureType + 2);
@@ -201,14 +201,14 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     Widgets.push_back(new textWidget(
         83, 112, 65, 20, NULL, "smalfont.fnt", font::WHITE,
-        ATTACKER_STATUS, font::RIGHT_JUSTIFIED, 0, 8));
+        ATTACKER_STATUS_ID, font::RIGHT_JUSTIFIED, 0, 8));
 
     if (defender) {
         Widgets.push_back(new textWidget(
             266, 37, 115, 20, defender->name, "smalfont.fnt", font::WHITE,
-            DEFENDER_NAME, font::RIGHT_JUSTIFIED, 0, 8));
+            DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new bitmapBorder(
-            392, 38, 58, 64, DEFENDER_PORTRAIT,
+            392, 38, 58, 64, DEFENDER_PORTRAIT_ID,
             akHeroTraits[defender->portrait].m_large_portrait_name, 0x800));
     } else {
         amount = 0;
@@ -231,10 +231,10 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             numMons > 1
                 ? gpCombatManager->Armies[1][type].m_monInfo.m_plural_name
                 : gpCombatManager->Armies[1][type].m_monInfo.m_name,
-            "smalfont.fnt", font::WHITE, DEFENDER_NAME, font::RIGHT_JUSTIFIED,
+            "smalfont.fnt", font::WHITE, DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED,
             0, 8));
         Widgets.push_back(new iconWidget(
-            392, 38, 58, 64, DEFENDER_PORTRAIT, "TwCrPort.def",
+            392, 38, 58, 64, DEFENDER_PORTRAIT_ID, "TwCrPort.def",
             0, 0, true, 0, iconWidget::ICON_STYLE_PLAIN));
         static_cast<iconWidget*>(Widgets.back())->setIconFrame(
             gpCombatManager->Armies[1][type].m_creatureType + 2);
@@ -245,7 +245,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     // quirk, transcribed as the bytes have it.
     Widgets.push_back(new textWidget(
         266, 38, 115, 20, NULL, "smalfont.fnt", font::WHITE,
-        DEFENDER_STATUS, font::LEFT_JUSTIFIED, 0, 8));
+        DEFENDER_STATUS_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new textWidget(
         17, 116, 84, 20,
@@ -325,7 +325,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     Widgets.push_back(new textWidget(
         68, 202, 332, 70, gText, "smalfont.fnt", font::WHITE,
-        RESULTS, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        RESULTS_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // DC277 writes the enum to sp+0x38 and DC279 the loss count to
     // sp+0x3c, the locations recorded for type/amount. Reuse those typed
