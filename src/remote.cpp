@@ -1855,7 +1855,7 @@ unsigned char lobbyLaunchConnect()
     if (!connection)
         return 0;
 
-    if (connection->dwFlags & DPLAY_CONNECTION_CREATE_SESSION) {
+    if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
             DPLAY_SESSION_MIGRATE_HOST | DPLAY_SESSION_KEEP_ALIVE;
         g_logFile.log(DATA_COMPGEN(0x00682d68, lobbyIsHost,

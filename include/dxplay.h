@@ -31,10 +31,6 @@ enum EDPlayerType {
     DPLAY_PLAYER_TYPE_PLAYER = DPPLAYERTYPE_PLAYER
 };
 
-enum EDPlayConnectionFlags {
-    DPLAY_CONNECTION_CREATE_SESSION = 0x2
-};
-
 enum EDPlaySessionFlags {
     DPLAY_SESSION_MIGRATE_HOST = 0x4,
     DPLAY_SESSION_KEEP_ALIVE = 0x40

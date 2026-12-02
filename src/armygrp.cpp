@@ -916,19 +916,22 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
 }
 
 // Complete has six parameters, extending the older DC five-argument API:
-// `mode` is the magic-terrain id and `arg5` the alignment-grouping byte,
-// which Complete also adds to DC's six-argument GetMorale and forwards
-// there.
+// `mode` is the magic-terrain id and `groupAlignments` the byte that
+// Complete also adds to DC's six-argument GetMorale and forwards there.
 VA(0x0044b100, 0x1C9)
 DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)
-int armyGroup::getArmyMorale(int index, const hero* ownerHero, const town* ownerTown, int mode, unsigned char arg5, unsigned char applyLimits) const
+int armyGroup::getArmyMorale(int index, const hero* ownerHero,
+                             const town* ownerTown, int mode,
+                             unsigned char groupAlignments,
+                             unsigned char applyLimits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
     if (akCreatureTypeTraits[m_armies[index]].attributes & creatureNoMorale)
         return 0;
-    int morale = getMorale(ownerHero, ownerTown, NULL, NULL, false, arg5, false);
+    int morale = getMorale(ownerHero, ownerTown, NULL, NULL, false,
+                           groupAlignments, false);
     if (mode == MAGIC_TERRAIN_HOLY_GROUND) {
         int type = m_armies[index];
         int alignment = classifyTownAlignment(g_game->getAlignment(type));

@@ -1097,7 +1097,7 @@ DC_ADDRESS(0x08b780, 0x88)
 bool CDPlayLobby::Connect()
 {
     DPLCONNECTION* conn = getConnectionSettings(0, NULL);
-    if (conn->dwFlags & DPLAY_CONNECTION_CREATE_SESSION)
+    if (conn->dwFlags & DPLCONNECTION_CREATESESSION)
         m_isHost = true;
     else
         m_isHost = false;
