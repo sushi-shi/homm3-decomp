@@ -190,6 +190,8 @@ const int g_monthEffectPlague = 2;
 const int g_monthRollMax = 10;
 const int g_monthNormalRollMax = 5;
 const int g_monthCreatureRollMax = 9;
+// The last index of text.cpp's ten g_monthNames, the normal month's name.
+const int g_monthNameLast = 9;
 const int g_monthCreatureTableLast = 11;
 const int g_monthMonsterSpawnRollMax = 200;
 const int g_monthMonsterDispositionMax = 10;
@@ -7646,7 +7648,7 @@ DC_ADDRESS(0x0b47b8, 0x39e)
 MAC_ADDRESS(0x0dfb94, 0x340)
 void game::perMonth()
 {
-    const int numcreaturemonthcreatures = 14;
+    const int NUM_CREATURE_MONTH_CREATURES = 14;
     int growth;
     int x;
     int y;
@@ -7670,14 +7672,14 @@ void game::perMonth()
         }
     } else {
         g_monthType = g_monthEffectNormal;
-        g_monthTypeExtra = random(0, g_monthCreatureRollMax);
+        g_monthTypeExtra = random(0, g_monthNameLast);
     }
 
     for (i = 0; i < m_towns.size(); ++i) {
         // Quirk: `<=` runs j to 14, one past the fourteen dwelling slots;
         // getGrowthRate(14) asks for building id MAX_BUILDING_TYPE, which
         // is not a building, so that pass does nothing.
-        for (j = 0; j <= numcreaturemonthcreatures; ++j) {
+        for (j = 0; j <= NUM_CREATURE_MONTH_CREATURES; ++j) {
             currTown = getTown(i);
             growth = currTown->getGrowthRate(j);
             if (growth > 0) {
