@@ -1468,7 +1468,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        gGameCommand = SYSOPT_COMMAND_101;
+        gGameCommand = SYSOPT_NEW_GAME;
         break;
 
     case KEYCODE_L:
@@ -1480,7 +1480,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        gGameCommand = SYSOPT_COMMAND_102;
+        gGameCommand = SYSOPT_LOAD_GAME;
         break;
 
     case KEYCODE_ESCAPE:
@@ -1492,7 +1492,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
-        gGameCommand = SYSOPT_COMMAND_108;
+        gGameCommand = SYSOPT_MAIN_MENU;
         break;
 
     case KEYCODE_S:
@@ -1502,14 +1502,14 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     case KEYCODE_I:
         gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpGame->showScenInfo();
-        if (gpWindowManager->m_dialogReturn != SYSOPT_COMMAND_111)
+        if (gpWindowManager->m_dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
             break;
         normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
-        gGameCommand = SYSOPT_QUIT;
+        gGameCommand = SYSOPT_RESTART;
         exitFlag = true;
         break;
 
@@ -1721,12 +1721,12 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         doAdventureOptions();
-        if (gpWindowManager->m_dialogReturn == SYSOPT_COMMAND_111) {
+        if (gpWindowManager->m_dialogReturn == SYSOPT_CAMPAIGN_BRIEF_RESTART) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
-                gGameCommand = SYSOPT_QUIT;
+                gGameCommand = SYSOPT_RESTART;
                 exitFlag = true;
             }
         }
@@ -9106,7 +9106,7 @@ bool advManager::doSystemOptions()
     }
 
     switch (gpWindowManager->m_dialogReturn) {
-    case SYSOPT_QUIT:
+    case SYSOPT_RESTART:
         result = gpWindowManager->m_dialogReturn;
         normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
@@ -9114,9 +9114,9 @@ bool advManager::doSystemOptions()
         if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
             result = -1;
         break;
-    case SYSOPT_COMMAND_102:
-    case SYSOPT_COMMAND_105:
-    case SYSOPT_COMMAND_108:
+    case SYSOPT_LOAD_GAME:
+    case SYSOPT_QUIT:
+    case SYSOPT_MAIN_MENU:
         result = gpWindowManager->m_dialogReturn;
         break;
     case SYSOPT_SAVE_GAME:

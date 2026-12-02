@@ -149,8 +149,8 @@ void game::showScenInfo()
     if (gbInCampaign) {
         TCampaignBrief campaignBrief(false, true);
         campaignBrief.doModal();
-        if (gpWindowManager->m_dialogReturn == NEWGAME_CAMPAIGN_BRIEF_EXIT)
-            gGameCommand = NEWGAME_COMMAND_QUIT;
+        if (gpWindowManager->m_dialogReturn == NEWGAME_CAMPAIGN_BRIEF_RESTART)
+            gGameCommand = NEWGAME_COMMAND_RESTART;
     } else {
         CScenarioInfoDlg scenarioInfo;
         scenarioInfo.doModal(false);

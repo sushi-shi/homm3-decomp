@@ -7,30 +7,32 @@
 // the byte-proven 0x60 CAdvPopup base. Dreamcast CodeView names both members;
 // retail DoModal independently proves their preference/Quick Combat roles.
 // The dialogReturn command band the window's buttons post (codeY) and
-// advManager::DoSystemOptions dispatches. 106 saves in place and 107 runs
-// the quit confirm (general text 68); the other values are forwarded whole
-// to the exit-command latch gGameCommand (0x6976d8), so their labels stay ordinal
-// placeholders until that consumer names them.
+// advManager::DoSystemOptions dispatches; processKeyPress latches the same
+// values into gGameCommand (0x6976d8) for its N, L and Escape keys. They
+// are Dreamcast CodeView's TMainMenu::EGameCommandIDs (NEW_GAME_ID 101 ..
+// MAIN_MENU_ID 108), the main loop's command domain: kb.cpp's dispatch
+// switches on gGameCommand with those names. This enum is a copy of that
+// domain, kept under its own names because its consumers (processKeyPress,
+// processDeSelect, doSystemOptions) are below their MAX, which blocks the
+// qualified TMainMenu:: spelling for now. 106 saves in place; 107 runs the
+// restart confirm (general text 68, GENERAL_TEXT_RESTART_GAME_PROMPT)
+// first. The tree used to call 107 SYSOPT_QUIT: our naming error, not the
+// original game's (Dreamcast's QUIT_ID is 105).
 enum ESystemOptionsCommand {
-    // 101 has no producer in this window - advManager::ProcessKeyPress's
-    // N arm latches it directly, one below the 102 its L arm latches, so
-    // the band starts here. Ordinal placeholder like its neighbours.
-    SYSOPT_COMMAND_101 = 101,
-    SYSOPT_COMMAND_102 = 102,
-    SYSOPT_COMMAND_103 = 103,
-    SYSOPT_COMMAND_104 = 104,
-    SYSOPT_COMMAND_105 = 105,
+    SYSOPT_NEW_GAME = 101,
+    SYSOPT_LOAD_GAME = 102,
+    SYSOPT_HIGH_SCORE = 103,
+    SYSOPT_CREDITS = 104,
+    SYSOPT_QUIT = 105,
     SYSOPT_SAVE_GAME = 106,
-    SYSOPT_QUIT = 107,
-    SYSOPT_COMMAND_108 = 108,
-    // 111 is the ADVENTURE-options screen's reply in the same dialogReturn
-    // band, and its consumer proves the pairing: advManager::ProcessDeSelect
-    // tests for it immediately after DoAdventureOptions and then runs the
-    // byte-identical confirm DoSystemOptions runs for SYSOPT_QUIT - general
-    // text 68, iMBType 2, DIALOG_RETURN_ACCEPT - latching SYSOPT_QUIT itself
-    // into gGameCommand on accept. Its producer is unlocated, so the label stays
-    // an ordinal placeholder like its neighbours.
-    SYSOPT_COMMAND_111 = 111
+    SYSOPT_RESTART = 107,
+    SYSOPT_MAIN_MENU = 108,
+    // 111 is TCampaignBrief::RESTART_ID (Dreamcast CodeView): the campaign
+    // brief that game::showScenInfo shows replies with it, and both
+    // advManager::ProcessKeyPress (after showScenInfo) and ProcessDeSelect
+    // (after the adventure options' View Scenario) answer it with the
+    // restart confirm, latching SYSOPT_RESTART on accept.
+    SYSOPT_CAMPAIGN_BRIEF_RESTART = 111
 };
 
 // Existing declarations follow the recorded class order (DC type 0x1e87).
