@@ -552,7 +552,7 @@ VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
-    : heroWindow(0, 0, 800, 600, 0)
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     ResourceManager::del_Spr_from_Cache();
     unsigned char bitMask[32];
@@ -588,12 +588,14 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         case CampaignHeaderStruct::CAMPAIGN_FILE_OPEN_FAILED:
             normalDialog(
                 formatString(g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), campaignFilename).c_str(),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
+                0);
             break;
         case CampaignHeaderStruct::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
             normalDialog(
                 formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT), campaignFilename).c_str(),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
+                0);
             break;
         }
         delete m_campaign;
@@ -637,7 +639,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     const TCampaignMapTraits& mapTraits =
         g_campaignMapTraits[m_campaign->getRegionMap()];
     m_widgets.push_back(new bitmapBorder16(
-                    0, 0, 800, 600, BACKGROUND_ID, mapTraits.m_imageName, 0x800));
+                    0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
+                    mapTraits.m_imageName, 0x800));
 
     for (int regionIndex = 0;
          regionIndex < mapTraits.m_numRegions; ++regionIndex) {
@@ -706,19 +709,22 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         m_widgets.push_back(new textWidget(
                         481, 22, 246, 32, m_campaign->getCampaignName().c_str(),
                         DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
-                        static_cast<font::TColor>(8), CAMPAIGN_NAME_ID, 4, 0, 8));
+                        font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID,
+                        font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
     m_widgets.push_back(new textWidget(
                     481, 63, 270, 108, g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_DESCRIPTION),
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
-                    static_cast<font::TColor>(2), CAMPAIGN_DESCRIPTION_ID, 0, 0, 8));
+                    font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
+                    font::LEFT_JUSTIFIED, 0, 8));
     if (m_campaign->getCampaignDescription().length() > 0) {
         m_widgets.push_back(new textWidget(
                         481, 86, 277, 120,
                         m_campaign->getCampaignDescription().c_str(),
                         DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont,
                                      "smalfont.fnt"),
-                        font::WHITE, CAMPAIGN_DESCRIPTION_ID, 0, 0, 8));
+                        font::WHITE, CAMPAIGN_DESCRIPTION_ID,
+                        font::LEFT_JUSTIFIED, 0, 8));
     }
 
     setupCurrentTerritory();
@@ -727,11 +733,13 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                     481, 213, 281 - (viewFromGame ? 64 : 0), 32,
                     m_scenarios[m_selectedScenario].m_mapName.c_str(),
                     DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
-                    static_cast<font::TColor>(8), MAP_NAME_ID, 4, 0, 8));
+                    font::HEADING_HIGHLIGHT, MAP_NAME_ID,
+                    font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(
                     481, 253, 270, 108, g_generalText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL),
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
-                    static_cast<font::TColor>(2), CAMPAIGN_DESCRIPTION_ID, 0, 0, 8));
+                    font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
+                    font::LEFT_JUSTIFIED, 0, 8));
     m_scroller = new type_text_scroller(
         m_scenarios[m_selectedScenario].m_mapDescription.c_str(),
         481, 278, 277, 108,
@@ -751,14 +759,16 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     m_widgets.push_back(new textWidget(
                     480, 404, 44, 23, g_text,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
-                    font::WHITE, 100, 6, 0, 8));
+                    font::WHITE, 100,
+                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(g_text,
             DATA_COMPGEN(0x00660d28, campaignBriefLabelFormat, "%s:"),
             g_generalText->GetText(GENERAL_TEXT_ENEMIES));
     m_widgets.push_back(new textWidget(
                     612, 404, 58, 23, g_text,
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
-                    font::WHITE, 100, 6, 0, 8));
+                    font::WHITE, 100,
+                    font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     for (int flagIndex = 0; flagIndex < 8; ++flagIndex) {
         widget* flag = new iconWidget(
@@ -1062,8 +1072,8 @@ static int campaignBriefHandler(message& msg)
             || (id >= 235 && id <= 239)) {
             widget* w = brief->getWidget(id);
             if (w) {
-                normalDialog(w->getRclickText(), 4, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                normalDialog(w->getRclickText(), NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
             }
         } else {
             id = brief->m_zBuffer[msg.m_mouseY * brief->m_width + msg.m_mouseX];
@@ -1080,12 +1090,12 @@ static int campaignBriefHandler(message& msg)
                         std::string text;
                         text = brief->m_campaign->getScenario(helpID)
                                 ->getRegionDescription();
-                        normalDialog(text.c_str(), 4, -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                        normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
+                                     -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
                         normalDialog(g_campaignBriefHelp[helpID].m_rclick,
-                                     4, -1, -1, -1, 0, -1, 0,
-                                     -1, 0, -1, 0);
+                                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
+                                     -1, 0, -1, 0, -1, 0);
                     }
                 }
             }
