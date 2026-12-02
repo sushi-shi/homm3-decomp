@@ -7093,10 +7093,10 @@ DC_ADDRESS(0x018f48, 0x7c)
 MAC_ADDRESS(0x016864, 0x88)
 bool advManager::updBottomViewEnemyTurn(bool forceUpdate)
 {
-    bool changed = 0;
+    bool changed = false;
 
     if (m_bottomViewType != BOTTOM_VIEW_5) {
-        changed = 1;
+        changed = true;
         clearBottomView();
         m_bottomViewType = BOTTOM_VIEW_5;
         m_advWindow->setBottomView(new TBottomViewEnemyTurn(m_advWindow));
@@ -7112,14 +7112,14 @@ bool advManager::updBottomViewNewTurn(bool forceUpdate)
 {
     if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_1) {
         m_advWindow->animateBottomView(0);
-        return 0;
+        return false;
     }
 
     clearBottomView();
     m_bottomViewType = BOTTOM_VIEW_1;
     m_advWindow->setBottomView(new TBottomViewNewTurn(m_advWindow));
     m_advWindow->updateResourceDisplay(true, true);
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\advmgr.cpp:8968
@@ -7143,14 +7143,14 @@ MAC_ADDRESS(0x016a1c, 0x94)
 bool advManager::updBottomViewResMsg(bool forceUpdate)
 {
     if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_6)
-        return 0;
+        return false;
 
     clearBottomView();
     m_bottomViewType = BOTTOM_VIEW_6;
     m_advWindow->setBottomView(new TBottomViewResourceMessage(
         m_advWindow, m_bottomViewResourceType, m_bottomViewResourceQuantity,
         &m_bottomViewMessage));
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\advmgr.cpp:8994
@@ -7170,13 +7170,13 @@ MAC_ADDRESS(0x016b24, 0x8c)
 bool advManager::updBottomViewMessage(bool forceUpdate)
 {
     if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_7)
-        return 0;
+        return false;
 
     clearBottomView();
     m_bottomViewType = BOTTOM_VIEW_7;
     m_advWindow->setBottomView(
         new TBottomViewMessage(m_advWindow, &m_bottomViewMessage));
-    return 1;
+    return true;
 }
 
 VA(0x004163a0, 0xA6)
@@ -7185,13 +7185,13 @@ MAC_ADDRESS(0x016bb0, 0x98)
 bool advManager::updBottomViewKingdom(bool forceUpdate)
 {
     if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_2)
-        return 0;
+        return false;
 
     clearBottomView();
     m_bottomViewType = BOTTOM_VIEW_2;
     m_advWindow->setBottomView(new TBottomViewKingdom(m_advWindow));
     m_advWindow->updateResourceDisplay(true, true);
-    return 1;
+    return true;
 }
 
 VA(0x00416450, 0x9A)
@@ -7200,12 +7200,12 @@ MAC_ADDRESS(0x016c48, 0x88)
 bool advManager::updBottomViewHero(bool forceUpdate)
 {
     if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_3)
-        return 0;
+        return false;
 
     clearBottomView();
     m_bottomViewType = BOTTOM_VIEW_3;
     m_advWindow->setBottomView(new TBottomViewHero(m_advWindow));
-    return 1;
+    return true;
 }
 
 VA(0x004164f0, 0x9A)
@@ -7214,12 +7214,12 @@ MAC_ADDRESS(0x016cd0, 0x88)
 bool advManager::updBottomViewTown(bool forceUpdate)
 {
     if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_4)
-        return 0;
+        return false;
 
     clearBottomView();
     m_bottomViewType = BOTTOM_VIEW_4;
     m_advWindow->setBottomView(new TBottomViewTown(m_advWindow));
-    return 1;
+    return true;
 }
 
 // E:\gamedcs\advmgr.cpp:9063
@@ -7317,7 +7317,7 @@ void advManager::townQuickView(int townId, int x, int y,
 
         long i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (thisTown->getArmy().m_armies[i] != -1) {
+            if (thisTown->getArmy().m_armies[i] != CREATURE_NONE) {
                 if (!first)
                     msg += ", ";
                 first = 0;
@@ -7482,7 +7482,7 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
             else
                 mood = TQuickCreatureWindow::Flee;
 
-            int cost = akCreatureTypeTraits[type].cost[6] * count;
+            int cost = akCreatureTypeTraits[type].cost[GOLD] * count;
             window = new TQuickCreatureWindow(
                 TQuickCreatureWindow::ViewAll, type, count, mood, cost);
             showDetails = true;
@@ -7491,7 +7491,6 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
     if (!showDetails) {
         window = new TQuickCreatureWindow(TQuickCreatureWindow::ViewNone, type,
                                           count, TQuickCreatureWindow::Flee, 0);
-
     }
     window->m_x = limit(window->m_width / 2, cellx * 32,
                       WINDOW_SCREEN_WIDTH - 1 - window->m_width / 2)
@@ -7526,13 +7525,15 @@ void advManager::redrawAdvScreen(unsigned char update, unsigned char forceSaveBo
     m_advWindow->updateQuestLogButton(false);
     updBottomView(1, 0, 0);
     m_advWindow->updateResourceDisplay(true, false);
-    m_advWindow->drawWindow(false, -65535, 65535);
+    m_advWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                            WINDOW_ALL_WIDGETS_HIGH);
     m_advWindow->highlightLocators(false);
     completeDraw(false);
     updateRadar(false, true, false, false, false);
 
     if (update)
-        g_windowManager->updateScreen(0, 0, 800, 600);
+        g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                      WINDOW_SCREEN_HEIGHT);
 }
 
 // Original DC public names prove bool context flags: DeactivateCurrTown/Hero
@@ -7544,9 +7545,9 @@ MAC_ADDRESS(0x017cc4, 0x54)
 void advManager::deactivateCurrTown(bool waitingPlayer)
 {
     if (waitingPlayer)
-        g_game->getLocalPlayer()->m_currTownId = 0xff;
+        g_game->getLocalPlayer()->m_currTownId = -1;
     else
-        g_currentPlayer->m_currTownId = 0xff;
+        g_currentPlayer->m_currTownId = -1;
 }
 
 VA(0x004175a0, 0x3A)
@@ -7626,9 +7627,7 @@ void advManager::demobilizeCurrHero(bool waitingPlayer,
 // Makes a town the adventure view's subject: drop any mobile hero, clear
 // the current-hero slot, centre the radar on the town and repoint the
 // locator strip, the spell/sleep buttons and the ambient music at it.
-// The acting player is resolved twice and cached neither time, and
-// RedrawAdvScreen is reached through the gpAdvManager global, not `this`.
-
+// RedrawAdvScreen is reached through the g_advManager global, not `this`.
 // DC lines 9477/9513/9528/9530 retain DeactivateCurrHero,
 // HideRoute(0, 0, 1), get_map_center and town::get_location.
 // Windows inlines DeactivateCurrHero.
@@ -7645,8 +7644,8 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     player->m_currTownId = townId;
 
     town* currTown = g_game->getTown(player->m_currTownId);
-    m_radarOrigin.m_x = currTown->m_mapX - 9;
-    m_radarOrigin.m_y = currTown->m_mapY - 8;
+    m_radarOrigin.m_x = currTown->m_mapX - HERO_VIEW_TILE_X;
+    m_radarOrigin.m_y = currTown->m_mapY - HERO_VIEW_TILE_Y;
     m_radarOrigin.m_z = currTown->m_mapZ;
 
     m_advWindow->setElevationToggleImage(m_radarOrigin.m_z);
@@ -7687,12 +7686,10 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
 // E:\gamedcs\advmgr.cpp:9544
 // Makes a hero the acting one: drops the old town and hero selection,
 // recentres the view on the new hero, refreshes the whole button strip and
-// reseeds his route. ProcessSelect, ProcessDeSelect and ProcessMapSelect are
-// its three callers in this file and they fix the parameter roles.
-
+// reseeds his route. Its callers (the select and key handlers, DoAdvCommand
+// and MobilizeCurrHero) fix the parameter roles.
 // MapExtraPosAndAdjacentsSet is inlined for the visibility probe around the
 // hero. DC 9571 nests get_location and GetCell.
-
 // Dreamcast proves the named hero::get_target boundary before SeedTo; DC
 // lines 9648/9671 also retain Reseed(0, 0) and get_map_center.
 // Original DC SetHeroContext@@QAAXHH_N0@Z proves two integer parameters
@@ -7725,8 +7722,9 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     NewmapCell* cell = getCell(curr->getLocation());
 
     if (!waitingPlayer) {
-        m_cursorType = (curr->m_flags & 0x40000) ? CURSOR_TYPE_8
-                                             : CURSOR_TYPE_34;
+        m_cursorType = (curr->m_flags & hero::HERO_FLAG_IN_BOAT)
+                           ? CURSOR_TYPE_8
+                           : CURSOR_TYPE_34;
         m_cursorDirection = curr->m_facing;
         m_cursorSequence = curr->getStandSequence();
         m_cursorFrameCount = 0;
@@ -7750,8 +7748,8 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
             g_completeDrawEnabled = 1;
         if (!waitingPlayer && drawChanges)
             m_drawCursor = 1;
-        m_radarOrigin.m_x = curr->m_x - 9;
-        m_radarOrigin.m_y = curr->m_y - 8;
+        m_radarOrigin.m_x = curr->m_x - HERO_VIEW_TILE_X;
+        m_radarOrigin.m_y = curr->m_y - HERO_VIEW_TILE_Y;
         m_radarOrigin.m_z = curr->m_z;
         if (m_advWindow->setElevationToggleImage(m_radarOrigin.m_z))
             g_advManager->redrawAdvScreen(0, 0);
@@ -7770,7 +7768,8 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         m_advWindow->setSleepImage(curr->m_isSleeping);
         m_advWindow->updateSleepButton(curr);
         m_advWindow->updateResourceDisplay(true, false);
-        m_advWindow->drawWindow(false, -65535, 65535);
+        m_advWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+                                WINDOW_ALL_WIDGETS_HIGH);
     }
 
     if (drawChanges && !inMove
@@ -7792,8 +7791,8 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     if (drawChanges && g_completeDrawEnabled) {
         updateRadar(false, true, false, false, false);
         completeDraw(false);
-        g_windowManager->updateScreen(0, 0, HOVER_SCREEN_WIDTH,
-                                      HOVER_SCREEN_HEIGHT);
+        g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                      WINDOW_SCREEN_HEIGHT);
     }
 
     type_point viewCentre = getMapCenter();
@@ -7836,7 +7835,7 @@ bool saveGame(bool campaignWinMode)
                 humanCount);
 
     {
-        TSingleSelectionWindow selection(2);
+        TSingleSelectionWindow selection(SINGLE_SELECTION_SAVE_GAME);
         selection.doModal(false);
     }
 
@@ -7950,9 +7949,8 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     }
 }
 
-// The looping-sound resource names, one per e_looping_sound_id row.
-// Consumed by InsertSound's lazy loader; owner TU unlocated, so the
-// nearest consumer declares (name provisional, role byte-proven).
+// The looping-sound resource names, one per e_looping_sound_id row, read
+// by checkLoadSample's lazy loader (name provisional, role byte-proven).
 DATA(0x0065f794) const char* g_loopingSoundNames[max_environment_sounds] = { "LoopAnim.wav", "LoopArch.wav", "LoopAren.wav", "LoopBehe.wav", "LoopBird.wav", "LoopBuoy.wav", "LoopCamp.wav", "LoopCave.wav", "LoopDead.wav", "LoopDevl.wav", "LoopDog.wav", "LoopDrag.wav", "LoopFact.wav", "LoopFall.wav", "LoopFire.wav", "LoopFlag.wav", "LoopFoun.wav", "LoopGemP.wav", "LoopGrem.wav", "LoopGrif.wav", "LoopHarp.wav", "LoopHors.wav", "LoopHydr.wav", "LoopLear.wav", "LoopLumb.wav", "LoopMagi.wav", "LoopMark.wav", "LoopMerc.wav", "LoopMill.wav", "LoopMine.wav", "LoopMon1.wav", "LoopMon2.wav", "LoopMonk.wav", "LoopMons.wav", "LoopOrc.wav", "LoopPega.wav", "LoopPike.wav", "LoopSanc.wav", "LoopShrin.wav", "LoopStar.wav", "LoopSulf.wav", "LoopSwar.wav", "LoopSwor.wav", "LoopTita.wav", "LoopUnic.wav", "LoopVolc.wav", "Loopair.wav", "loopcrys.wav", "loopcurs.wav", "loopden.wav", "loopdwar.wav", "loopeart.wav", "loopelf.wav", "loopfaer.wav", "loopgard.wav", "loopgate.wav", "loopgobl.wav", "looplepr.wav", "loopmant.wav", "loopmedu.wav", "loopnaga.wav", "loopogre.wav", "loopsire.wav", "loopskel.wav", "looptav.wav", "loopvent.wav", "loopwind.wav", "loopwhir.wav", "loopwolf.wav", "loopocea.wav" };
 
 // Original: advManager::CheckLoadSample; advmgr.cpp:9929
@@ -7973,10 +7971,9 @@ void advManager::checkLoadSample(e_looping_sound_id idNum)
 // and `abandoned` from two separate `mines[extraInfo]` expressions, and the
 // non-trigger tail is a switch on object type with a nested switch on
 // special terrain. GARRISON and CREATURE_GENERATOR_4 are two-value
-// if-chains.
-
-// The switch keeps source case order and separate equal-valued returns
-// (creature 6 has its own return-42 arm).
+// if-chains. The switch keeps source case order and separate equal-valued
+// returns (CREATURE_SWORDSMAN keeps its own arm although the default
+// returns the same sound).
 VA(0x00418620, 0x5E4)
 DC_ADDRESS(0x01b5a8, 0x866)
 MAC_ADDRESS(0x018d38, 0x55c)  // anchor-global
@@ -8204,6 +8201,9 @@ void advManager::insertSound(int x, int y, int z, int soundPriority,
     if (idNum == invalid_sound)
         return;
 
+    // Quirk: m_touchedSounds is a 32-bit mask, but sound ids run to
+    // max_environment_sounds (70); x86 masks the shift count, so ids 32 and
+    // up alias lower bits.
     int i;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
         if (m_soundArray[i].m_soundId == idNum) {
