@@ -735,7 +735,7 @@ void advManager::doEventArena(hero* currentHero, NewmapCell* cell,
 
     int whichStat = 0;
     if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_ARENA],
                      NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1,
@@ -817,7 +817,7 @@ void advManager::fightForArtifact(hero* currentHero, NewmapCell* cell,
     short artifact = cell->getArtifactIndex();
 
     if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                 armyGroup::getArmySizeName(amount, 2),
@@ -928,7 +928,7 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
     if (treasure->m_hasCustomGuardians && treasure->m_guardians.getNumArmies()) {
         if (humanPlayer) {
             if (treasure->m_message.length() > 0) {
-                overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+                overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
                 normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1663,7 +1663,7 @@ void advManager::doEventCreatureBank(hero* currentHero, NewmapCell* cell,
     if (humanPlayer) {
         dialogText = formatString((*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_PROMPT_FORMAT],
                                     name.c_str());
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog(dialogText.c_str(),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1717,7 +1717,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                 TCreatureType guardType =
                     TCreatureType(currentGenerator.m_guards.m_armies[i]);
                 long guardQty = currentGenerator.m_guards.getCreatureTotal();
-                overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+                overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
                 prompt = formatString(
                     (*g_generalText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
@@ -1847,7 +1847,7 @@ void advManager::doEventDragonCity(hero* currentHero, NewmapCell* cell,
             return;
         }
     } else if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_DRAGON_CITY_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -2422,7 +2422,7 @@ void advManager::doEventMagicSchool(hero* currentHero, NewmapCell* cell,
 
     TPrimarySkill skill = ePriSkillPower;
     if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog(
             (*g_adventureEventText)[ADV_EVENT_TEXT_MAGIC_SCHOOL_CHOOSE],
@@ -2563,7 +2563,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
 
     if (currentMine->m_guards.hasCreatures()) {
         if (human) {
-            overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+            overrideBottomView(BVTYPE_NONE, -1);
             updBottomView(0, 1, 1);
             if (currentMine->m_playerOwner < 0)
                 normalDialog(
@@ -2766,7 +2766,7 @@ void advManager::doEventPyramid(hero* currentHero, NewmapCell* cell,
                                 type_point point, bool humanPlayer)
 {
     if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog(g_adventureEventText->GetText(
                          ADV_EVENT_TEXT_PYRAMID_PROMPT),
@@ -2908,7 +2908,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* currentHero,
     if (treasure->m_hasCustomGuardians && treasure->m_guardians.getNumArmies()) {
         if (humanPlayer) {
             if (treasure->m_message.length() > 0) {
-                overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+                overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
                 normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3475,7 +3475,7 @@ void advManager::doTreasureDialog(hero* currentHero, int amount,
                                       * (amount - 500));
 
     if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog(
             (*g_adventureEventText)[ADV_EVENT_TEXT_TREASURE_GOLD_OR_EXPERIENCE],
@@ -4048,7 +4048,7 @@ void advManager::doEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 
     int whichStat = 0;
     if (humanPlayer) {
-        overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+        overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_WAR_SCHOOL_CHOOSE],
                      NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1,

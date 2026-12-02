@@ -287,7 +287,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         g_currentPlayer = &gpGame->m_players[pos];
         g_curPlayerBit = 1 << pos;
         if (!m_inPopup) {
-            gpAdvManager->m_bottomViewType = advManager::BOTTOM_VIEW_DEFAULT;
+            gpAdvManager->m_bottomViewType = advManager::BVTYPE_NONE;
             gpAdvManager->updBottomView(true, true, true);
         }
         if (g_currentPlayer->isHuman()) {
@@ -624,7 +624,7 @@ int advManager::open(int newPriority)
     int i;
     int j;
 
-    m_bottomViewType = BOTTOM_VIEW_DEFAULT;
+    m_bottomViewType = BVTYPE_NONE;
     m_heroLogoShowing = 0;
     bShowIt = 0;
 
@@ -754,8 +754,8 @@ int advManager::open(int newPriority)
         gbBlackoutPlayer = 1;
         bShowIt = 1;
     }
-    m_bottomViewType = BOTTOM_VIEW_DEFAULT;
-    overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
+    m_bottomViewType = BVTYPE_NONE;
+    overrideBottomView(BVTYPE_NONE, -1);
     gpSoundManager->adjustSoundVolumes();
     gpGame->resetAllPlayerVisibility();
     setInitialMapOrigin();
@@ -778,7 +778,7 @@ int advManager::open(int newPriority)
         gpWindowManager->m_isWaitingForFadeIn = 0;
         gpGame->waitForPlayer(sText, g_netLocalGamePos);
         redrawAdvScreen(1, 0);
-        overrideBottomView(BOTTOM_VIEW_1, -1);
+        overrideBottomView(BVTYPE_NEW_TURN, -1);
     }
     if (iMPNetProtocol != MP_HOTSEAT)
         gpWindowManager->fadeScreen(0, 4, 0);
@@ -1799,14 +1799,14 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     }
 
     if (msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
-        if (BottomViewOverride == BOTTOM_VIEW_2) {
-            overrideBottomView(BOTTOM_VIEW_1, -1);
-        } else if (BottomViewOverride != BOTTOM_VIEW_DEFAULT) {
-            overrideBottomView(BOTTOM_VIEW_DEFAULT, -1);
-        } else if (m_bottomViewType == BOTTOM_VIEW_2) {
-            overrideBottomView(BOTTOM_VIEW_1, -1);
+        if (BottomViewOverride == BVTYPE_KINGDOM) {
+            overrideBottomView(BVTYPE_NEW_TURN, -1);
+        } else if (BottomViewOverride != BVTYPE_NONE) {
+            overrideBottomView(BVTYPE_NONE, -1);
+        } else if (m_bottomViewType == BVTYPE_KINGDOM) {
+            overrideBottomView(BVTYPE_NEW_TURN, -1);
         } else {
-            overrideBottomView(BOTTOM_VIEW_2, -1);
+            overrideBottomView(BVTYPE_KINGDOM, -1);
         }
         updBottomView(true, true, true);
     }
@@ -6979,7 +6979,7 @@ MAC_ADDRESS(0x0165c8, 0x38)
 void advManager::clearBottomView()
 {
     advWindow->clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_DEFAULT;
+    m_bottomViewType = BVTYPE_NONE;
 }
 
 VA(0x00415d60, 0x78)
@@ -6988,25 +6988,25 @@ MAC_ADDRESS(0x016600, 0xb0)
 void advManager::overrideBottomView(advManager::EBottomViewType view, int time)
 {
     BottomViewOverride = view;
-    if (view != BOTTOM_VIEW_DEFAULT && view != BOTTOM_VIEW_8) {
+    if (view != BVTYPE_NONE && view != BVTYPE_HOLD) {
         if (time < 0) {
             switch (view) {
-            case BOTTOM_VIEW_6:
+            case BVTYPE_RESOURCE_MESSAGE:
                 time = 5000;
                 break;
-            case BOTTOM_VIEW_1:
+            case BVTYPE_NEW_TURN:
                 time = 3000;
                 break;
-            case BOTTOM_VIEW_2:
+            case BVTYPE_KINGDOM:
                 time = 3000;
                 break;
-            case BOTTOM_VIEW_3:
+            case BVTYPE_HERO:
                 time = 3000;
                 break;
-            case BOTTOM_VIEW_4:
+            case BVTYPE_TOWN:
                 time = 3000;
                 break;
-            case BOTTOM_VIEW_5:
+            case BVTYPE_ENEMY_TURN:
                 break;
             }
         }
@@ -7024,32 +7024,32 @@ DC_ADDRESS(0x018d38, 0x210)
 MAC_ADDRESS(0x0166b0, 0x1b4)
 void advManager::updBottomView(bool forceUpdate, bool drawWindow, unsigned char update)
 {
-    if (BottomViewOverride == BOTTOM_VIEW_8)
+    if (BottomViewOverride == BVTYPE_HOLD)
         return;
 
     unsigned long deadline = m_bottomViewDeadline;
     if (GameTime::isPast(deadline))
-        BottomViewOverride = BOTTOM_VIEW_DEFAULT;
+        BottomViewOverride = BVTYPE_NONE;
 
     int changed = 0;
-    if (BottomViewOverride != BOTTOM_VIEW_DEFAULT) {
+    if (BottomViewOverride != BVTYPE_NONE) {
         switch (BottomViewOverride) {
-        case BOTTOM_VIEW_1:
+        case BVTYPE_NEW_TURN:
             changed = updBottomViewNewTurn(forceUpdate);
             break;
-        case BOTTOM_VIEW_2:
+        case BVTYPE_KINGDOM:
             changed = updBottomViewKingdom(forceUpdate);
             break;
-        case BOTTOM_VIEW_6:
+        case BVTYPE_RESOURCE_MESSAGE:
             changed = updBottomViewResMsg(forceUpdate);
             break;
-        case BOTTOM_VIEW_7:
+        case BVTYPE_MESSAGE:
             changed = updBottomViewMessage(forceUpdate);
             break;
-        case BOTTOM_VIEW_3:
+        case BVTYPE_HERO:
             changed = updBottomViewHero(forceUpdate);
             break;
-        case BOTTOM_VIEW_4:
+        case BVTYPE_TOWN:
             changed = updBottomViewTown(forceUpdate);
             break;
         }
@@ -7077,10 +7077,10 @@ bool advManager::updBottomViewEnemyTurn(bool forceUpdate)
 {
     bool changed = false;
 
-    if (m_bottomViewType != BOTTOM_VIEW_5) {
+    if (m_bottomViewType != BVTYPE_ENEMY_TURN) {
         changed = true;
         clearBottomView();
-        m_bottomViewType = BOTTOM_VIEW_5;
+        m_bottomViewType = BVTYPE_ENEMY_TURN;
         advWindow->setBottomView(new TBottomViewEnemyTurn(advWindow));
     }
 
@@ -7092,13 +7092,13 @@ DC_ADDRESS(0x018fc4, 0xd4)
 MAC_ADDRESS(0x0168ec, 0xa4)
 bool advManager::updBottomViewNewTurn(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_1) {
+    if (!forceUpdate && m_bottomViewType == BVTYPE_NEW_TURN) {
         advWindow->animateBottomView(0);
         return false;
     }
 
     clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_1;
+    m_bottomViewType = BVTYPE_NEW_TURN;
     advWindow->setBottomView(new TBottomViewNewTurn(advWindow));
     advWindow->updateResourceDisplay(true, true);
     return true;
@@ -7114,7 +7114,7 @@ void advManager::bvResMsg(const char* msg, int resType, int resQty)
     m_bottomViewResourceType = resType;
     m_bottomViewResourceQuantity = resQty;
     m_bottomViewMessage = msg;
-    overrideBottomView(BOTTOM_VIEW_6, -1);
+    overrideBottomView(BVTYPE_RESOURCE_MESSAGE, -1);
     gpAdvManager->updBottomView(true, true, true);
     advWindow->updateResourceDisplay(true, true);
 }
@@ -7124,11 +7124,11 @@ DC_ADDRESS(0x0190fc, 0x96)
 MAC_ADDRESS(0x016a1c, 0x94)
 bool advManager::updBottomViewResMsg(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_6)
+    if (!forceUpdate && m_bottomViewType == BVTYPE_RESOURCE_MESSAGE)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_6;
+    m_bottomViewType = BVTYPE_RESOURCE_MESSAGE;
     advWindow->setBottomView(new TBottomViewResourceMessage(
         advWindow, m_bottomViewResourceType, m_bottomViewResourceQuantity,
         &m_bottomViewMessage));
@@ -7142,7 +7142,7 @@ MAC_ADDRESS(0x016ab0, 0x74)  // anchor-global
 void advManager::bvMessage(const char* msg)
 {
     m_bottomViewMessage = msg;
-    overrideBottomView(BOTTOM_VIEW_7, -1);
+    overrideBottomView(BVTYPE_MESSAGE, -1);
     gpAdvManager->updBottomView(true, true, true);
 }
 
@@ -7151,11 +7151,11 @@ DC_ADDRESS(0x0191d0, 0xaa)
 MAC_ADDRESS(0x016b24, 0x8c)
 bool advManager::updBottomViewMessage(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_7)
+    if (!forceUpdate && m_bottomViewType == BVTYPE_MESSAGE)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_7;
+    m_bottomViewType = BVTYPE_MESSAGE;
     advWindow->setBottomView(
         new TBottomViewMessage(advWindow, &m_bottomViewMessage));
     return true;
@@ -7166,11 +7166,11 @@ DC_ADDRESS(0x01927c, 0x8e)
 MAC_ADDRESS(0x016bb0, 0x98)
 bool advManager::updBottomViewKingdom(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_2)
+    if (!forceUpdate && m_bottomViewType == BVTYPE_KINGDOM)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_2;
+    m_bottomViewType = BVTYPE_KINGDOM;
     advWindow->setBottomView(new TBottomViewKingdom(advWindow));
     advWindow->updateResourceDisplay(true, true);
     return true;
@@ -7181,11 +7181,11 @@ DC_ADDRESS(0x01930c, 0x7c)
 MAC_ADDRESS(0x016c48, 0x88)
 bool advManager::updBottomViewHero(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_3)
+    if (!forceUpdate && m_bottomViewType == BVTYPE_HERO)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_3;
+    m_bottomViewType = BVTYPE_HERO;
     advWindow->setBottomView(new TBottomViewHero(advWindow));
     return true;
 }
@@ -7195,11 +7195,11 @@ DC_ADDRESS(0x019388, 0x98)
 MAC_ADDRESS(0x016cd0, 0x88)
 bool advManager::updBottomViewTown(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BOTTOM_VIEW_4)
+    if (!forceUpdate && m_bottomViewType == BVTYPE_TOWN)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BOTTOM_VIEW_4;
+    m_bottomViewType = BVTYPE_TOWN;
     advWindow->setBottomView(new TBottomViewTown(advWindow));
     return true;
 }
@@ -8632,7 +8632,7 @@ void popupPlayerTurnInfo()
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
 
     if (!g_currentPlayer->isLocalHuman())
-        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, -1);
+        gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
 
     gpSoundManager->m_playSounds = 1;
     SAMPLE2 sample2 = loadPlaySample("SysMsg.wav");

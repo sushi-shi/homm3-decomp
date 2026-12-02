@@ -7022,7 +7022,7 @@ void game::nextPlayer()
         gpAdvManager->hideRoute(1, 0, 1);
         turnOnAIMusic();
         setNoDialogMenus(0);
-        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_8, -1);
+        gpAdvManager->overrideBottomView(advManager::BVTYPE_HOLD, -1);
         showComputerScreen();
         bShowIt = 0;
 
@@ -7051,7 +7051,7 @@ void game::nextPlayer()
             gpAdvManager->updateRadar(true, true, false, false, false);
             g_playerTurn = g_netLocalGamePos;
         }
-        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, -1);
+        gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
     } else {
         setNoDialogMenus(1);
         gpInputManager->flush();
@@ -8478,9 +8478,9 @@ void game::waitForPlayer(char* text, int playerId)
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     gbAllBlack = 1;
     if (g_currentPlayer->isLocalHuman())
-        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_1, 9999999);
+        gpAdvManager->overrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
     else
-        gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_DEFAULT, 9999999);
+        gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, 9999999);
 
     gpSoundManager->m_playSounds = 1;
     gpSoundManager->stopMP3();
@@ -9371,7 +9371,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
 
     if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE) {
         gpAdvManager->overrideBottomView(
-            advManager::BOTTOM_VIEW_DEFAULT, -1);
+            advManager::BVTYPE_NONE, -1);
         gpAdvManager->updBottomView(true, true, true);
     }
 
@@ -9417,7 +9417,7 @@ void game::doNewTurn()
     gpAdvManager->advWindow->updateResourceDisplay(true, true);
     gpAdvManager->setInitialMapOrigin();
     gpAdvManager->redrawAdvScreen(0, 0);
-    gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_1, -1);
+    gpAdvManager->overrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
     gpAdvManager->updBottomView(true, true, false);
     gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);

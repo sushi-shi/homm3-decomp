@@ -711,19 +711,20 @@ enum EAdventureViewBounds {
 // baseManager::status (+0x34) as its suspend/resume mode.
 class advManager : public baseManager {
 public:
-    // Provisional ordinal names. OverrideBottomView proves the complete
-    // 0..8 range and distinct behavior for 0, 1..6 and 8; semantic names
-    // remain unclaimed.
+    // Dreamcast CodeView's advManager::EBottomViewType. OverrideBottomView
+    // proves the 0..8 range: NONE and HOLD set no deadline (HOLD is the
+    // AI's turn), NEW_TURN .. TOWN default to 3 s and RESOURCE_MESSAGE to
+    // 5 s.
     enum EBottomViewType {
-        BOTTOM_VIEW_DEFAULT = 0,
-        BOTTOM_VIEW_1,
-        BOTTOM_VIEW_2,
-        BOTTOM_VIEW_3,
-        BOTTOM_VIEW_4,
-        BOTTOM_VIEW_5,
-        BOTTOM_VIEW_6,
-        BOTTOM_VIEW_7,
-        BOTTOM_VIEW_8
+        BVTYPE_NONE = 0,
+        BVTYPE_NEW_TURN,
+        BVTYPE_KINGDOM,
+        BVTYPE_HERO,
+        BVTYPE_TOWN,
+        BVTYPE_ENEMY_TURN,
+        BVTYPE_RESOURCE_MESSAGE,
+        BVTYPE_MESSAGE,
+        BVTYPE_HOLD
     };
     enum ECursorDrawCell {
         CURSOR_DEST_Y0 = 7,
