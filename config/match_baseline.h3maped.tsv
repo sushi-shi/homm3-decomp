@@ -3306,7 +3306,7 @@ MapSpecsPlayerSpecsPage	??8@YA_NABVTPlayerInfo@@0@Z	100.0000	100.0000	100.0000	0
 MapSpecsPlayerSpecsPage	??Breference@?$bitset@$08@std@@QBE_NXZ	100.0000	100.0000	100.0000	0x74485	-
 MapSpecsPlayerSpecsPage	??_GTMapSpecsPlayerSpecsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x731c9	-
 MapSpecsPlayerSpecsPage	?DoDataExchange@TMapSpecsPlayerSpecsPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x73ad1	tokens1:f589f381f4a6
-MapSpecsPlayerSpecsPage	?GetMessageMap@TMapSpecsPlayerSpecsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x73bb6	tokens1:2875f7e12be1
+MapSpecsPlayerSpecsPage	?GetMessageMap@TMapSpecsPlayerSpecsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x73bb6	tokens1:191c8bcc480e
 MapSpecsPlayerSpecsPage	?OnCastleCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x72f6a	tokens1:a9fc9861a733
 MapSpecsPlayerSpecsPage	?OnComputerPlayableCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x7429d	tokens1:3494a290e96d
 MapSpecsPlayerSpecsPage	?OnConfluxCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x72faa	tokens1:078140102957
@@ -3316,7 +3316,7 @@ MapSpecsPlayerSpecsPage	?OnFortressCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.00
 MapSpecsPlayerSpecsPage	?OnHasMainTownCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x74051	tokens1:312e7e4a9f4b
 MapSpecsPlayerSpecsPage	?OnHumanPlayableCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x741ea	tokens1:615b096d26f9
 MapSpecsPlayerSpecsPage	?OnInfernoCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x72f82	tokens1:2d7765b006ea
-MapSpecsPlayerSpecsPage	?OnInitDialog@TMapSpecsPlayerSpecsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x73bbc	tokens1:8d5cd512b705
+MapSpecsPlayerSpecsPage	?OnInitDialog@TMapSpecsPlayerSpecsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x73bbc	tokens1:19be0f074057
 MapSpecsPlayerSpecsPage	?OnNecropolisCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x72f8a	tokens1:42dbb6f63b28
 MapSpecsPlayerSpecsPage	?OnOK@TMapSpecsPlayerSpecsPage@@UAEXXZ	100.0000	100.0000	100.0000	0x73fa0	tokens1:de7aacd5d043
 MapSpecsPlayerSpecsPage	?OnRampartCheck@TMapSpecsPlayerSpecsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x72f72	tokens1:a21eb08c2f91
@@ -4026,7 +4026,7 @@ NewMapDlg	__h3cg$NewMapDlg$static_ctor$kCollapsedDialogSize	100.0000	100.0000	10
 NewMapDlg	__h3cg$NewMapDlg$static_ctor$kExpandedDialogSize	100.0000	100.0000	100.0000	0x8a795	-
 ObjectHelp	?displayObjectHelp@@YAXABUTObjectType@@@Z	100.0000	100.0000	100.0000	0x8bac3	tokens1:a6489d7588be
 ObjectPaletteWnd	??0?$TArray@U_TSlotInfo@TObjectPaletteWnd@@$0P@@@QAE@XZ	100.0000	100.0000	100.0000	0x8d41e	-
-ObjectPaletteWnd	??0TObjectPaletteWnd@@QAE@PAVCWnd@@PAVTObjectPaletteWndClient@@@Z	100.0000	100.0000	100.0000	0x8bdb9	tokens1:62b9b6097d28
+ObjectPaletteWnd	??0TObjectPaletteWnd@@QAE@PAVCWnd@@PAVTObjectPaletteWndClient@@@Z	100.0000	100.0000	100.0000	0x8bdb9	tokens1:ec4670ce44ee
 ObjectPaletteWnd	??1?$TArray@U_TSlotInfo@TObjectPaletteWnd@@$0P@@@QAE@XZ	100.0000	100.0000	100.0000	0x8d46e	-
 ObjectPaletteWnd	??1?$TDCAttributeSelector@H$1?SetStretchBltMode@CDC@@QAEHH@Z@@QAE@XZ	100.0000	100.0000	100.0000	0x8d271	tokens1:14da31504d59
 ObjectPaletteWnd	??1TObjectPaletteWnd@@UAE@XZ	100.0000	100.0000	100.0000	0x8c03a	tokens1:f81668e2406e
