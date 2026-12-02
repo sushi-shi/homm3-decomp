@@ -3,6 +3,7 @@
 // /OPT:ICF folded setZoom and setRange onto the horizontal ruler's
 // identical bodies, and that ruler's setStartTile onto this one's.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

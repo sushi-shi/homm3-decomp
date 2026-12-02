@@ -3,6 +3,7 @@
 // dialog takes the frame control's place; unchecking customize disables
 // it.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

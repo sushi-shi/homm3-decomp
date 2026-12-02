@@ -10,6 +10,7 @@
 // of its row of "editrcmd.txt"; the player commands share one row whose
 // prompt formats the player's colour.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <afxadv.h>
 #include <stdio.h>

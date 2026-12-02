@@ -4,6 +4,7 @@
 // into a bitmap sized to the portrait control; a Restoration of Erathia
 // map shows two other portraits in place of 128 and 129.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <stdio.h>

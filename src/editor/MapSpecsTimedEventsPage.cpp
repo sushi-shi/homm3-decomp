@@ -3,6 +3,7 @@
 // 75). Only neighbours that occur on the same day can be reordered; the
 // Delete key removes the selected event.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <algorithm>
 

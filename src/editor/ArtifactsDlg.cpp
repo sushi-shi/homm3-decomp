@@ -5,6 +5,7 @@
 // per slot class, the slots its other components need; the artifact
 // editor keeps them free.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <algorithm>
 #include <functional>

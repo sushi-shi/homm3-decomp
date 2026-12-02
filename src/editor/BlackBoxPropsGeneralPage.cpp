@@ -2,6 +2,7 @@
 // sheet (h3maped 0x40bcf8..0x40c1d6; GOG only). A Restoration of Erathia
 // map keeps 300 characters of the message.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/BlackBox.h"

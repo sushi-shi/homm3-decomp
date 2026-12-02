@@ -3,6 +3,7 @@
 // period over an hour turns autosave off, and a special tile frequency
 // over 8 returns to its default 4.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/Options.h"

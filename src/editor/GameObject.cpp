@@ -2,6 +2,7 @@
 // types and its type name (h3maped 0x43d2f1..0x43d420; Loki h3maped
 // object 13). Release drops Loki's range assert.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

@@ -1,6 +1,7 @@
 // EditTownEventSheet.cpp - the town event property sheet (h3maped
 // 0x4181c2..0x418960; Loki h3maped object 97).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

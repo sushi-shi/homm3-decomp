@@ -3,6 +3,7 @@
 // artifact general page's texts and help; a Restoration of Erathia map
 // keeps 300 characters of the message.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/MapEditorText.h"

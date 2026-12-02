@@ -5,6 +5,7 @@
 // released by a function-local TInitializer that initializeObjectSprites
 // registers for exit.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <new>

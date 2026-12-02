@@ -6,6 +6,7 @@
 // 21, and writes them as shorts from Armageddon's Blade on. The release
 // drops Loki's asserts.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

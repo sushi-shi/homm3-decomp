@@ -2,6 +2,7 @@
 // prototype sheet (h3maped 0x4556bd..0x455aee; GOG only). The prototype
 // keeps LF line ends, the edit CR LF.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <string>
 

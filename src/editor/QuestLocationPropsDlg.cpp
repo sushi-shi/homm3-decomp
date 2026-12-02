@@ -4,6 +4,7 @@
 // description names the target and its location, the messages fill
 // seerhut.txt's texts of the quest's kind.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdio.h>
 

@@ -7,6 +7,7 @@
 // edition; Armageddon's Blade added the link id, the biography and the
 // sex, Shadow of Death the spells and primary skills.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

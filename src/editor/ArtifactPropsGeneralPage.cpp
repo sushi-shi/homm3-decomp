@@ -2,6 +2,7 @@
 // sheet (h3maped 0x403e77..0x4041ba; Loki h3maped object 101). A
 // Restoration of Erathia map keeps 300 characters of the message.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/ArtifactPropsGeneralPage.h"

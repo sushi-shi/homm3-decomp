@@ -2,6 +2,7 @@
 // Loki h3maped object 87). The prison sheet's members other than its
 // constructor and destructor fold with the specific hero sheet's.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

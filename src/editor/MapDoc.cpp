@@ -9,6 +9,7 @@
 // its map to their map interfaces and reports what they change; the Tools
 // menu repaint is editor-only code of the game's terrain source.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

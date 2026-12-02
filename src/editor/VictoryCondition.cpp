@@ -5,6 +5,7 @@
 // Windows release has no cloners here, and its testers keep Loki's
 // dispatchers' members under the names RTTI records.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/VictoryCondition.h"

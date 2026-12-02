@@ -4,6 +4,7 @@
 // read-only. Clearing a level's last allowed spell allows the next one of
 // that level in the list.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/GameMap.h"

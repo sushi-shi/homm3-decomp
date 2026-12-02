@@ -7,6 +7,7 @@
 // always generated at the main town, and a town with a visiting hero
 // cannot be the main town.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

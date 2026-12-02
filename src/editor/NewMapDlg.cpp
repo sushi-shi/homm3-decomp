@@ -4,6 +4,7 @@
 // counts that still fit beside the human players chosen. OK resolves
 // every random setting before it hands them to the map document.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdlib.h>
 

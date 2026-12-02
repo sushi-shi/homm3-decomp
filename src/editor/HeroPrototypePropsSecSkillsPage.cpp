@@ -2,6 +2,7 @@
 // (h3maped 0x456fc5..0x4573f7; GOG only). OK stores the dialog's secondary skills
 // when they changed.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "exceptions.h"
 #include "va.h"

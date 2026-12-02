@@ -3,6 +3,7 @@
 // works as the map specifications' events page does, with the town event
 // sheet; its selection-cancel handler folds with that page's.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

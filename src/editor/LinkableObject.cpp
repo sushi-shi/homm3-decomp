@@ -3,6 +3,7 @@
 // towns and monsters. Each new object takes the next id of a running
 // counter, skipping the no-link id; maps from version 15 store it.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/ObjectSpecializations.h"

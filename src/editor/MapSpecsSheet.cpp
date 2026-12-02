@@ -2,6 +2,7 @@
 // 0x475a1d..0x4765eb; Loki h3maped object 69). Its OK-holding interface
 // folds with the hero definition sheet's (0x457b9c, 0x457bb8).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

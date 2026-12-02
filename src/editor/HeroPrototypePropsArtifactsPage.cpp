@@ -2,6 +2,7 @@
 // prototype sheet (h3maped 0x45527a..0x4556bd; GOG only). OK stores the
 // list's artifacts when they changed.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "exceptions.h"
 #include "va.h"

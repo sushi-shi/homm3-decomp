@@ -4,6 +4,7 @@
 // dwellings, garrisons, hero classes, mines, creatures, resources and town
 // types, each matching an object's type and (for the latter) subtype.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <vector>
 

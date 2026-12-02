@@ -5,9 +5,14 @@
 // container that InitInstance enables. Loki's port replaced these headers
 // with a GTK+ shim under the same name.
 //
-// Every editor object's static initializer builds the ten terrain masks of
-// terrain.h (h3maped GameMap.cpp 0x41e5c5: ten guarded bitset<10>(1) << K
-// bodies), so the header includes it, as Loki's does.
+// terrain.h's ten masks are not here, although Loki's stdafx.h includes
+// them: retail h3maped runs no mask initializer in the objects compiled from
+// its copies of the campaign editor's shared sources (Editor\TownTypeTraits.cpp
+// beside CampaignEditor\TownTypeTraits.cpp in the two images' RTTI names),
+// so the map editor's stdafx.h cannot carry them. No header of this tree is
+// common to exactly the objects that run them, so each mask-running object
+// includes terrain.h itself, right behind this header, as the game's do
+// (h3maped GameMap.cpp 0x41e5c5: ten guarded bitset<10>(1) << K bodies).
 #ifndef HOMM3_EDITOR_STDAFX_H
 #define HOMM3_EDITOR_STDAFX_H
 
@@ -27,7 +32,6 @@
 // port compiles the same text against SGI's global names).
 using namespace std;
 
-#include "terrain.h"
 #include "exceptions.h"
 
 // The sized integer names of the editor's source: Loki's

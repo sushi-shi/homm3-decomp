@@ -3,6 +3,7 @@
 // cancel itself after a visit. Before map version 6 an event carried its own
 // message, resources and one artifact. The release drops Loki's asserts.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

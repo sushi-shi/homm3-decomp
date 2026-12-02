@@ -6,6 +6,7 @@
 // switch fold with the victory condition page's (0x47c4bb, 0x47be7c,
 // 0x47bc8b), as do the town and hero dialogs' selection and OK.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "adventureobjecttype.h"
 #include "objnames.h"

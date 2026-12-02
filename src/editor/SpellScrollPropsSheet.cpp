@@ -2,6 +2,7 @@
 // 0x4b9bb2..0x4ba0c7; GOG only). Its caption names the artifact object
 // type, and the guardians page keeps the artifact's help.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "objnames.h"
 #include "va.h"

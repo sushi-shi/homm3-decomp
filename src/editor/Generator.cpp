@@ -10,6 +10,7 @@
 // failure where Loki's port names the file and line, and drops the
 // asserts. Every Complete generator can be flagged.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <string.h>
 #include <algorithm>

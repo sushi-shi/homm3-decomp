@@ -4,6 +4,7 @@
 // Clearing a skill that would leave fewer than four allowed allows the
 // next cleared one in the list.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/GameMap.h"

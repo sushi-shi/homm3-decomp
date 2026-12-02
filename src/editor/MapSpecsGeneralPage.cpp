@@ -4,6 +4,7 @@
 // map's version can only rise, and only to versions the installed game
 // supports. A new underground level is painted rock.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdio.h>
 #include <string>

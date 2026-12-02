@@ -3,6 +3,7 @@
 // ruler's identical body; the vertical ruler's setZoom and setRange fold
 // onto this ruler's.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

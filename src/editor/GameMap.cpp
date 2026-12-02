@@ -2,6 +2,7 @@
 // object 12). TGameMap and TGameMap::TLayer forward to their copy-on-write
 // implementations, which this file defines.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <ctype.h>

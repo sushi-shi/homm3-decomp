@@ -4,6 +4,7 @@
 // whose owner cannot keep a hero loses its visitor once the user agrees.
 // A random town takes its alignment from the Shadow of Death map format on.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <memory>

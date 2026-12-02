@@ -1,6 +1,7 @@
 // EventPropsSheet.cpp - the event property sheet (h3maped
 // 0x419da1..0x41a5e4; GOG only). The sheet has no help button.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "objnames.h"
 #include "va.h"

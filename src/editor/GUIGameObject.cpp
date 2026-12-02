@@ -11,6 +11,7 @@
 // TGUIBasicHero and adds a hero placeholder, the random generators, the
 // quest guard and the witch hut.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <stdlib.h>

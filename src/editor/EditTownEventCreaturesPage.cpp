@@ -3,6 +3,7 @@
 // growth bonus for each creature generator. Each label's dialog text is a
 // format for the generator's base and upgraded creature names.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <stdio.h>

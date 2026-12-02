@@ -2,6 +2,7 @@
 // sheet (h3maped 0x4b266a..0x4b2ec0; GOG only). A quantity of 0 is random:
 // the edit shows nothing and is disabled; entering 0 selects random.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdio.h>
 

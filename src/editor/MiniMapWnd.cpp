@@ -4,6 +4,7 @@
 // the obstacle area is tinted over it; the view rectangle is a dotted XOR
 // frame. Dragging inside the window moves the view through the controller.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

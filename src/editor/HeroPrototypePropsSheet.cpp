@@ -2,6 +2,7 @@
 // definition (h3maped 0x4573f7..0x457c1a; GOG only). The pages edit a copy
 // of the map's prototype; the players on the map may hire the hero.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "exceptions.h"
 #include "va.h"

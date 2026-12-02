@@ -5,6 +5,7 @@
 // the bring quests their artifacts, creature stacks (one stack per type)
 // and resources, a hero quest the version's heroes of a class.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdio.h>
 

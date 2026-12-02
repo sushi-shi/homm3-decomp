@@ -2,6 +2,7 @@
 // h3maped object 65). The page lays itself out as the erase toolkit
 // does: the road type tool bar a margin of 3 dialog units below its label.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/RoadToolkit.h"

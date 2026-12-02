@@ -3,6 +3,7 @@
 // unchecking the last skill checks the next one. The implicit destructor
 // is MapView's copy (0x482046).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/FormattedString.h"

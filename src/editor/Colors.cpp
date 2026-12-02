@@ -1,6 +1,7 @@
 // Colors.cpp - terrain and player colours (h3maped 0x40c9d0..0x40cc2a;
 // Loki h3maped object 8).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

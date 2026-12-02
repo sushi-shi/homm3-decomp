@@ -3,6 +3,7 @@
 // its last player takes one from the largest team; enabling teams or
 // changing their number deals the present players out evenly in order.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 

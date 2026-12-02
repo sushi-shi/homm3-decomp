@@ -5,6 +5,7 @@
 // an OK. The double click handler folds into TFlaggablePropsDlg's
 // (0x41e573) and the implicit destructor into MapView's copy (0x481e37).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/MapEditorText.h"

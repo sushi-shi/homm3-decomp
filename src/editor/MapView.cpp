@@ -11,6 +11,7 @@
 // itself); the other per-view setters keep their int results for
 // mem_fun1.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <assert.h>
 #include <algorithm>

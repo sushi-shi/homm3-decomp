@@ -1,8 +1,11 @@
 // Army.cpp - a creature stack's and an army's binary form (h3maped
 // 0x402243..0x40237c; Loki h3maped object 4). Release drops Loki's range
 // asserts, so the readers store the fields directly.
-#include "editor/stdafx.h"
-
+// No stdafx.h: retail h3ccmped links Army.obj first (0x401000), and that
+// first object's .drectve names libcpmt before LIBCMT (LIBCPMT precedes
+// LIBCMT in the campaign editor's .text), so it reached <yvals.h> before
+// any afx header. The class uses no MFC, and no image runs terrain.h's
+// masks in it.
 #include "va.h"
 #include "gameversion.h"
 #include "editor/Army.h"

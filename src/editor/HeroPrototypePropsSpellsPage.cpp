@@ -2,6 +2,7 @@
 // (h3maped 0x457c1a..0x45802b; GOG only). OK stores the dialog's spells
 // when they changed.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "exceptions.h"
 #include "va.h"

@@ -1,6 +1,7 @@
 // MapEditingWnd.cpp - the map editing window's message map (h3maped
 // 0x462881..0x462a63).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/MapEditingWnd.h"

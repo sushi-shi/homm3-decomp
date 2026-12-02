@@ -1,6 +1,7 @@
 // ResourcePropsSheet.cpp - the resource property sheet (h3maped
 // 0x4b2ec0..0x4b33d4; GOG only, TArtifactPropsSheet's twin).
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "objnames.h"
 #include "va.h"

@@ -3,6 +3,7 @@
 // resource checks the next one; DoModal stores the resources when OK
 // changed them.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/AbandonedMinePropsDlg.h"

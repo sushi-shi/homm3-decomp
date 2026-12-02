@@ -2,6 +2,7 @@
 // 0x43d588..0x43dde6; GOG only). DoModal stores the owner, the army and
 // the removable flag when OK changed any of them.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "exceptions.h"
 #include "va.h"

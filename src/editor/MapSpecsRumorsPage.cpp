@@ -2,6 +2,7 @@
 // sheet (h3maped 0x47471d..0x475213; Loki h3maped object 73). A map holds
 // at most 30 rumors; the Delete key removes the selected one.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/EditRumorDlg.h"

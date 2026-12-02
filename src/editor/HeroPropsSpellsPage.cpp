@@ -2,6 +2,7 @@
 // (h3maped 0x454c69..0x45527a; GOG only). The spells dialog takes the
 // frame control's place.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/Hero.h"

@@ -1,6 +1,7 @@
 // PrimarySkillsDlg.cpp - the four primary skill edits (h3maped
 // 0x494709..0x494c0b; GOG only). Leaving an edit clamps its value.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdio.h>
 

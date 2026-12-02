@@ -2,6 +2,7 @@
 // (h3maped 0x4c49a7..0x4c5068; Loki h3maped object 92). The army dialog
 // takes the frame control's place; unchecking customize disables it.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include "va.h"
 #include "editor/ArmyDlg.h"

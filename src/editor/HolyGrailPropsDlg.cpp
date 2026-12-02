@@ -2,6 +2,7 @@
 // 0x45802b..0x4585e9; GOG only). DoModal stores the radius on OK; leaving
 // the edit clamps a too large radius.
 #include "editor/stdafx.h"
+#include "terrain.h"
 
 #include <stdio.h>
 
