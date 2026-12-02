@@ -501,8 +501,8 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
             if (value == getHexValue()) {
                 const pathCell* bestCell = search_array->getHex(getBestHex());
                 long difference = cell->m_cost - bestCell->m_cost;
-                if ((attacker->m_creatureType == CREATURE_CAVALIER
-                            || attacker->m_creatureType == CREATURE_CHAMPION)
+                if ((attacker->m_creatureType == eCreatureCavalier
+                            || attacker->m_creatureType == eCreatureChampion)
                         && (gpGame->m_setup.m_difficulty > 0
                             || gpCombatManager->IsHuman[estimate.getGroup()])) {
                     if (difference <= 0)
@@ -1860,9 +1860,9 @@ MAC_ADDRESS(0x0437bc, 0x20c)
 long type_AI_spellcaster::getCounterstrokeValue(const army* ourArmy, type_enchant_data caster) const
 {
     long mult = 1;
-    if (ourArmy->m_creatureType == CREATURE_GRIFFIN)
+    if (ourArmy->m_creatureType == eCreatureGriffin)
         mult = 2;
-    if (ourArmy->m_creatureType == CREATURE_ROYAL_GRIFFIN)
+    if (ourArmy->m_creatureType == eCreatureRoyalGriffin)
         return 0;
     if (m_winLikely)
         return 0;
@@ -1902,7 +1902,7 @@ long type_AI_spellcaster::getFireShieldValue(const army* ourArmy, type_enchant_d
         return 0;
     long count = melee_enemies[ourArmy->index].m_count;
     long amount = caster.getMasteryValue();
-    if (ourArmy->m_creatureType == CREATURE_EFREET_SULTAN)
+    if (ourArmy->m_creatureType == eCreatureEfreetSultan)
         amount -= 20;
     if (amount <= 0)
         return 0;

@@ -55,7 +55,7 @@ static void getCreatureSpellMessage(char* buffer,
     int currentSide = currentArmy->getControllingSide();
     army* targetArmy;
     switch (currentArmy->m_creatureType) {
-    case CREATURE_ARCHANGEL:
+    case eCreatureArchangel:
         targetArmy = gpCombatManager->findResurrectionTarget(
             currentSide, currentHex, 1);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->getName());
@@ -107,7 +107,7 @@ static void getCreatureSpellMessage(char* buffer,
                 akSpellTraits[SPELL_PROTECTION_FROM_EARTH].m_name,
                 targetArmy->getName());
         break;
-    case CREATURE_OGRE_MAGE:
+    case eCreatureOgreMage:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_BLOODLUST].m_name,
@@ -186,9 +186,9 @@ MAC_ADDRESS(0x0a3f84, 0x724)
 bool combatManager::showCreatureSpellError(
     char* buffer, const army* currentArmy)
 {
-    if (validHex(lastCellIndex) && (currentArmy->m_creatureType == CREATURE_ARCHANGEL
+    if (validHex(lastCellIndex) && (currentArmy->m_creatureType == eCreatureArchangel
             || currentArmy->m_creatureType == CREATURE_PIT_LORD
-            || currentArmy->m_creatureType == CREATURE_OGRE_MAGE)) {
+            || currentArmy->m_creatureType == eCreatureOgreMage)) {
         hexcell* tcell;
         army* targetArmy;
         int i;
@@ -215,7 +215,7 @@ bool combatManager::showCreatureSpellError(
             return false;
         }
         if ((targetArmy->is(creatureImmobilized))
-                && currentArmy->m_creatureType == CREATURE_OGRE_MAGE) {
+                && currentArmy->m_creatureType == eCreatureOgreMage) {
             return false;
         }
         if (!(targetArmy->is(creatureImmobilized))
@@ -253,7 +253,7 @@ bool combatManager::showCreatureSpellError(
         }
 
         switch (currentArmy->m_creatureType) {
-        case CREATURE_OGRE_MAGE: {
+        case eCreatureOgreMage: {
             if (getSpellWorkChance(SPELL_BLOODLUST,
                                       targetArmy->m_creatureType, NULL, NULL) > 0.0f) {
                 break;
@@ -282,7 +282,7 @@ bool combatManager::showCreatureSpellError(
             return true;
         }
 
-        case CREATURE_ARCHANGEL: {
+        case eCreatureArchangel: {
             if (targetArmy->m_origNumTroops <= targetArmy->m_numTroops) {
                 break;
             }
@@ -1239,14 +1239,14 @@ void combatManager::drawWallAt(int hexIndex, int dx)
                         if (akCreatureTypeTraits[archer->m_type].attributes
                                 & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                             drawX += COMBAT_WALL_HEX_WIDTH;
-                        if (archer->m_type == CREATURE_MEDUSA)
+                        if (archer->m_type == eCreatureMedusa)
                             drawX -= 5;
                     } else {
                         drawX = archer->m_x - COMBAT_ARCHER_X_BIAS;
                         if (akCreatureTypeTraits[archer->m_type].attributes
                                 & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                             drawX -= COMBAT_WALL_HEX_WIDTH;
-                        if (archer->m_type == CREATURE_MEDUSA)
+                        if (archer->m_type == eCreatureMedusa)
                             drawX += 5;
                     }
                     int drawY = archer->m_y - COMBAT_ARCHER_Y_BIAS;
@@ -1715,14 +1715,14 @@ void combatManager::computeMaxExtent()
                 if (akCreatureTypeTraits[archer.m_type].attributes
                         & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                     drawX += COMBAT_WALL_HEX_WIDTH;
-                if (archer.m_type == CREATURE_MEDUSA)
+                if (archer.m_type == eCreatureMedusa)
                     drawX -= 5;
             } else {
                 drawX = archer.m_x - COMBAT_ARCHER_X_BIAS;
                 if (akCreatureTypeTraits[archer.m_type].attributes
                         & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                     drawX -= COMBAT_WALL_HEX_WIDTH;
-                if (archer.m_type == CREATURE_MEDUSA)
+                if (archer.m_type == eCreatureMedusa)
                     drawX += 5;
             }
             drawArcher(archer.m_sprite, archer.m_sequence, archer.m_frame,

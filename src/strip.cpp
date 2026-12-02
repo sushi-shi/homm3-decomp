@@ -35,7 +35,7 @@ strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
     m_group = groupToDraw;
     m_current = -2;
     m_win = inWin;
-    drawIcons(update, CREATURE_NONE);
+    drawIcons(update, eCreatureNone);
 }
 
 // Original: strip::~strip; strip.cpp:70
@@ -69,7 +69,7 @@ void strip::drawIcons(unsigned char update, TCreatureType divideCreature)
             drawMonster(i, 0);
         } else {
             int type = m_group->m_armies[i];
-            if (type != CREATURE_NONE && m_group->m_numTroops[i] > 0) {
+            if (type != eCreatureNone && m_group->m_numTroops[i] > 0) {
                 drawMonster(i, type + 2);
                 sprintf(gText, "%d", m_group->m_numTroops[i]);
                 drawNumber(i);
@@ -77,12 +77,12 @@ void strip::drawIcons(unsigned char update, TCreatureType divideCreature)
                     drawSelector(i + 1);
             } else {
                 drawMonster(i, 0);
-                if (divideCreature != CREATURE_NONE)
+                if (divideCreature != eCreatureNone)
                     drawSelector(i + 1);
             }
         }
     }
-    if (divideCreature == CREATURE_NONE && m_current > -2)
+    if (divideCreature == eCreatureNone && m_current > -2)
         drawSelector(m_current + 1);
     if (update)
         m_win->drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);

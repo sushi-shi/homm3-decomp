@@ -222,7 +222,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
 {
     int creatureIndex = getCreatureDwellingIndex(type);
     if (creatureIndex < 0 || creatureIndex >= TOWN_DWELLING_COUNT)
-        return CREATURE_NONE;
+        return eCreatureNone;
     return g_dwellingType[akCreatureTypeTraits[type].townType][creatureIndex + TOWN_DWELLING_COUNT];
 }
 
@@ -232,7 +232,7 @@ TCreatureType downgradedCreatureType(TCreatureType type)
 {
     int creatureIndex = getCreatureDwellingIndex(type);
     if (creatureIndex < TOWN_DWELLING_COUNT)
-        return CREATURE_NONE;
+        return eCreatureNone;
     return g_dwellingType[akCreatureTypeTraits[type].townType][creatureIndex - TOWN_DWELLING_COUNT];
 }
 

@@ -13,7 +13,7 @@ HoMM3 domain or literal has been audited.
 | `include/artifact.h`'s `ArtifactClass*` | Canonical | `TArtifactTraits::m_class` stores the ARTRAITS.TXT `S/T/N/J/R` masks. The parser (`0x0044cd50`, DC helper `0x050058`) writes these masks; the sacrifice offering (`0x0055fc30`) reads the same field; `game::getRandomArtifactId` intersects that field with its class-mask argument. Preserve the existing names, including Loki-proven `ArtifactClassSpecial`. |
 | `ESacrificeArtifactClass` | Reuse | Its four members duplicate the treasure/minor/major/relic artifact masks. Retire the enum and use `ArtifactClassTreasure/Minor/Major/Relic` in the offering switch. This is a shared trait encoding, not a window-local classification. |
 | Creature-bank level count | Retain separately | The retail constructor at `0x0047aad0` walks four `0x60` level records inside a `0x190` traits record. Name this array extent and use it for the loader's level countdown and the random selection's final-level fallback. Four levels are unrelated to four possible guard types. |
-| Creature-bank guard-type table width | Retain separately | Each loader row contains up to four creature types followed by `CREATURE_NONE`, hence five entries. This is not the seven-slot `armyGroup` capacity or the number of generated guard stacks. |
+| Creature-bank guard-type table width | Retain separately | Each loader row contains up to four creature types followed by `eCreatureNone`, hence five entries. This is not the seven-slot `armyGroup` capacity or the number of generated guard stacks. |
 | `type_creature_bank_guard_shape` | Retain | Its 1/2/3 labels dispatch on the number of occupied army stacks. They are not creature IDs, level ordinals, or resource IDs even where the integer values coincide. |
 
 ## Source changes
@@ -40,7 +40,7 @@ and express the combinations with `|`; it must also review the random level
 producer before replacing a variable mask. Other callers should be found by
 the call identity, not by a global search-and-replace of those integers.
 
-The source's canonical creature sentinel `CREATURE_NONE` and army group's
+The source's canonical creature sentinel `eCreatureNone` and army group's
 legacy `m_armies` integer view merit a separate typed-boundary review. This
 pass does not change that union representation or collapse absence markers
 from unrelated domains.

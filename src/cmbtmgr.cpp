@@ -103,11 +103,11 @@ DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] =
 };
 DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTraits[kNumTownTypes] = {
     { static_cast<TCreatureType>(2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
-    { CREATURE_WOOD_ELF, 786, 240, 625, 563, 595, 81, "pelfx.def" },
-    { CREATURE_MAGE, 753, 251, 609, 578, 600, 92, "pmagex.def" },
+    { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
+    { eCreatureMage, 753, 251, 609, 578, 600, 92, "pmagex.def" },
     { static_cast<TCreatureType>(44) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 765, 230, 623, 565, 595, 80, "cprgogx.def" },
-    { CREATURE_LICH, 755, 365, 625, 570, 593, 90, "PLICH.def" },
-    { CREATURE_MEDUSA, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
+    { eCreatureLich, 755, 365, 625, 570, 593, 90, "PLICH.def" },
+    { eCreatureMedusa, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
     { static_cast<TCreatureType>(88) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 785, 222, 615, 557, 596, 80, "porchx.def" },
     { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
     { CREATURE_STORM_ELEMENTAL, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
@@ -923,7 +923,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
     for (side = 0; side < 2; side++) {
         for (int slot = 0; slot < 20; slot++) {
             Armies[side][slot].m_numTroops = 0;
-            Armies[side][slot].m_creatureType = CREATURE_NONE;
+            Armies[side][slot].m_creatureType = eCreatureNone;
             Armies[side][slot].initClean();
         }
         numArmies[side] = 0;
@@ -934,7 +934,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
         const int layout = group->getNumArmies() - 1;
         int placed = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (ArmyGroups[side]->m_armies[i] == CREATURE_NONE)
+            if (ArmyGroups[side]->m_armies[i] == eCreatureNone)
                 continue;
             int hex;
             army& thisArmy = Armies[side][placed];
@@ -1294,7 +1294,7 @@ MAC_ADDRESS(0x06fad4, 0x128)
 void combatManager::updateArmyGroup(int whichSide)
 {
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        ArmyGroups[whichSide]->m_armies[slot] = CREATURE_NONE;
+        ArmyGroups[whichSide]->m_armies[slot] = eCreatureNone;
         ArmyGroups[whichSide]->m_numTroops[slot] = 0;
     }
 
@@ -1522,9 +1522,9 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
     }
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (src->m_armies[i] != CREATURE_NONE) {
+        if (src->m_armies[i] != eCreatureNone) {
             for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
-                if (dest->m_armies[j] == CREATURE_NONE) {
+                if (dest->m_armies[j] == eCreatureNone) {
                     dest->add(src->m_armies[i], src->m_numTroops[i], j);
                     src->dismiss(i);
                 }
@@ -1801,7 +1801,7 @@ void combatManager::setNextArmy(int group, int index)
         }
 
         switch (stack->m_creatureType) {
-        case CREATURE_WRAITH:
+        case eCreatureWraith:
             if (in_second_phase)
                 break;
             {
@@ -1862,7 +1862,7 @@ unsigned char combatManager::combatIsOver() const
         unsigned char hasArmy = 0;
         for (int slot = 0; slot < 20; slot++) {
             const army& currentArmy = Armies[side][slot];
-            if (currentArmy.m_creatureType == CREATURE_NONE)
+            if (currentArmy.m_creatureType == eCreatureNone)
                 continue;
             if (currentArmy.is(creatureImmobilized))
                 continue;
@@ -1887,7 +1887,7 @@ unsigned char combatManager::isWinner(int thisSide) const
     bool noStacks = true;
     for (int slot = 0; slot < 20; slot++) {
         const army& a = Armies[thisSide][slot];
-        if (a.m_creatureType == CREATURE_NONE)
+        if (a.m_creatureType == eCreatureNone)
             continue;
         if (a.is(creatureSummoned))
             continue;
@@ -1903,7 +1903,7 @@ unsigned char combatManager::isWinner(int thisSide) const
     if (!SideSurrendered[otherSide] && !SideRetreated[otherSide]) {
         for (other = 0; other < 20; other++) {
             const army& a = Armies[otherSide][other];
-            if (a.m_creatureType == CREATURE_NONE)
+            if (a.m_creatureType == eCreatureNone)
                 continue;
             if (a.is(creatureImmobilized))
                 continue;
@@ -2149,7 +2149,7 @@ int combatManager::experienceValueOfStack(int whichGroup)
     int total = 0;
     for (int slot = 0; slot < 20; ++slot) {
         const army& a = Armies[whichGroup][slot];
-        if (a.m_creatureType != CREATURE_NONE && !a.is(creatureSummoned)
+        if (a.m_creatureType != eCreatureNone && !a.is(creatureSummoned)
             && !a.is(creatureSiegeWeapon))
             total += (a.m_origNumTroops - a.m_numTroops)
                 * akCreatureTypeTraits[a.m_creatureType].hitPoints;
@@ -2724,8 +2724,8 @@ unsigned char combatManager::shotIsThroughWall(const army* shooter, int sourceIn
                                                int destIndex) const
 {
     int side = shooter->getControllingSide();
-    if (shooter->m_creatureType == CREATURE_MAGE
-            || shooter->m_creatureType == CREATURE_ARCH_MAGE
+    if (shooter->m_creatureType == eCreatureMage
+            || shooter->m_creatureType == eCreatureArchMage
             || shooter->m_creatureType == CREATURE_ENCHANTER
             || shooter->m_creatureType == CREATURE_SHARPSHOOTER
             || shooter->m_creatureType == CREATURE_ARROW_TOWER)
@@ -3452,7 +3452,7 @@ void combatManager::cheatKillSide(int side)
 
     army* stack = &Armies[side][0];
     for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-        if (stack->m_creatureType != CREATURE_NONE
+        if (stack->m_creatureType != eCreatureNone
                 && stack->m_creatureType != CREATURE_ARROW_TOWER) {
             stack->m_numTroops = 0;
             stack->processDeath(0);

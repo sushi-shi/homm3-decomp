@@ -3134,7 +3134,7 @@ void NewfullMap::resolveRandomDwellings()
         TCreatureType creature = g_dwellingType[alignment][random(dwelling.m_minLevel, dwelling.m_maxLevel)];
 
         int generatorType;
-        if (creature == CREATURE_STONE_GOLEM) {
+        if (creature == eCreatureStoneGolem) {
             setObjectType(dwelling.m_object, CREATURE_GENERATOR_4, 1, -1);
             newGenerator.m_genClass = CREATURE_GENERATOR_4;
             generatorType = 1;

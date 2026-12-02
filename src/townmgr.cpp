@@ -1468,7 +1468,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
     TCreatureType creature;
     int offsetToMon;
 
-    memset(m_bonusCreatures, CREATURE_NONE, sizeof(m_bonusCreatures));
+    memset(m_bonusCreatures, eCreatureNone, sizeof(m_bonusCreatures));
 
     int i;
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
@@ -1586,9 +1586,9 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
 
     if (currTown->m_type == TOWN_DUNGEON
         && currTown->hasBuilding(EXTRA_1_ID, false)) {
-        if (currTown->m_summoningType == CREATURE_NONE)
+        if (currTown->m_summoningType == eCreatureNone)
             currTown->setSummoningGenerator();
-        if (currTown->m_summoningType != CREATURE_NONE) {
+        if (currTown->m_summoningType != eCreatureNone) {
             const char* name = getArmyName(currTown->m_summoningType, 1);
 
             helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
@@ -4024,7 +4024,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     } else {
         int i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (monsters->m_armies[i] != CREATURE_NONE)
+            if (monsters->m_armies[i] != eCreatureNone)
                 break;
         }
 
@@ -4584,15 +4584,15 @@ DC_ADDRESS(0x174bfc, 0x120)
 MAC_ADDRESS(0x1cf7c4, 0x12c)
 void townManager::doPortalOfSummoning()
 {
-    if (m_townToView->m_summoningType == CREATURE_NONE)
+    if (m_townToView->m_summoningType == eCreatureNone)
         m_townToView->setSummoningGenerator();
 
-    if (m_townToView->m_summoningType != CREATURE_NONE) {
+    if (m_townToView->m_summoningType != eCreatureNone) {
         g_recruitUnit = new recruitUnit(&m_townToView->getArmy(), 1,
                                         m_townToView->m_summoningType,
                                         &m_townToView->m_summoningPopulation,
-                                        CREATURE_NONE, NULL, CREATURE_NONE, NULL,
-                                        CREATURE_NONE, NULL);
+                                        eCreatureNone, NULL, eCreatureNone, NULL,
+                                        eCreatureNone, NULL);
         if (!g_recruitUnit)
             memError();
         gpExec->doDialog(g_recruitUnit);
@@ -5579,8 +5579,8 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
         m_garrisonStrip->m_current = -2;
         m_heroStrip->m_current = -2;
         m_srcStrip->m_current = m_srcIndex;
-        m_garrisonStrip->draw(CREATURE_NONE);
-        m_heroStrip->draw(CREATURE_NONE);
+        m_garrisonStrip->draw(eCreatureNone);
+        m_heroStrip->draw(eCreatureNone);
         if (m_srcStrip->m_owner == g_netLocalGamePos && m_currIndex > -1)
             gpWindowManager->broadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -5798,7 +5798,7 @@ void townManager::redrawTownScreen()
 
     // The armyGroup integer roster crosses to DrawIcons' CodeView
     // TCreatureType domain through the same four-byte representation.
-    TCreatureType creature = CREATURE_NONE;
+    TCreatureType creature = eCreatureNone;
     if (m_divideStatus)
     {
         creature = TCreatureType(m_srcStrip->m_group->m_armies[m_srcIndex]);
@@ -5823,8 +5823,8 @@ void townManager::resetStrips()
     if (m_destStrip)
         m_destStrip->m_current = -2;
     m_divideStatus = 0;
-    m_heroStrip->draw(CREATURE_NONE);
-    m_garrisonStrip->draw(CREATURE_NONE);
+    m_heroStrip->draw(eCreatureNone);
+    m_garrisonStrip->draw(eCreatureNone);
     m_destStrip = NULL;
     m_srcStrip = NULL;
     m_destIndex = -2;
@@ -6923,8 +6923,8 @@ void townManager::doTownTavern()
     m_divideStatus = 0;
     m_townWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                            WINDOW_ALL_WIDGETS_HIGH);
-    m_garrisonStrip->drawIcons(0, CREATURE_NONE);
-    m_heroStrip->drawIcons(0, CREATURE_NONE);
+    m_garrisonStrip->drawIcons(0, eCreatureNone);
+    m_heroStrip->drawIcons(0, eCreatureNone);
     gpWindowManager->fizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
     waitEndSample(sample, -1);
     m_townToView->applySpecialBuildingEffect(
@@ -7754,7 +7754,7 @@ int TCastleWindow::windowHandler(message& msg)
                     &gpTownManager->m_townToView->getArmy(), 1,
                     gpTownManager->m_townToView->m_summoningType,
                     &gpTownManager->m_townToView->m_summoningPopulation,
-                    CREATURE_NONE, NULL, CREATURE_NONE, NULL, CREATURE_NONE, NULL);
+                    eCreatureNone, NULL, eCreatureNone, NULL, eCreatureNone, NULL);
                 if (!g_recruitUnit)
                     memError();
                 gpExec->doDialog(g_recruitUnit);

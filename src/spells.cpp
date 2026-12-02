@@ -1553,19 +1553,19 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // the four calls and fixes the Complete creature IDs independently.
     case SPELL_SUMMON_FIRE_ELEMENTAL:
         summonElemental(SPELL_SUMMON_FIRE_ELEMENTAL,
-                        CREATURE_FIRE_ELEMENTAL, power, mastery);
+                        eCreatureFireElemental, power, mastery);
         break;
     case SPELL_SUMMON_EARTH_ELEMENTAL:
         summonElemental(SPELL_SUMMON_EARTH_ELEMENTAL,
-                        CREATURE_EARTH_ELEMENTAL, power, mastery);
+                        eCreatureEarthElemental, power, mastery);
         break;
     case SPELL_SUMMON_WATER_ELEMENTAL:
         summonElemental(SPELL_SUMMON_WATER_ELEMENTAL,
-                        CREATURE_WATER_ELEMENTAL, power, mastery);
+                        eCreatureWaterElemental, power, mastery);
         break;
     case SPELL_SUMMON_AIR_ELEMENTAL:
         summonElemental(SPELL_SUMMON_AIR_ELEMENTAL,
-                        CREATURE_AIR_ELEMENTAL, power, mastery);
+                        eCreatureAirElemental, power, mastery);
         break;
 
     // Dreamcast spells.cpp:1685..1703 proves the vector lifetime, named
@@ -1674,7 +1674,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         for (int side = 0; side < 2; ++side) {
             for (int index = 0; index < numArmies[otherSide]; ++index) {
                 army* currentArmy = &Armies[side][index];
-                if (currentArmy->m_creatureType == CREATURE_FAMILIAR
+                if (currentArmy->m_creatureType == eCreatureFamiliar
                     && currentArmy->getControllingSide() != m_currentSide) {
                     numFamiliars += currentArmy->m_numTroops;
                 }
@@ -1687,11 +1687,11 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 std::string msg;
                 if (numFamiliars == 1) {
                     msg = formatString(g_generalText->GetText(GENERAL_TEXT_MANA_ABSORBED_ONE_FORMAT),
-                                        getArmyName(CREATURE_FAMILIAR, 1),
+                                        getArmyName(eCreatureFamiliar, 1),
                                         manaRecovered);
                 } else {
                     msg = formatString(g_generalText->GetText(GENERAL_TEXT_MANA_ABSORBED_MANY_FORMAT),
-                                        getArmyName(CREATURE_FAMILIAR, 2),
+                                        getArmyName(eCreatureFamiliar, 2),
                                         manaRecovered);
                 }
                 m_combatWindow->combatMessage(msg.c_str(), true, false);
@@ -4599,7 +4599,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
         int value;
         if (creatureSpell == 1) {
             const army* caster = getCurrentArmy();
-            if (caster->m_creatureType == CREATURE_ARCHANGEL)
+            if (caster->m_creatureType == eCreatureArchangel)
                 value = caster->m_numTroops * 100;
             else
                 value = caster->m_numTroops * 50;
@@ -4925,15 +4925,15 @@ TCreatureType getElementalType(SpellID spell)
 {
     switch (spell) {
     case SPELL_SUMMON_FIRE_ELEMENTAL:
-        return CREATURE_FIRE_ELEMENTAL;
+        return eCreatureFireElemental;
     case SPELL_SUMMON_EARTH_ELEMENTAL:
-        return CREATURE_EARTH_ELEMENTAL;
+        return eCreatureEarthElemental;
     case SPELL_SUMMON_WATER_ELEMENTAL:
-        return CREATURE_WATER_ELEMENTAL;
+        return eCreatureWaterElemental;
     case SPELL_SUMMON_AIR_ELEMENTAL:
-        return CREATURE_AIR_ELEMENTAL;
+        return eCreatureAirElemental;
     default:
-        return CREATURE_NONE;
+        return eCreatureNone;
     }
 }
 

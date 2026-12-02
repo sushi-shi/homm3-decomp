@@ -25,7 +25,7 @@ enum type_creature_bank_type {
 };
 
 // The spreadsheet names at most four guard types. The loader adds
-// one CREATURE_NONE terminator; this count is independent of bank levels
+// one eCreatureNone terminator; this count is independent of bank levels
 // and of armyGroup's seven stack slots. The count name is inferred.
 enum ECreatureBankGuardTypeCount {
     CREATURE_BANK_GUARD_TYPE_COUNT = 4

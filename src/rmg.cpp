@@ -1876,7 +1876,7 @@ type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
 type_black_box::type_black_box(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
 {
-    m_creatureType = CREATURE_NONE;
+    m_creatureType = eCreatureNone;
     m_creatureCount = 0;
     m_experience = 0;
     memset(m_resources, 0, sizeof(m_resources));
@@ -2023,7 +2023,7 @@ type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
     m_artifact = eArtifactNone;
     m_resourceType = GOLD;
     m_resourceCount = 0;
-    m_creatureType = CREATURE_NONE;
+    m_creatureType = eCreatureNone;
     m_creatureCount = 0;
 }
 
@@ -2085,7 +2085,7 @@ void type_black_box::write(TAbstractFile* outfile, int version)
         char spell = m_spells[i];
         outfile->write(&spell, sizeof(spell));
     }
-    if (m_creatureType == CREATURE_NONE) {
+    if (m_creatureType == eCreatureNone) {
         char creatureCount = 0;
         outfile->write(&creatureCount, sizeof(creatureCount));
     } else {
@@ -2208,7 +2208,7 @@ void type_seer_hut::write(TAbstractFile* outfile, int version)
     if (m_experience > 0) {
         writeValue<char>(outfile, 1);
         writeValue<int>(outfile, m_experience);
-    } else if (m_creatureType != CREATURE_NONE) {
+    } else if (m_creatureType != eCreatureNone) {
         writeValue<char>(outfile, 10);
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
             short creature = m_creatureType;

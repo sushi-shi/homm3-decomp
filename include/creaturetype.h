@@ -65,10 +65,10 @@ inline const char* getArmyName(int type, int count)
 // loses the retail expansions in army alignment, morale, luck and terrain.
 // Mac can lower equivalent membership tests differently; it is a reference.
 #define isBaseElemental(type) \
-    ((type) == CREATURE_AIR_ELEMENTAL \
-        || (type) == CREATURE_EARTH_ELEMENTAL \
-        || (type) == CREATURE_FIRE_ELEMENTAL \
-        || (type) == CREATURE_WATER_ELEMENTAL)
+    ((type) == eCreatureAirElemental \
+        || (type) == eCreatureEarthElemental \
+        || (type) == eCreatureFireElemental \
+        || (type) == eCreatureWaterElemental)
 
 // Original GetBaseCreature: creaturetype.cpp:202. The two
 // CTownDlg::CreateWin calls are named at DC lines 326/342; inlined across

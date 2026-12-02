@@ -41,7 +41,7 @@ void TCreatureStack::read(TRawIStream* pIStream, int version)
         *pIStream >> type;
         creatureType = type;
         if (static_cast<unsigned char>(creatureType) == 0xff)
-            creatureType = CREATURE_NONE;
+            creatureType = eCreatureNone;
     }
     *this = TCreatureStack(TCreatureType(creatureType), readValue<short>(*pIStream));
 }

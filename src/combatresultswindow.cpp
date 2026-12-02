@@ -175,7 +175,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         int numMons = 0;
         for (int slot = 0; slot < 20; slot++) {
             army& stack = gpCombatManager->Armies[0][slot];
-            if (stack.m_creatureType != CREATURE_NONE &&
+            if (stack.m_creatureType != eCreatureNone &&
                     stack.m_creatureType != CREATURE_ARROW_TOWER) {
                 numMons++;
                 int value = stack.m_monInfo.AI_value;
@@ -216,7 +216,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         int numMons = 0;
         for (int slot = 0; slot < 20; slot++) {
             army& stack = gpCombatManager->Armies[1][slot];
-            if (stack.m_creatureType != CREATURE_NONE &&
+            if (stack.m_creatureType != eCreatureNone &&
                     stack.m_creatureType != CREATURE_ARROW_TOWER) {
                 numMons++;
                 int value = stack.m_monInfo.AI_value;
@@ -346,7 +346,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             type = gpCombatManager->Armies[side][slot].m_creatureType;
             amount = gpCombatManager->Armies[side][slot].m_origNumTroops
                 - gpCombatManager->Armies[side][slot].m_numTroops;
-            if (type != CREATURE_NONE && amount > 0) {
+            if (type != eCreatureNone && amount > 0) {
                 int row;
                 for (row = 0; row < ttlDeadArmies[side]; row++)
                     if (deadArmyTypes[side][row] == type)

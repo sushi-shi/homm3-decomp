@@ -436,9 +436,9 @@ long combatManager::chooseShooterTarget(const army* currentArmy, type_AI_combat_
     const army* bestArmy = NULL;
     std::vector<army*> targets;
 
-    if (currentArmy->m_creatureType == CREATURE_MAGOG
-            || currentArmy->m_creatureType == CREATURE_LICH
-            || currentArmy->m_creatureType == CREATURE_POWER_LICH)
+    if (currentArmy->m_creatureType == eCreatureMagog
+            || currentArmy->m_creatureType == eCreatureLich
+            || currentArmy->m_creatureType == eCreaturePowerLich)
         isAreaEffect = 1;
 
     for (long i = 0; i < numArmies[enemyGroup]; i++) {
@@ -1428,7 +1428,7 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
         case CREATURE_MASTER_GENIE:
             value = caster.getCaliphValue(target);
             break;
-        case CREATURE_OGRE_MAGE:
+        case eCreatureOgreMage:
             value = caster.getOgreMageValue(target);
             break;
         }
@@ -1584,13 +1584,13 @@ bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, 
     if (currentArmy->m_monInfo.m_hasSpell == 0)
         return false;
     switch (currentArmy->m_creatureType) {
-    case CREATURE_ARCHANGEL:
+    case eCreatureArchangel:
     case CREATURE_PIT_LORD:
         if (chooseResurrectAction(currentArmy, *bestValue, *estimate))
             return true;
         break;
     case CREATURE_MASTER_GENIE:
-    case CREATURE_OGRE_MAGE:
+    case eCreatureOgreMage:
         if (chooseCreatureSpell(currentArmy, *bestValue, *estimate))
             return true;
         break;
@@ -1801,8 +1801,8 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         if (chooser.getHexValue() <= 0 || currentArmy->is(creatureSummoned)
                 || (gpGame->m_setup.m_difficulty == 0 && !IsHuman[ourGroup])) {
             change += chooser.getHexValue();
-        } else if (currentArmy->m_creatureType == CREATURE_HARPY
-                   || currentArmy->m_creatureType == CREATURE_HARPY_HAG) {
+        } else if (currentArmy->m_creatureType == eCreatureHarpy
+                   || currentArmy->m_creatureType == eCreatureHarpyHag) {
             if (change < chooser.getHexValue()) {
                 isBlockingAction = 1;
                 change = chooser.getHexValue();
@@ -2115,7 +2115,7 @@ MAC_ADDRESS(0x0248e4, 0x120)
 long combatManager::computeFireShieldDamage(long damage, const army* attacker, const army* target, long targetHits) const
 {
     if (!target->getSpellTime(SPELL_FIRE_SHIELD)
-            && target->m_creatureType != CREATURE_EFREET_SULTAN)
+            && target->m_creatureType != eCreatureEfreetSultan)
         return 0;
     if (attacker->is(creatureImmuneToFireSpells))
         return 0;

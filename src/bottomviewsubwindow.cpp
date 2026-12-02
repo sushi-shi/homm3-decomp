@@ -430,7 +430,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     int numStacks = 0;
     for (int n = 0; n < armyGroup::ARMY_GROUP_SLOT_COUNT; n++) {
-        if (who->heroArmy.m_armyTypes[n] != CREATURE_NONE)
+        if (who->heroArmy.m_armyTypes[n] != eCreatureNone)
             numStacks++;
     }
 
@@ -438,7 +438,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         id = BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID;
         for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
             TCreatureType type = who->heroArmy.m_armyTypes[j];
-            if (type != CREATURE_NONE) {
+            if (type != eCreatureNone) {
                 m_widgets.push_back(new iconWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1], 32, 32, id++, "cprsmall.def",
                     type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));

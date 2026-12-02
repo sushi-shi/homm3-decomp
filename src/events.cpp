@@ -836,8 +836,8 @@ void advManager::fightForArtifact(hero* currentHero, NewmapCell* cell,
     }
 
     if (combatMonsterEvent(currentHero, monsterType, &amount, cell, point,
-                           CREATURE_NONE, 0, 0,
-                           CREATURE_NONE, 0, 0))
+                           eCreatureNone, 0, 0,
+                           eCreatureNone, 0, 0))
         return;
 
     currentHero->checkLevel();
@@ -940,7 +940,7 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
                 armyGroup guardList;
                 guardList.initialize();
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (treasure->m_guardians.m_armies[i] != CREATURE_NONE)
+                    if (treasure->m_guardians.m_armies[i] != eCreatureNone)
                         guardList.add(treasure->m_guardians.m_armies[i],
                                        treasure->m_guardians.m_numTroops[i], -1);
                 }
@@ -1367,7 +1367,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
         // typed AI boundary; legacy Add/GetArmyName accept its int value.
         TCreatureType type = newCreatures.m_armyTypes[i];
         amount = newCreatures.m_numTroops[i];
-        if (type == CREATURE_NONE)
+        if (type == eCreatureNone)
             continue;
         if (humanPlayer) {
             if (amount == 1)
@@ -1711,7 +1711,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                 std::string prompt;
                 int i;
                 for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (currentGenerator.m_guards.m_armies[i] != CREATURE_NONE)
+                    if (currentGenerator.m_guards.m_armies[i] != eCreatureNone)
                         break;
                 }
                 TCreatureType guardType =
@@ -1764,7 +1764,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
             std::string result;
             for (int i = 0; i < 4; i++) {
                 TCreatureType creature = currentGenerator.m_type[i];
-                if (creature == CREATURE_NONE)
+                if (creature == eCreatureNone)
                     continue;
 
                 if (akCreatureTypeTraits[creature].level != 0) {
@@ -2585,8 +2585,8 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
             if (combatMonsterEvent(
                     currentHero, currentMine->m_guards.m_armyTypes[0],
                     &guardCount, cell, point,
-                    CREATURE_NONE, 0, 0,
-                    CREATURE_NONE, 0, 0)) {
+                    eCreatureNone, 0, 0,
+                    eCreatureNone, 0, 0)) {
                 currentMine->m_guards.m_numTroops[0] = guardCount;
                 return;
             }
@@ -2792,9 +2792,9 @@ void advManager::doEventPyramid(hero* currentHero, NewmapCell* cell,
     }
 
     int goldGolems = 40;
-    if (combatMonsterEvent(currentHero, CREATURE_GOLD_GOLEM, &goldGolems, cell, point,
-                           CREATURE_DIAMOND_GOLEM, 20, 2,
-                           CREATURE_NONE, 0, 0))
+    if (combatMonsterEvent(currentHero, eCreatureGoldGolem, &goldGolems, cell, point,
+                           eCreatureDiamondGolem, 20, 2,
+                           eCreatureNone, 0, 0))
         return;
     currentHero->checkLevel();
 
@@ -3365,8 +3365,8 @@ void advManager::doEventStables(hero* currentHero, NewmapCell* cell,
         granted = STABLES_MOVEMENT;
     }
     // The reward dialogs below show the Champion as their picture.
-    if (currentHero->creatureTypeCount(CREATURE_CAVALIER)) {
-        currentHero->upgradeCreatures(CREATURE_CAVALIER, CREATURE_CHAMPION);
+    if (currentHero->creatureTypeCount(eCreatureCavalier)) {
+        currentHero->upgradeCreatures(eCreatureCavalier, eCreatureChampion);
         granted |= STABLES_UPGRADE;
     }
 
@@ -3385,12 +3385,12 @@ void advManager::doEventStables(hero* currentHero, NewmapCell* cell,
     case STABLES_UPGRADE:
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_STABLES_UPGRADE],
                      NORMAL_DIALOG_DEFAULT, -1, -1,
-                     RES_MONSTER, CREATURE_CHAMPION, -1, 0, -1, 0, -1, 0);
+                     RES_MONSTER, eCreatureChampion, -1, 0, -1, 0, -1, 0);
         break;
     case STABLES_MOVEMENT_AND_UPGRADE:
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_STABLES_BOTH],
                      NORMAL_DIALOG_DEFAULT, -1, -1,
-                     RES_MONSTER, CREATURE_CHAMPION, -1, 0, -1, 0, -1, 0);
+                     RES_MONSTER, eCreatureChampion, -1, 0, -1, 0, -1, 0);
         break;
     }
 }
@@ -3710,8 +3710,8 @@ void advManager::monstersFight(hero* currentHero, NewmapCell* cell,
     int numMons = cell->m_monsterInfo.m_qty;
     int survived = combatMonsterEvent(currentHero, monType, &numMons,
                                       cell, point,
-                                      CREATURE_NONE, 0, 0,
-                                      CREATURE_NONE, 0, 0);
+                                      eCreatureNone, 0, 0,
+                                      eCreatureNone, 0, 0);
     cell->m_monsterInfo.m_qty = numMons;
 
     if (!survived) {
@@ -3891,10 +3891,10 @@ int advManager::getLikeModifier(hero* currentHero, TCreatureType creature)
     TCreatureType like;
 
     if (gpGame->getAlignment(creature) == -1) {
-        like = CREATURE_NONE;
+        like = eCreatureNone;
     } else {
         like = gpGame->upgradedCreatureType(creature);
-        if (like == CREATURE_NONE)
+        if (like == eCreatureNone)
             like = gpGame->downgradedCreatureType(creature);
     }
 
@@ -4977,7 +4977,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             recruitUnit* unitRecruiter = new recruitUnit(
                 currentHero, CREATURE_BALLISTA, &quantity,
                 CREATURE_FIRST_AID_TENT, &quantity,
-                CREATURE_AMMO_CART, &quantity, CREATURE_NONE, 0);
+                CREATURE_AMMO_CART, &quantity, eCreatureNone, 0);
             if (!unitRecruiter)
                 memError();
             gpExec->doDialog(unitRecruiter);
@@ -5376,8 +5376,8 @@ short advManager::recruitEvent(hero* who, TCreatureType creature, short availabl
 {
     if (who->belongsToHuman()) {
         recruitUnit dialog(&who->heroArmy, 0, creature, &available,
-                           CREATURE_NONE, NULL, CREATURE_NONE, NULL,
-                           CREATURE_NONE, NULL);
+                           eCreatureNone, NULL, eCreatureNone, NULL,
+                           eCreatureNone, NULL);
         gpExec->doDialog(&dialog);
     } else {
         aiRecruitRefugees(who, creature, &available);
@@ -5399,7 +5399,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
 
         for (int i = 0; i < 4; i++) {
             TCreatureType creature = currentGenerator.m_type[i];
-            if (creature == CREATURE_NONE)
+            if (creature == eCreatureNone)
                 continue;
 
             if (akCreatureTypeTraits[creature].level != 0) {
@@ -5468,12 +5468,12 @@ MAC_ADDRESS(0x0b8ca8, 0x618)  // anchor-callee ExtraInfoUnion::get_creature_bank
 int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_point point, unsigned char humanPlayer)
 {
     type_creature_bank& bank = cell->getCreatureBank();
-    TCreatureType leaderMonster = CREATURE_NONE;
+    TCreatureType leaderMonster = eCreatureNone;
     long creatureCount = bank.m_guards.getCreatureTotal();
     if (humanPlayer) {
         int best = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (bank.m_guards.m_armies[i] != CREATURE_NONE
+            if (bank.m_guards.m_armies[i] != eCreatureNone
                 && akCreatureTypeTraits[bank.m_guards.m_armies[i]].AI_value > best) {
                 best = akCreatureTypeTraits[bank.m_guards.m_armies[i]].AI_value;
                 leaderMonster = TCreatureType(bank.m_guards.m_armies[i]);
@@ -5699,9 +5699,9 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     sRand(eventSeed);
 
     int combatValue = akCreatureTypeTraits[monType].AI_value * *numMons;
-    if (monType2 != CREATURE_NONE)
+    if (monType2 != eCreatureNone)
         combatValue += akCreatureTypeTraits[monType2].AI_value * numMons2;
-    if (monType3 != CREATURE_NONE)
+    if (monType3 != eCreatureNone)
         combatValue += akCreatureTypeTraits[monType3].AI_value * numMons3;
 
     // DC events.cpp:5883 computes AI value * (primary skills + 40) / 40;
@@ -5727,9 +5727,9 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     if (chance >= 80 && numGroups < armyGroup::ARMY_GROUP_SLOT_COUNT)
         ++numGroups;
 
-    if (monType2 != CREATURE_NONE)
+    if (monType2 != eCreatureNone)
         numGroups -= numGroups2;
-    if (monType3 != CREATURE_NONE)
+    if (monType3 != eCreatureNone)
         numGroups -= numGroups3;
     if (numGroups < 1)
         numGroups = 1;
@@ -5750,15 +5750,15 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // game wrappers, which contain the DC-named global helper calls.
     if (gpGame->isBaseCreature(monType)
         && numGroups > 1
-        && monType2 == CREATURE_NONE
-        && monType3 == CREATURE_NONE
+        && monType2 == eCreatureNone
+        && monType3 == eCreatureNone
         && sRandom(1, 100) <= 50) {
         TCreatureType upgraded = gpGame->upgradedCreatureType(monType);
         armyGroupForCombat.m_armyTypes[numGroups / 2] = upgraded;
     }
 
     int totalGroups = numGroups;
-    if (monType2 != CREATURE_NONE) {
+    if (monType2 != eCreatureNone) {
         for (int i = 0; i < numGroups2; ++i) {
             armyGroupForCombat.m_armyTypes[numGroups + i] = monType2;
             armyGroupForCombat.m_numTroops[numGroups + i] =
@@ -5767,7 +5767,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         totalGroups += numGroups2;
     }
 
-    if (monType3 != CREATURE_NONE) {
+    if (monType3 != eCreatureNone) {
         for (int i = 0; i < numGroups3; ++i) {
             armyGroupForCombat.m_armyTypes[totalGroups + i] = monType3;
             armyGroupForCombat.m_numTroops[totalGroups + i] =
@@ -5775,7 +5775,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     }
 
-    if (monType2 != CREATURE_NONE || monType3 != CREATURE_NONE) {
+    if (monType2 != eCreatureNone || monType3 != eCreatureNone) {
         int tempNumTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
         TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
         // DC names both arrays; Mac copies their slots without memcpy calls.
@@ -5850,7 +5850,7 @@ void advManager::doWhirlpool(hero* who)
     if (who->heroArmy.getNumArmies() > 1) {
         who->heroArmy.m_numTroops[weakestArmy] >>= 1;
         if (!who->heroArmy.m_numTroops[weakestArmy])
-            who->heroArmy.m_armies[weakestArmy] = CREATURE_NONE;
+            who->heroArmy.m_armies[weakestArmy] = eCreatureNone;
     } else if (who->heroArmy.m_numTroops[weakestArmy] > 1) {
         who->heroArmy.m_numTroops[weakestArmy] >>= 1;
     }

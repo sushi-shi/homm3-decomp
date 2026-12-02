@@ -35,7 +35,7 @@ static void addCreature(CComboBox& combo, TCreatureType creature)
     int index = combo.GetCount();
     while (index > 0) {
         TCreatureType other = TCreatureType(combo.GetItemData(index - 1));
-        if (other == CREATURE_NONE || !compareCreatureType(creature, other))
+        if (other == eCreatureNone || !compareCreatureType(creature, other))
             break;
         index--;
     }
@@ -80,7 +80,7 @@ void TArmyDlg::_retrieveStackQuantities()
 {
     for (unsigned int stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
         _TStackData& stack = _m_aStackData[stackNum];
-        if (stack.m_creatureType != CREATURE_NONE) {
+        if (stack.m_creatureType != eCreatureNone) {
             int quantity = 0;
             CString text;
             stack.m_quantityEdit.GetWindowText(text);
@@ -88,7 +88,7 @@ void TArmyDlg::_retrieveStackQuantities()
             stack.m_quantity = quantity;
             if (stack.m_quantity == 0) {
                 int index;
-                for (index = 0; stack.m_typeCombo.GetItemData(index) != CREATURE_NONE; index++)
+                for (index = 0; stack.m_typeCombo.GetItemData(index) != eCreatureNone; index++)
                     ;
                 stack.m_typeCombo.SetCurSel(index);
                 _onSelChangeTypeCombo(stackNum);
@@ -107,9 +107,9 @@ void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
     TCreatureType oldType = _m_aStackData[stackNum].m_creatureType;
     if (newType != oldType) {
         _m_aStackData[stackNum].m_creatureType = newType;
-        if (newType != CREATURE_NONE) {
+        if (newType != eCreatureNone) {
             CEdit& quantityEdit = _m_aStackData[stackNum].m_quantityEdit;
-            if (oldType == CREATURE_NONE) {
+            if (oldType == eCreatureNone) {
                 quantityEdit.EnableWindow(TRUE);
                 _m_aStackData[stackNum].m_quantitySpin.EnableWindow(TRUE);
                 quantityEdit.SetWindowText("1");
@@ -131,14 +131,14 @@ VA(0x00402a41, 0xcb)
 void TArmyDlg::_onKillFocusQtyEdit(unsigned int stackNum)
 {
     assert(stackNum < _s_kNumCreatureStacks);
-    if (_m_aStackData[stackNum].m_creatureType != CREATURE_NONE) {
+    if (_m_aStackData[stackNum].m_creatureType != eCreatureNone) {
         int quantity = 0;
         CString text;
         _m_aStackData[stackNum].m_quantityEdit.GetWindowText(text);
         sscanf(text, "%d", &quantity);
         if (quantity == 0) {
             int index;
-            for (index = 0; _m_aStackData[stackNum].m_typeCombo.GetItemData(index) != CREATURE_NONE; index++)
+            for (index = 0; _m_aStackData[stackNum].m_typeCombo.GetItemData(index) != eCreatureNone; index++)
                 ;
             _m_aStackData[stackNum].m_typeCombo.SetCurSel(index);
             _onSelChangeTypeCombo(stackNum);
@@ -186,8 +186,8 @@ BOOL TArmyDlg::OnInitDialog()
         CComboBox& typeCombo = stack.m_typeCombo;
         stack.m_creatureType = _m_army[stackNum].getCreatureType();
         int index = typeCombo.AddString(kSelNoneStr);
-        typeCombo.SetItemData(index, CREATURE_NONE);
-        if (_m_army[stackNum].getCreatureType() == CREATURE_NONE)
+        typeCombo.SetItemData(index, eCreatureNone);
+        if (_m_army[stackNum].getCreatureType() == eCreatureNone)
             typeCombo.SetCurSel(index);
         unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : CREATURE_PIXIE;
         for (unsigned int creature = 0; creature < numCreatures; creature++) {
@@ -205,7 +205,7 @@ BOOL TArmyDlg::OnInitDialog()
         typeCombo.SetCurSel(index);
         stack.m_quantityEdit.LimitText(TDigits<TCreatureStack::s_kMaxQuantity>::getDigits());
         stack.m_quantitySpin.SetRange(1, TCreatureStack::s_kMaxQuantity);
-        if (_m_army[stackNum].getCreatureType() != CREATURE_NONE) {
+        if (_m_army[stackNum].getCreatureType() != eCreatureNone) {
             _m_numOccupiedStacks++;
             CString text;
             text.Format("%d", _m_army[stackNum].getQuantity());
@@ -247,7 +247,7 @@ void TArmyDlg::OnEnable(BOOL bEnable)
             for (index = 0; typeCombo.GetItemData(index) != creatureType; index++)
                 ;
             typeCombo.SetCurSel(index);
-            if (stack.m_creatureType != CREATURE_NONE) {
+            if (stack.m_creatureType != eCreatureNone) {
                 CString text;
                 text.Format("%d", stack.m_quantity);
                 stack.m_quantityEdit.SetWindowText(text);
@@ -262,9 +262,9 @@ void TArmyDlg::OnEnable(BOOL bEnable)
         for (stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
             _TStackData& stack = _m_aStackData[stackNum];
             CComboBox& typeCombo = stack.m_typeCombo;
-            if (stack.m_creatureType != CREATURE_NONE) {
+            if (stack.m_creatureType != eCreatureNone) {
                 int index;
-                for (index = 0; typeCombo.GetItemData(index) != CREATURE_NONE; index++)
+                for (index = 0; typeCombo.GetItemData(index) != eCreatureNone; index++)
                     ;
                 typeCombo.SetCurSel(index);
                 stack.m_quantitySpin.EnableWindow(FALSE);

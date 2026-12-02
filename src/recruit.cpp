@@ -252,7 +252,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     for (int i = 0; i < 4; i++)
         m_creatureWidgets[i] = NULL;
 
-    if (recruitInfo->m_monType4 != CREATURE_NONE) {
+    if (recruitInfo->m_monType4 != eCreatureNone) {
         addCreatureWidgets(0x1c, 0x41, 0xb4,
                              recruitInfo->m_monType1, 0);
         addCreatureWidgets(0x8a, 0x41, 0xb4,
@@ -261,14 +261,14 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
                              recruitInfo->m_monType3, 2);
         addCreatureWidgets(0x166, 0x41, 0xb4,
                              recruitInfo->m_monType4, 3);
-    } else if (recruitInfo->m_monType3 != CREATURE_NONE) {
+    } else if (recruitInfo->m_monType3 != eCreatureNone) {
         addCreatureWidgets(0x1e, 0x41, 0xb4,
                              recruitInfo->m_monType1, 0);
         addCreatureWidgets(0xc1, 0x41, 0xb4,
                              recruitInfo->m_monType2, 1);
         addCreatureWidgets(0x164, 0x41, 0xb4,
                              recruitInfo->m_monType3, 2);
-    } else if (recruitInfo->m_monType2 != CREATURE_NONE) {
+    } else if (recruitInfo->m_monType2 != eCreatureNone) {
         addCreatureWidgets(0x85, 0x41, 0xb4,
                              recruitInfo->m_monType1, 0);
         addCreatureWidgets(0xfd, 0x41, 0xb4,
@@ -514,7 +514,7 @@ TCreatureType siegeArtifactToCreature(TArtifact engine)
     case eArtifactAmmoCart:
         return CREATURE_AMMO_CART;
     }
-    return CREATURE_NONE;
+    return eCreatureNone;
 }
 
 // E:\gamedcs\recruit.cpp:511
@@ -905,7 +905,7 @@ int recruitUnit::main(message& msg)
             case RECRUIT_ACCEPT_ID:
                 if (rightClick)
                     break;
-                if (m_numberToBuy == 0 && m_monType2 == CREATURE_NONE) {
+                if (m_numberToBuy == 0 && m_monType2 == eCreatureNone) {
                     exitFlag = 1;
                     break;
                 }
@@ -955,7 +955,7 @@ int recruitUnit::main(message& msg)
                 g_recruitWindow->m_quantitySlider->setState(m_numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(m_numberToBuy != 0);
 
-                if (m_monType2 == CREATURE_NONE
+                if (m_monType2 == eCreatureNone
                     || m_type == RECRUIT_SOURCE_TOWN) {
                     exitFlag = 1;
                 } else {
@@ -1106,9 +1106,9 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainSc
     m_currArmyGroup = &newTown->getArmy();
     m_currArmyGroupIsTownGarrison = 1;
     m_viewOnly = newTown->m_owner != g_netLocalGamePos;
-    m_monType2 = CREATURE_NONE;
-    m_monType3 = CREATURE_NONE;
-    m_monType4 = CREATURE_NONE;
+    m_monType2 = eCreatureNone;
+    m_monType3 = eCreatureNone;
+    m_monType4 = eCreatureNone;
     m_selectedPosition = 0;
     m_monType1 = m_monsterType;
     m_available[0] = m_numAvail;

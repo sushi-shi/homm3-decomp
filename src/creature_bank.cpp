@@ -56,7 +56,7 @@ static void initializeCreatureBankLevel(type_creature_bank_level& traits,
         traits.m_guards.m_numTroops[guard] = atoi(resource[column]);
         column += 2;
         if (traits.m_guards.m_numTroops[guard] == 0)
-            traits.m_guards.m_armyTypes[guard] = CREATURE_NONE;
+            traits.m_guards.m_armyTypes[guard] = eCreatureNone;
     }
 
     ++column;
@@ -66,7 +66,7 @@ static void initializeCreatureBankLevel(type_creature_bank_level& traits,
     traits.m_rewardCreatures = atoi(resource[column]);
     column += 2;
     if (traits.m_rewardCreatures == 0)
-        traits.m_rewardCreature = CREATURE_NONE;
+        traits.m_rewardCreature = eCreatureNone;
 
     traits.m_treasureArtifacts = atoi(resource[column++]);
     traits.m_minorArtifacts = atoi(resource[column++]);
@@ -93,25 +93,25 @@ unsigned char initializeCreatureBankTraits()
 
     DATA(0x006702a0)
     static TCreatureType guardTypes[const_creature_bank_types][CREATURE_BANK_GUARD_TYPE_COUNT + 1] = {
-        { CREATURE_CYCLOPS, CREATURE_NONE },
-        { CREATURE_DWARF, CREATURE_NONE },
-        { CREATURE_GRIFFIN, CREATURE_NONE },
-        { CREATURE_IMP, CREATURE_NONE },
-        { CREATURE_MEDUSA, CREATURE_NONE },
-        { CREATURE_NAGA_SENTINEL, CREATURE_NONE },
-        { CREATURE_DRAGON_FLY, CREATURE_NONE },
-        { CREATURE_WIGHT, CREATURE_NONE },
-        { CREATURE_WATER_ELEMENTAL, CREATURE_NONE },
-        { CREATURE_SKELETON, CREATURE_WALKING_DEAD,
-          CREATURE_WIGHT, CREATURE_VAMPIRE, CREATURE_NONE },
-        { CREATURE_GREEN_DRAGON, CREATURE_RED_DRAGON,
-          CREATURE_GOLD_DRAGON, CREATURE_BLACK_DRAGON, CREATURE_NONE }
+        { eCreatureCyclops, eCreatureNone },
+        { eCreatureDwarf, eCreatureNone },
+        { eCreatureGriffin, eCreatureNone },
+        { eCreatureImp, eCreatureNone },
+        { eCreatureMedusa, eCreatureNone },
+        { eCreatureNagaSentinel, eCreatureNone },
+        { eCreatureDragonFly, eCreatureNone },
+        { eCreatureWight, eCreatureNone },
+        { eCreatureWaterElemental, eCreatureNone },
+        { eCreatureSkeleton, CREATURE_WALKING_DEAD,
+          eCreatureWight, eCreatureVampire, eCreatureNone },
+        { eCreatureGreenDragon, eCreatureRedDragon,
+          eCreatureGoldDragon, eCreatureBlackDragon, eCreatureNone }
     };
     DATA(0x0067037c)
     static TCreatureType rewardTypes[const_creature_bank_types] = {
-        CREATURE_NONE, CREATURE_NONE, CREATURE_ANGEL, CREATURE_NONE,
-        CREATURE_NONE, CREATURE_NONE, CREATURE_WYVERN, CREATURE_NONE,
-        CREATURE_NONE, CREATURE_NONE, CREATURE_NONE
+        eCreatureNone, eCreatureNone, eCreatureAngel, eCreatureNone,
+        eCreatureNone, eCreatureNone, eCreatureWyvern, eCreatureNone,
+        eCreatureNone, eCreatureNone, eCreatureNone
     };
 
     int row = 2;
@@ -124,7 +124,7 @@ unsigned char initializeCreatureBankTraits()
         for (int levelIndex = 0; levelIndex < CREATURE_BANK_LEVEL_COUNT; ++levelIndex) {
             level->m_guards.initialize();
             for (int slot = 0; slot < CREATURE_BANK_GUARD_TYPE_COUNT + 1; ++slot) {
-                if (guardTypes[bank][slot] == CREATURE_NONE)
+                if (guardTypes[bank][slot] == eCreatureNone)
                     break;
                 level->m_guards.m_armyTypes[slot] = guardTypes[bank][slot];
             }
@@ -153,7 +153,7 @@ static void splitSlot(armyGroup* currentArmyGroup, long slot, long groups)
     long groupsLeft = groups;
     for (; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
-               && currentArmyGroup->m_armies[freeSlot] != CREATURE_NONE)
+               && currentArmyGroup->m_armies[freeSlot] != eCreatureNone)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;

@@ -183,8 +183,8 @@ bool combatManager::automateFirstAidTent()
         if (target->m_topCreatureDamage == 0)
             continue;
 
-        if (target->m_creatureType == CREATURE_WIGHT
-                || target->m_creatureType == CREATURE_WRAITH) {
+        if (target->m_creatureType == eCreatureWight
+                || target->m_creatureType == eCreatureWraith) {
             if (target->m_topCreatureDamage < bestDamage)
                 continue;
         } else if (target->m_topCreatureDamage < bestDamage)
@@ -1165,7 +1165,7 @@ void combatManager::resetRound()
             army* stack = &Armies[side][slot];
             // DC 1788 tests creatureType at +0x34; gridIndex is the distinct
             // field at +0x38.
-            if (stack->m_creatureType != CREATURE_NONE)
+            if (stack->m_creatureType != eCreatureNone)
                 stack->resetRound();
         }
     }
@@ -1721,7 +1721,7 @@ void combatManager::doVictory(int winningGroup)
         int lastAliveSlot = -1;
         for (int slot = 0; slot < 20; slot++) {
             army* stack = &Armies[side][slot];
-            if (stack->m_creatureType != CREATURE_NONE && stack->m_numTroops > 0) {
+            if (stack->m_creatureType != eCreatureNone && stack->m_numTroops > 0) {
                 lastAliveSlot = slot;
                 if (stack->m_numTroopsBattleResurrected > 0)
                     stack->m_numTroops -= stack->m_numTroopsBattleResurrected;
@@ -1749,7 +1749,7 @@ void combatManager::doVictory(int winningGroup)
             unsigned char anythingDied = 0;
             for (int slot = 0; slot < 20; slot++) {
                 army* stack = &Armies[lastAliveSideIndex][slot];
-                if (stack->m_creatureType == CREATURE_NONE)
+                if (stack->m_creatureType == eCreatureNone)
                     continue;
                 int killed = stack->m_origNumTroops - stack->m_numTroops;
                 if (killed <= 0)
@@ -2301,9 +2301,9 @@ unsigned char combatManager::processMoveThenAttack(message& msg)
     currentArmy->m_monInfo.attributes |= creatureDone;
     currentArmy->m_joustBonus = 0;
     if (m_nextActionExtra != -1 && oldGridIndex != m_nextActionExtra
-            && (currentArmy->m_creatureType == CREATURE_HARPY
+            && (currentArmy->m_creatureType == eCreatureHarpy
                 || currentArmy->m_creatureType
-                       == CREATURE_HARPY_HAG)
+                       == eCreatureHarpyHag)
             && !currentArmy->is(creatureImmobilized)
             && !currentArmy->isIncapacitated()) {
         currentArmy->moveTo(oldGridIndex, false);

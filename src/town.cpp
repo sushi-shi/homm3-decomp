@@ -465,7 +465,7 @@ void town::setSummoningGenerator()
     }
 
     if (generators.size() == 0) {
-        m_summoningType = CREATURE_NONE;
+        m_summoningType = eCreatureNone;
         return;
     }
 
@@ -474,14 +474,14 @@ void town::setSummoningGenerator()
 
     int creatureCount = 0;
     for (i = 0; i < 4; ++i) {
-        if (thisGenerator.m_type[i] != CREATURE_NONE)
+        if (thisGenerator.m_type[i] != eCreatureNone)
             ++creatureCount;
     }
 
     if (creatureCount) {
         int selectedCreature = rand() % creatureCount;
         for (i = 0; i < 4; ++i) {
-            if (thisGenerator.m_type[i] != CREATURE_NONE
+            if (thisGenerator.m_type[i] != eCreatureNone
                 && selectedCreature-- == 0)
                 break;
         }
@@ -599,7 +599,7 @@ town::town()
     m_garrisonHeroId = -1;
     int slot;
     MEMSET(m_garrison.m_armies, -1, sizeof(m_garrison.m_armies), slot);
-    m_summoningType = CREATURE_NONE;
+    m_summoningType = eCreatureNone;
     m_builtThisTurn = 0;
     m_manaVortexFull = 1;
 }

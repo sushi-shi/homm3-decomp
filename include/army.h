@@ -1008,7 +1008,7 @@ SIZE(army, 0x548);
 DC_ADDRESS(0x027c78, 0x24)
 inline bool army::canCastResurrect() const
     {
-        return (m_creatureType == CREATURE_ARCHANGEL
+        return (m_creatureType == eCreatureArchangel
                 || m_creatureType == CREATURE_PIT_LORD)
                && m_monInfo.m_hasSpell > 0;
     }

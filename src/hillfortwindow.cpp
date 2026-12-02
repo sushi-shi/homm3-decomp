@@ -315,7 +315,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         int resCostId = RES_COST_1_ID + i;
         int buttonId = UPGRADE_BUTTON_1_ID + i;
 
-        if (s.m_type != CREATURE_NONE && s.m_count > 0) {
+        if (s.m_type != eCreatureNone && s.m_count > 0) {
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = portraitId;
@@ -454,7 +454,7 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
         break;
 
     case UPGRADE_STATE_AFFORDABLE:
-        if (m_slot[which].m_type != CREATURE_NONE && m_slot[which].m_count > 0) {
+        if (m_slot[which].m_type != eCreatureNone && m_slot[which].m_count > 0) {
             TCreatureType creatureType = m_slot[which].m_type;
             if (gpGame->isBaseCreature(creatureType)) {
                 TCreatureType upgraded;
@@ -539,7 +539,7 @@ void THillFortWindow::handleClick(message& msg)
         {
             int creature =
                 g_hillFortWindow->getCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
-            if (creature == CREATURE_NONE)
+            if (creature == eCreatureNone)
                 break;
             TViewArmyWindow viewArmy(creature, 0x77, 0x20, !rightClick);
             viewArmy.centerWindow(-1, -1);

@@ -1477,7 +1477,7 @@ void CWaitForReadyPlayersDlg::wait()
     sRand(m_startTime);
 
     int creature = sRandom(0, 111);
-    while (creature == CREATURE_ARCH_DEVIL || creature == CREATURE_DEVIL)
+    while (creature == eCreatureArchDevil || creature == eCreatureDevil)
         creature = sRandom(0, 111);
 
     setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
@@ -2192,7 +2192,7 @@ void CLevelPickWaitDlg::waitForLevels(int fromWho)
     sRand(GameTime::get());
 
     int creature = sRandom(0, 111);
-    while (creature == CREATURE_ARCH_DEVIL || creature == CREATURE_DEVIL)
+    while (creature == eCreatureArchDevil || creature == eCreatureDevil)
         creature = sRandom(0, 111);
 
     setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), medFont,

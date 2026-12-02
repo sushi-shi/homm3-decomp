@@ -3826,7 +3826,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
                 }
                 if (g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] == 0)
                     g_marketHero->heroArmy.m_armies[g_selectedArtifact] =
-                        CREATURE_NONE;
+                        eCreatureNone;
                 g_leftDenominated = 1;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;

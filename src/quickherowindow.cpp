@@ -105,7 +105,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
     }
 
     if (viewLevel >= ViewSome && thisHero->heroArmy.getNumArmies() > 0) {
-        TCreatureType disguiseCreature = CREATURE_NONE;
+        TCreatureType disguiseCreature = eCreatureNone;
         if (thisHero->disguiseLevel != TQuickHeroWindow::DisguiseInvalid &&
             thisHero->disguiseLevel <= TQuickHeroWindow::DisguiseAdvanced) {
             // Native armyGroup record 0x1a9d owns TCreatureType[7]
@@ -116,8 +116,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                 TCreatureType creature = *currentArmy;
                 // Retail compares the slot ordinal, not the creature loaded just
                 // above.  Preserve that byte-proven source-level wart.
-                if (slot != CREATURE_NONE &&
-                    (disguiseCreature == CREATURE_NONE ||
+                if (slot != eCreatureNone &&
+                    (disguiseCreature == eCreatureNone ||
                      akCreatureTypeTraits[creature].AI_value >
                          akCreatureTypeTraits[disguiseCreature].AI_value))
                     disguiseCreature = creature;
@@ -132,7 +132,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                     ? gpGame->m_setup.m_alignment[owner]
                     : -1;
                 if (townType == alignment &&
-                    (disguiseCreature == CREATURE_NONE ||
+                    (disguiseCreature == eCreatureNone ||
                      akCreatureTypeTraits[creature].AI_value >
                          akCreatureTypeTraits[disguiseCreature].AI_value))
                     disguiseCreature = static_cast<TCreatureType>(creature); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
@@ -146,9 +146,9 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
         int displaySlot = 0;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             TCreatureType creature = thisHero->heroArmy.m_armyTypes[slot];
-            if (creature == CREATURE_NONE)
+            if (creature == eCreatureNone)
                 continue;
-            if (disguiseCreature != CREATURE_NONE)
+            if (disguiseCreature != eCreatureNone)
                 creature = disguiseCreature;
 
             widgets.push_back(new iconWidget(

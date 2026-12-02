@@ -256,7 +256,7 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
     m_totalCombatValue = 0;
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType creature = m_currentArmy->m_armyTypes[i];
-        if (creature == CREATURE_NONE)
+        if (creature == eCreatureNone)
             continue;
 
         int creatureId = creature;
@@ -294,7 +294,7 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
             unit.m_rangedModifier = archeryModifier;
             if (attributes & creatureTwoAttacks)
                 unit.m_rangedModifier *= 2.0;
-            if (m_wallArcheryPenalty && creature != CREATURE_ARCH_MAGE)
+            if (m_wallArcheryPenalty && creature != eCreatureArchMage)
                 unit.m_rangedModifier /= 2.0;
         }
 
@@ -859,7 +859,7 @@ void type_AI_combat_data::castSpell(
         return;
 
     m_mana -= bestManaCost;
-    if (defender.m_currentHero && defender.hasCreature(CREATURE_FAMILIAR))
+    if (defender.m_currentHero && defender.hasCreature(eCreatureFamiliar))
         defender.m_mana += bestManaCost / 5;
 
     switch (akSpellTraits[bestChoice.m_spell].m_flags

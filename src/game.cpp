@@ -62,10 +62,10 @@
 #include "winmgr.h"
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x0063d570) const TCreatureType g_creatureGenerator1Types[80] = { CREATURE_BASILISK, CREATURE_BEHEMOTH, CREATURE_BEHOLDER, CREATURE_BLACK_KNIGHT, CREATURE_BONE_DRAGON, CREATURE_CAVALIER, CREATURE_CENTAUR, CREATURE_AIR_ELEMENTAL, CREATURE_ANGEL, CREATURE_CYCLOPS, CREATURE_DEVIL, CREATURE_SERPENT_FLY, CREATURE_DWARF, CREATURE_EARTH_ELEMENTAL, CREATURE_EFREETI, CREATURE_WOOD_ELF, CREATURE_FIRE_ELEMENTAL, CREATURE_STONE_GARGOYLE, CREATURE_GENIE, CREATURE_WOLF_RIDER, CREATURE_GNOLL, CREATURE_GOBLIN, CREATURE_GOG, CREATURE_GORGON, CREATURE_GREEN_DRAGON, CREATURE_GRIFFIN, CREATURE_HARPY, CREATURE_HELL_HOUND, CREATURE_HYDRA, CREATURE_IMP, CREATURE_LIZARDMAN, CREATURE_MAGE, CREATURE_MANTICORE, CREATURE_MEDUSA, CREATURE_MINOTAUR, CREATURE_MONK, CREATURE_NAGA_SENTINEL, CREATURE_DEMON, CREATURE_OGRE, CREATURE_ORC, CREATURE_PIT_FIEND, CREATURE_RED_DRAGON, CREATURE_ROC, CREATURE_GREMLIN, CREATURE_GIANT, CREATURE_DENDROID_GUARD, CREATURE_TROGLODYTE, CREATURE_WATER_ELEMENTAL, CREATURE_WIGHT, CREATURE_WYVERN, CREATURE_PEGASUS, CREATURE_UNICORN, CREATURE_LICH, CREATURE_VAMPIRE, CREATURE_SKELETON, CREATURE_WALKING_DEAD, CREATURE_PIKEMAN, CREATURE_ARCHER, CREATURE_SWORDSMAN, CREATURE_PIXIE, CREATURE_PSYCHIC_ELEMENTAL, CREATURE_FIREBIRD, CREATURE_AZURE_DRAGON, CREATURE_CRYSTAL_DRAGON, CREATURE_FAERIE_DRAGON, CREATURE_RUST_DRAGON, CREATURE_ENCHANTER, CREATURE_SHARPSHOOTER, CREATURE_UNICORN, CREATURE_AIR_ELEMENTAL, CREATURE_EARTH_ELEMENTAL, CREATURE_FIRE_ELEMENTAL, CREATURE_WATER_ELEMENTAL, CREATURE_HALFLING, CREATURE_PEASANT, CREATURE_BOAR, CREATURE_MUMMY, CREATURE_NOMAD, CREATURE_ROGUE, CREATURE_TROLL };
+DATA(0x0063d570) const TCreatureType g_creatureGenerator1Types[80] = { eCreatureBasilisk, CREATURE_BEHEMOTH, eCreatureBeholder, eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur, eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil, eCreatureSerpentFly, eCreatureDwarf, eCreatureEarthElemental, CREATURE_EFREETI, eCreatureWoodElf, eCreatureFireElemental, eCreatureStoneGargoyle, eCreatureGenie, CREATURE_WOLF_RIDER, eCreatureGnoll, eCreatureGoblin, eCreatureGog, CREATURE_GORGON, eCreatureGreenDragon, eCreatureGriffin, eCreatureHarpy, eCreatureHellHound, eCreatureHydra, eCreatureImp, CREATURE_LIZARDMAN, eCreatureMage, eCreatureManticore, eCreatureMedusa, eCreatureMinotaur, eCreatureMonk, eCreatureNagaSentinel, CREATURE_DEMON, eCreatureOgre, eCreatureOrc, eCreaturePitFiend, eCreatureRedDragon, eCreatureRoc, CREATURE_GREMLIN, CREATURE_GIANT, CREATURE_DENDROID_GUARD, eCreatureTroglodyte, eCreatureWaterElemental, eCreatureWight, eCreatureWyvern, eCreaturePegasus, eCreatureUnicorn, eCreatureLich, eCreatureVampire, eCreatureSkeleton, CREATURE_WALKING_DEAD, eCreaturePikeman, CREATURE_ARCHER, eCreatureSwordsman, CREATURE_PIXIE, CREATURE_PSYCHIC_ELEMENTAL, CREATURE_FIREBIRD, CREATURE_AZURE_DRAGON, CREATURE_CRYSTAL_DRAGON, CREATURE_FAERIE_DRAGON, CREATURE_RUST_DRAGON, CREATURE_ENCHANTER, CREATURE_SHARPSHOOTER, eCreatureUnicorn, eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental, eCreatureWaterElemental, CREATURE_HALFLING, CREATURE_PEASANT, CREATURE_BOAR, CREATURE_MUMMY, CREATURE_NOMAD, CREATURE_ROGUE, CREATURE_TROLL };
 DATA(0x00677938) TCreatureType g_creatureGenerator4Types[2][4] = {
-    { CREATURE_AIR_ELEMENTAL, CREATURE_FIRE_ELEMENTAL, CREATURE_EARTH_ELEMENTAL, CREATURE_WATER_ELEMENTAL },
-    { CREATURE_STONE_GOLEM, CREATURE_IRON_GOLEM, CREATURE_GOLD_GOLEM, CREATURE_DIAMOND_GOLEM }
+    { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
+    { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
 };
 DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
 // Moved from kb.cpp: retail has it as the last object of game.obj's .bss
@@ -176,10 +176,10 @@ DATA(0x0063e668) static const int g_resources[4] = {
 // char[12]). Retail PerMonth indexes these exact Complete-roster creature
 // ids when it rolls an ordinary creature month.
 DATA(0x0063e678) static const char g_monType[12] = {
-    CREATURE_SERPENT_FLY, CREATURE_GRIFFIN, CREATURE_CENTAUR,
-    CREATURE_GREMLIN, CREATURE_HOBGOBLIN, CREATURE_GOG,
-    CREATURE_TROGLODYTE, CREATURE_HARPY, CREATURE_LIZARDMAN,
-    CREATURE_PEGASUS, CREATURE_WOLF_RIDER, CREATURE_WIGHT
+    eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
+    CREATURE_GREMLIN, eCreatureHobgoblin, eCreatureGog,
+    eCreatureTroglodyte, eCreatureHarpy, CREATURE_LIZARDMAN,
+    eCreaturePegasus, CREATURE_WOLF_RIDER, eCreatureWight
 };
 
 // Calendar roll bounds and growth amounts used by PerWeek.
@@ -325,7 +325,7 @@ generator::generator()
     m_mapZ = -1;
     m_townId = -1;
     for (int i = 0; i < 4; i++) {
-        m_type[i] = CREATURE_NONE;
+        m_type[i] = eCreatureNone;
         m_population[i] = 0;
     }
 }
@@ -346,7 +346,7 @@ bool generator::load(TAbstractFile* infile)
     for (int slot = 0; slot < 4; slot++) {
         m_type[slot] = TCreatureType(readValue<unsigned char>(infile));
         if (m_type[slot] == g_savedCreatureNone)
-            m_type[slot] = CREATURE_NONE;
+            m_type[slot] = eCreatureNone;
     }
 
     if (infile->read(m_population, sizeof(m_population)) != sizeof(m_population))
@@ -452,7 +452,7 @@ MAC_ADDRESS(0x0ca778, 0xf4)
 void generator::initialize(long newOwner)
 {
     for (int slot = 0; slot < 4; slot++) {
-        m_type[slot] = CREATURE_NONE;
+        m_type[slot] = eCreatureNone;
         m_population[slot] = 0;
     }
     m_guards.initialize();
@@ -486,7 +486,7 @@ void generator::grow(int unusedArg)
 {
     m_guards.initialize();
     for (long i = 0; i < 4; i++) {
-        if (m_type[i] != CREATURE_NONE) {
+        if (m_type[i] != eCreatureNone) {
             m_population[i] = akCreatureTypeTraits[m_type[i]].growthRate;
             // DC game.cpp:614 records this traits assignment after the
             // population write.
@@ -3637,7 +3637,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             m_mapHeader.m_victoryCondition.m_monsterX, m_mapHeader.m_victoryCondition.m_monsterY, m_mapHeader.m_victoryCondition.m_monsterZ);
         if (thisCell->m_type != MONSTER || !thisCell->m_isTrigger) {
             m_mapHeader.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
-            m_mapHeader.m_victoryCondition.m_creatureType = CREATURE_NONE;
+            m_mapHeader.m_victoryCondition.m_creatureType = eCreatureNone;
             m_mapHeader.m_victoryCondition.m_allowNormalVictory = 1;
         } else {
             m_mapHeader.m_victoryCondition.m_creatureType = TCreatureType(thisCell->m_objectIndex);
@@ -4822,7 +4822,7 @@ void game::randomizeEvents()
                 case MINE:
                     id = getMineId(x, y, z);
                     if (m_mines[id].m_isAbandoned) {
-                        m_mines[id].m_guards.m_armies[0] = CREATURE_TROGLODYTE;
+                        m_mines[id].m_guards.m_armies[0] = eCreatureTroglodyte;
                         m_mines[id].m_guards.m_numTroops[0] = random(100, 200);
                     }
                     claimMine(id, m_mines[id].m_playerOwner,
@@ -6780,7 +6780,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
     TCreatureType armyType = group.m_armyTypes[iarmy];
     const int numTroops = group.m_numTroops[iarmy];
     unsigned char hasAngelicAlliance = 0;
-    TCreatureType upgradeToType = CREATURE_NONE;
+    TCreatureType upgradeToType = eCreatureNone;
 
     if (thisTown && getAlignment(armyType) == thisTown->m_type) {
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
@@ -7498,8 +7498,8 @@ void game::perWeek()
     int luckBonus;
     hero* currHero;
 
-    bonusCreature = CREATURE_NONE;
-    alternateBonus = CREATURE_NONE;
+    bonusCreature = eCreatureNone;
+    alternateBonus = eCreatureNone;
 
     giWeekType = weekTypeNormal;
     giWeekTypeExtra = random(0, g_weekNameLast);
@@ -7523,10 +7523,10 @@ void game::perWeek()
             if (getAlignment(align) != -1
                 && akCreatureTypeTraits[align].level >= 0) {
                 if ((m_gameVersion
-                     || align == CREATURE_AIR_ELEMENTAL
-                     || align == CREATURE_EARTH_ELEMENTAL
-                     || align == CREATURE_FIRE_ELEMENTAL
-                     || align == CREATURE_WATER_ELEMENTAL
+                     || align == eCreatureAirElemental
+                     || align == eCreatureEarthElemental
+                     || align == eCreatureFireElemental
+                     || align == eCreatureWaterElemental
                      || akCreatureTypeTraits[align].townType != TOWN_CONFLUX)
                     && i-- <= 0)
                     break;
@@ -7540,10 +7540,10 @@ void game::perWeek()
         if (m_towns[i].m_type == TOWN_INFERNO
             && m_towns[i].hasBuilding(HOLY_GRAIL_ID, false)) {
             giWeekType = weekTypeInfernoGrail;
-            bonusCreature = CREATURE_IMP;
-            alternateBonus = CREATURE_FAMILIAR;
-            bonusAmount = akCreatureTypeTraits[CREATURE_IMP].growthRate;
-            giWeekTypeExtra = CREATURE_IMP;
+            bonusCreature = eCreatureImp;
+            alternateBonus = eCreatureFamiliar;
+            bonusAmount = akCreatureTypeTraits[eCreatureImp].growthRate;
+            giWeekTypeExtra = eCreatureImp;
             break;
         }
     }
@@ -7665,7 +7665,7 @@ void game::perMonth()
     int monthRoll = random(1, g_monthRollMax);
     if (giWeekType == weekTypeInfernoGrail) {
         giMonthType = g_monthEffectCreature;
-        giMonthTypeExtra = CREATURE_IMP;
+        giMonthTypeExtra = eCreatureImp;
     } else if (monthRoll > g_monthNormalRollMax && !m_isTutorial) {
         if (monthRoll <= g_monthCreatureRollMax) {
             giMonthType = g_monthEffectCreature;
@@ -7956,7 +7956,7 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
 
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        currentArmy->m_armies[i] = CREATURE_NONE;
+        currentArmy->m_armies[i] = eCreatureNone;
         currentArmy->m_numTroops[i] = 0;
     }
 
@@ -9486,11 +9486,11 @@ void game::doNewTurn()
 
         case weekTypeInfernoGrail:
             sprintf(gText, g_newTurn[7],
-                    akCreatureTypeTraits[CREATURE_IMP].m_name,
-                    akCreatureTypeTraits[CREATURE_IMP].m_name,
-                    akCreatureTypeTraits[CREATURE_IMP].growthRate,
-                    akCreatureTypeTraits[CREATURE_FAMILIAR].m_name,
-                    akCreatureTypeTraits[CREATURE_IMP].growthRate);
+                    akCreatureTypeTraits[eCreatureImp].m_name,
+                    akCreatureTypeTraits[eCreatureImp].m_name,
+                    akCreatureTypeTraits[eCreatureImp].growthRate,
+                    akCreatureTypeTraits[eCreatureFamiliar].m_name,
+                    akCreatureTypeTraits[eCreatureImp].growthRate);
             break;
         }
     }

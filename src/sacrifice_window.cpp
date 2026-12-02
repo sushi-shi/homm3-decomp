@@ -43,35 +43,35 @@ DATA(0x006412e8) static const long g_rowSize[5] = {5, 5, 5, 5, 2};
 // 0x6412fc directly after the row sizes (read by update, creatureClick,
 // allCreatures and sacrifice).
 DATA(0x006412fc) static const TCreatureType g_deathCreature[145] = {
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_BONE_DRAGON, CREATURE_BONE_DRAGON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_BONE_DRAGON, CREATURE_BONE_DRAGON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_BONE_DRAGON, CREATURE_BONE_DRAGON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_BONE_DRAGON, CREATURE_BONE_DRAGON, CREATURE_BONE_DRAGON,
-    CREATURE_BONE_DRAGON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON,
-    CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON, CREATURE_SKELETON
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureBoneDragon,
+    eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
 
 DATA(0x006830a8) static long g_constCreatureSources[2][2] = {
@@ -881,14 +881,14 @@ void type_sacrifice_window::updateCreatureOffering(
     TCreatureType creatureType;
     long available;
     if (creature.m_group < 0) {
-        creatureType = CREATURE_NONE;
+        creatureType = eCreatureNone;
         creature.m_amount = 0;
     } else {
         creatureType = m_currentHero->heroArmy.m_armyTypes[creature.m_group];
         available = m_currentHero->heroArmy.m_numTroops[creature.m_group];
     }
 
-    if (creatureType == CREATURE_NONE) {
+    if (creatureType == eCreatureNone) {
         creature.m_iconWidget->setVisible(false);
         creature.m_creatureCountText->setVisible(false);
         creature.m_selectionWidget->setVisible(false);
@@ -922,7 +922,7 @@ void type_sacrifice_window::updateCreatureOffering(
     if (!creature.m_sourceSelectionFrame)
         return;
 
-    if (creatureType == CREATURE_NONE) {
+    if (creatureType == eCreatureNone) {
         creature.m_sourceSelectionFrame->setHelpText(NULL, NULL, true);
         creature.m_offeringSelectionFrame->setHelpText(NULL, NULL, true);
         return;
@@ -1636,7 +1636,7 @@ void type_sacrifice_window::creatureClick(
         long amount = m_creatureOfferings[slot].m_amount;
         if (leftPane)
             amount = m_currentHero->heroArmy.m_numTroops[slot] - amount;
-        if (creatureType != CREATURE_NONE && amount > 0) {
+        if (creatureType != eCreatureNone && amount > 0) {
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
                 static_cast<unsigned char>(!rightClick));
@@ -1657,7 +1657,7 @@ void type_sacrifice_window::creatureClick(
         updateCreatureOffering(m_currentCreature);
         updateCreatureOffering(m_creatureOfferings[slot]);
 
-        if (m_currentHero->heroArmy.m_armyTypes[slot] == CREATURE_NONE) {
+        if (m_currentHero->heroArmy.m_armyTypes[slot] == eCreatureNone) {
             m_creatureNameWidget->setVisible(false);
         } else {
             std::string buffer;
@@ -1911,7 +1911,7 @@ void type_skeleton_window::updateButtons()
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         long creatureType = m_armies[1]->m_armyTypes[i];
-        if (creatureType == CREATURE_NONE)
+        if (creatureType == eCreatureNone)
             continue;
         if (creatureType != g_deathCreature[creatureType])
             break;
@@ -1926,7 +1926,7 @@ MAC_ADDRESS(0x15c570, 0x3e4)
 void type_skeleton_window::update(long group, long index)
 {
     TCreatureType type = m_armies[group]->m_armyTypes[index];
-    if (type == CREATURE_NONE) {
+    if (type == eCreatureNone) {
         m_armyWidget[group][index]->setVisible(false);
         m_armyLabel[group][index]->setVisible(false);
         m_selectBorder[group][index]->setHelpText(NULL, NULL, true);
@@ -1986,7 +1986,7 @@ void type_skeleton_window::creatureClick(
 
     if (rightClick
         || (slot == m_selectedIndex && side == m_selectedGroup)) {
-        if (creatureType != CREATURE_NONE) {
+        if (creatureType != eCreatureNone) {
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
                 static_cast<unsigned char>(!rightClick));
@@ -2126,10 +2126,10 @@ MAC_ADDRESS(0x15d028, 0x84)
 static void moveAllArmies(armyGroup* source, armyGroup* dest)
 {
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (source->m_armyTypes[i] == CREATURE_NONE)
+        if (source->m_armyTypes[i] == eCreatureNone)
             continue;
         long destIndex = i;
-        if (dest->m_armyTypes[i] != CREATURE_NONE)
+        if (dest->m_armyTypes[i] != eCreatureNone)
             destIndex = -1;
         dest->add(source->m_armyTypes[i], source->m_numTroops[i], destIndex);
         source->dismiss(i);
@@ -2212,7 +2212,7 @@ int type_skeleton_window::sacrifice(message& msg)
             static_cast<type_skeleton_window*>(msg.window);
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creatureType = window->m_armies[1]->m_armyTypes[i];
-            if (creatureType == CREATURE_NONE)
+            if (creatureType == eCreatureNone)
                 continue;
             if (creatureType == g_deathCreature[creatureType])
                 continue;

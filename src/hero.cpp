@@ -186,12 +186,12 @@ DATA(0x00678420)
 THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillArchery } },
     { eHeroAbilityCreature, { 2 } },
-    { eHeroAbilityCreature, { CREATURE_GRIFFIN } },
+    { eHeroAbilityCreature, { eCreatureGriffin } },
     { eHeroAbilitySecondarySkill, { eSecSkillNavigation } },
     { eHeroAbilitySecondarySkill, { eSecSkillEstates } },
     { eHeroAbilityCreature, { 6 } },
     { eHeroAbilityCreature, { CREATURE_BALLISTA } },
-    { eHeroAbilityCreature, { CREATURE_CAVALIER } },
+    { eHeroAbilityCreature, { eCreatureCavalier } },
     { eHeroAbilitySecondarySkill, { eSecSkillFirstAid } },
     { eHeroAbilitySpell, { 41 } },
     { eHeroAbilitySpell, { 45 } },
@@ -201,11 +201,11 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySpell, { 48 } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
-    { eHeroAbilityCreature, { CREATURE_DWARF } },
+    { eHeroAbilityCreature, { eCreatureDwarf } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityCreature, { CREATURE_DENDROID_GUARD } },
     { eHeroAbilitySecondarySkill, { eSecSkillMagicResistance } },
-    { eHeroAbilityCreature, { CREATURE_WOOD_ELF } },
+    { eHeroAbilityCreature, { eCreatureWoodElf } },
     { eHeroAbilityCreature, { 24 } },
     { eHeroAbilitySecondarySkill, { eSecSkillLogistics } },
     { eHeroAbilitySpell, { 55 } },
@@ -215,27 +215,27 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
     { eHeroAbilitySpell, { 51 } },
     { eHeroAbilitySpell, { 16 } },
-    { eHeroAbilityCreature, { CREATURE_PEGASUS } },
-    { eHeroAbilityCreature, { CREATURE_STONE_GARGOYLE } },
+    { eHeroAbilityCreature, { eCreaturePegasus } },
+    { eHeroAbilityCreature, { eCreatureStoneGargoyle } },
     { eHeroAbilityCreature, { 36 } },
-    { eHeroAbilityCreature, { CREATURE_STONE_GOLEM } },
+    { eHeroAbilityCreature, { eCreatureStoneGolem } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { CREATURE_BALLISTA } },
-    { eHeroAbilityCreature, { CREATURE_NAGA_SENTINEL } },
+    { eHeroAbilityCreature, { eCreatureNagaSentinel } },
     { eHeroAbilityResource, { 1 } },
     { eHeroAbilityCreature, { 36 } },
     { eHeroAbilitySpell, { 60 } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
     { eHeroAbilitySpell, { 51 } },
-    { eHeroAbilityCreature, { CREATURE_MAGE } },
+    { eHeroAbilityCreature, { eCreatureMage } },
     { eHeroAbilitySpell, { 19 } },
     { eHeroAbilitySpell, { 53 } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityCreature, { 46 } },
     { eHeroAbilityCreature, { 52 } },
     { eHeroAbilityCreature, { 48 } },
-    { eHeroAbilityCreature, { CREATURE_IMP } },
+    { eHeroAbilityCreature, { eCreatureImp } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityCreature, { 44 } },
     { eHeroAbilityCreature, { CREATURE_BALLISTA } },
@@ -249,13 +249,13 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
     { eHeroAbilitySpell, { 21 } },
     { eHeroAbilityCreature, { CREATURE_WALKING_DEAD } },
-    { eHeroAbilityCreature, { CREATURE_VAMPIRE } },
-    { eHeroAbilityCreature, { CREATURE_LICH } },
-    { eHeroAbilityCreature, { CREATURE_WIGHT } },
-    { eHeroAbilityCreature, { CREATURE_BLACK_KNIGHT } },
+    { eHeroAbilityCreature, { eCreatureVampire } },
+    { eHeroAbilityCreature, { eCreatureLich } },
+    { eHeroAbilityCreature, { eCreatureWight } },
+    { eHeroAbilityCreature, { eCreatureBlackKnight } },
     { eHeroAbilitySecondarySkill, { eSecSkillNecromancy } },
     { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityCreature, { CREATURE_SKELETON } },
+    { eHeroAbilityCreature, { eCreatureSkeleton } },
     { eHeroAbilitySpell, { 24 } },
     { eHeroAbilitySpell, { 23 } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
@@ -266,12 +266,12 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityCreature, { 72 } },
     { eHeroAbilityCreature, { CREATURE_BALLISTA } },
-    { eHeroAbilityCreature, { CREATURE_MINOTAUR } },
+    { eHeroAbilityCreature, { eCreatureMinotaur } },
     { eHeroAbilityCreature, { 74 } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilitySecondarySkill, { eSecSkillLogistics } },
     { eHeroAbilityCreature, { 80 } },
-    { eHeroAbilityCreature, { CREATURE_TROGLODYTE } },
+    { eHeroAbilityCreature, { eCreatureTroglodyte } },
     { eHeroAbilitySpell, { 38 } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
@@ -280,7 +280,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySpell, { 23 } },
     { eHeroAbilityResource, { 4 } },
     { eHeroAbilitySpell, { 46 } },
-    { eHeroAbilityCreature, { CREATURE_CYCLOPS } },
+    { eHeroAbilityCreature, { eCreatureCyclops } },
     { eHeroAbilityCreature, { CREATURE_BALLISTA } },
     { eHeroAbilityCreature, { 88 } },
     { eHeroAbilityCreature, { 92 } },
@@ -296,14 +296,14 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillOffense } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
     { eHeroAbilityResource, { 5 } },
-    { eHeroAbilityCreature, { CREATURE_BASILISK } },
+    { eHeroAbilityCreature, { eCreatureBasilisk } },
     { eHeroAbilityCreature, { 98 } },
     { eHeroAbilityCreature, { 100 } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { 102 } },
     { eHeroAbilityCreature, { 104 } },
     { eHeroAbilityCreature, { CREATURE_BALLISTA } },
-    { eHeroAbilityCreature, { CREATURE_WYVERN } },
+    { eHeroAbilityCreature, { eCreatureWyvern } },
     { eHeroAbilitySpell, { 45 } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
     { eHeroAbilitySecondarySkill, { eSecSkillNavigation } },
@@ -313,13 +313,13 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillIntelligence } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
     { eHeroAbilityCreatureUniversal, { CREATURE_PSYCHIC_ELEMENTAL }, 3, 3, 0 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_EARTH_ELEMENTAL }, 2, 1, 5 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_FIRE_ELEMENTAL }, 1, 2, 2 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_WATER_ELEMENTAL }, 2, 0, 0 },
+    { eHeroAbilityCreatureUniversal, { eCreatureEarthElemental }, 2, 1, 5 },
+    { eHeroAbilityCreatureUniversal, { eCreatureFireElemental }, 1, 2, 2 },
+    { eHeroAbilityCreatureUniversal, { eCreatureWaterElemental }, 2, 0, 0 },
     { eHeroAbilityCreatureUniversal, { CREATURE_PSYCHIC_ELEMENTAL }, 3, 3, 0 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_EARTH_ELEMENTAL }, 2, 1, 5 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_FIRE_ELEMENTAL }, 1, 2, 2 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_WATER_ELEMENTAL }, 2, 0, 0 },
+    { eHeroAbilityCreatureUniversal, { eCreatureEarthElemental }, 2, 1, 5 },
+    { eHeroAbilityCreatureUniversal, { eCreatureFireElemental }, 1, 2, 2 },
+    { eHeroAbilityCreatureUniversal, { eCreatureWaterElemental }, 2, 0, 0 },
     { eHeroAbilitySpell, { 13 } },
     { eHeroAbilitySpell, { 53 } },
     { eHeroAbilitySpell, { 15 } },
@@ -331,15 +331,15 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityKind5, { 2 } },
     { -1, { 0 } },
     { eHeroAbilityCreature, { 6 } },
-    { eHeroAbilityCreatureUpgrade, { 8 }, 0, 0, 0, CREATURE_MAGE, CREATURE_ENCHANTER },
-    { eHeroAbilityCreatureUpgrade, { 2 }, 0, 0, 0, CREATURE_WOOD_ELF, CREATURE_SHARPSHOOTER },
+    { eHeroAbilityCreatureUpgrade, { 8 }, 0, 0, 0, eCreatureMage, CREATURE_ENCHANTER },
+    { eHeroAbilityCreatureUpgrade, { 2 }, 0, 0, 0, eCreatureWoodElf, CREATURE_SHARPSHOOTER },
     { eHeroAbilityCreatureUniversal, { 96 }, 5, 5, 10 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_BLACK_KNIGHT }, 5, 5, 10 },
+    { eHeroAbilityCreatureUniversal, { eCreatureBlackKnight }, 5, 5, 10 },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
     { eHeroAbilityCreature, { 7 } },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
     { eHeroAbilityCreature, { 90 } },
-    { eHeroAbilityCreatureUniversal, { CREATURE_DEVIL }, 4, 2, 0 }
+    { eHeroAbilityCreatureUniversal, { eCreatureDevil }, 4, 2, 0 }
 };
 
 DATA(0x00679c80)
@@ -947,7 +947,7 @@ void hero::initialize(short index)
                 static_cast<float>(random(100, 125));
 
     equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = eArtifactCatapult;
-    MEMSET(heroArmy.m_armies, CREATURE_NONE, sizeof(heroArmy.m_armies), i);
+    MEMSET(heroArmy.m_armies, eCreatureNone, sizeof(heroArmy.m_armies), i);
     targetY = -1;
     targetX = -1;
     Level = 1;
@@ -1046,7 +1046,7 @@ void hero::initialize(const HeroExtra* setup)
             if (heroArmy.m_numTroops[i] > 0)
                 heroArmy.m_armies[i] = setup->m_armies[i];
             else
-                heroArmy.m_armies[i] = CREATURE_NONE;
+                heroArmy.m_armies[i] = eCreatureNone;
         }
     }
 
@@ -1473,7 +1473,7 @@ void hero::updateArmies()
     msg.id = MESSAGE_WIDGET;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (heroArmy.m_armies[slot] == CREATURE_NONE) {
+        if (heroArmy.m_armies[slot] == eCreatureNone) {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = slot + 0x36;
             msg.m_extra = widget::WIDGET_DRAWN;
@@ -2345,7 +2345,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case ARMY_SLOT_6_ID: {
         int slot = msg->codeY - ARMY_SLOT_0_ID;
         if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-            if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE)
+            if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
                 sprintf(gText, g_heroScreen[10],
                         getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
@@ -2354,12 +2354,12 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
             sprintf(gText, g_heroScreen[10],
                     getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
         } else if (g_castleOpen != 0) {
-            if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE)
+            if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
                 sprintf(gText, g_heroScreen[10],
                         getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
                 strcpy(gText, g_heroScreen[11]);
-        } else if (g_currentHero->heroArmy.m_armies[slot] == CREATURE_NONE) {
+        } else if (g_currentHero->heroArmy.m_armies[slot] == eCreatureNone) {
             if (g_heroScreenArmyStripLive)
                 sprintf(gText, g_heroScreen[20],
                         getArmyName(g_currentHero->heroArmy.m_armies[
@@ -3468,13 +3468,13 @@ int THeroScreenWindow::windowHandler(message& msg)
                 long slot = msg.codeY - ARMY_SLOT_0_ID;
                 if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-                    if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE) {
+                    if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
                     }
                 } else if ((rightMouse
                             && g_currentHero->heroArmy.m_armies[slot]
-                                   != CREATURE_NONE)
+                                   != eCreatureNone)
                            || (!rightMouse && giHeroScreenSrcIndex == slot)) {
                     g_heroScreenArmyStripLive = 0;
                     gpGame->viewArmy(g_currentHero->heroArmy, slot, g_currentHero,
@@ -3487,14 +3487,14 @@ int THeroScreenWindow::windowHandler(message& msg)
                     setupHeroView();
                     drawWindow(true, 0xffff0001, 0xffff);
                 } else if (!rightMouse && g_castleOpen) {
-                    if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE) {
+                    if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
                     }
                 } else if (!rightMouse) {
                     if ((g_heroScreenArmyStripLive
                          || (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
-                        && (g_currentHero->heroArmy.m_armies[slot] == CREATURE_NONE
+                        && (g_currentHero->heroArmy.m_armies[slot] == eCreatureNone
                             || g_currentHero->heroArmy.m_armies[slot]
                                    == g_currentHero->heroArmy
                                           .m_armies[giHeroScreenSrcIndex])) {
@@ -3509,7 +3509,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                             g_currentHero->heroArmy.m_numTroops[giHeroScreenSrcIndex];
                         g_currentHero->heroArmy.m_numTroops[giHeroScreenSrcIndex] = 0;
                         g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex] =
-                            CREATURE_NONE;
+                            eCreatureNone;
                     } else {
                         g_currentHero->heroArmy.swap(slot, &g_currentHero->heroArmy,
                                                  giHeroScreenSrcIndex);
@@ -5266,13 +5266,13 @@ TCreatureType hero::getNecromancyCreature()
 {
     if (isWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
         if (getSecondarySkill(eSecSkillNecromancy) >= 3)
-            return CREATURE_LICH;
+            return eCreatureLich;
         if (getSecondarySkill(eSecSkillNecromancy) >= 2)
-            return CREATURE_WIGHT;
+            return eCreatureWight;
         if (getSecondarySkill(eSecSkillNecromancy) >= 1)
             return CREATURE_WALKING_DEAD;
     }
-    return CREATURE_SKELETON;
+    return eCreatureSkeleton;
 }
 
 // Dreamcast hero.cpp:5364 calls town::HasBuilding for the Necropolis bonus.
@@ -5609,7 +5609,7 @@ int hero::getMobility(bool seaMovement) const
         int slowest = 20;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             int creature = heroArmy.m_armies[slot];
-            if (creature != CREATURE_NONE) {
+            if (creature != eCreatureNone) {
                 int speed = akCreatureTypeTraits[creature].speed;
                 if (g_heroSpecificAbilities[id].m_type == eHeroAbilityCreature) {
                     if (creature == g_heroSpecificAbilities[id].m_creature)
@@ -5806,10 +5806,10 @@ int hero::getManaCost(int whichSpell, const armyGroup* enemy,
     TSkillMastery mastery = this->getSpellLevel(whichSpell, magicTerrain);
     int cost = akSpellTraits[whichSpell].m_manaCost[mastery];
     if (enemy) {
-        if (enemy->isMember(CREATURE_PEGASUS)
-            || enemy->isMember(CREATURE_SILVER_PEGASUS))
+        if (enemy->isMember(eCreaturePegasus)
+            || enemy->isMember(eCreatureSilverPegasus))
             cost += 2;
-        if (hasArmy(CREATURE_MAGE) || hasArmy(CREATURE_ARCH_MAGE))
+        if (hasArmy(eCreatureMage) || hasArmy(eCreatureArchMage))
             cost -= 2;
     }
     if (cost < 1)

@@ -893,7 +893,7 @@ void type_spellvalue::fillCreatureValueList()
     type_creature_value creature;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         creature.m_type = m_ourHero->heroArmy.m_armyTypes[i];
-        if (creature.m_type != CREATURE_NONE) {
+        if (creature.m_type != eCreatureNone) {
             creature.m_amount = m_ourHero->heroArmy.m_numTroops[i];
             creature.m_value = akCreatureTypeTraits[creature.m_type].AI_value
                 * creature.m_amount;
@@ -1093,7 +1093,7 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
     // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         int creature = blackBox->m_creatures.m_armies[slot];
-        if (creature == CREATURE_NONE)
+        if (creature == eCreatureNone)
             continue;
         if (currentHero->heroArmy.canJoin(creature)) {
             value += blackBox->m_creatures.m_numTroops[slot]
@@ -1359,11 +1359,11 @@ static long valueOfHillFort(const hero* currentHero,
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         TCreatureType creature = currentHero->heroArmy.m_armyTypes[slot];
-        if (creature == CREATURE_NONE)
+        if (creature == eCreatureNone)
             continue;
 
         TCreatureType upgrade = gpGame->upgradedCreatureType(creature);
-        if (upgrade == CREATURE_NONE)
+        if (upgrade == eCreatureNone)
             continue;
 
         getUpgradeCost(creature, upgrade,
@@ -1650,7 +1650,7 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
         for (int group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT;
              group++) {
             TCreatureType creature = ourHero->heroArmy.m_armyTypes[group];
-            if (creature != CREATURE_NONE) {
+            if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
                 long value = traits.AI_value
                     * ourHero->heroArmy.m_numTroops[group];
@@ -2365,7 +2365,7 @@ long type_spellvalue::getMassDamageSpellValue(SpellID spell, TSkillMastery maste
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         int creature = m_ourHero->heroArmy.m_armies[i];
-        if (creature != CREATURE_NONE) {
+        if (creature != eCreatureNone) {
             TCreatureType creatureType = H3_ENUM_DECODE(TCreatureType, creature);
             double chance = getSpellWorkChance(ESpellId(spell), creatureType, m_ourHero, NULL);
             total = static_cast<long>(
@@ -2666,10 +2666,10 @@ void aiVisitHillFort(hero* currentHero)
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TCreatureType creature = currentHero->heroArmy.m_armyTypes[i];
-        if (creature == CREATURE_NONE)
+        if (creature == eCreatureNone)
             continue;
         TCreatureType upgrade = gpGame->upgradedCreatureType(creature);
-        if (upgrade == CREATURE_NONE)
+        if (upgrade == eCreatureNone)
             continue;
 
         getUpgradeCost(creature, upgrade,
@@ -2762,7 +2762,7 @@ int aiVisitSirens(const hero* currentHero, armyGroup& army)
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         int creature = army.m_armies[i];
-        if (creature != CREATURE_NONE) {
+        if (creature != eCreatureNone) {
             int troops = army.m_numTroops[i];
             if (troops > 1) {
                 short sacrifice = static_cast<short>(
@@ -3147,8 +3147,8 @@ static long valueOfPyramid(const hero* currentHero, NewmapCell* cell)
     armyGroup guardians;
     long value = 0;
     long count = 0;
-    guardians.add(CREATURE_GOLD_GOLEM, 40, -1);
-    guardians.add(CREATURE_DIAMOND_GOLEM, 20, -1);
+    guardians.add(eCreatureGoldGolem, 40, -1);
+    guardians.add(eCreatureDiamondGolem, 20, -1);
 
     if (currentHero->getSecondarySkill(eSecSkillWisdom) >= eMasteryExpert) {
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
@@ -3330,7 +3330,7 @@ static int valueOfStables(const hero* currentHero, long& moveCost)
     }
 
     return computeUpgradeValue(const_cast<hero*>(currentHero),
-                               CREATURE_CAVALIER, CREATURE_CHAMPION) + value;
+                               eCreatureCavalier, eCreatureChampion) + value;
 }
 
 // E:\gamedcs\philai.cpp's CodeView global record names this exact static

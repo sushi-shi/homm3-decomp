@@ -356,7 +356,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
                 if (currTown->getArmy()
-                            .m_armies[item] != CREATURE_NONE
+                            .m_armies[item] != eCreatureNone
                         && currTown->getArmy()
                                .m_numTroops[item] > 0) {
                     g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
@@ -404,7 +404,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                 curBitmap++;
 
                 for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                    if (occupyingHero->heroArmy.m_armies[item] != CREATURE_NONE
+                    if (occupyingHero->heroArmy.m_armies[item] != eCreatureNone
                             && occupyingHero->heroArmy.m_numTroops[item] > 0) {
                         g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                             monsterX[item] + 568,
@@ -509,9 +509,9 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
             if (currTown->m_type == TOWN_DUNGEON
                     && currTown->hasBuilding(EXTRA_1_ID, true)) {
-                if (currTown->m_summoningType == CREATURE_NONE)
+                if (currTown->m_summoningType == eCreatureNone)
                     currTown->setSummoningGenerator();
-                if (currTown->m_summoningType != CREATURE_NONE) {
+                if (currTown->m_summoningType != eCreatureNone) {
                     g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         offsetToMon * 37 + 78, row * 116 + 102,
                         32, 32,
@@ -638,7 +638,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
             offsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                if (currHero->heroArmy.m_armies[item] != CREATURE_NONE
+                if (currHero->heroArmy.m_armies[item] != eCreatureNone
                         && currHero->heroArmy.m_numTroops[item] > 0) {
                     g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         offsetToMon * 36 + 28, row * 116 + 101,
@@ -1725,8 +1725,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                         &currTown->getArmy(),
                         1, currTown->m_summoningType,
                         &currTown->m_summoningPopulation,
-                        CREATURE_NONE, NULL, CREATURE_NONE, NULL,
-                        CREATURE_NONE, NULL);
+                        eCreatureNone, NULL, eCreatureNone, NULL,
+                        eCreatureNone, NULL);
                     if (!recruit)
                         memError();
                     gpExec->doDialog(recruit);

@@ -1244,7 +1244,7 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
 {
     if (rightMouse)
     {
-        if (m_heroes[hero]->heroArmy.m_armies[monster] != CREATURE_NONE)
+        if (m_heroes[hero]->heroArmy.m_armies[monster] != eCreatureNone)
             gpGame->viewArmy(m_heroes[hero]->heroArmy, monster, m_heroes[hero],
                              NULL, 0x77, 0x14, false, true);
         return;
@@ -1252,7 +1252,7 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
 
     if (m_armySelectionPending)
     {
-        if (m_heroes[hero]->heroArmy.m_armies[monster] != CREATURE_NONE
+        if (m_heroes[hero]->heroArmy.m_armies[monster] != eCreatureNone
             && canModHero(hero))
         {
             m_sourceHeroIndex = hero;
@@ -1285,7 +1285,7 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
     {
         if ((g_splitArmyMode || shift)
-            && (m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot] == CREATURE_NONE
+            && (m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot] == eCreatureNone
                 || m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot]
                        == m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[m_sourceArmySlot]))
         {
@@ -2109,7 +2109,7 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverLeftArmy2: case kSwapRolloverLeftArmy3:
     case kSwapRolloverLeftArmy4: case kSwapRolloverLeftArmy5:
     case kSwapRolloverLeftArmy6:
-        if (m_heroes[0]->heroArmy.m_armies[codeY - kSwapRolloverLeftArmy0] == CREATURE_NONE)
+        if (m_heroes[0]->heroArmy.m_armies[codeY - kSwapRolloverLeftArmy0] == eCreatureNone)
             strcpy(gText, "");
         else
             sprintf(gText, g_heroScreen[1],
@@ -2121,7 +2121,7 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverRightArmy2: case kSwapRolloverRightArmy3:
     case kSwapRolloverRightArmy4: case kSwapRolloverRightArmy5:
     case kSwapRolloverRightArmy6:
-        if (m_heroes[1]->heroArmy.m_armies[codeY - kSwapRolloverRightArmy0] == CREATURE_NONE)
+        if (m_heroes[1]->heroArmy.m_armies[codeY - kSwapRolloverRightArmy0] == eCreatureNone)
             strcpy(gText, "");
         else
             sprintf(gText, g_heroScreen[1],
@@ -2237,7 +2237,7 @@ void swapManager::swapMons()
 {
     int nonemptyTroops = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
-        if (m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[slot] != CREATURE_NONE
+        if (m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[slot] != eCreatureNone
             && m_heroes[m_sourceHeroIndex]->heroArmy.m_numTroops[slot] > 0)
             ++nonemptyTroops;
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
@@ -2247,17 +2247,17 @@ void swapManager::swapMons()
         if (source->getNumArmies() == 1)
             return;
         destination->m_numTroops[m_destinationArmySlot] += source->m_numTroops[m_sourceArmySlot];
-        source->m_armies[m_sourceArmySlot] = CREATURE_NONE;
+        source->m_armies[m_sourceArmySlot] = eCreatureNone;
         source->m_numTroops[m_sourceArmySlot] = 0;
         return;
     }
 
     if (source != destination) {
         if (source->getNumArmies() == 1
-            && destination->m_armies[m_destinationArmySlot] == CREATURE_NONE)
+            && destination->m_armies[m_destinationArmySlot] == eCreatureNone)
             return;
         if (!canModHero(m_destinationHeroIndex)
-            && destination->m_armies[m_destinationArmySlot] != CREATURE_NONE)
+            && destination->m_armies[m_destinationArmySlot] != eCreatureNone)
             return;
     }
     source->swap(m_sourceArmySlot, destination, m_destinationArmySlot);
@@ -2289,7 +2289,7 @@ void swapManager::update()
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
             msg.codeY = kSwapRolloverLeftArmy0 + side * 7 + i;
-            if (m_heroes[side]->heroArmy.m_armies[i] == CREATURE_NONE)
+            if (m_heroes[side]->heroArmy.m_armies[i] == eCreatureNone)
             {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
@@ -2308,7 +2308,7 @@ void swapManager::update()
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
             msg.codeY = kSwapRolloverLeftArmyCount0 + side * 7 + i;
-            if (m_heroes[side]->heroArmy.m_armies[i] == CREATURE_NONE)
+            if (m_heroes[side]->heroArmy.m_armies[i] == eCreatureNone)
             {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;

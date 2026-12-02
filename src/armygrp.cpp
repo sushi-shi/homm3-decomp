@@ -53,7 +53,7 @@ MAC_ADDRESS(0x056454, 0x94)
 bool armyGroup::hasCreatures() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] != CREATURE_NONE)
+        if (m_armies[i] != eCreatureNone)
             return true;
     }
     return false;
@@ -239,12 +239,12 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
         ag->m_armies[destIndex] = m_armies[srcIndex];
         ag->m_numTroops[destIndex] = g_splitWindow->m_destinationTroops;
         if (!ag->m_numTroops[destIndex])
-            ag->m_armies[destIndex] = CREATURE_NONE;
+            ag->m_armies[destIndex] = eCreatureNone;
 
         m_numTroops[srcIndex] = g_splitWindow->m_totalTroops
             - g_splitWindow->m_destinationTroops;
         if (!m_numTroops[srcIndex])
-            m_armies[srcIndex] = CREATURE_NONE;
+            m_armies[srcIndex] = eCreatureNone;
     }
 
     delete g_splitWindow;
@@ -414,8 +414,8 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     case SPELL_BLIND:
         if ((targetHero
                 && targetHero->isWieldingArtifact(eArtifactPendantOfSecondSight))
-            || targetArmyType == CREATURE_TROGLODYTE
-            || targetArmyType == CREATURE_INFERNAL_TROGLODYTE
+            || targetArmyType == eCreatureTroglodyte
+            || targetArmyType == eCreatureInfernalTroglodyte
             || (attrs & creatureUndead))
             return 0.0f;
         break;
@@ -489,13 +489,13 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             return 0.0f;
         break;
     case SPELL_STONE:
-        if (targetArmyType == CREATURE_TROGLODYTE || targetArmyType == CREATURE_INFERNAL_TROGLODYTE)
+        if (targetArmyType == eCreatureTroglodyte || targetArmyType == eCreatureInfernalTroglodyte)
             return 0.0f;
         break;
     case SPELL_POISON:
         if (!(attrs & creatureAlive))
             return 0.0f;
-        if (targetArmyType == CREATURE_STONE_GARGOYLE || targetArmyType == CREATURE_OBSIDIAN_GARGOYLE)
+        if (targetArmyType == eCreatureStoneGargoyle || targetArmyType == eCreatureObsidianGargoyle)
             return 0.0f;
         break;
     }
@@ -514,41 +514,41 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             && (spellRec->m_school & eSchoolFire))
             return 0.0f;
         switch (targetArmyType) {
-        case CREATURE_DWARF:
+        case eCreatureDwarf:
         case CREATURE_CRYSTAL_DRAGON:
             chance = 0.8f;
             break;
-        case CREATURE_BATTLE_DWARF:
+        case eCreatureBattleDwarf:
             chance = 0.6f;
             break;
-        case CREATURE_AIR_ELEMENTAL:
+        case eCreatureAirElemental:
         case CREATURE_STORM_ELEMENTAL:
             if (spell == SPELL_METEOR_SHOWER || spell == SPELL_BLIND)
                 return 0.0f;
             break;
-        case CREATURE_EARTH_ELEMENTAL:
+        case eCreatureEarthElemental:
         case CREATURE_MAGMA_ELEMENTAL:
             if (spell == SPELL_ARMAGEDDON || spell == SPELL_LIGHTNING_BOLT
                 || spell == SPELL_CHAIN_LIGHTNING
                 || spell == SPELL_TITANS_LIGHTNING_BOLT)
                 return 0.0f;
             break;
-        case CREATURE_WATER_ELEMENTAL:
+        case eCreatureWaterElemental:
         case CREATURE_ICE_ELEMENTAL:
             if (spell == SPELL_ICE_BOLT || spell == SPELL_FROST_RING)
                 return 0.0f;
             break;
-        case CREATURE_GREEN_DRAGON:
-        case CREATURE_RED_DRAGON:
+        case eCreatureGreenDragon:
+        case eCreatureRedDragon:
         case CREATURE_AZURE_DRAGON:
             if (spellRec->m_level <= 3)
                 return 0.0f;
             break;
-        case CREATURE_GOLD_DRAGON:
+        case eCreatureGoldDragon:
             if (spellRec->m_level <= 4)
                 return 0.0f;
             break;
-        case CREATURE_BLACK_DRAGON:
+        case eCreatureBlackDragon:
         case CREATURE_MAGIC_ELEMENTAL:
             return 0.0f;
         }
@@ -625,7 +625,7 @@ MAC_ADDRESS(0x05814c, 0x48)
 unsigned char armyGroup::hasAllUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] == CREATURE_NONE)
+        if (m_armies[i] == eCreatureNone)
             continue;
         if (!(akCreatureTypeTraits[m_armies[i]].attributes & creatureUndead))
             return 0;
@@ -640,7 +640,7 @@ MAC_ADDRESS(0x058194, 0x48)
 unsigned char armyGroup::hasSomeUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] == CREATURE_NONE)
+        if (m_armies[i] == eCreatureNone)
             continue;
         if (akCreatureTypeTraits[m_armies[i]].attributes & creatureUndead)
             return 1;
@@ -653,7 +653,7 @@ DC_ADDRESS(0x04ebc0, 0x10)
 MAC_ADDRESS(0x0581dc, 0x1c)
 void armyGroup::dismiss(int whichIndex)
 {
-    m_armies[whichIndex] = CREATURE_NONE;
+    m_armies[whichIndex] = eCreatureNone;
     m_numTroops[whichIndex] = 0;
 }
 
@@ -682,7 +682,7 @@ int armyGroup::getAlignments(unsigned char* alignments) const
     std::fill_n(alignments, sizeof(local), 0);
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         int creature = m_armies[i];
-        if (creature == CREATURE_NONE)
+        if (creature == eCreatureNone)
             continue;
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
         if (traits.attributes & creatureSiegeWeapon)
@@ -713,7 +713,7 @@ MAC_ADDRESS(0x058408, 0xcc)
 int armyGroup::canJoin(int monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] == monType || m_armies[i] == CREATURE_NONE)
+        if (m_armies[i] == monType || m_armies[i] == eCreatureNone)
             return 1;
     }
     return 0;
@@ -726,7 +726,7 @@ long armyGroup::getAIValue() const
 {
     long value = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] != CREATURE_NONE)
+        if (m_armies[i] != eCreatureNone)
             value += akCreatureTypeTraits[m_armies[i]].AI_value * m_numTroops[i];
     }
     return value;
@@ -743,7 +743,7 @@ int armyGroup::getNumArmies() const
 {
     int numArmies = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] != CREATURE_NONE)
+        if (m_armies[i] != eCreatureNone)
             ++numArmies;
     }
     return numArmies;
@@ -764,7 +764,7 @@ int armyGroup::add(int armyType, int newNumTroops, int newIndex)
     }
     if (newIndex == -1) {
         for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (m_armies[i] == CREATURE_NONE) {
+            if (m_armies[i] == eCreatureNone) {
                 newIndex = i;
                 break;
             }
@@ -799,7 +799,7 @@ void armyGroup::damageGroup(float casualtyRate)
     int limit = static_cast<int>(casualtyRate * 100.0);
     unsigned char first = 1;
     for (int slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (m_armies[slot] != CREATURE_NONE) {
+        if (m_armies[slot] != eCreatureNone) {
             int casualties = 0;
             for (int troop = 0; troop < m_numTroops[slot]; ++troop) {
                 if (sRandom(0, 100) < limit)
@@ -826,7 +826,7 @@ int armyGroup::getCreatureTotal() const
 {
     int total = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
-        if (m_armies[i] != CREATURE_NONE)
+        if (m_armies[i] != eCreatureNone)
             total += m_numTroops[i];
     }
     return total;
@@ -899,11 +899,11 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
     morale += 2 - numAlignments;
     if (hasSomeUndead())
         morale--;
-    if (isMember(CREATURE_ANGEL) || isMember(CREATURE_ARCHANGEL))
+    if (isMember(eCreatureAngel) || isMember(eCreatureArchangel))
         morale++;
     if (otherGroup
-        && (otherGroup->isMember(CREATURE_BONE_DRAGON)
-            || otherGroup->isMember(CREATURE_GHOST_DRAGON)))
+        && (otherGroup->isMember(eCreatureBoneDragon)
+            || otherGroup->isMember(eCreatureGhostDragon)))
         morale--;
     if (ownerTown) {
         if (ownerTown->hasBuilding(TAVERN_ID, false))
@@ -949,7 +949,7 @@ int armyGroup::getArmyMorale(int index, const hero* ownerHero,
     }
 
     int type = m_armies[index];
-    if ((type == CREATURE_MINOTAUR || type == CREATURE_MINOTAUR_KING)
+    if ((type == eCreatureMinotaur || type == eCreatureMinotaurKing)
         && morale < 1)
         morale = 1;
     if (ownerHero
@@ -975,8 +975,8 @@ int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (ownerHero)
         luck = ownerHero->getLuck(otherHero, false, false);
     if (otherGroup
-        && (otherGroup->isMember(CREATURE_DEVIL)
-            || otherGroup->isMember(CREATURE_ARCH_DEVIL)))
+        && (otherGroup->isMember(eCreatureDevil)
+            || otherGroup->isMember(eCreatureArchDevil)))
         luck--;
     if (ownerTown && ownerTown->m_type == TOWN_RAMPART
         && ownerTown->hasBuilding(EXTRA_0_ID, true))
@@ -1013,7 +1013,7 @@ MAC_ADDRESS(0x0590c0, 0x140)
 long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
 {
     switch (creature) {
-    case CREATURE_AIR_ELEMENTAL:
+    case eCreatureAirElemental:
     case CREATURE_STORM_ELEMENTAL:
         if (spell == SPELL_ARMAGEDDON || spell == SPELL_LIGHTNING_BOLT
             || spell == SPELL_CHAIN_LIGHTNING
@@ -1022,21 +1022,21 @@ long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
             break;
         }
         break;
-    case CREATURE_FIRE_ELEMENTAL:
+    case eCreatureFireElemental:
     case CREATURE_ENERGY_ELEMENTAL:
         if (spell == SPELL_ICE_BOLT || spell == SPELL_FROST_RING) {
             damage *= 2;
             break;
         }
         break;
-    case CREATURE_EARTH_ELEMENTAL:
+    case eCreatureEarthElemental:
     case CREATURE_MAGMA_ELEMENTAL:
         if (spell == SPELL_METEOR_SHOWER) {
             damage *= 2;
             break;
         }
         break;
-    case CREATURE_WATER_ELEMENTAL:
+    case eCreatureWaterElemental:
     case CREATURE_ICE_ELEMENTAL:
         if (spell == SPELL_FIREBALL || spell == SPELL_INFERNO
             || spell == SPELL_ARMAGEDDON) {
@@ -1044,16 +1044,16 @@ long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
             break;
         }
         break;
-    case CREATURE_IRON_GOLEM:
+    case eCreatureIronGolem:
         damage /= 4;
         break;
-    case CREATURE_STONE_GOLEM:
+    case eCreatureStoneGolem:
         damage /= 2;
         break;
-    case CREATURE_GOLD_GOLEM:
+    case eCreatureGoldGolem:
         damage = damage * 15 / 100;
         break;
-    case CREATURE_DIAMOND_GOLEM:
+    case eCreatureDiamondGolem:
         damage /= 20;
         break;
     }
@@ -1076,14 +1076,14 @@ unsigned char armyGroup::merge(armyGroup* ag)
     }
     i = 0;
     while (i < ARMY_GROUP_SLOT_COUNT) {
-        if (ag2.m_armies[i] != CREATURE_NONE && ag2.m_numTroops[i] > 0) {
+        if (ag2.m_armies[i] != eCreatureNone && ag2.m_numTroops[i] > 0) {
             int j = 0;
             while (j < ARMY_GROUP_SLOT_COUNT && ag2.m_armies[i] != ag1.m_armies[j])
                 ++j;
             if (j < ARMY_GROUP_SLOT_COUNT) {
                 ag1.m_numTroops[j] += ag2.m_numTroops[i];
                 ag2.m_numTroops[i] = 0;
-                ag2.m_armies[i] = CREATURE_NONE;
+                ag2.m_armies[i] = eCreatureNone;
                 ++i;
             } else {
                 j = 0;
@@ -1093,7 +1093,7 @@ unsigned char armyGroup::merge(armyGroup* ag)
                     ag1.m_numTroops[j] = ag2.m_numTroops[i];
                     ag1.m_armies[j] = ag2.m_armies[i];
                     ag2.m_numTroops[i] = 0;
-                    ag2.m_armies[i] = CREATURE_NONE;
+                    ag2.m_armies[i] = eCreatureNone;
                     ++i;
                 } else {
                     int a = 0;
@@ -1105,7 +1105,7 @@ unsigned char armyGroup::merge(armyGroup* ag)
                         if (b < ARMY_GROUP_SLOT_COUNT) {
                             ag1.m_numTroops[a] += ag1.m_numTroops[b];
                             ag1.m_numTroops[b] = 0;
-                            ag1.m_armies[b] = CREATURE_NONE;
+                            ag1.m_armies[b] = eCreatureNone;
                             progress = 1;
                         } else {
                             ++a;
@@ -1140,7 +1140,7 @@ void armyGroup::mergeArmies(armyGroup& source)
         long bestGain = 0;
         int weakestValue = 0;
         for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (m_armies[i] == CREATURE_NONE)
+            if (m_armies[i] == eCreatureNone)
                 break;
             long value = akCreatureTypeTraits[m_armies[i]].AI_value
                          * m_numTroops[i];
@@ -1150,7 +1150,7 @@ void armyGroup::mergeArmies(armyGroup& source)
             }
         }
         for (int j = 0; j < ARMY_GROUP_SLOT_COUNT; ++j) {
-            if (source.m_armies[j] == CREATURE_NONE)
+            if (source.m_armies[j] == eCreatureNone)
                 continue;
             long gain = akCreatureTypeTraits[source.m_armies[j]].AI_value
                         * source.m_numTroops[j];
@@ -1256,21 +1256,21 @@ std::string armyGroup::getMoraleDescription(
         result += g_moraleInfo[31];
 
     TCreatureType angel_type;
-    if (isMember(CREATURE_ANGEL) || isMember(CREATURE_ARCHANGEL)) {
-        angel_type = CREATURE_ANGEL;
-        if (isMember(CREATURE_ARCHANGEL))
-            angel_type = CREATURE_ARCHANGEL;
+    if (isMember(eCreatureAngel) || isMember(eCreatureArchangel)) {
+        angel_type = eCreatureAngel;
+        if (isMember(eCreatureArchangel))
+            angel_type = eCreatureArchangel;
         result += formatString(g_moraleInfo[32],
                                 getArmyName(angel_type, 2));
     }
 
     if (other_group) {
-        TCreatureType dragonType = CREATURE_NONE;
-        if (other_group->isMember(CREATURE_BONE_DRAGON))
-            dragonType = CREATURE_BONE_DRAGON;
-        if (other_group->isMember(CREATURE_GHOST_DRAGON))
-            dragonType = CREATURE_GHOST_DRAGON;
-        if (dragonType != CREATURE_NONE)
+        TCreatureType dragonType = eCreatureNone;
+        if (other_group->isMember(eCreatureBoneDragon))
+            dragonType = eCreatureBoneDragon;
+        if (other_group->isMember(eCreatureGhostDragon))
+            dragonType = eCreatureGhostDragon;
+        if (dragonType != eCreatureNone)
             result += formatString(
                 g_moraleInfo[33],
                 getArmyName(dragonType, 2));
@@ -1286,8 +1286,8 @@ std::string armyGroup::getMoraleDescription(
                 "\n%s +2", getBuildingName(TOWN_CASTLE, EXTRA_1_ID));
     }
 
-    if (creature == CREATURE_MINOTAUR
-        || creature == CREATURE_MINOTAUR_KING) {
+    if (creature == eCreatureMinotaur
+        || creature == eCreatureMinotaurKing) {
         if (currentMorale < 1) {
             result += formatString(g_moraleInfo[35],
                                     getArmyName(creature, 2));
@@ -1357,12 +1357,12 @@ std::string armyGroup::getLuckDescription(
     }
 
     if (enemyGroup) {
-        TCreatureType devilType = CREATURE_NONE;
-        if (enemyGroup->isMember(CREATURE_DEVIL))
-            devilType = CREATURE_DEVIL;
-        if (enemyGroup->isMember(CREATURE_ARCH_DEVIL))
-            devilType = CREATURE_ARCH_DEVIL;
-        if (devilType != CREATURE_NONE)
+        TCreatureType devilType = eCreatureNone;
+        if (enemyGroup->isMember(eCreatureDevil))
+            devilType = eCreatureDevil;
+        if (enemyGroup->isMember(eCreatureArchDevil))
+            devilType = eCreatureArchDevil;
+        if (devilType != eCreatureNone)
             result += formatString(g_moraleInfo[33],
                                     getArmyName(devilType, 2));
     }
@@ -1396,7 +1396,7 @@ TTerrainType armyGroup::getNativeTerrain() const
 {
     TTerrainType native = TERRAIN_NONE;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (m_armies[i] == CREATURE_NONE)
+        if (m_armies[i] == eCreatureNone)
             continue;
         int alignment = gpGame->getAlignment(m_armies[i]);
         TTerrainType terrain = townManager::getNativeTerrain(alignment);

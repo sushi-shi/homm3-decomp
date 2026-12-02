@@ -1007,9 +1007,9 @@ void searchArray::setMoat(const army* currentArmy)
     memset(m_isMoatSlowed, 0, COMBAT_GRID_CELLS);
     if (currentArmy->is(creatureFlyingArmy))
         return;
-    if (currentArmy->m_creatureType == CREATURE_ARCH_DEVIL)
+    if (currentArmy->m_creatureType == eCreatureArchDevil)
         return;
-    if (currentArmy->m_creatureType == CREATURE_DEVIL)
+    if (currentArmy->m_creatureType == eCreatureDevil)
         return;
     if (gpCombatManager->m_moatOn) {
         { for (int hex = 0; hex < 11; ++hex) {
@@ -1249,8 +1249,8 @@ bool searchArray::findCombatPath(const army* currentArmy,
                     }
                 }
                 if (!(currentArmy->is(creatureFlyingArmy)
-                        || currentArmy->m_creatureType == CREATURE_DEVIL
-                        || currentArmy->m_creatureType == CREATURE_ARCH_DEVIL))
+                        || currentArmy->m_creatureType == eCreatureDevil
+                        || currentArmy->m_creatureType == eCreatureArchDevil))
                     continue;
                 flightCost = pc.m_flightCost + 1;
                 if (flightCost >= currentArmy->getSpeed())

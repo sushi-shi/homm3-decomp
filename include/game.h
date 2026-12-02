@@ -1458,7 +1458,7 @@ public:
     TCreatureType upgradedCreatureType(TCreatureType creature) const
     {
         if (m_gameVersion == 0 && isBaseElemental(creature))
-            return CREATURE_NONE;
+            return eCreatureNone;
         return ::UpgradedCreatureType(creature);
     }
     // Mac getLikeModifier expands this counterpart before calling the
@@ -1470,7 +1470,7 @@ public:
                 || creature == CREATURE_STORM_ELEMENTAL
                 || creature == CREATURE_MAGMA_ELEMENTAL
                 || creature == CREATURE_ENERGY_ELEMENTAL))
-            return CREATURE_NONE;
+            return eCreatureNone;
         return ::downgradedCreatureType(creature);
     }
 

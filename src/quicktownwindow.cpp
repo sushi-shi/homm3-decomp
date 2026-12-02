@@ -196,7 +196,7 @@ void TQuickTownWindow::initializeArmyDisplay(
     int displaySlot = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         int creature = currentArmyGroup.m_armies[slot];
-        if (creature == CREATURE_NONE)
+        if (creature == eCreatureNone)
             continue;
 
         Widgets.push_back(new iconWidget(
