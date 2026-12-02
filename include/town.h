@@ -771,12 +771,12 @@ extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
 // Per-town-type legal-building rollup create_requirement_masks
 // accumulates (DC public ?gTownEligibleBuildMask@@3PA_JA; retail .bss
-// 0x6976f0, nine qwords), owned by town.cpp.
+// 0x6976f0, nine qwords), owned by global.cpp.
 extern __int64 g_townEligibleBuildMask[kNumTownTypes];
 
 // Transitive building-requirement masks, one 44-slot row per town type
 // (DC public ?gHierarchyMask@@3PAY0CM@_JA; retail .bss 0x697798,
-// 0x160-stride rows to 0x6983f8), owned by town.cpp.
+// 0x160-stride rows to 0x6983f8), owned by global.cpp.
 DATA(0x00697798)
 extern __int64 g_hierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
