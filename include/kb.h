@@ -60,6 +60,9 @@ enum EMBType {
 // CodeView marks them compiler-generated, and retail expands this aggregate's
 // teardown while retaining type_dialog_icon's element destructor boundary.
 struct TNormalDialogInfo {
+    // Two rows of four icons at most (calculateNormalDialogSize).
+    enum { NORMAL_DIALOG_ICON_COUNT = 8 };
+
     std::string m_dialogText;
     int m_x;
     int m_y;
@@ -72,7 +75,7 @@ struct TNormalDialogInfo {
     bool m_textExpansion;
     // The compiler supplies the three-byte alignment gap before icons.
     // Retail's implicit record copy skips it on both x86 and PowerPC.
-    type_dialog_icon m_icons[8];
+    type_dialog_icon m_icons[NORMAL_DIALOG_ICON_COUNT];
     EMBType m_mbType;
     int m_special;
     int m_timeout;
