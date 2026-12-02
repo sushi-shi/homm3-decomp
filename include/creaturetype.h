@@ -9,6 +9,10 @@
 #include "creaturetype_fwd.h"
 #include "town.h"
 
+// The creature generators' 80 creature types; creaturetype.cpp defines it
+// (advmgr_objects.h declares it too, for rmg, which does not include this).
+extern const TCreatureType g_creatureGenerator1Types[];
+
 // Complete Mac expands this four-valued town classifier in armyGroup's
 // morale/luck getters and descriptions and army::setMorale/setLuck. Examples:
 // 0x58c24..58c68, 0x59fa0..59fe4, 0x49c60..49ca4. Cross-TU Windows
