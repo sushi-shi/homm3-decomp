@@ -81,12 +81,12 @@ struct LegacyCampaignHero : public type_obscuring_object {
 };
 SIZE(LegacyCampaignHero, 0x462);
 
-// Dreamcast TCarryOverPoolNumber, values e_pool_1/e_pool_2/e_pool_choice/e_pool_both.
+// Dreamcast CodeView TCarryOverPoolNumber, spelling and values.
 enum TCarryOverPoolNumber {
-    ePool1 = 0,
-    ePool2 = 1,
-    ePoolChoice = 2,
-    ePoolBoth = 3
+    e_pool_1 = 0,
+    e_pool_2 = 1,
+    e_pool_choice = 2,
+    e_pool_both = 3
 };
 
 // Packed saved counterpart of Dreamcast TArtifactRequirement. These old
