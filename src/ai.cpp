@@ -1602,6 +1602,11 @@ bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, 
     return false;
 }
 
+// The five bombardable wall sections shouldStayInCastle walks (cmbtmgr.h);
+// ai.obj's .rdata holds the table right behind its two function-local wall
+// tables (0x63abc0, 0x63abd0).
+DATA(0x0063abe0) const long g_castleWallGateTargets[5] = { 6, 8, 9, 10, 12 };
+
 // Only the DEFENDER (side 1) of a walled combat can stay in: every breached
 // wall segment whose hex is walkable is a way in, and one of those loses
 // the argument outright. If the

@@ -1933,7 +1933,7 @@ extern const int g_combatDeployGroupedSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][ar
 // zero is null), and the last by combatTerrain*3 + MoreTreesNear(mapPoint).
 // Names are source-facing inventions; their addresses, extents and contents
 // are all direct retail data.
-extern const char* const g_townCombatBackgrounds[9];          // 0x63d2a0
+extern const char* const g_townCombatBackgrounds[10];         // 0x63d2a0
 extern const char* const g_magicTerrainCombatBackgrounds[10]; // 0x63d2c8
 extern const char* const g_terrainCombatBackgrounds[kNumTerrainTypes][3];    // 0x63d2f0
 
@@ -2028,8 +2028,8 @@ extern const unsigned char g_innerMoatHexes[];
 // reloc of its own in the retail instruction stream. Hence the second
 // symbol: our reloc has to carry addend ZERO to reproduce the bytes,
 // exactly the representation constraint that made town.h's four hit
-// rectangles sixteen separate ints. Neither is defined here - findpath
-// and ai only read them, and an unclaimed extern still pairs.
+// rectangles sixteen separate ints. ai.cpp, its only reader, defines it:
+// the address sits in ai.obj's .rdata.
 extern const long g_castleWallGateTargets[5];   // 0x63abe0
 
 

@@ -56,41 +56,14 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Initial contents recovered from the pinned Complete image.
-DATA(0x0063cf7c) const float combatManager::s_combatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
+// Initial contents recovered from the pinned Complete image, in retail order.
 DATA(0x0063bd00) const unsigned char g_castleWallColumns[11] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
 // Retail follows the wall-column table with the eleven column-1 hexes (one
 // per grid row, stride 17) at 0x63bd0c. No retail instruction or datum
 // references it (external linkage keeps it emitted, as in retail); the name
 // is descriptive, not recovered.
 DATA(0x0063bd0c) extern const unsigned char g_firstColumnHexes[11] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
-DATA(0x0063d368) const int g_boatBlockedHexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
-DATA(0x0063d0a8) const int g_combatDeployHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 1, 35, 69, 86, 103, 137, 171 },
-    { 15, 49, 83, 100, 117, 151, 185 }
-};
-DATA(0x0063d0e0) const int g_combatDeploySurroundedHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 57, 61, 90, 93, 96, 125, 129 },
-    { 15, 185, 172, 2, 100, 87, 8 }
-};
-DATA(0x0063d118) const int g_combatDeploySpreadSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 3, 0, 0, 0, 0, 0, 0 },
-    { 1, 5, 0, 0, 0, 0, 0 },
-    { 1, 3, 5, 0, 0, 0, 0 },
-    { 0, 2, 4, 6, 0, 0, 0 },
-    { 0, 1, 3, 5, 6, 0, 0 },
-    { 0, 1, 2, 4, 5, 6, 0 },
-    { 0, 1, 2, 3, 4, 5, 6 }
-};
-DATA(0x0063d1dc) const int g_combatDeployGroupedSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
-    { 3, 0, 0, 0, 0, 0, 0 },
-    { 2, 4, 0, 0, 0, 0, 0 },
-    { 2, 3, 4, 0, 0, 0, 0 },
-    { 1, 2, 4, 5, 0, 0, 0 },
-    { 1, 2, 3, 4, 5, 0, 0 },
-    { 0, 1, 2, 4, 5, 6, 0 },
-    { 0, 1, 2, 3, 4, 5, 6 }
-};
+DATA(0x0063bd18) const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
 DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] = {
     { { "CH00.DEF", 92, 67, 5 }, { "CH01.DEF", 94, 54, 5 } },
     { { "CH02.DEF", 102, 62, 5 }, { "CH03.DEF", 102, 62, 5 } },
@@ -102,101 +75,51 @@ DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] =
     { { "CH014.DEF", 99, 58, 5 }, { "CH015.DEF", 95, 52, 5 } },
     { { "CH16.DEF", 99, 58, 5 }, { "CH17.DEF", 95, 52, 5 } }
 };
-DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTraits[kNumTownTypes] = {
-    { static_cast<TCreatureType>(2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
-    { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
-    { eCreatureMage, 753, 251, 609, 578, 600, 92, "pmagex.def" },
-    { static_cast<TCreatureType>(44) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 765, 230, 623, 565, 595, 80, "cprgogx.def" },
-    { eCreatureLich, 755, 365, 625, 570, 593, 90, "PLICH.def" },
-    { eCreatureMedusa, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
-    { static_cast<TCreatureType>(88) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 785, 222, 615, 557, 596, 80, "porchx.def" },
-    { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
-    { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
+DATA(0x0063be60) const combatManager::TWallTarget combatManager::s_wallTargets[kNumWallTargets] = {
+    { 255, -1, 586, 48, TWallSection(5) },
+    { 29, 1, 564, 128, TWallSection(6) },
+    { 62, 4, 520, 212, TWallSection(8) },
+    { 96, 5, 498, 296, TWallSection(9) },
+    { 130, 7, 520, 380, TWallSection(10) },
+    { 182, 10, 586, 506, TWallSection(12) },
+    { 183, -1, 630, 506, TWallSection(13) },
+    { 254, -1, 762, 212, TWallSection(14) }
 };
-DATA(0x00641e08) const TSpellEffectTraits g_spellEffectTraits[kNumSpellEffects] = {
-    { "C10spW.def", "Prayer", 256 },
-    { "C11spA0.def", "Lightning_Bolt", 2 },
-    { "C01spA0.def", "AirShield", 1 },
-    { "C02spA0.def", "Backlash", 1 },
-    { "C01spE0.def", "AnimateDead", 1 },
-    { "C02spE0.def", "AntiMagic", 1 },
-    { "C02spF0.def", "Blind", 1 },
-    { "C04spA0.def", "Counterstroke", 1 },
-    { "C04spE0.def", "DeathRipple", 1 },
-    { "C04spF0.def", "Fireblast", 1 },
-    { "C05spE0.def", "Decay", 0 },
-    { "C05spF0.def", "FireShield", 1 },
-    { "C06spF0.def", "Firestorm", 15 },
-    { "C07spA0.def", "DisruptiveRay_Ray", 15 },
-    { "C07spA1.def", "DisruptiveRay_Burst", 257 },
-    { "C0fear.def", "Fear", 257 },
-    { "C08spE0.def", "MeteorShower", 1 },
-    { "C08spF0.def", "Frenzy", 1 },
-    { "C09spA0.def", "Fortune", 1 },
-    { "C09spE0.def", "MuckAndMire", 0 },
-    { "C09spW0.def", "Mirth", 1 },
-    { "C10spA0.def", "Hypnotize", 1 },
-    { "C11spE0.def", "ProtectionFromAir", 0 },
-    { "C11spF0.def", "ProtectionFromWater", 0 },
-    { "C11spW0.def", "ProtectionFromFire", 0 },
-    { "C12spA0.def", "Precision", 1 },
-    { "C13spA0.def", "ProtectionFromEarth", 0 },
-    { "C13spE0.def", "Shield", 1 },
-    { "C13spW0.def", "Slayer", 1 },
-    { "C14spA0.def", "SacredBreath", 257 },
-    { "C14spE0.def", "Sorrow", 1 },
-    { "C15spA0.def", "TailWind", 0 },
-    { "C15spE0.def", "Forcefield_2", 0 },
-    { "C15spE9.def", "Forcefield_3", 0 },
-    { "C18spW0.def", "RemoveObstacle", 0 },
-    { "C01spF0.def", "Berserk", 1 },
-    { "C01spW0.def", "Bless", 1 },
-    { "C03spA0.def", "ChainLightning_Bolt", 2 },
-    { "C03spA1.def", "ChainLightning_Dust", 1 },
-    { "C03spW0.def", "Cure", 1 },
-    { "C04spW0.def", "Curse", 1 },
-    { "C05spW0.def", "Dispel", 1 },
-    { "C06spW0.def", "Forgetfulness", 1 },
-    { "C07spF0.def", "Firewall_2", 4 },
-    { "C07spF9.def", "Firewall_3", 4 },
-    { "C07spW0.def", "FrostRing", 1 },
-    { "C08spW5.def", "IceRay_Burst", 257 },
-    { "C09spF0.def", "LandMine", 4 },
-    { "C10spF0.def", "Misfortune", 1 },
-    { "C11spA1.def", "Lightning_Dust", 0 },
-    { "C12spE0.def", "Resurrection", 257 },
-    { "C12spF0.def", "Sacrifice_Slay", 1 },
-    { "C12spF1.def", "Sacrifice_Resurrect", 257 },
-    { "C13spF.def", "SpontaneousCombustion", 1 },
-    { "C16spE0.def", "ToughSkin", 1 },
-    { "C17spE0.def", "Quicksand", 4 },
-    { "C17spW0.def", "Weakness", 1 },
-    { "C09spF3.def", "LandMineExplosion", 0 },
-    { "C17spE2.def", "DispelQuicksand", 4 },
-    { "C09spF2.def", "DispelLandMine", 4 },
-    { "C15spE2.def", "DispelForcefield_2", 4 },
-    { "C15spE11.def", "DispelForcefield_3", 4 },
-    { "C07spF2.def", "DispelFirewall_2", 4 },
-    { "C07spF11.def", "DispelFirewall_3", 4 },
-    { "C20SPX.DEF", "MagicBolt_Burst", 1 },
-    { "C07spF60.def", "Firewall_1", 4 },
-    { "C07spF62.def", "DispelFirewall_1", 4 },
-    { "sp11_.def", "Poison", 1 },
-    { "sp02_.def", "Bind", 0 },
-    { "sp05_.def", "Disease", 1 },
-    { "sp10_.def", "Paralyze", 0 },
-    { "sp01_.def", "Age", 1 },
-    { "sp04_.def", "DeathCloud", 271 },
-    { "sp03_.def", "DeathBlow", 1 },
-    { "sp06_.def", "DrainLife", 257 },
-    { "sp07_A.def", "MagicChannel_Suck", 1 },
-    { "sp07_B.def", "MagicChannel_Spew", 1 },
-    { "sp08_.def", "MagicDrain", 0 },
-    { "sp09_.def", "MagicResistance", 3 },
-    { "sp12_.def", "Regenerate", 257 },
-    { "c07spe0.def", "DeathStare", 1 },
-    { "c0acid.def", "AcidBreath", 1 },
-    { "poof.def", "Poof", 0 }
+DATA(0x0063bec0) const combatManager::SElevationOverlay combatManager::sElevationOverlay[34] = {
+    { 1, 0, 124, 254, { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL04.pcx" },
+    { 1, 0, 256, 254, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL06.pcx" },
+    { 1, 0, 168, 212, { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, -1, 0, 0, 0, 0 }, "ObDtL10.pcx" },
+    { 1, 0, 124, 254, { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL02.pcx" },
+    { 1, 0, 146, 254, { 76, 77, 78, 79, 80, 89, 90, 91, 92, 93, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL03.pcx" },
+    { 4, 0, 173, 221, { 55, 56, 57, 58, 75, 76, 77, 95, 112, 113, 131, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL01.pcx" },
+    { 4, 0, 180, 264, { 81, 91, 92, 93, 94, 95, 96, 97, 98, 106, 107, 123, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL02.pcx" },
+    { 8, 0, 166, 255, { 76, 77, 78, 79, 91, 92, 93, 97, 98, 106, 107, 108, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL01.pcx" },
+    { 8, 0, 302, 172, { 41, 42, 43, 58, 75, 92, 108, 126, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL14.pcx" },
+    { 16, 0, 300, 170, { 40, 41, 58, 59, 74, 75, 92, 93, 109, 110, 111, 127, 128, 129, 130, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL15.pcx" },
+    { 16, 0, 278, 171, { 43, 60, 61, 77, 93, 94, 95, 109, 110, 126, 127, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL14.pcx" },
+    { 16, 0, 256, 254, { 74, 75, 76, 77, 91, 92, 93, 94, 95, 109, 110, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL22.pcx" },
+    { 128, 0, 124, 254, { 77, 78, 79, 80, 81, 91, 92, 93, 94, 105, 106, 107, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLvL01.pcx" },
+    { 128, 0, 256, 128, { 43, 60, 61, 76, 77, 93, 109, 126, 127, 142, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "OBLvL02.pcx" },
+    { 32, 4, 186, 212, { 55, 72, 90, 107, 125, 126, 127, 128, 129, 130, 131, 132, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL01.pcx" },
+    { 32, 4, 347, 174, { 41, 59, 76, 94, 111, 129, 143, 144, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL02.pcx" },
+    { 32, 4, 294, 169, { 40, 41, 42, 43, 58, 75, 93, 110, 128, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL03.pcx" },
+    { 32, 4, 165, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 105, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL04.pcx" },
+    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
+    { 32, 4, 252, 254, { 73, 74, 75, 76, 77, 78, 91, 92, 93, 94, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL06.pcx" },
+    { 32, 4, 278, 128, { 23, 40, 58, 75, 93, 110, 128, 145, 163, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL15.pcx" },
+    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
+    { 32, 4, 168, 212, { 73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107, 108, 109, 110, 111, 112, -1, 0, 0 }, "ObRgL22.pcx" },
+    { 0, 1, 147, 264, { 72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL02.pcx" },
+    { 0, 1, 178, 262, { 71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0 }, "ObBhL03.pcx" },
+    { 0, 1, 173, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL05.pcx" },
+    { 0, 1, 241, 272, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL06.pcx" },
+    { 0, 1, 261, 129, { 27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143, 159, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL14.pcx" },
+    { 0, 1, 180, 154, { 22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131, 140, 141, 146, 147, 148, -1, 0, 0 }, "ObBhL16.pcx" },
+    { 0, 32, 304, 264, { 76, 77, 92, 93, 94, 95, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObCFL00.pcx" },
+    { 0, 64, 256, 257, { 76, 77, 78, 92, 93, 94, 107, 108, 109, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLPL00.pcx" },
+    { 0, 128, 257, 255, { 76, 77, 91, 92, 93, 94, 95, 108, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObFFL00.pcx" },
+    { 0, 256, 277, 218, { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLL00.pcx" },
+    { 0, 512, 300, 214, { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCL00.pcx" }
 };
 DATA(0x0063c7c8) const combatManager::TObstacleInfo combatManager::s_obstacleInfo[91] = {
     { 1, 0, 1, 2, 2, 1, { 0, 1, 0, 0, 0, 0, 0, 0 }, "ObDino1.def" },
@@ -304,42 +227,70 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::s_wallObstacl
     { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
     { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
 };
-DATA(0x0063bec0) const combatManager::SElevationOverlay combatManager::sElevationOverlay[34] = {
-    { 1, 0, 124, 254, { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL04.pcx" },
-    { 1, 0, 256, 254, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL06.pcx" },
-    { 1, 0, 168, 212, { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, -1, 0, 0, 0, 0 }, "ObDtL10.pcx" },
-    { 1, 0, 124, 254, { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL02.pcx" },
-    { 1, 0, 146, 254, { 76, 77, 78, 79, 80, 89, 90, 91, 92, 93, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL03.pcx" },
-    { 4, 0, 173, 221, { 55, 56, 57, 58, 75, 76, 77, 95, 112, 113, 131, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL01.pcx" },
-    { 4, 0, 180, 264, { 81, 91, 92, 93, 94, 95, 96, 97, 98, 106, 107, 123, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObGrL02.pcx" },
-    { 8, 0, 166, 255, { 76, 77, 78, 79, 91, 92, 93, 97, 98, 106, 107, 108, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL01.pcx" },
-    { 8, 0, 302, 172, { 41, 42, 43, 58, 75, 92, 108, 126, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSnL14.pcx" },
-    { 16, 0, 300, 170, { 40, 41, 58, 59, 74, 75, 92, 93, 109, 110, 111, 127, 128, 129, 130, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL15.pcx" },
-    { 16, 0, 278, 171, { 43, 60, 61, 77, 93, 94, 95, 109, 110, 126, 127, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL14.pcx" },
-    { 16, 0, 256, 254, { 74, 75, 76, 77, 91, 92, 93, 94, 95, 109, 110, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObSwL22.pcx" },
-    { 128, 0, 124, 254, { 77, 78, 79, 80, 81, 91, 92, 93, 94, 105, 106, 107, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLvL01.pcx" },
-    { 128, 0, 256, 128, { 43, 60, 61, 76, 77, 93, 109, 126, 127, 142, 143, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "OBLvL02.pcx" },
-    { 32, 4, 186, 212, { 55, 72, 90, 107, 125, 126, 127, 128, 129, 130, 131, 132, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL01.pcx" },
-    { 32, 4, 347, 174, { 41, 59, 76, 94, 111, 129, 143, 144, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL02.pcx" },
-    { 32, 4, 294, 169, { 40, 41, 42, 43, 58, 75, 93, 110, 128, 145, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL03.pcx" },
-    { 32, 4, 165, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 105, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL04.pcx" },
-    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
-    { 32, 4, 252, 254, { 73, 74, 75, 76, 77, 78, 91, 92, 93, 94, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL06.pcx" },
-    { 32, 4, 278, 128, { 23, 40, 58, 75, 93, 110, 128, 145, 163, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL15.pcx" },
-    { 32, 4, 208, 268, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObRgL05.pcx" },
-    { 32, 4, 168, 212, { 73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107, 108, 109, 110, 111, 112, -1, 0, 0 }, "ObRgL22.pcx" },
-    { 0, 1, 147, 264, { 72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL02.pcx" },
-    { 0, 1, 178, 262, { 71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, -1, 0, 0, 0, 0, 0, 0 }, "ObBhL03.pcx" },
-    { 0, 1, 173, 257, { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL05.pcx" },
-    { 0, 1, 241, 272, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL06.pcx" },
-    { 0, 1, 261, 129, { 27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143, 159, -1, 0, 0, 0, 0, 0, 0, 0 }, "ObBhL14.pcx" },
-    { 0, 1, 180, 154, { 22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131, 140, 141, 146, 147, 148, -1, 0, 0 }, "ObBhL16.pcx" },
-    { 0, 32, 304, 264, { 76, 77, 92, 93, 94, 95, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObCFL00.pcx" },
-    { 0, 64, 256, 257, { 76, 77, 78, 92, 93, 94, 107, 108, 109, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObLPL00.pcx" },
-    { 0, 128, 257, 255, { 76, 77, 91, 92, 93, 94, 95, 108, 109, 110, 111, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObFFL00.pcx" },
-    { 0, 256, 277, 218, { 60, 61, 75, 76, 77, 91, 92, 93, 94, 95, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObRLL00.pcx" },
-    { 0, 512, 300, 214, { 59, 60, 74, 75, 76, 93, 94, 95, 111, 112, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObMCL00.pcx" }
+DATA(0x0063cf7c) const float combatManager::s_combatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
+DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTraits[kNumTownTypes] = {
+    { static_cast<TCreatureType>(2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
+    { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
+    { eCreatureMage, 753, 251, 609, 578, 600, 92, "pmagex.def" },
+    { static_cast<TCreatureType>(44) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 765, 230, 623, 565, 595, 80, "cprgogx.def" },
+    { eCreatureLich, 755, 365, 625, 570, 593, 90, "PLICH.def" },
+    { eCreatureMedusa, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
+    { static_cast<TCreatureType>(88) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 785, 222, 615, 557, 596, 80, "porchx.def" },
+    { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
+    { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
+DATA(0x0063d0a8) const int g_combatDeployHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    { 1, 35, 69, 86, 103, 137, 171 },
+    { 15, 49, 83, 100, 117, 151, 185 }
+};
+DATA(0x0063d0e0) const int g_combatDeploySurroundedHexes[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    { 57, 61, 90, 93, 96, 125, 129 },
+    { 15, 185, 172, 2, 100, 87, 8 }
+};
+DATA(0x0063d118) const int g_combatDeploySpreadSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    { 3, 0, 0, 0, 0, 0, 0 },
+    { 1, 5, 0, 0, 0, 0, 0 },
+    { 1, 3, 5, 0, 0, 0, 0 },
+    { 0, 2, 4, 6, 0, 0, 0 },
+    { 0, 1, 3, 5, 6, 0, 0 },
+    { 0, 1, 2, 4, 5, 6, 0 },
+    { 0, 1, 2, 3, 4, 5, 6 }
+};
+DATA(0x0063d1dc) const int g_combatDeployGroupedSlots[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    { 3, 0, 0, 0, 0, 0, 0 },
+    { 2, 4, 0, 0, 0, 0, 0 },
+    { 2, 3, 4, 0, 0, 0, 0 },
+    { 1, 2, 4, 5, 0, 0, 0 },
+    { 1, 2, 3, 4, 5, 0, 0 },
+    { 0, 1, 2, 4, 5, 6, 0 },
+    { 0, 1, 2, 3, 4, 5, 6 }
+};
+// Retail initial data; dimensions follow the typed table consumers.
+// Ten slots: retail's dword after the nine town rows (0x63d2c4) is zero and
+// the magic-terrain table starts right behind it, while a pointer array
+// sits on 4, so the zero is this table's.
+DATA(0x0063d2a0) const char* const g_townCombatBackgrounds[10] = { "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx", "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx", "SgElBack.pcx", NULL };
+DATA(0x0063d2c8) const char* const g_magicTerrainCombatBackgrounds[10] = {
+    NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
+    "CmBkRK.pcx", "CmBkMC.pcx"
+};
+// getBackgroundName indexes the rows with the hero's terrain type, so there
+// is one row per terrain (eTerrainDirt..eTerrainRock, ten): retail's twelve
+// zero bytes after the water row are the rock row.
+DATA(0x0063d2f0) const char* const g_terrainCombatBackgrounds[kNumTerrainTypes][3] = {
+    { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
+    { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
+    { "CmBkGrTr.pcx", "CmBkGrMt.pcx", "CmBkGrTr.pcx" },
+    { "CmBkSnTr.pcx", "CmBkSnMt.pcx", "CmBkSnTr.pcx" },
+    { "CmBkSwmp.pcx", "CmBkSwmp.pcx", "CmBkSwmp.pcx" },
+    { "CmBkRgh.pcx", "CmBkRgh.pcx", "CmBkRgh.pcx" },
+    { "CmBkSub.pcx", "CmBkSub.pcx", "CmBkSub.pcx" },
+    { "CmBkLava.pcx", "CmBkLava.pcx", "CmBkLava.pcx" },
+    { NULL, NULL, NULL },
+    { NULL, NULL, NULL }
+};
+DATA(0x0063d368) const int g_boatBlockedHexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
+DATA(0x0066d840) int g_combatSeed = 1;
 // Original DC name: akWallTraits.
 // LoadIcons computes 0x66d848 + town * 648; LoadWallTraitsTable writes
 // name/hitpoints at row + 0x1c/+0x20. Each 36-byte record starts with x/y.
@@ -525,16 +476,6 @@ DATA(0x0066d848) combatManager::TWallTraits combatManager::s_wallTraits[kNumTown
         { 576, 28, 255, 0, { NULL, "SgElTw2C.pcx", NULL, NULL, NULL }, NULL, 0, 0 }
     }
 };
-DATA(0x0063be60) const combatManager::TWallTarget combatManager::s_wallTargets[kNumWallTargets] = {
-    { 255, -1, 586, 48, TWallSection(5) },
-    { 29, 1, 564, 128, TWallSection(6) },
-    { 62, 4, 520, 212, TWallSection(8) },
-    { 96, 5, 498, 296, TWallSection(9) },
-    { 130, 7, 520, 380, TWallSection(10) },
-    { 182, 10, 586, 506, TWallSection(12) },
-    { 183, -1, 630, 506, TWallSection(13) },
-    { 254, -1, 762, 212, TWallSection(14) }
-};
 
 // Original const class statics CombatAreaLimits/GridAreaLimits/DrawbridgeLimits
 // (DC cmbtmgr.cpp:80/83/86). Retail startup 0x462610/0x462640/0x462670
@@ -549,32 +490,6 @@ DATA(0x00694f08) const SLimitData combatManager::s_leftHeroLimits(0, 16, 57, 127
 DATA(0x00694ef0) const SLimitData combatManager::s_rightHeroLimits(741, 16, 799, 127);
 DATA(0x00694ea8) const SLimitData combatManager::s_mainBuildingLimits(742, 160, 799, 337);
 DATA(0x00694ed8) const SLimitData combatManager::s_upperTowerLimits(564, 0, 651, 85);
-
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x0063d2a0) const char* const g_townCombatBackgrounds[kNumTownTypes] = { "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx", "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx", "SgElBack.pcx" };
-DATA(0x0063d2c8) const char* const g_magicTerrainCombatBackgrounds[10] = {
-    NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
-    "CmBkRK.pcx", "CmBkMC.pcx"
-};
-// getBackgroundName indexes the rows with the hero's terrain type, so there
-// is one row per terrain (eTerrainDirt..eTerrainRock, ten): retail's twelve
-// zero bytes after the water row are the rock row.
-DATA(0x0063d2f0) const char* const g_terrainCombatBackgrounds[kNumTerrainTypes][3] = {
-    { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
-    { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
-    { "CmBkGrTr.pcx", "CmBkGrMt.pcx", "CmBkGrTr.pcx" },
-    { "CmBkSnTr.pcx", "CmBkSnMt.pcx", "CmBkSnTr.pcx" },
-    { "CmBkSwmp.pcx", "CmBkSwmp.pcx", "CmBkSwmp.pcx" },
-    { "CmBkRgh.pcx", "CmBkRgh.pcx", "CmBkRgh.pcx" },
-    { "CmBkSub.pcx", "CmBkSub.pcx", "CmBkSub.pcx" },
-    { "CmBkLava.pcx", "CmBkLava.pcx", "CmBkLava.pcx" },
-    { NULL, NULL, NULL },
-    { NULL, NULL, NULL }
-};
-DATA(0x0063bd18) const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
-DATA(0x0063abe0) const long g_castleWallGateTargets[5] = { 6, 8, 9, 10, 12 };
-
-DATA(0x0066d840) int g_combatSeed = 1;
 
 
 // Retail scalar state; startup initial values come from the pinned image.
