@@ -23,6 +23,17 @@ def integer_expression(expression):
         cx.CursorKind.PAREN_EXPR: 1,
         cx.CursorKind.UNEXPOSED_EXPR: 1,
     }
+    # A lone enumerator (an artifact or object id named at its definition)
+    # is exported as its value.
+    lone = expression
+    while lone.kind in (cx.CursorKind.UNEXPOSED_EXPR, cx.CursorKind.PAREN_EXPR):
+        inner = list(lone.get_children())
+        if len(inner) != 1:
+            break
+        lone = inner[0]
+    if (lone.kind == cx.CursorKind.DECL_REF_EXPR and lone.referenced is not None
+            and lone.referenced.kind == cx.CursorKind.ENUM_CONSTANT_DECL):
+        return str(lone.referenced.enum_value)
     for node in expression.walk_preorder():
         children = list(node.get_children())
         if (node.kind not in arities or len(children) != arities[node.kind]
@@ -69,7 +80,7 @@ class Native:
                                 f'{constructor}::{constructor}')
         call = one((n for n in node.get_children()
                     if n.kind == cx.CursorKind.CALL_EXPR
-                    and n.spelling == 'type_treasure_def'),
+                    and n.spelling in ('type_treasure_def', 'type_flaggable_def')),
                    f'{constructor}: treasure base initializer')
         args = list(call.get_arguments())
         if len(args) != 4:
@@ -112,7 +123,9 @@ def generate(sources):
         'GOLD_BOX': 'type_black_box_gold_def',
         'SPELL_BOX': 'type_black_box_spells_def',
         'KEY_TENT': 'type_key_tent_def',
-        'DWELLING': 'type_flaggable_def',
+        # The dwelling constructor passes its density through
+        # type_flaggable_def, whose own arguments are forwarded unchanged.
+        'DWELLING': 'type_map_dwelling_def',
         'PRISON': 'type_prison_def',
         'SCHOLAR': 'type_scholar_def',
         'QUEST': 'type_quest_experience_def',

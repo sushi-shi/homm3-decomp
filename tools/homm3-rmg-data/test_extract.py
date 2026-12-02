@@ -78,8 +78,8 @@ struct type_black_box_creature_def { type_black_box_creature_def(int); };
 struct type_key_tent_def { type_key_tent_def(int, int); };
 struct type_map_dwelling_def { type_map_dwelling_def(int); };
 struct type_quest_creature_def { type_quest_creature_def(int, int); };
-struct type_quest_experience_def { type_quest_experience_def(int, int, int); };
-struct type_quest_gold_def { type_quest_gold_def(int, int, int); };
+struct type_quest_experience_def { type_quest_experience_def(int, int); };
+struct type_quest_gold_def { type_quest_gold_def(int, int); };
 struct List { template<class T> void push_back(T*); };
 struct G { List m_objectGenerators; void run(); };
 void G::run() {
@@ -92,8 +92,8 @@ void G::run() {
     for (int i = 2; i--;) m_objectGenerators.push_back(new type_map_dwelling_def(i));
     for (int p = 0; p < 2; ++p) {
         for (int i = 2; i--;) m_objectGenerators.push_back(new type_quest_creature_def(i, p));
-        m_objectGenerators.push_back(new type_quest_experience_def(p, 2000, 5000));
-        m_objectGenerators.push_back(new type_quest_gold_def(p, 5333, 10000));
+        m_objectGenerators.push_back(new type_quest_experience_def(5000, p));
+        m_objectGenerators.push_back(new type_quest_gold_def(10000, p));
     }
 }
 '''
@@ -112,13 +112,14 @@ void G::run() {
         source = self.source(code)
         self.assertEqual(expand('// @rmg tent_values input.cpp G::run', source), '{5000, 7500}')
         self.assertEqual(expand('// @rmg seer_rewards input.cpp G::run', source),
-                         'RMG_SEER_REWARD(Experience, 2000, 5000)\nRMG_SEER_REWARD(Gold, 5333, 10000)')
+                         'RMG_SEER_REWARD(Experience, (2 * (5000) - 4000) / 3, 5000)\n'
+                         'RMG_SEER_REWARD(Gold, (2 * (10000) - 4000) / 3, 10000)')
         creature = 'for (int i = 2; i--;) m_objectGenerators.push_back(new type_quest_creature_def(i, p));'
-        reward = 'm_objectGenerators.push_back(new type_quest_experience_def(p, 2000, 5000));'
+        reward = 'm_objectGenerators.push_back(new type_quest_experience_def(5000, p));'
         swapped = code.replace(creature, 'CREATURE').replace(reward, creature).replace('CREATURE', reward)
         with self.assertRaisesRegex(ValueError, 'must precede'):
             expand('// @rmg recipes input.cpp G::run', self.source(swapped))
-        for constructor in ('type_key_tent_def(i, 5000)', 'type_quest_gold_def(p, 5333, 10000)'):
+        for constructor in ('type_key_tent_def(i, 5000)', 'type_quest_gold_def(10000, p)'):
             append = f'm_objectGenerators.push_back(new {constructor});'
             conditional = code.replace(append, f'if (true) {{ {append} }}')
             with self.subTest(constructor=constructor), self.assertRaisesRegex(ValueError, 'unconditional'):

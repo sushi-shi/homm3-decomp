@@ -16,7 +16,7 @@ DOMAIN_TYPES = (
     'EMapDimension', 'ETileDirection', 'EGameResource', 'TAdventureObjectType',
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
     'EQuestType', 'TSeerRewardType', 'EMapFormatVersion',
-    'ECartographerType', 'type_creature_bank_type',
+    'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'ESpellId',
 )
 RECORDS = (
     'TRandomMapRequest', 'TRmgTerrainPatternEntry', 'TRmgTerrainTransitionEntry',
@@ -234,7 +234,6 @@ def generate(sources):
         declarations.emit(declarations.select(name))
     for name in CONSTANTS:
         declarations.constant(name)
-    declarations.macro('NUM_RESOURCES')
     for name, origins in declarations.named.items():
         if name.startswith('ERmg') and any(nodes[0].kind == cx.CursorKind.ENUM_DECL for nodes in origins.values()):
             declarations.emit(declarations.select(name))

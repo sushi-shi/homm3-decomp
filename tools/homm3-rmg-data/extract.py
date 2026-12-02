@@ -114,8 +114,8 @@ def constructors(node):
 
 
 FIXED = {
-    'type_treasure_def': 4, 'type_artifact_def': 2, 'type_black_box_experience_def': 2,
-    'type_black_box_gold_def': 2, 'type_black_box_spells_def': 4, 'type_prison_def': 2,
+    'type_treasure_def': 4, 'type_artifact_def': 2, 'type_black_box_experience_def': 1,
+    'type_black_box_gold_def': 1, 'type_black_box_spells_def': 4, 'type_prison_def': 2,
     'type_resource_lump_def': 4, 'type_scholar_def': 0, 'type_shrine_def': 2,
     'type_spell_scroll_def': 2, 'type_witch_hut_def': 0,
 }
@@ -222,10 +222,12 @@ def seer_rewards(method):
         if call.spelling not in ('type_quest_experience_def', 'type_quest_gold_def'):
             continue
         args = arguments(call)
-        if len(args) != 3:
+        # type_quest_{experience,gold}_def(amount, questIndex) derives its
+        # value as (2 * amount - 4000) / 3 (src/rmg.cpp).
+        if len(args) != 2:
             raise ValueError(f'{call.location}: unsupported seer constructor')
         kind = _recipe_name(call.spelling).removeprefix('Quest').removesuffix('Def')
-        emitted.append(f'RMG_SEER_REWARD({kind}, {args[1]}, {args[2]})')
+        emitted.append(f'RMG_SEER_REWARD({kind}, (2 * ({args[0]}) - 4000) / 3, {args[0]})')
     if not emitted:
         raise ValueError(f'{method.location}: missing seer rewards')
     return '\n'.join(emitted)

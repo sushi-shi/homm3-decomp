@@ -31,6 +31,9 @@ struct TPoint {
     int m_x, m_y;
     TPoint(int x, int y) : m_x(x), m_y(y) {}
 };
+// The generator's own point type spells the same pair (src/rmg.cpp's
+// river-delta offsets are TRmgPoint constructors).
+typedef TPoint TRmgPoint;
 typedef TPoint TRmgRiverDeltaOffset;
 static const int riverDeltaLand[@count] =
 // @rmg initializer src/rmg.cpp g_rmgLandRiverDeltaIndex
@@ -244,10 +247,10 @@ void emitTerrainRules()
 }
 
 static const int river[@count] =
-// @rmg initializer src/rmg.cpp g_rmgRiverPatterns
+// @rmg initializer src/rmg_river.cpp g_rmgRiverPatterns
 ;
 static const int road[@count] =
-// @rmg initializer src/rmg.cpp g_rmgRoadPatterns
+// @rmg initializer src/rmg_road.cpp g_rmgRoadPatterns
 ;
 static const unsigned char reflections[@count][2] =
 // @rmg initializer src/rmg_support.cpp g_rmgLineReflections
@@ -316,19 +319,22 @@ static void emitArtifactDef(int kind, int value)
 {
     std::printf("TreasureRecipe::Artifact(%d,%d),", kind, value);
 }
-static void emitBlackBoxExperienceDef(int value, int experience)
+// The black-box constructors take the reward alone and derive the value
+// (src/rmg.cpp): experience is valued at 12/10, gold at face value.
+static void emitBlackBoxExperienceDef(int experience)
 {
-    std::printf("TreasureRecipe::Experience(%d,%d),", value, experience);
+    std::printf("TreasureRecipe::Experience(%d,%d),", experience * 12 / 10, experience);
 }
-static void emitBlackBoxGoldDef(int value, int gold)
+static void emitBlackBoxGoldDef(int gold)
 {
-    std::printf("TreasureRecipe::Gold(%d,%d),", value, gold);
+    std::printf("TreasureRecipe::Gold(%d,%d),", gold, gold);
 }
 static void emitBlackBoxSpellsDef(int value, int minimumLevel, int maximumLevel, int schoolMask)
 {
     std::printf("TreasureRecipe::Spells(%d,%d,%d,%d),", value, minimumLevel, maximumLevel, schoolMask);
 }
-static void emitPrisonDef(int value, int experience)
+// type_prison_def(experience, value), in the constructor's order.
+static void emitPrisonDef(int experience, int value)
 {
     std::printf("TreasureRecipe::Prison(%d,%d),", value, experience);
 }
