@@ -960,7 +960,7 @@ int recruitUnit::main(message& msg)
                     exitFlag = 1;
                 } else {
                     update(true, m_selectedPosition);
-                    g_advManager->updBottomView(1, 1, 1);
+                    g_advManager->updBottomView(true, true, true);
                     g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                                 WINDOW_ALL_WIDGETS_HIGH);
                 }

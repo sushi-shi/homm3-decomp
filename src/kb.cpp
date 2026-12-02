@@ -3856,7 +3856,7 @@ int handleAppSpecificMenuCommands(int idItem)
                 g_game->giveArmy(
                     &g_game->getHeroReference(g_game->getCurrHeroId()).m_army,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
-                g_advManager->updBottomView(1, 1, 1);
+                g_advManager->updBottomView(true, true, true);
             }
             break;
         }

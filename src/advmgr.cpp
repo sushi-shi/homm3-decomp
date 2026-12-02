@@ -331,7 +331,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         g_curPlayerBit = 1 << pos;
         if (!m_inPopup) {
             g_advManager->m_bottomViewType = advManager::BOTTOM_VIEW_DEFAULT;
-            g_advManager->updBottomView(1, 1, 1);
+            g_advManager->updBottomView(true, true, true);
         }
         if (g_currentPlayer->isHuman()) {
             g_chatMan.systemMsg(
@@ -1618,7 +1618,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             reseed(0, 0);
 
             forceNewHover();
-            updBottomView(1, 1, 1);
+            updBottomView(true, true, true);
 
             checkDimHero();
         }
@@ -1851,7 +1851,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         } else {
             overrideBottomView(BOTTOM_VIEW_2, -1);
         }
-        updBottomView(1, 1, 1);
+        updBottomView(true, true, true);
     }
     return 1;
 }
@@ -4051,7 +4051,7 @@ int advManager::processSearch(int x, int y, int z)
     }
 
     currHero->m_movePoints = 0;
-    updBottomView(1, 1, 1);
+    updBottomView(true, true, true);
 
     checkDimHero();
 
@@ -4222,7 +4222,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
     }
 
     if (updateBottomView)
-        updBottomView(0, true, true);
+        updBottomView(false, true, true);
 }
 
 VA(0x0040f870, 0x43)
@@ -7150,7 +7150,7 @@ void advManager::bvResMsg(const char* msg, int resType, int resQty)
     m_bottomViewResourceQuantity = resQty;
     m_bottomViewMessage = msg;
     overrideBottomView(BOTTOM_VIEW_6, -1);
-    g_advManager->updBottomView(1, 1, 1);
+    g_advManager->updBottomView(true, true, true);
     m_advWindow->updateResourceDisplay(true, true);
 }
 
@@ -7178,7 +7178,7 @@ void advManager::bvMessage(const char* msg)
 {
     m_bottomViewMessage = msg;
     overrideBottomView(BOTTOM_VIEW_7, -1);
-    g_advManager->updBottomView(1, 1, 1);
+    g_advManager->updBottomView(true, true, true);
 }
 
 VA(0x004162f0, 0xA1)
@@ -7540,7 +7540,7 @@ void advManager::redrawAdvScreen(unsigned char update, unsigned char forceSaveBo
     m_advWindow->updateHeroLocators(-1, false, false);
     m_advWindow->updateTownLocators(-1, false, false);
     m_advWindow->updateQuestLogButton(false);
-    updBottomView(1, 0, 0);
+    updBottomView(true, false, false);
     m_advWindow->updateResourceDisplay(true, false);
     m_advWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                             WINDOW_ALL_WIDGETS_HIGH);
@@ -7800,7 +7800,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     }
 
     if (player->isLocalHuman() && drawChanges && !g_completeDrawMessageBypass)
-        updBottomView(1, 1, 0);
+        updBottomView(true, true, false);
 
     if (g_currentPlayer->isLocalHuman())
         m_drawCursor = 1;

@@ -523,7 +523,7 @@ static void checkAdvCheatCode(std::string& chatString)
             if (currentHero->m_army.m_armies[slot] == -1)
                 currentHero->m_army.add(CREATURE_ARCHANGEL, 5, slot);
         }
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
     } else if (code.compare(agentsCode)
                && currentHero) {
         cheatUsed = true;
@@ -531,7 +531,7 @@ static void checkAdvCheatCode(std::string& chatString)
             if (currentHero->m_army.m_armies[slot] == -1)
                 currentHero->m_army.add(CREATURE_BLACK_KNIGHT, 10, slot);
         }
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
     } else if (code.compare(lotsOfGunsCode)
                && currentHero) {
         cheatUsed = true;
@@ -556,7 +556,7 @@ static void checkAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->m_flags |= hero::HERO_FLAG_CHEAT_LUCK;
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
     } else if (code.compare(nebuchadnezzarCode)
                && currentHero) {
         cheatUsed = true;
@@ -568,7 +568,7 @@ static void checkAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->m_flags |= hero::HERO_FLAG_CHEAT_MORALE;
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
         g_currentPlayer->m_extraPuzzlePieces = 0x30;
@@ -610,7 +610,7 @@ static void checkAdvCheatCode(std::string& chatString)
         }
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++)
             currentHero->addSpell(spell);
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
         g_buildAllBuildings = !g_buildAllBuildings;

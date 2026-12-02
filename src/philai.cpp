@@ -2190,7 +2190,7 @@ MAC_ADDRESS(0x140c2c, 0x114)  // anchor-callee
 void philAI::doAI(int whichPlayer)
 {
     pollSound();
-    g_advManager->updBottomView(0, 1, 1);
+    g_advManager->updBottomView(false, true, true);
     if (!g_gameOver) {
         if (!g_limitPlayer || whichPlayer == g_limitPlayer) {
             int mapSize = (g_mapWidth * g_mapHeight) * g_game->getNumMapLevels();

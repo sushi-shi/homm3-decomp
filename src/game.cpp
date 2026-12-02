@@ -8462,7 +8462,7 @@ void game::showComputerScreen()
         g_advManager->m_advWindow->updateHeroLocators(-1, true, false);
         g_advManager->m_advWindow->updateTownLocators(-1, true, false);
         g_advManager->m_advWindow->updateQuestLogButton(true);
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
         g_advManager->m_advWindow->updateResourceDisplay(true, true);
         g_advManager->updateScreen(0, 1);
         g_completeDrawAllCells = 0;
@@ -8471,7 +8471,7 @@ void game::showComputerScreen()
         g_advManager->m_advWindow->updateHeroLocators(-1, true, false);
         g_advManager->m_advWindow->updateTownLocators(-1, true, false);
         g_advManager->m_advWindow->updateQuestLogButton(true);
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
         g_advManager->m_advWindow->updateResourceDisplay(true, true);
         g_advManager->m_advWindow->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -9421,7 +9421,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     if (g_advManager->m_status == baseManager::STATUS_ACTIVE) {
         g_advManager->overrideBottomView(
             advManager::BOTTOM_VIEW_DEFAULT, -1);
-        g_advManager->updBottomView(1, 1, 1);
+        g_advManager->updBottomView(true, true, true);
     }
 
     if (changeSounds != -1) {
@@ -9467,7 +9467,7 @@ void game::doNewTurn()
     g_advManager->setInitialMapOrigin();
     g_advManager->redrawAdvScreen(0, 0);
     g_advManager->overrideBottomView(advManager::BOTTOM_VIEW_1, -1);
-    g_advManager->updBottomView(1, 1, 0);
+    g_advManager->updBottomView(true, true, false);
     g_windowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
