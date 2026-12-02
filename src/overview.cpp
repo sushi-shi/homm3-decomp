@@ -2663,12 +2663,14 @@ int TOverviewWindow::windowHandler(message& msg)
             case OVERVIEW_SELECT_HEROES_ID:
                 if (g_overviewType != 0)
                     g_game->setupNewOverviewType(0, true);
-                g_windowManager->updateScreen(0, 0, 800, 600);
+                g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                              WINDOW_SCREEN_HEIGHT);
                 break;
             case OVERVIEW_SELECT_TOWNS_ID:
                 if (g_overviewType != 1)
                     g_game->setupNewOverviewType(1, true);
-                g_windowManager->updateScreen(0, 0, 800, 600);
+                g_windowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                                              WINDOW_SCREEN_HEIGHT);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
