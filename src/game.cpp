@@ -146,8 +146,6 @@ const int g_saveVersionMaxHeroLevel = 27;
 const int g_saveVersionWideAlignments = 28;
 const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
-const int g_saveGameFailureGeneralText = 10;
-const int g_mapVersionErrorGeneralText = 431;
 const int g_mapHeaderLegacyHeroCount = 128;
 const int g_mapHeaderHeroCount = game::HERO_COUNT;
 const int g_mapHeaderCompleteLegacyHeroFirst = 128;
@@ -245,10 +243,6 @@ const int g_specialRumourLastCategory = 9;
 const int g_specialRumourAttempts = 200;
 const int g_specialRumourChance = 80;
 const int g_specialRumourLocationChance = 50;
-const int g_specialRumourCategoryText = 209;
-const int g_specialRumourGrailObjectText = 213;
-const int g_specialRumourGrailAboveText = 264;
-const int g_specialRumourGrailBelowText = 265;
 
 const int g_firstArmageddonsBladeCampaign = 7;
 // The map's full obelisk roster and the puzzle it uncovers are the same
@@ -3351,7 +3345,7 @@ bool game::saveGame(const char* filename, bool determineSuffix,
     } catch (const TGzFile::TOpenFailure&) {
         normalDialog(
             formatString(
-                g_generalText->GetText(g_saveGameFailureGeneralText),
+                g_generalText->GetText(GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT),
                 filename).c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -5982,7 +5976,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     if (m_version != MAP_FORMAT_SHADOW_OF_DEATH
         && m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        m_mapName = g_generalText->GetText(g_mapVersionErrorGeneralText);
+        m_mapName = g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL);
         return -1;
     }
 
@@ -9733,24 +9727,24 @@ void game::setSpecialRumour()
                 if (roll2 == g_specialRumourFirstCategory) {
                     sprintf(m_currentRumour,
                             g_generalText->GetText(
-                                g_specialRumourCategoryText),
+                                GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT),
                             getPlayerName(index[0]));
                 } else if (roll2
                            == g_specialRumourFirstCategory + 1) {
                     sprintf(m_currentRumour,
                             g_generalText->GetText(
-                                g_specialRumourCategoryText + 1),
+                                GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 1),
                             getPlayerName(index[0]));
                 } else if (roll2
                            == g_specialRumourFirstCategory + 2) {
                     sprintf(m_currentRumour,
                             g_generalText->GetText(
-                                g_specialRumourCategoryText + 2),
+                                GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 2),
                             getPlayerName(index[0]));
                 } else {
                     sprintf(m_currentRumour,
                             g_generalText->GetText(
-                                g_specialRumourCategoryText + 3),
+                                GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 3),
                             getPlayerName(index[0]));
                 }
                 return;
@@ -9810,12 +9804,12 @@ void game::setSpecialRumour()
         if (!m_ultimateArtifactZ) {
             sprintf(m_currentRumour,
                     g_generalText->GetText(
-                        g_specialRumourGrailAboveText),
+                        GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT),
                     g_directions[loc]);
         } else {
             sprintf(m_currentRumour,
                     g_generalText->GetText(
-                        g_specialRumourGrailBelowText),
+                        GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT),
                     g_directions[loc]);
         }
     } else {
@@ -9823,7 +9817,7 @@ void game::setSpecialRumour()
                                     m_ultimateArtifactZ);
         const NewmapCell* cell = g_advManager->getCell(point);
         sprintf(m_currentRumour,
-                g_generalText->GetText(g_specialRumourGrailObjectText),
+                g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
                 g_rumourTerrainDescriptions[cell->m_groundSet]);
     }
 }
