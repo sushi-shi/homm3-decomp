@@ -1684,8 +1684,8 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
     case eSecSkillWisdom:
         if (complexChoice)
             return ourHero->getValueOfPower()
-                * ourHero->getPrimarySkill(2) / 2;
-        return ourHero->getPrimarySkill(2) * 25;
+                * ourHero->getPrimarySkill(ePriSkillPower) / 2;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 25;
     case eSecSkillMysticism:
         if (complexChoice)
             return ourHero->getValueOfKnowledge() / 10;
@@ -1713,32 +1713,32 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
             return getSchoolValue(ourHero, skill);
         if (!ourHero->getSecondarySkill(eSecSkillWisdom))
             return 0;
-        return ourHero->getPrimarySkill(2) * 10;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfAirMagic:
         if (complexChoice)
             return getSchoolValue(ourHero, skill);
         if (!ourHero->getSecondarySkill(eSecSkillWisdom))
             return 25;
-        return ourHero->getPrimarySkill(2) * 10;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfWaterMagic:
         if (complexChoice)
             return getSchoolValue(ourHero, skill);
         if (!ourHero->getSecondarySkill(eSecSkillWisdom))
             return 3;
-        return ourHero->getPrimarySkill(2) * 10;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfEarthMagic:
         if (complexChoice)
             return getSchoolValue(ourHero, skill);
         if (!ourHero->getSecondarySkill(eSecSkillWisdom))
             return 30;
-        return ourHero->getPrimarySkill(2) * 10;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillMagicScholar:
         if (!ourHero->getSecondarySkill(eSecSkillWisdom))
             return 0;
         if (complexChoice)
             return ourHero->getValueOfPower()
-                * ourHero->getPrimarySkill(2) / 10;
-        return ourHero->getPrimarySkill(2) * 5;
+                * ourHero->getPrimarySkill(ePriSkillPower) / 10;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 5;
     case eSecSkillBattleTactics:
         return armyValue / 50;
     case eSecSkillBattlefieldBallistics:
@@ -1746,7 +1746,7 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
             && !ourHero->isWieldingArtifact(
                    ARTIFACT_BALLISTA))
             return 0;
-        return ourHero->getPrimarySkill(0) * 10;
+        return ourHero->getPrimarySkill(ePriSkillAttack) * 10;
     case eSecSkillScouting:
     case eSecSkillNecromancy:
     case eSecSkillLearning:
@@ -1759,13 +1759,13 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
     case eSecSkillIntelligence:
         if (complexChoice)
             return ourHero->getValueOfKnowledge()
-                * ourHero->getPrimarySkill(3) / 4;
-        return ourHero->getPrimarySkill(3) * 10;
+                * ourHero->getPrimarySkill(ePriSkillKnowledge) / 4;
+        return ourHero->getPrimarySkill(ePriSkillKnowledge) * 10;
     case eSecSkillSorcery:
         if (complexChoice)
             return ourHero->getValueOfPower()
-                * ourHero->getPrimarySkill(2) / 20;
-        return ourHero->getPrimarySkill(2) * 2;
+                * ourHero->getPrimarySkill(ePriSkillPower) / 20;
+        return ourHero->getPrimarySkill(ePriSkillPower) * 2;
     case eSecSkillMagicResistance:
         return armyValue / 40;
     case eSecSkillFirstAid:
