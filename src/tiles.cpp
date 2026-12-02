@@ -4,10 +4,9 @@
 
 // THIS COMPILAND IS ABSENT FROM THE DREAMCAST ROSTER; see tiles.h for why the
 // name is an inference the link order bounds rather than proves. Its whole
-// .text contribution is the one body below plus two rows of the excluded
-// initializer class - the 32-byte atexit guard at 0x5bc870 and the direction
-// table's own dynamic initializer at 0x5bc890, which is nothing but eight
-// inlined TPoint(int, int) constructors writing 0x6a80a8..0x6a80e7.
+// .text contribution is the one body below plus the direction table's own
+// dynamic initializer at 0x5bc890, which is nothing but eight inlined
+// TPoint(int, int) constructors writing 0x6a80a8..0x6a80e7.
 
 // Four retail bodies in two other compilands call the mask builder and walk
 // the table straight afterwards: 0x4f9f00 and 0x4fa3c0 (the compiland between
@@ -20,9 +19,10 @@
 #include <assert.h>
 #include <algorithm>
 
-#include "tiles.h"
-
-#include "rmg.h"
+// Retail's object is the initializer at 0x5bc890 and computeAdjacentDirs
+// only, with no trailing ctype guard (0x5bc870 is textwdgt's): the source
+// reached neither <string> nor rmg.h.
+#include "TilePoint.h"
 
 // Retail .bss 0x6a80a8, sixteen dwords: (0,-1) (1,-1) (1,0) (1,1) (0,1)
 // (-1,1) (-1,0) (-1,-1). TPoint is non-POD, so the values arrive through the
