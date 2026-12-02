@@ -8458,10 +8458,10 @@ void game::showHeroesLogo()
     gpAdvManager->m_heroLogoShowing = 1;
     heroLogo = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
-    x = gpAdvManager->advWindow->m_radarWidget->m_x;
-    y = gpAdvManager->advWindow->m_radarWidget->m_y;
-    w = gpAdvManager->advWindow->m_radarWidget->m_width;
-    h = gpAdvManager->advWindow->m_radarWidget->m_height;
+    x = gpAdvManager->advWindow->m_radarWidget->x;
+    y = gpAdvManager->advWindow->m_radarWidget->y;
+    w = gpAdvManager->advWindow->m_radarWidget->width;
+    h = gpAdvManager->advWindow->m_radarWidget->height;
     heroLogo->Draw(0, 0, w, h, gpWindowManager->m_screenBitmap, x, y, false);
     gpWindowManager->updateScreen(x, y, w, h);
     heroLogo->dispose();

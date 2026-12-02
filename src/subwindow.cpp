@@ -57,12 +57,12 @@ DC_ADDRESS(0x158e7c, 0x3e)
 MAC_ADDRESS(0x19ba08, 0x6c)
 void TSubWindow::addWidget(widget* newWidget, int newPriority)
 {
-    newWidget->m_x += static_cast<short>(m_x);
-    newWidget->m_y += static_cast<short>(m_y);
-    if (newWidget->m_id < m_lowId)
-        m_lowId = newWidget->m_id;
-    if (newWidget->m_id > m_highId)
-        m_highId = newWidget->m_id;
+    newWidget->x += static_cast<short>(m_x);
+    newWidget->y += static_cast<short>(m_y);
+    if (newWidget->id < m_lowId)
+        m_lowId = newWidget->id;
+    if (newWidget->id > m_highId)
+        m_highId = newWidget->id;
     m_parentWindow->addWidget(newWidget, newPriority);
 }
 

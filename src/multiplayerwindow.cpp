@@ -50,15 +50,15 @@ public:
 
     // E:\gamedcs\multiplayerwindow.cpp:141
     DC_ADDRESS(0x101e00, 0x98)
-    CMultiPlayerWindowEdit(int x, int y, int w, int h, int textSize,
+    CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                            const char* text, const char* fontName,
                            font::TColor color, unsigned justification,
                            const char* backgroundIcon, int backgroundFrame,
-                           int id, int style, int readType, int insetX,
+                           int textWidgetId, int textWidgetStyle, int readType, int insetX,
                            int insetY)
-        : textEntryWidget(x, y, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, id,
-                          style, readType, insetX, insetY)
+        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                          justification, backgroundIcon, backgroundFrame, textWidgetId,
+                          textWidgetStyle, readType, insetX, insetY)
     {
     }
     virtual int onKeyPress(message* msg);  // slot 15, retail 0x50ed60
@@ -130,10 +130,10 @@ private:
     CMPEdit* m_prevEdit;   // +0x74
 
 public:
-    CMPEdit(int x, int y, int w, int h, int textSize, const char* text,
+    CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
             const char* fontName, font::TColor color, unsigned justification,
-            const char* backgroundIcon, int backgroundFrame, int id,
-            int style, int readType, int insetX, int insetY);
+            const char* backgroundIcon, int backgroundFrame, int textWidgetId,
+            int textWidgetStyle, int readType, int insetX, int insetY);
 
     // DC 0x1020b8 stores the argument at this+0x70.
     // E:\gamedcs\multiplayerwindow.cpp:269
@@ -156,13 +156,13 @@ public:
     // E:\gamedcs\multiplayerwindow.cpp:383
     VA(0x00511cd0, 0x62)  // exact body + selected-COMDAT ownership
     DC_ADDRESS(0x102210, 0x98)
-    CMPInputEdit(int x, int y, int w, int h, int textSize, const char* text,
+    CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
                  const char* fontName, font::TColor color,
                  unsigned justification, const char* backgroundIcon,
-                 int backgroundFrame, int id, int style, int readType,
+                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
-        : CMPEdit(x, y, w, h, textSize, text, fontName, color, justification,
-                  backgroundIcon, backgroundFrame, id, style, readType, insetX,
+        : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
+                  backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType, insetX,
                   insetY)
     {
     }
@@ -178,14 +178,14 @@ public:
 // constructor forwards the canonical CMPEdit interface in this local class.
 class CHotSeatEdit : public CMPEdit {
 public:
-    CHotSeatEdit(int x, int y, int w, int h, int textSize, const char* text,
+    CHotSeatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
                  const char* fontName, font::TColor color,
                  unsigned justification, const char* backgroundIcon,
-                 int backgroundFrame, int id, int style, int readType,
+                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
-        : CMPEdit(x, y, w, h, textSize, text, fontName, color,
-                  justification, backgroundIcon, backgroundFrame, id,
-                  style, readType, insetX, insetY)
+        : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                  justification, backgroundIcon, backgroundFrame, textWidgetId,
+                  textWidgetStyle, readType, insetX, insetY)
     {
     }
     virtual void onKillFocus();
@@ -279,7 +279,7 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
-    setFocus(m_field1->m_id);
+    setFocus(m_field1->id);
     m_field1->setAutoDraw(1);
     m_field2->setAutoDraw(1);
     getWidget(OKAY_ID)->setHelpText(g_mpHelp[2].m_text, NULL, false);
@@ -291,7 +291,7 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
 DC_ADDRESS(0x1027b4, 0x38)
 inline unsigned char CMPInputDlg::onOK()
 {
-    if (m_field1->m_status & widget::WIDGET_ACTIVE) {
+    if (m_field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(m_field1->getText()))
             return 0;
     }
@@ -368,7 +368,7 @@ int CMPInputEdit::onKeyPress(message* msg)
 {
     int handled = CMPEdit::onKeyPress(msg);
 
-    static_cast<CMPInputDlg*>(m_parentWindow)->updateOK();
+    static_cast<CMPInputDlg*>(parentWindow)->updateOK();
     return handled;
 }
 
@@ -378,7 +378,7 @@ MAC_ADDRESS(0x219c18, 0xa0)
 void CHotSeatEdit::onKillFocus()
 {
     textEntryWidget::onKillFocus();
-    static_cast<CHotSeatDlg*>(m_parentWindow)->onKillFocus(m_id);
+    static_cast<CHotSeatDlg*>(parentWindow)->onKillFocus(id);
 }
 
 // CHotSeatEdit and CMPInputEdit share CMPEdit's ring layout and inherited
@@ -390,8 +390,8 @@ int CHotSeatEdit::onKeyPress(message* msg)
 {
     int handled = CMPEdit::onKeyPress(msg);
 
-    static_cast<CHotSeatDlg*>(m_parentWindow)->updateOK();
-    static_cast<CHotSeatDlg*>(m_parentWindow)->drawWindow(
+    static_cast<CHotSeatDlg*>(parentWindow)->updateOK();
+    static_cast<CHotSeatDlg*>(parentWindow)->drawWindow(
         true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     return handled;
 }
@@ -486,7 +486,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     Widgets.push_back(m_splash);
 
     addWidgetsToMessageStream();
-    setFocus(m_playerName->m_id);
+    setFocus(m_playerName->id);
     m_gameSlider->setResolution(0);
 
     m_sessions = new CHeroSessions;
@@ -1113,13 +1113,13 @@ bool TMultiPlayerWindow::onHost()
 
 VA(0x00510760, 0x62)
 DC_ADDRESS(0x102014, 0xa0)
-CMPEdit::CMPEdit(int x, int y, int w, int h, int textSize, const char* text,
+CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
                  const char* fontName, font::TColor color,
                  unsigned justification, const char* backgroundIcon,
-                 int backgroundFrame, int id, int style, int readType,
+                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
-    : textEntryWidget(x, y, w, h, textSize, text, fontName, color, justification,
-                      backgroundIcon, backgroundFrame, id, style, readType,
+    : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
+                      backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
                       insetX, insetY)
 {
     m_nextEdit = NULL;
@@ -1153,8 +1153,8 @@ DC_ADDRESS(0x10215c, 0x28)
 MAC_ADDRESS(0x219b98, 0x40)  // ; m_nextEdit/status/id + parent SetFocus
 void CMPEdit::onNextEdit()
 {
-    if (m_nextEdit && (m_nextEdit->m_status & widget::WIDGET_ACTIVE))
-        m_parentWindow->setFocus(m_nextEdit->m_id);
+    if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
+        parentWindow->setFocus(m_nextEdit->id);
 }
 
 VA(0x00510870, 0x1B)
@@ -1162,8 +1162,8 @@ DC_ADDRESS(0x102184, 0x28)
 MAC_ADDRESS(0x219bd8, 0x40)  // ; m_prevEdit/status/id + parent SetFocus
 void CMPEdit::onPrevEdit()
 {
-    if (m_prevEdit && (m_prevEdit->m_status & widget::WIDGET_ACTIVE))
-        m_parentWindow->setFocus(m_prevEdit->m_id);
+    if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
+        parentWindow->setFocus(m_prevEdit->id);
 }
 
 VA(0x00510890, 0x10)
@@ -1218,7 +1218,7 @@ DC_ADDRESS(0x1027f4, 0x78)
 MAC_ADDRESS(0x219ae0, 0xb8)
 void CMPInputDlg::updateOK()
 {
-    if (m_field1->m_status & widget::WIDGET_ACTIVE) {
+    if (m_field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(m_field1->getText()))
             getWidget(OKAY_ID)->enable(0);
         else
@@ -1366,7 +1366,7 @@ bool TMultiPlayerWindow::onJoin()
         dlg.m_field1->enable(0);
         dlg.m_field1->setText(sessName);
         dlg.drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        dlg.setFocus(dlg.m_field2->m_id);
+        dlg.setFocus(dlg.m_field2->id);
         dlg.m_field1->setHelpText(g_mpHelp[6].m_text, NULL, false);
         dlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
         dlg.doModal(false);
@@ -1622,7 +1622,7 @@ CHotSeatDlg::CHotSeatDlg()
 
     addWidgetsToMessageStream();
     m_edit[0]->setText(g_multiPlayerWindow->m_playerName->getText());
-    setFocus(m_edit[0]->m_id);
+    setFocus(m_edit[0]->id);
     for (j = 0; j < 8; j++)
         m_edit[j]->setAutoDraw(1);
     widget* w = getWidget(OKAY_ID);

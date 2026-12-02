@@ -56,7 +56,7 @@ textEntryWidget::textEntryWidget() : textWidget()
     m_maxLength = 0;
     m_textBack = NULL;
     m_displayStart = 0;
-    m_style = 0x100;
+    style = 0x100;
     m_hasFocus = 0;
     m_autoDraw = 0;
     // DC lines 63 and 69 both initialize textBack; the intervening stores
@@ -68,11 +68,11 @@ textEntryWidget::textEntryWidget() : textWidget()
 VA(0x005ba920, 0x1B5)
 DC_ADDRESS(0x1629e8, 0x10e)
 MAC_ADDRESS(0x1af7b0, 0x174)
-textEntryWidget::textEntryWidget(int x, int y, int w, int h, int textSize,
+textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
     const char* text, const char* fontName, font::TColor color,
     unsigned justification, const char* backgroundIcon, int backgroundFrame,
-    int id, int style, int readType, int insetX, int insetY)
-    : textWidget(x, y, w, h, text, fontName, color, id, justification, 0, 0x100)
+    int textEntryWidgetId, int textEntryWidgetStyle, int readType, int insetX, int insetY)
+    : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
 {
     m_cursorIndex = 0;
     m_autoDraw = 0;
@@ -89,16 +89,16 @@ textEntryWidget::textEntryWidget(int x, int y, int w, int h, int textSize,
         m_text = text;
     if (readType == READ_TYPE_INSET) {
         m_attributes = 1;
-        m_boxX = static_cast<short>(this->m_x + insetX);
-        m_boxY = static_cast<short>(this->m_y + insetY);
-        m_boxWidth = static_cast<short>(this->m_width - insetX * 2);
-        m_boxHeight = static_cast<short>(this->m_height - insetY * 2);
+        m_boxX = static_cast<short>(this->x + insetX);
+        m_boxY = static_cast<short>(this->y + insetY);
+        m_boxWidth = static_cast<short>(this->width - insetX * 2);
+        m_boxHeight = static_cast<short>(this->height - insetY * 2);
     } else {
         m_attributes = 0;
-        m_boxX = this->m_x;
-        m_boxY = this->m_y;
-        m_boxWidth = this->m_width;
-        m_boxHeight = this->m_height;
+        m_boxX = this->x;
+        m_boxY = this->y;
+        m_boxWidth = this->width;
+        m_boxHeight = this->height;
     }
     m_cursorIndex = static_cast<unsigned short>(m_text.size());
 }
@@ -126,8 +126,8 @@ void textEntryWidget::setFocus(bool state)
     m_hasFocus = state;
     if (m_autoDraw) {
         draw();
-        gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y,
-            m_width, m_height);
+        gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y,
+            width, height);
     }
 }
 
@@ -223,8 +223,8 @@ int textEntryWidget::onKeyPress(message* msg)
         return 0;
 
     m_cursorFlashOn = 1;
-    short xLoc = m_x + m_parentWindow->x;
-    short yLoc = m_y + m_parentWindow->y;
+    short xLoc = x + parentWindow->x;
+    short yLoc = y + parentWindow->y;
     char core[600];
     char temp[600];
     char save[600];
@@ -297,12 +297,12 @@ int textEntryWidget::onKeyPress(message* msg)
     setupDisplayString(core, m_cursorIndex);
     if (m_autoDraw) {
         draw();
-        gpWindowManager->updateScreen(xLoc, yLoc, m_width, m_height);
+        gpWindowManager->updateScreen(xLoc, yLoc, width, height);
     }
     gbTextEntryEscaped = 0;
     msg->id = MESSAGE_WIDGET;
     msg->codeX = WIDGET_SELECT;
-    msg->codeY = m_id;
+    msg->codeY = id;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -315,14 +315,14 @@ int textEntryWidget::main(message& msg)
         return 0;
 
     unsigned char disabled = 0;
-    if (m_status & WIDGET_DISABLED)
+    if (status & WIDGET_DISABLED)
         disabled = 1;
 
     switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (disabled)
                 return 0;
-            if ((m_status & WIDGET_DRAWN) && !(m_status & WIDGET_DIMMED))
+            if ((status & WIDGET_DRAWN) && !(status & WIDGET_DIMMED))
                 return onKeyPress(&msg);
             break;
 
@@ -331,32 +331,32 @@ int textEntryWidget::main(message& msg)
                 return 0;
             // fall through
         case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!(m_status & WIDGET_DRAWN))
+            if (!(status & WIDGET_DRAWN))
                 return 0;
             {
-                short hitX = msg.codeX - m_parentWindow->x;
-                short hitY = msg.codeY - m_parentWindow->y;
+                short hitX = msg.codeX - parentWindow->x;
+                short hitY = msg.codeY - parentWindow->y;
                 if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
-                    if (hitX >= m_x && hitY >= m_y && hitX < m_x + m_width
-                        && hitY < m_y + m_height) {
+                    if (hitX >= x && hitY >= y && hitX < x + width
+                        && hitY < y + height) {
                         msg.id = MESSAGE_WIDGET;
                         msg.codeX = WIDGET_RIGHT_SELECT;
-                        msg.codeY = m_id;
+                        msg.codeY = id;
                         msg.qualifier = MESSAGE_MODIFIER_RIGHT;
                         return MESSAGE_DISPATCH_FORWARD;
                     }
-                } else if (hitX >= m_x && hitY >= m_y && hitX < m_x + m_width
-                    && hitY < m_y + m_height) {
+                } else if (hitX >= x && hitY >= y && hitX < x + width
+                    && hitY < y + height) {
                     if (!m_hasFocus) {
                         // DC textntry.cpp:448 proves the unused local
                         // `message setFocus` and its default construction.
                         message setFocus;
-                        if (m_parentWindow)
-                            m_parentWindow->setFocus(m_id);
+                        if (parentWindow)
+                            parentWindow->setFocus(id);
                     }
                     msg.id = MESSAGE_WIDGET;
                     msg.codeX = WIDGET_SELECT;
-                    msg.codeY = m_id;
+                    msg.codeY = id;
                     return MESSAGE_DISPATCH_FORWARD;
                 }
             }
@@ -365,25 +365,25 @@ int textEntryWidget::main(message& msg)
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
                 case WIDGET_SET_TEXT_LEN:
-                    if (msg.codeY == m_id) {
+                    if (msg.codeY == id) {
                         m_maxLength = static_cast<unsigned short>(msg.m_extra);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_SET_TEXT:
-                    if (msg.codeY == m_id) {
+                    if (msg.codeY == id) {
                         setText(msg.m_extraText);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_GET_TEXT:
-                    if (msg.codeY == m_id) {
+                    if (msg.codeY == id) {
                         msg.m_extraText = const_cast<char*>(m_text.c_str());
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
                 case WIDGET_SET_FOCUS:
-                    if (msg.codeY == m_id) {
+                    if (msg.codeY == id) {
                         if (!m_hasFocus)
                             setFocus(true);
                     } else if (m_hasFocus) {
@@ -406,20 +406,20 @@ DC_ADDRESS(0x163150, 0x288)
 MAC_ADDRESS(0x1b01f8, 0x318)
 void textEntryWidget::draw() const
 {
-    if (!(m_status & WIDGET_DRAWN))
+    if (!(status & WIDGET_DRAWN))
         return;
 
     if (m_textBack) {
         m_textBack->Draw(0, 0, m_boxWidth, m_boxHeight,
             gpWindowManager->m_screenBitmap,
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, false);
+            x + parentWindow->x, y + parentWindow->y, false);
     } else if (m_saveBack) {
         if (!m_saveBack->isSaved())
             saveBackground();
         else
             m_saveBack->Draw(0, 0, m_boxWidth, m_boxHeight,
                 gpWindowManager->m_screenBitmap,
-                m_x + m_parentWindow->x, m_y + m_parentWindow->y, false);
+                x + parentWindow->x, y + parentWindow->y, false);
     }
 
     if (m_type == FIELD_68_SCROLLED) {
@@ -430,23 +430,23 @@ void textEntryWidget::draw() const
             shown[--len] = 0;
         if (m_hasFocus)
             m_font->DrawBoundedString(shown, gpWindowManager->m_screenBitmap,
-                m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
+                m_boxX + parentWindow->x, m_boxY + parentWindow->y,
                 m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, m_cursorIndex);
         else
             m_font->DrawBoundedString(shown, gpWindowManager->m_screenBitmap,
-                m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
+                m_boxX + parentWindow->x, m_boxY + parentWindow->y,
                 m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, -1);
     } else if (m_hasFocus) {
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
-            m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
+            m_boxX + parentWindow->x, m_boxY + parentWindow->y,
             m_boxWidth, m_boxHeight,
-            font::TColor((m_status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
             m_justify, m_cursorIndex);
     } else {
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
-            m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
+            m_boxX + parentWindow->x, m_boxY + parentWindow->y,
             m_boxWidth, m_boxHeight,
-            font::TColor((m_status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
             m_justify, -1);
     }
 }
@@ -533,7 +533,7 @@ MAC_ADDRESS(0x1b0830, 0x70)
 void textEntryWidget::saveBackground() const
 {
     if (m_saveBack)
-        m_saveBack->save(m_x + m_parentWindow->x, m_y + m_parentWindow->y);
+        m_saveBack->save(x + parentWindow->x, y + parentWindow->y);
 }
 
 VA(0x005bbac0, 0x82)

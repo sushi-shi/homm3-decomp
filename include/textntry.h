@@ -83,11 +83,11 @@ public:
     // NH3API confirms that the last byte is alignment in the PC object.
     char m_paddingAfterAutoDraw[1];
     textEntryWidget();
-    textEntryWidget(int x, int y, int w, int h, int textSize,
+    textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
                     const char* text, const char* fontName,
                     font::TColor color, unsigned justification,
-                    const char* backgroundIcon, int backgroundFrame, int id,
-                    int style, int readType, int insetX, int insetY);
+                    const char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
+                    int textEntryWidgetStyle, int readType, int insetX, int insetY);
     virtual ~textEntryWidget();
     virtual int main(message& msg);
     virtual void draw() const;

@@ -20,7 +20,7 @@ textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
     m_color = font::PRIMARY;
     m_backColor = 0;
     m_justify = font::CENTER_JUSTIFIED;
-    m_style = 8;
+    style = 8;
 }
 
 VA_COMPGEN(0x005bc250, 0x21, SCALAR_DELETING_DTOR, textWidget)
@@ -32,12 +32,12 @@ VA_COMPGEN(0x005bc250, 0x21, SCALAR_DELETING_DTOR, textWidget)
 VA(0x005bc280, 0x12D)
 DC_ADDRESS(0x164c80, 0xa4)
 MAC_ADDRESS(0x1b149c, 0xb4)  // anchor-vtable 0x642db0 + ret 0x2c
-textWidget::textWidget(int x, int y, int w, int h, const char* text,
-                       const char* fontName, font::TColor color, int id,
-                       unsigned justify, int backColor, int style)
-    : widget(static_cast<short>(x), static_cast<short>(y),
+textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
+                       const char* fontName, font::TColor color, int textWidgetId,
+                       unsigned justify, int backColor, int textWidgetStyle)
+    : widget(static_cast<short>(textWidgetX), static_cast<short>(textWidgetY),
              static_cast<short>(w), static_cast<short>(h),
-             static_cast<short>(id), 8)
+             static_cast<short>(textWidgetId), 8)
 {
     m_font = ResourceManager::GetFont(fontName);
     // DC textwdgt.cpp:64..65 records the conditional body's lexical scope;
@@ -86,7 +86,7 @@ int textWidget::main(message& msg)
         return 0;
     }
 
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET) {
             return widget::main(msg);
         } else {
@@ -95,20 +95,20 @@ int textWidget::main(message& msg)
     }
 
     bool isDisabled = false;
-    if (m_status & WIDGET_DISABLED)
+    if (status & WIDGET_DISABLED)
         isDisabled = true;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case WIDGET_SET_TEXT:
-            if (msg.codeY == m_id) {
+            if (msg.codeY == id) {
                 setText(msg.m_extraText);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_COLOR:
-            if (msg.codeY == m_id) {
+            if (msg.codeY == id) {
                 setColor(font::TColor(msg.m_extra));
                 return MESSAGE_DISPATCH_CONSUME;
             }
@@ -121,21 +121,21 @@ int textWidget::main(message& msg)
             return 0;
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        if (!(m_status & WIDGET_DRAWN))
+        if (!(status & WIDGET_DRAWN))
             return 0;
-        short mouseX = msg.codeX - m_parentWindow->x;
-        short mouseY = msg.codeY - m_parentWindow->y;
-        if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
-            && mouseY < m_y + m_height) {
+        short mouseX = msg.codeX - parentWindow->x;
+        short mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
                 msg.codeX = WIDGET_RIGHT_SELECT;
             } else {
-                m_status |= WIDGET_SELECTED;
+                status |= WIDGET_SELECTED;
                 msg.codeX = WIDGET_SELECT;
             }
             msg.id = MESSAGE_WIDGET;
-            msg.codeY = m_id;
+            msg.codeY = id;
             return MESSAGE_DISPATCH_FORWARD;
         } else {
             return 0;
@@ -147,17 +147,17 @@ int textWidget::main(message& msg)
             return 0;
         // fall through
     case MESSAGE_RIGHT_BUTTON_UP:
-        if (!(m_status & WIDGET_DRAWN)) {
+        if (!(status & WIDGET_DRAWN)) {
             return 0;
         }
-        if (m_status & WIDGET_SELECTED) {
-            m_status &= ~WIDGET_SELECTED;
+        if (status & WIDGET_SELECTED) {
+            status &= ~WIDGET_SELECTED;
             if (msg.id == MESSAGE_RIGHT_BUTTON_UP) {
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
             }
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
-            msg.codeY = m_id;
+            msg.codeY = id;
             return MESSAGE_DISPATCH_FORWARD;
         } else {
             return 0;
@@ -178,21 +178,21 @@ DC_ADDRESS(0x164f80, 0xb2)
 MAC_ADDRESS(0x1b1834, 0xfc)
 void textWidget::draw() const
 {
-    if (m_status & WIDGET_DRAWN) {
-        int drawX = m_x + m_parentWindow->x;
-        int drawY = m_y + m_parentWindow->y;
+    if (status & WIDGET_DRAWN) {
+        int drawX = x + parentWindow->x;
+        int drawY = y + parentWindow->y;
         if (m_backColor) {
             gpWindowManager->m_screenBitmap->FillRect(
-                drawX, drawY, m_width, m_height,
+                drawX, drawY, width, height,
                 g_systemPalette->Palette[m_backColor]);
         }
         int colorScheme;
-        if (m_status & WIDGET_DIMMED)
+        if (status & WIDGET_DIMMED)
             colorScheme = m_color + 2;
         else
             colorScheme = m_color;
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
-                                drawX, drawY, m_width, m_height,
+                                drawX, drawY, width, height,
                                 font::TColor(colorScheme), m_justify, -1);
     }
 }
@@ -231,8 +231,8 @@ void iconBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const {}
 DC_ADDRESS(0x165114, 0x6e)
 void iconBackedTextWidget::draw() const
 {
-    int drawX = m_x + m_parentWindow->x;
-    int drawY = m_y + m_parentWindow->y;
+    int drawX = x + parentWindow->x;
+    int drawY = y + parentWindow->y;
     m_background->DrawInterface(m_backgroundFrame, 0, 0,
         m_background->GetWidth(), m_background->GetHeight(),
         gpWindowManager->m_screenBitmap, drawX, drawY, false);
@@ -289,10 +289,10 @@ DC_ADDRESS(0x165258, 0x9c)
 MAC_ADDRESS(0x1b19ac, 0xd0)
 void bitmapBackedTextWidget::draw() const
 {
-    int drawX = m_x + m_parentWindow->x;
-    int drawY = m_y + m_parentWindow->y;
-    int blitWidth = min(m_image->GetWidth(), m_width);
-    int blitHeight = min(m_image->GetHeight(), m_height);
+    int drawX = x + parentWindow->x;
+    int drawY = y + parentWindow->y;
+    int blitWidth = min(m_image->GetWidth(), width);
+    int blitHeight = min(m_image->GetHeight(), height);
     m_image->Draw(0, 0, blitWidth, blitHeight,
                 gpWindowManager->m_screenBitmap, drawX, drawY, false);
     textWidget::draw();

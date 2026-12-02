@@ -80,12 +80,12 @@ void checkCombatCheatCode(std::string& chatString)
 // +0x70 clear.
 DC_ADDRESS(0x06a3ec, 0x98)
 CCombatChatEdit::CCombatChatEdit(
-    int x, int y, int w, int h, int textSize, char* text, char* fontName,
+    int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     font::TColor color, font::EJustify justification, char* backgroundIcon,
-    int backgroundFrame, int id, int style, int readType, int insetX,
+    int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX,
     int insetY)
-    : CGameChatEdit(x, y, w, h, textSize, text, fontName, color, justification,
-                backgroundIcon, backgroundFrame, id, style, readType,
+    : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
+                backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
                 insetX, insetY)
 {
 }
@@ -162,10 +162,10 @@ int CCombatChatEdit::onKeyPress(message* msg)
         g_combatWindow->onChatActivate(1);
         m_activated = 1;
         setFocus(true);
-        m_parentWindow->setFocus(m_id);
+        parentWindow->setFocus(id);
         draw();
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+            x + parentWindow->x, y + parentWindow->y, width, height);
         return 1;
     }
     return 0;
@@ -184,7 +184,7 @@ void CCombatChatEdit::sendChat(const char* chat, int toWho)
 
     m_activated = 0;
     ::sendChat(chatString.c_str(), toWho);
-    m_parentWindow->setFocus(-1);
+    parentWindow->setFocus(-1);
     setFocus(false);
 
     g_combatWindow->onChatActivate(0);
@@ -196,7 +196,7 @@ MAC_ADDRESS(0x081634, 0x78)
 int CCombatChatEdit::onEscape(message msg)
 {
     m_activated = 0;
-    m_parentWindow->setFocus(-1);
+    parentWindow->setFocus(-1);
     setFocus(false);
     draw();
 
@@ -212,7 +212,7 @@ void CCombatChatEdit::updateScreen()
     if (m_activated) {
         draw();
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+            x + parentWindow->x, y + parentWindow->y, width, height);
     }
 }
 
@@ -322,8 +322,8 @@ void TCombatWindow::handleWidgetHover(widget* currentWidget)
 {
     const char* newText = currentWidget->getHelpText();
     if (m_combatMessageCount > 0
-        && (!newText || currentWidget->m_id == COMBAT_LOG_SCROLL_UP_ID
-            || currentWidget->m_id == COMBAT_LOG_SCROLL_DOWN_ID))
+        && (!newText || currentWidget->id == COMBAT_LOG_SCROLL_UP_ID
+            || currentWidget->id == COMBAT_LOG_SCROLL_DOWN_ID))
         return;
 
     if (!newText)
@@ -444,7 +444,7 @@ void TCombatWindow::combatMessage(const char* newText,
     } else {
         temp[split] = ' ';
         if (smallFont->LineLength(
-                temp.c_str(), m_controlSubWindow->m_rolloverWidget->m_width) < 2) {
+                temp.c_str(), m_controlSubWindow->m_rolloverWidget->width) < 2) {
             m_combatMessages.push_back(new std::string(temp));
         } else {
             m_combatMessageCount++;
@@ -485,8 +485,8 @@ void TCombatWindow::drawChatText(unsigned char update)
         m_chatWidget->draw();
         if (update) {
             gpWindowManager->updateScreen(
-                m_chatWidget->m_x, m_chatWidget->m_y,
-                m_chatWidget->m_width, m_chatWidget->m_height);
+                m_chatWidget->x, m_chatWidget->y,
+                m_chatWidget->width, m_chatWidget->height);
         }
     }
 }
@@ -500,8 +500,8 @@ void TCombatWindow::drawChatEdit(unsigned char update)
         m_chatEdit->draw();
         if (update) {
             gpWindowManager->updateScreen(
-                m_chatEdit->m_x, m_chatEdit->m_y,
-                m_chatEdit->m_width, m_chatEdit->m_height);
+                m_chatEdit->x, m_chatEdit->y,
+                m_chatEdit->width, m_chatEdit->height);
         }
     }
 }

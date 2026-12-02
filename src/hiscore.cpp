@@ -240,8 +240,8 @@ DC_ADDRESS(0x0d8e08, 0x28)
 MAC_ADDRESS(0x10c110, 0x40)
 void CHighScoreEdit::onNextEdit()
 {
-    if (m_nextEdit && (m_nextEdit->m_status & widget::WIDGET_ACTIVE))
-        m_parentWindow->setFocus(m_nextEdit->m_id);
+    if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
+        parentWindow->setFocus(m_nextEdit->id);
 }
 
 // Original: CHighScoreEdit::OnPrevEdit; hiscore.cpp:239
@@ -249,8 +249,8 @@ DC_ADDRESS(0x0d8e30, 0x28)
 MAC_ADDRESS(0x10c150, 0x40)
 void CHighScoreEdit::onPrevEdit()
 {
-    if (m_prevEdit && (m_prevEdit->m_status & widget::WIDGET_ACTIVE))
-        m_parentWindow->setFocus(m_prevEdit->m_id);
+    if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
+        parentWindow->setFocus(m_prevEdit->id);
 }
 
 // Original: CHighScoreEdit::SetFocus; hiscore.cpp:252
@@ -300,7 +300,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
     Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
-    setFocus(m_field1->m_id);
+    setFocus(m_field1->id);
     m_field1->setFocus(true);
     m_field1->setAutoDraw(1);
 }
@@ -312,7 +312,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
 DC_ADDRESS(0x0d91cc, 0x38)
 bool CHSInputDlg::onOK()
 {
-    if (m_field1->m_status & widget::WIDGET_ACTIVE) {
+    if (m_field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(m_field1->getText()))
             return false;
     }
@@ -484,13 +484,13 @@ int highScoreManager::addScoreToHighScore(int score, int days,
 
 VA(0x004e96a0, 0x62)
 DC_ADDRESS(0x0d8d2c, 0xa0)
-CHighScoreEdit::CHighScoreEdit(int x, int y, int w, int h, int textSize,
+CHighScoreEdit::CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
     char* text, char* fontName, font::TColor color,
     font::EJustify justification, char* backgroundIcon, int backgroundFrame,
-    int id, int style, int readType, int insetX, int insetY)
-    : textEntryWidget(x, y, w, h, textSize, text, fontName, color,
-                      justification, backgroundIcon, backgroundFrame, id,
-                      style, readType, insetX, insetY)
+    int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY)
+    : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                      justification, backgroundIcon, backgroundFrame, textWidgetId,
+                      textWidgetStyle, readType, insetX, insetY)
 {
     m_nextEdit = NULL;
     m_prevEdit = NULL;

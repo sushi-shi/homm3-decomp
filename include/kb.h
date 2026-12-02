@@ -90,7 +90,7 @@ public:
     EGameResource m_resource;
     long m_qualifier;
 
-    type_normal_dialog_frame(long x, long y, long w, long h, long id,
+    type_normal_dialog_frame(long _x, long _y, long w, long h, long _id,
                              EGameResource resource, long qualifier);
     virtual bool handleClick(bool downClick,
                                        bool rightClick);

@@ -1795,8 +1795,8 @@ void TTownScreenWindow::bonusRightClick(long id)
         widget* w = m_growthBonusIcon[id];
         // DC 0x16b0b2 calls widget::get_rclick_text; retail Main expands
         // the same right-click/rollover fallback at both bonus arms.
-        int popupX = w->m_x + w->m_width;
-        int popupY = w->m_y;
+        int popupX = w->x + w->width;
+        int popupY = w->y;
         const char* popupText = w->getRclickText();
         normalDialog(popupText,
             NORMAL_DIALOG_POPUP, popupX, popupY,
@@ -1917,7 +1917,7 @@ void townManager::setupTown(bool fade)
                     memError();
                 if (m_townObjects[m_townObjectCount]->m_objBorder) {
                     if (!(m_townToView->hasBuilding(objToLoad, false))) {
-                        m_townObjects[m_townObjectCount]->m_objBorder->m_status
+                        m_townObjects[m_townObjectCount]->m_objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
                         m_townObjects[m_townObjectCount]->m_visible = 0;
                     }
@@ -1937,11 +1937,11 @@ void townManager::setupTown(bool fade)
             if (objToLoad != -1) {
                 if (m_townObjects[m_townObjectCount]->m_objBorder) {
                     if (!(m_townToView->hasBuilding(objToLoad, false))) {
-                        m_townObjects[m_townObjectCount]->m_objBorder->m_status
+                        m_townObjects[m_townObjectCount]->m_objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
                         m_townObjects[m_townObjectCount]->m_visible = 0;
                     } else {
-                        m_townObjects[m_townObjectCount]->m_objBorder->m_status
+                        m_townObjects[m_townObjectCount]->m_objBorder->status
                             |= widget::WIDGET_ACTIVE;
                         m_townObjects[m_townObjectCount]->m_visible = 1;
                     }
@@ -5960,7 +5960,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
                 lineStart = gText;
             } else {
                 strcat(gText, DATA_COMPGEN(0x00660db4, commaText, ","));
-                if (currentFont->get_string_width(lineStart) > m_rolloverText->m_width) {
+                if (currentFont->get_string_width(lineStart) > m_rolloverText->width) {
                     namePos[-1] = '\n';
                     lineStart = namePos;
                 }
@@ -5969,7 +5969,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
             ++count;
             namePos = lineStart + strlen(lineStart);
             strcat(gText, getBuildingName(currentTown->m_type, j));
-            if (currentFont->get_string_width(lineStart) > m_rolloverText->m_width) {
+            if (currentFont->get_string_width(lineStart) > m_rolloverText->width) {
                 namePos[-1] = '\n';
                 lineStart = namePos;
             }
@@ -6316,10 +6316,10 @@ void townManager::buildObj(int buildingId)
     for (int j = 0; j < m_townObjectCount; j++) {
         if (m_townToView->hasBuilding(m_townObjects[j]->m_objId, false)) {
             m_townObjects[j]->m_visible = 1;
-            m_townObjects[j]->m_objBorder->m_status |= widget::WIDGET_ACTIVE;
+            m_townObjects[j]->m_objBorder->status |= widget::WIDGET_ACTIVE;
         } else {
             m_townObjects[j]->m_visible = 0;
-            m_townObjects[j]->m_objBorder->m_status &= ~widget::WIDGET_ACTIVE;
+            m_townObjects[j]->m_objBorder->status &= ~widget::WIDGET_ACTIVE;
         }
     }
 

@@ -121,7 +121,7 @@ void heroWindow::close(unsigned char update)
         restoreBackground(update);
     widget* current = tailWidget;
     while (current) {
-        widget* prev = current->m_prevWidget;
+        widget* prev = current->prevWidget;
         removeWidget(current);
         current = prev;
     }
@@ -155,28 +155,28 @@ void heroWindow::addWidget(widget* newWidget, int newPriority)
         if (!current)
             newPriority = 0;
         else
-            newPriority = current->m_priority + 1;
+            newPriority = current->priority + 1;
     }
     if (newWidget->open(newPriority, this))
         return;
-    while (current && current->m_priority > newPriority)
-        current = current->m_prevWidget;
+    while (current && current->priority > newPriority)
+        current = current->prevWidget;
     if (!current) {
-        newWidget->m_nextWidget = headWidget;
-        newWidget->m_prevWidget = NULL;
+        newWidget->nextWidget = headWidget;
+        newWidget->prevWidget = NULL;
         headWidget = newWidget;
         if (!tailWidget)
             tailWidget = newWidget;
-    } else if (!current->m_nextWidget) {
-        newWidget->m_prevWidget = tailWidget;
-        newWidget->m_nextWidget = NULL;
-        tailWidget->m_nextWidget = newWidget;
+    } else if (!current->nextWidget) {
+        newWidget->prevWidget = tailWidget;
+        newWidget->nextWidget = NULL;
+        tailWidget->nextWidget = newWidget;
         tailWidget = newWidget;
     } else {
-        newWidget->m_prevWidget = current;
-        newWidget->m_nextWidget = current->m_nextWidget;
-        current->m_nextWidget->m_prevWidget = newWidget;
-        current->m_nextWidget = newWidget;
+        newWidget->prevWidget = current;
+        newWidget->nextWidget = current->nextWidget;
+        current->nextWidget->prevWidget = newWidget;
+        current->nextWidget = newWidget;
     }
 }
 
@@ -189,28 +189,28 @@ void heroWindow::removeWidget(widget* killWidget)
         return;
     killWidget->close();
     if (killWidget == headWidget) {
-        widget* next = killWidget->m_nextWidget;
+        widget* next = killWidget->nextWidget;
         headWidget = next;
         if (!next)
             tailWidget = NULL;
         else
-            next->m_prevWidget = NULL;
+            next->prevWidget = NULL;
     } else if (killWidget == tailWidget) {
-        widget* prev = killWidget->m_prevWidget;
+        widget* prev = killWidget->prevWidget;
         tailWidget = prev;
-        prev->m_nextWidget = NULL;
+        prev->nextWidget = NULL;
     } else {
-        killWidget->m_prevWidget->m_nextWidget = killWidget->m_nextWidget;
-        killWidget->m_nextWidget->m_prevWidget = killWidget->m_prevWidget;
+        killWidget->prevWidget->nextWidget = killWidget->nextWidget;
+        killWidget->nextWidget->prevWidget = killWidget->prevWidget;
     }
-    widget* prev = killWidget->m_prevWidget;
+    widget* prev = killWidget->prevWidget;
     if (!prev) {
         headWidget = tailWidget = NULL;
     } else {
-        widget* next = killWidget->m_nextWidget;
-        prev->m_nextWidget = next;
+        widget* next = killWidget->nextWidget;
+        prev->nextWidget = next;
         if (next)
-            next->m_prevWidget = prev;
+            next->prevWidget = prev;
     }
 }
 
@@ -222,8 +222,8 @@ void heroWindow::removeAndDeleteWidget(int id)
 {
     widget* current = headWidget;
     while (current) {
-        widget* next = current->m_nextWidget;
-        if (current->m_id == id)
+        widget* next = current->nextWidget;
+        if (current->id == id)
             removeWidget(current);
         current = next;
     }
@@ -254,7 +254,7 @@ int heroWindow::broadcastMessage(message& msg)
         result = current->main(msg);
         if (result > 0 && result <= 2)
             return result;
-        current = current->m_prevWidget;
+        current = current->prevWidget;
     }
     return result;
 }
@@ -297,9 +297,9 @@ widget* heroWindow::getWidget(int id)
 {
     widget* current = tailWidget;
     while (current) {
-        if (current->m_id == id)
+        if (current->id == id)
             return current;
-        current = current->m_prevWidget;
+        current = current->prevWidget;
     }
     return NULL;
 }
@@ -317,9 +317,9 @@ void heroWindow::drawWindow(bool update, int lowID, int highID)
         pollSound();
         if (lowID == WINDOW_ALL_WIDGETS_LOW && highID == WINDOW_ALL_WIDGETS_HIGH)
             current->main(msg);
-        else if (lowID <= current->m_id && current->m_id <= highID)
+        else if (lowID <= current->id && current->id <= highID)
             current->main(msg);
-        current = current->m_nextWidget;
+        current = current->nextWidget;
     }
     if (update && !(type & WINDOW_FLAG_FIXED_LAYER)) {
         videoDrawCurrentFrame();
@@ -457,7 +457,7 @@ int heroWindow::findWidget(int mx, int my) const
 {
     widget* found = findWidgetPtr(mx, my);
     if (found)
-        return found->m_id;
+        return found->id;
     return -1;
 }
 
@@ -470,12 +470,12 @@ widget* heroWindow::findWidgetPtr(int mx, int my) const
     my -= y;
     for (widget* const* it = Widgets.end(); it != Widgets.begin(); --it) {
         widget* found = it[-1];
-        if (mx >= found->m_x && my >= found->m_y
-            && mx < found->m_x + found->m_width
-            && my < found->m_y + found->m_height
-            && (found->m_status & widget::WIDGET_ACTIVE)
-            && !(found->m_status & widget::WIDGET_DIMMED)
-            && !(found->m_status & widget::WIDGET_DIMMED_NODRAW))
+        if (mx >= found->x && my >= found->y
+            && mx < found->x + found->width
+            && my < found->y + found->height
+            && (found->status & widget::WIDGET_ACTIVE)
+            && !(found->status & widget::WIDGET_DIMMED)
+            && !(found->status & widget::WIDGET_DIMMED_NODRAW))
             return found;
     }
     return NULL;
@@ -488,7 +488,7 @@ void heroWindow::enableAllWidgets(unsigned char enable)
     widget* current = headWidget;
     while (current) {
         current->enable(enable);
-        current = current->m_nextWidget;
+        current = current->nextWidget;
     }
 }
 
@@ -601,7 +601,7 @@ unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
     widget* hit = findWidgetPtr(mouseX, mouseY);
     int id = -1;
     if (hit)
-        id = hit->m_id;
+        id = hit->id;
     if (id != m_rolloverId) {
         m_rolloverId = id;
         const char* text = "";
@@ -614,9 +614,9 @@ unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
             gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
         }
         rollover->setText(text);
-        drawWindow(false, rollover->m_id, rollover->m_id);
-        gpWindowManager->updateScreen(rollover->m_x + x, rollover->m_y + y,
-                                      rollover->m_width, rollover->m_height);
+        drawWindow(false, rollover->id, rollover->id);
+        gpWindowManager->updateScreen(rollover->x + x, rollover->y + y,
+                                      rollover->width, rollover->height);
     }
     return 1;
 }

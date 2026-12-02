@@ -1682,10 +1682,10 @@ MAC_ADDRESS(0x209c38, 0x2a8)
 void TViewWorldWindow::updateRadar(int mrx, int mry, float radarDivisor)
 {
     const widget* radar = gpAdvManager->advWindow->m_radarWidget;
-    int rx = radar->m_x;
-    int ry = radar->m_y;
-    int rw = radar->m_width;
-    int rh = radar->m_height;
+    int rx = radar->x;
+    int ry = radar->y;
+    int rw = radar->width;
+    int rh = radar->height;
 
     // Original quirk: the upper clamps use two radar pixels per tile, the
     // radar's scale only for a 72x72 map; the origin clamps below absorb it.

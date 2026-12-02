@@ -22,9 +22,9 @@ public:
     int m_backColor;
     unsigned int m_justify;
     textWidget();
-    textWidget(int x, int y, int w, int h, const char* text,
-               const char* fontName, font::TColor color, int id,
-               unsigned justify, int backColor, int style);
+    textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
+               const char* fontName, font::TColor color, int textWidgetId,
+               unsigned justify, int backColor, int textWidgetStyle);
     textWidget(int x, int y, int w, int h, const char* text,
                const char* fontName, font::TColor color, int id,
                unsigned justify, int backColor, unsigned char focusable);

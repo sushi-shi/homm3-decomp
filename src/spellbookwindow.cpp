@@ -433,27 +433,27 @@ void TSpellbookWindow::gotoPage(int page)
 
     int widgetIndex;
     if (page == 0 && m_school != eSchoolAll) {
-        m_headingWidget->m_status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        m_headingWidget->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         m_headingWidget->setIconFrame(getPositionFromSchool(m_school));
 
-        m_spellLevelWidgets[0]->m_status &=
+        m_spellLevelWidgets[0]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        m_spellIconWidgets[0]->m_status &=
+        m_spellIconWidgets[0]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         m_spellNameWidgets[0]->setText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         m_spellMap[0] = -1;
 
-        m_spellLevelWidgets[1]->m_status &=
+        m_spellLevelWidgets[1]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        m_spellIconWidgets[1]->m_status &=
+        m_spellIconWidgets[1]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         m_spellNameWidgets[1]->setText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         m_spellMap[1] = -1;
         widgetIndex = firstSlotAfterHeading;
     } else {
-        m_headingWidget->m_status &=
+        m_headingWidget->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         widgetIndex = 0;
     }
@@ -462,13 +462,13 @@ void TSpellbookWindow::gotoPage(int page)
          ++widgetIndex, ++spellIndex) {
         const TSpellbookEntry& entry = availableSpells[spellIndex];
         SpellID displaySpell = entry.m_id;
-        m_spellLevelWidgets[widgetIndex]->m_status |=
+        m_spellLevelWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         m_spellLevelWidgets[widgetIndex]->setSprite(
             g_levelSprites[getPositionFromSchool(entry.m_school)]);
         m_spellLevelWidgets[widgetIndex]->setIconFrame(entry.m_mastery);
 
-        m_spellIconWidgets[widgetIndex]->m_status |=
+        m_spellIconWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         m_spellIconWidgets[widgetIndex]->setIconFrame(displaySpell);
 
@@ -495,17 +495,17 @@ void TSpellbookWindow::gotoPage(int page)
 
         if (m_hero.getManaCost(
                 displaySpell, m_enemyGroup, m_magicTerrain) <= m_hero.mana)
-            m_spellNameWidgets[widgetIndex]->m_status &= ~widget::WIDGET_DIMMED;
+            m_spellNameWidgets[widgetIndex]->status &= ~widget::WIDGET_DIMMED;
         else
-            m_spellNameWidgets[widgetIndex]->m_status |= widget::WIDGET_DIMMED;
+            m_spellNameWidgets[widgetIndex]->status |= widget::WIDGET_DIMMED;
 
         m_spellMap[widgetIndex] = displaySpell;
     }
 
     for (; widgetIndex < SPELLS_PER_PAGE; ++widgetIndex) {
-        m_spellLevelWidgets[widgetIndex]->m_status &=
+        m_spellLevelWidgets[widgetIndex]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        m_spellIconWidgets[widgetIndex]->m_status &=
+        m_spellIconWidgets[widgetIndex]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         m_spellNameWidgets[widgetIndex]->setText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
@@ -516,17 +516,17 @@ void TSpellbookWindow::gotoPage(int page)
     s_lastPage = page;
 
     if (page > 0)
-        m_previousPageWidget->m_status |=
+        m_previousPageWidget->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     else
-        m_previousPageWidget->m_status &=
+        m_previousPageWidget->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
 
     if (spellIndex < availableSpells.size())
-        m_nextPageWidget->m_status |=
+        m_nextPageWidget->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     else
-        m_nextPageWidget->m_status &=
+        m_nextPageWidget->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
 }
 
@@ -610,7 +610,7 @@ int TSpellbookWindow::windowHandler(message& msg)
     } else if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_KP_4: // left
-            if (m_previousPageWidget->m_status & widget::WIDGET_ACTIVE) {
+            if (m_previousPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.m_animateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
@@ -620,7 +620,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             break;
 
         case KEYCODE_KP_6: // right
-            if (m_nextPageWidget->m_status & widget::WIDGET_ACTIVE) {
+            if (m_nextPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.m_animateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
@@ -792,8 +792,8 @@ int TSpellbookWindow::windowHandler(message& msg)
             rolloverWidget->setText(rollover.c_str());
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->updateScreen(
-                x + rolloverWidget->m_x, y + rolloverWidget->m_y,
-                rolloverWidget->m_width, rolloverWidget->m_height);
+                x + rolloverWidget->x, y + rolloverWidget->y,
+                rolloverWidget->width, rolloverWidget->height);
         }
     }
 

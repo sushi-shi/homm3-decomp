@@ -53,12 +53,12 @@ int border::main(message& msg)
     if (m_sleepCount > 0)
         return 0;
 
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return widget::main(msg);
     } else {
         unsigned char isDisabled = 0;
-        if (m_status & WIDGET_DISABLED)
+        if (status & WIDGET_DISABLED)
             isDisabled = 1;
 
         switch (msg.id) {
@@ -67,21 +67,21 @@ int border::main(message& msg)
                 break;
             // fall through
         case MESSAGE_RIGHT_BUTTON_DOWN: {
-            short mouseX = msg.codeX - m_parentWindow->x;
-            short mouseY = msg.codeY - m_parentWindow->y;
-            if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
-                && mouseY < m_y + m_height) {
+            short mouseX = msg.codeX - parentWindow->x;
+            short mouseY = msg.codeY - parentWindow->y;
+            if (mouseX >= x && mouseY >= y && mouseX < x + width
+                && mouseY < y + height) {
                 if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                     msg.qualifier = MESSAGE_MODIFIER_RIGHT;
                     msg.codeX = WIDGET_RIGHT_SELECT;
                 } else {
-                    m_status |= WIDGET_SELECTED;
+                    status |= WIDGET_SELECTED;
                     msg.codeX = WIDGET_SELECT;
                 }
                 if (handleClick(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
                     return 1;
                 msg.id = MESSAGE_WIDGET;
-                msg.codeY = m_id;
+                msg.codeY = id;
                 return 2;
             }
             return 0;
@@ -92,13 +92,13 @@ int border::main(message& msg)
                 break;
             // fall through
         case MESSAGE_RIGHT_BUTTON_UP:
-            if (m_status & WIDGET_SELECTED) {
-                m_status &= ~WIDGET_SELECTED;
+            if (status & WIDGET_SELECTED) {
+                status &= ~WIDGET_SELECTED;
                 if (handleClick(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
                     return 1;
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = WIDGET_DESELECT;
-                msg.codeY = m_id;
+                msg.codeY = id;
                 return 2;
             }
             return 0;
@@ -147,8 +147,8 @@ void coloredBorder::zBufferDraw(unsigned short* zBuffer, int id) const {}
 DC_ADDRESS(0x054618, 0x38)
 void coloredBorder::draw() const
 {
-    gpWindowManager->m_screenBitmap->FillRect(m_x + m_parentWindow->x,
-        m_y + m_parentWindow->y, m_width, m_height, m_color);
+    gpWindowManager->m_screenBitmap->FillRect(x + parentWindow->x,
+        y + parentWindow->y, width, height, m_color);
 }
 
 // E:\gamedcs\border.cpp:201. Six of the seven arguments go to
@@ -185,11 +185,11 @@ MAC_ADDRESS(0x05e618, 0xa4)
 void coloredBorderFrame::draw() const
 {
     if (m_colorize)
-        gpWindowManager->m_screenBitmap->Colorize(m_x + m_parentWindow->x,
-            m_y + m_parentWindow->y, m_width, m_height, m_color);
+        gpWindowManager->m_screenBitmap->Colorize(x + parentWindow->x,
+            y + parentWindow->y, width, height, m_color);
     else
-        gpWindowManager->m_screenBitmap->FrameRect(m_x + m_parentWindow->x,
-            m_y + m_parentWindow->y, m_width, m_height, m_color);
+        gpWindowManager->m_screenBitmap->FrameRect(x + parentWindow->x,
+            y + parentWindow->y, width, height, m_color);
 }
 
 VA(0x00450240, 0x82)
@@ -199,20 +199,20 @@ int coloredBorderFrame::main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return border::main(msg);
         return 0;
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case WIDGET_SET_COLOR:
-            if (msg.codeY == m_id) {
+            if (msg.codeY == id) {
                 m_color = msg.m_extra & 0xFFFF;
                 return 1;
             }
             break;
         case WIDGET_SET_COLORIZE:
-            if (msg.codeY == m_id) {
+            if (msg.codeY == id) {
                 m_colorize = msg.m_extra != 0;
                 return 1;
             }
@@ -252,8 +252,8 @@ MAC_ADDRESS(0x05e8b8, 0x7c)
 void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 {
     if (m_image)
-        m_image->zBufferDraw(0, 0, m_width, m_height, zBuffer,
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y,
+        m_image->zBufferDraw(0, 0, width, height, zBuffer,
+            x + parentWindow->x, y + parentWindow->y,
             WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
             WINDOW_SCREEN_WIDTH * 2, id);
 }
@@ -264,8 +264,8 @@ MAC_ADDRESS(0x05e934, 0x70)
 void bitmapBorder::draw() const
 {
     if (m_image)
-        m_image->Draw(0, 0, m_width, m_height, gpWindowManager->m_screenBitmap,
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, true);
+        m_image->Draw(0, 0, width, height, gpWindowManager->m_screenBitmap,
+            x + parentWindow->x, y + parentWindow->y, true);
 }
 
 // Original: bitmapBorder::SetPalette; border.cpp:323
@@ -332,11 +332,11 @@ int bitmapBorder::main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return border::main(msg);
         return 0;
-    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == m_id) {
+    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         switch (msg.codeX) {
         case WIDGET_SET_PALETTE:
             setPalette(msg.m_extraText);
@@ -388,8 +388,8 @@ void bitmapBorder16::draw() const
 {
     if (m_image) {
         Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
-        m_image->Draw(0, 0, m_width, m_height, screen,
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, false);
+        m_image->Draw(0, 0, width, height, screen,
+            x + parentWindow->x, y + parentWindow->y, false);
     }
 }
 
@@ -400,7 +400,7 @@ void bitmapBorder16::draw2() const
 {
     if (m_image) {
         Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
-        m_image->Draw(0, 0, m_width, m_height, screen, m_x, m_y, false);
+        m_image->Draw(0, 0, width, height, screen, x, y, false);
     }
 }
 
@@ -449,11 +449,11 @@ int bitmapBorder16::main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return border::main(msg);
         return 0;
-    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == m_id) {
+    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         switch (msg.codeX) {
         case WIDGET_SET_PALETTE:
             return 1;

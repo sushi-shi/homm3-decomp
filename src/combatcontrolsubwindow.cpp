@@ -407,7 +407,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
          current != m_widgets.end(); ++current) {
         widget* w = *current;
         if (w)
-            w->m_status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+            w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         addWidget(w, -1);
     }
 
@@ -472,7 +472,7 @@ void TCombatHeroSubWindow::show()
         for (std::vector<widget*>::iterator current = m_widgets.begin();
              current != m_widgets.end(); ++current) {
             if (*current)
-                (*current)->m_status |= widget::WIDGET_ACTIVE |
+                (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
         draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -493,7 +493,7 @@ void TCombatHeroSubWindow::unShow()
         for (std::vector<widget*>::iterator current = m_widgets.begin();
              current != m_widgets.end(); ++current) {
             if (*current)
-                (*current)->m_status &= ~(widget::WIDGET_ACTIVE |
+                (*current)->status &= ~(widget::WIDGET_ACTIVE |
                                         widget::WIDGET_DRAWN);
         }
         restoreBackground();
@@ -631,7 +631,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
          current != m_widgets.end(); ++current) {
         widget* w = *current;
         if (w)
-            w->m_status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+            w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         addWidget(w, -1);
     }
     m_shown = false;
@@ -726,7 +726,7 @@ void TCombatCreatureSubWindow::show()
         for (std::vector<widget*>::iterator current = m_widgets.begin();
              current != m_widgets.end(); ++current) {
             if (*current)
-                (*current)->m_status |= widget::WIDGET_ACTIVE |
+                (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
         draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -746,7 +746,7 @@ void TCombatCreatureSubWindow::unShow()
         for (std::vector<widget*>::iterator current = m_widgets.begin();
              current != m_widgets.end(); ++current) {
             if (*current)
-                (*current)->m_status &= ~(widget::WIDGET_ACTIVE |
+                (*current)->status &= ~(widget::WIDGET_ACTIVE |
                                         widget::WIDGET_DRAWN);
         }
         restoreBackground();

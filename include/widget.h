@@ -124,7 +124,7 @@ public:
     // Keep the retail virtual slot order as one block. CodeView's header
     // bodies at 144/147 and 186/187 precede the text/status helpers below.
     virtual ~widget();  // slot 0
-    void initialize(int x, int y, int w, int h, int id, int style);
+    void initialize(int _x, int _y, int w, int h, int _id, int _style);
     virtual int open(int newPriority, heroWindow* parent);  // slot 1
     // Non-virtual on DC and in retail: heroWindow::RemoveWidget calls
     // it DIRECTLY (0x5bc690 - a /Gy header-COMDAT the link kept from an
@@ -146,12 +146,12 @@ public:
     VA(0x004021d0, 0x5)
     DC_ADDRESS(0x002de4, 0x4)
     MAC_ADDRESS(0x0041b4, 0x8)  // vtable slot 5 + exact height read, retail-only
-    virtual int getRealHeight() const { return m_height; }  // slot 5
+    virtual int getRealHeight() const { return height; }  // slot 5
 
     VA(0x004021e0, 0x5)
     DC_ADDRESS(0x002de8, 0x4)
     MAC_ADDRESS(0x0041bc, 0x8)  // vtable slot 6 + exact width read, retail-only
-    virtual int getRealWidth() const { return m_width; }  // slot 6
+    virtual int getRealWidth() const { return width; }  // slot 6
     virtual void processHover();  // slot 7
     virtual void dim() const;  // slot 8
     virtual void enable(unsigned char on);  // slot 9
@@ -173,13 +173,13 @@ public:
 
     // Dreamcast Widget.h:231; inlined in every caller.
     DC_ADDRESS(0x06a3e8, 0x4)
-    const char* getHelpText() const { return m_rollOver; }
+    const char* getHelpText() const { return RollOver; }
 
     // Dreamcast Widget.h:236 header inline; inlined in CampaignBriefHandler.
     DC_ADDRESS(0x05abe4, 0x10)
     const char* getRclickText() const
     {
-        return m_rightClick ? m_rightClick : m_rollOver;
+        return RightClick ? RightClick : RollOver;
     }
 
     // DC-attested name (?sleep@widget@@QAAX_N@Z, E:\gamedcs\Widget.h:244)
@@ -230,22 +230,22 @@ public:
     // DC field-list order puts the data after the methods; CodeWarrior then
     // keeps the vptr at +0, as every Mac widget virtual call reads it.
 public:
-    heroWindow* m_parentWindow;
-    widget* m_prevWidget;
-    widget* m_nextWidget;
-    short m_id;
-    short m_priority;
-    short m_style;
-    short m_status;
-    short m_x;
-    short m_y;
-    short m_width;
-    short m_height;
+    heroWindow* parentWindow;
+    widget* prevWidget;
+    widget* nextWidget;
+    short id;
+    short priority;
+    short style;
+    short status;
+    short x;
+    short y;
+    short width;
+    short height;
 
 protected:
-    char* m_rollOver;
-    char* m_rightClick;
-    unsigned char m_freeText;
+    char* RollOver;
+    char* RightClick;
+    unsigned char freeText;
 
 public:
     int m_sleepCount;

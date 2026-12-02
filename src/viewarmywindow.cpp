@@ -644,10 +644,10 @@ int TViewArmyWindow::windowHandler(message& msg)
             }
             m_rolloverWidget->setText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            gpWindowManager->updateScreen(x + m_rolloverWidget->m_x,
-                                          y + m_rolloverWidget->m_y,
-                                          m_rolloverWidget->m_width,
-                                          m_rolloverWidget->m_height);
+            gpWindowManager->updateScreen(x + m_rolloverWidget->x,
+                                          y + m_rolloverWidget->y,
+                                          m_rolloverWidget->width,
+                                          m_rolloverWidget->height);
         }
     }
 

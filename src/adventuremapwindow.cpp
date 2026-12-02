@@ -797,7 +797,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
             return 0;
 
         gpAdvManager->heroQuickView(player->m_heroes[m_topHero + slot], 508,
-            portrait->m_y + portrait->m_height / 2, false);
+            portrait->y + portrait->height / 2, false);
         return 1;
     }
 
@@ -812,7 +812,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
 
         gpAdvManager->townQuickView(
             player->m_townIds[m_topTown + msg->codeY - TOWN_0_ID], 508,
-            portrait->m_y + portrait->m_height / 2, false);
+            portrait->y + portrait->height / 2, false);
         return 1;
     }
 
@@ -938,9 +938,9 @@ generic_help:
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_TEXT_ID, reinterpret_cast<int>(rolloverText));
         drawWindow(false, ROLLOVER_TEXT_ID, ROLLOVER_TEXT_ID);
-        gpWindowManager->updateScreen(x + m_rolloverTextWidget->m_x,
-            y + m_rolloverTextWidget->m_y, m_rolloverTextWidget->m_width,
-            m_rolloverTextWidget->m_height);
+        gpWindowManager->updateScreen(x + m_rolloverTextWidget->x,
+            y + m_rolloverTextWidget->y, m_rolloverTextWidget->width,
+            m_rolloverTextWidget->height);
     }
     return true;
 }
@@ -1241,8 +1241,8 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
         questButton->enable(enabled);
         questButton->draw();
         if (update)
-            gpWindowManager->updateScreen(questButton->m_x, questButton->m_y,
-                questButton->m_width, questButton->m_height);
+            gpWindowManager->updateScreen(questButton->x, questButton->y,
+                questButton->width, questButton->height);
     }
 }
 
@@ -1377,8 +1377,8 @@ void TAdventureMapWindow::drawChatText(bool update)
 {
     drawWindow(false, CHAT_TEXT_ID, CHAT_TEXT_ID);
     if (update)
-        gpWindowManager->updateScreen(m_chatTextWidget->m_x, m_chatTextWidget->m_y,
-            m_chatTextWidget->m_width, m_chatTextWidget->m_height);
+        gpWindowManager->updateScreen(m_chatTextWidget->x, m_chatTextWidget->y,
+            m_chatTextWidget->width, m_chatTextWidget->height);
 }
 
 // Original: TAdvMenu::SetAdvWinButtonPalette; adventuremapwindow.cpp:1273

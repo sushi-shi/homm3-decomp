@@ -60,11 +60,11 @@ DC_ADDRESS(0x12de28, 0x80)
 MAC_ADDRESS(0x16ba44, 0x74)
 CHotspotWidget::CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId)
 {
-    m_x = xPos;
-    m_y = yPos;
-    m_width = w;
-    m_height = h;
-    m_id = widgetId;
+    x = xPos;
+    y = yPos;
+    width = w;
+    height = h;
+    id = widgetId;
 }
 
 VA_COMPGEN(0x00575260, 0x21, SCALAR_DELETING_DTOR, CHotspotWidget)  // vtbl 0x6419a4 slot0, dc 0x12f2b8
@@ -85,11 +85,11 @@ int CHotspotWidget::main(message& msg)
     if (m_sleepCount > 0)
         return 0;
 
-    if (!(m_status & WIDGET_ACTIVE))
+    if (!(status & WIDGET_ACTIVE))
         return widget::main(msg);
 
     unsigned char isDisabled = 0;
-    if (m_status & WIDGET_DISABLED)
+    if (status & WIDGET_DISABLED)
         isDisabled = 1;
 
     switch (msg.id) {
@@ -98,20 +98,20 @@ int CHotspotWidget::main(message& msg)
             break;
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        int mouseX = msg.codeX - m_parentWindow->x;
-        int mouseY = msg.codeY - m_parentWindow->y;
-        if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
-            || mouseY >= m_y + m_height)
+        int mouseX = msg.codeX - parentWindow->x;
+        int mouseY = msg.codeY - parentWindow->y;
+        if (mouseX < x || mouseY < y || mouseX >= x + width
+            || mouseY >= y + height)
             return 0;
         if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
             msg.qualifier = MESSAGE_MODIFIER_RIGHT;
             msg.codeX = WIDGET_RIGHT_SELECT;
         } else {
-            m_status |= WIDGET_SELECTED;
+            status |= WIDGET_SELECTED;
             msg.codeX = WIDGET_SELECT;
         }
         msg.id = MESSAGE_WIDGET;
-        msg.codeY = m_id;
+        msg.codeY = id;
         return 2;
     }
 
@@ -120,11 +120,11 @@ int CHotspotWidget::main(message& msg)
             break;
         // fall through
     case MESSAGE_RIGHT_BUTTON_UP:
-        if (m_status & WIDGET_SELECTED) {
-            m_status &= ~WIDGET_SELECTED;
+        if (status & WIDGET_SELECTED) {
+            status &= ~WIDGET_SELECTED;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
-            msg.codeY = m_id;
+            msg.codeY = id;
             return 2;
         }
         return 0;
@@ -171,9 +171,9 @@ DC_ADDRESS(0x12f0c8, 0x54)
 MAC_ADDRESS(0x16d230, 0x9c)
 void CSpriteWidget::draw() const
 {
-    m_sprite->Draw(0, m_frame, 0, 0, m_width, m_height,
-        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->x,
-        m_y + m_parentWindow->y, false, true);
+    m_sprite->Draw(0, m_frame, 0, 0, width, height,
+        gpWindowManager->m_screenBitmap, x + parentWindow->x,
+        y + parentWindow->y, false, true);
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:47 - inlined into every CreateWin
@@ -184,10 +184,10 @@ CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* sprite, int frameArg)
 {
     m_sprite = sprite;
     m_frame = frameArg;
-    m_x = xPos;
-    m_y = yPos;
-    m_width = sprite->GetWidth();
-    m_height = sprite->GetHeight();
+    x = xPos;
+    y = yPos;
+    width = sprite->GetWidth();
+    height = sprite->GetHeight();
     m_frame %= sprite->GetNumFrames(0);
 }
 
@@ -234,8 +234,8 @@ MAC_ADDRESS(0x16d144, 0x68)
 void CBitmapWidget::draw() const
 {
     m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
-        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->x,
-        m_y + m_parentWindow->y, true);
+        gpWindowManager->m_screenBitmap, x + parentWindow->x,
+        y + parentWindow->y, true);
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:82 - inlined into the bitmap
@@ -245,10 +245,10 @@ DC_ADDRESS(0x12f168, 0x78)
 CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* image)
 {
     m_image = image;
-    m_x = xPos;
-    m_y = yPos;
-    m_width = image->GetWidth();
-    m_height = image->GetHeight();
+    x = xPos;
+    y = yPos;
+    width = image->GetWidth();
+    height = image->GetHeight();
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:121

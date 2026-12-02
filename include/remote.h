@@ -287,10 +287,10 @@ static const unsigned long NET_BROADCAST_DPID = 0;
 // following justification is W4EJustify. Preserve that connected interface.
 class CChatEdit : public textEntryWidget {
 public:
-    CChatEdit(int x, int y, int w, int h, int textSize, char* text,
+    CChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
               char* fontName, int colorIndex,
               font::EJustify justification,
-              char* backgroundIcon, int backgroundFrame, int id, int style,
+              char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
               int readType, int insetX, int insetY);
     virtual int onKeyPress(message* msg);  // slot 15
     virtual unsigned char ignoreKey(message* msg);  // slot 16
@@ -307,10 +307,10 @@ public:
 // CChatEdit call followed by the +0x70 clear.
 class CGameChatEdit : public CChatEdit {
 public:
-    CGameChatEdit(int x, int y, int w, int h, int textSize, char* text,
+    CGameChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
                   char* fontName, int colorIndex,
                   font::EJustify justification, char* backgroundIcon,
-                  int backgroundFrame, int id, int style, int readType,
+                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                   int insetX, int insetY);
     virtual int onKeyPress(message* msg);
     virtual int onEscape(message msg);
@@ -323,12 +323,12 @@ public:
 // E:\gamedcs\remote.h:441
 DC_ADDRESS(0x003028, 0xa0)
 inline CGameChatEdit::CGameChatEdit(
-    int x, int y, int w, int h, int textSize, char* text, char* fontName,
+    int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     int colorIndex, font::EJustify justification, char* backgroundIcon,
-    int backgroundFrame, int id, int style, int readType, int insetX,
+    int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX,
     int insetY)
-    : CChatEdit(x, y, w, h, textSize, text, fontName, colorIndex, justification,
-                backgroundIcon, backgroundFrame, id, style, readType,
+    : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, colorIndex, justification,
+                backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
                 insetX, insetY)
 {
     m_activated = 0;
@@ -357,7 +357,7 @@ MAC_ADDRESS(0x004000, 0xd4)
 inline int CGameChatEdit::onEscape(message msg)
 {
     m_activated = 0;
-    m_parentWindow->setFocus(-1);
+    parentWindow->setFocus(-1);
     setFocus(false);
     return CChatEdit::onEscape(msg);
 }
@@ -368,7 +368,7 @@ DC_ADDRESS(0x003178, 0x34)
 MAC_ADDRESS(0x0040d4, 0x68)
 inline void CGameChatEdit::sendChatCleanup()
 {
-    m_parentWindow->setFocus(-1);
+    parentWindow->setFocus(-1);
     setFocus(false);
     m_activated = 0;
     draw();
@@ -382,7 +382,7 @@ inline void CGameChatEdit::activate()
 {
     m_activated = 1;
     setFocus(true);
-    m_parentWindow->setFocus(m_id);
+    parentWindow->setFocus(id);
     draw();
     updateScreen();
 }

@@ -266,7 +266,7 @@ class type_doll_slot_widget : public iconWidget {
 public:
     long m_slot;
 
-    type_doll_slot_widget(const type_doll_slot_definition& def, long id);
+    type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
 
     virtual bool handleClick(bool downClick,
                                        bool rightClick);
@@ -278,7 +278,7 @@ public:
     long m_slot;
 
     type_backpack_slot_widget(const type_icon_definition& def,
-                              long newSlot, long id);
+                              long newSlot, long _id);
 
     virtual bool handleClick(bool downClick,
                                        bool rightClick);
@@ -289,8 +289,8 @@ class type_artifact_offering_widget : public iconWidget {
 public:
     long m_itemNumber;
 
-    type_artifact_offering_widget(long x, long y, long width, long height,
-                                  long newItemNumber, long id,
+    type_artifact_offering_widget(long new_x, long new_y, long new_width, long new_height,
+                                  long newItemNumber, long new_id,
                                   const char* image);
 
     virtual bool handleClick(bool downClick,

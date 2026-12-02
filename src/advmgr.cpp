@@ -918,8 +918,8 @@ MAC_ADDRESS(0x008108, 0x78)
 int advManager::inMapArea(int x, int y)
 {
     const widget* mapWidget = advWindow->m_mapWidget;
-    return x >= mapWidget->m_x && x < mapWidget->m_y + mapWidget->m_width
-        && y >= mapWidget->m_y && y < mapWidget->m_y + mapWidget->m_height;
+    return x >= mapWidget->x && x < mapWidget->y + mapWidget->width
+        && y >= mapWidget->y && y < mapWidget->y + mapWidget->height;
 }
 
 // DC advmgr.cpp:1229..1237: GetCursorSampleSet.
@@ -1846,9 +1846,9 @@ void advManager::processRadarSelect(const message* msg)
     }
 
     int mapY = static_cast<int>(
-        (msg->mouseY - advWindow->m_radarWidget->m_y) / radarScale);
+        (msg->mouseY - advWindow->m_radarWidget->y) / radarScale);
     int mapX = static_cast<int>(
-        (msg->mouseX - advWindow->m_radarWidget->m_x) / radarScale);
+        (msg->mouseX - advWindow->m_radarWidget->x) / radarScale);
     map_origin.m_x = mapX - HERO_VIEW_TILE_X;
     map_origin.m_y = mapY - HERO_VIEW_TILE_Y;
 
@@ -1881,26 +1881,26 @@ void advManager::processRadarSelect(const message* msg)
         }
 
         if (dragMsg.id == MESSAGE_MOUSE_MOVE) {
-            if (dragMsg.codeX < advWindow->m_radarWidget->m_x)
-                dragMsg.codeX = advWindow->m_radarWidget->m_x;
-            if (dragMsg.codeX >= advWindow->m_radarWidget->m_x
-                                    + advWindow->m_radarWidget->m_width)
-                dragMsg.codeX = advWindow->m_radarWidget->m_x
-                                + advWindow->m_radarWidget->m_width - 1;
-            if (dragMsg.codeY < advWindow->m_radarWidget->m_y)
-                dragMsg.codeY = advWindow->m_radarWidget->m_y;
+            if (dragMsg.codeX < advWindow->m_radarWidget->x)
+                dragMsg.codeX = advWindow->m_radarWidget->x;
+            if (dragMsg.codeX >= advWindow->m_radarWidget->x
+                                    + advWindow->m_radarWidget->width)
+                dragMsg.codeX = advWindow->m_radarWidget->x
+                                + advWindow->m_radarWidget->width - 1;
+            if (dragMsg.codeY < advWindow->m_radarWidget->y)
+                dragMsg.codeY = advWindow->m_radarWidget->y;
             // Quirk: the y clamp ends at m_width (the radar is square).
-            if (dragMsg.codeY >= advWindow->m_radarWidget->m_y
-                                    + advWindow->m_radarWidget->m_height)
-                dragMsg.codeY = advWindow->m_radarWidget->m_y
-                                + advWindow->m_radarWidget->m_width - 1;
+            if (dragMsg.codeY >= advWindow->m_radarWidget->y
+                                    + advWindow->m_radarWidget->height)
+                dragMsg.codeY = advWindow->m_radarWidget->y
+                                + advWindow->m_radarWidget->width - 1;
 
             gpMouseManager->main(dragMsg);
 
             int dragY = static_cast<int>(
-                (dragMsg.codeY - advWindow->m_radarWidget->m_y) / radarScale);
+                (dragMsg.codeY - advWindow->m_radarWidget->y) / radarScale);
             int dragX = static_cast<int>(
-                (dragMsg.codeX - advWindow->m_radarWidget->m_x) / radarScale);
+                (dragMsg.codeX - advWindow->m_radarWidget->x) / radarScale);
             dragX = max(dragX, 0);
             dragX = min(dragX, MAP_WIDTH - 1);
             dragY = max(dragY, 0);
@@ -2368,9 +2368,9 @@ void advManager::drawRolloverText(char* text)
                             TAdventureMapWindow::ROLLOVER_TEXT_ID);
 
     widget* rollover = advWindow->m_rolloverTextWidget;
-    gpWindowManager->updateScreen(advWindow->x + rollover->m_x,
-                                  advWindow->y + rollover->m_y,
-                                  rollover->m_width, rollover->m_height);
+    gpWindowManager->updateScreen(advWindow->x + rollover->x,
+                                  advWindow->y + rollover->y,
+                                  rollover->width, rollover->height);
 }
 
 static void getCreatureBankHelpText(char* buffer, NewmapCell* cell,
@@ -5445,10 +5445,10 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                              bool view_heros, bool view_towns)
 {
     unsigned short color = 0;
-    int radar_x = advWindow->m_radarWidget->m_x;
-    int radar_y = advWindow->m_radarWidget->m_y;
-    int radar_w = advWindow->m_radarWidget->m_width;
-    int radar_h = advWindow->m_radarWidget->m_height;
+    int radar_x = advWindow->m_radarWidget->x;
+    int radar_y = advWindow->m_radarWidget->y;
+    int radar_w = advWindow->m_radarWidget->width;
+    int radar_h = advWindow->m_radarWidget->height;
 
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
         CNetMsgHandler* pNetMsgHandler = g_dPlay->getNetMsgHandler();

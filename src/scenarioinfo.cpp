@@ -69,7 +69,7 @@ public:
         m_heroPortrait = NULL;
         m_startingBonus = 4;
         m_startingHero = NULL;
-        m_id = widgetId;
+        id = widgetId;
     }
 
     // Windows 0x568168..0x568221 and Mac 0x15fa04..0x15fa84 capture all
@@ -392,8 +392,8 @@ VA(0x005693a0, 0x394)
 MAC_ADDRESS(0x160de8, 0x4cc)
 void CScenarioPlayerInfoWidget::draw() const
 {
-    int windowX = m_parentWindow->x;
-    int windowY = m_parentWindow->y;
+    int windowX = parentWindow->x;
+    int windowY = parentWindow->y;
 
     m_panel->Draw(0, 0, m_panel->GetWidth(), m_panel->GetHeight(),
                 gpWindowManager->m_screenBitmap,

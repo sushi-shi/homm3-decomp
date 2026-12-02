@@ -87,20 +87,20 @@ int iconWidget::main(message& msg)
         return 0;
     }
 
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return widget::main(msg);
         return 0;
     }
 
     bool isDisabled = false;
-    if (m_status & WIDGET_DISABLED)
+    if (status & WIDGET_DISABLED)
         isDisabled = true;
 
     int messageId = msg.id;
     switch (messageId) {
     case MESSAGE_WIDGET:
-        if (msg.codeY == m_id) {
+        if (msg.codeY == id) {
             switch (msg.codeX) {
             case WIDGET_SET_ICON_NAME:
                 setSprite(msg.m_extraText);
@@ -131,21 +131,21 @@ int iconWidget::main(message& msg)
             return 0;
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        short mouseX = msg.codeX - m_parentWindow->x;
-        short mouseY = msg.codeY - m_parentWindow->y;
-        if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
-            && mouseY < m_y + m_height) {
+        short mouseX = msg.codeX - parentWindow->x;
+        short mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
             if (handleClick(true, messageId == MESSAGE_RIGHT_BUTTON_DOWN))
                 return 1;
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
                 msg.codeX = WIDGET_RIGHT_SELECT;
             } else {
-                m_status |= WIDGET_SELECTED;
+                status |= WIDGET_SELECTED;
                 msg.codeX = WIDGET_SELECT;
             }
             msg.id = MESSAGE_WIDGET;
-            msg.codeY = m_id;
+            msg.codeY = id;
             return 2;
         }
         return 0;
@@ -156,11 +156,11 @@ int iconWidget::main(message& msg)
             return 0;
         // fall through
     case MESSAGE_RIGHT_BUTTON_UP:
-        if (m_status & WIDGET_SELECTED) {
-            m_status &= ~WIDGET_SELECTED;
+        if (status & WIDGET_SELECTED) {
+            status &= ~WIDGET_SELECTED;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
-            msg.codeY = m_id;
+            msg.codeY = id;
             if (handleClick(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
                 return 1;
             if (msg.id == MESSAGE_RIGHT_BUTTON_UP)
@@ -226,10 +226,10 @@ DC_ADDRESS(0x0d96e8, 0x592)
 MAC_ADDRESS(0x10c874, 0x6ec)
 void iconWidget::draw() const
 {
-    int drawX = m_x + m_parentWindow->x;
-    int drawY = m_y + m_parentWindow->y;
+    int drawX = x + parentWindow->x;
+    int drawY = y + parentWindow->y;
 
-    switch (m_style) {
+    switch (style) {
     case ICON_STYLE_PLAIN:
         switch (m_sprite->get_resType()) {
         case RESOURCE_TYPE_SPRITE:
@@ -272,10 +272,10 @@ void iconWidget::draw() const
         break;
 
     case ICON_STYLE_CENTERED:
-        if (m_sprite->GetWidth() < m_width)
-            drawX += (m_width - m_sprite->GetWidth()) / 2;
-        if (m_sprite->GetHeight() + 2 < m_height)
-            drawY += m_height - m_sprite->GetHeight() - 2;
+        if (m_sprite->GetWidth() < width)
+            drawX += (width - m_sprite->GetWidth()) / 2;
+        if (m_sprite->GetHeight() + 2 < height)
+            drawY += height - m_sprite->GetHeight() - 2;
         switch (m_sprite->get_resType()) {
         case RESOURCE_TYPE_SPRITE:
             m_sprite->Draw(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
@@ -328,8 +328,8 @@ void iconWidget::draw() const
         sy = 0;
         sw = m_sprite->GetWidth();
         sh = m_sprite->GetHeight();
-        offX = m_width / 2 - m_sprite->GetCroppedWidth(cs_wait, 0) / 2 - m_sprite->GetCroppedX(cs_wait, 0);
-        offY = m_height - 275;
+        offX = width / 2 - m_sprite->GetCroppedWidth(cs_wait, 0) / 2 - m_sprite->GetCroppedX(cs_wait, 0);
+        offY = height - 275;
         if (offX < 0) {
             sx = -offX;
             sw += offX;
@@ -340,10 +340,10 @@ void iconWidget::draw() const
             sh += offY;
             offY = 0;
         }
-        if (offX + sw > m_width)
-            sw = m_width - offX;
-        if (offY + sh > m_height)
-            sh = m_height - offY;
+        if (offX + sw > width)
+            sw = width - offX;
+        if (offY + sh > height)
+            sh = height - offY;
         m_sprite->DrawCreature(m_seqId, m_frame, sx, sy, sw, sh,
             gpWindowManager->m_screenBitmap, offX + drawX, offY + drawY, false, 0);
         break;

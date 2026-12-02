@@ -915,7 +915,7 @@ void CChatManager::updateWidgetText(int numLines, textWidget* widget)
     int i;
     for (i = firstMsg; i <= lastMsg; i++) {
         lineCounts[lineNbr] =
-            widget->m_font->LineLength(m_msgArray[msgNbr].m_text, widget->m_width);
+            widget->m_font->LineLength(m_msgArray[msgNbr].m_text, widget->width);
         msgNbr = getNextMsgNbr(msgNbr);
         totalLines += lineCounts[lineNbr];
         lineNbr++;
@@ -1010,13 +1010,13 @@ void CChatManager::setPosition(int newPos)
 VA(0x005541a0, 0x5A)
 DC_ADDRESS(0x11cb48, 0xac)
 MAC_ADDRESS(0x21215c, 0x84)
-CChatEdit::CChatEdit(int x, int y, int w, int h, int textSize, char* text,
+CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
     char* fontName, int colorIndex, font::EJustify justification,
-    char* backgroundIcon, int backgroundFrame, int id, int style,
+    char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
     int readType, int insetX, int insetY)
-    : textEntryWidget(x, y, w, h, textSize, text, fontName,
+    : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName,
           static_cast<font::TColor>(colorIndex),
-          justification, backgroundIcon, backgroundFrame, id, style,
+          justification, backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle,
           readType, insetX, insetY)
 {
 }
@@ -1028,7 +1028,7 @@ void CChatEdit::updateScreen()
 {
     draw();
     gpWindowManager->updateScreen(
-        m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+        x + parentWindow->x, y + parentWindow->y, width, height);
 }
 
 VA(0x00554240, 0xEA)

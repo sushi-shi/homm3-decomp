@@ -972,13 +972,13 @@ void combatManager::drawFrame(bool update,
         limitCreatureEffect = limitDraw = m_limitToExtent = 0;
         if (m_backgroundDrawn) {
             m_saveScreenPostGrid->Draw(
-                m_combatWindow->m_chatWidget->m_x,
-                m_combatWindow->m_chatWidget->m_y,
-                m_combatWindow->m_chatWidget->m_width,
-                m_combatWindow->m_chatWidget->m_height,
+                m_combatWindow->m_chatWidget->x,
+                m_combatWindow->m_chatWidget->y,
+                m_combatWindow->m_chatWidget->width,
+                m_combatWindow->m_chatWidget->height,
                 gpWindowManager->m_screenBitmap,
-                m_combatWindow->m_chatWidget->m_x,
-                m_combatWindow->m_chatWidget->m_y, false);
+                m_combatWindow->m_chatWidget->x,
+                m_combatWindow->m_chatWidget->y, false);
         } else {
             drawBackground();
         }

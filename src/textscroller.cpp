@@ -35,8 +35,8 @@ class type_text_slider : public slider {
 public:
     type_text_scroller* m_owner;  // +0x68
 
-    type_text_slider(type_text_scroller* scroller, int x, int y, int w, int h,
-                     int id, int num, EGraphics graphics, int page,
+    type_text_slider(type_text_scroller* scroller, int newX, int newY, int w, int h,
+                     int newId, int num, EGraphics graphics, int page,
                      unsigned char hotKey);
 
     virtual void onValueChanged();  // slot 16, retail 0x5b9fa0
@@ -48,10 +48,10 @@ MAC_ADDRESS(0x25b0c4, 0x80)
 // r5..r10, and supplies a null callback to slider. Its caller at 0x25b40c
 // passes the owning scroller first; no callback parameter is present.
 type_text_slider::type_text_slider(type_text_scroller* scroller,
-                                   int x, int y, int w, int h, int id, int num,
+                                   int newX, int newY, int w, int h, int newId, int num,
                                    EGraphics graphics, int page,
                                    unsigned char hotKey)
-    : slider(x, y, w, h, id, num, NULL, graphics, page, hotKey)
+    : slider(newX, newY, w, h, newId, num, NULL, graphics, page, hotKey)
 {
     m_owner = scroller;
 }
@@ -69,20 +69,20 @@ void type_text_slider::onValueChanged()
 // x/y/w/h arguments go to the widget base with a literal -1 id
 VA(0x005B9FB0, 0x2FF)
 MAC_ADDRESS(0x25b170, 0x2d4)
-type_text_scroller::type_text_scroller(const char* text, int x, int y,
+type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
                                        int w, int h, const char* fontName,
                                        font::TColor color,
                                        slider::EGraphics graphics)
-    : widget(x, y, w, h, -1, 1), m_fontFilename(fontName)
+    : widget(newX, newY, w, h, -1, 1), m_fontFilename(fontName)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
-    int lineY = this->m_y;
+    int lineY = this->y;
     m_background = NULL;
-    textFont->fillLinesVector(text, m_width - 24, m_textLines);
+    textFont->fillLinesVector(text, width - 24, m_textLines);
 
-    int visibleLines = m_height / textFont->fs.height;
+    int visibleLines = height / textFont->fs.height;
     if (m_textLines.size() <= visibleLines) {
-        textFont->fillLinesVector(text, m_width - 3, m_textLines);
+        textFont->fillLinesVector(text, width - 3, m_textLines);
         for (int pad = m_textLines.size(); pad < visibleLines; pad++)
             m_textLines.push_back(std::string(""));
     }
@@ -90,7 +90,7 @@ type_text_scroller::type_text_scroller(const char* text, int x, int y,
     textWidget* lineWidget;
     for (int line = 0; line < visibleLines; line++) {
         lineWidget = new textWidget(
-            this->m_x, lineY, m_width, textFont->fs.height,
+            this->x, lineY, width, textFont->fs.height,
             m_textLines[line].c_str(), m_fontFilename, color, -1,
             font::LEFT_JUSTIFIED, 0, 8);
         lineY += textFont->fs.height;
@@ -98,7 +98,7 @@ type_text_scroller::type_text_scroller(const char* text, int x, int y,
     }
 
     m_textSlider = new type_text_slider(
-        this, this->m_x + m_width - 16, this->m_y, 16, m_height, -1,
+        this, this->x + width - 16, this->y, 16, height, -1,
         max(1, m_textLines.size() - m_lineImages.size() + 1),
         graphics, m_lineImages.size(), 1);
     // The resource-disposal wrapper setText also uses; the resource overload
@@ -121,8 +121,8 @@ int type_text_scroller::open(int newPriority, heroWindow* parent)
         return result;
 
     for (unsigned int i = 0; i < m_lineImages.size(); i++)
-        parent->addWidget(m_lineImages[i], m_priority + i + 1);
-    parent->addWidget(m_textSlider, m_priority + m_lineImages.size() + 1);
+        parent->addWidget(m_lineImages[i], priority + i + 1);
+    parent->addWidget(m_textSlider, priority + m_lineImages.size() + 1);
 
     if (m_textLines.size() <= m_lineImages.size()) {
         m_textSlider->setState(0);
@@ -153,9 +153,9 @@ int type_text_scroller::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_DRAW:
             if (!m_background) {
-                m_background = new Bitmap16Bit(m_width, m_height);
+                m_background = new Bitmap16Bit(width, height);
                 m_background->Grab(gpWindowManager->m_screenBitmap,
-                    m_x + m_parentWindow->x, m_y + m_parentWindow->y);
+                    x + parentWindow->x, y + parentWindow->y);
             }
             break;
         case WIDGET_SET_STATUS:
@@ -178,9 +178,9 @@ VA(0x005BA600, 0xD7)
 MAC_ADDRESS(0x25b7b8, 0x120)
 void type_text_scroller::refresh(int firstLine)
 {
-    m_background->Draw(0, 0, m_width - 16, m_height,
+    m_background->Draw(0, 0, width - 16, height,
                      gpWindowManager->m_screenBitmap,
-                     m_x + m_parentWindow->x, m_y + m_parentWindow->y,
+                     x + parentWindow->x, y + parentWindow->y,
                      false);
 
     for (unsigned int i = 0; i < m_lineImages.size(); i++) {
@@ -189,8 +189,8 @@ void type_text_scroller::refresh(int firstLine)
         lineWidget->draw();
     }
 
-    gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y,
-                                  m_width, m_height);
+    gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y,
+                                  width, height);
 }
 
 // Re-wraps the whole scroller around a new string. The wrap width is
@@ -204,11 +204,11 @@ void type_text_scroller::setText(const char* text)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     m_textLines.clear();
-    textFont->fillLinesVector(text, m_width - 24, m_textLines);
+    textFont->fillLinesVector(text, width - 24, m_textLines);
 
     if (m_textLines.size() <= m_lineImages.size()) {
         m_textLines.clear();
-        textFont->fillLinesVector(text, m_width - 3, m_textLines);
+        textFont->fillLinesVector(text, width - 3, m_textLines);
         for (unsigned int pad = m_textLines.size();
              pad < m_lineImages.size(); pad++)
             m_textLines.push_back(std::string(""));
@@ -216,7 +216,7 @@ void type_text_scroller::setText(const char* text)
         m_textSlider->setResolution(1);
         m_textSlider->hide();
     } else {
-        if (m_status & WIDGET_DRAWN)
+        if (status & WIDGET_DRAWN)
             m_textSlider->show();
         m_textSlider->setResolution(
             m_textLines.size() - m_lineImages.size() + 1);

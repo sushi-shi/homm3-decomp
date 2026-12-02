@@ -410,15 +410,15 @@ void TCampaignBrief::updateBonusIcons()
     int i;
 
     if (scenario->getStartOptionCount() == TCampaignStartOption::CHOICE_COUNT_PAIR) {
-        m_startBonusBorders[0]->m_x = 509;
-        m_startBonusBorders[1]->m_x = 577;
+        m_startBonusBorders[0]->x = 509;
+        m_startBonusBorders[1]->x = 577;
     } else {
-        m_startBonusBorders[0]->m_x = 475;
-        m_startBonusBorders[1]->m_x = 543;
+        m_startBonusBorders[0]->x = 475;
+        m_startBonusBorders[1]->x = 543;
     }
     for (i = 0; i < 2; i++) {
-        m_bitmapBonusImages[i]->m_x = m_startBonusBorders[i]->m_x + 1;
-        m_spriteBonusImages[i]->m_x = m_startBonusBorders[i]->m_x + 1;
+        m_bitmapBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
+        m_spriteBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
     }
 
     for (i = 0; i < scenario->getStartOptionCount(); i++) {
@@ -823,18 +823,18 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
             if (gpGame->m_campaign.m_mapScores[drawIndex].m_completed) {
                 w = getWidget(MAP_CONQUERED_1_ID + drawIndex);
                 mx = w->getRealWidth();
-                w->m_width = mx;
+                w->width = mx;
                 my = w->getRealHeight();
-                w->m_height = my;
+                w->height = my;
                 w->zBufferDraw(m_zBuffer,
                                MAP_CONQUERED_1_ID + drawIndex);
             }
             if (m_scenarios[drawIndex].isAvailable()) {
                 w = getWidget(MAP_SELECTED_1_ID + drawIndex);
                 mx = w->getRealWidth();
-                w->m_width = mx;
+                w->width = mx;
                 my = w->getRealHeight();
-                w->m_height = my;
+                w->height = my;
                 // DC line 970 names set_visible in the older UI. Complete
                 // sends CLEAR_STATUS with ACTIVE|DRAWN here (6, 6);
                 // setVisible(0) sends DRAWN alone (4, 6).
@@ -842,9 +842,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
 
                 w = getWidget(MAP_ENABLED_1_ID + drawIndex);
                 mx = w->getRealWidth();
-                w->m_width = mx;
+                w->width = mx;
                 my = w->getRealHeight();
-                w->m_height = my;
+                w->height = my;
                 w->zBufferDraw(m_zBuffer, MAP_ENABLED_1_ID + drawIndex);
             }
         }

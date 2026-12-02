@@ -26,7 +26,7 @@ class type_text_slider;
 // constructor ABI, member offsets, and complete 0x5c extent.
 class type_text_scroller : public widget {
 public:
-    type_text_scroller(const char* text, int x, int y, int w, int h,
+    type_text_scroller(const char* text, int newX, int newY, int w, int h,
                        const char* fontName, font::TColor color,
                        slider::EGraphics graphics);
     virtual ~type_text_scroller();

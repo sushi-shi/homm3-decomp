@@ -60,13 +60,13 @@ CGiveMeStuffMsg::CGiveMeStuffMsg()
 
 DC_ADDRESS(0x15f0a4, 0x98)
 inline CSwapManagerChatEdit::CSwapManagerChatEdit(
-    int x, int y, int w, int h, int textSize, char* text, char* fontName,
+    int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
     font::TColor color, font::EJustify justification, char* backgroundIcon,
-    int backgroundFrame, int id, int style, int readType, int insetX,
+    int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX,
     int insetY)
-    : CGameChatEdit(x, y, w, h, textSize, text, fontName, color,
-                    justification, backgroundIcon, backgroundFrame, id,
-                    style, readType, insetX, insetY)
+    : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                    justification, backgroundIcon, backgroundFrame, textWidgetId,
+                    textWidgetStyle, readType, insetX, insetY)
 {
 }
 

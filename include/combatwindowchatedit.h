@@ -10,10 +10,10 @@
 // CGameChatEdit owns the +0x70 byte and the two inherited chat-control slots.
 class CCombatChatEdit : public CGameChatEdit {
 public:
-    CCombatChatEdit(int x, int y, int w, int h, int textSize, char* text,
+    CCombatChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
                     char* fontName, font::TColor color,
                     font::EJustify justification, char* backgroundIcon,
-                    int backgroundFrame, int id, int style, int readType,
+                    int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                     int insetX, int insetY);
     virtual int onKeyPress(message* msg);              // slot 15
     virtual void updateScreen();                       // slot 19

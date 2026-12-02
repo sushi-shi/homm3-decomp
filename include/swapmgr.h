@@ -14,10 +14,10 @@ class message;
 
 class CSwapManagerChatEdit : public CGameChatEdit {
 public:
-    CSwapManagerChatEdit(int x, int y, int w, int h, int textSize,
+    CSwapManagerChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                          char* text, char* fontName, font::TColor color,
                          font::EJustify justification, char* backgroundIcon,
-                         int backgroundFrame, int id, int style,
+                         int backgroundFrame, int textWidgetId, int textWidgetStyle,
                          int readType, int insetX, int insetY);
     virtual void sendChat(const char* text, int toWho) OVERRIDE;
 };

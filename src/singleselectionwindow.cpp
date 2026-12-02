@@ -1695,11 +1695,11 @@ public:
     };
 
     DC_ADDRESS(0x148ca0, 0xd8)
-    CChatWidget(int x, int y, int w, int h, const char* text,
-                const char* fontName, font::TColor color, int id,
-                unsigned justify, int backColor, int style)
-        : textWidget(x, y, w, h, text, fontName, color, id,
-                     justify, backColor, style)
+    CChatWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
+                const char* fontName, font::TColor color, int textWidgetId,
+                unsigned justify, int backColor, int textWidgetStyle)
+        : textWidget(textWidgetX, textWidgetY, w, h, text, fontName, color, textWidgetId,
+                     justify, backColor, textWidgetStyle)
     {
         m_save = new CChatSave(w, h);
     }
@@ -1715,8 +1715,8 @@ public:
     {
         if (!m_save)
             return;
-        m_save->save(m_x + m_parentWindow->x,
-                     m_y + m_parentWindow->y);
+        m_save->save(x + parentWindow->x,
+                     y + parentWindow->y);
     }
 
     // Original: CChatWidget::RestoreBackground;
@@ -1725,10 +1725,10 @@ public:
     DC_ADDRESS(0x148e98, 0x74)
     void restoreBackground() const
     {
-        m_save->Draw(0, 0, m_width, m_height,
+        m_save->Draw(0, 0, width, height,
                      gpWindowManager->m_screenBitmap,
-                     m_x + m_parentWindow->x,
-                     m_y + m_parentWindow->y, false);
+                     x + parentWindow->x,
+                     y + parentWindow->y, false);
     }
 
     CChatSave* m_save;  // +0x50
@@ -1742,15 +1742,15 @@ public:
 
     DC_ADDRESS(0x148f98, 0xbc)
     CSingleSelectionChatEdit(
-        int x, int y, int w, int h, int textSize, const char* text,
+        int textWidgetX, int textWidgetY, int w, int h, int textSize, const char* text,
         const char* fontName, font::TColor color,
         font::EJustify justification,
-        const char* backgroundIcon, int backgroundFrame, int id, int style,
+        const char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int readType, int insetX, int insetY)
-        : CChatEdit(x, y, w, h, textSize, const_cast<char*>(text),
+        : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, const_cast<char*>(text),
                     const_cast<char*>(fontName), color, justification,
-                    const_cast<char*>(backgroundIcon), backgroundFrame, id,
-                    style, readType, insetX, insetY)
+                    const_cast<char*>(backgroundIcon), backgroundFrame, textWidgetId,
+                    textWidgetStyle, readType, insetX, insetY)
     {
     }
 
@@ -1769,14 +1769,14 @@ public:
     // DC1805's public proves EJustify here; the base independently takes
     // unsigned justification. Preserve that ordinary enum conversion.
     DC_ADDRESS(0x149124, 0xbc)
-    CEnterNameEdit(int x, int y, int w, int h, int textSize,
+    CEnterNameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                    const char* text, const char* fontName,
                    font::TColor color, font::EJustify justification,
-                   const char* backgroundIcon, int backgroundFrame, int id,
-                   int style, int readType, int insetX, int insetY)
-        : textEntryWidget(x, y, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, id,
-                          style, readType, insetX, insetY)
+                   const char* backgroundIcon, int backgroundFrame, int textWidgetId,
+                   int textWidgetStyle, int readType, int insetX, int insetY)
+        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                          justification, backgroundIcon, backgroundFrame, textWidgetId,
+                          textWidgetStyle, readType, insetX, insetY)
     {
     }
 
@@ -1796,7 +1796,7 @@ DC_ADDRESS(0x149238, 0x58)
 int CEnterNameEdit::onEnter()
 {
     int pos;
-    pos = m_id - 353;
+    pos = id - 353;
     hide();
     g_singleSelectionWindow->onNameChange(pos, getText());
     return 1;
@@ -1809,14 +1809,14 @@ class CSaveGameEdit : public textEntryWidget {
 public:
 
     DC_ADDRESS(0x14930c, 0xbc)
-    CSaveGameEdit(int x, int y, int w, int h, int textSize,
+    CSaveGameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                   const char* text, const char* fontName,
                   font::TColor color, unsigned justification,
-                  const char* backgroundIcon, int backgroundFrame, int id,
-                  int style, int readType, int insetX, int insetY)
-        : textEntryWidget(x, y, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, id,
-                          style, readType, insetX, insetY)
+                  const char* backgroundIcon, int backgroundFrame, int textWidgetId,
+                  int textWidgetStyle, int readType, int insetX, int insetY)
+        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                          justification, backgroundIcon, backgroundFrame, textWidgetId,
+                          textWidgetStyle, readType, insetX, insetY)
     {
     }
 
@@ -1981,7 +1981,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(tempBack16);
     tempBack16->m_image->Draw(0, 0, tempBack16->m_image->GetWidth(),
         tempBack16->m_image->GetHeight(), gpWindowManager->m_screenBitmap,
-        tempBack16->m_x + x, tempBack16->m_y + y, false);
+        tempBack16->x + x, tempBack16->y + y, false);
 
     // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden
     // backgrounds. Its stored owner is distinct from the handicap widget w.
@@ -1992,7 +1992,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(tempBack);
     tempBack->m_image->Draw(0, 0, tempBack->m_image->GetWidth(),
         tempBack->m_image->GetHeight(), gpWindowManager->m_screenBitmap,
-        tempBack->m_x + x, tempBack->m_y + y, false);
+        tempBack->x + x, tempBack->y + y, false);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, 101,
                                "SCSelBck.pcx", 0x800);
@@ -3481,27 +3481,27 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         townPrev = getWidget(i + 215);
         townNext = getWidget(i + 223);
 
-        townPrev->m_y = nextColor * 50 + 133;
-        townNext->m_y = nextColor * 50 + 133;
-        flagButton->m_y = nextColor * 50 - y + 130;
+        townPrev->y = nextColor * 50 + 133;
+        townNext->y = nextColor * 50 + 133;
+        flagButton->y = nextColor * 50 - y + 130;
 
         widget* heroPrev = getWidget(i + 231);
         widget* bonusPrev = getWidget(i + 247);
         widget* heroNext = getWidget(i + 239);
         widget* bonusNext = getWidget(i + 255);
-        bonusPrev->m_y = nextColor * 50 + 133;
-        heroPrev->m_y = nextColor * 50 + 133;
-        bonusNext->m_y = nextColor * 50 + 133;
-        heroNext->m_y = nextColor * 50 + 133;
+        bonusPrev->y = nextColor * 50 + 133;
+        heroPrev->y = nextColor * 50 + 133;
+        bonusNext->y = nextColor * 50 + 133;
+        heroNext->y = nextColor * 50 + 133;
 
-        typeText->m_y = nextColor * 50 + 151;
-        handicapButton->m_y = nextColor * 50 + 151;
-        nameText->m_y = nextColor * 50 + 130;
-        bonusDetail->m_y = nextColor * 50 + 130;
-        heroDetail->m_y = nextColor * 50 + 130;
-        townDetail->m_y = nextColor * 50 + 130;
+        typeText->y = nextColor * 50 + 151;
+        handicapButton->y = nextColor * 50 + 151;
+        nameText->y = nextColor * 50 + 130;
+        bonusDetail->y = nextColor * 50 + 130;
+        heroDetail->y = nextColor * 50 + 130;
+        townDetail->y = nextColor * 50 + 130;
         if (!isMultiPlayer()) {
-            nameEdit->m_y = nextColor * 50 + 130;
+            nameEdit->y = nextColor * 50 + 130;
             nameEdit->m_boxY = nextColor * 50 + 130;
         }
 
@@ -5061,12 +5061,12 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
             drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         } else {
             widget* temp = getWidget(101);
-            if (temp->m_status & widget::WIDGET_ACTIVE) {
+            if (temp->status & widget::WIDGET_ACTIVE) {
                 temp->draw();
                 getWidget(361)->draw();
                 drawWindow(false, 137, 141);
                 drawWindow(false, 190, 195);
-                drawWindow(false, m_fileSlider->m_id, m_fileSlider->m_id);
+                drawWindow(false, m_fileSlider->id, m_fileSlider->id);
             }
             if (m_saveMode) {
                 getWidget(388)->draw();
@@ -5084,11 +5084,11 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
             player->m_handicap = gpGame->m_setup.m_handicap[i];
             widget* w = getWidget(207 + i);
             if (w) {
-                int saveStatus = w->m_status;
-                w->m_status |= widget::WIDGET_ACTIVE;
+                int saveStatus = w->status;
+                w->status |= widget::WIDGET_ACTIVE;
                 w->sendMessage(widget::WIDGET_SET_TEXT,
                                 int(g_handiText[player->m_handicap]));
-                w->m_status = saveStatus;
+                w->status = saveStatus;
             }
         }
     }
@@ -5767,11 +5767,11 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                     static_cast<signed char>((player->m_handicap + 1) % 3);
                 widget* w = getWidget(msg->codeY);
                 if (w) {
-                    int saveStatus = w->m_status;
-                    w->m_status |= widget::WIDGET_ACTIVE;
+                    int saveStatus = w->status;
+                    w->status |= widget::WIDGET_ACTIVE;
                     w->sendMessage(widget::WIDGET_SET_TEXT,
                                     int(g_handiText[player->m_handicap]));
-                    w->m_status = saveStatus;
+                    w->status = saveStatus;
                 }
                 drawHeroAdvancedOption(pos, 1, -1);
             }
@@ -7201,8 +7201,8 @@ void TSingleSelectionWindow::displayChat()
         if (m_chatShowing) {
             m_chatWidget->draw();
             m_chatSlider->draw();
-            drawWindow(true, m_chatWidget->m_id, m_chatWidget->m_id);
-            drawWindow(true, m_chatSlider->m_id, m_chatSlider->m_id);
+            drawWindow(true, m_chatWidget->id, m_chatWidget->id);
+            drawWindow(true, m_chatSlider->id, m_chatSlider->id);
         }
     }
 }
@@ -7390,8 +7390,8 @@ void TSingleSelectionWindow::onNameClick(int pos)
     textWidget* w = static_cast<textWidget*>(getWidget(pos + 353));
     int colorPos = calcPosition(pos);
     if (w) {
-        m_panels[pos]->Draw(w->m_x - 57, w->m_y - 128 - colorPos * 50,
-                          w->m_width, w->m_height,
+        m_panels[pos]->Draw(w->x - 57, w->y - 128 - colorPos * 50,
+                          w->width, w->height,
                           gpWindowManager->m_screenBitmap, 57,
                           128 + colorPos * 50, true);
         w->setText(player->m_name);
@@ -7605,7 +7605,7 @@ bool TSingleSelectionWindow::onBeginGame()
     }
 
     widget* beginButton = getWidget(186);
-    if (beginButton && (beginButton->m_status & widget::WIDGET_DISABLED))
+    if (beginButton && (beginButton->status & widget::WIDGET_DISABLED))
         return 0;
 
     if (m_selectionHeaders.size() == 0 && !m_randomMapSelected) {
@@ -7825,7 +7825,7 @@ void TSingleSelectionWindow::turnChatOn(bool update)
     m_nameList1->show();
     m_nameList2->show();
     m_chatShowing = 1;
-    setFocus(m_chatEdit->m_id);
+    setFocus(m_chatEdit->id);
     if (update) {
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         this->update();

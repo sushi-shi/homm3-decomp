@@ -51,9 +51,9 @@ void type_university_skill_button::setSkill(TSecondarySkill newSkill,
 DC_ADDRESS(0x18e6ac, 0x7c)
 MAC_ADDRESS(0x1fa678, 0x70)
 type_university_skill_button::type_university_skill_button(
-    long x, long y, long width, long height, long newId,
+    long _x, long _y, long _width, long _height, long newId,
     const char* image, TSecondarySkill newSkill)
-    : iconWidget(x, y, width, height, newId, image,
+    : iconWidget(_x, _y, _width, _height, newId, image,
                  newSkill * 3, 0, false, 0, ICON_STYLE_PLAIN)
 {
     m_skill = newSkill;
@@ -79,7 +79,7 @@ bool type_university_skill_button::handleClick(
         if (m_click)
             return true;
 
-        static_cast<type_university_window*>(m_parentWindow)->skillClick(m_skill);
+        static_cast<type_university_window*>(parentWindow)->skillClick(m_skill);
         return true;
     }
 
@@ -164,16 +164,16 @@ type_university_window::type_university_window(
         m_selectionWidgets.push_back(m_skills[i].m_bottomBar);
 
         m_skills[i].m_textWidget = new textWidget(
-            m_skills[i].m_topBar->m_x, m_skills[i].m_topBar->m_y,
-            m_skills[i].m_topBar->m_width, m_skills[i].m_topBar->m_height,
+            m_skills[i].m_topBar->x, m_skills[i].m_topBar->y,
+            m_skills[i].m_topBar->width, m_skills[i].m_topBar->height,
             akSSkillTraits[m_skills[i].m_skill].m_name, "smalfont.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
         Widgets.push_back(m_skills[i].m_textWidget);
         m_selectionWidgets.push_back(m_skills[i].m_textWidget);
 
         newWidget = new textWidget(
-            m_skills[i].m_bottomBar->m_x, m_skills[i].m_bottomBar->m_y,
-            m_skills[i].m_bottomBar->m_width, m_skills[i].m_bottomBar->m_height,
+            m_skills[i].m_bottomBar->x, m_skills[i].m_bottomBar->y,
+            m_skills[i].m_bottomBar->width, m_skills[i].m_bottomBar->height,
             g_secondarySkillLevels[0], "smalfont.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
         Widgets.push_back(newWidget);

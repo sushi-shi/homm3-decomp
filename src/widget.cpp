@@ -18,20 +18,20 @@ MAC_ADDRESS(0x20a504, 0x54)
 widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeight, short widgetId, short widgetStyle)
     : m_sleepCount(0)
 {
-    m_x = widgetX;
-    m_y = widgetY;
-    m_width = widgetWidth;
-    m_height = widgetHeight;
-    m_id = widgetId;
-    m_parentWindow = NULL;
-    m_prevWidget = NULL;
-    m_nextWidget = NULL;
-    m_status = WIDGET_ACTIVE | WIDGET_DRAWN;
-    m_priority = -1;
-    m_style = widgetStyle;
-    m_rollOver = NULL;
-    m_rightClick = NULL;
-    m_freeText = 0;
+    x = widgetX;
+    y = widgetY;
+    width = widgetWidth;
+    height = widgetHeight;
+    id = widgetId;
+    parentWindow = NULL;
+    prevWidget = NULL;
+    nextWidget = NULL;
+    status = WIDGET_ACTIVE | WIDGET_DRAWN;
+    priority = -1;
+    style = widgetStyle;
+    RollOver = NULL;
+    RightClick = NULL;
+    freeText = 0;
 }
 
 VA_COMPGEN(0x005fe3b0, 0x5C, SCALAR_DELETING_DTOR, widget)
@@ -42,10 +42,10 @@ MAC_ADDRESS(0x20a558, 0x28)
 widget::widget()
     : m_sleepCount(0)
 {
-    m_rollOver = NULL;
-    m_rightClick = NULL;
-    m_freeText = 0;
-    m_status = WIDGET_ACTIVE | WIDGET_DRAWN;
+    RollOver = NULL;
+    RightClick = NULL;
+    freeText = 0;
+    status = WIDGET_ACTIVE | WIDGET_DRAWN;
 }
 
 VA(0x005fe430, 0x45)
@@ -55,30 +55,30 @@ widget::~widget()
 {
     if (s_lastHoverWidget == this)
         clearHoverWidget();
-    if (m_freeText) {
-        if (m_rightClick)
-            delete[] m_rightClick;
-        if (m_rollOver)
-            delete[] m_rollOver;
+    if (freeText) {
+        if (RightClick)
+            delete[] RightClick;
+        if (RollOver)
+            delete[] RollOver;
     }
 }
 
 VA(0x005fe480, 0x4E)
 DC_ADDRESS(0x196c6c, 0x50)
 MAC_ADDRESS(0x20a618, 0x54)
-void widget::initialize(int x, int y, int w, int h, int id, int style)
+void widget::initialize(int _x, int _y, int w, int h, int _id, int _style)
 {
-    m_parentWindow = NULL;
-    m_prevWidget = NULL;
-    m_nextWidget = NULL;
-    m_x = x;
-    m_y = y;
-    m_width = w;
-    m_height = h;
-    m_id = id;
-    m_status = WIDGET_ACTIVE | WIDGET_DRAWN;
-    m_priority = -1;
-    m_style = style;
+    parentWindow = NULL;
+    prevWidget = NULL;
+    nextWidget = NULL;
+    x = _x;
+    y = _y;
+    width = w;
+    height = h;
+    id = _id;
+    status = WIDGET_ACTIVE | WIDGET_DRAWN;
+    priority = -1;
+    style = _style;
 }
 
 VA(0x005fe4d0, 0x17)
@@ -86,8 +86,8 @@ DC_ADDRESS(0x196cbc, 0xe)
 MAC_ADDRESS(0x20a66c, 0x14)
 int widget::open(int newPriority, heroWindow* parent)
 {
-    m_priority = newPriority;
-    m_parentWindow = parent;
+    priority = newPriority;
+    parentWindow = parent;
     return 0;
 }
 
@@ -108,14 +108,14 @@ int widget::main(message& msg)
         return 0;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        if (!(m_status & WIDGET_ACTIVE))
+        if (!(status & WIDGET_ACTIVE))
             break;
-        short mouseX = msg.codeX - m_parentWindow->x;
-        short mouseY = msg.codeY - m_parentWindow->y;
-        if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
-            || mouseY >= m_y + m_height)
+        short mouseX = msg.codeX - parentWindow->x;
+        short mouseY = msg.codeY - parentWindow->y;
+        if (mouseX < x || mouseY < y || mouseX >= x + width
+            || mouseY >= y + height)
             break;
-        msg.codeY = m_id;
+        msg.codeY = id;
         if (s_lastHoverWidget != this) {
             s_lastHoverWidget = this;
             processHover();
@@ -125,62 +125,62 @@ int widget::main(message& msg)
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case WIDGET_DRAW:
-            if (m_status & WIDGET_DRAWN)
+            if (status & WIDGET_DRAWN)
                 draw();
-            if ((m_status & (WIDGET_DRAWN | WIDGET_DIMMED))
+            if ((status & (WIDGET_DRAWN | WIDGET_DIMMED))
                 == (WIDGET_DRAWN | WIDGET_DIMMED))
                 dim();
             break;
         case WIDGET_SET_STATUS:
-            if (msg.codeY != m_id)
+            if (msg.codeY != id)
                 break;
             if (msg.m_extra == WIDGET_DIMMED_NODRAW) {
-                m_status |= WIDGET_DIMMED;
+                status |= WIDGET_DIMMED;
                 return 1;
             }
-            m_status |= msg.m_extra;
+            status |= msg.m_extra;
             if (msg.m_extra == WIDGET_DISABLED)
                 return 1;
-            if (m_status & WIDGET_DIMMED) {
+            if (status & WIDGET_DIMMED) {
                 draw();
                 dim();
             }
-            if (m_status & WIDGET_UPDATE) {
+            if (status & WIDGET_UPDATE) {
                 gpWindowManager->updateScreen(
-                    m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
-                m_status &= ~WIDGET_UPDATE;
+                    x + parentWindow->x, y + parentWindow->y, width, height);
+                status &= ~WIDGET_UPDATE;
             }
             return 1;
         case WIDGET_CLEAR_STATUS: {
-            if (msg.codeY != m_id)
+            if (msg.codeY != id)
                 break;
             short flags = msg.m_extra;
             if (msg.m_extra == WIDGET_DIMMED_NODRAW) {
-                m_status &= ~WIDGET_DIMMED;
+                status &= ~WIDGET_DIMMED;
                 return 1;
             }
-            m_status &= ~flags;
+            status &= ~flags;
             if (flags & WIDGET_DIMMED)
                 draw();
             if (flags & WIDGET_UPDATE)
                 gpWindowManager->updateScreen(
-                    m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+                    x + parentWindow->x, y + parentWindow->y, width, height);
             return 1;
         }
         case WIDGET_SET_X:
-            if (msg.codeY != m_id)
+            if (msg.codeY != id)
                 break;
-            m_x = msg.m_extra;
+            x = msg.m_extra;
             return 1;
         case WIDGET_SET_Y:
-            if (msg.codeY != m_id)
+            if (msg.codeY != id)
                 break;
-            m_y = msg.m_extra;
+            y = msg.m_extra;
             return 1;
         case WIDGET_SET_WIDTH:
-            if (msg.codeY != m_id)
+            if (msg.codeY != id)
                 break;
-            m_width = msg.m_extra;
+            width = msg.m_extra;
             return 1;
         }
         break;
@@ -196,9 +196,9 @@ int widget::sendMessage(widget::ECommands command, int extra)
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = command;
-    msg.codeY = m_id;
+    msg.codeY = id;
     msg.m_extra = extra;
-    msg.window = m_parentWindow;
+    msg.window = parentWindow;
     return main(msg);
 }
 
@@ -208,7 +208,7 @@ MAC_ADDRESS(0x20aa80, 0x54)
 void widget::dim() const
 {
     gpWindowManager->m_screenBitmap->Darken(
-        m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+        x + parentWindow->x, y + parentWindow->y, width, height);
 }
 
 VA(0x005fe840, 0xE9)
@@ -216,30 +216,30 @@ DC_ADDRESS(0x196ffc, 0xaa)
 MAC_ADDRESS(0x20aad4, 0x110)
 void widget::setHelpText(const char* text, const char* rclick, bool copyText)
 {
-    if (m_rollOver) {
-        if (m_freeText)
-            delete[] m_rollOver;
-        m_rollOver = NULL;
+    if (RollOver) {
+        if (freeText)
+            delete[] RollOver;
+        RollOver = NULL;
     }
-    if (m_rightClick) {
-        if (m_freeText)
-            delete[] m_rightClick;
-        m_rightClick = NULL;
+    if (RightClick) {
+        if (freeText)
+            delete[] RightClick;
+        RightClick = NULL;
     }
     if (copyText) {
-        m_freeText = 1;
+        freeText = 1;
         if (text) {
-            m_rollOver = new char[strlen(text) + 1];
-            strcpy(m_rollOver, text);
+            RollOver = new char[strlen(text) + 1];
+            strcpy(RollOver, text);
         }
         if (rclick) {
-            m_rightClick = new char[strlen(rclick) + 1];
-            strcpy(m_rightClick, rclick);
+            RightClick = new char[strlen(rclick) + 1];
+            strcpy(RightClick, rclick);
         }
     } else {
-        m_freeText = 0;
-        m_rollOver = const_cast<char*>(text);
-        m_rightClick = const_cast<char*>(rclick);
+        freeText = 0;
+        RollOver = const_cast<char*>(text);
+        RightClick = const_cast<char*>(rclick);
     }
 }
 
@@ -248,7 +248,7 @@ DC_ADDRESS(0x1970a8, 0x18)
 MAC_ADDRESS(0x20abe4, 0x34)
 void widget::processHover()
 {
-    m_parentWindow->handleWidgetHover(this);
+    parentWindow->handleWidgetHover(this);
 }
 
 // Dreamcast calls sendMessage in both enable branches; the helper is

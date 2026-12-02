@@ -123,8 +123,8 @@ void type_artifact_offering::set(const type_artifact& artifact, TArtifactSlot sl
 DC_ADDRESS(0x123f08, 0x80)
 MAC_ADDRESS(0x1553cc, 0x80)
 inline type_doll_slot_widget::type_doll_slot_widget(
-    const type_doll_slot_definition& def, long id)
-    : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, id, def.m_image,
+    const type_doll_slot_definition& def, long _id)
+    : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
                  0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
     m_slot = def.m_slot;
@@ -135,8 +135,8 @@ inline type_doll_slot_widget::type_doll_slot_widget(
 DC_ADDRESS(0x123fb0, 0x78)
 MAC_ADDRESS(0x15548c, 0x80)
 inline type_backpack_slot_widget::type_backpack_slot_widget(
-    const type_icon_definition& def, long newSlot, long id)
-    : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, id, def.m_image,
+    const type_icon_definition& def, long newSlot, long _id)
+    : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
                  0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
     m_slot = newSlot;
@@ -147,9 +147,9 @@ inline type_backpack_slot_widget::type_backpack_slot_widget(
 DC_ADDRESS(0x124050, 0x74)
 MAC_ADDRESS(0x15554c, 0x6c)
 inline type_artifact_offering_widget::type_artifact_offering_widget(
-    long x, long y, long width, long height, long newItemNumber,
-    long id, const char* image)
-    : iconWidget(x, y, width, height, id, image, 0, 0, false, 0,
+    long new_x, long new_y, long new_width, long new_height, long newItemNumber,
+    long new_id, const char* image)
+    : iconWidget(new_x, new_y, new_width, new_height, new_id, image, 0, 0, false, 0,
                  iconWidget::ICON_STYLE_PLAIN)
 {
     m_itemNumber = newItemNumber;
@@ -167,7 +167,7 @@ bool type_doll_slot_widget::handleClick(
     bool downClick, bool rightClick)
 {
     if (downClick) {
-        static_cast<type_sacrifice_window*>(m_parentWindow)->artifactClick(
+        static_cast<type_sacrifice_window*>(parentWindow)->artifactClick(
             m_slot, rightClick);
         return true;
     }
@@ -182,7 +182,7 @@ bool type_backpack_slot_widget::handleClick(
     bool downClick, bool rightClick)
 {
     if (downClick) {
-        static_cast<type_sacrifice_window*>(m_parentWindow)->backpackClick(
+        static_cast<type_sacrifice_window*>(parentWindow)->backpackClick(
             m_slot, rightClick);
         return true;
     }
@@ -197,7 +197,7 @@ bool type_artifact_offering_widget::handleClick(
     bool downClick, bool rightClick)
 {
     if (downClick) {
-        static_cast<type_sacrifice_window*>(m_parentWindow)->offeringClick(
+        static_cast<type_sacrifice_window*>(parentWindow)->offeringClick(
             m_itemNumber, rightClick);
         return true;
     }
@@ -223,7 +223,7 @@ bool type_army_slot_widget::handleClick(
     bool downClick, bool rightClick)
 {
     if (downClick) {
-        static_cast<type_sacrifice_window*>(m_parentWindow)->creatureClick(
+        static_cast<type_sacrifice_window*>(parentWindow)->creatureClick(
             m_slot, rightClick, m_leftPane);
         return true;
     }
@@ -1764,7 +1764,7 @@ bool type_transformer_slot::handleClick(
     bool downClick, bool rightClick)
 {
     if (downClick) {
-        static_cast<type_skeleton_window*>(m_parentWindow)->creatureClick(
+        static_cast<type_skeleton_window*>(parentWindow)->creatureClick(
             m_group, m_slot, rightClick);
         return true;
     }

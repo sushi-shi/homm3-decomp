@@ -131,25 +131,25 @@ DC_ADDRESS(0x0572d0, 0x460)
 MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager callees byte-proven
 int button::main(message& msg)
 {
-    if (m_style == WIDGET_STYLE_AUTO_REPEAT && (m_status & WIDGET_SELECTED)) {
+    if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
         if (GameTime::elapsedSince(repeatTime) > 0)
             return deselect(msg);
     }
     if (m_sleepCount > 0)
         return 0;
-    if (!(m_status & WIDGET_ACTIVE)) {
+    if (!(status & WIDGET_ACTIVE)) {
         if (msg.id != MESSAGE_WIDGET)
             return 0;
         return widget::main(msg);
     }
     unsigned char isDisabled = 0;
-    if (m_status & WIDGET_DISABLED)
+    if (status & WIDGET_DISABLED)
         isDisabled = 1;
     unsigned int key;
     switch (msg.id) {
     case MESSAGE_WIDGET: {
-        if (msg.codeY != m_id)
+        if (msg.codeY != id)
             break;
         switch (msg.codeX) {
         case widget::WIDGET_SET_PALETTE:
@@ -172,9 +172,9 @@ int button::main(message& msg)
     case MESSAGE_KEY_DOWN: {
         if (isDisabled)
             return 0;
-        if (!(m_status & WIDGET_DRAWN))
+        if (!(status & WIDGET_DRAWN))
             break;
-        if (m_status & WIDGET_DIMMED)
+        if (status & WIDGET_DIMMED)
             break;
         for (key = 0; key < m_hotKeyCodes.size(); key++) {
             if (m_hotKeyCodes[key] == msg.codeX)
@@ -185,9 +185,9 @@ int button::main(message& msg)
     case MESSAGE_KEY_UP: {
         if (isDisabled)
             return 0;
-        if (!(m_status & WIDGET_DRAWN))
+        if (!(status & WIDGET_DRAWN))
             break;
-        if (m_status & WIDGET_DIMMED)
+        if (status & WIDGET_DIMMED)
             break;
         for (key = 0; key < m_hotKeyCodes.size(); key++) {
             if (m_hotKeyCodes[key] == msg.codeX)
@@ -198,14 +198,14 @@ int button::main(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN: {
         if (isDisabled)
             return 0;
-        if (!(m_status & WIDGET_DRAWN))
+        if (!(status & WIDGET_DRAWN))
             break;
-        short mouseX = msg.codeX - m_parentWindow->x;
-        short mouseY = msg.codeY - m_parentWindow->y;
-        if (m_status & WIDGET_DIMMED)
+        short mouseX = msg.codeX - parentWindow->x;
+        short mouseY = msg.codeY - parentWindow->y;
+        if (status & WIDGET_DIMMED)
             return 0;
-        if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
-            || mouseY >= m_y + m_height)
+        if (mouseX < x || mouseY < y || mouseX >= x + width
+            || mouseY >= y + height)
             return 0;
         select(msg);
         // Both exits BREAK to one shared selection test and Deselect below.
@@ -215,11 +215,11 @@ int button::main(message& msg)
                 break;
             gpMouseManager->main(msg);
             if (msg.id == MESSAGE_MOUSE_MOVE) {
-                short moveX = msg.codeX - m_parentWindow->x;
-                short moveY = msg.codeY - m_parentWindow->y;
-                if (moveX >= m_x && moveY >= m_y && moveX < m_x + m_width
-                    && moveY < m_y + m_height) {
-                    if (!(m_status & WIDGET_SELECTED))
+                short moveX = msg.codeX - parentWindow->x;
+                short moveY = msg.codeY - parentWindow->y;
+                if (moveX >= x && moveY >= y && moveX < x + width
+                    && moveY < y + height) {
+                    if (!(status & WIDGET_SELECTED))
                         select(msg);
                 } else {
                     deselect(msg);
@@ -231,7 +231,7 @@ int button::main(message& msg)
             if (msg.id == MESSAGE_LEFT_BUTTON_UP)
                 break;
         }
-        if (m_status & WIDGET_SELECTED) {
+        if (status & WIDGET_SELECTED) {
             deselect(msg);
             return 2;
         }
@@ -240,23 +240,23 @@ int button::main(message& msg)
     case MESSAGE_LEFT_BUTTON_UP: {
         if (isDisabled)
             return 0;
-        if (!(m_status & WIDGET_DRAWN))
+        if (!(status & WIDGET_DRAWN))
             break;
-        if (!(m_status & WIDGET_SELECTED))
+        if (!(status & WIDGET_SELECTED))
             break;
         return deselect(msg);
     }
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        if (!(m_status & WIDGET_DRAWN))
+        if (!(status & WIDGET_DRAWN))
             break;
-        short rightX = msg.codeX - m_parentWindow->x;
-        short rightY = msg.codeY - m_parentWindow->y;
-        if (rightX < m_x || rightY < m_y || rightX >= m_x + m_width
-            || rightY >= m_y + m_height)
+        short rightX = msg.codeX - parentWindow->x;
+        short rightY = msg.codeY - parentWindow->y;
+        if (rightX < x || rightY < y || rightX >= x + width
+            || rightY >= y + height)
             return 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_RIGHT_SELECT;
-        msg.codeY = m_id;
+        msg.codeY = id;
         msg.qualifier = MESSAGE_MODIFIER_RIGHT;
         return 2;
     }
@@ -279,7 +279,7 @@ DC_ADDRESS(0x057730, 0x122)
 MAC_ADDRESS(0x0634bc, 0x124)  // linkorder bracket; MemorySample/UpdateScreen callees byte-proven
 int button::select(message& msg)
 {
-    m_status |= WIDGET_SELECTED;
+    status |= WIDGET_SELECTED;
     if (s_clickSample) {
         int saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
@@ -290,10 +290,10 @@ int button::select(message& msg)
         gpSoundManager->m_playSounds = saved;
     }
     draw();
-    gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+    gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
-    msg.codeY = m_id;
+    msg.codeY = id;
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + BUTTON_REPEAT_DELAY_TICKS;
     g_leftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
     return 2;
@@ -305,13 +305,13 @@ DC_ADDRESS(0x057854, 0xbc)
 MAC_ADDRESS(0x0635e0, 0xd8)
 int button::deselect(message& msg)
 {
-    if (!(m_status & WIDGET_SELECTED))
+    if (!(status & WIDGET_SELECTED))
         return 0;
-    m_status &= ~WIDGET_SELECTED;
+    status &= ~WIDGET_SELECTED;
     draw();
-    gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+    gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
-    msg.codeY = m_id;
+    msg.codeY = id;
     if (m_endDialog == 1)
         msg.codeX = widget::WIDGET_END_DIALOG;
     else
@@ -354,14 +354,14 @@ DC_ADDRESS(0x05793c, 0xe6)
 MAC_ADDRESS(0x0636d4, 0x110)  // vtable-slot 4 of button (0x63bb54)
 void button::draw() const
 {
-    if (!(m_status & WIDGET_DRAWN))
+    if (!(status & WIDGET_DRAWN))
         return;
     int frame = m_normalFrame;
     int frameCount = m_buttonIcon->GetNumFrames(0);
-    if ((m_status & WIDGET_HIGHLIGHTED) && !(m_status & WIDGET_SELECTED)) {
+    if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED)) {
         frame = m_highlightedFrame;
-    } else if (!(m_status & (WIDGET_DIMMED | WIDGET_DISABLED))) {
-        if (m_status & WIDGET_SELECTED)
+    } else if (!(status & (WIDGET_DIMMED | WIDGET_DISABLED))) {
+        if (status & WIDGET_SELECTED)
             frame = m_selectedFrame;
     } else {
         frame = m_disabledFrame;
@@ -370,7 +370,7 @@ void button::draw() const
         frame = 0;
     m_buttonIcon->DrawInterface(frame, 0, 0, m_buttonIcon->GetWidth(), m_buttonIcon->GetHeight(),
                               gpWindowManager->m_screenBitmap,
-                              m_x + m_parentWindow->x, m_y + m_parentWindow->y,
+                              x + parentWindow->x, y + parentWindow->y,
                               false);
 }
 
@@ -439,26 +439,26 @@ DC_ADDRESS(0x057b98, 0xb4)
 MAC_ADDRESS(0x0639a4, 0xf4)
 void textButton::draw() const
 {
-    if (!(m_status & WIDGET_DRAWN))
+    if (!(status & WIDGET_DRAWN))
         return;
     button::draw();
-    short buttonStatus = m_status;
+    short buttonStatus = status;
     int color = m_textColor;
     if (buttonStatus & (WIDGET_DIMMED | WIDGET_DISABLED))
         color += 2;
-    heroWindow* parent = m_parentWindow;
+    heroWindow* parent = parentWindow;
     int drawY;
     if (buttonStatus & WIDGET_SELECTED)
-        drawY = m_y + parent->y;
+        drawY = y + parent->y;
     else
-        drawY = m_y + parent->y - 1;
+        drawY = y + parent->y - 1;
     int drawX;
     if (buttonStatus & WIDGET_SELECTED)
-        drawX = m_x + parent->x + 1;
+        drawX = x + parent->x + 1;
     else
-        drawX = m_x + parent->x;
+        drawX = x + parent->x;
     m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
-                            drawX, drawY, m_width, m_height, font::TColor(color),
+                            drawX, drawY, width, height, font::TColor(color),
                             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                             -1);
 }
@@ -466,20 +466,20 @@ void textButton::draw() const
 VA(0x00456d30, 0x46)
 DC_ADDRESS(0x057c4c, 0x90)
 MAC_ADDRESS(0x063a98, 0x6c)
-type_func_button::type_func_button(long x, long y, long w, long h, long id,
+type_func_button::type_func_button(long _x, long _y, long w, long h, long _id,
                                    const char* image,
                                    handler_type newHandler,
                                    int normal, int selected)
-    : button(x, y, w, h, id, image, normal, selected, false, 0, 2)
+    : button(_x, _y, w, h, _id, image, normal, selected, false, 0, 2)
 {
     m_handler = newHandler;
 }
 
 // Original: type_func_button::type_func_button; button.cpp:565
 DC_ADDRESS(0x057cdc, 0x6a)
-type_func_button::type_func_button(const type_icon_definition& def, int id,
+type_func_button::type_func_button(const type_icon_definition& def, int _id,
                                    handler_type handler)
-    : button(def.m_x, def.m_y, def.m_width, def.m_height, id, def.m_image,
+    : button(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
              0, 1, false, 0, 2)
 {
     m_handler = handler;
@@ -504,9 +504,9 @@ MAC_ADDRESS(0x063b04, 0x90)  // vtable-slot 2 of type_func_button (0x63bbbc)
 int type_func_button::main(message& msg)
 {
     int result = button::main(msg);
-    if (result != 1 && (m_status & WIDGET_ACTIVE) && m_sleepCount <= 0
-        && msg.id == MESSAGE_WIDGET && msg.codeY == m_id) {
-        msg.window = m_parentWindow;
+    if (result != 1 && (status & WIDGET_ACTIVE) && m_sleepCount <= 0
+        && msg.id == MESSAGE_WIDGET && msg.codeY == id) {
+        msg.window = parentWindow;
         return m_handler(msg);
     }
     return result;

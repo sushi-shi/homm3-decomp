@@ -80,11 +80,11 @@ public:
     // and font::EJustify, independently of textEntryWidget's current API.
     // The remaining DC int colorIndex / base TColor disagreement needs the
     // owning text-entry constructor review, not an invented overload here.
-    CHighScoreEdit(int x, int y, int w, int h, int textSize,
+    CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                    char* text, char* fontName,
                    font::TColor color, font::EJustify justification,
-                   char* backgroundIcon, int backgroundFrame, int id,
-                   int style, int readType, int insetX, int insetY);
+                   char* backgroundIcon, int backgroundFrame, int textWidgetId,
+                   int textWidgetStyle, int readType, int insetX, int insetY);
     // DC195 takes message&; the shared text-entry interface still uses message*.
     virtual int onKeyPress(message* msg);  // slot 15, retail 0x4e9710
     virtual void setFocus(bool state);  // inherited slot 14
