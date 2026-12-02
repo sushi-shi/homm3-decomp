@@ -582,26 +582,16 @@ public:
         NUM_HERO_BUTTONS = 5,
         NUM_TOWN_BUTTONS = 5
     };
-    // Retail-only ids accepted by convertID2HelpID. Their numeric identity
-    // and help-row mapping are byte-proven; no surviving symbol source gives
-    // the widget roles, so keep the spellings explicitly provisional.
+    // Dreamcast CodeView's TAdventureMapWindow::EOtherWidgetIDs.
+    enum EOtherWidgetIDs {
+        ROLLOVER_ID = 200
+    };
+    // The resource bar's ids (TResourceDisplay::WOOD_ID .. GOLD_ICON_ID,
+    // 1001..1015): convertID2HelpID names each one; processHover's range
+    // check still spells the two ends here because it is below its MAX.
     enum EHelpWidgetIDs {
-        ROLLOVER_TEXT_ID = 200,
         HELP_WIDGET_1001_ID = 1001,
-        HELP_WIDGET_1002_ID,
-        HELP_WIDGET_1003_ID,
-        HELP_WIDGET_1004_ID,
-        HELP_WIDGET_1005_ID,
-        HELP_WIDGET_1006_ID,
-        HELP_WIDGET_1007_ID,
-        HELP_WIDGET_1008_ID,
-        HELP_WIDGET_1009_ID,
-        HELP_WIDGET_1010_ID,
-        HELP_WIDGET_1011_ID,
-        HELP_WIDGET_1012_ID,
-        HELP_WIDGET_1013_ID,
-        HELP_WIDGET_1014_ID,
-        HELP_WIDGET_1015_ID
+        HELP_WIDGET_1015_ID = 1015
     };
     // The DC roster puts RadarWidget/MapWidget at +0x44/+0x48. Retail's
     // heroWindow is eight bytes wider, placing them at +0x4c/+0x50;

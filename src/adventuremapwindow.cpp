@@ -412,7 +412,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         8, 556, 592, 18, NULL,
         DATA_COMPGEN(0x0065F2F8, adventureSmallFont, "smalfont.fnt"),
         DATA_COMPGEN(0x0065F308, adventureRolloverBack, "AdRollvr.pcx"),
-        font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8);
     Widgets.push_back(m_rolloverTextWidget);
 
     m_chatTextWidget = new textWidget(
@@ -731,30 +731,30 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
     case TOWN_4_ID:
         return 17;
 
-    case HELP_WIDGET_1007_ID:
-    case HELP_WIDGET_1015_ID:
+    case TResourceDisplay::GOLD_ID:
+    case TResourceDisplay::GOLD_ICON_ID:
         return 18;
-    case HELP_WIDGET_1001_ID:
-    case HELP_WIDGET_1009_ID:
+    case TResourceDisplay::WOOD_ID:
+    case TResourceDisplay::WOOD_ICON_ID:
         return 19;
-    case HELP_WIDGET_1002_ID:
-    case HELP_WIDGET_1010_ID:
+    case TResourceDisplay::MERCURY_ID:
+    case TResourceDisplay::MERCURY_ICON_ID:
         return 20;
-    case HELP_WIDGET_1003_ID:
-    case HELP_WIDGET_1011_ID:
+    case TResourceDisplay::ORE_ID:
+    case TResourceDisplay::ORE_ICON_ID:
         return 21;
-    case HELP_WIDGET_1004_ID:
-    case HELP_WIDGET_1012_ID:
+    case TResourceDisplay::SULFUR_ID:
+    case TResourceDisplay::SULFUR_ICON_ID:
         return 22;
-    case HELP_WIDGET_1005_ID:
-    case HELP_WIDGET_1013_ID:
+    case TResourceDisplay::CRYSTAL_ID:
+    case TResourceDisplay::CRYSTAL_ICON_ID:
         return 23;
-    case HELP_WIDGET_1006_ID:
-    case HELP_WIDGET_1014_ID:
+    case TResourceDisplay::GEMS_ID:
+    case TResourceDisplay::GEMS_ICON_ID:
         return 24;
-    case HELP_WIDGET_1008_ID:
+    case TResourceDisplay::DAY_ID:
         return 25;
-    case ROLLOVER_TEXT_ID:
+    case ROLLOVER_ID:
         return 26;
     }
     return -1;
@@ -936,8 +936,8 @@ generic_help:
         // The text pointer goes as the integer payload; broadcastMessage owns
         // the actual message object.
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-            ROLLOVER_TEXT_ID, reinterpret_cast<int>(rolloverText));
-        drawWindow(false, ROLLOVER_TEXT_ID, ROLLOVER_TEXT_ID);
+            ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
+        drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
         gpWindowManager->updateScreen(x + m_rolloverTextWidget->x,
             y + m_rolloverTextWidget->y, m_rolloverTextWidget->width,
             m_rolloverTextWidget->height);
