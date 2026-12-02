@@ -121,7 +121,7 @@ DC_ADDRESS(0x08c7e8, 0x4)
 MAC_ADDRESS(0x0bf1f0, 0x8)
 type_event_record_type type_record_move_hero::getType() const
 {
-    return RECORD_MOVE_HERO;
+    return const_record_move_hero;
 }
 
 VA(0x0049a690, 0xB1)
@@ -225,7 +225,7 @@ DC_ADDRESS(0x08caec, 0x4)
 MAC_ADDRESS(0x0bf710, 0x8)
 type_event_record_type type_record_teleport::getType() const
 {
-    return RECORD_TELEPORT;
+    return const_record_teleport;
 }
 
 VA(0x0049a9c0, 0x7B)
@@ -258,7 +258,7 @@ DC_ADDRESS(0x08cbb0, 0x4)
 MAC_ADDRESS(0x0bf838, 0x8)
 type_event_record_type type_record_claim_mine::getType() const
 {
-    return RECORD_CLAIM_MINE;
+    return const_record_claim_mine;
 }
 
 VA(0x0049aa40, 0x27)
@@ -350,7 +350,7 @@ DC_ADDRESS(0x08cd84, 0x54)
 MAC_ADDRESS(0x0bfc04, 0x8)
 type_event_record_type type_record_claim_town::getType() const
 {
-    return RECORD_CLAIM_TOWN;
+    return const_record_claim_town;
 }
 
 VA(0x0049abf0, 0x27)
@@ -415,7 +415,7 @@ DC_ADDRESS(0x08ced8, 0x4)
 MAC_ADDRESS(0x0bfda8, 0x8)
 type_event_record_type type_record_hide_boat::getType() const
 {
-    return RECORD_HIDE_BOAT;
+    return const_record_hide_boat;
 }
 
 VA(0x0049ad00, 0xE7)
@@ -512,7 +512,7 @@ DC_ADDRESS(0x08d06c, 0x4)
 MAC_ADDRESS(0x0c028c, 0x8)
 type_event_record_type type_record_show_boat::getType() const
 {
-    return RECORD_SHOW_BOAT;
+    return const_record_show_boat;
 }
 
 VA(0x0049af40, 0x51)
@@ -598,7 +598,7 @@ DC_ADDRESS(0x08d2b8, 0x4)
 MAC_ADDRESS(0x0c05f0, 0x8)
 type_event_record_type type_record_erase::getType() const
 {
-    return RECORD_ERASE;
+    return const_record_erase;
 }
 
 VA(0x0049b190, 0x8B)
@@ -663,7 +663,7 @@ void type_record_erase::undo()
 DC_ADDRESS(0x08d528, 0x4)
 type_event_record_type type_record_hide_hero::getType() const
 {
-    return RECORD_HIDE_HERO;
+    return const_record_hide_hero;
 }
 
 MAC_ADDRESS(0x0c09ec, 0x70)
@@ -792,7 +792,7 @@ type_event_record* type_record_show_hero::create()
 DC_ADDRESS(0x08d7e8, 0x4)
 type_event_record_type type_record_show_hero::getType() const
 {
-    return RECORD_SHOW_HERO;
+    return const_record_show_hero;
 }
 
 VA(0x0049b6d0, 0x85)
@@ -894,7 +894,7 @@ DC_ADDRESS(0x08dae8, 0x4)
 MAC_ADDRESS(0x0c141c, 0x8)
 type_event_record_type type_record_player_death::getType() const
 {
-    return RECORD_PLAYER_DEATH;
+    return const_record_player_death;
 }
 
 VA(0x0049ba40, 0x3D)
@@ -962,7 +962,7 @@ DC_ADDRESS(0x08dcd4, 0x4)
 MAC_ADDRESS(0x0c16d8, 0x8)
 type_event_record_type type_record_shroud::getType() const
 {
-    return RECORD_SHROUD;
+    return const_record_shroud;
 }
 
 VA(0x0049bc90, 0x151)
@@ -1408,7 +1408,7 @@ bool game::loadRecordedEvents(TAbstractFile* infile, int version)
     while (count--) {
         if (infile->read(&type, 1) != 1)
             return false;
-        if (type <= 0 || type > RECORD_SHROUD)
+        if (type <= 0 || type > const_record_shroud)
             return false;
         record = (*g_recordCreators[type])();
         if (!record->load(infile, version))

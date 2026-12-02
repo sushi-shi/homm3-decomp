@@ -14,18 +14,20 @@ class NewmapCell;
 
 // Record discriminant returned by get_type(); values byte-proven from the
 // retail get_type bodies (mov eax,N / ret) reached through each class vtable.
+// The names are Dreamcast CodeView's type_event_record_type enumerators
+// (it also has const_record_none = 0).
 enum type_event_record_type {
-    RECORD_MOVE_HERO    = 1,
-    RECORD_TELEPORT     = 2,
-    RECORD_CLAIM_MINE   = 3,
-    RECORD_CLAIM_TOWN   = 4,
-    RECORD_HIDE_BOAT    = 5,
-    RECORD_SHOW_BOAT    = 6,
-    RECORD_ERASE        = 7,
-    RECORD_HIDE_HERO    = 8,
-    RECORD_SHOW_HERO    = 9,
-    RECORD_PLAYER_DEATH = 10,
-    RECORD_SHROUD       = 11,
+    const_record_move_hero    = 1,
+    const_record_teleport     = 2,
+    const_record_claim_mine   = 3,
+    const_record_claim_town   = 4,
+    const_record_hide_boat    = 5,
+    const_record_show_boat    = 6,
+    const_record_erase        = 7,
+    const_record_hide_hero    = 8,
+    const_record_show_hero    = 9,
+    const_record_player_death = 10,
+    const_record_shroud       = 11,
 };
 
 // Polymorphic base of the recorded adventure actions. Retail's
