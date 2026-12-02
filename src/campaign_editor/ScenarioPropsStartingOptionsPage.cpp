@@ -295,7 +295,7 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& b
 {
     _m_name.Format(kGiveBonusFmtStr,
                    static_cast<const char*>(TFormattedString("%s %s", akSpellTraits[bonus.getSpell()].m_name,
-                                                             akArtifactTraits[ARTIFACT_SPELL_SCROLL].m_name)),
+                                                             akArtifactTraits[eArtifactSpellScroll].m_name)),
                    _getHeroName(bonus));
 }
 

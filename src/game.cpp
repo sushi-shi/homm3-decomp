@@ -588,19 +588,19 @@ void game::calculateProduction()
         playerData& currentPlayer = m_players[playerId];
         long (&production)[NUM_RESOURCES] = currentPlayer.m_ai.m_turnProductionResource;
         int cornucopias = currentPlayer.numOfGivenArtifact(
-            ARTIFACT_CORNUCOPIA) * 5;
+            eArtifactCornucopia) * 5;
         production[SULFUR] += cornucopias + currentPlayer.numOfGivenArtifact(
-            ARTIFACT_EVERSMOKING_RING_OF_SULFUR);
+            eArtifactEversmokingRingOfSulfur);
         production[MERCURY] += cornucopias + currentPlayer.numOfGivenArtifact(
-            ARTIFACT_EVERPOURING_VIAL_OF_MERCURY);
+            eArtifactEverpouringVialOfMercury);
         production[GEMS] += cornucopias + currentPlayer.numOfGivenArtifact(
-            ARTIFACT_RING_OF_INFINITE_GEMS);
+            eArtifactRingOfInfiniteGems);
         production[WOOD] += currentPlayer.numOfGivenArtifact(
-            ARTIFACT_INEXHAUSTIBLE_CART_OF_LUMBER);
+            eArtifactInexhaustableCartOfLumber);
         production[ORE] += currentPlayer.numOfGivenArtifact(
-            ARTIFACT_INEXHAUSTIBLE_CART_OF_ORE);
+            eArtifactInexhaustableCartOfOre);
         production[CRYSTAL] += cornucopias + currentPlayer.numOfGivenArtifact(
-            ARTIFACT_EVERFLOWING_CRYSTAL_CLOAK);
+            eArtifactEverflowingCrystalCloak);
         production[GOLD] += computeDailyGold(playerId, false);
     }
 
@@ -3776,10 +3776,10 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (gbInCampaign && m_campaign.m_currentCampaign == CAMPAIGN_YOG) {
         hero* campaignHero = getHero(eHeroSolmyr);
         if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).m_artifactId
-            != ARTIFACT_NONE)
+            != eArtifactNone)
             campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
         if (m_campaign.m_currentMap == GAME_SCENARIO_2) {
-            type_artifact alliance(ARTIFACT_ANGELIC_ALLIANCE);
+            type_artifact alliance(eArtifactAngelicAlliance);
             campaignHero->giveArtifact(alliance, 0, 0);
         }
     }
@@ -4659,7 +4659,7 @@ void game::randomizeEvents()
                         }
                         else {
                             tempCell->setSkeleton(numDeadGuy, false,
-                                                  ARTIFACT_NONE);
+                                                  eArtifactNone);
                         }
                         ++numDeadGuy;
                     }
@@ -5282,7 +5282,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             }
 
             heroRecord->m_artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
-                type_artifact(ARTIFACT_CATAPULT);
+                type_artifact(eArtifactCatapult);
         }
 
         if (readValue<char>(mapFile)) {
@@ -6808,15 +6808,15 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
     if (thisTown) {
         if (thisTown->m_owner >= 0)
             hasAngelicAlliance = m_players[thisTown->m_owner]
-                                     .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+                                     .hasGivenArtifact(eArtifactAngelicAlliance);
     } else if (thisHero) {
         if (thisHero->playerOwner >= 0)
             hasAngelicAlliance = m_players[thisHero->playerOwner]
-                                     .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+                                     .hasGivenArtifact(eArtifactAngelicAlliance);
         else
             hasAngelicAlliance =
                 thisHero->isWieldingArtifact(
-                    ARTIFACT_ANGELIC_ALLIANCE);
+                    eArtifactAngelicAlliance);
     }
 
     TViewArmyWindow* viewArmyWindow = new TViewArmyWindow(
@@ -7104,11 +7104,11 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
     }
 
     gold += p.numOfGivenArtifact(
-                 ARTIFACT_ENDLESS_SACK_OF_GOLD) * 1000;
+                 eArtifactEndlessSackOfGold) * 1000;
     gold += p.numOfGivenArtifact(
-                 ARTIFACT_ENDLESS_BAG_OF_GOLD) * 750;
+                 eArtifactEndlessBagOfGold) * 750;
     gold += p.numOfGivenArtifact(
-                 ARTIFACT_ENDLESS_PURSE_OF_GOLD) * 500;
+                 eArtifactEndlessPurseOfGold) * 500;
 
     for (i = 0; i < p.m_numHeroes; ++i)
         gold += getHero(p.m_heroes[i])->getEstatesBonus();
@@ -7298,7 +7298,7 @@ void game::perDay()
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = m_heroes[i];
         int maxMana = currHero.getMaxMana();
-        if (currHero.isWieldingArtifact(ARTIFACT_WIZARDS_WELL)) {
+        if (currHero.isWieldingArtifact(eArtifactWizardsWell)) {
             if (maxMana > currHero.mana)
                 currHero.mana = maxMana;
         } else {
@@ -7384,7 +7384,7 @@ void game::setWeeklyRecruits(int playerPos)
     playerData* player = &m_players[playerPos];
     hero* newHero;
     THeroClass otherClass;
-    type_artifact artifact(ARTIFACT_NONE);
+    type_artifact artifact(eArtifactNone);
     long backpackSlot;
     THeroID heroId;
     long recruitSlot;
@@ -7423,7 +7423,7 @@ void game::setWeeklyRecruits(int playerPos)
         backpackSlot = HERO_BACKPACK_CAPACITY;
         while (backpackSlot--) {
             artifact = newHero->getBackpack(backpackSlot);
-            if (artifact.m_artifactId != ARTIFACT_NONE
+            if (artifact.m_artifactId != eArtifactNone
                 && newHero->equipArtifact(artifact, -1))
                 newHero->removeBackpackArtifact(backpackSlot);
         }
@@ -7971,10 +7971,10 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
     i = 1;
     if (random(1, 100) <= 88 && traits->m_2ndStack != -1) {
         if (traits->m_2ndStack == CREATURE_BALLISTA) {
-            type_artifact artifact(ARTIFACT_BALLISTA);
+            type_artifact artifact(eArtifactBallista);
             m_heroes[heroId].giveArtifact(artifact, 0, 0);
         } else if (traits->m_2ndStack == CREATURE_FIRST_AID_TENT) {
-            type_artifact artifact(ARTIFACT_FIRST_AID_TENT);
+            type_artifact artifact(eArtifactFirstAidTent);
             m_heroes[heroId].giveArtifact(artifact, 0, 0);
         } else {
             currentArmy->m_armies[i] = traits->m_2ndStack;

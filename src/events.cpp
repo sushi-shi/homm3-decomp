@@ -678,7 +678,7 @@ void advManager::doEventAnchor(hero* currentHero, bool humanPlayer)
     if (currentHero->flags & hero::HERO_FLAG_IN_BOAT) {
         currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
         if (!(currentHero->flags & hero::HERO_FLAG_CHEAT_MOVEMENT)) {
-            if (currentHero->isWieldingArtifact(ARTIFACT_ADMIRALS_HAT)) {
+            if (currentHero->isWieldingArtifact(eArtifactAdmiralsHat)) {
                 int oldMaxMovePoints = currentHero->maxMobility;
                 int oldMovePoints = currentHero->currMobility;
                 int newMaxMovePoints = currentHero->getMobility(false);
@@ -1311,7 +1311,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     }
     showRewards(msg, rewards, 1);
 
-    type_artifact artifact(ARTIFACT_NONE);
+    type_artifact artifact(eArtifactNone);
     for (i = 0; i < blackBox->m_artifacts.size(); i++) {
         if (currentHero->getNumberInBackpack(true) < HERO_BACKPACK_CAPACITY) {
             if (humanPlayer)
@@ -1328,7 +1328,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     }
     showRewards(msg, rewards, 1);
 
-    if (currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+    if (currentHero->isWieldingArtifact(eArtifactSpellbook)) {
         for (i = 0; i < blackBox->m_spells.size(); i++) {
             if (akSpellTraits[blackBox->m_spells[i]].m_level
                     <= currentHero->SSLevel[eSecSkillWisdom] + 2
@@ -1524,7 +1524,7 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
     currentHero->flightLevel = eMasteryInvalid;
     currentHero->waterWalkLevel = eMasteryInvalid;
     if (!(currentHero->flags & hero::HERO_FLAG_CHEAT_MOVEMENT)) {
-        if (currentHero->isWieldingArtifact(ARTIFACT_ADMIRALS_HAT)) {
+        if (currentHero->isWieldingArtifact(eArtifactAdmiralsHat)) {
             int oldMaxMovePoints = currentHero->maxMobility;
             int oldMovePoints = currentHero->currMobility;
             int newMaxMovePoints = currentHero->getMobility(true);
@@ -2232,8 +2232,8 @@ static void exchangeSpells(hero* firstHero, hero* secondHero)
         std::swap(firstHero, secondHero);
 
     if (magicScholarLevel > 0
-        && firstHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)
-        && secondHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+        && firstHero->isWieldingArtifact(eArtifactSpellbook)
+        && secondHero->isWieldingArtifact(eArtifactSpellbook)) {
         const int firstSpellLevel = min(
             magicScholarLevel + 1,
             firstHero->getSecondarySkill(eSecSkillWisdom) + 2);
@@ -2805,7 +2805,7 @@ void advManager::doEventPyramid(hero* currentHero, NewmapCell* cell,
             akSpellTraits[spell].m_name);
     cell->setPyramid(false, ESpellId(spell));
 
-    if (!currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+    if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
         if (humanPlayer) {
             strcat(text, g_adventureEventText->GetText(
                               ADV_EVENT_TEXT_PYRAMID_NO_SPELLBOOK_SUFFIX));
@@ -3005,7 +3005,7 @@ void advManager::doEventScholar(hero* currentHero, NewmapCell* cell,
         if (currentHero->isInSpellbook(spell)
             || akSpellTraits[spell].m_level
                    > currentHero->getSecondarySkill(eSecSkillWisdom) + 2
-            || !currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+            || !currentHero->isWieldingArtifact(eArtifactSpellbook)) {
             award = const_scholar_primary_skill;
         } else {
             if (humanPlayer)
@@ -3190,7 +3190,7 @@ void advManager::doEventShrine(hero* currentHero, NewmapCell* cell,
         return;
     }
 
-    if (!currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+    if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
         if (humanPlayer) {
             result += (*g_adventureEventText)[ADV_EVENT_TEXT_SHRINE_NO_SPELLBOOK_SUFFIX];
             normalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -3662,7 +3662,7 @@ void advManager::monstersGiveReward(hero* currentHero, NewmapCell* cell,
         return;
 
     MonsterData* reward = &map->m_customMonsterList[cell->getCustomIndex()];
-    if (reward->m_artifact != ARTIFACT_NONE) {
+    if (reward->m_artifact != eArtifactNone) {
         if (currentHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY) {
             if (humanPlayer)
                 normalDialog(
@@ -5831,7 +5831,7 @@ void advManager::doWhirlpool(hero* who)
 {
     if (!gpGame->isHuman(who->playerOwner))
         return;
-    if (who->isWieldingArtifact(ARTIFACT_SEA_CAPTAINS_HAT))
+    if (who->isWieldingArtifact(eArtifactSeaCaptainsHat))
         return;
 
     int weakestValue = 99999999;

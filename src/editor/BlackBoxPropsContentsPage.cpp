@@ -1037,7 +1037,7 @@ void TArtifactsDlg::OnOK()
 VA(0x004098dd, 0xf9)
 void TArtifactsDlg::OnAddButton()
 {
-    TSelectArtifactDlg dlg(this, _m_mapVersion, ARTIFACT_NONE);
+    TSelectArtifactDlg dlg(this, _m_mapVersion, eArtifactNone);
     if (dlg.DoModal() == IDOK) {
         TArtifact artifact = TArtifact(dlg.getArtifact());
         int index = _m_list.GetCurSel();

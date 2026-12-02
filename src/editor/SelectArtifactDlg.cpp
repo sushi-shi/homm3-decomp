@@ -63,7 +63,7 @@ BOOL TSelectArtifactDlg::OnInitDialog()
             _m_artifactList.SetItemData(index, artifact);
         }
     }
-    if (_m_artifact != ARTIFACT_NONE) {
+    if (_m_artifact != eArtifactNone) {
         int index = 0;
         while (int(_m_artifactList.GetItemData(index)) != _m_artifact)
             index++;

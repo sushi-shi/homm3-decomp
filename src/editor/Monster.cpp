@@ -24,7 +24,7 @@ const unsigned int kNumMonsterReserved = 2;
 VA(0x00488719, 0xb2)
 TMonster::TMonster(const TObjectType& objType)
     : TGameObject(objType), TLinkableObject(objType), _m_quantity(0), _m_disposition(eDispositionAggressive),
-      _m_bNeverFlees(false), _m_bNeverGrows(false), _m_resourceQuantities(0), _m_artifact(ARTIFACT_NONE)
+      _m_bNeverFlees(false), _m_bNeverGrows(false), _m_resourceQuantities(0), _m_artifact(eArtifactNone)
 {
 }
 
@@ -41,7 +41,7 @@ TMonster::TMonster(const TObjectType& objType, TRawIStream* pIStream, int versio
     *pIStream >> bHasMessage;
     if (!bHasMessage) {
         fill(_m_resourceQuantities.begin(), _m_resourceQuantities.end(), 0u);
-        _m_artifact = ARTIFACT_NONE;
+        _m_artifact = eArtifactNone;
     } else {
         std::string message;
         *pIStream >> message;
@@ -126,7 +126,7 @@ bool TMonster::isCustomized() const
 {
     return _m_quantity != 0 || _m_disposition != eDispositionAggressive || _m_bNeverFlees || _m_bNeverGrows
            || !_m_message.empty() || !(_m_resourceQuantities == TArray<unsigned int, kNumGameResourceTypes>(0))
-           || _m_artifact != ARTIFACT_NONE;
+           || _m_artifact != eArtifactNone;
 }
 
 VA(0x00488bdd, 0xb)
@@ -150,7 +150,7 @@ void TMonster::write(TRawOStream* pOStream, int version) const
     TLinkableObject::write(pOStream, version);
     *pOStream << static_cast<short>(_m_quantity) << static_cast<signed char>(_m_disposition);
     if (_m_message == std::string() && _m_resourceQuantities == TArray<unsigned int, kNumGameResourceTypes>(0)
-        && _m_artifact == ARTIFACT_NONE) {
+        && _m_artifact == eArtifactNone) {
         *pOStream << static_cast<signed char>(0);
     } else {
         *pOStream << static_cast<signed char>(1) << _m_message;

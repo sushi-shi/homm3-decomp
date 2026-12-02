@@ -2294,7 +2294,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         break;
 
     case eRewardSpell:
-        if (currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)
+        if (currentHero->isWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[m_value.m_dwords[0]].m_level
                 <= currentHero->getSecondarySkill(eSecSkillWisdom) + 2
             && !currentHero->isInSpellbook(m_value.m_dwords[0]))

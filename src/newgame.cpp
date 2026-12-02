@@ -226,7 +226,7 @@ void game::getVictoryConditionText(char* text)
             break;
         }
         case VICTORY_CONDITION_ARTIFACT:
-            if (victory.m_artifactNum == ARTIFACT_HOLY_GRAIL) {
+            if (victory.m_artifactNum == eArtifactHolyGrail) {
                 strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL]);
             } else {
                 sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_ARTIFACT_FORMAT],

@@ -2133,7 +2133,7 @@ bool type_normal_dialog_frame::handleClick(bool downClick,
             type_artifact artifact(static_cast<TArtifact>(LOWORD(m_qualifier)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             artifact.m_extra = HIWORD(m_qualifier);
 
-            if (artifact.m_artifactId == ARTIFACT_SPELL_SCROLL)
+            if (artifact.m_artifactId == eArtifactSpellScroll)
                 normalDialog(artifact.getDescription().c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, artifact.m_extra, -1, 0, -1, 0, -1, 0);
@@ -3927,10 +3927,10 @@ int handleAppSpecificMenuCommands(int idItem)
             if (gpCombatManager->m_status == baseManager::STATUS_ACTIVE)
                 currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
             if (currentHero) {
-                type_artifact artifact(ARTIFACT_NONE);
+                type_artifact artifact(eArtifactNone);
                 markGameAsCheated();
-                if (!currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
-                    artifact.m_artifactId = TArtifact(ARTIFACT_SPELLBOOK);
+                if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+                    artifact.m_artifactId = TArtifact(eArtifactSpellbook);
                     currentHero->giveArtifact(artifact, 1, 1);
                 }
 

@@ -162,7 +162,7 @@ pub(super) fn write(
         let count = if version == MapVersion::ShadowOfDeath {
             raw::ARTIFACT_COUNT
         } else {
-            raw::ARTIFACT_ANGELIC_ALLIANCE
+            raw::eArtifactAngelicAlliance
         } as usize;
         out.bits(
             map.treasures().artifacts().entries()[..count]
@@ -170,7 +170,7 @@ pub(super) fn write(
                 .enumerate()
                 .map(|(id, artifact)| {
                     artifact.combination().is_some()
-                        || id == raw::ARTIFACT_ARMAGEDDONS_BLADE as usize
+                        || id == raw::eArtifactArmageddonsBlade as usize
                         || id == raw::RMG_ARTIFACT_VIAL_OF_DRAGON_BLOOD as usize
                 }),
         )?;

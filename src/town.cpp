@@ -664,7 +664,7 @@ void town::giveSpells(hero* forceHero) const
         }
 
         if (currentHero) {
-            if (currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+            if (currentHero->isWieldingArtifact(eArtifactSpellbook)) {
                 if (hasBuilding(MAGE_GUILD_ID, true)) {
                     if (m_type == TOWN_CONFLUX
                         && (hasBuilding(HOLY_GRAIL_ID, true))) {
@@ -1225,7 +1225,7 @@ MAC_ADDRESS(0x1b5060, 0xc0)
 long town::getAssembledLegionBonus(long dwelling) const
 {
     long bonus = 0;
-    if (m_owner >= 0 && gpGame->m_players[m_owner].hasGivenArtifact(ARTIFACT_STATUE_OF_LEGION)) {
+    if (m_owner >= 0 && gpGame->m_players[m_owner].hasGivenArtifact(eArtifactStatueOfLegion)) {
         TCreatureType creature = g_dwellingType[m_type][dwelling];
         long growth = akCreatureTypeTraits[creature].growthRate;
         bonus = getCastleGrowthBonus(creature);
@@ -1263,33 +1263,33 @@ long town::getLegionBonus(long dwelling) const
     switch (tier) {
     case TOWN_DWELLING_TIER_2:
         if (visitingHero)
-            bonus = 5 * visitingHero->isWieldingArtifact(ARTIFACT_LEGS_OF_LEGION);
+            bonus = 5 * visitingHero->isWieldingArtifact(eArtifactLegsOfLegion);
         if (garrisonHero)
-            bonus += 5 * garrisonHero->isWieldingArtifact(ARTIFACT_LEGS_OF_LEGION);
+            bonus += 5 * garrisonHero->isWieldingArtifact(eArtifactLegsOfLegion);
         break;
     case TOWN_DWELLING_TIER_3:
         if (visitingHero)
-            bonus = 4 * visitingHero->isWieldingArtifact(ARTIFACT_LOINS_OF_LEGION);
+            bonus = 4 * visitingHero->isWieldingArtifact(eArtifactHipsOfLegion);
         if (garrisonHero)
-            bonus += 4 * garrisonHero->isWieldingArtifact(ARTIFACT_LOINS_OF_LEGION);
+            bonus += 4 * garrisonHero->isWieldingArtifact(eArtifactHipsOfLegion);
         break;
     case TOWN_DWELLING_TIER_4:
         if (visitingHero)
-            bonus = 3 * visitingHero->isWieldingArtifact(ARTIFACT_TORSO_OF_LEGION);
+            bonus = 3 * visitingHero->isWieldingArtifact(eArtifactTorsoOfLegion);
         if (garrisonHero)
-            bonus += 3 * garrisonHero->isWieldingArtifact(ARTIFACT_TORSO_OF_LEGION);
+            bonus += 3 * garrisonHero->isWieldingArtifact(eArtifactTorsoOfLegion);
         break;
     case TOWN_DWELLING_TIER_5:
         if (visitingHero)
-            bonus = 2 * visitingHero->isWieldingArtifact(ARTIFACT_ARMS_OF_LEGION);
+            bonus = 2 * visitingHero->isWieldingArtifact(eArtifactArmsOfLegion);
         if (garrisonHero)
-            bonus += 2 * garrisonHero->isWieldingArtifact(ARTIFACT_ARMS_OF_LEGION);
+            bonus += 2 * garrisonHero->isWieldingArtifact(eArtifactArmsOfLegion);
         break;
     case TOWN_DWELLING_TIER_6:
         if (visitingHero)
-            bonus = visitingHero->isWieldingArtifact(ARTIFACT_HEAD_OF_LEGION);
+            bonus = visitingHero->isWieldingArtifact(eArtifactHeadOfLegion);
         if (garrisonHero)
-            bonus += garrisonHero->isWieldingArtifact(ARTIFACT_HEAD_OF_LEGION);
+            bonus += garrisonHero->isWieldingArtifact(eArtifactHeadOfLegion);
         break;
     }
     return bonus;

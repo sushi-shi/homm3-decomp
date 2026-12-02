@@ -843,7 +843,7 @@ int hero::save(TAbstractFile* outfile)
 // globals (the window pointer HeroView news up and the selected army slot).
 
 // Identity fields are assigned before coordinates; the artifact fills pass
-// ARTIFACT_NONE to std::fill_n.
+// eArtifactNone to std::fill_n.
 VA(0x004d85f0, 0x12E)
 DC_ADDRESS(0x0cbdb8, 0xc8)
 MAC_ADDRESS(0x0f3e2c, 0x1b8)  // anchor-bracket
@@ -857,9 +857,9 @@ hero::hero()
     portrait = 0;
     name[0] = 0;
 
-    std::fill_n(equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
+    std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
     std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), static_cast<unsigned char>(0));
-    std::fill_n(backpack, 64, ARTIFACT_NONE);
+    std::fill_n(backpack, 64, eArtifactNone);
     TownSpecialGrantedMask.reset();
 
     g_heroScreenWindow = NULL;
@@ -878,7 +878,7 @@ hero::hero()
 
 // DC hero.cpp:1260-1262 calls SetPrimarySkill from a signed-short loop.
 // Mac keeps counted std::fill_n loops, including per-element construction
-// from ARTIFACT_NONE for the two artifact arrays. A preconstructed artifact
+// from eArtifactNone for the two artifact arrays. A preconstructed artifact
 // changes that lifetime and VC6's stores.
 // Mac 0xf40ac/0xf4114/0xf413c loads integer zero values for the byte fills;
 // byte-typed fill values instead compile to lbz and omit the signed conversion.
@@ -903,10 +903,10 @@ void hero::initialize(short index)
                 static_cast<unsigned char>(0));
 
     short i;
-    std::fill_n(equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
+    std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
 
     std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), 0);
-    std::fill_n(backpack, 64, ARTIFACT_NONE);
+    std::fill_n(backpack, 64, eArtifactNone);
     backpack_count = 0;
     std::fill_n(SSLevel, sizeof(SSLevel), 0);
     std::fill_n(SSOrder, sizeof(SSOrder), 0);
@@ -937,7 +937,7 @@ void hero::initialize(short index)
                akHeroTraits[index].m_2ndSkillLevel);
     }
     if (akHeroTraits[index].m_startsWithSpellbook) {
-        equipped[EQUIPPED_SLOT_SPELLBOOK].m_artifactId = TArtifact(ARTIFACT_SPELLBOOK);
+        equipped[EQUIPPED_SLOT_SPELLBOOK].m_artifactId = TArtifact(eArtifactSpellbook);
     }
     if (akHeroTraits[index].m_startingSpell != -1)
         addSpell(akHeroTraits[index].m_startingSpell);
@@ -946,7 +946,7 @@ void hero::initialize(short index)
                 akHeroClassTraits[hero_class].m_aggression /
                 static_cast<float>(random(100, 125));
 
-    equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = ARTIFACT_CATAPULT;
+    equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = eArtifactCatapult;
     MEMSET(heroArmy.m_armies, CREATURE_NONE, sizeof(heroArmy.m_armies), i);
     targetY = -1;
     targetX = -1;
@@ -1060,16 +1060,16 @@ void hero::initialize(const HeroExtra* setup)
 
     if (setup->m_customArtifacts) {
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (equipped[i].m_artifactId != ARTIFACT_NONE)
+            if (equipped[i].m_artifactId != eArtifactNone)
                 removeArtifact(i);
         }
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (setup->m_artifacts[i].m_artifactId != ARTIFACT_NONE)
+            if (setup->m_artifacts[i].m_artifactId != eArtifactNone)
                 equipArtifact(setup->m_artifacts[i], i);
         }
-        std::fill_n(backpack, 64, ARTIFACT_NONE);
+        std::fill_n(backpack, 64, eArtifactNone);
         for (i = 0; i < sizeof(setup->m_backpack) / sizeof(setup->m_backpack[0]); i++) {
-            if (setup->m_backpack[i].m_artifactId != ARTIFACT_NONE)
+            if (setup->m_backpack[i].m_artifactId != eArtifactNone)
                 addToBackpack(setup->m_backpack[i], -1);
         }
     }
@@ -1157,9 +1157,9 @@ long hero::getEquippedArtifacts(bool countWarMachines) const
     long count = 0;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         int artifactId = equipped[slot].m_artifactId;
-        if (artifactId != -1 && artifactId != ARTIFACT_SPELLBOOK && !countWarMachines &&
-            artifactId != ARTIFACT_CATAPULT && artifactId != ARTIFACT_BALLISTA &&
-            artifactId != ARTIFACT_AMMO_CART && artifactId != ARTIFACT_FIRST_AID_TENT)
+        if (artifactId != -1 && artifactId != eArtifactSpellbook && !countWarMachines &&
+            artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
+            artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
             count++;
     }
     return count;
@@ -1176,8 +1176,8 @@ long hero::getNumberInBackpack(bool countWarMachines) const
         return backpack_count;
     for (int slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
         int artifactId = backpack[slot].m_artifactId;
-        if (artifactId != -1 && artifactId != ARTIFACT_CATAPULT && artifactId != ARTIFACT_BALLISTA &&
-            artifactId != ARTIFACT_AMMO_CART && artifactId != ARTIFACT_FIRST_AID_TENT)
+        if (artifactId != -1 && artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
+            artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
             count++;
     }
     return count;
@@ -1244,8 +1244,8 @@ DC_ADDRESS(0x0cc26c, 0x3c)
 MAC_ADDRESS(0x0f4dfc, 0xc4)
 unsigned char hero::isWieldingArtifact(int whichArtifact) const
 {
-    if (whichArtifact == ARTIFACT_SPELLBOOK) {
-        return getArtifact(eArtifactSlotSpellbook).m_artifactId == ARTIFACT_SPELLBOOK;
+    if (whichArtifact == eArtifactSpellbook) {
+        return getArtifact(eArtifactSlotSpellbook).m_artifactId == eArtifactSpellbook;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
@@ -1269,13 +1269,13 @@ void hero::destroySiegeWeaponArtifact(int creatureType)
     case CREATURE_CATAPULT:
         return;
     case CREATURE_BALLISTA:
-        artifact = ARTIFACT_BALLISTA;
+        artifact = eArtifactBallista;
         break;
     case CREATURE_FIRST_AID_TENT:
-        artifact = ARTIFACT_FIRST_AID_TENT;
+        artifact = eArtifactFirstAidTent;
         break;
     case CREATURE_AMMO_CART:
-        artifact = ARTIFACT_AMMO_CART;
+        artifact = eArtifactAmmoCart;
         break;
     default:
         break;
@@ -1338,37 +1338,37 @@ std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId)
 {
     std::bitset<hero::NUM_SPELLS> result;
     switch (artifactId) {
-    case ARTIFACT_TOME_OF_AIR_MAGIC:
+    case eArtifactTomeOfAirMagic:
         result = markSpells(eSchoolAir);
         break;
-    case ARTIFACT_TOME_OF_FIRE_MAGIC:
+    case eArtifactTomeOfFireMagic:
         result = markSpells(eSchoolFire);
         break;
-    case ARTIFACT_TOME_OF_WATER_MAGIC:
+    case eArtifactTomeOfWaterMagic:
         result = markSpells(eSchoolWater);
         break;
-    case ARTIFACT_TOME_OF_EARTH_MAGIC:
+    case eArtifactTomeOfEarthMagic:
         result = markSpells(eSchoolEarth);
         break;
-    case ARTIFACT_SPELLBINDERS_HAT: {
+    case eArtifactSpellbindersHat: {
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
             if (akSpellTraits[spell].m_level == g_fifthLevelSpell)
                 result[spell] = true;
         }
         break;
     }
-    case ARTIFACT_ARMAGEDDONS_BLADE:
+    case eArtifactArmageddonsBlade:
         result[SPELL_ARMAGEDDON] = true;
         break;
-    case ARTIFACT_SEA_CAPTAINS_HAT:
+    case eArtifactSeaCaptainsHat:
         result[SPELL_SUMMON_BOAT] = true;
         result[SPELL_SCUTTLE_BOAT] = true;
         break;
-    case ARTIFACT_TITANS_THUNDER:
+    case eArtifactTitansThunder:
         result[SPELL_TITANS_LIGHTNING_BOLT] = true;
         break;
     }
-    if (artifactId != ARTIFACT_TITANS_THUNDER)
+    if (artifactId != eArtifactTitansThunder)
         result[SPELL_TITANS_LIGHTNING_BOLT] = false;
     return result;
 }
@@ -1384,8 +1384,8 @@ void hero::updateSpellList()
         type_artifact current = equipped[slot];
         int artifactId = current.m_artifactId;
         long extra = current.m_extra;
-        if (artifactId != ARTIFACT_NONE) {
-            if (artifactId == ARTIFACT_SPELL_SCROLL) {
+        if (artifactId != eArtifactNone) {
+            if (artifactId == eArtifactSpellScroll) {
                 available_spells[extra] = 1;
             } else {
                 if (akArtifactTraits[artifactId].m_givesSpells) {
@@ -1547,7 +1547,7 @@ DC_ADDRESS(0x0cc75c, 0xa2)
 MAC_ADDRESS(0x0f59c8, 0x124)
 void hero::viewArtifact(const type_artifact& artifact, int isQuickView)
 {
-    if (artifact.m_artifactId == ARTIFACT_SPELL_SCROLL) {
+    if (artifact.m_artifactId == eArtifactSpellScroll) {
         normalDialog(artifact.getDescription().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -2134,7 +2134,7 @@ void updateArtifactSlot(long id, TArtifact artifact)
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (artifact == ARTIFACT_NONE) {
+    if (artifact == eArtifactNone) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
     } else {
@@ -2153,7 +2153,7 @@ MAC_ADDRESS(0x0f71ec, 0x124)
 void THeroScreenWindow::updateSlot(TArtifactSlot slot)
 {
     TArtifact artifact = TArtifact(g_currentHero->getArtifact(slot).m_artifactId);
-    if (artifact == ARTIFACT_NONE) {
+    if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
         unsigned int remaining = g_currentHero->m_artifactSlotCounts[slotType];
         if (remaining > 0) {
@@ -2166,20 +2166,20 @@ void THeroScreenWindow::updateSlot(TArtifactSlot slot)
                     artifact = TArtifact(0x91);
                     break;
                 }
-                if (g_currentHero->getArtifact(TArtifactSlot(i)).m_artifactId == ARTIFACT_NONE
+                if (g_currentHero->getArtifact(TArtifactSlot(i)).m_artifactId == eArtifactNone
                     && --remaining == 0)
                     break;
             }
         }
     }
 
-    if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE
+    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone
         && g_currentHero->canReplaceArtifactInSlot(
                g_heroScreenDraggedArtifact.m_artifactId, slot)) {
         updateArtifactSlot(slot + 0x15, artifact);
         updateArtifactSlot(slot + 2, TArtifact(0x90));
     } else {
-        updateArtifactSlot(slot + 0x15, ARTIFACT_NONE);
+        updateArtifactSlot(slot + 0x15, eArtifactNone);
         updateArtifactSlot(slot + 2, artifact);
     }
 }
@@ -2254,9 +2254,9 @@ DC_ADDRESS(0x0cd86c, 0x4c)
 MAC_ADDRESS(0x0f74d4, 0x7c)
 void type_artifact::getRolloverText(char* buffer) const
 {
-    if (m_artifactId == ARTIFACT_NONE)
+    if (m_artifactId == eArtifactNone)
         strcpy(buffer, g_heroScreen[11]);
-    else if (m_artifactId == ARTIFACT_SPELLBOOK)
+    else if (m_artifactId == eArtifactSpellbook)
         strcpy(buffer, g_heroScreen[14]);
     else
         sprintf(buffer, g_heroScreen[15],
@@ -2277,7 +2277,7 @@ DC_ADDRESS(0x0cd8b8, 0x10a)
 MAC_ADDRESS(0x0f7550, 0x15c)  // anchor-bracket
 std::string type_artifact::getDescription() const
 {
-    if (m_artifactId != ARTIFACT_SPELL_SCROLL)
+    if (m_artifactId != eArtifactSpellScroll)
         return akArtifactTraits[m_artifactId].m_description;
 
     std::string result;
@@ -2300,7 +2300,7 @@ DC_ADDRESS(0x0cd9c4, 0x56c)
 MAC_ADDRESS(0x0f76ac, 0x7b8)
 void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
 {
-    if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
         return;
 
     switch (msg->codeY) {
@@ -2505,8 +2505,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact oldArtifact = g_currentHero->getArtifact(TArtifactSlot(slot));
 
-    if (g_heroScreenDraggedArtifact.m_artifactId == ARTIFACT_NONE) {
-        if (oldArtifact.m_artifactId != ARTIFACT_NONE) {
+    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone) {
+        if (oldArtifact.m_artifactId != eArtifactNone) {
             if (rightMouse) {
                 if (gpGame->getGameVersion() >= 2) {
                     // Retail +0x95d..+0x963 loads both indices before the test.
@@ -2576,13 +2576,13 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
         }
     } else if (!rightMouse && g_currentHero->canReplaceArtifactInSlot(
                 g_heroScreenDraggedArtifact.m_artifactId, slot)) {
-        if (oldArtifact.m_artifactId == ARTIFACT_NONE) {
+        if (oldArtifact.m_artifactId == eArtifactNone) {
             g_currentHero->equipArtifact(
                 g_heroScreenDraggedArtifact, slot);
             if (gpGame->getGameVersion() >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->updateStats();
-            g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
+            g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
             g_heroScreenWindow->updateAllSlots();
             g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                            WINDOW_ALL_WIDGETS_HIGH);
@@ -2663,7 +2663,7 @@ unsigned char hero::hasCombinationArtifactComponents(int combination)
         g_combinationArtifacts[combination].m_components;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         int artifactId = getArtifact(TArtifactSlot(slot)).m_artifactId;
-        if (artifactId != ARTIFACT_NONE)
+        if (artifactId != eArtifactNone)
             missingComponents[artifactId] = false;
     }
     return missingComponents.none();
@@ -2684,7 +2684,7 @@ unsigned char hero::assembleCombinationArtifact(int combination, long slot)
     while (components.any()) {
         i--;
         int artifactId = getArtifact(TArtifactSlot(i)).m_artifactId;
-        if (artifactId == ARTIFACT_NONE)
+        if (artifactId == eArtifactNone)
             continue;
         if (!components[artifactId])
             continue;
@@ -2779,23 +2779,23 @@ std::string hero::getMoraleDescription() const
         morale += 500;
     }
 
-    if (this->isWieldingArtifact(ARTIFACT_PENDANT_OF_COURAGE)) {
+    if (this->isWieldingArtifact(eArtifactPendantOfCourage)) {
         result += g_moraleInfo[26];
         morale += 3;
     }
-    if (this->isWieldingArtifact(ARTIFACT_STILL_EYE_OF_THE_DRAGON)) {
+    if (this->isWieldingArtifact(eArtifactStillEyeOfTheDragon)) {
         result += g_moraleInfo[4];
         morale++;
     }
-    if (this->isWieldingArtifact(ARTIFACT_BADGE_OF_COURAGE)) {
+    if (this->isWieldingArtifact(eArtifactBadgeOfCourage)) {
         result += g_moraleInfo[5];
         morale++;
     }
-    if (this->isWieldingArtifact(ARTIFACT_CREST_OF_VALOR)) {
+    if (this->isWieldingArtifact(eArtifactCrestOfValor)) {
         result += g_moraleInfo[6];
         morale++;
     }
-    if (this->isWieldingArtifact(ARTIFACT_GLYPH_OF_GALLANTRY)) {
+    if (this->isWieldingArtifact(eArtifactGlyphOfGallantry)) {
         result += g_moraleInfo[7];
         morale++;
     }
@@ -2917,23 +2917,23 @@ std::string hero::getLuckDescription() const
         luck += 500;
     }
 
-    if (this->isWieldingArtifact(ARTIFACT_PENDANT_OF_COURAGE)) {
+    if (this->isWieldingArtifact(eArtifactPendantOfCourage)) {
         result += g_luckInfo[21];
         luck += 3;
     }
-    if (this->isWieldingArtifact(ARTIFACT_STILL_EYE_OF_THE_DRAGON)) {
+    if (this->isWieldingArtifact(eArtifactStillEyeOfTheDragon)) {
         result += g_luckInfo[4];
         luck++;
     }
-    if (this->isWieldingArtifact(ARTIFACT_CLOVER_OF_FORTUNE)) {
+    if (this->isWieldingArtifact(eArtifactCloverOfFortune)) {
         result += g_luckInfo[5];
         luck++;
     }
-    if (this->isWieldingArtifact(ARTIFACT_CARDS_OF_PROPHECY)) {
+    if (this->isWieldingArtifact(eArtifactCardsOfProphecy)) {
         result += g_luckInfo[6];
         luck++;
     }
-    if (this->isWieldingArtifact(ARTIFACT_LADYBIRD_OF_LUCK)) {
+    if (this->isWieldingArtifact(eArtifactLadybirdOfLuck)) {
         result += g_luckInfo[7];
         luck++;
     }
@@ -3034,8 +3034,8 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
     long index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
     type_artifact oldArtifact = g_currentHero->getBackpack(index);
 
-    if (g_heroScreenDraggedArtifact.m_artifactId == ARTIFACT_NONE) {
-        if (oldArtifact.m_artifactId == ARTIFACT_NONE)
+    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone) {
+        if (oldArtifact.m_artifactId == eArtifactNone)
             return;
 
         if (rightMouse) {
@@ -3066,7 +3066,7 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
             return;
         }
         updateBackpack();
-        g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
+        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
         g_heroScreenWindow->updateAllSlots();
         g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                        WINDOW_ALL_WIDGETS_HIGH);
@@ -3383,14 +3383,14 @@ int THeroScreenWindow::windowHandler(message& msg)
         case PRIMARY_SKILL_1_ID:
         case PRIMARY_SKILL_2_ID:
         case PRIMARY_SKILL_3_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             g_currentHero->viewStat(msg.codeY - PRIMARY_SKILL_0_ID,
                                             rightMouse);
             break;
 
         case PORTRAIT_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             normalDialog(g_currentHero->getBiography(),
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3399,7 +3399,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             break;
 
         case MORALE_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             gpGame->showMoraleInfo(g_currentHero,
                                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3407,7 +3407,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             break;
 
         case LUCK_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             gpGame->showLuckInfo(g_currentHero,
                                  rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3417,7 +3417,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case SPECIALTY_LABEL_ID:
         case SPECIALTY_ICON_ID:
         case SPECIALTY_TEXT_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             strcpy(gText, g_currentHero->getSpecificAbilityText());
             normalDialog(gText,
@@ -3430,7 +3430,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case MANA_TEXT_ID:
         case MANA_ICON_ID:
             {
-                if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+                if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                     break;
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                         g_currentHero->name, g_currentHero->mana,
@@ -3445,7 +3445,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case EXPERIENCE_LABEL_ID:
         case EXPERIENCE_TEXT_ID:
         case EXPERIENCE_ICON_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                     g_currentHero->Level,
@@ -3560,7 +3560,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             }
             if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT)
                 break;
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             g_heroScreenHeroPosition =
                 m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
@@ -3605,7 +3605,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             // Retail 0x4de4fc..0x4de5d4 handles the skill-popup range here.
             // DC show_skills instead calls GetWidget/show; it cannot own
             // this widget-id/rightMouse popup or justify a new wrapper.
-            if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
+            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
                 break;
             int nth;
             if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
@@ -4094,9 +4094,9 @@ DC_ADDRESS(0x0d2be8, 0x98)
 MAC_ADDRESS(0x101ea4, 0xfc)
 THeroScreenWindow::~THeroScreenWindow()
 {
-    if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE) {
+    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone) {
         g_currentHero->giveArtifact(g_heroScreenDraggedArtifact, 0, 0);
-        g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
+        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
         gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     }
 
@@ -4183,7 +4183,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
 {
     g_heroScreenNoDismiss = noDismiss;
     g_heroScreenHeroId = heroID;
-    g_heroScreenDraggedArtifact.m_artifactId = ARTIFACT_NONE;
+    g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
     g_heroScreenArmyStripLive = 0;
     gpAdvManager->trimLoopingSounds(4);
 
@@ -4554,13 +4554,13 @@ void hero::transferArtifacts(hero* src)
     type_artifact artifact;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         artifact = src->equipped[slot];
-        if (artifact.m_artifactId == ARTIFACT_NONE ||
-            artifact.m_artifactId == ARTIFACT_HOLY_GRAIL ||
-            artifact.m_artifactId == ARTIFACT_SPELLBOOK ||
-            artifact.m_artifactId == ARTIFACT_CATAPULT ||
-            artifact.m_artifactId == ARTIFACT_BALLISTA ||
-            artifact.m_artifactId == ARTIFACT_AMMO_CART ||
-            artifact.m_artifactId == ARTIFACT_FIRST_AID_TENT)
+        if (artifact.m_artifactId == eArtifactNone ||
+            artifact.m_artifactId == eArtifactHolyGrail ||
+            artifact.m_artifactId == eArtifactSpellbook ||
+            artifact.m_artifactId == eArtifactCatapult ||
+            artifact.m_artifactId == eArtifactBallista ||
+            artifact.m_artifactId == eArtifactAmmoCart ||
+            artifact.m_artifactId == eArtifactFirstAidTent)
             continue;
         if (!addToBackpack(artifact, -1))
             return;
@@ -4568,13 +4568,13 @@ void hero::transferArtifacts(hero* src)
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->backpack[index];
-        if (artifact.m_artifactId == ARTIFACT_NONE ||
-            artifact.m_artifactId == ARTIFACT_HOLY_GRAIL ||
-            artifact.m_artifactId == ARTIFACT_SPELLBOOK ||
-            artifact.m_artifactId == ARTIFACT_CATAPULT ||
-            artifact.m_artifactId == ARTIFACT_BALLISTA ||
-            artifact.m_artifactId == ARTIFACT_AMMO_CART ||
-            artifact.m_artifactId == ARTIFACT_FIRST_AID_TENT)
+        if (artifact.m_artifactId == eArtifactNone ||
+            artifact.m_artifactId == eArtifactHolyGrail ||
+            artifact.m_artifactId == eArtifactSpellbook ||
+            artifact.m_artifactId == eArtifactCatapult ||
+            artifact.m_artifactId == eArtifactBallista ||
+            artifact.m_artifactId == eArtifactAmmoCart ||
+            artifact.m_artifactId == eArtifactFirstAidTent)
             continue;
         if (!addToBackpack(artifact, -1))
             return;
@@ -4634,7 +4634,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
     if (remaining != 0) {
         do {
             bool skipSlot = false;
-            if (getArtifact(TArtifactSlot(slot)).m_artifactId != ARTIFACT_NONE)
+            if (getArtifact(TArtifactSlot(slot)).m_artifactId != eArtifactNone)
                 skipSlot = true;
             else if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
                 skipSlot = true;
@@ -4650,7 +4650,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                         int occupied = 0;
                         for (int i = 0; i < kNumArtifactSlots + 1; i++) {
                             if (classSlots[i] &&
-                                getArtifact(TArtifactSlot(i)).m_artifactId != ARTIFACT_NONE)
+                                getArtifact(TArtifactSlot(i)).m_artifactId != eArtifactNone)
                                 occupied++;
                         }
                         if (worn >= capacity - occupied)
@@ -4696,7 +4696,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                                  == componentClass) ? 1 : 0;
                             for (int i = 0; i < kNumArtifactSlots + 1; i++) {
                                 if (classSlots[i] &&
-                                    getArtifact(TArtifactSlot(i)).m_artifactId != ARTIFACT_NONE)
+                                    getArtifact(TArtifactSlot(i)).m_artifactId != eArtifactNone)
                                     occupied++;
                             }
                             if (componentCount >= capacity - occupied) {
@@ -4738,7 +4738,7 @@ unsigned char hero::canReplaceArtifactInSlot(long artifact, long slot)
     if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
         return 0;
 
-    if (current.m_artifactId == ARTIFACT_NONE)
+    if (current.m_artifactId == eArtifactNone)
         return canEquipArtifactInEmptySlot(artifact, slot);
 
     type_artifact displaced = current;
@@ -4779,9 +4779,9 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
     equipped[slot].m_artifactId = artifact.m_artifactId;
     equipped[slot].m_extra = artifact.m_extra;
 
-    if (artifact.m_artifactId == ARTIFACT_TITANS_THUNDER
-        && equipped[eArtifactSlotSpellbook].m_artifactId == ARTIFACT_NONE) {
-        type_artifact spellbook(ARTIFACT_SPELLBOOK);
+    if (artifact.m_artifactId == eArtifactTitansThunder
+        && equipped[eArtifactSlotSpellbook].m_artifactId == eArtifactNone) {
+        type_artifact spellbook(eArtifactSpellbook);
         equipArtifact(spellbook, EQUIPPED_SLOT_SPELLBOOK);
     }
 
@@ -4830,14 +4830,14 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
 // artifact or any component affects it.
 
 // Retail uses the DC-named adjustPrimarySkill call and resets the whole
-// record through type_artifact(ARTIFACT_NONE).
+// record through type_artifact(eArtifactNone).
 VA(0x004e2bd0, 0x174)
 DC_ADDRESS(0x0d3ad0, 0xa2)
 MAC_ADDRESS(0x103854, 0x200)  // anchor-bracket
 void hero::removeArtifact(long slot)
 {
     type_artifact artifact = equipped[slot];
-    if (artifact.m_artifactId == ARTIFACT_NONE)
+    if (artifact.m_artifactId == eArtifactNone)
         return;
 
     bool updateSpells = false;
@@ -4866,7 +4866,7 @@ void hero::removeArtifact(long slot)
         }
     }
 
-    equipped[slot] = type_artifact(ARTIFACT_NONE);
+    equipped[slot] = type_artifact(eArtifactNone);
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         adjustPrimarySkill(skill,
             -g_artifactPrimarySkillBonuses[artifact.m_artifactId][skill]);
@@ -4887,7 +4887,7 @@ void hero::removeBackpackArtifact(short slot)
         backpack[slot] = backpack[slot + 1];
         slot++;
     }
-    backpack[slot].m_artifactId = ARTIFACT_NONE;
+    backpack[slot].m_artifactId = eArtifactNone;
     backpack_count--;
 }
 
@@ -4898,7 +4898,7 @@ DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)
 bool hero::removeArtifact(TArtifact artifact)
 {
-    if (artifact == ARTIFACT_SPELL_SCROLL)
+    if (artifact == eArtifactSpellScroll)
         return false;
     long last = getLastBackpackIndex();
     short slot;
@@ -4939,10 +4939,10 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
 {
     if (backpack_count >= HERO_BACKPACK_CAPACITY)
         return false;
-    if (artifact.m_artifactId == ARTIFACT_CATAPULT ||
-        artifact.m_artifactId == ARTIFACT_BALLISTA ||
-        artifact.m_artifactId == ARTIFACT_AMMO_CART ||
-        artifact.m_artifactId == ARTIFACT_FIRST_AID_TENT)
+    if (artifact.m_artifactId == eArtifactCatapult ||
+        artifact.m_artifactId == eArtifactBallista ||
+        artifact.m_artifactId == eArtifactAmmoCart ||
+        artifact.m_artifactId == eArtifactFirstAidTent)
         return false;
     if (slot < 0) {
         for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
@@ -5090,7 +5090,7 @@ int hero::giveRandomArtifact()
 {
     type_artifact artifact(gpGame->getRandomArtifactId(
         ArtifactClassTreasure | ArtifactClassMinor | ArtifactClassMajor));
-    if (artifact.m_artifactId == ARTIFACT_NONE)
+    if (artifact.m_artifactId == eArtifactNone)
         giveResource(GOLD, 1000);
     else
         giveArtifact(artifact, 1, 1);
@@ -5169,10 +5169,10 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
     if (!(flags & HERO_FLAG_CHEAT_LUCK)) {
         if (onCursedGround)
             return 0;
-        if (isWieldingArtifact(ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR) ||
+        if (isWieldingArtifact(eArtifactHourglassOfTheEvilHour) ||
             (otherHero &&
              otherHero->isWieldingArtifact(
-                 ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR)))
+                 eArtifactHourglassOfTheEvilHour)))
             return 0;
     }
 
@@ -5183,15 +5183,15 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
             luck = static_cast<long>((Level * 0.05f + 1.0f) * luck);
     }
 
-    if (isWieldingArtifact(ARTIFACT_PENDANT_OF_COURAGE))
+    if (isWieldingArtifact(eArtifactPendantOfCourage))
         luck += 3;
-    if (isWieldingArtifact(ARTIFACT_STILL_EYE_OF_THE_DRAGON))
+    if (isWieldingArtifact(eArtifactStillEyeOfTheDragon))
         luck++;
-    if (isWieldingArtifact(ARTIFACT_CLOVER_OF_FORTUNE))
+    if (isWieldingArtifact(eArtifactCloverOfFortune))
         luck++;
-    if (isWieldingArtifact(ARTIFACT_CARDS_OF_PROPHECY))
+    if (isWieldingArtifact(eArtifactCardsOfProphecy))
         luck++;
-    if (isWieldingArtifact(ARTIFACT_LADYBIRD_OF_LUCK))
+    if (isWieldingArtifact(eArtifactLadybirdOfLuck))
         luck++;
 
     if (playerOwner >= 0) {
@@ -5231,15 +5231,15 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
             morale = static_cast<long>((Level * 0.05f + 1.0f) * morale);
     }
 
-    if (isWieldingArtifact(ARTIFACT_PENDANT_OF_COURAGE))
+    if (isWieldingArtifact(eArtifactPendantOfCourage))
         morale += 3;
-    if (isWieldingArtifact(ARTIFACT_STILL_EYE_OF_THE_DRAGON))
+    if (isWieldingArtifact(eArtifactStillEyeOfTheDragon))
         morale++;
-    if (isWieldingArtifact(ARTIFACT_BADGE_OF_COURAGE))
+    if (isWieldingArtifact(eArtifactBadgeOfCourage))
         morale++;
-    if (isWieldingArtifact(ARTIFACT_CREST_OF_VALOR))
+    if (isWieldingArtifact(eArtifactCrestOfValor))
         morale++;
-    if (isWieldingArtifact(ARTIFACT_GLYPH_OF_GALLANTRY))
+    if (isWieldingArtifact(eArtifactGlyphOfGallantry))
         morale++;
 
     if (playerOwner >= 0) {
@@ -5264,7 +5264,7 @@ VA(0x004e3c60, 0x70)
 MAC_ADDRESS(0x104904, 0x84)  // MAC_ABSTRACTION_FROM(tokens1:1e1c32ce6d8d,53.0303): canonical Hero.h:981 getSecondarySkill reads replace the direct packed-mastery loads; same lbz/extsb tests, but the inline boundary grows the CW frame by 16 bytes.
 TCreatureType hero::getNecromancyCreature()
 {
-    if (isWieldingArtifact(ARTIFACT_CLOAK_OF_THE_UNDEAD_KING)) {
+    if (isWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
         if (getSecondarySkill(eSecSkillNecromancy) >= 3)
             return CREATURE_LICH;
         if (getSecondarySkill(eSecSkillNecromancy) >= 2)
@@ -5287,11 +5287,11 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
             && g_heroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
             factor = (Level * 0.05f + 1.0f) * factor;
 
-        if (isWieldingArtifact(ARTIFACT_AMULET_OF_THE_UNDERTAKER))
+        if (isWieldingArtifact(eArtifactAmuletOfTheUndertaker))
             factor += 0.05f;
-        if (isWieldingArtifact(ARTIFACT_VAMPIRES_COWL))
+        if (isWieldingArtifact(eArtifactVampiresCowl))
             factor += 0.1f;
-        if (isWieldingArtifact(ARTIFACT_DEAD_MANS_BOOTS))
+        if (isWieldingArtifact(eArtifactDeadMansBoots))
             factor += 0.15f;
 
         if (playerOwner >= 0) {
@@ -5306,7 +5306,7 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
                 }
             }
         }
-    } else if (isWieldingArtifact(ARTIFACT_CLOAK_OF_THE_UNDEAD_KING)) {
+    } else if (isWieldingArtifact(eArtifactCloakOfTheUndeadKing)) {
         factor += 0.3f;
     }
 
@@ -5328,11 +5328,11 @@ int hero::getMysticismBonus() const
             bonus++;
         }
     }
-    if (isWieldingArtifact(ARTIFACT_CHARM_OF_MANA))
+    if (isWieldingArtifact(eArtifactCharmOfMana))
         bonus++;
-    if (isWieldingArtifact(ARTIFACT_TALISMAN_OF_MANA))
+    if (isWieldingArtifact(eArtifactTalismanOfMana))
         bonus += 2;
-    if (isWieldingArtifact(ARTIFACT_MYSTIC_ORB_OF_MANA))
+    if (isWieldingArtifact(eArtifactMysticOrbOfMana))
         bonus += 3;
     return bonus;
 }
@@ -5348,9 +5348,9 @@ int hero::getVisibility() const
             && g_heroSpecificAbilities[id].m_skill == eSecSkillScouting)
             visibility = (Level * 0.05f + 1.0f) * visibility;
     }
-    if (isWieldingArtifact(ARTIFACT_SPECULUM))
+    if (isWieldingArtifact(eArtifactSpeculum))
         visibility++;
-    if (isWieldingArtifact(ARTIFACT_SPYGLASS))
+    if (isWieldingArtifact(eArtifactSpyglass))
         visibility++;
     return visibility;
 }
@@ -5365,11 +5365,11 @@ float hero::getArcheryFactor() const
         if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && g_heroSpecificAbilities[id].m_skill == eSecSkillArchery)
             factor = (Level * 0.05f + 1.0f) * factor;
-        if (isWieldingArtifact(ARTIFACT_BOW_OF_ELVEN_CHERRYWOOD))
+        if (isWieldingArtifact(eArtifactBowOfElvenCherrywood))
             factor = factor + 0.05f;
-        if (isWieldingArtifact(ARTIFACT_BOWSTRING_OF_THE_UNICORNS_MANE))
+        if (isWieldingArtifact(eArtifactBowstringOfTheUnicornsMane))
             factor = factor + 0.1f;
-        if (isWieldingArtifact(ARTIFACT_ANGEL_FEATHER_ARROWS))
+        if (isWieldingArtifact(eArtifactAngelFeatherArrows))
             factor = factor + 0.15f;
     }
     return factor;
@@ -5432,11 +5432,11 @@ float hero::getEagleEyeChance() const
         if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && g_heroSpecificAbilities[id].m_skill == eSecSkillEagleEye)
             factor = (Level * 0.05f + 1.0f) * factor;
-        if (isWieldingArtifact(ARTIFACT_BIRD_OF_PERCEPTION))
+        if (isWieldingArtifact(eArtifactBirdOfPerception))
             factor = factor + 0.05f;
-        if (isWieldingArtifact(ARTIFACT_STOIC_WATCHMAN))
+        if (isWieldingArtifact(eArtifactStoicWatchman))
             factor = factor + 0.1f;
-        if (isWieldingArtifact(ARTIFACT_EMBLEM_OF_COGNIZANCE))
+        if (isWieldingArtifact(eArtifactEmblemOfCognizance))
             factor = factor + 0.15f;
     }
     if (factor > 1.0f)
@@ -5455,11 +5455,11 @@ float hero::getSurrenderCostFactor() const
             && g_heroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    if (isWieldingArtifact(ARTIFACT_STATESMANS_MEDAL))
+    if (isWieldingArtifact(eArtifactStatesmansMedal))
         factor = factor + 0.1f;
-    if (isWieldingArtifact(ARTIFACT_DIPLOMATS_RING))
+    if (isWieldingArtifact(eArtifactDiplomatsRing))
         factor = factor + 0.1f;
-    if (isWieldingArtifact(ARTIFACT_AMBASSADORS_SASH))
+    if (isWieldingArtifact(eArtifactAmbassadorsSash))
         factor = factor + 0.1f;
     if (factor > 0.9f)
         factor = 0.9f;
@@ -5477,11 +5477,11 @@ float hero::getMagicResistanceFactor() const
             && g_heroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
             factor = (Level * 0.05f + 1.0f) * factor;
     }
-    if (isWieldingArtifact(ARTIFACT_GARNITURE_OF_INTERFERENCE))
+    if (isWieldingArtifact(eArtifactGarnitureOfInterference))
         factor = factor + 0.05f;
-    if (isWieldingArtifact(ARTIFACT_SURCOAT_OF_COUNTERPOISE))
+    if (isWieldingArtifact(eArtifactSurcoatOfCounterpoise))
         factor = factor + 0.1f;
-    if (isWieldingArtifact(ARTIFACT_BOOTS_OF_POLARITY))
+    if (isWieldingArtifact(eArtifactBootsOfPolarity))
         factor = factor + 0.15f;
     if (factor > 1.0f)
         factor = 1.0f;
@@ -5594,7 +5594,7 @@ int hero::getMobility(bool seaMovement) const
             mobility += gpGame->mineTypesOwned(playerOwner, 100) *
                         g_moveConstants.m_lighthouseBonus;
 
-        if (isWieldingArtifact(ARTIFACT_SEA_CAPTAINS_HAT))
+        if (isWieldingArtifact(eArtifactSeaCaptainsHat))
             mobility += g_moveConstants.m_lighthouseBonus;
 
         for (unsigned int t = 0; t < gpGame->m_towns.size(); t++) {
@@ -5603,7 +5603,7 @@ int hero::getMobility(bool seaMovement) const
                 mobility += g_moveConstants.m_lighthouseBonus;
         }
 
-        if (isWieldingArtifact(ARTIFACT_NECKLACE_OF_OCEAN_GUIDANCE))
+        if (isWieldingArtifact(eArtifactNecklaceOfOceanGuidance))
             mobility += g_moveConstants.m_oceanGuidanceBonus;
     } else {
         int slowest = 20;
@@ -5628,9 +5628,9 @@ int hero::getMobility(bool seaMovement) const
         mobility = g_moveConstants.m_land[slowest];
         mobility = static_cast<int>(mobility * getLogisticsFactor());
 
-        if (isWieldingArtifact(ARTIFACT_BOOTS_OF_SPEED))
+        if (isWieldingArtifact(eArtifactBootsOfSpeed))
             mobility += g_moveConstants.m_bootsOfSpeedBonus;
-        if (isWieldingArtifact(ARTIFACT_EQUESTRIANS_GLOVES))
+        if (isWieldingArtifact(eArtifactEquestriansGloves))
             mobility += g_moveConstants.m_equestriansGlovesBonus;
         if (flags & HERO_FLAG_VISITED_STABLES)
             mobility += g_stablesMovementBonus;
@@ -5665,13 +5665,13 @@ MAC_ADDRESS(0x105c18, 0x94)
 int hero::getSpellDurationBonus() const
 {
     int bonus = 0;
-    if (isWieldingArtifact(ARTIFACT_COLLAR_OF_CONJURING))
+    if (isWieldingArtifact(eArtifactCollarOfConjuring))
         bonus++;
-    if (isWieldingArtifact(ARTIFACT_RING_OF_CONJURING))
+    if (isWieldingArtifact(eArtifactRingOfConjuring))
         bonus += 2;
-    if (isWieldingArtifact(ARTIFACT_CAPE_OF_CONJURING))
+    if (isWieldingArtifact(eArtifactCapeOfConjuring))
         bonus += 3;
-    if (isWieldingArtifact(ARTIFACT_RING_OF_THE_MAGI))
+    if (isWieldingArtifact(eArtifactRingOfTheMagi))
         bonus += 50;
     return bonus;
 }
@@ -5709,7 +5709,7 @@ MAC_ADDRESS(0x10600c, 0x84)
 TSkillMastery hero::getSpellLevel(SpellID spell, int magicTerrain) const
 {
     if (spell == SPELL_ARMAGEDDON
-        && isWieldingArtifact(ARTIFACT_ARMAGEDDONS_BLADE))
+        && isWieldingArtifact(eArtifactArmageddonsBlade))
         return eMasteryExpert;
     return getSpellSchoolLevel(akSpellTraits[spell].m_school, magicTerrain);
 }
@@ -5956,10 +5956,10 @@ long hero::modifySpellDamage(SpellID spell, int damage,
 {
     float value = static_cast<float>(damage);
     int school = akSpellTraits[spell].m_school;
-    if (((school & eSchoolAir) && isWieldingArtifact(ARTIFACT_ORB_OF_THE_FIRMAMENT))
-        || ((school & eSchoolEarth) && isWieldingArtifact(ARTIFACT_ORB_OF_SILT))
-        || ((school & eSchoolFire) && isWieldingArtifact(ARTIFACT_ORB_OF_TEMPESTUOUS_FIRE))
-        || ((school & eSchoolWater) && isWieldingArtifact(ARTIFACT_ORB_OF_DRIVING_RAIN)))
+    if (((school & eSchoolAir) && isWieldingArtifact(eArtifactOrbOfTheFirmament))
+        || ((school & eSchoolEarth) && isWieldingArtifact(eArtifactOrbOfSilt))
+        || ((school & eSchoolFire) && isWieldingArtifact(eArtifactOrbOfTempestuousFire))
+        || ((school & eSchoolWater) && isWieldingArtifact(eArtifactOrbOfDrivingRain)))
         value = value * 1.5f;
     value = getSorceryFactor() * value;
     if (targetArmy)
@@ -5998,11 +5998,11 @@ MAC_ADDRESS(0x106a20, 0x9c)
 long hero::getCombatSpeedBonus() const
 {
     long bonus = 0;
-    if (isWieldingArtifact(ARTIFACT_NECKLACE_OF_SWIFTNESS))
+    if (isWieldingArtifact(eArtifactNecklaceOfSwiftness))
         bonus++;
-    if (isWieldingArtifact(ARTIFACT_RING_OF_THE_WAYFARER))
+    if (isWieldingArtifact(eArtifactRingOfTheWayfarer))
         bonus++;
-    if (isWieldingArtifact(ARTIFACT_CAPE_OF_VELOCITY))
+    if (isWieldingArtifact(eArtifactCapeOfVelocity))
         bonus += 2;
     if (g_heroSpecificAbilities[id].m_type == eHeroAbilityKind5)
         bonus += 2;
@@ -6015,14 +6015,14 @@ MAC_ADDRESS(0x106abc, 0xdc)
 long hero::getHitPointBonus(int creatureType) const
 {
     long bonus = 0;
-    if (isWieldingArtifact(ARTIFACT_RING_OF_VITALITY))
+    if (isWieldingArtifact(eArtifactRingOfVitality))
         bonus = 1;
-    if (isWieldingArtifact(ARTIFACT_RING_OF_LIFE))
+    if (isWieldingArtifact(eArtifactRingOfLife))
         bonus++;
-    if (isWieldingArtifact(ARTIFACT_VIAL_OF_LIFEBLOOD))
+    if (isWieldingArtifact(eArtifactVialOfLifeblood))
         bonus += 2;
     if ((akCreatureTypeTraits[creatureType].attributes & creatureAlive)
-        && isWieldingArtifact(ARTIFACT_ELIXIR_OF_LIFE))
+        && isWieldingArtifact(eArtifactElixirOfLife))
         bonus += akCreatureTypeTraits[creatureType].hitPoints / 4;
     return bonus;
 }
@@ -6160,7 +6160,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
 
     const THeroSpecificAbility& ability = g_heroSpecificAbilities[id];
 
-    if (isWieldingArtifact(ARTIFACT_VIAL_OF_DRAGON_BLOOD)
+    if (isWieldingArtifact(eArtifactVialOfDragonBlood)
         && (traits->attributes & creatureDragon)) {
         int bonus = g_vialOfDragonBloodBonus;
         traits->attackSkill += bonus;
@@ -6219,14 +6219,14 @@ void hero::resetArtifacts()
     int slot;
     for (slot = 0; slot < sizeof(equipped) / sizeof(equipped[0]); ++slot) {
         artifact = equipped[slot];
-        if (artifact.m_artifactId != ARTIFACT_NONE
-            && artifact.m_artifactId != ARTIFACT_SPELLBOOK
-            && artifact.m_artifactId != ARTIFACT_CATAPULT)
+        if (artifact.m_artifactId != eArtifactNone
+            && artifact.m_artifactId != eArtifactSpellbook
+            && artifact.m_artifactId != eArtifactCatapult)
             removeArtifact(slot);
     }
     for (slot = HERO_BACKPACK_CAPACITY - 1; slot >= 0; --slot) {
         artifact = backpack[slot];
-        if (artifact.m_artifactId != ARTIFACT_NONE)
+        if (artifact.m_artifactId != eArtifactNone)
             removeBackpackArtifact(static_cast<short>(slot));
     }
 }

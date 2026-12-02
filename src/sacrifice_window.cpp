@@ -390,7 +390,7 @@ void type_sacrifice_window::createArtifactWidgets(
     // -1 to the offering's id once more after construction. j is a
     // function-scope local in DC's CodeView.
     type_artifact_offering artifactOffering;
-    artifactOffering.m_artifactId = ARTIFACT_NONE;
+    artifactOffering.m_artifactId = eArtifactNone;
     textWidget* currentTextWidget;
     long j;
     for (j = 0; j < 5; ++j) {
@@ -746,7 +746,7 @@ static std::string convertWithCommas(long value);
 DC_ADDRESS(0x125a4c, 0x5e)
 static void updateArtifactWidget(iconWidget* slotWidget, type_artifact artifact)
 {
-    if (artifact.m_artifactId == ARTIFACT_NONE) {
+    if (artifact.m_artifactId == eArtifactNone) {
         slotWidget->setVisible(false);
         slotWidget->setHelpText(NULL, NULL, true);
     } else {
@@ -766,7 +766,7 @@ void type_sacrifice_window::updateSlot(long slot)
     memcpy(&artifactSlot, &slot, sizeof artifactSlot);
     type_artifact artifact = m_currentHero->getArtifact(artifactSlot);
 
-    if (m_holdingArtifact.m_artifactId != ARTIFACT_NONE
+    if (m_holdingArtifact.m_artifactId != eArtifactNone
         && m_currentHero->canReplaceArtifactInSlot(
                m_holdingArtifact.m_artifactId, slot)) {
         updateArtifactWidget(m_slotBackWidgets[slot], artifact);
@@ -780,7 +780,7 @@ void type_sacrifice_window::updateSlot(long slot)
         updateArtifactWidget(m_slotWidgets[slot], artifact);
     }
 
-    if (artifact.m_artifactId == ARTIFACT_NONE) {
+    if (artifact.m_artifactId == eArtifactNone) {
         m_slotWidgets[slot]->setHelpText(
             akArtifactSlotTraits[slot].m_name, NULL, true);
     }
@@ -807,7 +807,7 @@ void type_sacrifice_window::setArtifactMode()
     for (i = 0; i < m_artifactWidgets.size(); ++i)
         m_artifactWidgets[i]->show();
 
-    m_holdingArtifact.m_artifactId = ARTIFACT_NONE;
+    m_holdingArtifact.m_artifactId = eArtifactNone;
     updateAllSlots();
 
     for (i = 0; i < m_artifactOfferingWidgets.size(); ++i)
@@ -842,7 +842,7 @@ static void updateOffering(iconWidget* artifactWidget,
 {
     updateArtifactWidget(artifactWidget, offering);
 
-    if (offering.m_artifactId == ARTIFACT_NONE) {
+    if (offering.m_artifactId == eArtifactNone) {
         artifactWidget->setHelpText(
             g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_ARTIFACT_OFFERING].m_text,
             NULL, true);
@@ -1005,7 +1005,7 @@ void type_sacrifice_window::putDownArtifact(
         m_totalExperience -= m_holdingArtifact.m_value;
         updateExperience();
     }
-    m_holdingArtifact.m_artifactId = ARTIFACT_NONE;
+    m_holdingArtifact.m_artifactId = eArtifactNone;
     updateOffering(m_currentArtifactWidget, m_currentArtifactValue,
                     m_holdingArtifact);
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
@@ -1021,8 +1021,8 @@ void type_sacrifice_window::artifactClick(
 {
     type_artifact oldArtifact = m_currentHero->getArtifact(TArtifactSlot(slot));
 
-    if (m_holdingArtifact.m_artifactId == ARTIFACT_NONE) {
-        if (oldArtifact.m_artifactId == ARTIFACT_NONE)
+    if (m_holdingArtifact.m_artifactId == eArtifactNone) {
+        if (oldArtifact.m_artifactId == eArtifactNone)
             return;
 
         if (rightClick) {
@@ -1030,7 +1030,7 @@ void type_sacrifice_window::artifactClick(
             return;
         }
 
-        if (oldArtifact.m_artifactId == ARTIFACT_SPELLBOOK) {
+        if (oldArtifact.m_artifactId == eArtifactSpellbook) {
             TSpellbookWindow spellbook(
                 *m_currentHero, NULL, TSpellbookWindow::eContextNeither,
                 m_currentHero->getSpecialTerrain());
@@ -1038,7 +1038,7 @@ void type_sacrifice_window::artifactClick(
             return;
         }
 
-        if (oldArtifact.m_artifactId == ARTIFACT_CATAPULT) {
+        if (oldArtifact.m_artifactId == eArtifactCatapult) {
             normalDialog(
                 (*g_generalText)[SACRIFICE_GENERAL_TEXT_CANNOT_SACRIFICE_ARTIFACT],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1057,12 +1057,12 @@ void type_sacrifice_window::artifactClick(
             m_holdingArtifact.m_artifactId, slot))
         return;
 
-    if (oldArtifact.m_artifactId != ARTIFACT_NONE)
+    if (oldArtifact.m_artifactId != eArtifactNone)
         m_currentHero->removeArtifact(slot);
     m_currentHero->equipArtifact(m_holdingArtifact, slot);
     updateSlot(slot);
     putDownArtifact(1);
-    if (oldArtifact.m_artifactId != ARTIFACT_NONE)
+    if (oldArtifact.m_artifactId != eArtifactNone)
         pickUpArtifact(oldArtifact, slot, 1);
 }
 
@@ -1095,8 +1095,8 @@ void type_sacrifice_window::backpackClick(
 {
     type_artifact oldArtifact = m_currentHero->getBackpack(slot);
 
-    if (m_holdingArtifact.m_artifactId == ARTIFACT_NONE) {
-        if (oldArtifact.m_artifactId != ARTIFACT_NONE) {
+    if (m_holdingArtifact.m_artifactId == eArtifactNone) {
+        if (oldArtifact.m_artifactId != eArtifactNone) {
             if (rightClick) {
                 m_currentHero->viewArtifact(
                     oldArtifact, rightClick);
@@ -1143,13 +1143,13 @@ void type_sacrifice_window::offeringClick(
 {
     type_artifact_offering oldArtifact = m_artifactOfferings[slot];
 
-    if (m_holdingArtifact.m_artifactId == ARTIFACT_NONE) {
-        if (oldArtifact.m_artifactId != ARTIFACT_NONE) {
+    if (m_holdingArtifact.m_artifactId == eArtifactNone) {
+        if (oldArtifact.m_artifactId != eArtifactNone) {
             if (rightClick) {
                 m_currentHero->viewArtifact(
                     oldArtifact, rightClick);
             } else {
-                m_artifactOfferings[slot].m_artifactId = ARTIFACT_NONE;
+                m_artifactOfferings[slot].m_artifactId = eArtifactNone;
                 updateArtifactOffering(slot);
                 pickUpArtifact(
                     oldArtifact, oldArtifact.m_source, 0);
@@ -1159,7 +1159,7 @@ void type_sacrifice_window::offeringClick(
         m_artifactOfferings[slot] = m_holdingArtifact;
         updateArtifactOffering(slot);
         putDownArtifact(0);
-        if (oldArtifact.m_artifactId != ARTIFACT_NONE)
+        if (oldArtifact.m_artifactId != eArtifactNone)
             pickUpArtifact(oldArtifact, oldArtifact.m_source, 0);
     }
 }
@@ -1230,7 +1230,7 @@ bool type_sacrifice_window::addArtifact(
     // DC 0x12681c records the offering index as signed long.
     long i;
     for (i = 0; i < m_artifactOfferings.size(); ++i)
-        if (m_artifactOfferings[i].m_artifactId == ARTIFACT_NONE)
+        if (m_artifactOfferings[i].m_artifactId == eArtifactNone)
             break;
     if (i == m_artifactOfferings.size())
         return false;
@@ -1253,7 +1253,7 @@ void type_sacrifice_window::emptyBackpack()
         long i;
         for (i = 0; i < SACRIFICE_BACKPACK_ARTIFACT_COUNT; ++i) {
             artifact = m_currentHero->getBackpack(i);
-            if (artifact.m_artifactId != ARTIFACT_NONE)
+            if (artifact.m_artifactId != eArtifactNone)
                 break;
         }
         if (!addArtifact(artifact,
@@ -1315,7 +1315,7 @@ int type_sacrifice_window::allArtifacts(message& msg)
         type_artifact artifact;
         for (long slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
             artifact = window->m_currentHero->getArtifact(TArtifactSlot(slot));
-            if (artifact.m_artifactId != ARTIFACT_NONE) {
+            if (artifact.m_artifactId != eArtifactNone) {
                 if (!window->addArtifact(artifact, TArtifactSlot(slot)))
                     break;
                 window->m_currentHero->removeArtifact(slot);
@@ -1351,10 +1351,10 @@ int type_sacrifice_window::sacrifice(message& msg)
         if (window->m_sacrificingArtifacts) {
             for (unsigned long i = 0;
                  i < window->m_artifactOfferings.size(); ++i) {
-                window->m_artifactOfferings[i].m_artifactId = ARTIFACT_NONE;
+                window->m_artifactOfferings[i].m_artifactId = eArtifactNone;
                 window->updateArtifactOffering(i);
             }
-            if (window->m_holdingArtifact.m_artifactId != ARTIFACT_NONE)
+            if (window->m_holdingArtifact.m_artifactId != eArtifactNone)
                 window->putDownArtifact(0);
         } else {
             armyGroup* army = &window->m_currentHero->heroArmy;
@@ -1448,15 +1448,15 @@ MAC_ADDRESS(0x15ac44, 0xb0)
 void type_sacrifice_window::clear()
 {
     for (unsigned long i = 0; i < m_artifactOfferings.size(); ++i) {
-        if (m_artifactOfferings[i].m_artifactId != ARTIFACT_NONE) {
+        if (m_artifactOfferings[i].m_artifactId != eArtifactNone) {
             returnArtifact(m_artifactOfferings[i]);
-            m_artifactOfferings[i].m_artifactId = ARTIFACT_NONE;
+            m_artifactOfferings[i].m_artifactId = eArtifactNone;
         }
     }
 
-    if (m_holdingArtifact.m_artifactId != ARTIFACT_NONE) {
+    if (m_holdingArtifact.m_artifactId != eArtifactNone) {
         returnArtifact(m_holdingArtifact);
-        m_holdingArtifact.m_artifactId = ARTIFACT_NONE;
+        m_holdingArtifact.m_artifactId = eArtifactNone;
     }
     m_totalExperience = 0;
 }
@@ -1747,9 +1747,9 @@ int type_sacrifice_window::exitDialog(message& msg)
     msg.codeY = widget::WIDGET_END_DIALOG;
     msg.codeX = widget::WIDGET_END_DIALOG;
 
-    if (artifact->m_artifactId != ARTIFACT_NONE) {
+    if (artifact->m_artifactId != eArtifactNone) {
         returnArtifact(*artifact);
-        artifact->m_artifactId = ARTIFACT_NONE;
+        artifact->m_artifactId = eArtifactNone;
     }
     return MESSAGE_DISPATCH_FORWARD;
 }

@@ -1705,15 +1705,15 @@ void combatManager::doVictory(int winningGroup)
     int lastAliveSideIndex = 1 - winningGroup;
     if (lastAliveSideIndex == LAST_ALIVE_ATTACKER) {
         if (Heroes[0])
-            Heroes[0]->removeArtifact(ARTIFACT_HOLY_GRAIL);
+            Heroes[0]->removeArtifact(eArtifactHolyGrail);
     } else if (lastAliveSideIndex == LAST_ALIVE_DEFENDER) {
         if (Heroes[1])
-            Heroes[1]->removeArtifact(ARTIFACT_HOLY_GRAIL);
+            Heroes[1]->removeArtifact(eArtifactHolyGrail);
     } else if (lastAliveSideIndex == LAST_ALIVE_NEITHER) {
         if (Heroes[0])
-            Heroes[0]->removeArtifact(ARTIFACT_HOLY_GRAIL);
+            Heroes[0]->removeArtifact(eArtifactHolyGrail);
         if (Heroes[1])
-            Heroes[1]->removeArtifact(ARTIFACT_HOLY_GRAIL);
+            Heroes[1]->removeArtifact(eArtifactHolyGrail);
     }
 
     for (int side = 0; side < 2; side++) {
@@ -2484,8 +2484,8 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         break;
 
     case g_combatActionRetreat:
-        if ((Heroes[0] && Heroes[0]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))
-                || (Heroes[1] && Heroes[1]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))) {
+        if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
+                || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
                     Heroes[m_currentSide]->name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
@@ -2498,8 +2498,8 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         break;
 
     case g_combatActionSurrender:
-        if ((Heroes[0] && Heroes[0]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))
-                || (Heroes[1] && Heroes[1]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))) {
+        if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
+                || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
                     Heroes[m_currentSide]->name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,

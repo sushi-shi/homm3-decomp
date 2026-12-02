@@ -764,9 +764,9 @@ DATA(0x006aa660) armyGroup g_creatureArmies[8];
 // Retail CRT initializer 0x5c2e20 constructs these nine records, in town
 // order, with the ordinary artifact constructor's -1 extra field.
 DATA(0x006aa9f8) const type_artifact g_blacksmithArtifacts[kNumTownTypes] = {
-    ARTIFACT_BALLISTA, ARTIFACT_FIRST_AID_TENT, ARTIFACT_AMMO_CART,
-    ARTIFACT_AMMO_CART, ARTIFACT_FIRST_AID_TENT, ARTIFACT_BALLISTA,
-    ARTIFACT_AMMO_CART, ARTIFACT_FIRST_AID_TENT, ARTIFACT_BALLISTA
+    eArtifactBallista, eArtifactFirstAidTent, eArtifactAmmoCart,
+    eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista,
+    eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista
 };
 
 void setWinText(heroWindow* win, int winId);
@@ -3508,7 +3508,7 @@ void townManager::handleMageGuildClick()
     else
         currentHero = gpGame->getHero(m_townToView->m_garrisonHeroId);
 
-    if (currentHero && !currentHero->hasArtifact(ARTIFACT_SPELLBOOK) && g_currentPlayer->isLocalHuman()) {
+    if (currentHero && !currentHero->hasArtifact(eArtifactSpellbook) && g_currentPlayer->isLocalHuman()) {
         if (gbInCampaign
             && currentHero->id == eHeroSolmyr
             && gpGame->m_campaign.m_currentCampaign
@@ -3529,7 +3529,7 @@ void townManager::handleMageGuildClick()
             NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
             return;
-        type_artifact spellbook(ARTIFACT_SPELLBOOK);
+        type_artifact spellbook(eArtifactSpellbook);
         currentHero->giveArtifact(spellbook, 1, 1);
         g_currentPlayer->m_resources[GOLD] -= 500;
     }
@@ -4763,14 +4763,14 @@ void townManager::handleHallClick()
     else
         townHero = gpGame->getHero(m_townToView->m_garrisonHeroId);
 
-    if (townHero && townHero->hasArtifact(ARTIFACT_HOLY_GRAIL)
+    if (townHero && townHero->hasArtifact(eArtifactHolyGrail)
         && !(m_townToView->hasBuilding(HOLY_GRAIL_ID, false))
         && g_currentPlayer->isLocalHuman()) {
         if (m_townToView->isLegalBuilding(HOLY_GRAIL_ID)) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
-                townHero->removeArtifact(ARTIFACT_HOLY_GRAIL);
+                townHero->removeArtifact(eArtifactHolyGrail);
                 buildObj(HOLY_GRAIL_ID);
                 if (gpGame->m_mapHeader.m_victoryCondition.checkForGrailBuildingWin())
                     checkEndGame(0);

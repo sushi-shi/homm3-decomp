@@ -396,11 +396,11 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     unsigned int attrs = creatureRec->attributes;
     const TSpellTraits* spellRec = &akSpellTraits[spell];
     if (targetHero && spellRec->m_level <= 4
-        && targetHero->isWieldingArtifact(ARTIFACT_POWER_OF_THE_DRAGON_FATHER))
+        && targetHero->isWieldingArtifact(eArtifactPowerOfTheDragonFather))
         return 0.0f;  // Power of the Dragon Father
     if (spell == SPELL_DISPEL) {
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_SPHERE_OF_PERMANENCE))
+            && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         return 1.0f;
     }
@@ -413,7 +413,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     switch (spell) {
     case SPELL_BLIND:
         if ((targetHero
-                && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_SECOND_SIGHT))
+                && targetHero->isWieldingArtifact(eArtifactPendantOfSecondSight))
             || targetArmyType == CREATURE_TROGLODYTE
             || targetArmyType == CREATURE_INFERNAL_TROGLODYTE
             || (attrs & creatureUndead))
@@ -421,23 +421,23 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         break;
     case SPELL_BERSERK:
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_DISPASSION))
+            && targetHero->isWieldingArtifact(eArtifactPendantOfDispassion))
             return 0.0f;
         break;
     case SPELL_LIGHTNING_BOLT:
     case SPELL_CHAIN_LIGHTNING:
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_NEGATIVITY))
+            && targetHero->isWieldingArtifact(eArtifactPendantOfAgitation))
             return 0.0f;
         break;
     case SPELL_HYPNOTIZE:
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_FREE_WILL))
+            && targetHero->isWieldingArtifact(eArtifactPendantOfFreeWill))
             return 0.0f;
         break;
     case SPELL_FORGETFULNESS:
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_TOTAL_RECALL))
+            && targetHero->isWieldingArtifact(eArtifactPendantOfTotalRecall))
             return 0.0f;
         // fall through
     case SPELL_PRECISION:
@@ -450,7 +450,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         if (creatureRec->damageHighBound == 0)
             return 0.0f;
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_HOLINESS))
+            && targetHero->isWieldingArtifact(eArtifactPendantOfHoliness))
             return 0.0f;
         break;
     case SPELL_RESURRECTION:
@@ -474,13 +474,13 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     case SPELL_DEATH_RIPPLE:
         if ((attrs & creatureUndead)
             || (targetHero
-                && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_LIFE)))
+                && targetHero->isWieldingArtifact(eArtifactPendantOfLife)))
             return 0.0f;
         break;
     case SPELL_DESTROY_UNDEAD:
         if ((!(attrs & creatureUndead))
             || (targetHero
-                && targetHero->isWieldingArtifact(ARTIFACT_PENDANT_OF_DEATH)))
+                && targetHero->isWieldingArtifact(eArtifactPendantOfDeath)))
             return 0.0f;
         break;
     case SPELL_MIRTH:
@@ -501,13 +501,13 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     }
     chance = 1.0f;
     if (!(castingHero
-            && castingHero->isWieldingArtifact(ARTIFACT_ORB_OF_VULNERABILITY))
+            && castingHero->isWieldingArtifact(eArtifactOrbOfVulnerability))
         && !(targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_ORB_OF_VULNERABILITY))) {
+            && targetHero->isWieldingArtifact(eArtifactOrbOfVulnerability))) {
         if (isMindSpell(spell)) {
             if ((attrs & creatureImmuneToMindSpells)
                 || (targetHero
-                    && targetHero->isWieldingArtifact(ARTIFACT_BADGE_OF_COURAGE)))
+                    && targetHero->isWieldingArtifact(eArtifactBadgeOfCourage)))
                 return 0.0f;
         }
         if ((attrs & creatureImmuneToFireSpells)
@@ -953,7 +953,7 @@ int armyGroup::getArmyMorale(int index, const hero* ownerHero,
         && morale < 1)
         morale = 1;
     if (ownerHero
-        && ownerHero->isWieldingArtifact(ARTIFACT_SPIRIT_OF_OPPRESSION)
+        && ownerHero->isWieldingArtifact(eArtifactSpiritOfOppression)
         && morale > 0)
         morale = 0;
     return applyLimits ? limit(-3, morale, 3) : morale;
@@ -967,9 +967,9 @@ int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (onCursedGround)
         return 0;
     if ((ownerHero && const_cast<hero*>(ownerHero)
-                          ->isWieldingArtifact(ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR))
+                          ->isWieldingArtifact(eArtifactHourglassOfTheEvilHour))
         || (otherHero && const_cast<hero*>(otherHero)
-                             ->isWieldingArtifact(ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR)))
+                             ->isWieldingArtifact(eArtifactHourglassOfTheEvilHour)))
         return 0;
     int luck = 0;
     if (ownerHero)
@@ -1296,13 +1296,13 @@ std::string armyGroup::getMoraleDescription(
     }
 
     if ((ownerHero && ownerHero->isWieldingArtifact(
-                         ARTIFACT_SPIRIT_OF_OPPRESSION))
+                         eArtifactSpiritOfOppression))
         || (other_hero && other_hero->isWieldingArtifact(
-                            ARTIFACT_SPIRIT_OF_OPPRESSION))) {
+                            eArtifactSpiritOfOppression))) {
         if (currentMorale > 0) {
             result = formatString(
                 g_moraleInfo[34],
-                akArtifactTraits[ARTIFACT_SPIRIT_OF_OPPRESSION].m_name);
+                akArtifactTraits[eArtifactSpiritOfOppression].m_name);
             currentMorale = 0;
         }
     }
@@ -1332,12 +1332,12 @@ std::string armyGroup::getLuckDescription(
         return g_luckInfo[22];
 
     if ((ourHero && ourHero->isWieldingArtifact(
-                        ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR))
+                        eArtifactHourglassOfTheEvilHour))
         || (enemyHero && enemyHero->isWieldingArtifact(
-                           ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR))) {
+                           eArtifactHourglassOfTheEvilHour))) {
         return formatString(g_luckInfo[23],
                              akArtifactTraits[
-                                 ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR].m_name);
+                                 eArtifactHourglassOfTheEvilHour].m_name);
     }
 
     int currentLuck = getLuck(

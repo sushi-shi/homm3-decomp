@@ -348,7 +348,7 @@ bool TMapValidationFunc::_isArtifactOnMap(TArtifact whichArtifact, const TSeersH
 {
     assert(whichArtifact >= 0 && whichArtifact < kNumArtifacts);
     assert(whichArtifact == eArtifactHolyGrail || (akArtifactTraits[whichArtifact].m_class & ArtifactClassSpecial) == 0);
-    if (whichArtifact == ARTIFACT_HOLY_GRAIL && (_m_map.isGrailOnMap() || _m_map.getNumObelisksOnMap() > 0))
+    if (whichArtifact == eArtifactHolyGrail && (_m_map.isGrailOnMap() || _m_map.getNumObelisksOnMap() > 0))
         return true;
     unsigned int numLayers = _m_map.isTwoLayer() ? 2 : 1;
     for (unsigned int i = 0; i < numLayers; ++i) {

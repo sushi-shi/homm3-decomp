@@ -19,7 +19,7 @@
 #include "terrain.h"
 #include "town.h"
 
-// Retail uniquely proves artifact 0x53 (ARTIFACT_RECANTERS_CLOAK)
+// Retail uniquely proves artifact 0x53 (eArtifactRecantersCloak)
 // suppresses level-3+ magic on either side. Familiar's 0x2b identity is
 // shared through TCreatureType: CastSpell and this AI projection
 // independently prove it.
@@ -161,10 +161,10 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
 
     m_canCastSpells = 1;
     if (m_currentHero == NULL
-        || !m_currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK))
+        || !m_currentHero->isWieldingArtifact(eArtifactSpellbook))
         m_canCastSpells = 0;
     if (m_currentHero != NULL
-        && m_currentHero->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION))
+        && m_currentHero->isWieldingArtifact(eArtifactOrbOfInhibition))
         m_canCastSpells = 0;
 
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
@@ -197,7 +197,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
     }
 
     if (m_enemyHero != NULL
-        && m_enemyHero->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION))
+        && m_enemyHero->isWieldingArtifact(eArtifactOrbOfInhibition))
         m_canCastSpells = 0;
     initializeCreatures(baseModifier, m_enemyHero);
 }
@@ -802,10 +802,10 @@ void type_AI_combat_data::castSpell(
 
     type_spell_choice bestChoice;
     unsigned char recantersCloak = 0;
-    if (m_currentHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+    if (m_currentHero->isWieldingArtifact(eArtifactRecantersCloak))
         recantersCloak = 1;
     if (m_enemyHero
-        && m_enemyHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+        && m_enemyHero->isWieldingArtifact(eArtifactRecantersCloak))
         recantersCloak = 1;
 
     register long spellPower = m_currentHero->getPrimarySkill(ePriSkillPower);
@@ -1186,7 +1186,7 @@ MAC_ADDRESS(0x028bf0, 0xdc)
 static void doEagleEye(hero* winner, hero* loser)
 {
     if (winner->getSecondarySkill(eSecSkillEagleEye) > 0
-        && winner->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
+        && winner->isWieldingArtifact(eArtifactSpellbook)) {
         for (short spell = 0; spell < hero::NUM_SPELLS; ++spell) {
             if (!loser->spellIsAvailable(spell)
                 || winner->spellIsAvailable(spell))
@@ -1271,7 +1271,7 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
             m_currentHero->giveExperience(experience, 1, true);
 
             if (defeatedHero)
-                defeatedHero->removeArtifact(ARTIFACT_HOLY_GRAIL);
+                defeatedHero->removeArtifact(eArtifactHolyGrail);
             if (!retreated && defeatedHero)
                 defeatedHero->transferArtifacts(m_currentHero);
 
@@ -1279,7 +1279,7 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
                 gpGame->claimTown(enemyTown->m_id, m_currentHero->playerOwner, false, true);
         }
     } else if (m_currentHero) {
-        m_currentHero->removeArtifact(ARTIFACT_HOLY_GRAIL);
+        m_currentHero->removeArtifact(eArtifactHolyGrail);
     }
 
     adjustArmy(1);

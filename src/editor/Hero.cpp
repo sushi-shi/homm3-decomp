@@ -123,7 +123,7 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
             *pIStream >> value;
             artifact = value;
         }
-        if (artifact != ARTIFACT_NONE)
+        if (artifact != eArtifactNone)
             _m_aSlot[slot] = TArtifact(artifact);
     }
     for (unsigned int count = readValue<short>(*pIStream); count > 0; count--) {
@@ -329,7 +329,7 @@ void initializeTraitsTable()
         }
         if (heroTraits.m_startsWithSpellbook) {
             THeroPrototype::TArtifactContainer artifacts;
-            artifacts.setSlot(eArtifactSlotSpellbook, ARTIFACT_SPELLBOOK);
+            artifacts.setSlot(eArtifactSlotSpellbook, eArtifactSpellbook);
             traits.m_prototype.setArtifacts(artifacts);
         }
         if (heroTraits.m_startingSpell != SPELL_NONE) {

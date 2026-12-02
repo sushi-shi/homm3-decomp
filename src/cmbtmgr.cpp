@@ -960,7 +960,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
                 Armies[0][placed].loadResources();
                 placed++;
             }
-            if (combatHero->isWieldingArtifact(ARTIFACT_BALLISTA)) {
+            if (combatHero->isWieldingArtifact(eArtifactBallista)) {
                 if (!fortificationLevel || side != 1) {
                     Armies[side][placed].init(CREATURE_BALLISTA, 1,
                                               combatHero, side, placed,
@@ -969,14 +969,14 @@ void combatManager::loadArmies(unsigned char isSurrounded)
                     placed++;
                 }
             }
-            if (combatHero->isWieldingArtifact(ARTIFACT_FIRST_AID_TENT)) {
+            if (combatHero->isWieldingArtifact(eArtifactFirstAidTent)) {
                 Armies[side][placed].init(CREATURE_FIRST_AID_TENT, 1,
                                           combatHero, side, placed,
                                           side ? 0xa9 : 0x99, -1);
                 Armies[side][placed].loadResources();
                 placed++;
             }
-            if (combatHero->isWieldingArtifact(ARTIFACT_AMMO_CART)) {
+            if (combatHero->isWieldingArtifact(eArtifactAmmoCart)) {
                 Armies[side][placed].init(CREATURE_AMMO_CART, 1, combatHero,
                                           side, placed, side ? 0x20 : 0x12,
                                           -1);
@@ -1067,7 +1067,7 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
             IsHuman[side] = gpGame->isHuman(m_playerIds[side]);
             IsLocalHuman[side] = gpGame->isLocalHuman(m_playerIds[side]);
             m_hasAngelicAlliance[side] =
-                gpGame->m_players[m_playerIds[side]].hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+                gpGame->m_players[m_playerIds[side]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
             IsHuman[side] = 0;
             IsLocalHuman[side] = 0;
@@ -1781,12 +1781,12 @@ void combatManager::setNextArmy(int group, int index)
             hero* castingHero = Heroes[m_currentSide];
             if (castingHero) {
                 if (castingHero->isWieldingArtifact(
-                        ARTIFACT_ANGELIC_ALLIANCE)) {
+                        eArtifactAngelicAlliance)) {
                     if (hasValidSpellTarget(SPELL_PRAYER, eMasteryExpert, m_currentSide, true, 2))
                         castSpell(SPELL_PRAYER, -1, 2, -1, eMasteryExpert, 10);
                 }
                 if (castingHero->isWieldingArtifact(
-                        ARTIFACT_ARMOR_OF_THE_DAMNED)) {
+                        eArtifactArmorOfTheDamned)) {
                     if (hasValidSpellTarget(SPELL_SLOW, eMasteryExpert, m_currentSide, true, 2))
                         castSpell(SPELL_SLOW, -1, 2, -1, eMasteryExpert, 50);
                     if (hasValidSpellTarget(SPELL_CURSE, eMasteryExpert, m_currentSide, true, 2))
@@ -2733,8 +2733,8 @@ unsigned char combatManager::shotIsThroughWall(const army* shooter, int sourceIn
     if (inCastle(sourceIndex) || !inCastle(destIndex))
         return 0;
     if (Heroes[side] != NULL
-            && (Heroes[side]->isWieldingArtifact(ARTIFACT_GOLDEN_BOW)
-                || Heroes[side]->isWieldingArtifact(ARTIFACT_BOW_OF_THE_SHARPSHOOTER)))
+            && (Heroes[side]->isWieldingArtifact(eArtifactGoldenBow)
+                || Heroes[side]->isWieldingArtifact(eArtifactBowOfTheSharpshooter)))
         return 0;
     return inLineOfSight(sourceIndex, destIndex) == 0;
 }
@@ -2747,9 +2747,9 @@ bool combatManager::shotIsNotOptimal(const army* attacker, const army* defender)
 {
     int side = attacker->getControllingSide();
     if (Heroes[side]
-            && (Heroes[side]->isWieldingArtifact(ARTIFACT_GOLDEN_BOW)
+            && (Heroes[side]->isWieldingArtifact(eArtifactGoldenBow)
                 || Heroes[side]->isWieldingArtifact(
-                    ARTIFACT_BOW_OF_THE_SHARPSHOOTER)))
+                    eArtifactBowOfTheSharpshooter)))
         return false;
     if (attacker->m_creatureType == CREATURE_ARROW_TOWER
             || attacker->m_creatureType == CREATURE_SHARPSHOOTER)
@@ -3787,7 +3787,7 @@ void combatManager::learnSpellFromEagleEye(int side)
     for (std::set<SpellID>::iterator it = m_eagleEyeData[side].begin();
          it != m_eagleEyeData[side].end(); it++) {
         SpellID spell = *it;
-        if (Heroes[side]->isWieldingArtifact(ARTIFACT_SPELLBOOK)
+        if (Heroes[side]->isWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
                 <= Heroes[side]->getSecondarySkill(eSecSkillWisdom) + 2)
             Heroes[side]->addSpell(spell);
@@ -3816,13 +3816,13 @@ void combatManager::lootDeadHero(int side,
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         // Complete walks 19 equipped ordinals; getArtifact retains DC's TArtifactSlot argument (Hero.h:18 positions).
         type_artifact artifact = dead->getArtifact(static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        if (artifact.m_artifactId == ARTIFACT_NONE
-            || artifact.m_artifactId == ARTIFACT_HOLY_GRAIL
-            || artifact.m_artifactId == ARTIFACT_SPELLBOOK
-            || artifact.m_artifactId == ARTIFACT_CATAPULT
-            || artifact.m_artifactId == ARTIFACT_BALLISTA
-            || artifact.m_artifactId == ARTIFACT_AMMO_CART
-            || artifact.m_artifactId == ARTIFACT_FIRST_AID_TENT)
+        if (artifact.m_artifactId == eArtifactNone
+            || artifact.m_artifactId == eArtifactHolyGrail
+            || artifact.m_artifactId == eArtifactSpellbook
+            || artifact.m_artifactId == eArtifactCatapult
+            || artifact.m_artifactId == eArtifactBallista
+            || artifact.m_artifactId == eArtifactAmmoCart
+            || artifact.m_artifactId == eArtifactFirstAidTent)
             continue;
         if (!winningHero->giveArtifact(artifact, 1, 0))
             return;
@@ -3831,13 +3831,13 @@ void combatManager::lootDeadHero(int side,
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->getBackpack(index);
-        if (artifact.m_artifactId == ARTIFACT_NONE
-            || artifact.m_artifactId == ARTIFACT_HOLY_GRAIL
-            || artifact.m_artifactId == ARTIFACT_SPELLBOOK
-            || artifact.m_artifactId == ARTIFACT_CATAPULT
-            || artifact.m_artifactId == ARTIFACT_BALLISTA
-            || artifact.m_artifactId == ARTIFACT_AMMO_CART
-            || artifact.m_artifactId == ARTIFACT_FIRST_AID_TENT)
+        if (artifact.m_artifactId == eArtifactNone
+            || artifact.m_artifactId == eArtifactHolyGrail
+            || artifact.m_artifactId == eArtifactSpellbook
+            || artifact.m_artifactId == eArtifactCatapult
+            || artifact.m_artifactId == eArtifactBallista
+            || artifact.m_artifactId == eArtifactAmmoCart
+            || artifact.m_artifactId == eArtifactFirstAidTent)
             continue;
         if (!winningHero->giveArtifact(artifact, 1, 0))
             return;

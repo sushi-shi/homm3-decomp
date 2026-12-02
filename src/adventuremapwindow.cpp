@@ -535,16 +535,16 @@ static void checkAdvCheatCode(std::string& chatString)
     } else if (code.compare(lotsOfGunsCode)
                && currentHero) {
         cheatUsed = true;
-        if (!currentHero->hasArtifact(ARTIFACT_AMMO_CART)) {
-            type_artifact artifact(ARTIFACT_AMMO_CART);
+        if (!currentHero->hasArtifact(eArtifactAmmoCart)) {
+            type_artifact artifact(eArtifactAmmoCart);
             currentHero->giveArtifact(artifact, 0, 0);
         }
-        if (!currentHero->hasArtifact(ARTIFACT_BALLISTA)) {
-            type_artifact artifact(ARTIFACT_BALLISTA);
+        if (!currentHero->hasArtifact(eArtifactBallista)) {
+            type_artifact artifact(eArtifactBallista);
             currentHero->giveArtifact(artifact, 0, 0);
         }
-        if (!currentHero->hasArtifact(ARTIFACT_FIRST_AID_TENT)) {
-            type_artifact artifact(ARTIFACT_FIRST_AID_TENT);
+        if (!currentHero->hasArtifact(eArtifactFirstAidTent)) {
+            type_artifact artifact(eArtifactFirstAidTent);
             currentHero->giveArtifact(artifact, 0, 0);
         }
     } else if (code.compare(neoCode)
@@ -604,8 +604,8 @@ static void checkAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->mana = 999;
-        if (!currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
-            type_artifact spellbook(ARTIFACT_SPELLBOOK);
+        if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+            type_artifact spellbook(eArtifactSpellbook);
             currentHero->giveArtifact(spellbook, 1, 1);
         }
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++)

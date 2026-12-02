@@ -185,7 +185,7 @@ void aiEnterGarrison(hero* currentHero, garrison* ourGarrison)
 
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
     swapper.doSwap(currentHero, &ourGarrison->m_garrisonArmy, NULL,
                     hasAngelicAlliance);
@@ -312,7 +312,7 @@ DC_ADDRESS(0x10d91c, 0x114)
 static long getArtifactPurchaseValue(
     TArtifact artifactId, long marketCount, long* funds)
 {
-    if (artifactId == ARTIFACT_NONE)
+    if (artifactId == eArtifactNone)
         return 0;
 
     EGameResource resource;
@@ -354,7 +354,7 @@ static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
         long bestValue = 0;
 
         for (i = 0; i < 7; i++) {
-            if (artifactList[i] != ARTIFACT_NONE) {
+            if (artifactList[i] != eArtifactNone) {
                 long value = getArtifactPurchaseValue(
                     artifactList[i], marketCount,
                     g_currentPlayer->m_resources);
@@ -371,7 +371,7 @@ static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
             g_currentPlayer->m_resources[resource] -= price;
 
             currentHero->giveArtifact(artifactList[bestArtifact], 1, 1);
-            artifactList[bestArtifact] = ARTIFACT_NONE;
+            artifactList[bestArtifact] = eArtifactNone;
         }
     } while (bestArtifact >= 0);
     aiEquipArtifacts(currentHero);
@@ -1082,7 +1082,7 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
         * g_currentPlayer->m_ai.m_turnValueOfAvgArtifact;
 
     if (currentHero->isWieldingArtifact(
-            ARTIFACT_SPELLBOOK)) {
+            eArtifactSpellbook)) {
         for (unsigned int spell = 0;
              spell < blackBox->m_spells.size(); ++spell) {
             value += valueOfLearning(currentHero, blackBox->m_spells[spell]);
@@ -1178,7 +1178,7 @@ static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
 
         unsigned char hasAngelicAlliance =
             gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-                ARTIFACT_ANGELIC_ALLIANCE);
+                eArtifactAngelicAlliance);
         type_AI_creature_swapper swapper;
         return swapper.getSwapValue(
             currentHero, &currentGarrison->m_garrisonArmy, NULL,
@@ -1320,7 +1320,7 @@ static long valueOfHeroEvent(const hero* currentHero,
     if (secondSkill < currentSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-                ARTIFACT_ANGELIC_ALLIANCE);
+                eArtifactAngelicAlliance);
         long value = swapper.getSwapValue(
             currentHero, &secondHero->heroArmy, secondHero,
             hasAngelicAlliance) / 2;
@@ -1333,7 +1333,7 @@ static long valueOfHeroEvent(const hero* currentHero,
     if (secondSkill > currentSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->m_players[secondHero->playerOwner].hasGivenArtifact(
-                ARTIFACT_ANGELIC_ALLIANCE);
+                eArtifactAngelicAlliance);
         return swapper.getSwapValue(
             secondHero, &currentHero->heroArmy, currentHero,
             hasAngelicAlliance);
@@ -1744,7 +1744,7 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
     case eSecSkillBattlefieldBallistics:
         if (complexChoice
             && !ourHero->isWieldingArtifact(
-                   ARTIFACT_BALLISTA))
+                   eArtifactBallista))
             return 0;
         return ourHero->getPrimarySkill(ePriSkillAttack) * 10;
     case eSecSkillScouting:
@@ -1771,7 +1771,7 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
     case eSecSkillFirstAid:
         if (complexChoice
             && !ourHero->isWieldingArtifact(
-                   ARTIFACT_FIRST_AID_TENT))
+                   eArtifactFirstAidTent))
             return 0;
         return 250;
     default:
@@ -1862,9 +1862,9 @@ DC_ADDRESS(0x10e0f8, 0x20)
 MAC_ADDRESS(0x13f36c, 0x48)
 void aiVisitWarFactory(hero* currentHero)
 {
-    visitWarFactory(currentHero, ARTIFACT_BALLISTA);
-    visitWarFactory(currentHero, ARTIFACT_FIRST_AID_TENT);
-    visitWarFactory(currentHero, ARTIFACT_AMMO_CART);
+    visitWarFactory(currentHero, eArtifactBallista);
+    visitWarFactory(currentHero, eArtifactFirstAidTent);
+    visitWarFactory(currentHero, eArtifactAmmoCart);
 }
 
 // Retail keeps this helper out of all three expansions of visit_war_factory.
@@ -1932,7 +1932,7 @@ void considerGarrisoning(hero* currentHero, town* currentTown)
     currentHero->currMobility = 0;
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
     swapper.doSwap(currentHero, &currentTown->getArmy(),
                    secondHero, hasAngelicAlliance);
@@ -1953,10 +1953,10 @@ DC_ADDRESS(0x10e3f8, 0x280)
 MAC_ADDRESS(0x13f8dc, 0x368)  // MAC_ABSTRACTION_FROM(tokens1:46b741d4bc9b,95.5275): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void aiEnterTown(hero* currentHero, town* currentTown)
 {
-    if (currentHero->hasArtifact(ARTIFACT_HOLY_GRAIL)
+    if (currentHero->hasArtifact(eArtifactHolyGrail)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)) {
-        currentHero->removeArtifact(ARTIFACT_HOLY_GRAIL);
+        currentHero->removeArtifact(eArtifactHolyGrail);
         currentTown->buildBuilding(HOLY_GRAIL_ID, true, true);
         if (gpGame->m_mapHeader.m_victoryCondition.checkForGrailBuildingWin())
             checkEndGame(0);
@@ -1979,8 +1979,8 @@ void aiEnterTown(hero* currentHero, town* currentTown)
     playerData* player = &gpGame->m_players[currentHero->playerOwner];
     if (player->m_resources[GOLD] >= 500
         && currentTown->hasBuilding(MAGE_GUILD_ID, true)
-        && !currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
-        type_artifact artifact(ARTIFACT_SPELLBOOK);
+        && !currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+        type_artifact artifact(eArtifactSpellbook);
         currentHero->giveArtifact(artifact, 1, 1);
         player->m_resources[GOLD] -= 500;
     }
@@ -2003,7 +2003,7 @@ void aiEnterTown(hero* currentHero, town* currentTown)
                            g_blacksmithArtifacts[currentTown->m_type].m_artifactId);
             if (currentTown->m_type == TOWN_STRONGHOLD)
                 buySiegeEngine(currentHero, currentTown, EXTRA_1_ID,
-                                 ARTIFACT_BALLISTA);
+                                 eArtifactBallista);
         }
     }
 
@@ -2161,13 +2161,13 @@ void aiFriendlyHeroMeeting(hero* currentHero, hero* secondHero)
     if (secondSkill < currentSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-                ARTIFACT_ANGELIC_ALLIANCE);
+                eArtifactAngelicAlliance);
         swapper.doSwap(currentHero, &secondHero->heroArmy, secondHero,
                         hasAngelicAlliance);
     } else if (secondSkill > currentSkill) {
         unsigned char hasAngelicAlliance =
             gpGame->m_players[secondHero->playerOwner].hasGivenArtifact(
-                ARTIFACT_ANGELIC_ALLIANCE);
+                eArtifactAngelicAlliance);
         swapper.doSwap(secondHero, &currentHero->heroArmy, currentHero,
                         hasAngelicAlliance);
     }
@@ -2310,9 +2310,9 @@ type_spellvalue::type_spellvalue(const hero* newHero)
 {
     m_ourHero = newHero;
     if (!newHero->isWieldingArtifact(
-            ARTIFACT_SPELLBOOK)
+            eArtifactSpellbook)
         || m_ourHero->isWieldingArtifact(
-            ARTIFACT_ORB_OF_INHIBITION)) {
+            eArtifactOrbOfInhibition)) {
         m_power = 0;
         m_duration = 0;
         m_mana = 0;
@@ -2462,7 +2462,7 @@ long type_spellvalue::getBestSpellValue(long bits) const
 {
     long best = 0;
     unsigned char capped = 0;
-    if (m_ourHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+    if (m_ourHero->isWieldingArtifact(eArtifactRecantersCloak))
         capped = 1;
     if (m_power == 0)
         return 0;
@@ -2594,7 +2594,7 @@ void philAI::getTurnAIVars(int whichPlayer)
 
     long artifactCount = 0;
     long totalArtifactValue = 0;
-    for (int artifactId = ARTIFACT_FIRST_AID_TENT + 1;
+    for (int artifactId = eArtifactFirstAidTent + 1;
          artifactId < ARTIFACT_COUNT; ++artifactId) {
         if (!akArtifactTraits[artifactId].m_disabled) {
             ++artifactCount;
@@ -2650,7 +2650,7 @@ void aiPurchaseCreatures(hero* currentHero, generator* currentGenerator)
                                          currentGenerator);
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     purchaser.doPurchase(&currentHero->heroArmy,
                           currentHero->getMorale(NULL, false, true), NULL,
                           g_currentPlayer->m_resources, true,
@@ -2747,7 +2747,7 @@ void aiRecruitRefugees(hero* currentHero, TCreatureType type, short* number)
                                          false);
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     purchaser.doPurchase(&currentHero->heroArmy,
                           currentHero->getMorale(NULL, false, true), NULL,
                           g_currentPlayer->m_resources, true,
@@ -2822,10 +2822,10 @@ DC_ADDRESS(0x10e028, 0x3c)
 MAC_ADDRESS(0x13f1d4, 0x80)
 static long valueOfWarFactory(const hero* currentHero, long moveCost)
 {
-    return valueOfWarFactory(currentHero, ARTIFACT_FIRST_AID_TENT,
+    return valueOfWarFactory(currentHero, eArtifactFirstAidTent,
                                 moveCost)
-        + valueOfWarFactory(currentHero, ARTIFACT_AMMO_CART, moveCost)
-        + valueOfWarFactory(currentHero, ARTIFACT_BALLISTA, moveCost);
+        + valueOfWarFactory(currentHero, eArtifactAmmoCart, moveCost)
+        + valueOfWarFactory(currentHero, eArtifactBallista, moveCost);
 }
 
 VA(0x00529810, 0x7c)
@@ -2865,7 +2865,7 @@ MAC_ADDRESS(0x1421e8, 0x6c)
 static int valueOfSpell(const hero* currentHero, SpellID spell)
 {
     if (!currentHero->isInSpellbook(spell)
-        && currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK))
+        && currentHero->isWieldingArtifact(eArtifactSpellbook))
         return aiGetSpellValue(currentHero, spell);
     return 0;
 }
@@ -2912,7 +2912,7 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
                                           &currentGenerator);
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     long purchaseValue = purchaser.getPurchaseValue(
         &currentHero->heroArmy,
         currentHero->getMorale(NULL, false, true), NULL,
@@ -3105,7 +3105,7 @@ static int valueOfObelisk(NewmapCell* cell, long playerId)
             == static_cast<short>(gpGame->m_ultimateArtifactZ))
         return 0;
 
-    type_artifact grailArtifact(ARTIFACT_HOLY_GRAIL);
+    type_artifact grailArtifact(eArtifactHolyGrail);
     return aiGetValueOfArtifact(grailArtifact, playerId)
         / gpGame->m_numObelisks;
 }
@@ -3222,7 +3222,7 @@ static long valueOfRecruiting(const hero* currentHero, TCreatureType creature,
         currentHero->playerOwner, creature, &amount, false);
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     return purchaser.getPurchaseValue(
         &currentHero->heroArmy,
         currentHero->getMorale(NULL, false, true), NULL,
@@ -3337,9 +3337,9 @@ static int valueOfStables(const hero* currentHero, long& moveCost)
 // five-piece row. Retail .rdata 0x640558 is the consecutive 118..122 run,
 // and value_of_town walks it by pointer from begin to one-past-end.
 DATA(0x00640558) static const TArtifact g_legionArtifacts[5] = {
-    ARTIFACT_LEGS_OF_LEGION, ARTIFACT_LOINS_OF_LEGION,
-    ARTIFACT_TORSO_OF_LEGION, ARTIFACT_ARMS_OF_LEGION,
-    ARTIFACT_HEAD_OF_LEGION
+    eArtifactLegsOfLegion, eArtifactHipsOfLegion,
+    eArtifactTorsoOfLegion, eArtifactArmsOfLegion,
+    eArtifactHeadOfLegion
 };
 
 VA(0x0052ab80, 0x505)
@@ -3374,7 +3374,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     value += valueOfTownVisitBonuses(currentHero, currentTown);
 
     VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
-    if (currentHero->hasArtifact(ARTIFACT_HOLY_GRAIL)
+    if (currentHero->hasArtifact(eArtifactHolyGrail)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)) {
         if (victory.m_type == VICTORY_CONDITION_BUILD_GRAIL) {
@@ -3384,7 +3384,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
                 value += 5000000;
             }
         } else {
-            type_artifact grail(ARTIFACT_HOLY_GRAIL);
+            type_artifact grail(eArtifactHolyGrail);
             value += aiGetValueOfArtifact(grail,
                                                    currentHero->playerOwner);
         }
@@ -3461,7 +3461,7 @@ static long valueOfReinforcing(hero* currentHero, town* currentTown, short moveC
 
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     long swapValue = purchaser.getSwapValue(
         currentHero,
         &currentTown->getArmy(), garrisonHero,
@@ -3500,7 +3500,7 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 
     if (currentTown->hasBuilding(MAGE_GUILD_ID, true)) {
         if (!currentHero->isWieldingArtifact(
-                ARTIFACT_SPELLBOOK)) {
+                eArtifactSpellbook)) {
             if (g_currentPlayer->m_resources[GOLD] >= 500)
                 value += 1000;
         } else {
@@ -4077,7 +4077,7 @@ void aiJoinDecision(hero* currentHero, TCreatureType creature,
                                          &amount, true);
     unsigned char hasAngelicAlliance =
         gpGame->m_players[currentHero->playerOwner].hasGivenArtifact(
-            ARTIFACT_ANGELIC_ALLIANCE);
+            eArtifactAngelicAlliance);
     purchaser.doPurchase(&currentHero->heroArmy,
                           currentHero->getMorale(NULL, false, false), NULL,
                           g_currentPlayer->m_resources, false,

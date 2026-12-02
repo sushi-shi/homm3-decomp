@@ -229,9 +229,9 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
     NewmapCell* dest = gpGame->getCell(to);
     long flying = currentHero->flightLevel;
     long waterWalking = currentHero->waterWalkLevel;
-    if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
+    if (currentHero->isWieldingArtifact(eArtifactAngelWings))
         flying = eMasteryExpert;
-    if (currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
+    if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
         waterWalking = eMasteryExpert;
     if (currentHero->flags & hero::HERO_FLAG_IN_BOAT)
         waterWalking = flying = eMasteryInvalid;
@@ -782,7 +782,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
                     ? 200 : 300;
             } else if (m_flightLevel <= m_waterWalkLevel) {
-                if (!currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
+                if (!currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
                     dest.m_adjustedCost += 500;
                 dest.m_waterWalking = 1;
                 cost = calcTerrainCost(srcCell, direction, turnMobility,
@@ -792,7 +792,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                                        hasNomad);
                 dest.m_moveLeft = m_landMovement - cost;
             } else {
-                if (!currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
+                if (!currentHero->isWieldingArtifact(eArtifactAngelWings))
                     dest.m_adjustedCost += 500;
                 dest.m_flying = 1;
                 cost = calcTerrainCost(srcCell, direction, turnMobility,

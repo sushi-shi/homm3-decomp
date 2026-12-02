@@ -244,8 +244,8 @@ bool combatManager::aiCheckRetreat()
         if (gpGame->m_setup.m_difficulty == 1 && random(1, 100) <= 50)
             return false;
     }
-    if ((Heroes[0] && Heroes[0]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))
-        || (Heroes[1] && Heroes[1]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR)))
+    if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
+        || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar)))
         return false;
     if (gpGame->m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_HERO
         && gpGame->m_mapHeader.m_victoryCondition.m_heroId
@@ -279,7 +279,7 @@ bool combatManager::aiCheckRetreat()
     type_artifact artifact;
     { for (long i = 0; i < kNumArtifactSlots + 1; i++) {
             artifact = Heroes[m_currentSide]->getArtifact(TArtifactSlot(i));
-            if (artifact.m_artifactId == ARTIFACT_NONE)
+            if (artifact.m_artifactId == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
                 artifact, m_playerIds[m_currentSide]);
@@ -291,7 +291,7 @@ bool combatManager::aiCheckRetreat()
     }
     { for (long i = 0; i < 64; i++) {
             artifact = Heroes[m_currentSide]->getBackpack(i);
-            if (artifact.m_artifactId == ARTIFACT_NONE)
+            if (artifact.m_artifactId == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
                 artifact, m_playerIds[m_currentSide]);
@@ -819,12 +819,12 @@ bool combatManager::canCastSpells(long side, bool heroSpell) const
         return false;
     if (heroSpell) {
         if (Heroes[side] == NULL
-                || !Heroes[side]->isWieldingArtifact(ARTIFACT_SPELLBOOK))
+                || !Heroes[side]->isWieldingArtifact(eArtifactSpellbook))
             return false;
     }
-    if (Heroes[0] != NULL && Heroes[0]->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION))
+    if (Heroes[0] != NULL && Heroes[0]->isWieldingArtifact(eArtifactOrbOfInhibition))
         return false;
-    if (Heroes[1] != NULL && Heroes[1]->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION))
+    if (Heroes[1] != NULL && Heroes[1]->isWieldingArtifact(eArtifactOrbOfInhibition))
         return false;
     return true;
 }

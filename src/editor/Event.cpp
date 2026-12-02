@@ -40,7 +40,7 @@ TEvent::TEvent(const TObjectType& objType, TRawIStream* pIStream, int version)
         getPContents()->setResourceQuantities(resourceQuantities);
         signed char artifact;
         *pIStream >> artifact;
-        if (artifact != ARTIFACT_NONE) {
+        if (artifact != eArtifactNone) {
             std::vector<TArtifact> aArtifact(1, TArtifact(artifact));
             getPContents()->setArtifacts(aArtifact);
         }

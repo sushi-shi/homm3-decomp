@@ -1610,7 +1610,7 @@ void TSellArtifactWindow::updateSellArtifactWidget(message& msg, long i)
                 ((g_backpackStart & 0xff) + i - 18) % numInBackpack);
     }
 
-    if (art.m_artifactId == ARTIFACT_NONE) {
+    if (art.m_artifactId == eArtifactNone) {
         msg.codeY = i + 0x54;
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
@@ -2371,7 +2371,7 @@ void TBuyArtifactWindow::update(bool update)
                 broadcastMessage(msg);
             } else {
                 msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-                if (g_marketArtifacts[i] != ARTIFACT_NONE) {
+                if (g_marketArtifacts[i] != eArtifactNone) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = 0x38 + i;
                     broadcastMessage(msg);
@@ -3417,7 +3417,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
                         g_marketArtifacts[g_leftResource]);
                     g_marketHero->giveArtifact(artifact, 1, 1);
                     g_marketArtifacts[g_leftResource] =
-                        ARTIFACT_NONE;
+                        eArtifactNone;
                 }
                 g_leftDenominated = 1;
                 g_leftResource = -1;
@@ -3530,7 +3530,7 @@ void TBuyArtifactWindow::setRolloverText(int codeY)
     case BUY_ARTIFACT_SLOT_6_ID: {
         TArtifact art =
             g_marketArtifacts[codeY - BUY_ARTIFACT_SLOT_0_ID];
-        if (art == ARTIFACT_NONE)
+        if (art == eArtifactNone)
             strcpy(gText, "");
         else
             strcpy(gText, akArtifactTraits[art].m_name);

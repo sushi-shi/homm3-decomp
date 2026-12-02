@@ -507,8 +507,8 @@ BOOL TAquireArtifactDlg::OnInitDialog()
 {
     GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kArtifactStaticStr);
     TVictoryConditionDlg::OnInitDialog();
-    int index = _m_artifactCombo.AddString(akArtifactTraits[ARTIFACT_HOLY_GRAIL].m_name);
-    _m_artifactCombo.SetItemData(index, ARTIFACT_HOLY_GRAIL);
+    int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
+    _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
     int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? ARTIFACT_COUNT
                        : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
@@ -517,7 +517,7 @@ BOOL TAquireArtifactDlg::OnInitDialog()
             _m_artifactCombo.SetItemData(index, artifact);
         }
     }
-    for (index = 0; _m_artifactCombo.GetItemData(index) != ARTIFACT_HOLY_GRAIL; index++)
+    for (index = 0; _m_artifactCombo.GetItemData(index) != eArtifactHolyGrail; index++)
         ;
     _m_artifactCombo.SetCurSel(index);
     return TRUE;
@@ -1080,8 +1080,8 @@ BOOL TTransportArtifactDlg::OnInitDialog()
     GetDlgItem(IDC_DESTINATION_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kDestinationStaticStr);
     TVictoryConditionDlg::OnInitDialog();
     if (_m_aTownsOnMap.size() > 0) {
-        int index = _m_artifactCombo.AddString(akArtifactTraits[ARTIFACT_HOLY_GRAIL].m_name);
-        _m_artifactCombo.SetItemData(index, ARTIFACT_HOLY_GRAIL);
+        int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
+        _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
         int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? ARTIFACT_COUNT
                            : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
         for (int artifact = 0; artifact < numArtifacts; artifact++) {
@@ -1090,7 +1090,7 @@ BOOL TTransportArtifactDlg::OnInitDialog()
                 _m_artifactCombo.SetItemData(index, artifact);
             }
         }
-        for (index = 0; _m_artifactCombo.GetItemData(index) != ARTIFACT_HOLY_GRAIL; index++)
+        for (index = 0; _m_artifactCombo.GetItemData(index) != eArtifactHolyGrail; index++)
             ;
         _m_artifactCombo.SetCurSel(index);
         fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);

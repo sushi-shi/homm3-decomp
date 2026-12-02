@@ -110,7 +110,7 @@ void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artif
     for (int slot = 0; slot < numSlots; slot++) {
         if (getListedSlots()[slot]) {
             TArtifact artifact = artifacts.getSlot(TArtifactSlot(slot));
-            if (artifact != ARTIFACT_NONE)
+            if (artifact != eArtifactNone)
                 _insertItem(_m_list.GetItemCount(), artifact, TArtifactSlot(slot));
         }
     }
@@ -127,7 +127,7 @@ void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artif
             _m_removeAllButton.EnableWindow(TRUE);
     }
     _m_artifacts.setSlot(eArtifactSlotSpellbook, artifacts.getSlot(eArtifactSlotSpellbook));
-    _m_hasSpellbookCheck.SetCheck(_m_artifacts.getSlot(eArtifactSlotSpellbook) == ARTIFACT_SPELLBOOK);
+    _m_hasSpellbookCheck.SetCheck(_m_artifacts.getSlot(eArtifactSlotSpellbook) == eArtifactSpellbook);
 }
 
 namespace {
@@ -228,7 +228,7 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
                 }
                 _updateUnusedSlots();
             } catch (...) {
-                _m_artifacts.setSlot(slot, ARTIFACT_NONE);
+                _m_artifacts.setSlot(slot, eArtifactNone);
                 throw;
             }
         }
@@ -263,7 +263,7 @@ void TArtifactsDlg::_removeItem(int index)
                  ++current)
                 --_m_slotClassCounts[akArtifactTraits[current.position()].m_allowableSlotMask];
         }
-        _m_artifacts.setSlot(slot, ARTIFACT_NONE);
+        _m_artifacts.setSlot(slot, eArtifactNone);
         _updateUnusedSlots();
     }
 }
@@ -277,7 +277,7 @@ void TArtifactsDlg::_updateUnusedSlots()
     _m_unusedSlots = getListedSlots();
     int i;
     for (i = 0; i < kNumArtifactSlots + 1; i++) {
-        if (_m_artifacts.getSlot(TArtifactSlot(i)) != ARTIFACT_NONE)
+        if (_m_artifacts.getSlot(TArtifactSlot(i)) != eArtifactNone)
             _m_unusedSlots.set(i, false);
     }
     for (i = 0; i < s_kNumSlotClasses; i++) {
@@ -477,5 +477,5 @@ void TArtifactsDlg::OnKeydownList(NMHDR* pNMHDR, LRESULT* pResult)
 VA(0x004059c3, 0x2d)
 void TArtifactsDlg::OnHasSpellbookCheck()
 {
-    _m_artifacts.setSlot(eArtifactSlotSpellbook, _m_hasSpellbookCheck.GetCheck() ? ARTIFACT_SPELLBOOK : ARTIFACT_NONE);
+    _m_artifacts.setSlot(eArtifactSlotSpellbook, _m_hasSpellbookCheck.GetCheck() ? eArtifactSpellbook : eArtifactNone);
 }

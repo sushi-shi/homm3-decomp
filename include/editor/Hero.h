@@ -62,8 +62,8 @@ public:
     // read through the const getBackpack and changed through getPBackpack.
     class TArtifactContainer {
     public:
-        TArtifactContainer() : _m_aSlot(ARTIFACT_NONE) {}
-        TArtifactContainer(TRawIStream* pIStream, int version) : _m_aSlot(ARTIFACT_NONE)
+        TArtifactContainer() : _m_aSlot(eArtifactNone) {}
+        TArtifactContainer(TRawIStream* pIStream, int version) : _m_aSlot(eArtifactNone)
         {
             read(pIStream, version);
         }

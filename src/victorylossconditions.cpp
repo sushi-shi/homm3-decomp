@@ -67,17 +67,17 @@ bool VictoryConditionStruct::checkForArtifactWin()
         std::vector<TArtifact> pieces;
         pieces.reserve(3);
         if (campaign.m_currentCampaign == g_armorOfTheDamnedCampaign) {
-            pieces.push_back(ARTIFACT_SWORD_OF_HELLFIRE);
-            pieces.push_back(ARTIFACT_SHIELD_OF_THE_DAMNED);
-            pieces.push_back(ARTIFACT_BREASTPLATE_OF_BRIMSTONE);
+            pieces.push_back(eArtifactSwordOfHellfire);
+            pieces.push_back(eArtifactShieldOfTheDamned);
+            pieces.push_back(eArtifactBreastplateOfBrimstone);
         } else if (campaign.m_currentMap == g_angelicAllianceFirstMap) {
-            pieces.push_back(ARTIFACT_CELESTIAL_NECKLACE_OF_BLISS);
-            pieces.push_back(ARTIFACT_SANDALS_OF_THE_SAINT);
-            pieces.push_back(ARTIFACT_HELM_OF_HEAVENLY_ENLIGHTENMENT);
+            pieces.push_back(eArtifactCelestialNecklaceOfBliss);
+            pieces.push_back(eArtifactSandalsOfTheSaint);
+            pieces.push_back(eArtifactHelmOfHeavenlyEnlightenment);
         } else {
-            pieces.push_back(ARTIFACT_SWORD_OF_JUDGEMENT);
-            pieces.push_back(ARTIFACT_ARMOR_OF_WONDER);
-            pieces.push_back(ARTIFACT_LIONS_SHIELD_OF_COURAGE);
+            pieces.push_back(eArtifactSwordOfJudgement);
+            pieces.push_back(eArtifactArmorOfWonder);
+            pieces.push_back(eArtifactLionsShieldOfCourage);
         }
 
         for (int i = 0; i < g_currentPlayer->m_numHeroes; ++i) {
@@ -561,16 +561,16 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
                 return true;
             map = campaign.m_currentMap;
             if (map == g_map2) {
-                if (loser->hasArtifact(ARTIFACT_ORB_OF_THE_FIRMAMENT)
-                    || loser->hasArtifact(ARTIFACT_ORB_OF_DRIVING_RAIN)
-                    || loser->hasArtifact(ARTIFACT_ORB_OF_SILT)
-                    || loser->hasArtifact(ARTIFACT_ORB_OF_TEMPESTUOUS_FIRE)
-                    || loser->hasArtifact(ARTIFACT_ORB_OF_INHIBITION)
-                    || loser->hasArtifact(ARTIFACT_SWORD_OF_HELLFIRE))
+                if (loser->hasArtifact(eArtifactOrbOfTheFirmament)
+                    || loser->hasArtifact(eArtifactOrbOfDrivingRain)
+                    || loser->hasArtifact(eArtifactOrbOfSilt)
+                    || loser->hasArtifact(eArtifactOrbOfTempestuousFire)
+                    || loser->hasArtifact(eArtifactOrbOfInhibition)
+                    || loser->hasArtifact(eArtifactSwordOfHellfire))
                     return true;
             }
             if (map == g_map2 || map == g_map3 || map == g_map4) {
-                if (loser->hasArtifact(ARTIFACT_ANGELIC_ALLIANCE))
+                if (loser->hasArtifact(eArtifactAngelicAlliance))
                     return true;
                 const std::bitset<ARTIFACT_COUNT>& components =
                     g_combinationArtifacts[0].m_components;
@@ -588,11 +588,11 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
                 return true;
             if (map == g_map2
                 && (loser->id == eHeroClancy
-                    || loser->hasArtifact(ARTIFACT_VAMPIRES_COWL)))
+                    || loser->hasArtifact(eArtifactVampiresCowl)))
                 return true;
             if (map == g_map3
                 && (loser->id == eHeroClancy
-                    || loser->hasArtifact(ARTIFACT_DEAD_MANS_BOOTS)))
+                    || loser->hasArtifact(eArtifactDeadMansBoots)))
                 return true;
             break;
         case CAMPAIGN_SANDRO:

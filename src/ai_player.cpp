@@ -385,7 +385,7 @@ void type_garrison_purchaser::markTown(town* ourTown) const
 {
     type_AI_creature_purchaser purchaser(m_currentPlayerId, ourTown);
     playerData* player = &gpGame->m_players[m_currentPlayerId];
-    unsigned char hasAngelicAlliance = player->hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+    unsigned char hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.setSubtractMode(false);
     purchaser.doPurchase(&ourTown->getArmy(), 3, NULL, player->m_resources,
                           true, hasAngelicAlliance);
@@ -1801,7 +1801,7 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
         garrisonHero = gpGame->getHero(currentTown->m_garrisonHeroId);
 
     unsigned char alliance = gpGame->m_players[currentHero->playerOwner]
-        .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+        .hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.doSwap(currentHero, &currentTown->getArmy(),
                      garrisonHero, alliance);
 
@@ -2921,7 +2921,7 @@ static void checkHolyGrail(
         point.m_value = 5000000;
     } else {
         point.m_value = aiGetValueOfArtifact(
-            type_artifact(ARTIFACT_HOLY_GRAIL), currentHero->playerOwner);
+            type_artifact(eArtifactHolyGrail), currentHero->playerOwner);
     }
     point.m_moveCost = max(
         point.m_moveCost,
@@ -4382,8 +4382,8 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     player->m_resources[GOLD] -= gHeroGoldCost;
 
     unsigned char hasAlliance =
-        candidate->isWieldingArtifact(ARTIFACT_ANGELIC_ALLIANCE)
-        || player->hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+        candidate->isWieldingArtifact(eArtifactAngelicAlliance)
+        || player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.doSwap(candidate, &townArmy, NULL, hasAlliance);
     purchaser.doPurchase(&candidate->heroArmy, candidate->getMorale(NULL, false, true),
                           &townArmy, player->m_resources, false, hasAlliance);
@@ -5023,12 +5023,12 @@ DC_ADDRESS(0x037194, 0x2d0)
 MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
 long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned char equipped, unsigned char exact)
 {
-    if (artifact.m_artifactId == ARTIFACT_NONE)
+    if (artifact.m_artifactId == eArtifactNone)
         return 0;
 
     long value = 0;
     switch (artifact.m_artifactId) {
-    case ARTIFACT_SPELL_SCROLL: {
+    case eArtifactSpellScroll: {
         if (owner->isInSpellbook(SpellID(artifact.m_extra)))
             return 0;
         if (!equipped && owner->spellIsAvailable(artifact.m_extra))
@@ -5037,11 +5037,11 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
             owner, H3_ENUM_DECODE(SpellID, artifact.m_extra));
     }
 
-    case ARTIFACT_HOLY_GRAIL:
-    case ARTIFACT_CATAPULT:
+    case eArtifactHolyGrail:
+    case eArtifactCatapult:
         break;
 
-    case ARTIFACT_BALLISTA: {
+    case eArtifactBallista: {
         value = static_cast<long>(
             sqrt(static_cast<double>(owner->getPrimarySkill(ePriSkillAttack) + 1))
             * 500.0);
@@ -5054,7 +5054,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
         return armyValue * value / (armyValue + value);
     }
 
-    case ARTIFACT_AMMO_CART: {
+    case eArtifactAmmoCart: {
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creature = owner->heroArmy.m_armyTypes[i];
             if (creature != CREATURE_NONE
@@ -5067,7 +5067,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
         return value;
     }
 
-    case ARTIFACT_FIRST_AID_TENT: {
+    case eArtifactFirstAidTent: {
         int firstAid = static_cast<int>(
             owner->getFirstAidFactor() * 25.0f);
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -5159,7 +5159,7 @@ DC_ADDRESS(0x037514, 0x72)
 MAC_ADDRESS(0x038cf4, 0xc4)
 long aiGetValueOfArtifact(const type_artifact& artifact, long playerId)
 {
-    if (artifact.m_artifactId == ARTIFACT_NONE)
+    if (artifact.m_artifactId == eArtifactNone)
         return 0;
     playerData* player = &gpGame->m_players[playerId];
     long best = 10;
@@ -5189,7 +5189,7 @@ void aiEquipArtifacts(hero* ourHero)
     int backpackSlot = ourHero->getLastBackpackIndex() + 1;
     while (backpackSlot-- > 0) {
         artifact = ourHero->getBackpack(backpackSlot);
-        if (artifact.m_artifactId != ARTIFACT_NONE
+        if (artifact.m_artifactId != eArtifactNone
             && addArtifact(ourHero, artifact, &baseValue, NULL, 19, NULL, 0)) {
             ourHero->removeBackpackArtifact(backpackSlot);
         }
@@ -5203,7 +5203,7 @@ DC_ADDRESS(0x0377f0, 0xa8)
 MAC_ADDRESS(0x038ffc, 0x100)
 static long removeNegativeArtifacts(hero* ourHero)
 {
-    type_artifact artifact(ARTIFACT_NONE);
+    type_artifact artifact(eArtifactNone);
     long bestValue = getFullValue(ourHero);
     if (ourHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
@@ -5212,7 +5212,7 @@ static long removeNegativeArtifacts(hero* ourHero)
     // spellbook, so Complete's fifth misc slot (after it) is never considered.
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != ARTIFACT_NONE) {
+        if (artifact.m_artifactId != eArtifactNone) {
             ourHero->removeArtifact(slot);
             long value = getFullValue(ourHero);
             if (value <= bestValue) {
@@ -5244,10 +5244,10 @@ static long getFullValue(const hero* ourHero)
             unsigned char hasAlliance;
             if (ourHero->playerOwner >= 0)
                 hasAlliance = gpGame->m_players[ourHero->playerOwner]
-                                  .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
+                                  .hasGivenArtifact(eArtifactAngelicAlliance);
             else
                 hasAlliance = ourHero->isWieldingArtifact(
-                    ARTIFACT_ANGELIC_ALLIANCE);
+                    eArtifactAngelicAlliance);
 
             long morale = ourHero->heroArmy.getArmyMorale(
                 i, ourHero, NULL, -1, hasAlliance, 1);
@@ -5270,10 +5270,10 @@ static long getFullValue(const hero* ourHero)
 
     // DC 0x37758 constructs this artifact with -1 before the slot loop; its
     // initial value is dead, but the source lifetime spans the loop.
-    type_artifact artifact(ARTIFACT_NONE);
+    type_artifact artifact(eArtifactNone);
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != ARTIFACT_NONE)
+        if (artifact.m_artifactId != eArtifactNone)
             value += aiGetValueOfArtifact(artifact, ourHero, 1, 1);
     }
     return value;
@@ -5290,7 +5290,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
     if (ourHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
         return 0;
 
-    type_artifact oldArtifact(ARTIFACT_NONE);
+    type_artifact oldArtifact(eArtifactNone);
     int bestSlot = THeroScreenWindow::ARTIFACT_SLOT_COUNT;
     long bestValue;
     long bestSourceValue;
@@ -5307,7 +5307,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
         if (sourceValue)
             newSourceValue = *sourceValue;
 
-        if (oldArtifact.m_artifactId != ARTIFACT_NONE) {
+        if (oldArtifact.m_artifactId != eArtifactNone) {
             ourHero->removeArtifact(slot);
             if (sourceHero &&
                 sourceHero->canReplaceArtifactInSlot(oldArtifact.m_artifactId,
@@ -5326,7 +5326,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
         long newValue = getFullValue(ourHero);
         value += newValue - *baseValue;
         ourHero->removeArtifact(slot);
-        if (oldArtifact.m_artifactId != ARTIFACT_NONE)
+        if (oldArtifact.m_artifactId != eArtifactNone)
             ourHero->equipArtifact(oldArtifact, slot);
 
         if (value > bestChange) {
@@ -5336,7 +5336,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
             bestSourceValue = newSourceValue;
             bestIsSwap = isSwap;
         }
-        if (oldArtifact.m_artifactId == ARTIFACT_NONE)
+        if (oldArtifact.m_artifactId == eArtifactNone)
             break;
     }
 
@@ -5344,7 +5344,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
         return 0;
 
     oldArtifact = ourHero->getArtifact(TArtifactSlot(bestSlot));
-    if (oldArtifact.m_artifactId != ARTIFACT_NONE) {
+    if (oldArtifact.m_artifactId != eArtifactNone) {
         ourHero->removeArtifact(bestSlot);
         if (bestIsSwap) {
             sourceHero->equipArtifact(oldArtifact, sourceSlot);
@@ -5363,13 +5363,13 @@ DC_ADDRESS(0x037acc, 0xee)
 MAC_ADDRESS(0x0393fc, 0x164)
 void aiSwapArtifacts(hero* source, hero* dest)
 {
-    type_artifact artifact(ARTIFACT_NONE);
+    type_artifact artifact(eArtifactNone);
     long sourceValue = removeNegativeArtifacts(source);
     long destValue = removeNegativeArtifacts(dest);
 
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = source->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != ARTIFACT_NONE) {
+        if (artifact.m_artifactId != eArtifactNone) {
             source->removeArtifact(slot);
             long newSourceValue = getFullValue(source);
             if (addArtifact(dest, artifact, &destValue, source, slot,
@@ -5385,7 +5385,7 @@ void aiSwapArtifacts(hero* source, hero* dest)
     int backpackSlot = source->getLastBackpackIndex() + 1;
     while (backpackSlot-- > 0) {
         artifact = source->getBackpack(backpackSlot);
-        if (artifact.m_artifactId != ARTIFACT_NONE
+        if (artifact.m_artifactId != eArtifactNone
             && addArtifact(dest, artifact, &destValue, NULL, 19, NULL, 0)) {
             source->removeBackpackArtifact(backpackSlot);
         }

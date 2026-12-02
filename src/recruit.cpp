@@ -488,15 +488,15 @@ TArtifact siegeMonsterToSiegeArtifact(TCreatureType siegeMon)
 {
     switch (siegeMon) {
     case CREATURE_CATAPULT:
-        return ARTIFACT_CATAPULT;
+        return eArtifactCatapult;
     case CREATURE_BALLISTA:
-        return ARTIFACT_BALLISTA;
+        return eArtifactBallista;
     case CREATURE_FIRST_AID_TENT:
-        return ARTIFACT_FIRST_AID_TENT;
+        return eArtifactFirstAidTent;
     case CREATURE_AMMO_CART:
-        return ARTIFACT_AMMO_CART;
+        return eArtifactAmmoCart;
     }
-    return ARTIFACT_NONE;
+    return eArtifactNone;
 }
 
 VA(0x00550360, 0x3C)
@@ -505,13 +505,13 @@ MAC_ADDRESS(0x14f41c, 0x50)
 TCreatureType siegeArtifactToCreature(TArtifact engine)
 {
     switch (engine) {
-    case ARTIFACT_CATAPULT:
+    case eArtifactCatapult:
         return CREATURE_CATAPULT;
-    case ARTIFACT_BALLISTA:
+    case eArtifactBallista:
         return CREATURE_BALLISTA;
-    case ARTIFACT_FIRST_AID_TENT:
+    case eArtifactFirstAidTent:
         return CREATURE_FIRST_AID_TENT;
-    case ARTIFACT_AMMO_CART:
+    case eArtifactAmmoCart:
         return CREATURE_AMMO_CART;
     }
     return CREATURE_NONE;
@@ -922,11 +922,11 @@ int recruitUnit::main(message& msg)
 
                     for (int i = 0; i < m_numberToBuy; i++) {
                         if (m_monsterType == CREATURE_BALLISTA) {
-                            m_thisHero->giveArtifact(type_artifact(ARTIFACT_BALLISTA), 1, 1);
+                            m_thisHero->giveArtifact(type_artifact(eArtifactBallista), 1, 1);
                         } else if (m_monsterType == CREATURE_FIRST_AID_TENT) {
-                            m_thisHero->giveArtifact(type_artifact(ARTIFACT_FIRST_AID_TENT), 1, 1);
+                            m_thisHero->giveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
                         } else if (m_monsterType == CREATURE_AMMO_CART) {
-                            m_thisHero->giveArtifact(type_artifact(ARTIFACT_AMMO_CART), 1, 1);
+                            m_thisHero->giveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
                         }
                     }
                 } else if (m_currArmyGroup->canJoin(m_monsterType)) {

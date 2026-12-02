@@ -2462,7 +2462,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         return -1;
 
     if (charBuffer) {
-        // The Artifact = ARTIFACT_NONE store is MonsterData's constructor.
+        // The Artifact = eArtifactNone store is MonsterData's constructor.
         MonsterData tempMonster;
         NewSMapHeader::readString(infile, tempMonster.m_message);
 
@@ -2589,8 +2589,8 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
     }
 
     thisMonster.m_artifact = H3_ENUM_DECODE(TArtifact, readValue<unsigned char>(infile));
-    if (thisMonster.m_artifact == (ARTIFACT_NONE & 0xff))
-        thisMonster.m_artifact = ARTIFACT_NONE;
+    if (thisMonster.m_artifact == (eArtifactNone & 0xff))
+        thisMonster.m_artifact = eArtifactNone;
     return 0;
 }
 
@@ -2994,7 +2994,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         // The fourth war-machine position is never serialized: every hero
         // starts with the catapult in it.
         heroData->m_artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
-            type_artifact(ARTIFACT_CATAPULT);
+            type_artifact(eArtifactCatapult);
     }
 
     charBuffer = readValue<char>(infile);

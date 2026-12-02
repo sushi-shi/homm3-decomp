@@ -595,9 +595,9 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     m_flightLevel = currentHero->flightLevel;
     m_waterWalkLevel = currentHero->waterWalkLevel;
 
-    if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
+    if (currentHero->isWieldingArtifact(eArtifactAngelWings))
         m_flightLevel = eMasteryExpert;
-    if (currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
+    if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
         m_waterWalkLevel = eMasteryExpert;
 
     unsigned char flying = m_flightLevel > eMasteryInvalid && !isBoat;
@@ -614,7 +614,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
 
             m_canSummonBoat = checkSummonBoat(currentHero);
 
-            if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS)) {
+            if (currentHero->isWieldingArtifact(eArtifactAngelWings)) {
                 m_canCastFlight = 1;
             } else {
                 m_canCastFlight =
@@ -624,7 +624,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
                 m_flightLevel = currentHero->getSpellLevel(SPELL_FLY);
             }
 
-            if (currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION)) {
+            if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation)) {
                 m_canCastWaterWalk = 1;
             } else {
                 m_canCastWaterWalk =

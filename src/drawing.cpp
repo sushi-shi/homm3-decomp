@@ -245,9 +245,9 @@ bool combatManager::showCreatureSpellError(
         for (i = 0; i < 2; i++) {
             if (Heroes[i]
                     && Heroes[i]->isWieldingArtifact(
-                        ARTIFACT_ORB_OF_INHIBITION)) {
+                        eArtifactOrbOfInhibition)) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT),
-                        akArtifactTraits[ARTIFACT_ORB_OF_INHIBITION].m_name);
+                        akArtifactTraits[eArtifactOrbOfInhibition].m_name);
                 return true;
             }
         }

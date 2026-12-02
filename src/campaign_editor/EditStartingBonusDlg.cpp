@@ -649,9 +649,9 @@ BOOL TStartingBonusArtifactDlg::OnInitDialog()
         numArtifacts = _m_campaignVersion >= eCampaignVersionArmageddonsBlade ? 129 : 127;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled
-            && (!(akArtifactTraits[artifact].m_class & ArtifactClassSpecial) || artifact == ARTIFACT_CATAPULT
-                || artifact == ARTIFACT_BALLISTA || artifact == ARTIFACT_AMMO_CART
-                || artifact == ARTIFACT_FIRST_AID_TENT))
+            && (!(akArtifactTraits[artifact].m_class & ArtifactClassSpecial) || artifact == eArtifactCatapult
+                || artifact == eArtifactBallista || artifact == eArtifactAmmoCart
+                || artifact == eArtifactFirstAidTent))
             _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
     }
     _m_artifactCombo.SetCurSel(0);

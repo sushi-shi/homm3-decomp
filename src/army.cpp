@@ -460,9 +460,9 @@ void army::setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
     int value = 0;
     if (magicTerrain != MAGIC_TERRAIN_CURSED_GROUND
         && (!ownerHero || !ownerHero->isWieldingArtifact(
-            ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR))
+            eArtifactHourglassOfTheEvilHour))
         && (!otherHero || !otherHero->isWieldingArtifact(
-            ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR))) {
+            eArtifactHourglassOfTheEvilHour))) {
         if (ownerGroup) {
             value = ownerGroup->getLuck(
                 ownerHero, ownerTown, otherHero, otherGroup, false, false);
@@ -526,13 +526,13 @@ void army::setMorale(const hero* ownerHero, const armyGroup* ownerGroup,
         }
         if (ownerHero
             && ownerHero->isWieldingArtifact(
-                ARTIFACT_SPIRIT_OF_OPPRESSION)
+                eArtifactSpiritOfOppression)
             && value > 0) {
             value = 0;
         }
         if (otherHero
             && otherHero->isWieldingArtifact(
-                ARTIFACT_SPIRIT_OF_OPPRESSION)
+                eArtifactSpiritOfOppression)
             && value > 0) {
             value = 0;
         }
@@ -1120,7 +1120,7 @@ void army::rangeAttack(army* armyToAttack)
     checkLuck();
     animateMissile(armyToAttack);
     if (!getOwner()
-        || !getOwner()->isWieldingArtifact(ARTIFACT_AMMO_CART))
+        || !getOwner()->isWieldingArtifact(eArtifactAmmoCart))
         m_monInfo.numShots--;
     if (m_creatureType == CREATURE_MAGOG) {
         long effect = akSpellTraits[SPELL_FIREBALL].m_effect;
@@ -2257,7 +2257,7 @@ bool army::canShoot(const army* excluded) const
         return false;
     hero* controller = getController();
     return ((controller
-             && controller->isWieldingArtifact(ARTIFACT_BOW_OF_THE_SHARPSHOOTER))
+             && controller->isWieldingArtifact(eArtifactBowOfTheSharpshooter))
             || !enemyIsAdjacent(excluded))
            && (m_spellInfluence[SPELL_FORGETFULNESS] == 0 || m_forgetfulnessLevel < 2);
 }
@@ -4127,7 +4127,7 @@ void army::newTurn()
                  & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]
-                       ->isWieldingArtifact(ARTIFACT_ELIXIR_OF_LIFE))) {
+                       ->isWieldingArtifact(eArtifactElixirOfLife))) {
             long heal = m_topCreatureDamage;
             long amount = heal > 50 ? 50 : heal;
             m_topCreatureDamage = heal - amount;
@@ -4443,7 +4443,7 @@ bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case SPELL_MAGIC_MIRROR: {
         hero* enemyHero = gpCombatManager->Heroes[1 - side];
         return enemyHero
-               && enemyHero->isWieldingArtifact(ARTIFACT_SPELLBOOK);
+               && enemyHero->isWieldingArtifact(eArtifactSpellbook);
     }
     case SPELL_CURE:
         return target->m_topCreatureDamage > 0;

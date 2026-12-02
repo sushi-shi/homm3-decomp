@@ -375,7 +375,7 @@ enum ERmgRiverType {
 
 // Artifact ids an AB map knows: it ends before the SoD combination artifacts.
 enum ERmgArtifactCount {
-    RMG_AB_ARTIFACT_COUNT = ARTIFACT_ANGELIC_ALLIANCE
+    RMG_AB_ARTIFACT_COUNT = eArtifactAngelicAlliance
 };
 
 // Quest zone ranking. A zone's score is its connection distance from the
@@ -2020,7 +2020,7 @@ type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
     : type_object(properties)
 {
     m_experience = 0;
-    m_artifact = ARTIFACT_NONE;
+    m_artifact = eArtifactNone;
     m_resourceType = GOLD;
     m_resourceCount = 0;
     m_creatureType = CREATURE_NONE;
@@ -10689,7 +10689,7 @@ unsigned char type_random_map_generator::generate()
 }
 
 // The generator's name for the Vial of Dragon Blood, the first SoD artifact.
-static const int g_rmgArtifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
+static const int g_rmgArtifactVialOfDragonBlood = eArtifactVialOfDragonBlood;
 
 // Complete's random-map pipeline calls this routine immediately before the
 // generated terrain/object stream is emitted.  The format switch, description
@@ -11745,7 +11745,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
     if (prototypes[SEER].size()) {
         if (!hasRmgSelectablePrototype(prototypes[RANDOM_ARTIFACT], 0, eTerrainDirt))
             return false;
-        for (s32 artifact = ARTIFACT_SPELLBOOK; artifact < ARTIFACT_COUNT; ++artifact) {
+        for (s32 artifact = eArtifactSpellbook; artifact < ARTIFACT_COUNT; ++artifact) {
             if (isRmgQuestArtifactEligible(artifact)
                 && findRmgPrototypeSubtypeIndex(prototypes[ARTIFACT], artifact)
                     == prototypes[ARTIFACT].size())

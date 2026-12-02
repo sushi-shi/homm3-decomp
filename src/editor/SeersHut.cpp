@@ -416,7 +416,7 @@ TSeersHut::TSeersHut(const TObjectType& objType, TRawIStream* pIStream, int vers
     if (version < 15) {
         signed char artifact;
         *pIStream >> artifact;
-        if (artifact != ARTIFACT_NONE) {
+        if (artifact != eArtifactNone) {
             std::multiset<TArtifact> artifacts;
             artifacts.insert(TArtifact(artifact));
             std::auto_ptr<TQuest> pQuest(new TQuestBringArtifacts(artifacts));
@@ -465,7 +465,7 @@ void TSeersHut::write(TRawOStream* pOStream, int version) const
         if (pQuest != NULL)
             *pOStream << static_cast<signed char>(*pQuest->getArtifacts().begin());
         else
-            *pOStream << static_cast<signed char>(ARTIFACT_NONE);
+            *pOStream << static_cast<signed char>(eArtifactNone);
     } else {
         TQuestLocation::write(pOStream, version);
     }

@@ -795,7 +795,7 @@ void TQuestBringArtifactsDlg::OnOK()
 VA(0x0040f7ac, 0xdb)
 void TQuestBringArtifactsDlg::OnAddButton()
 {
-    TSelectArtifactDlg dlg(this, _m_mapVersion, ARTIFACT_NONE);
+    TSelectArtifactDlg dlg(this, _m_mapVersion, eArtifactNone);
     if (dlg.DoModal() == IDOK) {
         TArtifact artifact = TArtifact(dlg.getArtifact());
         _m_list.SetItemData(_m_list.AddString(akArtifactTraits[artifact].m_name), artifact);

@@ -1041,7 +1041,7 @@ public:
 
     // E:\gamedcs\MapCell.h:735
     DC_ADDRESS(0x0f4a50, 0x28)
-    MonsterData() { m_artifact = ARTIFACT_NONE; }
+    MonsterData() { m_artifact = eArtifactNone; }
 };
 SIZE(MonsterData, 0x30);
 

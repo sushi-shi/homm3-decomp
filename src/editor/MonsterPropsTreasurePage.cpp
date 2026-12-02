@@ -101,7 +101,7 @@ BOOL TMonsterPropsTreasurePage::OnInitDialog()
         controls.m_quantityEdit.SetWindowText(text);
         controls.m_quantitySpin.SetRange(0, UD_MAXVAL);
     }
-    _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(kSelNoneStr), ARTIFACT_NONE);
+    _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(kSelNoneStr), eArtifactNone);
     int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? ARTIFACT_COUNT
                        : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
     for (int artifact = 0; artifact < numArtifacts; artifact++) {

@@ -5329,7 +5329,7 @@ inline TGameMap::_TImpl::_TProperties::_TProperties()
     for (int artifact = 0; artifact < kNumArtifacts; artifact++)
         m_disabledArtifacts.set(artifact, akArtifactTraits[artifact].m_comboType != -1);
     m_disabledArtifacts.set(kArtifactVialOfDragonBlood);
-    m_disabledArtifacts.set(ARTIFACT_ARMAGEDDONS_BLADE);
+    m_disabledArtifacts.set(eArtifactArmageddonsBlade);
     TArray<THeroPrototype, kNumHeroes>& aPrototype = *m_aHeroPrototype;
     TArray<THeroPrototype, kNumHeroes>::iterator pPrototype = aPrototype.begin();
     const THero::TTraits* pEnd = THero::s_akTraits + aPrototype.size();

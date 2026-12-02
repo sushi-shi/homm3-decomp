@@ -3967,7 +3967,7 @@ int advManager::processSearch(int x, int y, int z)
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             type_artifact grail;
-            grail.m_artifactId = ARTIFACT_HOLY_GRAIL;
+            grail.m_artifactId = eArtifactHolyGrail;
 
             if (g_currentPlayer->isHuman()) {
                 iWhichPlayerFoundGrail = g_netLocalGamePos;
@@ -3980,11 +3980,11 @@ int advManager::processSearch(int x, int y, int z)
                         DATA_COMPGEN(0x00660358,
                                      processSearchFoundFormat, "%s%s"),
                         (*g_generalText)[GENERAL_TEXT_SEARCH_FOUND_PREFIX],
-                        akArtifactTraits[ARTIFACT_HOLY_GRAIL].m_name);
+                        akArtifactTraits[eArtifactHolyGrail].m_name);
                 normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
 
-                normalDialog(type_artifact(ARTIFACT_HOLY_GRAIL)
+                normalDialog(type_artifact(eArtifactHolyGrail)
                                  .getDescription().c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);

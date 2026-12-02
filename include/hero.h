@@ -225,7 +225,7 @@ public:
     // DC Hero.h:211-212 stores the artifact ID before the -1 payload,
     // including default construction.
     DC_ADDRESS(0x002e54, 0xa)
-    type_artifact(TArtifact id = ARTIFACT_NONE)
+    type_artifact(TArtifact id = eArtifactNone)
     {
         m_artifactId = id;
         m_extra = -1;
@@ -237,7 +237,7 @@ public:
     DC_ADDRESS(0x07ea04, 0xa)
     explicit type_artifact(SpellID spell)
     {
-        m_artifactId = ARTIFACT_SPELL_SCROLL;
+        m_artifactId = eArtifactSpellScroll;
         m_extra = spell;
     }
     void getRolloverText(char* buffer) const;
@@ -957,7 +957,7 @@ public:
     bool isFlying(bool checkTerrain) const
     {
         return !(flags & HERO_FLAG_IN_BOAT)
-            && (flightLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
+            && (flightLevel != eMasteryInvalid || isWieldingArtifact(eArtifactAngelWings))
             && (!checkTerrain || !canLand());
     }
 
@@ -966,7 +966,7 @@ public:
     bool canWalkOnWater(bool checkTerrain) const
     {
         return !(flags & HERO_FLAG_IN_BOAT)
-            && (waterWalkLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
+            && (waterWalkLevel != eMasteryInvalid || isWieldingArtifact(eArtifactBootsOfLevitation))
             && (!checkTerrain || !canLand());
     }
 

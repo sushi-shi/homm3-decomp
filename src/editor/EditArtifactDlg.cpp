@@ -23,7 +23,7 @@ TEditArtifactDlg::TEditArtifactDlg(CWnd* pParent, const TSlots& unusedSlots,
                                    const TSlotClassCounts& slotClassCounts, bool bBackpackFull,
                                    EGameVersion mapVersion)
     : CDialog(TEditArtifactDlg::IDD, pParent),
-      _m_artifact(ARTIFACT_NONE),
+      _m_artifact(eArtifactNone),
       _m_slot(TArtifactSlot(s_kBackpackSlot)),
       _m_unusedSlots(unusedSlots),
       _m_slotClassCounts(slotClassCounts),
@@ -66,14 +66,14 @@ void TEditArtifactDlg::_setArtifacts()
     else
         numArtifacts = _m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
-        if (artifact == ARTIFACT_SPELL_SCROLL || artifact == ARTIFACT_SPELLBOOK)
+        if (artifact == eArtifactSpellScroll || artifact == eArtifactSpellbook)
             continue;
         if (akArtifactTraits[artifact].m_disabled)
             continue;
         if (_m_slot >= s_kBackpackSlot || _isAllowed(TArtifact(artifact), _m_slot))
             _m_artifactCombo.SetItemData(_m_artifactCombo.AddString(akArtifactTraits[artifact].m_name), artifact);
     }
-    if (_m_artifact != ARTIFACT_NONE) {
+    if (_m_artifact != eArtifactNone) {
         int count = _m_artifactCombo.GetCount();
         int index;
         for (index = 0; index < count; index++) {
@@ -83,7 +83,7 @@ void TEditArtifactDlg::_setArtifacts()
         if (index < count)
             _m_artifactCombo.SetCurSel(index);
         else {
-            _m_artifact = ARTIFACT_NONE;
+            _m_artifact = eArtifactNone;
             _m_okButton.EnableWindow(FALSE);
         }
     }
@@ -174,7 +174,7 @@ BOOL TEditArtifactDlg::OnInitDialog()
     for (index = 0; _m_whereCombo.GetItemData(index) != _m_slot; index++)
         ;
     _m_whereCombo.SetCurSel(index);
-    _m_okButton.EnableWindow(_m_artifact != ARTIFACT_NONE);
+    _m_okButton.EnableWindow(_m_artifact != eArtifactNone);
     _setArtifacts();
     return TRUE;
 }
@@ -192,8 +192,8 @@ void TEditArtifactDlg::OnSelChangeArtifactCombo()
     if (_m_artifactCombo.GetCurSel() >= 0) {
         _m_artifact = TArtifact(_m_artifactCombo.GetItemData(_m_artifactCombo.GetCurSel()));
         _m_okButton.EnableWindow(TRUE);
-    } else if (_m_artifact != ARTIFACT_NONE) {
-        _m_artifact = ARTIFACT_NONE;
+    } else if (_m_artifact != eArtifactNone) {
+        _m_artifact = eArtifactNone;
         _m_okButton.EnableWindow(FALSE);
     }
 }

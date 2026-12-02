@@ -39,7 +39,7 @@
 // SpellCastWorkChance's board-wide ban: it refuses every spell of level
 // 3 and up the moment EITHER combat hero wields artifact 0x53, walking
 // heroes[0] then heroes[1] and answering a zero chance from either -
-// which is exactly Recanter's Cloak's rule (ARTIFACT_RECANTERS_CLOAK), and
+// which is exactly Recanter's Cloak's rule (eArtifactRecantersCloak), and
 // the same identification ai_combat.cpp's cast_spell reaches from the
 // other side.
 
@@ -131,11 +131,11 @@ int combatManager::viewSpells() const
 
     for (i = 0; i < 2; ++i) {
         if (Heroes[i]
-            && Heroes[i]->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION)) {
+            && Heroes[i]->isWieldingArtifact(eArtifactOrbOfInhibition)) {
             normalDialog(
                 formatString(
                     g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), Heroes[i]->name,
-                    akArtifactTraits[ARTIFACT_ORB_OF_INHIBITION].m_name)
+                    akArtifactTraits[eArtifactOrbOfInhibition].m_name)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return -1;
@@ -169,10 +169,10 @@ int combatManager::viewSpells() const
     if (level > 2) {
         for (i = 0; i < 2; ++i) {
             if (Heroes[i]
-                && Heroes[i]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)) {
+                && Heroes[i]->isWieldingArtifact(eArtifactRecantersCloak)) {
                 std::string message = formatString(
                     g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
-                    akArtifactTraits[ARTIFACT_RECANTERS_CLOAK].m_name,
+                    akArtifactTraits[eArtifactRecantersCloak].m_name,
                     Heroes[m_currentSide]->name);
                 normalDialog(message.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4511,14 +4511,14 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
         return 0.0f;
     if (traits->m_level > 2) {
         if ((Heroes[0]
-             && Heroes[0]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+             && Heroes[0]->isWieldingArtifact(eArtifactRecantersCloak))
             || (Heroes[1]
-                && Heroes[1]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)))
+                && Heroes[1]->isWieldingArtifact(eArtifactRecantersCloak)))
             return 0.0f;
     }
     if (spell == SPELL_DISPEL) {
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_SPHERE_OF_PERMANENCE))
+            && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         int mastery = castingHero->getSpellLevel(SPELL_DISPEL, m_magicTerrain);
         if (mastery < eMasteryAdvanced && target->getOwningSide() != side)
@@ -4534,7 +4534,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
     }
     if (spell == SPELL_DISPEL_HELPFUL) {
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_SPHERE_OF_PERMANENCE))
+            && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
             if (target->getSpellTime(i) && akSpellTraits[i].m_karma > 0)
@@ -4579,7 +4579,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
     }
     case SPELL_ARMAGEDDON:
         if (targetHero
-            && targetHero->isWieldingArtifact(ARTIFACT_ARMAGEDDONS_BLADE))
+            && targetHero->isWieldingArtifact(eArtifactArmageddonsBlade))
             return 0.0f;
         break;
     case SPELL_ANTI_MAGIC:
@@ -4870,13 +4870,13 @@ void combatManager::showSpellMessage(int isMonsterSpell, SpellID spellId,
         int artifact;
         switch (spellId) {
         case SPELL_PRAYER:
-            artifact = ARTIFACT_ANGELIC_ALLIANCE;
+            artifact = eArtifactAngelicAlliance;
             break;
         case SPELL_CURSE:
         case SPELL_WEAKNESS:
         case SPELL_MISFORTUNE:
         case SPELL_SLOW:
-            artifact = ARTIFACT_ARMOR_OF_THE_DAMNED;
+            artifact = eArtifactArmorOfTheDamned;
             break;
         }
         message = formatString(g_generalText->GetText(GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT),

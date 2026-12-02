@@ -2901,10 +2901,10 @@ bool type_AI_spellcaster::castSpell(bool retreating)
     long duration = power;
     const armyGroup* enemyGroup = gpCombatManager->ArmyGroups[m_enemySide];
     unsigned char inhibited = 0;
-    if (m_ourHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+    if (m_ourHero->isWieldingArtifact(eArtifactRecantersCloak))
         inhibited = 1;
     if (m_enemyHero) {
-        if (m_enemyHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
+        if (m_enemyHero->isWieldingArtifact(eArtifactRecantersCloak))
             inhibited = 1;
     }
     unsigned char healingOnly = spellsNotRequired();
