@@ -24,32 +24,32 @@ public:
     // is read or written by 0x596050..0x597184; the resulting size is 0x68.
 
 protected:
-    CSprite* m_sliderSprite;          // +0x30
-    Bitmap816* m_sliderBitmap;        // +0x34
-    int m_oldState;                   // +0x38
+    CSprite* sliderSprite;          // +0x30
+    Bitmap816* sliderBitmap;        // +0x34
+    int oldState;                   // +0x38
 
 public:
-    int m_currentState;               // +0x3c
-    int m_knobPos;                    // +0x40
+    int currentState;               // +0x3c
+    int knobPos;                    // +0x40
 
 protected:
-    int m_knobRange;                  // +0x44
+    int knobRange;                  // +0x44
 
 public:
-    int m_numStates;                  // +0x48
+    int numStates;                  // +0x48
 
 protected:
-    int m_length;                     // +0x4c
+    int length;                     // +0x4c
 
 public:
-    int m_pageSize;                   // +0x50
+    int pageSize;                   // +0x50
 
 protected:
-    long m_knobStart;                // +0x54
-    short m_clickX;                   // +0x58
-    short m_clickY;                   // +0x5a
-    unsigned char m_hotKeys;          // +0x5c
-    unsigned char m_scrolling;        // +0x5d
+    long knob_start;                // +0x54
+    short clickX;                   // +0x58
+    short clickY;                   // +0x5a
+    unsigned char hotKeys;          // +0x5c
+    unsigned char scrolling;        // +0x5d
 
 public:
     // Dreamcast declares hotKeys/scrolling as bytes followed by a
@@ -76,8 +76,8 @@ public:
     virtual void updateResolution(int num);         // slot 15
 
 protected:
-    int m_lastFocus;                  // +0x60
-    TSliderFunction m_sliderFunction; // +0x64
+    int lastFocus;                  // +0x60
+    TSliderFunction sliderFunction; // +0x64
 
 public:
     // Retail-only slot 16. The vtable points at the same empty `ret` body as
@@ -85,7 +85,7 @@ public:
     virtual void onValueChanged();
 
     DC_ADDRESS(0x1285a8, 0x8)
-    int getMaximum() const { return m_numStates; }
+    int getMaximum() const { return numStates; }
     int select(message* msg, unsigned char dragging);
     int deselect(message* msg);
     void keyAccel(int x1, int x2, int x3, int x4, int key);

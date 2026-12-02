@@ -63,7 +63,7 @@ VA(0x005B9FA0, 0xD)
 MAC_ADDRESS(0x25b144, 0x2c)
 void type_text_slider::onValueChanged()
 {
-    m_owner->refresh(m_currentState);
+    m_owner->refresh(currentState);
 }
 
 // x/y/w/h arguments go to the widget base with a literal -1 id

@@ -2480,12 +2480,12 @@ MAC_ADDRESS(0x1866fc, 0x38)
 void CChatSlider::setResolution(int num)
 {
     if (num > 0)
-        m_numStates = num;
+        numStates = num;
     else
-        m_numStates = 1;
-    if (m_numStates < m_currentState) {
-        m_currentState = m_numStates;
-        m_oldState = m_numStates;
+        numStates = 1;
+    if (numStates < currentState) {
+        currentState = numStates;
+        oldState = numStates;
     }
 }
 
@@ -2494,17 +2494,17 @@ DC_ADDRESS(0x148b1c, 0x7c)
 MAC_ADDRESS(0x186734, 0x60)
 void CChatSlider::setState(int state)
 {
-    int n = m_numStates;
+    int n = numStates;
     if (state >= n)
         state = n - 1;
     if (state < 0)
         state = 0;
-    m_currentState = state;
-    m_oldState = state;
+    currentState = state;
+    oldState = state;
     if (n <= 1)
-        m_knobPos = 0x10;
+        knobPos = 0x10;
     else
-        m_knobPos = m_knobRange * state / (n - 1) + 0x10;
+        knobPos = knobRange * state / (n - 1) + 0x10;
 }
 
 VA_COMPGEN(0x0057ca50, 0x21, SCALAR_DELETING_DTOR, CChatSlider)
