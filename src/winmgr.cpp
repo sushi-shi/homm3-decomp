@@ -94,7 +94,7 @@ void heroWindowManager::close()
         return;
     heroWindow* w = m_tailWindow;
     while (w) {
-        heroWindow* prev = w->m_prevWindow;
+        heroWindow* prev = w->prevWindow;
         removeWindow(w);
         w = prev;
     }
@@ -112,7 +112,7 @@ int heroWindowManager::main(message& msg)
 {
     int result = 0;
 
-    for (heroWindow* w = m_tailWindow; w; w = w->m_prevWindow) {
+    for (heroWindow* w = m_tailWindow; w; w = w->prevWindow) {
         if (w->m_sleepCount > 0)
             continue;
         result = w->broadcastMessage(msg);
@@ -154,14 +154,14 @@ void heroWindowManager::addWindow(heroWindow* newWindow, int newPriority,
 {
     heroWindow* at = m_tailWindow;
 
-    if (newWindow->m_type & WINDOW_FLAG_FIXED_LAYER) {
+    if (newWindow->type & WINDOW_FLAG_FIXED_LAYER) {
         newPriority = 0;
     } else {
         if (newPriority == -1) {
             if (!m_tailWindow)
                 newPriority = 0;
             else
-                newPriority = m_tailWindow->m_priority + 1;
+                newPriority = m_tailWindow->priority + 1;
         }
         if (newPriority != 0 && !m_headWindow)
             return;
@@ -170,25 +170,25 @@ void heroWindowManager::addWindow(heroWindow* newWindow, int newPriority,
     if (newWindow->open(newPriority, update))
         return;
 
-    while (at && at->m_priority > newPriority)
-        at = at->m_prevWindow;
+    while (at && at->priority > newPriority)
+        at = at->prevWindow;
 
     if (!at) {
-        newWindow->m_nextWindow = m_headWindow;
-        newWindow->m_prevWindow = NULL;
+        newWindow->nextWindow = m_headWindow;
+        newWindow->prevWindow = NULL;
         m_headWindow = newWindow;
         if (!m_tailWindow)
             m_tailWindow = newWindow;
-    } else if (!at->m_nextWindow) {
-        newWindow->m_prevWindow = m_tailWindow;
-        newWindow->m_nextWindow = NULL;
-        m_tailWindow->m_nextWindow = newWindow;
+    } else if (!at->nextWindow) {
+        newWindow->prevWindow = m_tailWindow;
+        newWindow->nextWindow = NULL;
+        m_tailWindow->nextWindow = newWindow;
         m_tailWindow = newWindow;
     } else {
-        newWindow->m_prevWindow = at;
-        newWindow->m_nextWindow = at->m_nextWindow;
-        at->m_nextWindow->m_prevWindow = newWindow;
-        at->m_nextWindow = newWindow;
+        newWindow->prevWindow = at;
+        newWindow->nextWindow = at->nextWindow;
+        at->nextWindow->prevWindow = newWindow;
+        at->nextWindow = newWindow;
     }
     m_activeWindow = m_lastActive;
     m_lastActive = newWindow;
@@ -203,21 +203,21 @@ void heroWindowManager::removeWindow(heroWindow* killWindow)
         return;
     killWindow->close(1);
     if (killWindow == m_headWindow) {
-        m_headWindow = killWindow->m_nextWindow;
+        m_headWindow = killWindow->nextWindow;
         if (!m_headWindow)
             m_tailWindow = NULL;
         else
-            m_headWindow->m_prevWindow = NULL;
+            m_headWindow->prevWindow = NULL;
     } else if (killWindow == m_tailWindow) {
-        m_tailWindow = killWindow->m_prevWindow;
-        m_tailWindow->m_nextWindow = NULL;
+        m_tailWindow = killWindow->prevWindow;
+        m_tailWindow->nextWindow = NULL;
     } else {
-        heroWindow* prev = killWindow->m_prevWindow;
+        heroWindow* prev = killWindow->prevWindow;
         if (prev)
-            prev->m_nextWindow = killWindow->m_nextWindow;
-        heroWindow* next = killWindow->m_nextWindow;
+            prev->nextWindow = killWindow->nextWindow;
+        heroWindow* next = killWindow->nextWindow;
         if (next)
-            next->m_prevWindow = killWindow->m_prevWindow;
+            next->prevWindow = killWindow->prevWindow;
     }
     if (m_activeWindow == killWindow)
         m_activeWindow = NULL;
@@ -1075,10 +1075,10 @@ void heroWindowManager::sleepAllWindows(unsigned char sleep)
 {
     heroWindow* window;
     if (sleep) {
-        for (window = m_tailWindow; window; window = window->m_prevWindow)
+        for (window = m_tailWindow; window; window = window->prevWindow)
             window->sleepAllWidgets(1);
     } else {
-        for (window = m_headWindow; window; window = window->m_nextWindow)
+        for (window = m_headWindow; window; window = window->nextWindow)
             window->sleepAllWidgets(0);
     }
 }

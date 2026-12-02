@@ -110,8 +110,8 @@ int widget::main(message& msg)
     case MESSAGE_MOUSE_MOVE: {
         if (!(m_status & WIDGET_ACTIVE))
             break;
-        short mouseX = msg.codeX - m_parentWindow->m_x;
-        short mouseY = msg.codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->x;
+        short mouseY = msg.codeY - m_parentWindow->y;
         if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
             || mouseY >= m_y + m_height)
             break;
@@ -147,7 +147,7 @@ int widget::main(message& msg)
             }
             if (m_status & WIDGET_UPDATE) {
                 gpWindowManager->updateScreen(
-                    m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+                    m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
                 m_status &= ~WIDGET_UPDATE;
             }
             return 1;
@@ -164,7 +164,7 @@ int widget::main(message& msg)
                 draw();
             if (flags & WIDGET_UPDATE)
                 gpWindowManager->updateScreen(
-                    m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+                    m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
             return 1;
         }
         case WIDGET_SET_X:
@@ -208,7 +208,7 @@ MAC_ADDRESS(0x20aa80, 0x54)
 void widget::dim() const
 {
     gpWindowManager->m_screenBitmap->Darken(
-        m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+        m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
 }
 
 VA(0x005fe840, 0xE9)

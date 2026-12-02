@@ -143,24 +143,24 @@ public:
 
     // DC field-list order: the data follows the methods, as in widget.
 public:
-    int m_priority;
-    heroWindow* m_nextWindow;
-    heroWindow* m_prevWindow;
-    unsigned int m_type;
-    int m_status;
-    int m_x;
-    int m_y;
-    int m_width;
-    int m_height;
-    widget* m_headWidget;
-    widget* m_tailWidget;
-    std::vector<widget*> m_widgets;
+    int priority;
+    heroWindow* nextWindow;
+    heroWindow* prevWindow;
+    unsigned int type;
+    int status;
+    int x;
+    int y;
+    int width;
+    int height;
+    widget* headWidget;
+    widget* tailWidget;
+    std::vector<widget*> Widgets;
 
 protected:
-    int m_focusId;
+    int focusId;
 
 private:
-    Bitmap16Bit* m_background;
+    Bitmap16Bit* background;
 
 public:
     int m_sleepCount;

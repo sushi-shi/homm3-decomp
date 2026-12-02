@@ -98,8 +98,8 @@ int CHotspotWidget::main(message& msg)
             break;
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        int mouseX = msg.codeX - m_parentWindow->m_x;
-        int mouseY = msg.codeY - m_parentWindow->m_y;
+        int mouseX = msg.codeX - m_parentWindow->x;
+        int mouseY = msg.codeY - m_parentWindow->y;
         if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
             || mouseY >= m_y + m_height)
             return 0;
@@ -153,12 +153,12 @@ bool CBonusDlg::createWin(const char* title, CSprite* sprite, int frame, const c
 {
     if (!setup(300, 225, 200, 150))
         return false;
-    add(new textWidget(10, 26, m_width - 20, 36, title, "medfont.fnt",
+    add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CSpriteWidget((m_width - sprite->GetWidth()) / 2, 60, sprite, frame));
-    add(new textWidget(10, 95, m_width - 20, 18, botTitle, "smalfont.fnt",
+    add(new CSpriteWidget((width - sprite->GetWidth()) / 2, 60, sprite, frame));
+    add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new textWidget(15, 120, m_width - 30, m_height - 120, description,
+    add(new textWidget(15, 120, width - 30, height - 120, description,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
     return true;
 }
@@ -172,8 +172,8 @@ MAC_ADDRESS(0x16d230, 0x9c)
 void CSpriteWidget::draw() const
 {
     m_sprite->Draw(0, m_frame, 0, 0, m_width, m_height,
-        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->m_x,
-        m_y + m_parentWindow->m_y, false, true);
+        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->x,
+        m_y + m_parentWindow->y, false, true);
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:47 - inlined into every CreateWin
@@ -207,12 +207,12 @@ bool CBonusDlg::createWin(const char* title, Bitmap816* image, const char* botTi
 {
     if (!setup(300, 225, 200, 150))
         return false;
-    add(new textWidget(10, 26, m_width - 20, 36, title, "medfont.fnt",
+    add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CBitmapWidget((m_width - image->GetWidth()) / 2, 60, image));
-    add(new textWidget(10, 95, m_width - 20, 18, botTitle, "smalfont.fnt",
+    add(new CBitmapWidget((width - image->GetWidth()) / 2, 60, image));
+    add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new textWidget(15, 120, m_width - 30, m_height - 120, description,
+    add(new textWidget(15, 120, width - 30, height - 120, description,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
     return true;
 }
@@ -234,8 +234,8 @@ MAC_ADDRESS(0x16d144, 0x68)
 void CBitmapWidget::draw() const
 {
     m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
-        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->m_x,
-        m_y + m_parentWindow->m_y, true);
+        gpWindowManager->m_screenBitmap, m_x + m_parentWindow->x,
+        m_y + m_parentWindow->y, true);
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:82 - inlined into the bitmap
@@ -290,22 +290,22 @@ bool CHeroDlg::createWin(Bitmap816* heroPick, const char* heroName, CSprite* spe
     if (!setup(250, 172, 300, 256))
         return false;
 
-    add(new textWidget(30, 26, m_width - 60, 36,
+    add(new textWidget(30, 26, width - 60, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_STARTING_HERO_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CBitmapWidget((m_width - heroPick->GetWidth()) / 2, 56, heroPick));
+    add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
 
     sprintf(tempText, DATA_COMPGEN(
         0x0066033c, rolloverOwnedObjectFormat, "%s - %s"), heroName, desc);
-    add(new textWidget(30, 91, m_width - 60, 18, tempText,
+    add(new textWidget(30, 91, width - 60, 18, tempText,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
-    add(new textWidget(30, 122, m_width - 60, 36,
+    add(new textWidget(30, 122, width - 60, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_HERO_SPECIALTY_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CSpriteWidget((m_width - specialtyIcon->GetWidth()) / 2, 149,
+    add(new CSpriteWidget((width - specialtyIcon->GetWidth()) / 2, 149,
         specialtyIcon, frame));
-    add(new textWidget(30, specialtyIcon->GetHeight() + 151, m_width - 60, 36,
+    add(new textWidget(30, specialtyIcon->GetHeight() + 151, width - 60, 36,
         specialtyName, "smalfont.fnt", font::PRIMARY, -1,
         font::CENTER_JUSTIFIED, 0, 8));
     return true;
@@ -345,18 +345,18 @@ bool CTownDlg::createWin(CSprite* town, int frame, TTownType townType)
     if (!setup(272, 140, 256, 320))
         return false;
 
-    add(new textWidget(10, 26, m_width - 20, 36,
+    add(new textWidget(10, 26, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_TOWN_ALIGNMENT_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CSpriteWidget((m_width - town->GetWidth()) / 2, 60, town, frame));
-    add(new textWidget(10, 95, m_width - 20, 18,
+    add(new CSpriteWidget((width - town->GetWidth()) / 2, 60, town, frame));
+    add(new textWidget(10, 95, width - 20, 18,
         townManager::getTownTypeName(townType), "smalfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new textWidget(10, 127, m_width - 20, 36,
+    add(new textWidget(10, 127, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
-    int centerX = m_width / 2;
+    int centerX = width / 2;
     int iconX = centerX - 68;
     int iconY = 159;
     int textY = 193;
@@ -423,23 +423,23 @@ bool CTeamAlignmentDlg::createWin()
                dialogHeight))
         return false;
 
-    add(new textWidget(10, 20, m_width - 20, 36,
+    add(new textWidget(10, 20, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
     for (int team = 0; team < m_numTeams; ++team) {
-        int y = team * 50 + 56;
+        int rowY = team * 50 + 56;
         sprintf(tempText, g_generalText->GetText(GENERAL_TEXT_TEAM_NUMBER_FORMAT), team + 1);
-        add(new textWidget(10, y, m_width - 20, 18, tempText,
+        add(new textWidget(10, rowY, width - 20, 18, tempText,
             "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
         int rowWidth = countNumPlayers(team) * 18 - 3;
-        xStart = (m_width - rowWidth) / 2;
+        xStart = (width - rowWidth) / 2;
         int xOffset = 0;
         for (int player = 0; player < NUM_PLAYERS; ++player) {
             if (m_teamMasks[team] & (1 << player)) {
                 iconWidget* flag = new iconWidget(
-                    xStart + xOffset * 18, y + 20, 15, 20, -1, "itgflags.def",
+                    xStart + xOffset * 18, rowY + 20, 15, 20, -1, "itgflags.def",
                     0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                 flag->sendMessage(widget::WIDGET_SET_ICON_FRAME, player);
                 add(flag);
@@ -514,7 +514,7 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
 
     const char* caption = g_generalText->GetText(GENERAL_TEXT_CREATING_MAP);
     int captionWidth = medFont->get_string_width(caption);
-    int captionX = (m_window->m_width - captionWidth) / 2;
+    int captionX = (m_window->width - captionWidth) / 2;
     textWidget* captionWidget = new textWidget(
         captionX, 30, captionWidth, 20, caption,
         DATA_COMPGEN(0x0065F2EC, progressBarFontName, "medfont.fnt"),
@@ -564,18 +564,18 @@ void TRandomMapProgress::updateProgressBar()
     for (int i = 0; i < fullRow; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->m_screenBitmap,
-                        m_window->m_x + i * 18 + 16, m_window->m_y + 0x3c,
+                        m_window->x + i * 18 + 16, m_window->y + 0x3c,
                         false, false);
     }
     for (int j = 0; j < partialRow; j++) {
         m_barSprite->Draw(0, j, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->m_screenBitmap,
-                        m_window->m_x + j * 18 + 16, m_window->m_y + 0x50,
+                        m_window->x + j * 18 + 16, m_window->y + 0x50,
                         false, false);
     }
 
-    gpWindowManager->updateScreen(m_window->m_x + 16, m_window->m_y + 0x3c, 0x120, 16);
-    gpWindowManager->updateScreen(m_window->m_x + 16, m_window->m_y + 0x50, 0x120, 16);
+    gpWindowManager->updateScreen(m_window->x + 16, m_window->y + 0x3c, 0x120, 16);
+    gpWindowManager->updateScreen(m_window->x + 16, m_window->y + 0x50, 0x120, 16);
 }
 
 // The base's SetTotal override.

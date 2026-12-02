@@ -101,8 +101,8 @@ TCombatWindow::TCombatWindow(unsigned char doPlacement)
     m_chatWidget = NULL;
     m_chatEdit = NULL;
 
-    m_widgets.reserve(3);
-    m_widgets.push_back(new border(0, 0, WINDOW_SCREEN_WIDTH, 556, 0, 1));
+    Widgets.reserve(3);
+    Widgets.push_back(new border(0, 0, WINDOW_SCREEN_WIDTH, 556, 0, 1));
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
@@ -115,11 +115,11 @@ TCombatWindow::TCombatWindow(unsigned char doPlacement)
         font::WHITE, font::LEFT_JUSTIFIED,
         DATA_COMPGEN(0x00670020, combatChatBackground, "cRollovr.pcx"),
         0, 2, 0x100, textEntryWidget::READ_TYPE_INSET, 3, 0);
-    m_widgets.push_back(m_chatEdit);
-    m_widgets.push_back(m_chatWidget);
+    Widgets.push_back(m_chatEdit);
+    Widgets.push_back(m_chatWidget);
 
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -165,7 +165,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
         m_parentWindow->setFocus(m_id);
         draw();
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
         return 1;
     }
     return 0;
@@ -212,7 +212,7 @@ void CCombatChatEdit::updateScreen()
     if (m_activated) {
         draw();
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
     }
 }
 
@@ -241,8 +241,8 @@ TCombatWindow::~TCombatWindow()
     if (m_controlSubWindow)
         delete m_controlSubWindow;
 
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it)
         delete *it;
 
     for (unsigned int i = 0; i < m_combatMessages.size(); ++i)

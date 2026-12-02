@@ -104,23 +104,23 @@ type_university_window::type_university_window(
     long widgetId = 100;
 
     m_currentHero = newHero;
-    m_x = 135;
-    m_y = 206;
-    m_width = 465;
-    m_height = 388;
-    m_type = WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED;
+    x = 135;
+    y = 206;
+    width = 465;
+    height = 388;
+    type = WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED;
 
-    bitmapBorder* background = new bitmapBorder(
+    bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);
-    background->setPlayerPaletteColors(
+    backgroundBorder->setPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
-    m_widgets.push_back(background);
-    m_selectionWidgets.push_back(background);
+    Widgets.push_back(backgroundBorder);
+    m_selectionWidgets.push_back(backgroundBorder);
 
     widget* newWidget = new textWidget(
         21, 16, 422, 20, g_generalText->GetText(GENERAL_TEXT_UNIVERSITY), "medfont.fnt",
         font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(newWidget);
+    Widgets.push_back(newWidget);
     m_selectionWidgets.push_back(newWidget);
 
     if (townUniversity) {
@@ -131,13 +131,13 @@ type_university_window::type_university_window(
         newWidget = new bitmapBorder(
             175, 36, 114, 80, widgetId++, "univbldg.pcx", 0x800);
     }
-    m_widgets.push_back(newWidget);
+    Widgets.push_back(newWidget);
     m_selectionWidgets.push_back(newWidget);
 
     newWidget = new textWidget(
         27, 129, 410, 70, g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_INTRODUCTION), "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(newWidget);
+    Widgets.push_back(newWidget);
     m_selectionWidgets.push_back(newWidget);
 
     for (int i = 0; i < 4; ++i) {
@@ -146,21 +146,21 @@ type_university_window::type_university_window(
         m_skills[i].m_button = new type_university_skill_button(
             g_buttonPositions[i].x, g_buttonPositions[i].y, 44, 44,
             widgetId++, "SecSkill.def", university->m_skills[i]);
-        m_widgets.push_back(m_skills[i].m_button);
+        Widgets.push_back(m_skills[i].m_button);
         m_selectionWidgets.push_back(m_skills[i].m_button);
 
         m_skills[i].m_topBar = new iconWidget(
             g_topBarPositions[i].x, g_topBarPositions[i].y, 100, 18,
             widgetId++, "Univcolr.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_widgets.push_back(m_skills[i].m_topBar);
+        Widgets.push_back(m_skills[i].m_topBar);
         m_selectionWidgets.push_back(m_skills[i].m_topBar);
 
         m_skills[i].m_bottomBar = new iconWidget(
             g_topBarPositions[i].x, g_topBarPositions[i].y + 70, 100, 18,
             widgetId++, "Univcolr.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_widgets.push_back(m_skills[i].m_bottomBar);
+        Widgets.push_back(m_skills[i].m_bottomBar);
         m_selectionWidgets.push_back(m_skills[i].m_bottomBar);
 
         m_skills[i].m_textWidget = new textWidget(
@@ -168,7 +168,7 @@ type_university_window::type_university_window(
             m_skills[i].m_topBar->m_width, m_skills[i].m_topBar->m_height,
             akSSkillTraits[m_skills[i].m_skill].m_name, "smalfont.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
-        m_widgets.push_back(m_skills[i].m_textWidget);
+        Widgets.push_back(m_skills[i].m_textWidget);
         m_selectionWidgets.push_back(m_skills[i].m_textWidget);
 
         newWidget = new textWidget(
@@ -176,13 +176,13 @@ type_university_window::type_university_window(
             m_skills[i].m_bottomBar->m_width, m_skills[i].m_bottomBar->m_height,
             g_secondarySkillLevels[0], "smalfont.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
-        m_widgets.push_back(newWidget);
+        Widgets.push_back(newWidget);
         m_selectionWidgets.push_back(newWidget);
     }
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         199, 312, 66, 32, -1, "box64x30.pcx", 0x800));
-    m_selectionWidgets.push_back(m_widgets.back());
+    m_selectionWidgets.push_back(Widgets.back());
 
     type_func_button* exitButton = new type_func_button(
         200, 313, 64, 30, widgetId++, "iOkay.def",
@@ -190,37 +190,37 @@ type_university_window::type_university_window(
     exitButton->setHotkey(KEYCODE_ESCAPE);
     exitButton->setHotkey(KEYCODE_ENTER);
     exitButton->setHelpText(g_universityWindowHelp[1].m_text, NULL, true);
-    m_widgets.push_back(exitButton);
+    Widgets.push_back(exitButton);
     m_selectionWidgets.push_back(exitButton);
 
     newWidget = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers2.pcx", 0x800);
-    m_widgets.push_back(newWidget);
+    Widgets.push_back(newWidget);
     m_purchaseWidgets.push_back(newWidget);
 
     m_selectedSkill.m_topBar = NULL;
     m_selectedSkill.m_textWidget = new textWidget(
         179, 27, 100, 16, "", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_selectedSkill.m_textWidget);
+    Widgets.push_back(m_selectedSkill.m_textWidget);
     m_purchaseWidgets.push_back(m_selectedSkill.m_textWidget);
 
     m_selectedSkill.m_button = new type_university_skill_button(
         210, 50, 44, 44, widgetId++, "SecSkill.def", kNumSecSkills);
-    m_widgets.push_back(m_selectedSkill.m_button);
+    Widgets.push_back(m_selectedSkill.m_button);
     m_purchaseWidgets.push_back(m_selectedSkill.m_button);
     m_selectedSkill.m_bottomBar = NULL;
 
     newWidget = new textWidget(
         179, 97, 100, 16, g_secondarySkillLevels[0], "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(newWidget);
+    Widgets.push_back(newWidget);
     m_purchaseWidgets.push_back(newWidget);
 
     m_purchaseTextWidget = new textWidget(
         28, 133, 409, 67, "", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_purchaseTextWidget);
+    Widgets.push_back(m_purchaseTextWidget);
     m_purchaseWidgets.push_back(m_purchaseTextWidget);
 
     iconWidget* resourceIcon = new iconWidget(
@@ -229,45 +229,45 @@ type_university_window::type_university_window(
     resourceIcon->setIconFrame(6);
     resourceIcon->setHelpText(
         g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), g_generalText->GetText(GENERAL_TEXT_RESOURCES_HELP), true);
-    m_widgets.push_back(resourceIcon);
+    Widgets.push_back(resourceIcon);
     m_purchaseWidgets.push_back(resourceIcon);
 
     sprintf(gText, "%d", TUITION);
     newWidget = new textWidget(
         196, 259, 69, 17, gText, "smalfont.fnt", font::PRIMARY,
         widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(newWidget);
+    Widgets.push_back(newWidget);
     m_purchaseWidgets.push_back(newWidget);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         147, 299, 66, 34, -1, "box64x32.pcx", 0x800));
-    m_purchaseWidgets.push_back(m_widgets.back());
+    m_purchaseWidgets.push_back(Widgets.back());
 
     m_purchaseButton = new type_func_button(
         148, 300, 64, 32, widgetId++, "iBuy30.def",
         purchaseClick, 0, 1);
-    m_widgets.push_back(m_purchaseButton);
+    Widgets.push_back(m_purchaseButton);
     m_purchaseWidgets.push_back(m_purchaseButton);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         251, 299, 66, 34, -1, "box64x32.pcx", 0x800));
-    m_purchaseWidgets.push_back(m_widgets.back());
+    m_purchaseWidgets.push_back(Widgets.back());
 
     type_func_button* cancelButton = new type_func_button(
         252, 300, 64, 32, widgetId++, "iCancel.def",
         cancelClick, 0, 1);
     cancelButton->setHelpText(g_universityWindowHelp[0].m_text, NULL, true);
     cancelButton->setHotkey(KEYCODE_ESCAPE);
-    m_widgets.push_back(cancelButton);
+    Widgets.push_back(cancelButton);
     m_purchaseWidgets.push_back(cancelButton);
 
     m_rolloverWidget = new textWidget(
         8, 362, 448, 18, "", "smalfont.fnt",
         font::PRIMARY, widgetId, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_rolloverWidget);
+    Widgets.push_back(m_rolloverWidget);
 
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else

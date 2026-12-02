@@ -256,13 +256,13 @@ TAdventureMapWindow::TAdventureMapWindow()
     m_animateInBackground = 0;
     m_chatTextWidget = NULL;
 
-    m_widgets.reserve(39);
+    Widgets.reserve(39);
 
-    m_widgets.push_back(new border(8, 8, 592, 544, MAP_ID, 1));
-    m_mapWidget = m_widgets.back();
-    m_widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
-    m_radarWidget = m_widgets.back();
-    m_widgets.push_back(new border(605, 389, 188, 182,
+    Widgets.push_back(new border(8, 8, 592, 544, MAP_ID, 1));
+    m_mapWidget = Widgets.back();
+    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
+    m_radarWidget = Widgets.back();
+    Widgets.push_back(new border(605, 389, 188, 182,
                                  SELECTION_WINDOW_ID, 1));
 
     button* newButton = new button(
@@ -270,76 +270,76 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F3C0, adventureIam002, "iam002.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_K);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         711, 196, 32, 32, ELEVATION_TOGGLE_ID,
         DATA_COMPGEN(0x0065F268, adventureIam010, "iam010.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_U);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         679, 228, 32, 32, QUEST_LOG_ID,
         DATA_COMPGEN(0x0065F3B4, adventureIam004, "iam004.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_Q);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         711, 228, 32, 32, SLEEP_ID,
         DATA_COMPGEN(0x0065F250, adventureIam005, "iam005.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_Z);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         679, 260, 32, 32, MOVE_ID,
         DATA_COMPGEN(0x0065F3A8, adventureIam006, "iam006.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_M);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         711, 260, 32, 32, CAST_SPELL_ID,
         DATA_COMPGEN(0x0065F39C, adventureIam007, "iam007.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_C);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         679, 292, 32, 32, ADVENTURE_OPTIONS_ID,
         DATA_COMPGEN(0x0065F390, adventureIam008, "iam008.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_A);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         711, 292, 32, 32, SYSTEM_OPTIONS_ID,
         DATA_COMPGEN(0x0065F384, adventureIam009, "iam009.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_O);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         679, 324, 64, 32, NEXT_HERO_ID,
         DATA_COMPGEN(0x0065F378, adventureIam000, "iam000.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_H);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
     newButton = new button(
         679, 356, 64, 32, END_TURN_ID,
         DATA_COMPGEN(0x0065F36C, adventureIam001, "iam001.def"),
         0, 1, false, 0, 2);
     newButton->setHotkey(KEYCODE_E);
-    m_widgets.push_back(newButton);
+    Widgets.push_back(newButton);
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         609, 196, 64, 16, HERO_UP_ID,
         DATA_COMPGEN(0x0065F360, adventureIam012, "iam012.def"),
         0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         609, 372, 64, 16, HERO_DOWN_ID,
         DATA_COMPGEN(0x0065F354, adventureIam013, "iam013.def"),
         0, 1, false, 0, 2));
@@ -347,64 +347,64 @@ TAdventureMapWindow::TAdventureMapWindow()
     std::string unusedText;
 
     int i;
-    int y = 212;
+    int buttonY = 212;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroPortraits[i] = new bitmapBorder(
-            617, y, 48, 32, HERO_0_ID + i, NULL, 0x800);
-        m_widgets.push_back(m_heroPortraits[i]);
-        y += 32;
+            617, buttonY, 48, 32, HERO_0_ID + i, NULL, 0x800);
+        Widgets.push_back(m_heroPortraits[i]);
+        buttonY += 32;
     }
-    y = 212;
+    buttonY = 212;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroLocators[i] = new bitmapBorder(
-            617, y, 48, 32, HERO_LOCATOR_0_ID + i, NULL, 0x800);
-        m_widgets.push_back(m_heroLocators[i]);
-        y += 32;
+            617, buttonY, 48, 32, HERO_LOCATOR_0_ID + i, NULL, 0x800);
+        Widgets.push_back(m_heroLocators[i]);
+        buttonY += 32;
     }
     {
-        int y = 213;
+        int buttonY = 213;
         int widgetId = HERO_MOVEMENT_0_ID;
         for (int remaining = NUM_HERO_BUTTONS; remaining; --remaining) {
-            m_widgets.push_back(new iconWidget(
-                610, y, 8, 32, widgetId,
+            Widgets.push_back(new iconWidget(
+                610, buttonY, 8, 32, widgetId,
                 DATA_COMPGEN(0x0065F348, adventureImobil, "imobil.def"),
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
             ++widgetId;
-            y += 32;
+            buttonY += 32;
         }
     }
     {
-        int y = 213;
+        int buttonY = 213;
         int widgetId = HERO_MANA_0_ID;
         for (int remaining = NUM_HERO_BUTTONS; remaining; --remaining) {
-            m_widgets.push_back(new iconWidget(
-                666, y, 8, 32, widgetId,
+            Widgets.push_back(new iconWidget(
+                666, buttonY, 8, 32, widgetId,
                 DATA_COMPGEN(0x0065F33C, adventureImana, "imana.def"),
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
             ++widgetId;
-            y += 32;
+            buttonY += 32;
         }
     }
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         747, 196, 48, 16, TOWN_UP_ID,
         DATA_COMPGEN(0x0065F330, adventureIam014, "iam014.def"),
         0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         747, 372, 48, 16, TOWN_DOWN_ID,
         DATA_COMPGEN(0x0065F324, adventureIam015, "iam015.def"),
         0, 1, false, 0, 2));
 
     {
-        int y = 212;
+        int buttonY = 212;
         int widgetId = TOWN_0_ID;
         for (int remaining = NUM_TOWN_BUTTONS; remaining; --remaining) {
-            m_widgets.push_back(new iconWidget(
-                747, y, 48, 32, widgetId,
+            Widgets.push_back(new iconWidget(
+                747, buttonY, 48, 32, widgetId,
                 DATA_COMPGEN(0x0065F318, adventureItpa, "itpa.def"),
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
             ++widgetId;
-            y += 32;
+            buttonY += 32;
         }
     }
 
@@ -413,14 +413,14 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F2F8, adventureSmallFont, "smalfont.fnt"),
         DATA_COMPGEN(0x0065F308, adventureRolloverBack, "AdRollvr.pcx"),
         font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED, 8);
-    m_widgets.push_back(m_rolloverTextWidget);
+    Widgets.push_back(m_rolloverTextWidget);
 
     m_chatTextWidget = new textWidget(
         54, 100, 520, 440, NULL,
         DATA_COMPGEN(0x0065F2EC, adventureMediumFont, "medfont.fnt"),
         font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, 8);
     // Dreamcast line 457 proves the canonical widget-vector append.
-    m_widgets.push_back(m_chatTextWidget);
+    Widgets.push_back(m_chatTextWidget);
 
     m_chatEdit = new CAdventurMapChatEdit(
         8, 556, 592, 18, 127,
@@ -429,10 +429,10 @@ TAdventureMapWindow::TAdventureMapWindow()
         font::WHITE, font::LEFT_JUSTIFIED,
         DATA_COMPGEN(0x0065F308, adventureChatBackground, "AdRollvr.pcx"),
         0, CHAT_EDIT_ID, 0x100, 0, 7, 5);
-    m_widgets.push_back(m_chatEdit);
+    Widgets.push_back(m_chatEdit);
 
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -938,8 +938,8 @@ generic_help:
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_TEXT_ID, reinterpret_cast<int>(rolloverText));
         drawWindow(false, ROLLOVER_TEXT_ID, ROLLOVER_TEXT_ID);
-        gpWindowManager->updateScreen(m_x + m_rolloverTextWidget->m_x,
-            m_y + m_rolloverTextWidget->m_y, m_rolloverTextWidget->m_width,
+        gpWindowManager->updateScreen(x + m_rolloverTextWidget->m_x,
+            y + m_rolloverTextWidget->m_y, m_rolloverTextWidget->m_width,
             m_rolloverTextWidget->m_height);
     }
     return true;

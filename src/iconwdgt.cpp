@@ -131,8 +131,8 @@ int iconWidget::main(message& msg)
             return 0;
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN: {
-        short mouseX = msg.codeX - m_parentWindow->m_x;
-        short mouseY = msg.codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->x;
+        short mouseY = msg.codeY - m_parentWindow->y;
         if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
             && mouseY < m_y + m_height) {
             if (handleClick(true, messageId == MESSAGE_RIGHT_BUTTON_DOWN))
@@ -226,8 +226,8 @@ DC_ADDRESS(0x0d96e8, 0x592)
 MAC_ADDRESS(0x10c874, 0x6ec)
 void iconWidget::draw() const
 {
-    int drawX = m_x + m_parentWindow->m_x;
-    int drawY = m_y + m_parentWindow->m_y;
+    int drawX = m_x + m_parentWindow->x;
+    int drawY = m_y + m_parentWindow->y;
 
     switch (m_style) {
     case ICON_STYLE_PLAIN:

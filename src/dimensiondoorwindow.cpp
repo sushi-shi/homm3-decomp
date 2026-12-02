@@ -20,13 +20,13 @@ TDimensionDoorWindow::TDimensionDoorWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                 WINDOW_FLAG_FIXED_LAYER)
 {
-    m_widgets.reserve(2);
+    Widgets.reserve(2);
 
     const widget* mapWidget = gpAdvManager->advWindow->m_mapWidget;
-    m_widgets.push_back(new border(mapWidget->m_x, mapWidget->m_y,
+    Widgets.push_back(new border(mapWidget->m_x, mapWidget->m_y,
         mapWidget->m_width, mapWidget->m_height, 0, 1));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -41,7 +41,7 @@ DC_ADDRESS(0x082938, 0x68)
 MAC_ADDRESS(0x0a2cf4, 0xac)
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -164,13 +164,13 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                 WINDOW_FLAG_FIXED_LAYER)
 {
-    m_widgets.reserve(2);
+    Widgets.reserve(2);
 
     const widget* mapWidget = gpAdvManager->advWindow->m_mapWidget;
-    m_widgets.push_back(new border(mapWidget->m_x, mapWidget->m_y,
+    Widgets.push_back(new border(mapWidget->m_x, mapWidget->m_y,
         mapWidget->m_width, mapWidget->m_height, 0, 1));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -185,7 +185,7 @@ DC_ADDRESS(0x082cb0, 0x62)
 MAC_ADDRESS(0x0a3198, 0xac)
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

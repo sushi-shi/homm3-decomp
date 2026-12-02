@@ -1203,141 +1203,141 @@ TViewWorldWindow::TViewWorldWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     ResourceManager::del_Spr_from_Cache();
-    m_x = 0;
-    m_y = 0;
-    m_width = WINDOW_SCREEN_WIDTH;
-    m_height = WINDOW_SCREEN_HEIGHT;
+    x = 0;
+    y = 0;
+    width = WINDOW_SCREEN_WIDTH;
+    height = WINDOW_SCREEN_HEIGHT;
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         607, 195, 190, 381, 14, "VWorld.pcx", 0x800));
-    m_widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
+    Widgets.push_back(new textWidget(
         608, 194, 188, 49, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD), "bigfont.fnt",
         font::HEADING, 15, font::CENTER_JUSTIFIED, 0, 8));
 
     int firstFrame = gpGame->getLocalPlayerGamePos() * 19;
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 254, 32, 32, 21, "VWsymbol.def", firstFrame, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 274, 32, 32, 21, "VWsymbol.def", firstFrame + 1, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 294, 32, 32, 21, "VWsymbol.def", firstFrame + 2, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 314, 32, 32, 21, "VWsymbol.def", firstFrame + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 334, 32, 32, 21, "VWsymbol.def", firstFrame + 4, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 378, 32, 32, 21, "VWsymbol.def", firstFrame + 5, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 398, 32, 32, 21, "VWsymbol.def", firstFrame + 6, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 418, 32, 32, 21, "VWsymbol.def", firstFrame + 7, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 438, 32, 32, 21, "VWsymbol.def", firstFrame + 8, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 458, 32, 32, 21, "VWsymbol.def", firstFrame + 9, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 478, 32, 32, 21, "VWsymbol.def", firstFrame + 10, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         612, 498, 32, 32, 21, "VWsymbol.def", firstFrame + 11, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 378, 32, 32, 21, "VWsymbol.def", firstFrame + 12, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 398, 32, 32, 21, "VWsymbol.def", firstFrame + 13, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 418, 32, 32, 21, "VWsymbol.def", firstFrame + 14, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 438, 32, 32, 21, "VWsymbol.def", firstFrame + 15, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 458, 32, 32, 21, "VWsymbol.def", firstFrame + 16, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 478, 32, 32, 21, "VWsymbol.def", firstFrame + 17, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         761, 498, 32, 32, 21, "VWsymbol.def", firstFrame + 18, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         650, 260, 130, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_TOWN), "Calli10R.fnt",
         font::PRIMARY, 0, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         650, 280, 130, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_HERO), "Calli10R.fnt",
         font::PRIMARY, 1, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         650, 300, 130, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_ARTIFACT), "Calli10R.fnt",
         font::PRIMARY, 2, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         650, 320, 130, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_TELEPORTER), "Calli10R.fnt",
         font::PRIMARY, 3, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         650, 340, 130, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GATE), "Calli10R.fnt",
         font::PRIMARY, 4, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         614, 368, 60, 18, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_MINE), "Calli10R.fnt",
         font::PRIMARY, 12, font::LEFT_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         722, 368, 70, 18, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_RESOURCE), "Calli10R.fnt",
         font::PRIMARY, 13, font::RIGHT_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 384, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_WOOD), "Calli10R.fnt",
         font::PRIMARY, 6,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 404, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_MERCURY), "Calli10R.fnt",
         font::PRIMARY, 7,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 424, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_ORE), "Calli10R.fnt",
         font::PRIMARY, 8,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 444, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_SULFUR), "Calli10R.fnt",
         font::PRIMARY, 9,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 464, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_CRYSTAL), "Calli10R.fnt",
         font::PRIMARY, 10,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 484, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GEMS), "Calli10R.fnt",
         font::PRIMARY, 11,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         648, 504, 120, 20, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), "Calli10R.fnt",
         font::PRIMARY, 5,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         608, 218, 60, 32, MAGNIFY_FAR_ID, "VWMag1.def", 0, 1, false, 2, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         671, 218, 60, 32, MAGNIFY_MID_ID, "VWMag2.def", 0, 1, false, 3, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         735, 218, 60, 32, MAGNIFY_FULL_ID, "VWMag4.def", 0, 1, false, 5, 2));
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         611, 537, 68, 34, -1, "box66x32.pcx", 0x800));
     // Dreamcast 0x1952b8 proves the ordered widget append family; Complete
     // adds this puzzle row.
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         612, 538, 66, 32, PUZZLE_ID, "VWPuz.def", 0, 1, false, KEYCODE_P, 2));
 
     m_undergroundButton = new type_func_button(
@@ -1349,19 +1349,19 @@ TViewWorldWindow::TViewWorldWindow()
     // The level controls are Complete-only; Dreamcast 0x1952b8 proves the
     // surrounding append family uses push_back, with the two widget::hide
     // header-helper calls below.
-    m_widgets.push_back(m_undergroundButton);
-    m_widgets.push_back(m_surfaceButton);
+    Widgets.push_back(m_undergroundButton);
+    Widgets.push_back(m_surfaceButton);
 
     // DC lines 1370 and 1373 prove these are push_back calls too.
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         725, 537, 68, 34, -1, "box66x32.pcx", 0x800));
     button* ok = new button(
         726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def", 0, 1, false,
         KEYCODE_ESCAPE, 2);
     ok->setHotkey(KEYCODE_ENTER);
-    m_widgets.push_back(ok);
+    Widgets.push_back(ok);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -1398,7 +1398,7 @@ TViewWorldWindow::~TViewWorldWindow()
     delete g_memoryBuffer;
     ResourceManager::Dispose(g_csVwIcons);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

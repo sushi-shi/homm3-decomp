@@ -2154,13 +2154,13 @@ void THeroScreenWindow::updateSlot(TArtifactSlot slot)
 {
     TArtifact artifact = TArtifact(g_currentHero->getArtifact(slot).m_artifactId);
     if (artifact == ARTIFACT_NONE) {
-        int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = g_currentHero->m_artifactSlotCounts[type];
+        int slotType = akArtifactSlotTraits[slot].m_type;
+        unsigned int remaining = g_currentHero->m_artifactSlotCounts[slotType];
         if (remaining > 0) {
             int i = ARTIFACT_SLOT_COUNT;
             while (true) {
                 --i;
-                if (!g_artifactSlotMasks[type].test(i))
+                if (!g_artifactSlotMasks[slotType].test(i))
                     continue;
                 if (i == slot) {
                     artifact = TArtifact(0x91);
@@ -3553,8 +3553,8 @@ int THeroScreenWindow::windowHandler(message& msg)
                     gpGame->getHero(localPlayer->m_heroes[
                         m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
                     TQuickHeroWindow::ViewAll);
-                infoWin.m_x = 0x1a4;
-                infoWin.m_y = 0x172;
+                infoWin.x = 0x1a4;
+                infoWin.y = 0x172;
                 infoWin.quickWindowWait();
                 break;
             }
@@ -3662,419 +3662,419 @@ THeroScreenWindow::THeroScreenWindow()
 {
     ResourceManager::del_Spr_from_Cache();  // DC hero.cpp:3965
     m_topHero = 0;
-    m_widgets.reserve(121);
-    m_field64 = m_widgets.back();
+    Widgets.reserve(121);
+    m_field64 = Widgets.back();
 
-    const char* background =
+    const char* backgroundName =
         gpGame->m_gameVersion >= GAME_VERSION_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
-    m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, 0, background, 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new bitmapBorder(
+        0, 0, width, height, 0, backgroundName, 0x800));
+    Widgets.push_back(new textWidget(
         0x52, 0x1e, 0xdc, 0x28, NULL, "bigfont.fnt",
         font::HEADING, 0x1, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x52, 0x39, 0xdc, 0x1e, NULL, "medfont.fnt",
         font::PRIMARY, 0x8c, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x13, 0x13, 0x3a, 0x40, 0x2d, NULL, 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x14, 0x5b, 0x42, 0x12, NULL, "smalfont.fnt",
         font::HEADING, 0x67, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x5a, 0x5b, 0x42, 0x12, NULL, "smalfont.fnt",
         font::HEADING, 0x68, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xa0, 0x5b, 0x42, 0x12, NULL, "smalfont.fnt",
         font::HEADING, 0x69, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xe6, 0x5b, 0x42, 0x12, NULL, "smalfont.fnt",
         font::HEADING, 0x6a, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0xb8, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x6b, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0xe8, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x6c, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0xe8, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x6d, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x173, 0x1af, 0x42, 0x28, NULL, "smalfont.fnt",
         font::PRIMARY, 0x6e, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x1ff, 0x1af, 0x42, 0x28, NULL, "smalfont.fnt",
         font::PRIMARY, 0x6f, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x1f, 0x9e, 0x2c, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x2e, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x65, 0x9e, 0x2c, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x2f, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xab, 0x9e, 0x2c, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x30, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xf1, 0x9e, 0x2c, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x31, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xf, 0x1e5, 0x3a, 0x40, 0x36, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x51, 0x1e5, 0x3a, 0x40, 0x37, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x93, 0x1e5, 0x3a, 0x40, 0x38, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xd5, 0x1e5, 0x3a, 0x40, 0x39, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x117, 0x1e5, 0x3a, 0x40, 0x3a, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x159, 0x1e5, 0x3a, 0x40, 0x3b, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x19b, 0x1e5, 0x3a, 0x40, 0x3c, "twcrport.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xf, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x3d, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x51, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x3e, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x93, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x3f, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd5, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x40, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x117, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x41, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x159, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x42, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x19b, 0x216, 0x3a, 0x12, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x43, font::RIGHT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x20, 0x6f, 0x2a, 0x2a, 0x32, "pskil42.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x66, 0x6f, 0x2a, 0x2a, 0x33, "pskil42.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xac, 0x6f, 0x2a, 0x2a, 0x34, "pskil42.def",
         0x2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xf2, 0x6f, 0x2a, 0x2a, 0x35, "pskil42.def",
         0x5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xf, 0x1e5, 0x3a, 0x40, 0x44, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x51, 0x1e5, 0x3a, 0x40, 0x45, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x93, 0x1e5, 0x3a, 0x40, 0x46, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xd5, 0x1e5, 0x3a, 0x40, 0x47, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x117, 0x1e5, 0x3a, 0x40, 0x48, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x159, 0x1e5, 0x3a, 0x40, 0x49, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x19b, 0x1e5, 0x3a, 0x40, 0x4a, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x12, 0x114, 0x2c, 0x2c, 0x4f, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xa1, 0x114, 0x2c, 0x2c, 0x50, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x12, 0x144, 0x2c, 0x2c, 0x51, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xa1, 0x144, 0x2c, 0x2c, 0x52, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x12, 0x174, 0x2c, 0x2c, 0x53, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xa1, 0x174, 0x2c, 0x2c, 0x54, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x12, 0x1a4, 0x2c, 0x2c, 0x55, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xa1, 0x1a4, 0x2c, 0x2c, 0x56, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x12c, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x57, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x12c, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x58, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x15b, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x59, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x15b, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x5a, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x18b, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x5b, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x18b, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x5c, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x1bb, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x5d, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x1bb, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x5e, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x118, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x5f, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x118, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x60, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x148, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x61, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x148, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x62, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x178, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x63, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x178, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x64, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0x1a8, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x65, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0x1a8, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x66, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1bc, 0x16, 0x2c, 0x2c, 0x15, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1f7, 0xea, 0x2c, 0x2c, 0x16, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1bc, 0x48, 0x2c, 0x2c, 0x17, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x13e, 0x3d, 0x2c, 0x2c, 0x18, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1f1, 0xb0, 0x2c, 0x2c, 0x19, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1bc, 0x7b, 0x2c, 0x2c, 0x1a, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x16e, 0x3d, 0x2c, 0x2c, 0x1b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0xb0, 0x2c, 0x2c, 0x1c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1c2, 0x11f, 0x2c, 0x2c, 0x1d, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x13e, 0x87, 0x2c, 0x2c, 0x1e, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x14e, 0xb9, 0x2c, 0x2c, 0x1f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x15e, 0xec, 0x2c, 0x2c, 0x20, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x16e, 0x11f, 0x2c, 0x2c, 0x21, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1f3, 0x16, 0x2c, 0x2c, 0x22, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x16, 0x2c, 0x2c, 0x23, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x44, 0x2c, 0x2c, 0x24, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x72, 0x2c, 0x2c, 0x25, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x12f, 0x2c, 0x2c, 0x26, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             0x13c, 0x11f, 0x2c, 0x2c, 0x27, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1bc, 0x16, 0x2c, 0x2c, 0x2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1f7, 0xea, 0x2c, 0x2c, 0x3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1bc, 0x48, 0x2c, 0x2c, 0x4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x13e, 0x3d, 0x2c, 0x2c, 0x5, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1f1, 0xb0, 0x2c, 0x2c, 0x6, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1bc, 0x7b, 0x2c, 0x2c, 0x7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x16e, 0x3d, 0x2c, 0x2c, 0x8, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0xb0, 0x2c, 0x2c, 0x9, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1c2, 0x11f, 0x2c, 0x2c, 0xa, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x13e, 0x87, 0x2c, 0x2c, 0xb, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x14e, 0xb9, 0x2c, 0x2c, 0xc, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x15e, 0xec, 0x2c, 0x2c, 0xd, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x16e, 0x11f, 0x2c, 0x2c, 0xe, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1f3, 0x16, 0x2c, 0x2c, 0xf, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x16, 0x2c, 0x2c, 0x10, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x44, 0x2c, 0x2c, 0x11, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x72, 0x2c, 0x2c, 0x12, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x221, 0x12f, 0x2c, 0x2c, 0x13, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             0x13c, 0x11f, 0x2c, 0x2c, 0x14, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x152, 0x165, 0x2c, 0x2c, 0x28, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x180, 0x165, 0x2c, 0x2c, 0x29, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1ae, 0x165, 0x2c, 0x2c, 0x2a, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x1dc, 0x165, 0x2c, 0x2c, 0x2b, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x20a, 0x165, 0x2c, 0x2c, 0x2c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xb6, 0xb8, 0x2c, 0x2c, 0x74, "imrlb.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xf0, 0xb8, 0x2c, 0x2c, 0x75, "ilckb.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x12, 0xb4, 0x2c, 0x2c, 0x76, "un44.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x13, 0xe5, 0x2a, 0x2a, 0x77, "pskil42.def",
         0x4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0xa2, 0xe5, 0x2a, 0x2a, 0x78, "pskil42.def",
         0x3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         0x25d, 0x7, 0x3a, 0x40, 0x8d, "crest58.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x57, 0x30, 0x20, 0x82, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x8d, 0x30, 0x20, 0x83, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0xc3, 0x30, 0x20, 0x84, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0xf9, 0x30, 0x20, 0x85, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x12f, 0x30, 0x20, 0x86, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x165, 0x30, 0x20, 0x87, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x19b, 0x30, 0x20, 0x88, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x1d1, 0x30, 0x20, 0x89, NULL, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x263, 0x57, 0x30, 0x20, 0x8a, "hpsyyy.pcx", 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0x8, 0x22f, 0x290, 0x13, 0x72, "HeroBar.pcx", 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x8, 0x22f, 0x290, 0x13, NULL, "smalfont.fnt",
         font::PRIMARY, 0x73, font::CENTER_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0xcc, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x8b, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0x44, 0xfc, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x70, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0xd3, 0xfc, 0x5a, 0x12, NULL, "smalfont.fnt",
         font::PRIMARY, 0x71, font::LEFT_JUSTIFIED, 0, 0x8));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x21b, 0x207, 0x36, 0x20, 0x7f, "hsbtns9.def",
         0, 0x1, false, 0, 0x2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x13b, 0x1ae, 0x34, 0x24, 0x80, "hsbtns4.def",
         0, 0x1, false, 0x10, 0x2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x1c6, 0x1ae, 0x34, 0x24, 0x81, "hsbtns2.def",
         0, 0x1, false, 0x20, 0x2));
     button* exitButton = new button(
         0x262, 0x204, 0x34, 0x24, EXIT_ID, "hsbtns.def",
         0, 0x1, true, 0x1c, 0x2);
     exitButton->setHotkey(KEYCODE_ESCAPE);
-    m_widgets.push_back(exitButton);
-    m_widgets.push_back(new button(
+    Widgets.push_back(exitButton);
+    Widgets.push_back(new button(
         0x13a, 0x164, 0x16, 0x2e, 0x4d, "hsbtns3.def",
         0, 0x1, false, 0x4b, 0x2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x237, 0x164, 0x16, 0x2e, 0x4e, "hsbtns5.def",
         0, 0x1, false, 0x4d, 0x2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x1e1, 0x1e3, 0x36, 0x20, 0x7a, "hsbtns6.def",
         0, 0x1, false, 0x26, 0x2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x1e1, 0x207, 0x36, 0x20, 0x7c, "hsbtns7.def",
         0, 0x1, false, 0x14, 0x2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         0x21b, 0x1e3, 0x36, 0x20, 0x7e, "hsbtns8.def",
         0, 0x1, false, 0x30, 0x2));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -4101,7 +4101,7 @@ THeroScreenWindow::~THeroScreenWindow()
     }
 
     giHeroScreenSrcIndex = -1;
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

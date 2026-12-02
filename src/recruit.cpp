@@ -119,66 +119,66 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
 {
     int xShift = (altResource != -1) ? 0 : 0x18;
 
-    m_widgets.reserve(49);
-    m_widgets.push_back(new bitmapBorder(0, 0, 0x1e5, 0x18b, 0,
+    Widgets.reserve(49);
+    Widgets.push_back(new bitmapBorder(0, 0, 0x1e5, 0x18b, 0,
         DATA_COMPGEN(0x00682a0c, recruitBackground, "TPrcrt.pcx"),
         0x800));
 
-    m_widgets.push_back(new coloredBorderFrame(0x40, 0xde, 0x63, 0x4c,
+    Widgets.push_back(new coloredBorderFrame(0x40, 0xde, 0x63, 0x4c,
         RECRUIT_COST_FRAME_ID, g_systemPalette->Palette[31], 0x400));
-    m_widgets.push_back(new coloredBorderFrame(0x142, 0xde, 0x63, 0x4c,
+    Widgets.push_back(new coloredBorderFrame(0x142, 0xde, 0x63, 0x4c,
         RECRUIT_TOTAL_FRAME_ID, g_systemPalette->Palette[31], 0x400));
-    m_widgets.push_back(new coloredBorderFrame(0xac, 0xde, 0x43, 0x2a,
+    Widgets.push_back(new coloredBorderFrame(0xac, 0xde, 0x43, 0x2a,
         RECRUIT_AVAILABLE_FRAME_ID, g_systemPalette->Palette[31], 0x400));
-    m_widgets.push_back(new coloredBorderFrame(0xf6, 0xde, 0x43, 0x2a,
+    Widgets.push_back(new coloredBorderFrame(0xf6, 0xde, 0x43, 0x2a,
         RECRUIT_QUANTITY_FRAME_ID, g_systemPalette->Palette[31], 0x400));
 
-    m_widgets.push_back(new textWidget(0xf, 0x14, 0x1c8, 0x1a,
+    Widgets.push_back(new textWidget(0xf, 0x14, 0x1c8, 0x1a,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
         font::HEADING, RECRUIT_TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(0x42, 0xe0, 0x5f, 0x11,
+    Widgets.push_back(new textWidget(0x42, 0xe0, 0x5f, 0x11,
         (*g_generalText)[GENERAL_TEXT_COST_PER_TROOP],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_COST_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new iconWidget(xShift + 0x4a, 0xf3,
+    Widgets.push_back(new iconWidget(xShift + 0x4a, 0xf3,
         0x20, 0x20, RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(0x7a, 0xf3, 0x20, 0x20,
+    Widgets.push_back(new iconWidget(0x7a, 0xf3, 0x20, 0x20,
         RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new textWidget(xShift + 0x42, 0x117,
+    Widgets.push_back(new textWidget(xShift + 0x42, 0x117,
         0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_COST_GOLD_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(0x72, 0x117, 0x30, 0x11,
+    Widgets.push_back(new textWidget(0x72, 0x117, 0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_COST_RESOURCE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new textWidget(0xad, 0xdf, 0x41, 0x15,
+    Widgets.push_back(new textWidget(0xad, 0xdf, 0x41, 0x15,
         (*g_generalText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_AVAILABLE_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(0xae, 0xf5, 0x3f, 0x11,
+    Widgets.push_back(new textWidget(0xae, 0xf5, 0x3f, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_AVAILABLE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(0xf7, 0xdf, 0x41, 0x15,
+    Widgets.push_back(new textWidget(0xf7, 0xdf, 0x41, 0x15,
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_QUANTITY_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textEntryWidget(0xf8, 0xf5, 0x3f, 0x11,
+    Widgets.push_back(new textEntryWidget(0xf8, 0xf5, 0x3f, 0x11,
         0xa, DATA_COMPGEN(0x00682a08, recruitZeroText, "0"),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::WHITE,
@@ -188,63 +188,63 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
 
     m_quantitySlider = new slider(0xb0, 0x117, 0x87, 0x10, RECRUIT_SLIDER_ID,
         0xa, recruitSliderCallback, slider::BROWN, 0, false);
-    m_widgets.push_back(m_quantitySlider);
+    Widgets.push_back(m_quantitySlider);
 
-    m_widgets.push_back(new textWidget(0x144, 0xe0, 0x5f, 0x11,
+    Widgets.push_back(new textWidget(0x144, 0xe0, 0x5f, 0x11,
         (*g_generalText)[GENERAL_TEXT_TOTAL_COST],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_TOTAL_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new iconWidget(xShift + 0x14c, 0xf3,
+    Widgets.push_back(new iconWidget(xShift + 0x14c, 0xf3,
         0x20, 0x20, RECRUIT_TOTAL_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(0x17c, 0xf3, 0x20, 0x20,
+    Widgets.push_back(new iconWidget(0x17c, 0xf3, 0x20, 0x20,
         RECRUIT_TOTAL_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new textWidget(xShift + 0x144, 0x117,
+    Widgets.push_back(new textWidget(xShift + 0x144, 0x117,
         0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_TOTAL_GOLD_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(0x174, 0x117, 0x30, 0x11,
+    Widgets.push_back(new textWidget(0x174, 0x117, 0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_TOTAL_RESOURCE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new bitmapBorder(8, 0x172, 0x1d4, 0x12,
+    Widgets.push_back(new bitmapBorder(8, 0x172, 0x1d4, 0x12,
         RECRUIT_STATUS_BAR_ID,
         DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"),
         0x800));
-    m_widgets.push_back(new textWidget(8, 0x172, 0x1d4, 0x12, NULL,
+    Widgets.push_back(new textWidget(8, 0x172, 0x1d4, 0x12, NULL,
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_STATUS_ID, font::CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new bitmapBorder(0x85, 0x138, 0x42, 0x22, -1,
+    Widgets.push_back(new bitmapBorder(0x85, 0x138, 0x42, 0x22, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         0x800));
     m_maximumButton = new button(0x86, 0x139, 0x40, 0x20, RECRUIT_MAXIMUM_ID,
         DATA_COMPGEN(0x006829ec, recruitMaximumButton, "ircbtns.def"),
         0, 1, false, 0x32, 2);
-    m_widgets.push_back(m_maximumButton);
+    Widgets.push_back(m_maximumButton);
 
-    m_widgets.push_back(new bitmapBorder(0xd3, 0x138, 0x42,
+    Widgets.push_back(new bitmapBorder(0xd3, 0x138, 0x42,
         0x22, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         0x800));
     m_acceptButton = new button(0xd4, 0x139, 0x40, 0x20, RECRUIT_ACCEPT_ID,
         DATA_COMPGEN(0x006829e0, recruitAcceptButton, "iBY6432.def"),
         0, 1, false, KEYCODE_ENTER, 2);
-    m_widgets.push_back(m_acceptButton);
+    Widgets.push_back(m_acceptButton);
 
-    m_widgets.push_back(new bitmapBorder(0x121, 0x138, 0x42,
+    Widgets.push_back(new bitmapBorder(0x121, 0x138, 0x42,
         0x22, -1,
         DATA_COMPGEN(0x006829f8, recruitButtonBorder, "Box64x32.pcx"),
         0x800));
-    m_widgets.push_back(new button(0x122, 0x139, 0x40, 0x20,
+    Widgets.push_back(new button(0x122, 0x139, 0x40, 0x20,
         RECRUIT_CANCEL_ID,
         DATA_COMPGEN(0x006829d4, recruitCancelButton, "iCN6432.def"),
         0, 1, false, KEYCODE_ESCAPE, 2));
@@ -278,7 +278,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
                              recruitInfo->m_monType1, 0);
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -293,7 +293,7 @@ DC_ADDRESS(0x1197bc, 0x62)
 MAC_ADDRESS(0x14eb7c, 0xac)
 TRecruitWindow::~TRecruitWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -310,7 +310,7 @@ DC_ADDRESS(0x119820, 0x12c)
 MAC_ADDRESS(0x14ec28, 0x2a0)  // anchor-callee + anchor-global
 void TRecruitWindow::addCreatureWidgets(long startX, long startY, long nameY, TCreatureType creature, long slot)
 {
-    m_widgets.push_back(new bitmapBorder(startX, startY, 100, 130,
+    Widgets.push_back(new bitmapBorder(startX, startY, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
         g_creatureBackgroundNames[gpGame->getAlignment(creature) + 1],
         0x800));
@@ -319,9 +319,9 @@ void TRecruitWindow::addCreatureWidgets(long startX, long startY, long nameY, TC
         slot + RECRUIT_CREATURE_ICON_0_ID,
         akCreatureTypeTraits[creature].m_sprite_name,
         0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE);
-    m_widgets.push_back(m_creatureWidgets[slot]);
+    Widgets.push_back(m_creatureWidgets[slot]);
 
-    m_widgets.push_back(new coloredBorderFrame(startX - 1, startY - 1,
+    Widgets.push_back(new coloredBorderFrame(startX - 1, startY - 1,
         102, 132, slot + RECRUIT_CREATURE_0_ID, g_systemPalette->Palette[31], 0x400));
 }
 
@@ -703,8 +703,8 @@ inline void recruitUnit::setRolloverText(int codeY)
         widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(gText));
     g_recruitWindow->drawWindow(false, RECRUIT_STATUS_BAR_ID,
         RECRUIT_STATUS_ID);
-    gpWindowManager->updateScreen(g_recruitWindow->m_x + 8,
-        g_recruitWindow->m_y + 0x172, 0x1d4, 0x12);
+    gpWindowManager->updateScreen(g_recruitWindow->x + 8,
+        g_recruitWindow->y + 0x172, 0x1d4, 0x12);
 }
 
 // Mac 0x14fb24 is retained at both timeout/remote-abort call sites
@@ -1131,7 +1131,7 @@ TRecruitQuickWindow::TRecruitQuickWindow(int x2, int y2)
     : heroWindow(x2, y2, 160, 320,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    m_widgets.reserve(49);
+    Widgets.reserve(49);
 }
 
 VA_COMPGEN(0x005516b0, 0x21, SCALAR_DELETING_DTOR, TRecruitQuickWindow)
@@ -1141,7 +1141,7 @@ DC_ADDRESS(0x11af98, 0x62)
 MAC_ADDRESS(0x150ac4, 0xac)
 TRecruitQuickWindow::~TRecruitQuickWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

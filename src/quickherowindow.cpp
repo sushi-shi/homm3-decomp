@@ -54,17 +54,17 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
     : heroWindow(200, 200, 194, 186,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    std::vector<widget*>& widgets = m_widgets;
+    std::vector<widget*>& widgets = Widgets;
     widgets.reserve(NWIDGETS);
 
-    bitmapBorder* background = new bitmapBorder(
+    bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "heroqvbk.pcx", 0x800);
     // Mac retains a call in each branch at 0:0x14a8d4 and 0:0x14a8ec.
     if (thisHero->playerOwner >= 0)
-        background->setPlayerPaletteColors(thisHero->playerOwner);
+        backgroundBorder->setPlayerPaletteColors(thisHero->playerOwner);
     else
-        background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
-    widgets.push_back(background);
+        backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    widgets.push_back(backgroundBorder);
 
     widgets.push_back(new bitmapBorder(
         12, 13, 58, 64, PORTRAIT_ID,
@@ -201,7 +201,7 @@ DC_ADDRESS(0x1177b4, 0x62)
 MAC_ADDRESS(0x14b424, 0xac)
 TQuickHeroWindow::~TQuickHeroWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

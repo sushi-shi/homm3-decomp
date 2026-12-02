@@ -2368,8 +2368,8 @@ void advManager::drawRolloverText(char* text)
                             TAdventureMapWindow::ROLLOVER_TEXT_ID);
 
     widget* rollover = advWindow->m_rolloverTextWidget;
-    gpWindowManager->updateScreen(advWindow->m_x + rollover->m_x,
-                                  advWindow->m_y + rollover->m_y,
+    gpWindowManager->updateScreen(advWindow->x + rollover->m_x,
+                                  advWindow->y + rollover->m_y,
                                   rollover->m_width, rollover->m_height);
 }
 
@@ -7247,14 +7247,14 @@ void advManager::heroQuickView(int heroId, int x, int y,
         level = TQuickHeroWindow::ViewSome;
 
     TQuickHeroWindow window(theHero, level);
-    window.m_x = limit(window.m_width / 2, x,
-                     WINDOW_SCREEN_WIDTH - 1 - window.m_width / 2)
-               - window.m_width / 2;
-    window.m_y = limit(window.m_height / 2, y,
-                     WINDOW_SCREEN_HEIGHT - 1 - window.m_height / 2)
-               - window.m_height / 2;
+    window.x = limit(window.width / 2, x,
+                     WINDOW_SCREEN_WIDTH - 1 - window.width / 2)
+               - window.width / 2;
+    window.y = limit(window.height / 2, y,
+                     WINDOW_SCREEN_HEIGHT - 1 - window.height / 2)
+               - window.height / 2;
     if (!displayDropShadow)
-        window.m_type &= ~WINDOW_FLAG_SHADOWED;
+        window.type &= ~WINDOW_FLAG_SHADOWED;
     window.quickWindowWait();
 }
 
@@ -7363,14 +7363,14 @@ void advManager::townQuickView(int townId, int x, int y,
                     : TQuickTownWindow::ViewNone;
 
     TQuickTownWindow infoWin(thisTown, viewLevel);
-    infoWin.m_x = limit(infoWin.m_width / 2, x,
-                     WINDOW_SCREEN_WIDTH - 1 - infoWin.m_width / 2)
-               - infoWin.m_width / 2;
-    infoWin.m_y = limit(infoWin.m_height / 2, y,
-                     WINDOW_SCREEN_HEIGHT - 1 - infoWin.m_height / 2)
-               - infoWin.m_height / 2;
+    infoWin.x = limit(infoWin.width / 2, x,
+                     WINDOW_SCREEN_WIDTH - 1 - infoWin.width / 2)
+               - infoWin.width / 2;
+    infoWin.y = limit(infoWin.height / 2, y,
+                     WINDOW_SCREEN_HEIGHT - 1 - infoWin.height / 2)
+               - infoWin.height / 2;
     if (!displayDropShadow)
-        infoWin.m_type &= ~WINDOW_FLAG_SHADOWED;
+        infoWin.type &= ~WINDOW_FLAG_SHADOWED;
     infoWin.quickWindowWait();
 }
 
@@ -7474,12 +7474,12 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
         window = new TQuickCreatureWindow(TQuickCreatureWindow::ViewNone, type,
                                           count, TQuickCreatureWindow::Flee, 0);
     }
-    window->m_x = limit(window->m_width / 2, cellx * 32,
-                      WINDOW_SCREEN_WIDTH - 1 - window->m_width / 2)
-                - window->m_width / 2;
-    window->m_y = limit(window->m_height / 2, celly * 32,
-                      WINDOW_SCREEN_HEIGHT - 1 - window->m_height / 2)
-                - window->m_height / 2;
+    window->x = limit(window->width / 2, cellx * 32,
+                      WINDOW_SCREEN_WIDTH - 1 - window->width / 2)
+                - window->width / 2;
+    window->y = limit(window->height / 2, celly * 32,
+                      WINDOW_SCREEN_HEIGHT - 1 - window->height / 2)
+                - window->height / 2;
     window->quickWindowWait();
     if (window)
         delete window;

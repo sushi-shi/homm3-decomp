@@ -40,67 +40,67 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
         ? g_generalText->GetText(GENERAL_TEXT_SELECT_DESTINATION) : NULL;
 
     m_towns.reserve(72 * gpGame->getNumAllies(g_netLocalGamePos));
-    m_widgets.reserve(17);
+    Widgets.reserve(17);
 
-    m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, BACKGROUND_ID, "TPGate.pcx", 0x800));
-    m_widgets.push_back(new textWidget(
-        0, 15, m_width, 30, title, "bigfont.fnt", font::HEADING,
+    Widgets.push_back(new bitmapBorder(
+        0, 0, width, height, BACKGROUND_ID, "TPGate.pcx", 0x800));
+    Widgets.push_back(new textWidget(
+        0, 15, width, 30, title, "bigfont.fnt", font::HEADING,
         TITLE_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 125, 262, 20, selectTown, "smalfont.fnt", font::PRIMARY,
         SELECT_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 155, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_0_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 180, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_1_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 205, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_2_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 230, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_3_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 255, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_4_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 280, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_5_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 305, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_6_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 330, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_7_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         14, 355, 262, 20, NULL, "smalfont.fnt", font::PRIMARY,
         TOWN_8_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", 0x800));
 
     if (m_adventureSpell) {
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             111, 44, 83, 61, ICON_ID, "SpellScr.def",
             9, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     } else {
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             78, 40, 150, 70, ICON_ID, "hallinfr.def",
             22, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    m_widgets.push_back(new slider(
+    Widgets.push_back(new slider(
         277, 120, 16, 258, SLIDER_ID, 10, townGateSliderCallback,
         slider::BROWN, NUM_TOWN_ENTRIES, false));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, 28, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         228, 402, 64, 30,
         DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, 1, 2));
 
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -130,7 +130,7 @@ DC_ADDRESS(0x169824, 0x6a)
 MAC_ADDRESS(0x1b8544, 0xc8)
 TTownGateWindow::~TTownGateWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

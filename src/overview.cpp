@@ -1851,34 +1851,34 @@ TOverviewWindow::TOverviewWindow()
     // DC overview.cpp:2018 calls the cache sweep before widget setup.
     // Complete's canonical helper is empty and release-elided.
     ResourceManager::del_Spr_from_Cache();
-    m_widgets.reserve(100);
+    Widgets.reserve(100);
 
-    m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, 0, "OvCast.pcx", 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
+        0, 0, width, height, 0, "OvCast.pcx", 0x800));
+    Widgets.push_back(new bitmapBorder(
         22, 4, 702, 20, 197, "OvTitle.pcx", 0x800));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         23, 25, 701, 113, 201, "OVSlot.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
     // Complete widens the single Dreamcast overview slot into four stacked
     // rows; the repeated 116-pixel y stride and 200-id stride are explicit in
     // the retail constructor's next three operator-new/ctor/insert groups.
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         23, 141, 701, 113, 401, "OVSlot.def", 1, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         23, 257, 701, 113, 601, "OVSlot.def", 2, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         23, 373, 701, 113, 801, "OVSlot.def", 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         731, 45, 66, 398, 39, "FlagBack.pcx", 0x800));
 
     int i;
     textWidget* countWidget;
     for (i = 0; i < 7; ++i) {
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             739, i * 57 + 47, 50, 50, i + OVERVIEW_FLAGGABLE_FIRST_ID,
             "FlagPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -1889,96 +1889,96 @@ TOverviewWindow::TOverviewWindow()
             "smalfont.fnt", font::PRIMARY, -1,
             font::RIGHT_JUSTIFIED, 0, 8);
         m_flaggableCountWidgets.push_back(countWidget);
-        m_widgets.push_back(countWidget);
+        Widgets.push_back(countWidget);
     }
 
     // Seven resource icons, one per resource: retail 0x51fd4f is the
     // seventh, the gold column at x=500 (frame 6), before the eight count
     // labels below.
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         20, 494, 68, 54, OVERVIEW_MINE_FIRST_ID, "OvMines.def", 0,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         100, 494, 68, 54, OVERVIEW_MINE_FIRST_ID + 1, "OvMines.def", 1,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         180, 494, 68, 54, OVERVIEW_MINE_FIRST_ID + 2, "OvMines.def", 2,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         260, 494, 68, 54, OVERVIEW_MINE_FIRST_ID + 3, "OvMines.def", 3,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         340, 494, 68, 54, OVERVIEW_MINE_FIRST_ID + 4, "OvMines.def", 4,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         420, 494, 68, 54, OVERVIEW_MINE_FIRST_ID + 5, "OvMines.def", 5,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         500, 494, 68, 54, OVERVIEW_MINE_FIRST_ID + 6, "OvMines.def", 6,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         20, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 20,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         100, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 21,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         180, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 22,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         260, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 23,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         340, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 24,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         420, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 25,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         500, 539, 68, 20, NULL, "smalfont.fnt", font::PRIMARY, 26,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         590, 539, 126, 20, NULL, "smalfont.fnt", font::PRIMARY, 27,
         font::CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(
+    Widgets.push_back(
         new border(590, 505, 126, 57, OVERVIEW_RESOURCE_TOTAL_ID, 1));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         9, 555, 730, 19, 36, "TStatBar.pcx", 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 556, 730, 18, NULL, "smalfont.fnt", font::PRIMARY, 37,
         font::CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         733, 4, 61, 18, OVERVIEW_FLAGGABLE_HOME_ID, "OvButn4.def",
         0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         733, 466, 61, 18, OVERVIEW_FLAGGABLE_END_ID, "OvButn4.def",
         2, 3, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         733, 24, 61, 18, OVERVIEW_FLAGGABLE_PREVIOUS_ID, "OvButn4.def",
         4, 5, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         733, 446, 61, 18, OVERVIEW_FLAGGABLE_NEXT_ID, "OvButn4.def",
         6, 7, false, 0, 2));
 
     g_overviewSlider = new slider(
         4, 4, 16, 482, 10, 2, overviewSliderCallback,
         slider::BROWN, 4, false);
-    m_widgets.push_back(g_overviewSlider);
+    Widgets.push_back(g_overviewSlider);
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         748, 493, 48, 32, OVERVIEW_SELECT_HEROES_ID, "OvButn1.def",
         0, 1, false, 35, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         748, 528, 48, 32, OVERVIEW_SELECT_TOWNS_ID, "OvButn6.def",
         0, 1, false, KEYCODE_T, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         748, 563, 48, 32, DIALOG_RETURN_CLOSE, "OvButn1.def",
         3, 4, true, KEYCODE_ENTER, 2));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -2051,7 +2051,7 @@ DC_ADDRESS(0x108f74, 0x68)
 MAC_ADDRESS(0x139e00, 0xe4)
 TOverviewWindow::~TOverviewWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

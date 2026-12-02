@@ -155,7 +155,7 @@ int type_text_scroller::main(message& msg)
             if (!m_background) {
                 m_background = new Bitmap16Bit(m_width, m_height);
                 m_background->Grab(gpWindowManager->m_screenBitmap,
-                    m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y);
+                    m_x + m_parentWindow->x, m_y + m_parentWindow->y);
             }
             break;
         case WIDGET_SET_STATUS:
@@ -180,7 +180,7 @@ void type_text_scroller::refresh(int firstLine)
 {
     m_background->Draw(0, 0, m_width - 16, m_height,
                      gpWindowManager->m_screenBitmap,
-                     m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
+                     m_x + m_parentWindow->x, m_y + m_parentWindow->y,
                      false);
 
     for (unsigned int i = 0; i < m_lineImages.size(); i++) {
@@ -189,7 +189,7 @@ void type_text_scroller::refresh(int firstLine)
         lineWidget->draw();
     }
 
-    gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
+    gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y,
                                   m_width, m_height);
 }
 

@@ -73,7 +73,7 @@ public:
     DC_ADDRESS(0x12eef4, 0x34)
     void add(widget* w)
     {
-        m_widgets.push_back(w);
+        Widgets.push_back(w);
         addWidget(w, -1);
     }
 

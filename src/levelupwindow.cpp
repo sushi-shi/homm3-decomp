@@ -46,25 +46,25 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_leftSkill(firstChoice), m_rightSkill(secondChoice), m_selected(0)
 {
-    m_widgets.reserve(25);
+    Widgets.reserve(25);
 
     g_levelUpWindow = this;
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman())
         giDialogTimeout = GameTime::get() + 15000;
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    bitmapBorder* background = new bitmapBorder(
+    bitmapBorder* bb = new bitmapBorder(
         0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
-    background->setPlayerPaletteColors(thisHero->playerOwner);
-    m_widgets.push_back(background);
+    bb->setPlayerPaletteColors(thisHero->playerOwner);
+    Widgets.push_back(bb);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         171, 66, 58, 64, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
 
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
             thisHero->name);
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -72,15 +72,15 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
     // these three formatted labels.
     sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->name, thisHero->Level, thisHero->getClassName());
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     sprintf(gText, "%s +1", g_statNames[gainedSkill]);
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gainedSkill,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
@@ -90,43 +90,43 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
                 akSSkillTraits[firstChoice / 3 - 1].m_name,
                 g_secondarySkillLevels[secondChoice % 3],
                 akSSkillTraits[secondChoice / 3 - 1].m_name);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             169, 325, 50, 46,
             g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
             "medfont.fnt", font::PRIMARY, TEXT5_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-        m_widgets.push_back(new coloredBorderFrame(
+        Widgets.push_back(new coloredBorderFrame(
             122, 325, 47, 46, SKILLBORDER_1_ID,
             g_systemPalette->Palette[45], 0x400));
-        widget* addedLeft = m_widgets.back();
+        widget* addedLeft = Widgets.back();
         addedLeft->setVisible(false);
 
-        m_widgets.push_back(new coloredBorderFrame(
+        Widgets.push_back(new coloredBorderFrame(
             220, 325, 47, 46, SKILLBORDER_2_ID,
             g_systemPalette->Palette[45], 0x400));
-        widget* addedRight = m_widgets.back();
+        widget* addedRight = Widgets.back();
         addedRight->setVisible(false);
 
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             124, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
             firstChoice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             222, 326, 44, 44, SKILLICON_2_ID, "secskill.def",
             secondChoice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         sprintf(gText, "%s\n%s", g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             102, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         sprintf(gText, "%s\n%s", g_secondarySkillLevels[secondChoice % 3],
                 akSSkillTraits[secondChoice / 3 - 1].m_name);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT7_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -134,18 +134,18 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
                 g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
             TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new coloredBorderFrame(
+        Widgets.push_back(new coloredBorderFrame(
             169, 325, 47, 46, SKILLBORDER_1_ID,
             g_systemPalette->Palette[45], 0x400));
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
             firstChoice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         sprintf(gText, "%s\n%s", g_secondarySkillLevels[firstChoice % 3],
                 akSSkillTraits[firstChoice / 3 - 1].m_name);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             149, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -158,9 +158,9 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
     accept->setHotkey(KEYCODE_ESCAPE);
     accept->setHotkey(KEYCODE_ENTER);
     accept->enable(firstChoice == -1 || secondChoice == -1);
-    m_widgets.push_back(accept);
+    Widgets.push_back(accept);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }

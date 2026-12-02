@@ -67,8 +67,8 @@ int border::main(message& msg)
                 break;
             // fall through
         case MESSAGE_RIGHT_BUTTON_DOWN: {
-            short mouseX = msg.codeX - m_parentWindow->m_x;
-            short mouseY = msg.codeY - m_parentWindow->m_y;
+            short mouseX = msg.codeX - m_parentWindow->x;
+            short mouseY = msg.codeY - m_parentWindow->y;
             if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
                 && mouseY < m_y + m_height) {
                 if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
@@ -147,8 +147,8 @@ void coloredBorder::zBufferDraw(unsigned short* zBuffer, int id) const {}
 DC_ADDRESS(0x054618, 0x38)
 void coloredBorder::draw() const
 {
-    gpWindowManager->m_screenBitmap->FillRect(m_x + m_parentWindow->m_x,
-        m_y + m_parentWindow->m_y, m_width, m_height, m_color);
+    gpWindowManager->m_screenBitmap->FillRect(m_x + m_parentWindow->x,
+        m_y + m_parentWindow->y, m_width, m_height, m_color);
 }
 
 // E:\gamedcs\border.cpp:201. Six of the seven arguments go to
@@ -185,11 +185,11 @@ MAC_ADDRESS(0x05e618, 0xa4)
 void coloredBorderFrame::draw() const
 {
     if (m_colorize)
-        gpWindowManager->m_screenBitmap->Colorize(m_x + m_parentWindow->m_x,
-            m_y + m_parentWindow->m_y, m_width, m_height, m_color);
+        gpWindowManager->m_screenBitmap->Colorize(m_x + m_parentWindow->x,
+            m_y + m_parentWindow->y, m_width, m_height, m_color);
     else
-        gpWindowManager->m_screenBitmap->FrameRect(m_x + m_parentWindow->m_x,
-            m_y + m_parentWindow->m_y, m_width, m_height, m_color);
+        gpWindowManager->m_screenBitmap->FrameRect(m_x + m_parentWindow->x,
+            m_y + m_parentWindow->y, m_width, m_height, m_color);
 }
 
 VA(0x00450240, 0x82)
@@ -253,7 +253,7 @@ void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 {
     if (m_image)
         m_image->zBufferDraw(0, 0, m_width, m_height, zBuffer,
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y,
             WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
             WINDOW_SCREEN_WIDTH * 2, id);
 }
@@ -265,7 +265,7 @@ void bitmapBorder::draw() const
 {
     if (m_image)
         m_image->Draw(0, 0, m_width, m_height, gpWindowManager->m_screenBitmap,
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, true);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, true);
 }
 
 // Original: bitmapBorder::SetPalette; border.cpp:323
@@ -389,7 +389,7 @@ void bitmapBorder16::draw() const
     if (m_image) {
         Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
         m_image->Draw(0, 0, m_width, m_height, screen,
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, false);
     }
 }
 

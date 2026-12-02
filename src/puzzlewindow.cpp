@@ -127,38 +127,38 @@ MAC_ADDRESS(0x14727c, 0x548)
 TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    m_x = 0;
-    m_y = 0;
-    m_width = WINDOW_SCREEN_WIDTH;
-    m_height = WINDOW_SCREEN_HEIGHT;
+    x = 0;
+    y = 0;
+    width = WINDOW_SCREEN_WIDTH;
+    height = WINDOW_SCREEN_HEIGHT;
     m_puzWhich = puzzlenum;
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
-    bitmapBorder* background =
+    bitmapBorder* backgroundBorder =
         new bitmapBorder(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", 0x800);
-    background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
-    m_widgets.push_back(background);
+    backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    Widgets.push_back(backgroundBorder);
 
-    m_widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,
+    Widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,
                                        "puzzlogo.pcx", 0x800));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         607, 73, 190, 40,
         (*g_generalText)[GENERAL_TEXT_PUZZLE_WINDOW],
         "BigFont.fnt", font::HEADING, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new bitmapBorder(669, 537, 68, 34, -1,
+    Widgets.push_back(new bitmapBorder(669, 537, 68, 34, -1,
                                        "box66x32.pcx", 0x800));
 
     button* accept = new button(670, 538, 66, 32, ACCEPT_ID,
                                 "iOkay32.def", 0, 1, false, KEYCODE_ENTER, 2);
     accept->setHotkey(KEYCODE_ESCAPE);
-    m_widgets.push_back(accept);
+    Widgets.push_back(accept);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -185,7 +185,7 @@ TPuzzleWindow::~TPuzzleWindow()
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
         m_puzzlePieces[i]->dispose();
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

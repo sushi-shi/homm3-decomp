@@ -60,7 +60,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, widgetId++,
         DATA_COMPGEN(0x00675594, customCampaignBackground, "CamCust.pcx"),
         0x800);
-    m_widgets.push_back(border);
+    Widgets.push_back(border);
     border->m_image->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                           gpWindowManager->m_screenBitmap, 0, 0, false);
 
@@ -69,49 +69,49 @@ TCustomCampaignWindow::TCustomCampaignWindow()
         DATA_COMPGEN(0x00675580, customCampaignTitle, "Select a Campaign"),
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(title);
+    Widgets.push_back(title);
 
     type_func_button* beginButton = new type_func_button(
         414, 535, 166, 40, widgetId++,
         DATA_COMPGEN(0x00675574, customCampaignBeginSprite, "scnrbeg.def"),
         customCampaignBeginHandler, 0, 1);
-    m_widgets.push_back(beginButton);
+    Widgets.push_back(beginButton);
 
     type_func_button* backButton = new type_func_button(
         584, 535, 166, 40, widgetId++,
         DATA_COMPGEN(0x00675564, customCampaignBackSprite, "scnrback.def"),
         customCampaignBackHandler, 0, 1);
     backButton->setHotkey(KEYCODE_ESCAPE);
-    m_widgets.push_back(backButton);
+    Widgets.push_back(backButton);
 
     m_selectedName = new textWidget(422, 46, 324, 30, "", "bigfont.fnt",
                                   font::HEADING_HIGHLIGHT, widgetId++,
                                   font::LEFT_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_selectedName);
+    Widgets.push_back(m_selectedName);
 
     m_description = new type_text_scroller("", 423, 107, 323, 393,
                                          "smalfont.fnt", font::WHITE,
                                          slider::BLUE);
-    m_widgets.push_back(m_description);
+    Widgets.push_back(m_description);
 
     for (int i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
         m_nameWidgets[i] = new textWidget(58, 122 + i * 25, 317, 25, "",
                                         "smalfont.fnt", font::WHITE, 100 + i,
                                         font::CENTER_JUSTIFIED, 0, 8);
         m_nameWidgets[i]->hide();
-        m_widgets.push_back(m_nameWidgets[i]);
+        Widgets.push_back(m_nameWidgets[i]);
         m_countWidgets[i] = new textWidget(26, 122 + i * 25, 30, 23, "",
                                          "smalfont.fnt", font::WHITE, 118 + i,
                                          font::RIGHT_JUSTIFIED, 0, 8);
         m_countWidgets[i]->hide();
-        m_widgets.push_back(m_countWidgets[i]);
+        Widgets.push_back(m_countWidgets[i]);
     }
 
     m_campaignSlider = new slider(376, 92, 16, 480, widgetId, 2,
                                 customCampaignSliderHandler, slider::BLUE,
                                 CAMPAIGN_LIST_ROWS, false);
     m_campaignSlider->hide();
-    m_widgets.push_back(m_campaignSlider);
+    Widgets.push_back(m_campaignSlider);
 
     m_firstVisible = 0;
     m_selected = 0;

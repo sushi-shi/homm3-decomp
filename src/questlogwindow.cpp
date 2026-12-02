@@ -31,68 +31,68 @@ TQuestLogWindow::TQuestLogWindow()
   : CAdvPopup(205, 32, 389, 535, WINDOW_FLAG_SAVE_BACKGROUND),
     m_firstVisibleQuest(0)
 {
-    m_widgets.reserve(20);
-    m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, 0, "QuestLog.pcx", 0x800));
+    Widgets.reserve(20);
+    Widgets.push_back(new bitmapBorder(
+        0, 0, width, height, 0, "QuestLog.pcx", 0x800));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 122, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 1,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 142, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 2,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 162, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 3,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 182, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 4,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 202, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 5,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 222, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 6,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 242, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 7,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 262, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 8,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 282, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 9,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 302, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 10,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 322, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 11,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 342, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 12,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 362, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 13,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 382, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 14,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 402, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 15,
         font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         45, 422, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 16,
         font::CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new slider(
+    Widgets.push_back(new slider(
         335, 112, 16, 343, QUEST_LOG_SLIDER_ID, 10, questSliderCallback,
         slider::BROWN, QUEST_LOG_VISIBLE_ROWS, false));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",
         0, 1, true, 28, 2));
 
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -118,7 +118,7 @@ DC_ADDRESS(0x116b6c, 0x6a)
 MAC_ADDRESS(0x149ff8, 0xc8)
 TQuestLogWindow::~TQuestLogWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

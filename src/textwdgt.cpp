@@ -123,8 +123,8 @@ int textWidget::main(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN: {
         if (!(m_status & WIDGET_DRAWN))
             return 0;
-        short mouseX = msg.codeX - m_parentWindow->m_x;
-        short mouseY = msg.codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->x;
+        short mouseY = msg.codeY - m_parentWindow->y;
         if (mouseX >= m_x && mouseY >= m_y && mouseX < m_x + m_width
             && mouseY < m_y + m_height) {
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
@@ -179,8 +179,8 @@ MAC_ADDRESS(0x1b1834, 0xfc)
 void textWidget::draw() const
 {
     if (m_status & WIDGET_DRAWN) {
-        int drawX = m_x + m_parentWindow->m_x;
-        int drawY = m_y + m_parentWindow->m_y;
+        int drawX = m_x + m_parentWindow->x;
+        int drawY = m_y + m_parentWindow->y;
         if (m_backColor) {
             gpWindowManager->m_screenBitmap->FillRect(
                 drawX, drawY, m_width, m_height,
@@ -231,8 +231,8 @@ void iconBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const {}
 DC_ADDRESS(0x165114, 0x6e)
 void iconBackedTextWidget::draw() const
 {
-    int drawX = m_x + m_parentWindow->m_x;
-    int drawY = m_y + m_parentWindow->m_y;
+    int drawX = m_x + m_parentWindow->x;
+    int drawY = m_y + m_parentWindow->y;
     m_background->DrawInterface(m_backgroundFrame, 0, 0,
         m_background->GetWidth(), m_background->GetHeight(),
         gpWindowManager->m_screenBitmap, drawX, drawY, false);
@@ -289,8 +289,8 @@ DC_ADDRESS(0x165258, 0x9c)
 MAC_ADDRESS(0x1b19ac, 0xd0)
 void bitmapBackedTextWidget::draw() const
 {
-    int drawX = m_x + m_parentWindow->m_x;
-    int drawY = m_y + m_parentWindow->m_y;
+    int drawX = m_x + m_parentWindow->x;
+    int drawY = m_y + m_parentWindow->y;
     int blitWidth = min(m_image->GetWidth(), m_width);
     int blitHeight = min(m_image->GetHeight(), m_height);
     m_image->Draw(0, 0, blitWidth, blitHeight,

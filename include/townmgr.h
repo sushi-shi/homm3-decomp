@@ -550,7 +550,7 @@ public:
     int m_boatFrame;  // +0x60
     iconWidget* m_boatIcon;  // +0x64
 
-    TShipWindow(int type);
+    TShipWindow(int townType);
     virtual ~TShipWindow();
     void setRightClickText(int codeY);
     void setRolloverText(int codeY);

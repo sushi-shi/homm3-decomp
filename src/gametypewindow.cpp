@@ -46,8 +46,8 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     g_gameTypeWindow = this;
     gpGame->m_isTutorial = false;
 
-    m_widgets.reserve(NWIDGETS);
-    m_widgets.push_back(new bitmapBorder16(
+    Widgets.reserve(NWIDGETS);
+    Widgets.push_back(new bitmapBorder16(
         114, 312, 300, 48, NEW_LOAD_ID,
         g_gameTypeBackgrounds[loadGameMode], 0x800));
 
@@ -58,30 +58,30 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     const TGameTypeButtonRect& back = g_gameTypeButtonRects[4];
 
     if (!gbNoCDRom) {
-        m_widgets.push_back(new button(
+        Widgets.push_back(new button(
             single.m_x, single.m_y, single.m_width, single.m_height, SINGLE_ID,
             "gtsingl.def", 0, 1, false, 31, 2));
 
-        m_widgets.push_back(new button(
+        Widgets.push_back(new button(
             campaign.m_x, campaign.m_y, campaign.m_width, campaign.m_height,
             CAMPAIGN_ID, "gtcampn.def", 0, 1, false, 46, 2));
 
-        m_widgets.push_back(new button(
+        Widgets.push_back(new button(
             tutorial.m_x, tutorial.m_y, tutorial.m_width, tutorial.m_height,
             TUTORIAL_ID, "gttutor.def", 0, 1, false, 20, 2));
     }
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         multi.m_x, multi.m_y, multi.m_width, multi.m_height,
         MULTIPLAYER_ID, "gtmulti.def", 0, 1, false, 50, 2));
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         back.m_x, back.m_y, back.m_width, back.m_height, QUIT_ID,
         "gtback.def", 0, 1, false, 1, 2));
 
-    widget** first = m_widgets.begin();
-    if (first != m_widgets.end()) {
-        for (widget** it = first; it != m_widgets.end(); ++it) {
+    widget** first = Widgets.begin();
+    if (first != Widgets.end()) {
+        for (widget** it = first; it != Widgets.end(); ++it) {
             if (*it)
                 addWidget(*it, -1);
             else
@@ -97,7 +97,7 @@ DC_ADDRESS(0x0c9490, 0x68)
 MAC_ADDRESS(0x0f1534, 0xb4)
 TGameTypeWindow::~TGameTypeWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

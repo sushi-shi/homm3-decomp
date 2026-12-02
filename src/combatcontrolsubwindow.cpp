@@ -479,7 +479,7 @@ void TCombatHeroSubWindow::show()
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width + 1, m_height);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width + 1, m_height);
         m_shown = true;
     }
 }
@@ -732,7 +732,7 @@ void TCombatCreatureSubWindow::show()
         draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         // DC 0x6695c retains the four-coordinate combat facade.
         gpCombatManager->updateCombatArea(
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
         m_shown = true;
     }
 }

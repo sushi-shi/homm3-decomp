@@ -126,7 +126,7 @@ void textEntryWidget::setFocus(bool state)
     m_hasFocus = state;
     if (m_autoDraw) {
         draw();
-        gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
+        gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y,
             m_width, m_height);
     }
 }
@@ -223,8 +223,8 @@ int textEntryWidget::onKeyPress(message* msg)
         return 0;
 
     m_cursorFlashOn = 1;
-    short xLoc = m_x + m_parentWindow->m_x;
-    short yLoc = m_y + m_parentWindow->m_y;
+    short xLoc = m_x + m_parentWindow->x;
+    short yLoc = m_y + m_parentWindow->y;
     char core[600];
     char temp[600];
     char save[600];
@@ -334,8 +334,8 @@ int textEntryWidget::main(message& msg)
             if (!(m_status & WIDGET_DRAWN))
                 return 0;
             {
-                short hitX = msg.codeX - m_parentWindow->m_x;
-                short hitY = msg.codeY - m_parentWindow->m_y;
+                short hitX = msg.codeX - m_parentWindow->x;
+                short hitY = msg.codeY - m_parentWindow->y;
                 if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                     if (hitX >= m_x && hitY >= m_y && hitX < m_x + m_width
                         && hitY < m_y + m_height) {
@@ -412,14 +412,14 @@ void textEntryWidget::draw() const
     if (m_textBack) {
         m_textBack->Draw(0, 0, m_boxWidth, m_boxHeight,
             gpWindowManager->m_screenBitmap,
-            m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
+            m_x + m_parentWindow->x, m_y + m_parentWindow->y, false);
     } else if (m_saveBack) {
         if (!m_saveBack->isSaved())
             saveBackground();
         else
             m_saveBack->Draw(0, 0, m_boxWidth, m_boxHeight,
                 gpWindowManager->m_screenBitmap,
-                m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, false);
+                m_x + m_parentWindow->x, m_y + m_parentWindow->y, false);
     }
 
     if (m_type == FIELD_68_SCROLLED) {
@@ -430,21 +430,21 @@ void textEntryWidget::draw() const
             shown[--len] = 0;
         if (m_hasFocus)
             m_font->DrawBoundedString(shown, gpWindowManager->m_screenBitmap,
-                m_boxX + m_parentWindow->m_x, m_boxY + m_parentWindow->m_y,
+                m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
                 m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, m_cursorIndex);
         else
             m_font->DrawBoundedString(shown, gpWindowManager->m_screenBitmap,
-                m_boxX + m_parentWindow->m_x, m_boxY + m_parentWindow->m_y,
+                m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
                 m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, -1);
     } else if (m_hasFocus) {
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
-            m_boxX + m_parentWindow->m_x, m_boxY + m_parentWindow->m_y,
+            m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
             m_boxWidth, m_boxHeight,
             font::TColor((m_status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
             m_justify, m_cursorIndex);
     } else {
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
-            m_boxX + m_parentWindow->m_x, m_boxY + m_parentWindow->m_y,
+            m_boxX + m_parentWindow->x, m_boxY + m_parentWindow->y,
             m_boxWidth, m_boxHeight,
             font::TColor((m_status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
             m_justify, -1);
@@ -533,7 +533,7 @@ MAC_ADDRESS(0x1b0830, 0x70)
 void textEntryWidget::saveBackground() const
 {
     if (m_saveBack)
-        m_saveBack->save(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y);
+        m_saveBack->save(m_x + m_parentWindow->x, m_y + m_parentWindow->y);
 }
 
 VA(0x005bbac0, 0x82)

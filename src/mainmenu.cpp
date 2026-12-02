@@ -56,29 +56,29 @@ TMainMenu::TMainMenu()
     g_mainMenu = this;
     m_showCdMessage = gbNoCDRom && !g_cdMessageShown;
 
-    m_widgets.reserve(NWIDGETS);
-    m_widgets.push_back(new button(
+    Widgets.reserve(NWIDGETS);
+    Widgets.push_back(new button(
         g_mainMenuButtonRects[0].m_x, g_mainMenuButtonRects[0].m_y,
         g_mainMenuButtonRects[0].m_width, g_mainMenuButtonRects[0].m_height,
         NEW_GAME_ID, "mmenung.def", 0, 1, false, 49, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         g_mainMenuButtonRects[1].m_x, g_mainMenuButtonRects[1].m_y,
         g_mainMenuButtonRects[1].m_width, g_mainMenuButtonRects[1].m_height,
         LOAD_GAME_ID, "mmenulg.def", 0, 1, false, 38, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         g_mainMenuButtonRects[2].m_x, g_mainMenuButtonRects[2].m_y,
         g_mainMenuButtonRects[2].m_width, g_mainMenuButtonRects[2].m_height,
         HIGH_SCORE_ID, "mmenuhs.def", 0, 1, false, 35, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         g_mainMenuButtonRects[3].m_x, g_mainMenuButtonRects[3].m_y,
         g_mainMenuButtonRects[3].m_width, g_mainMenuButtonRects[3].m_height,
         CREDITS_ID, "mmenucr.def", 0, 1, false, 46, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         g_mainMenuButtonRects[4].m_x, g_mainMenuButtonRects[4].m_y,
         g_mainMenuButtonRects[4].m_width, g_mainMenuButtonRects[4].m_height,
         QUIT_ID, "mmenuqt.def", 0, 1, false, 1, 2));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -103,7 +103,7 @@ MAC_ADDRESS(0x11cbc4, 0xb4)
 TMainMenu::~TMainMenu()
 {
     g_mainMenu = NULL;
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

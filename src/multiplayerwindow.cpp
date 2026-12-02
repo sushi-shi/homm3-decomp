@@ -247,8 +247,8 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     : CHeroWindowEx(284, 194, 232, 212,
                     WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    m_widgets.reserve(6);
-    m_widgets.push_back(new bitmapBorder(0, 0, m_width, m_height, BACKGROUND_ID,
+    Widgets.reserve(6);
+    Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                        "MuDialog.pcx", 0x800));
 
     m_field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
@@ -265,18 +265,18 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     m_header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
                              -1, font::CENTER_JUSTIFIED, 0, 8);
 
-    m_widgets.push_back(m_field1);
-    m_widgets.push_back(m_field2);
-    m_widgets.push_back(m_header1);
-    m_widgets.push_back(m_header2);
-    m_widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
+    Widgets.push_back(m_field1);
+    Widgets.push_back(m_field2);
+    Widgets.push_back(m_header1);
+    Widgets.push_back(m_header2);
+    Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
                                  false, 28, 2));
-    m_widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
+    Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
                                  false, 1, 2));
 
     m_rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
                               ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
-    m_widgets.push_back(m_rollover);
+    Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
     setFocus(m_field1->m_id);
@@ -408,17 +408,17 @@ MAC_ADDRESS(0x219ee8, 0xc3c)  // anchor-vtable 0x6400a0 + CHeroWindowEx base + D
 TMultiPlayerWindow::TMultiPlayerWindow()
     : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    m_x = 173;
-    m_y = 55;
-    m_width = 454;
-    m_height = 490;
-    m_type = WINDOW_FLAG_SHADOWED;
+    x = 173;
+    y = 55;
+    width = 454;
+    height = 490;
+    type = WINDOW_FLAG_SHADOWED;
     g_multiPlayerWindow = this;
     m_hostJoinScreen = 0;
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
-    m_widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", 0x800));
+    Widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", 0x800));
 
     m_hotSeat = NULL;
     if (!gbNoCDRom)
@@ -438,11 +438,11 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     m_search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, 2);
     m_cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false, 1, 2);
 
-    m_sessNameHeader = new textWidget(216 - m_x, 146 - m_y, 127, 18,
+    m_sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
                                     g_generalText->GetText(GENERAL_TEXT_SESSION_NAME), "smalfont.fnt",
                                     font::PRIMARY, SESS_NAME_HEADER_ID,
                                     font::CENTER_JUSTIFIED, 0, 8);
-    m_userNameHeader = new textWidget(346 - m_x, 146 - m_y, 127, 18,
+    m_userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
                                     g_generalText->GetText(GENERAL_TEXT_USER_NAME), "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID,
                                     font::CENTER_JUSTIFIED, 0, 8);
@@ -452,38 +452,38 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                             7, 5);
 
     if (m_hotSeat)
-        m_widgets.push_back(m_hotSeat);
-    m_widgets.push_back(m_ipx);
-    m_widgets.push_back(m_tcp);
-    m_widgets.push_back(m_modem);
-    m_widgets.push_back(m_direct);
-    m_widgets.push_back(m_online);
+        Widgets.push_back(m_hotSeat);
+    Widgets.push_back(m_ipx);
+    Widgets.push_back(m_tcp);
+    Widgets.push_back(m_modem);
+    Widgets.push_back(m_direct);
+    Widgets.push_back(m_online);
     if (m_host)
-        m_widgets.push_back(m_host);
-    m_widgets.push_back(m_join);
-    m_widgets.push_back(m_search);
-    m_widgets.push_back(m_cancel);
-    m_widgets.push_back(m_playerName);
-    m_widgets.push_back(m_sessNameHeader);
-    m_widgets.push_back(m_userNameHeader);
+        Widgets.push_back(m_host);
+    Widgets.push_back(m_join);
+    Widgets.push_back(m_search);
+    Widgets.push_back(m_cancel);
+    Widgets.push_back(m_playerName);
+    Widgets.push_back(m_sessNameHeader);
+    Widgets.push_back(m_userNameHeader);
 
     m_rolloverWidget = new textWidget(8, 465, 438, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
                                     font::CENTER_JUSTIFIED, 32, 8);
-    m_widgets.push_back(m_rolloverWidget);
+    Widgets.push_back(m_rolloverWidget);
 
     m_gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, sliderGames,
                               slider::BLUE, 0, false);
-    m_widgets.push_back(m_gameSlider);
+    Widgets.push_back(m_gameSlider);
 
     // DC line 956 retains 112 + i * 25.
     for (int i = 0; i < 12; i++)
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
             GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, 8));
 
     m_splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
-    m_widgets.push_back(m_splash);
+    Widgets.push_back(m_splash);
 
     addWidgetsToMessageStream();
     setFocus(m_playerName->m_id);
@@ -615,8 +615,8 @@ void TMultiPlayerWindow::update()
     char nameBuf[256];
     char countBuf[100];
 
-    int wx = m_x;
-    int wy = m_y;
+    int wx = x;
+    int wy = y;
     int numPlayers;
     CHeroSessions::eSessionStatus status;
     unsigned long count = m_sessions->getCount();
@@ -704,7 +704,7 @@ void TMultiPlayerWindow::update()
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
 
-    gpWindowManager->updateScreen(m_x, m_y, m_width, m_height);
+    gpWindowManager->updateScreen(x, y, width, height);
 }
 
 // Original: TMultiPlayerWindow::RefreshSessions; multiplayerwindow.cpp:1344,
@@ -1449,9 +1449,9 @@ bool TMultiPlayerWindow::onTCP()
         if (!getWidget(IP_ADDRESS)) {
             char addressText[256];
             textWidget* ipWidget = new textWidget(
-                0, 16, m_width, 50, NULL, "bigfont.fnt", font::PRIMARY,
+                0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
                 IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
-            m_widgets.push_back(ipWidget);
+            Widgets.push_back(ipWidget);
             addWidget(ipWidget, -1);
             sprintf(addressText, g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_FORMAT), ipAddress);
             ipWidget->setText(addressText);
@@ -1582,23 +1582,23 @@ CHotSeatDlg::CHotSeatDlg()
     : CHeroWindowEx(218, 96, 363, 407,
                     WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    m_widgets.reserve(19);
-    m_widgets.push_back(new bitmapBorder(0, 0, m_width, m_height, BACKGROUND_ID,
+    Widgets.reserve(19);
+    Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                        "muhotsea.pcx", 0x800));
     // DC multiplayerwindow.cpp:637 looks up this text through its indexer.
     // Complete keeps the existing getText helper.
-    m_widgets.push_back(new textWidget(0, 30, m_width, 150,
+    Widgets.push_back(new textWidget(0, 30, width, 150,
                                      g_generalText->GetText(GENERAL_TEXT_HOTSEAT_NAME_PROMPT), "bigfont.fnt",
                                      font::WHITE, HEADER_ID,
                                      font::CENTER_JUSTIFIED, 0, 8));
 
     int sy = 178;
     for (int i = 0; i < 8; i++) {
-        m_edit[i] = new CHotSeatEdit(277 - m_x, sy - m_y, 281, 18, 21, "",
+        m_edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
                                    "smalfont.fnt", font::WHITE, 0, NULL, 0,
                                    FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
         m_edit[i]->setHelpText(g_mpHelp[1].m_text, g_mpHelp[1].m_rclick, false);
-        m_widgets.push_back(m_edit[i]);
+        Widgets.push_back(m_edit[i]);
         sy += 30;
     }
 
@@ -1610,15 +1610,15 @@ CHotSeatDlg::CHotSeatDlg()
     m_edit[0]->setPrevEdit(m_edit[7]);
     m_edit[7]->setNextEdit(m_edit[0]);
 
-    m_widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
+    Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
                                  false, 28, 2));
-    m_widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
+    Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
                                  false, 1, 2));
 
-    m_rollover = new textWidget(10, 382, m_width - 20, 18, NULL, "smalfont.fnt",
+    m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
                                 font::PRIMARY, ROLLOVER_ID,
                                 font::CENTER_JUSTIFIED, 32, 8);
-    m_widgets.push_back(m_rollover);
+    Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
     m_edit[0]->setText(g_multiPlayerWindow->m_playerName->getText());

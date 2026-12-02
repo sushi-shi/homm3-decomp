@@ -143,26 +143,26 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     char text[100];
     int firstX;
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", 0x800));
-    static_cast<bitmapBorder*>(m_widgets.back())->setPlayerPaletteColors(
+    static_cast<bitmapBorder*>(Widgets.back())->setPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0, 290, 466, 100, (*g_generalText)[GENERAL_TEXT_BATTLEFIELD_CASUALTIES], "BigFont.fnt",
         font::HEADING_HIGHLIGHT, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0, 320, 466, 100, (*g_generalText)[GENERAL_TEXT_ATTACKER], "BigFont.fnt",
         font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         0, 412, 466, 100, (*g_generalText)[GENERAL_TEXT_DEFENDER], "BigFont.fnt",
         font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
 
     if (attacker) {
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             89, 37, 115, 20, attacker->name, "smalfont.fnt", font::WHITE,
             ATTACKER_NAME, font::LEFT_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new bitmapBorder(
+        Widgets.push_back(new bitmapBorder(
             21, 38, 58, 64, ATTACKER_PORTRAIT,
             akHeroTraits[attacker->portrait].m_large_portrait_name, 0x800));
     } else {
@@ -185,29 +185,29 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 }
             }
         }
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             89, 37, 115, 20,
             numMons > 1
                 ? gpCombatManager->m_armies[0][type].m_monInfo.m_plural_name
                 : gpCombatManager->m_armies[0][type].m_monInfo.m_name,
             "smalfont.fnt", font::WHITE, ATTACKER_NAME, font::LEFT_JUSTIFIED,
             0, 8));
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             21, 38, 58, 64, ATTACKER_PORTRAIT, "TwCrPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        static_cast<iconWidget*>(m_widgets.back())->setIconFrame(
+        static_cast<iconWidget*>(Widgets.back())->setIconFrame(
             gpCombatManager->m_armies[0][type].m_creatureType + 2);
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         83, 112, 65, 20, NULL, "smalfont.fnt", font::WHITE,
         ATTACKER_STATUS, font::RIGHT_JUSTIFIED, 0, 8));
 
     if (defender) {
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             266, 37, 115, 20, defender->name, "smalfont.fnt", font::WHITE,
             DEFENDER_NAME, font::RIGHT_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new bitmapBorder(
+        Widgets.push_back(new bitmapBorder(
             392, 38, 58, 64, DEFENDER_PORTRAIT,
             akHeroTraits[defender->portrait].m_large_portrait_name, 0x800));
     } else {
@@ -226,34 +226,34 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 }
             }
         }
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             266, 37, 115, 20,
             numMons > 1
                 ? gpCombatManager->m_armies[1][type].m_monInfo.m_plural_name
                 : gpCombatManager->m_armies[1][type].m_monInfo.m_name,
             "smalfont.fnt", font::WHITE, DEFENDER_NAME, font::RIGHT_JUSTIFIED,
             0, 8));
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             392, 38, 58, 64, DEFENDER_PORTRAIT, "TwCrPort.def",
             0, 0, true, 0, iconWidget::ICON_STYLE_PLAIN));
-        static_cast<iconWidget*>(m_widgets.back())->setIconFrame(
+        static_cast<iconWidget*>(Widgets.back())->setIconFrame(
             gpCombatManager->m_armies[1][type].m_creatureType + 2);
     }
 
     // Retail's defender status text repeats the defender NAME rectangle
     // rather than mirroring the attacker's (83, 112, 65, 20) - a retail
     // quirk, transcribed as the bytes have it.
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         266, 38, 115, 20, NULL, "smalfont.fnt", font::WHITE,
         DEFENDER_STATUS, font::LEFT_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         17, 116, 84, 20,
         winningSide == 0 ? (*g_generalText)[GENERAL_TEXT_VICTORIOUS]
                           : (*g_generalText)[GENERAL_TEXT_DEFEATED],
         "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED,
         0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         367, 116, 84, 20,
         winningSide == 1 ? (*g_generalText)[GENERAL_TEXT_VICTORIOUS]
                           : (*g_generalText)[GENERAL_TEXT_DEFEATED],
@@ -323,7 +323,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         68, 202, 332, 70, gText, "smalfont.fnt", font::WHITE,
         RESULTS, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -365,7 +365,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     for (int lossSide = 0; lossSide < 2; lossSide++) {
         int rowY = lossSide ? 440 : 343;
         if (ttlDeadArmies[lossSide] <= 0)
-            m_widgets.push_back(new textWidget(
+            Widgets.push_back(new textWidget(
                 42, rowY + 10, 384, 36, (*g_generalText)[GENERAL_TEXT_NONE],
                 "smalfont.fnt", font::PRIMARY, BACKGROUND_ID,
                 font::CENTER_JUSTIFIED, 0, 8));
@@ -373,18 +373,18 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         firstX = (468 - 42 * maxToShow) / 2 + 11;
         for (int row = 0; row < maxToShow; row++) {
             int x = firstX + 42 * row;
-            m_widgets.push_back(new iconWidget(
+            Widgets.push_back(new iconWidget(
                 x, rowY, 32, 32, BACKGROUND_ID, "cprsmall.def",
                 deadArmyTypes[lossSide][row] + 2, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
             sprintf(text, "%d", deadArmyNumTroops[lossSide][row]);
-            m_widgets.push_back(new textWidget(
+            Widgets.push_back(new textWidget(
                 x - 5, rowY + 38, 32, 32, text, "smalfont.fnt",
                 font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
         }
     }
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         384, 506, 66, 32, BACKGROUND_ID, "Box64x30.pcx", 0x800));
 
     button* accept = new button(
@@ -392,9 +392,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         0, 1, false, 0, 2);
     accept->setHotkey(KEYCODE_ENTER);
     accept->setHotkey(KEYCODE_ESCAPE);
-    m_widgets.push_back(accept);
+    Widgets.push_back(accept);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -412,7 +412,7 @@ MAC_ADDRESS(0x07fa6c, 0xb4)
 TCombatResultsWindow::~TCombatResultsWindow()
 {
     g_combatResultsWindow = NULL;
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

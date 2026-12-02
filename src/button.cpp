@@ -200,8 +200,8 @@ int button::main(message& msg)
             return 0;
         if (!(m_status & WIDGET_DRAWN))
             break;
-        short mouseX = msg.codeX - m_parentWindow->m_x;
-        short mouseY = msg.codeY - m_parentWindow->m_y;
+        short mouseX = msg.codeX - m_parentWindow->x;
+        short mouseY = msg.codeY - m_parentWindow->y;
         if (m_status & WIDGET_DIMMED)
             return 0;
         if (mouseX < m_x || mouseY < m_y || mouseX >= m_x + m_width
@@ -215,8 +215,8 @@ int button::main(message& msg)
                 break;
             gpMouseManager->main(msg);
             if (msg.id == MESSAGE_MOUSE_MOVE) {
-                short moveX = msg.codeX - m_parentWindow->m_x;
-                short moveY = msg.codeY - m_parentWindow->m_y;
+                short moveX = msg.codeX - m_parentWindow->x;
+                short moveY = msg.codeY - m_parentWindow->y;
                 if (moveX >= m_x && moveY >= m_y && moveX < m_x + m_width
                     && moveY < m_y + m_height) {
                     if (!(m_status & WIDGET_SELECTED))
@@ -249,8 +249,8 @@ int button::main(message& msg)
     case MESSAGE_RIGHT_BUTTON_DOWN: {
         if (!(m_status & WIDGET_DRAWN))
             break;
-        short rightX = msg.codeX - m_parentWindow->m_x;
-        short rightY = msg.codeY - m_parentWindow->m_y;
+        short rightX = msg.codeX - m_parentWindow->x;
+        short rightY = msg.codeY - m_parentWindow->y;
         if (rightX < m_x || rightY < m_y || rightX >= m_x + m_width
             || rightY >= m_y + m_height)
             return 0;
@@ -290,7 +290,7 @@ int button::select(message& msg)
         gpSoundManager->m_playSounds = saved;
     }
     draw();
-    gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+    gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
     msg.codeY = m_id;
@@ -309,7 +309,7 @@ int button::deselect(message& msg)
         return 0;
     m_status &= ~WIDGET_SELECTED;
     draw();
-    gpWindowManager->updateScreen(m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+    gpWindowManager->updateScreen(m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
     msg.id = MESSAGE_WIDGET;
     msg.codeY = m_id;
     if (m_endDialog == 1)
@@ -370,7 +370,7 @@ void button::draw() const
         frame = 0;
     m_buttonIcon->DrawInterface(frame, 0, 0, m_buttonIcon->GetWidth(), m_buttonIcon->GetHeight(),
                               gpWindowManager->m_screenBitmap,
-                              m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y,
+                              m_x + m_parentWindow->x, m_y + m_parentWindow->y,
                               false);
 }
 
@@ -449,14 +449,14 @@ void textButton::draw() const
     heroWindow* parent = m_parentWindow;
     int drawY;
     if (buttonStatus & WIDGET_SELECTED)
-        drawY = m_y + parent->m_y;
+        drawY = m_y + parent->y;
     else
-        drawY = m_y + parent->m_y - 1;
+        drawY = m_y + parent->y - 1;
     int drawX;
     if (buttonStatus & WIDGET_SELECTED)
-        drawX = m_x + parent->m_x + 1;
+        drawX = m_x + parent->x + 1;
     else
-        drawX = m_x + parent->m_x;
+        drawX = m_x + parent->x;
     m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
                             drawX, drawY, m_width, m_height, font::TColor(color),
                             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,

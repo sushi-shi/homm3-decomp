@@ -39,22 +39,22 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     : heroWindow(200, 200, 194, 186,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
-    bitmapBorder* background = new bitmapBorder(
+    bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", 0x800);
-    background->setPlayerPaletteColors(
+    backgroundBorder->setPlayerPaletteColors(
         thisTown->m_owner != -1
             ? thisTown->m_owner
             : gpGame->getLocalPlayerGamePos());
-    m_widgets.push_back(background);
+    Widgets.push_back(backgroundBorder);
 
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         12, 13, 58, 64, PORTRAIT_ID, "itpt.def",
         thisTown->getPortraitFrame(false), 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         75, 12, 107, 16, thisTown->m_name.c_str(), "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
@@ -71,12 +71,12 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     townSizeName = g_townSizeNames[hallLevel];
 
     if (viewLevel >= ViewAll) {
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", hallLevel,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         if (thisTown->m_garrisonHeroId != -1) {
-            m_widgets.push_back(new bitmapBorder(
+            Widgets.push_back(new bitmapBorder(
                 158, 86, 22, 30, GARRISON_HERO_ID, "townqkgh.pcx",
                 0x800));
         }
@@ -104,21 +104,21 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
                 iconWidget* firstBonus = new iconWidget(
                     15, 86, 20, 18, RESOURCE_BONUS_ID, "smalres.def",
                     resource[1], 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-                m_widgets.push_back(firstBonus);
+                Widgets.push_back(firstBonus);
                 iconWidget* secondBonus = new iconWidget(
                     15, 98, 20, 18, RESOURCE_BONUS_ID, "smalres.def",
                     resource[2], 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-                m_widgets.push_back(secondBonus);
+                Widgets.push_back(secondBonus);
             } else if (resourceCount == SINGLE_RESOURCE_BONUS) {
                 iconWidget* singleBonus = new iconWidget(
                     15, 92, 22, 18, RESOURCE_BONUS_ID, "smalres.def",
                     resource[1], 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-                m_widgets.push_back(singleBonus);
+                Widgets.push_back(singleBonus);
             }
         }
 
         sprintf(gText, "%d", thisTown->getGoldIncome(true));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             153, 65, 27, 11, gText, "tiny.fnt", font::WHITE,
             GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED, 0, 8));
     }
@@ -134,12 +134,12 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         castleLevel = 2;
     else
         castleLevel = 3;
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", castleLevel,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     initializeArmyDisplay(thisTown->getArmy(), viewLevel);
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -153,14 +153,14 @@ TQuickTownWindow::TQuickTownWindow(const garrison* thisGarrison,
     : heroWindow(200, 200, 188, 182,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         77, 13, 110, 24, g_quickViewText[GARRISON], "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     initializeArmyDisplay(thisGarrison->m_garrisonArmy, viewLevel);
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -173,7 +173,7 @@ DC_ADDRESS(0x1184c4, 0xa0)
 MAC_ADDRESS(0x14cae0, 0xac)
 TQuickTownWindow::~TQuickTownWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -199,7 +199,7 @@ void TQuickTownWindow::initializeArmyDisplay(
         if (creature == CREATURE_NONE)
             continue;
 
-        m_widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             g_quickTownArmyPositions[displaySlot][0],
             g_quickTownArmyPositions[displaySlot][1], 32, 32, widgetId++,
             "cprsmall.def", creature + 2, 0, false, 0,
@@ -214,7 +214,7 @@ void TQuickTownWindow::initializeArmyDisplay(
                 else
                     quantityText << count / 1000 << "k" << std::ends;
 
-                m_widgets.push_back(new textWidget(
+                Widgets.push_back(new textWidget(
                     g_quickTownArmyPositions[displaySlot][0],
                     g_quickTownArmyPositions[displaySlot][1] + 34, 32, 13,
                     quantityText.str(), "tiny.fnt", font::WHITE, -1,
@@ -222,7 +222,7 @@ void TQuickTownWindow::initializeArmyDisplay(
             } else {
                 quantityText << armyGroup::getArmySizeName(count, 0)
                               << std::ends;
-                m_widgets.push_back(new textWidget(
+                Widgets.push_back(new textWidget(
                     g_quickTownArmyPositions[displaySlot][0],
                     g_quickTownArmyPositions[displaySlot][1] + 34, 32, 13,
                     quantityText.str(), "tiny.fnt", font::WHITE,
@@ -239,10 +239,10 @@ DC_ADDRESS(0x118794, 0x64)
 MAC_ADDRESS(0x14cecc, 0xe4)
 void TQuickTownWindow::center(long newX, long newY)
 {
-    m_x = limit(m_width / 2, newX,
-              WINDOW_SCREEN_WIDTH - m_width / 2 - 1) - m_width / 2;
-    m_y = limit(m_height / 2, newY,
-              WINDOW_SCREEN_HEIGHT - m_height / 2 - 1) - m_height / 2;
+    x = limit(width / 2, newX,
+              WINDOW_SCREEN_WIDTH - width / 2 - 1) - width / 2;
+    y = limit(height / 2, newY,
+              WINDOW_SCREEN_HEIGHT - height / 2 - 1) - height / 2;
 }
 
 VA(0x00530d30, 0xD)

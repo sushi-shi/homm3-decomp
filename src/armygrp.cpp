@@ -103,62 +103,62 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     m_creature = thisArmy;
-    m_widgets.reserve(13);
+    Widgets.reserve(13);
 
-    m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, 0, "GPuCrDiv.pcx", 0x800));
+    Widgets.push_back(new bitmapBorder(
+        0, 0, width, height, 0, "GPuCrDiv.pcx", 0x800));
 
     sprintf(gText,
             (*g_generalText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
             akCreatureTypeTraits[m_creature].m_plural_name);
-    m_widgets.push_back(new textWidget(
-        0, 20, m_width, 30, gText, "bigfont.fnt", font::HEADING,
+    Widgets.push_back(new textWidget(
+        0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
         1, font::CENTER_JUSTIFIED, 0, 8));
 
     strcpy(gText, g_creatureBackgroundNames[
         gpGame->getAlignment(m_creature) + 1]);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         20, 54, 100, 130, -1, gText, 0x800));
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         177, 54, 100, 130, -1, gText, 0x800));
 
     strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         20, 54, 100, 130, 2, gText, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE));
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         177, 54, 100, 130, 3, gText, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
         20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
         NULL, 0, SPLIT_WIDGET_SOURCE_ENTRY, 0, 4, 0, 0);
-    m_widgets.push_back(m_sourceEntry);
+    Widgets.push_back(m_sourceEntry);
     m_destinationEntry = new textEntryWidget(
         177, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
         NULL, 0, SPLIT_WIDGET_DESTINATION_ENTRY, 0, 4, 0, 0);
-    m_widgets.push_back(m_destinationEntry);
+    Widgets.push_back(m_destinationEntry);
 
     m_splitSlider = new slider(
         21, 194, 257, 16, 6, 10, splitSliderCallback,
         slider::BROWN, 0, false);
-    m_widgets.push_back(m_splitSlider);
+    Widgets.push_back(m_splitSlider);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         8, 312, 282, 17, 7, "StatBar.pcx", 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         8, 312, 282, 17, NULL, "smalfont.fnt", font::PRIMARY,
         8, font::CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         20, 263, 64, 32, DIALOG_RETURN_OK,
         "iOk6432.def", 0, 1, true, KEYCODE_ENTER, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         214, 263, 64, 30, DIALOG_RETURN_CANCEL,
         "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -175,7 +175,7 @@ DC_ADDRESS(0x04e11c, 0x62)
 MAC_ADDRESS(0x057158, 0xac)
 TSplitWindow::~TSplitWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -273,7 +273,7 @@ void TSplitWindow::setRolloverText(int codeY)
 
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
     drawWindow(false, 7, 8);
-    gpWindowManager->updateScreen(m_x + 8, m_y + 0x138, 0x11a, 0x11);
+    gpWindowManager->updateScreen(x + 8, y + 0x138, 0x11a, 0x11);
 }
 
 // E:\gamedcs\armygrp.cpp:229

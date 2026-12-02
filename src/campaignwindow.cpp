@@ -91,7 +91,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
         sizeof(BinkManager::g_playingBink));
     BinkManager::g_playingBink.m_bink = NULL;
 
-    m_widgets.push_back(new bitmapBorder16(preview->m_x, preview->m_y,
+    Widgets.push_back(new bitmapBorder16(preview->m_x, preview->m_y,
         PREVIEW_WIDTH, PREVIEW_HEIGHT, preview->m_widgetId, preview->m_image,
         0x800));
 }
@@ -195,13 +195,13 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
         break;
     }
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
-    m_widgets.push_back(new bitmapBorder16(0, 0, WINDOW_SCREEN_WIDTH,
+    Widgets.push_back(new bitmapBorder16(0, 0, WINDOW_SCREEN_WIDTH,
         WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
         newCampaign == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
         0x800));
-    m_widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
+    Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def", 0, 1, false, 0, 2));
 
     for (int row = 0; row < 20; ++row) {
@@ -212,12 +212,12 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
     if ((newCampaign == CAMPAIGN_SET_ROE && !m_campaignAvailable[6])
             || newCampaign == CAMPAIGN_SET_AB
             || (newCampaign == CAMPAIGN_SET_SOD && !m_campaignAvailable[19]))
-        m_widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
+        Widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
             BACKGROUND_ID, "campnosc.pcx", 0x800));
 
     if (!m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED]
             && newCampaign == CAMPAIGN_SET_AB)
-        m_widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
+        Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
             BACKGROUND_ID, "camp1fwX.pcx", 0x800));
 
     int last;
@@ -236,12 +236,12 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
     for (int campaign = m_firstCampaign; campaign <= last; ++campaign) {
         SCampaignPreview* preview = &g_campaignPreviews[campaign];
         if (gpGame->m_campaign.isCampaignCompleted(campaign))
-            m_widgets.push_back(new bitmapBorder(
+            Widgets.push_back(new bitmapBorder(
                 preview->m_x + 6,
                 preview->m_y + 74, 42, 40,
                 campaign - m_firstCampaign + CHECK_FIRST_ID,
                 "CampChk.pcx", 0x800));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             preview->m_textX,
             preview->m_textY,
             preview->m_textWidth, 34,
@@ -251,7 +251,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -292,7 +292,7 @@ TCampaignWindow::~TCampaignWindow()
     }
 
     g_campaignWindow = NULL;
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

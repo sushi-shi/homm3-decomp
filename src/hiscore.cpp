@@ -270,9 +270,9 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
     : CHeroWindowEx(284, 194, 232, 212,
                     WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    m_widgets.reserve(3);
-    m_widgets.push_back(new bitmapBorder(
-        0, 0, m_width, m_height, BACKGROUND_ID,
+    Widgets.reserve(3);
+    Widgets.push_back(new bitmapBorder(
+        0, 0, width, height, BACKGROUND_ID,
         DATA_COMPGEN(0x0067f4e8, highScoreNameBackground, "HighName.pcx"),
         0x800));
 
@@ -286,9 +286,9 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
         13, 13, 205, 100, g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_field1);
-    m_widgets.push_back(m_header1);
-    m_widgets.push_back(new button(
+    Widgets.push_back(m_field1);
+    Widgets.push_back(m_header1);
+    Widgets.push_back(new button(
         84, 143, 64, 32, OKAY_ID,
         DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
         0, 1, false, KEYCODE_ENTER, 2));
@@ -297,7 +297,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
         8, 186, 216, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
-    m_widgets.push_back(m_rollover);
+    Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
     setFocus(m_field1->m_id);
@@ -588,23 +588,23 @@ THighScoreWindow::THighScoreWindow()
     m_lastServe = GameTime::get();
     g_highScoreWindow = this;
 
-    m_widgets.reserve(18);
+    Widgets.reserve(18);
 
     okay = new button(
         726, 346, 41, 199, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0067f538, highScoreExitButton, "HiScExt.def"),
         0, 1, false, KEYCODE_ENTER, 2);
     okay->setHotkey(KEYCODE_ESCAPE);
-    m_widgets.push_back(okay);
-    m_widgets.push_back(new button(
+    Widgets.push_back(okay);
+    Widgets.push_back(new button(
         726, 114, 41, 199, RESET_ID,
         DATA_COMPGEN(0x0067f52c, highScoreResetButton, "HiScRes.def"),
         0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         31, 114, 41, 199, CAMPAIGN_ID,
         DATA_COMPGEN(0x0067f520, highScoreCampaignButton, "HiScCam.def"),
         0, 1, false, KEYCODE_C, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         31, 346, 41, 199, STANDARD_ID,
         DATA_COMPGEN(0x0067f514, highScoreStandardButton, "HiScSta.def"),
         0, 1, false, KEYCODE_S, 2));
@@ -617,7 +617,7 @@ THighScoreWindow::THighScoreWindow()
             0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
         m_creatures[1][i]->hide();
-        m_widgets.push_back(m_creatures[1][i]);
+        Widgets.push_back(m_creatures[1][i]);
     }
     for (i = 0; i < 11; ++i) {
         m_creatures[0][i] = new iconWidget(
@@ -626,10 +626,10 @@ THighScoreWindow::THighScoreWindow()
             0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
         m_creatures[0][i]->hide();
-        m_widgets.push_back(m_creatures[0][i]);
+        Widgets.push_back(m_creatures[0][i]);
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -667,7 +667,7 @@ THighScoreWindow::~THighScoreWindow()
 {
     ResourceManager::Dispose(m_hiScoreBack[1]);
     ResourceManager::Dispose(m_hiScoreBack[0]);
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -693,7 +693,7 @@ void THighScoreWindow::update()
         getWidget(CAMPAIGN_ID)->sendMessage(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
 
-    m_hiScoreBack[m_isStandard]->Draw(m_x, m_y, m_width, m_height,
+    m_hiScoreBack[m_isStandard]->Draw(x, y, width, height,
                                    gpWindowManager->m_screenBitmap, 0, 0,
                                    false);
 
@@ -732,7 +732,7 @@ void THighScoreWindow::update()
     }
 
     int i = 0;
-    for (int y = 0x35; y < 0x25b; ++i, y += 0x32) {
+    for (int rowY = 0x35; rowY < 0x25b; ++i, rowY += 0x32) {
         int color = g_highScoreRanks[m_isStandard] == i
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
@@ -743,15 +743,15 @@ void THighScoreWindow::update()
                 i + 1);
         medFont->DrawBoundedString(
             gText, gpWindowManager->m_screenBitmap,
-            0x58, y, 0x3a, 0x1a, font::TColor(color),
+            0x58, rowY, 0x3a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
             currentRec.m_playerName, gpWindowManager->m_screenBitmap,
-            0xa3, y, 0x7a, 0x1a, font::TColor(color),
+            0xa3, rowY, 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
             currentRec.m_land, gpWindowManager->m_screenBitmap,
-            0x12f, y, 0xd2, 0x1a, font::TColor(color),
+            0x12f, rowY, 0xd2, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
         int value;
@@ -763,7 +763,7 @@ void THighScoreWindow::update()
                 value);
         medFont->DrawBoundedString(
             gText, gpWindowManager->m_screenBitmap,
-            0x213, y, m_isStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
+            0x213, rowY, m_isStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
         if (m_isStandard) {
@@ -772,7 +772,7 @@ void THighScoreWindow::update()
                     currentRec.m_score);
             medFont->DrawBoundedString(
                 gText, gpWindowManager->m_screenBitmap,
-                0x259, y, 0x34, 0x1a, font::TColor(color),
+                0x259, rowY, 0x34, 0x1a, font::TColor(color),
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
     }

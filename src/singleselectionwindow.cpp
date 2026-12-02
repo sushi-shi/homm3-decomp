@@ -1715,8 +1715,8 @@ public:
     {
         if (!m_save)
             return;
-        m_save->save(m_x + m_parentWindow->m_x,
-                     m_y + m_parentWindow->m_y);
+        m_save->save(m_x + m_parentWindow->x,
+                     m_y + m_parentWindow->y);
     }
 
     // Original: CChatWidget::RestoreBackground;
@@ -1727,8 +1727,8 @@ public:
     {
         m_save->Draw(0, 0, m_width, m_height,
                      gpWindowManager->m_screenBitmap,
-                     m_x + m_parentWindow->m_x,
-                     m_y + m_parentWindow->m_y, false);
+                     m_x + m_parentWindow->x,
+                     m_y + m_parentWindow->y, false);
     }
 
     CChatSave* m_save;  // +0x50
@@ -1972,16 +1972,16 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             gpGame->m_players[i].init();
     }
 
-    m_widgets.reserve(111);
+    Widgets.reserve(111);
 
     sprintf(gText, "gamselb%d.pcx", random(1, 100) < 51);
     // Complete's separate 16-bit backdrop has no recorded DC local name.
     bitmapBorder16* tempBack16 = new bitmapBorder16(
         0, 0, 800, 600, 100, gText, 0x800);
-    m_widgets.push_back(tempBack16);
+    Widgets.push_back(tempBack16);
     tempBack16->m_image->Draw(0, 0, tempBack16->m_image->GetWidth(),
         tempBack16->m_image->GetHeight(), gpWindowManager->m_screenBitmap,
-        tempBack16->m_x + m_x, tempBack16->m_y + m_y, false);
+        tempBack16->m_x + x, tempBack16->m_y + y, false);
 
     // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden
     // backgrounds. Its stored owner is distinct from the handicap widget w.
@@ -1989,17 +1989,17 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         396, 6, 370, 585, 100, "GSelPop1.pcx", 0x800);
     // DC2073 names push_back; retain the canonical append rather than the
     // earlier insert(end(), ...) spelling chosen only for its inline depth.
-    m_widgets.push_back(tempBack);
+    Widgets.push_back(tempBack);
     tempBack->m_image->Draw(0, 0, tempBack->m_image->GetWidth(),
         tempBack->m_image->GetHeight(), gpWindowManager->m_screenBitmap,
-        tempBack->m_x + m_x, tempBack->m_y + m_y, false);
+        tempBack->m_x + x, tempBack->m_y + y, false);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, 101,
                                "SCSelBck.pcx", 0x800);
     tempBack->hide();
-    m_widgets.push_back(tempBack);
+    Widgets.push_back(tempBack);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         25, 23, 367, 23, g_newLoadSaveText[m_saveMode ? 2 : (m_loadMode ? 1 : 0)],
         "medfont.fnt", font::HEADING_HIGHLIGHT, 361,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -2008,42 +2008,42 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         tempBack = new bitmapBorder(3, 6, 557, 585, 102,
                                    "AdvOptBk.pcx", 0x800);
         tempBack->hide();
-        m_widgets.push_back(tempBack);
+        Widgets.push_back(tempBack);
 
         tempBack = new bitmapBorder(3, 6, 557, 585, 103,
                                    "RanMapBk.pcx", 0x800);
         tempBack->hide();
-        m_widgets.push_back(tempBack);
+        Widgets.push_back(tempBack);
     }
 
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         414, 435, 334, 19, gText, "smalfont.fnt", headerFont,
         132, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_RATING));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         665, 435, 84, 19, gText, "smalfont.fnt", headerFont,
         133, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         414, 435, 90, 19, g_generalText->GetText(GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL), "smalfont.fnt",
         headerFont, 134,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         422, 27, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_NAME_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         422, 137, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL), "smalfont.fnt",
         headerFont, 105, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_descriptionWidget = new CScrollTextWidget(
         "", 422, 155, 319, 115, "smalfont.fnt",
         font::WHITE, slider::BLUE);
-    m_widgets.push_back(m_descriptionWidget);
+    Widgets.push_back(m_descriptionWidget);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         422, 288, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         422, 344, 278, 18, g_generalText->GetText(GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL), "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -2051,10 +2051,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         m_chatToggle = new textButton(
             622, 81, 128, 20, 131, "gspbut2.def", "",
             "smalfont.fnt", 0, 1, false, 15, 2, font::WHITE);
-        m_widgets.push_back(m_chatToggle);
+        Widgets.push_back(m_chatToggle);
     }
 
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         714, 28, 29, 23, 189, "scnrmpsz.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
     // DC2126..2143: the two team headings share this lexical phase.
@@ -2063,12 +2063,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         widget* allies = new textWidget(
             414, 403, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
-        m_widgets.push_back(allies);
+        Widgets.push_back(allies);
         sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_ENEMIES));
         widget* enemies = new textWidget(
             579, 403, 58, 23, gText, "smalfont.fnt", font::WHITE, 386,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
-        m_widgets.push_back(enemies);
+        Widgets.push_back(enemies);
 
         if (m_saveMode || (m_loadMode && !isMultiPlayer())) {
             allies->hide();
@@ -2082,18 +2082,18 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                 460 + i * 15, 405, 15, 20, 112 + i, "itgflags.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             w->hide();
-            m_widgets.push_back(w);
+            Widgets.push_back(w);
 
             w = new iconWidget(
                 640 + i * 15, 405, 15, 20, 120 + i, "itgflags.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             w->hide();
-            m_widgets.push_back(w);
+            Widgets.push_back(w);
         }
     }
 
     if (!m_saveMode && (!m_loadMode || isMultiPlayer()))
-        m_widgets.push_back(new CHotspotWidget(456, 402, 310, 25, 387));
+        Widgets.push_back(new CHotspotWidget(456, 402, 310, 25, 387));
 
     for (i = 0; i < g_scenarioListVisibleRows; ++i) {
         textWidget* tempText = new textWidget(
@@ -2101,12 +2101,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             "smalfont.fnt", font::WHITE, 142 + i,
             font::CENTER_JUSTIFIED, 0, 8);
         tempText->hide();
-        m_widgets.push_back(tempText);
+        Widgets.push_back(tempText);
     }
 
     if (m_saveMode) {
-        m_widgets.push_back(new bitmapBorder(
-            3, 520 - m_y, 399, 65, 388, "gsstrip.pcx", 0x800));
+        Widgets.push_back(new bitmapBorder(
+            3, 520 - y, 399, 65, 388, "gsstrip.pcx", 0x800));
         strtok(g_newGameFileName,
                DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
         m_saveGameEdit = new CSaveGameEdit(
@@ -2114,31 +2114,31 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             g_newGameFileName,
             "smalfont.fnt", font::WHITE, font::VERT_CENTER_JUSTIFIED,
             NULL, 0, 160, 0x100, 0, 7, 5);
-        m_widgets.push_back(m_saveGameEdit);
+        Widgets.push_back(m_saveGameEdit);
     }
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         161, 52, 44, 33, 137, "scsmbut.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         208, 52, 44, 33, 138, "scmdbut.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         255, 52, 44, 33, 139, "sclgbut.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         302, 52, 44, 33, 140, "scxlbut.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         349, 52, 44, 33, 141, "scalbut.def", 0, 1, false, 0, 2));
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         26, 92, 31, 28, 190, "scbutt1.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         58, 92, 32, 28, 191, "scbutt2.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         91, 92, 32, 28, 192, "ScButCp.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         124, 92, 184, 33, 193, "scbutt3.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         309, 92, 32, 28, 194, "scbutt4.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         342, 92, 32, 28, 195, "scbutt5.def", 0, 1, false, 0, 2));
 
     // Retail loads 480 unconditionally and overwrites it under m_saveMode
@@ -2151,7 +2151,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         375, 92, 16, sliderHeight, 337, 10, sliderFileMenu,
         slider::BLUE, g_scenarioListVisibleRows, false);
     m_fileSlider->hide();
-    m_widgets.push_back(m_fileSlider);
+    Widgets.push_back(m_fileSlider);
 
     widget* w;
     char flagName[256];
@@ -2162,15 +2162,15 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             58, 557, 194, 16, 338, 11, sliderDuration,
             slider::BLUE, 0, false);
         m_durationSlider->hide();
-        m_widgets.push_back(m_durationSlider);
+        Widgets.push_back(m_durationSlider);
 
         for (i = 0; i < NUM_PLAYERS; ++i) {
             sprintf(flagName, "AOFLGB%c.DEF", flagColors[i]);
-            m_widgets.push_back(new button(
-                14 - m_x, (133 + i * 50) - m_y - 3, 42, 50, 263 + i,
+            Widgets.push_back(new button(
+                14 - x, (133 + i * 50) - y - 3, 42, 50, 263 + i,
                 flagName, 0, 1, false, 0, 2));
 
-            m_widgets.push_back(new textWidget(
+            Widgets.push_back(new textWidget(
                 62, (133 + i * 50) + 18, 46, 24, g_generalText->GetText(GENERAL_TEXT_HUMAN),
                 "tiny.fnt", font::WHITE, 199 + i,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
@@ -2187,36 +2187,36 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                     110, (133 + i * 50) + 18, 50, 24, 207 + i,
                     tempName, 0, 1, false, 0, 2);
             }
-            m_widgets.push_back(w);
+            Widgets.push_back(w);
 
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 164, (133 + i * 50), 11, 24, 215 + i,
                 "adoplfa.def", 0, 1, false, 0, 2));
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 225, (133 + i * 50), 11, 24, 223 + i,
                 "adoprta.def", 1, 0, false, 0, 2));
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 240, (133 + i * 50), 11, 24, 231 + i,
                 "adoplfa.def", 0, 1, false, 0, 2));
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 301, (133 + i * 50), 11, 24, 239 + i,
                 "adoprta.def", 1, 0, false, 0, 2));
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 316, (133 + i * 50), 11, 24, 247 + i,
                 "adoplfa.def", 0, 1, false, 0, 2));
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 377, (133 + i * 50), 11, 24, 255 + i,
                 "adoprta.def", 1, 0, false, 0, 2));
 
-            m_widgets.push_back(new textWidget(
+            Widgets.push_back(new textWidget(
                 62, (133 + i * 50) - 3, 97, 17, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
                 "smalfont.fnt", font::PRIMARY, 345 + i,
                 font::CENTER_JUSTIFIED, 0, 8));
-            m_widgets.push_back(new CHotspotWidget(
+            Widgets.push_back(new CHotspotWidget(
                 252, (133 + i * 50) - 3, 48, 32, 362 + i));
-            m_widgets.push_back(new CHotspotWidget(
+            Widgets.push_back(new CHotspotWidget(
                 176, (133 + i * 50) - 3, 48, 32, 370 + i));
-            m_widgets.push_back(new CHotspotWidget(
+            Widgets.push_back(new CHotspotWidget(
                 328, (133 + i * 50) - 3, 48, 32, 378 + i));
 
             if (!isMultiPlayer()) {
@@ -2226,27 +2226,27 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                     NULL, 0, 353 + i, 0x100, 0, 7, 5);
                 edit->hide();
                 edit->setAutoDraw(1);
-                m_widgets.push_back(edit);
+                Widgets.push_back(edit);
             }
         }
 
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             58, 90, 104, 36, g_generalText->GetText(GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER),
             "smalfont.fnt", headerFont, 339,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             163, 90, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_TOWN_HEADER),
             "smalfont.fnt", headerFont, m_townHeadingId,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             239, 90, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_HERO_HEADER),
             "smalfont.fnt", headerFont, 343,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             315, 90, 75, 36, g_generalText->GetText(GENERAL_TEXT_STARTING_BONUS_HEADER),
             "smalfont.fnt", headerFont, 344,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             58, 534, 334, 20, g_generalText->GetText(GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER),
             "smalfont.fnt", headerFont, 340,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -2282,51 +2282,51 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             "smalfont.fnt", font::PRIMARY, 182,
             font::LEFT_JUSTIFIED, 0, 8);
 
-        m_widgets.push_back(chatBack);
-        m_widgets.push_back(new bitmapBorder(
+        Widgets.push_back(chatBack);
+        Widgets.push_back(new bitmapBorder(
             730, 133, 19, 126, 389, "selslide.pcx", 0x800));
-        m_widgets.push_back(m_chatSlider);
-        m_widgets.push_back(m_chatWidget);
-        m_widgets.push_back(m_chatEdit);
-        m_widgets.push_back(m_nameList1);
-        m_widgets.push_back(m_nameList2);
+        Widgets.push_back(m_chatSlider);
+        Widgets.push_back(m_chatWidget);
+        Widgets.push_back(m_chatEdit);
+        Widgets.push_back(m_nameList1);
+        Widgets.push_back(m_nameList2);
         m_chatEdit->setFocus(true);
     }
 
     if ((!m_loadMode && !m_saveMode) || (m_loadMode && isMultiPlayer())) {
         createRandomMapOptionWidgets();
         if (m_loadMode)
-            m_widgets.push_back(new textButton(
+            Widgets.push_back(new textButton(
                 414, 81, 200, 20, 128, "gspbutt.def",
                 g_generalText->GetText(GENERAL_TEXT_SHOW_SAVED_GAMES), "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         else
-            m_widgets.push_back(new textButton(
+            Widgets.push_back(new textButton(
                 414, 81, 200, 20, 128, "gspbutt.def",
                 g_generalText->GetText(GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS), "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
-        m_widgets.push_back(new textButton(
+        Widgets.push_back(new textButton(
             414, 509, 200, 20, 129, "gspbutt.def",
             g_generalText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
             0, 1, false, 30, 2, font::WHITE));
         if (g_videoGameState == GAME_CONTEXT_AB
             || g_videoGameState == GAME_CONTEXT_COMPLETE) {
-            m_widgets.push_back(new textButton(
+            Widgets.push_back(new textButton(
                 414, 105, 200, 20, 130, "gspbutt.def",
                 g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
                 0, 1, false, 19, 2, font::WHITE));
         }
     }
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         506, 456, 30, 46, 107, "gspbut3.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         538, 456, 30, 46, 108, "gspbut4.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         570, 456, 30, 46, 109, "gspbut5.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         602, 456, 30, 46, 110, "gspbut6.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         634, 456, 30, 46, 111, "gspbut7.def", 0, 1, false, 0, 2));
 
     // DC2445..2490: resource/key selection and both navigation buttons.
@@ -2344,7 +2344,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         0, 1, false, key, 2);
     if (m_loadMode)
         b->setHotkey(KEYCODE_ENTER);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     // Complete campaign saves may only return from an unfinished scenario.
     // Retail proves both the GetCurrentScenario boundary and this duplicated
@@ -2352,17 +2352,17 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     // this large caller naturally retains the call and emits its exact COMDAT.
     if (gbInCampaign) {
         if (!gpGame->m_campaign.getCurrentScenario()->m_completed) {
-            m_widgets.push_back(new button(
+            Widgets.push_back(new button(
                 584, 535, 166, 40, 188, "scnrback.def",
                 0, 1, false, 1, 2));
         }
     } else {
-        m_widgets.push_back(new button(
+        Widgets.push_back(new button(
             584, 535, 166, 40, 188, "scnrback.def",
             0, 1, false, 1, 2));
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -2650,7 +2650,7 @@ int CSaveGameEdit::onKeyPress(message* msg)
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
 
 // Complete-only random-map option widgets; these desktop helpers retain
-// provisional semantic names. The one-statement m_widgets.push_back(new ...)
+// provisional semantic names. The one-statement Widgets.push_back(new ...)
 // form is the Dreamcast constructor's own (lines 2087-2105);
 // set_disabled_frame is button's public setter (Dreamcast button record
 // 0x2474 declares every data member private).
@@ -2667,22 +2667,22 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_randomMapOptions.m_waterContent = RMG_WATER_RANDOM;
     m_randomMapOptions.m_monsterStrength = -1;
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         58, 82, 99, 31, g_generalText->GetText(GENERAL_TEXT_MAP_SIZE), "smalfont.fnt",
         font::PRIMARY, 0x118,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         161, 81, 44, 33, 0x119, "RanSizS.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         208, 81, 44, 33, 0x11a, "RanSizM.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         255, 81, 44, 33, 0x11b, "RanSizL.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         302, 81, 44, 33, 0x11c, "RanSizX.def", 0, 1, false, 0, 2));
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         349, 81, 44, 33, 0x11d, "RanUndr.def", 0, 1, false, 0, 2));
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         71, 133, 250, 16, g_generalText->GetText(GENERAL_TEXT_HUMAN_OR_COMPUTER_PLAYERS), "smalfont.fnt",
         font::PRIMARY, 0x11e, font::LEFT_JUSTIFIED, 0, 8));
     m_filterCountAButtons[0] = new button(
@@ -2707,10 +2707,10 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     for (i = 0; i < 9; ++i) {
         m_filterCountAButtons[i]->setHighlightFrame(2);
         m_filterCountAButtons[i]->setDisabledFrame(1);
-        m_widgets.push_back(m_filterCountAButtons[i]);
+        Widgets.push_back(m_filterCountAButtons[i]);
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         71, 199, 250, 16, g_generalText->GetText(GENERAL_TEXT_HUMAN_OR_COMPUTER_TEAMS), "smalfont.fnt",
         font::PRIMARY, 0x128, font::LEFT_JUSTIFIED, 0, 8));
     m_filterCountBButtons[0] = new button(
@@ -2734,10 +2734,10 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     for (i = 0; i < 9; ++i) {
         m_filterCountBButtons[i]->setHighlightFrame(2);
         m_filterCountBButtons[i]->setDisabledFrame(1);
-        m_widgets.push_back(m_filterCountBButtons[i]);
+        Widgets.push_back(m_filterCountBButtons[i]);
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         71, 265, 250, 16, g_generalText->GetText(GENERAL_TEXT_COMPUTER_ONLY_PLAYERS), "smalfont.fnt",
         font::PRIMARY, 0x132, font::LEFT_JUSTIFIED, 0, 8));
     m_filterCountCButtons[0] = new button(
@@ -2761,10 +2761,10 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     for (i = 0; i < 9; ++i) {
         m_filterCountCButtons[i]->setHighlightFrame(2);
         m_filterCountCButtons[i]->setDisabledFrame(1);
-        m_widgets.push_back(m_filterCountCButtons[i]);
+        Widgets.push_back(m_filterCountCButtons[i]);
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         71, 331, 250, 16, g_generalText->GetText(GENERAL_TEXT_COMPUTER_ONLY_TEAMS), "smalfont.fnt",
         font::PRIMARY, 0x13c, font::LEFT_JUSTIFIED, 0, 8));
     m_filterCountDButtons[0] = new button(
@@ -2786,10 +2786,10 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     for (i = 0; i < 8; ++i) {
         m_filterCountDButtons[i]->setHighlightFrame(2);
         m_filterCountDButtons[i]->setDisabledFrame(1);
-        m_widgets.push_back(m_filterCountDButtons[i]);
+        Widgets.push_back(m_filterCountDButtons[i]);
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         71, 398, 105, 16, g_generalText->GetText(GENERAL_TEXT_WATER_CONTENT), "smalfont.fnt",
         font::PRIMARY, 0x145, font::LEFT_JUSTIFIED, 0, 8));
     m_filterWaterButtons[0] = new button(
@@ -2803,10 +2803,10 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     for (i = 0; i < 4; ++i) {
         m_filterWaterButtons[i]->setHighlightFrame(2);
         m_filterWaterButtons[i]->setDisabledFrame(1);
-        m_widgets.push_back(m_filterWaterButtons[i]);
+        Widgets.push_back(m_filterWaterButtons[i]);
     }
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         71, 465, 105, 16, g_generalText->GetText(GENERAL_TEXT_MONSTER_STRENGTH), "smalfont.fnt",
         font::PRIMARY, 0x14a, font::LEFT_JUSTIFIED, 0, 8));
     m_filterStrengthButtons[0] = new button(
@@ -2820,10 +2820,10 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     for (i = 0; i < 4; ++i) {
         m_filterStrengthButtons[i]->setHighlightFrame(2);
         m_filterStrengthButtons[i]->setDisabledFrame(1);
-        m_widgets.push_back(m_filterStrengthButtons[i]);
+        Widgets.push_back(m_filterStrengthButtons[i]);
     }
 
-    m_widgets.push_back(new button(
+    Widgets.push_back(new button(
         57, 535, 337, 40, 0x14f, "RanShow.def", 0, 1, false, 0, 2));
 }
 
@@ -3483,7 +3483,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
 
         townPrev->m_y = nextColor * 50 + 133;
         townNext->m_y = nextColor * 50 + 133;
-        flagButton->m_y = nextColor * 50 - m_y + 130;
+        flagButton->m_y = nextColor * 50 - y + 130;
 
         widget* heroPrev = getWidget(i + 231);
         widget* bonusPrev = getWidget(i + 247);
@@ -4470,7 +4470,7 @@ int TSingleSelectionWindow::update()
             int i = 0;
             if (rows > 0) {
                 do {
-                    int y = 123 + i * 25;
+                    int rowY = 123 + i * 25;
                     int color = m_currentMap == m_currentIndex + i
                     ? font::WHITE_HIGHLIGHT : font::WHITE;
                     if (m_selectionHeaders.size()
@@ -4528,7 +4528,7 @@ int TSingleSelectionWindow::update()
                                 hdr->m_header.m_numPlayers, hdr->m_header.m_maxNumHumanPlayers);
                         smallFont->DrawBoundedString(
                             text, gpWindowManager->m_screenBitmap,
-                            26, y - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                            26, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                         const char* sizeText;
                         if (hdr->m_header.m_size == MAP_DIMENSION_SMALL)
                             sizeText = g_generalText->GetText(GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION);
@@ -4541,38 +4541,38 @@ int TSingleSelectionWindow::update()
                         strcpy(text, sizeText);
                         smallFont->DrawBoundedString(
                             text, gpWindowManager->m_screenBitmap,
-                            59, y - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                            59, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                         if (frame >= 0)
                             m_versionIcon->Draw(0, frame, 0, 0,
                                 m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 91, y, false, true);
+                                gpWindowManager->m_screenBitmap, 91, rowY, false, true);
                         smallFont->DrawBoundedString(
                             getMapName(m_currentIndex + i),
                             gpWindowManager->m_screenBitmap,
-                            125, y - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                            125, rowY - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                         if (hdr->m_header.m_victoryCondition.m_type >= 0
                                 && hdr->m_header.m_victoryCondition.m_type <= 11)
                             m_victoryIcon->Draw(0,
                                 hdr->m_header.m_victoryCondition.m_type, 0, 0,
                                 m_victoryIcon->GetWidth(),
                                 m_victoryIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 309, y, false, true);
+                                gpWindowManager->m_screenBitmap, 309, rowY, false, true);
                         else
                             m_victoryIcon->Draw(0, 11, 0, 0,
                                 m_victoryIcon->GetWidth(),
                                 m_victoryIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 309, y, false, true);
+                                gpWindowManager->m_screenBitmap, 309, rowY, false, true);
                         if (hdr->m_header.m_lossCondition.m_type >= 0)
                             m_lossIcon->Draw(0,
                                 hdr->m_header.m_lossCondition.m_type, 0, 0,
                                 m_lossIcon->GetWidth(),
                                 m_lossIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 342, y, false, true);
+                                gpWindowManager->m_screenBitmap, 342, rowY, false, true);
                         else
                             m_lossIcon->Draw(0, 3, 0, 0,
                                 m_lossIcon->GetWidth(),
                                 m_lossIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 342, y, false, true);
+                                gpWindowManager->m_screenBitmap, 342, rowY, false, true);
                     }
                     ++i;
                 } while (i < rows);
@@ -8556,8 +8556,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     g_singleSelectionWindow = NULL;
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }

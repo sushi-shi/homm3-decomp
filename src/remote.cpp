@@ -1028,7 +1028,7 @@ void CChatEdit::updateScreen()
 {
     draw();
     gpWindowManager->updateScreen(
-        m_x + m_parentWindow->m_x, m_y + m_parentWindow->m_y, m_width, m_height);
+        m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
 }
 
 VA(0x00554240, 0xEA)
@@ -1340,8 +1340,8 @@ void CAnimatedDlg::calcSpriteDimensions(
 {
     minY = 999;
     int minX = 999;
-    int width = 0;
-    int height = 0;
+    int spanWidth = 0;
+    int spanHeight = 0;
 
     int numFrames = sprite->GetNumFrames(m_seq);
     CSpriteFrame* firstFrame = sprite->GetFrame(m_seq, 0);
@@ -1358,14 +1358,14 @@ void CAnimatedDlg::calcSpriteDimensions(
             minX = frameX;
         if (frameY < minY)
             minY = frameY;
-        if (frameX + frameWidth > width)
-            width = frameX + frameWidth;
-        if (frameY + frameHeight > height)
-            height = frameY + frameHeight;
+        if (frameX + frameWidth > spanWidth)
+            spanWidth = frameX + frameWidth;
+        if (frameY + frameHeight > spanHeight)
+            spanHeight = frameY + frameHeight;
     }
 
-    maxWidth = width - minX;
-    maxHeight = height - minY;
+    maxWidth = spanWidth - minX;
+    maxHeight = spanHeight - minY;
 }
 
 VA(0x00554c30, 0xB8)
@@ -1405,8 +1405,8 @@ void CAnimatedDlg::drawSprite()
     int s0y = m_sprite->GetCroppedY(m_seq, m_spriteFrame);
     int sw = m_sprite->GetCroppedWidth(m_seq, m_spriteFrame);
     int sh = m_sprite->GetCroppedHeight(m_seq, m_spriteFrame);
-    int dx = m_x + m_spriteX + s0x - m_sprite->GetCroppedX(m_seq, 0);
-    int dy = m_y + m_spriteY + s0y - m_sprite->GetCroppedY(m_seq, 0);
+    int dx = x + m_spriteX + s0x - m_sprite->GetCroppedX(m_seq, 0);
+    int dy = y + m_spriteY + s0y - m_sprite->GetCroppedY(m_seq, 0);
     m_sprite->DrawCreature(
         m_seq, m_spriteFrame, s0x, s0y, sw, sh,
         gpWindowManager->m_screenBitmap, dx, dy, false, 0);
@@ -1433,7 +1433,7 @@ void CAnimatedDlg::tickAnimation()
                       % m_sprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        gpWindowManager->updateScreen(m_x, m_y, m_width, m_height);
+        gpWindowManager->updateScreen(x, y, width, height);
     }
 }
 

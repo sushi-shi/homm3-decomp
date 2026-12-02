@@ -77,40 +77,40 @@ MAC_ADDRESS(0x21e104, 0x4cc)  // anchor-string CSSsod.def + anchor-vtable 0x63bc
 TCampaignSetWindow::TCampaignSetWindow()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    m_widgets.reserve(4);
+    Widgets.reserve(4);
 
     int widgetId = SOD_PLATE_ID;
 
     type_func_button* plate;
-    m_widgets.push_back(plate = new type_func_button(
+    Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
         DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),
         campaignSetSodHandler, 0, 1));
     plate->setHotkey(KEYCODE_S);
 
     if (g_videoGameState == GAME_CONTEXT_COMPLETE) {
-        m_widgets.push_back(plate = new type_func_button(
+        Widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
             DATA_COMPGEN(0x00660df0, campaignSetArmSprite, "CSSarm.def"),
             campaignSetArmHandler, 0, 1));
         plate->setHotkey(KEYCODE_A);
     }
 
-    m_widgets.push_back(plate = new type_func_button(
+    Widgets.push_back(plate = new type_func_button(
         g_campaignSetRoeRect[0], g_campaignSetRoeRect[1],
         g_campaignSetRoeRect[2], g_campaignSetRoeRect[3], widgetId++,
         DATA_COMPGEN(0x00660de4, campaignSetRoeSprite, "CSSroe.def"),
         campaignSetRoeHandler, 0, 1));
     plate->setHotkey(KEYCODE_R);
 
-    m_widgets.push_back(plate = new type_func_button(
+    Widgets.push_back(plate = new type_func_button(
         g_campaignSetCusRect[0], g_campaignSetCusRect[1],
         g_campaignSetCusRect[2], g_campaignSetCusRect[3], widgetId++,
         DATA_COMPGEN(0x00660dd8, campaignSetCusSprite, "CSScus.def"),
         campaignSetCusHandler, 0, 1));
     plate->setHotkey(KEYCODE_C);
 
-    m_widgets.push_back(plate = new type_func_button(
+    Widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect[0], g_campaignSetExitRect[1],
         g_campaignSetExitRect[2], g_campaignSetExitRect[3], widgetId,
         DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"),

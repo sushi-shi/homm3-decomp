@@ -53,17 +53,17 @@ MAC_ADDRESS(0x20ae1c, 0xa0)
 heroWindow::heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType)
     : m_sleepCount(0)
 {
-    m_nextWindow = m_prevWindow = NULL;
-    m_priority = -1;
-    m_x = winX;
-    m_y = winY;
-    m_width = winWidth;
-    m_height = winHeight;
-    m_type = winType;
-    m_status = 0;
-    m_headWidget = m_tailWidget = NULL;
-    m_background = NULL;
-    m_focusId = -1;
+    nextWindow = prevWindow = NULL;
+    priority = -1;
+    x = winX;
+    y = winY;
+    width = winWidth;
+    height = winHeight;
+    type = winType;
+    status = 0;
+    headWidget = tailWidget = NULL;
+    background = NULL;
+    focusId = -1;
 }
 
 VA_COMPGEN(0x005fea50, 0x21, SCALAR_DELETING_DTOR, heroWindow)
@@ -73,8 +73,8 @@ DC_ADDRESS(0x1971d0, 0x4c)
 MAC_ADDRESS(0x20aebc, 0x94)
 heroWindow::~heroWindow()
 {
-    if (m_background)
-        delete m_background;
+    if (background)
+        delete background;
 }
 
 VA(0x005feae0, 0x17A)
@@ -83,32 +83,32 @@ MAC_ADDRESS(0x20af50, 0x208)
 // The native public records update as bool, forwarded as is to drawWindow.
 int heroWindow::open(int newPriority, bool update)
 {
-    if (m_status & WINDOW_STATE_OPEN)
+    if (status & WINDOW_STATE_OPEN)
         return 3;
-    if (m_type & WINDOW_FLAG_SAVE_BACKGROUND) {
+    if (type & WINDOW_FLAG_SAVE_BACKGROUND) {
         if (saveBackground())
             return 3;
     }
-    m_priority = newPriority;
-    if (m_type & WINDOW_FLAG_SHADOWED) {
-        gpWindowManager->m_screenBitmap->Darken(m_x + m_width, m_y + 9, 7, m_height - 9);
-        gpWindowManager->m_screenBitmap->Darken(m_x + m_width, m_y + 8, 8, m_height - 8);
-        gpWindowManager->m_screenBitmap->Darken(m_x + 9, m_y + m_height, m_width - 2, 7);
-        gpWindowManager->m_screenBitmap->Darken(m_x + 8, m_y + m_height, m_width, 8);
+    priority = newPriority;
+    if (type & WINDOW_FLAG_SHADOWED) {
+        gpWindowManager->m_screenBitmap->Darken(x + width, y + 9, 7, height - 9);
+        gpWindowManager->m_screenBitmap->Darken(x + width, y + 8, 8, height - 8);
+        gpWindowManager->m_screenBitmap->Darken(x + 9, y + height, width - 2, 7);
+        gpWindowManager->m_screenBitmap->Darken(x + 8, y + height, width, 8);
     }
     if (videoPlaying()) {
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         videoDrawCurrentFrame();
-        if (update && !(m_type & WINDOW_FLAG_FIXED_LAYER)) {
-            if (m_type & WINDOW_FLAG_SHADOWED)
-                gpWindowManager->updateScreen(m_x, m_y, m_width + 8, m_height + 8);
+        if (update && !(type & WINDOW_FLAG_FIXED_LAYER)) {
+            if (type & WINDOW_FLAG_SHADOWED)
+                gpWindowManager->updateScreen(x, y, width + 8, height + 8);
             else
-                gpWindowManager->updateScreen(m_x, m_y, m_width, m_height);
+                gpWindowManager->updateScreen(x, y, width, height);
         }
     } else {
         drawWindow(update, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
-    m_status = WINDOW_STATE_OPEN;
+    status = WINDOW_STATE_OPEN;
     return 0;
 }
 
@@ -117,15 +117,15 @@ DC_ADDRESS(0x1972e0, 0x3c)
 MAC_ADDRESS(0x20b158, 0x78)
 void heroWindow::close(unsigned char update)
 {
-    if ((m_type & WINDOW_FLAG_SAVE_BACKGROUND) && (m_status & WINDOW_STATE_OPEN))
+    if ((type & WINDOW_FLAG_SAVE_BACKGROUND) && (status & WINDOW_STATE_OPEN))
         restoreBackground(update);
-    widget* current = m_tailWidget;
+    widget* current = tailWidget;
     while (current) {
         widget* prev = current->m_prevWidget;
         removeWidget(current);
         current = prev;
     }
-    m_status = 0;
+    status = 0;
 }
 
 // Original: heroWindow::handle_message; window.cpp:194
@@ -150,7 +150,7 @@ DC_ADDRESS(0x197324, 0x8e)
 MAC_ADDRESS(0x20b1dc, 0x124)
 void heroWindow::addWidget(widget* newWidget, int newPriority)
 {
-    widget* current = m_tailWidget;
+    widget* current = tailWidget;
     if (newPriority == -1) {
         if (!current)
             newPriority = 0;
@@ -162,16 +162,16 @@ void heroWindow::addWidget(widget* newWidget, int newPriority)
     while (current && current->m_priority > newPriority)
         current = current->m_prevWidget;
     if (!current) {
-        newWidget->m_nextWidget = m_headWidget;
+        newWidget->m_nextWidget = headWidget;
         newWidget->m_prevWidget = NULL;
-        m_headWidget = newWidget;
-        if (!m_tailWidget)
-            m_tailWidget = newWidget;
+        headWidget = newWidget;
+        if (!tailWidget)
+            tailWidget = newWidget;
     } else if (!current->m_nextWidget) {
-        newWidget->m_prevWidget = m_tailWidget;
+        newWidget->m_prevWidget = tailWidget;
         newWidget->m_nextWidget = NULL;
-        m_tailWidget->m_nextWidget = newWidget;
-        m_tailWidget = newWidget;
+        tailWidget->m_nextWidget = newWidget;
+        tailWidget = newWidget;
     } else {
         newWidget->m_prevWidget = current;
         newWidget->m_nextWidget = current->m_nextWidget;
@@ -188,16 +188,16 @@ void heroWindow::removeWidget(widget* killWidget)
     if (!killWidget)
         return;
     killWidget->close();
-    if (killWidget == m_headWidget) {
+    if (killWidget == headWidget) {
         widget* next = killWidget->m_nextWidget;
-        m_headWidget = next;
+        headWidget = next;
         if (!next)
-            m_tailWidget = NULL;
+            tailWidget = NULL;
         else
             next->m_prevWidget = NULL;
-    } else if (killWidget == m_tailWidget) {
+    } else if (killWidget == tailWidget) {
         widget* prev = killWidget->m_prevWidget;
-        m_tailWidget = prev;
+        tailWidget = prev;
         prev->m_nextWidget = NULL;
     } else {
         killWidget->m_prevWidget->m_nextWidget = killWidget->m_nextWidget;
@@ -205,7 +205,7 @@ void heroWindow::removeWidget(widget* killWidget)
     }
     widget* prev = killWidget->m_prevWidget;
     if (!prev) {
-        m_headWidget = m_tailWidget = NULL;
+        headWidget = tailWidget = NULL;
     } else {
         widget* next = killWidget->m_nextWidget;
         prev->m_nextWidget = next;
@@ -220,7 +220,7 @@ void heroWindow::removeWidget(widget* killWidget)
 DC_ADDRESS(0x19742c, 0x54)
 void heroWindow::removeAndDeleteWidget(int id)
 {
-    widget* current = m_headWidget;
+    widget* current = headWidget;
     while (current) {
         widget* next = current->m_nextWidget;
         if (current->m_id == id)
@@ -230,7 +230,7 @@ void heroWindow::removeAndDeleteWidget(int id)
 }
 
 // E:\gamedcs\window.cpp:381
-// DC's message& parameter and GetWidget(m_focusId) call at 391 are
+// DC's message& parameter and GetWidget(focusId) call at 391 are
 // canonical; GetWidget's tailWidget/prevWidget walk is inlined. DC413's
 // combat-over handling is absent from Complete: the focused widget's result
 // goes directly to the ordinary widget traversal. Also inlined in the 4-int
@@ -241,9 +241,9 @@ MAC_ADDRESS(0x20b3e8, 0xc4)  // linkorder bracket; widget Main-slot calls byte-p
 int heroWindow::broadcastMessage(message& msg)
 {
     int result = 0;
-    widget* current = m_tailWidget;
-    if (m_focusId != -1) {
-        widget* focused = getWidget(m_focusId);
+    widget* current = tailWidget;
+    if (focusId != -1) {
+        widget* focused = getWidget(focusId);
         if (focused) {
             result = focused->main(msg);
             if (result)
@@ -295,7 +295,7 @@ DC_ADDRESS(0x1975a8, 0x30)
 MAC_ADDRESS(0x20b564, 0x28)
 widget* heroWindow::getWidget(int id)
 {
-    widget* current = m_tailWidget;
+    widget* current = tailWidget;
     while (current) {
         if (current->m_id == id)
             return current;
@@ -312,7 +312,7 @@ void heroWindow::drawWindow(bool update, int lowID, int highID)
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_DRAW;
-    widget* current = m_headWidget;
+    widget* current = headWidget;
     while (current) {
         pollSound();
         if (lowID == WINDOW_ALL_WIDGETS_LOW && highID == WINDOW_ALL_WIDGETS_HIGH)
@@ -321,12 +321,12 @@ void heroWindow::drawWindow(bool update, int lowID, int highID)
             current->main(msg);
         current = current->m_nextWidget;
     }
-    if (update && !(m_type & WINDOW_FLAG_FIXED_LAYER)) {
+    if (update && !(type & WINDOW_FLAG_FIXED_LAYER)) {
         videoDrawCurrentFrame();
-        if (m_type & WINDOW_FLAG_SHADOWED)
-            gpWindowManager->updateScreen(m_x, m_y, m_width + 8, m_height + 8);
+        if (type & WINDOW_FLAG_SHADOWED)
+            gpWindowManager->updateScreen(x, y, width + 8, height + 8);
         else
-            gpWindowManager->updateScreen(m_x, m_y, m_width, m_height);
+            gpWindowManager->updateScreen(x, y, width, height);
     }
 }
 
@@ -335,11 +335,11 @@ DC_ADDRESS(0x19776c, 0x70)
 MAC_ADDRESS(0x20b6d0, 0xc0)
 int heroWindow::saveBackground()
 {
-    if (m_type & WINDOW_FLAG_SHADOWED)
-        m_background = new Bitmap16Bit(m_width + 8, m_height + 8);
+    if (type & WINDOW_FLAG_SHADOWED)
+        background = new Bitmap16Bit(width + 8, height + 8);
     else
-        m_background = new Bitmap16Bit(m_width, m_height);
-    m_background->Grab(gpWindowManager->m_screenBitmap, m_x, m_y);
+        background = new Bitmap16Bit(width, height);
+    background->Grab(gpWindowManager->m_screenBitmap, x, y);
     return 0;
 }
 
@@ -348,17 +348,17 @@ DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)
 void heroWindow::restoreBackground(unsigned char update)
 {
-    if (!m_background)
+    if (!background)
         return;
-    m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
-                     gpWindowManager->m_screenBitmap->GetMap(0, 0), m_x, m_y,
+    background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                     gpWindowManager->m_screenBitmap->GetMap(0, 0), x, y,
                      gpWindowManager->m_screenBitmap->GetWidth(),
                      gpWindowManager->m_screenBitmap->GetHeight(),
                      gpWindowManager->m_screenBitmap->GetPitch(), false);
     if (update)
-        gpWindowManager->updateScreen(m_x, m_y, m_background->GetWidth(), m_background->GetHeight());
-    delete m_background;
-    m_background = NULL;
+        gpWindowManager->updateScreen(x, y, background->GetWidth(), background->GetHeight());
+    delete background;
+    background = NULL;
 }
 
 // Original: heroWindow::MoveWindow; window.cpp:707
@@ -368,32 +368,32 @@ void heroWindow::restoreBackground(unsigned char update)
 DC_ADDRESS(0x197874, 0x106)
 void heroWindow::moveWindow(int deltaX, int deltaY)
 {
-    int startX = m_x;
-    int startY = m_y;
-    int newX = m_x + deltaX;
-    int newY = m_y + deltaY;
-    int startW = m_width;
-    int startH = m_height;
+    int startX = x;
+    int startY = y;
+    int newX = x + deltaX;
+    int newY = y + deltaY;
+    int startW = width;
+    int startH = height;
     if (newX < 0)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (m_width + newX > WINDOW_SCREEN_WIDTH)
-        newX = WINDOW_SCREEN_WIDTH - m_width;
-    if (m_height + newY > WINDOW_SCREEN_HEIGHT)
-        newY = WINDOW_SCREEN_HEIGHT - m_height;
-    m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
-                       gpWindowManager->m_screenBitmap, m_x, m_y, false);
-    m_x = newX;
-    m_y = newY;
-    m_background->Grab(gpWindowManager->m_screenBitmap, m_x, m_y);
+    if (width + newX > WINDOW_SCREEN_WIDTH)
+        newX = WINDOW_SCREEN_WIDTH - width;
+    if (height + newY > WINDOW_SCREEN_HEIGHT)
+        newY = WINDOW_SCREEN_HEIGHT - height;
+    background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                       gpWindowManager->m_screenBitmap, x, y, false);
+    x = newX;
+    y = newY;
+    background->Grab(gpWindowManager->m_screenBitmap, x, y);
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-    startW += abs(m_x - startX);
-    startH += abs(m_y - startY);
-    if (m_x < startX)
-        startX = m_x;
-    if (m_y < startY)
-        startY = m_y;
+    startW += abs(x - startX);
+    startH += abs(y - startY);
+    if (x < startX)
+        startX = x;
+    if (y < startY)
+        startY = y;
     gpWindowManager->updateScreen(startX, startY, startW, startH);
 }
 
@@ -412,40 +412,40 @@ DC_ADDRESS(0x19797c, 0x152)
 MAC_ADDRESS(0x20b870, 0x1b0)  // anchor-global
 void heroWindow::centerWindow(int centerX, int centerY)
 {
-    int startX = m_x;
-    int startY = m_y;
-    int startW = m_width;
-    int startH = m_height;
+    int startX = x;
+    int startY = y;
+    int startW = width;
+    int startH = height;
     if (centerX == -1)
-        centerX = (WINDOW_SCREEN_WIDTH - m_width) / 2;
+        centerX = (WINDOW_SCREEN_WIDTH - width) / 2;
     if (centerY == -1)
-        centerY = (WINDOW_SCREEN_HEIGHT - m_height) / 2;
+        centerY = (WINDOW_SCREEN_HEIGHT - height) / 2;
     int newX = centerX;
     int newY = centerY;
     if (newX < 0)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (m_width + newX > WINDOW_SCREEN_WIDTH)
-        newX = WINDOW_SCREEN_WIDTH - m_width;
-    if (m_height + newY > WINDOW_SCREEN_HEIGHT)
-        newY = WINDOW_SCREEN_HEIGHT - m_height;
-    if (!m_background) {
-        m_x = newX;
-        m_y = newY;
+    if (width + newX > WINDOW_SCREEN_WIDTH)
+        newX = WINDOW_SCREEN_WIDTH - width;
+    if (height + newY > WINDOW_SCREEN_HEIGHT)
+        newY = WINDOW_SCREEN_HEIGHT - height;
+    if (!background) {
+        x = newX;
+        y = newY;
     } else {
-        m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
-                           gpWindowManager->m_screenBitmap, m_x, m_y, false);
-        m_x = newX;
-        m_y = newY;
-        m_background->Grab(gpWindowManager->m_screenBitmap, m_x, m_y);
+        background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                           gpWindowManager->m_screenBitmap, x, y, false);
+        x = newX;
+        y = newY;
+        background->Grab(gpWindowManager->m_screenBitmap, x, y);
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        startW += abs(m_x - startX);
-        startH += abs(m_y - startY);
-        if (m_x < startX)
-            startX = m_x;
-        if (m_y < startY)
-            startY = m_y;
+        startW += abs(x - startX);
+        startH += abs(y - startY);
+        if (x < startX)
+            startX = x;
+        if (y < startY)
+            startY = y;
         gpWindowManager->updateScreen(startX, startY, startW, startH);
     }
 }
@@ -466,9 +466,9 @@ DC_ADDRESS(0x197aec, 0xf0)
 MAC_ADDRESS(0x20ba54, 0xd8)
 widget* heroWindow::findWidgetPtr(int mx, int my) const
 {
-    mx -= m_x;
-    my -= m_y;
-    for (widget* const* it = m_widgets.end(); it != m_widgets.begin(); --it) {
+    mx -= x;
+    my -= y;
+    for (widget* const* it = Widgets.end(); it != Widgets.begin(); --it) {
         widget* found = it[-1];
         if (mx >= found->m_x && my >= found->m_y
             && mx < found->m_x + found->m_width
@@ -485,7 +485,7 @@ widget* heroWindow::findWidgetPtr(int mx, int my) const
 DC_ADDRESS(0x197bdc, 0x2a)
 void heroWindow::enableAllWidgets(unsigned char enable)
 {
-    widget* current = m_headWidget;
+    widget* current = headWidget;
     while (current) {
         current->enable(enable);
         current = current->m_nextWidget;
@@ -505,13 +505,13 @@ DC_ADDRESS(0x197c24, 0x50)
 MAC_ADDRESS(0x20bb84, 0x98)
 void heroWindow::setFocus(int id)
 {
-    if (m_focusId != -1) {
-        widget* current = getWidget(m_focusId);
-        m_focusId = -1;
+    if (focusId != -1) {
+        widget* current = getWidget(focusId);
+        focusId = -1;
         if (current)
             current->onKillFocus();
     }
-    m_focusId = id;
+    focusId = id;
     if (id != -1) {
         widget* current = getWidget(id);
         if (current)
@@ -536,11 +536,11 @@ DC_ADDRESS(0x197c8c, 0x48)
 MAC_ADDRESS(0x20bc50, 0x7c)
 void heroWindow::deleteWidgets()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
-    m_widgets.clear();
+    Widgets.clear();
 }
 
 VA(0x005ff570, 0x32)
@@ -548,7 +548,7 @@ DC_ADDRESS(0x197cd4, 0x72)
 MAC_ADDRESS(0x20bccc, 0x74)
 void heroWindow::addWidgetsToMessageStream()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -574,7 +574,7 @@ VA(0x005ff5f0, 0x4F)
 MAC_ADDRESS(0x20bdb4, 0xbc)
 void heroWindow::onSleepChange(unsigned char on)
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it)
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         (*it)->sleep(on);
 }
 
@@ -615,7 +615,7 @@ unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
         }
         rollover->setText(text);
         drawWindow(false, rollover->m_id, rollover->m_id);
-        gpWindowManager->updateScreen(rollover->m_x + m_x, rollover->m_y + m_y,
+        gpWindowManager->updateScreen(rollover->m_x + x, rollover->m_y + y,
                                       rollover->m_width, rollover->m_height);
     }
     return 1;

@@ -128,7 +128,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
         attack = max(attack, thisArmy->getAdjustedAttack(NULL, false));
     }
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
     createBackgroundWidget(thisArmy->getController());
 
@@ -213,21 +213,21 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
             && thisArmy->m_creatureType == CREATURE_FAERIE_DRAGON
             && stackTraits->m_hasSpell > 0
             && !gpCombatManager->m_creaturePlacement) {
-        m_widgets.push_back(new bitmapBorder(
+        Widgets.push_back(new bitmapBorder(
             74, 236, 48, 34, -1,
             "Box46x32.pcx",  // pooled with create_upgrade_widget's 0x68c664
             0x800));
-        m_widgets.push_back(new type_func_button(
+        Widgets.push_back(new type_func_button(
             75, 237, 48, 36, OK_ID,
             DATA_COMPGEN(0x0066ffd4, viewArmyCastButton, "icm005.def"),
             viewArmyCastSpellHandler, 0, 1));
     } else if (stackTraits->special_ability) {
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -280,7 +280,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     const TCreatureTypeTraits* typeTraits = &akCreatureTypeTraits[m_armyType];
     TCreatureTypeTraits traits = *typeTraits;
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
     createBackgroundWidget(thisHero);
 
@@ -323,7 +323,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
         createDismissWidget();
         m_showingDismissButton = 1;
     } else if (upgrade == -1 && traits.special_ability) {
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
@@ -332,7 +332,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     MEMSET_LOCAL(m_influence, -1, sizeof(m_influence), 3, i);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -367,7 +367,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[armyType];
 
-    m_widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
     // No hero owns a bare creature type, so the plate takes the local
     // player's colours unconditionally.
@@ -388,7 +388,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
         createOkWidget();
 
     if (traits->special_ability) {
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits->special_ability, "smalfont.fnt",
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
@@ -398,7 +398,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
     int i;
     MEMSET(m_influence, -1, sizeof(m_influence), i);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
         else
@@ -411,7 +411,7 @@ DC_ADDRESS(0x191660, 0x72)
 MAC_ADDRESS(0x200534, 0xc4)
 TViewArmyWindow::~TViewArmyWindow()
 {
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -644,8 +644,8 @@ int TViewArmyWindow::windowHandler(message& msg)
             }
             m_rolloverWidget->setText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            gpWindowManager->updateScreen(m_x + m_rolloverWidget->m_x,
-                                          m_y + m_rolloverWidget->m_y,
+            gpWindowManager->updateScreen(x + m_rolloverWidget->m_x,
+                                          y + m_rolloverWidget->m_y,
                                           m_rolloverWidget->m_width,
                                           m_rolloverWidget->m_height);
         }
@@ -710,14 +710,14 @@ void TViewArmyWindow::createBackgroundWidget(const hero* thisHero)
     } else {
         plate->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     }
-    m_widgets.push_back(plate);
+    Widgets.push_back(plate);
 }
 
 DC_ADDRESS(0x191ecc, 0x60)
 MAC_ADDRESS(0x2011d0, 0xfc)
 void TViewArmyWindow::createNameWidget(const char* name)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         20, 21, 258, 19, name, "smalfont.fnt",
         font::HEADING, NAME_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -737,7 +737,7 @@ MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt
 void TViewArmyWindow::createPortraitWidget(const char* spriteName,
                                              TTownType townType, int count)
 {
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         21, 48, 100, 130, SPRITE_BACKGROUND_ID,
         g_creatureBackgroundNames[townType + 1],
         0x800));
@@ -745,11 +745,11 @@ void TViewArmyWindow::createPortraitWidget(const char* spriteName,
     m_spriteWidget = new iconWidget(
         21, 48, 100, 130, SPRITE_ID, spriteName, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE);
-    m_widgets.push_back(m_spriteWidget);
+    Widgets.push_back(m_spriteWidget);
 
     if (count > 0) {
         sprintf(gText, "%d", count);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             21, 160, 100, 20, gText,
             DATA_COMPGEN(0x006700b4, viewArmyCountFont, "Verd10B.fnt"),
             font::WHITE, NUMBER_ID,
@@ -763,7 +763,7 @@ MAC_ADDRESS(0x201548, 0x1f0)  // widget IDs + primary-skill table + format liter
 void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
                                            int currentAttackSkill)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 48, 122, 17, g_statNames[0], "smalfont.fnt",
         font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -772,7 +772,7 @@ void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
     else
         sprintf(gText, "%d(%d)", normalAttackSkill, currentAttackSkill);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 48, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, ATTACK_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -784,7 +784,7 @@ MAC_ADDRESS(0x201738, 0x1f0)  // widget IDs + primary-skill table + format liter
 void TViewArmyWindow::createDefenseWidget(int normalDefenseSkill,
                                             int currentDefenseSkill)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 66, 122, 17, g_statNames[1], "smalfont.fnt",
         font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -794,7 +794,7 @@ void TViewArmyWindow::createDefenseWidget(int normalDefenseSkill,
         sprintf(gText, "%d(%d)", normalDefenseSkill,
                 currentDefenseSkill);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 66, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, DEFENSE_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -817,7 +817,7 @@ MAC_ADDRESS(0x201928, 0x270)  // widget IDs + text-record field + "%d - %d"
 void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
                                            const hero* ourHero)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 104, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE],
         "smalfont.fnt", font::PRIMARY, DAMAGE_LABEL_ID,
@@ -837,7 +837,7 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
                                     "%d - %d"),
                 low, high);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 103, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, DAMAGE_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -854,7 +854,7 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
                                           int normalShots, int currentShots)
 {
     if (traits.attributes & creatureShootingArmy) {
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             154, 85, 122, 17,
             (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SHOTS],
             "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID,
@@ -865,7 +865,7 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
         else
             sprintf(gText, "%d(%d)", normalShots, currentShots);
 
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             154, 85, 122, 17, gText, "smalfont.fnt",
             font::PRIMARY, SHOTS_ID,
             font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -878,7 +878,7 @@ MAC_ADDRESS(0x201da8, 0x204)  // widget IDs + text-record field + format literal
 void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
                                               int currentHitpoints)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 123, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_HEALTH],
         "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID,
@@ -889,7 +889,7 @@ void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
     else
         sprintf(gText, "%d(%d)", normalHitpoints, currentHitpoints);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 123, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, HEALTH_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -900,7 +900,7 @@ DC_ADDRESS(0x1925d4, 0x100)
 MAC_ADDRESS(0x201fac, 0x1e0)  // widget IDs + text-record field + integer format
 void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 142, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING],
         "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID,
@@ -908,7 +908,7 @@ void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
 
     sprintf(gText, "%d", hitpointsLeft);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 142, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, HEALTH_REMAINING_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -920,7 +920,7 @@ MAC_ADDRESS(0x20218c, 0x240)  // widget IDs + text-record field + clamped format
 void TViewArmyWindow::createSpeedWidget(int normalSpeed,
                                           int currentSpeed)
 {
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 161, 122, 17,
         (*g_generalText)[GENERAL_TEXT_VIEW_ARMY_SPEED],
         "smalfont.fnt", font::PRIMARY, SPEED_LABEL_ID,
@@ -933,7 +933,7 @@ void TViewArmyWindow::createSpeedWidget(int normalSpeed,
     else
         sprintf(gText, "%d(%d)", normalSpeed, currentSpeed);
 
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         154, 161, 122, 17, gText, "smalfont.fnt",
         font::PRIMARY, SPEED_ID,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -947,7 +947,7 @@ MAC_ADDRESS(0x2023cc, 0x130)
 void TViewArmyWindow::createMoraleWidget(int newMorale)
 {
     m_morale = newMorale;
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         23, 189, 42, 38, MORALE_ID,
         DATA_COMPGEN(0x0068c68c, viewArmyMoraleIcons, "imrl42.def"),
         limit(-3, m_morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -959,7 +959,7 @@ MAC_ADDRESS(0x2024fc, 0x130)
 void TViewArmyWindow::createLuckWidget(int newLuck)
 {
     m_luck = newLuck;
-    m_widgets.push_back(new iconWidget(
+    Widgets.push_back(new iconWidget(
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
         limit(-3, getLuck(), 3) + 3, 0, false, 0,
@@ -974,7 +974,7 @@ DC_ADDRESS(0x192900, 0x128)
 MAC_ADDRESS(0x20262c, 0x1b0)  // queue iterator arithmetic + SpellInt.def + widget ids
 void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
 {
-    int x = 127;
+    int widgetX = 127;
     int widgetId = AFFECTING_SPELLS_0_ID;
     // DC 0x19292e calls includes.h's by-value max.
     unsigned int spell = max(
@@ -984,8 +984,8 @@ void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
         if (spell < thisArmy->m_spellInfluenceQueue.size()) {
             m_influence[xp] = thisArmy->m_spellInfluenceQueue[spell];
             m_duration[xp] = thisArmy->getSpellTime(m_influence[xp]);
-            m_widgets.push_back(new iconWidget(
-                x, 186, 48, 36, widgetId,
+            Widgets.push_back(new iconWidget(
+                widgetX, 186, 48, 36, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),
                 m_influence[xp] + 1, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
@@ -994,7 +994,7 @@ void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
         }
         ++widgetId;
         ++spell;
-        x += 52;
+        widgetX += 52;
     }
 }
 
@@ -1003,7 +1003,7 @@ DC_ADDRESS(0x192a28, 0xae)
 MAC_ADDRESS(0x2027dc, 0x1c4)
 void TViewArmyWindow::createOkWidget()
 {
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         215, 237, 66, 32, OK_BORDER_ID,
         DATA_COMPGEN(0x0067016c, viewArmyOkBorder, "Box64x30.pcx"),
         0x800));
@@ -1014,7 +1014,7 @@ void TViewArmyWindow::createOkWidget()
         0, 1, false, 0, 2);
     accept->setHotkey(KEYCODE_ESCAPE);
     accept->setHotkey(KEYCODE_ENTER);
-    m_widgets.push_back(accept);
+    Widgets.push_back(accept);
 }
 
 VA(0x005f6ae0, 0x265)
@@ -1022,7 +1022,7 @@ DC_ADDRESS(0x192ad8, 0x66)
 MAC_ADDRESS(0x2029a0, 0x1ac)
 void TViewArmyWindow::createUpgradeWidget()
 {
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         74, 236, 48, 34, -1,
         DATA_COMPGEN(0x0068c664, viewArmySmallActionBorder, "Box46x32.pcx"),
         0x800));
@@ -1032,7 +1032,7 @@ void TViewArmyWindow::createUpgradeWidget()
         DATA_COMPGEN(0x00660134, viewArmyUpgradeButton, "iViewCr.def"),
         0, 1, false, 0, 2);
     upgrade->setHotkey(KEYCODE_U);
-    m_widgets.push_back(upgrade);
+    Widgets.push_back(upgrade);
 }
 
 VA(0x005f6d50, 0x265)
@@ -1040,7 +1040,7 @@ DC_ADDRESS(0x192b40, 0x9c)
 MAC_ADDRESS(0x202b4c, 0x1ac)
 void TViewArmyWindow::createDismissWidget()
 {
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         19, 236, 48, 34, -1,
         "Box46x32.pcx",
         0x800));
@@ -1050,7 +1050,7 @@ void TViewArmyWindow::createDismissWidget()
         DATA_COMPGEN(0x00660124, viewArmyDismissButton, "iViewCr2.def"),
         0, 1, false, 0, 2);
     dismiss->setHotkey(KEYCODE_D);
-    m_widgets.push_back(dismiss);
+    Widgets.push_back(dismiss);
 }
 
 DC_ADDRESS(0x192bdc, 0x78)
@@ -1061,7 +1061,7 @@ void TViewArmyWindow::createRolloverWidget()
         7, 285, 284, 19, NULL, "smalfont.fnt",
         DATA_COMPGEN(0x0068c674, viewArmyRolloverBack, "VARBack.pcx"),
         font::PRIMARY, ROLLOVER_ID, 1, 8);
-    m_widgets.push_back(m_rolloverWidget);
+    Widgets.push_back(m_rolloverWidget);
 }
 
 // COMDAT pairing: basic_string<char>::assign(const basic_string&, size_t,
