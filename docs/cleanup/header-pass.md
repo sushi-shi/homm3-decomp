@@ -63,9 +63,13 @@ lines and definition positions to lane C.
 - Member pass (tree-wide): data members take their exact Dreamcast
   CodeView spellings, one pure commit per class; the census
   docs/reference/original-member-names.tsv marks each renamed row.
-  Batch 1: hero (65 members), message (7), advManager (44). Parameters
+  Batch 1: hero (65 members), message (7), advManager (44); batch 2:
+  heroWindow (14), widget (14), combatManager (61). Parameters
   and locals the new spellings would shadow are renamed (the Dreamcast
-  spelling where one exists, e.g. getLevel's iExperience).
+  spelling where one exists, e.g. getLevel's iExperience); a parameter
+  or local whose spelling Dreamcast proves is kept when the function never
+  uses the member. combatManager::s_elevationOverlay (DC
+  sElevationOverlay) waits: a compared DATA symbol keyed in config/retail.
 
 ## Adopted
 
@@ -135,8 +139,8 @@ worktree's ignored `build/headers/notes.md`.
   `ai_tactical.h`, `netmsg.h`, `singleselectionwindow.h`, `quest.h`,
   `events.h`, `textntry.h`, `soundmgr.h`, `herospec.h`, `mousemgr.h`,
   `hexcell.h`, `tradpost.h`, `rmg.h`, `remote.h`, `font.h`, ...).
-- Member renames to Dreamcast spellings: batch 1 (hero, message,
-  advManager) done; the remaining candidate rows of the census (1165
+- Member renames to Dreamcast spellings: batches 1-2 (hero, message,
+  advManager, heroWindow, widget, combatManager) done; the remaining candidate rows of the census (1165
   members in 159 classes before batch 1) are listed in docs/reference/original-member-names.tsv (25,479
   uses in 147 files, 36 members with a collision to resolve first). The
   automatic pairing covers only same-name-modulo-normalization members and

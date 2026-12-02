@@ -217,67 +217,67 @@ CObjectType	m_width	Width	normalized	candidate	DC CodeView member list of CObjec
 coloredBorder	m_color	color	normalized	candidate	DC CodeView member list of coloredBorder	include/border.h:31	2	1	local/param color in coloredBorder::coloredBorder; references other color in coloredBorder::coloredBorder
 coloredBorderFrame	m_color	color	normalized	candidate	DC CodeView member list of coloredBorderFrame	include/border.h:43	4	1	local/param color in coloredBorderFrame::coloredBorderFrame; references other color in coloredBorderFrame::coloredBorderFrame
 coloredBorderFrame	m_colorize	colorize	normalized	candidate	DC CodeView member list of coloredBorderFrame	include/border.h:44	3	1	
-combatManager	m_actingSide	currArmyGroup	documented	candidate	"Before normalization (Dreamcast)" note include/cmbtmgr.h:853	include/cmbtmgr.h:854	25	6	
-combatManager	m_actingSlot	currArmyIndex	documented	candidate	"Before normalization (Dreamcast)" note include/cmbtmgr.h:855	include/cmbtmgr.h:856	22	5	
-combatManager	m_anyActionTaken	any_action_taken	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1083	11	2	
-combatManager	m_archers	Archers	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1018	29	2	
-combatManager	m_armies	Armies	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:797	180	12	
-combatManager	m_armyGroups	ArmyGroups	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:796	22	6	
-combatManager	m_autoCombatOn	autoCombatOn	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:867	17	3	
-combatManager	m_autoRetreatOn	auto_retreat_on	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1082	3	2	
-combatManager	m_castleAttackDone	CastleAttackDone	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:895	2	2	
-combatManager	m_cells	cell	documented	candidate	"Before normalization (Dreamcast)" note include/cmbtmgr.h:648	include/cmbtmgr.h:649	280	11	local/param cell in combatManager::autoResolveCombat; local/param cell in combatManager::berserkAttack; local/param cell in combatManager::chooseDefenseHex; local/param cell in combatManager::chooseMeleeTarget; local/param cell in combatManager::chooseToRun; local/param cell in combatManager::drawDeadOccupants (+43 more)
-combatManager	m_combatCommand	combatCommand	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:891	12	2	
-combatManager	m_combatFringe	combatFringe	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:655	1	1	
-combatManager	m_combatMouseBackground	combatMouseBackground	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:684	4	2	
-combatManager	m_computeExtentOnly	ComputeExtentOnly	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:962	21	4	
-combatManager	m_debugNoSpellLimit	DebugNoSpellLimit	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1005	9	4	
-combatManager	m_debugShowBlockedHexes	DebugShowBlockedHexes	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1009	7	4	
-combatManager	m_debugShowHiddenObjects	DebugShowHiddenObjects	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1008	6	3	
-combatManager	m_dohPlayedThisRound	DohPlayedThisRound	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:722	5	3	
-combatManager	m_effected	ArmyEffected	documented	candidate	"Before normalization (Dreamcast)" note include/cmbtmgr.h:761	include/cmbtmgr.h:762	33	3	
-combatManager	m_extent	Extent	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:966	80	6	
-combatManager	m_fortificationLevel	fortificationLevel	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:907	52	6	
-combatManager	m_heroes	Heroes	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:709	216	10	
-combatManager	m_highlighterIndex	highlighterIndex	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:884	13	4	local/param highlighterIndex in combatManager::cycleCombatScreen; references other highlighterIndex in combatManager::cycleCombatScreen
-combatManager	m_highlighterOn	highlighterOn	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:882	9	4	
-combatManager	m_iconWidgetWL	iconWidgetWL	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:916	0	0	
-combatManager	m_inSecondPhase	in_second_phase	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1031	11	4	
-combatManager	m_isSurrounded	IsSurrounded	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:695	4	1	
-combatManager	m_lastAttackCursor	last_attack_cursor	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:924	3	1	
-combatManager	m_lastCellIndex	lastCellIndex	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:888	27	3	
-combatManager	m_lastCommand	lastCommand	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:890	6	2	
-combatManager	m_lastMoveToIndex	lastMoveToIndex	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:889	3	2	
-combatManager	m_limitToExtent	LimitToExtent	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:961	23	3	
-combatManager	m_mapPoint	map_point	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1059	3	1	
-combatManager	m_moatIsWide	moatIsWide	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:671	10	4	
-combatManager	m_netMsgHandlerPause	netMsgHandlerPause	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:608	4	2	
-combatManager	m_numArmies	numArmies	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:792	112	8	
-combatManager	m_obstacleAnimationFrame	ObstacleAnimationFrame	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1067	4	2	
-combatManager	m_obstacles	Obstacles	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:985	26	5	
-combatManager	m_onAntiMagicGarrison	OnAntiMagicGarrison	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:694	5	4	
-combatManager	m_onBeach	OnBeach	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:699	0	0	
-combatManager	m_onBoats	OnBoats	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:698	3	1	
-combatManager	m_onNativeTerrain	OnNativeTerrain	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:807	5	2	
-combatManager	m_originalAttackSkill	OriginalAttackSkill	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1042	3	2	
-combatManager	m_originalDefenseSkill	OriginalDefenseSkill	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1043	3	2	
-combatManager	m_originalMana	original_mana	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1045	3	2	
-combatManager	m_originalPowerSkill	OriginalPowerSkill	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1044	3	2	
-combatManager	m_playDoh	PlayDoh	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:715	13	6	
-combatManager	m_playYeah	PlayYeah	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:721	9	4	
-combatManager	m_saveBiggestExtent	SaveBiggestExtent	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:957	26	5	
-combatManager	m_saveScreenPostGrid	SaveScreenPostGrid	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:683	26	5	
-combatManager	m_saveScreenPreGrid	SaveScreenPreGrid	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:677	4	2	
-combatManager	m_sideRetreated	SideRetreated	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:837	8	2	
-combatManager	m_sideSurrendered	SideSurrendered	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:840	7	2	
-combatManager	m_summonedElemental	SummonedElemental	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:826	6	2	
-combatManager	m_textWidgetWL	textWidgetWL	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:917	0	0	
-combatManager	m_turnNumber	turn_number	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:996	5	2	
-combatManager	m_wallFrame	wall_frame	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1055	7	2	
-combatManager	m_wallImages	wallImages	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1053	14	2	
-combatManager	m_wallLevel	wallLevel	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:1054	20	4	
-combatManager	m_winner	winner	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:969	13	3	local/param winner in combatManager::lootDeadHero; local/param winner in combatManager::showEagleEye; references other winner in combatManager::lootDeadHero; references other winner in combatManager::showEagleEye
-combatManager	m_yeahPlayedThisRound	YeahPlayedThisRound	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:723	5	3	
+combatManager	m_actingSide	currArmyGroup	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:853	include/cmbtmgr.h:854	25	6	
+combatManager	m_actingSlot	currArmyIndex	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:855	include/cmbtmgr.h:856	22	5	
+combatManager	m_anyActionTaken	any_action_taken	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1083	11	2	
+combatManager	m_archers	Archers	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1018	29	2	
+combatManager	m_armies	Armies	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:797	180	12	
+combatManager	m_armyGroups	ArmyGroups	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:796	22	6	
+combatManager	m_autoCombatOn	autoCombatOn	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:867	17	3	
+combatManager	m_autoRetreatOn	auto_retreat_on	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1082	3	2	
+combatManager	m_castleAttackDone	CastleAttackDone	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:895	2	2	
+combatManager	m_cells	cell	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:648	include/cmbtmgr.h:649	280	11	local/param cell in combatManager::autoResolveCombat; local/param cell in combatManager::berserkAttack; local/param cell in combatManager::chooseDefenseHex; local/param cell in combatManager::chooseMeleeTarget; local/param cell in combatManager::chooseToRun; local/param cell in combatManager::drawDeadOccupants (+43 more)
+combatManager	m_combatCommand	combatCommand	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:891	12	2	
+combatManager	m_combatFringe	combatFringe	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:655	1	1	
+combatManager	m_combatMouseBackground	combatMouseBackground	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:684	4	2	
+combatManager	m_computeExtentOnly	ComputeExtentOnly	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:962	21	4	
+combatManager	m_debugNoSpellLimit	DebugNoSpellLimit	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1005	9	4	
+combatManager	m_debugShowBlockedHexes	DebugShowBlockedHexes	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1009	7	4	
+combatManager	m_debugShowHiddenObjects	DebugShowHiddenObjects	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1008	6	3	
+combatManager	m_dohPlayedThisRound	DohPlayedThisRound	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:722	5	3	
+combatManager	m_effected	ArmyEffected	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:761	include/cmbtmgr.h:762	33	3	
+combatManager	m_extent	Extent	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:966	80	6	
+combatManager	m_fortificationLevel	fortificationLevel	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:907	52	6	
+combatManager	m_heroes	Heroes	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:709	216	10	
+combatManager	m_highlighterIndex	highlighterIndex	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:884	13	4	local/param highlighterIndex in combatManager::cycleCombatScreen; references other highlighterIndex in combatManager::cycleCombatScreen
+combatManager	m_highlighterOn	highlighterOn	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:882	9	4	
+combatManager	m_iconWidgetWL	iconWidgetWL	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:916	0	0	
+combatManager	m_inSecondPhase	in_second_phase	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1031	11	4	
+combatManager	m_isSurrounded	IsSurrounded	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:695	4	1	
+combatManager	m_lastAttackCursor	last_attack_cursor	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:924	3	1	
+combatManager	m_lastCellIndex	lastCellIndex	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:888	27	3	
+combatManager	m_lastCommand	lastCommand	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:890	6	2	
+combatManager	m_lastMoveToIndex	lastMoveToIndex	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:889	3	2	
+combatManager	m_limitToExtent	LimitToExtent	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:961	23	3	
+combatManager	m_mapPoint	map_point	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1059	3	1	
+combatManager	m_moatIsWide	moatIsWide	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:671	10	4	
+combatManager	m_netMsgHandlerPause	netMsgHandlerPause	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:608	4	2	
+combatManager	m_numArmies	numArmies	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:792	112	8	
+combatManager	m_obstacleAnimationFrame	ObstacleAnimationFrame	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1067	4	2	
+combatManager	m_obstacles	Obstacles	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:985	26	5	
+combatManager	m_onAntiMagicGarrison	OnAntiMagicGarrison	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:694	5	4	
+combatManager	m_onBeach	OnBeach	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:699	0	0	
+combatManager	m_onBoats	OnBoats	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:698	3	1	
+combatManager	m_onNativeTerrain	OnNativeTerrain	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:807	5	2	
+combatManager	m_originalAttackSkill	OriginalAttackSkill	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1042	3	2	
+combatManager	m_originalDefenseSkill	OriginalDefenseSkill	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1043	3	2	
+combatManager	m_originalMana	original_mana	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1045	3	2	
+combatManager	m_originalPowerSkill	OriginalPowerSkill	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1044	3	2	
+combatManager	m_playDoh	PlayDoh	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:715	13	6	
+combatManager	m_playYeah	PlayYeah	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:721	9	4	
+combatManager	m_saveBiggestExtent	SaveBiggestExtent	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:957	26	5	
+combatManager	m_saveScreenPostGrid	SaveScreenPostGrid	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:683	26	5	
+combatManager	m_saveScreenPreGrid	SaveScreenPreGrid	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:677	4	2	
+combatManager	m_sideRetreated	SideRetreated	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:837	8	2	
+combatManager	m_sideSurrendered	SideSurrendered	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:840	7	2	
+combatManager	m_summonedElemental	SummonedElemental	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:826	6	2	
+combatManager	m_textWidgetWL	textWidgetWL	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:917	0	0	
+combatManager	m_turnNumber	turn_number	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:996	5	2	
+combatManager	m_wallFrame	wall_frame	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1055	7	2	
+combatManager	m_wallImages	wallImages	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1053	14	2	
+combatManager	m_wallLevel	wallLevel	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1054	20	4	
+combatManager	m_winner	winner	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:969	13	3	local/param winner in combatManager::lootDeadHero; local/param winner in combatManager::showEagleEye; references other winner in combatManager::lootDeadHero; references other winner in combatManager::showEagleEye
+combatManager	m_yeahPlayedThisRound	YeahPlayedThisRound	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:723	5	3	
 combatManager	s_elevationOverlay	sElevationOverlay	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:467	0	0	
 configStruct	m_animateSpellBook	AnimateSpellBook	normalized	candidate	DC CodeView member list of configStruct	include/prefs.h:43	22	4	
 configStruct	m_autosave	AutoSave	normalized	candidate	DC CodeView member list of configStruct	include/prefs.h:37	5	2	
@@ -441,20 +441,20 @@ HeroExtra	m_patrolRadius	PatrolRadius	normalized	candidate	DC CodeView member li
 HeroExtra	m_portraitNumber	PortraitNumber	normalized	candidate	DC CodeView member list of HeroExtra	include/game.h:166	5	4	
 HeroExtra	m_secondarySkill	secondarySkill	normalized	candidate	DC CodeView member list of HeroExtra	include/game.h:169	3	3	
 HeroExtra	m_secondarySkillLevel	secondarySkillLevel	normalized	candidate	DC CodeView member list of HeroExtra	include/game.h:170	3	3	
-heroWindow	m_background	background	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:163	23	1	local/param background in TAdventureOptionsWindow::TAdventureOptionsWindow; local/param background in TCombatOptionsWindow::TCombatOptionsWindow; local/param background in THeroScreenWindow::THeroScreenWindow; local/param background in TLevelUpWindow::TLevelUpWindow; local/param background in TPuzzleWindow::TPuzzleWindow; local/param background in TQuickHeroWindow::TQuickHeroWindow (+26 more)
-heroWindow	m_focusId	focusId	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:160	7	1	
-heroWindow	m_headWidget	headWidget	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:155	9	1	
-heroWindow	m_height	height	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:154	69	21	local/param height in CAnimatedDlg::calcSpriteDimensions; local/param height in TAdventureMapWindow::processRightSelect; local/param height in TCombatWindow::processRightSelect; references other height in CAnimatedDlg::calcSpriteDimensions; references other height in TAdventureMapWindow::processRightSelect; references other height in TCombatWindow::processRightSelect
-heroWindow	m_nextWindow	nextWindow	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:147	15	2	
-heroWindow	m_prevWindow	prevWindow	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:148	14	2	
-heroWindow	m_priority	priority	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:146	4	2	local/param priority in TCombatWindow::combatMessage; references other priority in TCombatWindow::combatMessage
-heroWindow	m_status	status	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:150	5	1	local/param status in TMultiPlayerWindow::onJoin; local/param status in TMultiPlayerWindow::update; local/param status in heroWindow::widgetClearStatus; local/param status in heroWindow::widgetSetStatus; references other status in TMultiPlayerWindow::onJoin; references other status in TMultiPlayerWindow::update (+2 more)
-heroWindow	m_tailWidget	tailWidget	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:156	14	1	
-heroWindow	m_type	type	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:149	15	6	local/param type in CSingleSelPopup::CSingleSelPopup; local/param type in TCombatResultsWindow::TCombatResultsWindow; local/param type in THeroScreenWindow::updateSlot; local/param type in THillFortWindow::recalculate; local/param type in THillFortWindow::upgradeSlot; local/param type in TShipWindow::TShipWindow (+12 more)
-heroWindow	m_widgets	Widgets	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:157	2153	40	
-heroWindow	m_width	width	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:153	109	21	local/param width in CAnimatedDlg::calcSpriteDimensions; local/param width in TAdventureMapWindow::processRightSelect; local/param width in TCombatWindow::processRightSelect; references other width in CAnimatedDlg::calcSpriteDimensions; references other width in TAdventureMapWindow::processRightSelect; references other width in TCombatWindow::processRightSelect
-heroWindow	m_x	x	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:151	161	33	local/param x in TCampaignBrief::TCampaignBrief; local/param x in TCombatResultsWindow::TCombatResultsWindow; local/param x in THillFortWindow::THillFortWindow; local/param x in TSingleSelectionWindow::getHeaders; local/param x in TSingleSelectionWindow::setHumanSlot; local/param x in TSingleSelectionWindow::sortMaps (+12 more)
-heroWindow	m_y	y	normalized	candidate	DC CodeView member list of heroWindow	include/window.h:152	163	33	local/param y in CScenarioInfoDlg::CScenarioInfoDlg; local/param y in CTeamAlignmentDlg::createWin; local/param y in TAdventureMapWindow::TAdventureMapWindow; local/param y in TCampaignBrief::TCampaignBrief; local/param y in THighScoreWindow::update; local/param y in TSingleSelectionWindow::update (+10 more)
+heroWindow	m_background	background	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:163	23	1	local/param background in TAdventureOptionsWindow::TAdventureOptionsWindow; local/param background in TCombatOptionsWindow::TCombatOptionsWindow; local/param background in THeroScreenWindow::THeroScreenWindow; local/param background in TLevelUpWindow::TLevelUpWindow; local/param background in TPuzzleWindow::TPuzzleWindow; local/param background in TQuickHeroWindow::TQuickHeroWindow (+26 more)
+heroWindow	m_focusId	focusId	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:160	7	1	
+heroWindow	m_headWidget	headWidget	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:155	9	1	
+heroWindow	m_height	height	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:154	69	21	local/param height in CAnimatedDlg::calcSpriteDimensions; local/param height in TAdventureMapWindow::processRightSelect; local/param height in TCombatWindow::processRightSelect; references other height in CAnimatedDlg::calcSpriteDimensions; references other height in TAdventureMapWindow::processRightSelect; references other height in TCombatWindow::processRightSelect
+heroWindow	m_nextWindow	nextWindow	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:147	15	2	
+heroWindow	m_prevWindow	prevWindow	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:148	14	2	
+heroWindow	m_priority	priority	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:146	4	2	local/param priority in TCombatWindow::combatMessage; references other priority in TCombatWindow::combatMessage
+heroWindow	m_status	status	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:150	5	1	local/param status in TMultiPlayerWindow::onJoin; local/param status in TMultiPlayerWindow::update; local/param status in heroWindow::widgetClearStatus; local/param status in heroWindow::widgetSetStatus; references other status in TMultiPlayerWindow::onJoin; references other status in TMultiPlayerWindow::update (+2 more)
+heroWindow	m_tailWidget	tailWidget	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:156	14	1	
+heroWindow	m_type	type	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:149	15	6	local/param type in CSingleSelPopup::CSingleSelPopup; local/param type in TCombatResultsWindow::TCombatResultsWindow; local/param type in THeroScreenWindow::updateSlot; local/param type in THillFortWindow::recalculate; local/param type in THillFortWindow::upgradeSlot; local/param type in TShipWindow::TShipWindow (+12 more)
+heroWindow	m_widgets	Widgets	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:157	2153	40	
+heroWindow	m_width	width	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:153	109	21	local/param width in CAnimatedDlg::calcSpriteDimensions; local/param width in TAdventureMapWindow::processRightSelect; local/param width in TCombatWindow::processRightSelect; references other width in CAnimatedDlg::calcSpriteDimensions; references other width in TAdventureMapWindow::processRightSelect; references other width in TCombatWindow::processRightSelect
+heroWindow	m_x	x	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:151	161	33	local/param x in TCampaignBrief::TCampaignBrief; local/param x in TCombatResultsWindow::TCombatResultsWindow; local/param x in THillFortWindow::THillFortWindow; local/param x in TSingleSelectionWindow::getHeaders; local/param x in TSingleSelectionWindow::setHumanSlot; local/param x in TSingleSelectionWindow::sortMaps (+12 more)
+heroWindow	m_y	y	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:152	163	33	local/param y in CScenarioInfoDlg::CScenarioInfoDlg; local/param y in CTeamAlignmentDlg::createWin; local/param y in TAdventureMapWindow::TAdventureMapWindow; local/param y in TCampaignBrief::TCampaignBrief; local/param y in THighScoreWindow::update; local/param y in TSingleSelectionWindow::update (+10 more)
 heroWindowManager	m_activeWindow	activeWindow	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:170	6	1	
 heroWindowManager	m_bmpFizzleSource	bmpFizzleSource	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:82	20	1	
 heroWindowManager	m_colorCyclingOn	colorCyclingOn	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:71	19	3	
@@ -1218,20 +1218,20 @@ WagonInfo	m_hasArtifact	has_artifact	normalized	candidate	DC CodeView member lis
 WagonInfo	m_resource	resource	normalized	candidate	DC CodeView member list of WagonInfo	include/mapcell.h:389	4	3	
 WagonInfo	m_resourceAmount	resource_amount	normalized	candidate	DC CodeView member list of WagonInfo	include/mapcell.h:384	4	3	
 WagonInfo	m_visitedBits	visited_bits	normalized	candidate	DC CodeView member list of WagonInfo	include/mapcell.h:385	3	2	
-widget	m_freeText	freeText	normalized	candidate	DC CodeView member list of widget	include/widget.h:248	7	1	
-widget	m_height	height	normalized	candidate	DC CodeView member list of widget	include/widget.h:243	94	24	local/param height in type_artifact_offering_widget::type_artifact_offering_widget; local/param height in type_university_skill_button::type_university_skill_button; references other height in type_artifact_offering_widget::type_artifact_offering_widget; references other height in type_university_skill_button::type_university_skill_button
-widget	m_id	id	normalized	candidate	DC CodeView member list of widget	include/widget.h:236	78	16	local/param id in CBitmapWidget::zBufferDraw; local/param id in CChatEdit::CChatEdit; local/param id in CChatSlider::CChatSlider; local/param id in CChatWidget::CChatWidget; local/param id in CCombatChatEdit::CCombatChatEdit; local/param id in CEnterNameEdit::CEnterNameEdit (+86 more)
-widget	m_nextWidget	nextWidget	normalized	candidate	DC CodeView member list of widget	include/widget.h:235	20	2	
-widget	m_parentWindow	parentWindow	normalized	candidate	DC CodeView member list of widget	include/widget.h:233	169	18	
-widget	m_prevWidget	prevWidget	normalized	candidate	DC CodeView member list of widget	include/widget.h:234	17	2	
-widget	m_priority	priority	normalized	candidate	DC CodeView member list of widget	include/widget.h:237	7	3	
-widget	m_rightClick	RightClick	normalized	candidate	DC CodeView member list of widget	include/widget.h:247	12	2	
-widget	m_rollOver	RollOver	normalized	candidate	DC CodeView member list of widget	include/widget.h:246	12	2	
-widget	m_status	status	normalized	candidate	DC CodeView member list of widget	include/widget.h:239	140	16	
-widget	m_style	style	normalized	candidate	DC CodeView member list of widget	include/widget.h:238	7	6	local/param style in CChatEdit::CChatEdit; local/param style in CChatWidget::CChatWidget; local/param style in CCombatChatEdit::CCombatChatEdit; local/param style in CEnterNameEdit::CEnterNameEdit; local/param style in CGameChatEdit::CGameChatEdit; local/param style in CHighScoreEdit::CHighScoreEdit (+52 more)
-widget	m_width	width	normalized	candidate	DC CodeView member list of widget	include/widget.h:242	105	25	local/param width in type_artifact_offering_widget::type_artifact_offering_widget; local/param width in type_university_skill_button::type_university_skill_button; references other width in type_artifact_offering_widget::type_artifact_offering_widget; references other width in type_university_skill_button::type_university_skill_button
-widget	m_x	x	normalized	candidate	DC CodeView member list of widget	include/widget.h:240	142	25	local/param x in CChatEdit::CChatEdit; local/param x in CChatSlider::CChatSlider; local/param x in CChatWidget::CChatSave::save; local/param x in CChatWidget::CChatWidget; local/param x in CCombatChatEdit::CCombatChatEdit; local/param x in CEnterNameEdit::CEnterNameEdit (+72 more)
-widget	m_y	y	normalized	candidate	DC CodeView member list of widget	include/widget.h:241	152	24	local/param y in CChatEdit::CChatEdit; local/param y in CChatSlider::CChatSlider; local/param y in CChatWidget::CChatSave::save; local/param y in CChatWidget::CChatWidget; local/param y in CCombatChatEdit::CCombatChatEdit; local/param y in CEnterNameEdit::CEnterNameEdit (+72 more)
+widget	m_freeText	freeText	normalized	renamed	DC CodeView member list of widget	include/widget.h:248	7	1	
+widget	m_height	height	normalized	renamed	DC CodeView member list of widget	include/widget.h:243	94	24	local/param height in type_artifact_offering_widget::type_artifact_offering_widget; local/param height in type_university_skill_button::type_university_skill_button; references other height in type_artifact_offering_widget::type_artifact_offering_widget; references other height in type_university_skill_button::type_university_skill_button
+widget	m_id	id	normalized	renamed	DC CodeView member list of widget	include/widget.h:236	78	16	local/param id in CBitmapWidget::zBufferDraw; local/param id in CChatEdit::CChatEdit; local/param id in CChatSlider::CChatSlider; local/param id in CChatWidget::CChatWidget; local/param id in CCombatChatEdit::CCombatChatEdit; local/param id in CEnterNameEdit::CEnterNameEdit (+86 more)
+widget	m_nextWidget	nextWidget	normalized	renamed	DC CodeView member list of widget	include/widget.h:235	20	2	
+widget	m_parentWindow	parentWindow	normalized	renamed	DC CodeView member list of widget	include/widget.h:233	169	18	
+widget	m_prevWidget	prevWidget	normalized	renamed	DC CodeView member list of widget	include/widget.h:234	17	2	
+widget	m_priority	priority	normalized	renamed	DC CodeView member list of widget	include/widget.h:237	7	3	
+widget	m_rightClick	RightClick	normalized	renamed	DC CodeView member list of widget	include/widget.h:247	12	2	
+widget	m_rollOver	RollOver	normalized	renamed	DC CodeView member list of widget	include/widget.h:246	12	2	
+widget	m_status	status	normalized	renamed	DC CodeView member list of widget	include/widget.h:239	140	16	
+widget	m_style	style	normalized	renamed	DC CodeView member list of widget	include/widget.h:238	7	6	local/param style in CChatEdit::CChatEdit; local/param style in CChatWidget::CChatWidget; local/param style in CCombatChatEdit::CCombatChatEdit; local/param style in CEnterNameEdit::CEnterNameEdit; local/param style in CGameChatEdit::CGameChatEdit; local/param style in CHighScoreEdit::CHighScoreEdit (+52 more)
+widget	m_width	width	normalized	renamed	DC CodeView member list of widget	include/widget.h:242	105	25	local/param width in type_artifact_offering_widget::type_artifact_offering_widget; local/param width in type_university_skill_button::type_university_skill_button; references other width in type_artifact_offering_widget::type_artifact_offering_widget; references other width in type_university_skill_button::type_university_skill_button
+widget	m_x	x	normalized	renamed	DC CodeView member list of widget	include/widget.h:240	142	25	local/param x in CChatEdit::CChatEdit; local/param x in CChatSlider::CChatSlider; local/param x in CChatWidget::CChatSave::save; local/param x in CChatWidget::CChatWidget; local/param x in CCombatChatEdit::CCombatChatEdit; local/param x in CEnterNameEdit::CEnterNameEdit (+72 more)
+widget	m_y	y	normalized	renamed	DC CodeView member list of widget	include/widget.h:241	152	24	local/param y in CChatEdit::CChatEdit; local/param y in CChatSlider::CChatSlider; local/param y in CChatWidget::CChatSave::save; local/param y in CChatWidget::CChatWidget; local/param y in CCombatChatEdit::CCombatChatEdit; local/param y in CEnterNameEdit::CEnterNameEdit (+72 more)
 WiseTreeInfo	m_id	id	normalized	candidate	DC CodeView member list of WiseTreeInfo	include/mapcell.h:443	1	1	
 WiseTreeInfo	m_price	price	normalized	candidate	DC CodeView member list of WiseTreeInfo	include/mapcell.h:445	3	2	
 WiseTreeInfo	m_visitedBits	visited_bits	normalized	candidate	DC CodeView member list of WiseTreeInfo	include/mapcell.h:444	0	0	
