@@ -77,7 +77,7 @@ void soundManager::setMusicVolume()
                     sRandom(1, 4));
             gpSoundManager->startMP3(name, 0, 1);
         } else {
-            int musicFileId = giTerrainToMusicTrack[gpAdvManager->m_lastTerrain];
+            int musicFileId = giTerrainToMusicTrack[gpAdvManager->lastTerrain];
             switchAmbientMusic(musicFileId);
         }
     } else {

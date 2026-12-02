@@ -2226,7 +2226,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
         return;
 
     g_aiHeroMoveActive = 0;
-    gpAdvManager->m_advWindow->animateBottomView(0);
+    gpAdvManager->advWindow->animateBottomView(0);
     if (currentHero->currMobility > 0) {
         if (!gConfig.m_blackoutComputer && !g_remoteOn
             && mapExtraPosAndAdjacentsSet(

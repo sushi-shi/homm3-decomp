@@ -81,7 +81,7 @@ public:
 
 // A step from one map tile to a neighbour, clockwise from north: the index
 // of the path finder's step table normalDirTable (findpath.h), the
-// direction advManager::startCursor takes and keeps in m_cursorDirection,
+// direction advManager::startCursor takes and keeps in cursorDirection,
 // and the value of hero::m_facing and boat::m_facing, which the adventure
 // manager stores from that cursor direction. The hero stand table fixes the
 // mapping: facing 0..4 selects the n, ne, e, se and s sequences and 5..7

@@ -259,7 +259,7 @@ extern const char* g_terrainMusic[9];
 
 // Retail .data 0x678330: terrain -> music id, the nine bytes
 // {8,7,3,4,5,9,10,6,2} read straight from the image. SetMusicVolume
-// indexes it with advManager::m_lastTerrain and hands the result to the same
+// indexes it with advManager::lastTerrain and hands the result to the same
 // [id - 2] terrain-name lookup SwitchAmbientMusic uses, which is what
 // bounds the id domain to 2..10. Name provisional.
 DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[9];

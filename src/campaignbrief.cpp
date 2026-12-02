@@ -944,7 +944,7 @@ TCampaignBrief::~TCampaignBrief()
     if (g_saveHeader) {
         gConfig.m_musicVolume = m_oldVolume;
         gpSoundManager->switchAmbientMusic(
-            giTerrainToMusicTrack[gpAdvManager->m_lastTerrain]);
+            giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
         backupGameHeaders(gpGame, g_saveHeader);
         delete g_saveHeader;
         g_saveHeader = NULL;

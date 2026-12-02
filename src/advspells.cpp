@@ -193,13 +193,13 @@ void advManager::summonBoat(TSkillMastery level)
             theBoat->restoreCell();
             // Only fizzle the boat's OLD square while it is on the radar
             // window - 19 cells across and 17 down from radarOrigin.
-            if (theBoat->m_z == m_radarOrigin.m_z
-                && theBoat->m_x >= m_radarOrigin.m_x
-                && theBoat->m_x < m_radarOrigin.m_x + 19
-                && theBoat->m_y >= m_radarOrigin.m_y
-                && theBoat->m_y < m_radarOrigin.m_y + 17) {
-                SLimitData boatLimits(32 * (theBoat->m_x - m_radarOrigin.m_x) - 32, 32 * (theBoat->m_y - m_radarOrigin.m_y) - 32,
-                                      32 * ((theBoat->m_x - m_radarOrigin.m_x) + 3), 32 * ((theBoat->m_y - m_radarOrigin.m_y) + 2));
+            if (theBoat->m_z == map_origin.m_z
+                && theBoat->m_x >= map_origin.m_x
+                && theBoat->m_x < map_origin.m_x + 19
+                && theBoat->m_y >= map_origin.m_y
+                && theBoat->m_y < map_origin.m_y + 17) {
+                SLimitData boatLimits(32 * (theBoat->m_x - map_origin.m_x) - 32, 32 * (theBoat->m_y - map_origin.m_y) - 32,
+                                      32 * ((theBoat->m_x - map_origin.m_x) + 3), 32 * ((theBoat->m_y - map_origin.m_y) + 2));
                 boatLimits.clip(g_advMapViewLimits);
                 gpWindowManager->saveFizzleSourceX(boatLimits);
                 completeDraw(false);
@@ -222,8 +222,8 @@ void advManager::summonBoat(TSkillMastery level)
             }
         }
 
-        SLimitData boatLimits(((x - m_radarOrigin.m_x) - 1) * 32, ((y - m_radarOrigin.m_y) - 1) * 32,
-                              ((x - m_radarOrigin.m_x) + 3) * 32, ((y - m_radarOrigin.m_y) + 2) * 32);
+        SLimitData boatLimits(((x - map_origin.m_x) - 1) * 32, ((y - map_origin.m_y) - 1) * 32,
+                              ((x - map_origin.m_x) + 3) * 32, ((y - map_origin.m_y) + 2) * 32);
         boatLimits.clip(g_advMapViewLimits);
 
         SAMPLE2 sample = loadPlaySample(traits.m_sample);
@@ -279,10 +279,10 @@ void advManager::skuttleBoat(TSkillMastery level)
         // left and above, three cells wide and two deep, in 32-pixel map
         // cells relative to the current radar origin.
         SLimitData boatLimits(
-            32 * (theBoat.m_x - m_radarOrigin.m_x) - 32,
-            32 * (theBoat.m_y - m_radarOrigin.m_y) - 32,
-            32 * (theBoat.m_x - m_radarOrigin.m_x + 3),
-            32 * (theBoat.m_y - m_radarOrigin.m_y + 2));
+            32 * (theBoat.m_x - map_origin.m_x) - 32,
+            32 * (theBoat.m_y - map_origin.m_y) - 32,
+            32 * (theBoat.m_x - map_origin.m_x + 3),
+            32 * (theBoat.m_y - map_origin.m_y + 2));
         boatLimits.clip(g_advMapViewLimits);
 
         SAMPLE2 sample = loadPlaySample(traits.m_sample);
@@ -366,7 +366,7 @@ void advManager::dimensionDoor(TSkillMastery level)
         if (who->currMobility < 0)
             who->currMobility = 0;
         who->useSpell(who->getManaCost(SPELL_DIMENSION_DOOR));
-        m_advWindow->updateHeroLocator(-1, true, true);
+        advWindow->updateHeroLocator(-1, true, true);
         reseed(0, 0);
         ++who->dWalkSpellsCast;
         return;
@@ -490,7 +490,7 @@ void advManager::townGate(TSkillMastery level)
     who->currMobility -= cost;
     who->currMobility = ::max(who->currMobility, 0);
     who->useSpell(who->getManaCost(SPELL_TOWN_PORTAL));
-    m_advWindow->updateHeroLocator(-1, true, true);
+    advWindow->updateHeroLocator(-1, true, true);
     if (gpGame->m_mapHeader.m_victoryCondition.checkForArtifactTransportWin(
             who, destination->getLocation())) {
         checkEndGame(0);
@@ -630,10 +630,10 @@ void advManager::teleportTo(hero* who, type_point destination,
         if (bShowIt || g_currentPlayer->isLocalHuman()) {
             // The map view is 19x17 cells, so the origin lands nine left
             // and eight up from the arrival square.
-            m_radarOrigin.m_x = destination.m_x - 9;
-            m_radarOrigin.m_y = destination.m_y - 8;
-            m_radarOrigin.m_z = destination.m_z;
-            m_advWindow->setElevationToggleImage(m_radarOrigin.m_z);
+            map_origin.m_x = destination.m_x - 9;
+            map_origin.m_y = destination.m_y - 8;
+            map_origin.m_z = destination.m_z;
+            advWindow->setElevationToggleImage(map_origin.m_z);
         }
     } else {
         who->restoreCell();
@@ -668,9 +668,9 @@ void advManager::teleportTo(hero* who, type_point destination,
         setEnvironmentOrigin(getMapCenter(), 1);
     }
 
-    if (newCell->m_groundSet != m_lastTerrain && bShowIt) {
-        m_lastTerrain = newCell->m_groundSet;
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
+    if (newCell->m_groundSet != lastTerrain && bShowIt) {
+        lastTerrain = newCell->m_groundSet;
+        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
     reseed(0, 0);

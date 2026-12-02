@@ -744,7 +744,7 @@ void town::deallocate()
     if (player->m_currTownId == m_id)
         player->m_currTownId = -1;
     player->m_numTowns--;
-    gpAdvManager->m_advWindow->updateTownLocators(0, true, true);
+    gpAdvManager->advWindow->updateTownLocators(0, true, true);
     gpGame->m_towns[m_id].m_owner = -1;
     m_owner = -1;
 }

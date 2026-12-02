@@ -8380,13 +8380,13 @@ void game::setupAdjacentMons()
 MAC_ADDRESS(0x0e1910, 0xc4)
 static void setComputerScreenWidgetsEnabled(unsigned char enabled)
 {
-    gpAdvManager->m_advWindow->getWidget(
+    gpAdvManager->advWindow->getWidget(
         TAdventureMapWindow::CAST_SPELL_ID)->enable(enabled);
-    gpAdvManager->m_advWindow->getWidget(
+    gpAdvManager->advWindow->getWidget(
         TAdventureMapWindow::MOVE_ID)->enable(enabled);
-    gpAdvManager->m_advWindow->getWidget(
+    gpAdvManager->advWindow->getWidget(
         TAdventureMapWindow::SLEEP_ID)->enable(enabled);
-    gpAdvManager->m_advWindow->getWidget(
+    gpAdvManager->advWindow->getWidget(
         TAdventureMapWindow::END_TURN_ID)->enable(enabled);
 }
 
@@ -8412,21 +8412,21 @@ void game::showComputerScreen()
         g_currentPlayer->m_isLocal = 1;
         g_completeDrawAllCells = 1;
         gpAdvManager->completeDraw(true);
-        gpAdvManager->m_advWindow->updateHeroLocators(-1, true, false);
-        gpAdvManager->m_advWindow->updateTownLocators(-1, true, false);
-        gpAdvManager->m_advWindow->updateQuestLogButton(true);
+        gpAdvManager->advWindow->updateHeroLocators(-1, true, false);
+        gpAdvManager->advWindow->updateTownLocators(-1, true, false);
+        gpAdvManager->advWindow->updateQuestLogButton(true);
         gpAdvManager->updBottomView(true, true, true);
-        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->advWindow->updateResourceDisplay(true, true);
         gpAdvManager->updateScreen(0, 1);
         g_completeDrawAllCells = 0;
         g_currentPlayer->m_isLocal = wasLocalHuman;
     } else {
-        gpAdvManager->m_advWindow->updateHeroLocators(-1, true, false);
-        gpAdvManager->m_advWindow->updateTownLocators(-1, true, false);
-        gpAdvManager->m_advWindow->updateQuestLogButton(true);
+        gpAdvManager->advWindow->updateHeroLocators(-1, true, false);
+        gpAdvManager->advWindow->updateTownLocators(-1, true, false);
+        gpAdvManager->advWindow->updateQuestLogButton(true);
         gpAdvManager->updBottomView(true, true, true);
-        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
-        gpAdvManager->m_advWindow->drawWindow(
+        gpAdvManager->advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->advWindow->drawWindow(
             true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         gpWindowManager->updateScreen(
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
@@ -8460,10 +8460,10 @@ void game::showHeroesLogo()
     gpAdvManager->m_heroLogoShowing = 1;
     heroLogo = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
-    x = gpAdvManager->m_advWindow->m_radarWidget->m_x;
-    y = gpAdvManager->m_advWindow->m_radarWidget->m_y;
-    w = gpAdvManager->m_advWindow->m_radarWidget->m_width;
-    h = gpAdvManager->m_advWindow->m_radarWidget->m_height;
+    x = gpAdvManager->advWindow->m_radarWidget->m_x;
+    y = gpAdvManager->advWindow->m_radarWidget->m_y;
+    w = gpAdvManager->advWindow->m_radarWidget->m_width;
+    h = gpAdvManager->advWindow->m_radarWidget->m_height;
     heroLogo->Draw(0, 0, w, h, gpWindowManager->m_screenBitmap, x, y, false);
     gpWindowManager->updateScreen(x, y, w, h);
     heroLogo->dispose();
@@ -8490,11 +8490,11 @@ void game::waitForPlayer(char* text, int playerId)
         DATA_COMPGEN(0x00677ec8, newWeekSample, "NewWeek.wav"));
 
     gpAdvManager->completeDraw(true);
-    gpAdvManager->m_advWindow->updateHeroLocators(0, true, false);
-    gpAdvManager->m_advWindow->updateTownLocators(0, true, false);
-    gpAdvManager->m_advWindow->updateQuestLogButton(true);
-    gpAdvManager->m_advWindow->updateButtons(true, false);
-    gpAdvManager->m_advWindow->m_resourceDisplay->clear();
+    gpAdvManager->advWindow->updateHeroLocators(0, true, false);
+    gpAdvManager->advWindow->updateTownLocators(0, true, false);
+    gpAdvManager->advWindow->updateQuestLogButton(true);
+    gpAdvManager->advWindow->updateButtons(true, false);
+    gpAdvManager->advWindow->m_resourceDisplay->clear();
     showHeroesLogo();
     gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
@@ -8504,9 +8504,9 @@ void game::waitForPlayer(char* text, int playerId)
                  -1, 0, -1, 0, -1, 0);
     waitEndSample(sample2, -1);
 
-    gpAdvManager->m_advWindow->updateHeroLocators(0, true, false);
-    gpAdvManager->m_advWindow->updateTownLocators(0, true, false);
-    gpAdvManager->m_advWindow->updateQuestLogButton(true);
+    gpAdvManager->advWindow->updateHeroLocators(0, true, false);
+    gpAdvManager->advWindow->updateTownLocators(0, true, false);
+    gpAdvManager->advWindow->updateQuestLogButton(true);
 }
 
 // Original: game::SetupTowns; game.cpp:9798
@@ -9416,7 +9416,7 @@ void game::doNewTurn()
 
     if (g_currentPlayer->isLocalHuman())
         gpSoundManager->m_playSounds = 1;
-    gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+    gpAdvManager->advWindow->updateResourceDisplay(true, true);
     gpAdvManager->setInitialMapOrigin();
     gpAdvManager->redrawAdvScreen(0, 0);
     gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_1, -1);
@@ -9501,10 +9501,10 @@ void game::doNewTurn()
     // Mac uses channel 2 here; Windows retail passes 3.
     launchSample(sample, 30000, 3);
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    gpAdvManager->m_advWindow->setBackgroundAnimation(1);
+    gpAdvManager->advWindow->setBackgroundAnimation(1);
     normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
-    gpAdvManager->m_advWindow->setBackgroundAnimation(0);
+    gpAdvManager->advWindow->setBackgroundAnimation(0);
 }
 
 VA(0x004ccdd0, 0x56)
@@ -9847,7 +9847,7 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
     }
 
     if (g_currentPlayer->isLocalHuman()) {
-        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->advWindow->updateResourceDisplay(true, true);
         extendedDialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {

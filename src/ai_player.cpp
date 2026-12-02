@@ -2967,7 +2967,7 @@ static void markStrategicMap(
         rect.right = min(static_cast<long>(point.m_x) + 6, MAP_WIDTH);
         rect.bottom = min(static_cast<long>(point.m_y) + 6, MAP_HEIGHT);
         currentSearchArray.setRectangle(rect);
-        gpAdvManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animateBottomView(0);
         currentSearchArray.seedPosition(
             currentHero, point, type_point(-1, -1, -1), 500,
             cell->m_groundSet == eTerrainWater, const_AI_treasure_search,
@@ -3209,7 +3209,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         } else if (candidateRaw < 0) {
             isNearby = 0;
         }
-        gpAdvManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animateBottomView(0);
 
         if (point.m_value == 0 && value <= rawValue)
             continue;
@@ -3350,7 +3350,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
             continue;
         if (!currentHero->isInPatrolRadius(*cell))
             continue;
-        gpAdvManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animateBottomView(0);
         checkDoMain(0, 0);
 
         point.m_isCritical = 0;
@@ -3450,7 +3450,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
     NewmapCell* targetCell;
     heroDanger = currentSearchArray->getDangerValue(
         currentHero->getLocation());
-    gpAdvManager->m_advWindow->animateBottomView(0);
+    gpAdvManager->advWindow->animateBottomView(0);
     currentSearchArray->seedPosition(currentHero, currentHero->getLocation(),
                                type_point(-1, -1, -1),
                                maxDistance,
@@ -3492,7 +3492,7 @@ static long markDestinations(hero* currentHero, long maxDistance,
         }
 
         targetCell = gpAdvManager->getCell(point);
-        gpAdvManager->m_advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animateBottomView(0);
         friendlySearch.seedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->maxMobility,

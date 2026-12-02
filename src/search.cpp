@@ -648,7 +648,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         init();
 
     if (!seedContinuation) {
-        gpAdvManager->m_fullySeeded = 0;
+        gpAdvManager->fullySeeded = 0;
         if (searchType == const_normal_search) {
             clear(m_waterWalkLevel > eMasteryInvalid
                       || m_flightLevel > eMasteryInvalid,
@@ -662,7 +662,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         }
     }
 
-    gpAdvManager->m_seedingValid = 1;
+    gpAdvManager->seedingValid = 1;
     // Both retail builds store 255 in X/Y and -1 in the four-bit Z field.
     type_point monster(0xff, 0xff, -1);
     pathCell cell;
@@ -778,7 +778,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         }
     }
 
-    gpAdvManager->m_fullySeeded = 1;
+    gpAdvManager->fullySeeded = 1;
     if (wasOnMap)
         currentHero->obscureCell();
 }

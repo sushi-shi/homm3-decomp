@@ -174,7 +174,7 @@ void type_record_move_hero::replay(bool draw)
     if (bShowIt)
         gpAdvManager->m_drawCursor = 1;
 
-    if (gpAdvManager->m_cursorDirection != m_direction)
+    if (gpAdvManager->cursorDirection != m_direction)
         gpAdvManager->turnTo(m_direction);
     gpAdvManager->animateMove(m_currentHero, m_direction,
                                m_destination.m_x - m_source.m_x,

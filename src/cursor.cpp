@@ -32,25 +32,25 @@ DC_ADDRESS(0x079a48, 0x3c)
 MAC_ADDRESS(0x08e514, 0x60)
 void advManager::startCursor(int direction)
 {
-    m_cursorDirection = direction;
+    cursorDirection = direction;
     switch (direction) {
     case MAP_DIRECTION_NORTH:
-        m_cursorSequence = hs_walk_n;
+        cursorSequence = hs_walk_n;
         break;
     case MAP_DIRECTION_NORTHEAST:
     case MAP_DIRECTION_NORTHWEST:
-        m_cursorSequence = hs_walk_ne;
+        cursorSequence = hs_walk_ne;
         break;
     case MAP_DIRECTION_EAST:
     case MAP_DIRECTION_WEST:
-        m_cursorSequence = hs_walk_e;
+        cursorSequence = hs_walk_e;
         break;
     case MAP_DIRECTION_SOUTHEAST:
     case MAP_DIRECTION_SOUTHWEST:
-        m_cursorSequence = hs_walk_se;
+        cursorSequence = hs_walk_se;
         break;
     case MAP_DIRECTION_SOUTH:
-        m_cursorSequence = hs_walk_s;
+        cursorSequence = hs_walk_s;
         break;
     }
 }
@@ -64,17 +64,17 @@ void advManager::stopCursor(bool standEnd)
     if (standEnd) {
         hero* curr = gpGame->getCurrHero();
         if (curr)
-            m_cursorSequence = curr->getStandSequence();
+            cursorSequence = curr->getStandSequence();
         else
-            m_cursorSequence = hs_stand_e;
+            cursorSequence = hs_stand_e;
 
-        m_cursorFrameCount = 0;
+        cursorFrameCount = 0;
         if (g_walkSample)
             gpSoundManager->stopSample(g_walkSample);
         g_walkSample = NULL;
         g_newWalkSample = NULL;
     }
-    m_cursorTurning = 0;
+    cursorTurning = 0;
 }
 
 VA(0x0047f860, 0x2D9)
@@ -96,32 +96,32 @@ void advManager::drawCursor(int cellX, int cellY)
             boat* currBoat = gpGame->getHeroBoat(curr->id, true);
 
             if (!getCell(curr->getLocation())->m_isBeachBorder) {
-                m_boatFrothIcons[currBoat->m_type]->DrawHero(
-                    m_cursorSequence, m_cursorFrameCount,
+                boatFrothIcons[currBoat->m_type]->DrawHero(
+                    cursorSequence, cursorFrameCount,
                     cellX * 32, cellY * 32, 32, 32,
                     gpWindowManager->m_screenBitmap,
                     refX, refY, curr->getHflip());
             }
-            m_boatFlagIcons[currBoat->m_type][currBoat->m_playerOwner]
+            boatFlagIcons[currBoat->m_type][currBoat->m_playerOwner]
                 ->DrawHero(
-                    m_cursorSequence,
-                    (m_animCtr + m_cursorFrameCount) % 8,
+                    cursorSequence,
+                    (animCtr + cursorFrameCount) % 8,
                     cellX * 32, cellY * 32, 32, 32,
                     gpWindowManager->m_screenBitmap,
                     refX, refY, curr->getHflip());
-            m_boatIcons[currBoat->m_type]->DrawHero(
-                m_cursorSequence, m_cursorFrameCount,
+            boatIcons[currBoat->m_type]->DrawHero(
+                cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->m_screenBitmap,
                 refX, refY, curr->getHflip());
         } else {
-            m_flagIcons[curr->playerOwner]->DrawHero(
-                m_cursorSequence, (m_animCtr + m_cursorFrameCount) % 8,
+            flagIcons[curr->playerOwner]->DrawHero(
+                cursorSequence, (animCtr + cursorFrameCount) % 8,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->m_screenBitmap,
                 refX, refY, curr->getHflip());
-            m_cursorIcons[curr->hero_class]->DrawHero(
-                m_cursorSequence, m_cursorFrameCount,
+            cursorIcons[curr->hero_class]->DrawHero(
+                cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->m_screenBitmap,
                 refX, refY, curr->getHflip());
@@ -146,14 +146,14 @@ void advManager::drawCursorShadow(int cellX, int cellY)
     if (curr) {
         if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
             boat* currBoat = gpGame->getHeroBoat(curr->id, true);
-            m_boatIcons[currBoat->m_type]->DrawHeroShadow(
-                m_cursorSequence, m_cursorFrameCount,
+            boatIcons[currBoat->m_type]->DrawHeroShadow(
+                cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->m_screenBitmap,
                 refX, refY, curr->getHflip());
         } else {
-            m_cursorIcons[curr->hero_class]->DrawHeroShadow(
-                m_cursorSequence, m_cursorFrameCount,
+            cursorIcons[curr->hero_class]->DrawHeroShadow(
+                cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->m_screenBitmap,
                 refX, refY, curr->getHflip());
@@ -175,59 +175,59 @@ void advManager::drawCursorAlpha()
             int rightClip = 0;
             int bottomClip = 0;
 
-            if (m_radarOrigin.m_x + 8 < 0) {
-                clipx = abs((m_radarOrigin.m_x + 8) * 32) + m_scrollX;
+            if (map_origin.m_x + 8 < 0) {
+                clipx = abs((map_origin.m_x + 8) * 32) + scrollX;
                 refX += clipx;
             }
-            if (m_radarOrigin.m_x + 11 >= MAP_WIDTH)
-                rightClip = abs((MAP_WIDTH - m_radarOrigin.m_x - 11) * 32);
+            if (map_origin.m_x + 11 >= MAP_WIDTH)
+                rightClip = abs((MAP_WIDTH - map_origin.m_x - 11) * 32);
 
-            if (m_radarOrigin.m_y + 7 < 0) {
-                clipy = abs((m_radarOrigin.m_y + 7) * 32) + m_scrollY;
+            if (map_origin.m_y + 7 < 0) {
+                clipy = abs((map_origin.m_y + 7) * 32) + scrollY;
                 refY += clipy;
             }
-            if (m_radarOrigin.m_y + 9 >= MAP_HEIGHT)
-                bottomClip = abs((MAP_HEIGHT - m_radarOrigin.m_y - 9) * 32);
+            if (map_origin.m_y + 9 >= MAP_HEIGHT)
+                bottomClip = abs((MAP_HEIGHT - map_origin.m_y - 9) * 32);
 
             hero* curr = gpGame->getCurrHero();
 
             if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
                 boat* currBoat = gpGame->getHeroBoat(curr->id, true);
-                m_boatFlagIcons[currBoat->m_type][curr->playerOwner]->DrawHeroAlpha(
-                    m_cursorSequence, (m_animCtr + m_cursorFrameCount) % 8,
+                boatFlagIcons[currBoat->m_type][curr->playerOwner]->DrawHeroAlpha(
+                    cursorSequence, (animCtr + cursorFrameCount) % 8,
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
                     gpWindowManager->m_screenBitmap, refX, refY,
                     curr->getHflip());
-                m_boatIcons[currBoat->m_type]->DrawHeroAlpha(
-                    m_cursorSequence, m_cursorFrameCount, clipx, clipy,
+                boatIcons[currBoat->m_type]->DrawHeroAlpha(
+                    cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
                     gpWindowManager->m_screenBitmap, refX, refY,
                     curr->getHflip());
             } else {
-                m_flagIcons[curr->playerOwner]->DrawHeroAlpha(
-                    m_cursorSequence, (m_animCtr + m_cursorFrameCount) % 8,
+                flagIcons[curr->playerOwner]->DrawHeroAlpha(
+                    cursorSequence, (animCtr + cursorFrameCount) % 8,
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
                     gpWindowManager->m_screenBitmap, refX, refY,
                     curr->getHflip());
-                m_cursorIcons[curr->hero_class]->DrawHeroAlpha(
-                    m_cursorSequence, m_cursorFrameCount, clipx, clipy,
+                cursorIcons[curr->hero_class]->DrawHeroAlpha(
+                    cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
                     gpWindowManager->m_screenBitmap, refX, refY,
                     curr->getHflip());
             }
 
             if (m_heroMoving) {
-                m_cursorFrameCount = (m_cursorFrameCount + 1) % 8;
-                if (!m_cursorFrameCount && g_newWalkSample) {
+                cursorFrameCount = (cursorFrameCount + 1) % 8;
+                if (!cursorFrameCount && g_newWalkSample) {
                     gpSoundManager->stopSample(g_walkSample);
                     g_walkSample =
                         gpSoundManager->memorySample(g_newWalkSample);
                     g_newWalkSample = NULL;
                 }
             } else {
-                m_cursorFrameCount = 0;
+                cursorFrameCount = 0;
             }
         }
     }
@@ -238,7 +238,7 @@ DC_ADDRESS(0x07a428, 0x34)
 MAC_ADDRESS(0x08ef50, 0x28)
 void advManager::turnTo(int newDirection)
 {
-    m_cursorDirection = newDirection;
+    cursorDirection = newDirection;
     stopCursor(false);
 }
 
@@ -300,9 +300,9 @@ NewmapCell* advManager::handleStopOnTrigger(hero* curr, NewmapCell* destCell, bo
     stopCursor(true);
 
     if (bShowIt) {
-        m_radarOrigin.m_x = curr->m_x - 9;
-        m_radarOrigin.m_y = curr->m_y - 8;
-        m_radarOrigin.m_z = curr->m_z;
+        map_origin.m_x = curr->m_x - 9;
+        map_origin.m_y = curr->m_y - 8;
+        map_origin.m_z = curr->m_z;
     }
 
     curr->targetX = curr->targetY = -1;
@@ -328,7 +328,7 @@ DC_ADDRESS(0x07a7f4, 0x25e)
 MAC_ADDRESS(0x08f3b8, 0x1e8)  // exhaustive order + timeGetTime call
 void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
 {
-    m_scrollX = m_scrollY = 0;
+    scrollX = scrollY = 0;
     startCursor(direction);
     m_heroMoving = 1;
 
@@ -339,9 +339,9 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
         int speedIndex;
         speedIndex = gConfig.m_walkSpeed[g_currentPlayer->isLocalHuman()];
 
-        m_radarOrigin.m_x = curr->m_x - 9;
-        m_radarOrigin.m_y = curr->m_y - 8;
-        m_radarOrigin.m_z = curr->m_z;
+        map_origin.m_x = curr->m_x - 9;
+        map_origin.m_y = curr->m_y - 8;
+        map_origin.m_z = curr->m_z;
         m_forceCompleteDraw = 1;
 
         if (speedIndex == CURSOR_INSTANT_WALK_SPEED) {
@@ -358,19 +358,19 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
             scrollDelayValue = g_scrollDelayValues[speedIndex];
             iterations = CURSOR_TILE_PIXELS / walkSpeed;
 
-            m_scrollX = startVals[xInc + 1];
-            m_scrollY = startVals[yInc + 1];
+            scrollX = startVals[xInc + 1];
+            scrollY = startVals[yInc + 1];
 
             for (int i = 0; i < iterations; ++i) {
                 unsigned long nextFrameTime;
                 nextFrameTime = GameTime::get() + scrollDelayValue;
 
                 if (walkSpeed == CURSOR_IRREGULAR_STEP_PIXELS && i == 1) {
-                    m_scrollX -= xInc * CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS;
-                    m_scrollY -= yInc * CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS;
+                    scrollX -= xInc * CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS;
+                    scrollY -= yInc * CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS;
                 } else {
-                    m_scrollX -= xInc * walkSpeed;
-                    m_scrollY -= yInc * walkSpeed;
+                    scrollX -= xInc * walkSpeed;
+                    scrollY -= yInc * walkSpeed;
                 }
 
                 completeDraw(false);
@@ -464,7 +464,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     mobilizeCurrHero(0, false, true);
     if (bShowIt)
         m_drawCursor = 1;
-    if (m_cursorDirection != direction)
+    if (cursorDirection != direction)
         turnTo(direction);
     curr->facing = direction;
 
@@ -628,16 +628,16 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
 
     type_point point = getMapCenter();
     int ground = getCell(point)->m_groundSet;
-    if (ground != m_lastTerrain) {
-        m_lastTerrain = ground;
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[m_lastTerrain]);
+    if (ground != lastTerrain) {
+        lastTerrain = ground;
+        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
         sample* walkSample = cursorSamples[
             getCell(curr->getLocation())->m_groundSet];
         if (curr->isFlying(false))
             walkSample = cursorSamples[10];
         walkSample->memSample.memLooping = 0;
-        if (m_cursorFrameCount) {
+        if (cursorFrameCount) {
             g_newWalkSample = walkSample;
         } else {
             g_newWalkSample = NULL;
@@ -648,7 +648,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
 
     point = getMapCenter();
     setEnvironmentOrigin(point, 0);
-    m_scrollX = m_scrollY = 0;
+    scrollX = scrollY = 0;
 
     NewmapCell* eventCell = getCell(triggerPoint);
     if (eventCell->m_isTrigger
@@ -759,7 +759,7 @@ int advManager::validMoveWithEvent(hero* who, int direction)
             || destY < 0 || destY > MAP_HEIGHT - 1)
         return 0;
 
-    NewmapCell* destCell = m_fullMap->cell(destX, destY, who->m_z);
+    NewmapCell* destCell = map->cell(destX, destY, who->m_z);
     if (destCell->m_type != HERO)
         return validMove(who, direction, 1, false);
 
@@ -795,8 +795,8 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
     if (currentHero->isFlying(false) && !normalMoveOnly)
         return 1;
 
-    NewmapCell* destCell = m_fullMap->cell(destX, destY, currentHero->m_z);
-    NewmapCell* srcCell = m_fullMap->cell(srcX, srcY, currentHero->m_z);
+    NewmapCell* destCell = map->cell(destX, destY, currentHero->m_z);
+    NewmapCell* srcCell = map->cell(srcX, srcY, currentHero->m_z);
 
     if (destCell->m_isBlocked)
         return 0;
@@ -812,10 +812,10 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
 
         if (srcCell->m_groundSet == eTerrainWater && stepX && stepY
                 && !(currentHero->canWalkOnWater(false) && !normalMoveOnly)) {
-            if (m_fullMap->cell(srcX + stepX, srcY, currentHero->m_z)->m_groundSet
+            if (map->cell(srcX + stepX, srcY, currentHero->m_z)->m_groundSet
                     != eTerrainWater)
                 return 0;
-            if (m_fullMap->cell(srcX, srcY + stepY, currentHero->m_z)->m_groundSet
+            if (map->cell(srcX, srcY + stepY, currentHero->m_z)->m_groundSet
                     != eTerrainWater)
                 return 0;
         }

@@ -180,7 +180,7 @@ void executive::callManager(baseManager* newManager)
     try {
         if (saved == gpAdvManager) {
             gpAdvManager->m_status = baseManager::STATUS_SUSPENDED;
-            gpAdvManager->m_advWindow->sleepAllWidgets(1);
+            gpAdvManager->advWindow->sleepAllWidgets(1);
             gpAdvManager->m_heroLogoShowing = 0;
         } else {
             removeManager(m_currentManager);
@@ -198,7 +198,7 @@ void executive::callManager(baseManager* newManager)
         } catch (...) {
             if (saved == gpAdvManager) {
                 gpAdvManager->m_status = baseManager::STATUS_ACTIVE;
-                gpAdvManager->m_advWindow->sleepAllWidgets(0);
+                gpAdvManager->advWindow->sleepAllWidgets(0);
             } else {
                 if (addManager(saved, -1))
                     shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
@@ -207,7 +207,7 @@ void executive::callManager(baseManager* newManager)
         }
         if (saved == gpAdvManager) {
             gpAdvManager->m_status = baseManager::STATUS_ACTIVE;
-            gpAdvManager->m_advWindow->sleepAllWidgets(0);
+            gpAdvManager->advWindow->sleepAllWidgets(0);
             gpAdvManager->redrawAdvScreen(1, 0);
             kbChangeMenu(gDefaultMenu);
             gpAdvManager->forceNewHover();

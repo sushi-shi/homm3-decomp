@@ -593,7 +593,7 @@ static void checkAdvCheatCode(std::string& chatString)
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
             g_currentPlayer->m_resources[resource] +=
                 resource == GOLD ? 100000 : 100;
-        gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->advWindow->updateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
         checkEndGame(2);
@@ -1390,7 +1390,7 @@ DC_ADDRESS(0x001238, 0x22)
 MAC_ADDRESS(0x003c94, 0x4c)
 void TAdventureMapWindow::setAdvWinButtonPalette(int id, int player)
 {
-    widget* w = gpAdvManager->m_advWindow->getWidget(id);
+    widget* w = gpAdvManager->advWindow->getWidget(id);
     if (w)
         static_cast<button*>(w)->setPlayerPaletteColors(player);
 }

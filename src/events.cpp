@@ -589,15 +589,15 @@ void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point,
 {
     unsigned char savedFlag = g_colorCyclingEnabled;
     g_colorCyclingEnabled = 0;
-    unsigned char savedPause = m_animCtrPaused;
-    m_animCtrPaused = 1;
+    unsigned char savedPause = animCtrPaused;
+    animCtrPaused = 1;
 
     completeDraw(false);
     updateScreen(0, 0);
     eraseObj(eventCell, point, true);
     fizzleCenter(fizzleSound);
 
-    m_animCtrPaused = savedPause;
+    animCtrPaused = savedPause;
     g_colorCyclingEnabled = savedFlag;
 }
 
@@ -688,13 +688,13 @@ void advManager::doEventAnchor(hero* currentHero, bool humanPlayer)
             } else {
                 currentHero->currMobility = 0;
             }
-            m_advWindow->updateHeroLocator(-1, true, true);
+            advWindow->updateHeroLocator(-1, true, true);
         }
 
-        currentHero->facing = m_cursorDirection;
-        m_cursorType = HERO;
-        m_cursorBaseFrame = 0;
-        m_cursorSequence = currentHero->getStandSequence();
+        currentHero->facing = cursorDirection;
+        cursorType = HERO;
+        cursorBaseFrame = 0;
+        cursorSequence = currentHero->getStandSequence();
         m_drawCursor = 1;
         fizzleCenter(FIZZLE_SOUND_KILL_FADE);
 
@@ -905,7 +905,7 @@ DC_ADDRESS(0x090d10, 0x24)
 MAC_ADDRESS(0x0aa36c, 0x20)  // decorated identity + event-pool index arithmetic
 TreasureData* advManager::getTreasureData(NewmapCell* cell) const
 {
-    return &m_fullMap->m_customTreasure[(cell->m_extraInfo >> 19) & 0xfff];
+    return &map->m_customTreasure[(cell->m_extraInfo >> 19) & 0xfff];
 }
 
 // E:\gamedcs\events.cpp:656.  The customised artifact: the editor record
@@ -1401,7 +1401,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     if (experienceGained > 0)
         currentHero->giveExperience(experienceGained, 1, true);
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
     updBottomView(1, 1, 1);
     return rewardGiven;
 }
@@ -1416,7 +1416,7 @@ MAC_ADDRESS(0x0ab730, 0x1c)  // decorated identity + event-pool index arithmetic
 BlackBoxData* advManager::getBlackBox(const ExtraInfoUnion* cell) const
 {
     unsigned index = cell->m_value & 0x3ff;
-    return &m_fullMap->m_blackBoxes[index];
+    return &map->m_blackBoxes[index];
 }
 
 // The BlackBox pointer is HOMED on the frame because the guardians test
@@ -1471,7 +1471,7 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
                                 type_point point, bool humanPlayer)
 {
     unsigned index = cell->m_extraInfo & 0x3ff;
-    BlackBoxData* blackBox = &m_fullMap->m_blackBoxes[index];
+    BlackBoxData* blackBox = &map->m_blackBoxes[index];
     const char* text = blackBox->m_message.c_str();
 
     if (blackBox->m_hasCustomGuardians && blackBox->m_guardians.getNumArmies()) {
@@ -1534,7 +1534,7 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
         } else {
             currentHero->currMobility = 0;
         }
-        m_advWindow->updateHeroLocator(-1, true, true);
+        advWindow->updateHeroLocator(-1, true, true);
     }
 
     heroBoat->m_occupyingHero = currentHero->id;
@@ -1542,10 +1542,10 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
     char owner = currentHero->playerOwner;
     heroBoat->m_playerOwner = owner;
     if (gpGame->isLocalHuman(owner)) {
-        m_cursorType = BOAT;
-        m_cursorDirection = heroBoat->m_facing;
-        m_cursorBaseFrame = 0;
-        m_cursorSequence = heroBoat->getStandSequence();
+        cursorType = BOAT;
+        cursorDirection = heroBoat->m_facing;
+        cursorBaseFrame = 0;
+        cursorSequence = heroBoat->getStandSequence();
         m_drawCursor = 1;
         completeDraw(false);
         updateScreen(0, 0);
@@ -1979,7 +1979,7 @@ void advManager::doEventFountainOfYouth(hero* currentHero, NewmapCell* cell,
     currentHero->maxMobility += 400;
     currentHero->currMobility += 400;
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
 }
 
 VA(0x004a2710, 0xE4)
@@ -2483,7 +2483,7 @@ void advManager::doEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
         cell->fillMagicSpring(false);
     }
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
     updBottomView(1, 1, 1);
 }
 
@@ -2519,7 +2519,7 @@ void advManager::doEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
     game* g = gpGame;
     g->setInfoFlag(MagicWellInfo, g_netLocalGamePos);
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
     updBottomView(1, 1, 1);
 }
 
@@ -2664,7 +2664,7 @@ void advManager::doEventOasis(hero* currentHero, NewmapCell* cell,
     currentHero->maxMobility += 800;
     currentHero->currMobility += 800;
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
 }
 
 VA(0x004a3dc0, 0xE4)
@@ -2721,8 +2721,8 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
 
     unsigned char oldColorCycling = g_colorCyclingEnabled;
     g_colorCyclingEnabled = 0;
-    unsigned char oldAnimCtrPaused = m_animCtrPaused;
-    m_animCtrPaused = 1;
+    unsigned char oldAnimCtrPaused = animCtrPaused;
+    animCtrPaused = 1;
     completeDraw(false);
     updateScreen(0, 0);
     eraseObj(cell, point, true);
@@ -2748,12 +2748,12 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     prisoner->obscureCell();
 
     fizzleCenter(FIZZLE_SOUND_PICKUP);
-    m_animCtrPaused = oldAnimCtrPaused;
+    animCtrPaused = oldAnimCtrPaused;
     g_colorCyclingEnabled = oldColorCycling;
 
     CMCRecruitHero change(heroID, point, g_netLocalGamePos);
     sendMapChange(&change);
-    m_advWindow->updateHeroLocators(-1, true, true);
+    advWindow->updateHeroLocators(-1, true, true);
 }
 
 // The spell is written back BEFORE the hero is asked whether he can carry
@@ -2853,9 +2853,9 @@ void advManager::doEventRallyFlag(hero* currentHero, NewmapCell* cell,
     currentHero->luckBonus++;
     currentHero->maxMobility += 400;
     currentHero->currMobility += 400;
-    m_advWindow->updateHeroLocators(-1, false, false);
+    advWindow->updateHeroLocators(-1, false, false);
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
     updBottomView(1, 1, 1);
 }
 
@@ -3361,7 +3361,7 @@ void advManager::doEventStables(hero* currentHero, NewmapCell* cell,
         currentHero->maxMobility += g_stablesMovementBonus;
         currentHero->currMobility += g_stablesMovementBonus;
         if (humanPlayer)
-            m_advWindow->updateHeroLocators(-1, true, true);
+            advWindow->updateHeroLocators(-1, true, true);
         granted = STABLES_MOVEMENT;
     }
     // The reward dialogs below show the Champion as their picture.
@@ -3661,7 +3661,7 @@ void advManager::monstersGiveReward(hero* currentHero, NewmapCell* cell,
     if (!cell->isCustomized())
         return;
 
-    MonsterData* reward = &m_fullMap->m_customMonsterList[cell->getCustomIndex()];
+    MonsterData* reward = &map->m_customMonsterList[cell->getCustomIndex()];
     if (reward->m_artifact != ARTIFACT_NONE) {
         if (currentHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY) {
             if (humanPlayer)
@@ -3870,7 +3870,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
 
     monstersGiveReward(currentHero, cell, humanPlayer);
     if (humanPlayer) {
-        m_advWindow->updateResourceDisplay(true, true);
+        advWindow->updateResourceDisplay(true, true);
         updBottomView(1, 1, 1);
     }
 
@@ -3948,7 +3948,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
 
     if (cell->isCustomized()) {
         MonsterData* customMonster =
-            &m_fullMap->m_customMonsterList[cell->getCustomIndex()];
+            &map->m_customMonsterList[cell->getCustomIndex()];
         if (humanPlayer && customMonster->m_message.size() > 0)
             normalDialog(customMonster->m_message.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -4181,7 +4181,7 @@ void advManager::doEventWateringHole(hero* currentHero, NewmapCell* cell,
     currentHero->maxMobility += 400;
     currentHero->currMobility += 400;
     if (humanPlayer)
-        m_advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
 }
 
 VA(0x004a7fc0, 0xBD)
@@ -4544,7 +4544,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             doFreelancersGuild(currentHero);
         break;
     case QUEST_GUARD:
-        m_fullMap->m_questGuardList[cell->m_extraInfo].doEvent(
+        map->m_questGuardList[cell->m_extraInfo].doEvent(
             currentHero, humanPlayer, cell, point);
         break;
     case EYE_OF_MAGI:
@@ -4615,7 +4615,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             if (handler)
                 handler->setInPopup(0);
         }
-        type_point savedOrigin = m_radarOrigin;
+        type_point savedOrigin = map_origin;
         demobilizeCurrHero(0, 1);
         for (int z = 0; z < gpGame->getNumMapLevels(); z++) {
             for (int x = 0; x < MAP_WIDTH; x++) {
@@ -4627,9 +4627,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                         gpGame->setVisibility(x, y, z, g_netLocalGamePos,
                                               10, 0);
                         if (humanPlayer) {
-                            m_radarOrigin.m_x = x - 9;
-                            m_radarOrigin.m_y = y - 8;
-                            m_radarOrigin.m_z = z;
+                            map_origin.m_x = x - 9;
+                            map_origin.m_y = y - 8;
+                            map_origin.m_z = z;
                             completeDraw(false);
                             updateRadar(1, 1, 0, 0, 0);
                             updateScreen(0, 0);
@@ -4639,7 +4639,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                 }
             }
         }
-        m_radarOrigin = savedOrigin;
+        map_origin = savedOrigin;
         if (humanPlayer) {
             completeDraw(false);
             updateScreen(0, 0);
@@ -4798,7 +4798,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         doEventSeaChest(currentHero, cell, point, humanPlayer);
         break;
     case SEER:
-        m_fullMap->m_seerHutList[cell->m_extraInfo].doSeerEvent(currentHero,
+        map->m_seerHutList[cell->m_extraInfo].doSeerEvent(currentHero,
                                                           humanPlayer);
         break;
     case SEPULCHER:
@@ -4876,7 +4876,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
             gpMouseManager->showPointer(1);
             doMapTavern(point);
-            m_advWindow->updateHeroLocators(-1, 1, 1);
+            advWindow->updateHeroLocators(-1, 1, 1);
         }
         break;
     }
@@ -5020,13 +5020,13 @@ void advManager::doEvent(NewmapCell* eventCell, type_point point)
     dispatchEvent(currentHero, eventCell, point, true);
 
     updateRadar(true, true, false, false, false);
-    m_advWindow->updateHeroLocators(-1, true, false);
-    m_advWindow->updateTownLocators(-1, true, false);
-    m_advWindow->updateQuestLogButton(true);
-    m_advWindow->updateSpellButton(currentHero);
-    m_advWindow->updateSleepButton(currentHero);
+    advWindow->updateHeroLocators(-1, true, false);
+    advWindow->updateTownLocators(-1, true, false);
+    advWindow->updateQuestLogButton(true);
+    advWindow->updateSpellButton(currentHero);
+    advWindow->updateSleepButton(currentHero);
     updBottomView(1, 1, 1);
-    m_advWindow->updateResourceDisplay(true, true);
+    advWindow->updateResourceDisplay(true, true);
 
     if (!gpSoundManager->m_mp3Playing)
         gpSoundManager->resumeStream();
@@ -5057,11 +5057,11 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
         return;
     if (objectIndex < 0)
         return;
-    if (objectIndex >= m_fullMap->m_objects.size())
+    if (objectIndex >= map->m_objects.size())
         return;
 
-    CObject* object = &m_fullMap->m_objects[objectIndex];
-    CObjectType* objectType = &m_fullMap->m_objectTypes[object->m_typeIndex];
+    CObject* object = &map->m_objects[objectIndex];
+    CObjectType* objectType = &map->m_objectTypes[object->m_typeIndex];
 
     if (record)
         gpGame->recordEraseObject(thisCell, point);
@@ -5072,7 +5072,7 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
         for (int ix = 0; ix < objectType->m_width; ix++) {
             if (object->m_x - ix < 0 || object->m_x - ix >= MAP_WIDTH)
                 continue;
-            NewmapCell* cell = m_fullMap->cell(object->m_x - ix,
+            NewmapCell* cell = map->cell(object->m_x - ix,
                                              object->m_y - iy, object->m_z);
             for (NewmapCell::TObjectCell* entry = cell->m_objects.begin();
                  entry != cell->m_objects.end(); entry++) {
@@ -5081,7 +5081,7 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
                     break;
                 }
             }
-            m_fullMap->calculateCellExtra(cell, 0);
+            map->calculateCellExtra(cell, 0);
         }
     }
 
@@ -5157,8 +5157,8 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         if (gbGameOver)
             return;
         updateRadar(true, true, false, false, false);
-        m_advWindow->updateHeroLocators(-1, true, true);
-        m_advWindow->updateTownLocators(-1, true, true);
+        advWindow->updateHeroLocators(-1, true, true);
+        advWindow->updateTownLocators(-1, true, true);
         if (gpGame->m_mapHeader.m_victoryCondition
                 .checkForArtifactTransportWin(currentHero, point))
         {
@@ -5205,8 +5205,8 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             if (gbGameOver)
                 return;
             updateRadar(true, true, false, false, false);
-            m_advWindow->updateHeroLocators(-1, true, true);
-            m_advWindow->updateTownLocators(-1, true, true);
+            advWindow->updateHeroLocators(-1, true, true);
+            advWindow->updateTownLocators(-1, true, true);
         }
     }
 
@@ -5817,7 +5817,7 @@ void advManager::heroLoses(hero* who, int vanishSound)
     fizzleCenter(vanishSound);
 
     updateRadar(true, true, false, false, false);
-    m_advWindow->updateHeroLocators(-1, true, true);
+    advWindow->updateHeroLocators(-1, true, true);
     if (gpGame->m_mapHeader.m_lossCondition.heroKilled(who)) {
         gpGame->m_mapHeader.m_lossCondition.m_playerLoser = owner;
         checkEndGame(0);

@@ -250,23 +250,23 @@ void pollSound()
             else
                 glTimers[7] = GameTime::get() + 200;
             if (g_colorCyclingEnabled) {
-                if (gpAdvManager->m_groundTileset[8]) {
-                    gpAdvManager->m_groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
-                    gpAdvManager->m_groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
+                if (gpAdvManager->groundTileset[8]) {
+                    gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
+                    gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
                 }
-                if (gpAdvManager->m_groundTileset[7])
-                    gpAdvManager->m_groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
-                if (gpAdvManager->m_riverTileset[1]) {
-                    gpAdvManager->m_riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
-                    gpAdvManager->m_riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
+                if (gpAdvManager->groundTileset[7])
+                    gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
+                if (gpAdvManager->riverTileset[1]) {
+                    gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
+                    gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
                 }
-                if (gpAdvManager->m_riverTileset[3]) {
-                    gpAdvManager->m_riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
-                    gpAdvManager->m_riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
-                    gpAdvManager->m_riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
+                if (gpAdvManager->riverTileset[3]) {
+                    gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
+                    gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
+                    gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
                 }
-                if (gpAdvManager->m_riverTileset[4])
-                    gpAdvManager->m_riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
+                if (gpAdvManager->riverTileset[4])
+                    gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
             }
         }
         if (GameTime::isPast(glTimers[5])) {
@@ -1952,8 +1952,8 @@ DC_ADDRESS(0x0e1ccc, 0x118)
 MAC_ADDRESS(0x111d38, 0x184)
 int normalDialogHandler(message& msg)
 {
-    if (gpAdvManager && gpAdvManager->m_advWindow)
-        gpAdvManager->m_advWindow->animateBottomView(1);
+    if (gpAdvManager && gpAdvManager->advWindow)
+        gpAdvManager->advWindow->animateBottomView(1);
     if (!giDialogTimeout && g_turnDuration.isExpired()) {
         if (GameTime::elapsedSince(g_normalDialogStart) < 15000)
             giDialogTimeout = 15000 - GameTime::elapsedSince(g_normalDialogStart);
@@ -3723,8 +3723,8 @@ int handleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_TOGGLE_VIEW_ALL:
         markGameAsCheated();
-        gpAdvManager->m_debugViewAll = !gpAdvManager->m_debugViewAll;
-        if (gpAdvManager->m_debugViewAll)
+        gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
+        if (gpAdvManager->DebugViewAll)
             CheckMenuItem(g_activeMenu, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
         else
             CheckMenuItem(g_activeMenu, APP_MENU_TOGGLE_VIEW_ALL, MF_UNCHECKED);
@@ -3758,8 +3758,8 @@ int handleAppSpecificMenuCommands(int idItem)
                 resource == GOLD ? APP_MENU_GOLD_BONUS
                                  : APP_MENU_RESOURCE_BONUS;
         }
-        if (gpAdvManager->m_advWindow)
-            gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
+        if (gpAdvManager->advWindow)
+            gpAdvManager->advWindow->updateResourceDisplay(true, true);
         break;
     }
 

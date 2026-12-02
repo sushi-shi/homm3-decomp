@@ -811,42 +811,42 @@ public:
     // supplies the name and types the slot as the BASE pointer, which is
     // what retail's delete needs: the destructor is CNetMsgHandler's.
     CNetMsgHandler* m_netMsgHandler;
-    unsigned char m_debugShowFps;  // +0x3c, DC name; retail FPS branch proves it
-    unsigned char m_debugViewAll;  // +0x3d, bypasses hover ownership checks
+    unsigned char DebugShowFPS;  // +0x3c, DC name; retail FPS branch proves it
+    unsigned char DebugViewAll;  // +0x3d, bypasses hover ownership checks
     // Dreamcast DebugShowFPS/DebugViewAll (+0x50/+0x51) is byte storage; retail
     // retains it at +0x3c/+0x3d. This gap aligns the following
     // original advCommand dword to four bytes.
     char m_paddingBeforeAdvCommand[2];
-    int m_advCommand;  // +0x40, set by map-hover actions
-    TAdventureMapWindow* m_advWindow;  // +0x44 (the button-status target)
+    int advCommand;  // +0x40, set by map-hover actions
+    TAdventureMapWindow* advWindow;  // +0x44 (the button-status target)
     unsigned short* m_routeArray;  // +0x48 (GetRouteArrayPtr)
     int m_showRoute;  // +0x4c, gates both arrow draw passes
     // Dreamcast supplies both names. Retail SeedTo independently proves the
     // pair at +0x50/+0x54: a zero seedingValid starts a fresh search, while a
     // set fullySeeded suppresses an attempted continuation.
-    int m_seedingValid;
-    int m_fullySeeded;
+    int seedingValid;
+    int fullySeeded;
     // +0x58, a dword read as the index into soundmgr's 9-entry terrain
     // -> music-id table at 0x678330 (soundManager::SetMusicVolume
     // 0x5994b0: `mov ecx,[gpAdvManager+0x58]` then
     // `mov al, byte ptr [ecx + 0x678330]`), so it carries the current
     // terrain. Name unattested - the role is what the bytes prove.
-    int m_lastTerrain;
+    int lastTerrain;
     // +0x5c. Both GetCell overloads dereference this NewfullMap record:
     // cellData at +0xd0 and Size at +0xd4.
-    // Before normalization (Dreamcast): map.
-    NewfullMap* m_fullMap;
+    // Dreamcast name.
+    NewfullMap* map;
     // Retail tile-set rows. Dreamcast supplies the surviving names and
     // extents; the retail Draw* passes prove every offset reached here.
-    CSprite* m_groundTileset[kNumTerrainTypes];  // +0x60
-    CSprite* m_riverTileset[5];  // +0x88
-    CSprite* m_roadTileset[4];  // +0x9c
-    CSprite* m_borderTileset;  // +0xac
-    CSprite* m_arrowTileset;  // +0xb0
-    CSprite* m_gemIcons[4];  // +0xb4
-    CSprite* m_starTileset;  // +0xc4
-    CSprite* m_radarIcons;  // +0xc8
-    CSprite* m_cloudIcons;  // +0xcc
+    CSprite* groundTileset[kNumTerrainTypes];  // +0x60
+    CSprite* riverTileset[5];  // +0x88
+    CSprite* roadTileset[4];  // +0x9c
+    CSprite* borderTileset;  // +0xac
+    CSprite* arrowTileset;  // +0xb0
+    CSprite* gemIcons[4];  // +0xb4
+    CSprite* starTileset;  // +0xc4
+    CSprite* radarIcons;  // +0xc8
+    CSprite* cloudIcons;  // +0xcc
     // +0xd0, sixteen bytes. Close proves the Dinkumware vector shape
     // directly: it reads _First at +0xd4 and _Last at +0xd8, derives
     // size() as VC6 spells it (`_First == 0 ? 0 : _Last - _First`, the
@@ -861,13 +861,13 @@ public:
     // monAttackSprites exactly as retail does. DC's STL makes the vector
     // twelve bytes against Dinkumware's sixteen, which is the whole of
     // the 232->244 versus 0xd0->0xe0 drift.
-    std::vector<resource*> m_cachedGraphics;
+    std::vector<resource*> CachedGraphics;
     // Appends one preloaded graphic. No native name survives: open's two
     // cache arms each pass their loaded pointer by value, and retail homes
     // both copies in the one frame slot that also serves the unrelated
     // allocation temporaries (0x407098 and 0x407148 store to [ebp-0x10]).
     // Two direct push_back temporaries interfere and take separate slots.
-    void cacheGraphic(resource* graphic) { m_cachedGraphics.push_back(graphic); }
+    void cacheGraphic(resource* graphic) { CachedGraphics.push_back(graphic); }
     // The wandering-monster attack sprite, avwattak.def, loaded once by
     // open. While a hero walks into a monster, doEventWanderingMonster
     // sets the three monAttack fields below and drawAdvObj (with its
@@ -876,34 +876,34 @@ public:
     CSprite* monAttackSprites;  // +0xe0
     // +0xe4. The five-argument UpdateRadar overload forwards this packed
     // point by value as the origin argument of the six-argument overload.
-    // Before normalization (Dreamcast): map_origin.
-    type_point m_radarOrigin;
-    type_point m_lastMapHover;  // +0xe8
-    int m_lastHoverX;  // +0xec
-    int m_lastHoverY;  // +0xf0
-    int m_scrollX;  // +0xf4, DC advManager::scrollX
-    int m_scrollY;  // +0xf8, DC advManager::scrollY
+    // Dreamcast name.
+    type_point map_origin;
+    type_point last_map_hover;  // +0xe8
+    int lastHoverX;  // +0xec
+    int lastHoverY;  // +0xf0
+    int scrollX;  // +0xf4, DC advManager::scrollX
+    int scrollY;  // +0xf8, DC advManager::scrollY
     // The constructor zeros both animation counters. The second drives the
     // frame-selection modulo.
-    int m_animFrame;  // +0xfc
-    int m_animCtr;  // +0x100
+    int animFrame;  // +0xfc
+    int animCtr;  // +0x100
     // +0x104. UpdateScreen skips both the frame increment and timer catch-up
     // while this byte is set. Dreamcast supplies the surviving member name.
-    unsigned char m_animCtrPaused;
+    unsigned char animCtrPaused;
     // Dreamcast animCtrPaused (+0x118) is byte storage; retail
     // retains it at +0x104. This gap aligns the following
     // original flagFrame dword to four bytes.
     char m_paddingBeforeFlagFrame[3];
     // +0x108, a dword the constructor zeroes right after animFrame.
     // Role unattested; the width is what the ctor's dword store proves.
-    int m_flagFrame;
+    int flagFrame;
     // Retail DrawHeroPart indexes these pointer rows directly. The extents
     // close every gap through +0x1ec and agree with the surviving roster.
-    CSprite* m_cursorIcons[18];  // +0x10c, indexed by hero class
-    CSprite* m_boatIcons[3];  // +0x154, indexed by boat type
-    CSprite* m_boatFrothIcons[3];  // +0x160, indexed by boat type
-    CSprite* m_flagIcons[8];  // +0x16c, indexed by player owner
-    CSprite* m_boatFlagIcons[3][8];  // +0x18c, [boat type][player owner]
+    CSprite* cursorIcons[18];  // +0x10c, indexed by hero class
+    CSprite* boatIcons[3];  // +0x154, indexed by boat type
+    CSprite* boatFrothIcons[3];  // +0x160, indexed by boat type
+    CSprite* flagIcons[8];  // +0x16c, indexed by player owner
+    CSprite* boatFlagIcons[3][8];  // +0x18c, [boat type][player owner]
     unsigned char m_drawCursor;  // +0x1ec, gates map cursor overlays
     // Dreamcast cursorVisible (+0x1f8) is byte storage; retail
     // retains it at +0x1ec. This gap aligns the following
@@ -914,17 +914,17 @@ public:
     // setHeroContext picks between the two by HERO_FLAG_IN_BOAT,
     // DoEventBoat stores BOAT as a hero boards and DoEventAnchor (0x49e670)
     // HERO as one steps ashore; seedTo's in-boat argument is
-    // `m_cursorType == BOAT`.
-    int m_cursorType;  // +0x1f0
+    // `cursorType == BOAT`.
+    int cursorType;  // +0x1f0
     // Cursor animation run. Dreamcast supplies the five consecutive names
     // at +0x200..+0x210; retail's independently proven cursor-array extent
     // and TurnTo body place the same run twelve bytes earlier.
-    int m_cursorDirection;  // +0x1f4
-    int m_cursorBaseFrame;  // +0x1f8
-    int m_cursorSequence;  // +0x1fc
-    int m_cursorFrameCount;  // +0x200
-    int m_cursorTurning;  // +0x204
-    int m_cursorDrawn;  // +0x208, cleared at the start of CompleteDraw
+    int cursorDirection;  // +0x1f4
+    int cursorBaseFrame;  // +0x1f8
+    int cursorSequence;  // +0x1fc
+    int cursorFrameCount;  // +0x200
+    int cursorTurning;  // +0x204
+    int cursorDrawn;  // +0x208, cleared at the start of CompleteDraw
     unsigned char m_curHeroMobile;  // +0x20c, DC name; Mobilize bails when set
     // Dreamcast bCurHeroMobile (+0x218) is byte storage; retail
     // retains it at +0x20c. This gap aligns the following
@@ -940,9 +940,9 @@ public:
     int monAttackObjIndex;  // +0x218
     int monAttackSpriteIndex;  // +0x21c
     int monAttackFlip;  // +0x220
-    int m_touchedSounds;  // +0x224, DC name
-    soundNode m_soundArray[4];  // +0x228, DC name and extent
-    sample* m_loopedSample[max_environment_sounds];  // +0x248, DC name
+    int touchedSounds;  // +0x224, DC name
+    soundNode soundArray[4];  // +0x228, DC name and extent
+    sample* loopedSample[max_environment_sounds];  // +0x248, DC name
     // horse00..horse10.wav, the hero walking sound per ground set, loaded
     // by getCursorSampleSet. Original Dreamcast cursorSamples and extent.
     sample* cursorSamples[11];  // +0x360
@@ -959,7 +959,7 @@ public:
     EBottomViewType m_bottomViewType;
 
 private:
-    EBottomViewType m_bottomViewOverride;  // +0x398
+    EBottomViewType BottomViewOverride;  // +0x398
 
 public:
     unsigned long m_bottomViewDeadline;  // +0x39c
@@ -1331,9 +1331,9 @@ public:
     DC_ADDRESS(0x01f000, 0x84)
     type_point getMapCenter() const
     {
-        return type_point(m_radarOrigin.m_x + HERO_VIEW_TILE_X,
-                          m_radarOrigin.m_y + HERO_VIEW_TILE_Y,
-                          m_radarOrigin.m_z);
+        return type_point(map_origin.m_x + HERO_VIEW_TILE_X,
+                          map_origin.m_y + HERO_VIEW_TILE_Y,
+                          map_origin.m_z);
     }
     void turnTo(int newDirection);
     // cursor.cpp:52 (dc 0x79a48). Complete has no retained body, but
