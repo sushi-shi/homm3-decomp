@@ -2439,6 +2439,8 @@ void game::setupShipyards()
         m_players[i].m_shipyards.clear();
     }
 
+    // Original bug: y is bounded by g_mapWidth and x by g_mapHeight
+    // (harmless: maps are square).
     for (location.m_z = 0;
          location.m_z < g_game->getNumMapLevels();
          ++location.m_z) {
@@ -2694,6 +2696,8 @@ int SavedGameHeader::save(TAbstractFile* outfile)
     writeValue<int>(outfile, m_version);
     writeValue<int>(outfile, m_gameVersion);
 
+    // Retail quirk: the 32 reserved bytes are written uninitialised, and so
+    // is the file-name buffer's tail below.
     if (outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer)) <
         sizeof(compatibilityBuffer))
         return -1;
@@ -2721,9 +2725,9 @@ int SavedGameHeader::save(TAbstractFile* outfile)
 
 // Complete reading belongs to SavedGameHeader::load. The caller tests
 // its result before restoring any game state and retains the snapshot for
-// later version tests. This ordinary application phase owns the demonstrated
-// Mac retains the source boundary; its name and free-function binding are
-// inferred.
+// later version tests. This ordinary application phase owns the stores
+// below. Mac retains the source boundary; its name and free-function binding
+// are inferred.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
 void applySavedGameHeader(const SavedGameHeader& saved)
 {

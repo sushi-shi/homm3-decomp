@@ -703,7 +703,7 @@ fast build per image: game 4757/4830, h3maped 6212/6271, h3ccmped
 prints 0 for all three. The cleanliness board is unchanged (casts to enum
 types 32, reinterpret_casts 24, .cpp-local enums 48).
 
-## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to 2360)
+## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to 2750)
 
 advmgr: the three ranges the batch-10 audit had not read line by line
 (330-600, 2640-3344, 3690-6992) are read; the whole file now has a
@@ -740,9 +740,10 @@ static or declaration was added, removed, renamed or moved.
   check): `importCroppedPCXFile` and `Crop` index the source with offsets
   of -1 for a fully transparent image; `GetPixel`'s switch has no default.
 
-game.cpp, lines 1-2360 (data and constants, generator, the pool loaders
-and savers, playerData, puzzle pieces, boats, the hero pickers,
-loadString). The rest is not read. `loadMap`, `randomizeEvents`,
+game.cpp, lines 1-2750 (data and constants, generator, the pool loaders
+and savers, playerData, puzzle pieces, boats, the hero pickers, the
+string, rumour and vector serializers, setupShipyards, SavedGameHeader,
+up to `game::load`). The rest is not read. `loadMap`, `randomizeEvents`,
 `readMapPlayerSlot`, `validateVictoryLossConditions` (non-exact) and
 `transmitSaveGame` (CUR 99.98) lie beyond that line; the `volatile` lever
 in `setupPuzzlePieces` is untouched.
@@ -751,8 +752,12 @@ in `setupPuzzlePieces` is untouched.
   `playerData::addGarrisonHero` returns `false`/`true`.
 - Bug mark: `loadSignPool`/`saveSignPool` carry the sign count in a
   signed char, so more than 127 signs resize to a negative count on load.
-  Quirk: `playerData::nextTown` reads `g_currentPlayer`'s selected town.
-- Notes: the hourglass note described a second global that is not there;
+  `setupShipyards` bounds y by `g_mapWidth` and x by `g_mapHeight`
+  (square maps). Quirks: `playerData::nextTown` reads
+  `g_currentPlayer`'s selected town; `SavedGameHeader::save` writes its 32
+  reserved bytes and the file-name buffer's tail uninitialised.
+- Notes: `applySavedGameHeader`'s note had a sentence cut in the middle;
+  the hourglass note described a second global that is not there;
   the stale "RandomizeEvents residual (87.01%)" block above the
   black-box constants is gone and its failed probes sit in that
   function's note; `calculateProduction`, `playerData::save` and
@@ -798,7 +803,13 @@ Proposals for lane A (headers, enum and constant names):
 
 Validation: see the hand-back of this batch.
 
-Remaining for this lane: game.cpp from line 2360; the shared sources
+Seen in game.cpp, not marked: `loadString` and `saveString` leak their
+buffer on a short read or write; the rumour serializers test the
+`m_rumourState` transfer against `sizeof(int)`; `getStartingHeroId` indexes
+with `random(1, 0) - 1` when no hero is free; the black-market count is a
+signed char like the sign count.
+
+Remaining for this lane: game.cpp from line 2750 (`game::load`); the shared sources
 resourcemanager, herodefs, artifact, objecttype (textresource, spelldefs
 and creaturetype have a recorded read by the first lane); rmg* and
 victor*; the final consistency pass.
