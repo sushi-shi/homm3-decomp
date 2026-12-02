@@ -135,77 +135,92 @@ libraries_fastcall_o2_gr_windows = [
 # zlib 1.1.3, the game's prebuilt objects
 [[unit]]
 unit = "adler32"
+library = "zlib"
 source = "vendor/zlib-1.1.3/adler32.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "compress"
+library = "zlib"
 source = "vendor/zlib-1.1.3/compress.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "crc32"
+library = "zlib"
 source = "vendor/zlib-1.1.3/crc32.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "deflate"
+library = "zlib"
 source = "vendor/zlib-1.1.3/deflate.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "gzio"
+library = "zlib"
 source = "vendor/zlib-1.1.3/gzio.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "infblock"
+library = "zlib"
 source = "vendor/zlib-1.1.3/infblock.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "infcodes"
+library = "zlib"
 source = "vendor/zlib-1.1.3/infcodes.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "inffast"
+library = "zlib"
 source = "vendor/zlib-1.1.3/inffast.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "inflate"
+library = "zlib"
 source = "vendor/zlib-1.1.3/inflate.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "inftrees"
+library = "zlib"
 source = "vendor/zlib-1.1.3/inftrees.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "infutil"
+library = "zlib"
 source = "vendor/zlib-1.1.3/infutil.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "trees"
+library = "zlib"
 source = "vendor/zlib-1.1.3/trees.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "uncompr"
+library = "zlib"
 source = "vendor/zlib-1.1.3/uncompr.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 [[unit]]
 unit = "zutil"
+library = "zlib"
 source = "vendor/zlib-1.1.3/zutil.c"
 flags = "zlib_o2_ml_gr_c_windows"
 
 # Victor, byte-identical to the game's
 [[unit]]
 unit = "victor"
+library = "victor"
 module = "victor"
 source = "src/victor.cpp"
 compiler = "msvc5.0"
@@ -213,6 +228,7 @@ flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
 unit = "victor_pcxinfo"
+library = "victor"
 module = "victor"
 source = "src/victor_pcxinfo.cpp"
 compiler = "msvc5.0"
@@ -220,6 +236,7 @@ flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
 unit = "victor_locks"
+library = "victor"
 module = "victor"
 source = "src/victor_locks.cpp"
 compiler = "msvc5.0"
@@ -227,6 +244,7 @@ flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
 unit = "victor_flip"
+library = "victor"
 module = "victor"
 source = "src/victor_flip.cpp"
 compiler = "msvc5.0"
@@ -234,6 +252,7 @@ flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
 unit = "victor_loadpcx"
+library = "victor"
 module = "victor"
 source = "src/victor_loadpcx.cpp"
 compiler = "msvc5.0"
@@ -241,6 +260,7 @@ flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
 unit = "victor_bits"
+library = "victor"
 module = "victor"
 source = "src/victor_bits.cpp"
 compiler = "msvc5.0"
@@ -248,6 +268,7 @@ flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
 unit = "victor_pcx_kernels"
+library = "victor"
 module = "victor"
 source = "src/victor_pcx_kernels.cpp"
 compiler = "msvc5.0"
@@ -256,74 +277,88 @@ flags = "victor_kernels_o2_ogoff_ml_gd_windows"
 # The Libraries archive (one compile, linked into both editors)
 [[unit]]
 unit = "resourcemanager"
+library = "Libraries"
 source = "src/resourcemanager.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "lodfile"
+library = "Libraries"
 module = "codec"
 source = "src/lodfile.cpp"
 flags = "libraries_fastcall_o2_gr_windows"
 
 [[unit]]
 unit = "resource"
+library = "Libraries"
 source = "src/resource.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "sample"
+library = "Libraries"
 source = "src/sample.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "textresource"
+library = "Libraries"
 source = "src/textresource.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "csprite"
+library = "Libraries"
 source = "src/csprite.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "cspriteframe"
+library = "Libraries"
 module = "codec"
 source = "src/cspriteframe.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "csequence"
+library = "Libraries"
 source = "src/csequence.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "bitmap16"
+library = "Libraries"
 source = "src/bitmap16.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "bitmap24"
+library = "Libraries"
 source = "src/bitmap24.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "bitmap816"
+library = "Libraries"
 source = "src/bitmap816.cpp"
 flags = "libraries_o2_gr_windows"
 
 # The context-reference and four feature-mask initializers also occur here.
 [[unit]]
 unit = "gamecontext"
+library = "Libraries"
 source = "src/gamecontext.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "palette"
+library = "Libraries"
 source = "src/palette.cpp"
 flags = "libraries_o2_gr_windows"
 
 [[unit]]
 unit = "font"
+library = "Libraries"
 source = "src/font.cpp"
 flags = "libraries_o2_gr_windows"
 
