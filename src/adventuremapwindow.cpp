@@ -984,7 +984,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
                                              bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
-    if (!player->isHuman())
+    if (!player->IsHuman())
         return;
 
     if (top >= 0 && (top < m_topHero || top >= m_topHero + NUM_HERO_BUTTONS)) {
@@ -1035,7 +1035,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
                                              bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
-    if (!player->isHuman())
+    if (!player->IsHuman())
         return;
 
     if (top >= 0 && (top < m_topTown || top >= m_topTown + NUM_TOWN_BUTTONS)) {

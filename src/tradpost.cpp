@@ -3292,7 +3292,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
                 g_currentPlayer->m_resources[g_selectedArtifact] -= g_rightAmount;
                 int color = m_slotPlayerColor[g_leftResource];
                 gpGame->m_players[color].m_resources[g_selectedArtifact] += g_rightAmount;
-                if (gbRemoteOn && gpGame->m_players[color].isHuman()) {
+                if (gbRemoteOn && gpGame->m_players[color].IsHuman()) {
                     CGiftMsg m(gpGame->getLocalPlayerGamePos(),
                                g_selectedArtifact, g_rightAmount);
                     transmitRemoteData(&m, color, false, true);

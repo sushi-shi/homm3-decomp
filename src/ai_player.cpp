@@ -614,7 +614,7 @@ void type_AI_player::endTurn()
                 if (!gpGame->m_playerDisabled[playerId]
                     && playerId != m_team
                     && gpGame->onSameTeam(playerId, m_team)
-                    && !gpGame->m_players[playerId].isHuman())
+                    && !gpGame->m_players[playerId].IsHuman())
                     makeGift(playerId);
             }
             for (short humanPlayerId = 0; humanPlayerId < NUM_PLAYERS;
@@ -622,7 +622,7 @@ void type_AI_player::endTurn()
                 if (!gpGame->m_playerDisabled[humanPlayerId]
                     && humanPlayerId != m_team
                     && gpGame->onSameTeam(humanPlayerId, m_team)
-                    && gpGame->m_players[humanPlayerId].isHuman())
+                    && gpGame->m_players[humanPlayerId].IsHuman())
                     makeGift(humanPlayerId);
             }
             break;
@@ -703,7 +703,7 @@ void type_AI_player::makeGift(long playerId)
     if (!hasSurplus)
         return;
 
-    if (!gpGame->m_players[playerId].isHuman()) {
+    if (!gpGame->m_players[playerId].IsHuman()) {
         g_aiPlayers[playerId].calculateDemand();
         for (resource = 0; resource < NUM_RESOURCES; resource++) {
             surplus[resource] = min(
@@ -725,7 +725,7 @@ void type_AI_player::makeGift(long playerId)
         }
     }
 
-    if (!gpGame->m_players[playerId].isHuman())
+    if (!gpGame->m_players[playerId].IsHuman())
         return;
 
     std::vector<type_dialog_resource> list;

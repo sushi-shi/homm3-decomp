@@ -1259,7 +1259,7 @@ void sendChat(const char* chatString, int toWho)
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->m_players[toWho];
         char* recipientName = recipient->m_name;
-        if (!recipient->isHuman())
+        if (!recipient->IsHuman())
             recipientName = DATA_COMPGEN(
                 0x00682b54, chatUnknownRecipient, "???");
 

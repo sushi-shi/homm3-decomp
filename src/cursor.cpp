@@ -664,7 +664,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
         switch (eventCell->m_type) {
         case GARRISON:
             if (curr->getTarget() != triggerPoint
-                && g_currentPlayer->isHuman()
+                && g_currentPlayer->IsHuman()
                 && gpGame->onSameTeam(
                     g_netLocalGamePos,
                     gpGame->getGarrison(eventCell->m_extraInfo)->m_playerOwner))
@@ -673,7 +673,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
 
         case BORDER_GATE:
             if (curr->getTarget() != triggerPoint
-                && g_currentPlayer->isHuman())
+                && g_currentPlayer->IsHuman())
                 returnCell = NULL;
             break;
 

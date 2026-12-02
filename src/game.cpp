@@ -1722,7 +1722,7 @@ DC_ADDRESS(0x0a6114, 0x2e)
 MAC_ADDRESS(0x0cdba4, 0x4c)
 bool playerData::isLocalHuman() const
 {
-    if (isHuman() && m_isLocal)
+    if (IsHuman() && m_isLocal)
         return true;
     return false;
 }
@@ -1730,7 +1730,7 @@ bool playerData::isLocalHuman() const
 VA(0x004bada0, 0xC)
 DC_ADDRESS(0x0a6144, 0x3c)
 MAC_ADDRESS(0x0cdbf0, 0x18)
-bool playerData::isHuman() const
+bool playerData::IsHuman() const
 {
     if (m_isHuman)
         return true;
@@ -1743,9 +1743,9 @@ DC_ADDRESS(0x0a6180, 0xb0)
 MAC_ADDRESS(0x0cdc08, 0xd0)
 char* playerData::getName()
 {
-    if ((!isHuman() && strcmpi(m_name, g_generalText->GetText(
+    if ((!IsHuman() && strcmpi(m_name, g_generalText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
-        (isHuman() && !strcmpi(m_name, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
+        (IsHuman() && !strcmpi(m_name, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
         strcpy(m_name, g_colors[m_color]);
     }
     m_name[0] = toupper(m_name[0]);
@@ -2627,7 +2627,7 @@ void SavedGameHeader::reset()
 
     int* human = m_humanPlayer;
     for (int i = 0; i < NUM_PLAYERS; ++i)
-        *human++ = gpGame->m_players[i].isHuman();
+        *human++ = gpGame->m_players[i].IsHuman();
 }
 
 // Complete serializes the expanded snapshot through its abstract stream.
@@ -3719,7 +3719,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     if (playerHeroFaces != NULL) {
         for (int facePlayer = 0; facePlayer < NUM_PLAYERS; ++facePlayer) {
-            if (m_players[facePlayer].isHuman()
+            if (m_players[facePlayer].IsHuman()
                 && m_mapHeader.m_playerSlotAttributes[facePlayer].m_generateHero) {
                 THeroID heroId = playerHeroFaces[facePlayer];
                 if (heroId != eHeroNone) {
@@ -3787,7 +3787,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (m_playerDisabled[setupPlayer])
             continue;
 
-        if (m_players[setupPlayer].isHuman()) {
+        if (m_players[setupPlayer].IsHuman()) {
             m_players[setupPlayer].m_personality = 3;
             memcpy(m_players[setupPlayer].m_resources,
                    gInitResourcesHuman[m_setup.m_difficulty],
@@ -6937,13 +6937,13 @@ void game::nextPlayer()
     gpAdvManager->deactivateCurrTown(false);
     gpAdvManager->deactivateCurrHero(false);
 
-    lastWasHuman = m_players[g_netLocalGamePos].isHuman();
+    lastWasHuman = m_players[g_netLocalGamePos].IsHuman();
     weekSave = false;
     do {
         while (++g_netLocalGamePos < NUM_PLAYERS) {
             if (!m_playerDisabled[g_netLocalGamePos]
                 && static_cast<unsigned char>(
-                       m_players[g_netLocalGamePos].isHuman())
+                       m_players[g_netLocalGamePos].IsHuman())
                        == lastWasHuman)
                 break;
         }
@@ -6991,7 +6991,7 @@ void game::nextPlayer()
     g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
 
-    if (gbRemoteOn && !g_currentPlayer->isHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->IsHuman()) {
         CTurnUpdateMsg msg(g_netLocalGamePos);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
@@ -7066,7 +7066,7 @@ void game::nextPlayer()
         }
 
         if (g_currentPlayer->isLocalHuman()
-            || (gbRemoteOn && g_currentPlayer->isHuman())) {
+            || (gbRemoteOn && g_currentPlayer->IsHuman())) {
             cancelComputerScreen();
         }
     }
@@ -8261,7 +8261,7 @@ void game::createTownHeroes(THeroID* startingHeroIds)
                       m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.m_z));
 
         // Quirk: the campaign arm and the plain arm are the same call.
-        if (startingHeroIds != NULL && m_players[i].isHuman()
+        if (startingHeroIds != NULL && m_players[i].IsHuman()
             && startingHeroIds[i] != eHeroNone)
             heroId = startingHeroIds[i];
         else if (gbInCampaign)
@@ -8404,7 +8404,7 @@ void game::showComputerScreen()
 {
     setComputerScreenWidgetsEnabled(0);
 
-    if (gConfig.m_blackoutComputer && !g_currentPlayer->isHuman()) {
+    if (gConfig.m_blackoutComputer && !g_currentPlayer->IsHuman()) {
         unsigned char wasLocalHuman = g_currentPlayer->isLocalHuman();
         g_currentPlayer->m_isLocal = 1;
         gbAllBlack = 1;
@@ -8429,7 +8429,7 @@ void game::showComputerScreen()
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     }
 
-    if (!g_currentPlayer->isHuman())
+    if (!g_currentPlayer->IsHuman())
         showHeroesLogo();
 }
 
@@ -8929,7 +8929,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                         return 0;
                     } else {
                         for (int i = 0; i < NUM_PLAYERS; ++i) {
-                            if (m_players[i].isHuman() && !playerDone[i]
+                            if (m_players[i].IsHuman() && !playerDone[i]
                                     && i != gpGame->getLocalPlayerGamePos()) {
                                 unsigned long killDPID =
                                     m_players[i].m_dpid;
@@ -8949,7 +8949,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
 
             dataTimeOutStart = GameTime::get();
             for (int i = 0; i < NUM_PLAYERS; ++i) {
-                if (m_players[i].isHuman() && !playerDone[i]
+                if (m_players[i].IsHuman() && !playerDone[i]
                         && i != gpGame->getLocalPlayerGamePos()) {
                     CGameTransmitEndMsg resendEnd(
                         giMonthType, giMonthTypeExtra,
@@ -9010,7 +9010,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                 if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
                     playerDone[pConfirmMsg->m_from] = 1;
                     for (int i = 0; i < NUM_PLAYERS; ++i) {
-                        if (m_players[i].isHuman() && !playerDone[i]
+                        if (m_players[i].IsHuman() && !playerDone[i]
                                 && i != gpGame->getLocalPlayerGamePos()) {
                             done = 0;
                             break;
@@ -9396,7 +9396,7 @@ void game::doNewTurn()
     char sample[13];
     char temp[50];
 
-    if (!g_currentPlayer->isHuman()) {
+    if (!g_currentPlayer->IsHuman()) {
         checkForTimeEvent();
         checkForTownEvent();
         return;
@@ -10120,7 +10120,7 @@ bool game::isHuman(int gamePos) const
 {
     if (gamePos >= NUM_PLAYERS || gamePos < 0)
         gamePos = 0;
-    return m_players[gamePos].isHuman();
+    return m_players[gamePos].IsHuman();
 }
 
 VA(0x004ce970, 0x3C)
@@ -10148,7 +10148,7 @@ int game::getLocalPlayerGamePos() const
 {
     if (iMPNetProtocol == MP_HOTSEAT) {
         int pos = g_netLocalGamePos;
-        if (pos >= 0 && pos < NUM_PLAYERS && m_players[pos].isHuman())
+        if (pos >= 0 && pos < NUM_PLAYERS && m_players[pos].IsHuman())
             return pos;
         return getLastHuman();
     }
@@ -10559,7 +10559,7 @@ MAC_ADDRESS(0x0e6ff4, 0x60)
 int game::getLastHuman() const
 {
     for (int i = NUM_PLAYERS - 1; i >= 0; --i) {
-        if (m_players[i].isHuman())
+        if (m_players[i].IsHuman())
             return i;
     }
     return 0;

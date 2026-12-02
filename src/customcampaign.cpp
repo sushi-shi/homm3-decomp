@@ -2804,7 +2804,7 @@ void SCampaign::completeCurrentMap(
 
     int gamePos;
     for (gamePos = 0; gamePos < NUM_PLAYERS; ++gamePos) {
-        if (gpGame->m_players[gamePos].isHuman()) {
+        if (gpGame->m_players[gamePos].IsHuman()) {
             break;
         }
     }

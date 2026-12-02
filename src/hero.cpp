@@ -5015,7 +5015,7 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
 // retain the desktop result and flag behavior while restoring the reference.
 // Retail and Mac index gpGame->m_players[playerOwner] without get_player's guard
 // and test the human byte in place: Mac 0x103f74 is `lbz; cmplwi; bne`, not
-// its retained playerData::isHuman body (0xcdbf0, which normalizes), and
+// its retained playerData::IsHuman body (0xcdbf0, which normalizes), and
 // neither compiler can expand that out-of-line function across units, so
 // both builds read the field here.
 // DC 5049..5052 is one braced `if (CheckForArtifactWin())` with no
@@ -5028,7 +5028,7 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
 // out_of_range constructor to expand as retail does; this form measures 517
 // (531 with the component test nested and both guards braced separately).
 // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the owner row
-// and human byte are read directly instead of through getPlayer()/isHuman();
+// and human byte are read directly instead of through getPlayer()/IsHuman();
 // keeping both helpers measures 95.49% (getPlayer only 96.13%).
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)

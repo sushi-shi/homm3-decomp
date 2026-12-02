@@ -59,7 +59,7 @@ bool VictoryConditionStruct::checkForArtifactWin()
                     == g_angelicAllianceFirstMap
                 || campaign.m_currentMap
                     == g_angelicAllianceSecondMap))) {
-        if (!g_currentPlayer->isHuman())
+        if (!g_currentPlayer->IsHuman())
             return false;
 
         // These artifact constants are taken by reference; the original type

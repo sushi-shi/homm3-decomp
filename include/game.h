@@ -908,7 +908,7 @@ public:
     // on gpGame->players[owner] to split the human and computer
     // resource paths.
     // Retained ordinary body: game.cpp, Windows 0x004bada0.
-    bool isHuman() const;
+    bool IsHuman() const;
     int save(TAbstractFile* outfile);
     // 0x4b9fc0 (src/game.cpp). townManager::SwapHeroes 0x5d5150 calls it on
     // gpGame->players[townToView->owner] with the town it is showing,

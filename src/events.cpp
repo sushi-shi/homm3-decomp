@@ -6381,7 +6381,7 @@ combatFinished:
 
     bShowIt = saveShowIt;
     g_netLocalGamePos = savePlayer;
-    if (!g_currentPlayer->isHuman()) {
+    if (!g_currentPlayer->IsHuman()) {
         if (!gbRemoteOn)
             gpGame->showComputerScreen();
         gpGame->turnOnAIMusic();

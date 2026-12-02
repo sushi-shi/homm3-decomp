@@ -1088,7 +1088,7 @@ bool town::buyBuilding(type_building_id building)
         return false;
     int* costs = getBuildCostArray(building);
     playerData* player = &gpGame->m_players[m_owner];
-    if (!player->isHuman()) {
+    if (!player->IsHuman()) {
         tradePlayerResources(m_owner, costs, 1);
         if (m_builtThisTurn)
             return false;

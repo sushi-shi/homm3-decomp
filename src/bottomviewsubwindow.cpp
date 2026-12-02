@@ -875,13 +875,13 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     m_lastPlayerPos = g_netLocalGamePos;
 
     for (int i = 0; i < NUM_PLAYERS; i++) {
-        if (gpGame->m_playerDisabled[i] || gpGame->m_players[i].isHuman())
+        if (gpGame->m_playerDisabled[i] || gpGame->m_players[i].IsHuman())
             m_mobility[i] = 0;
         else
             m_mobility[i] = sumMobility(i);
     }
 
-    if (g_currentPlayer->isHuman()) {
+    if (g_currentPlayer->IsHuman()) {
         m_widgets.push_back(new textWidget(0, 20, 176, 31,
             (*g_generalText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
@@ -942,7 +942,7 @@ void TBottomViewEnemyTurn::animate()
         m_crest->setIconFrame(g_netLocalGamePos);
         m_crest->draw();
         m_crest->forceUpdate();
-        if (g_currentPlayer->isHuman()) {
+        if (g_currentPlayer->IsHuman()) {
             m_hourGlass->setVisible(false);
             m_sand->setVisible(false);
             return;
@@ -953,7 +953,7 @@ void TBottomViewEnemyTurn::animate()
         m_step = 0;
     }
 
-    if (g_currentPlayer->isHuman())
+    if (g_currentPlayer->IsHuman())
         return;
 
     int movePointsLeft = 0;

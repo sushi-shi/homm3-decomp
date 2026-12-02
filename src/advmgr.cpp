@@ -290,7 +290,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
             gpAdvManager->m_bottomViewType = advManager::BVTYPE_NONE;
             gpAdvManager->updBottomView(true, true, true);
         }
-        if (g_currentPlayer->isHuman()) {
+        if (g_currentPlayer->IsHuman()) {
             g_chatMan.systemMsg(
                 (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
                 g_currentPlayer->m_name);
@@ -424,7 +424,7 @@ void CAdvMgrNetMsgHandler::handleGiftRequestMsg(CNetMsg* netMsg)
     CGiftRequestMsg* gift = static_cast<CGiftRequestMsg*>(netMsg);
     // Before normalization: msg.
     std::string text;
-    if (gpGame->m_players[gift->m_greedyGuy].isHuman()) {
+    if (gpGame->m_players[gift->m_greedyGuy].IsHuman()) {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
             gpGame->m_players[gift->m_greedyGuy].m_name,
@@ -459,7 +459,7 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* netMsg)
     CGiftMsg* gift = static_cast<CGiftMsg*>(netMsg);
     // Before normalization: msg.
     std::string text;
-    if (gpGame->m_players[gift->m_niceGuy].isHuman()) {
+    if (gpGame->m_players[gift->m_niceGuy].IsHuman()) {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
             gpGame->m_players[gift->m_niceGuy].m_name);
@@ -1223,7 +1223,7 @@ int advManager::main(message& msg)
     if (m_netMsgHandler)
         m_netMsgHandler->checkHandleNet(0, NULL);
 
-    if ((!g_currentPlayer->isHuman()
+    if ((!g_currentPlayer->IsHuman()
          || (g_goSolo && g_netLocalGamePos == g_soloPos))
         && (!gbRemoteOn
             || gpGame->isLastHuman(gpGame->getLocalPlayerGamePos())
@@ -3899,7 +3899,7 @@ int advManager::processSearch(int x, int y, int z)
     currHero = gpGame->getCurrHero();
 
     if (currHero->currMobility != currHero->maxMobility) {
-        if (!g_currentPlayer->isHuman()) {
+        if (!g_currentPlayer->IsHuman()) {
             type_point invalidPoint(-1, -1, -1);
             g_currentPlayer->m_puzzleGuess = invalidPoint;
             return 1;
@@ -3911,7 +3911,7 @@ int advManager::processSearch(int x, int y, int z)
 
     if (currHero->getNumberInBackpack(true)
             == HERO_BACKPACK_CAPACITY) {
-        if (!g_currentPlayer->isHuman()) {
+        if (!g_currentPlayer->IsHuman()) {
             type_point invalidPoint(-1, -1, -1);
             g_currentPlayer->m_puzzleGuess = invalidPoint;
             return 1;
@@ -3931,7 +3931,7 @@ int advManager::processSearch(int x, int y, int z)
 
     currCell = getCell(type_point(x, y, z));
 
-    if (!g_currentPlayer->isHuman() && !currCell->isDiggable()) {
+    if (!g_currentPlayer->IsHuman() && !currCell->isDiggable()) {
         type_point invalidPoint(-1, -1, -1);
         g_currentPlayer->m_puzzleGuess = invalidPoint;
         return 1;
@@ -3949,7 +3949,7 @@ int advManager::processSearch(int x, int y, int z)
         return 1;
     }
 
-    if (g_currentPlayer->isHuman())
+    if (g_currentPlayer->IsHuman())
         digSample = loadPlaySample(DATA_COMPGEN(
             0x00660378, processSearchDigSample, "DIGSOUND.82M"));
 
@@ -3961,7 +3961,7 @@ int advManager::processSearch(int x, int y, int z)
         && gpGame->m_ultimateArtifactPresent) {
         if (currHero->getNumberInBackpack(true)
                 >= HERO_BACKPACK_CAPACITY) {
-            if (g_currentPlayer->isHuman())
+            if (g_currentPlayer->IsHuman())
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL_FOUND],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3969,7 +3969,7 @@ int advManager::processSearch(int x, int y, int z)
             type_artifact grail;
             grail.m_artifactId = eArtifactHolyGrail;
 
-            if (g_currentPlayer->isHuman()) {
+            if (g_currentPlayer->IsHuman()) {
                 iWhichPlayerFoundGrail = g_netLocalGamePos;
                 // Mac uses channel 2 here; Windows retail passes 3.
                 launchSample(DATA_COMPGEN(
@@ -3994,12 +3994,12 @@ int advManager::processSearch(int x, int y, int z)
             currHero->giveArtifact(grail, 1, 1);
             gpGame->m_ultimateArtifactPresent = 0;
         }
-    } else if (g_currentPlayer->isHuman()) {
+    } else if (g_currentPlayer->IsHuman()) {
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 
-    if (g_currentPlayer->isHuman())
+    if (g_currentPlayer->IsHuman())
         waitEndSample(digSample, -1);
 
     for (player = 0; player < NUM_PLAYERS; player++) {
@@ -5463,14 +5463,14 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int brY = MAP_HEIGHT - 1;
     playerData* player = gpGame->getLocalPlayer();
 
-    if (!g_currentPlayer->isHuman() && m_heroLogoShowing == 0
+    if (!g_currentPlayer->IsHuman() && m_heroLogoShowing == 0
         && (!gbRemoteOn || g_goSolo))
         gpGame->showHeroesLogo();
 
-    if (!gbRemoteOn && !g_currentPlayer->isHuman()
+    if (!gbRemoteOn && !g_currentPlayer->IsHuman()
         && !g_goSolo)
         return;
-    if (m_heroLogoShowing && !g_currentPlayer->isHuman())
+    if (m_heroLogoShowing && !g_currentPlayer->IsHuman())
         return;
     m_heroLogoShowing = 0;
 
@@ -7711,7 +7711,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         cursorSequence = curr->getStandSequence();
         cursorFrameCount = 0;
         if (gbRemoteOn && !g_followPlayerMode && !g_completeDrawMessageBypass) {
-            if (g_currentPlayer->isHuman()) {
+            if (g_currentPlayer->IsHuman()) {
                 if (!g_currentPlayer->isLocalHuman())
                     return;
             } else if (!g_goSolo) {
