@@ -1220,7 +1220,7 @@ void combatManager::autoResolveCombat()
                     && !stack->is(creatureSiegeWeapon)
                     && stack->m_originalIndex >= 0) {
                 stack->numTroops =
-                    localArmies[side].m_numTroops[stack->m_originalIndex];
+                    localArmies[side].numTroops[stack->m_originalIndex];
                 if (stack->numTroops == 0)
                     stack->m_monInfo.attributes |= creatureImmobilized;
             }

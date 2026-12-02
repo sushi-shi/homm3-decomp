@@ -444,10 +444,10 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                     type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
                 std::string text;
-                if (who->heroArmy.m_numTroops[j] < 10000)
-                    text = formatString("%d", who->heroArmy.m_numTroops[j]);
+                if (who->heroArmy.numTroops[j] < 10000)
+                    text = formatString("%d", who->heroArmy.numTroops[j]);
                 else
-                    text = formatString("%dk", who->heroArmy.m_numTroops[j] / 1000);
+                    text = formatString("%dk", who->heroArmy.numTroops[j] / 1000);
 
                 m_widgets.push_back(new textWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1] + 34, 32, 13, text.c_str(),
@@ -713,10 +713,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 32, 32, id++, "cprsmall.def", creature + 2, 0, false, 0, 0x10));
 
             std::ostrstream quantityText;
-            if (which->getArmy().m_numTroops[i] < 10000)
-                quantityText << which->getArmy().m_numTroops[i] << std::ends;
+            if (which->getArmy().numTroops[i] < 10000)
+                quantityText << which->getArmy().numTroops[i] << std::ends;
             else
-                quantityText << which->getArmy().m_numTroops[i] / 1000 << "k"
+                quantityText << which->getArmy().numTroops[i] / 1000 << "k"
                               << std::ends;
 
             m_widgets.push_back(new textWidget(g_townArmyCoords[displaySlot][0],

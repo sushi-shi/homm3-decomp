@@ -285,7 +285,7 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
             baseCost = akCreatureTypeTraits[
                 currentHero->heroArmy.m_armyTypes[slot]].cost;
             upgradeCost = akCreatureTypeTraits[upgrade].cost;
-            amount = currentHero->heroArmy.m_numTroops[slot];
+            amount = currentHero->heroArmy.numTroops[slot];
 
             int resource;
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
@@ -894,7 +894,7 @@ void type_spellvalue::fillCreatureValueList()
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         creature.m_type = m_ourHero->heroArmy.m_armyTypes[i];
         if (creature.m_type != eCreatureNone) {
-            creature.m_amount = m_ourHero->heroArmy.m_numTroops[i];
+            creature.m_amount = m_ourHero->heroArmy.numTroops[i];
             creature.m_value = akCreatureTypeTraits[creature.m_type].AI_value
                 * creature.m_amount;
             m_list.push_back(creature);
@@ -1096,7 +1096,7 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
         if (creature == eCreatureNone)
             continue;
         if (currentHero->heroArmy.canJoin(creature)) {
-            value += blackBox->m_creatures.m_numTroops[slot]
+            value += blackBox->m_creatures.numTroops[slot]
                 * akCreatureTypeTraits[creature].AI_value;
         }
     }
@@ -1367,7 +1367,7 @@ static long valueOfHillFort(const hero* currentHero,
             continue;
 
         getUpgradeCost(creature, upgrade,
-                         currentHero->heroArmy.m_numTroops[slot], cost);
+                         currentHero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
             * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
@@ -1380,7 +1380,7 @@ static long valueOfHillFort(const hero* currentHero,
         if (resource <= GOLD)
             continue;
 
-        value += currentHero->heroArmy.m_numTroops[slot]
+        value += currentHero->heroArmy.numTroops[slot]
             * (akCreatureTypeTraits[upgrade].AI_value
                - akCreatureTypeTraits[creature].AI_value);
         for (resource = 0; resource <= GOLD; ++resource)
@@ -1653,7 +1653,7 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
             if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
                 long value = traits.AI_value
-                    * ourHero->heroArmy.m_numTroops[group];
+                    * ourHero->heroArmy.numTroops[group];
                 armyValue += value;
                 if (traits.attributes & creatureShootingArmy)
                     rangedValue += value;
@@ -2370,7 +2370,7 @@ long type_spellvalue::getMassDamageSpellValue(SpellID spell, TSkillMastery maste
             double chance = getSpellWorkChance(ESpellId(spell), creatureType, m_ourHero, NULL);
             total = static_cast<long>(
                 static_cast<double>(akCreatureTypeTraits[creature].AI_value)
-                * static_cast<double>(m_ourHero->heroArmy.m_numTroops[i])
+                * static_cast<double>(m_ourHero->heroArmy.numTroops[i])
                 * (1.0 - chance)
                 + static_cast<double>(total));
         }
@@ -2673,7 +2673,7 @@ void aiVisitHillFort(hero* currentHero)
             continue;
 
         getUpgradeCost(creature, upgrade,
-                         currentHero->heroArmy.m_numTroops[i], cost);
+                         currentHero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
             * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
 
@@ -2763,11 +2763,11 @@ int aiVisitSirens(const hero* currentHero, armyGroup& army)
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         int creature = army.m_armies[i];
         if (creature != eCreatureNone) {
-            int troops = army.m_numTroops[i];
+            int troops = army.numTroops[i];
             if (troops > 1) {
                 short sacrifice = static_cast<short>(
                     static_cast<float>(troops) * 0.7);
-                army.m_numTroops[i] = sacrifice;
+                army.numTroops[i] = sacrifice;
                 total += akCreatureTypeTraits[creature].hitPoints
                     * (troops - sacrifice);
             }

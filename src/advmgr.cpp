@@ -2253,7 +2253,7 @@ std::string getArmyHelpText(const armyGroup* source,
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (source->m_armies[i] != eCreatureNone)
-            consolidatedArmy.add(source->m_armies[i], source->m_numTroops[i], -1);
+            consolidatedArmy.add(source->m_armies[i], source->numTroops[i], -1);
     }
 
     std::string result;
@@ -2269,7 +2269,7 @@ std::string getArmyHelpText(const armyGroup* source,
                     GENERAL_TEXT_ARMY_ENTRY_SEPARATOR);
             }
             result += armyGroup::getArmySizeName(
-                consolidatedArmy.m_numTroops[i], 2);
+                consolidatedArmy.numTroops[i], 2);
             result += " ";
             result += getArmyName(consolidatedArmy.m_armies[i], 2);
         }
@@ -7304,9 +7304,9 @@ void advManager::townQuickView(int townId, int x, int y,
                     msg += ", ";
                 first = 0;
                 msg += formatString(
-                    "%i %s", thisTown->getArmy().m_numTroops[i],
+                    "%i %s", thisTown->getArmy().numTroops[i],
                     getArmyName(thisTown->getArmy().m_armies[i],
-                                thisTown->getArmy().m_numTroops[i]));
+                                thisTown->getArmy().numTroops[i]));
             }
         }
 

@@ -1336,7 +1336,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
             if (static_cast<unsigned>(infile->read(&amount, sizeof(amount)))
                 < sizeof(amount))
                 return -1;
-            treasure->m_guardians.m_numTroops[i] = amount;
+            treasure->m_guardians.numTroops[i] = amount;
         }
     }
 
@@ -1739,7 +1739,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         if (count < sizeof(shortBuffer))
             return -1;
         DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-        thisBox.m_creatures.m_numTroops[x] = shortBuffer;
+        thisBox.m_creatures.numTroops[x] = shortBuffer;
     }
 
     char padding[8];
@@ -1889,7 +1889,7 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     for (i = 0; i < numArmies; ++i) {
         short creature = thisBox->m_creatures.m_armies[i];
         outfile->write(&creature, 2);
-        short count = thisBox->m_creatures.m_numTroops[i];
+        short count = thisBox->m_creatures.numTroops[i];
         if (static_cast<unsigned>(outfile->write(&count, 2)) < 2)
             return -1;
     }
@@ -2047,7 +2047,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         count = infile->read(&shortBuffer, sizeof(shortBuffer));
         if (count < sizeof(shortBuffer))
             return -1;
-        thisBox.m_creatures.m_numTroops[x] = shortBuffer;
+        thisBox.m_creatures.numTroops[x] = shortBuffer;
     }
     return 0;
 }
@@ -2675,7 +2675,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
             if (count < sizeof(shortBuffer))
                 return -1;
             DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-            tempTown.m_townArmy.m_numTroops[x] = shortBuffer;
+            tempTown.m_townArmy.numTroops[x] = shortBuffer;
         }
     }
 
@@ -3084,7 +3084,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         short count;
         if (readValue(infile, count) < sizeof(count))
             return -1;
-        newGarrison.m_garrisonArmy.m_numTroops[slot] = count;
+        newGarrison.m_garrisonArmy.numTroops[slot] = count;
     }
 
     if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {

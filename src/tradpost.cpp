@@ -2723,7 +2723,7 @@ void TSellCreatureWindow::update(bool update)
                 msg.m_extra = widgetOff;
                 broadcastMessage(msg);
 
-                if (g_marketHero->heroArmy.m_numTroops[resource] == 0) {
+                if (g_marketHero->heroArmy.numTroops[resource] == 0) {
                     msg.codeY = resource + 132;
                     broadcastMessage(msg);
                     msg.codeY = resource + 35;
@@ -2747,7 +2747,7 @@ void TSellCreatureWindow::update(bool update)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_marketHero->heroArmy.m_numTroops[resource]);
+                            g_marketHero->heroArmy.numTroops[resource]);
                     msg.codeX = widget::WIDGET_SET_TEXT;
                     msg.codeY = resource + 35;
                     msg.m_extraText = gText;
@@ -2948,10 +2948,10 @@ void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightReso
         *inTradeRatio = static_cast<long>(ratio + 0.5);
         if (g_marketHero->heroArmy.getNumArmies() == 1)
             *inMaxUnitsToTrade =
-                (g_marketHero->heroArmy.m_numTroops[inLeftResource] - 1) / *inTradeRatio;
+                (g_marketHero->heroArmy.numTroops[inLeftResource] - 1) / *inTradeRatio;
         else
             *inMaxUnitsToTrade =
-                g_marketHero->heroArmy.m_numTroops[inLeftResource] / *inTradeRatio;
+                g_marketHero->heroArmy.numTroops[inLeftResource] / *inTradeRatio;
     } else {
         if (ratio == 0.0f) {
             *inLeftDenominated = 1;
@@ -2962,10 +2962,10 @@ void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightReso
             *inTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
             if (g_marketHero->heroArmy.getNumArmies() == 1)
                 *inMaxUnitsToTrade =
-                    g_marketHero->heroArmy.m_numTroops[inLeftResource] - 1;
+                    g_marketHero->heroArmy.numTroops[inLeftResource] - 1;
             else
                 *inMaxUnitsToTrade =
-                    g_marketHero->heroArmy.m_numTroops[inLeftResource];
+                    g_marketHero->heroArmy.numTroops[inLeftResource];
         }
     }
     // DC 2268 and 2274 store bInLeftDenominated in the zero and nonzero
@@ -3816,15 +3816,15 @@ int TSellCreatureWindow::windowHandler(message& msg)
                 if (g_ratioInverted) {
                     g_currentPlayer->resources[g_leftResource] +=
                         g_giveQuantity * g_rightAmount;
-                    g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] -=
+                    g_marketHero->heroArmy.numTroops[g_selectedArtifact] -=
                         g_rightAmount;
                 } else {
-                    g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] -=
+                    g_marketHero->heroArmy.numTroops[g_selectedArtifact] -=
                         g_giveQuantity * g_rightAmount;
                     g_currentPlayer->resources[g_leftResource] +=
                         g_rightAmount;
                 }
-                if (g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] == 0)
+                if (g_marketHero->heroArmy.numTroops[g_selectedArtifact] == 0)
                     g_marketHero->heroArmy.m_armies[g_selectedArtifact] =
                         eCreatureNone;
                 g_leftDenominated = 1;

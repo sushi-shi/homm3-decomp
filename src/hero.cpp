@@ -1042,8 +1042,8 @@ void hero::initialize(const HeroExtra* setup)
 
     if (setup->m_customArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            heroArmy.m_numTroops[i] = setup->m_numTroops[i];
-            if (heroArmy.m_numTroops[i] > 0)
+            heroArmy.numTroops[i] = setup->m_numTroops[i];
+            if (heroArmy.numTroops[i] > 0)
                 heroArmy.m_armies[i] = setup->m_armies[i];
             else
                 heroArmy.m_armies[i] = eCreatureNone;
@@ -1495,7 +1495,7 @@ void hero::updateArmies()
         msg.m_extra = widget::WIDGET_DRAWN;
         g_heroScreenWindow->broadcastMessage(msg);
 
-        sprintf(gText, "%d", heroArmy.m_numTroops[slot]);
+        sprintf(gText, "%d", heroArmy.numTroops[slot]);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = slot + 0x3d;
         msg.m_extraText = gText;
@@ -3505,9 +3505,9 @@ int THeroScreenWindow::windowHandler(message& msg)
                     } else if (g_currentHero->heroArmy.m_armies[slot]
                                == g_currentHero->heroArmy
                                       .m_armies[giHeroScreenSrcIndex]) {
-                        g_currentHero->heroArmy.m_numTroops[slot] +=
-                            g_currentHero->heroArmy.m_numTroops[giHeroScreenSrcIndex];
-                        g_currentHero->heroArmy.m_numTroops[giHeroScreenSrcIndex] = 0;
+                        g_currentHero->heroArmy.numTroops[slot] +=
+                            g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex];
+                        g_currentHero->heroArmy.numTroops[giHeroScreenSrcIndex] = 0;
                         g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex] =
                             eCreatureNone;
                     } else {
@@ -4515,7 +4515,7 @@ int hero::creatureTypeCount(int creatureType)
 {
     int count = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        if (heroArmy.m_armies[slot] == creatureType && heroArmy.m_numTroops[slot] > 0)
+        if (heroArmy.m_armies[slot] == creatureType && heroArmy.numTroops[slot] > 0)
             count++;
     }
     return count;

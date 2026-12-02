@@ -942,11 +942,11 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
                     if (treasure->m_guardians.m_armies[i] != eCreatureNone)
                         guardList.add(treasure->m_guardians.m_armies[i],
-                                       treasure->m_guardians.m_numTroops[i], -1);
+                                       treasure->m_guardians.numTroops[i], -1);
                 }
                 long numArmies = guardList.getNumArmies();
                 firstGuardAmount =
-                    armyGroup::getArmySizeName(guardList.m_numTroops[0], 2);
+                    armyGroup::getArmySizeName(guardList.numTroops[0], 2);
                 guards = getArmyName(guardList.m_armies[0], 2);
                 firstGuard = guards;
                 if (numArmies > 1) {
@@ -957,7 +957,7 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
                         else
                             guards += ", ";
                         guards += armyGroup::getArmySizeName(
-                            guardList.m_numTroops[i], 2);
+                            guardList.numTroops[i], 2);
                         guards += " ";
                         guards += getArmyName(guardList.m_armies[i], 2);
                     }
@@ -1366,7 +1366,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
         // Read the native creature enum view and pass it directly to the
         // typed AI boundary; legacy Add/GetArmyName accept its int value.
         TCreatureType type = newCreatures.m_armyTypes[i];
-        amount = newCreatures.m_numTroops[i];
+        amount = newCreatures.numTroops[i];
         if (type == eCreatureNone)
             continue;
         if (humanPlayer) {
@@ -2581,13 +2581,13 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
 
         if (currentMine->m_playerOwner < 0
             && currentMine->m_guards.getNumArmies() == 1) {
-            int guardCount = currentMine->m_guards.m_numTroops[0];
+            int guardCount = currentMine->m_guards.numTroops[0];
             if (combatMonsterEvent(
                     currentHero, currentMine->m_guards.m_armyTypes[0],
                     &guardCount, cell, point,
                     eCreatureNone, 0, 0,
                     eCreatureNone, 0, 0)) {
-                currentMine->m_guards.m_numTroops[0] = guardCount;
+                currentMine->m_guards.numTroops[0] = guardCount;
                 return;
             }
             currentMine->m_guards.initialize();
@@ -3899,11 +3899,11 @@ int advManager::getLikeModifier(hero* currentHero, TCreatureType creature)
     }
 
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        if (currentHero->heroArmy.m_numTroops[i] > 0) {
-            armyCount += currentHero->heroArmy.m_numTroops[i];
+        if (currentHero->heroArmy.numTroops[i] > 0) {
+            armyCount += currentHero->heroArmy.numTroops[i];
             int type = currentHero->heroArmy.m_armies[i];
             if (type == creature || type == like)
-                kinCount += currentHero->heroArmy.m_numTroops[i] * 2;
+                kinCount += currentHero->heroArmy.numTroops[i] * 2;
         }
     }
 
@@ -5740,7 +5740,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     armyGroup armyGroupForCombat;
     for (int i = 0; i < numGroups; ++i) {
         armyGroupForCombat.m_armyTypes[i] = monType;
-        armyGroupForCombat.m_numTroops[i] = *numMons / numGroups
+        armyGroupForCombat.numTroops[i] = *numMons / numGroups
                                   + (*numMons % numGroups > i);
     }
 
@@ -5761,7 +5761,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     if (monType2 != eCreatureNone) {
         for (int i = 0; i < numGroups2; ++i) {
             armyGroupForCombat.m_armyTypes[numGroups + i] = monType2;
-            armyGroupForCombat.m_numTroops[numGroups + i] =
+            armyGroupForCombat.numTroops[numGroups + i] =
                 numMons2 / numGroups2 + (numMons2 % numGroups2 > i);
         }
         totalGroups += numGroups2;
@@ -5770,7 +5770,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     if (monType3 != eCreatureNone) {
         for (int i = 0; i < numGroups3; ++i) {
             armyGroupForCombat.m_armyTypes[totalGroups + i] = monType3;
-            armyGroupForCombat.m_numTroops[totalGroups + i] =
+            armyGroupForCombat.numTroops[totalGroups + i] =
                 numMons3 / numGroups3 + (numMons3 % numGroups3 > i);
         }
     }
@@ -5781,12 +5781,12 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         // DC names both arrays; Mac copies their slots without memcpy calls.
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             tempArmies[slot] = armyGroupForCombat.m_armyTypes[slot];
-            tempNumTroops[slot] = armyGroupForCombat.m_numTroops[slot];
+            tempNumTroops[slot] = armyGroupForCombat.numTroops[slot];
         }
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             armyGroupForCombat.m_armyTypes[i] =
                 tempArmies[reorderMap[numGroups][numGroups3][i]];
-            armyGroupForCombat.m_numTroops[i] =
+            armyGroupForCombat.numTroops[i] =
                 tempNumTroops[reorderMap[numGroups][numGroups3][i]];
         }
     }
@@ -5837,8 +5837,8 @@ void advManager::doWhirlpool(hero* who)
     int weakestValue = 99999999;
     int weakestArmy = -1;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (who->heroArmy.m_numTroops[i] > 0) {
-            int value = who->heroArmy.m_numTroops[i]
+        if (who->heroArmy.numTroops[i] > 0) {
+            int value = who->heroArmy.numTroops[i]
                 * akCreatureTypeTraits[who->heroArmy.m_armies[i]].baseFightValue;
             if (value < weakestValue) {
                 weakestArmy = i;
@@ -5848,11 +5848,11 @@ void advManager::doWhirlpool(hero* who)
     }
 
     if (who->heroArmy.getNumArmies() > 1) {
-        who->heroArmy.m_numTroops[weakestArmy] >>= 1;
-        if (!who->heroArmy.m_numTroops[weakestArmy])
+        who->heroArmy.numTroops[weakestArmy] >>= 1;
+        if (!who->heroArmy.numTroops[weakestArmy])
             who->heroArmy.m_armies[weakestArmy] = eCreatureNone;
-    } else if (who->heroArmy.m_numTroops[weakestArmy] > 1) {
-        who->heroArmy.m_numTroops[weakestArmy] >>= 1;
+    } else if (who->heroArmy.numTroops[weakestArmy] > 1) {
+        who->heroArmy.numTroops[weakestArmy] >>= 1;
     }
 
     normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_WHIRLPOOL],

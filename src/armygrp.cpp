@@ -190,8 +190,8 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     if (!g_splitWindow)
         memError();
 
-    g_splitWindow->m_sourceTroops = m_numTroops[srcIndex];
-    g_splitWindow->m_destinationTroops = ag->m_numTroops[destIndex];
+    g_splitWindow->m_sourceTroops = numTroops[srcIndex];
+    g_splitWindow->m_destinationTroops = ag->numTroops[destIndex];
     g_splitWindow->m_totalTroops =
         g_splitWindow->m_sourceTroops + g_splitWindow->m_destinationTroops;
 
@@ -237,13 +237,13 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
             maximumTransfer);
 
         ag->m_armies[destIndex] = m_armies[srcIndex];
-        ag->m_numTroops[destIndex] = g_splitWindow->m_destinationTroops;
-        if (!ag->m_numTroops[destIndex])
+        ag->numTroops[destIndex] = g_splitWindow->m_destinationTroops;
+        if (!ag->numTroops[destIndex])
             ag->m_armies[destIndex] = eCreatureNone;
 
-        m_numTroops[srcIndex] = g_splitWindow->m_totalTroops
+        numTroops[srcIndex] = g_splitWindow->m_totalTroops
             - g_splitWindow->m_destinationTroops;
-        if (!m_numTroops[srcIndex])
+        if (!numTroops[srcIndex])
             m_armies[srcIndex] = eCreatureNone;
     }
 
@@ -570,7 +570,7 @@ int armyGroup::save(TAbstractFile* outfile)
 {
     if (outfile->write(m_armies, sizeof(m_armies)) < sizeof(m_armies))
         return -1;
-    if (outfile->write(m_numTroops, sizeof(m_numTroops)) < sizeof(m_numTroops))
+    if (outfile->write(numTroops, sizeof(numTroops)) < sizeof(numTroops))
         return -1;
     return 0;
 }
@@ -582,7 +582,7 @@ int armyGroup::load(TAbstractFile* infile)
 {
     if (infile->read(m_armies, sizeof(m_armies)) < sizeof(m_armies))
         return -1;
-    if (infile->read(m_numTroops, sizeof(m_numTroops)) < sizeof(m_numTroops))
+    if (infile->read(numTroops, sizeof(numTroops)) < sizeof(numTroops))
         return -1;
     return 0;
 }
@@ -605,7 +605,7 @@ armyGroup::armyGroup(TCreatureType type, int amount)
             i < ARMY_GROUP_SLOT_COUNT && amount > 0; ++i) {
         m_armies[i] = type;
         int share = amount / (ARMY_GROUP_SLOT_COUNT - i);
-        m_numTroops[i] = share;
+        numTroops[i] = share;
         amount -= share;
     }
 }
@@ -616,7 +616,7 @@ MAC_ADDRESS(0x05810c, 0x40)
 void armyGroup::initialize()
 {
     memset(m_armies, 0xFF, sizeof(m_armies));
-    memset(m_numTroops, 0, sizeof(m_numTroops));
+    memset(numTroops, 0, sizeof(numTroops));
 }
 
 VA(0x0044ab20, 0x3A)
@@ -654,7 +654,7 @@ MAC_ADDRESS(0x0581dc, 0x1c)
 void armyGroup::dismiss(int whichIndex)
 {
     m_armies[whichIndex] = eCreatureNone;
-    m_numTroops[whichIndex] = 0;
+    numTroops[whichIndex] = 0;
 }
 
 VA(0x0044ab80, 0x21)
@@ -727,7 +727,7 @@ long armyGroup::getAIValue() const
     long value = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] != eCreatureNone)
-            value += akCreatureTypeTraits[m_armies[i]].AI_value * m_numTroops[i];
+            value += akCreatureTypeTraits[m_armies[i]].AI_value * numTroops[i];
     }
     return value;
 }
@@ -773,9 +773,9 @@ int armyGroup::add(int armyType, int newNumTroops, int newIndex)
     if (newIndex == -1)
         return 0;
     m_armies[newIndex] = armyType;
-    if (m_numTroops[newIndex] < 0)
-        m_numTroops[newIndex] = 0;
-    m_numTroops[newIndex] += newNumTroops;
+    if (numTroops[newIndex] < 0)
+        numTroops[newIndex] = 0;
+    numTroops[newIndex] += newNumTroops;
     return 1;
 }
 
@@ -787,9 +787,9 @@ void armyGroup::swap(int srcIndex, armyGroup* destGroup, int destIndex)
     int army = m_armies[srcIndex];
     m_armies[srcIndex] = destGroup->m_armies[destIndex];
     destGroup->m_armies[destIndex] = army;
-    short troops = m_numTroops[srcIndex];
-    m_numTroops[srcIndex] = destGroup->m_numTroops[destIndex];
-    destGroup->m_numTroops[destIndex] = troops;
+    short troops = numTroops[srcIndex];
+    numTroops[srcIndex] = destGroup->numTroops[destIndex];
+    destGroup->numTroops[destIndex] = troops;
 }
 
 // Original: armyGroup::DamageGroup; armygrp.cpp:885
@@ -801,20 +801,20 @@ void armyGroup::damageGroup(float casualtyRate)
     for (int slot = 0; slot < ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (m_armies[slot] != eCreatureNone) {
             int casualties = 0;
-            for (int troop = 0; troop < m_numTroops[slot]; ++troop) {
+            for (int troop = 0; troop < numTroops[slot]; ++troop) {
                 if (sRandom(0, 100) < limit)
                     ++casualties;
             }
-            if (first && casualties == m_numTroops[slot]
+            if (first && casualties == numTroops[slot]
                 && casualtyRate < 0.999)
                 --casualties;
-            m_numTroops[slot] -= casualties;
-            if (m_numTroops[slot] <= 0 || casualtyRate >= 1.0) {
+            numTroops[slot] -= casualties;
+            if (numTroops[slot] <= 0 || casualtyRate >= 1.0) {
                 dismiss(slot);
             }
             first = 0;
         } else {
-            m_numTroops[slot] = 0;
+            numTroops[slot] = 0;
         }
     }
 }
@@ -827,7 +827,7 @@ int armyGroup::getCreatureTotal() const
     int total = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
         if (m_armies[i] != eCreatureNone)
-            total += m_numTroops[i];
+            total += numTroops[i];
     }
     return total;
 }
@@ -840,7 +840,7 @@ int armyGroup::getCreatureTotal(TCreatureType monType) const
     int total = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
         if (m_armies[i] == monType)
-            total += m_numTroops[i];
+            total += numTroops[i];
     }
     return total;
 }
@@ -1070,29 +1070,29 @@ unsigned char armyGroup::merge(armyGroup* ag)
     int i;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         ag1.m_armies[i] = m_armies[i];
-        ag1.m_numTroops[i] = m_numTroops[i];
+        ag1.numTroops[i] = numTroops[i];
         ag2.m_armies[i] = ag->m_armies[i];
-        ag2.m_numTroops[i] = ag->m_numTroops[i];
+        ag2.numTroops[i] = ag->numTroops[i];
     }
     i = 0;
     while (i < ARMY_GROUP_SLOT_COUNT) {
-        if (ag2.m_armies[i] != eCreatureNone && ag2.m_numTroops[i] > 0) {
+        if (ag2.m_armies[i] != eCreatureNone && ag2.numTroops[i] > 0) {
             int j = 0;
             while (j < ARMY_GROUP_SLOT_COUNT && ag2.m_armies[i] != ag1.m_armies[j])
                 ++j;
             if (j < ARMY_GROUP_SLOT_COUNT) {
-                ag1.m_numTroops[j] += ag2.m_numTroops[i];
-                ag2.m_numTroops[i] = 0;
+                ag1.numTroops[j] += ag2.numTroops[i];
+                ag2.numTroops[i] = 0;
                 ag2.m_armies[i] = eCreatureNone;
                 ++i;
             } else {
                 j = 0;
-                while (j < ARMY_GROUP_SLOT_COUNT && ag1.m_numTroops[j] != 0)
+                while (j < ARMY_GROUP_SLOT_COUNT && ag1.numTroops[j] != 0)
                     ++j;
                 if (j < ARMY_GROUP_SLOT_COUNT) {
-                    ag1.m_numTroops[j] = ag2.m_numTroops[i];
+                    ag1.numTroops[j] = ag2.numTroops[i];
                     ag1.m_armies[j] = ag2.m_armies[i];
-                    ag2.m_numTroops[i] = 0;
+                    ag2.numTroops[i] = 0;
                     ag2.m_armies[i] = eCreatureNone;
                     ++i;
                 } else {
@@ -1103,8 +1103,8 @@ unsigned char armyGroup::merge(armyGroup* ag)
                         while (++b < ARMY_GROUP_SLOT_COUNT && ag1.m_armies[a] != ag1.m_armies[b]) {
                         }
                         if (b < ARMY_GROUP_SLOT_COUNT) {
-                            ag1.m_numTroops[a] += ag1.m_numTroops[b];
-                            ag1.m_numTroops[b] = 0;
+                            ag1.numTroops[a] += ag1.numTroops[b];
+                            ag1.numTroops[b] = 0;
                             ag1.m_armies[b] = eCreatureNone;
                             progress = 1;
                         } else {
@@ -1122,9 +1122,9 @@ unsigned char armyGroup::merge(armyGroup* ag)
     }
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         m_armies[i] = ag1.m_armies[i];
-        m_numTroops[i] = ag1.m_numTroops[i];
+        numTroops[i] = ag1.numTroops[i];
         ag->m_armies[i] = ag2.m_armies[i];
-        ag->m_numTroops[i] = ag2.m_numTroops[i];
+        ag->numTroops[i] = ag2.numTroops[i];
     }
     return 1;
 }
@@ -1143,7 +1143,7 @@ void armyGroup::mergeArmies(armyGroup& source)
             if (m_armies[i] == eCreatureNone)
                 break;
             long value = akCreatureTypeTraits[m_armies[i]].AI_value
-                         * m_numTroops[i];
+                         * numTroops[i];
             if (weakestIndex < 0 || weakestValue >= value) {
                 weakestValue = value;
                 weakestIndex = i;
@@ -1153,7 +1153,7 @@ void armyGroup::mergeArmies(armyGroup& source)
             if (source.m_armies[j] == eCreatureNone)
                 continue;
             long gain = akCreatureTypeTraits[source.m_armies[j]].AI_value
-                        * source.m_numTroops[j];
+                        * source.numTroops[j];
             if (!canJoin(source.m_armies[j]))
                 gain -= weakestValue;
             if (gain > bestGain) {
@@ -1164,11 +1164,11 @@ void armyGroup::mergeArmies(armyGroup& source)
         if (bestIndex < 0)
             return;
         if (canJoin(source.m_armies[bestIndex])) {
-            add(source.m_armies[bestIndex], source.m_numTroops[bestIndex], -1);
+            add(source.m_armies[bestIndex], source.numTroops[bestIndex], -1);
             source.dismiss(bestIndex);
         } else {
             std::swap(source.m_armies[bestIndex], m_armies[weakestIndex]);
-            std::swap(source.m_numTroops[bestIndex], m_numTroops[weakestIndex]);
+            std::swap(source.numTroops[bestIndex], numTroops[weakestIndex]);
         }
     }
 }

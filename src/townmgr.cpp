@@ -2551,7 +2551,7 @@ void townManager::selectArmy(strip* fromStrip, long slot,
 
     const char* name = getArmyName(
         currStrip->m_group->m_armies[currIndex],
-        currStrip->m_group->m_numTroops[currIndex]);
+        currStrip->m_group->numTroops[currIndex]);
 
     if (isOwnerCell) {
         if (!fromStrip->m_pos)
@@ -4030,7 +4030,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
 
         title = formatString(
             g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT),
-            getArmyName(monsters->m_armies[i], monsters->m_numTroops[i]));
+            getArmyName(monsters->m_armies[i], monsters->numTroops[i]));
     }
 
     widget* newWidget = new textWidget(0, 20, width, 30, title.c_str(),
@@ -5634,10 +5634,10 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
                         destIndex = i;
                 }
             }
-            destStrip->m_group->m_numTroops[destIndex]
-                += srcStrip->m_group->m_numTroops[srcIndex];
+            destStrip->m_group->numTroops[destIndex]
+                += srcStrip->m_group->numTroops[srcIndex];
             srcStrip->m_group->m_armies[srcIndex] = -1;
-            srcStrip->m_group->m_numTroops[srcIndex] = 0;
+            srcStrip->m_group->numTroops[srcIndex] = 0;
             resetStrips();
         }
         break;
@@ -8232,7 +8232,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
             town* t = gpGame->getTown(gpGame->player[playerIndex].m_townIds[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (t->getArmy().m_armies[index2] != -1
-                    && t->getArmy().m_numTroops[index2] > 0
+                    && t->getArmy().numTroops[index2] > 0
                     && akCreatureTypeTraits[t->getArmy().m_armies[index2]]
                                .AI_value
                            > iBestMonsterValue) {
@@ -8248,7 +8248,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
             hero* h = gpGame->getHero(gpGame->player[playerIndex].heroes[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (h->heroArmy.m_armies[index2] != -1
-                    && h->heroArmy.m_numTroops[index2] > 0
+                    && h->heroArmy.numTroops[index2] > 0
                     && akCreatureTypeTraits[h->heroArmy.m_armies[index2]]
                                .AI_value
                            > iBestMonsterValue) {

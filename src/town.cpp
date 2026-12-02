@@ -1586,9 +1586,9 @@ static void initializeArmy(town* currentTown, const TownExtra* townSetup)
 {
     if (townSetup->m_customArmies) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            currentTown->getArmy().m_numTroops[slot] =
-                townSetup->m_townArmy.m_numTroops[slot];
-            if (currentTown->getArmy().m_numTroops[slot] > 0) {
+            currentTown->getArmy().numTroops[slot] =
+                townSetup->m_townArmy.numTroops[slot];
+            if (currentTown->getArmy().numTroops[slot] > 0) {
                 int troop = townSetup->m_townArmy.m_armies[slot];
                 if (troop <= -2) {
                     int tier = (-2 - troop) / 2;
@@ -1604,7 +1604,7 @@ static void initializeArmy(town* currentTown, const TownExtra* townSetup)
     } else {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             currentTown->getArmy().m_armies[slot] = -1;
-            currentTown->getArmy().m_numTroops[slot] = 0;
+            currentTown->getArmy().numTroops[slot] = 0;
         }
         if (currentTown->m_owner < 0) {
             for (int tier = 0; tier < 4; tier++) {

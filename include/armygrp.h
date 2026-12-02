@@ -913,7 +913,7 @@ public:
 
     armyGroup();
     armyGroup(TCreatureType type, int amount);
-    int m_numTroops[ARMY_GROUP_SLOT_COUNT];
+    int numTroops[ARMY_GROUP_SLOT_COUNT];
     void initialize();
     int getAlignments(unsigned char* alignments) const;
     int getHomogeneityMoraleAdjust() const;

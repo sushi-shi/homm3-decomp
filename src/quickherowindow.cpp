@@ -161,7 +161,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
             if (thisHero->disguiseLevel >= DisguiseAdvanced)
                 count = 0;
             else
-                count = thisHero->heroArmy.m_numTroops[slot];
+                count = thisHero->heroArmy.numTroops[slot];
             std::ostrstream quantityText;
             if (viewLevel >= ViewAll) {
                 if (count < 10000)

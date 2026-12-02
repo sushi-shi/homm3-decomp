@@ -206,7 +206,7 @@ void TQuickTownWindow::initializeArmyDisplay(
             iconWidget::ICON_STYLE_PLAIN));
 
         if (viewLevel >= ViewArmySizes) {
-            int count = currentArmyGroup.m_numTroops[slot];
+            int count = currentArmyGroup.numTroops[slot];
             std::ostrstream quantityText;
             if (viewLevel >= ViewAll) {
                 if (count < 10000)

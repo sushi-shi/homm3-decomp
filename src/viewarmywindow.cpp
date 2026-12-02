@@ -268,7 +268,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_armyType(group->m_armyTypes[iarmy]),
-      m_armySize(group->m_numTroops[iarmy]),
+      m_armySize(group->numTroops[iarmy]),
       m_showingOkButton(showOk)
 {
     if (!showOk) {
@@ -289,7 +289,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     int townType = gpGame->getAlignment(m_armyType);
     createPortraitWidget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                           group->m_numTroops[iarmy]);
+                           group->numTroops[iarmy]);
 
     if (thisHero)
         thisHero->applyCreatureStatBonuses(m_armyType, &traits);

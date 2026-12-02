@@ -1209,11 +1209,11 @@ void type_creature_quest::takePayment(hero* currentHero)
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (currentHero->heroArmy.m_armies[slot] != m_types[i])
                 continue;
-            if (currentHero->heroArmy.m_numTroops[slot] > m_counts[i]) {
-                currentHero->heroArmy.m_numTroops[slot] -= m_counts[i];
+            if (currentHero->heroArmy.numTroops[slot] > m_counts[i]) {
+                currentHero->heroArmy.numTroops[slot] -= m_counts[i];
                 break;
             }
-            m_counts[i] -= currentHero->heroArmy.m_numTroops[slot];
+            m_counts[i] -= currentHero->heroArmy.numTroops[slot];
             currentHero->heroArmy.dismiss(slot);
         }
     }

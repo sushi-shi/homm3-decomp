@@ -3475,7 +3475,7 @@ void game::giveTroopsToNeutralTown(int townId)
         long worstValue = akCreatureTypeTraits[creature].AI_value * amount;
         for (long slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             long value = akCreatureTypeTraits[townArmy.m_armies[slot]].AI_value
-                       * townArmy.m_numTroops[slot];
+                       * townArmy.numTroops[slot];
             if (value < worstValue) {
                 worstArmy = slot;
                 worstValue = value;
@@ -4822,7 +4822,7 @@ void game::randomizeEvents()
                     id = getMineId(x, y, z);
                     if (minePool[id].m_isAbandoned) {
                         minePool[id].m_guards.m_armies[0] = eCreatureTroglodyte;
-                        minePool[id].m_guards.m_numTroops[0] = random(100, 200);
+                        minePool[id].m_guards.numTroops[0] = random(100, 200);
                     }
                     claimMine(id, minePool[id].m_playerOwner,
                               const_initialization_action);
@@ -6777,7 +6777,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
                     bool showDismiss, bool isQuickView)
 {
     TCreatureType armyType = group.m_armyTypes[iarmy];
-    const int numTroops = group.m_numTroops[iarmy];
+    const int numTroops = group.numTroops[iarmy];
     unsigned char hasAngelicAlliance = 0;
     TCreatureType upgradeToType = eCreatureNone;
 
@@ -7956,14 +7956,14 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         currentArmy->m_armies[i] = eCreatureNone;
-        currentArmy->m_numTroops[i] = 0;
+        currentArmy->numTroops[i] = 0;
     }
 
     currentArmy->m_armies[0] = traits->m_1stStack;
-    currentArmy->m_numTroops[0] = random(traits->m_1stStackLow,
+    currentArmy->numTroops[0] = random(traits->m_1stStackLow,
                                         traits->m_1stStackHigh);
     if (minimal) {
-        currentArmy->m_numTroops[0] = 1;
+        currentArmy->numTroops[0] = 1;
         return;
     }
 
@@ -7977,7 +7977,7 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
             heroPool[heroId].giveArtifact(artifact, 0, 0);
         } else {
             currentArmy->m_armies[i] = traits->m_2ndStack;
-            currentArmy->m_numTroops[i] = random(traits->m_2ndStackLow,
+            currentArmy->numTroops[i] = random(traits->m_2ndStackLow,
                                                 traits->m_2ndStackHigh);
             ++i;
         }
@@ -7985,7 +7985,7 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
 
     if (random(1, 100) <= 25 && traits->m_3rdStack != -1) {
         currentArmy->m_armies[i] = traits->m_3rdStack;
-        currentArmy->m_numTroops[i] = random(traits->m_3rdStackLow,
+        currentArmy->numTroops[i] = random(traits->m_3rdStackLow,
                                             traits->m_3rdStackHigh);
     }
 }
@@ -8310,19 +8310,19 @@ void game::giveArmy(armyGroup* thisMonInfo, int monType, int monNum, int slot)
 {
     if (slot >= 0) {
         thisMonInfo->m_armies[slot] = monType;
-        thisMonInfo->m_numTroops[slot] = monNum;
+        thisMonInfo->numTroops[slot] = monNum;
         return;
     }
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         if (thisMonInfo->m_armies[i] == monType) {
-            thisMonInfo->m_numTroops[i] += monNum;
+            thisMonInfo->numTroops[i] += monNum;
             return;
         }
     }
     for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
         if (thisMonInfo->m_armies[j] < 0) {
             thisMonInfo->m_armies[j] = monType;
-            thisMonInfo->m_numTroops[j] = monNum;
+            thisMonInfo->numTroops[j] = monNum;
             return;
         }
     }
@@ -8335,9 +8335,9 @@ int game::experienceValueOfStack(const armyGroup* whichGroup, const hero* whichH
 {
     int value = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (whichGroup->m_numTroops[i] > 0)
+        if (whichGroup->numTroops[i] > 0)
             value += akCreatureTypeTraits[whichGroup->m_armies[i]].hitPoints
-                     * whichGroup->m_numTroops[i];
+                     * whichGroup->numTroops[i];
     }
     if (whichHero)
         value += 500;

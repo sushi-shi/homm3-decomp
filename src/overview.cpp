@@ -358,7 +358,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                 if (currTown->getArmy()
                             .m_armies[item] != eCreatureNone
                         && currTown->getArmy()
-                               .m_numTroops[item] > 0) {
+                               .numTroops[item] > 0) {
                     g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         monsterX[item] + 336,
                         monsterY[item] + row * 116 + 27,
@@ -376,7 +376,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
                     sprintf(gText, "%d",
                             currTown->getArmy()
-                                .m_numTroops[item]);
+                                .numTroops[item]);
                     g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                         monsterX[item] + 347,
                         monsterY[item] + row * 116 + 48,
@@ -405,7 +405,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
                 for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
                     if (occupyingHero->heroArmy.m_armies[item] != eCreatureNone
-                            && occupyingHero->heroArmy.m_numTroops[item] > 0) {
+                            && occupyingHero->heroArmy.numTroops[item] > 0) {
                         g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                             monsterX[item] + 568,
                             monsterY[item] + row * 116 + 27,
@@ -421,7 +421,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         curIcon++;
 
                         sprintf(gText, "%d",
-                                occupyingHero->heroArmy.m_numTroops[item]);
+                                occupyingHero->heroArmy.numTroops[item]);
                         g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                             monsterX[item] + 571,
                             monsterY[item] + row * 116 + 48,
@@ -639,7 +639,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             offsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
                 if (currHero->heroArmy.m_armies[item] != eCreatureNone
-                        && currHero->heroArmy.m_numTroops[item] > 0) {
+                        && currHero->heroArmy.numTroops[item] > 0) {
                     g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         offsetToMon * 36 + 28, row * 116 + 101,
                         32, 32,
@@ -652,7 +652,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         g_iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
 
-                    sprintf(gText, "%d", currHero->heroArmy.m_numTroops[item]);
+                    sprintf(gText, "%d", currHero->heroArmy.numTroops[item]);
                     g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                         offsetToMon * 36 + 39, row * 116 + 122,
                         20, 11, gText, "tiny.fnt", font::PRIMARY,

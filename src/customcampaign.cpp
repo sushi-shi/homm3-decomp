@@ -1501,7 +1501,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         if (sourceHero->heroArmy.m_armies[slot] != -1
             && m_crossoverCreatures[sourceHero->heroArmy.m_armies[slot]]) {
             currentHero->heroArmy.add(sourceHero->heroArmy.m_armies[slot],
-                                  sourceHero->heroArmy.m_numTroops[slot], -1);
+                                  sourceHero->heroArmy.numTroops[slot], -1);
         }
     }
     if (currentHero->heroArmy.getCreatureTotal() == 0)

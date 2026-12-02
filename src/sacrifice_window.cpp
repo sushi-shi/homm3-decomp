@@ -885,7 +885,7 @@ void type_sacrifice_window::updateCreatureOffering(
         creature.m_amount = 0;
     } else {
         creatureType = current_hero->heroArmy.m_armyTypes[creature.m_group];
-        available = current_hero->heroArmy.m_numTroops[creature.m_group];
+        available = current_hero->heroArmy.numTroops[creature.m_group];
     }
 
     if (creatureType == eCreatureNone) {
@@ -1361,9 +1361,9 @@ int type_sacrifice_window::sacrifice(message& msg)
             long group;
             for (group = 0;
                  group < armyGroup::ARMY_GROUP_SLOT_COUNT; ++group) {
-                army->m_numTroops[group] -=
+                army->numTroops[group] -=
                     window->creature_offerings[group].m_amount;
-                if (army->m_numTroops[group] <= 0)
+                if (army->numTroops[group] <= 0)
                     army->dismiss(group);
                 window->creature_offerings[group].m_amount = 0;
                 window->updateCreatureOffering(
@@ -1519,7 +1519,7 @@ DC_ADDRESS(0x126ed8, 0x54)
 MAC_ADDRESS(0x15aecc, 0x114)
 long type_sacrifice_window::getMaxAmount(long slot) const
 {
-    long amount = current_hero->heroArmy.m_numTroops[slot];
+    long amount = current_hero->heroArmy.numTroops[slot];
     if (amount <= 0)
         return 0;
 
@@ -1527,7 +1527,7 @@ long type_sacrifice_window::getMaxAmount(long slot) const
     for (other = 0; other < armyGroup::ARMY_GROUP_SLOT_COUNT; ++other) {
         if (other != slot
             && creature_offerings[other].m_amount
-                < current_hero->heroArmy.m_numTroops[other])
+                < current_hero->heroArmy.numTroops[other])
             break;
     }
     if (other == armyGroup::ARMY_GROUP_SLOT_COUNT)
@@ -1635,7 +1635,7 @@ void type_sacrifice_window::creatureClick(
         TCreatureType creatureType = current_hero->heroArmy.m_armyTypes[slot];
         long amount = creature_offerings[slot].m_amount;
         if (leftPane)
-            amount = current_hero->heroArmy.m_numTroops[slot] - amount;
+            amount = current_hero->heroArmy.numTroops[slot] - amount;
         if (creatureType != eCreatureNone && amount > 0) {
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
@@ -1937,12 +1937,12 @@ void type_skeleton_window::update(long group, long index)
 
     std::string result;
     const char* name = getArmyName(
-        type, m_armies[group]->m_numTroops[index]);
+        type, m_armies[group]->numTroops[index]);
 
     m_armyWidget[group][index]->setIconFrame(type + 2);
     result = formatString(
         DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-        m_armies[group]->m_numTroops[index]);
+        m_armies[group]->numTroops[index]);
     m_armyLabel[group][index]->setText(result.c_str());
     m_armyWidget[group][index]->setVisible(true);
     m_armyLabel[group][index]->setVisible(true);
@@ -1956,8 +1956,8 @@ void type_skeleton_window::update(long group, long index)
             result = formatString(
                 (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORM_CREATURE],
                 name, getArmyName(
-                    transformed, m_armies[group]->m_numTroops[index]));
-        } else if (m_armies[group]->m_numTroops[index] == 1) {
+                    transformed, m_armies[group]->numTroops[index]));
+        } else if (m_armies[group]->numTroops[index] == 1) {
             result = formatString(
                 (*g_generalText)[SACRIFICE_GENERAL_TEXT_ALREADY_TRANSFORMED_ONE],
                 name);
@@ -1972,7 +1972,7 @@ void type_skeleton_window::update(long group, long index)
     m_selectBorder[group][index]->setHelpText(result.c_str(), NULL, true);
     result = formatString(
         DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-        m_armies[group]->m_numTroops[index], name);
+        m_armies[group]->numTroops[index], name);
     m_armyLabel[group][index]->setHelpText(result.c_str(), NULL, true);
 }
 
@@ -2007,16 +2007,16 @@ void type_skeleton_window::creatureClick(
             == m_armies[m_selectedGroup]->m_armyTypes[m_selectedIndex]) {
             m_armies[side]->add(
                 creatureType,
-                m_armies[m_selectedGroup]->m_numTroops[m_selectedIndex], slot);
+                m_armies[m_selectedGroup]->numTroops[m_selectedIndex], slot);
             m_armies[m_selectedGroup]->dismiss(m_selectedIndex);
         } else {
-            long troops = m_armies[side]->m_numTroops[slot];
+            long troops = m_armies[side]->numTroops[slot];
             m_armies[side]->m_armyTypes[slot] =
                 m_armies[m_selectedGroup]->m_armyTypes[m_selectedIndex];
-            m_armies[side]->m_numTroops[slot] =
-                m_armies[m_selectedGroup]->m_numTroops[m_selectedIndex];
+            m_armies[side]->numTroops[slot] =
+                m_armies[m_selectedGroup]->numTroops[m_selectedIndex];
             m_armies[m_selectedGroup]->m_armyTypes[m_selectedIndex] = creatureType;
-            m_armies[m_selectedGroup]->m_numTroops[m_selectedIndex] = troops;
+            m_armies[m_selectedGroup]->numTroops[m_selectedIndex] = troops;
         }
         m_selectBorder[m_selectedGroup][m_selectedIndex]->setVisible(false);
         update(side, slot);
@@ -2131,7 +2131,7 @@ static void moveAllArmies(armyGroup* source, armyGroup* dest)
         long destIndex = i;
         if (dest->m_armyTypes[i] != eCreatureNone)
             destIndex = -1;
-        dest->add(source->m_armyTypes[i], source->m_numTroops[i], destIndex);
+        dest->add(source->m_armyTypes[i], source->numTroops[i], destIndex);
         source->dismiss(i);
     }
 }

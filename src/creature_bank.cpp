@@ -49,13 +49,13 @@ static void initializeCreatureBankLevel(type_creature_bank_level& traits,
 {
     int column = 2;
     traits.m_chance = atoi(resource[column++]);
-    traits.m_guards.m_numTroops[0] = atoi(resource[column]);
+    traits.m_guards.numTroops[0] = atoi(resource[column]);
     column += 2;
     traits.m_upgradeChance = atoi(resource[column++]);
     for (int guard = 1; guard < CREATURE_BANK_GUARD_TYPE_COUNT; ++guard) {
-        traits.m_guards.m_numTroops[guard] = atoi(resource[column]);
+        traits.m_guards.numTroops[guard] = atoi(resource[column]);
         column += 2;
-        if (traits.m_guards.m_numTroops[guard] == 0)
+        if (traits.m_guards.numTroops[guard] == 0)
             traits.m_guards.m_armyTypes[guard] = eCreatureNone;
     }
 
@@ -157,8 +157,8 @@ static void splitSlot(armyGroup* currentArmyGroup, long slot, long groups)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;
-        long amount = currentArmyGroup->m_numTroops[slot] / groupsLeft;
-        currentArmyGroup->m_numTroops[slot] -= amount;
+        long amount = currentArmyGroup->numTroops[slot] / groupsLeft;
+        currentArmyGroup->numTroops[slot] -= amount;
         currentArmyGroup->add(currentArmyGroup->m_armies[slot], amount, freeSlot);
     }
 }

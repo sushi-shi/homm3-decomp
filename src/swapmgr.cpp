@@ -2238,7 +2238,7 @@ void swapManager::swapMons()
     int nonemptyTroops = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
         if (m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[slot] != eCreatureNone
-            && m_heroes[m_sourceHeroIndex]->heroArmy.m_numTroops[slot] > 0)
+            && m_heroes[m_sourceHeroIndex]->heroArmy.numTroops[slot] > 0)
             ++nonemptyTroops;
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
@@ -2246,9 +2246,9 @@ void swapManager::swapMons()
     if (destination->m_armies[m_destinationArmySlot] == source->m_armies[m_sourceArmySlot]) {
         if (source->getNumArmies() == 1)
             return;
-        destination->m_numTroops[m_destinationArmySlot] += source->m_numTroops[m_sourceArmySlot];
+        destination->numTroops[m_destinationArmySlot] += source->numTroops[m_sourceArmySlot];
         source->m_armies[m_sourceArmySlot] = eCreatureNone;
-        source->m_numTroops[m_sourceArmySlot] = 0;
+        source->numTroops[m_sourceArmySlot] = 0;
         return;
     }
 
@@ -2321,7 +2321,7 @@ void swapManager::update()
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
-                        m_heroes[side]->heroArmy.m_numTroops[i]);
+                        m_heroes[side]->heroArmy.numTroops[i]);
                 msg.m_extraText = gText;
             }
             m_parent->broadcastMessage(msg);

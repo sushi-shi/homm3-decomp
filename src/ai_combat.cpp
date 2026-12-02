@@ -272,7 +272,7 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
 
         unit.m_index = i;
         unit.m_type = creature;
-        unit.m_number = current_army->m_numTroops[i];
+        unit.m_number = current_army->numTroops[i];
         unit.m_originalNumber = unit.m_number;
         unit.m_speed = speed;
         unit.m_value = static_cast<long>(
@@ -383,7 +383,7 @@ void type_AI_combat_data::adjustArmy(unsigned char dismissHero)
         if (unit.m_number == 0)
             current_army->dismiss(unit.m_index);
         else
-            current_army->m_numTroops[unit.m_index] = unit.m_number;
+            current_army->numTroops[unit.m_index] = unit.m_number;
     }
 }
 
@@ -1224,7 +1224,7 @@ void createSkeletons(const hero* currentHero, const armyGroup* deadArmy, armyGro
     float skeletonHitPointsF = static_cast<float>(skeletonHitPoints);
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         long creature = deadArmy->m_armies[i];
-        long count = deadArmy->m_numTroops[i];
+        long count = deadArmy->numTroops[i];
         long hitPoints = akCreatureTypeTraits[creature].hitPoints;
         if (hitPoints > skeletonHitPoints)
             hitPoints = skeletonHitPoints;

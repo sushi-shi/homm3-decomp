@@ -948,7 +948,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
                     ordinal = g_combatDeploySpreadSlots[layout][placed];
                 hex = g_combatDeployHexes[side][ordinal];
             }
-            thisArmy.init(group->m_armies[i], group->m_numTroops[i], combatHero,
+            thisArmy.init(group->m_armies[i], group->numTroops[i], combatHero,
                           side, placed, hex, i);
             thisArmy.loadResources();
             placed++;
@@ -1295,7 +1295,7 @@ void combatManager::updateArmyGroup(int whichSide)
 {
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         ArmyGroups[whichSide]->m_armies[slot] = eCreatureNone;
-        ArmyGroups[whichSide]->m_numTroops[slot] = 0;
+        ArmyGroups[whichSide]->numTroops[slot] = 0;
     }
 
     for (int index = 0; index < numArmies[whichSide]; index++) {
@@ -1319,7 +1319,7 @@ void combatManager::updateArmyGroup(int whichSide)
 
         ArmyGroups[whichSide]->m_armies[current.m_originalIndex] =
             current.armyType;
-        ArmyGroups[whichSide]->m_numTroops[current.m_originalIndex] =
+        ArmyGroups[whichSide]->numTroops[current.m_originalIndex] =
             current.numTroops;
     }
 }
@@ -1516,7 +1516,7 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (dest->isMember(src->m_armyTypes[i])) {
-            dest->add(src->m_armies[i], src->m_numTroops[i], -1);
+            dest->add(src->m_armies[i], src->numTroops[i], -1);
             src->dismiss(i);
         }
     }
@@ -1525,7 +1525,7 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
         if (src->m_armies[i] != eCreatureNone) {
             for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
                 if (dest->m_armies[j] == eCreatureNone) {
-                    dest->add(src->m_armies[i], src->m_numTroops[i], j);
+                    dest->add(src->m_armies[i], src->numTroops[i], j);
                     src->dismiss(i);
                 }
             }
