@@ -1434,7 +1434,7 @@ unsigned char type_resource_quest::isSatisfied(hero* currentHero)
     if (owner < 0)
         return 0;
 
-    long* playerResources = gpGame->m_players[owner].m_resources;
+    long* playerResources = gpGame->player[owner].m_resources;
     int i = 0;
     while (i <= GOLD) {
         if (playerResources[i] < m_resources[i])
@@ -1448,7 +1448,7 @@ VA(0x00571800, 0x3D)
 MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
 void type_resource_quest::takePayment(hero* currentHero)
 {
-    long* playerResource = gpGame->m_players[currentHero->playerOwner].m_resources;
+    long* playerResource = gpGame->player[currentHero->playerOwner].m_resources;
     for (int i = 0; i < NUM_RESOURCES; ++i)
         playerResource[i] -= m_resources[i];
 }
@@ -1462,7 +1462,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
     long* playerResources =
-        gpGame->m_players[currentHero->playerOwner].m_resources;
+        gpGame->player[currentHero->playerOwner].m_resources;
 
     for (int i = 0; i <= GOLD; ++i) {
         if (playerResources[i] < m_resources[i]) {
@@ -2580,11 +2580,11 @@ void TSeerHut::read(TAbstractFile* infile)
         nameAvailable[name] = true;
 
     unsigned int hut;
-    for (hut = 0; hut < gpGame->m_worldMap.m_seerHutList.size(); ++hut)
-        nameAvailable[gpGame->m_worldMap.m_seerHutList[hut].m_nameIndex] = false;
+    for (hut = 0; hut < gpGame->worldMap.m_seerHutList.size(); ++hut)
+        nameAvailable[gpGame->worldMap.m_seerHutList[hut].m_nameIndex] = false;
 
     int pick = rand()
-        % (nameAvailable.size() - gpGame->m_worldMap.m_seerHutList.size());
+        % (nameAvailable.size() - gpGame->worldMap.m_seerHutList.size());
     unsigned int chosen;
     for (chosen = 0; chosen < nameAvailable.size(); ++chosen) {
         if (nameAvailable[chosen]) {

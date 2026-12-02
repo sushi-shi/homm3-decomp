@@ -567,7 +567,7 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 {
     int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     int monsterType = highScoreManager::getMonType(score, scoreType);
-    return gpGame->m_worldMap.findObjectType(
+    return gpGame->worldMap.findObjectType(
         MONSTER, monsterType)->m_imageName.c_str();
 }
 

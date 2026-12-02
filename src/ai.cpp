@@ -254,7 +254,7 @@ bool combatManager::aiCheckRetreat()
     long sideFV = m_currentSide;
     long count = 0;
     unsigned char besiegedTownOnly = 0;
-    playerData* player = &gpGame->m_players[Heroes[m_currentSide]->playerOwner];
+    playerData* player = &gpGame->player[Heroes[m_currentSide]->playerOwner];
     long numTowns = player->m_numTowns;
     for (long i = 0; i < numTowns; i++) {
         town* currentTown = gpGame->getTown(player->m_townIds[i]);

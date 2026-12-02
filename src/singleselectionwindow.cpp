@@ -461,8 +461,8 @@ void backupGameHeaders(game* dest, game* src)
     dest->m_setup = src->m_setup;
     dest->m_campaign = src->m_campaign;
     dest->m_newCampaignStarted = src->m_newCampaignStarted;
-    dest->m_difficultyRating = src->m_difficultyRating;
-    dest->m_numDeadPlayers = src->m_numDeadPlayers;
+    dest->difficultyRating = src->difficultyRating;
+    dest->numDeadPlayers = src->numDeadPlayers;
 
     if (src == gpGame) {
         g_saveCurPlayer = g_netLocalGamePos;
@@ -470,7 +470,7 @@ void backupGameHeaders(game* dest, game* src)
         g_netLocalGamePos = g_saveCurPlayer;
     }
 
-    std::copy(src->m_players, src->m_players + NUM_PLAYERS, dest->m_players);
+    std::copy(src->player, src->player + NUM_PLAYERS, dest->player);
 
     std::copy(src->m_heroAvailability,
               src->m_heroAvailability + sizeof(src->m_heroAvailability),
@@ -1969,7 +1969,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     int i;
     if (!m_saveMode) {
         for (i = 0; i < NUM_PLAYERS; ++i)
-            gpGame->m_players[i].init();
+            gpGame->player[i].init();
     }
 
     Widgets.reserve(111);
@@ -2963,7 +2963,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.m_dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gpGame->m_players[0].m_name);
+        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].m_name);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
@@ -3025,7 +3025,7 @@ void TSingleSelectionWindow::setupNewGameMode()
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.m_dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gpGame->m_players[0].m_name);
+        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].m_name);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
@@ -3896,7 +3896,7 @@ DC_ADDRESS(0x137d28, 0x80)
 MAC_ADDRESS(0x17a8a0, 0x74)
 int TSingleSelectionWindow::getFileSpecNbr()
 {
-    if (gpGame->m_isTutorial) {
+    if (gpGame->is_tutorial) {
         if (!m_loadMode && !m_saveMode)
             return 3;
         return 4;
@@ -6210,8 +6210,8 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
     giNumHumanPlayers = 0;
     int i;
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        gpGame->m_players[i].m_isLocal = 0;
-        gpGame->m_players[i].m_isHuman = 0;
+        gpGame->player[i].m_isLocal = 0;
+        gpGame->player[i].m_isHuman = 0;
     }
 
     if (isMultiPlayer()) {
@@ -6220,21 +6220,21 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
             if (!player)
                 player = m_players.getCompPlayerInPos(i);
             if (player && player->isHuman()) {
-                gpGame->m_players[i].assignNetInfo(player);
+                gpGame->player[i].assignNetInfo(player);
                 if (iMPNetProtocol == MP_HOTSEAT) {
-                    gpGame->m_players[i].m_isLocal = 1;
-                    gpGame->m_players[i].m_isHuman = 1;
+                    gpGame->player[i].m_isLocal = 1;
+                    gpGame->player[i].m_isHuman = 1;
                 }
                 ++giNumHumanPlayers;
             } else {
-                gpGame->m_players[i].clearNetInfo();
+                gpGame->player[i].clearNetInfo();
             }
         }
         if (iMPNetProtocol != MP_HOTSEAT) {
             giThisGamePos = getThisPlayerGamePos();
             if (giThisGamePos != -1) {
-                gpGame->m_players[giThisGamePos].m_isLocal = 1;
-                gpGame->m_players[giThisGamePos].m_isHuman = 1;
+                gpGame->player[giThisGamePos].m_isLocal = 1;
+                gpGame->player[giThisGamePos].m_isHuman = 1;
             }
             if (isHost() && updateCurPlayer)
                 g_netLocalGamePos = giThisGamePos;
@@ -6244,17 +6244,17 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player) {
             giThisGamePos = player->m_playerPos;
-            gpGame->m_players[giThisGamePos].m_isHuman = 1;
-            gpGame->m_players[giThisGamePos].m_isLocal = 1;
+            gpGame->player[giThisGamePos].m_isHuman = 1;
+            gpGame->player[giThisGamePos].m_isLocal = 1;
             giNumHumanPlayers = 1;
         }
     }
 
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        strcpy(gpGame->m_players[i].m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+        strcpy(gpGame->player[i].m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
         CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
         if (player)
-            strcpy(gpGame->m_players[i].m_name, player->m_name);
+            strcpy(gpGame->player[i].m_name, player->m_name);
         if (!player)
             player = m_players.getCompPlayerInPos(i);
         if (player) {
@@ -6833,7 +6833,7 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* netMsg)
 
     showProgressBar();
     g_netLocalGamePos = msg->m_from;
-    g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
+    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     updatePlayerPositions(false);
 
     int returnValue = gpGame->receiveSaveGame(
@@ -8051,7 +8051,7 @@ const char* TSingleSelectionWindow::getHeroName(int gamePos)
         if (it != setups.end()
                 && it->second.m_name.size() != 0)
             return it->second.m_name.c_str();
-        return gpGame->m_heroes[heroId].name;
+        return gpGame->heroPool[heroId].name;
     }
     int heroId = getHeroInPos(gamePos);
     if (heroId == -1)
@@ -8069,7 +8069,7 @@ const char* TSingleSelectionWindow::getHeroName(int gamePos)
     if (it != setups.end()
             && it->second.m_name.size() != 0)
         return it->second.m_name.c_str();
-    return gpGame->m_heroes[heroId].name;
+    return gpGame->heroPool[heroId].name;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:8230

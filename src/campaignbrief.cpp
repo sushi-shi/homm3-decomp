@@ -569,7 +569,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         m_selectedScenario = gpGame->m_campaign.m_currentMap;
     } else {
         for (int i = 0; i < NUM_PLAYERS; ++i)
-            gpGame->m_players[i].init();
+            gpGame->player[i].init();
         gpGame->m_campaign.m_briefingChoice = -1;
     }
 
@@ -1243,7 +1243,7 @@ static int campaignBriefHandler(message& msg)
 
         int gamePos = brief->m_campaign->getScenario(selected)
                           ->getStartOptionPlayer(choice);
-        strcpy(gpGame->m_players[gamePos].m_name, gConfig.m_networkDefaultName);
+        strcpy(gpGame->player[gamePos].m_name, gConfig.m_networkDefaultName);
         giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
         incProgressBar(true);

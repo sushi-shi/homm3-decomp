@@ -44,7 +44,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     : heroWindow(0, 0, 800, 600, 0)
 {
     g_gameTypeWindow = this;
-    gpGame->m_isTutorial = false;
+    gpGame->is_tutorial = false;
 
     Widgets.reserve(NWIDGETS);
     Widgets.push_back(new bitmapBorder16(

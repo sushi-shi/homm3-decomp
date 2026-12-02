@@ -333,7 +333,7 @@ MAC_ADDRESS(0x091e3c, 0x158)
 hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
 {
     hero* best = NULL;
-    playerData* player = &gpGame->m_players[whichPlayer];
+    playerData* player = &gpGame->player[whichPlayer];
     switch (heroSelector) {
     case CAMPAIGN_BONUS_HERO_STRONGEST: {
         for (int heroIndex = 0; heroIndex < player->m_numHeroes; ++heroIndex) {
@@ -390,7 +390,7 @@ VA(0x00484310, 0x1D5)
 MAC_ADDRESS(0x0921ac, 0x218)
 void TCampaignCreatureBonus::apply(int whichPlayer) const
 {
-    playerData* player = &gpGame->m_players[whichPlayer];
+    playerData* player = &gpGame->player[whichPlayer];
     if ((gpGame->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignA &&
          gpGame->m_campaign.m_currentMap == g_creatureBonusTownScenarioA) ||
         (gpGame->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignB &&
@@ -504,7 +504,7 @@ VA(0x00484650, 0x146)
 MAC_ADDRESS(0x0925b8, 0x1d0)
 void TCampaignBuildingBonus::apply(int whichPlayer) const
 {
-    playerData* player = &gpGame->m_players[whichPlayer];
+    playerData* player = &gpGame->player[whichPlayer];
     CMapHeaderData::TPlayerSlotAttributes* slot =
         &gpGame->m_mapHeader.m_playerSlotAttributes[whichPlayer];
     if (player->m_numTowns == 0)
@@ -797,7 +797,7 @@ VA(0x00484e20, 0xDE)
 MAC_ADDRESS(0x092fd8, 0xc4)
 void TCampaignResourceBonus::apply(int whichPlayer) const
 {
-    playerData* player = &gpGame->m_players[whichPlayer];
+    playerData* player = &gpGame->player[whichPlayer];
     switch (m_resource) {
     case WOOD:
     case MERCURY:
@@ -1581,9 +1581,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             --currentHero->m_x;
     }
 
-    gpGame->m_players[currentHero->playerOwner].m_heroes[
-        gpGame->m_players[currentHero->playerOwner].m_numHeroes] = currentHero->id;
-    ++gpGame->m_players[currentHero->playerOwner].m_numHeroes;
+    gpGame->player[currentHero->playerOwner].m_heroes[
+        gpGame->player[currentHero->playerOwner].m_numHeroes] = currentHero->id;
+    ++gpGame->player[currentHero->playerOwner].m_numHeroes;
     currentHero->obscureCell();
     gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
@@ -1599,7 +1599,7 @@ MAC_ADDRESS(0x0951b0, 0xa4)
 static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
                                        int player)
 {
-    playerData& recipient = gpGame->m_players[player];
+    playerData& recipient = gpGame->player[player];
     for (int playerHero = 0; playerHero < recipient.m_numHeroes; ++playerHero) {
         hero* target = gpGame->getHero(recipient.m_heroes[playerHero]);
         if (target->giveArtifact(artifact, 0, 0))
@@ -1655,9 +1655,9 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
             --currentHero->m_x;
     }
 
-    gpGame->m_players[currentHero->playerOwner].m_heroes[
-        gpGame->m_players[currentHero->playerOwner].m_numHeroes] = currentHero->id;
-    ++gpGame->m_players[currentHero->playerOwner].m_numHeroes;
+    gpGame->player[currentHero->playerOwner].m_heroes[
+        gpGame->player[currentHero->playerOwner].m_numHeroes] = currentHero->id;
+    ++gpGame->player[currentHero->playerOwner].m_numHeroes;
     currentHero->obscureCell();
     gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
@@ -1723,7 +1723,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 
     std::vector<hero> heroes;
     std::vector<HeroPlaceholderData> placeholders =
-        gpGame->m_worldMap.m_heroPlaceholders;
+        gpGame->worldMap.m_heroPlaceholders;
     int triggerX;
     int triggerY;
     if (placeholders.size() == 0)
@@ -1793,7 +1793,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 
     // Quirk: `placeholder` is whichever placeholder the last loop above
     // visited, not necessarily one of this player's.
-    if (gpGame->m_players[player].m_numHeroes == 0)
+    if (gpGame->player[player].m_numHeroes == 0)
         placeStartingHero(placeholder);
 }
 
@@ -2116,8 +2116,8 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
     int position = getStartOptions()->getPlayer(option);
-    gpGame->m_players[position].m_isHuman = 1;
-    gpGame->m_players[position].m_isLocal = 1;
+    gpGame->player[position].m_isHuman = 1;
+    gpGame->player[position].m_isLocal = 1;
 
     THeroID playerHeroFaces[NUM_PLAYERS];
     int i;
@@ -2804,12 +2804,12 @@ void SCampaign::completeCurrentMap(
 
     int gamePos;
     for (gamePos = 0; gamePos < NUM_PLAYERS; ++gamePos) {
-        if (gpGame->m_players[gamePos].IsHuman()) {
+        if (gpGame->player[gamePos].IsHuman()) {
             break;
         }
     }
 
-    playerData* player = &gpGame->m_players[gamePos];
+    playerData* player = &gpGame->player[gamePos];
     for (index = 0; index < player->m_numHeroes; ++index) {
         crossover.push_back(*gpGame->getHero(player->m_heroes[index]));
     }

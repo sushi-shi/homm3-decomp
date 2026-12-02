@@ -2349,8 +2349,8 @@ MAC_ADDRESS(0x1a91f8, 0x7a0)
 void swapManager::handleHeroUpdateMsg(CNetMsg* netMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(netMsg);
-    gpGame->m_heroes[update->m_leftHero.id] = update->m_leftHero;
-    gpGame->m_heroes[update->m_rightHero.id] = update->m_rightHero;
+    gpGame->heroPool[update->m_leftHero.id] = update->m_leftHero;
+    gpGame->heroPool[update->m_rightHero.id] = update->m_rightHero;
 
     if (!m_netMsgHandler->isInPopup())
     {

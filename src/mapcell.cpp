@@ -325,7 +325,7 @@ DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
 CObject* NewmapCell::TObjectCell::getObject() const
 {
-    return &gpGame->m_worldMap.m_objects[m_objectIndex];
+    return &gpGame->worldMap.m_objects[m_objectIndex];
 }
 
 VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
@@ -343,10 +343,10 @@ NewmapCell* NewmapCell::getTriggerCell()
         return NULL;
 
     if (m_objectTypeIndex < 0
-        || m_objectTypeIndex >= gpGame->m_worldMap.m_objects.size())
+        || m_objectTypeIndex >= gpGame->worldMap.m_objects.size())
         return NULL;
 
-    CObject* object = &gpGame->m_worldMap.m_objects[m_objectTypeIndex];
+    CObject* object = &gpGame->worldMap.m_objects[m_objectTypeIndex];
     type_point location = object->getTrigger();
 
     if (location.m_x < 0)
@@ -599,16 +599,16 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
     m_timedEventList.clear();
     m_townEventList.clear();
     m_heroPlaceholders.clear();
-    gpGame->m_towns.clear();
+    gpGame->townPool.clear();
     gpGame->m_scenarioTowns.clear();
     gpGame->m_signs.clear();
-    gpGame->m_mines.clear();
+    gpGame->minePool.clear();
     gpGame->m_generators.clear();
-    gpGame->m_garrisons.clear();
-    gpGame->m_boats.clear();
-    gpGame->m_blackMarkets.clear();
+    gpGame->garrisonPool.clear();
+    gpGame->boatPool.clear();
+    gpGame->BlackMarkets.clear();
     gpGame->m_universities.clear();
-    gpGame->m_creatureBanks.clear();
+    gpGame->creature_banks.clear();
 
     if (readMapObjects(infile, mapVersion) < 0)
         return -1;
@@ -738,15 +738,15 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
     m_questGuardList.clear();
     m_timedEventList.clear();
     m_townEventList.clear();
-    gpGame->m_towns.clear();
+    gpGame->townPool.clear();
     gpGame->m_scenarioTowns.clear();
     gpGame->m_signs.clear();
-    gpGame->m_mines.clear();
+    gpGame->minePool.clear();
     gpGame->m_generators.clear();
-    gpGame->m_garrisons.clear();
-    gpGame->m_boats.clear();
+    gpGame->garrisonPool.clear();
+    gpGame->boatPool.clear();
     gpGame->m_universities.clear();
-    gpGame->m_creatureBanks.clear();
+    gpGame->creature_banks.clear();
 
     count = loadMapObjects(infile);
     if (count < 0)
@@ -1192,7 +1192,7 @@ DC_ADDRESS(0x0eda1c, 0x2e)
 MAC_ADDRESS(0x120a98, 0x20)
 CObjectType* CObject::getObjectTypePtr() const
 {
-    return &gpGame->m_worldMap.m_objectTypes[m_typeIndex];
+    return &gpGame->worldMap.m_objectTypes[m_typeIndex];
 }
 
 // E:\gamedcs\mapcell.cpp:1119. Dreamcast retains this source helper out of
@@ -1279,7 +1279,7 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
     gpGame->m_ultimateArtifactX = grailObject->m_x;
     gpGame->m_ultimateArtifactY = grailObject->m_y;
     gpGame->m_ultimateArtifactZ = grailObject->m_z;
-    gpGame->m_ultimateRadius = charBuffer;
+    gpGame->ultimateRadius = charBuffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -2306,8 +2306,8 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     tempMine.m_mapY = static_cast<unsigned char>(y);
     tempMine.m_mapZ = mineObject->m_z;
 
-    gpGame->m_mines.push_back(tempMine);
-    mineObject->m_extraInfo = gpGame->m_mines.size() - 1;
+    gpGame->minePool.push_back(tempMine);
+    mineObject->m_extraInfo = gpGame->minePool.size() - 1;
     return 0;
 }
 
@@ -2356,8 +2356,8 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     tempMine.m_mapZ = mineObject->m_z;
     tempMine.m_isAbandoned = 1;
 
-    gpGame->m_mines.push_back(tempMine);
-    mineObject->m_extraInfo = gpGame->m_mines.size() - 1;
+    gpGame->minePool.push_back(tempMine);
+    mineObject->m_extraInfo = gpGame->minePool.size() - 1;
     return 0;
 }
 
@@ -3100,8 +3100,8 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     newGarrison.m_mapY = static_cast<unsigned char>(triggerY);
     newGarrison.m_mapZ = garrisonObject->m_z;
 
-    gpGame->m_garrisons.push_back(newGarrison);
-    garrisonObject->m_extraInfo = gpGame->m_garrisons.size() - 1;
+    gpGame->garrisonPool.push_back(newGarrison);
+    garrisonObject->m_extraInfo = gpGame->garrisonPool.size() - 1;
 
     unsigned char padding[8];
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))
@@ -4182,7 +4182,7 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
                     int objBeingPlacedY = newObject->m_y - y;
                     int objOnMapY = belowObject->m_y - y;
                     int objBeingPlacedHeight = heightMap[objBeingPlacedX][objBeingPlacedY];
-                    NewmapCell* cell = gpGame->m_worldMap.cell(
+                    NewmapCell* cell = gpGame->worldMap.cell(
                         x, y, newObject->m_z);
                     std::vector<NewmapCell::TObjectCell>& onMapList = cell->m_objects;
                     const NewmapCell::TObjectCell* scan = onMapList.begin();
@@ -4379,7 +4379,7 @@ int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
             if (object->m_y - row < 0 || object->m_y - row >= MAP_HEIGHT)
                 continue;
 
-            NewmapCell* cell = gpGame->m_worldMap.cell(
+            NewmapCell* cell = gpGame->worldMap.cell(
                 object->m_x - col, object->m_y - row, object->m_z);
 
             if (objectClass == HOLY_GRAIL || objectClass == HERO

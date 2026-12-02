@@ -185,10 +185,10 @@ void game::getLossConditionText(char* text)
             break;
         }
         case LOSS_CONDITION_TIME_LIMIT: {
-            int month = (loss.m_numDays - 1) / 28 + 1;
-            int week = (loss.m_numDays - (month - 1) * 28 - 1) / 7 + 1;
+            int lossMonth = (loss.m_numDays - 1) / 28 + 1;
+            int lossWeek = (loss.m_numDays - (lossMonth - 1) * 28 - 1) / 7 + 1;
             int dayOfWeek = (loss.m_numDays - 1) % 7 + 1;
-            sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], month, week, dayOfWeek);
+            sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
             break;
         }
         }

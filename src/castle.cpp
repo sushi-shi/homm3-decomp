@@ -71,7 +71,7 @@ int canBuy(const town* currTown, int buildingId)
     int cost[NUM_RESOURCES];
     currTown->getBuildCost((type_building_id) buildingId, cost);
 
-    playerData* player = &gpGame->m_players[g_netLocalGamePos];
+    playerData* player = &gpGame->player[g_netLocalGamePos];
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (player->m_resources[resource] < cost[resource])
             return 0;
@@ -383,7 +383,7 @@ int THallWindow::windowHandler(message& msg)
                             getBuildingName(gpTownManager->m_townToView->m_type, building));
                 } else if (!(gpTownManager->m_canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
-                        if (gpGame->m_players[gpTownManager->m_townToView->m_owner].hasCapitol()) {
+                        if (gpGame->player[gpTownManager->m_townToView->m_owner].hasCapitol()) {
                             strcpy(gText, g_hallInfo[0]);
                             break;
                         }

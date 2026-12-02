@@ -1263,7 +1263,7 @@ TSellCreatureWindow::~TSellCreatureWindow()
 
 DATA(0x006aaa70) static unsigned char g_backpackStart;
 
-// The marketplace artifact list borrows either game::m_marketArtifacts or a
+// The marketplace artifact list borrows either game::marketArtifacts or a
 // TBlackMarket::m_artifacts array. DC DoBlackMarket's TArtifact* parameter and
 // Complete's seven dword slots agree with those recovered producer types.
 DATA(0x006aaa74) static TArtifact* g_marketArtifacts;
@@ -1368,7 +1368,7 @@ void doArtifactMerchants()
         return;
     }
 
-    g_marketArtifacts = gpGame->m_marketArtifacts;
+    g_marketArtifacts = gpGame->marketArtifacts;
     countMarkets();
     g_marketHero = gpGame->getHero(
         gpTownManager->m_townToView->m_visitingHeroId);
@@ -1383,7 +1383,7 @@ void doFreelancersGuild(hero* inHero)
 {
     g_marketCount = 5;
     g_marketHero = inHero;
-    g_marketArtifacts = gpGame->m_marketArtifacts;
+    g_marketArtifacts = gpGame->marketArtifacts;
     g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_FREELANCER;
     doMarket();
@@ -1404,7 +1404,7 @@ void doFreelancersGuild(town* currentTown)
         return;
     }
 
-    g_marketArtifacts = gpGame->m_marketArtifacts;
+    g_marketArtifacts = gpGame->marketArtifacts;
     countMarkets();
     g_marketHero = gpGame->getHero(currentTown->m_visitingHeroId);
     g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
@@ -1417,7 +1417,7 @@ DC_ADDRESS(0x188640, 0x5c)
 MAC_ADDRESS(0x1f4e48, 0xb0)
 void doMarketplace()
 {
-    g_marketArtifacts = gpGame->m_marketArtifacts;
+    g_marketArtifacts = gpGame->marketArtifacts;
     countMarkets();
     g_marketHero = gpGame->getHero(
         gpTownManager->m_townToView->m_visitingHeroId);
@@ -1432,7 +1432,7 @@ MAC_ADDRESS(0x1f4ef8, 0x4c)
 void doTradingPost()
 {
     g_marketCount = 5;
-    g_marketArtifacts = gpGame->m_marketArtifacts;
+    g_marketArtifacts = gpGame->marketArtifacts;
     g_marketWindow = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_TRADING_POST;
     doMarket();
@@ -3291,8 +3291,8 @@ int TGiveResourceWindow::windowHandler(message& msg)
                     break;
                 g_currentPlayer->m_resources[g_selectedArtifact] -= g_rightAmount;
                 int color = m_slotPlayerColor[g_leftResource];
-                gpGame->m_players[color].m_resources[g_selectedArtifact] += g_rightAmount;
-                if (gbRemoteOn && gpGame->m_players[color].IsHuman()) {
+                gpGame->player[color].m_resources[g_selectedArtifact] += g_rightAmount;
+                if (gbRemoteOn && gpGame->player[color].IsHuman()) {
                     CGiftMsg m(gpGame->getLocalPlayerGamePos(),
                                g_selectedArtifact, g_rightAmount);
                     transmitRemoteData(&m, color, false, true);

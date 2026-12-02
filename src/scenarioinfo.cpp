@@ -321,7 +321,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             startingHero = gpGame->getHero(startingHeroId);
         CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
             m_townPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
-        row->setPlayerInfo(rowPosition, gpGame->m_players[i].m_name,
+        row->setPlayerInfo(rowPosition, gpGame->player[i].m_name,
             g_handiText[gpGame->m_setup.m_handicap[i]], g_humanCpu[playerType],
             m_panels[i], m_flags[i], gpGame->m_setup.m_alignment[i],
             m_bonusSprite, gpGame->m_setup.m_startingBonus[i], startingHero);

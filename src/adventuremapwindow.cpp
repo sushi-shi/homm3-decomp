@@ -1217,18 +1217,18 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
     unsigned char enabled = 0;
     int player = gpGame->getLocalPlayerGamePos();
 
-    if (gpGame->m_players[player].isLocalHuman()) {
+    if (gpGame->player[player].isLocalHuman()) {
         unsigned i;
-        for (i = 0; i < gpGame->m_worldMap.m_seerHutList.size(); i++) {
-            TSeerHut& hut = gpGame->m_worldMap.m_seerHutList[i];
+        for (i = 0; i < gpGame->worldMap.m_seerHutList.size(); i++) {
+            TSeerHut& hut = gpGame->worldMap.m_seerHutList[i];
             if (hut.questActiveforPlayer(player)) {
                 enabled = 1;
                 break;
             }
         }
 
-        for (i = 0; i < gpGame->m_worldMap.m_questGuardList.size(); i++) {
-            TQuestGuard& guard = gpGame->m_worldMap.m_questGuardList[i];
+        for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); i++) {
+            TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
             if (guard.questActiveforPlayer(player)) {
                 enabled = 1;
                 break;

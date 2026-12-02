@@ -122,7 +122,7 @@ MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
 void TResourceDisplay::update(bool drawRequested, bool update)
 {
     int playerPos = giCurWatchPlayer;
-    playerData& player = gpGame->m_players[playerPos];
+    playerData& player = gpGame->player[playerPos];
     m_backgroundWidget->setPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         sprintf(gText, "%d", player.m_resources[g_resourceDisplayOrder[i]]);
@@ -132,11 +132,11 @@ void TResourceDisplay::update(bool drawRequested, bool update)
     const TTextResource* labels = g_generalText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
-        static_cast<unsigned short>(gpGame->m_month),
+        static_cast<unsigned short>(gpGame->month),
         (*labels)[GENERAL_TEXT_CALENDAR_WEEK],
-        static_cast<unsigned short>(gpGame->m_week),
+        static_cast<unsigned short>(gpGame->week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
-        static_cast<unsigned short>(gpGame->m_day));
+        static_cast<unsigned short>(gpGame->day));
     m_dayWidget->setText(gText);
     if (drawRequested)
         draw(update, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -154,11 +154,11 @@ void TResourceDisplay::clear()
     const TTextResource* labels = g_generalText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
         (*labels)[GENERAL_TEXT_CALENDAR_MONTH],
-        static_cast<unsigned short>(gpGame->m_month),
+        static_cast<unsigned short>(gpGame->month),
         (*labels)[GENERAL_TEXT_CALENDAR_WEEK],
-        static_cast<unsigned short>(gpGame->m_week),
+        static_cast<unsigned short>(gpGame->week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
-        static_cast<unsigned short>(gpGame->m_day));
+        static_cast<unsigned short>(gpGame->day));
     m_dayWidget->setText(gText);
     draw(1, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }

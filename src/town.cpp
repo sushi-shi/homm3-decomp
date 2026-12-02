@@ -709,7 +709,7 @@ DC_ADDRESS(0x166720, 0x10c)
 MAC_ADDRESS(0x1b3768, 0x134)
 void town::deallocate()
 {
-    playerData* player = &gpGame->m_players[m_owner];
+    playerData* player = &gpGame->player[m_owner];
     int slot = -1;
     for (int i = 0; i < player->m_numTowns; i++) {
         if (player->m_townIds[i] == m_id)
@@ -722,7 +722,7 @@ void town::deallocate()
         player->m_currTownId = -1;
     player->m_numTowns--;
     gpAdvManager->advWindow->updateTownLocators(0, true, true);
-    gpGame->m_towns[m_id].m_owner = -1;
+    gpGame->townPool[m_id].m_owner = -1;
     m_owner = -1;
 }
 
@@ -942,7 +942,7 @@ MAC_ADDRESS(0x1b41dc, 0x1c8)
 void town::destroyExtraCapitol()
 {
     if (isCapitol() && m_owner >= 0) {
-        playerData* player = &gpGame->m_players[m_owner];
+        playerData* player = &gpGame->player[m_owner];
         int townCount = player->m_numTowns;
 
         for (int slot = 0; slot < townCount; ++slot) {
@@ -955,7 +955,7 @@ void town::destroyExtraCapitol()
                     m_fullBuildingMask &= ~bitNumber[HALL_CAPITOL_ID];
 
                     NewmapCell* cell =
-                        gpGame->m_worldMap.cell(m_mapX, m_mapY, m_mapZ);
+                        gpGame->worldMap.cell(m_mapX, m_mapY, m_mapZ);
                     gpGame->convertObject(cell);
                     break;
                 }
@@ -1026,7 +1026,7 @@ type_building_id town::buildBuilding(int buildingId,
     if ((isCapitol() && !hadCapitol)
         || (isCastle() && !hadFort))
     {
-        gpGame->convertObject(gpGame->m_worldMap.cell(m_mapX, m_mapY, m_mapZ));
+        gpGame->convertObject(gpGame->worldMap.cell(m_mapX, m_mapY, m_mapZ));
     }
     if (gpGame->m_mapHeader.m_victoryCondition.checkForUpgradedTown())
         checkEndGame(0);
@@ -1087,7 +1087,7 @@ bool town::buyBuilding(type_building_id building)
     if (!canBuild(building))
         return false;
     int* costs = getBuildCostArray(building);
-    playerData* player = &gpGame->m_players[m_owner];
+    playerData* player = &gpGame->player[m_owner];
     if (!player->IsHuman()) {
         tradePlayerResources(m_owner, costs, 1);
         if (m_builtThisTurn)
@@ -1204,7 +1204,7 @@ MAC_ADDRESS(0x1b5060, 0xc0)
 long town::getAssembledLegionBonus(long dwelling) const
 {
     long bonus = 0;
-    if (m_owner >= 0 && gpGame->m_players[m_owner].hasGivenArtifact(eArtifactStatueOfLegion)) {
+    if (m_owner >= 0 && gpGame->player[m_owner].hasGivenArtifact(eArtifactStatueOfLegion)) {
         TCreatureType creature = g_dwellingType[m_type][dwelling];
         long growth = akCreatureTypeTraits[creature].growthRate;
         bonus = getCastleGrowthBonus(creature);
@@ -1647,7 +1647,7 @@ static unsigned char checkShipyardSquare(town* currentTown, long x, long y)
             if (y >= 0) {
                 if (y < MAP_HEIGHT) {
 
-                    NewmapCell* cell = gpGame->m_worldMap.cell(x, y, currentTown->m_mapZ);
+                    NewmapCell* cell = gpGame->worldMap.cell(x, y, currentTown->m_mapZ);
                     if (cell->m_groundSet == eTerrainWater) {
                         unsigned short flags = cell->m_cellFlags;
                         if (!(flags & 0x100)) {
@@ -1696,11 +1696,11 @@ bool town::canBuild(short buildingId) const
             if (buildingId == DOCK_ID)
                 return canBuildDock();
             if (buildingId == HALL_CAPITOL_ID)
-                return !gpGame->m_players[m_owner].hasCapitol();
+                return !gpGame->player[m_owner].hasCapitol();
             char townType = m_type;
             __int64 requirements = gHierarchyMask[townType][buildingId];
             __int64 buildingMask = getBuildingMask();
-            if (gpGame->m_isTutorial && buildingId == DWELLING_2_ID
+            if (gpGame->is_tutorial && buildingId == DWELLING_2_ID
                 && townType == TOWN_CASTLE)
                 requirements &= ~bitNumber[BLACKSMITH_ID];
             if (!(buildingMask & bitNumber[buildingId])
@@ -1723,7 +1723,7 @@ bool town::canEverBuild(int buildingId) const
         if (buildingId == DOCK_ID)
             return canBuildDock();
         if (!(buildingId == HALL_CAPITOL_ID
-              && gpGame->m_players[m_owner].hasCapitol())) {
+              && gpGame->player[m_owner].hasCapitol())) {
             __int64 requirements = gHierarchyMask[m_type][buildingId];
             if (((getBuildingMask() | m_legalBuildings) & requirements) == requirements)
                 return true;
@@ -1743,7 +1743,7 @@ __int64 town::getBuildableMask() const
     __int64 mask = 0;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
         __int64 requirements = gHierarchyMask[m_type][building];
-        if (gpGame->m_isTutorial && building == DWELLING_2_ID
+        if (gpGame->is_tutorial && building == DWELLING_2_ID
             && m_type == TOWN_CASTLE)
             requirements &= ~bitNumber[BLACKSMITH_ID];
         if (!(activeMask & bitNumber[building])
@@ -1753,7 +1753,7 @@ __int64 town::getBuildableMask() const
     mask &= m_legalBuildings;
     if (!canBuildDock())
         mask &= ~bitNumber[DOCK_ID];
-    if (gpGame->m_players[m_owner].hasCapitol())
+    if (gpGame->player[m_owner].hasCapitol())
         mask &= ~bitNumber[HALL_CAPITOL_ID];
     return mask;
 }
@@ -1853,7 +1853,7 @@ DC_ADDRESS(0x168a98, 0xbc)
 MAC_ADDRESS(0x1b6e58, 0xc4)
 void town::hire(hero* newHero, long playerId)
 {
-    playerData* player = &gpGame->m_players[playerId];
+    playerData* player = &gpGame->player[playerId];
     int recruitSlot;
     int heroId = newHero->id;
     for (recruitSlot = 0; recruitSlot < 2; recruitSlot++) {

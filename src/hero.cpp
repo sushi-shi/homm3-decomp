@@ -604,7 +604,7 @@ DC_ADDRESS(0x0cae60, 0x7a)
 MAC_ADDRESS(0x0f287c, 0xac)
 void hero::hire(int playerId, type_point point)
 {
-    playerData* player = &gpGame->m_players[playerId];
+    playerData* player = &gpGame->player[playerId];
     int recruitSlot = 0;
     while (player->m_recruits[recruitSlot] != id)
         recruitSlot++;
@@ -622,7 +622,7 @@ MAC_ADDRESS(0x0f2928, 0x18c)
 // Original public ?PlaceInMap@hero@@QAAXHUtype_point@@_N@Z proves bool resetFlags.
 void hero::placeInMap(int playerId, type_point point, bool resetFlags)
 {
-    playerData* player = &gpGame->m_players[playerId];
+    playerData* player = &gpGame->player[playerId];
     gpGame->recordShowHero(this, static_cast<signed char>(playerId),
                              point, 0);
 
@@ -1626,7 +1626,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     }
 
     int oldOwner = playerOwner;
-    playerData* player = &gpGame->m_players[oldOwner];
+    playerData* player = &gpGame->player[oldOwner];
     if (gameLoaded) {
         gpAdvManager->mobilizeCurrHero(0, false, true);
         gpAdvManager->hideRoute(0, 0, 0);
@@ -1663,16 +1663,16 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
 
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = random(0, 1);
-        int other = gpGame->m_players[playerOwner].m_recruits[slot];
+        int other = gpGame->player[playerOwner].m_recruits[slot];
         if (other != -1) {
-            if (gpGame->m_heroes[other].flags & HERO_FLAG_FLED_TO_TAVERN) {
+            if (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN) {
                 slot = 1 - slot;
-                other = gpGame->m_players[playerOwner].m_recruits[slot];
+                other = gpGame->player[playerOwner].m_recruits[slot];
             }
             if (other != -1 && gpGame->m_heroAvailability[other] == HERO_AVAILABILITY_TAVERN_POOL)
                 gpGame->m_heroAvailability[other] = -1;
         }
-        gpGame->m_players[playerOwner].m_recruits[slot] = id;
+        gpGame->player[playerOwner].m_recruits[slot] = id;
         gpGame->m_heroAvailability[id] = HERO_AVAILABILITY_TAVERN_POOL;
         flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
@@ -2725,7 +2725,7 @@ VA(0x004dc100, 0x217)
 MAC_ADDRESS(0x0f86ec, 0x1e0)  // retail-only, hero member, ret 4
 void hero::offerCombinationArtifactAssembly(long slot)
 {
-    playerData& player = gpGame->m_players[playerOwner];
+    playerData& player = gpGame->player[playerOwner];
     int comboType =
         akArtifactTraits[equipped[slot].m_artifactId].m_comboType;
 
@@ -2866,7 +2866,7 @@ std::string hero::getMoraleDescription() const
 
     if (playerOwner >= 0) {
         // Direct row: DC get_morale_description has no get_player call.
-        playerData& player = gpGame->m_players[playerOwner];
+        playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
@@ -2996,7 +2996,7 @@ std::string hero::getLuckDescription() const
 
     if (playerOwner >= 0) {
         // Direct row: DC get_luck_description has no get_player call.
-        playerData& player = gpGame->m_players[playerOwner];
+        playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
@@ -5045,7 +5045,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
                 akArtifactTraits[artifact.m_artifactId].m_targetCombo;
             if (targetCombo != -1 && playerOwner >= 0 && playerOwner < 8
                 && hasCombinationArtifactComponents(targetCombo)) {
-                playerData& player = gpGame->m_players[playerOwner];
+                playerData& player = gpGame->player[playerOwner];
                 if (announce) {
                     if (playerOwner == gpGame->getLocalPlayerGamePos() &&
                         !player.m_assembledCombinations[targetCombo]) {
@@ -5074,7 +5074,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
 
     if (akArtifactTraits[artifact.m_artifactId].m_comboType != -1
         && playerOwner >= 0 && playerOwner < NUM_PLAYERS)
-        gpGame->m_players[playerOwner].m_assembledCombinations[
+        gpGame->player[playerOwner].m_assembledCombinations[
             akArtifactTraits[artifact.m_artifactId].m_comboType] = true;
 
     if (checkEnd
@@ -5140,12 +5140,12 @@ MAC_ADDRESS(0x104224, 0x128)
 void hero::giveResource(int whichRes, int howMuch)
 {
     if (whichRes >= 0 && whichRes <= NUM_RESOURCES - 1) {
-        gpGame->m_players[playerOwner].m_resources[whichRes] += howMuch;
-        if (gpGame->m_players[playerOwner].m_resources[whichRes] < 0)
-            gpGame->m_players[playerOwner].m_resources[whichRes] = 0;
+        gpGame->player[playerOwner].m_resources[whichRes] += howMuch;
+        if (gpGame->player[playerOwner].m_resources[whichRes] < 0)
+            gpGame->player[playerOwner].m_resources[whichRes] = 0;
     }
 
-    if (&gpGame->m_players[playerOwner] == g_currentPlayer
+    if (&gpGame->player[playerOwner] == g_currentPlayer
         && gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
         gpAdvManager->advWindow->updateResourceDisplay(true, true);
 
@@ -5196,7 +5196,7 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
 
     if (playerOwner >= 0) {
         // Direct row, not getPlayer(): DC GetLuck has no get_player call.
-        playerData& player = gpGame->m_players[playerOwner];
+        playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
@@ -5597,9 +5597,9 @@ int hero::getMobility(bool seaMovement) const
         if (isWieldingArtifact(eArtifactSeaCaptainsHat))
             mobility += g_moveConstants.m_lighthouseBonus;
 
-        for (unsigned int t = 0; t < gpGame->m_towns.size(); t++) {
-            if (gpGame->m_towns[t].m_type == TOWN_CASTLE &&
-                gpGame->m_towns[t].hasBuilding(SPECIAL_BUILDING_ID, false))
+        for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
+            if (gpGame->townPool[t].m_type == TOWN_CASTLE &&
+                gpGame->townPool[t].hasBuilding(SPECIAL_BUILDING_ID, false))
                 mobility += g_moveConstants.m_lighthouseBonus;
         }
 
@@ -5644,7 +5644,7 @@ int hero::getMobility(bool seaMovement) const
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
         // is no owner guard after isHuman.
-        if (gpGame->m_players[playerOwner].m_personality == AI_PERSONALITY_AGGRESSIVE)
+        if (gpGame->player[playerOwner].m_personality == AI_PERSONALITY_AGGRESSIVE)
             mobility += 50;
     }
     return mobility;
@@ -5888,8 +5888,8 @@ boat* hero::findSummonableBoat() const
         return result;
 
     int closestDistance = 0;
-    for (boat* candidate = gpGame->m_boats.begin();
-         candidate != gpGame->m_boats.end(); candidate++) {
+    for (boat* candidate = gpGame->boatPool.begin();
+         candidate != gpGame->boatPool.end(); candidate++) {
         if (candidate->m_allocated && !candidate->m_occupied
             && (candidate->m_playerOwner == g_netLocalGamePos
                 || candidate->m_playerOwner == -1)) {
@@ -5931,7 +5931,7 @@ playerData* hero::getPlayer() const
 {
     if (playerOwner < 0)
         return NULL;
-    return &gpGame->m_players[playerOwner];
+    return &gpGame->player[playerOwner];
 }
 
 VA(0x004e56e0, 0x7C)

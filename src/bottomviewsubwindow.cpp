@@ -126,15 +126,15 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         "NewWeek1.def", "NewWeek2.def", "NewWeek3.def", "NewWeek4.def"
     };
     const char* iconName;
-    if (gpGame->m_day == 1
-        && !(gpGame->m_week == 1 && gpGame->m_month == 1)) {
-        iconName = names[static_cast<unsigned short>(gpGame->m_week) - 1];
+    if (gpGame->day == 1
+        && !(gpGame->week == 1 && gpGame->month == 1)) {
+        iconName = names[static_cast<unsigned short>(gpGame->week) - 1];
         text = formatString("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_WEEK],
-            static_cast<unsigned short>(gpGame->m_week));
+            static_cast<unsigned short>(gpGame->week));
     } else {
         iconName = "NewDay.def";
         text = formatString("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_DAY],
-            static_cast<unsigned short>(gpGame->m_day));
+            static_cast<unsigned short>(gpGame->day));
         launchSample("newday.wav", 30000, 3);
     }
 
@@ -875,7 +875,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     m_lastPlayerPos = g_netLocalGamePos;
 
     for (int i = 0; i < NUM_PLAYERS; i++) {
-        if (gpGame->m_playerDisabled[i] || gpGame->m_players[i].IsHuman())
+        if (gpGame->m_playerDisabled[i] || gpGame->player[i].IsHuman())
             m_mobility[i] = 0;
         else
             m_mobility[i] = sumMobility(i);
@@ -915,7 +915,7 @@ DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)
 long TBottomViewEnemyTurn::sumMobility(long playerId)
 {
-    playerData* player = &gpGame->m_players[playerId];
+    playerData* player = &gpGame->player[playerId];
     long total = 1000;
     for (int i = 0; i < player->m_numHeroes; i++)
         total += gpGame->getHero(player->m_heroes[i])->getMobility();

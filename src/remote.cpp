@@ -356,7 +356,7 @@ bool CDPlayHeroes::transmitRemoteData(CNetMsg* msg, int toWho,
 {
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
-        dpidTo = gpGame->m_players[toWho].m_dpid;
+        dpidTo = gpGame->player[toWho].m_dpid;
         if (!dpidTo)
             return true;
     }
@@ -1257,7 +1257,7 @@ void sendChat(const char* chatString, int toWho)
     const char* outgoingChat = chatString;
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
-        playerData* recipient = &gpGame->m_players[toWho];
+        playerData* recipient = &gpGame->player[toWho];
         char* recipientName = recipient->m_name;
         if (!recipient->IsHuman())
             recipientName = DATA_COMPGEN(
@@ -1509,7 +1509,7 @@ int CWaitForReadyPlayersDlg::onPlayerDrop(CNetMsg* netMsg, message& msg)
 {
     int gamePos = gpGame->getGamePosFromDPID(netMsg->m_dpidFrom);
     if (gamePos != -1)
-        gpGame->m_players[gamePos].clearNetInfo();
+        gpGame->player[gamePos].clearNetInfo();
     if (allPlayersReady())
         return exitDialog(msg);
     return 0;
@@ -1905,7 +1905,7 @@ MAC_ADDRESS(0x213ba4, 0xec)
 int getPlayerPos(unsigned long dpid)
 {
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->m_players[i].m_dpid == dpid)
+        if (gpGame->player[i].m_dpid == dpid)
             return i;
     }
     return -1;
@@ -1948,14 +1948,14 @@ void updateCurrentPlayers()
     g_dPlay->EnumPlayers(&playerArray, NULL, 0);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->m_players[i].m_dpid
-            && isValidHuman(playerArray, gpGame->m_players[i].m_dpid))
+        if (gpGame->player[i].m_dpid
+            && isValidHuman(playerArray, gpGame->player[i].m_dpid))
             continue;
 
-        gpGame->m_players[i].m_dpid = 0;
-        gpGame->m_players[i].m_isHuman = 0;
-        gpGame->m_players[i].m_isLocal = 0;
-        strcpy(gpGame->m_players[i].m_name,
+        gpGame->player[i].m_dpid = 0;
+        gpGame->player[i].m_isHuman = 0;
+        gpGame->player[i].m_isLocal = 0;
+        strcpy(gpGame->player[i].m_name,
                g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
 
@@ -1977,7 +1977,7 @@ void handlePlayerDrop(unsigned long dpid)
                 dpid);
     g_chatMan.playerDropMsg(
                   g_generalText->GetText(GENERAL_TEXT_PLAYER_DROPPED_FORMAT),
-                  gpGame->m_players[playerPos].m_name);
+                  gpGame->player[playerPos].m_name);
     updateCurrentPlayers();
 
     if (g_playerTurn == playerPos
@@ -2059,11 +2059,11 @@ void onPlayerDropUpdateMsg(unsigned long dpid)
 
     int playerPos = gpGame->getGamePosFromDPID(dpid);
     if (playerPos != -1) {
-        gpGame->m_players[playerPos].clearNetInfo();
+        gpGame->player[playerPos].clearNetInfo();
     }
 
     g_netLocalGamePos = gpGame->getLocalPlayerGamePos();
-    g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
+    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
 
     g_playerTurn = g_netLocalGamePos;
@@ -2107,7 +2107,7 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
 
         if (deadGuy == g_playerTurn) {
             int nextPlayer = getNextHumanPlayer(deadGuy);
-            g_currentPlayer = &gpGame->m_players[nextPlayer];
+            g_currentPlayer = &gpGame->player[nextPlayer];
             g_netLocalGamePos = nextPlayer;
             g_playerTurn = nextPlayer;
         }
@@ -2920,7 +2920,7 @@ unsigned char getQueueSize(int toWho, unsigned long& numMsgs,
         return 0;
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
-        dpidTo = gpGame->m_players[toWho].m_dpid;
+        dpidTo = gpGame->player[toWho].m_dpid;
     if (!g_dPlay->GetSendQueueSize(g_thisNetPlayerInfo.m_dpid, dpidTo,
                                  numMsgs, queueSize))
         return 0;

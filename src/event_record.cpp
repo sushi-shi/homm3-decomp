@@ -66,7 +66,7 @@ static void setPlayer(char newPlayer)
         gpAdvManager->deactivateCurrHero(false);
     }
     g_netLocalGamePos = newPlayer;
-    g_currentPlayer = &gpGame->m_players[newPlayer];
+    g_currentPlayer = &gpGame->player[newPlayer];
     g_curPlayerBit = 1 << newPlayer;
 }
 
@@ -340,7 +340,7 @@ type_record_claim_town::type_record_claim_town(long id,
 {
     m_id = id;
     m_newOwner = newOwner;
-    m_oldOwner = gpGame->m_towns[id].m_owner;
+    m_oldOwner = gpGame->townPool[id].m_owner;
 }
 
 // E:\gamedcs\event_record.cpp:339
@@ -366,9 +366,9 @@ DC_ADDRESS(0x08cdd8, 0x70)
 MAC_ADDRESS(0x0bfc0c, 0xac)
 void type_record_claim_town::replay(bool draw)
 {
-    gpGame->m_towns[m_id].m_owner = m_newOwner;
+    gpGame->townPool[m_id].m_owner = m_newOwner;
     if (draw) {
-        town& claimed = gpGame->m_towns[m_id];
+        town& claimed = gpGame->townPool[m_id];
         if (getMapExtra(claimed.m_mapX, claimed.m_mapY, claimed.m_mapZ)
             & g_mapVisibilityBit) {
             gpAdvManager->completeDraw(false);
@@ -382,7 +382,7 @@ DC_ADDRESS(0x08ce48, 0x2a)
 MAC_ADDRESS(0x0bfcb8, 0x28)
 void type_record_claim_town::undo()
 {
-    gpGame->m_towns[m_id].m_owner = m_oldOwner;
+    gpGame->townPool[m_id].m_owner = m_oldOwner;
 }
 
 // E:\gamedcs\event_record.cpp:376
@@ -652,7 +652,7 @@ DC_ADDRESS(0x08d46c, 0x42)
 MAC_ADDRESS(0x0c092c, 0xc0)
 void type_record_erase::undo()
 {
-    gpGame->m_worldMap.placeObject(m_objectId, 0);
+    gpGame->worldMap.placeObject(m_objectId, 0);
     NewmapCell* cell = gpGame->getCell(m_location);
     cell->m_extraInfo = m_extraInfo;
     cell->m_objectIndex = m_objectIndex;
@@ -1057,7 +1057,7 @@ DC_ADDRESS(0x08dfe0, 0x78)
 MAC_ADDRESS(0x0c1a88, 0x124)
 void game::recordClaimMine(long id, long newOwner)
 {
-    mine& currentMine = m_mines[id];
+    mine& currentMine = minePool[id];
     type_point location(currentMine.m_mapX, currentMine.m_mapY,
                         currentMine.m_mapZ);
     CMCClaimMine msg(id, newOwner);
@@ -1123,10 +1123,10 @@ void game::recordShowBoat(boat* currentBoat, type_point point)
 VA(0x0049cb20, 0x226)
 DC_ADDRESS(0x08e1d0, 0xa0)
 MAC_ADDRESS(0x0c2058, 0xe4)
-void game::recordShowHero(hero* who, signed char player, type_point point,
+void game::recordShowHero(hero* who, signed char owner, type_point point,
                             unsigned char reset)
 {
-    m_eventRecords.push_back(new type_record_show_hero(who, player, point,
+    m_eventRecords.push_back(new type_record_show_hero(who, owner, point,
                                                      reset));
 }
 

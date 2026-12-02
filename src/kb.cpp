@@ -521,7 +521,7 @@ int earlySetup()
     if (!loadGameData())
         shutDown(DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
             "Initialization failed!"));
-    gpGame->m_worldMap.loadObjectTypeTemplates();
+    gpGame->worldMap.loadObjectTypeTemplates();
     aiInitialize();
     if (!interpretCommandLine())
         return 1;
@@ -1113,7 +1113,7 @@ int oldmain()
         GlobalTimer.enable();
 
     for (int i = 0; i < NUM_PLAYERS; ++i)
-        gpGame->m_players[i].init();
+        gpGame->player[i].init();
 
     g_lobbyLaunched = testIfLobbyLaunched();
     if (g_lobbyLaunched) {
@@ -1289,7 +1289,7 @@ int oldmain()
 
             playerData playerSave[NUM_PLAYERS];
             for (int i = 0; i < NUM_PLAYERS; ++i)
-                playerSave[i] = gpGame->m_players[i];
+                playerSave[i] = gpGame->player[i];
 
             TTownType alignment[8];
             memcpy(alignment, gpGame->m_setup.m_alignment, sizeof(alignment));
@@ -1319,8 +1319,8 @@ int oldmain()
                 int playerPos =
                     campaignBrief.m_scenarios[currentMap]
                         ->getStartOptions()->getPlayer(briefingChoice);
-                gpGame->m_players[playerPos].m_isHuman = 1;
-                gpGame->m_players[playerPos].m_isLocal = 1;
+                gpGame->player[playerPos].m_isHuman = 1;
+                gpGame->player[playerPos].m_isLocal = 1;
                 giThisGamePos = playerPos;
                 incProgressBar(true);
                 gpGame->setupFirstPlayer();
@@ -1334,9 +1334,9 @@ int oldmain()
                         g_startingHeroOverrides[j] =
                             THeroID(gpGame->m_setup.m_startingHero[j]);
                     }
-                    strcpy(gpGame->m_players[j].m_name, playerSave[j].m_name);
-                    gpGame->m_players[j].m_isLocal = playerSave[j].m_isLocal;
-                    gpGame->m_players[j].m_isHuman = playerSave[j].m_isHuman;
+                    strcpy(gpGame->player[j].m_name, playerSave[j].m_name);
+                    gpGame->player[j].m_isLocal = playerSave[j].m_isLocal;
+                    gpGame->player[j].m_isHuman = playerSave[j].m_isHuman;
                     g_newMapStartingBonus[j] = gpGame->m_setup.m_startingBonus[j];
                 }
 
@@ -1542,7 +1542,7 @@ static int doNewGame()
     giNumHumanPlayers = 1;
     gbWaitForRemoteReceive = 0;
     gbDirectConnect = 0;
-    gpGame->m_isTutorial = false;
+    gpGame->is_tutorial = false;
     giSetupGameType = 0;
 
     g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
@@ -1591,7 +1591,7 @@ static int doNewGame()
             break;
 
         case TGameTypeWindow::TUTORIAL_ID: {
-            gpGame->m_isTutorial = true;
+            gpGame->is_tutorial = true;
             gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             showProgressBar();
             incProgressBar(true);
@@ -1607,9 +1607,9 @@ static int doNewGame()
             gpGame->resetGame(0, 0, NULL);
             incProgressBar(true);
 
-            gpGame->m_players[0].m_isLocal = 1;
-            gpGame->m_players[0].m_isHuman = 1;
-            strcpy(gpGame->m_players[0].m_name, gConfig.m_networkDefaultName);
+            gpGame->player[0].m_isLocal = 1;
+            gpGame->player[0].m_isHuman = 1;
+            strcpy(gpGame->player[0].m_name, gConfig.m_networkDefaultName);
 
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 g_newMapStartingBonus[i] = 3;
@@ -1781,7 +1781,7 @@ DC_ADDRESS(0x0e1630, 0x110)
 MAC_ADDRESS(0x11171c, 0xec)
 static int doSinglePlayerWindow()
 {
-    gpGame->m_isTutorial = false;
+    gpGame->is_tutorial = false;
     {
         TSingleSelectionWindow singleSelectionWindow(0);
         singleSelectionWindow.doModal(false);
@@ -1837,7 +1837,7 @@ static int doLoadGame()
     giNumHumanPlayers = 1;
     gbWaitForRemoteReceive = 0;
     gbDirectConnect = 0;
-    gpGame->m_isTutorial = false;
+    gpGame->is_tutorial = false;
     giSetupGameType = 1;
 
     g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
@@ -1877,7 +1877,7 @@ static int doLoadGame()
             break;
 
         case TGameTypeWindow::TUTORIAL_ID:
-            gpGame->m_isTutorial = true;
+            gpGame->is_tutorial = true;
             // DC2122 and retail's tutorial-load arm retain PickLoadGame.
             if (pickLoadGame())
                 exitLoadGame = 1;
@@ -2277,13 +2277,13 @@ void playerDead(int whichPlayer)
     gbRetreatWin = 0;
     gbSurrenderWin = 0;
 
-    playerData* player = &gpGame->m_players[whichPlayer];
+    playerData* player = &gpGame->player[whichPlayer];
     gpGame->m_playerDisabled[whichPlayer] = 1;
 
     for (level = 0; level < gpGame->getNumMapLevels(); level++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {
-                NewmapCell* cell = gpGame->m_worldMap.cell(x, y, level);
+                NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
 
                 if (cell->m_isTrigger && cell->m_typeValue == SHIPYARD &&
                     cell->m_shipyardInfo.owner == whichPlayer) {
@@ -2296,8 +2296,8 @@ void playerDead(int whichPlayer)
         }
     }
 
-    for (i = 0; i < gpGame->m_mines.size(); i++) {
-        if (gpGame->m_mines[i].m_playerOwner == whichPlayer)
+    for (i = 0; i < gpGame->minePool.size(); i++) {
+        if (gpGame->minePool[i].m_playerOwner == whichPlayer)
             gpGame->claimMine(i, -1, const_normal_action);
     }
 
@@ -2306,8 +2306,8 @@ void playerDead(int whichPlayer)
             gpGame->claimGenerator(i, -1);
     }
 
-    for (i = 0; i < gpGame->m_garrisons.size(); i++) {
-        if (gpGame->m_garrisons[i].m_playerOwner == whichPlayer)
+    for (i = 0; i < gpGame->garrisonPool.size(); i++) {
+        if (gpGame->garrisonPool[i].m_playerOwner == whichPlayer)
             gpGame->claimGarrison(i, -1);
     }
 
@@ -2349,16 +2349,16 @@ static void checkPlayerLoss()
     unsigned char tookLocalControl;
     tookLocalControl = 0;
     if (g_goSolo && g_netLocalGamePos == g_soloPos
-        && !gpGame->m_players[g_soloPos].m_isLocal) {
-        gpGame->m_players[g_soloPos].m_isHuman = 1;
+        && !gpGame->player[g_soloPos].m_isLocal) {
+        gpGame->player[g_soloPos].m_isHuman = 1;
         tookLocalControl = 1;
-        gpGame->m_players[g_soloPos].m_isLocal = 1;
+        gpGame->player[g_soloPos].m_isLocal = 1;
     }
 
     for (int i = 0; i < NUM_PLAYERS; i++) {
         if (gpGame->m_playerDisabled[i])
             continue;
-        playerData& player = gpGame->m_players[i];
+        playerData& player = gpGame->player[i];
         if (player.m_numHeroes == 0
             && player.m_numTowns == 0) {
             playerDead(i);
@@ -2401,8 +2401,8 @@ static void checkPlayerLoss()
 
     if (g_goSolo && g_netLocalGamePos == g_soloPos
         && tookLocalControl) {
-        gpGame->m_players[g_soloPos].m_isHuman = 0;
-        gpGame->m_players[g_soloPos].m_isLocal = 0;
+        gpGame->player[g_soloPos].m_isHuman = 0;
+        gpGame->player[g_soloPos].m_isLocal = 0;
     }
 }
 
@@ -3228,7 +3228,7 @@ static void initVars()
     NULL_SAMPLE2.m_playSample = NULL;
     gGameCommand = -1;
     gPalette = NULL;
-    gpGame->m_viewFrame = 0;
+    gpGame->viewFrame = 0;
     strcpy(gpGame->m_setup.m_filename,
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
     gpGame->m_setup.m_fileInitialized = 0;
@@ -3659,11 +3659,11 @@ MAC_ADDRESS(0x115aec, 0xd0)
 short game::getBaseMapScore() const
 {
     short turn = getCurrentTurn();
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* pPlayer = gpGame->getLocalPlayer();
     int gamePos = gpGame->getLocalPlayerGamePos();
 
     return static_cast<short>((iWhichPlayerFoundGrail == gamePos ? 25 : 0)
-                              - (turn + 10) / (player->m_numTowns + 5)
+                              - (turn + 10) / (pPlayer->m_numTowns + 5)
                               + (bDefeatedAllPlayers ? 25 : 0)
                               + 200);
 }
@@ -4031,31 +4031,31 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
                     int i;
 
                     g_netLocalGamePos = nextPlayer;
-                    g_currentPlayer = &gpGame->m_players[nextPlayer];
+                    g_currentPlayer = &gpGame->player[nextPlayer];
                     g_curPlayerBit = 1 << nextPlayer;
                     for (i = 0;
-                         i < gpGame->m_players[g_netLocalGamePos].m_numHeroes;
+                         i < gpGame->player[g_netLocalGamePos].m_numHeroes;
                          i++) {
-                        hero* currentHero = &gpGame->m_heroes
-                            [gpGame->m_players[g_netLocalGamePos].m_heroes[i]];
+                        hero* currentHero = &gpGame->heroPool
+                            [gpGame->player[g_netLocalGamePos].m_heroes[i]];
                         currentHero->maxMobility = currentHero->currMobility =
                             currentHero->getMobility();
                     }
                     for (i = 0; i < 2; i++) {
-                        if (gpGame->m_players[g_netLocalGamePos].m_recruits[i]
+                        if (gpGame->player[g_netLocalGamePos].m_recruits[i]
                             != -1) {
                             hero* currentHero = gpGame->getHero(
-                                gpGame->m_players[g_netLocalGamePos]
+                                gpGame->player[g_netLocalGamePos]
                                     .m_recruits[i]);
                             currentHero->maxMobility = currentHero->currMobility =
                                 currentHero->getMobility();
                         }
                     }
                     for (i = 0;
-                         i < gpGame->m_players[g_netLocalGamePos].m_numTowns;
+                         i < gpGame->player[g_netLocalGamePos].m_numTowns;
                          i++) {
                         town* currentTown = gpGame->getTown(
-                            gpGame->m_players[g_netLocalGamePos].m_townIds[i]);
+                            gpGame->player[g_netLocalGamePos].m_townIds[i]);
                         if (currentTown->m_garrisonHeroId >= 0) {
                             hero* currentHero =
                                 gpGame->getHero(currentTown->m_garrisonHeroId);

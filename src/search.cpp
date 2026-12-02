@@ -372,7 +372,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         if (search_type < const_AI_search)
             return false;
         TQuestGuard* guard =
-            &gpGame->m_worldMap.m_questGuardList[mapCell->m_extraInfo];
+            &gpGame->worldMap.m_questGuardList[mapCell->m_extraInfo];
         if (!guard->m_quest || guard->m_quest->hasExpired())
             return false;
         if (!guard->playerHasInfo(current_hero->playerOwner))

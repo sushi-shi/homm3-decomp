@@ -652,8 +652,8 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
         return;
     }
 
-    if (gpGame->m_players[g_netLocalGamePos].m_resources[GOLD] < 1000
-        || gpGame->m_players[g_netLocalGamePos].m_resources[WOOD] < 10) {
+    if (gpGame->player[g_netLocalGamePos].m_resources[GOLD] < 1000
+        || gpGame->player[g_netLocalGamePos].m_resources[WOOD] < 10) {
         normalDialog((*g_generalText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -665,8 +665,8 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
                cell->m_shipyardInfo.boatX,
                cell->m_shipyardInfo.boatY,
                point.m_z, g_netLocalGamePos, false, 1) != -1) {
-        gpGame->m_players[g_netLocalGamePos].m_resources[GOLD] -= 1000;
-        gpGame->m_players[g_netLocalGamePos].m_resources[WOOD] -= 10;
+        gpGame->player[g_netLocalGamePos].m_resources[GOLD] -= 1000;
+        gpGame->player[g_netLocalGamePos].m_resources[WOOD] -= 10;
     }
 }
 
@@ -885,7 +885,7 @@ void advManager::payForArtifact(hero* currentHero, NewmapCell* cell,
         return;
     }
 
-    long* resources = gpGame->m_players[currentHero->playerOwner].m_resources;
+    long* resources = gpGame->player[currentHero->playerOwner].m_resources;
     if (resources[GOLD] < goldCost ||
         resources[resourceType] < resourceCost) {
         if (humanPlayer)
@@ -1587,7 +1587,7 @@ void advManager::doEventIdol(hero* currentHero, NewmapCell* cell,
 {
     if (!(currentHero->flags & hero::HERO_FLAG_IDOL_LUCK)
         && !(currentHero->flags & hero::HERO_FLAG_IDOL_MORALE)) {
-        unsigned short day = gpGame->m_day;
+        unsigned short day = gpGame->day;
         if (day == DAY_OF_WEEK_SUNDAY) {
             if (humanPlayer)
                 normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_IDOL],
@@ -2728,7 +2728,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     eraseObj(cell, point, true);
 
     // The hero pool is indexed directly, with no getHero sentinel guard.
-    hero* prisoner = &gpGame->m_heroes[heroID];
+    hero* prisoner = &gpGame->heroPool[heroID];
     gpGame->recordShowHero(prisoner, currentHero->playerOwner, point, 0);
     prisoner->playerOwner = currentHero->playerOwner;
     gpGame->m_heroAvailability[heroID] = currentHero->playerOwner;
@@ -3405,7 +3405,7 @@ void advManager::doEventTemple(hero* currentHero, NewmapCell* cell,
           & (hero::HERO_FLAG_VISITED_TEMPLE | hero::HERO_FLAG_TEMPLE_SUNDAY))) {
         game* g = gpGame;
         g->setInfoFlag(TempleInfo, g_netLocalGamePos);
-        if (gpGame->m_day == DAY_OF_WEEK_SUNDAY) {
+        if (gpGame->day == DAY_OF_WEEK_SUNDAY) {
             currentHero->flags |= hero::HERO_FLAG_TEMPLE_SUNDAY;
             currentHero->moraleBonus += 2;
             if (humanPlayer)
@@ -3759,7 +3759,7 @@ void advManager::monstersFlee(hero* currentHero, NewmapCell* cell,
         return;
     }
 
-    gpGame->m_worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
+    gpGame->worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
     eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->m_mapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
             currentHero, point))
@@ -3797,7 +3797,7 @@ bool advManager::monstersJoin(hero* currentHero, NewmapCell* cell,
         }
     }
 
-    gpGame->m_worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
+    gpGame->worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
     if (!currentHero->heroArmy.add(monType, numMons, -1)) {
         if (humanPlayer)
             doMonsterJoinDialog(currentHero, monType, numMons);
@@ -3829,7 +3829,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
     int numMons = cell->m_monsterInfo.m_qty;
     int cost = akCreatureTypeTraits[monType].cost[GOLD] * numMons;
 
-    if (cost > gpGame->m_players[currentHero->playerOwner].m_resources[GOLD])
+    if (cost > gpGame->player[currentHero->playerOwner].m_resources[GOLD])
         return false;
 
     if (!humanPlayer) {
@@ -3859,8 +3859,8 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
         }
     }
 
-    gpGame->m_worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
-    gpGame->m_players[currentHero->playerOwner].m_resources[GOLD] -= cost;
+    gpGame->worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
+    gpGame->player[currentHero->playerOwner].m_resources[GOLD] -= cost;
     if (!currentHero->heroArmy.add(monType, numMons, -1)) {
         if (humanPlayer)
             doMonsterJoinDialog(currentHero, monType, numMons);
@@ -4440,10 +4440,10 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
     case BLACK_MARKET:
         if (!humanPlayer)
             aiVisitBlackMarket(currentHero,
-                                  &gpGame->m_blackMarkets[cell->m_extraInfo]);
+                                  &gpGame->BlackMarkets[cell->m_extraInfo]);
         else
             doBlackMarket(currentHero,
-                          gpGame->m_blackMarkets[cell->m_extraInfo].m_artifacts);
+                          gpGame->BlackMarkets[cell->m_extraInfo].m_artifacts);
         break;
     case BOAT:
         doEventBoat(currentHero, cell);
@@ -4462,7 +4462,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         break;
     case CARTOGRAPHER:
         if (humanPlayer) {
-            if (gpGame->m_cartographerFlags[cell->m_objectIndex]
+            if (gpGame->cartographerFlags[cell->m_objectIndex]
                 & g_curPlayerBit) {
                 normalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
@@ -4497,8 +4497,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             g_currentPlayer->m_resources[GOLD] += -1000;
             gpGame->makeTerrainVisible(
                 g_netLocalGamePos,
-                gpGame->m_cartographerMask[cell->m_objectIndex]);
-            gpGame->m_cartographerFlags[cell->m_objectIndex]
+                gpGame->cartographerMask[cell->m_objectIndex]);
+            gpGame->cartographerFlags[cell->m_objectIndex]
                 |= g_curPlayerBit;
             completeDraw(false);
             updateScreen(0, 0);
@@ -4621,7 +4621,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             for (int x = 0; x < MAP_WIDTH; x++) {
                 for (int y = 0; y < MAP_HEIGHT; y++) {
                     NewmapCell* eyeCell =
-                        gpGame->m_worldMap.cell(x, y, z);
+                        gpGame->worldMap.cell(x, y, z);
                     if (eyeCell->m_type == EYE_OF_MAGI
                         && eyeCell->m_isTrigger) {
                         gpGame->setVisibility(x, y, z, g_netLocalGamePos,
@@ -6044,8 +6044,8 @@ inline CTurnDurationPause::CTurnDurationPause()
 {
     g_turnDuration.pause();
     if (g_goSolo) {
-        gpGame->m_players[g_soloPos].m_isLocal = 1;
-        gpGame->m_players[g_soloPos].m_isHuman = 1;
+        gpGame->player[g_soloPos].m_isLocal = 1;
+        gpGame->player[g_soloPos].m_isHuman = 1;
     }
 }
 
@@ -6058,8 +6058,8 @@ inline CTurnDurationPause::~CTurnDurationPause()
 {
     g_turnDuration.resume();
     if (g_goSolo && g_netLocalGamePos == g_soloPos) {
-        gpGame->m_players[g_soloPos].m_isLocal = 0;
-        gpGame->m_players[g_soloPos].m_isHuman = 0;
+        gpGame->player[g_soloPos].m_isLocal = 0;
+        gpGame->player[g_soloPos].m_isHuman = 0;
     }
 }
 
@@ -6310,12 +6310,12 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
 combatFinished:
     int winner = gpCombatManager->winner;
     if (winner != 0)
-        gpGame->m_worldMap.notifyHeroDefeated(leftHero->id, rightPlayer);
+        gpGame->worldMap.notifyHeroDefeated(leftHero->id, rightPlayer);
     if (winner != 1) {
         if (rightHero)
-            gpGame->m_worldMap.notifyHeroDefeated(rightHero->id, leftPlayer);
+            gpGame->worldMap.notifyHeroDefeated(rightHero->id, leftPlayer);
         else
-            gpGame->m_worldMap.notifyMonsterDefeated(point, leftPlayer);
+            gpGame->worldMap.notifyMonsterDefeated(point, leftPlayer);
     }
     if (winner == -1) {
         if (gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
@@ -6418,7 +6418,7 @@ void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     if (leftHero) {
         combatInitMsg.m_leftOwner = leftHero->playerOwner;
         combatInitMsg.m_leftGold =
-            gpGame->m_players[leftHero->playerOwner].m_resources[GOLD];
+            gpGame->player[leftHero->playerOwner].m_resources[GOLD];
     } else {
         combatInitMsg.m_leftOwner = -1;
         combatInitMsg.m_leftGold = 0;
@@ -6426,7 +6426,7 @@ void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     combatInitMsg.m_rightOwner = rightPlayer;
     if (rightHero)
         combatInitMsg.m_rightGold =
-            gpGame->m_players[rightHero->playerOwner].m_resources[GOLD];
+            gpGame->player[rightHero->playerOwner].m_resources[GOLD];
     else
         combatInitMsg.m_rightGold = 0;
 
@@ -6467,12 +6467,12 @@ void advManager::receiveHeroTownData(CCombatInitMsg* combatInitMsg, int* fromWho
     *combatSurrender = combatInitMsg->m_combatSurrender;
 
     if (combatInitMsg->m_leftOwner > 0)
-        gpGame->m_players[combatInitMsg->m_leftOwner].m_resources[GOLD] =
+        gpGame->player[combatInitMsg->m_leftOwner].m_resources[GOLD] =
             combatInitMsg->m_leftGold;
     int rightOwner = combatInitMsg->m_rightOwner;
     *rightPlayer = rightOwner;
     if (rightOwner > 0)
-        gpGame->m_players[rightOwner].m_resources[GOLD] =
+        gpGame->player[rightOwner].m_resources[GOLD] =
             combatInitMsg->m_rightGold;
 
     *leftArmyGroup = new armyGroup;

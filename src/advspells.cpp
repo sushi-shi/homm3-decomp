@@ -420,8 +420,8 @@ void advManager::townGate(TSkillMastery level)
     }
 
     int numTowns = 0;
-    for (unsigned i = 0; i < gpGame->m_towns.size(); i++) {
-        if (gpGame->onSameTeam(who->playerOwner, gpGame->m_towns[i].m_owner))
+    for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+        if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].m_owner))
             numTowns++;
     }
     if (numTowns == 0) {
@@ -445,8 +445,8 @@ void advManager::townGate(TSkillMastery level)
     int selectedTown;
     if (level >= eMasteryAdvanced) {
         TTownGateWindow tgWindow(true);
-        for (unsigned i = 0; i < gpGame->m_towns.size(); i++) {
-            if (gpGame->onSameTeam(who->playerOwner, gpGame->m_towns[i].m_owner)) {
+        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+            if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].m_owner)) {
                 if (gpGame->getTown(i)->m_visitingHeroId == -1) {
                     tgWindow.addTown(i);
                 }
@@ -458,8 +458,8 @@ void advManager::townGate(TSkillMastery level)
         int closestTown = -1;
         int closestDistance2 = (std::numeric_limits<int>::max)();
         type_point heroLoc = who->getLocation();
-        for (unsigned i = 0; i < gpGame->m_towns.size(); i++) {
-            if (gpGame->onSameTeam(who->playerOwner, gpGame->m_towns[i].m_owner)) {
+        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+            if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].m_owner)) {
                 type_point townLoc = gpGame->getTown(i)->getLocation();
                 if (heroLoc.distanceSquared(townLoc)
                     < closestDistance2) {

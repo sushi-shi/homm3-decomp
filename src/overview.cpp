@@ -1135,12 +1135,12 @@ void game::overview()
     signed char res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
 
-    for (unsigned mineIndex = 0; mineIndex < m_mines.size(); mineIndex++) {
-        if (m_mines[mineIndex].m_playerOwner == gpGame->getLocalPlayerGamePos()
-                && !m_mines[mineIndex].m_isAbandoned
-                && m_mines[mineIndex].m_type >= 0
-                && m_mines[mineIndex].m_type <= 6)
-            res[m_mines[mineIndex].m_type]++;
+    for (unsigned mineIndex = 0; mineIndex < minePool.size(); mineIndex++) {
+        if (minePool[mineIndex].m_playerOwner == gpGame->getLocalPlayerGamePos()
+                && !minePool[mineIndex].m_isAbandoned
+                && minePool[mineIndex].m_type >= 0
+                && minePool[mineIndex].m_type <= 6)
+            res[minePool[mineIndex].m_type]++;
     }
 
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
@@ -1987,13 +1987,13 @@ TOverviewWindow::TOverviewWindow()
 
     int localPlayer = gpGame->getLocalPlayerGamePos();
 
-    for (i = 0; i < gpGame->m_mines.size(); ++i) {
-        if (gpGame->m_mines[i].m_playerOwner != localPlayer)
+    for (i = 0; i < gpGame->minePool.size(); ++i) {
+        if (gpGame->minePool[i].m_playerOwner != localPlayer)
             continue;
 
-        if (gpGame->m_mines[i].m_isAbandoned) {
+        if (gpGame->minePool[i].m_isAbandoned) {
             addFlaggableItem('U');
-        } else if (gpGame->m_mines[i].m_type == mine::MINE_TYPE_LIGHTHOUSE) {
+        } else if (gpGame->minePool[i].m_type == mine::MINE_TYPE_LIGHTHOUSE) {
             addFlaggableItem('R');
         }
     }
@@ -2023,11 +2023,11 @@ TOverviewWindow::TOverviewWindow()
         }
     }
 
-    for (i = 0; i < gpGame->m_garrisons.size(); ++i) {
-        if (gpGame->m_garrisons[i].m_playerOwner == localPlayer) {
-            NewmapCell* cell = gpGame->m_worldMap.cell(
-                gpGame->m_garrisons[i].m_mapX, gpGame->m_garrisons[i].m_mapY,
-                gpGame->m_garrisons[i].m_mapZ);
+    for (i = 0; i < gpGame->garrisonPool.size(); ++i) {
+        if (gpGame->garrisonPool[i].m_playerOwner == localPlayer) {
+            NewmapCell* cell = gpGame->worldMap.cell(
+                gpGame->garrisonPool[i].m_mapX, gpGame->garrisonPool[i].m_mapY,
+                gpGame->garrisonPool[i].m_mapZ);
             if (cell->m_objectIndex == 0) {
                 addFlaggableItem('S');
             } else {
@@ -2036,7 +2036,7 @@ TOverviewWindow::TOverviewWindow()
         }
     }
 
-    playerData& player = gpGame->m_players[localPlayer];
+    playerData& player = gpGame->player[localPlayer];
     for (i = 0; i < player.m_shipyards.size(); ++i) {
         addFlaggableItem('W');
     }

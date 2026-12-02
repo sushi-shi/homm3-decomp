@@ -257,9 +257,9 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
     int player = 0;
     for (;;) {
         if (gpGame->onSameTeam(player, g_netLocalGamePos)) {
-            for (int j = 0; j < gpGame->m_players[player].m_numTowns; ++j) {
+            for (int j = 0; j < gpGame->player[player].m_numTowns; ++j) {
                 town* thisTown = gpGame->getTown(
-                    gpGame->m_players[player].m_townIds[j]);
+                    gpGame->player[player].m_townIds[j]);
                 type_point thisTownLoc = thisTown->getLocation();
                 bool hasGrail = false;
                 if (isGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))
@@ -416,7 +416,7 @@ unsigned char VictoryConditionStruct::checkForFlaggedMineWin()
     if (!gpGame->isHumanAlly(g_netLocalGamePos) && !m_appliesToComputer)
         return 0;
 
-    for (unsigned int i = 0; i < gpGame->m_mines.size(); ++i) {
+    for (unsigned int i = 0; i < gpGame->minePool.size(); ++i) {
         int owner = gpGame->getMine(i)->m_playerOwner;
         if (!gpGame->onSameTeam(owner, g_netLocalGamePos))
             return 0;
@@ -681,9 +681,9 @@ bool LossConditionStruct::checkForTimeLimitExpired()
     if (m_type == LOSS_CONDITION_TIME_LIMIT) {
         // The full unsigned calendar expression; getCurrentTurn() returns a
         // short and would narrow it.
-        int days = (static_cast<unsigned short>(gpGame->m_month) * 4
-            + static_cast<unsigned short>(gpGame->m_week) - 5) * 7
-          + gpGame->m_day;
+        int days = (static_cast<unsigned short>(gpGame->month) * 4
+            + static_cast<unsigned short>(gpGame->week) - 5) * 7
+          + gpGame->day;
         if (days > m_numDays) {
             recordLoss(static_cast<signed char>(g_netLocalGamePos));
             return true;

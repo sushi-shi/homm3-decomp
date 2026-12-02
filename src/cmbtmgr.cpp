@@ -768,13 +768,13 @@ int combatManager::open(int newPriority)
 
     if (m_creaturePlacement
             && gpGame->isLocalHuman(m_playerIds[m_currentSide])
-            && gpGame->m_players[m_playerIds[m_currentSide]]
+            && gpGame->player[m_playerIds[m_currentSide]]
                    .m_placementHelpEnabled
             && !isQuickCombat()) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        gpGame->m_players[m_playerIds[m_currentSide]].m_placementHelpEnabled = 0;
+        gpGame->player[m_playerIds[m_currentSide]].m_placementHelpEnabled = 0;
     }
 
     g_chatMan.resumeTimeOuts();
@@ -1067,7 +1067,7 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
             IsHuman[side] = gpGame->isHuman(m_playerIds[side]);
             IsLocalHuman[side] = gpGame->isLocalHuman(m_playerIds[side]);
             m_hasAngelicAlliance[side] =
-                gpGame->m_players[m_playerIds[side]].hasGivenArtifact(eArtifactAngelicAlliance);
+                gpGame->player[m_playerIds[side]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
             IsHuman[side] = 0;
             IsLocalHuman[side] = 0;
@@ -3887,13 +3887,13 @@ DC_ADDRESS(0x063900, 0xc4)
 MAC_ADDRESS(0x076bc8, 0xac)
 bool combatManager::isQuickCombat() const
 {
-    if (gpGame->m_isTutorial)
+    if (gpGame->is_tutorial)
         return false;
     if (!gbRemoteOn || !IsHuman[0] || !IsHuman[1])
         return gConfig.m_quickCombat != 0;
 
-    const playerData& firstPlayer = gpGame->m_players[m_playerIds[0]];
-    const playerData& secondPlayer = gpGame->m_players[m_playerIds[1]];
+    const playerData& firstPlayer = gpGame->player[m_playerIds[0]];
+    const playerData& secondPlayer = gpGame->player[m_playerIds[1]];
     if (firstPlayer.m_quickCombat && secondPlayer.m_quickCombat)
         return true;
     return false;

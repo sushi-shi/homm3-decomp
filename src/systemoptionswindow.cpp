@@ -227,7 +227,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     getWidget(SHOW_PATH_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_showRoute);
 
-    if (!gpGame->m_isTutorial) {
+    if (!gpGame->is_tutorial) {
         getWidget(MOVE_REMINDER_ID)->sendMessage(
             widget::WIDGET_SET_ICON_FRAME, gConfig.m_moveReminder);
         getWidget(QUICK_COMBAT_ID)->sendMessage(

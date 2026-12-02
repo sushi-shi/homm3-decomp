@@ -4184,7 +4184,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     broadcastMessage(msg);
 
     hero* visitor = gpGame->getHero(gpTownManager->m_townToView->m_visitingHeroId);
-    if (gpGame->m_players[gpGame->getLocalPlayerGamePos()].m_resources[GOLD] < cost
+    if (gpGame->player[gpGame->getLocalPlayerGamePos()].m_resources[GOLD] < cost
         || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].m_artifactId)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
@@ -4412,8 +4412,8 @@ TShipWindow::TShipWindow(int townType)
         getWidget(DIALOG_RETURN_OK)->enable(0);
     setWinText(this, 12);
 
-    if (!(gpGame->m_players[gpGame->getLocalPlayerGamePos()].m_resources[GOLD] >= 1000
-        && gpGame->m_players[gpGame->getLocalPlayerGamePos()].m_resources[0] >= 10)) {
+    if (!(gpGame->player[gpGame->getLocalPlayerGamePos()].m_resources[GOLD] >= 1000
+        && gpGame->player[gpGame->getLocalPlayerGamePos()].m_resources[0] >= 10)) {
         // Built inline rather than through heroWindow's Widget*Status
         // pair; only codeX and extra are re-stored for the second broadcast.
         message msg;
@@ -5070,10 +5070,10 @@ int townManager::main(message& msg)
                                     gpGame->getLocalPlayerGamePos(), false, 1)
                                 != -1) {
                                 buildObj(DOCK_WITH_BOAT_ID);
-                                gpGame->m_players[
+                                gpGame->player[
                                     gpGame->getLocalPlayerGamePos()]
                                     .m_resources[6] -= 1000;
-                                gpGame->m_players[
+                                gpGame->player[
                                     gpGame->getLocalPlayerGamePos()]
                                     .m_resources[0] -= 10;
                                 m_resourceDisplay->update(true, true);
@@ -5712,7 +5712,7 @@ DC_ADDRESS(0x176bf0, 0x108)
 MAC_ADDRESS(0x1d20f0, 0x108)
 void townManager::moveHeroToGarrison()
 {
-    playerData* player = &gpGame->m_players[m_townToView->m_owner];
+    playerData* player = &gpGame->player[m_townToView->m_owner];
 
     if (!g_currentPlayer->isLocalHuman())
         return;
@@ -5743,7 +5743,7 @@ DC_ADDRESS(0x176cf8, 0x1b8)
 MAC_ADDRESS(0x1d21f8, 0x1d4)
 void townManager::moveHeroFromGarrison()
 {
-    playerData* player = &gpGame->m_players[m_townToView->m_owner];
+    playerData* player = &gpGame->player[m_townToView->m_owner];
 
     if (!g_currentPlayer->isLocalHuman())
         return;
@@ -5938,7 +5938,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
     int count = 0;
     __int64 mask = gHierarchyMask[currentTown->m_type][building];
 
-    if (gpGame->m_isTutorial && building == DWELLING_2_ID && currentTown->m_type == TOWN_CASTLE)
+    if (gpGame->is_tutorial && building == DWELLING_2_ID && currentTown->m_type == TOWN_CASTLE)
         mask &= ~bitNumber[BLACKSMITH_ID];
 
     // DC line 7281 retains this header helper.
@@ -5977,7 +5977,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
     }
 
     if (building == HALL_CAPITOL_ID) {
-        if (gpGame->m_players[currentTown->m_owner].hasCapitol()) {
+        if (gpGame->player[currentTown->m_owner].hasCapitol()) {
             m_rolloverText->setText(g_hallInfo[0]);
             return;
         }
@@ -8107,10 +8107,10 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         int last = 0;
         for (int rankColumn = 0; rankColumn < NUM_PLAYERS; rankColumn++) {
             if (startIndex
-                == gpGame->m_numPlayers - numDeadPlayers)
+                == gpGame->numPlayers - numDeadPlayers)
                 break;
             int group = 1;
-            while (last + 1 < gpGame->m_numPlayers
+            while (last + 1 < gpGame->numPlayers
                    && value[last + 1] == value[last]
                    && !gpGame->m_playerDisabled[index[last + 1]]) {
                 group++;
@@ -8152,8 +8152,8 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
             goto nextPlayer;
         iBestHero = NULL;
         iBestHeroValue = 0;
-        for (i = 0; i < gpGame->m_players[playerIndex].m_numHeroes; i++) {
-            hero* h = gpGame->getHero(gpGame->m_players[playerIndex].m_heroes[i]);
+        for (i = 0; i < gpGame->player[playerIndex].m_numHeroes; i++) {
+            hero* h = gpGame->getHero(gpGame->player[playerIndex].m_heroes[i]);
             long strength = aiApproximateStrength(h);
             if (strength > iBestHeroValue) {
                 iBestHeroValue = strength;
@@ -8217,7 +8217,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         if (iThievesGuilds < 3)
             goto nextPlayer;
         strcpy(gText,
-               g_personality[gpGame->m_players[playerIndex].m_personality]);
+               g_personality[gpGame->player[playerIndex].m_personality]);
         Widgets.push_back(new textWidget(
             66 * column + 0xfb, 0x1c4, 0x42, 0x14, gText,
             DATA_COMPGEN(0x0065f2f8, combatChatSmallFont,
@@ -8228,8 +8228,8 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
             goto nextPlayer;
         iBestMonster = -1;
         iBestMonsterValue = 0;
-        for (i = 0; i < gpGame->m_players[playerIndex].m_numTowns; i++) {
-            town* t = gpGame->getTown(gpGame->m_players[playerIndex].m_townIds[i]);
+        for (i = 0; i < gpGame->player[playerIndex].m_numTowns; i++) {
+            town* t = gpGame->getTown(gpGame->player[playerIndex].m_townIds[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (t->getArmy().m_armies[index2] != -1
                     && t->getArmy().m_numTroops[index2] > 0
@@ -8244,8 +8244,8 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
                 }
             }
         }
-        for (i = 0; i < gpGame->m_players[playerIndex].m_numHeroes; i++) {
-            hero* h = gpGame->getHero(gpGame->m_players[playerIndex].m_heroes[i]);
+        for (i = 0; i < gpGame->player[playerIndex].m_numHeroes; i++) {
+            hero* h = gpGame->getHero(gpGame->player[playerIndex].m_heroes[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (h->heroArmy.m_armies[index2] != -1
                     && h->heroArmy.m_numTroops[index2] > 0
@@ -8286,7 +8286,7 @@ DC_ADDRESS(0x1810b0, 0x29e)
 MAC_ADDRESS(0x1e2d84, 0x3e0)
 void getCategoryStats(int whichCat, long* value, signed char* index)
 {
-    for (int i = 0; i < gpGame->m_numPlayers; i++) {
+    for (int i = 0; i < gpGame->numPlayers; i++) {
         long total = 0;
         index[i] = static_cast<signed char>(i);
         if (gpGame->m_playerDisabled[i]) {
@@ -8294,36 +8294,36 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
         } else {
             switch (whichCat) {
             case TG_STAT_TOWNS: {
-                for (unsigned int t = 0; t < gpGame->m_towns.size(); t++) {
-                    if (gpGame->m_towns[t].m_owner == i)
+                for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
+                    if (gpGame->townPool[t].m_owner == i)
                         total++;
                 }
                 value[i] = total;
                 break;
             }
             case TG_STAT_HEROES:
-                value[i] = gpGame->m_players[i].m_numHeroes;
+                value[i] = gpGame->player[i].m_numHeroes;
                 break;
             case TG_STAT_GOLD:
-                value[i] = gpGame->m_players[i].m_resources[GOLD];
+                value[i] = gpGame->player[i].m_resources[GOLD];
                 break;
             case TG_STAT_WOOD_ORE:
-                value[i] = gpGame->m_players[i].m_resources[ORE]
-                         + gpGame->m_players[i].m_resources[WOOD];
+                value[i] = gpGame->player[i].m_resources[ORE]
+                         + gpGame->player[i].m_resources[WOOD];
                 break;
             case TG_STAT_RARE_RESOURCES:
-                value[i] = gpGame->m_players[i].m_resources[GEMS]
-                         + gpGame->m_players[i].m_resources[CRYSTAL]
-                         + gpGame->m_players[i].m_resources[SULFUR]
-                         + gpGame->m_players[i].m_resources[MERCURY];
+                value[i] = gpGame->player[i].m_resources[GEMS]
+                         + gpGame->player[i].m_resources[CRYSTAL]
+                         + gpGame->player[i].m_resources[SULFUR]
+                         + gpGame->player[i].m_resources[MERCURY];
                 break;
             case TG_STAT_OBELISKS:
                 value[i] = getNumObelisks(i);
                 break;
             case TG_STAT_ARTIFACTS: {
                 value[i] = 0;
-                for (int h = 0; h < gpGame->m_players[i].m_numHeroes; h++) {
-                    hero* thisHero = gpGame->getHero(gpGame->m_players[i].m_heroes[h]);
+                for (int h = 0; h < gpGame->player[i].m_numHeroes; h++) {
+                    hero* thisHero = gpGame->getHero(gpGame->player[i].m_heroes[h]);
                     value[i] += thisHero->getNumberInBackpack(true)
                               + thisHero->getEquippedArtifacts(true);
                 }
@@ -8331,12 +8331,12 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
             }
             case TG_STAT_ARMY_STRENGTH: {
                 long strength = 0;
-                for (int h = 0; h < gpGame->m_players[i].m_numHeroes; h++) {
+                for (int h = 0; h < gpGame->player[i].m_numHeroes; h++) {
                     strength += aiApproximateStrength(
-                        gpGame->getHero(gpGame->m_players[i].m_heroes[h]));
+                        gpGame->getHero(gpGame->player[i].m_heroes[h]));
                 }
-                for (int t = 0; t < gpGame->m_players[i].m_numTowns; t++) {
-                    town* thisTown = gpGame->getTown(gpGame->m_players[i].m_townIds[t]);
+                for (int t = 0; t < gpGame->player[i].m_numTowns; t++) {
+                    town* thisTown = gpGame->getTown(gpGame->player[i].m_townIds[t]);
                     if (thisTown->hasGarrison())
                         strength += aiApproximateStrength(NULL, thisTown->getArmy());
                 }
@@ -8358,8 +8358,8 @@ DC_ADDRESS(0x181350, 0xb4)
 MAC_ADDRESS(0x1e3164, 0xa4)
 void sortStats(long* value, signed char* index)
 {
-    for (int i = 0; i < gpGame->m_numPlayers - 1; ++i) {
-        for (int j = i + 1; j < gpGame->m_numPlayers; ++j) {
+    for (int i = 0; i < gpGame->numPlayers - 1; ++i) {
+        for (int j = i + 1; j < gpGame->numPlayers; ++j) {
             if (value[j] > value[i]) {
                 long swapValue = value[i];
                 value[i] = value[j];

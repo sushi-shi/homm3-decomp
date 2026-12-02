@@ -228,7 +228,7 @@ DC_ADDRESS(0x005888, 0x34)
 MAC_ADDRESS(0x005fc0, 0x24)
 type_creature_bank& ExtraInfoUnion::getCreatureBank() const
 {
-    return gpGame->m_creatureBanks[m_creatureBankInfo.m_index];
+    return gpGame->creature_banks[m_creatureBankInfo.m_index];
 }
 
 VA(0x00405e10, 0x1C)
@@ -284,7 +284,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         CTurnUpdateMsg* msg = static_cast<CTurnUpdateMsg*>(netMsg);
         int pos = msg->m_gamePos;
         g_netLocalGamePos = pos;
-        g_currentPlayer = &gpGame->m_players[pos];
+        g_currentPlayer = &gpGame->player[pos];
         g_curPlayerBit = 1 << pos;
         if (!m_inPopup) {
             gpAdvManager->m_bottomViewType = advManager::BVTYPE_NONE;
@@ -363,7 +363,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_COMBAT_TYPE: {
         CCombatTypeMsg* msg = static_cast<CCombatTypeMsg*>(netMsg);
-        gpGame->m_players[msg->m_from].m_quickCombat = msg->m_quick;
+        gpGame->player[msg->m_from].m_quickCombat = msg->m_quick;
         break;
     }
     case RS_TRADE_REQUEST: {
@@ -424,10 +424,10 @@ void CAdvMgrNetMsgHandler::handleGiftRequestMsg(CNetMsg* netMsg)
     CGiftRequestMsg* gift = static_cast<CGiftRequestMsg*>(netMsg);
     // Before normalization: msg.
     std::string text;
-    if (gpGame->m_players[gift->m_greedyGuy].IsHuman()) {
+    if (gpGame->player[gift->m_greedyGuy].IsHuman()) {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
-            gpGame->m_players[gift->m_greedyGuy].m_name,
+            gpGame->player[gift->m_greedyGuy].m_name,
             g_resourceNames[gift->m_resource]);
     } else {
         text = formatString(
@@ -459,10 +459,10 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* netMsg)
     CGiftMsg* gift = static_cast<CGiftMsg*>(netMsg);
     // Before normalization: msg.
     std::string text;
-    if (gpGame->m_players[gift->m_niceGuy].IsHuman()) {
+    if (gpGame->player[gift->m_niceGuy].IsHuman()) {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
-            gpGame->m_players[gift->m_niceGuy].m_name);
+            gpGame->player[gift->m_niceGuy].m_name);
     } else {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
@@ -496,10 +496,10 @@ MAC_ADDRESS(0x006890, 0x794)
 void CAdvMgrNetMsgHandler::handleTradeRequestMsg(CNetMsg* netMsg)
 {
     CTradeRequestMsg* msg = static_cast<CTradeRequestMsg*>(netMsg);
-    gpGame->m_heroes[msg->m_left.id] = msg->m_left;
-    gpGame->m_heroes[msg->m_right.id] = msg->m_right;
-    gpAdvManager->heroSwap(&gpGame->m_heroes[msg->m_left.id],
-                           &gpGame->m_heroes[msg->m_right.id]);
+    gpGame->heroPool[msg->m_left.id] = msg->m_left;
+    gpGame->heroPool[msg->m_right.id] = msg->m_right;
+    gpAdvManager->heroSwap(&gpGame->heroPool[msg->m_left.id],
+                           &gpGame->heroPool[msg->m_right.id]);
 }
 
 // E:\gamedcs\advmgr.cpp:734
@@ -742,7 +742,7 @@ int advManager::open(int newPriority)
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::get() + ADVENTURE_ANIMATION_INTERVAL;
     bShowIt = g_currentPlayer->isLocalHuman();
-    g_currentPlayer = &gpGame->m_players[g_netLocalGamePos];
+    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     showProgressBar();
     gpWindowManager->fadeScreen(1, 4, 1);
 
@@ -1737,7 +1737,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case TAdventureMapWindow::END_TURN_ID:
-        if (!gpGame->m_isTutorial && g_currentPlayer->hasMobileHero()
+        if (!gpGame->is_tutorial && g_currentPlayer->hasMobileHero()
             && gConfig.m_moveReminder) {
             // Row 56 is the "you still have heroes who can move" confirm;
             // its enum name describes that role.
@@ -4327,7 +4327,7 @@ int getFlaggedObjectOwner(NewmapCell* thisCell)
     switch (type) {
     case RANDOM_TOWN:
     case TOWN:
-        owner = gpGame->m_towns[extraInfo].m_owner;
+        owner = gpGame->townPool[extraInfo].m_owner;
         break;
     case LIGHTHOUSE:
     case MINE:
@@ -5627,7 +5627,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                         if (!currCell->m_passable || currCell->m_isTrigger) {
                             NewmapCell* trigger_cell = currCell->getTriggerCell();
                             if (trigger_cell) {
-                                int owner = gpGame->m_towns[
+                                int owner = gpGame->townPool[
                                     trigger_cell->getMapExtraInfo()].m_owner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
@@ -5661,7 +5661,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                             if (trigger_cell) {
                                 // DC 7301 indexes the garrison vector here
                                 // rather than calling its GetGarrison inline.
-                                int owner = gpGame->m_garrisons[
+                                int owner = gpGame->garrisonPool[
                                     trigger_cell->getMapExtraInfo()].m_playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
@@ -7213,7 +7213,7 @@ MAC_ADDRESS(0x016d58, 0xcc)
 static TSkillMastery getIdentifyLevel(type_point point)
 {
     TSkillMastery result = eMasteryInvalid;
-    const playerData& player = gpGame->m_players[giCurWatchPlayer];
+    const playerData& player = gpGame->player[giCurWatchPlayer];
 
     for (long i = 0; i < player.m_numHeroes; i++) {
         hero* const thisHero = gpGame->getHero(player.m_heroes[i]);
@@ -7286,7 +7286,7 @@ void advManager::townQuickView(int townId, int x, int y,
 
     if (DebugViewAll && thisTown->m_owner != g_netLocalGamePos) {
         std::string msg;
-        playerData& enemyPlayer = gpGame->m_players[thisTown->m_owner];
+        playerData& enemyPlayer = gpGame->player[thisTown->m_owner];
         unsigned char first = 1;
 
         msg = thisTown->m_name;
@@ -7831,16 +7831,16 @@ bool saveGame(bool campaignWinMode)
         if (gbRemoteOn) {
             int pos = gpGame->getLocalPlayerGamePos();
             g_netLocalGamePos = pos;
-            g_currentPlayer = &gpGame->m_players[pos];
+            g_currentPlayer = &gpGame->player[pos];
             g_curPlayerBit = 1 << pos;
         }
         CHourGlass hourGlass(true);
-        result = gpGame->saveGame(g_saveGameName, gpGame->m_isTutorial,
+        result = gpGame->saveGame(g_saveGameName, gpGame->is_tutorial,
                                   campaignWinMode, true, false);
         hourGlass.stop();
         if (gbRemoteOn) {
             g_netLocalGamePos = oldPos;
-            g_currentPlayer = &gpGame->m_players[oldPos];
+            g_currentPlayer = &gpGame->player[oldPos];
             g_curPlayerBit = 1 << oldPos;
         }
         if (result) {
@@ -8590,13 +8590,13 @@ void advManager::setInitialMapOrigin()
                                  : gpGame->getLocalPlayer();
         if (player->m_numHeroes > 0) {
             // The hero pool is indexed directly, without getHero's -1 guard.
-            hero* startHero = &gpGame->m_heroes[player->m_heroes[0]];
+            hero* startHero = &gpGame->heroPool[player->m_heroes[0]];
             map_origin.m_x = startHero->m_x - HERO_VIEW_TILE_X;
             map_origin.m_y = startHero->m_y - HERO_VIEW_TILE_Y;
             map_origin.m_z = startHero->m_z;
         } else if (player->m_numTowns > 0) {
             // The town pool is indexed without a guard too.
-            town* startTown = &gpGame->m_towns[player->m_townIds[0]];
+            town* startTown = &gpGame->townPool[player->m_townIds[0]];
             map_origin.m_x = startTown->m_mapX - HERO_VIEW_TILE_X;
             map_origin.m_y = startTown->m_mapY - HERO_VIEW_TILE_Y;
             map_origin.m_z = startTown->m_mapZ;
@@ -8681,8 +8681,8 @@ void advManager::startLocalPlayerTurn()
                                 NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
-                gpGame->m_players[g_soloPos].m_isHuman = 1;
-                gpGame->m_players[g_soloPos].m_isLocal = 1;
+                gpGame->player[g_soloPos].m_isHuman = 1;
+                gpGame->player[g_soloPos].m_isLocal = 1;
                 g_goSolo = false;
                 g_mapVisibilityBit = 1 << g_soloPos;
             } else {
@@ -8702,8 +8702,8 @@ void advManager::startLocalPlayerTurn()
         g_weMoved = 1;
     }
 
-    if ((gpGame->m_day != 1
-         || (gpGame->m_week == 1 && gpGame->m_month == 1))
+    if ((gpGame->day != 1
+         || (gpGame->week == 1 && gpGame->month == 1))
         && gbRemoteOn && g_currentPlayer->isLocalHuman()) {
         gpSoundManager->m_playSounds = 1;
         startAITheme();
@@ -9007,7 +9007,7 @@ void advManager::viewPuzzle()
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
 
-    if (gpGame->m_numObelisks > 0) {
+    if (gpGame->numObelisks > 0) {
         gpWindowManager->saveFizzleSourceX(8, 8, 592, 544);
         type_point centre = gpGame->getPuzzleOrigin();
         puzzleDraw(centre.m_x, centre.m_y, centre.m_z,
