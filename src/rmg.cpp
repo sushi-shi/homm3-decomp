@@ -503,6 +503,28 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
     { 113, 3 },
 };
 
+namespace {
+
+// Defined ahead of the progress bar: retail's initializer (0x530da0) is the
+// object's first code, before type_progress_bar's constructor at 0x530e20.
+// The cinit at 0x530da0 writes these eight clockwise neighbours.  The river
+// search advances by two entries, selecting only the four cardinal offsets.
+// The current TRmgPoint constructor reproduces all 127 initializer bytes after
+// resolving the 16 table references, including repeated constant loads.
+DATA(0x0069CDC0)
+TRmgPoint g_rmgDirections[RMG_DIRECTION_COUNT] = {
+    TRmgPoint(1, 0),
+    TRmgPoint(1, 1),
+    TRmgPoint(0, 1),
+    TRmgPoint(-1, 1),
+    TRmgPoint(-1, 0),
+    TRmgPoint(-1, -1),
+    TRmgPoint(0, -1),
+    TRmgPoint(1, -1)
+};
+
+}  // namespace
+
 VA(0x00530E20, 0x1C)
 MAC_ADDRESS(0x22cf74, 0x18)
 type_progress_bar::type_progress_bar(int totalSteps)
@@ -529,37 +551,6 @@ void type_progress_bar::setTotal(int totalSteps)
 }
 
 namespace {
-
-// The cinit at 0x530da0 writes these eight clockwise neighbours.  The river
-// search advances by two entries, selecting only the four cardinal offsets.
-// The current TRmgPoint constructor reproduces all 127 initializer bytes after
-// resolving the 16 table references, including repeated constant loads.
-DATA(0x0069CDC0)
-TRmgPoint g_rmgDirections[RMG_DIRECTION_COUNT] = {
-    TRmgPoint(1, 0),
-    TRmgPoint(1, 1),
-    TRmgPoint(0, 1),
-    TRmgPoint(-1, 1),
-    TRmgPoint(-1, 0),
-    TRmgPoint(-1, -1),
-    TRmgPoint(0, -1),
-    TRmgPoint(1, -1)
-};
-
-// Shipyards are three tiles wide. The connection repair pass probes beside
-// the left and right ends of the bottom footprint row and the row below it
-// before flooding the reachable water region.
-// North is up; digits are offset indices, P is the shipyard position,
-// # the rest of its bottom row and . the row below.
-//   0 # # P 1
-//   2 . . . 3
-DATA(0x0069CE00)
-TRmgPoint g_rmgShipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] = {
-    TRmgPoint(-3, 0),
-    TRmgPoint(1, 0),
-    TRmgPoint(-3, 1),
-    TRmgPoint(1, 1)
-};
 
 DATA(0x006409A0)
 static const int g_rmgLandRiverDeltaIndex[4] = {2, 0, 3, 1};
@@ -7202,6 +7193,27 @@ void type_random_map_generator::floodConnectionRegion(TRmgMapPosition position)
 // splitting the coordinate into assignment and += does not.
 static TRmgMapPosition getRmgShipyardWaterPosition(TRmgMapPosition shipyardPosition,
     int waterOffset);
+
+namespace {
+
+// Defined here: retail's initializer (0x541910) sits between
+// floodConnectionRegion (0x541780) and canPlaceShipyard (0x541960).
+// Shipyards are three tiles wide. The connection repair pass probes beside
+// the left and right ends of the bottom footprint row and the row below it
+// before flooding the reachable water region.
+// North is up; digits are offset indices, P is the shipyard position,
+// # the rest of its bottom row and . the row below.
+//   0 # # P 1
+//   2 . . . 3
+DATA(0x0069CE00)
+TRmgPoint g_rmgShipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] = {
+    TRmgPoint(-3, 0),
+    TRmgPoint(1, 0),
+    TRmgPoint(-3, 1),
+    TRmgPoint(1, 1)
+};
+
+}  // namespace
 
 VA(0x00541960, 0x16C)
 MAC_ADDRESS(0x244288, 0x2f4) // anchor-callee 0x541c94; thiscall, ret 0x0c
