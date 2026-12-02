@@ -52,11 +52,9 @@ class ReadmeScoreTest(ReadmeCase):
         first = self.render(rows, universe, accounting=accounting,
                             readme_text=f"before\n{status.RM_START}\nold\n{status.RM_END}\nafter\n")
 
-        self.assertIn("**Windows `HEROES3.EXE`: 65.00% matched (MAX)** — "
-                      "2 / 6 functions exact (33.3%)", first)
-        self.assertRegex(first, r"\| CUR\s*\|\s*1 \|\s*37\.50% \| last measured score")
-        self.assertRegex(first, r"\| MAX\s*\|\s*2 \|")
-        self.assertRegex(first, r"\| HIST\s*\|\s*3 \|")
+        self.assertIn("**Windows `HEROES3.EXE`: 65.00% matched (MAX)**", first)
+        self.assertIn("- Functions exact: 2 / 6 (33.3%)", first)
+        self.assertIn("CUR 1 exact (37.50%), HIST 3 exact (66.67%).", first)
         table = [[c.strip() for c in line.strip("|").split("|")]
                  for line in first.splitlines() if line.startswith("|")]
         modules = table.index(next(r for r in table if "Functions exact MAX" in r))
@@ -72,8 +70,8 @@ class ReadmeScoreTest(ReadmeCase):
                 ("net", "small"): status.MatchRow(0, 0, 100, 2)}
         universe = ({1: "target", 2: "target"}, {1: 30, 2: 10}, {"target": (2, 40)})
         text = self.render(rows, universe)
-        self.assertIn("75.00% matched (MAX)** — 1 / 2 functions exact", text)
-        self.assertRegex(text, r"\| HIST\s*\|\s*2 \|\s*100\.00% \|")
+        self.assertIn("75.00% matched (MAX)**\n\n- Functions exact: 1 / 2", text)
+        self.assertIn("HIST 2 exact (100.00%)", text)
         self.assertRegex(text, r"\| `network` \|\s*1 \|\s*0 / 1 \(0\.0%\) \|\s*0\.00% \|")
 
     def test_excluded_linked_bodies_do_not_inflate_progress(self):
@@ -88,9 +86,8 @@ class ReadmeScoreTest(ReadmeCase):
         with patch("homm3.verify.generated_code.committed", return_value=banked):
             text = self.render(rows, universe)
 
-        self.assertIn("75.00% matched (MAX)** — 1 / 2 functions exact", text)
-        self.assertRegex(text, r"\| CUR\s*\|\s*1 \|")
-        self.assertRegex(text, r"\| HIST\s*\|\s*1 \|")
+        self.assertIn("75.00% matched (MAX)**\n\n- Functions exact: 1 / 2", text)
+        self.assertIn("CUR 1 exact (75.00%), HIST 1 exact (75.00%).", text)
         self.assertNotIn("`(unmatched)`", text)
         self.assertRegex(text, r"\|\s*1 / 2 \(50\.0%\) \|\s*75\.00% \|")
         # Banked verdicts count only census rows of their own category; a
@@ -138,9 +135,9 @@ class ReadmeDeterminismTest(ReadmeCase):
                     blocks.append(self.render(self.ROWS, self.UNIVERSE))
         self.assertEqual(blocks[0], blocks[1])
         self.assertEqual(blocks[0], blocks[2])
-        self.assertIn("**Windows `HEROES3.EXE`: 71.67% matched (MAX)** — "
-                      "1 / 4 functions exact (25.0%), weighted by size over "
-                      "36 bytes of code.", blocks[0])
+        self.assertIn("**Windows `HEROES3.EXE`: 71.67% matched (MAX)**\n\n"
+                      "- Functions exact: 1 / 4 (25.0%)\n", blocks[0])
+        self.assertIn("Weighted by size over 36 bytes of code.", blocks[0])
 
     def test_build_update_and_render_only_paths_write_identical_blocks(self):
         texts = {}

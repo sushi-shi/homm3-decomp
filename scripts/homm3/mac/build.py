@@ -294,12 +294,14 @@ def _checkpoint(results: list[Result]) -> None:
 
 
 def write_readme(results: list[Result]) -> None:
-    path = ROOT / "README.md"
+    """The Mac checkpoint's headline. Mac is evidence, not a target, so it
+    lives in the Mac matching report rather than the README's status."""
+    path = ROOT / "docs/tooling/mac-matching-report.md"
     current = path.read_text()
     begin = "<!-- mac-match-score:start -->"
     end = "<!-- mac-match-score:end -->"
     if current.count(begin) != 1 or current.count(end) != 1:
-        raise MacBuildError("README lacks one Mac score block")
+        raise MacBuildError(f"{path.relative_to(ROOT)} lacks one Mac score block")
     exact = sum(row.exact for row in results)
     scored = sum(row.matching_bytes for row in results)
     total = sum(row.compared_bytes or max(row.size, row.candidate_size) for row in results)

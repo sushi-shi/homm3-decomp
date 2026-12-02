@@ -1,0 +1,19 @@
+# The last full build's `homm3 verify link-diff` counts for the game, which
+# the README's linked-executable line renders. Rewritten by every full
+# game build (and committed by `homm3 land`); not a gate.
+region	count
+headers	0
+rich	74
+imports	257
+rsrc	0
+code-exact	7401
+code-order	288
+code-unplaced	9408
+code-absent	13031
+data	25758
+data-unplaced	19683
+code-nonexact	73331
+initializers	190
+retail-code	2328082
+retail-data	358697
+retail-rsrc	33854

@@ -1,5 +1,11 @@
 # Mac matching tooling: implementation report
 
+<!-- mac-match-score:start -->
+
+**Mac reference `Heroes_III_raw.pef`: 64.14% matched** — 713 / 1,546 paired functions exact, over 463,640 compared bytes (last `homm3 mac build` checkpoint).
+
+<!-- mac-match-score:end -->
+
 ## Scope clarification and header migration
 
 Windows is the game being rebuilt. Mac disassembly and comparisons serve only

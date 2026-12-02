@@ -222,3 +222,32 @@ class LinkDiffTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LinkStateTest(unittest.TestCase):
+    COUNTS = {"headers": 0, "rich": 4, "imports": 2, "rsrc": 0, "code-exact": 10,
+              "code-order": 3, "code-unplaced": 20, "code-absent": 30, "data": 40,
+              "data-unplaced": 60, "code-nonexact": 140, "initializers": 5,
+              "retail-code": 1000, "retail-data": 500, "retail-rsrc": 50}
+
+    def test_state_round_trips_and_renders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "link_state.tsv"
+            link_diff.write_state(link_diff.Report(dict(self.COUNTS), {}), path)
+            state = link_diff.read_state(path)
+        self.assertEqual(state, self.COUNTS)
+        line = link_diff.readme_line(state)
+        # code: 10 + 20 + 30 placement + 140 inside non-exact = 200 of 1000
+        self.assertIn("code 80.0% (200 of 1,000 bytes", line)
+        self.assertIn("94.0% leaving aside the inside of non-exact functions", line)
+        self.assertIn("data 80.0% (100 of 500 initialized bytes)", line)
+        self.assertIn("resources exact", line)
+        self.assertIn("3 code-order breaks, 2 import differences, "
+                      "5 unpaired static initializers", line)
+
+    def test_summary_is_the_headline_share(self):
+        self.assertEqual(link_diff.readme_summary(self.COUNTS), "code 80.0%, data 80.0%")
+
+    def test_missing_state_renders_nothing(self):
+        self.assertIsNone(link_diff.readme_summary({}))
+        self.assertIsNone(link_diff.readme_line({}))

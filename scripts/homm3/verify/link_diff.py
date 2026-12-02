@@ -991,6 +991,13 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
         a = expected.data[rsrc_want[3]:rsrc_want[3] + rsrc_want[2]]
         b = candidate.data[rsrc_got[3]:rsrc_got[3] + rsrc_got[2]]
         counts["rsrc"] = _rsrc_difference(a, rsrc_want[1], b, rsrc_got[1])
+    # Denominators for the README's progress line (not regions: nothing
+    # gates on them). Retail's code is .text's virtual size; its
+    # initialized data is the file-backed part of .rdata and .data.
+    counts["retail-code"] = text[2]
+    counts["retail-data"] = sum(min(vsize, rawsize) for name, _rva, vsize, _raw, rawsize
+                                in expected.sections if name in (".rdata", ".data"))
+    counts["retail-rsrc"] = rsrc_want[2]
     return Report(counts, details, unplaced)
 
 
@@ -1055,6 +1062,74 @@ def gate_findings(report: Report, ceiling: dict[str, int],
     if unplaced is not None:
         out += unplaced_findings(report, unplaced)
     return out
+
+
+# ------------------------------------------------------------ link state ---
+
+STATE = ROOT / "config/link_state.tsv"
+#: Regions recorded for the README, in order: the gated and tracked
+#: regions, the informational ones the progress line uses, and its
+#: denominators.
+STATE_REGIONS = GATED + TRACKED + ("code-nonexact", "initializers",
+                                   "retail-code", "retail-data", "retail-rsrc")
+STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for the game, which\n"
+                "# the README's linked-executable line renders. Rewritten by every full\n"
+                "# game build (and committed by `homm3 land`); not a gate.\n"
+                "region\tcount\n")
+
+
+def write_state(report: Report, path: Path = STATE) -> None:
+    path.write_text(STATE_HEADER + "".join(f"{name}\t{report.counts[name]}\n"
+                                           for name in STATE_REGIONS
+                                           if name in report.counts))
+
+
+def read_state(path: Path = STATE) -> dict[str, int]:
+    return read_ceiling(path)
+
+
+def readme_summary(state: dict[str, int]) -> str | None:
+    """The headline's short form: the share of retail code and initialized
+    data that the linked candidate has right, contribution by contribution."""
+    if not state.get("retail-code") or not state.get("retail-data"):
+        return None
+    code_off = sum(state.get(name, 0) for name in
+                   ("code-exact", "code-unplaced", "code-absent", "code-nonexact"))
+    data_off = state.get("data", 0) + state.get("data-unplaced", 0)
+    code, data = state["retail-code"], state["retail-data"]
+    return (f"code {100.0 * max(code - code_off, 0) / code:.1f}%, "
+            f"data {100.0 * max(data - data_off, 0) / data:.1f}%")
+
+
+def readme_line(state: dict[str, int]) -> str | None:
+    """The README's one-paragraph summary of how far the linked candidate is
+    from retail, contribution by contribution (a pure function of
+    config/link_state.tsv)."""
+    need = ("retail-code", "retail-data", "code-exact", "code-nonexact",
+            "code-unplaced", "code-absent", "data", "data-unplaced")
+    if not all(name in state for name in need) or not state["retail-code"]:
+        return None
+    code = state["retail-code"]
+    placement = state["code-exact"] + state["code-unplaced"] + state["code-absent"]
+    code_off = placement + state["code-nonexact"]
+    data = state["retail-data"]
+    data_off = state["data"] + state["data-unplaced"]
+    rsrc = state.get("rsrc")
+    pct = lambda off, total: 100.0 * max(total - off, 0) / total if total else 0.0
+    parts = [f"**Linked executable vs retail:** code {pct(code_off, code):.1f}% "
+             f"({code_off:,} of {code:,} bytes differ or are misplaced; "
+             f"{pct(placement, code):.1f}% leaving aside the inside of non-exact "
+             f"functions), data {pct(data_off, data):.1f}% ({data_off:,} of "
+             f"{data:,} initialized bytes)"]
+    if rsrc is not None:
+        parts.append("resources exact" if rsrc == 0 else f"resources {rsrc:,} bytes off")
+    extras = [f"{state[name]:,} {label}" for name, label in
+              (("code-order", "code-order breaks"), ("imports", "import differences"),
+               ("initializers", "unpaired static initializers")) if name in state]
+    return (", ".join(parts) + "; " + ", ".join(extras) + ". "
+            "Counted per contribution at its retail address "
+            "([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical "
+            "file also needs every function at its retail size.")
 
 
 # -------------------------------------------------------- unplaced ledger ---

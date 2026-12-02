@@ -71,6 +71,7 @@ def _link_diff() -> list[str]:
         return ["link-diff (unavailable)"]
     print("[link-diff] " + ", ".join(f"{name} {report.counts[name]}"
                                      for name in link_diff.GATED + link_diff.TRACKED))
+    link_diff.write_state(report)
     ceiling = link_diff.read_ceiling()
     for line in link_diff.tracked_rises(report, ceiling):
         print(f"[link-diff] tracked region rose (not gated): {line}")

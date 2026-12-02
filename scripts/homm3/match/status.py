@@ -1156,6 +1156,22 @@ def image_title(image: str | None = None) -> str:
     return f"{pin['name']} `{Path(pin['path']).name}`"
 
 
+def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
+    """(headline clause, detail paragraph) for the linked executable,
+    rendered from the committed config/link_state.tsv (the last full
+    build's link-diff counts). Other images have no reconstructed link
+    line yet."""
+    from homm3.core import paths
+    if not paths.is_game(image or paths.image_key()):
+        return "not built yet", None
+    from homm3.verify import link_diff
+    state = link_diff.read_state()
+    summary = link_diff.readme_summary(state)
+    if summary is None:
+        return "not measured yet", None
+    return f"{summary} of retail bytes in place", link_diff.readme_line(state)
+
+
 def image_data_line(image: str | None = None) -> str | None:
     """Another image's data line: named data objects (its placements and its
     own DATA() claims, one per address) over the relocation targets of its
@@ -1342,21 +1358,22 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
     exe_pct = weighted(total("wmax"))
     pct_max = 100.0 * total("exact_max") / denominator if denominator else 0.0
     start, end = readme_markers()
+    # Compact by design: the headline and the linked-executable line stay
+    # visible; module, library and data detail fold into <details>.
+    link_short, link_detail = image_link_lines()
     block = [start, "",
-             f"**{image_title()}: {exe_pct:.2f}% matched (MAX)** — "
-             f"{total('exact_max'):,} / {denominator:,} functions exact ({pct_max:.1f}%), "
-             f"weighted by size over {unfiltered_bytes:,} bytes of code.", ""]
-    block += _md_table([["Score", "Functions exact", "Weighted", "Meaning"],
-                        ["CUR", f"{total('exact'):,}", f"{weighted(total('wsum')):.2f}%",
-                         "last measured score"],
-                        ["MAX", f"{total('exact_max'):,}", f"{exe_pct:.2f}%",
-                         "best result for each function's current source"],
-                        ["HIST", f"{total('exact_hist'):,}",
-                         f"{weighted(total('whist')):.2f}%",
-                         "all-time peak across source revisions"]], "lrrl")
-    block += ["", "MAX by module:", ""]
-    block += _md_table(table, "lrrr")
+             f"**{image_title()}: {exe_pct:.2f}% matched (MAX)**", "",
+             f"- Functions exact: {total('exact_max'):,} / {denominator:,} ({pct_max:.1f}%)",
+             f"- Linked executable: {link_short}"]
+    block += ["", "<details><summary>Details</summary>", "",
+              f"Weighted by size over {unfiltered_bytes:,} bytes of code. "
+              f"CUR {total('exact'):,} exact ({weighted(total('wsum')):.2f}%), "
+              f"HIST {total('exact_hist'):,} exact ({weighted(total('whist')):.2f}%)."]
+    if link_detail:
+        block += ["", link_detail]
+    block += [""]
 
+    block += _md_table(table, "lrrr")
     block += ["", "Library and compiler-generated code (outside the scores; each "
               "function verified against what produced it):", ""]
     block += _md_table(generated_code_table(category, tally), "lrrrll")
@@ -1388,6 +1405,7 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
     data_line = image_data_line()
     if data_line:
         block += ["", data_line]
+    block += ["", "</details>"]
     block += ["", end]
     return block
 
@@ -1413,8 +1431,7 @@ def write_readme(*, data_accounting: dict | None = None,
     elif start != RM_START and RM_END in text:
         # Another image's block follows the game's blocks (and the Mac
         # reference block when present).
-        anchor = "<!-- mac-match-score:end -->" if "<!-- mac-match-score:end -->" in text \
-            else RM_END
+        anchor = RM_END
         head, tail = text.split(anchor, 1)
         new = head + anchor + "\n\n" + "\n".join(block) + tail
     else:

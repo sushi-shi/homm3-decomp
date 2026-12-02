@@ -13,15 +13,16 @@ executables.
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.75% matched (MAX)** — 4,707 / 4,785 functions exact (98.4%), weighted by size over 1,999,585 bytes of code.
+**Windows `HEROES3.EXE`: 99.75% matched (MAX)**
 
-| Score | Functions exact | Weighted | Meaning                                        |
-| :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           4,701 |   99.73% | last measured score                            |
-| MAX   |           4,707 |   99.75% | best result for each function's current source |
-| HIST  |           4,715 |   99.78% | all-time peak across source revisions          |
+- Functions exact: 4,707 / 4,785 (98.4%)
+- Linked executable: code 95.6%, data 87.3% of retail bytes in place
 
-MAX by module:
+<details><summary>Details</summary>
+
+Weighted by size over 1,999,585 bytes of code. CUR 4,701 exact (99.73%), HIST 4,715 exact (99.78%).
+
+**Linked executable vs retail:** code 95.6% (103,171 of 2,328,082 bytes differ or are misplaced; 98.7% leaving aside the inside of non-exact functions), data 87.3% (45,441 of 358,697 initialized bytes), resources exact; 288 code-order breaks, 257 import differences, 190 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -43,25 +44,20 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **Byte accountability:** 1,051 file bytes unclaimed; 0 bytes with conflicting claims; 703 unverified and 0 mismatching game data bytes; 568 bytes of exception records pending their functions' matches; 26,080 bytes of reviewed padding. 12,188 / 12,200 enrolled initializer comparisons exact. 973 source-emitted CRT bodies exact (89,376 bytes). [Data reports](docs/tooling/data-matching.md) separate ownership, raw byte comparisons and verified library ranges.
 
+</details>
+
 <!-- match-score:end -->
-
-<!-- mac-match-score:start -->
-
-**Mac reference `Heroes_III_raw.pef`: 64.14% matched** — 713 / 1,546 paired functions exact, over 463,640 compared bytes (last `homm3 mac build` checkpoint).
-
-<!-- mac-match-score:end -->
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)** — 6,102 / 6,161 functions exact (99.0%), weighted by size over 821,520 bytes of code.
+**GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
 
-| Score | Functions exact | Weighted | Meaning                                        |
-| :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           6,052 |   99.77% | last measured score                            |
-| MAX   |           6,102 |   99.81% | best result for each function's current source |
-| HIST  |           6,102 |   99.87% | all-time peak across source revisions          |
+- Functions exact: 6,102 / 6,161 (99.0%)
+- Linked executable: not built yet
 
-MAX by module:
+<details><summary>Details</summary>
+
+Weighted by size over 821,520 bytes of code. CUR 6,052 exact (99.77%), HIST 6,102 exact (99.87%).
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -82,19 +78,20 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **Data:** 2,755 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
+</details>
+
 <!-- h3maped-match-score:end -->
 
 <!-- h3ccmped-match-score:start -->
 
-**GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)** — 1,599 / 1,609 functions exact (99.4%), weighted by size over 265,949 bytes of code.
+**GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)**
 
-| Score | Functions exact | Weighted | Meaning                                        |
-| :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           1,593 |   99.29% | last measured score                            |
-| MAX   |           1,599 |   99.64% | best result for each function's current source |
-| HIST  |           1,599 |   99.65% | all-time peak across source revisions          |
+- Functions exact: 1,599 / 1,609 (99.4%)
+- Linked executable: not built yet
 
-MAX by module:
+<details><summary>Details</summary>
+
+Weighted by size over 265,949 bytes of code. CUR 1,593 exact (99.29%), HIST 1,599 exact (99.65%).
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -113,6 +110,8 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
 **Data:** 3,754 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
+
+</details>
 
 <!-- h3ccmped-match-score:end -->
 
