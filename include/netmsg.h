@@ -20,15 +20,13 @@ enum eRS_Messages {
     RS_COMBAT_MAIN = 1006,
     RS_COMBAT_END_PLACEMENT = 1008,
     RS_COMBAT_TYPE = 0x3f1,
-    // GATED for exactly the reason RS_ERASE_OBJECT below is - see that
-    // note. DC eRS_Messages has RS_SET_VISIBILITY = 1021, and retail's two
+    // DC eRS_Messages has RS_SET_VISIBILITY = 1021, and retail's two
     // monolith handlers stamp 0x3fd into the message they transmit.
     RS_SET_VISIBILITY = 0x3fd,
     // The next rung, and the DC ladder is gapless: 1022. Retail's
     // DoEventCoverOfDarkness (0x4a14b0) stamps 0x3fe into a message whose
     // layout is CSetVisibilityMsg's member for member, which is exactly the
-    // pairing the two names describe. Gated for the same reason its
-    // neighbours are.
+    // pairing the two names describe.
     RS_RESET_VISIBILITY = 0x3fe,
     // The complete map-change ladder is corroborated at once by
     // ProcessMapChangeNew's 13-entry jump table. The Dreamcast enum supplies
@@ -49,8 +47,7 @@ enum eRS_Messages {
     RS_HIDE_HERO = 0x426,
     // The adventure dispatcher's case roster, named from the gapless DC
     // eRS_Messages ladder (values 1000..1078 transfer whole; see the note
-    // at the top of this enum). Gated to advmgr's view - an ungated
-    // enumerator here is a measured include-set trigger (RS_ERASE_OBJECT).
+    // at the top of this enum).
     RS_GAME_TRANSMIT_INIT = 1000,
     RS_GAME_TRANSMIT_MAIN = 1001,
     RS_GAME_TRANSMIT_REQ = 1002,
@@ -226,9 +223,7 @@ class t_complex_net_message {
 public:
     // The no-subtype form at 0x512c20 (stores the base vtable and
     // zeroes the netmsg image); singleselectionwindow's received-row
-    // message constructs through it. ADDITIVE 2026-08-27 - one
-    // declarator; re-measure the include-set-sensitive rows of the
-    // five includers on merge.
+    // message constructs through it.
     t_complex_net_message();
     t_complex_net_message(eRS_Messages subType);
     virtual unsigned char read(TAbstractFile* infile) = 0;
@@ -239,8 +234,6 @@ public:
     // 0x512c80, the DPID-addressed send twin (its args mirror
     // TransmitRemoteDataDPID's tail); CNewPlayerUpdateProc's
     // HandleRequests hands each re-requested header row through it.
-    // ADDITIVE 2026-08-27 (round 3) - one declarator; re-measure the
-    // include-set-sensitive rows of the five includers on merge.
     unsigned char sendToDPID(unsigned long dpid, bool compressMsg,
                                     bool guaranteed);
     CNetMsg m_netmsg;  // +0x04
@@ -305,7 +298,7 @@ SIZE(CCombatInitMsg, 0xb40);
 // offsets are the handler's own byte-proven reads; the class names come
 // from the DC ctor publics (CGameTransmitInitMsg KKK_N_N, CChatMsg PBD,
 // CCombatTypeMsg H). Payload member names are ordinal where the DC member
-// roster has not been consulted. Gated to advmgr's view.
+// roster has not been consulted.
 class CGameTransmitInitMsg : public CNetMsg {
 public:
     unsigned long m_fileSize;

@@ -54,9 +54,7 @@ enum EGeneralTextIndex {
     // The two combat morale lines, both "%s" formats over the affected
     // stack's name: combatManager::CheckApplyGoodMorale (0x464920) folds
     // [Text._First + 0x88] and CheckApplyBadMorale (0x464b40)
-    // [Text._First + 0x8c]. Gated for the reason GENERAL_TEXT_TREASURE_CAPTION
-    // below is - an ungated enumerator counts toward the include-set
-    // threshold in every consumer.
+    // [Text._First + 0x8c].
     GENERAL_TEXT_GOOD_MORALE_FORMAT = 34,
     GENERAL_TEXT_BAD_MORALE_FORMAT = 35,
     GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT = 36,
@@ -71,9 +69,6 @@ enum EGeneralTextIndex {
     // damage_message (0x469a90) picks between the folded
     // [Text._First + 0xac] and [Text._First + 0xb0] on `deaths == 1`
     // when the dying stack has no army record to name itself from.
-    // Gated for the reason GENERAL_TEXT_GOOD_MORALE_FORMAT above is - an
-    // ungated enumerator counts toward the include-set threshold in
-    // every consumer.
     GENERAL_TEXT_GENERIC_CREATURE_SINGULAR = 43,
     GENERAL_TEXT_GENERIC_CREATURE_PLURAL = 44,
     GENERAL_TEXT_GOOD_LUCK_FORMAT = 46,
@@ -82,10 +77,7 @@ enum EGeneralTextIndex {
     // 0x4a5540, and a scan of every such load reachable from a
     // gpGeneralText reference finds exactly ONE, so the row has a single
     // consumer: it is the "Treasure" caption on the 1000 gold a Corpse
-    // pays a hero whose sixty-four backpack slots are all full. Gated to
-    // the events view for the reason
-    // GENERAL_TEXT_DRAGON_CITY_EMPTIED below is - an ungated enumerator
-    // counts toward the include-set threshold in every consumer.
+    // pays a hero whose sixty-four backpack slots are all full.
     GENERAL_TEXT_TREASURE_CAPTION = 47,
     GENERAL_TEXT_TOWN_UNDER_ATTACK_FORMAT = 48,
     GENERAL_TEXT_ATTACK_TARGET_TOWN = 49,
@@ -190,7 +182,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY = 127,
     GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL = 128,
     // combatManager::DoCommand (0x476bd0) shows this entry instead of
-    // opening the spell book while the acting side's field_54b4 latch
+    // opening the spell book while the acting side's m_spellsCast latch
     // is set - i.e. the hero has already cast this round. The NAME
     // describes that consumer, which is this enum's stated convention;
     // the index is retail-byte-proven (a folded [Text._First + 0x204]).
@@ -502,8 +494,7 @@ enum EGeneralTextIndex {
     // one body: 0x5e4/0x5e8 are the damage clause, selected on
     // `attacker_qty == 1` and both fed (attacker name, damage); 0x5ec is
     // the one-death clause, fed the dying stack's name alone, and 0x5f0
-    // the many-death clause, fed (deaths, name). Gated for the reason
-    // GENERAL_TEXT_GOOD_MORALE_FORMAT above is.
+    // the many-death clause, fed (deaths, name).
     GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT = 377,
     GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT = 378,
     GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT = 379,
@@ -563,10 +554,7 @@ enum EGeneralTextIndex {
     // already carries the emptied bit 0x2000000. The generic creature bank
     // (0x4a15a0) tests the same bit on the same dword but formats
     // advevent.txt row 33 with the bank's own name instead, so the two are
-    // NOT shared. Gated to the events view: no other modeled consumer
-    // proves the value, and an ungated enumerator counts toward the
-    // include-set threshold - winmgr.h's DIALOG_RETURN_DECLINE sets that
-    // precedent.
+    // NOT shared.
     GENERAL_TEXT_DRAGON_CITY_EMPTIED = 425,
     GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT = 426,
     GENERAL_TEXT_ATTACK_TARGET_GARRISON = 430,
@@ -801,7 +789,7 @@ enum EGeneralTextIndex {
     // when the defending stack carries creatureId bit 6 - the same bit
     // SideIsWipedOut (0x465830) and IsWinner (0x4658b0) read as "this
     // stack is out of the fight" - and it takes the stack's name alone,
-    // with no count. Gated for the reason GENERAL_TEXT_GOOD_MORALE_FORMAT is.
+    // with no count.
     GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT = 668,
     GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT = 669,
     GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT = 671,
