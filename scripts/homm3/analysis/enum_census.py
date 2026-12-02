@@ -43,6 +43,15 @@ A member name declared by several blocks is resolved by an explicit
 ``Scope::`` qualifier, then by the member function's class, then by the
 file; what stays ambiguous is counted and left out.
 
+*Resolved contexts*: ``homm3 enums --resolve`` parses every unit of the
+three images with libclang (``homm3.analysis.enum_contexts``) and names
+each context by the declaration the value meets: the field, global,
+parameter, return value or array index domain. When those facts exist the
+context reports below are built from them instead of the lexical names,
+so two blocks pair only when they feed one declaration, and the constant
+and literal reports say which declaration a value shares with a block.
+The facts are cached per unit; the census says when sources changed since.
+
 Reports (ignored ``build/gen/enums/``)
 --------------------------------------
   enum_census.tsv         one row per block: members, images, native match,
@@ -59,7 +68,13 @@ Reports (ignored ``build/gen/enums/``)
                           context
   enum_contexts.tsv       contexts fed by two or more blocks
   enum_const_copies.tsv   integral consts and #defines whose value and name
-                          resemble an enumerator
+                          resemble an enumerator; with resolved contexts,
+                          also every constant that meets a declaration fed
+                          by a block holding its value, and the contexts
+                          both feed
+  enum_literals.tsv       (resolved contexts only) integer literals that
+                          meet a declaration a block feeds and equal one of
+                          its members
   enum_native.tsv         Dreamcast enums and the blocks that carry their
                           members; members spelled differently here
 
@@ -72,6 +87,10 @@ Usage
   homm3 enums --decide FILE      set ledger rows from a decisions file and
                                  lower the ceiling to the new pending count
   homm3 enums --json             the census as JSON on stdout
+  homm3 enums --resolve [--jobs N]
+                                 refresh the libclang contexts first
+  homm3 enums --context TEXT     every block, constant and literal meeting
+                                 the declarations whose name contains TEXT
   homm3 enums --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply]
                                  replace a block's members at their resolved
                                  references (see homm3.analysis.enum_rewrite)
@@ -94,12 +113,14 @@ import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import json
+import os
 from pathlib import Path
 import re
 import sys
 import tomllib
 
 from homm3.analysis import constants
+from homm3.analysis import enum_contexts
 
 LEDGER = "config/reviews/enum-reuse.tsv"
 REPORT_DIR = "build/gen/enums"
@@ -642,9 +663,35 @@ def context_table(blocks) -> dict:
     return table
 
 
-def context_pairs(blocks) -> list:
+def resolved_context_table(census) -> dict:
+    """pair key -> {block key: references}, from the libclang facts: the
+    declarations (fields, parameters, returns, array index domains) that
+    blocks feed. Arithmetic relations are left out."""
+    keys = census.by_key()
+    table = {}
+    for pair, feeders in census.joined.feeders.items():
+        if not enum_contexts.is_evidence(pair):
+            continue
+        rows = {feeder: sum(roles.values()) for feeder, roles in feeders.items()
+                if feeder in keys}
+        if rows:
+            table[pair] = rows
+    return table
+
+
+def context_label(census, pair: str, feeders=None) -> str:
+    """`roles:Declaration` for a resolved pair key."""
+    joined = census.joined
+    roles = set()
+    for feeder, counts in joined.feeders.get(pair, {}).items():
+        if feeders is None or feeder in feeders:
+            roles.update(counts)
+    return f"{','.join(sorted(roles))}:{joined.facts.display(pair)}"
+
+
+def context_pairs(blocks, table=None) -> list:
     shared = defaultdict(list)
-    for context, feeders in context_table(blocks).items():
+    for context, feeders in (context_table(blocks) if table is None else table).items():
         if len(feeders) < 2 or len(feeders) > TRANSPORT_BLOCKS:
             continue
         keys = sorted(feeders)
@@ -779,6 +826,63 @@ def native_matches(entries, blocks) -> tuple:
     return rows, {key: text for key, (_, text) in summary.items()}
 
 
+def const_evidence(census, copies) -> list:
+    """Rows (constant entry or None, constant feeder, block, member, name
+    score, shared contexts): the name-alike copies with the contexts both
+    feed, then every constant that feeds a context of a block holding its
+    value under any name."""
+    joined = census.joined
+    keys = census.by_key()
+    entries = {}
+    for entry in census.entries:
+        if entry.origin == "tree" and entry.kind in ("const", "define"):
+            entries.setdefault((entry.where.rsplit(":", 1)[0], entry.name), entry)
+
+    def shared(feeder, block):
+        return sorted({pair for (role, pair) in joined.by_feeder.get(feeder, ())
+                       if enum_contexts.is_evidence(pair) and block.key in joined.feeders[pair]})
+
+    rows, seen = [], set()
+    for entry, block, name, score in copies:
+        feeder = enum_contexts.const_feeder(entry.where.rsplit(":", 1)[0], entry.name)
+        seen.add((feeder, block.key))
+        rows.append((entry, feeder, block, name, score, shared(feeder, block)))
+    for feeder, contexts in joined.by_feeder.items():
+        if not feeder.startswith("const "):
+            continue
+        path, _, name = feeder[6:].rpartition(":")
+        entry = entries.get((path, name))
+        if entry is None or entry.value is None:
+            continue
+        for block_key in sorted({other for (role, pair) in contexts
+                                 if enum_contexts.is_evidence(pair)
+                                 for other in joined.feeders[pair] if other in keys}):
+            if (feeder, block_key) in seen:
+                continue
+            block = keys[block_key]
+            members = [m for m, value in block.members if value == entry.value]
+            if members:
+                rows.append((entry, feeder, block, members[0], 0.0, shared(feeder, block)))
+    rows.sort(key=lambda r: (-len(r[5]), -r[4], r[0].where))
+    return rows
+
+
+def literal_evidence(census) -> list:
+    """(pair key, block, member, value, places): literals that meet a
+    declaration a block also feeds and equal one of the block's members."""
+    joined = census.joined
+    keys = census.by_key()
+    rows = []
+    for pair, values in joined.literals.items():
+        blocks = [keys[f] for f in joined.feeders.get(pair, ()) if f in keys]
+        for block in blocks:
+            for name, value in block.members:
+                if value in values:
+                    rows.append((pair, block, name, value, len(blocks), values[value]))
+    rows.sort(key=lambda r: (r[4], -len(r[5]), r[1].key, r[3]))
+    return rows
+
+
 # --------------------------------------------------------------------------
 # Census
 
@@ -788,12 +892,15 @@ class Census:
     blocks: list
     entries: list
     stats: Counter
+    #: enum_contexts.Joined when resolved facts exist, else None
+    joined: object = None
 
     def by_key(self) -> dict:
         return {block.key: block for block in self.blocks}
 
 
-def build(root: Path, *, use_cache: bool = True, dreamcast: bool = True) -> Census:
+def build(root: Path, *, use_cache: bool = True, dreamcast: bool = True,
+          resolved: bool = True) -> Census:
     index = constants.build_index(root, nh3api=None, dreamcast=dreamcast,
                                   use_cache=use_cache)
     blocks = blocks_from_entries(index.entries)
@@ -811,7 +918,12 @@ def build(root: Path, *, use_cache: bool = True, dreamcast: bool = True) -> Cens
     _, summary = native_matches(index.entries, blocks)
     for block in blocks:
         block.native = summary.get(block.key, "")
-    return Census(blocks, index.entries, stats)
+    census = Census(blocks, index.entries, stats)
+    if resolved and (root / enum_contexts.FACTS_DIR).is_dir():
+        facts = enum_contexts.load(root)
+        if facts:
+            census.joined = enum_contexts.join(blocks, facts)
+    return census
 
 
 def write_reports(census: Census, out: Path) -> dict:
@@ -820,11 +932,15 @@ def write_reports(census: Census, out: Path) -> dict:
     identical = identical_groups(blocks)
     pairs = role_pairs(blocks)
     shapes = value_shapes(blocks)
-    cpairs = context_pairs(blocks)
+    joined = census.joined
+    table = resolved_context_table(census) if joined else context_table(blocks)
+    cpairs = context_pairs(blocks, table)
     groups = clusters(blocks, identical, pairs)
     copies = const_copies(census.entries, blocks)
     native_rows, _ = native_matches(census.entries, blocks)
-    table = context_table(blocks)
+
+    def label(context, feeders=None):
+        return context_label(census, context, feeders) if joined else context
 
     def write(name, header, rows):
         with open(out / name, "w", encoding="utf-8") as handle:
@@ -858,18 +974,34 @@ def write_reports(census: Census, out: Path) -> dict:
             ",".join(str(v) for v in values[:16]), b.key, b.member_text())
            for sequential, values, group in shapes for b in group))
     write("enum_context_pairs.tsv", ("shared_contexts", "value_overlap", "a", "b", "contexts"),
-          ((len(contexts), overlap, a.key, b.key, "; ".join(contexts[:10]))
+          ((len(contexts), overlap, a.key, b.key,
+            "; ".join(label(c, (a.key, b.key)) for c in contexts[:10]))
            for a, b, contexts, overlap in cpairs))
     write("enum_contexts.tsv", ("context", "blocks", "transport", "feeders"),
-          ((context, len(feeders), "yes" if len(feeders) > TRANSPORT_BLOCKS else "no",
+          ((label(context), len(feeders), "yes" if len(feeders) > TRANSPORT_BLOCKS else "no",
             "; ".join(f"{key} x{count}" for key, count in
                       sorted(feeders.items(), key=lambda kv: -kv[1])[:12]))
-           for context, feeders in sorted(table.items(), key=lambda kv: -len(kv[1]))
+           for context, feeders in sorted(table.items(), key=lambda kv: (-len(kv[1]), kv[0]))
            if len(feeders) > 1))
-    write("enum_const_copies.tsv", ("constant", "kind", "where", "value", "enumerator",
-                                    "block", "score"),
-          ((e.qualified, e.kind, e.where, e.value, name, block.key, f"{score:.2f}")
-           for e, block, name, score in copies))
+    if joined:
+        evidence = const_evidence(census, copies)
+        write("enum_const_copies.tsv", ("constant", "kind", "where", "value", "enumerator",
+                                        "block", "name_score", "shared_contexts", "contexts"),
+              ((e.qualified, e.kind, e.where, e.value, name, block.key, f"{score:.2f}",
+                len(shared), "; ".join(label(c, (feeder, block.key)) for c in shared[:8]) or "-")
+               for e, feeder, block, name, score, shared in evidence))
+        literals = literal_evidence(census)
+        write("enum_literals.tsv", ("context", "feeding_blocks", "block", "member", "value",
+                                    "sites", "places"),
+              ((label(pair, (block.key,)), feeding, block.key, name, value, len(places),
+                " ".join(sorted({place for place, _ in places})[:8]))
+               for pair, block, name, value, feeding, places in literals))
+    else:
+        evidence = literals = []
+        write("enum_const_copies.tsv", ("constant", "kind", "where", "value", "enumerator",
+                                        "block", "score"),
+              ((e.qualified, e.kind, e.where, e.value, name, block.key, f"{score:.2f}")
+               for e, block, name, score in copies))
     write("enum_native.tsv", ("dc_enum", "dc_members", "block", "same", "dc_only",
                               "respelled_here"),
           ((dc, count, block.key if block else "-", same, missing,
@@ -893,9 +1025,19 @@ def write_reports(census: Census, out: Path) -> dict:
         "blocks in identical groups": sum(len(g) for g in identical),
         "role pairs": len(pairs),
         "value-shape groups (non-sequential)": sum(1 for s in shapes if not s[0]),
+        "contexts": ("resolved by declaration (libclang)" if joined
+                     else "lexical (run `homm3 enums --resolve`)"),
+        "resolved references": joined.references if joined else 0,
+        "resolved units / stale / missing / clang errors": (
+            f"{joined.facts.units} / {len(joined.facts.stale)} / {len(joined.facts.missing)}"
+            f" / {joined.facts.errors}" if joined else "-"),
         "context pairs": len(cpairs),
         "contexts fed by 2+ blocks": sum(1 for f in table.values() if len(f) > 1),
         "transport contexts": sum(1 for f in table.values() if len(f) > TRANSPORT_BLOCKS),
+        "constants sharing a context with a block of their value": sum(
+            1 for row in evidence if row[5]),
+        "literal sites meeting a block's context with a member's value": sum(
+            len(row[5]) for row in literals),
         "duplicate clusters": len(groups),
         "blocks in clusters": sum(len(g) for g in groups),
         "largest clusters": [(len(g), g[0].key) for g in groups[:10]],
@@ -1056,6 +1198,35 @@ def apply_decisions(census: Census, path: Path, decisions: Path) -> tuple:
 # Command
 
 
+def show_contexts(census, texts) -> int:
+    """Print every feeder of the resolved contexts matching `texts`."""
+    joined = census.joined
+    if not joined:
+        print("[enums] no resolved contexts (homm3 enums --resolve)", file=sys.stderr)
+        return 2
+    wanted = [text.lower() for text in texts]
+    pairs = set(joined.feeders) | set(joined.literals)
+    for pair in sorted(pairs, key=joined.facts.display):
+        display = joined.facts.display(pair)
+        if not any(text in display.lower() for text in wanted):
+            continue
+        print(display)
+        for feeder, roles in sorted(joined.feeders.get(pair, {}).items()):
+            places = joined.places[(pair, feeder)]
+            members = sorted(joined.members[(pair, feeder)])
+            print(f"  {feeder}  [{', '.join(f'{r} x{n}' for r, n in sorted(roles.items()))}]")
+            print(f"      members: {' '.join(members[:14])}{' ...' if len(members) > 14 else ''}")
+            print(f"      at: {' '.join(sorted(set(places))[:10])}"
+                  f"{' ...' if len(set(places)) > 10 else ''}")
+        for value, places in sorted(joined.literals.get(pair, {}).items()):
+            roles = Counter(role for _, role in places)
+            where = sorted({place for place, _ in places})
+            print(f"  literal {value} (0x{value & 0xffffffff:x})  "
+                  f"[{', '.join(f'{r} x{n}' for r, n in sorted(roles.items()))}]  "
+                  f"{' '.join(where[:8])}{' ...' if len(where) > 8 else ''}")
+    return 0
+
+
 def main(argv=None) -> int:
     from homm3.core import common
     parser = argparse.ArgumentParser(prog="homm3 enums", description=__doc__.split("\n\n")[0])
@@ -1077,9 +1248,27 @@ def main(argv=None) -> int:
                         help="with --rewrite: `status functions --json` output; references "
                              "in functions whose CUR is below MAX are left alone")
     parser.add_argument("--apply", action="store_true", help="with --rewrite: write the edits")
+    parser.add_argument("--resolve", action="store_true",
+                        help="refresh the libclang contexts of every image first "
+                             "(homm3.analysis.enum_contexts; cached per unit)")
+    parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2),
+                        help="with --resolve: parallel parses")
+    parser.add_argument("--context", metavar="TEXT", action="append", default=[],
+                        help="print the resolved contexts whose declaration contains TEXT, "
+                             "with every block, constant and literal that meets them")
     args = parser.parse_args(argv)
     root = Path(common.HOMM3_DIR)
+    if args.resolve and enum_contexts.resolve(root, args.jobs):
+        print("[enums] --resolve failed", file=sys.stderr)
+        return 2
     census = build(root, use_cache=not args.no_cache)
+    if census.joined and (census.joined.facts.stale or census.joined.facts.missing):
+        facts = census.joined.facts
+        print(f"[enums] resolved contexts: {len(facts.stale)} unit(s) changed since they were "
+              f"parsed, {len(facts.missing)} never parsed (homm3 enums --resolve)",
+              file=sys.stderr)
+    if args.context:
+        return show_contexts(census, args.context)
     if args.rewrite:
         from homm3.analysis import enum_rewrite
         try:
@@ -1102,8 +1291,15 @@ def main(argv=None) -> int:
                 if block.native:
                     print(f"  native: {block.native}")
                 print(f"  {block.member_text()}")
-                for context, count in block.contexts.most_common(20):
-                    print(f"  {count:5d}  {context}")
+                if census.joined:
+                    contexts = census.joined.by_feeder.get(block.key, {})
+                    for (role, pair), count in sorted(contexts.items(),
+                                                      key=lambda kv: -kv[1])[:30]:
+                        text = census.joined.facts.display(pair) if pair else ""
+                        print(f"  {count:5d}  {role}:{text}")
+                else:
+                    for context, count in block.contexts.most_common(20):
+                        print(f"  {count:5d}  {context}")
         return 0
     summary = write_reports(census, root / REPORT_DIR)
     for name, value in summary.items():

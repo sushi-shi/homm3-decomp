@@ -119,6 +119,10 @@ Subcommands
         ledger check of config/reviews/enum-reuse.tsv.
         --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply] replaces
         one block's members at the references the census attributes to it.
+        --resolve [--jobs N] first parses every unit of the three images with
+        libclang, so contexts are declarations (a field, a parameter, a return
+        value, an array's index domain) instead of identifier names;
+        --context TEXT lists every block, constant and literal meeting one.
 
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
