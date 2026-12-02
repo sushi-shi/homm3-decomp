@@ -3904,22 +3904,22 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                 dir = dirCount;
                             else
                                 dir = 5 - dirCount;
-                            if (source->m_facing == 1 && dir == COMBAT_DIRECTION_1 &&
+                            if (source->m_facing == 1 && dir == COMBAT_DIRECTION_EAST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->m_facing == 1 && dir == COMBAT_DIRECTION_4 &&
+                            if (source->m_facing == 1 && dir == COMBAT_DIRECTION_WEST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->m_facing == 1 && dir == COMBAT_DIRECTION_4 &&
+                            if (source->m_facing == 1 && dir == COMBAT_DIRECTION_WEST &&
                                 sourceHexCount == 1 && distance <= 2)
                                 continue;
-                            if (source->m_facing == 0 && dir == COMBAT_DIRECTION_4 &&
+                            if (source->m_facing == 0 && dir == COMBAT_DIRECTION_WEST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->m_facing == 0 && dir == COMBAT_DIRECTION_1 &&
+                            if (source->m_facing == 0 && dir == COMBAT_DIRECTION_EAST &&
                                 sourceHexCount == 0 && distance == 1)
                                 continue;
-                            if (source->m_facing == 0 && dir == COMBAT_DIRECTION_1 &&
+                            if (source->m_facing == 0 && dir == COMBAT_DIRECTION_EAST &&
                                 sourceHexCount == 1 && distance <= 2)
                                 continue;
                             hex = sourceHexIndex;

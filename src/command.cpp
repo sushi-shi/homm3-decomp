@@ -450,8 +450,8 @@ void combatManager::setCombatDirections(int hex)
             continue;
 
         m_combatDirections[0][attackAngle] = targetGroup + const_attack_northeast;
-        if (targetIndex == COMBAT_DIRECTION_1
-                || targetIndex == COMBAT_DIRECTION_4) {
+        if (targetIndex == COMBAT_DIRECTION_EAST
+                || targetIndex == COMBAT_DIRECTION_WEST) {
             if (secondIsValid)
                 m_combatDirections[1][attackAngle] = secondHex;
             continue;

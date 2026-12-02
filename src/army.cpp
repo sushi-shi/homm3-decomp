@@ -577,28 +577,28 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
         long stepY = m_currFrameIndex * 42 / frames;
         long stepX = m_currFrameIndex * 44 / frames;
         switch (m_walkDirection) {
-        case COMBAT_DIRECTION_0:
+        case COMBAT_DIRECTION_NORTHEAST:
             x += stepX / 2;
             y -= stepY;
             g_walkingYMod = -stepY;
             break;
-        case COMBAT_DIRECTION_1:
+        case COMBAT_DIRECTION_EAST:
             x += stepX;
             break;
-        case COMBAT_DIRECTION_2:
+        case COMBAT_DIRECTION_SOUTHEAST:
             x += stepX / 2;
             y += stepY;
             g_walkingYMod = stepY;
             break;
-        case COMBAT_DIRECTION_3:
+        case COMBAT_DIRECTION_SOUTHWEST:
             x -= stepX / 2;
             y += stepY;
             g_walkingYMod = stepY;
             break;
-        case COMBAT_DIRECTION_4:
+        case COMBAT_DIRECTION_WEST:
             x -= stepX;
             break;
-        case COMBAT_DIRECTION_5:
+        case COMBAT_DIRECTION_NORTHWEST:
             x -= stepX / 2;
             y -= stepY;
             g_walkingYMod = -stepY;
@@ -959,9 +959,9 @@ void army::walk(int direction, bool endWalk, bool initialWalk)
         g_walkingTo2 = -1;
     }
     m_walkDirection = direction;
-    if (direction == COMBAT_DIRECTION_0 || direction == COMBAT_DIRECTION_5)
+    if (direction == COMBAT_DIRECTION_NORTHEAST || direction == COMBAT_DIRECTION_NORTHWEST)
         m_drawPriority = 3;
-    if (direction == COMBAT_DIRECTION_2 || direction == COMBAT_DIRECTION_3)
+    if (direction == COMBAT_DIRECTION_SOUTHEAST || direction == COMBAT_DIRECTION_SOUTHWEST)
         m_drawPriority = 7;
     if (!gpCombatManager->isQuickCombat()) {
         if (initialWalk) {
@@ -1798,16 +1798,16 @@ bool army::doAttack(army* armyToAttack, int direction)
     if (m_creatureType != eCreatureHydra && m_creatureType != eCreatureChaosHydra
         && !gpCombatManager->isQuickCombat()) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER
-            || direction == COMBAT_DIRECTION_5
-            || direction == COMBAT_DIRECTION_0) {
+            || direction == COMBAT_DIRECTION_NORTHWEST
+            || direction == COMBAT_DIRECTION_NORTHEAST) {
             if (behind && m_stdIcon->IsValidSeq(cs_special_ur))
                 m_showAttackFrameType = cs_special_ur;
             else if (m_creatureType == eCreatureBallista)
                 m_showAttackFrameType = cs_range_ur;
             else
                 m_showAttackFrameType = cs_attack_ur;
-        } else if (direction == COMBAT_DIRECTION_1
-                   || direction == COMBAT_DIRECTION_4) {
+        } else if (direction == COMBAT_DIRECTION_EAST
+                   || direction == COMBAT_DIRECTION_WEST) {
             if (behind && m_stdIcon->IsValidSeq(cs_special_r)) {
                 m_showAttackFrameType = cs_special_r;
             } else if (m_creatureType == eCreatureBallista) {

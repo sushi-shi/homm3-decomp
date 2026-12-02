@@ -69,21 +69,21 @@ int army::validAttack(int currIndex, int direction, int criteria, int literalInd
     if (is(creatureDoubleWide)) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
             *testCellIndex = getAdjacentCellIndex(currIndex,
-                m_facing ? COMBAT_DIRECTION_0 : COMBAT_DIRECTION_5);
+                m_facing ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST);
         } else if (direction == COMBAT_DIRECTION_WIDE_LOWER) {
             *testCellIndex = getAdjacentCellIndex(currIndex,
-                m_facing ? COMBAT_DIRECTION_2 : COMBAT_DIRECTION_3);
+                m_facing ? COMBAT_DIRECTION_SOUTHEAST : COMBAT_DIRECTION_SOUTHWEST);
         } else {
             switch (m_facing) {
                 case FACING_ATTACKER:
-                    if (direction >= COMBAT_DIRECTION_3)
+                    if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         other = getAdjacentCellIndex(currIndex,
-                                                     COMBAT_DIRECTION_4);
+                                                     COMBAT_DIRECTION_WEST);
                     break;
                 case FACING_DEFENDER:
-                    if (direction <= COMBAT_DIRECTION_2)
+                    if (direction <= COMBAT_DIRECTION_SOUTHEAST)
                         other = getAdjacentCellIndex(currIndex,
-                                                     COMBAT_DIRECTION_1);
+                                                     COMBAT_DIRECTION_EAST);
                     break;
             }
             if (other == -1)
@@ -124,10 +124,10 @@ int army::getAdjacentCellIndex(int currIndex, int direction) const
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         direction = (m_facing == FACING_DEFENDER)
-            ? COMBAT_DIRECTION_5 : COMBAT_DIRECTION_0;
+            ? COMBAT_DIRECTION_NORTHWEST : COMBAT_DIRECTION_NORTHEAST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = (m_facing == FACING_DEFENDER)
-            ? COMBAT_DIRECTION_3 : COMBAT_DIRECTION_2;
+            ? COMBAT_DIRECTION_SOUTHWEST : COMBAT_DIRECTION_SOUTHEAST;
     return gpCombatManager->m_adjacentCells[currIndex][direction];
 }
 
@@ -140,10 +140,10 @@ long army::getAdjacentHex(long hex, long direction) const
     // adjustment.
     if (is(creatureDoubleWide)) {
         if (m_facing == FACING_ATTACKER) {
-            if (direction >= COMBAT_DIRECTION_3)
+            if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                 hex += offsetToFront(-1);
-        } else if ((direction >= COMBAT_DIRECTION_0
-                    && direction <= COMBAT_DIRECTION_2)
+        } else if ((direction >= COMBAT_DIRECTION_NORTHEAST
+                    && direction <= COMBAT_DIRECTION_SOUTHEAST)
                    || direction >= COMBAT_DIRECTION_COUNT) {
             hex += offsetToFront(-1);
         }
@@ -159,9 +159,9 @@ int getAdjacentCellIndexNoArmy(int currIndex, int direction)
     if (!combatManager::validHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
-        direction = COMBAT_DIRECTION_5;
+        direction = COMBAT_DIRECTION_NORTHWEST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
-        direction = COMBAT_DIRECTION_3;
+        direction = COMBAT_DIRECTION_SOUTHWEST;
     return gpCombatManager->m_adjacentCells[currIndex][direction];
 }
 
@@ -208,35 +208,35 @@ int army::getBestDirection(int currIndex, int destIndex, int currMask)
     if (right == left) {
         if (up == 1) {
             if (currY & 1) {
-                if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                    return COMBAT_DIRECTION_5;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                    return COMBAT_DIRECTION_0;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                    return COMBAT_DIRECTION_4;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                    return COMBAT_DIRECTION_1;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                    return COMBAT_DIRECTION_3;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                    return COMBAT_DIRECTION_2;
+                if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                    return COMBAT_DIRECTION_NORTHWEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                    return COMBAT_DIRECTION_NORTHEAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                    return COMBAT_DIRECTION_WEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                    return COMBAT_DIRECTION_EAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                    return COMBAT_DIRECTION_SOUTHWEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                    return COMBAT_DIRECTION_SOUTHEAST;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                     return COMBAT_DIRECTION_WIDE_UPPER;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                     return COMBAT_DIRECTION_WIDE_LOWER;
             } else {
-                if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                    return COMBAT_DIRECTION_0;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                    return COMBAT_DIRECTION_5;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                    return COMBAT_DIRECTION_1;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                    return COMBAT_DIRECTION_4;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                    return COMBAT_DIRECTION_2;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                    return COMBAT_DIRECTION_3;
+                if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                    return COMBAT_DIRECTION_NORTHEAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                    return COMBAT_DIRECTION_NORTHWEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                    return COMBAT_DIRECTION_EAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                    return COMBAT_DIRECTION_WEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                    return COMBAT_DIRECTION_SOUTHEAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                    return COMBAT_DIRECTION_SOUTHWEST;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                     return COMBAT_DIRECTION_WIDE_UPPER;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
@@ -244,35 +244,35 @@ int army::getBestDirection(int currIndex, int destIndex, int currMask)
             }
         } else {
             if (currY & 1) {
-                if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                    return COMBAT_DIRECTION_3;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                    return COMBAT_DIRECTION_2;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                    return COMBAT_DIRECTION_4;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                    return COMBAT_DIRECTION_1;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                    return COMBAT_DIRECTION_5;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                    return COMBAT_DIRECTION_0;
+                if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                    return COMBAT_DIRECTION_SOUTHWEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                    return COMBAT_DIRECTION_SOUTHEAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                    return COMBAT_DIRECTION_WEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                    return COMBAT_DIRECTION_EAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                    return COMBAT_DIRECTION_NORTHWEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                    return COMBAT_DIRECTION_NORTHEAST;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                     return COMBAT_DIRECTION_WIDE_LOWER;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                     return COMBAT_DIRECTION_WIDE_UPPER;
             } else {
-                if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                    return COMBAT_DIRECTION_2;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                    return COMBAT_DIRECTION_3;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                    return COMBAT_DIRECTION_1;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                    return COMBAT_DIRECTION_4;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                    return COMBAT_DIRECTION_0;
-                else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                    return COMBAT_DIRECTION_5;
+                if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                    return COMBAT_DIRECTION_SOUTHEAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                    return COMBAT_DIRECTION_SOUTHWEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                    return COMBAT_DIRECTION_EAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                    return COMBAT_DIRECTION_WEST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                    return COMBAT_DIRECTION_NORTHEAST;
+                else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                    return COMBAT_DIRECTION_NORTHWEST;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                     return COMBAT_DIRECTION_WIDE_LOWER;
                 else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
@@ -283,52 +283,52 @@ int army::getBestDirection(int currIndex, int destIndex, int currMask)
 
     if (left == 1) {
         if (up == 1) {
-            if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                return COMBAT_DIRECTION_5;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                return COMBAT_DIRECTION_4;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                return COMBAT_DIRECTION_0;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                return COMBAT_DIRECTION_3;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                return COMBAT_DIRECTION_1;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                return COMBAT_DIRECTION_2;
+            if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                return COMBAT_DIRECTION_NORTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                return COMBAT_DIRECTION_WEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                return COMBAT_DIRECTION_NORTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                return COMBAT_DIRECTION_SOUTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                return COMBAT_DIRECTION_EAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                return COMBAT_DIRECTION_SOUTHEAST;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                 return COMBAT_DIRECTION_WIDE_UPPER;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                 return COMBAT_DIRECTION_WIDE_LOWER;
         } else if (down == 1) {
-            if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                return COMBAT_DIRECTION_3;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                return COMBAT_DIRECTION_4;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                return COMBAT_DIRECTION_2;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                return COMBAT_DIRECTION_5;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                return COMBAT_DIRECTION_1;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                return COMBAT_DIRECTION_0;
+            if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                return COMBAT_DIRECTION_SOUTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                return COMBAT_DIRECTION_WEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                return COMBAT_DIRECTION_SOUTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                return COMBAT_DIRECTION_NORTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                return COMBAT_DIRECTION_EAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                return COMBAT_DIRECTION_NORTHEAST;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                 return COMBAT_DIRECTION_WIDE_LOWER;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                 return COMBAT_DIRECTION_WIDE_UPPER;
         } else {
-            if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                return COMBAT_DIRECTION_4;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                return COMBAT_DIRECTION_5;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                return COMBAT_DIRECTION_3;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                return COMBAT_DIRECTION_0;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                return COMBAT_DIRECTION_2;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                return COMBAT_DIRECTION_1;
+            if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                return COMBAT_DIRECTION_WEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                return COMBAT_DIRECTION_NORTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                return COMBAT_DIRECTION_SOUTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                return COMBAT_DIRECTION_NORTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                return COMBAT_DIRECTION_SOUTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                return COMBAT_DIRECTION_EAST;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                 return COMBAT_DIRECTION_WIDE_LOWER;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
@@ -336,52 +336,52 @@ int army::getBestDirection(int currIndex, int destIndex, int currMask)
         }
     } else if (right == 1) {
         if (up == 1) {
-            if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                return COMBAT_DIRECTION_0;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                return COMBAT_DIRECTION_1;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                return COMBAT_DIRECTION_5;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                return COMBAT_DIRECTION_2;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                return COMBAT_DIRECTION_4;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                return COMBAT_DIRECTION_3;
+            if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                return COMBAT_DIRECTION_NORTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                return COMBAT_DIRECTION_EAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                return COMBAT_DIRECTION_NORTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                return COMBAT_DIRECTION_SOUTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                return COMBAT_DIRECTION_WEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                return COMBAT_DIRECTION_SOUTHWEST;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                 return COMBAT_DIRECTION_WIDE_UPPER;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                 return COMBAT_DIRECTION_WIDE_LOWER;
         } else if (down == 1) {
-            if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                return COMBAT_DIRECTION_2;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                return COMBAT_DIRECTION_1;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                return COMBAT_DIRECTION_3;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                return COMBAT_DIRECTION_0;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                return COMBAT_DIRECTION_5;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                return COMBAT_DIRECTION_4;
+            if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                return COMBAT_DIRECTION_SOUTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                return COMBAT_DIRECTION_EAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                return COMBAT_DIRECTION_SOUTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                return COMBAT_DIRECTION_NORTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                return COMBAT_DIRECTION_NORTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                return COMBAT_DIRECTION_WEST;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                 return COMBAT_DIRECTION_WIDE_LOWER;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))
                 return COMBAT_DIRECTION_WIDE_UPPER;
         } else {
-            if (!(currMask & (1 << COMBAT_DIRECTION_1)))
-                return COMBAT_DIRECTION_1;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_0)))
-                return COMBAT_DIRECTION_0;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_2)))
-                return COMBAT_DIRECTION_2;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_5)))
-                return COMBAT_DIRECTION_5;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_3)))
-                return COMBAT_DIRECTION_3;
-            else if (!(currMask & (1 << COMBAT_DIRECTION_4)))
-                return COMBAT_DIRECTION_4;
+            if (!(currMask & (1 << COMBAT_DIRECTION_EAST)))
+                return COMBAT_DIRECTION_EAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHEAST)))
+                return COMBAT_DIRECTION_NORTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHEAST)))
+                return COMBAT_DIRECTION_SOUTHEAST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_NORTHWEST)))
+                return COMBAT_DIRECTION_NORTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_SOUTHWEST)))
+                return COMBAT_DIRECTION_SOUTHWEST;
+            else if (!(currMask & (1 << COMBAT_DIRECTION_WEST)))
+                return COMBAT_DIRECTION_WEST;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_LOWER)))
                 return COMBAT_DIRECTION_WIDE_LOWER;
             else if (!(currMask & (1 << COMBAT_DIRECTION_WIDE_UPPER)))

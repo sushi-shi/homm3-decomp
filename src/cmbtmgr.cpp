@@ -1246,30 +1246,30 @@ void combatManager::setupAdjacencyArray()
             if (inInvisibleColumn(hex)) {
                 m_adjacentCells[hex][direction] = -1;
                 if (column == 0) {
-                    if (direction >= COMBAT_DIRECTION_3)
+                    if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         continue;
-                } else if (direction <= COMBAT_DIRECTION_2) {
+                } else if (direction <= COMBAT_DIRECTION_SOUTHEAST) {
                     continue;
                 }
             }
 
             switch (direction) {
-            case COMBAT_DIRECTION_0:
+            case COMBAT_DIRECTION_NORTHEAST:
                 adjacent = rowIsOdd(row) ? hex - 17 : hex - 16;
                 break;
-            case COMBAT_DIRECTION_1:
+            case COMBAT_DIRECTION_EAST:
                 adjacent = hex + 1;
                 break;
-            case COMBAT_DIRECTION_2:
+            case COMBAT_DIRECTION_SOUTHEAST:
                 adjacent = rowIsOdd(row) ? hex + 17 : hex + 18;
                 break;
-            case COMBAT_DIRECTION_3:
+            case COMBAT_DIRECTION_SOUTHWEST:
                 adjacent = rowIsOdd(row) ? hex + 16 : hex + 17;
                 break;
-            case COMBAT_DIRECTION_4:
+            case COMBAT_DIRECTION_WEST:
                 adjacent = hex - 1;
                 break;
-            case COMBAT_DIRECTION_5:
+            case COMBAT_DIRECTION_NORTHWEST:
                 adjacent = rowIsOdd(row) ? hex - 18 : hex - 17;
                 break;
             }
