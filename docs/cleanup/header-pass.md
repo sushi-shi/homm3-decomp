@@ -68,8 +68,8 @@ lines and definition positions to lane C.
   and locals the new spellings would shadow are renamed (the Dreamcast
   spelling where one exists, e.g. getLevel's iExperience); a parameter
   or local whose spelling Dreamcast proves is kept when the function never
-  uses the member. combatManager::s_elevationOverlay (DC
-  sElevationOverlay) waits: a compared DATA symbol keyed in config/retail.
+  uses the member. The static combatManager::sElevationOverlay (a
+  compared DATA symbol) is its own commit with its config/retail rows.
 
 ## Adopted
 

@@ -278,7 +278,7 @@ combatManager	m_wallImages	wallImages	normalized	renamed	DC CodeView member list
 combatManager	m_wallLevel	wallLevel	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1054	20	4	
 combatManager	m_winner	winner	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:969	13	3	local/param winner in combatManager::lootDeadHero; local/param winner in combatManager::showEagleEye; references other winner in combatManager::lootDeadHero; references other winner in combatManager::showEagleEye
 combatManager	m_yeahPlayedThisRound	YeahPlayedThisRound	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:723	5	3	
-combatManager	s_elevationOverlay	sElevationOverlay	normalized	candidate	DC CodeView member list of combatManager	include/cmbtmgr.h:467	0	0	
+combatManager	s_elevationOverlay	sElevationOverlay	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:467	0	0	
 configStruct	m_animateSpellBook	AnimateSpellBook	normalized	candidate	DC CodeView member list of configStruct	include/prefs.h:43	22	4	
 configStruct	m_autosave	AutoSave	normalized	candidate	DC CodeView member list of configStruct	include/prefs.h:37	5	2	
 configStruct	m_blackoutComputer	BlackoutComputer	normalized	candidate	DC CodeView member list of configStruct	include/prefs.h:45	13	8	

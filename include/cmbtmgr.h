@@ -464,7 +464,7 @@ private:
         short m_blockedSquares[25];
         const char* m_fileName;
     };
-    static const SElevationOverlay s_elevationOverlay[34];
+    static const SElevationOverlay sElevationOverlay[34];
 
 public:
     // Retail writes only name/hitpoints here; Dreamcast CodeView supplies

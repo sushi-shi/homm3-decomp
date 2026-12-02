@@ -765,7 +765,7 @@ void combatManager::drawBackground()
 
     int index = m_largeObstacleId;
     if (index >= 0) {
-        const SElevationOverlay* overlay = &s_elevationOverlay[index];
+        const SElevationOverlay* overlay = &sElevationOverlay[index];
         Bitmap816* bitmap = ResourceManager::GetBitmap816(
             overlay->m_fileName);
         bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(), SaveScreenPostGrid,

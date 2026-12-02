@@ -303,7 +303,7 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::s_wallObstacl
     { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
     { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
 };
-DATA(0x0063bec0) const combatManager::SElevationOverlay combatManager::s_elevationOverlay[34] = {
+DATA(0x0063bec0) const combatManager::SElevationOverlay combatManager::sElevationOverlay[34] = {
     { 1, 0, 124, 254, { 80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL04.pcx" },
     { 1, 0, 256, 254, { 73, 91, 108, 109, 110, 111, 112, 113, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, "ObDtL06.pcx" },
     { 1, 0, 168, 212, { 60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, -1, 0, 0, 0, 0 }, "ObDtL10.pcx" },
@@ -2394,12 +2394,12 @@ int combatManager::placeLargeObstacle(unsigned terrainMask,
         int obstacleId = picker.pick();
         if (obstacleId < 0)
             return 0;
-        if ((terrainMask & s_elevationOverlay[obstacleId].m_terrainMask)
+        if ((terrainMask & sElevationOverlay[obstacleId].m_terrainMask)
                 || (magicTerrainMask
-                    & s_elevationOverlay[obstacleId].m_specialTerrainMask)) {
+                    & sElevationOverlay[obstacleId].m_specialTerrainMask)) {
             int count = 0;
             int i = 0;
-            const short* hex = s_elevationOverlay[obstacleId].m_blockedSquares;
+            const short* hex = sElevationOverlay[obstacleId].m_blockedSquares;
             for (; i < 25 && *hex != -1; ++i, ++hex) {
                 cell[*hex].m_attributes |= hexcell::blocked;
                 ++count;
