@@ -65,8 +65,8 @@ inline int limit(int minimum, int value, int maximum)
     return tLimit(minimum, value, maximum);
 }
 
-// The no-repeat random picker. Retail's ctor/Pick pair byte-proves the
-// The same vector<bool> declaration selects VC6's generic byte container
+// The no-repeat random picker; retail's ctor/Pick pair byte-proves its
+// layout. Its vector<bool> declaration selects VC6's generic byte container
 // (allocator byte, _First, _Last, _End) and CodeWarrior's packed-bit
 // specialization (three words). Native Mac pick calls the word-mask
 // proxies at 0x99fb8/0xe73b8; no target-specific declaration is needed.

@@ -11,9 +11,9 @@ class hero;
 struct type_university;
 class type_university_window;
 
-// Shared three-entry Basic/Advanced/Expert display-name row. Its retail
-// storage is claimed by levelupwindow.cpp; the university purchase callback
-// reads the Basic entry when composing its skill dialog.
+// The university purchase callback reads the Basic entry of
+// g_secondarySkillLevels (text.h), the three-entry Basic/Advanced/Expert
+// display-name row, when composing its skill dialog.
 
 // Retail's two inlined constructor sites prove the iconWidget base followed
 // by the byte click latch and dword skill at +0x48/+0x4c. Dreamcast preserves

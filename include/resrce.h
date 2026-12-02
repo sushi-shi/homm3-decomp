@@ -4,8 +4,7 @@
 
 #include "va.h"
 
-// Dreamcast-attested resource-type domain; values unattested - grow as
-// consumers prove them.
+// Dreamcast-attested resource-type domain; each value notes its evidence.
 enum EResourceType {
     RESOURCE_TYPE_INVALID = -1,
     RESOURCE_TYPE_NONE = 0,

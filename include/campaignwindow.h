@@ -10,16 +10,16 @@ class message;
 class Bitmap816;
 
 // Retail's constructor initializes heroWindow directly, installs vtable
-// 0x63bca4, and accesses derived storage through +0x78.  That tail differs
-// substantially from Dreamcast's smaller campaign roster, so it remains
-// deliberately unmodelled until a compiled consumer needs it.
+// 0x63bca4, and accesses derived storage through +0x78. That tail differs
+// substantially from Dreamcast's smaller campaign roster; the members below
+// follow the retail accesses.
 class TCampaignWindow : public heroWindow {
 public:
     // Widget ids, byte-proven by the handler: the seven preview rows it
     // sweeps live at 101..107, and the campaign selector answers 108..127 -
     // twenty campaigns, exactly the twenty 0x50-byte rows of
-    // gCampaignPreviews (the handler's `lea edi,[edi+4*edi-0x21c]; shl
-    // edi,4` is &gCampaignPreviews[id - 108]).
+    // g_campaignPreviews (the handler's `lea edi,[edi+4*edi-0x21c]; shl
+    // edi,4` is &g_campaignPreviews[id - 108]).
     // The three plates and the backdrop all answer 100, and the
     // per-campaign completion check marks answer 128..134 - the
     // constructor's `i - firstCampaign + 0x80`, one per visible row.
