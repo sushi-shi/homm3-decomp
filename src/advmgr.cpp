@@ -141,9 +141,9 @@ DATA(0x006912ec) char g_completeDrawFpsText[100];
 // loop ends.
 DATA(0x006976d8) int g_gameCommand;
 // Original DC name: gbInViewWorld; ViewWorld owns its set/reset lifetime.
-// Read by both mobilization draw gates and by UpdateRadar's radar-icon
-// frame select before repainting the adventure screen: an "adventure
-// repaint suppressed" latch.
+// An "adventure repaint suppressed" latch: demobilizeCurrHero's draw gate,
+// viewPuzzle's closing redraw and updateRadar (its in-popup early return
+// and its radar-icon frame select) read it.
 DATA(0x006aac3c) int g_inViewWorld;
 // Mac stores this file-local scalar in its TOC; every Windows reference is
 // in ScreenScroll or CheckScreenScroll.
@@ -611,7 +611,7 @@ advManager::advManager()
 
 // The adventure manager's resource-name tables, retail .data local to
 // this TU, with the values read from the verified image (2026-08-20). In
-// the 38-entry cached-graphics list, entry 26 re-points at pskill.def.
+// the 38-entry cached-graphics list, entry 26 repeats entry 8's pskill.def.
 DATA(0x0065f4c4) const char* g_advCachedGraphicNames[38] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
 DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
 // River and road tilesets are indexed by type; type 0 (none) names "".
@@ -946,11 +946,11 @@ void advManager::close()
     }
 }
 
+// Original bug: the right edge is m_y + m_width, not m_x + m_width (the
+// map widget's origin is (8, 8), so the test still holds).
 VA(0x00407ac0, 0x44)
 DC_ADDRESS(0x00793c, 0x74)
 MAC_ADDRESS(0x008108, 0x78)
-// Original bug: the right edge is m_y + m_width, not m_x + m_width (the
-// map widget's origin is (8, 8), so the test still holds).
 int advManager::inMapArea(int x, int y)
 {
     const widget* mapWidget = m_advWindow->m_mapWidget;
