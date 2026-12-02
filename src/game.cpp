@@ -144,8 +144,7 @@ DATA(0x0069ccc4) unsigned char g_curPlayerBit;
 type_point aiAttemptPuzzleGuess(long player);
 
 // Retail/HD evidence names the hourglass animation phase; NextPlayer is its
-// game.obj writer. The second dword is the byte-proven autosave preference
-// gate, but no surviving symbol attests a semantic spelling for it.
+// game.obj writer.
 DATA(0x00691684) int g_curHourGlassPhase;
 
 // Hero-setup maps use the native Dinkumware <utility>/<xtree> definitions.
@@ -207,8 +206,10 @@ DATA(0x0063e668) static const int g_resources[4] = {
 // char[12]). Retail PerMonth indexes these exact Complete-roster creature
 // ids when it rolls an ordinary creature month.
 DATA(0x0063e678) static const char g_monType[12] = {
-    0x68, 0x04, 0x0e, 0x1c, 0x55, 0x2c,
-    0x46, 0x48, 0x64, 0x14, 0x56, 0x3c
+    CREATURE_SERPENT_FLY, CREATURE_GRIFFIN, CREATURE_CENTAUR,
+    CREATURE_GREMLIN, CREATURE_HOBGOBLIN, CREATURE_GOG,
+    CREATURE_TROGLODYTE, CREATURE_HARPY, CREATURE_LIZARDMAN,
+    CREATURE_PEGASUS, CREATURE_WOLF_RIDER, CREATURE_WIGHT
 };
 
 // Complete artifact 138, the Wizard's Well combination. PerDay is the
@@ -297,14 +298,6 @@ const int g_puzzlePlaceablePieces = 47;
 const int g_retailCreatureGenerator2 = 18;
 const int g_retailCreatureGenerator3 = 19;
 
-// RandomizeEvents residual (87.01%): retail emits a SEPARATE jump-table arm
-// for BLACK_BOX_RANDOM_RELIC (0x4c19d1) where our cross-jumper folds it onto
-// the WARRIOR_TOMB if-chain's identical `push 0x10` block, and it keeps BOTH
-// SetWagon overloads out of line where we expand the two-argument one.
-// Measured and rejected: reordering the black-box arms so RELIC comes second
-// (-0.20); pinning the two-argument SetWagon (-1.51, a knock-on re-price);
-// narrowing RandomizeShrine's bitset pin to the subscript alone so the
-// ctor expands onto retail's `_Tidy` call (-0.50).
 // Random-map placeholder domains recovered from RandomizeEvents' retail
 // switch. They are source-local because no cross-TU enum identity survives.
 const int g_blackBoxRandomAny = 1;
@@ -543,7 +536,7 @@ void generator::grow(int unusedArg)
 {
     m_guards.initialize();
     for (long i = 0; i < 4; i++) {
-        if (m_type[i] != -1) {
+        if (m_type[i] != CREATURE_NONE) {
             m_population[i] = akCreatureTypeTraits[m_type[i]].growthRate;
             // DC game.cpp:614 records this traits assignment after the
             // population write.
@@ -567,17 +560,15 @@ static long getDayBonus(EGameResource resource, long weekBonus, long day)
     return result;
 }
 
-// E:\gamedcs\game.cpp:643. Complete's calculateProduction has 71/71
-// CFG blocks and 13/13 calls in retail order. Its two Rampart
-// hasBuilding(..., true) expansions differ in bitNumber/active-mask load
-// scheduling; reversing the true arm's commutative operands or naming the
-// loaded building mask is byte-flat for this caller and the exact retained
-// helper. The named-mask probe reproduces across game, town and townmgr.
-// The call-stream diagnostic's getArmy difference is the mutable/const
-// overload label at the same folded Windows entry, not an absent helper.
-// Mac 0:0xca978..0xcb1f0 is compared from the ordinary shared headers and has
-// the same seven artifact-count calls followed by daily gold. Its remaining
-// zeroing, stack and register differences require source-model recovery.
+// E:\gamedcs\game.cpp:643. The two Rampart tests read the building mask
+// longhand; reversing their commutative operands or naming the loaded mask
+// is byte-flat here and for the retained hasBuilding helper (the named-mask
+// probe reproduces across game, town and townmgr). The call-stream
+// diagnostic's getArmy difference is the mutable/const overload label at
+// the same folded Windows entry, not an absent helper. Mac
+// 0:0xca978..0xcb1f0 has the same seven artifact-count calls followed by
+// daily gold; its remaining zeroing, stack and register differences are
+// open.
 VA(0x004b8af0, 0x573)
 DC_ADDRESS(0x0a3474, 0x7f2)
 MAC_ADDRESS(0x0ca978, 0x878)  // mine/town/player production consumers
@@ -729,6 +720,10 @@ int game::loadSignPool(TAbstractFile* infile)
     if (count < sizeof(charBuffer))
         return -1;
 
+    // Original bug: the count travels through a signed char (saveSignPool
+    // writes it the same way), so more than 127 signs resize to a negative
+    // count here. The mine, garrison, boat and town pools use an unsigned
+    // byte.
     m_signs.resize(charBuffer);
     for (x = 0; x < m_signs.size(); ++x) {
         count = loadString(infile, m_signs[x].m_signText);
@@ -1176,13 +1171,13 @@ bool playerData::addGarrisonHero(town* ourTown)
     int found;
 
     if (ourTown->m_visitingHeroId < 0)
-        return 0;
+        return false;
     if (ourTown->m_garrisonHeroId >= 0)
-        return 0;
+        return false;
 
     ourHero = g_game->getHero(ourTown->m_visitingHeroId);
     if (!ourHero->m_army.merge(&ourTown->getArmy()))
-        return 0;
+        return false;
 
     g_game->recordHideHero(ourHero, ourHero->m_owner, 0);
 
@@ -1209,7 +1204,7 @@ bool playerData::addGarrisonHero(town* ourTown)
 
     ourTown->m_garrisonHeroId = ourHero->m_id;
     ourTown->m_visitingHeroId = -1;
-    return 1;
+    return true;
 }
 
 // Original: playerData::SetName; game.cpp:1383
@@ -1390,18 +1385,15 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 // is unconditional.
 // DC records four scalar staging buffers besides count/x; Mac separates
 // unsigned-long/int slots +0x40/+0x44 and unsigned/signed bytes +0x48/+0x49.
-// Native Mac 0xcd1f0..0xcd208 loads the const zero value twice into its
-// packed byte output. std::fill_n reproduces those loads; memset instead
-// retains an absent CRT call. Native 0xcd220..0xcd234 compounds the integer
-// shift directly; an explicit byte cast adds a mask before the OR. These
-// paired operations preserve all scalar writers and the bitset test helper.
-// Declare the bit counter in its loop after the fill: VC6 then retains the
-// native bitset bounds check and reproduces the scalar-buffer homes. The
-// remaining 99.9557% residual is the x/uintBuffer stack-home permutation;
-// all 49 blocks and 22 calls agree. Outer local-order controls are object-identical.
-// With fill_n and the loop-local bit counter, direct member.test(bit) still
-// changes the packed-bit update from retail's eight instructions to eleven
-// (98.21%). The const pointer retains that expansion; all 22 calls agree.
+// The combination mask goes out through writePackedBits (packed_bits.h),
+// which Mac expands here: 0xcd1f0..0xcd208 loads the const zero value twice
+// into its packed byte output (std::fill_n reproduces those loads; memset
+// retains an absent CRT call), and 0xcd220..0xcd234 compounds the integer
+// shift directly (an explicit byte cast adds a mask before the OR). The bit
+// counter is declared in its loop after the fill: VC6 then retains the
+// native bitset bounds check and reproduces the scalar-buffer homes. A
+// direct member.test(bit) changes the packed-bit update from retail's eight
+// instructions to eleven (98.21%).
 VA(0x004ba670, 0x36A)
 DC_ADDRESS(0x0a55a8, 0x3f0)
 MAC_ADDRESS(0x0ccd7c, 0x4fc)  // anchor-global
@@ -1670,6 +1662,8 @@ DC_ADDRESS(0x0a5e0c, 0xa4)
 MAC_ADDRESS(0x0cd774, 0x94)
 int playerData::nextTown()
 {
+    // Retail quirk: the selected town is g_currentPlayer's, not this
+    // player's.
     if (m_numTowns > 0) {
         if (g_currentPlayer->m_currTownId == -1)
             return m_townIds[0];
@@ -2091,24 +2085,17 @@ HeroId game::getStartingHeroId(TTownType alignment, int playerPos, int mapPositi
 // the 18-class and 156-hero loops identify its full 1932-byte span. Its
 // zero-fill is the two-argument bzero ABI. ZeroMemory preserves the ordinary
 // Windows SDK zeroing operation and selects only this Mac zero-fill routine;
-// nonzero memset fills are untouched. The real shared-header candidate now
-// has the same five ordered calls, Mac18.37 -> 27.90%, Windows98.98 flat.
-// The deleted declaration view had rewritten all memset fills to bzero, so
-// its older agreement was not compiler evidence. std::fill_n emits stores
-// and aggregate initialization copies a static72-byte array instead.
-// Restoring DC's THeroClass induction local raises CodeWarrior O3 20.96% to
-// 27.59% without changing Windows 98.98% or its exact CFG/call sequence. O2
-// falls to 10.30%, O4 and swapping array declarations are flat. The Windows
-// residual is register homing at the Complete-only Conflux guard. Mac's
-// bitset<8>::reference layout stages the pool pointer and index before test;
-// restoring operator[] at both sites raises Mac to 539/1932 (27.90%) while
-// the focused VC6 build stays 98.98% with the same exact CFG and call order.
-// Mac 0xce654..0xce6b8 directly loads the product version, then tests
-// video state, alignment and the two Conflux counts in this order. A named
-// version snapshot and a separately nested version guard are VC6-flat;
-// why-reg v2 also leaves the six scratch-register rows unchanged.
-// DC B11 names the hero's class in the function-scope THeroClass local
-// before incrementing counts[hero_class] (game.cpp:2300-2301).
+// nonzero memset fills are untouched. std::fill_n emits stores and
+// aggregate initialization copies a static 72-byte array instead.
+// DC's THeroClass induction local is the function-scope local that B11
+// names for the hero's class before incrementing counts[hero_class]
+// (game.cpp:2300-2301). Mac's bitset<8>::reference layout stages the pool
+// pointer and index before test, so both pool tests use operator[].
+// Mac 0xce654..0xce6b8 directly loads the product version, then tests the
+// installed-game context, alignment and the two Conflux counts in this
+// order. A named version snapshot and a separately nested version guard are
+// VC6-flat. CodeWarrior O2 and O4 and swapping the array declarations do
+// not improve the Mac comparison (27.90% at O3).
 // Original public returns THeroID and takes bool prefer_alignment (_N).
 // Complete adds player lookup and preferredClass but keeps those domains.
 VA(0x004bb5e0, 0x282)
@@ -4542,6 +4529,13 @@ void game::matchUndergroundGates()
 //    cb 2911, further from the 2734..2753 window, so they stay at function
 //    scope. Dreamcast records 115 scopes against our 78, so missing braces are
 //    not the difference either.
+// Earlier probes, measured at 87.01% and rejected: reordering the black-box
+// arms so the relic comes second (-0.20); pinning the two-argument setWagon
+// (-1.51, a knock-on re-price); narrowing randomizeShrine's bitset pin to
+// the subscript alone so the ctor expands onto retail's `_Tidy` call
+// (-0.50). At that state retail emitted a separate jump-table arm for
+// g_blackBoxRandomRelic (0x4c19d1) where this build's cross-jumper folded
+// it onto the WARRIOR_TOMB if-chain's identical `push 0x10` block.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
