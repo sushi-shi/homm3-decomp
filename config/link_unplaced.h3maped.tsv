@@ -1,0 +1,206 @@
+# Every code-unplaced contribution of `homm3 verify link-diff` (candidate
+# code with no retail identity), keyed by `unplaced_key`, with the most
+# bytes it may take and why it has no retail identity. `homm3 build` fails
+# on a key without a row, above its bytes or without a reason.
+# `homm3 verify link-diff --update` rewrites the bytes; a new or grown row
+# gets an empty reason that must be written by hand before the gate passes.
+unit	name	bytes	reason
+*	??1TGUIGameObjectFactory@@UAE@XZ	7	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	??8?$bitset@$0EG@@std@@QBE_NABV01@@Z	38	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?InitializeArtifactTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	213	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?artifactAllowedInSlot@@YA_NW4TArtifact@@W4TArtifactSlot@@@Z	67	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?get@?$TRefCountingPtr@V?$map@IVTMapObjectRef@@U?$less@I@std@@V?$allocator@VTMapObjectRef@@@3@@std@@@@QAEPAV?$map@IVTMapObjectRef@@U?$less@I@std@@V?$allocator@VTMapObjectRef@@@3@@std@@XZ	22	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?get@?$TRefCountingPtr@VTTeamInfo@@@@QAEPAVTTeamInfo@@XZ	22	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?insert@?$map@IVTMapObjectRef@@U?$less@I@std@@V?$allocator@VTMapObjectRef@@@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@IU?$pair@$$CBIVTMapObjectRef@@@std@@U_Kfn@?$map@IVTMapObjectRef@@U?$less@I@std@@V?$allocator@VTMapObjectRef@@@3@@2@U?$less@I@2@V?$allocator@VTMapObjectRef@@@2@@std@@_N@2@ABU?$pair@$$CBIVTMapObjectRef@@@2@@Z	40	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?isRecommendedTerrain@TObjectType@@QBE_NH@Z	48	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+Army	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ArmyDlg	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+DIBSection	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EditArtifactDlg	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EditCreatureStackDlg	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EditQuestDlg	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EditTimedEventGeneralPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EditTimedEventResourcesPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EditTimedEventSheet	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+EraseToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+FindDlg	??0TArtifactPattern@?%anon@@QAE@H@Z	44	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TCreatureBankPattern@?%anon@@QAE@H@Z	37	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TCreaturePattern@?%anon@@QAE@H@Z	45	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TDoubleTypePattern@?%anon@@QAE@PBDHH@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TGarrisonPattern@?%anon@@QAE@H@Z	44	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TGenerator1DoublePattern@?%anon@@QAE@HH@Z	45	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TGenerator1Pattern@?%anon@@QAE@H@Z	38	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TGenerator4Pattern@?%anon@@QAE@H@Z	38	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0THeroClassPattern@?%anon@@QAE@H@Z	45	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TMinePattern@?%anon@@QAE@H@Z	44	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TResourcePattern@?%anon@@QAE@H@Z	37	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TSingleTypePattern@?%anon@@QAE@PBDH@Z	25	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TSingleTypeSingleExtraPattern@?%anon@@QAE@PBDHH@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??0TTownTypePattern@?%anon@@QAE@H@Z	42	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??_ETArtifactPattern@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	??_ETObjectPattern@?%anon@@UAEPAXI@Z	29	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY01$$CBVTGarrisonPattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY01$$CBVTGenerator4Pattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY04$$CBVTGenerator1DoublePattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY06$$CBVTCreatureBankPattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY07$$CBVTMinePattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY08$$CBVTTownTypePattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY0BA@$$CBVTHeroClassPattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY0CN@$$CBVTGeneralDoubleTypePattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY0EG@$$CBVTGenerator1Pattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY0HJ@$$CBVTGeneralSingleTypePattern@2@@Z	41	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY0IG@$$CBVTArtifactPattern@2@@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	?_add@TPatterns@?%anon@@AAEXAAY0IN@$$CBVTCreaturePattern@2@@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+FindDlg	_$E*	266	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTFlaggableObject@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTGarrison@@@?%anon@@UAE@XZ	56	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTGenerator@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTMine@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTRandomGenerator@@@?%anon@@UAE@XZ	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTRandomlyAlignedGenerator@@@?%anon@@UAE@XZ	42	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIOwnableSpecializedObject@VTRandomlyLeveledGenerator@@@?%anon@@UAE@XZ	42	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTAbandonedMine@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTBlackBox@@@?%anon@@UAE@XZ	55	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTEvent@@@?%anon@@UAE@XZ	55	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTGameArtifact@@@?%anon@@UAE@XZ	55	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTGameResource@@@?%anon@@UAE@XZ	55	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTHolyGrail@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTMonster@@@?%anon@@UAE@XZ	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTQuestGuard@@@?%anon@@UAE@XZ	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTScholar@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTSeersHut@@@?%anon@@UAE@XZ	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTShrine@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTSign@@@?%anon@@UAE@XZ	57	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTSpellScroll@@@?%anon@@UAE@XZ	55	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1?$TGUIStandardSpecializedObject@VTWitchHut@@@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUIAbandonedMine@?%anon@@UAE@XZ	5	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUIGenerator@?%anon@@UAE@XZ	5	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUIGenericObject@?%anon@@UAE@XZ	35	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUIHeroPlaceholder@?%anon@@UAE@XZ	42	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUINonRandomHero@?%anon@@UAE@XZ	79	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUIPrison@?%anon@@UAE@XZ	79	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUIRandomHero@?%anon@@UAE@XZ	75	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??1TGUITown@?%anon@@UAE@XZ	65	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTFlaggableObject@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTGarrison@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTGenerator@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTMine@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTRandomGenerator@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTRandomlyAlignedGenerator@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIOwnableSpecializedObject@VTRandomlyLeveledGenerator@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTAbandonedMine@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTBlackBox@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTEvent@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTGameArtifact@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTGameResource@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTHolyGrail@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTMonster@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTQuestGuard@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTScholar@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTSeersHut@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTShrine@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTSign@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTSpellScroll@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_E?$TGUIStandardSpecializedObject@VTWitchHut@@@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETCheckMarkBmp@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIAbandonedMine@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIBasicHero@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIGenerator@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIGenericObject@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIHeroPlaceholder@?%anon@@UAEPAXI@Z	43	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUINonRandomHero@?%anon@@UAEPAXI@Z	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIPrison@?%anon@@UAEPAXI@Z	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUIRandomHero@?%anon@@UAEPAXI@Z	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GUIGameObject	??_ETGUITown@?%anon@@UAEPAXI@Z	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GameMap	??0?$_Tree@HU?$pair@$$CBHPBUTCappedObjectTypeInfo@?%anon@@@std@@U_Kfn@?$map@HPBUTCappedObjectTypeInfo@?%anon@@U?$less@H@std@@V?$allocator@PBUTCappedObjectTypeInfo@?%anon@@@4@@2@U?$less@H@2@V?$allocator@PBUTCappedObjectTypeInfo@?%anon@@@2@@std@@QAE@ABU?$less@H@1@_NABV?$allocator@PBUTCappedObjectTypeInfo@?%anon@@@1@@Z	38	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GameMap	??_E?$TLossConditionRHSEquivalencyTester@VTLCLoseHero@@@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GameMap	??_E?$TVictoryConditionRHSEquivalencyTester@VTVCAccumulateCreature@@@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GameMap	_$E*	10	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+GameMapMask	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+GameResource	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+Hero	_$E*	22	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+HeroPropsSecSkillsPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+HeroPrototypePropsGeneralPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MFCFileBuf	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MapDoc	??1TStreamBufFile@?%anon@@UAE@XZ	7	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapDoc	??_ETStreamBufFile@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapDoc	??_ETTheObjectFactory@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapDoc	_$E*	32	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MapEditor	??1TMapDocTemplate@?%anon@@UAE@XZ	5	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapEditor	??1TSplashWnd@?%anon@@UAE@XZ	67	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapEditor	??_ETMapDocTemplate@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapEditor	??_ETSplashWnd@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapEditorText	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MapSpecsGeneralPage	??_ETRepaintMapOp@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsLossCondPage	??1TTimeExpiresDlg@?%anon@@UAE@XZ	53	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsLossCondPage	??_ETLoseHeroDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsLossCondPage	??_ETLoseTownDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsLossCondPage	??_ETTimeExpiresDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsPlayerSpecsPage	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MapSpecsVictoryCondPage	??_ETAccumulateCreatureDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETAccumulateResourceDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETAquireArtifactDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETBuildHolyGrailStructDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETCaptureTownDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETDefeatHeroDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETDefeatMonsterDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETFlagAllCreatureGeneratorsDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETTransportArtifactDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsVictoryCondPage	??_ETUpgradeTownDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapView	??_ETMapValidationDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapViewingWnd	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MemoryDC	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+MiniMapWnd	_$E*	16	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ObjectSpecializations	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ObjectSprites	_$E*	556	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ObstacleToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+PannerCtrl	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+Player	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+PrimarySkillTraits	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+RandomCreatureTraits	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ResourceQuantities	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ResourceQuantitiesDlg	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+RiverToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+Rumor	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+SelectArtifactDlg	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+SkillMasteryTraits	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+TerrainToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+TileHRuler	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+TilePoint	_$E*	110	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+TileVRuler	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+ToolkitBase	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+TownPropsBuildingsPage	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+TownTypeTraits	_$E*	1276	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+VictoryCondition	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+WorldDirections	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+artifact	_$E*	975	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+csequence	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+csprite	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+dockstat	_$E*	16	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+except	_$E*	64	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+font	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+gamecontext	_$E*	352	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+iostream	_$E*	42	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+locale	_$E*	42	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+lodfile	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+objecttype	??1TAllTerrainSlotTraits@?%anon@@UAE@XZ	7	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+objecttype	??_ETAllTerrainSlotTraits@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+objecttype	_$E*	677	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+oledata	_$E*	32	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+oleinit	_$E*	15	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+palette	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+random_object_placer	??_Et_random_object_placer@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+resource	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+resourcemanager	??_Et_lod_file_adapter@?%anon@ResourceManager@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+rmg	_$E*	207	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+rmg_river	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+rmg_road	_$E*	67	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+rmg_terrain	??_ETNormalTerrainTypeTraits@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+rmg_terrain	_$E*	1	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+sample	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+textresource	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+wincore	_$E*	49	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+winctrl2	_$E*	49	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+winctrl3	_$E*	32	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+wingdi	_$E*	162	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+xlocale	_$E*	33	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)

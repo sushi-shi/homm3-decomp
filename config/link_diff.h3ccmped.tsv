@@ -1,0 +1,14 @@
+# Highest count each gated region of `homm3 verify link-diff` may reach.
+# Written by `homm3 verify link-diff --update`; lower it when the link
+# moves closer to retail, never raise it to admit a regression.
+region	count
+headers	8
+rich	36
+imports	381
+rsrc	397416
+code-exact	12427
+code-order	165
+code-unplaced	18645
+code-absent	6428
+data	3664
+data-unplaced	8440

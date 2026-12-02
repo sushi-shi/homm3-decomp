@@ -1,0 +1,84 @@
+# Every code-unplaced contribution of `homm3 verify link-diff` (candidate
+# code with no retail identity), keyed by `unplaced_key`, with the most
+# bytes it may take and why it has no retail identity. `homm3 build` fails
+# on a key without a row, above its bytes or without a reason.
+# `homm3 verify link-diff --update` rewrites the bytes; a new or grown row
+# gets an empty reason that must be written by hand before the gate passes.
+unit	name	bytes	reason
+*	??1?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@QAE@XZ	5	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	??4reference@?$bitset@$0BD@@std@@QAEAAV012@_N@Z	112	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	??8?$bitset@$0BD@@std@@QBE_NABV01@@Z	48	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?_Xran@?$bitset@$09@std@@ABEXXZ	224	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	224	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?insert@?$vector@UTChoice@TScenarioOptionsCrossoverScenario@@V?$allocator@UTChoice@TScenarioOptionsCrossoverScenario@@@std@@@std@@QAEPAUTChoice@TScenarioOptionsCrossoverScenario@@PAU34@ABU34@@Z	432	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+*	?set@?$bitset@$0IB@@std@@QAEAAV12@I_N@Z	96	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
+Army	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+Campaign	_$E*	176	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+CampaignDoc	??1TGzDeflatedScenarioMap@?%anon@@UAE@XZ	96	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignDoc	??1TStrGzInflateBuf@?%anon@@UAE@XZ	96	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignDoc	??_ETFileContent@?%anon@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignDoc	??_ETGzDeflatedScenarioMap@?%anon@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignDoc	??_ETStrGzInflateBuf@?%anon@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignDoc	??_ETStrGzInflateBufBase@?%anon@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignDoc	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+CampaignEditor	??1TCampaignDocTemplate@?%anon@@UAE@XZ	16	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignEditor	??1TSplashWnd@?%anon@@UAE@XZ	96	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignEditor	??_ETCampaignDocTemplate@?%anon@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignEditor	??_ETSplashWnd@?%anon@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+CampaignEditor	_$E*	112	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+CampaignEditorText	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+CampaignMapWnd	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+CampaignPropsDlg	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+CampaignView	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+DIBSection	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+EditCrossoverScenarioOptionDlg	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+EditStartingBonusDlg	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+EditStartingHeroOptionDlg	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+GameMapHeader	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+GameResource	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+MFCFileBuf	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+MainFrame	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+MemoryDC	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+NewCampaignDlg	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+Player	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+PrimarySkillTraits	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+ScenarioPropsCrossoverPage	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+ScenarioPropsGeneralPage	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+ScenarioPropsProloguePage	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+ScenarioPropsSheet	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+ScenarioPropsStartingOptionsPage	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+SkillMasteryTraits	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+TownTypeTraits	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+artifact	_$E*	1200	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+campaignmap	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+campaignmovie	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+campaignmusic	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+creaturetype	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+csequence	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+csprite	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+error	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+except	_$E*	64	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+font	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+gamecontext	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+gzinflatebuf	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+herodefs	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+iostream	_$E*	234	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+locale	_$E*	42	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+locale0	_$E*	98	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+lodfile	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+oledata	_$E*	32	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+oleinit	_$E*	15	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+palette	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+resource	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+resourcemanager	??_Et_lod_file_adapter@?%anon@ResourceManager@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+sample	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+spelldefs	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+strstrea	_$E*	42	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+textresource	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+wincore	_$E*	267	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+winctrl2	_$E*	49	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+winctrl3	_$E*	32	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+wingdi	_$E*	162	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+winmenu	_$E*	49	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+wlocale	_$E*	33	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+xlocale	_$E*	33	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)

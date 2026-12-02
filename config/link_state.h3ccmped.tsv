@@ -1,0 +1,19 @@
+# The last full build's `homm3 verify link-diff` counts for this image, which
+# the README's linked-executable line renders. Rewritten by every full
+# build of the image (and committed by `homm3 land`); not a gate.
+region	count
+headers	8
+rich	36
+imports	381
+rsrc	397416
+code-exact	12427
+code-order	165
+code-unplaced	18645
+code-absent	6428
+data	3664
+data-unplaced	8440
+code-nonexact	8531
+initializers	264
+retail-code	547530
+retail-data	254904
+retail-rsrc	397416
