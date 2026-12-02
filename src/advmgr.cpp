@@ -105,7 +105,6 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
 DATA(0x00660388) char g_completeDrawFpsFormat[] = "FPS: %10.2f";
 // Original DC name: giViewWorldScaleFloat; ViewWorld selects the floating tile scale.
 DATA(0x0068c6b8) float g_viewWorldScaleFloat = 11.84f;
-DATA(0x0067f574) unsigned char g_colorCyclingEnabled = 1;
 
 // The 28 xtrainfo.txt entries include the Witch Hut and Tree of Knowledge
 // known-state strings (slots 12 and 18); all views share this storage.

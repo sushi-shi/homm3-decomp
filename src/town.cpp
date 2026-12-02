@@ -157,7 +157,6 @@ DATA(0x006887a0) type_horde_effect town::s_constHordeEffects[kNumTownTypes][4] =
 };
 
 // Retail scalar state; startup initial values come from the pinned image.
-DATA(0x0067f570) int g_highMemBuffer = 5;
 DATA(0x006aa5f0) int g_townViewActive;
 
 // DC public ?included_buildings@town@@2PAY0CM@_JA; retail .bss

@@ -709,16 +709,6 @@ DATA(0x006436e0) static const int g_resourceIconPos[8][2] = {
     { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
 };
 
-// The nine town-hall icon definitions, indexed by town::type. Dreamcast
-// publishes the shared name townBuildingSpriteNames; retail's two local
-// readers plus type_dialog_icon::set in kb.obj prove townmgr.obj ownership
-// and cross-TU linkage.
-DATA(0x0067f578) const char* g_townBuildingSpriteNames[kNumTownTypes] = {
-    "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def",
-    "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def",
-    "HALLelem.def"
-};
-
 // The fort page's creature-slot background per town type, with a
 // NEUTRAL row in front: TCastleWindow indexes it with `type + 1`, and
 // both of its loads fold the +1 into the reloc (`[4*eax + 0x68a2f8]`),

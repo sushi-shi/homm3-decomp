@@ -75,6 +75,21 @@ DATA(0x0067f558) float g_mapScoreDifficultyFactor[5] = { 0.800000011920929f, 1.0
 // reference shows; by position the tail cell next to gbAllBlack is
 // gbDoMemCheck (its Dreamcast neighbour), which leaves gbSkipIntro here.
 DATA(0x0067f56c) int gbSkipIntro = 1;
+// The rest of kb.obj's initialized .data before its string literals, in
+// retail address order (each was defined in a unit that reads it; retail's
+// kb.obj .data 0x67f558.. holds them, and Dreamcast's kb.obj defines
+// giHighMemBuffer, ColorCyclingEnabled and townBuildingSpriteNames in this
+// order).
+DATA(0x0067f570) int g_highMemBuffer = 5;
+DATA(0x0067f574) unsigned char g_colorCyclingEnabled = 1;
+// The nine town-hall icon definitions, indexed by town::type. Dreamcast
+// publishes the shared name townBuildingSpriteNames; townmgr's two readers
+// and type_dialog_icon::set here use it.
+DATA(0x0067f578) const char* g_townBuildingSpriteNames[kNumTownTypes] = {
+    "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def",
+    "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def",
+    "HALLelem.def"
+};
 
 // Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int giLimitPlayer;
