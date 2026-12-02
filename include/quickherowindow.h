@@ -29,7 +29,8 @@ public:
         DisguiseExpert = 3
     };
 
-    enum EWidgetIDs {
+    // Dreamcast CodeView names this id set TQuickHeroWindow::EOtherWidgetIDs.
+    enum EOtherWidgetIDs {
         BACKGROUND_ID = 2000,
         PORTRAIT_ID = 2001,
         NAME_ID = 2002,
