@@ -334,8 +334,9 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
             g_advManager->updBottomView(1, 1, 1);
         }
         if (g_currentPlayer->isHuman()) {
-            g_chatMan.systemMsg((*g_generalText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
-                      g_currentPlayer->m_name);
+            g_chatMan.systemMsg(
+                (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
+                g_currentPlayer->m_name);
             g_playerTurn = g_netLocalGamePos;
         }
         break;
@@ -390,6 +391,10 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         break;
     }
     case RS_RESET_VISIBILITY: {
+        // Original bug: the reset message is answered with setVisibility
+        // (Dreamcast and Mac agree), so a remote Cover of Darkness uncovers
+        // its area for the visitor's team where the sender's own
+        // resetVisibility hid it from every other team.
         CResetVisibilityMsg* msg = static_cast<CResetVisibilityMsg*>(netMsg);
         g_game->setVisibility(msg->m_point.m_x, msg->m_point.m_y,
                               msg->m_point.m_z, msg->m_playerPos,
@@ -413,7 +418,8 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         break;
     }
     case RS_PLAYER_ACTIVE:
-        g_chatMan.systemMsg((*g_generalText)[GENERAL_TEXT_ACTIVE_PLAYER_FORMAT],
+        g_chatMan.systemMsg(
+            (*g_generalText)[GENERAL_TEXT_ACTIVE_PLAYER_FORMAT],
             g_game->getPlayerName(g_game->getLocalPlayerGamePos()));
         break;
     case RS_GIFT:
@@ -4387,7 +4393,9 @@ int getFlaggedObjectOwner(NewmapCell* thisCell)
 
 // The tile offsets keep the 3x2 hero footprint's (size - cell - 1) form, as
 // the object draw spells (width - cellX - 1). DC Game.h:973/974/979 proves
-// getHero's early null-return scope.
+// getHero's early null-return scope. HeroCellY and HeroCellX are the
+// Dreamcast local names, here and in the shadow twin: Y holds the part's
+// column (part % 3) and X its row.
 VA(0x0040fe30, 0x484)
 DC_ADDRESS(0x011424, 0x534)
 MAC_ADDRESS(0x01056c, 0x560)
@@ -5783,7 +5791,9 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
         }
     }
 
-    // Radar-icon frame and the origin-to-screen scale.
+    // Radar-icon frame and the origin-to-screen scale. Retail quirk: in the
+    // view-world arm a large map selects frame 10 at both the full and the
+    // far scale, and no arm selects frame 8.
     int frame = -1;
     int bSkipMarkerDraw = 0;
     float fMultiplier;
@@ -6045,7 +6055,13 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             // 0x1ba324 in ARENA alone), so the formats and separators are
             // written at each call; retail pools the equal strings. LEAN_TO
             // alone hangs its visit line off a leading SPACE (0x0066034c,
-            // after the "%s %s" border format at 0x00660344).
+            // after the "%s %s" border format at 0x00660344): the rollover's
+            // format, where every other arm here starts a new paragraph.
+            //
+            // Retail quirk: the four per-player visit masks (DEAD_GUY,
+            // LEAN_TO, MAGIC_SPRING, MYSTICAL_GARDEN) are read from
+            // g_currentPlayer here, where setRolloverText reads the local
+            // player's; `player` serves only the current-hero lookup.
 
             // Known-object text precedes per-hero visited text. Both stay
             // inside the trigger guard. VC6 reuses the z parameter's stack
