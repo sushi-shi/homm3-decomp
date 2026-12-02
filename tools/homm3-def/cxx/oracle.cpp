@@ -22,7 +22,7 @@ resource::~resource() = default;
 void resource::dispose() {}
 
 TPalette16::TPalette16(const unsigned short* source)
-    : resource("", RESOURCE_TYPE_NONE) {
+    : resource("", RType_null) {
     std::memcpy(Palette, source, sizeof(Palette));
 }
 

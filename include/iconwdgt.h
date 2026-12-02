@@ -25,7 +25,7 @@ public:
     };
 
     // Draw's two jump tables span resrce.h's EResourceType
-    // RESOURCE_TYPE_SPRITE..RESOURCE_TYPE_COMBAT_HERO (DC
+    // RType_sprite..RType_combat_hero (DC
     // RType_sprite..RType_combat_hero, 64..73), byte-proven contiguous by
     // those tables' `resType - 64` bound of 9 and by each arm calling the
     // CSprite entry point its type is named after. SPRITE_DEFINITION (65)
