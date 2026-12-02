@@ -13,19 +13,19 @@ executables.
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.75% matched (MAX)** — 4,711 / 4,785 functions exact (98.5%), weighted by size over 1,999,585 bytes of code.
+**Windows `HEROES3.EXE`: 99.75% matched (MAX)** — 4,707 / 4,785 functions exact (98.4%), weighted by size over 1,999,585 bytes of code.
 
 | Score | Functions exact | Weighted | Meaning                                        |
 | :---- | --------------: | -------: | :--------------------------------------------- |
 | CUR   |           4,701 |   99.73% | last measured score                            |
-| MAX   |           4,711 |   99.75% | best result for each function's current source |
+| MAX   |           4,707 |   99.75% | best result for each function's current source |
 | HIST  |           4,715 |   99.78% | all-time peak across source revisions          |
 
 MAX by module:
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3946 / 3997 (98.7%) |    99.76% |
+| `game`       |   123 | 3942 / 3997 (98.6%) |    99.76% |
 | `rmg`        |     6 |   347 / 370 (93.8%) |    99.43% |
 | `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
