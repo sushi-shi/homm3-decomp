@@ -249,49 +249,6 @@ enum EVictoryCastleLevel {
     VICTORY_CASTLE_CASTLE = 2
 };
 
-enum EVictoryConditionType {
-    // VictoryConditionStruct initializes m_type to -1; DC and Mac
-    // displayVCWinLoss both dispatch this empty condition separately.
-    VICTORY_CONDITION_NONE = -1,
-    // 0x5f1610 CheckForArtifactWin's main arm gates on `cmp Type,0`,
-    // the map-format acquire-artifact ordinal.
-    VICTORY_CONDITION_ARTIFACT = 0,
-    // 0x5f1b10 CheckForTotalCreatures gates on `cmp Type,1` and
-    // 0x5f1d40 CheckForUpgradedTown on `cmp Type,3`; the values agree
-    // with the map-format victory-condition ordinal (0 artifact,
-    // 1 creatures, 2 resources, 3 upgrade town, ...).
-    VICTORY_CONDITION_TOTAL_CREATURES = 1,
-    // ai_player.obj joins for purchase_building's two inlined helpers:
-    // value_of_castle_upgrade and value_of_hall both price the 5,000,000
-    // upgrade-town victory bonus behind `cmp Type,3`.
-    VICTORY_CONDITION_UPGRADE_TOWN = 3,
-    // town.obj joins for initialize_buildings' Grail-slot gate;
-    // ai_player.obj for find_all_destinations' fixed grail-spot value.
-    VICTORY_CONDITION_BUILD_GRAIL = 4,
-    // 0x5f2390 CheckForDefeatedMonsterWin dispatches on both: 7 is the
-    // map-format defeat-monster ordinal, 11 the engine's
-    // every-monster-dead sweep of the same routine.
-    VICTORY_CONDITION_DEFEAT_MONSTER = 7,
-    VICTORY_CONDITION_DEFEAT_ALL_MONSTERS = 11,
-    // Complete adds the survive-until victory immediately after the
-    // original map-format range. 0x5f2810 gates on `cmp Type,0xc`.
-    VICTORY_CONDITION_SURVIVE_TIME = 12,
-    // 0x5f2860 CheckForArtifactTransportWin and AI_get_value_of_artifact
-    // gate on `cmp Type,0xa`, the map-format transport-artifact ordinal.
-    VICTORY_CONDITION_TRANSPORT_ARTIFACT = 10,
-    VICTORY_CONDITION_TOTAL_RESOURCES = 2,
-    VICTORY_CONDITION_DEFEAT_HERO = 5,
-    VICTORY_CONDITION_CAPTURE_TOWN = 6,
-    VICTORY_CONDITION_FLAG_ALL_GENERATORS = 8,
-    VICTORY_CONDITION_FLAG_ALL_MINES = 9
-};
-
-enum ELossConditionType {
-    LOSS_CONDITION_LOSE_TOWN = 0,
-    LOSS_CONDITION_LOSE_HERO = 1,
-    LOSS_CONDITION_TIME_LIMIT = 2
-};
-
 // Scenario (map) ordinals within a campaign, used by the new-map and
 // condition-validation blocks; the campaign ordinals are
 // customcampaign.h's ECampaignOrdinal. Retail proves the values.

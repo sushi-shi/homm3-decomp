@@ -3184,8 +3184,8 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     g_game->setupOrigData();
 
     NewSMapHeader header;
-    header.m_lossCondition.m_type = -1;
-    header.m_victoryCondition.m_type = -1;
+    header.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+    header.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
     header.m_hasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
     header.m_difficulty = 1;
     header.m_isPlayable = 1;
@@ -4058,8 +4058,8 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
                 return gameFileProblem;
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_NOT_PLAYABLE));
         } else {
-            header->m_header.m_lossCondition.m_type = -1;
-            header->m_header.m_victoryCondition.m_type = -1;
+            header->m_header.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+            header->m_header.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
             header->m_header.m_difficulty = 0;
             strcpy(header->m_title, g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_FORMAT_OUTDATED));

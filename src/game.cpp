@@ -135,6 +135,9 @@ const int g_savedMapCoordinateNone = 0xff;
 // 0x92/0x9c, so the reader rewrites them on the way in - the retail
 // bytes prove the remap, not the two heroes' identities.
 const int g_savedHeroNone = 0xff;
+// The byte a map or save stores for no victory or loss condition
+// (VICTORY_CONDITION_NONE, LOSS_CONDITION_NONE).
+const int g_savedConditionNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
 const int g_heroPre25FirstRemap = 0x92;
@@ -3657,7 +3660,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 }
                 if (numHumanTeams > 1
                     || isComputerTeam(getTeam(m_heroes[i].m_owner))) {
-                    m_mapHeader.m_lossCondition.m_type = -1;
+                    m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
                 } else {
                     m_mapHeader.m_lossCondition.m_heroId = i;
                 }
@@ -3665,7 +3668,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             }
         }
         if (m_mapHeader.m_lossCondition.m_heroId == -1)
-            m_mapHeader.m_lossCondition.m_type = -1;
+            m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
     }
 
     if (m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_TOWN) {
@@ -3679,7 +3682,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         if (numHumanTeams > 1
             || isComputerTeam(getTeam(thisTown->m_owner))
             || thisTown->m_owner == -1)
-            m_mapHeader.m_lossCondition.m_type = -1;
+            m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
     }
 }
 
@@ -6020,7 +6023,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     m_victoryCondition.m_type = x;
     m_victoryCondition.m_gameWon = 0;
     m_victoryCondition.m_playerWinner = -1;
-    if (static_cast<unsigned char>(x) != g_savedHeroNone)
+    if (static_cast<unsigned char>(x) != g_savedConditionNone)
         readVictoryCondition(x, infile);
 
     if (g_inCampaign) {
@@ -6053,7 +6056,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     m_lossCondition.m_type = x;
     m_lossCondition.m_gameLost = false;
     m_lossCondition.m_playerLoser = -1;
-    if (static_cast<unsigned char>(x) != g_savedHeroNone)
+    if (static_cast<unsigned char>(x) != g_savedConditionNone)
         readLossCondition(x, infile);
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
@@ -6308,7 +6311,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
         < sizeof(charBuffer))
         return -1;
 
-    if (m_lossCondition.m_type != -1)
+    if (m_lossCondition.m_type != LOSS_CONDITION_NONE)
         saveLossCondition(charBuffer, outfile);
 
     charBuffer = m_numTeams;
@@ -6480,7 +6483,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
     m_victoryCondition.m_type = x;
     m_victoryCondition.m_gameWon = 0;
     m_victoryCondition.m_playerWinner = -1;
-    if (static_cast<unsigned char>(x) != g_savedHeroNone)
+    if (static_cast<unsigned char>(x) != g_savedConditionNone)
         loadVictoryCondition(x, infile, saveVersion);
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
@@ -6488,7 +6491,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
     m_lossCondition.m_type = x;
     m_lossCondition.m_gameLost = false;
     m_lossCondition.m_playerLoser = -1;
-    if (static_cast<unsigned char>(x) != g_savedHeroNone)
+    if (static_cast<unsigned char>(x) != g_savedConditionNone)
         loadLossCondition(x, infile, saveVersion);
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
