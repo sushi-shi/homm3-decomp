@@ -42,7 +42,6 @@ Army	??5TRawIStream@@QAEAAV0@AAE@Z	100.0000	100.0000	100.0000	0x2461	-
 Army	??5TRawIStream@@QAEAAV0@AAF@Z	100.0000	100.0000	100.0000	0x237c	-
 Army	??6TRawOStream@@QAEAAV0@ABE@Z	100.0000	100.0000	100.0000	0x255d	-
 Army	??6TRawOStream@@QAEAAV0@ABF@Z	100.0000	100.0000	100.0000	0x2499	-
-Army	??_3?$bitset@$09@std@@QAEAAV01@I@Z	100.0000	100.0000	100.0000	0x1783	-
 Army	?read@TCreatureStack@@QAEXPAVTRawIStream@@H@Z	100.0000	100.0000	100.0000	0x2243	tokens1:daa411e71480
 Army	?write@TArmy@@QBEXPAVTRawOStream@@H@Z	100.0000	100.0000	100.0000	0x232a	tokens1:80eab1c4c7bd
 Army	?write@TCreatureStack@@QBEXPAVTRawOStream@@H@Z	100.0000	100.0000	100.0000	0x2295	tokens1:609742591402
@@ -325,6 +324,7 @@ BlackBoxPropsSheet	?DoModal@TBlackBoxPropsSheet@@UAEHXZ	100.0000	100.0000	100.00
 BlackBoxPropsSheet	?GetMessageMap@TBlackBoxPropsSheet@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xc6c7	tokens1:999fafbbaebd
 BlackBoxPropsSheet	?getMessage@TBlackBoxPropsGeneralPage@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	100.0000	100.0000	100.0000	0xc977	tokens1:af73da873441
 BlackBoxPropsSheet	?wasModified@TBlackBoxPropsSheet@@QBE_NXZ	100.0000	100.0000	100.0000	0xc693	tokens1:fa368c8b76ef
+Colors	??_3?$bitset@$09@std@@QAEAAV01@I@Z	100.0000	100.0000	100.0000	0x1783	-
 Colors	?initColors@@YAXXZ	100.0000	100.0000	100.0000	0xcba4	tokens1:36d950f9a48c
 DIBSection	??0T16bppDIBSection@@QAE@II@Z	100.0000	100.0000	100.0000	0xd1ea	tokens1:b9624ac570ea
 DIBSection	??0T16bppDIBSection@@QAE@XZ	100.0000	100.0000	100.0000	0xd1c2	tokens1:c0225f6bdb3c
@@ -2750,7 +2750,7 @@ MapDoc	??0?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@AB
 MapDoc	??0?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z	100.0000	100.0000	100.0000	0x6119c	-
 MapDoc	??0?$deque@U?$pair@IVTGameMap@@@std@@V?$allocator@U?$pair@IVTGameMap@@@std@@@2@@std@@QAE@ABV?$allocator@U?$pair@IVTGameMap@@@std@@@1@@Z	100.0000	100.0000	100.0000	0x60fb5	-
 MapDoc	??0?$set@PAVTMapDoc@@U?$less@PAVTMapDoc@@@std@@V?$allocator@PAVTMapDoc@@@3@@std@@QAE@ABU?$less@PAVTMapDoc@@@1@ABV?$allocator@PAVTMapDoc@@@1@@Z	100.0000	100.0000	100.0000	0x610a5	-
-MapDoc	??0TMapDoc@@IAE@XZ	96.2889	100.0000	100.0000	0x5efe4	tokens1:71a4ddb3191f
+MapDoc	??0TMapDoc@@IAE@XZ	100.0000	100.0000	100.0000	0x5efe4	tokens1:71a4ddb3191f
 MapDoc	??0TMapDoc@@QAE@PAVCDocTemplate@@@Z	100.0000	100.0000	100.0000	0x5f0a6	tokens1:b36269ca2421
 MapDoc	??0TMapGenerationProgressDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp166062000@@QAE@PAVCWnd@@@Z	100.0000	100.0000	100.0000	0x5dfa8	tokens1:b7983322f55a
 MapDoc	??0TNewMapParams@TMapDoc@@QAE@ABU01@@Z	100.0000	100.0000	100.0000	0x5e266	tokens1:c45500e099f3
@@ -2932,7 +2932,7 @@ MapDoc	?unfloatObject@TMapDoc@@QAEX_NII@Z	100.0000	100.0000	100.0000	0x5fb51	tok
 MapDoc	?write@TStreamBufFile@?%C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp166062000@@UAEHPBXH@Z	100.0000	100.0000	100.0000	0x5df8f	tokens1:d5350a7c29f4
 MapDoc	__h3cg$MapDoc$static_ctor$TMapDoc__s_kDefaultNewMapParams	100.0000	100.0000	100.0000	0x5ed13	-
 MapDoc	__h3cg$MapDoc$static_ctor$allMapDocs	100.0000	100.0000	100.0000	0x5d7fb	-
-MapDoc	__h3cg$MapDoc$static_dtor$TMapDoc__s_kDefaultNewMapParams	98.3333	100.0000	100.0000	0x5ed5b	-
+MapDoc	__h3cg$MapDoc$static_dtor$TMapDoc__s_kDefaultNewMapParams	100.0000	100.0000	100.0000	0x5ed5b	-
 MapDoc	__h3cg$MapDoc$static_dtor$allMapDocs	100.0000	100.0000	100.0000	0x5d81e	-
 MapEditWnd	??0TError@TMemoryDC@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x5c5ff	-
 MapEditWnd	??0TMapEditWnd@@QAE@PAVCWnd@@PAVTController@TMapEditingWnd@@HPBVTGameMap@@PBVTGameMapMask@@_NW4TZoom@@44@Z	100.0000	100.0000	100.0000	0x695f2	tokens1:b506a0294c48
@@ -5381,6 +5381,7 @@ error	??0TDebugBreak@@QAE@XZ	100.0000	100.0000	100.0000	0x18c04	-
 error	??0TRuntimeError@@QAE@PBD@Z	100.0000	100.0000	100.0000	0x18c07	-
 gamecontext	?_Xran@?$bitset@$03@std@@ABEXXZ	100.0000	100.0000	100.0000	0xe3d10	-
 gamecontext	?set@?$bitset@$03@std@@QAEAAV12@I_N@Z	100.0000	100.0000	100.0000	0xe3cb0	-
+gamecontext	?what@logic_error@std@@UBEPBDXZ	100.0000	100.0000	100.0000	0x1f18	-
 gamecontext	__h3cg$gamecontext$static_ctor$g_gameContextFeatures	100.0000	100.0000	100.0000	0xe3ba0	-
 gamecontext	__h3cg$gamecontext$static_ctor$g_videoGameState	100.0000	100.0000	100.0000	0xe3b80	-
 gzinflatebuf	??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x499e7	-
@@ -5667,7 +5668,6 @@ random_object_placer	?placeRandomObjects@@YAXPAVt_random_object_map@@_NPAVtype_p
 resource	??0resource@@QAE@PBDW4EResourceType@@@Z	100.0000	100.0000	100.0000	0xe5a90	-
 resource	??1resource@@UAE@XZ	100.0000	100.0000	100.0000	0xe5b00	-
 resource	??_Gresource@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xe5ae0	-
-resource	?what@logic_error@std@@UBEPBDXZ	100.0000	100.0000	100.0000	0x1f18	-
 resourcemanager	??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ	100.0000	100.0000	100.0000	0xddf40	-
 resourcemanager	??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@ABU?$less@VTCacheMapKey@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z	100.0000	100.0000	100.0000	0xdd4d0	-
 resourcemanager	??0TResourceLODSlot@@QAE@PBD@Z	100.0000	100.0000	100.0000	0xdad40	-

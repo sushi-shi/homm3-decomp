@@ -3,14 +3,14 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3maped.exe sha256=4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37 size=2134016
-# date: 2026-12-02
+# date: 2026-12-03
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001682	0x1c	func	?count@?$bitset@$09@std@@QBEIXZ	objecttype	external	masked body (28 bytes, 1 relocations) unique at a census start
 0x0000169e	0x2c	func	??Breference@?$bitset@$06@std@@QBE_NXZ	AbandonedMinePropsDlg	external	masked body (44 bytes, 1 relocations) unique at a census start
 0x000016ca	0x33	func	??0?$bitset@$09@std@@QAE@K@Z	objecttype	external	masked body (51 bytes, 1 relocations) unique at a census start
 0x00001739	0x4a	func	?set@?$bitset@$06@std@@QAEAAV12@I_N@Z	ObjectSpecializations	external	masked body (74 bytes, 1 relocations) unique at a census start
-0x00001783	0x36	func	??_3?$bitset@$09@std@@QAEAAV01@I@Z	Army	external	masked body (54 bytes, 0 relocations) unique at a census start
+0x00001783	0x36	func	??_3?$bitset@$09@std@@QAEAAV01@I@Z	Colors	external	masked body (54 bytes, 0 relocations) unique at a census start
 0x000017b9	0x4a	func	?set@?$bitset@$09@std@@QAEAAV12@I_N@Z	objecttype	external	masked body (74 bytes, 1 relocations) unique at a census start
 0x00001803	0xc	func	?BeginModalState@CWnd@@UAEXXZ	EditRumorDlg	external	vtable of TEditRumorDlg (RTTI) slot 34
 0x0000180f	0xc	func	?EndModalState@CWnd@@UAEXXZ	EditRumorDlg	external	vtable of TEditRumorDlg (RTTI) slot 35
@@ -25,7 +25,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00001cda	0x12	func	??0CButton@@QAE@XZ	HeroPrototypePropsGeneralPage	external	referenced by ??0THeroPrototypePropsGeneralPage@@QAE@PAVTParentSheet@0@W4THeroID@@ABVTHeroPrototype@@PAV3@ABV?$bitset@$07@std@@@Z at +0xf7
 0x00001cec	0x1c	func	??_GCButton@@UAEPAXI@Z	EditRumorDlg	external	vtable of CButton (RTTI) slot 1
 0x00001d24	0x1f4	func	?InitializeAdvObjectTypeTraitsTable@@YAXXZ	objnames	external	masked body (500 bytes, 47 relocations) unique at a census start
-0x00001f18	0xd	func	?what@logic_error@std@@UBEPBDXZ	resource	external	vtable of out_of_range@std (RTTI) slot 1; ICF-folded with 1 identical bodies
+0x00001f18	0xd	func	?what@logic_error@std@@UBEPBDXZ	gamecontext	external	vtable of out_of_range@std (RTTI) slot 1; ICF-folded with 1 identical bodies
 0x00001f25	0x1d	func	?_Doraise@runtime_error@std@@MBEXXZ	rmg_support	external	vtable of runtime_error@std (RTTI) slot 2
 0x00001f42	0x3d	func	??1runtime_error@std@@UAE@XZ	rmg_support	external	referenced by ??_Gruntime_error@std@@UAEPAXI@Z at +0x4
 0x00001f7f	0x1c	func	??_Gruntime_error@std@@UAEPAXI@Z	rmg_support	external	vtable of runtime_error@std (RTTI) slot 0
@@ -1586,8 +1586,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0005ec76	0x30	func	??1_TRoadEraseOp@TMapDoc@@UAE@XZ	MapDoc	external	referenced by ??_G_TRoadEraseOp@TMapDoc@@UAEPAXI@Z at +0x4
 0x0005ed35	0x26	func	??0TNewMapParams@TMapDoc@@QAE@W4EGameVersion@@W4TSize@TGameMap@@_NV?$auto_ptr@UTRandomMapParams@TMapDoc@@@std@@@Z	MapDoc	external	masked body (38 bytes, 0 relocations) unique at a census start
 0x0005ed76	0x10	func	??1TNewMapParams@TMapDoc@@QAE@XZ	MapDoc	external	masked body (16 bytes, 1 relocations) unique at a census start
-0x0005f07c	0x4	func	?IsModified@TMapDoc@@UAEHXZ	MapDoc	external	vtable ??_7TMapDoc@@6BCDocument@@@ stored by ??0TMapDoc@@QAE@PAVCDocTemplate@@@Z slot 22
-0x0005f080	0xa	func	?SetModifiedFlag@TMapDoc@@UAEXH@Z	MapDoc	external	vtable ??_7TMapDoc@@6BCDocument@@@ stored by ??0TMapDoc@@QAE@PAVCDocTemplate@@@Z slot 23
+0x0005f07c	0x4	func	?IsModified@TMapDoc@@UAEHXZ	MapDoc	external	vtable ??_7TMapDoc@@6BCDocument@@@ stored by ??0TMapDoc@@IAE@XZ slot 22
+0x0005f080	0xa	func	?SetModifiedFlag@TMapDoc@@UAEXH@Z	MapDoc	external	vtable ??_7TMapDoc@@6BCDocument@@@ stored by ??0TMapDoc@@IAE@XZ slot 23
 0x0005f6be	0x1c	func	??_GTMapDocInvalidFileVersion@@UAEPAXI@Z	MapDoc	external	vtable of TMapDocInvalidFileVersion (RTTI) slot 1; ICF-folded with 1 identical bodies
 0x0005fa68	0x8	func	??1?$pair@IVTGameMap@@@std@@QAE@XZ	MapDoc	external	referenced by ?pop_front@?$deque@U?$pair@IVTGameMap@@@std@@V?$allocator@U?$pair@IVTGameMap@@@std@@@2@@std@@QAEXXZ at +0xd
 0x00060571	0x1c	func	??_GTStreamBufFile@?%C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp166062000@@UAEPAXI@Z	MapDoc	external	vtable of TStreamBufFile@?%C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp166062000 (RTTI) slot 0
@@ -2899,12 +2899,12 @@ rva	size	kind	name	unit	linkage	evidence
 0x0014d490	0x8	data	_g_victorLeadingBits$S29127	victor_bits	internal	referenced by ?victorInsertBits@@YGXPAEPBEHH@Z at +0x23
 0x0014d498	0x8	data	_g_victorTrailingBits$S29128	victor_bits	internal	referenced by ?victorInsertBits@@YGXPAEPBEHH@Z at +0x29
 0x0015c3a0	0x1c	data	__CT??_R0?AVexception@@@8??0exception@@QAE@ABV0@@Z12	resourcemanager	external	referenced by __CTA5?AVTAllocationFailure@@ at +0x14
-0x0015c3c0	0x1c	data	__CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z28	resource	external	referenced by __CTA3?AVout_of_range@std@@ at +0x8
-0x0015c3e0	0x1c	data	__CT??_R0?AVout_of_range@std@@@8??0out_of_range@std@@QAE@ABV01@@Z28	resource	external	referenced by __CTA3?AVout_of_range@std@@ at +0x4
-0x0015c400	0x10	data	__CTA3?AVout_of_range@std@@	resource	external	referenced by __TI3?AVout_of_range@std@@ at +0xc
-0x0015c410	0x10	data	__TI3?AVout_of_range@std@@	resource	external	referenced by ?_Doraise@out_of_range@std@@MBEXXZ at +0x12 (retail +0x13, by operand order)
-0x0015c470	0xc	data	__CTA2?AVlogic_error@std@@	resource	external	referenced by __TI2?AVlogic_error@std@@ at +0xc
-0x0015c480	0x10	data	__TI2?AVlogic_error@std@@	resource	external	referenced by ?_Doraise@logic_error@std@@MBEXXZ at +0x12 (retail +0x13, by operand order)
+0x0015c3c0	0x1c	data	__CT??_R0?AVlogic_error@std@@@8??0logic_error@std@@QAE@ABV01@@Z28	gamecontext	external	referenced by __CTA3?AVout_of_range@std@@ at +0x8
+0x0015c3e0	0x1c	data	__CT??_R0?AVout_of_range@std@@@8??0out_of_range@std@@QAE@ABV01@@Z28	gamecontext	external	referenced by __CTA3?AVout_of_range@std@@ at +0x4
+0x0015c400	0x10	data	__CTA3?AVout_of_range@std@@	gamecontext	external	referenced by __TI3?AVout_of_range@std@@ at +0xc
+0x0015c410	0x10	data	__TI3?AVout_of_range@std@@	gamecontext	external	referenced by ?_Doraise@out_of_range@std@@MBEXXZ at +0x12 (retail +0x13, by operand order)
+0x0015c470	0xc	data	__CTA2?AVlogic_error@std@@	gamecontext	external	referenced by __TI2?AVlogic_error@std@@ at +0xc
+0x0015c480	0x10	data	__TI2?AVlogic_error@std@@	gamecontext	external	referenced by ?_Doraise@logic_error@std@@MBEXXZ at +0x12 (retail +0x13, by operand order)
 0x0015c538	0x1c	data	__CT??_R0?AVTAllocationFailure@@@8??0TAllocationFailure@@QAE@ABV0@@Z32	rmg_support	external	referenced by __CTA5?AVTAllocationFailure@@ at +0x4
 0x0015c558	0x18	data	__CTA5?AVTAllocationFailure@@	rmg_support	external	referenced by __TI5?AVTAllocationFailure@@ at +0xc
 0x0015c570	0x1c	data	__CT??_R0?AVruntime_error@std@@@8??0runtime_error@std@@QAE@ABV01@@Z28	rmg_support	external	referenced by __CTA5?AVTAllocationFailure@@ at +0x10
@@ -3032,7 +3032,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00176018	0x8	data	__CTA1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by __TI1?AW4t_open_errors@ResourceManager@@ at +0xc
 0x00176020	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAH@Z at +0xda
 0x0017c5a0	0x11	data	??_C@_0BB@NCJF@?$AA?$AB?$AB?$AC?$AB?$AC?$AC?$AD?$AB?$AC?$AC?$AD?$AC?$AD?$AD?$AE?$AA@	objecttype	external	referenced by ?count@?$bitset@$09@std@@QBEIXZ at +0x10
-0x0017c610	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	resource	external	referenced by ?_Xran@?$bitset@$03@std@@ABEXXZ at +0x24
+0x0017c610	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?_Xran@?$bitset@$03@std@@ABEXXZ at +0x24
 0x0017c648	0x4	data	?akAdvObjectTypeTraits@@3PBUTAdvObjectTraits@@B	objnames	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@E@Z at +0x134
 0x0017c6d4	0xd	data	??_C@_0N@CHOD@objnames?4txt?$AA@	objnames	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xeb
 0x0017c7c0	0x3	data	??_C@_02MECO@?$CFd?$AA@	HeroPrototypePropsGeneralPage	external	referenced by ?OnInitDialog@THeroPrototypePropsGeneralPage@@UAEHXZ at +0x36f
