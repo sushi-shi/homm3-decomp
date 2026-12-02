@@ -1211,9 +1211,9 @@ DC_ADDRESS(0x110db4, 0x1d4)
 MAC_ADDRESS(0x142dd8, 0x184)
 static long valueOfIdol(const hero* currentHero, long moveCost)
 {
-    if (currentHero->m_flags & 0x10)
+    if (currentHero->m_flags & hero::HERO_FLAG_IDOL_LUCK)
         return 0;
-    if (currentHero->m_flags & 0x2000000)
+    if (currentHero->m_flags & hero::HERO_FLAG_IDOL_MORALE)
         return 0;
     if (moveCost > currentHero->m_movePoints)
         return 0;
@@ -3785,7 +3785,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
             return 0;
         return 5000;
     case BUOY:
-        if (currentHero->m_flags & 4)
+        if (currentHero->m_flags & hero::HERO_FLAG_VISITED_BUOY)
             return 0;
         if (moveCost > currentHero->m_movePoints)
             return 0;
@@ -3793,7 +3793,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case CAMPFIRE:
         return valueOfCampfire(player, cell);
     case CLOVER_FIELD:
-        if (currentHero->m_flags & 8)
+        if (currentHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD)
             return 0;
         if (moveCost > currentHero->m_movePoints)
             return 0;
@@ -3815,7 +3815,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case DRAGON_CITY:
         return valueOfBank(currentHero, cell);
     case FAERIE_RING:
-        if (currentHero->m_flags & 0x2000)
+        if (currentHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING)
             return 0;
         if (moveCost > currentHero->m_movePoints)
             return 0;
@@ -3824,13 +3824,13 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         return valueOfFlotsam(player);
 
     case FOUNTAIN_OF_FORTUNE:
-        if (currentHero->m_flags & 0x20)
+        if (currentHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
             return 0;
-        if (currentHero->m_flags & 0x8000000)
+        if (currentHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
             return 0;
-        if (currentHero->m_flags & 0x10000000)
+        if (currentHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
             return 0;
-        if (currentHero->m_flags & 0x20000000)
+        if (currentHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
             return 0;
         if (moveCost > currentHero->m_movePoints)
             return 0;
@@ -3875,7 +3875,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case MERC_CAMP:
         return valueOfMercenaryCamp(currentHero, cell);
     case MERMAID:
-        if (currentHero->m_flags & 0x8000)
+        if (currentHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID)
             return 0;
         if (moveCost > currentHero->m_movePoints)
             return 0;
@@ -3947,9 +3947,9 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case STABLES:
         return valueOfStables(currentHero, moveCost);
     case TEMPLE:
-        if (currentHero->m_flags & 0x100)
+        if (currentHero->m_flags & hero::HERO_FLAG_VISITED_TEMPLE)
             return 0;
-        if (currentHero->m_flags & 0x4000000)
+        if (currentHero->m_flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
             return 0;
         if (moveCost > currentHero->m_movePoints)
             return 0;

@@ -2601,7 +2601,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x4);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_BUOY);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2624,7 +2624,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x8);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2747,7 +2747,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x2000);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2781,10 +2781,10 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x20)
-                    + (currHero->m_flags & 0x08000000)
-                    + (currHero->m_flags & 0x10000000)
-                    + (currHero->m_flags & 0x20000000);
+                visited = (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+                    + (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+                    + (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+                    + (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2807,7 +2807,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x4000);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2994,7 +2994,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x1);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3040,7 +3040,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x8000);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3097,7 +3097,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x80);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_OASIS);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3162,7 +3162,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x10000);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3200,7 +3200,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(g_text, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
-                visited = (currHero->m_flags & 0x100000);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3217,7 +3217,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(g_text, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
-                visited = (currHero->m_flags & 0x2);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3338,7 +3338,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & 0x40);
+                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -6149,7 +6149,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = currHero->m_flags & 0x4;
+                        visited = currHero->m_flags & hero::HERO_FLAG_VISITED_BUOY;
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6175,7 +6175,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x8);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6310,7 +6310,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x2000);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6367,7 +6367,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x4000);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6579,7 +6579,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x1);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6632,7 +6632,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x8000);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6680,7 +6680,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x80);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_OASIS);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6754,7 +6754,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x10000);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6795,7 +6795,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(g_text, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x100000);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6814,7 +6814,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(g_text, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x2);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6947,7 +6947,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & 0x40);
+                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
