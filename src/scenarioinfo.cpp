@@ -337,8 +337,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     iconWidget* victory = new iconWidget(
         417, 302, 32, 24, -1, "scnrvict.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
-    if (vc->m_type >= 0)
-        victory->setIconFrame(vc->m_type);
+    if (vc->Type >= 0)
+        victory->setIconFrame(vc->Type);
     else
         victory->setIconFrame(11);
     Widgets.push_back(victory);

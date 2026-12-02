@@ -2460,7 +2460,7 @@ void sendPlayerWon()
 {
     if (gbRemoteOn) {
         CPlayerWonMsg msg(
-            gpGame->m_mapHeader.m_victoryCondition.m_playerWinner,
+            gpGame->m_mapHeader.m_victoryCondition.playerWinner,
             gpGame->m_mapHeader.m_victoryCondition);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
@@ -2519,15 +2519,15 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
     // just one compared byte; Dreamcast records 256 and Windows uses 0x168.
     char names[256];
 
-    switch (victoryCondition.m_type) {
+    switch (victoryCondition.Type) {
     // Dreamcast dispatches type+1 over -1..10; Mac Complete uses -1..12.
     // The sentinel exits through the common switch tail on both targets.
     case VICTORY_CONDITION_NONE:
         break;
     case VICTORY_CONDITION_ARTIFACT:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2550,30 +2550,30 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                     if (remoteCheck) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_ARTIFACT_VICTORY_FORMAT),
                                 gpGame->getPlayerName(
-                                    victoryCondition.m_playerWinner),
+                                    victoryCondition.playerWinner),
                                 akArtifactTraits[
-                                    victoryCondition.m_artifactNum].m_name);
+                                    victoryCondition.ArtifactNum].m_name);
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_ARTIFACT_VICTORY_FORMAT),
                                 akArtifactTraits[
-                                    victoryCondition.m_artifactNum].m_name);
+                                    victoryCondition.ArtifactNum].m_name);
                     }
                 } else {
                     if (remoteCheck) {
-                        if (getTeamNames(victoryCondition.m_playerWinner,
+                        if (getTeamNames(victoryCondition.playerWinner,
                                          names)) {
                             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_ARTIFACT_VICTORY_FORMAT), names,
                                     akArtifactTraits[
-                                        victoryCondition.m_artifactNum].m_name);
+                                        victoryCondition.ArtifactNum].m_name);
                         } else {
                             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_ARTIFACT_VICTORY_FORMAT), names,
                                     akArtifactTraits[
-                                        victoryCondition.m_artifactNum].m_name);
+                                        victoryCondition.ArtifactNum].m_name);
                         }
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_ARTIFACT_VICTORY_FORMAT),
                                 akArtifactTraits[
-                                    victoryCondition.m_artifactNum].m_name);
+                                    victoryCondition.ArtifactNum].m_name);
                     }
                 }
             }
@@ -2586,9 +2586,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_TOTAL_CREATURES:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2596,28 +2596,28 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
 
             if (gameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_CREATURE_COUNT_VICTORY_FORMAT),
-                        victoryCondition.m_numCreatures,
-                        getArmyName(victoryCondition.m_creatureType,
-                                    victoryCondition.m_numCreatures));
+                        victoryCondition.NumCreatures,
+                        getArmyName(victoryCondition.CreatureType,
+                                    victoryCondition.NumCreatures));
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_CREATURE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.m_numCreatures,
-                                getArmyName(victoryCondition.m_creatureType,
-                                            victoryCondition.m_numCreatures));
+                                victoryCondition.NumCreatures,
+                                getArmyName(victoryCondition.CreatureType,
+                                            victoryCondition.NumCreatures));
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_CREATURE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.m_numCreatures,
-                                getArmyName(victoryCondition.m_creatureType,
-                                            victoryCondition.m_numCreatures));
+                                victoryCondition.NumCreatures,
+                                getArmyName(victoryCondition.CreatureType,
+                                            victoryCondition.NumCreatures));
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_CREATURE_COUNT_VICTORY_FORMAT),
-                            victoryCondition.m_numCreatures,
-                            getArmyName(victoryCondition.m_creatureType,
-                                        victoryCondition.m_numCreatures));
+                            victoryCondition.NumCreatures,
+                            getArmyName(victoryCondition.CreatureType,
+                                        victoryCondition.NumCreatures));
                 }
             }
             if (!remoteCheck)
@@ -2628,9 +2628,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_TOTAL_RESOURCES:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2639,25 +2639,25 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             if (gameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_RESOURCE_COUNT_VICTORY_FORMAT),
                         victoryCondition.m_resourceAmount,
-                        g_resourceNames[victoryCondition.m_resourceType]);
+                        g_resourceNames[victoryCondition.ResourceType]);
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_RESOURCE_COUNT_VICTORY_FORMAT), names,
                                 victoryCondition.m_resourceAmount,
                                 g_resourceNames[
-                                    victoryCondition.m_resourceType]);
+                                    victoryCondition.ResourceType]);
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_RESOURCE_COUNT_VICTORY_FORMAT), names,
                                 victoryCondition.m_resourceAmount,
                                 g_resourceNames[
-                                    victoryCondition.m_resourceType]);
+                                    victoryCondition.ResourceType]);
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_RESOURCE_COUNT_VICTORY_FORMAT),
                             victoryCondition.m_resourceAmount,
-                            g_resourceNames[victoryCondition.m_resourceType]);
+                            g_resourceNames[victoryCondition.ResourceType]);
                 }
             }
             if (!remoteCheck)
@@ -2668,9 +2668,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_UPGRADE_TOWN:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2680,13 +2680,13 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_UPGRADE_TOWN_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.m_playerWinner));
+                                victoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_UPGRADE_TOWN_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_UPGRADE_TOWN_VICTORY_FORMAT), names);
                     } else {
@@ -2704,9 +2704,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_BUILD_GRAIL:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2716,13 +2716,13 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_BUILD_GRAIL_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.m_playerWinner));
+                                victoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_BUILD_GRAIL_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_BUILD_GRAIL_VICTORY_FORMAT), names);
                     } else {
@@ -2740,12 +2740,12 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_DEFEAT_HERO:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT),
-                        gpGame->getHero(victoryCondition.m_heroId)->name);
+                        gpGame->getHero(victoryCondition.HeroID)->name);
                 if (!remoteCheck)
                     sendPlayerWon();
                 normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -2755,17 +2755,17 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_CAPTURE_TOWN:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
             }
 
             town* thisTown = gpGame->getTown(gpGame->getTownId(
-                victoryCondition.m_townX, victoryCondition.m_townY,
-                victoryCondition.m_townZ));
+                victoryCondition.TownX, victoryCondition.TownY,
+                victoryCondition.TownZ));
             if (gameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_CAPTURE_TOWN_VICTORY_FORMAT),
                         thisTown->m_name.c_str());
@@ -2781,9 +2781,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_DEFEAT_MONSTER:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2793,13 +2793,13 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_KILL_MONSTER_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.m_playerWinner));
+                                victoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_KILL_MONSTER_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_KILL_MONSTER_VICTORY_FORMAT), names);
                     } else {
@@ -2817,7 +2817,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_DEFEAT_ALL_MONSTERS:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             gameWon = 1;
             normalDialog(
                 DATA_COMPGEN(
@@ -2828,7 +2828,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_SURVIVE_TIME:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             gameWon = 1;
             normalDialog(
                 DATA_COMPGEN(0x0067f798, survivedVictoryText,
@@ -2838,9 +2838,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_FLAG_ALL_GENERATORS:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2850,7 +2850,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_FLAG_DWELLINGS_VICTORY));
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_FLAG_DWELLINGS_VICTORY_FORMAT), names);
                     } else {
@@ -2868,9 +2868,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_FLAG_ALL_MINES:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2880,7 +2880,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_FLAG_MINES_VICTORY));
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_FLAG_MINES_VICTORY_FORMAT), names);
                     } else {
@@ -2898,9 +2898,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case VICTORY_CONDITION_TRANSPORT_ARTIFACT:
-        if (victoryCondition.m_gameWon) {
+        if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.m_playerWinner)) {
+                                   victoryCondition.playerWinner)) {
                 gameWon = 1;
             } else {
                 gameLost = 1;
@@ -2910,13 +2910,13 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_TRANSPORT_ARTIFACT_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.m_playerWinner));
+                                victoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_TRANSPORT_ARTIFACT_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.m_playerWinner,
+                    if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_TRANSPORT_ARTIFACT_VICTORY_FORMAT), names);
                     } else {
@@ -3101,8 +3101,8 @@ void checkEndGame(int forceWin)
         displayLCWinLoss(gpGame->m_mapHeader.m_lossCondition, gameWon,
                          gameLost, false);
     }
-    if (gpGame->m_mapHeader.m_victoryCondition.m_type != VICTORY_CONDITION_NONE
-        && !gpGame->m_mapHeader.m_victoryCondition.m_allowNormalVictory)
+    if (gpGame->m_mapHeader.m_victoryCondition.Type != VICTORY_CONDITION_NONE
+        && !gpGame->m_mapHeader.m_victoryCondition.AllowNormalVictory)
         standardVictoryAllowed = 0;
     if (gameLost) {
         gbGameOver = 1;

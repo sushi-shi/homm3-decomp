@@ -1359,8 +1359,8 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     double defenderLuck = 1.25;
     unsigned char humanCombat = 0;
 
-    if (gpGame->m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_HERO
-        && gpGame->m_mapHeader.m_victoryCondition.m_heroId == attackingHero->id)
+    if (gpGame->m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
+        && gpGame->m_mapHeader.m_victoryCondition.HeroID == attackingHero->id)
         aggression *= 0.5;
 
     if (attackingHero
@@ -1413,9 +1413,9 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
             + static_cast<float>(value));
 
         if (defendingHero) {
-            if (gpGame->m_mapHeader.m_victoryCondition.m_type
+            if (gpGame->m_mapHeader.m_victoryCondition.Type
                     == VICTORY_CONDITION_DEFEAT_HERO
-                && gpGame->m_mapHeader.m_victoryCondition.m_heroId == defendingHero->id
+                && gpGame->m_mapHeader.m_victoryCondition.HeroID == defendingHero->id
                 && static_cast<unsigned char>(gpGame->m_mapHeader.m_victoryCondition
                     .appliesToPlayer(g_netLocalGamePos)))
                 value += 5000000;

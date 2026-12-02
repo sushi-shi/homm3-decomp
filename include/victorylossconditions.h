@@ -10,7 +10,7 @@
 class hero;
 class town;
 
-// The condition types of VictoryConditionStruct::m_type and
+// The condition types of VictoryConditionStruct::Type and
 // LossConditionStruct::m_type: the map format's victory and loss ordinals.
 enum EVictoryConditionType {
     // VictoryConditionStruct initializes m_type to -1; DC and Mac
@@ -68,9 +68,9 @@ public:
     // with plain char NewSMapHeader::save's type copy and -1 tests compile
     // to different code (95.45 -> 94.57), while signed char reproduces the
     // retail body.
-    signed char m_type;
-    signed char m_allowNormalVictory;
-    signed char m_appliesToComputer;
+    signed char Type;
+    signed char AllowNormalVictory;
+    signed char AppliesToComputer;
     char m_paddingBeforeArtifact;
     // CheckForArtifactTransportWin and AI_get_value_of_artifact both read
     // the full retail dword at +4 as the requested artifact ordinal.
@@ -78,7 +78,7 @@ public:
     // first retail consumer whose register schedule distinguishes the typed
     // member from an int-to-enum bridge. Storage remains the same dword;
     // game.cpp's loaders cross the map-format ordinal into it.
-    TArtifact m_artifactNum;
+    TArtifact ArtifactNum;
     // The Dreamcast field list (dump 0x3e34) orders ArtifactNum,
     // CreatureType, NumCreatures between AppliesToComputer and
     // ResourceType; retail widens the trailing pair to ints.
@@ -91,13 +91,13 @@ public:
     // checker needs the enum type for its armyGroup call; display-only
     // consumers use the same proven representation without pulling the enum
     // through fragile include cycles.
-    TCreatureType m_creatureType;
-    int m_numCreatures;
-    int m_resourceType;
+    TCreatureType CreatureType;
+    int NumCreatures;
+    int ResourceType;
     int m_resourceAmount;
-    int m_townX;
-    int m_townY;
-    int m_townZ;
+    int TownX;
+    int TownY;
+    int TownZ;
     // CheckForUpgradedTown (0x5f1d40) dispatches both of its switches
     // with `movsx` BYTE reads at +0x24/+0x25 - retail kept the DC pair
     // HallLevel/CastleLevel char-sized where it widened the neighbours.
@@ -105,34 +105,34 @@ public:
     // value_of_hall reads HallLevel + HALL_TOWN_ID as its victory bar,
     // value_of_castle_upgrade indexes bitNumber[CASTLE_FORT_ID +
     // CastleLevel].
-    signed char m_hallLevel;
-    signed char m_castleLevel;
+    signed char HallLevel;
+    signed char CastleLevel;
     char m_paddingBeforeHeroPosition[2];
     // ValidateVictoryLossConditions constructs a type_point from these
     // three dwords at +0x28/+0x2c/+0x30 before resolving HeroID.  They are
     // the retail-widened form of the DC HeroX/HeroY/HeroZ trio.
-    int m_heroX;
-    int m_heroY;
-    int m_heroZ;
-    int m_heroId;
+    int HeroX;
+    int HeroY;
+    int HeroZ;
+    int HeroID;
     // CheckForDefeatedMonsterWin (0x5f2390) packs the words at
     // +0x38/+0x3c and the byte at +0x40 into a type_point - the DC
     // MonsterX/MonsterY/MonsterZ trio, int-widened like the town trio.
-    int m_monsterX;
-    int m_monsterY;
-    int m_monsterZ;
+    int MonsterX;
+    int MonsterY;
+    int MonsterZ;
     // CheckForTimeSurvival (0x5f2810) compares the computed absolute day
     // against the full dword at +0x44.
     int m_numDays;
-    unsigned char m_gameWon;
-    signed char m_playerWinner;
+    unsigned char GameWon;
+    signed char playerWinner;
     char m_paddingAfterWinner[2];
 
     // E:\gamedcs\VictoryLossConditions.h
     VA(0x004bc340, 0xE)  // anchor-caller (SavedGameHeader ctor)
     DC_ADDRESS(0x0bccdc, 0x1e)
     VictoryConditionStruct()
-      : m_type(VICTORY_CONDITION_NONE), m_gameWon(0), m_playerWinner(-1) {}
+      : Type(VICTORY_CONDITION_NONE), GameWon(0), playerWinner(-1) {}
     int appliesToPlayer(long playerId) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same

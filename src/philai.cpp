@@ -522,9 +522,9 @@ static unsigned char shouldGarrisonTown(const hero* currentHero,
                                           const town* currentTown)
 {
     VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
-    if (victory.m_type == VICTORY_CONDITION_CAPTURE_TOWN) {
-        int townId = gpGame->getTownId(victory.m_townX, victory.m_townY,
-                                        victory.m_townZ);
+    if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
+        int townId = gpGame->getTownId(victory.TownX, victory.TownY,
+                                        victory.TownZ);
         if (townId >= 0 && townId == currentTown->id) {
             const hero* bestHero = getBestHero(g_netLocalGamePos);
             if (currentHero != bestHero)
@@ -2928,7 +2928,7 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
     if (static_cast<unsigned char>(
             gpGame->m_mapHeader.m_victoryCondition.appliesToPlayer(
                 g_netLocalGamePos))
-        && gpGame->m_mapHeader.m_victoryCondition.m_type
+        && gpGame->m_mapHeader.m_victoryCondition.Type
                == VICTORY_CONDITION_FLAG_ALL_GENERATORS
         && !gpGame->onSameTeam(currentGenerator.getOwner(),
                                g_netLocalGamePos)
@@ -3054,7 +3054,7 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
         * (type_AI_player::getAttackBonus(currentMine->m_playerOwner)
            + 1.0f));
 
-    if (gpGame->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_FLAG_ALL_MINES)
         value += 5000000 / gpGame->minePool.size();
     return value;
@@ -3075,10 +3075,10 @@ static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_poin
         return value;
 
     VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
-    if (victory.m_type == VICTORY_CONDITION_DEFEAT_MONSTER
-        && victory.m_monsterX == point.x
-        && victory.m_monsterY == point.y
-        && victory.m_monsterZ == point.z)
+    if (victory.Type == VICTORY_CONDITION_DEFEAT_MONSTER
+        && victory.MonsterX == point.x
+        && victory.MonsterY == point.y
+        && victory.MonsterZ == point.z)
         value += 5000000;
     return value;
 }
@@ -3377,10 +3377,10 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     if (currentHero->hasArtifact(eArtifactHolyGrail)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)) {
-        if (victory.m_type == VICTORY_CONDITION_BUILD_GRAIL) {
-            if (victory.m_townX == currentTown->mapX
-                && victory.m_townY == currentTown->mapY
-                && victory.m_townZ == currentTown->mapZ) {
+        if (victory.Type == VICTORY_CONDITION_BUILD_GRAIL) {
+            if (victory.TownX == currentTown->mapX
+                && victory.TownY == currentTown->mapY
+                && victory.TownZ == currentTown->mapZ) {
                 value += 5000000;
             }
         } else {
@@ -3390,22 +3390,22 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         }
     }
 
-    if (victory.m_type == VICTORY_CONDITION_TRANSPORT_ARTIFACT
+    if (victory.Type == VICTORY_CONDITION_TRANSPORT_ARTIFACT
         && static_cast<unsigned char>(
                victory.appliesToPlayer(g_netLocalGamePos))
-        && victory.m_townX == currentTown->mapX
-        && victory.m_townY == currentTown->mapY
-        && victory.m_townZ == currentTown->mapZ
+        && victory.TownX == currentTown->mapX
+        && victory.TownY == currentTown->mapY
+        && victory.TownZ == currentTown->mapZ
         && currentHero->hasArtifact(
-               victory.m_artifactNum)) {
+               victory.ArtifactNum)) {
         value += 5000000;
     }
 
     if (currentTown->threatening_heroes > 0) {
-        if (victory.m_type == VICTORY_CONDITION_CAPTURE_TOWN
-            && victory.m_townX == currentTown->mapX
-            && victory.m_townY == currentTown->mapY
-            && victory.m_townZ == currentTown->mapZ) {
+        if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN
+            && victory.TownX == currentTown->mapX
+            && victory.TownY == currentTown->mapY
+            && victory.TownZ == currentTown->mapZ) {
             value += 5000000;
         } else {
             value += 5000000 / gpGame->townPool.size();
@@ -3432,10 +3432,10 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
                    < const_cast<hero*>(currentHero)
                          ->getPrimarySkillTotal())
         && shouldGarrisonTown(currentHero, currentTown)) {
-        if (victory.m_type == VICTORY_CONDITION_CAPTURE_TOWN
-            && victory.m_townX == currentTown->mapX
-            && victory.m_townY == currentTown->mapY
-            && victory.m_townZ == currentTown->mapZ) {
+        if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN
+            && victory.TownX == currentTown->mapX
+            && victory.TownY == currentTown->mapY
+            && victory.TownZ == currentTown->mapZ) {
             value += 5000000;
         } else {
             value += 5000000 / gpGame->townPool.size();

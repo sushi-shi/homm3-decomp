@@ -1649,13 +1649,13 @@ MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.56
 static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
 {
     long value = 0;
-    if (gpGame->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->mapX
-        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->mapY
-        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->mapZ
+        && gpGame->m_mapHeader.m_victoryCondition.TownX == currentTown->mapX
+        && gpGame->m_mapHeader.m_victoryCondition.TownY == currentTown->mapY
+        && gpGame->m_mapHeader.m_victoryCondition.TownZ == currentTown->mapZ
         && !currentTown->hasBuilding(
-            CASTLE_FORT_ID + gpGame->m_mapHeader.m_victoryCondition.m_castleLevel,
+            CASTLE_FORT_ID + gpGame->m_mapHeader.m_victoryCondition.CastleLevel,
             true))
         value = 5000000;
     if (gpGame->day >= 5) {
@@ -1715,12 +1715,12 @@ static long valueOfHall(town* currentTown, type_building_id building)
     long value = 0;
     if (currentTown->threatening_heroes > 0)
         return -1;
-    if (gpGame->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->mapX
-        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->mapY
-        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->mapZ
-        && building >= gpGame->m_mapHeader.m_victoryCondition.m_hallLevel
+        && gpGame->m_mapHeader.m_victoryCondition.TownX == currentTown->mapX
+        && gpGame->m_mapHeader.m_victoryCondition.TownY == currentTown->mapY
+        && gpGame->m_mapHeader.m_victoryCondition.TownZ == currentTown->mapZ
+        && building >= gpGame->m_mapHeader.m_victoryCondition.HallLevel
                            + HALL_TOWN_ID)
         value = 5000000;
     playerData* player = &gpGame->player[currentTown->m_owner];
@@ -2914,7 +2914,7 @@ static void checkHolyGrail(
                 * MAP_WIDTH
             + point.x])
         return;
-    if (gpGame->m_mapHeader.m_victoryCondition.m_type
+    if (gpGame->m_mapHeader.m_victoryCondition.Type
         == VICTORY_CONDITION_BUILD_GRAIL) {
         // Windows0x42f4f4 and Mac0x31edc/0x31ee0
         // store the five-million victory objective value.
@@ -5091,10 +5091,10 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
 
     const std::vector<type_artifact_effect*>& effects =
         g_constArtifactEffects[artifact.m_artifactId];
-    signed char victoryType = gpGame->m_mapHeader.m_victoryCondition.m_type;
+    signed char victoryType = gpGame->m_mapHeader.m_victoryCondition.Type;
     if ((victoryType == VICTORY_CONDITION_ARTIFACT
          || victoryType == VICTORY_CONDITION_TRANSPORT_ARTIFACT)
-        && gpGame->m_mapHeader.m_victoryCondition.m_artifactNum
+        && gpGame->m_mapHeader.m_victoryCondition.ArtifactNum
                == artifact.m_artifactId) {
         value = 5000000;
     }

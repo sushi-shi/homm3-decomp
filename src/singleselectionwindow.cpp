@@ -3185,7 +3185,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 
     NewSMapHeader header;
     header.m_lossCondition.m_type = LOSS_CONDITION_NONE;
-    header.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
+    header.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     header.m_hasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
     header.m_difficulty = 1;
     header.m_isPlayable = 1;
@@ -4059,7 +4059,7 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_NOT_PLAYABLE));
         } else {
             header->m_header.m_lossCondition.m_type = LOSS_CONDITION_NONE;
-            header->m_header.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
+            header->m_header.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
             header->m_header.m_difficulty = 0;
             strcpy(header->m_title, g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_FORMAT_OUTDATED));
@@ -4346,10 +4346,10 @@ DC_ADDRESS(0x139c14, 0x90)
 MAC_ADDRESS(0x17bb54, 0xd0)
 void getVCText(VictoryConditionStruct* vc, char* text)
 {
-    signed char vcType = vc->m_type;
+    signed char vcType = vc->Type;
     const char* desc = g_victoryConditionDesc[vcType + 1];
     strcpy(text, desc);
-    if (vcType != -1 && vc->m_allowNormalVictory != 0)
+    if (vcType != -1 && vc->AllowNormalVictory != 0)
         sprintf(text,
                 DATA_COMPGEN(0x006837b4, vcOrFormat, "%s %s %s"),
                 desc,
@@ -4425,8 +4425,8 @@ void TSingleSelectionWindow::drawBasicMapInfo()
         gpWindowManager->screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
     smallFont->DrawBoundedString(lcText,
         gpWindowManager->screenBitmap, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-    if (vc->m_type >= 0 && vc->m_type <= 11)
-        VictoryIcon->Draw(0, vc->m_type, 0, 0,
+    if (vc->Type >= 0 && vc->Type <= 11)
+        VictoryIcon->Draw(0, vc->Type, 0, 0,
             VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
             gpWindowManager->screenBitmap, 420, 308, false, true);
     else
@@ -4550,10 +4550,10 @@ int TSingleSelectionWindow::update()
                             getMapName(currentIndex + i),
                             gpWindowManager->screenBitmap,
                             125, rowY - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                        if (hdr->m_header.m_victoryCondition.m_type >= 0
-                                && hdr->m_header.m_victoryCondition.m_type <= 11)
+                        if (hdr->m_header.m_victoryCondition.Type >= 0
+                                && hdr->m_header.m_victoryCondition.Type <= 11)
                             VictoryIcon->Draw(0,
-                                hdr->m_header.m_victoryCondition.m_type, 0, 0,
+                                hdr->m_header.m_victoryCondition.Type, 0, 0,
                                 VictoryIcon->GetWidth(),
                                 VictoryIcon->GetHeight(),
                                 gpWindowManager->screenBitmap, 309, rowY, false, true);
@@ -8791,8 +8791,8 @@ VA(0x00591cb0, 0x33)
 bool TSortMapsByVictory::operator()(const GameSelectionHeadersStruct& a,
                                     const GameSelectionHeadersStruct& b) const
 {
-    int typeA = a.m_header.m_victoryCondition.m_type;
-    int typeB = b.m_header.m_victoryCondition.m_type;
+    int typeA = a.m_header.m_victoryCondition.Type;
+    int typeB = b.m_header.m_victoryCondition.Type;
 
     if (m_direction)
         return typeB < typeA;

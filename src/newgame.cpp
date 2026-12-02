@@ -206,11 +206,11 @@ MAC_ADDRESS(0x132a68, 0x820)
 void game::getVictoryConditionText(char* text)
 {
     VictoryConditionStruct& victory = m_mapHeader.m_victoryCondition;
-    if (victory.m_type != -1) {
-        switch (victory.m_type) {
+    if (victory.Type != -1) {
+        switch (victory.Type) {
         case VICTORY_CONDITION_CAPTURE_TOWN: {
             town* targetTown = getTown(getTownId(
-                victory.m_townX, victory.m_townY, victory.m_townZ));
+                victory.TownX, victory.TownY, victory.TownZ));
             const char* targetType;
             if (targetTown->isCastle())
                 targetType = (*g_generalText)[GENERAL_TEXT_CASTLE_LOWERCASE];
@@ -221,34 +221,34 @@ void game::getVictoryConditionText(char* text)
             break;
         }
         case VICTORY_CONDITION_DEFEAT_HERO: {
-            hero* targetHero = getHero(victory.m_heroId);
+            hero* targetHero = getHero(victory.HeroID);
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
             break;
         }
         case VICTORY_CONDITION_ARTIFACT:
-            if (victory.m_artifactNum == eArtifactHolyGrail) {
+            if (victory.ArtifactNum == eArtifactHolyGrail) {
                 strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL]);
             } else {
                 sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_ARTIFACT_FORMAT],
-                        akArtifactTraits[victory.m_artifactNum].m_name);
+                        akArtifactTraits[victory.ArtifactNum].m_name);
             }
             break;
         case VICTORY_CONDITION_TOTAL_RESOURCES:
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], victory.m_resourceAmount,
-                    g_resourceNames[victory.m_resourceType]);
+                    g_resourceNames[victory.ResourceType]);
             break;
         case VICTORY_CONDITION_UPGRADE_TOWN: {
             town* targetTown = getTown(getTownId(
-                victory.m_townX, victory.m_townY, victory.m_townZ));
+                victory.TownX, victory.TownY, victory.TownZ));
             sprintf(text, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->m_name.c_str());
             break;
         }
         case VICTORY_CONDITION_BUILD_GRAIL: {
-            type_point townLoc(victory.m_townX, victory.m_townY, victory.m_townZ);
+            type_point townLoc(victory.TownX, victory.TownY, victory.TownZ);
             type_point anyTownLoc(-1, -1, -1);
             if (townLoc != anyTownLoc) {
                 town* targetTown = getTown(getTownId(
-                    victory.m_townX, victory.m_townY, victory.m_townZ));
+                    victory.TownX, victory.TownY, victory.TownZ));
                 sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
                         targetTown->m_name.c_str());
             } else {
@@ -257,9 +257,9 @@ void game::getVictoryConditionText(char* text)
             break;
         }
         case VICTORY_CONDITION_DEFEAT_MONSTER: {
-            int monsterX = victory.m_monsterX;
-            int monsterY = victory.m_monsterY;
-            int monsterZ = victory.m_monsterZ;
+            int monsterX = victory.MonsterX;
+            int monsterY = victory.MonsterY;
+            int monsterZ = victory.MonsterZ;
             int size = m_mapHeader.m_size;
             int direction;
             // Original bug: the north (0) and south (4) tests repeat the x
@@ -291,18 +291,18 @@ void game::getVictoryConditionText(char* text)
 
             if (!monsterZ) {
                 sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],
-                        getArmyName(victory.m_creatureType, 2),
+                        getArmyName(victory.CreatureType, 2),
                         g_directions[direction]);
             } else {
                 sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT],
-                        getArmyName(victory.m_creatureType, 2),
+                        getArmyName(victory.CreatureType, 2),
                         g_directions[direction]);
             }
             break;
         }
         case VICTORY_CONDITION_TOTAL_CREATURES:
-            sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], victory.m_numCreatures,
-                    akCreatureTypeTraits[victory.m_creatureType].m_plural_name);
+            sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], victory.NumCreatures,
+                    akCreatureTypeTraits[victory.CreatureType].m_plural_name);
             break;
         case VICTORY_CONDITION_FLAG_ALL_GENERATORS:
             strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_DWELLINGS]);
@@ -312,14 +312,14 @@ void game::getVictoryConditionText(char* text)
             break;
         case VICTORY_CONDITION_TRANSPORT_ARTIFACT: {
             town* targetTown = getTown(getTownId(
-                victory.m_townX, victory.m_townY, victory.m_townZ));
+                victory.TownX, victory.TownY, victory.TownZ));
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
-                    akArtifactTraits[victory.m_artifactNum].m_name,
+                    akArtifactTraits[victory.ArtifactNum].m_name,
                     targetTown->m_name.c_str());
             break;
         }
         }
-        if (victory.m_allowNormalVictory)
+        if (victory.AllowNormalVictory)
             strcat(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD_ALLOWED]);
     } else {
         strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_STANDARD]);
