@@ -238,17 +238,19 @@ enum ECombatAttackAngle {
     COMBAT_ATTACK_ANGLE_COUNT = 12
 };
 
-// The drawbridge state held in combatManager+0x53a4. LowerDoor
-// (0x4671c0) walks it 3 -> 2 -> 1 with one DrawFrame per step and
-// leaves it at 1; RaiseDoor (0x4672e0) refuses to run unless it already
-// reads 1. Its three decoded readers (HexIsBlocked 0x469a10,
-// should_lower_door 0x467130, IsInMoat 0x469dc0) all gate on the value
-// 3 - the bridge still up. The intermediate 2 is an animation frame
-// only, so it stays unnamed. BOOTSTRAP INVENTION - no roster attests
-// the domain.
-enum EDrawbridgeState {
-    DRAWBRIDGE_DOWN = 0x1,
-    DRAWBRIDGE_UP = 0x3
+// The drawbridge state held in combatManager+0x53a4: Dreamcast CodeView's
+// combatManager::TDoorStatus (declared at namespace scope here; findpath
+// reads the field through g_combatManager). LowerDoor (0x4671c0) walks it
+// DOOR_UP -> DOOR_DOWN_1 -> DOOR_DOWN with one DrawFrame per step and leaves
+// it at DOOR_DOWN; RaiseDoor (0x4672e0) refuses to run unless it already
+// reads DOOR_DOWN. Its three decoded readers (HexIsBlocked 0x469a10,
+// should_lower_door 0x467130, IsInMoat 0x469dc0) all gate on DOOR_UP.
+// DamageWall's gate arm stores DOOR_BROKEN.
+enum TDoorStatus {
+    DOOR_BROKEN = 0,
+    DOOR_DOWN = 1,
+    DOOR_DOWN_1 = 2,
+    DOOR_UP = 3
 };
 
 // Original TFortificationLevel (DC type 0x42e1). InitializeArchers confirms
@@ -656,9 +658,9 @@ public:
     int m_combatCycleType;  // +0x539c
     // Selected large-obstacle catalogue id, written by PlaceLargeObstacle.
     int m_largeObstacleId;  // +0x53a0
-    // The drawbridge state (EDrawbridgeState). LowerDoor stores 3/2/1
-    // through it one frame at a time; RaiseDoor gates on 1;
-    // HexIsBlocked, should_lower_door and IsInMoat all gate on 3.
+    // The drawbridge state (TDoorStatus). LowerDoor stores UP, DOWN_1,
+    // DOWN through it one frame at a time; RaiseDoor gates on DOWN;
+    // HexIsBlocked, should_lower_door and IsInMoat all gate on UP.
     int m_drawbridgeState;  // +0x53a4
     // "This combat has a moat at all": IsInMoat (0x469dc0) answers 0
     // outright while this byte is clear, before it looks at any row.

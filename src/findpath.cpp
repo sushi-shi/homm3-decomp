@@ -1017,7 +1017,7 @@ void searchArray::setMoat(const army* currentArmy)
             if (gpCombatManager->moatIsWide)
                 m_isMoatSlowed[g_innerMoatHexes[hex]] = true;
         } }
-        if (gpCombatManager->m_drawbridgeState != DRAWBRIDGE_UP
+        if (gpCombatManager->m_drawbridgeState != DOOR_UP
                 || currentArmy->getControllingSide() == 1) {
             m_isMoatSlowed[g_moatHexes[5]] = false;
             if (gpCombatManager->moatIsWide)
@@ -1130,7 +1130,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
     if (gpCombatManager->m_defendingTown != NULL
             && gpCombatManager->isComputerAction(currentArmy)) {
         if (currentGroup == 1
-                || gpCombatManager->m_drawbridgeState != DRAWBRIDGE_UP)
+                || gpCombatManager->m_drawbridgeState != DOOR_UP)
             siegePressure = 1;
         if (currentArmy->getTotalHitPoints(false)
                 <= g_moatDamage[

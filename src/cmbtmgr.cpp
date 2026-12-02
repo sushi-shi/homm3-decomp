@@ -1099,7 +1099,7 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
             moatIsWide = 0;
             m_moatOn = 0;
         }
-        m_drawbridgeState = DRAWBRIDGE_UP;
+        m_drawbridgeState = DOOR_UP;
         m_defendingTown = rightTown;
     } else {
         fortificationLevel = eFortificationNone;
@@ -1950,7 +1950,7 @@ void combatManager::damageWall(TWallTargetId targetWall, int damage)
             break;
         }
         case eTargetGate:
-            m_drawbridgeState = 0;
+            m_drawbridgeState = DOOR_BROKEN;
             break;
         case eTargetUpperTower: {
             int slot = Archers[eArcherUpperTower].m_armySlot;
@@ -2606,7 +2606,7 @@ MAC_ADDRESS(0x073328, 0xa8)
 unsigned char combatManager::shouldLowerDoor(army* thisArmy, long hex) const
 {
     int side = thisArmy->getControllingSide();
-    if (side != 1 || fortificationLevel == 0 || m_drawbridgeState != DRAWBRIDGE_UP)
+    if (side != 1 || fortificationLevel == 0 || m_drawbridgeState != DOOR_UP)
         return 0;
     if (hex == COMBAT_HEX_GATE || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
@@ -2626,14 +2626,14 @@ MAC_ADDRESS(0x0733d0, 0xdc)
 void combatManager::lowerDoor()
 {
     if (isQuickCombat()) {
-        m_drawbridgeState = DRAWBRIDGE_DOWN;
+        m_drawbridgeState = DOOR_DOWN;
         return;
     }
 
     SAMPLE2 sample = loadPlaySample(
         DATA_COMPGEN(0x0066ffb0, drawbridgeSampleName, "drawbrg.82m"));
     Extent = combatManager::s_drawbridgeLimits;
-    for (int state = DRAWBRIDGE_UP; state >= DRAWBRIDGE_DOWN; state--) {
+    for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
         m_drawbridgeState = state;
         drawFrame(true, false, true, 100, true, true);
     }
@@ -2648,13 +2648,13 @@ MAC_ADDRESS(0x0734ac, 0xd0)
 void combatManager::raiseDoor()
 {
     if (isQuickCombat()) {
-        m_drawbridgeState = DRAWBRIDGE_UP;
+        m_drawbridgeState = DOOR_UP;
         return;
     }
 
     SAMPLE2 sample = loadPlaySample("drawbrg.82m");
     Extent = combatManager::s_drawbridgeLimits;
-    for (int state = DRAWBRIDGE_DOWN; state <= DRAWBRIDGE_UP; state++) {
+    for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
         m_drawbridgeState = state;
         drawFrame(true, false, true, 100, true, true);
     }
@@ -2668,7 +2668,7 @@ DC_ADDRESS(0x0610e0, 0x7e)
 MAC_ADDRESS(0x07357c, 0x94)
 void combatManager::testRaiseDoor()
 {
-    if (!m_defendingTown || m_drawbridgeState != DRAWBRIDGE_DOWN)
+    if (!m_defendingTown || m_drawbridgeState != DOOR_DOWN)
         return;
     if (cell[COMBAT_HEX_GATE].hasArmy()
             || cell[COMBAT_HEX_GATE].m_bodiesInHex)
@@ -2809,7 +2809,7 @@ bool combatManager::inLineOfSight(int sourceIndex, int destIndex) const
         y += stepY;
         int hex = getHexIndex(static_cast<int>(x), static_cast<int>(y));
         if (hex == COMBAT_HEX_GATE) {
-            if (m_drawbridgeState == DRAWBRIDGE_UP)
+            if (m_drawbridgeState == DOOR_UP)
                 return false;
         } else {
             for (int wall = 0; wall < 11; wall++) {
@@ -3639,7 +3639,7 @@ bool combatManager::hexIsBlocked(int index) const
 {
     if (fortificationLevel > 0
             && (index == COMBAT_HEX_GATE || index == COMBAT_HEX_GATE_MOAT)) {
-        if (m_drawbridgeState == DRAWBRIDGE_UP && !doorCanBeLowered())
+        if (m_drawbridgeState == DOOR_UP && !doorCanBeLowered())
             return true;
     } else if (cell[index].m_attributes & hexcell::IS_BLOCKED)
         return true;
@@ -3706,7 +3706,7 @@ bool combatManager::isInMoat(int hex, int* index)
     if (m_moatOn) {
         for (int row = 0; row < 11; row++) {
             if (g_moatHexes[row] == hex
-                    && (m_drawbridgeState == DRAWBRIDGE_UP
+                    && (m_drawbridgeState == DOOR_UP
                         || hex != COMBAT_HEX_GATE_MOAT)) {
                 if (index)
                     *index = row;
@@ -3716,7 +3716,7 @@ bool combatManager::isInMoat(int hex, int* index)
         if (m_defendingTown->m_type == TOWN_FORTRESS) {
             for (int row = 0; row < 11; row++) {
                 if (g_innerMoatHexes[row] == hex
-                        && (m_drawbridgeState == DRAWBRIDGE_UP
+                        && (m_drawbridgeState == DOOR_UP
                             || hex != COMBAT_HEX_OUTER_MOAT)) {
                     if (index)
                         *index = row;

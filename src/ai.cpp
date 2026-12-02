@@ -115,7 +115,7 @@ bool combatManager::failedSiege()
     army* currentArmy = Armies[m_currentSide];
     if (fortificationLevel == eFortificationNone)
         return false;
-    if (m_drawbridgeState != DRAWBRIDGE_UP)
+    if (m_drawbridgeState != DOOR_UP)
         return false;
     if (m_currentSide == 1)
         return false;
@@ -1669,7 +1669,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
     long row;
     for (row = 0; row < 11; row++) {
         long hex = g_moatHexes[row];
-        if (m_drawbridgeState == DRAWBRIDGE_UP
+        if (m_drawbridgeState == DOOR_UP
                 || hex != COMBAT_HEX_GATE_MOAT) {
             long damage = g_moatDamage[m_defendingTown->m_type];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
@@ -1682,7 +1682,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
         return;
     for (row = 0; row < 11; row++) {
         long hex = g_innerMoatHexes[row];
-        if (m_drawbridgeState == DRAWBRIDGE_UP
+        if (m_drawbridgeState == DOOR_UP
                 || hex != COMBAT_HEX_OUTER_MOAT) {
             long damage = g_moatDamage[m_defendingTown->m_type];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
