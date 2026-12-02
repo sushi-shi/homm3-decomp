@@ -89,11 +89,9 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             unsigned long flags);
 
 // The DirectDraw surface pair (Blt target and game draw surface).
-// Owner attribution: the DD lifecycle (DDCreatePrimary/DDCreateSurface
-// per the roster above) lives in this TU, so the pair is declared
-// here; the .bss addresses stay extern-only until the owning TU's
-// claims land. The forward declaration keeps <ddraw.h> out of
-// includers that never touch DirectDraw.
+// The DD lifecycle (DDCreatePrimary/DDCreateSurface per the roster above)
+// lives in wingraph.cpp, which defines the pair. The forward declaration
+// keeps <ddraw.h> out of includers that never touch DirectDraw.
 extern IDirectDrawSurface* g_ddsPrimary;  // .bss 0x6aacbc
 extern IDirectDrawSurface* g_ddsBack;     // .bss 0x6aacc0
 

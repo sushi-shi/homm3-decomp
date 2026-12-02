@@ -229,10 +229,10 @@ enum EOverviewExit {
     OVERVIEW_EXIT_TOWN = 2
 };
 
-// Retail .data 0x68c6b8, the view-world tile scale. DECLARATION ONLY - no
-// DATA claim, because viewwrld.obj owns the definition (its own writers,
-// plus the fsub at 0x5f73b0 and the fdiv at 0x5fc274, are what prove the
-// slot is a FLOAT and not the int at 0x68c6bc it is paired with). The only
+// Retail .data 0x68c6b8, the view-world tile scale, defined in advmgr.cpp.
+// viewwrld.obj's writers, plus the fsub at 0x5f73b0 and the fdiv at
+// 0x5fc274, prove the slot is a FLOAT and not the int at 0x68c6bc it is
+// paired with. The only
 // three values UpdateRadar tests against are 16.0f, 11.84f and 7.68f -
 // 0x41800000, 0x413d70a4 and 0x40f5c28f exactly. No attested name.
 extern float g_viewWorldScaleFloat;

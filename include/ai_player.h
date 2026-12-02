@@ -126,7 +126,7 @@ protected:
 
 // Retail .bss 0x692950, eight adjacent 152-byte AI records. make_gift
 // recalculates the recipient's demand through this array before giving
-// resources to another computer player. Owner TU remains unlocated.
+// resources to another computer player. Defined in ai_player.cpp.
 DATA(0x00692950)
 extern type_AI_player g_aiPlayers[8];
 
