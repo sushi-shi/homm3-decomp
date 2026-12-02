@@ -2466,8 +2466,7 @@ long type_spellvalue::getBestSpellValue(long bits) const
 {
     long best = 0;
     unsigned char capped = 0;
-    if (m_ourHero->isWieldingArtifact(
-            g_artifactRecantersCloak))
+    if (m_ourHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
         capped = 1;
     if (m_power == 0)
         return 0;

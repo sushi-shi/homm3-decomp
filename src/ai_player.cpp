@@ -191,10 +191,8 @@ DATA(0x0066052c) int g_globalLimits[5] = { 8, 11, 14, 17, 20 };
 #undef max
 #endif
 
-// events.h publishes the same seventh-day member for its adventure-event
-// readers. Keep this TU's narrow include set while naming the calendar value
-// used by Rampart's treasury appraisal below.
-const unsigned short g_aiDayOfWeekSunday = 7;
+// Rampart's treasury appraisal below tests game::m_day against game.h's
+// DAY_OF_WEEK_SUNDAY.
 
 // AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
 // canBuy (below) is castle.h's free checker.
@@ -1367,7 +1365,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
         case TOWN_RAMPART:
             if (building == EXTRA_1_ID) {
                 // DC line 1227 and Mac 0x2dc04 keep this early return 0.
-                if (g_game->m_day != g_aiDayOfWeekSunday)
+                if (g_game->m_day != DAY_OF_WEEK_SUNDAY)
                     return 0;
                 return static_cast<long>(
                     player->m_resources[GOLD]

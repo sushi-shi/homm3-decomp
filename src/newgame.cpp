@@ -55,12 +55,9 @@ TTownType pickAlignment(int legalAlignments, bool getFirstAvail)
     return TOWN_CASTLE;
 }
 
-// The three map formats InitNewGame accepts, in the order retail tests them.
-// File-scope constants rather than a game.h enum, the same shape game.cpp
-// already uses for MAP_VERSION_OLD_CAMPAIGN_HERO_IDS.
-const int g_mapFormatSod = 28;
-const int g_mapFormatRoe = 14;
-const int g_mapFormatAb = 21;
+// InitNewGame accepts game.h's three EMapFormatVersion values and tests
+// them in the order Shadow of Death, Restoration of Erathia, Armageddon's
+// Blade.
 // SGameSetupOptions::playerPos carries a human's seat ordinal, or this
 // sentinel for a slot the computer takes.
 const int g_setupPlayerPosComputer = 10;
@@ -88,9 +85,9 @@ void game::initNewGame(int difficulty, int campaignMap,
 
     applyMapHeaderAvailability();
 
-    if (this->m_mapHeader.m_version != g_mapFormatSod
-            && this->m_mapHeader.m_version != g_mapFormatRoe
-            && this->m_mapHeader.m_version != g_mapFormatAb)
+    if (this->m_mapHeader.m_version != MAP_FORMAT_SHADOW_OF_DEATH
+            && this->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && this->m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return;
 
     setMapSize(this->m_mapHeader.m_size, this->m_mapHeader.m_size);

@@ -32,10 +32,10 @@ const unsigned int g_aiSpellEnchantment = 0x40000;
 const unsigned int g_aiSpellResurrection = 0x80000;
 const unsigned int g_aiSpellClassMask = 0x1f8000;
 
-// Retail uniquely proves artifact 0x53 suppresses level-3+ magic on either
-// side (Recanter's Cloak). Familiar's 0x2b identity is now shared through
-// TCreatureType: CastSpell and this AI projection independently prove it.
-const int g_artifactRecantersCloak = 0x53;
+// Retail uniquely proves artifact 0x53 (ARTIFACT_RECANTERS_CLOAK)
+// suppresses level-3+ magic on either side. Familiar's 0x2b identity is
+// shared through TCreatureType: CastSpell and this AI projection
+// independently prove it.
 
 // Retail .data 0x6604d0: five doubles selected by the game's signed
 // difficulty byte. AI_value_of_combat uses the row when either combat
@@ -815,10 +815,10 @@ void type_AI_combat_data::castSpell(
 
     type_spell_choice bestChoice;
     unsigned char recantersCloak = 0;
-    if (m_currentHero->isWieldingArtifact(g_artifactRecantersCloak))
+    if (m_currentHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
         recantersCloak = 1;
     if (m_enemyHero
-        && m_enemyHero->isWieldingArtifact(g_artifactRecantersCloak))
+        && m_enemyHero->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
         recantersCloak = 1;
 
     register long spellPower = m_currentHero->getPrimarySkill(ePriSkillPower);

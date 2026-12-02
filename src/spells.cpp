@@ -39,19 +39,9 @@
 // SpellCastWorkChance's board-wide ban: it refuses every spell of level
 // 3 and up the moment EITHER combat hero wields artifact 0x53, walking
 // heroes[0] then heroes[1] and answering a zero chance from either -
-// which is exactly Recanter's Cloak's rule, and the same identification
-// ai_combat.cpp's cast_spell reaches from the other side.
-
-// FILE-LOCAL, NOT AN ENUMERATOR, and the tree already decided this
-// twice: ai_combat.cpp keeps the identical constant for the identical
-// reason, and ai_spellvalue.h keeps a third copy with a note saying
-// unifying them is a separate measured decision. It cannot be moved
-// into armygrp.h's EArtifactId as things stand - ai_spellvalue.h
-// INCLUDES armygrp.h, so the enumerator and its `const int` would
-// collide in ai.cpp and philai.cpp (measured: C2371 on both).
-// ARTIFACT_ARMAGEDDONS_BLADE, which this body also needs, is already an
-// enumerator in artifact.h and reaches here through hero.h.
-const int g_artifactRecantersCloak = 0x53;
+// which is exactly Recanter's Cloak's rule (ARTIFACT_RECANTERS_CLOAK), and
+// the same identification ai_combat.cpp's cast_spell reaches from the
+// other side.
 
 static int handleSacrificeBeneficiary(message& msg);
 static int handleCastSacrifice(message& msg);
@@ -179,10 +169,10 @@ int combatManager::viewSpells() const
     if (level > 2) {
         for (i = 0; i < 2; ++i) {
             if (m_heroes[i]
-                && m_heroes[i]->isWieldingArtifact(g_artifactRecantersCloak)) {
+                && m_heroes[i]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)) {
                 std::string message = formatString(
                     g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
-                    akArtifactTraits[g_artifactRecantersCloak].m_name,
+                    akArtifactTraits[ARTIFACT_RECANTERS_CLOAK].m_name,
                     m_heroes[m_currentSide]->m_name);
                 normalDialog(message.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4518,9 +4508,9 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
         return 0.0f;
     if (traits->m_level > 2) {
         if ((m_heroes[0]
-             && m_heroes[0]->isWieldingArtifact(g_artifactRecantersCloak))
+             && m_heroes[0]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK))
             || (m_heroes[1]
-                && m_heroes[1]->isWieldingArtifact(g_artifactRecantersCloak)))
+                && m_heroes[1]->isWieldingArtifact(ARTIFACT_RECANTERS_CLOAK)))
             return 0.0f;
     }
     if (spell == SPELL_DISPEL) {

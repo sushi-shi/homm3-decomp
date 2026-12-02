@@ -157,7 +157,6 @@ static const int g_keyCodeRightShift = 0x36;
 // spelling is borrowed.
 static const int g_artifactVialOfDragonBlood = ARTIFACT_VIAL_OF_DRAGON_BLOOD;
 static const int g_vialOfDragonBloodBonus = 5;
-static const int g_heroXeron = 0x9b;
 
 void setWinText(heroWindow* win, int winId);
 
@@ -6202,7 +6201,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
                 traits->defenseSkill += ability.m_creatureDefenseBonus;
                 traits->damageLowBound += ability.m_creatureDamageBonus;
                 traits->damageHighBound += ability.m_creatureDamageBonus;
-                if (m_id == g_heroXeron)
+                if (m_id == heroIdXeron)
                     traits->speed++;
             }
         }

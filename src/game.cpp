@@ -180,7 +180,6 @@ const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
 const int g_saveGameFailureGeneralText = 10;
 const int g_mapVersionErrorGeneralText = 431;
-const int g_mapHeaderPlayerCount = 8;
 const int g_mapHeaderLegacyHeroCount = 128;
 const int g_mapHeaderHeroCount = game::HERO_COUNT;
 const int g_mapHeaderCompleteLegacyHeroFirst = 128;
@@ -6034,7 +6033,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     std::string strTemp;
 
     TPlayerSlotAttributes* player = m_playerSlotAttributes;
-    for (int i = 0; i < g_mapHeaderPlayerCount; ++i, ++player) {
+    for (int i = 0; i < NUM_PLAYERS; ++i, ++player) {
         player->readMapPlayerSlot(infile, m_version);
         if (player->m_canBeHuman && !player->m_canBeComputer)
             ++m_minNumHumanPlayers;
@@ -6096,7 +6095,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         if (infile->read(m_teamInfo, sizeof(m_teamInfo)) < sizeof(m_teamInfo))
             return -1;
     } else {
-        for (int i = 0; i < g_mapHeaderPlayerCount; ++i)
+        for (int i = 0; i < NUM_PLAYERS; ++i)
             m_teamInfo[i] = i;
     }
 
@@ -6970,14 +6969,14 @@ void game::nextPlayer()
     lastWasHuman = m_players[g_netLocalGamePos].isHuman();
     weekSave = false;
     do {
-        while (++g_netLocalGamePos < g_mapHeaderPlayerCount) {
+        while (++g_netLocalGamePos < NUM_PLAYERS) {
             if (!m_playerDisabled[g_netLocalGamePos]
                 && static_cast<unsigned char>(
                        m_players[g_netLocalGamePos].isHuman())
                        == lastWasHuman)
                 break;
         }
-        if (g_netLocalGamePos == g_mapHeaderPlayerCount) {
+        if (g_netLocalGamePos == NUM_PLAYERS) {
             lastWasHuman = !lastWasHuman;
             if (lastWasHuman) {
                 weekSave = true;

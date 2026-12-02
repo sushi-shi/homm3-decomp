@@ -153,9 +153,6 @@ DATA(0x0069928c) philAI* g_philAI;
 // use the same text-column clamp.
 static const int g_dialogIconMaxTextWidth = 110;
 
-// The eight fixed player seats CheckEndGame and its callers walk.
-static const int g_gamePlayerCount = 8;
-
 // CalculateNormalDialogSize lays out at most two rows of four icons.
 // Retail dispatches centring through four cases on each row's icon count.
 static const int g_dialogIconMaxRows = 2;
@@ -2308,7 +2305,7 @@ static void checkPlayerLoss()
         g_game->m_players[g_soloPos].m_isLocal = 1;
     }
 
-    for (int i = 0; i < g_gamePlayerCount; i++) {
+    for (int i = 0; i < NUM_PLAYERS; i++) {
         if (g_game->m_playerDisabled[i])
             continue;
         playerData& player = g_game->m_players[i];
@@ -2903,7 +2900,7 @@ int getEnemyCount()
 {
     int enemyCount = 0;
     int teamMask = g_game->getTeamMask(g_game->getLocalPlayerGamePos());
-    for (int i = 0; i < g_gamePlayerCount; ++i) {
+    for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (!g_game->m_playerDisabled[i]) {
             int playerBit = 1 << i;
             if (!(teamMask & playerBit))
@@ -3083,10 +3080,10 @@ void checkEndGame(int forceWin)
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        for (i = 0; i < g_gamePlayerCount; i++)
+        for (i = 0; i < NUM_PLAYERS; i++)
             if (!g_game->m_playerDisabled[i] && g_game->isLocalHuman(i))
                 break;
-        if (i == g_gamePlayerCount) {
+        if (i == NUM_PLAYERS) {
             g_gameOver = 1;
             g_defeatedAllPlayers = 0;
         }

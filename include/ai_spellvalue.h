@@ -18,11 +18,6 @@
 
 class hero;
 
-// get_best_spell_value refuses to appraise any spell whose
-// TSpellTraits::level is above 2 while the caster wields Recanter's Cloak
-// (DC eArtifactRecantersCloak, NH3API agrees). philai.cpp reads this name.
-const int g_artifactRecantersCloak = ARTIFACT_RECANTERS_CLOAK;
-
 // TSpellTraits::field_c carries an AI VALUE-CLASS field in bits 15..20:
 // get_raw_spell_value switches on `field_c & 0x1f8000` and dispatches one
 // appraisal per value.  The names are role-derived from the arm each
