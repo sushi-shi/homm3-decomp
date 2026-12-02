@@ -1324,9 +1324,9 @@ public:
     DC_ADDRESS(0x01f000, 0x84)
     type_point getMapCenter() const
     {
-        return type_point(map_origin.m_x + HERO_VIEW_TILE_X,
-                          map_origin.m_y + HERO_VIEW_TILE_Y,
-                          map_origin.m_z);
+        return type_point(map_origin.x + HERO_VIEW_TILE_X,
+                          map_origin.y + HERO_VIEW_TILE_Y,
+                          map_origin.z);
     }
     void turnTo(int newDirection);
     // cursor.cpp:52 (dc 0x79a48). Complete has no retained body, but
@@ -1501,7 +1501,7 @@ private:
 DC_ADDRESS(0x01f084, 0x4c)
 inline int getMapExtra(type_point point)
 {
-    return ::getMapExtra(point.m_x, point.m_y, point.m_z);
+    return ::getMapExtra(point.x, point.y, point.z);
 }
 
 // Retail .bss 0x699268 (DC ?gpAdvManager@@3PAVadvManager@@A).

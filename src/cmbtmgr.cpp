@@ -1374,7 +1374,7 @@ void combatManager::determineCombatTerrain()
                 && m_combatCell->m_isTrigger)) {
         terrain = eTerrainWater;
         OnBoats = 1;
-    } else if (map_point.m_z > 0) {
+    } else if (map_point.z > 0) {
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
     } else if (m_combatCell->getMapObject() == MINE
             && m_combatCell->m_isTrigger

@@ -1066,9 +1066,9 @@ void playerData::init()
     m_currTownId = 0;
     m_shipyards.clear();
 
-    m_puzzleGuess.m_x = -1;
-    m_puzzleGuess.m_y = -1;
-    m_puzzleGuess.m_z = -1;
+    m_puzzleGuess.x = -1;
+    m_puzzleGuess.y = -1;
+    m_puzzleGuess.z = -1;
 
     m_startingNumHeroes = 0;
     m_mysticalGardenFlags = 0;
@@ -2390,11 +2390,11 @@ void game::setupShipyards()
 
     // Original bug: y is bounded by MAP_WIDTH and x by MAP_HEIGHT
     // (harmless: maps are square).
-    for (location.m_z = 0;
-         location.m_z < gpGame->getNumMapLevels();
-         ++location.m_z) {
-        for (location.m_y = 0; location.m_y < MAP_WIDTH; ++location.m_y) {
-            for (location.m_x = 0; location.m_x < MAP_HEIGHT; ++location.m_x) {
+    for (location.z = 0;
+         location.z < gpGame->getNumMapLevels();
+         ++location.z) {
+        for (location.y = 0; location.y < MAP_WIDTH; ++location.y) {
+            for (location.x = 0; location.x < MAP_HEIGHT; ++location.x) {
                 NewmapCell* mapCell = gpGame->getCell(location);
 
                 if (mapCell->m_type == HERO) {
@@ -4316,13 +4316,13 @@ void game::matchUndergroundGates()
                 continue;
 
             exitPoint = underground_gates[j];
-            if (exitPoint.m_z == currentGate.m_z)
+            if (exitPoint.z == currentGate.z)
                 continue;
             distance = static_cast<long>(sqrt(static_cast<double>(
-                (currentGate.m_y - exitPoint.m_y)
-                    * (currentGate.m_y - exitPoint.m_y)
-                + (currentGate.m_x - exitPoint.m_x)
-                    * (currentGate.m_x - exitPoint.m_x))));
+                (currentGate.y - exitPoint.y)
+                    * (currentGate.y - exitPoint.y)
+                + (currentGate.x - exitPoint.x)
+                    * (currentGate.x - exitPoint.x))));
             if (closest >= 0 && distance >= bestDistance)
                 continue;
             closest = j;
@@ -5904,9 +5904,9 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
             m_mainTownType = readValue<signed char>(infile);
         }
 
-        m_castleLoc.m_x = readValue<unsigned char>(infile);
-        m_castleLoc.m_y = readValue<unsigned char>(infile);
-        m_castleLoc.m_z = readValue<unsigned char>(infile);
+        m_castleLoc.x = readValue<unsigned char>(infile);
+        m_castleLoc.y = readValue<unsigned char>(infile);
+        m_castleLoc.z = readValue<unsigned char>(infile);
     }
 
     infile->read(&m_hasRandomHero, sizeof(m_hasRandomHero));
@@ -6272,15 +6272,15 @@ int NewSMapHeader::save(TAbstractFile* outfile)
             return -1;
 
         if (m_playerSlotAttributes[i].m_generateHero) {
-            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.m_x;
+            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.x;
             if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.m_y;
+            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.y;
             if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.m_z;
+            ucharBuffer = m_playerSlotAttributes[i].m_castleLoc.z;
             if (outfile->write(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
@@ -6452,15 +6452,15 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
             if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            m_playerSlotAttributes[i].m_castleLoc.m_x = ucharBuffer;
+            m_playerSlotAttributes[i].m_castleLoc.x = ucharBuffer;
             if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            m_playerSlotAttributes[i].m_castleLoc.m_y = ucharBuffer;
+            m_playerSlotAttributes[i].m_castleLoc.y = ucharBuffer;
             if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
                 < sizeof(ucharBuffer))
                 return -1;
-            m_playerSlotAttributes[i].m_castleLoc.m_z = ucharBuffer;
+            m_playerSlotAttributes[i].m_castleLoc.z = ucharBuffer;
         }
 
         m_playerSlotAttributes[i].m_nonRandomHeroId =
@@ -6678,7 +6678,7 @@ void game::claimMine(int mineId, int newPlayerOwner, type_action_type actionType
 
     currentMine.m_playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
-        setVisibility(location.m_x, location.m_y, location.m_z,
+        setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
 
     if (actionType && m_mapHeader.m_victoryCondition.checkForFlaggedMineWin())
@@ -6697,7 +6697,7 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
     if (newPlayerOwner != -1) {
         type_point location(currentGenerator.m_mapX, currentGenerator.m_mapY,
                             currentGenerator.m_mapZ);
-        setVisibility(location.m_x, location.m_y, location.m_z,
+        setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
     }
 
@@ -6717,7 +6717,7 @@ void game::claimGarrison(int garrisonId, int newPlayerOwner)
 
     currentGarrison.m_playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
-        setVisibility(location.m_x, location.m_y, location.m_z,
+        setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
 }
 
@@ -6731,7 +6731,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
 {
     // Original DC locals: cell, this_hero, current_player, i.
     // DC 7462 acquires cell before 7464 initializes the hero pointer.
-    NewmapCell* cell = worldMap.cell(location.m_x, location.m_y, location.m_z);
+    NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
     hero* thisHero = NULL;
     if (cell->m_type == HERO) {
         thisHero = gpGame->getHero(cell->m_extraInfo);
@@ -6753,7 +6753,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
         }
 
         if (newPlayerOwner >= 0) {
-            setVisibility(location.m_x, location.m_y, location.m_z,
+            setVisibility(location.x, location.y, location.z,
                           newPlayerOwner, 3, 0);
             player[newPlayerOwner].m_shipyards.push_back(location);
         }
@@ -8256,9 +8256,9 @@ void game::createTownHeroes(THeroID* startingHeroIds)
             continue;
 
         town* thisTown = getTown(
-            getTownId(m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.m_x,
-                      m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.m_y,
-                      m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.m_z));
+            getTownId(m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.x,
+                      m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.y,
+                      m_mapHeader.m_playerSlotAttributes[i].m_castleLoc.z));
 
         // Quirk: the campaign arm and the plain arm are the same call.
         if (startingHeroIds != NULL && player[i].IsHuman()
@@ -8629,14 +8629,14 @@ void game::processOnMapHeroes()
 
     for (i = 0; i < kNumHeroes; ++i) {
         heroExtra = &m_heroSetup[i];
-        if (heroExtra->m_location.m_x >= 0) {
+        if (heroExtra->m_location.x >= 0) {
             townLoc = heroExtra->m_location;
-            --townLoc.m_x;
+            --townLoc.x;
             townCell = getCell(townLoc);
             if (townCell->m_type == TOWN && townCell->m_isTrigger
                 && m_heroAvailability[heroExtra->m_id]
                     != hero::HERO_AVAILABILITY_PRISON) {
-                --heroExtra->m_location.m_x;
+                --heroExtra->m_location.x;
             }
 
             currHero = getHero(heroExtra->m_id);
@@ -9951,7 +9951,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
     for (i = 0; i < lithCount; ++i) {
         exitPoint = points[i];
         exitCell = worldMap.cell(
-            exitPoint.m_x, exitPoint.m_y, exitPoint.m_z);
+            exitPoint.x, exitPoint.y, exitPoint.z);
         if (exitCell->m_type == HERO && exitCell->m_isTrigger
             && !onSameTeam(
                 heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
@@ -9970,7 +9970,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
     for (i = 0; i < lithCount; ++i) {
         exitPoint = points[i];
         exitCell = worldMap.cell(
-            exitPoint.m_x, exitPoint.m_y, exitPoint.m_z);
+            exitPoint.x, exitPoint.y, exitPoint.z);
         if (exitCell->m_type == HERO && exitCell->m_isTrigger
             && !onSameTeam(
                 heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
@@ -10024,7 +10024,7 @@ type_point game::getUndergroundGateExit(const NewmapCell* cell) const
         return type_point(0xff, 0xff, 0xff);
 
     type_point exitPoint = underground_gates[exitGate];
-    const NewmapCell* exitCell = worldMap.cell(exitPoint.m_x, exitPoint.m_y, exitPoint.m_z);
+    const NewmapCell* exitCell = worldMap.cell(exitPoint.x, exitPoint.y, exitPoint.z);
     if (exitCell->m_type == HERO && exitCell->m_isTrigger)
         return exitPoint;
     if (exitCell->m_type != UNDERGROUND_GATE)
@@ -10167,8 +10167,8 @@ type_point game::getPuzzleOrigin() const
     sRand(m_ultimateArtifactY * 81901
           + m_ultimateArtifactX * 67843 + 79451);
     // DC lines 11822/11823 call sRandom.
-    result.m_x += sRandom(-2, 2);
-    result.m_y += sRandom(-2, 2);
+    result.x += sRandom(-2, 2);
+    result.y += sRandom(-2, 2);
     return result;
 }
 

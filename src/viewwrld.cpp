@@ -1382,9 +1382,9 @@ TViewWorldWindow::TViewWorldWindow()
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->getLocalPlayerGamePos());
 
-    if (m_origin.m_z == 1 || gpGame->getNumMapLevels() == 1)
+    if (m_origin.z == 1 || gpGame->getNumMapLevels() == 1)
         m_undergroundButton->hide();
-    if (m_origin.m_z == 0)
+    if (m_origin.z == 0)
         m_surfaceButton->hide();
 }
 
@@ -1419,7 +1419,7 @@ int viewWorldSurfaceHandler(message& msg)
         || (msg.qualifier & MESSAGE_MODIFIER_RIGHT))
         return 0;
     TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
-    window->m_origin.m_z = 0;
+    window->m_origin.z = 0;
     window->m_surfaceButton->hide();
     window->m_undergroundButton->show();
     window->m_undergroundButton->draw();
@@ -1440,7 +1440,7 @@ int viewWorldUndergroundHandler(message& msg)
         || (msg.qualifier & MESSAGE_MODIFIER_RIGHT))
         return 0;
     TViewWorldWindow* window = static_cast<TViewWorldWindow*>(msg.window);
-    window->m_origin.m_z = 1;
+    window->m_origin.z = 1;
     window->m_surfaceButton->show();
     window->m_undergroundButton->hide();
     window->m_surfaceButton->draw();
@@ -1551,22 +1551,22 @@ void TViewWorldWindow::init(type_point newCenter, bool updateFlag)
     g_viewHalfWidth = m_viewableWidth >> 1;
     g_viewHalfHeight = m_viewableHeight >> 1;
 
-    m_origin.m_y = 0;
-    m_origin.m_x = 0;
-    m_origin.m_z = newCenter.m_z;
+    m_origin.y = 0;
+    m_origin.x = 0;
+    m_origin.z = newCenter.z;
     if (m_viewableWidth != MAP_WIDTH) {
-        m_origin.m_x = newCenter.m_x - (m_viewableWidth >> 1);
-        if (m_origin.m_x < 0)
-            m_origin.m_x = 0;
-        if (m_origin.m_x + m_viewableWidth >= MAP_WIDTH)
-            m_origin.m_x = MAP_WIDTH - m_viewableWidth;
+        m_origin.x = newCenter.x - (m_viewableWidth >> 1);
+        if (m_origin.x < 0)
+            m_origin.x = 0;
+        if (m_origin.x + m_viewableWidth >= MAP_WIDTH)
+            m_origin.x = MAP_WIDTH - m_viewableWidth;
     }
     if (m_viewableHeight != MAP_HEIGHT) {
-        m_origin.m_y = newCenter.m_y - (m_viewableHeight >> 1);
-        if (m_origin.m_y < 0)
-            m_origin.m_y = 0;
-        if (m_origin.m_y + m_viewableHeight >= MAP_HEIGHT)
-            m_origin.m_y = MAP_HEIGHT - m_viewableHeight;
+        m_origin.y = newCenter.y - (m_viewableHeight >> 1);
+        if (m_origin.y < 0)
+            m_origin.y = 0;
+        if (m_origin.y + m_viewableHeight >= MAP_HEIGHT)
+            m_origin.y = MAP_HEIGHT - m_viewableHeight;
     }
 
     g_vwCenterOffsetW = (608 - m_viewableWidth * g_viewWorldScale) >> 1;
@@ -1575,7 +1575,7 @@ void TViewWorldWindow::init(type_point newCenter, bool updateFlag)
     gpAdvManager->updateRadar(m_origin, updateFlag, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
     if (gpGame->getNumMapLevels() > 1) {
-        if (m_origin.m_z == 1) {
+        if (m_origin.z == 1) {
             m_undergroundButton->hide();
             m_surfaceButton->show();
         } else {
@@ -1593,7 +1593,7 @@ DC_ADDRESS(0x195ffc, 0x42)
 MAC_ADDRESS(0x2097b0, 0x58)
 void TViewWorldWindow::drawWindow()
 {
-    gpAdvManager->vwCompleteDraw(m_origin.m_x, m_origin.m_y, m_origin.m_z,
+    gpAdvManager->vwCompleteDraw(m_origin.x, m_origin.y, m_origin.z,
                                 m_viewableWidth, m_viewableHeight);
 }
 
@@ -1667,8 +1667,8 @@ void TViewWorldWindow::updateViewWorld(message& msg)
     msg2.m_extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg2);
 
-    type_point center(m_origin.m_x + g_viewHalfWidth,
-                      m_origin.m_y + g_viewHalfHeight, m_origin.m_z);
+    type_point center(m_origin.x + g_viewHalfWidth,
+                      m_origin.y + g_viewHalfHeight, m_origin.z);
 
     init(center, true);
     drawWindow();
@@ -1698,13 +1698,13 @@ void TViewWorldWindow::updateRadar(int mrx, int mry, float radarDivisor)
     if (mry >= ry + rh)
         mry = ry + MAP_HEIGHT * 2 - 1;
 
-    m_origin.m_x = static_cast<int>((mrx - rx) / radarDivisor) - g_viewHalfWidth;
-    m_origin.m_y = static_cast<int>((mry - ry) / radarDivisor) - g_viewHalfHeight;
-    m_origin.m_x = max(static_cast<int>(m_origin.m_x), 0);
-    m_origin.m_y = max(static_cast<int>(m_origin.m_y), 0);
-    m_origin.m_x = min(static_cast<int>(m_origin.m_x),
+    m_origin.x = static_cast<int>((mrx - rx) / radarDivisor) - g_viewHalfWidth;
+    m_origin.y = static_cast<int>((mry - ry) / radarDivisor) - g_viewHalfHeight;
+    m_origin.x = max(static_cast<int>(m_origin.x), 0);
+    m_origin.y = max(static_cast<int>(m_origin.y), 0);
+    m_origin.x = min(static_cast<int>(m_origin.x),
                         MAP_WIDTH - m_viewableWidth);
-    m_origin.m_y = min(static_cast<int>(m_origin.m_y),
+    m_origin.y = min(static_cast<int>(m_origin.y),
                         MAP_HEIGHT - m_viewableHeight);
 
     gpAdvManager->updateRadar(m_origin, true, true, g_viewMines, g_viewHeroes,
@@ -1807,8 +1807,8 @@ int TViewWorldWindow::windowHandler(message& msg)
                 gpAdvManager->redrawAdvScreen(0, 0);
                 drawWindow(false,
                     WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-                center = type_point(m_origin.m_x + g_viewHalfWidth,
-                                    m_origin.m_y + g_viewHalfHeight, m_origin.m_z);
+                center = type_point(m_origin.x + g_viewHalfWidth,
+                                    m_origin.y + g_viewHalfHeight, m_origin.z);
                 init(center, false);
                 drawWindow();
                 gpWindowManager->updateScreen();

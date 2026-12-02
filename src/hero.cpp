@@ -632,9 +632,9 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     gpGame->m_heroPoolMap[id][playerId] = true;
 
     playerOwner = static_cast<signed char>(playerId);
-    m_x = point.m_x;
-    m_y = point.m_y;
-    m_z = point.m_z;
+    m_x = point.x;
+    m_y = point.y;
+    m_z = point.z;
     facing = MAP_DIRECTION_EAST;
     if (resetFlags)
         flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
@@ -1004,9 +1004,9 @@ void hero::initialize(const HeroExtra* setup)
 {
     long i;
     m_order = setup->m_objRef;
-    m_x = setup->m_location.m_x;
-    m_y = setup->m_location.m_y;
-    m_z = setup->m_location.m_z;
+    m_x = setup->m_location.x;
+    m_y = setup->m_location.y;
+    m_z = setup->m_location.z;
     playerOwner = setup->m_owner;
     id = static_cast<THeroID>(setup->m_id);
     hero_class = akHeroTraits[setup->m_id].m_class;
@@ -5942,9 +5942,9 @@ bool hero::isInPatrolRadius(type_point point) const
 {
     if (patrolRadius < 0 || patrolX == kPatrolNone)
         return 1;
-    if (point.m_z != m_z)
+    if (point.z != m_z)
         return 0;
-    long distance = abs(point.m_x - patrolX) + abs(point.m_y - patrolY);
+    long distance = abs(point.x - patrolX) + abs(point.y - patrolY);
     return distance <= patrolRadius;
 }
 
@@ -6079,7 +6079,7 @@ bool hero::isInIdentifyRange(const type_point& location) const
     if (range < 3)
         range = 3;
 
-    if (m_z == location.m_z) {
+    if (m_z == location.z) {
         type_point heroLocation(m_x, m_y, m_z);
 
         // Dreamcast hero.cpp:6395 passes location as the DistanceSquared

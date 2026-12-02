@@ -761,7 +761,7 @@ type_monster_quest::type_monster_quest(bool flags)
     : type_quest(flags)
 {
     m_defeatedBy = -1;
-    m_position.m_x = -1;
+    m_position.x = -1;
     m_monsterId = -1;
 }
 
@@ -899,7 +899,7 @@ MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster 
 void type_monster_quest::setDefaultText()
 {
     m_position = gpGame->getMonsterLocationByIdentifier(m_mapMonster);
-    if (m_position.m_x < 0)
+    if (m_position.x < 0)
         return;
 
     const TSeerHutQuestText& texts = questTexts();
@@ -907,33 +907,33 @@ void type_monster_quest::setDefaultText()
     const char* monsterName = getArmyName(m_monsterId, 0);
 
     std::string direction;
-    if (m_position.m_x < MAP_WIDTH / 3) {
-        if (m_position.m_y < MAP_HEIGHT / 3) {
+    if (m_position.x < MAP_WIDTH / 3) {
+        if (m_position.y < MAP_HEIGHT / 3) {
             direction = g_directions[7];
-        } else if (m_position.m_y > (2 * MAP_HEIGHT) / 3) {
+        } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
             direction = g_directions[5];
         } else {
             direction = g_directions[6];
         }
-    } else if (m_position.m_x > (2 * MAP_WIDTH) / 3) {
-        if (m_position.m_y < MAP_HEIGHT / 3) {
+    } else if (m_position.x > (2 * MAP_WIDTH) / 3) {
+        if (m_position.y < MAP_HEIGHT / 3) {
             direction = g_directions[1];
-        } else if (m_position.m_y > (2 * MAP_HEIGHT) / 3) {
+        } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
             direction = g_directions[3];
         } else {
             direction = g_directions[2];
         }
     } else {
-        if (m_position.m_y < MAP_HEIGHT / 3) {
+        if (m_position.y < MAP_HEIGHT / 3) {
             direction = g_directions[0];
-        } else if (m_position.m_y > (2 * MAP_HEIGHT) / 3) {
+        } else if (m_position.y > (2 * MAP_HEIGHT) / 3) {
             direction = g_directions[4];
         } else {
             direction = g_directions[8];
         }
     }
 
-    if (m_position.m_z)
+    if (m_position.z)
         direction += DATA_COMPGEN(0x00683228, questUndergroundSuffix,
                                   " underground");
 

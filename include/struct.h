@@ -28,9 +28,9 @@
 #endif
 struct type_point {
 public:
-    short m_x : 10;
-    short m_y : 10;
-    short m_z : 4;
+    short x : 10;
+    short y : 10;
+    short z : 4;
 
     DC_ADDRESS(0x01eda8, 0x8)
     type_point() {}
@@ -39,9 +39,9 @@ public:
     DC_ADDRESS(0x01edb0, 0x6e)
     type_point(short newX, short newY, short newZ)
     {
-        m_x = newX;
-        m_y = newY;
-        m_z = newZ;
+        x = newX;
+        y = newY;
+        z = newZ;
     }
     // DC S_PUB32 ?is_valid@type_point@@QBA_NXZ proves a const bool member.
     bool isValid() const;
@@ -52,14 +52,14 @@ public:
     DC_ADDRESS(0x01ee20, 0x7a)
     bool operator==(const type_point& arg) const
     {
-        return m_x == arg.m_x && m_y == arg.m_y && m_z == arg.m_z;
+        return x == arg.x && y == arg.y && z == arg.z;
     }
 
     VA(0x00482340, 0x45)  // call edge + byte-identical point comparison
     DC_ADDRESS(0x037d2c, 0x5a)
     bool operator!=(const type_point& arg) const
     {
-        return m_x != arg.m_x || m_y != arg.m_y || m_z != arg.m_z;
+        return x != arg.x || y != arg.y || z != arg.z;
     }
 
     // E:\gamedcs\struct.h:120, and advspells.obj's own Dreamcast roster
@@ -70,8 +70,8 @@ public:
     DC_ADDRESS(0x022fe4, 0x2e)
     int distanceSquared(const type_point& p2) const
     {
-        int dx = m_x - p2.m_x;
-        int dy = m_y - p2.m_y;
+        int dx = x - p2.x;
+        int dy = y - p2.y;
         return dx * dx + dy * dy;
     }
 };

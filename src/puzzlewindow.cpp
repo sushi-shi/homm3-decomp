@@ -324,16 +324,16 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     m_road = cell->m_roadSet;
     m_diggable = cell->isDiggable();
 
-    m_hasGrail = point.m_x == gpGame->m_ultimateArtifactX &&
-                point.m_y == gpGame->m_ultimateArtifactY &&
-                point.m_z == gpGame->m_ultimateArtifactZ;
+    m_hasGrail = point.x == gpGame->m_ultimateArtifactX &&
+                point.y == gpGame->m_ultimateArtifactY &&
+                point.z == gpGame->m_ultimateArtifactZ;
 
     if (cell->m_objectTypeIndex >= 0) {
         CObject& cellObject =
             gpGame->worldMap.m_objects[cell->m_objectTypeIndex];
         m_objectType = cellObject.getType();
-        m_objectX = cellObject.m_x - point.m_x;
-        m_objectY = cellObject.m_y - point.m_y;
+        m_objectX = cellObject.m_x - point.x;
+        m_objectY = cellObject.m_y - point.y;
     }
 }
 
@@ -445,12 +445,12 @@ static void createAIPuzzleMap(long player, unsigned char* visible,
                             type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     type_point point;
-    point.m_z = gpGame->m_ultimateArtifactZ;
+    point.z = gpGame->m_ultimateArtifactZ;
 
     for (int row = 0; row < 17; ++row) {
-        point.m_y = puzzleY + row;
+        point.y = puzzleY + row;
         for (int col = 0; col < 19; ++col) {
-            point.m_x = puzzleX + col;
+            point.x = puzzleX + col;
             if (point.isValid() && visible[row * 19 + col]) {
                 NewmapCell* mapCell = gpGame->getCell(point);
                 puzzleMap[col][row] =
@@ -477,37 +477,37 @@ type_point aiAttemptPuzzleGuess(long player)
             type_point origin = gpGame->getPuzzleOrigin();
             type_AI_puzzle_tile puzzleMap[19][17];
 
-            createAIPuzzleMap(player, visible, origin.m_x, origin.m_y, puzzleMap);
+            createAIPuzzleMap(player, visible, origin.x, origin.y, puzzleMap);
 
             type_point guess = matchPuzzle(player, puzzleMap);
-            if (guess.m_x < 0)
+            if (guess.x < 0)
                 return guess;
 
             type_point result(-1, -1, -1);
 
             int best = 0x7fff;
             type_point current;
-            current.m_z = guess.m_z;
-            for (current.m_x = guess.m_x - 2; current.m_x <= guess.m_x + 2;
-                 ++current.m_x) {
-                for (current.m_y = guess.m_y - 2; current.m_y <= guess.m_y + 2;
-                     ++current.m_y) {
+            current.z = guess.z;
+            for (current.x = guess.x - 2; current.x <= guess.x + 2;
+                 ++current.x) {
+                for (current.y = guess.y - 2; current.y <= guess.y + 2;
+                     ++current.y) {
                     if (!current.isValid())
                         continue;
                     if (!gpGame->getCell(current)->isDiggable())
                         continue;
 
                     type_point index;
-                    index.m_x = current.m_x - guess.m_x + 9;
-                    index.m_y = current.m_y - guess.m_y + 8;
+                    index.x = current.x - guess.x + 9;
+                    index.y = current.y - guess.y + 8;
 
-                    if (puzzleMap[index.m_x][index.m_y].m_terrain >= 0) {
-                        if (puzzleMap[index.m_x][index.m_y].m_hasGrail)
+                    if (puzzleMap[index.x][index.y].m_terrain >= 0) {
+                        if (puzzleMap[index.x][index.y].m_hasGrail)
                             return current;
                     } else {
-                        int distance = abs(guess.m_y - current.m_y)
-                                       + abs(guess.m_x - current.m_x);
-                        if (result.m_x < 0 || distance < best) {
+                        int distance = abs(guess.y - current.y)
+                                       + abs(guess.x - current.x);
+                        if (result.x < 0 || distance < best) {
                             result = current;
                             best = distance;
                         }
@@ -535,16 +535,16 @@ static long checkMatch(long player, long firstX, long firstY,
                         type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     long playerMask = 1 << player;
-    origin.m_x = origin.m_x - firstX;
-    origin.m_y = origin.m_y - firstY;
+    origin.x = origin.x - firstX;
+    origin.y = origin.y - firstY;
     long matches = 0;
 
     type_point point;
-    point.m_z = origin.m_z;
+    point.z = origin.z;
     for (; firstY < 17; ++firstY) {
-        point.m_y = origin.m_y + firstY;
+        point.y = origin.y + firstY;
         for (firstX = 0; firstX < 19; ++firstX) {
-            point.m_x = origin.m_x + firstX;
+            point.x = origin.x + firstX;
             if (!point.isValid())
                 continue;
             if (!puzzleMap[firstX][firstY].m_visible)
@@ -642,9 +642,9 @@ static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][
                       MAP_WIDTH - extents.bottom + firstY);
     rect.bottom = min(rect.bottom, MAP_HEIGHT);
 
-    for (point.m_z = 0; point.m_z < gpGame->getNumMapLevels(); ++point.m_z) {
-        for (point.m_y = rect.top; point.m_y < rect.bottom; ++point.m_y) {
-            for (point.m_x = rect.left; point.m_x < rect.right; ++point.m_x) {
+    for (point.z = 0; point.z < gpGame->getNumMapLevels(); ++point.z) {
+        for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
+            for (point.x = rect.left; point.x < rect.right; ++point.x) {
                 int count =
                     checkMatch(player, firstX, firstY, point, puzzleMap);
                 if (count != 0 && count >= best && count * 2 >= best) {
@@ -653,9 +653,9 @@ static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][
                         if (count > best * 2)
                             ties = 1;
                         best = count;
-                        result.m_x = point.m_x - firstX + 9;
-                        result.m_y = point.m_y - firstY + 8;
-                        result.m_z = point.m_z;
+                        result.x = point.x - firstX + 9;
+                        result.y = point.y - firstY + 8;
+                        result.z = point.z;
                     }
                 }
             }

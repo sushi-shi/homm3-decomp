@@ -339,8 +339,8 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         break;
     case RS_SET_VISIBILITY: {
         CSetVisibilityMsg* msg = static_cast<CSetVisibilityMsg*>(netMsg);
-        gpGame->setVisibility(msg->m_point.m_x, msg->m_point.m_y,
-                              msg->m_point.m_z, msg->m_playerPos,
+        gpGame->setVisibility(msg->m_point.x, msg->m_point.y,
+                              msg->m_point.z, msg->m_playerPos,
                               msg->m_range, 0);
         gpAdvManager->updateRadar(true, true, false, false, false);
         gpAdvManager->completeDraw(false);
@@ -353,8 +353,8 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         // its area for the visitor's team where the sender's own
         // resetVisibility hid it from every other team.
         CResetVisibilityMsg* msg = static_cast<CResetVisibilityMsg*>(netMsg);
-        gpGame->setVisibility(msg->m_point.m_x, msg->m_point.m_y,
-                              msg->m_point.m_z, msg->m_playerPos,
+        gpGame->setVisibility(msg->m_point.x, msg->m_point.y,
+                              msg->m_point.z, msg->m_playerPos,
                               msg->m_range, 0);
         gpAdvManager->updateRadar(true, true, false, false, false);
         gpAdvManager->completeDraw(false);
@@ -945,9 +945,9 @@ DC_ADDRESS(0x007a04, 0x88)
 MAC_ADDRESS(0x0081f8, 0x60)  // field loads + four cross-TU call sites
 type_point advManager::get_mouse_map_point() const
 {
-    return type_point(map_origin.m_x + lastHoverX,
-                      map_origin.m_y + lastHoverY,
-                      map_origin.m_z);
+    return type_point(map_origin.x + lastHoverX,
+                      map_origin.y + lastHoverY,
+                      map_origin.z);
 }
 
 // E:\gamedcs\advmgr.cpp:1253
@@ -995,7 +995,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
     int savedShowRoute;
     NewmapCell* eventCell = NULL;
     message msg;
-    triggerPoint.m_x = -1;
+    triggerPoint.x = -1;
     // DC 1262..1265 and Mac 0x82cc..0x82fc test the acting player's hero id
     // before GetCurrHero repeats its own -1 guard.
     if (g_currentPlayer->m_currHeroId == -1)
@@ -1007,9 +1007,9 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
     case ADV_COMMAND_MOVE_HERO:
         if (!currHero)
             break;
-        currHero->targetX = last_map_hover.m_x;
-        currHero->targetY = last_map_hover.m_y;
-        currHero->targetZ = last_map_hover.m_z;
+        currHero->targetX = last_map_hover.x;
+        currHero->targetY = last_map_hover.y;
+        currHero->targetZ = last_map_hover.z;
         /* FALLS THROUGH into ADV_COMMAND_WALK_ROUTE - retail's own */
 
     case ADV_COMMAND_WALK_ROUTE:
@@ -1100,7 +1100,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
 
             if (eventCell) {
                 doEvent(eventCell, triggerPoint);
-                triggerPoint.m_x = -1;
+                triggerPoint.x = -1;
                 eventCell = NULL;
                 reseed(0, 0);
             }
@@ -1788,8 +1788,8 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::ELEVATION_TOGGLE_ID:
         if (gpGame->getNumMapLevels() > 1) {
             demobilizeCurrHero(false, true);
-            map_origin.m_z = 1 - map_origin.m_z;
-            advWindow->setElevationToggleImage(map_origin.m_z);
+            map_origin.z = 1 - map_origin.z;
+            advWindow->setElevationToggleImage(map_origin.z);
             redrawAdvScreen(1, 0);
         }
         break;
@@ -1849,17 +1849,17 @@ void advManager::processRadarSelect(const message* msg)
         (msg->mouseY - advWindow->m_radarWidget->y) / radarScale);
     int mapX = static_cast<int>(
         (msg->mouseX - advWindow->m_radarWidget->x) / radarScale);
-    map_origin.m_x = mapX - HERO_VIEW_TILE_X;
-    map_origin.m_y = mapY - HERO_VIEW_TILE_Y;
+    map_origin.x = mapX - HERO_VIEW_TILE_X;
+    map_origin.y = mapY - HERO_VIEW_TILE_Y;
 
-    if (map_origin.m_x < -HERO_VIEW_TILE_X)
-        map_origin.m_x = -HERO_VIEW_TILE_X;
-    if (map_origin.m_y < -HERO_VIEW_TILE_Y)
-        map_origin.m_y = -HERO_VIEW_TILE_Y;
-    if (map_origin.m_x > MAP_WIDTH - 10)
-        map_origin.m_x = MAP_WIDTH - 10;
-    if (map_origin.m_y > MAP_HEIGHT - 9)
-        map_origin.m_y = MAP_HEIGHT - 9;
+    if (map_origin.x < -HERO_VIEW_TILE_X)
+        map_origin.x = -HERO_VIEW_TILE_X;
+    if (map_origin.y < -HERO_VIEW_TILE_Y)
+        map_origin.y = -HERO_VIEW_TILE_Y;
+    if (map_origin.x > MAP_WIDTH - 10)
+        map_origin.x = MAP_WIDTH - 10;
+    if (map_origin.y > MAP_HEIGHT - 9)
+        map_origin.y = MAP_HEIGHT - 9;
 
     updateRadar(true, true, false, false, false);
     completeDraw(false);
@@ -1905,8 +1905,8 @@ void advManager::processRadarSelect(const message* msg)
             dragX = min(dragX, MAP_WIDTH - 1);
             dragY = max(dragY, 0);
             dragY = min(dragY, MAP_WIDTH - 1);  // MAP_WIDTH: maps are square
-            map_origin.m_x = dragX - HERO_VIEW_TILE_X;
-            map_origin.m_y = dragY - HERO_VIEW_TILE_Y;
+            map_origin.x = dragX - HERO_VIEW_TILE_X;
+            map_origin.y = dragY - HERO_VIEW_TILE_Y;
 
             updateRadar(true, true, false, false, false);
             completeDraw(false);
@@ -1935,8 +1935,8 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
     if (!point.isValid())
         return;
 
-    lastHoverX = last_map_hover.m_x - map_origin.m_x;
-    lastHoverY = last_map_hover.m_y - map_origin.m_y;
+    lastHoverX = last_map_hover.x - map_origin.x;
+    lastHoverY = last_map_hover.y - map_origin.y;
 
     unsigned char visible;
     if (getMapExtra(point) & visibilityBit)
@@ -1948,7 +1948,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (!visible) {
-            quickInfo(lastHoverX, lastHoverY, last_map_hover.m_z);
+            quickInfo(lastHoverX, lastHoverY, last_map_hover.z);
             return;
         }
 
@@ -1979,7 +1979,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
             monsterQuickView(cell, lastHoverX, lastHoverY);
             return;
         default:
-            quickInfo(lastHoverX, lastHoverY, last_map_hover.m_z);
+            quickInfo(lastHoverX, lastHoverY, last_map_hover.z);
             return;
         }
     }
@@ -1994,8 +1994,8 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
         currHero = gpGame->getHero(thisPlayer->m_currHeroId);
         heroMobile = currHero->isMobile();
     }
-    if (currHero && currHero->m_z == last_map_hover.m_z) {
-        if (currHero->m_x == last_map_hover.m_x && currHero->m_y == last_map_hover.m_y) {
+    if (currHero && currHero->m_z == last_map_hover.z) {
+        if (currHero->m_x == last_map_hover.x && currHero->m_y == last_map_hover.y) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             doAdvCommand(triggerPoint);
         } else {
@@ -2005,11 +2005,11 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
                 if (!heroMobile
                     || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                     || (gConfig.m_showRoute
-                        && (currHero->targetX != last_map_hover.m_x
-                            || currHero->targetY != last_map_hover.m_y))) {
-                    currHero->targetX = last_map_hover.m_x;
-                    currHero->targetY = last_map_hover.m_y;
-                    currHero->targetZ = last_map_hover.m_z;
+                        && (currHero->targetX != last_map_hover.x
+                            || currHero->targetY != last_map_hover.y))) {
+                    currHero->targetX = last_map_hover.x;
+                    currHero->targetY = last_map_hover.y;
+                    currHero->targetZ = last_map_hover.z;
                     showRoute(1, 1, 1);
                     return;
                 }
@@ -2069,8 +2069,8 @@ void advManager::processMapSelect2(const message& msg, type_point& triggerPoint,
     type_point point = last_map_hover;
     if (!point.isValid())
         return;
-    lastHoverX = last_map_hover.m_x - map_origin.m_x;
-    lastHoverY = last_map_hover.m_y - map_origin.m_y;
+    lastHoverX = last_map_hover.x - map_origin.x;
+    lastHoverY = last_map_hover.y - map_origin.y;
     unsigned char visible = (getMapExtra(point) & playerBit) != 0;
     NewmapCell* currCell = getCell(point);
     int localPlayer = gpGame->getLocalPlayerGamePos();
@@ -3520,9 +3520,9 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
         advCommand = ADV_COMMAND_NONE;
         lastHoverX = rx;
         lastHoverY = ry;
-        last_map_hover.m_x = map_origin.m_x + rx;
-        last_map_hover.m_y = map_origin.m_y + ry;
-        last_map_hover.m_z = map_origin.m_z;
+        last_map_hover.x = map_origin.x + rx;
+        last_map_hover.y = map_origin.y + ry;
+        last_map_hover.z = map_origin.z;
 
         int thisPlayerBit = 1 << gpGame->getLocalPlayerGamePos();
         playerData* thisPlayer = gpGame->getLocalPlayer();
@@ -3530,7 +3530,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
             && (getMapExtra(last_map_hover) & thisPlayerBit)
             && (thisPlayer->m_currHeroId == -1
                 || gpGame->getHero(thisPlayer->m_currHeroId)->m_z
-                    == map_origin.m_z)) {
+                    == map_origin.z)) {
             NewmapCell* currCell = getCell(get_mouse_map_point());
 
             // rx/ry, NOT mouseX/mouseY: the /32 cell coordinates, exactly as
@@ -3672,9 +3672,9 @@ int advManager::processHover(int mouseX, int mouseY)
             advCommand = ADV_COMMAND_NONE;
             lastHoverX = rx;
             lastHoverY = ry;
-            last_map_hover.m_x = map_origin.m_x + rx;
-            last_map_hover.m_y = map_origin.m_y + ry;
-            last_map_hover.m_z = map_origin.m_z;
+            last_map_hover.x = map_origin.x + rx;
+            last_map_hover.y = map_origin.y + ry;
+            last_map_hover.z = map_origin.z;
 
             if (!last_map_hover.isValid()
                 || !(getMapExtra(last_map_hover) & g_curPlayerBit)) {
@@ -3687,7 +3687,7 @@ int advManager::processHover(int mouseX, int mouseY)
 
             if (g_currentPlayer->m_currHeroId != -1
                 && gpGame->getHero(g_currentPlayer->m_currHeroId)->m_z
-                   != last_map_hover.m_z) {
+                   != last_map_hover.z) {
                 gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             }
@@ -4187,7 +4187,7 @@ DC_ADDRESS(0x010c9c, 0x56)
 MAC_ADDRESS(0x00ff28, 0x4c)
 void advManager::completeDraw(bool forceDraw)
 {
-    completeDraw(map_origin.m_x, map_origin.m_y, map_origin.m_z,
+    completeDraw(map_origin.x, map_origin.y, map_origin.z,
                  forceDraw, true);
 }
 
@@ -5483,7 +5483,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int current_hero_x = -1;
     int current_hero_y = -1;
     const hero* current_hero = gpGame->getHero(player->m_currHeroId);
-    if (current_hero && current_hero->m_z == origin.m_z) {
+    if (current_hero && current_hero->m_z == origin.z) {
         current_hero_x = current_hero->m_x;
         current_hero_y = current_hero->m_y;
     }
@@ -5571,7 +5571,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                 + gpWindowManager->m_screenBitmap->GetPitch()));
             break;
         }
-        int z = origin.m_z;
+        int z = origin.z;
         bool visible;
 
         for (x = ulX; x <= brX; x++) {
@@ -5814,15 +5814,15 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
 
     // Retail and Mac 0x142e8..0x144cc convert the floating conditional
     // result after its arms join, including the zero source-offset arm.
-    int spr_x = origin.m_x < 0 ? -fMultiplier * origin.m_x : 0;
-    int spr_y = origin.m_y < 0 ? -fMultiplier * origin.m_y : 0;
+    int spr_x = origin.x < 0 ? -fMultiplier * origin.x : 0;
+    int spr_y = origin.y < 0 ? -fMultiplier * origin.y : 0;
 
     CSprite* icons = radarIcons;
     int spr_w = icons->GetWidth() - spr_x;
     int spr_h = icons->GetHeight() - spr_y;
 
-    int scr_x = origin.m_x < 0 ? radar_x : radar_x + origin.m_x * fMultiplier;
-    int scr_y = origin.m_y < 0 ? radar_y : radar_y + origin.m_y * fMultiplier;
+    int scr_x = origin.x < 0 ? radar_x : radar_x + origin.x * fMultiplier;
+    int scr_y = origin.y < 0 ? radar_y : radar_y + origin.y * fMultiplier;
 
     if (icons->GetWidth() + scr_x > radar_x + radar_w)
         spr_w += radar_w - icons->GetWidth() - scr_x + radar_x;
@@ -5992,8 +5992,8 @@ void advManager::quickInfo(int cellX, int cellY, int z)
     testCell = NULL;
     testFlag = 0;
     // DC7564 calls the canonical three-coordinate point constructor.
-    type_point mapPoint(map_origin.m_x + cellX,
-                        map_origin.m_y + cellY, z);
+    type_point mapPoint(map_origin.x + cellX,
+                        map_origin.y + cellY, z);
 
     if (!mapPoint.isValid()) {
         strcpy(gText, g_generalText->GetText(GENERAL_TEXT_MAP_BORDER));
@@ -6950,7 +6950,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
         sprintf(debugText, DATA_COMPGEN(
             0x00660394, quickInfoCoordinateFormat,
             "\n\nX: %3d - Y: %3d - Z: %3d"),
-            mapPoint.m_x, mapPoint.m_y, mapPoint.m_z);
+            mapPoint.x, mapPoint.y, mapPoint.z);
         strcat(gText, debugText);
     }
 
@@ -7433,8 +7433,8 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
     if (currHero) {
         bool inIdentifyRange;
         {
-            type_point point(map_origin.m_x + cellx, map_origin.m_y + celly,
-                             map_origin.m_z);
+            type_point point(map_origin.x + cellx, map_origin.y + celly,
+                             map_origin.z);
             inIdentifyRange = currHero->isInIdentifyRange(point);
         }
         if ((inIdentifyRange
@@ -7626,11 +7626,11 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     player->m_currTownId = townId;
 
     town* currTown = gpGame->getTown(player->m_currTownId);
-    map_origin.m_x = currTown->m_mapX - HERO_VIEW_TILE_X;
-    map_origin.m_y = currTown->m_mapY - HERO_VIEW_TILE_Y;
-    map_origin.m_z = currTown->m_mapZ;
+    map_origin.x = currTown->m_mapX - HERO_VIEW_TILE_X;
+    map_origin.y = currTown->m_mapY - HERO_VIEW_TILE_Y;
+    map_origin.z = currTown->m_mapZ;
 
-    advWindow->setElevationToggleImage(map_origin.m_z);
+    advWindow->setElevationToggleImage(map_origin.z);
 
     int townSlot = 0;
     int i;
@@ -7730,10 +7730,10 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
             bShowIt = 1;
         if (!waitingPlayer && drawChanges)
             m_drawCursor = 1;
-        map_origin.m_x = curr->m_x - HERO_VIEW_TILE_X;
-        map_origin.m_y = curr->m_y - HERO_VIEW_TILE_Y;
-        map_origin.m_z = curr->m_z;
-        if (advWindow->setElevationToggleImage(map_origin.m_z))
+        map_origin.x = curr->m_x - HERO_VIEW_TILE_X;
+        map_origin.y = curr->m_y - HERO_VIEW_TILE_Y;
+        map_origin.z = curr->m_z;
+        if (advWindow->setElevationToggleImage(map_origin.z))
             gpAdvManager->redrawAdvScreen(0, 0);
     }
 
@@ -7889,7 +7889,7 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
         }
     }
 
-    if (point.m_x == -1)
+    if (point.x == -1)
         return;
 
     if (!gConfig.m_soundVolume)
@@ -7899,18 +7899,18 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
 
     int soundsType;
     for (soundsType = 1; soundsType <= 2; soundsType++) {
-        insertSound(point.m_x, point.m_y, point.m_z, 0, soundsType);
+        insertSound(point.x, point.y, point.z, 0, soundsType);
 
         for (int priority = 0; priority < maxRange; ++priority) {
             for (i = 0; i < 2 * priority; ++i) {
-                insertSound(point.m_x - priority + i, point.m_y - priority,
-                            point.m_z, priority, soundsType);
-                insertSound(point.m_x + priority, point.m_y - priority + i,
-                            point.m_z, priority, soundsType);
-                insertSound(point.m_x + priority - i, point.m_y + priority,
-                            point.m_z, priority, soundsType);
-                insertSound(point.m_x - priority, point.m_y + priority - i,
-                            point.m_z, priority, soundsType);
+                insertSound(point.x - priority + i, point.y - priority,
+                            point.z, priority, soundsType);
+                insertSound(point.x + priority, point.y - priority + i,
+                            point.z, priority, soundsType);
+                insertSound(point.x + priority - i, point.y + priority,
+                            point.z, priority, soundsType);
+                insertSound(point.x - priority, point.y + priority - i,
+                            point.z, priority, soundsType);
             }
         }
     }
@@ -8270,18 +8270,18 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
         for (i = gpSearchArray->getPathSteps() - 1; i >= 0; i--) {
             dir = gpSearchArray->getStep(i);
             testMobility -= getTerrainCost(curr, point, dir, testMobility);
-            point.m_x += normalDirTable[dir].m_x;
-            point.m_y += normalDirTable[dir].m_y;
+            point.x += normalDirTable[dir].m_x;
+            point.y += normalDirTable[dir].m_y;
             if (i == 0) {
-                routeArrayPtr = getRouteArrayPtr(point.m_x, point.m_y, point.m_z);
+                routeArrayPtr = getRouteArrayPtr(point.x, point.y, point.z);
                 *routeArrayPtr = 1;
             } else {
                 nextDir = gpSearchArray->getStep(i - 1);
-                routeArrayPtr = getRouteArrayPtr(point.m_x, point.m_y, point.m_z);
+                routeArrayPtr = getRouteArrayPtr(point.x, point.y, point.z);
                 *routeArrayPtr = gbArrow[nextDir][dir] + 2;
             }
             if (testMobility < 0) {
-                routeArrayPtr = getRouteArrayPtr(point.m_x, point.m_y, point.m_z);
+                routeArrayPtr = getRouteArrayPtr(point.x, point.y, point.z);
                 *routeArrayPtr += 0x19;
             } else {
                 moveAvail = 1;
@@ -8433,8 +8433,8 @@ void advManager::screenScroll(int dir, int changeMouse)
         limit(0, gConfig.m_windowScrollSpeed, 2);
 
     int inc = g_scrollSpeedInc[gConfig.m_windowScrollSpeed];
-    int x = map_origin.m_x;
-    int y = map_origin.m_y;
+    int x = map_origin.x;
+    int y = map_origin.y;
     g_lastMapScrollTime = GameTime::get();
 
     switch (dir) {
@@ -8481,10 +8481,10 @@ void advManager::screenScroll(int dir, int changeMouse)
     if (y > MAP_HEIGHT - 9)
         y = MAP_HEIGHT - 9;
 
-    if (x != map_origin.m_x || y != map_origin.m_y) {
+    if (x != map_origin.x || y != map_origin.y) {
         demobilizeCurrHero(false, false);
-        map_origin.m_x = x;
-        map_origin.m_y = y;
+        map_origin.x = x;
+        map_origin.y = y;
         // Dreamcast and Mac retain these three helper calls.
         updateRadar(true, true, false, false, false);
         completeDraw(false);
@@ -8536,12 +8536,12 @@ void advManager::checkScreenScroll()
         if (now - g_lastMapScrollTime >= 70)
             g_lastMapScrollTime = now - 70;
 
-        int origX = map_origin.m_x;
-        int origY = map_origin.m_y;
+        int origX = map_origin.x;
+        int origY = map_origin.y;
         screenScroll(dir, 1);
         if (gpMouseManager->getFrame() >= ADV_SCROLL_POINTER
             && gpMouseManager->getFrame() <= ADV_SCROLL_NORTHWEST
-            && origX == map_origin.m_x && origY == map_origin.m_y)
+            && origX == map_origin.x && origY == map_origin.y)
             gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else {
         g_lastMapScrollTime = GameTime::get();
@@ -8577,9 +8577,9 @@ void advManager::setInitialMapOrigin()
 
     if (g_currentPlayer->isLocalHuman() && gpGame->getCurrTownId() != -1) {
         town* startTown = gpGame->getCurrTown();
-        map_origin.m_x = startTown->m_mapX - HERO_VIEW_TILE_X;
-        map_origin.m_y = startTown->m_mapY - HERO_VIEW_TILE_Y;
-        map_origin.m_z = startTown->m_mapZ;
+        map_origin.x = startTown->m_mapX - HERO_VIEW_TILE_X;
+        map_origin.y = startTown->m_mapY - HERO_VIEW_TILE_Y;
+        map_origin.z = startTown->m_mapZ;
     } else if (g_currentPlayer->isLocalHuman()) {
         mobilizeCurrHero(0, false, false);
     } else {
@@ -8591,23 +8591,23 @@ void advManager::setInitialMapOrigin()
         if (player->m_numHeroes > 0) {
             // The hero pool is indexed directly, without getHero's -1 guard.
             hero* startHero = &gpGame->heroPool[player->m_heroes[0]];
-            map_origin.m_x = startHero->m_x - HERO_VIEW_TILE_X;
-            map_origin.m_y = startHero->m_y - HERO_VIEW_TILE_Y;
-            map_origin.m_z = startHero->m_z;
+            map_origin.x = startHero->m_x - HERO_VIEW_TILE_X;
+            map_origin.y = startHero->m_y - HERO_VIEW_TILE_Y;
+            map_origin.z = startHero->m_z;
         } else if (player->m_numTowns > 0) {
             // The town pool is indexed without a guard too.
             town* startTown = &gpGame->townPool[player->m_townIds[0]];
-            map_origin.m_x = startTown->m_mapX - HERO_VIEW_TILE_X;
-            map_origin.m_y = startTown->m_mapY - HERO_VIEW_TILE_Y;
-            map_origin.m_z = startTown->m_mapZ;
+            map_origin.x = startTown->m_mapX - HERO_VIEW_TILE_X;
+            map_origin.y = startTown->m_mapY - HERO_VIEW_TILE_Y;
+            map_origin.z = startTown->m_mapZ;
         } else {
-            map_origin.m_x = 0;
-            map_origin.m_y = 0;
-            map_origin.m_z = 0;
+            map_origin.x = 0;
+            map_origin.y = 0;
+            map_origin.z = 0;
         }
     }
 
-    advWindow->setElevationToggleImage(map_origin.m_z);
+    advWindow->setElevationToggleImage(map_origin.z);
 
     type_point center = getMapCenter();
 
@@ -8897,27 +8897,27 @@ bool advManager::findAdjacentMonster(type_point point, type_point& result, type_
 
     // dc 0x1dc24 rows 11130-11133: max, max, min, min - the includes.h
     // wrappers again, with the bound leading in every call.
-    rect.left = max(0, point.m_x - 1);
-    rect.top = max(0, point.m_y - 1);
-    rect.right = min(MAP_WIDTH, point.m_x + 2);
-    rect.bottom = min(MAP_HEIGHT, point.m_y + 2);
+    rect.left = max(0, point.x - 1);
+    rect.top = max(0, point.y - 1);
+    rect.right = min(MAP_WIDTH, point.x + 2);
+    rect.bottom = min(MAP_HEIGHT, point.y + 2);
 
-    mapCell = map->cell(point.m_x, point.m_y, point.m_z);
+    mapCell = map->cell(point.x, point.y, point.z);
     unsigned char centerIsWater = mapCell->m_groundSet == eTerrainWater;
     if (mapCell->cellIsTrigger()
         && !akAdvObjectTypeTraits[mapCell->getMapObject()].m_enterableFromNorth)
-        rect.top = point.m_y;
+        rect.top = point.y;
 
     for (x = rect.left; x < rect.right; ++x) {
         for (y = rect.top; y < rect.bottom; ++y) {
-            mapCell = map->cell(x, y, point.m_z);
+            mapCell = map->cell(x, y, point.z);
             if (mapCell->m_type == MONSTER && mapCell->m_isTrigger
                 && (mapCell->m_groundSet == eTerrainWater) == centerIsWater
-                && (x != excluded.m_x || y != excluded.m_y
-                    || point.m_z != excluded.m_z)) {
-                result.m_x = x;
-                result.m_y = y;
-                result.m_z = point.m_z;
+                && (x != excluded.x || y != excluded.y
+                    || point.z != excluded.z)) {
+                result.x = x;
+                result.y = y;
+                result.z = point.z;
                 return true;
             }
         }
@@ -9010,7 +9010,7 @@ void advManager::viewPuzzle()
     if (gpGame->numObelisks > 0) {
         gpWindowManager->saveFizzleSourceX(8, 8, 592, 544);
         type_point centre = gpGame->getPuzzleOrigin();
-        puzzleDraw(centre.m_x, centre.m_y, centre.m_z,
+        puzzleDraw(centre.x, centre.y, centre.z,
                    gpGame->m_ultimateArtifactX, gpGame->m_ultimateArtifactY);
         gpWindowManager->m_screenBitmap->Colorize(8, 8, 592, 544, 0.625f,
                                                 0.0f);
@@ -9161,14 +9161,14 @@ int advManager::moreTreesNear(type_point point)
     // dc 0x1e86c rows 11452-11455 name the callees outright: `max` and
     // `min`, the includes.h by-value int wrappers, not the const-ref
     // cppMin/cppMax selectors.
-    rect.top = max(point.m_y - radius, 0);
-    rect.bottom = min(point.m_y + radius + 1, MAP_HEIGHT);
-    rect.left = max(point.m_x - radius, 0);
-    rect.right = min(point.m_x + radius + 1, MAP_WIDTH);
+    rect.top = max(point.y - radius, 0);
+    rect.bottom = min(point.y + radius + 1, MAP_HEIGHT);
+    rect.left = max(point.x - radius, 0);
+    rect.right = min(point.x + radius + 1, MAP_WIDTH);
 
-    pt.m_z = point.m_z;
-    for (pt.m_y = rect.top; pt.m_y < rect.bottom; pt.m_y++) {
-        for (pt.m_x = rect.left; pt.m_x < rect.right; pt.m_x++) {
+    pt.z = point.z;
+    for (pt.y = rect.top; pt.y < rect.bottom; pt.y++) {
+        for (pt.x = rect.left; pt.x < rect.right; pt.x++) {
             NewmapCell* cell = getCell(pt);
             switch (cell->m_type) {
             case TERRAIN_BRUSH:

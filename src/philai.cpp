@@ -586,7 +586,7 @@ static void markShipyards(playerData* player)
 
         NewmapCell* boatCell = gpGame->worldMap.cell(
             info->boatX, info->boatY,
-            player->m_shipyards[shipyardIndex].m_z);
+            player->m_shipyards[shipyardIndex].z);
         boatCell->m_canBuildShip = 1;
     }
 }
@@ -621,7 +621,7 @@ static void clearShipyards(playerData* player)
 
         NewmapCell* boatCell = gpGame->worldMap.cell(
             info->boatX, info->boatY,
-            player->m_shipyards[shipyardIndex].m_z);
+            player->m_shipyards[shipyardIndex].z);
         boatCell->m_canBuildShip = 0;
     }
 }
@@ -653,7 +653,7 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
     long maximumDistance = 32000;
     if (currentHero->targetX < 0)
         currentHero->target_is_critical = 0;
-    destination.m_x = -1;
+    destination.x = -1;
     destination.m_isNearby = 0;
     rawValue = 0;
 
@@ -679,7 +679,7 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
     for (int attempt = 0; attempt < 5; ++attempt) {
         rv = aiChooseDestination(currentHero, maxDistance, destination,
                                    rawValue, true, exploreMode);
-        if (!((destination.m_x < 0
+        if (!((destination.x < 0
                || (rv < 0 && !destination.m_isCritical))
               && gpSearchArray->limitWasReached()
               && maxDistance < maximumDistance))
@@ -690,7 +690,7 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
     if (currentHero->maxMobility == currentHero->currMobility)
         incrementHourGlass();
 
-    if (destination.m_x < 0) {
+    if (destination.x < 0) {
         currentHero->targetX = -1;
         currentHero->targetY = -1;
         currentHero->IsSleeping = 1;
@@ -3076,9 +3076,9 @@ static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_poin
 
     VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
     if (victory.m_type == VICTORY_CONDITION_DEFEAT_MONSTER
-        && victory.m_monsterX == point.m_x
-        && victory.m_monsterY == point.m_y
-        && victory.m_monsterZ == point.m_z)
+        && victory.m_monsterX == point.x
+        && victory.m_monsterY == point.y
+        && victory.m_monsterZ == point.z)
         value += 5000000;
     return value;
 }
@@ -3099,9 +3099,9 @@ static int valueOfObelisk(NewmapCell* cell, long playerId)
         return 0;
 
     playerData* player = &gpGame->player[playerId];
-    if (player->m_puzzleGuess.m_x == gpGame->m_ultimateArtifactX
-        && player->m_puzzleGuess.m_y == gpGame->m_ultimateArtifactY
-        && player->m_puzzleGuess.m_z
+    if (player->m_puzzleGuess.x == gpGame->m_ultimateArtifactX
+        && player->m_puzzleGuess.y == gpGame->m_ultimateArtifactY
+        && player->m_puzzleGuess.z
             == static_cast<short>(gpGame->m_ultimateArtifactZ))
         return 0;
 
@@ -3801,7 +3801,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         return valueOfBank(currentHero, cell);
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        return valueOfGenerator(currentHero, point.m_x, point.m_y, point.m_z,
+        return valueOfGenerator(currentHero, point.x, point.y, point.z,
                                 cell, moveCost);
     case DEAD_GUY:
         return valueOfSkeleton(currentHero, cell);
@@ -3847,8 +3847,8 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case IDOL_OF_FORTUNE:
         return valueOfIdol(currentHero, moveCost);
     case HERO:
-        return valueOfHeroEvent(currentHero, cell, point.m_x, point.m_y,
-                                   point.m_z, static_cast<short>(moveCost));
+        return valueOfHeroEvent(currentHero, cell, point.x, point.y,
+                                   point.z, static_cast<short>(moveCost));
     case HILL_FORT:
         return valueOfHillFort(currentHero, moveCost);
     case HUT_OF_MAGI:
@@ -3953,7 +3953,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
             const_cast<hero*>(currentHero)->moraleIncreaseValue(2);
     case TOWN:
         return valueOfTown(
-            currentHero, point.m_x, point.m_y, point.m_z,
+            currentHero, point.x, point.y, point.z,
             static_cast<short>(moveCost));
     case TRAINING_GROUNDS:
         if (currentHero->TrainingGroundFlags
@@ -4008,14 +4008,14 @@ MAC_ADDRESS(0x146b8c, 0x2f4)
 void __cdecl aiExamineMap()
 {
     type_point point;
-    point.m_z = 0;
+    point.z = 0;
     long passableCells = 0;
     long waterCells = 0;
     long extraMovement[3] = {0, 0, 0};
 
-    for (; point.m_z < gpGame->getNumMapLevels(); point.m_z++) {
-        for (point.m_x = 0; point.m_x < MAP_WIDTH; point.m_x++) {
-            for (point.m_y = 0; point.m_y < MAP_HEIGHT; point.m_y++) {
+    for (; point.z < gpGame->getNumMapLevels(); point.z++) {
+        for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
+            for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
                 NewmapCell* cell = gpGame->getCell(point);
                 if ((cell->m_flags0011 & 0x40)
                         && cell->m_groundSet != eTerrainRock) {

@@ -349,7 +349,7 @@ NewmapCell* NewmapCell::getTriggerCell()
     CObject* object = &gpGame->worldMap.m_objects[m_objectTypeIndex];
     type_point location = object->getTrigger();
 
-    if (location.m_x < 0)
+    if (location.x < 0)
         return NULL;
     return gpGame->getCell(location);
 }
@@ -2246,10 +2246,10 @@ void NewfullMap::initializeShipyardBoatPositions()
                 if (!cell->m_isTrigger || cell->m_type != SHIPYARD)
                     continue;
 
-                newPoint.m_z = z;
+                newPoint.z = z;
                 for (int count = 0; count < 12; ++count) {
-                    newPoint.m_x = x + g_shipyardOffsets[count][0];
-                    newPoint.m_y = y + g_shipyardOffsets[count][1];
+                    newPoint.x = x + g_shipyardOffsets[count][0];
+                    newPoint.y = y + g_shipyardOffsets[count][1];
                     if (!newPoint.isValid())
                         continue;
 
@@ -2267,8 +2267,8 @@ void NewfullMap::initializeShipyardBoatPositions()
                             ShipyardInfo* shipyardInfo =
                                 static_cast<ShipyardInfo*>(static_cast<void*>(
                                     &shipyardCell->m_extraInfo));
-                            shipyardInfo->boatX = newPoint.m_x;
-                            shipyardInfo->boatY = newPoint.m_y;
+                            shipyardInfo->boatX = newPoint.x;
+                            shipyardInfo->boatY = newPoint.y;
                         }
                         break;
                     }

@@ -1335,7 +1335,7 @@ inline NewmapCell* NewfullMap::cell(int x, int y, int z)
 DC_ADDRESS(0x01f9f4, 0x4c)
 inline NewmapCell* NewfullMap::cell(type_point point)
 {
-    return zCell(point.m_x, point.m_y, point.m_z);
+    return zCell(point.x, point.y, point.z);
 }
 
 // DC public decoration `?PlayerKnowsCell@ExtraInfoUnion@@QBA_NF@Z`. The

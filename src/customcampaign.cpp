@@ -520,8 +520,8 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
     }
     town* target = NULL;
     if (slot->m_hasMainTown) {
-        int townId = gpGame->getTownId(slot->m_castleLoc.m_x, slot->m_castleLoc.m_y,
-                                       slot->m_castleLoc.m_z);
+        int townId = gpGame->getTownId(slot->m_castleLoc.x, slot->m_castleLoc.y,
+                                       slot->m_castleLoc.z);
         if (townId >= 0)
             target = gpGame->getTown(townId);
     }
@@ -1342,20 +1342,20 @@ MAC_ADDRESS(0x094248, 0x290)  // anchor-caller(DoPreLoadCustomization +0x117), r
 void game::rehomeCampaignHeroSetup(int heroId)
 {
     HeroExtra& setup = m_heroSetup[heroId];
-    if (setup.m_location.m_x < 0)
+    if (setup.m_location.x < 0)
         return;
 
     THeroClass heroClass = akHeroTraits[heroId].m_class;
     int newHeroId = getNewHeroId(setup.m_owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == -1) {
-        setup.m_location.m_x = -1;
+        setup.m_location.x = -1;
         return;
     }
 
     HeroExtra& newSetup = m_heroSetup[newHeroId];
     newSetup = m_heroSetup[heroId];
     newSetup.m_id = newHeroId;
-    setup.m_location.m_x = -1;
+    setup.m_location.x = -1;
     m_heroAvailability[newHeroId] = setup.m_owner;
     m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
     if (newSetup.m_portraitNumber == heroId)
@@ -1574,8 +1574,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         = currentHero->getMobility();
 
     type_point heroLocation = currentHero->getLocation();
-    --heroLocation.m_x;
-    if (heroLocation.m_x >= 0) {
+    --heroLocation.x;
+    if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
         if (cell->m_type == TOWN && cell->m_isTrigger)
             --currentHero->m_x;
@@ -1648,8 +1648,8 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
         = currentHero->getMobility();
 
     type_point heroLocation = currentHero->getLocation();
-    --heroLocation.m_x;
-    if (heroLocation.m_x >= 0) {
+    --heroLocation.x;
+    if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
         if (cell->m_type == TOWN && cell->m_isTrigger)
             --currentHero->m_x;
@@ -1782,8 +1782,8 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
                 placeholder = &placeholders[placeholderIndex];
                 CObject* object = placeholder->m_object;
                 object->findTrigger(triggerX, triggerY);
-                if (triggerX == lossHero.m_x && triggerY == lossHero.m_y
-                    && object->m_z == lossHero.m_z) {
+                if (triggerX == lossHero.x && triggerY == lossHero.y
+                    && object->m_z == lossHero.z) {
                     placeStartingHero(placeholder);
                     return;
                 }

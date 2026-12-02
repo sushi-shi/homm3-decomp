@@ -2092,7 +2092,7 @@ void combatManager::berserkAttack(army* currentArmy, const army* target)
             PlayDoh[target->group] = 1;
         return;
     }
-    long step = gpSearchArray->getStepCell(1)->m_x;
+    long step = gpSearchArray->getStepCell(1)->x;
     const pathCell* pathHex = gpSearchArray->getHex(target->gridIndex);
     if (pathHex->m_cost > currentArmy->getSpeed()) {
         currentArmy->groupToAttack = -1;

@@ -830,9 +830,9 @@ static long findMagusHutValue(long playerId, unsigned char exploreMode)
 {
     long value = 0;
     type_point point;
-    for (point.m_z = 0; point.m_z < gpGame->getNumMapLevels(); point.m_z++) {
-        for (point.m_x = 0; point.m_x < MAP_WIDTH; point.m_x++) {
-            for (point.m_y = 0; point.m_y < MAP_HEIGHT; point.m_y++) {
+    for (point.z = 0; point.z < gpGame->getNumMapLevels(); point.z++) {
+        for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
+            for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
                 NewmapCell* cell = gpGame->getCell(point);
                 if (cell->m_type == EYE_OF_MAGI && cell->m_isTrigger)
                     value += aiValueOfObservatory(point, playerId, 10);
@@ -2891,12 +2891,12 @@ static void checkHolyGrail(
     const unsigned short* friendlyDistances)
 {
     playerData* player = &gpGame->player[currentHero->playerOwner];
-    if (player->m_puzzleGuess.m_x < 0)
+    if (player->m_puzzleGuess.x < 0)
         return;
     HeroDestination point;
-    point.m_x = player->m_puzzleGuess.m_x;
-    point.m_y = player->m_puzzleGuess.m_y;
-    point.m_z = player->m_puzzleGuess.m_z;
+    point.x = player->m_puzzleGuess.x;
+    point.y = player->m_puzzleGuess.y;
+    point.z = player->m_puzzleGuess.z;
     point.m_isCritical = 0;
     pathCell* guessCell = currentSearchArray->getCell(point, false);
     if (!guessCell->m_visited)
@@ -2910,9 +2910,9 @@ static void checkHolyGrail(
         return;
     point.m_moveCost = guessCell->m_cost;
     if (point.m_moveCost > friendlyDistances[
-            (point.m_z * MAP_HEIGHT + point.m_y)
+            (point.z * MAP_HEIGHT + point.y)
                 * MAP_WIDTH
-            + point.m_x])
+            + point.x])
         return;
     if (gpGame->m_mapHeader.m_victoryCondition.m_type
         == VICTORY_CONDITION_BUILD_GRAIL) {
@@ -2952,8 +2952,8 @@ static void markStrategicMap(
         int type = cell->m_type;
         if (!(getMapExtra(point)
               & g_curPlayerBit)) {
-            strategicMap[point.m_z * levelSize
-                          + point.m_y * MAP_WIDTH + point.m_x]
+            strategicMap[point.z * levelSize
+                          + point.y * MAP_WIDTH + point.x]
                 += point.m_value;
             continue;
         }
@@ -2962,10 +2962,10 @@ static void markStrategicMap(
         if (akAdvObjectTypeTraits[type].m_blocksLanding)
             cell->m_isTrigger = 0;
 
-        rect.left = max(0L, static_cast<long>(point.m_x) - 5);
-        rect.top = max(0L, static_cast<long>(point.m_y) - 5);
-        rect.right = min(static_cast<long>(point.m_x) + 6, MAP_WIDTH);
-        rect.bottom = min(static_cast<long>(point.m_y) + 6, MAP_HEIGHT);
+        rect.left = max(0L, static_cast<long>(point.x) - 5);
+        rect.top = max(0L, static_cast<long>(point.y) - 5);
+        rect.right = min(static_cast<long>(point.x) + 6, MAP_WIDTH);
+        rect.bottom = min(static_cast<long>(point.y) + 6, MAP_HEIGHT);
         currentSearchArray.setRectangle(rect);
         gpAdvManager->advWindow->animateBottomView(0);
         currentSearchArray.seedPosition(
@@ -2978,16 +2978,16 @@ static void markStrategicMap(
             nearbyCost = 0;
         } else {
             cell->m_isTrigger = wasTrigger;
-            topX = max(0L, static_cast<long>(point.m_x) - 1);
-            topY = max(0L, static_cast<long>(point.m_y) - 1);
-            short stopX = min(static_cast<long>(point.m_x) + 2,
+            topX = max(0L, static_cast<long>(point.x) - 1);
+            topY = max(0L, static_cast<long>(point.y) - 1);
+            short stopX = min(static_cast<long>(point.x) + 2,
                                MAP_WIDTH);
-            short stopY = min(static_cast<long>(point.m_y) + 2,
+            short stopY = min(static_cast<long>(point.y) + 2,
                                MAP_HEIGHT);
-            pt.m_z = point.m_z;
+            pt.z = point.z;
             nearbyCost = 0;
-            for (pt.m_x = topX; pt.m_x < stopX; ++pt.m_x) {
-                for (pt.m_y = topY; pt.m_y < stopY; ++pt.m_y) {
+            for (pt.x = topX; pt.x < stopX; ++pt.x) {
+                for (pt.y = topY; pt.y < stopY; ++pt.y) {
                     pathCell* nearby = currentSearchArray.getCell(pt, false);
                     if (nearby->m_cost > nearbyCost)
                         nearbyCost = nearby->m_cost;
@@ -3004,8 +3004,8 @@ static void markStrategicMap(
                 value = point.m_value * 300
                     / (visited->m_cost - nearbyCost + 300);
             }
-            strategicMap[visited->m_z * levelSize
-                          + visited->m_y * MAP_WIDTH + visited->m_x]
+            strategicMap[visited->z * levelSize
+                          + visited->y * MAP_WIDTH + visited->x]
                 += value;
         }
     }
@@ -3048,21 +3048,21 @@ static void unblockLith(hero* currentHero,
 
     type_point point;
     long closest = 0;
-    point.m_z = currentHero->m_z;
+    point.z = currentHero->m_z;
     for (long direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
-        point.m_x = currentHero->m_x + normalDirTable[direction].m_x;
-        point.m_y = currentHero->m_y + normalDirTable[direction].m_y;
+        point.x = currentHero->m_x + normalDirTable[direction].m_x;
+        point.y = currentHero->m_y + normalDirTable[direction].m_y;
         if (!point.isValid())
             continue;
-        if (gpGame->worldMap.cell(point.m_x, point.m_y, point.m_z)->m_isTrigger)
+        if (gpGame->worldMap.cell(point.x, point.y, point.z)->m_isTrigger)
             continue;
-        if (getMapExtra(point.m_x, point.m_y, point.m_z) & MAP_EXTRA_MONSTER)
+        if (getMapExtra(point.x, point.y, point.z) & MAP_EXTRA_MONSTER)
             continue;
         pathCell* currentPathCell =
             gpSearchArray->getCell(point, false);
         if (!currentPathCell->m_visited)
             continue;
-        if (destination.m_x >= 0 && closest <= currentPathCell->m_cost)
+        if (destination.x >= 0 && closest <= currentPathCell->m_cost)
             continue;
         if (gpSearchArray->getDangerValue(point) < 0)
             continue;
@@ -3155,7 +3155,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         noTowns = 1;
     bestPoint.m_isCritical = 0;
 
-    if (bestPoint.m_x < 0) {
+    if (bestPoint.x < 0) {
         bestPoint.m_isNearby = 0;
         if (rawValue < 0) {
             bestPoint.m_value = 0;
@@ -3242,9 +3242,9 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         bestDistance -= currentHero->currMobility;
     else
         bestDistance = 0;
-    currentHero->targetX = bestPoint.m_x;
-    currentHero->targetY = bestPoint.m_y;
-    currentHero->targetZ = bestPoint.m_z;
+    currentHero->targetX = bestPoint.x;
+    currentHero->targetY = bestPoint.y;
+    currentHero->targetZ = bestPoint.z;
     currentHero->target_is_critical = bestPoint.m_isCritical;
     currentHero->target_distance = static_cast<unsigned short>(bestDistance);
     delete[] strategicMap;
@@ -3365,17 +3365,17 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
             point.m_isCritical = 1;
         }
 
-        point.m_x = cell->m_x;
-        point.m_y = cell->m_y;
-        point.m_z = cell->m_z;
+        point.x = cell->x;
+        point.y = cell->y;
+        point.z = cell->z;
         point.m_moveCost = cell->m_cost;
         if (point == currentHero->getLocation())
             continue;
 
         if (g_oneUseEvents[mapCell->m_type]
             && point.m_moveCost > friendlyDistances[
-                point.m_z * levelSize + point.m_y * MAP_WIDTH
-                + point.m_x])
+                point.z * levelSize + point.y * MAP_WIDTH
+                + point.x])
             continue;
         point.m_moveCost = cell->m_adjustedCost;
         if (hiringHero)
@@ -3471,14 +3471,14 @@ static long markDestinations(hero* currentHero, long maxDistance,
         if (!friendCell->m_visited)
             continue;
 
-        point.m_x = friendly->targetX;
-        point.m_y = friendly->targetY;
-        point.m_z = friendly->targetZ;
+        point.x = friendly->targetX;
+        point.y = friendly->targetY;
+        point.z = friendly->targetZ;
         unsigned short extraCost;
         if (!point.isValid()) {
-            point.m_x = friendly->m_x;
-            point.m_y = friendly->m_y;
-            point.m_z = friendly->m_z;
+            point.x = friendly->m_x;
+            point.y = friendly->m_y;
+            point.z = friendly->m_z;
             extraCost = 0;
         } else {
             // Original bug: the test is the reverse of aiChooseDestination's
@@ -3504,8 +3504,8 @@ static long markDestinations(hero* currentHero, long maxDistance,
             pathCell* visited = friendlySearch.getVisitedCell(j);
             if (friendly->isInPatrolRadius(*visited)) {
                 unsigned short* distance = &friendlyDistances[
-                    visited->m_z * levelSize
-                    + visited->m_y * MAP_WIDTH + visited->m_x];
+                    visited->z * levelSize
+                    + visited->y * MAP_WIDTH + visited->x];
                 unsigned short cost = visited->m_cost + extraCost;
                 if (cost < *distance)
                     *distance = cost;
@@ -3564,9 +3564,9 @@ int netValueOfLocation(hero* currentHero, HeroDestination& destination,
         }
     }
 
-    if (destination.m_x == currentHero->targetX
-        && destination.m_y == currentHero->targetY
-        && destination.m_z == currentHero->targetZ) {
+    if (destination.x == currentHero->targetX
+        && destination.y == currentHero->targetY
+        && destination.z == currentHero->targetZ) {
         if (value < 0)
             value = static_cast<float>(value) / 1.5f;
         else
@@ -3646,8 +3646,8 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
                 return false;
             }
             if (cell->m_canBuildShip)
-                aiBuildShip(currentHero, triggerPoint.m_x,
-                            triggerPoint.m_y, triggerPoint.m_z);
+                aiBuildShip(currentHero, triggerPoint.x,
+                            triggerPoint.y, triggerPoint.z);
         }
     }
 
@@ -3658,9 +3658,9 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
     unsigned char retargeted =
         currentPathCell.m_flying && currentPathCell.m_canStop && cell->m_isTrigger;
     if (retargeted) {
-        currentHero->targetX = triggerPoint.m_x;
-        currentHero->targetY = triggerPoint.m_y;
-        currentHero->targetZ = triggerPoint.m_z;
+        currentHero->targetX = triggerPoint.x;
+        currentHero->targetY = triggerPoint.y;
+        currentHero->targetZ = triggerPoint.z;
     }
 
     int noMove;
@@ -3709,15 +3709,15 @@ static void buildPath(hero* currentHero, searchArray* currentSearchArray,
     while (i-- > 0) {
         const pathCell* currentPathCell = gpSearchArray->getStepCell(i);
         if (currentPathCell->m_flying
-            && (abs(currentPathCell->m_x - currentPathCell->m_lastPoint.m_x) > 1
-                || abs(currentPathCell->m_y - currentPathCell->m_lastPoint.m_y) > 1
-                || currentPathCell->m_z != currentPathCell->m_lastPoint.m_z)) {
-            destination.m_x = currentPathCell->m_lastPoint.m_x;
-            destination.m_y = currentPathCell->m_lastPoint.m_y;
-            destination.m_z = currentPathCell->m_lastPoint.m_z;
-            currentHero->targetX = currentPathCell->m_lastPoint.m_x;
-            currentHero->targetY = currentPathCell->m_lastPoint.m_y;
-            currentHero->targetZ = currentPathCell->m_lastPoint.m_z;
+            && (abs(currentPathCell->x - currentPathCell->m_lastPoint.x) > 1
+                || abs(currentPathCell->y - currentPathCell->m_lastPoint.y) > 1
+                || currentPathCell->z != currentPathCell->m_lastPoint.z)) {
+            destination.x = currentPathCell->m_lastPoint.x;
+            destination.y = currentPathCell->m_lastPoint.y;
+            destination.z = currentPathCell->m_lastPoint.z;
+            currentHero->targetX = currentPathCell->m_lastPoint.x;
+            currentHero->targetY = currentPathCell->m_lastPoint.y;
+            currentHero->targetZ = currentPathCell->m_lastPoint.z;
             return;
         }
         path.push_back(*currentPathCell);
@@ -3842,9 +3842,9 @@ static unsigned char attemptTeleport(hero* current_hero,
                 will_teleport = 1;
             if (!path[i].m_canStop)
                 continue;
-            if (abs(path[i].m_x - start_point.m_x) > 9
-                || abs(path[i].m_y - start_point.m_y) > 8
-                || path[i].m_z != start_point.m_z)
+            if (abs(path[i].x - start_point.x) > 9
+                || abs(path[i].y - start_point.y) > 8
+                || path[i].z != start_point.z)
                 continue;
             if (gpGame->getCell(path[i])->m_isTrigger)
                 continue;
@@ -3875,7 +3875,7 @@ static unsigned char attemptTeleport(hero* current_hero,
                 pathIndex = destination_index;
                 break;
             }
-            if (path[pathIndex].m_z == start_point.m_z
+            if (path[pathIndex].z == start_point.z
                 && path[pathIndex].m_inBoat == in_boat) {
                 start_point = path[pathIndex];
                 break;
@@ -3895,7 +3895,7 @@ DC_ADDRESS(0x034a7c, 0x8c)
 MAC_ADDRESS(0x034618, 0xbc)
 static inline void checkGatePurchase(type_point point)
 {
-    int townId = gpGame->getTownId(point.m_x, point.m_y, point.m_z);
+    int townId = gpGame->getTownId(point.x, point.y, point.z);
     if (townId >= 0) {
         town* currentTown = gpGame->getTown(townId);
         if (!currentTown->hasBuilding(EXTRA_1_ID, true))
@@ -4141,7 +4141,7 @@ static unsigned char getMapShipyard(const playerData* player, long x,
                                     long y, long z)
 {
     for (unsigned long i = 0; i < player->m_shipyards.size(); ++i) {
-        if (player->m_shipyards[i].m_z == z) {
+        if (player->m_shipyards[i].z == z) {
             NewmapCell* cell = gpGame->getCell(player->m_shipyards[i]);
             const ShipyardInfo* shipyard = static_cast<const ShipyardInfo*>(
                 static_cast<const void*>(&cell->m_extraInfo));
@@ -4186,12 +4186,12 @@ long aiGetShipCost(const hero* ourHero, type_point point)
 {
     const playerData* player = &gpGame->player[ourHero->playerOwner];
     town* shipyardTown =
-        getShipyardTown(player, point.m_x, point.m_y, point.m_z);
+        getShipyardTown(player, point.x, point.y, point.z);
     int cost[NUM_RESOURCES];
     memset(cost, 0, sizeof cost);
 
     if (!shipyardTown) {
-        if (!getMapShipyard(player, point.m_x, point.m_y, point.m_z))
+        if (!getMapShipyard(player, point.x, point.y, point.z))
             return -200000;
     } else if (!shipyardTown->hasBuilding(DOCK_ID, true)) {
         shipyardTown->getBuildCost(DOCK_ID, cost);
@@ -4408,7 +4408,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
             && gpGame->getHero(mapCell->m_extraInfo)->playerOwner == playerId) {
             cell->m_barrierValue = destination.m_value;
         } else if (cell->m_barrierValue < 0
-                   && cell->m_monster.m_x < 255) {
+                   && cell->m_monster.x < 255) {
             monsterCell = currentSearchArray.getCell(cell->m_monster, false);
             if (monsterCell->m_visited) {
                 monsters.push_back(monsterCell);
@@ -4436,7 +4436,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
             if (cell->m_visited) {
                 ++heroesTouched;
                 long value = cell->m_barrierValue;
-                if (cell->m_monster.m_x < 255) {
+                if (cell->m_monster.x < 255) {
                     monsterCell = currentSearchArray.getCell(cell->m_monster, false);
                     if (monsterCell->m_barrierValue < 0)
                         value += monsterCell->m_barrierValue;
@@ -4464,22 +4464,22 @@ long aiValueOfObservatory(type_point origin, long playerId, long range)
     unsigned short playerBit = static_cast<unsigned short>(1 << playerId);
     double distance = static_cast<double>(range) + 0.5;
     RECT rect;
-    rect.left = max(static_cast<long>(origin.m_x) - range, 0);
-    rect.right = min(static_cast<long>(origin.m_x) + range + 1, MAP_WIDTH);
-    rect.top = max(static_cast<long>(origin.m_y) - range, 0);
-    rect.bottom = min(static_cast<long>(origin.m_y) + range + 1, MAP_HEIGHT);
-    point.m_z = origin.m_z;
+    rect.left = max(static_cast<long>(origin.x) - range, 0);
+    rect.right = min(static_cast<long>(origin.x) + range + 1, MAP_WIDTH);
+    rect.top = max(static_cast<long>(origin.y) - range, 0);
+    rect.bottom = min(static_cast<long>(origin.y) + range + 1, MAP_HEIGHT);
+    point.z = origin.z;
 
-    for (point.m_y = static_cast<short>(rect.top); point.m_y < rect.bottom;
-         ++point.m_y) {
-        for (point.m_x = static_cast<short>(rect.left); point.m_x < rect.right;
-             ++point.m_x) {
-            if (sqrt(static_cast<double>((point.m_x - origin.m_x)
-                                        * (point.m_x - origin.m_x)
-                                        + (point.m_y - origin.m_y)
-                                          * (point.m_y - origin.m_y))) > distance)
+    for (point.y = static_cast<short>(rect.top); point.y < rect.bottom;
+         ++point.y) {
+        for (point.x = static_cast<short>(rect.left); point.x < rect.right;
+             ++point.x) {
+            if (sqrt(static_cast<double>((point.x - origin.x)
+                                        * (point.x - origin.x)
+                                        + (point.y - origin.y)
+                                          * (point.y - origin.y))) > distance)
                 continue;
-            if (getMapExtra(point.m_x, point.m_y, point.m_z) & playerBit)
+            if (getMapExtra(point.x, point.y, point.z) & playerBit)
                 continue;
 
             ++value;

@@ -104,9 +104,9 @@ bool check_adjacent_monster(const hero* current_hero,
                             type_search_type search_type)
 {
     type_point monster;
-    if (getMapExtra(entry_point.m_x,
-                    entry_point.m_y,
-                    entry_point.m_z)
+    if (getMapExtra(entry_point.x,
+                    entry_point.y,
+                    entry_point.z)
         & MAP_EXTRA_MONSTER) {
         if (gpAdvManager->findAdjacentMonster(entry_point, monster,
                                               entry_point.m_monster)) {
@@ -181,9 +181,9 @@ void searchArray::enterLith(const hero* currentHero,
         if (searchType >= const_AI_search && cellType != LITH_TWOWAY)
             gpAdvManager->findAdjacentMonster(exitPoint, monster,
                                               entryPoint.m_monster);
-        exitCell.m_x = exitPoint.m_x;
-        exitCell.m_y = exitPoint.m_y;
-        exitCell.m_z = exitPoint.m_z;
+        exitCell.x = exitPoint.x;
+        exitCell.y = exitPoint.y;
+        exitCell.z = exitPoint.z;
         if (cellType == WHIRLPOOL) {
             barrierValue -= 500;
             exitCell.m_adjustedCost =
@@ -207,13 +207,13 @@ void searchArray::enterGate(const pathCell& cell, const NewmapCell* mapCell,
 {
     type_point exitPoint = gpGame->getUndergroundGateExit(mapCell);
     const int noGateExit = 0xff;
-    if (exitPoint.m_x != noGateExit) {
+    if (exitPoint.x != noGateExit) {
         pathCell exitCell = cell;
         // DC search.cpp:251 names game::get_cell; inlined.
         NewmapCell* exitMapCell = gpGame->getCell(exitPoint);
-        exitCell.m_x = exitPoint.m_x;
-        exitCell.m_y = exitPoint.m_y;
-        exitCell.m_z = exitPoint.m_z;
+        exitCell.x = exitPoint.x;
+        exitCell.y = exitPoint.y;
+        exitCell.z = exitPoint.z;
         pushPoint(cell, exitCell, cell.m_direction, 0, limit,
                   cell.m_barrierValue, cell.m_monster,
                   exitMapCell->m_type == HERO);
@@ -296,9 +296,9 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
                 continue;
             newCell.m_barrierValue -= aiResourceCost(player, cost);
         }
-        newCell.m_x = otherTown->m_mapX;
-        newCell.m_y = otherTown->m_mapY;
-        newCell.m_z = otherTown->m_mapZ;
+        newCell.x = otherTown->m_mapX;
+        newCell.y = otherTown->m_mapY;
+        newCell.z = otherTown->m_mapZ;
         newCell.m_castleGate = 1;
         pushPoint(currentPathCell, newCell, 0, 0, limit,
                   newCell.m_barrierValue + barrierValue, newCell.m_monster,
@@ -468,9 +468,9 @@ static unsigned char checkSummonBoat(const hero* currentHero)
     // register-promoted counter separately; both target compilers erase it.
     int i;
     for (i = 0; i < MAP_DIRECTION_COUNT; ++i) {
-        newPoint.m_x = point.m_x + normalDirTable[i].m_x;
-        newPoint.m_y = point.m_y + normalDirTable[i].m_y;
-        newPoint.m_z = point.m_z;
+        newPoint.x = point.x + normalDirTable[i].m_x;
+        newPoint.y = point.y + normalDirTable[i].m_y;
+        newPoint.z = point.z;
         if (newPoint.isValid()
             && gpGame->getCell(newPoint)->m_type == BOAT
             && gpGame->getCell(newPoint)->m_isTrigger)
@@ -508,10 +508,10 @@ void searchArray::checkTownPortal(const hero* currentHero,
         long closest = 0;
         for (i = 0; i < player->m_numTowns; i++) {
             town* currentTown = gpGame->getTown(player->m_townIds[i]);
-            if (currentTown->m_mapZ != startCell.m_z)
+            if (currentTown->m_mapZ != startCell.z)
                 continue;
-            int deltaY = currentTown->m_mapY - startCell.m_y;
-            int deltaX = currentTown->m_mapX - startCell.m_x;
+            int deltaY = currentTown->m_mapY - startCell.y;
+            int deltaX = currentTown->m_mapX - startCell.x;
             int distance = deltaX * deltaX + deltaY * deltaY;
             if (!closestTown || distance < closest) {
                 closestTown = currentTown;
@@ -530,14 +530,14 @@ void searchArray::checkTownPortal(const hero* currentHero,
     for (unsigned int destinationIndex = 0;
          destinationIndex < destinations.size(); destinationIndex++) {
         newCell = startCell;
-        newCell.m_x = destinations[destinationIndex].m_x;
-        newCell.m_y = destinations[destinationIndex].m_y;
-        newCell.m_z = destinations[destinationIndex].m_z;
+        newCell.x = destinations[destinationIndex].x;
+        newCell.y = destinations[destinationIndex].y;
+        newCell.z = destinations[destinationIndex].z;
         newCell.m_townPortal = 1;
-        int distance = abs(newCell.m_z - startCell.m_z)
+        int distance = abs(newCell.z - startCell.z)
                 * (MAP_WIDTH + MAP_HEIGHT) / 2
-            + abs(newCell.m_x - startCell.m_x)
-            + abs(newCell.m_y - startCell.m_y);
+            + abs(newCell.x - startCell.x)
+            + abs(newCell.y - startCell.y);
         newCell.m_adjustedCost += (distance + 4) * 50;
         pushPoint(startCell, newCell, 0, cost, maxMobility, 0,
                   startCell.m_monster, 0);
@@ -668,9 +668,9 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     pathCell cell;
 
     if (!seedContinuation) {
-        cell.m_x = start.m_x;
-        cell.m_y = start.m_y;
-        cell.m_z = start.m_z;
+        cell.x = start.x;
+        cell.y = start.y;
+        cell.z = start.z;
         cell.m_inBoat = isBoat;
         cell.m_cost = 0;
         cell.m_dangerValue = 0;
@@ -702,7 +702,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
 
         if (searchType >= const_AI_enemy_search) {
             int startTown = gpGame->getTownId(
-                cell.m_x, cell.m_y, cell.m_z);
+                cell.x, cell.y, cell.z);
             if (startTown >= 0) {
                 enterTown(currentHero, startTown, cell, maxMobility,
                            searchType);
@@ -750,9 +750,9 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         // DC also calls the three-coordinate GetMapExtra at this site.
         if (!cell.m_flying && !cell.m_dimensionDoor
             && searchType < const_AI_search
-            && (getMapExtra(cell.m_x,
-                            cell.m_y,
-                            cell.m_z)
+            && (getMapExtra(cell.x,
+                            cell.y,
+                            cell.z)
                 & MAP_EXTRA_MONSTER)
             && cell != start
             && gpAdvManager->findAdjacentMonster(

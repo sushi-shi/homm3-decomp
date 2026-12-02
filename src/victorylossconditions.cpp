@@ -351,9 +351,9 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
 {
     if (m_type == VICTORY_CONDITION_DEFEAT_ALL_MONSTERS) {
         type_point pos;
-        for (pos.m_z = 0; pos.m_z < gpGame->getNumMapLevels(); ++pos.m_z) {
-            for (pos.m_y = 0; pos.m_y < MAP_HEIGHT; ++pos.m_y) {
-                for (pos.m_x = 0; pos.m_x < MAP_WIDTH; ++pos.m_x) {
+        for (pos.z = 0; pos.z < gpGame->getNumMapLevels(); ++pos.z) {
+            for (pos.y = 0; pos.y < MAP_HEIGHT; ++pos.y) {
+                for (pos.x = 0; pos.x < MAP_WIDTH; ++pos.x) {
                     NewmapCell* cell = gpGame->getCell(pos);
                     if (cell->m_isTrigger && cell->m_type == MONSTER) {
                         if (!(pos == monsterLoc))

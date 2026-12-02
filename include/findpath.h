@@ -146,8 +146,8 @@ public:
     {
         if (!m_cellData)
             return m_cellData;
-        return &m_cellData[((point.m_z * 2 + flying) * MAP_HEIGHT + point.m_y)
-                         * MAP_WIDTH + point.m_x];
+        return &m_cellData[((point.z * 2 + flying) * MAP_HEIGHT + point.y)
+                         * MAP_WIDTH + point.x];
     }
     long getDangerValue(type_point point) const;  // 0x42ed30 (ai_player.obj)
     void seedPosition(hero* currentHero, type_point start,
@@ -322,7 +322,7 @@ private:
 DC_ADDRESS(0x037e98, 0x54)
 inline long& getDangerCell(long* dangerZones, type_point point)
 {
-    return dangerZones[(point.m_z * MAP_HEIGHT + point.m_y) * MAP_WIDTH + point.m_x];
+    return dangerZones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
 }
 
 // E:\gamedcs\FindPath.h:270

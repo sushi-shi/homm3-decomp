@@ -1975,7 +1975,7 @@ VA(0x0042ed80, 0x4D)  // anchor-global
 DC_ADDRESS(0x038000, 0x3c)
 inline NewmapCell* game::getCell(type_point point)
 {
-    return worldMap.cell(point.m_x, point.m_y, point.m_z);
+    return worldMap.cell(point.x, point.y, point.z);
 }
 
 // Game.h:1390 in the DC roster; inlined at every game.obj call site.

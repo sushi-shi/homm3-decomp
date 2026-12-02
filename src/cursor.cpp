@@ -175,19 +175,19 @@ void advManager::drawCursorAlpha()
             int rightClip = 0;
             int bottomClip = 0;
 
-            if (map_origin.m_x + 8 < 0) {
-                clipx = abs((map_origin.m_x + 8) * 32) + scrollX;
+            if (map_origin.x + 8 < 0) {
+                clipx = abs((map_origin.x + 8) * 32) + scrollX;
                 refX += clipx;
             }
-            if (map_origin.m_x + 11 >= MAP_WIDTH)
-                rightClip = abs((MAP_WIDTH - map_origin.m_x - 11) * 32);
+            if (map_origin.x + 11 >= MAP_WIDTH)
+                rightClip = abs((MAP_WIDTH - map_origin.x - 11) * 32);
 
-            if (map_origin.m_y + 7 < 0) {
-                clipy = abs((map_origin.m_y + 7) * 32) + scrollY;
+            if (map_origin.y + 7 < 0) {
+                clipy = abs((map_origin.y + 7) * 32) + scrollY;
                 refY += clipy;
             }
-            if (map_origin.m_y + 9 >= MAP_HEIGHT)
-                bottomClip = abs((MAP_HEIGHT - map_origin.m_y - 9) * 32);
+            if (map_origin.y + 9 >= MAP_HEIGHT)
+                bottomClip = abs((MAP_HEIGHT - map_origin.y - 9) * 32);
 
             hero* curr = gpGame->getCurrHero();
 
@@ -300,9 +300,9 @@ NewmapCell* advManager::handleStopOnTrigger(hero* curr, NewmapCell* destCell, bo
     stopCursor(true);
 
     if (bShowIt) {
-        map_origin.m_x = curr->m_x - 9;
-        map_origin.m_y = curr->m_y - 8;
-        map_origin.m_z = curr->m_z;
+        map_origin.x = curr->m_x - 9;
+        map_origin.y = curr->m_y - 8;
+        map_origin.z = curr->m_z;
     }
 
     curr->targetX = curr->targetY = -1;
@@ -339,9 +339,9 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
         int speedIndex;
         speedIndex = gConfig.m_walkSpeed[g_currentPlayer->isLocalHuman()];
 
-        map_origin.m_x = curr->m_x - 9;
-        map_origin.m_y = curr->m_y - 8;
-        map_origin.m_z = curr->m_z;
+        map_origin.x = curr->m_x - 9;
+        map_origin.y = curr->m_y - 8;
+        map_origin.z = curr->m_z;
         m_forceCompleteDraw = 1;
 
         if (speedIndex == CURSOR_INSTANT_WALK_SPEED) {
@@ -425,9 +425,9 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     xInc = normalDirTable[direction].m_x;
     yInc = normalDirTable[direction].m_y;
 
-    triggerPoint.m_x = curr->m_x + xInc;
-    triggerPoint.m_y = curr->m_y + static_cast<short>(yInc);
-    triggerPoint.m_z = curr->m_z;
+    triggerPoint.x = curr->m_x + xInc;
+    triggerPoint.y = curr->m_y + static_cast<short>(yInc);
+    triggerPoint.z = curr->m_z;
 
     bShowIt = getMoveShowIt(curr, direction);
     if (m_netMsgHandler && m_netMsgHandler->isInPopup())
@@ -912,7 +912,7 @@ MAC_ADDRESS(0x0914d0, 0x84)
 void advManager::onBuildBoat(CMapChange* mapChange)
 {
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(mapChange);
-    gpGame->createBoat(change->m_point.m_x, change->m_point.m_y, change->m_point.m_z,
+    gpGame->createBoat(change->m_point.x, change->m_point.y, change->m_point.z,
                        change->m_playerPos, true, 1);
     completeDraw(false);
     updateScreen(0, 0);
@@ -952,9 +952,9 @@ void advManager::onRecruitHero(CMapChange* mapChange)
     CMCRecruitHero* change = static_cast<CMCRecruitHero*>(mapChange);
     gpGame->getCell(change->m_point);
     hero* currentHero = gpGame->getHero(change->m_heroId);
-    currentHero->m_x = change->m_point.m_x;
-    currentHero->m_y = change->m_point.m_y;
-    currentHero->m_z = change->m_point.m_z;
+    currentHero->m_x = change->m_point.x;
+    currentHero->m_y = change->m_point.y;
+    currentHero->m_z = change->m_point.z;
     currentHero->flags = 0;
     currentHero->facing = MAP_DIRECTION_EAST;
     currentHero->playerOwner = static_cast<signed char>(change->m_playerPos);

@@ -24,7 +24,7 @@ VA(0x004b1330, 0x3B)
 DC_ADDRESS(0x09ed40, 0x48)
 bool type_point::isValid() const
 {
-    return m_x >= 0 && m_x < MAP_WIDTH && m_y >= 0 && m_y < MAP_HEIGHT;
+    return x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT;
 }
 
 VA(0x004b1370, 0x62)
@@ -101,11 +101,11 @@ void searchArray::clear(long flyLevel, long startZ, long stopZ)
         return;
 
     type_point point;
-    point.m_x = static_cast<short>(m_validRectangle.left);
-    for (point.m_z = static_cast<short>(startZ); point.m_z < stopZ; point.m_z++) {
+    point.x = static_cast<short>(m_validRectangle.left);
+    for (point.z = static_cast<short>(startZ); point.z < stopZ; point.z++) {
         for (long fly = 0; fly <= flyLevel; fly++) {
-            for (point.m_y = static_cast<short>(m_validRectangle.top); point.m_y < m_validRectangle.bottom;
-                    point.m_y++) {
+            for (point.y = static_cast<short>(m_validRectangle.top); point.y < m_validRectangle.bottom;
+                    point.y++) {
                 pathCell* row = getCell(point, fly != 0);
                 memset(row, 0, width * sizeof(pathCell));
             }
@@ -222,10 +222,10 @@ DC_ADDRESS(0x09f184, 0x120)
 MAC_ADDRESS(0x0c4cc8, 0x204)
 int getTerrainCost(hero* currentHero, type_point start, int direction, int moveLeft)
 {
-    const int destX = start.m_x + normalDirTable[direction].m_x;
-    const int destY = start.m_y + normalDirTable[direction].m_y;
+    const int destX = start.x + normalDirTable[direction].m_x;
+    const int destY = start.y + normalDirTable[direction].m_y;
     NewmapCell* from = gpGame->getCell(start);
-    type_point to(destX, destY, start.m_z);
+    type_point to(destX, destY, start.z);
     NewmapCell* dest = gpGame->getCell(to);
     long flying = currentHero->flightLevel;
     long waterWalking = currentHero->waterWalkLevel;
@@ -269,8 +269,8 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
 
     if (!point.isValid())
         return;
-    if (point.m_x < m_validRectangle.left || point.m_x >= m_validRectangle.right
-            || point.m_y < m_validRectangle.top || point.m_y >= m_validRectangle.bottom)
+    if (point.x < m_validRectangle.left || point.x >= m_validRectangle.right
+            || point.y < m_validRectangle.top || point.y >= m_validRectangle.bottom)
         return;
 
     point.m_lastPoint = oldCell;
@@ -282,8 +282,8 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
             point.m_lastPoint = oldCell.m_lastPoint;
             point.m_lastCanStop = 1;
         }
-        long deltaX = point.m_x - point.m_lastPoint.m_x;
-        long deltaY = point.m_y - point.m_lastPoint.m_y;
+        long deltaX = point.x - point.m_lastPoint.x;
+        long deltaY = point.y - point.m_lastPoint.y;
         if (abs(deltaX) > 9)
             return;
         if (abs(deltaY) > 8)
@@ -527,8 +527,8 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
 
     for (long direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
         dest = source;
-        dest.m_x = source.m_x + normalDirTable[direction].m_x;
-        dest.m_y = source.m_y + normalDirTable[direction].m_y;
+        dest.x = source.x + normalDirTable[direction].m_x;
+        dest.y = source.y + normalDirTable[direction].m_y;
         if (!dest.isValid())
             continue;
         if (adjacentMonster) {
@@ -632,8 +632,8 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                     // shl bx,6` off the member's own word container.
                     type_point corner1 = source;
                     type_point corner2 = source;
-                    corner1.m_x = corner1.m_x + normalDirTable[direction].m_x;
-                    corner2.m_y = corner2.m_y + normalDirTable[direction].m_y;
+                    corner1.x = corner1.x + normalDirTable[direction].m_x;
+                    corner2.y = corner2.y + normalDirTable[direction].m_y;
                     if (gpGame->getCell(corner1)->m_groundSet
                                 != eTerrainWater
                             || gpGame->getCell(corner2)->m_groundSet
@@ -933,7 +933,7 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
 
     for (long hex = 0; hex < COMBAT_GRID_CELLS; ++hex) {
         pathCell* cell = getHex(hex);
-        cell->m_x = static_cast<short>(hex);
+        cell->x = static_cast<short>(hex);
         if (!gpCombatManager->inInvisibleColumn(hex)
                 && currentArmy->canFit(hex, 0, NULL)
                 && gpCombatManager->isValidTeleport(currentArmy, hex)) {
@@ -1184,16 +1184,16 @@ bool searchArray::findCombatPath(const army* currentArmy,
 
         if (combatManager::validHex(destination)
                 && pc.m_flightCost == 0) {
-            long distance = combatManager::getDistance(pc.m_x, destination);
+            long distance = combatManager::getDistance(pc.x, destination);
             if (distance < bestDistance) {
-                bestHex = pc.m_x;
+                bestHex = pc.x;
                 bestDistance = distance;
                 if (distance == 0)
                     break;
             }
         }
 
-        long hex = pc.m_x;
+        long hex = pc.x;
         long adjacent;
         long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
@@ -1206,7 +1206,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
             if (!currentArmy->is(creatureDoubleWide)) {
                 moat = isMoat(adjacent);
             } else {
-                long front = pc.m_x + currentArmy->offsetToFront(-1);
+                long front = pc.x + currentArmy->offsetToFront(-1);
                 long tail = adjacent + currentArmy->offsetToFront(-1);
                 if (isMoat(adjacent) && adjacent != front)
                     moat = 1;
@@ -1222,14 +1222,14 @@ bool searchArray::findCombatPath(const army* currentArmy,
                     || (siegePressure && moat)) {
                 long enemyCost = pc.m_cost;
                 unsigned char blocked = 0;
-                if (isMoat(pc.m_x))
+                if (isMoat(pc.x))
                     enemyCost += baseSpeed;
                 if (limit <= baseSpeed) {
-                    if (isMoat(pc.m_x))
+                    if (isMoat(pc.x))
                         blocked = 1;
                     if (currentArmy->is(creatureDoubleWide)
                             && isMoat(static_cast<short>(
-                                    pc.m_x
+                                    pc.x
                                     + (currentArmy->offsetToFront(-1)))))
                         blocked = 1;
                 }
@@ -1241,7 +1241,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
                                     + currentArmy->offsetToFront(-1),
                                     enemyCost, currentGroup, destination))) {
                         pathCell* reached = getHex(adjacent);
-                        reached->m_x = static_cast<short>(adjacent);
+                        reached->x = static_cast<short>(adjacent);
                         reached->m_direction = direction;
                         reached->m_lastPoint = pc;
                         m_result.push_back(reached);
@@ -1262,7 +1262,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
 
         // DC 1358/1360 read the result vector directly here as well.
         if (m_result.size() > 0) {
-            bestHex = m_result[0]->m_lastPoint.m_x;
+            bestHex = m_result[0]->m_lastPoint.x;
             break;
         }
     }
@@ -1301,9 +1301,9 @@ void searchArray::pushCombatPoint(int index, int direction, int cost, int flight
     }
 
     pathCell currentPathCell;
-    currentPathCell.m_x = index;
+    currentPathCell.x = index;
     currentPathCell.m_visited = 1;
-    currentPathCell.m_y = 0;
+    currentPathCell.y = 0;
     currentPathCell.m_direction = direction;
     currentPathCell.m_cost = cost;
     currentPathCell.m_flightCost = flightCost;

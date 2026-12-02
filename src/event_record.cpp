@@ -177,8 +177,8 @@ void type_record_move_hero::replay(bool draw)
     if (gpAdvManager->cursorDirection != m_direction)
         gpAdvManager->turnTo(m_direction);
     gpAdvManager->animateMove(m_currentHero, m_direction,
-                               m_destination.m_x - m_source.m_x,
-                               m_destination.m_y - m_source.m_y);
+                               m_destination.x - m_source.x,
+                               m_destination.y - m_source.y);
 }
 
 // E:\gamedcs\event_record.cpp:186
@@ -193,9 +193,9 @@ void type_record_move_hero::undo()
     unsigned char wasOnMap = m_currentHero->isOnMap();
     m_currentHero->restoreCell();
     m_currentHero->facing = m_restoreFlag;
-    m_currentHero->m_x = m_source.m_x;
-    m_currentHero->m_y = m_source.m_y;
-    m_currentHero->m_z = m_source.m_z;
+    m_currentHero->m_x = m_source.x;
+    m_currentHero->m_y = m_source.y;
+    m_currentHero->m_z = m_source.z;
     if (wasOnMap)
         m_currentHero->obscureCell();
 }
@@ -547,11 +547,11 @@ MAC_ADDRESS(0x0c03c4, 0xf8)
 void type_record_show_boat::replay(bool draw)
 {
     m_currentBoat->m_occupied = m_occupied;
-    m_currentBoat->m_x = m_location.m_x;
-    m_currentBoat->m_y = m_location.m_y;
-    m_currentBoat->m_z = m_location.m_z;
+    m_currentBoat->m_x = m_location.x;
+    m_currentBoat->m_y = m_location.y;
+    m_currentBoat->m_z = m_location.z;
     m_currentBoat->obscureCell();
-    if (draw && (getMapExtra(m_location.m_x, m_location.m_y, m_location.m_z)
+    if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
@@ -565,9 +565,9 @@ void type_record_show_boat::undo()
 {
     m_currentBoat->m_occupied = m_previousOccupied;
     m_currentBoat->restoreCell();
-    m_currentBoat->m_x = m_previousLocation.m_x;
-    m_currentBoat->m_y = m_previousLocation.m_y;
-    m_currentBoat->m_z = m_previousLocation.m_z;
+    m_currentBoat->m_x = m_previousLocation.x;
+    m_currentBoat->m_y = m_previousLocation.y;
+    m_currentBoat->m_z = m_previousLocation.z;
 }
 
 // DC cpp:533 defaults m_location before the line-534 assignment.
@@ -639,7 +639,7 @@ void type_record_erase::replay(bool draw)
     NewmapCell* cell = gpGame->getCell(m_location);
     gpAdvManager->mobilizeCurrHero(1, false, draw);
     gpAdvManager->eraseObj(cell, m_location, false);
-    if (draw && (getMapExtra(m_location.m_x, m_location.m_y, m_location.m_z)
+    if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
@@ -832,9 +832,9 @@ void type_record_show_hero::replay(bool draw)
 {
     setPlayer(m_playerId);
 
-    m_currentHero->m_x = m_location.m_x;
-    m_currentHero->m_y = m_location.m_y;
-    m_currentHero->m_z = m_location.m_z;
+    m_currentHero->m_x = m_location.x;
+    m_currentHero->m_y = m_location.y;
+    m_currentHero->m_z = m_location.z;
     m_currentHero->obscureCell();
     m_currentHero->playerOwner = m_newOwner;
     if (m_onBoat)
@@ -842,7 +842,7 @@ void type_record_show_hero::replay(bool draw)
     else
         m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 
-    if (draw && (getMapExtra(m_location.m_x, m_location.m_y, m_location.m_z)
+    if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         if (g_currentPlayer->m_currHeroId != m_currentHero->id
             || !gpAdvManager->m_curHeroMobile) {
@@ -864,9 +864,9 @@ void type_record_show_hero::undo()
         gpAdvManager->m_curHeroMobile = 0;
     }
     m_currentHero->playerOwner = m_prevOwner;
-    m_currentHero->m_x = m_previousLocation.m_x;
-    m_currentHero->m_y = m_previousLocation.m_y;
-    m_currentHero->m_z = m_previousLocation.m_z;
+    m_currentHero->m_x = m_previousLocation.x;
+    m_currentHero->m_y = m_previousLocation.y;
+    m_currentHero->m_z = m_previousLocation.z;
     if (m_previousBoat)
         m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
     else
@@ -1011,9 +1011,9 @@ void type_record_shroud::addChange(int x, int y, int z,
                                     short oldValue, short newValue)
 {
     type_shroud_change change;
-    change.m_x = x;
-    change.m_y = y;
-    change.m_z = z;
+    change.x = x;
+    change.y = y;
+    change.z = z;
     change.m_oldValue = oldValue;
     change.m_newValue = newValue;
     m_changes.push_back(change);
@@ -1032,7 +1032,7 @@ void type_record_shroud::replay(bool draw)
             != (g_mapVisibilityBit & change.m_oldValue)) {
             changed = 1;
         }
-        *getMapExtraPtr(change.m_x, change.m_y, change.m_z) = change.m_newValue;
+        *getMapExtraPtr(change.x, change.y, change.z) = change.m_newValue;
     }
     if (draw && changed) {
         gpAdvManager->completeDraw(false);
@@ -1048,7 +1048,7 @@ void type_record_shroud::undo()
     int i = m_changes.size();
     while (i--) {
         type_shroud_change change = m_changes[i];
-        *getMapExtraPtr(change.m_x, change.m_y, change.m_z) = change.m_oldValue;
+        *getMapExtraPtr(change.x, change.y, change.z) = change.m_oldValue;
     }
 }
 
