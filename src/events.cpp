@@ -677,7 +677,7 @@ void advManager::doEventAnchor(hero* currentHero, bool humanPlayer)
 {
     if (currentHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
         currentHero->m_flags &= ~hero::HERO_FLAG_IN_BOAT;
-        if (!(currentHero->m_flags & 0x1000000)) {
+        if (!(currentHero->m_flags & hero::HERO_FLAG_CHEAT_MOVEMENT)) {
             if (currentHero->isWieldingArtifact(ARTIFACT_ADMIRALS_HAT)) {
                 int oldMaxMovePoints = currentHero->m_maxMovePoints;
                 int oldMovePoints = currentHero->m_movePoints;
@@ -1506,11 +1506,12 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
         checkEndGame(0);
 }
 
-// The movement rewrite only runs for a hero not already at sea (bit
-// 0x1000000), and it PRESERVES THE FRACTION: the new allowance is
-// GetMobility(1) and the remainder is scaled by the old ratio with a
-// signed `imul`/`cdq`/`idiv`. Without the Admiral's Hat (artifact 0x88)
-// the remainder is simply zeroed - boarding costs the rest of the turn.
+// The movement rewrite is skipped for a hero under the unlimited-movement
+// cheat (HERO_FLAG_CHEAT_MOVEMENT); otherwise it PRESERVES THE FRACTION:
+// the new allowance is GetMobility(1) and the remainder is scaled by the
+// old ratio with a signed `imul`/`cdq`/`idiv`. Without the Admiral's Hat
+// (artifact 0x88) the remainder is simply zeroed - boarding costs the rest
+// of the turn.
 VA(0x004a1010, 0x10D)
 DC_ADDRESS(0x091f44, 0xa6)
 MAC_ADDRESS(0x0abba4, 0x148)
@@ -1522,7 +1523,7 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
     currentHero->m_flags |= hero::HERO_FLAG_IN_BOAT;
     currentHero->m_flightLevel = eMasteryInvalid;
     currentHero->m_waterWalkLevel = eMasteryInvalid;
-    if (!(currentHero->m_flags & 0x1000000)) {
+    if (!(currentHero->m_flags & hero::HERO_FLAG_CHEAT_MOVEMENT)) {
         if (currentHero->isWieldingArtifact(ARTIFACT_ADMIRALS_HAT)) {
             int oldMaxMovePoints = currentHero->m_maxMovePoints;
             int oldMovePoints = currentHero->m_movePoints;
@@ -1584,7 +1585,8 @@ MAC_ADDRESS(0x0ac500, 0x324)
 void advManager::doEventIdol(hero* currentHero, NewmapCell* cell,
                              bool humanPlayer)
 {
-    if (!(currentHero->m_flags & 0x10) && !(currentHero->m_flags & 0x2000000)) {
+    if (!(currentHero->m_flags & hero::HERO_FLAG_IDOL_LUCK)
+        && !(currentHero->m_flags & hero::HERO_FLAG_IDOL_MORALE)) {
         unsigned short day = g_game->m_day;
         if (day == DAY_OF_WEEK_SUNDAY) {
             if (humanPlayer)
@@ -1593,21 +1595,22 @@ void advManager::doEventIdol(hero* currentHero, NewmapCell* cell,
                              RES_GOOD_MORALE, 0, -1, 0, -1, 0);
             currentHero->m_luckBonus++;
             currentHero->m_moraleBonus++;
-            currentHero->m_flags |= 0x2000010;
+            currentHero->m_flags |=
+                hero::HERO_FLAG_IDOL_LUCK | hero::HERO_FLAG_IDOL_MORALE;
         } else if (day & 1) {
             if (humanPlayer)
                 normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_IDOL],
                              NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
             currentHero->m_luckBonus++;
-            currentHero->m_flags |= 0x10;
+            currentHero->m_flags |= hero::HERO_FLAG_IDOL_LUCK;
         } else {
             if (humanPlayer)
                 normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_IDOL],
                              NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
             currentHero->m_moraleBonus++;
-            currentHero->m_flags |= 0x2000000;
+            currentHero->m_flags |= hero::HERO_FLAG_IDOL_MORALE;
         }
         game* g = g_game;
         g->setInfoFlag(IdolOfFortuneInfo, g_netLocalGamePos);
@@ -1907,7 +1910,11 @@ void advManager::doEventFountain(hero* currentHero, ExtraInfoUnion* cell,
                                  bool humanPlayer)
 {
     cell->setCellVisited(currentHero->m_owner);
-    if ((currentHero->m_flags & 0x20) || (currentHero->m_flags & 0x38000000)) {
+    if ((currentHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+        || (currentHero->m_flags
+            & (hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1
+               | hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2
+               | hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3))) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_FORTUNE_VISITED],
@@ -1930,16 +1937,16 @@ void advManager::doEventFountain(hero* currentHero, ExtraInfoUnion* cell,
 
     switch (cell->m_fountainInfo.m_luck) {
     case FOUNTAIN_LUCK_CURSED:
-        currentHero->m_flags |= 0x20;
+        currentHero->m_flags |= hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1;
         break;
     case FOUNTAIN_LUCK_PLUS_1:
-        currentHero->m_flags |= 0x8000000;
+        currentHero->m_flags |= hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1;
         break;
     case FOUNTAIN_LUCK_PLUS_2:
-        currentHero->m_flags |= 0x10000000;
+        currentHero->m_flags |= hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2;
         break;
     case FOUNTAIN_LUCK_PLUS_3:
-        currentHero->m_flags |= 0x20000000;
+        currentHero->m_flags |= hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3;
         break;
     }
 
@@ -1954,7 +1961,7 @@ MAC_ADDRESS(0x0adeb0, 0x24c)
 void advManager::doEventFountainOfYouth(hero* currentHero, NewmapCell* cell,
                                         bool humanPlayer)
 {
-    if (currentHero->m_flags & 0x4000) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_FOUNTAIN_OF_YOUTH_VISITED],
@@ -1967,7 +1974,7 @@ void advManager::doEventFountainOfYouth(hero* currentHero, NewmapCell* cell,
                      RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
     game* g = g_game;
     g->setInfoFlag(FountainOfYouthInfo, g_netLocalGamePos);
-    currentHero->m_flags |= 0x4000;
+    currentHero->m_flags |= hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH;
     currentHero->m_moraleBonus++;
     currentHero->m_maxMovePoints += 400;
     currentHero->m_movePoints += 400;
@@ -2063,13 +2070,13 @@ MAC_ADDRESS(0x0abff0, 0x1f0)
 inline void advManager::doEventBouy(hero* currentHero, NewmapCell* cell,
                                     unsigned char humanPlayer)
 {
-    if (currentHero->m_flags & 4) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_BUOY) {
         if (humanPlayer)
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BUOY_VISITED),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        currentHero->m_flags |= 4;
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_BUOY;
         currentHero->m_moraleBonus += 1;
         g_game->setInfoFlag(BuoyInfo, g_netLocalGamePos);
         if (humanPlayer)
@@ -2086,13 +2093,13 @@ inline void advManager::doEventCloverField(hero* currentHero,
                                            NewmapCell* cell,
                                            unsigned char humanPlayer)
 {
-    if (currentHero->m_flags & 8) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD) {
         if (humanPlayer)
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_CLOVER_FIELD_VISITED),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        currentHero->m_flags |= 8;
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_CLOVER_FIELD;
         g_game->setInfoFlag(CloverFieldInfo, g_netLocalGamePos);
         currentHero->m_luckBonus += 2;
         currentHero->m_movePoints = 0;
@@ -2110,7 +2117,7 @@ inline void advManager::doEventFaerieRing(hero* currentHero,
                                           NewmapCell* cell,
                                           unsigned char humanPlayer)
 {
-    if (currentHero->m_flags & 0x2000) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING) {
         if (humanPlayer)
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_FAERIE_RING_VISITED),
@@ -2121,7 +2128,7 @@ inline void advManager::doEventFaerieRing(hero* currentHero,
                              ADV_EVENT_TEXT_FAERIE_RING),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
-        currentHero->m_flags |= 0x2000;
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_FAERIE_RING;
         g_game->setInfoFlag(FaerieRingInfo, g_netLocalGamePos);
         currentHero->m_luckBonus += 1;
     }
@@ -2486,7 +2493,7 @@ MAC_ADDRESS(0x0af808, 0x304)
 void advManager::doEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
                                   bool humanPlayer)
 {
-    if (currentHero->m_flags & 1) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL_VISITED],
@@ -2507,7 +2514,7 @@ void advManager::doEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
         currentHero->m_mana = cap;
-        currentHero->m_flags |= 1;
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_MAGIC_WELL;
     }
     game* g = g_game;
     g->setInfoFlag(MagicWellInfo, g_netLocalGamePos);
@@ -2639,7 +2646,7 @@ MAC_ADDRESS(0x0b0400, 0x24c)
 void advManager::doEventOasis(hero* currentHero, NewmapCell* cell,
                               bool humanPlayer)
 {
-    if (currentHero->m_flags & 0x80) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_OASIS) {
         if (humanPlayer)
             normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_OASIS_VISITED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -2650,7 +2657,7 @@ void advManager::doEventOasis(hero* currentHero, NewmapCell* cell,
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_OASIS],
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
-    currentHero->m_flags |= 0x80;
+    currentHero->m_flags |= hero::HERO_FLAG_VISITED_OASIS;
     game* g = g_game;
     g->setInfoFlag(OasisInfo, g_netLocalGamePos);
     currentHero->m_moraleBonus++;
@@ -2777,8 +2784,8 @@ void advManager::doEventPyramid(hero* currentHero, NewmapCell* cell,
                              ADV_EVENT_TEXT_PYRAMID_ROBBED),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_BAD_LUCK, 0, RES_BAD_LUCK, 0, -1, 0, -1, 0);
-        if (!(currentHero->m_flags & 0x1000)) {
-            currentHero->m_flags |= 0x1000;
+        if (!(currentHero->m_flags & hero::HERO_FLAG_EMPTY_PYRAMID)) {
+            currentHero->m_flags |= hero::HERO_FLAG_EMPTY_PYRAMID;
             currentHero->m_luckBonus -= 2;
         }
         return;
@@ -2828,7 +2835,7 @@ MAC_ADDRESS(0x0b0f20, 0x280)
 void advManager::doEventRallyFlag(hero* currentHero, NewmapCell* cell,
                                   bool humanPlayer)
 {
-    if (currentHero->m_flags & 0x10000) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_RALLY_FLAG_VISITED],
@@ -2839,7 +2846,7 @@ void advManager::doEventRallyFlag(hero* currentHero, NewmapCell* cell,
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_RALLY_FLAG],
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_GOOD_MORALE, 0, RES_GOOD_LUCK, 0, -1, 0, -1, 0);
-    currentHero->m_flags |= 0x10000;
+    currentHero->m_flags |= hero::HERO_FLAG_VISITED_RALLY_FLAG;
     game* g = g_game;
     g->setInfoFlag(RallyFlagInfo, g_netLocalGamePos);
     currentHero->m_moraleBonus++;
@@ -3216,7 +3223,7 @@ MAC_ADDRESS(0x0b2370, 0x18c)
 void advManager::doEventSiren(hero* currentHero, NewmapCell* cell,
                               bool humanPlayer)
 {
-    if (currentHero->m_flags & 0x100000) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS) {
         if (humanPlayer)
             normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_SIRENS_VISITED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -3240,7 +3247,7 @@ void advManager::doEventSiren(hero* currentHero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
     }
-    currentHero->m_flags |= 0x100000;
+    currentHero->m_flags |= hero::HERO_FLAG_VISITED_SIRENS;
 }
 
 // E:\gamedcs\events.cpp:3133
@@ -3349,8 +3356,8 @@ void advManager::doEventStables(hero* currentHero, NewmapCell* cell,
 {
     char granted = STABLES_NOTHING;
 
-    if (!(currentHero->m_flags & 2)) {
-        currentHero->m_flags |= 2;
+    if (!(currentHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)) {
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_STABLES;
         currentHero->m_maxMovePoints += g_stablesMovementBonus;
         currentHero->m_movePoints += g_stablesMovementBonus;
         if (humanPlayer)
@@ -3394,11 +3401,12 @@ MAC_ADDRESS(0x0b2bf0, 0x280)
 void advManager::doEventTemple(hero* currentHero, NewmapCell* cell,
                                bool humanPlayer)
 {
-    if (!(currentHero->m_flags & 0x4000100)) {
+    if (!(currentHero->m_flags
+          & (hero::HERO_FLAG_VISITED_TEMPLE | hero::HERO_FLAG_TEMPLE_SUNDAY))) {
         game* g = g_game;
         g->setInfoFlag(TempleInfo, g_netLocalGamePos);
         if (g_game->m_day == DAY_OF_WEEK_SUNDAY) {
-            currentHero->m_flags |= 0x4000000;
+            currentHero->m_flags |= hero::HERO_FLAG_TEMPLE_SUNDAY;
             currentHero->m_moraleBonus += 2;
             if (humanPlayer)
                 normalDialog(
@@ -3406,7 +3414,7 @@ void advManager::doEventTemple(hero* currentHero, NewmapCell* cell,
                     NORMAL_DIALOG_DEFAULT, -1, -1,
                     RES_GOOD_MORALE, 0, RES_GOOD_MORALE, 0, -1, 0, -1, 0);
         } else {
-            currentHero->m_flags |= 0x100;
+            currentHero->m_flags |= hero::HERO_FLAG_VISITED_TEMPLE;
             currentHero->m_moraleBonus++;
             if (humanPlayer)
                 normalDialog(
@@ -4116,8 +4124,8 @@ void advManager::doEventWarriorTomb(hero* currentHero, ExtraInfoUnion* cell,
     }
 
     cell->setCellVisited(currentHero->m_owner);
-    if (!(currentHero->m_flags & 0x200000)) {
-        currentHero->m_flags |= 0x200000;
+    if (!(currentHero->m_flags & hero::HERO_FLAG_VISITED_WARRIOR_TOMB)) {
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_WARRIOR_TOMB;
         currentHero->m_moraleBonus -= 3;
     }
 }
@@ -4155,7 +4163,7 @@ MAC_ADDRESS(0x0b508c, 0x24c)
 void advManager::doEventWateringHole(hero* currentHero, NewmapCell* cell,
                                      bool humanPlayer)
 {
-    if (currentHero->m_flags & 0x40) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_WATERING_HOLE_VISITED],
@@ -4168,7 +4176,7 @@ void advManager::doEventWateringHole(hero* currentHero, NewmapCell* cell,
                      RES_GOOD_MORALE, 0, -1, 0, -1, 0, -1, 0);
     game* g = g_game;
     g->setInfoFlag(WateringHoleInfo, g_netLocalGamePos);
-    currentHero->m_flags |= 0x40;
+    currentHero->m_flags |= hero::HERO_FLAG_VISITED_WATERING_HOLE;
     currentHero->m_moraleBonus++;
     currentHero->m_maxMovePoints += 400;
     currentHero->m_movePoints += 400;
@@ -4339,7 +4347,7 @@ MAC_ADDRESS(0x0afd30, 0x200)
 inline void advManager::doEventMermaid(hero* currentHero, NewmapCell* cell,
                                        unsigned char humanPlayer)
 {
-    if (currentHero->m_flags & 0x8000) {
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID) {
         if (humanPlayer)
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_MERMAID_VISITED),
@@ -4350,7 +4358,7 @@ inline void advManager::doEventMermaid(hero* currentHero, NewmapCell* cell,
                              ADV_EVENT_TEXT_MERMAID),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_GOOD_LUCK, 0, -1, 0, -1, 0, -1, 0);
-        currentHero->m_flags |= 0x8000;
+        currentHero->m_flags |= hero::HERO_FLAG_VISITED_MERMAID;
         g_game->setInfoFlag(MermaidInfo, g_netLocalGamePos);
         currentHero->m_luckBonus += 1;
     }

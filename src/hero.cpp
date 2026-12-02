@@ -651,7 +651,7 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     m_z = point.m_z;
     m_facing = kFacingE;
     if (resetFlags)
-        m_flags &= 0xfff9ffff;
+        m_flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
 
     obscureCell();
 
@@ -1679,7 +1679,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
         int slot = random(0, 1);
         int other = g_game->m_players[m_owner].m_recruits[slot];
         if (other != -1) {
-            if (g_game->m_heroes[other].m_flags & 0x20000) {
+            if (g_game->m_heroes[other].m_flags & HERO_FLAG_FLED_TO_TAVERN) {
                 slot = 1 - slot;
                 other = g_game->m_players[m_owner].m_recruits[slot];
             }
@@ -1688,7 +1688,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
         }
         g_game->m_players[m_owner].m_recruits[slot] = m_id;
         g_game->m_heroAvailability[m_id] = HERO_AVAILABILITY_TAVERN_POOL;
-        m_flags |= 0x20000;
+        m_flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (g_inCampaign) {
@@ -1708,7 +1708,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     m_owner = -1;
     m_pathTargetY = -1;
     m_pathTargetX = -1;
-    if (!(m_flags & 0x20000)) {
+    if (!(m_flags & HERO_FLAG_FLED_TO_TAVERN)) {
         m_mana = static_cast<short>(getMaxMana());
         m_maxMovePoints = m_movePoints = getMobility();
     }
@@ -1772,50 +1772,50 @@ MAC_ADDRESS(0x0f6460, 0x220)
 void hero::applyBattleWinTemps()
 {
     m_moraleBonus = m_luckBonus = 0;
-    if (m_flags & 0x8000)
-        m_flags -= 0x8000;
-    if (m_flags & 0x400)
-        m_flags -= 0x400;
-    if (m_flags & 0x200)
-        m_flags -= 0x200;
-    if (m_flags & 0x4)
-        m_flags -= 0x4;
-    if (m_flags & 0x80)
-        m_flags -= 0x80;
-    if (m_flags & 0x100)
-        m_flags -= 0x100;
-    if (m_flags & 0x4000000)
-        m_flags -= 0x4000000;
-    if (m_flags & 0x8)
-        m_flags -= 0x8;
-    if (m_flags & 0x10)
-        m_flags -= 0x10;
-    if (m_flags & 0x2000000)
-        m_flags -= 0x2000000;
-    if (m_flags & 0x20)
-        m_flags -= 0x20;
-    if (m_flags & 0x8000000)
-        m_flags -= 0x8000000;
-    if (m_flags & 0x10000000)
-        m_flags -= 0x10000000;
-    if (m_flags & 0x20000000)
-        m_flags -= 0x20000000;
-    if (m_flags & 0x4000)
-        m_flags -= 0x4000;
-    if (m_flags & 0x40)
-        m_flags -= 0x40;
-    if (m_flags & 0x800)
-        m_flags -= 0x800;
-    if (m_flags & 0x100000)
-        m_flags -= 0x100000;
-    if (m_flags & 0x1000)
-        m_flags -= 0x1000;
-    if (m_flags & 0x2000)
-        m_flags -= 0x2000;
-    if (m_flags & 0x10000)
-        m_flags -= 0x10000;
-    if (m_flags & 0x200000)
-        m_flags -= 0x200000;
+    if (m_flags & HERO_FLAG_VISITED_MERMAID)
+        m_flags -= HERO_FLAG_VISITED_MERMAID;
+    if (m_flags & HERO_FLAG_EMPTY_SEPULCHER)
+        m_flags -= HERO_FLAG_EMPTY_SEPULCHER;
+    if (m_flags & HERO_FLAG_EMPTY_SHIPWRECK)
+        m_flags -= HERO_FLAG_EMPTY_SHIPWRECK;
+    if (m_flags & HERO_FLAG_VISITED_BUOY)
+        m_flags -= HERO_FLAG_VISITED_BUOY;
+    if (m_flags & HERO_FLAG_VISITED_OASIS)
+        m_flags -= HERO_FLAG_VISITED_OASIS;
+    if (m_flags & HERO_FLAG_VISITED_TEMPLE)
+        m_flags -= HERO_FLAG_VISITED_TEMPLE;
+    if (m_flags & HERO_FLAG_TEMPLE_SUNDAY)
+        m_flags -= HERO_FLAG_TEMPLE_SUNDAY;
+    if (m_flags & HERO_FLAG_VISITED_CLOVER_FIELD)
+        m_flags -= HERO_FLAG_VISITED_CLOVER_FIELD;
+    if (m_flags & HERO_FLAG_IDOL_LUCK)
+        m_flags -= HERO_FLAG_IDOL_LUCK;
+    if (m_flags & HERO_FLAG_IDOL_MORALE)
+        m_flags -= HERO_FLAG_IDOL_MORALE;
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_MINUS_1;
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_1;
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_2;
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
+        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_3;
+    if (m_flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH)
+        m_flags -= HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH;
+    if (m_flags & HERO_FLAG_VISITED_WATERING_HOLE)
+        m_flags -= HERO_FLAG_VISITED_WATERING_HOLE;
+    if (m_flags & HERO_FLAG_EMPTY_DERELICT_SHIP)
+        m_flags -= HERO_FLAG_EMPTY_DERELICT_SHIP;
+    if (m_flags & HERO_FLAG_VISITED_SIRENS)
+        m_flags -= HERO_FLAG_VISITED_SIRENS;
+    if (m_flags & HERO_FLAG_EMPTY_PYRAMID)
+        m_flags -= HERO_FLAG_EMPTY_PYRAMID;
+    if (m_flags & HERO_FLAG_VISITED_FAERIE_RING)
+        m_flags -= HERO_FLAG_VISITED_FAERIE_RING;
+    if (m_flags & HERO_FLAG_VISITED_RALLY_FLAG)
+        m_flags -= HERO_FLAG_VISITED_RALLY_FLAG;
+    if (m_flags & HERO_FLAG_VISITED_WARRIOR_TOMB)
+        m_flags -= HERO_FLAG_VISITED_WARRIOR_TOMB;
 }
 
 VA(0x004da710, 0x5)
@@ -2787,7 +2787,7 @@ std::string hero::getMoraleDescription() const
     int morale = 0;
     std::string result;
 
-    if (m_flags & 0x800000) {
+    if (m_flags & HERO_FLAG_CHEAT_MORALE) {
         result = (*g_generalText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:2857 adds the override to the tracked bonus.
         morale += 500;
@@ -2814,51 +2814,51 @@ std::string hero::getMoraleDescription() const
         morale++;
     }
 
-    if (m_flags & 0x2000000) {
+    if (m_flags & HERO_FLAG_IDOL_MORALE) {
         result += g_moraleInfo[8];
         morale++;
     }
-    if (m_flags & 0x4) {
+    if (m_flags & HERO_FLAG_VISITED_BUOY) {
         result += g_moraleInfo[9];
         morale++;
     }
-    if (m_flags & 0x80) {
+    if (m_flags & HERO_FLAG_VISITED_OASIS) {
         result += g_moraleInfo[10];
         morale++;
     }
-    if (m_flags & 0x100) {
+    if (m_flags & HERO_FLAG_VISITED_TEMPLE) {
         result += g_moraleInfo[11];
         morale++;
     }
-    if (m_flags & 0x4000000) {
+    if (m_flags & HERO_FLAG_TEMPLE_SUNDAY) {
         result += g_moraleInfo[12];
         morale += 2;
     }
-    if (m_flags & 0x400) {
+    if (m_flags & HERO_FLAG_EMPTY_SEPULCHER) {
         result += g_moraleInfo[13];
         morale--;
     }
-    if (m_flags & 0x200) {
+    if (m_flags & HERO_FLAG_EMPTY_SHIPWRECK) {
         result += g_moraleInfo[14];
         morale--;
     }
-    if (m_flags & 0x40) {
+    if (m_flags & HERO_FLAG_VISITED_WATERING_HOLE) {
         result += g_moraleInfo[15];
         morale++;
     }
-    if (m_flags & 0x800) {
+    if (m_flags & HERO_FLAG_EMPTY_DERELICT_SHIP) {
         result += g_moraleInfo[16];
         morale--;
     }
-    if (m_flags & 0x10000) {
+    if (m_flags & HERO_FLAG_VISITED_RALLY_FLAG) {
         result += g_moraleInfo[17];
         morale++;
     }
-    if (m_flags & 0x4000) {
+    if (m_flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
         result += g_moraleInfo[18];
         morale++;
     }
-    if (m_flags & 0x200000) {
+    if (m_flags & HERO_FLAG_VISITED_WARRIOR_TOMB) {
         result += g_moraleInfo[19];
         morale -= 3;
     }
@@ -2924,7 +2924,7 @@ std::string hero::getLuckDescription() const
     int luck = 0;
     std::string result;
 
-    if (m_flags & 0x400000) {
+    if (m_flags & HERO_FLAG_CHEAT_LUCK) {
         // Dreamcast hero.cpp:3028 names TTextResource::operator[].
         result = (*g_generalText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:3029 adds the override to tracked_bonus.
@@ -2952,43 +2952,43 @@ std::string hero::getLuckDescription() const
         luck++;
     }
 
-    if (m_flags & 0x8) {
+    if (m_flags & HERO_FLAG_VISITED_CLOVER_FIELD) {
         result += g_luckInfo[8];
         luck += 2;
     }
-    if (m_flags & 0x10) {
+    if (m_flags & HERO_FLAG_IDOL_LUCK) {
         result += g_luckInfo[9];
         luck++;
     }
-    if (m_flags & 0x20) {
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
         result += formatString(g_luckInfo[10], "-1");
         luck--;
     }
-    if (m_flags & 0x8000000) {
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
         result += formatString(g_luckInfo[10], "+1");
         luck++;
     }
-    if (m_flags & 0x10000000) {
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
         result += formatString(g_luckInfo[10], "+2");
         luck += 2;
     }
-    if (m_flags & 0x20000000) {
+    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
         result += formatString(g_luckInfo[10], "+3");
         luck += 3;
     }
-    if (m_flags & 0x1000) {
+    if (m_flags & HERO_FLAG_EMPTY_PYRAMID) {
         result += g_luckInfo[11];
         luck -= 2;
     }
-    if (m_flags & 0x2000) {
+    if (m_flags & HERO_FLAG_VISITED_FAERIE_RING) {
         result += g_luckInfo[12];
         luck++;
     }
-    if (m_flags & 0x8000) {
+    if (m_flags & HERO_FLAG_VISITED_MERMAID) {
         result += g_luckInfo[13];
         luck++;
     }
-    if (m_flags & 0x10000) {
+    if (m_flags & HERO_FLAG_VISITED_RALLY_FLAG) {
         result.append(g_luckInfo[14]);
         luck++;
     }
@@ -5180,7 +5180,7 @@ MAC_ADDRESS(0x10434c, 0x300)
 int hero::getLuck(const hero* otherHero, bool onCursedGround,
                   bool applyLimits) const
 {
-    if (!(m_flags & 0x400000)) {
+    if (!(m_flags & HERO_FLAG_CHEAT_LUCK)) {
         if (onCursedGround)
             return 0;
         if (isWieldingArtifact(ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR) ||
@@ -5222,7 +5222,7 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
     }
 
     luck += m_luckBonus;
-    if (m_flags & 0x400000)
+    if (m_flags & HERO_FLAG_CHEAT_LUCK)
         luck += 500;
     return applyLimits ? limit(-3, luck, 3) : luck;
 }
@@ -5269,7 +5269,7 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
     }
 
     morale += m_moraleBonus;
-    if (m_flags & 0x800000)
+    if (m_flags & HERO_FLAG_CHEAT_MORALE)
         morale += 500;
     return applyLimits ? limit(-3, morale, 3) : morale;
 }
@@ -5597,7 +5597,7 @@ MAC_ADDRESS(0x105898, 0x348)
 // Original ?GetMobility@hero@@QBAH_N@Z proves the Boolean movement mode.
 int hero::getMobility(bool seaMovement) const
 {
-    if (m_flags & 0x1000000)
+    if (m_flags & HERO_FLAG_CHEAT_MOVEMENT)
         return 1000000;
 
     int mobility;
@@ -5646,7 +5646,7 @@ int hero::getMobility(bool seaMovement) const
             mobility += g_moveConstants.m_bootsOfSpeedBonus;
         if (isWieldingArtifact(ARTIFACT_EQUESTRIANS_GLOVES))
             mobility += g_moveConstants.m_equestriansGlovesBonus;
-        if (m_flags & 2)
+        if (m_flags & HERO_FLAG_VISITED_STABLES)
             mobility += g_stablesMovementBonus;
     }
 

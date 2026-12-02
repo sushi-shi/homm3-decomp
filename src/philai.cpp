@@ -3175,7 +3175,7 @@ DC_ADDRESS(0x11206c, 0x7c)
 MAC_ADDRESS(0x144504, 0x140)
 static long getValueOfWell(const hero* currentHero, unsigned short moveCost)
 {
-    if (currentHero->m_flags & 1)
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL)
         return 0;
 
     // DC records one target local; use the returned point directly.
@@ -3193,7 +3193,7 @@ DC_ADDRESS(0x1120e8, 0xd0)
 MAC_ADDRESS(0x144644, 0xd4)
 static int valueOfRallyFlag(const hero* currentHero, long& moveCost)
 {
-    if (currentHero->m_flags & 0x10000)
+    if (currentHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG)
         return 0;
 
     return static_cast<int>(
@@ -3322,7 +3322,7 @@ MAC_ADDRESS(0x144dc8, 0x98)
 static int valueOfStables(const hero* currentHero, long& moveCost)
 {
     int value = 0;
-    if (!(currentHero->m_flags & 2)) {
+    if (!(currentHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)) {
         short movementValue = static_cast<short>(
             (8 - g_game->m_day) * g_stablesMovementBonus / 2);
         if (moveCost >= movementValue) {

@@ -555,19 +555,19 @@ static void checkAdvCheatCode(std::string& chatString)
     } else if (code.compare(followTheWhiteRabbitCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_flags |= 0x00400000;
+        currentHero->m_flags |= hero::HERO_FLAG_CHEAT_LUCK;
         g_advManager->updBottomView(1, 1, 1);
     } else if (code.compare(nebuchadnezzarCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_flags |= 0x01000000;
+        currentHero->m_flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
         int mobility = currentHero->getMobility();
         currentHero->m_movePoints = mobility;
         currentHero->m_maxMovePoints = mobility;
     } else if (code.compare(morpheusCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_flags |= 0x00800000;
+        currentHero->m_flags |= hero::HERO_FLAG_CHEAT_MORALE;
         g_advManager->updBottomView(1, 1, 1);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;

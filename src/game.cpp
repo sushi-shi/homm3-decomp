@@ -230,8 +230,6 @@ const int g_monthCreatureRollMax = 9;
 const int g_monthCreatureTableLast = 11;
 const int g_monthMonsterSpawnRollMax = 200;
 const int g_monthMonsterDispositionMax = 10;
-const unsigned int g_heroRecruitReservedFlag = 0x20000;
-const unsigned int g_heroWeeklyVisitFlag = 2;
 const int g_rumourMapThreshold = 33;
 const int g_rumourSpecialThreshold = 66;
 const int g_neutralTownOpenReinforcementChance = 40;
@@ -6941,7 +6939,7 @@ void game::nextPlayer()
     for (i = 0; i < 2; ++i) {
         int recruitId = g_currentPlayer->m_recruits[i];
         if (recruitId != -1)
-            m_heroes[recruitId].m_flags &= ~g_heroRecruitReservedFlag;
+            m_heroes[recruitId].m_flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (g_currentPlayer->isLocalHuman())
@@ -7284,7 +7282,8 @@ void game::perDay()
 
     for (i = 0; i < HERO_COUNT; ++i) {
         hero& currHero = m_heroes[i];
-        currHero.m_flags &= 0xfffdfffeU;
+        currHero.m_flags &= ~(hero::HERO_FLAG_FLED_TO_TAVERN
+                              | hero::HERO_FLAG_VISITED_MAGIC_WELL);
         currHero.m_disguiseLevel = eMasteryInvalid;
         currHero.m_flightLevel = eMasteryInvalid;
         currHero.m_waterWalkLevel = eMasteryInvalid;
@@ -7374,7 +7373,7 @@ void game::clearRecruits(HeroId recruits[2])
         heroId = recruits[recruit];
         if (heroId >= 0) {
             oldHero = getHero(heroId);
-            if (oldHero->m_flags & g_heroRecruitReservedFlag)
+            if (oldHero->m_flags & hero::HERO_FLAG_FLED_TO_TAVERN)
                 continue;
             m_heroAvailability[heroId] = -1;
             recruits[recruit] = heroIdNone;
@@ -7661,8 +7660,8 @@ void game::perWeek()
 
     for (i = 0; i < HERO_COUNT; ++i) {
         currHero = &m_heroes[i];
-        if (currHero->m_flags & g_heroWeeklyVisitFlag)
-            currHero->m_flags -= g_heroWeeklyVisitFlag;
+        if (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)
+            currHero->m_flags -= hero::HERO_FLAG_VISITED_STABLES;
     }
 
     setupNewRumour();

@@ -559,9 +559,53 @@ public:
     // to the sea-movement overload, and hero::can_land (0x4e5ce0)
     // tests the same 0x40000 for "aboard a boat". Before normalization
     // (Dreamcast): flags, explicitly public in the native type record.
-    // The bit names are invented from those roles.
+    // The bit names are invented from the roles below; no native
+    // enumerator survives.
+    //
+    // Most bits mark an adventure object visited since the hero's last
+    // battle, usually with a morale or luck change carried in
+    // m_moraleBonus/m_luckBonus: applyBattleWinTemps clears every one
+    // of them together with the two bonuses, and the morale and luck
+    // descriptions print a line per set bit. The well mark lasts the
+    // day and the stables mark the week (game::perDay, game::perWeek).
     enum EHeroFlags {
-        HERO_FLAG_IN_BOAT = 0x40000
+        HERO_FLAG_VISITED_MAGIC_WELL = 0x1,
+        HERO_FLAG_VISITED_STABLES = 0x2,
+        HERO_FLAG_VISITED_BUOY = 0x4,                  // morale +1
+        HERO_FLAG_VISITED_CLOVER_FIELD = 0x8,          // luck +2
+        HERO_FLAG_IDOL_LUCK = 0x10,                    // luck +1
+        HERO_FLAG_FOUNTAIN_LUCK_MINUS_1 = 0x20,
+        HERO_FLAG_VISITED_WATERING_HOLE = 0x40,        // morale +1
+        HERO_FLAG_VISITED_OASIS = 0x80,                // morale +1
+        HERO_FLAG_VISITED_TEMPLE = 0x100,              // morale +1
+        // The three undead lairs, found already emptied: morale -1.
+        HERO_FLAG_EMPTY_SHIPWRECK = 0x200,
+        HERO_FLAG_EMPTY_SEPULCHER = 0x400,
+        HERO_FLAG_EMPTY_DERELICT_SHIP = 0x800,
+        HERO_FLAG_EMPTY_PYRAMID = 0x1000,              // luck -2
+        HERO_FLAG_VISITED_FAERIE_RING = 0x2000,        // luck +1
+        HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH = 0x4000,  // morale +1
+        HERO_FLAG_VISITED_MERMAID = 0x8000,            // luck +1
+        HERO_FLAG_VISITED_RALLY_FLAG = 0x10000,        // morale +1, luck +1
+        // Set by deallocate on a hero who retreated or surrendered into
+        // the tavern: he keeps his spent mana and movement, and the
+        // weekly tavern refresh leaves him in his slot. Cleared when
+        // the owner's turn comes round (game::nextPlayer) and by
+        // game::perDay.
+        HERO_FLAG_FLED_TO_TAVERN = 0x20000,
+        HERO_FLAG_IN_BOAT = 0x40000,
+        HERO_FLAG_VISITED_SIRENS = 0x100000,
+        HERO_FLAG_VISITED_WARRIOR_TOMB = 0x200000,     // morale -3
+        // The three hero cheats: maximum luck, maximum morale, and
+        // unlimited movement (getMobility returns 1000000).
+        HERO_FLAG_CHEAT_LUCK = 0x400000,
+        HERO_FLAG_CHEAT_MORALE = 0x800000,
+        HERO_FLAG_CHEAT_MOVEMENT = 0x1000000,
+        HERO_FLAG_IDOL_MORALE = 0x2000000,             // morale +1
+        HERO_FLAG_TEMPLE_SUNDAY = 0x4000000,           // morale +2
+        HERO_FLAG_FOUNTAIN_LUCK_PLUS_1 = 0x8000000,
+        HERO_FLAG_FOUNTAIN_LUCK_PLUS_2 = 0x10000000,
+        HERO_FLAG_FOUNTAIN_LUCK_PLUS_3 = 0x20000000
     };
     unsigned int m_flags;  // +0x105
     float m_turnExperienceToRvRatio;  // +0x109 (DC name)

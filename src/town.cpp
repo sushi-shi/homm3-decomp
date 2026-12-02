@@ -519,8 +519,8 @@ void town::applySpecialBuildingEffect(hero* townHero)
     }
 
     if (m_type == TOWN_CASTLE && hasBuilding(EXTRA_0_ID, false)
-        && !(townHero->m_flags & 2)) {
-        townHero->m_flags |= 2;
+        && !(townHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)) {
+        townHero->m_flags |= hero::HERO_FLAG_VISITED_STABLES;
         townHero->m_maxMovePoints += g_stablesMovementBonus;
         townHero->m_movePoints += g_stablesMovementBonus;
         if (g_game->isLocalHuman(townHero->m_owner))
