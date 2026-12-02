@@ -93,20 +93,22 @@ Applied (each object's initializers now pair with retail's):
   constructor; the frame tables, the ten rules (0x5b3b60..0x5b3dc9) and
   `g_rmgTerrainRules` between `TRockTraits::pickTransitionTile` and
   `initializePackedCell`, ahead of `g_rmgReflectedNeighbours` in `.rdata`.
+- `resourcemanager` (all three images): `g_resourceLodSlots` (0x559150),
+  `g_resourcePath` (0x559230), `g_soundHeaderDescriptors` (0x5592b0),
+  `g_resourceArchiveContexts` (0x559320), `g_resourceCache` (0x559400),
+  all between the two adapter `read` functions and `AddToCache`; both
+  editors keep the same order.
 - `tiles`: includes `TilePoint.h` only.
 
 Not applied:
 
-- `resourcemanager` (compiled by all three images): retail runs
-  `g_resourceLodSlots` (0x559150), `g_resourcePath` (0x559230),
-  `g_soundHeaderDescriptors` (0x5592b0), `g_resourceArchiveContexts`
-  (0x559320), `g_resourceCache` (0x559400), all between the two adapter
-  `read` functions and `AddToCache`, with `TResourceLODSlot`'s constructor
-  (0x5591e0) AFTER the slot table's initializer. Ours defines cache, path,
-  sound, slots, contexts across the file. `.data` has `g_soundFileCd`
-  (0x682e7c) before `g_soundFile` (0x682e80) and `g_soundFileCampaign`
-  (0x682e84). Both editors keep the same relative order (slot destructor,
-  path, sound, cache).
+- `resourcemanager`: retail emits `TResourceLODSlot`'s constructor
+  (0x5591e0) right behind the slot table's initializer and ahead of the
+  cleanup thunk (0x559200) and the destructor (0x559220); ours emits it
+  after them, as an out-of-line definition does. An in-class constructor
+  has not been tried. `.data` has `g_soundFileCd` (0x682e7c) before
+  `g_soundFile` (0x682e80) and `g_soundFileCampaign` (0x682e84); ours
+  defines `g_soundFile` first.
 - `artifact`: same order as retail; its two table initializers are claimed
   functions whose bytes differ.
 
