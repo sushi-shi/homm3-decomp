@@ -72,7 +72,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x0040fb30 | unreviewed UDATA symbol 'gbDrawingPuzzle' |
 | advmgr | 0x00410c00 | unreviewed UDATA symbol 'gbDrawingPuzzle' |
 | advmgr | 0x00411590 | unreviewed UDATA symbol 'gbDrawingPuzzle' |
-| advmgr | 0x00412220 | unreviewed UDATA symbol 'g_completeDrawAllCells' |
+| advmgr | 0x00412220 | unreviewed UDATA symbol 'gbAllBlack' |
 | advmgr | 0x00412bd0 | .getCell__10advManagerF10type_point: unresolved relocation HUNK_XREF_24BIT '.isValid__10type_pointCFv' at 0x1c |
 | advmgr | 0x00412c40 | external TOC symbol 'g_goSolo' must have an IL reference and no emitted initializer |
 | advmgr | 0x004137c0 | anonymous TOC literal '@9329' has 0 reviewed payload matches |

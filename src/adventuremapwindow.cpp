@@ -1014,7 +1014,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
 
         for (i = 0; i < NUM_HERO_BUTTONS; i++) {
             int heroId = player->m_heroes[m_topHero + i];
-            if (heroId != -1 && !g_completeDrawAllCells
+            if (heroId != -1 && !gbAllBlack
                 && heroId == player->m_currHeroId) {
                 m_heroLocators[i]->setVisible(true);
                 m_heroLocators[i]->setImage("hpsyyy.pcx");
@@ -1065,7 +1065,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
 
         for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
             int townId = player->m_townIds[m_topTown + i];
-            if (townId != -1 && !g_completeDrawAllCells
+            if (townId != -1 && !gbAllBlack
                 && townId == player->m_currTownId) {
                 broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                                  TOWN_0_ID + i, 1);
@@ -1102,7 +1102,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
     }
 
     int heroId = player->m_heroes[m_topHero + which];
-    if (heroId != -1 && !g_completeDrawAllCells) {
+    if (heroId != -1 && !gbAllBlack) {
         hero* thisHero = gpGame->getHero(heroId);
         widgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         m_heroPortraits[which]->setImage(
@@ -1125,14 +1125,14 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
     }
 
     m_heroLocators[which]->setVisible(
-        heroId != -1 && !g_completeDrawAllCells
+        heroId != -1 && !gbAllBlack
         && heroId == player->m_currHeroId);
 
     if (drawWinSect) {
         drawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
         drawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
         drawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
-        if (heroId != -1 && !g_completeDrawAllCells
+        if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
             m_heroLocators[which]->setImage("hpsyyy.pcx");
             m_heroLocators[which]->setVisible(true);
@@ -1152,7 +1152,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
     playerData* player = gpGame->getLocalPlayer();
     int townId = player->m_townIds[m_topTown + which];
 
-    if (which < player->m_numTowns && !g_completeDrawAllCells) {
+    if (which < player->m_numTowns && !gbAllBlack) {
         widgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, gpGame->getTown(townId)->getPortraitFrame(true));
@@ -1164,7 +1164,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
 
     if (drawWinSect) {
         drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
-        if (which < player->m_numTowns && !g_completeDrawAllCells
+        if (which < player->m_numTowns && !gbAllBlack
             && townId == player->m_currTownId) {
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + which, 1);
@@ -1185,7 +1185,7 @@ void TAdventureMapWindow::highlightLocators(bool update)
     int i;
     for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
         int townId = player->m_townIds[m_topTown + i];
-        if (townId != -1 && !g_completeDrawAllCells
+        if (townId != -1 && !gbAllBlack
             && townId == player->m_currTownId) {
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + i, 1);
@@ -1199,7 +1199,7 @@ void TAdventureMapWindow::highlightLocators(bool update)
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
         int heroId = player->m_heroes[m_topHero + i];
-        if (heroId != -1 && !g_completeDrawAllCells
+        if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
             m_heroLocators[i]->setVisible(true);
             m_heroLocators[i]->setImage("hpsyyy.pcx");

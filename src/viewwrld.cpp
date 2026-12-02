@@ -993,7 +993,7 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
     }
     if (srcY >= MAP_HEIGHT) {
-        if (!g_completeDrawAllCells) {
+        if (!gbAllBlack) {
             return;
         }
     }
@@ -1016,13 +1016,13 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     unsigned char drawShroud;
 
-    if (!g_completeDrawAllCells
+    if (!gbAllBlack
         && ((getMapExtra(srcX, srcY, z) & g_mapVisibilityBit)
             || gbDrawingPuzzle)) {
         drawShroud = false;
     } else {
         drawShroud = true;
-        if (g_completeDrawAllCells) {
+        if (gbAllBlack) {
             lookup = 0;
         } else {
             lookup = getCloudLookup(srcX, srcY, z);

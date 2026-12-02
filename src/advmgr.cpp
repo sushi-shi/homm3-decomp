@@ -4078,7 +4078,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             return;
     }
 
-    if (g_completeDrawAllCells) {
+    if (gbAllBlack) {
         startY = 0;
         startX = 0;
     }
@@ -5153,7 +5153,7 @@ void advManager::drawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH)
         return;
-    if (srcY >= MAP_HEIGHT && !g_completeDrawAllCells)
+    if (srcY >= MAP_HEIGHT && !gbAllBlack)
         return;
 
     type_point point;
@@ -5185,13 +5185,13 @@ void advManager::drawShroud(int srcX, int srcY, int z, int destX, int destY)
     if (tilew <= 0 || tileh <= 0)
         return;
 
-    if (!g_completeDrawAllCells
+    if (!gbAllBlack
         && (getMapExtra(srcX, srcY, z) & g_mapVisibilityBit))
         return;
 
     do {
         int lookup;
-        if (g_completeDrawAllCells)
+        if (gbAllBlack)
             break;
 
         lookup = getCloudLookup(srcX, srcY, z);
@@ -5579,7 +5579,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
             currCell = map->cell(x, y, z);
 
             visible =
-                !g_completeDrawAllCells
+                !gbAllBlack
                 && (playerBit & getMapExtra(x, y, z)) && x >= 0
                 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
             if (view_mines && currCell->m_type == MINE)
@@ -7054,7 +7054,7 @@ void advManager::updBottomView(bool forceUpdate, bool drawWindow, unsigned char 
             changed = updBottomViewTown(forceUpdate);
             break;
         }
-    } else if (g_currentPlayer->isLocalHuman() && !g_completeDrawAllCells) {
+    } else if (g_currentPlayer->isLocalHuman() && !gbAllBlack) {
         if (gpGame->getCurrHeroId() != -1)
             changed = updBottomViewHero(forceUpdate);
         else if (gpGame->getCurrTownId() != -1)

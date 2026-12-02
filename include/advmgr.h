@@ -463,7 +463,7 @@ extern int gbDrawingPuzzle;
 // Retail .bss 0x699538. CompleteDraw forces the source origin to (0, 0)
 // while this is set, and DrawShroud uses it to bypass normal fog bounds and
 // visibility tests. No public retail spelling survives.
-extern int g_completeDrawAllCells;
+extern int gbAllBlack;
 
 // Retail-only CompleteDraw gates (this and g_completeDrawMessageBypass
 // below). Their roles and widths are proved by the entry predicate at

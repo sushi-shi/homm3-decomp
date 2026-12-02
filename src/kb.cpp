@@ -146,11 +146,10 @@ DATA(0x00699510) int giEndSequence;
 // name-ordered uninitialized run, in definition order (docs/vc6/data-
 // layout.md); Dreamcast's kb.obj holds the same objects as zeros in .data
 // in the same order (mainBack .. giNormalDialogStart, then three
-// function-local statics). In retail address order. Retail cells 0x699534
-// (beside g_completeDrawAllCells, where Dreamcast has gbSkipIntro,
-// gbDoMemCheck and gbAllBlack) and 0x699564/0x699568 (where it has
-// giHighMemBuffer, gLowPage and gbLowPageGrabbed) have no retail reference
-// and stay unclaimed: which two of the three each pair is is open.
+// function-local statics). In retail address order. The unreferenced
+// cells 0x699534, 0x699564 and 0x699568 take Dreamcast's names by position
+// (see each).
+
 // Dreamcast publishes mainBack. Complete adds a second, game-selection
 // backdrop beside it; both are private to oldmain's retail image range.
 DATA(0x00699514)
@@ -173,7 +172,11 @@ int giTestBlit = 0;
 // in Dreamcast's order is gbDoMemCheck (the alternative, gbSkipIntro, is
 // then retail's initialized 0x67f56c; see there).
 DATA(0x00699534) int gbDoMemCheck = 0;
-DATA(0x00699538) int g_completeDrawAllCells = 0;
+// Dreamcast's gbAllBlack: retail reads this cell in drawShroud,
+// updateRadar, completeDraw, updBottomView, the locator updates and
+// game::showComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
+// reference at all.
+DATA(0x00699538) int gbAllBlack = 0;
 // Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
 DATA(0x0069953c)
 int gbDirectConnect = 0;

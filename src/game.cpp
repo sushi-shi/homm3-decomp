@@ -8408,7 +8408,7 @@ void game::showComputerScreen()
     if (gConfig.m_blackoutComputer && !g_currentPlayer->isHuman()) {
         unsigned char wasLocalHuman = g_currentPlayer->isLocalHuman();
         g_currentPlayer->m_isLocal = 1;
-        g_completeDrawAllCells = 1;
+        gbAllBlack = 1;
         gpAdvManager->completeDraw(true);
         gpAdvManager->advWindow->updateHeroLocators(-1, true, false);
         gpAdvManager->advWindow->updateTownLocators(-1, true, false);
@@ -8416,7 +8416,7 @@ void game::showComputerScreen()
         gpAdvManager->updBottomView(true, true, true);
         gpAdvManager->advWindow->updateResourceDisplay(true, true);
         gpAdvManager->updateScreen(0, 1);
-        g_completeDrawAllCells = 0;
+        gbAllBlack = 0;
         g_currentPlayer->m_isLocal = wasLocalHuman;
     } else {
         gpAdvManager->advWindow->updateHeroLocators(-1, true, false);
@@ -8476,7 +8476,7 @@ void game::waitForPlayer(char* text, int playerId)
         return;
 
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    g_completeDrawAllCells = 1;
+    gbAllBlack = 1;
     if (g_currentPlayer->isLocalHuman())
         gpAdvManager->overrideBottomView(advManager::BOTTOM_VIEW_1, 9999999);
     else
@@ -8497,7 +8497,7 @@ void game::waitForPlayer(char* text, int playerId)
     gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
-    g_completeDrawAllCells = 0;
+    gbAllBlack = 0;
     normalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, playerId,
                  -1, 0, -1, 0, -1, 0);
     waitEndSample(sample2, -1);
