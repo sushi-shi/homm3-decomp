@@ -221,6 +221,21 @@ base-vtable store. The reviewed section 45 and the `length_error` deleting
 destructor establish the latter owner; the census must not replace it with
 the former name, which the image already retains as a source COMDAT.
 
+### The editors' Libraries archive is another source snapshot
+
+The prebuilt `Libraries` archive both editors link (`C:\Dev\Heroes 3 Exp
+2\Libraries\`, the `libraries_*` profiles of `config/units.<editor>.toml`)
+was not compiled from the game's sources as they shipped. The game runs the
+32-byte `ctype<unsigned short>::id` guard of `<string>`'s locale state at
+the end of csequence (0x47b8d0), csprite (0x47c240), font (0x4b6190),
+palette (0x5235e0), resource (0x5587b0) and sample (0x566ea0); counted by
+body shape in the campaign editor, the archive's objects for the same six
+files run none, and only gamecontext, lodfile and textresource do (the map
+editor's initializer pairing finds no retail counterpart for the six
+either). Each of these files is one source
+for every image here, so the editors keep six guards retail does not have;
+the tree does not split them with a profile-conditional `#if`.
+
 ## Link readiness
 
 `homm3 link` links the game on the retail link line with the pinned LINK
