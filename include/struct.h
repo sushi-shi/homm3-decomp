@@ -79,6 +79,27 @@ public:
 #pragma options align=reset
 #endif
 
+// A step from one map tile to a neighbour, clockwise from north: the index
+// of the path finder's step table g_normalDirTable (findpath.h), the
+// direction advManager::startCursor takes and keeps in m_cursorDirection,
+// and the value of hero::m_facing and boat::m_facing, which the adventure
+// manager stores from that cursor direction. The hero stand table fixes the
+// mapping: facing 0..4 selects the n, ne, e, se and s sequences and 5..7
+// fold back onto se, e and ne mirrored. No Dreamcast enum covers it (the
+// roster types the facing a bare T_UCHAR); names are descriptive. Declared
+// beside type_point because hero.h and findpath.h both need it.
+enum EMapDirection {
+    MAP_DIRECTION_NORTH = 0,
+    MAP_DIRECTION_NORTHEAST = 1,
+    MAP_DIRECTION_EAST = 2,
+    MAP_DIRECTION_SOUTHEAST = 3,
+    MAP_DIRECTION_SOUTH = 4,
+    MAP_DIRECTION_SOUTHWEST = 5,
+    MAP_DIRECTION_WEST = 6,
+    MAP_DIRECTION_NORTHWEST = 7,
+    MAP_DIRECTION_COUNT = 8
+};
+
 // The shared inclusive rectangle used by the adventure and combat drawing
 // code. Dreamcast CodeView fixes the four names, offsets, and 16-byte extent;
 // retail's combat drawing wrappers read the same four dwords in this order.

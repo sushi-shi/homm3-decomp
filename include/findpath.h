@@ -356,18 +356,7 @@ public:
 };
 SIZE(tilePoint, 4);
 
-enum EMapDirection {
-    MAP_DIRECTION_NORTH = 0,
-    MAP_DIRECTION_NORTHEAST = 1,
-    MAP_DIRECTION_EAST = 2,
-    MAP_DIRECTION_SOUTHEAST = 3,
-    MAP_DIRECTION_SOUTH = 4,
-    MAP_DIRECTION_SOUTHWEST = 5,
-    MAP_DIRECTION_WEST = 6,
-    MAP_DIRECTION_NORTHWEST = 7,
-    MAP_DIRECTION_COUNT = 8
-};
-
+// Indexed by EMapDirection (struct.h).
 extern tilePoint g_normalDirTable[MAP_DIRECTION_COUNT];
 
 // 0x56a360, search.obj's canonical predicate. Declared here because

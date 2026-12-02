@@ -956,7 +956,7 @@ void advManager::onRecruitHero(CMapChange* mapChange)
     currentHero->m_y = change->m_point.m_y;
     currentHero->m_z = change->m_point.m_z;
     currentHero->m_flags = 0;
-    currentHero->m_facing = hero::kFacingE;
+    currentHero->m_facing = MAP_DIRECTION_EAST;
     currentHero->m_owner = static_cast<signed char>(change->m_playerPos);
     currentHero->obscureCell();
 }

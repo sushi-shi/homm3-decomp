@@ -2740,7 +2740,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     prisoner->m_y = point.m_y;
     prisoner->m_z = point.m_z;
     prisoner->m_flags = 0;
-    prisoner->m_facing = hero::kFacingE;
+    prisoner->m_facing = MAP_DIRECTION_EAST;
     prisoner->m_movePoints = prisoner->getMobility();
     prisoner->m_maxMovePoints = prisoner->m_movePoints;
     cell->m_isTrigger = 0;

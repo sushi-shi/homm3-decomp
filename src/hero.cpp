@@ -649,7 +649,7 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     m_x = point.m_x;
     m_y = point.m_y;
     m_z = point.m_z;
-    m_facing = kFacingE;
+    m_facing = MAP_DIRECTION_EAST;
     if (resetFlags)
         m_flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
 
@@ -932,7 +932,7 @@ void hero::initialize(short index)
     m_sex = initialSex;
     m_townSpecialGrantedMask.reset();
     m_owner = -1;
-    m_facing = kFacingE;
+    m_facing = MAP_DIRECTION_EAST;
 
     strncpy(m_name, akHeroTraits[index].m_name, sizeof(m_name));
     m_name[sizeof(m_name) - 1] = 0;
@@ -1203,15 +1203,15 @@ MAC_ADDRESS(0x0f4cf0, 0x50)
 hero_seqid hero::getStandSequence()
 {
     switch (m_facing) {
-    case kFacingN:
+    case MAP_DIRECTION_NORTH:
         return hs_stand_n;
-    case kFacingNE:
-    case kFacingNW:
+    case MAP_DIRECTION_NORTHEAST:
+    case MAP_DIRECTION_NORTHWEST:
         return hs_stand_ne;
-    case kFacingSE:
-    case kFacingSW:
+    case MAP_DIRECTION_SOUTHEAST:
+    case MAP_DIRECTION_SOUTHWEST:
         return hs_stand_se;
-    case kFacingS:
+    case MAP_DIRECTION_SOUTH:
         return hs_stand_s;
     }
     return hs_stand_e;
@@ -1223,15 +1223,15 @@ MAC_ADDRESS(0x0f4d40, 0x54)
 hero_seqid boat::getStandSequence()
 {
     switch (m_facing) {
-    case hero::kFacingN:
+    case MAP_DIRECTION_NORTH:
         return hs_stand_n;
-    case hero::kFacingNE:
-    case hero::kFacingNW:
+    case MAP_DIRECTION_NORTHEAST:
+    case MAP_DIRECTION_NORTHWEST:
         return hs_stand_ne;
-    case hero::kFacingSE:
-    case hero::kFacingSW:
+    case MAP_DIRECTION_SOUTHEAST:
+    case MAP_DIRECTION_SOUTHWEST:
         return hs_stand_se;
-    case hero::kFacingS:
+    case MAP_DIRECTION_SOUTH:
         return hs_stand_s;
     }
     return hs_stand_e;

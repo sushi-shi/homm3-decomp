@@ -209,7 +209,7 @@ public:
     // Public ?GetHflip@boat@@QAA_NXZ proves bool despite the lowered T_UCHAR
     // debug record.
     DC_ADDRESS(0x01fb8c, 0x12)
-    bool getHflip() { return m_facing > 4; }
+    bool getHflip() { return m_facing > MAP_DIRECTION_SOUTH; }
     hero_seqid getStandSequence();
 
     // Hero.h:196 in Dreamcast; inlined in MoveHero, CreateBoat and the
@@ -457,17 +457,11 @@ public:
     // both the value and the unsigned type. Name role-inferred,
     // PROVISIONAL.
     enum { kPatrolNone = 0xff };
-    // The eight compass values `facing` takes. UNATTESTED NAMES - no DC
-    // enum covers the field (its roster types it a bare T_UCHAR), so
-    // these are placeholders. The MAPPING is not guessed: the stand
-    // jump table sends facing 0->hs_stand_n, 1->hs_stand_ne,
-    // 2->hs_stand_e, 3->hs_stand_se, 4->hs_stand_s, and folds 5,6,7
-    // back onto se, e, ne - which fixes 0..4 as n..s going clockwise
-    // and 5..7 as the mirrored sw, w, nw.
-    enum {
-        kFacingN = 0, kFacingNE = 1, kFacingE = 2, kFacingSE = 3,
-        kFacingS = 4, kFacingSW = 5, kFacingW = 6, kFacingNW = 7
-    };
+    // m_facing below takes an EMapDirection (struct.h). The stand jump
+    // table sends facing 0->hs_stand_n, 1->hs_stand_ne, 2->hs_stand_e,
+    // 3->hs_stand_se, 4->hs_stand_s, and folds 5,6,7 back onto se, e, ne
+    // - which fixes 0..4 as n..s going clockwise and 5..7 as the mirrored
+    // sw, w, nw.
     unsigned char m_patrolX;  // +0x44
     unsigned char m_patrolY;  // +0x45
     signed char m_patrolRadius;  // +0x46
@@ -933,7 +927,7 @@ public:
     DC_ADDRESS(0x01fbc8, 0x14)
     bool getHflip()
     {
-        return m_facing > kFacingS;
+        return m_facing > MAP_DIRECTION_SOUTH;
     }
     // 0x004d9110 - the idle frame for the hero's current facing.
     hero_seqid getStandSequence();
