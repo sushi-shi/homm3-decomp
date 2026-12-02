@@ -6971,7 +6971,8 @@ void advManager::quickInfo(int cellX, int cellY, int z)
         y = 552 - height;
     }
 
-    normalDialog(g_text, 4, x, y, -1, 0, -1, 0, -1, 0, -1, 0);
+    normalDialog(g_text, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,
+                 0);
 }
 
 // Original: advManager::ClearBottomView; advmgr.cpp:8816
