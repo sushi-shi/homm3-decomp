@@ -1100,8 +1100,10 @@ Consistency pass, the part that is done (each in its own commit):
   scores unchanged.
 - `SPELL_BERSERK` in army's doAttack; `TOWN_DWELLING_SLOTS` in ai_player's
   calculateDemand and valueOfHiring; non-exact, scores unchanged.
-- ai_combat.cpp and spells.cpp initialize their TU-local
-  `g_artifactRecantersCloak` from `ARTIFACT_RECANTERS_CLOAK`.
+- The Recanter's Cloak copies in ai_combat.cpp and spells.cpp: lane A
+  retired both file constants on main (the sites spell
+  `ARTIFACT_RECANTERS_CLOAK`), so this lane's initializer edit was dropped
+  in the rebase.
 - campaignbrief's constructor passes `DIALOG_RETURN_OK`/`CANCEL` as its two
   button ids; non-exact, score unchanged.
 
@@ -1145,8 +1147,8 @@ Proposals for lane A:
 6. `g_rmgArtifactVialOfDragonBlood` and `g_rmgQuestArtifactClass` are
    TU-local constants that copy `ARTIFACT_VIAL_OF_DRAGON_BLOOD` and
    `ArtifactClassTreasure`.
-7. ai_combat.cpp and spells.cpp each keep a TU-local
-   `g_artifactRecantersCloak` beside ai_spellvalue.h's.
+7. (Done by lane A on main: the TU-local `g_artifactRecantersCloak`
+   copies in ai_combat.cpp and spells.cpp are retired.)
 8. herodefs.cpp `akHeroClassTraits`'s extent is 18 where the table it binds
    is declared `[kNumHeroClasses]`.
 
