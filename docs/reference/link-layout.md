@@ -60,9 +60,14 @@ that no visible header declared and a unit references (`g_gameCommand`,
   original spellings (`giSetupGameType`, `gText`, `GlobalTimer`, ...).
 - Slots no claim covers, named by Dreamcast's object at the same position:
   0x6783d4 `gbAllowTextEntryEscape` (1 in Dreamcast), 0x6976e0
-  `giTCPNumPlayers`, 0x697794 `giTCPType`, 0x698a00 `glMilliCounter`,
+  `giTCPNumPlayers`, 0x697790 `giTCPType`, 0x698a00 `glMilliCounter`,
   0x698a20 `gbDontTryRedbook`, 0x698a24 `gbDontTryMIDI`, 0x698a3c
   `gbShowAllMaps`.
+- The full list, one row per object with its current name, Dreamcast name,
+  retail address, type agreement and what a rename touches, is
+  [original-names.tsv](original-names.tsv). Retail-only objects sit in the
+  name-ordered run at 0x6972ec, 0x697778 and 0x6989c4; their names are
+  unknown.
 - Three claims sit where Dreamcast has another name: 0x698a18
   (`g_combatActive`) at `giCycleType`, 0x6989d4
   (`g_fullScreenChangesDisabled`) at `gbInSmackMgr`, 0x6989c0
@@ -149,3 +154,18 @@ char*, size_t)`, `vector<int>::insert(iterator, size_t, const int&)`,
 after `_Tidy`: in the original, code using a string built from a `const
 char*` and a `vector<int>` insertion was parsed before `terrain.h`'s masks
 first needed `bitset<10>`.
+
+## Name order beyond `global`
+
+`kb` shows the same effect. Dreamcast's `kb.obj` owns 29 uninitialized
+globals; compiled under their Dreamcast names (types reduced to what the
+decoration needs), VC6 orders them so that the 24 with a retail claim
+(0x699258..0x69961b) come out in strictly ascending retail address, none
+out of place. Under this tree's names kb's own 14 of them step backwards
+seven times, and `global`'s 43 twenty times. The run also says where those
+objects were defined: retail and Dreamcast agree they are `kb.cpp`'s, while
+this tree defines some of them in soundmgr, remote, multiplayerwindow,
+misc, hiscore and others (the unit column of original-names.tsv). `advmgr`
+and `remote` could not be tested the same way: the scratch generator
+(`build/layout/bssnames.py`) handles only plain global types and too few
+of their objects mapped to a claim.
