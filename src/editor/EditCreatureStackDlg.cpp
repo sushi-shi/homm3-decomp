@@ -97,7 +97,7 @@ BOOL TEditCreatureStackDlg::OnInitDialog()
     GetDlgItem(IDC_TYPE_STATIC)->SetWindowText(SEditCreatureStackDlgText::kTypeStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SEditCreatureStackDlgText::kQuantityStaticStr);
     CDialog::OnInitDialog();
-    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : CREATURE_PIXIE;
+    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
     for (unsigned int creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0 && _m_abAllowedCreature[creature])
             insertCreatureType(_m_typeCombo, TCreatureType(creature));

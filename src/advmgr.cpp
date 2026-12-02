@@ -8084,7 +8084,7 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
         case CREATURE_GENERATOR_1:
             switch (g_creatureGenerator1Types[thisCell->m_objectIndex]) {
             case eCreatureBasilisk: return basilisk_generator_sound;
-            case CREATURE_BEHEMOTH: return behemoth_generator_sound;
+            case eCreatureBehemoth: return behemoth_generator_sound;
             case eCreatureBeholder: return beholder_generator_sound;
             case eCreatureBlackKnight: return black_knight_generator_sound;
             case eCreatureBoneDragon: return bone_dragon_generator_sound;
@@ -8097,38 +8097,38 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
             case eCreatureSerpentFly: return dragonfly_generator_sound;
             case eCreatureDwarf: return dwarf_generator_sound;
             case eCreatureEarthElemental: return earth_elemental_generator_sound;
-            case CREATURE_EFREETI: return efreet_generator_sound;
+            case eCreatureEfreeti: return efreet_generator_sound;
             case eCreatureWoodElf: return elf_generator_sound;
             case eCreatureFireElemental: return fire_elemental_generator_sound;
             case eCreatureStoneGargoyle: return gargoyle_generator_sound;
             case eCreatureGenie: return genie_generator_sound;
-            case CREATURE_WOLF_RIDER: return wolf_rider_generator_sound;
+            case eCreatureWolfRider: return wolf_rider_generator_sound;
             case eCreatureGnoll: return gnoll_generator_sound;
             case eCreatureGoblin: return goblin_generator_sound;
             case eCreatureGog: return gog_generator_sound;
-            case CREATURE_GORGON: return gorgon_generator_sound;
+            case eCreatureGorgon: return gorgon_generator_sound;
             case eCreatureGreenDragon: return green_dragon_generator_sound;
             case eCreatureGriffin: return griffin_generator_sound;
             case eCreatureHarpy: return harpy_generator_sound;
             case eCreatureHellHound: return hell_hound_generator_sound;
             case eCreatureHydra: return hydra_generator_sound;
             case eCreatureImp: return imp_generator_sound;
-            case CREATURE_LIZARDMAN: return lizardman_generator_sound;
+            case eCreatureLizardman: return lizardman_generator_sound;
             case eCreatureMage: return mage_generator_sound;
             case eCreatureManticore: return manticore_generator_sound;
             case eCreatureMedusa: return medusa_generator_sound;
             case eCreatureMinotaur: return minotaur_generator_sound;
             case eCreatureMonk: return monk_generator_sound;
             case eCreatureNagaSentinel: return naga_generator_sound;
-            case CREATURE_DEMON: return demon_generator_sound;
+            case eCreatureDemon: return demon_generator_sound;
             case eCreatureOgre: return ogre_generator_sound;
             case eCreatureOrc: return orc_generator_sound;
             case eCreaturePitFiend: return pit_fiend_generator_sound;
             case eCreatureRedDragon: return red_dragon_generator_sound;
             case eCreatureRoc: return roc_generator_sound;
-            case CREATURE_GREMLIN: return gremlin_generator_sound;
-            case CREATURE_GIANT: return titan_generator_sound;
-            case CREATURE_DENDROID_GUARD: return treefolk_generator_sound;
+            case eCreatureGremlin: return gremlin_generator_sound;
+            case eCreatureGiant: return titan_generator_sound;
+            case eCreatureDendroidGuard: return treefolk_generator_sound;
             case eCreatureTroglodyte: return troglodyte_generator_sound;
             case eCreatureWaterElemental: return water_elemental_generator_sound;
             case eCreatureWight: return wight_generator_sound;
@@ -8138,9 +8138,9 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
             case eCreatureLich: return lich_generator_sound;
             case eCreatureVampire: return vampire_generator_sound;
             case eCreatureSkeleton: return skeleton_generator_sound;
-            case CREATURE_WALKING_DEAD: return zombie_generator_sound;
+            case eCreatureWalkingDead: return zombie_generator_sound;
             case eCreaturePikeman: return pikeman_generator_sound;
-            case CREATURE_ARCHER: return crossbowman_generator_sound;
+            case eCreatureArcher: return crossbowman_generator_sound;
             case eCreatureSwordsman: return swordsman_generator_sound;
             default: return swordsman_generator_sound;
             }

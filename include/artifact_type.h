@@ -235,7 +235,7 @@ enum TArtifact {
     // the obstacle/wall penalty - the Golden Bow and its combination
     // successor, the Bow of the Sharpshooter - so the semantics pin
     // the pairing. NH3API spellings; both values retail-proven by the
-    // pushed immediates. (0x89 is also CREATURE_SHARPSHOOTER's id in
+    // pushed immediates. (0x89 is also eCreatureSharpshooter's id in
     // the unrelated creature domain - a coincidence of numbering, not
     // a shared enum.)
     eArtifactGoldenBow = 0x5b,

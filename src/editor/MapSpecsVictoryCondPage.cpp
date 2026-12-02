@@ -31,7 +31,7 @@ namespace {
 enum {
     // The creatures Restoration of Erathia offers (the later editions
     // offer all kNumCreatureTypes).
-    kNumRoECreatures = CREATURE_PIXIE,
+    kNumRoECreatures = eCreaturePixie,
     kMaxCreatureQuantity = 99999,
     kMaxResourceQuantity = 9999999
 };

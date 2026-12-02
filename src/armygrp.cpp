@@ -408,7 +408,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         if (spellRec->m_flags & SPELL_FLAG_NOT_ON_SIEGE_WEAPON)
             return 0.0f;
     }
-    if (targetArmyType == CREATURE_ARROW_TOWER)
+    if (targetArmyType == eCreatureArrowTower)
         return 0.0f;
     switch (spell) {
     case SPELL_BLIND:
@@ -515,32 +515,32 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             return 0.0f;
         switch (targetArmyType) {
         case eCreatureDwarf:
-        case CREATURE_CRYSTAL_DRAGON:
+        case eCreatureCrystalDragon:
             chance = 0.8f;
             break;
         case eCreatureBattleDwarf:
             chance = 0.6f;
             break;
         case eCreatureAirElemental:
-        case CREATURE_STORM_ELEMENTAL:
+        case eCreatureStormElemental:
             if (spell == SPELL_METEOR_SHOWER || spell == SPELL_BLIND)
                 return 0.0f;
             break;
         case eCreatureEarthElemental:
-        case CREATURE_MAGMA_ELEMENTAL:
+        case eCreatureMagmaElemental:
             if (spell == SPELL_ARMAGEDDON || spell == SPELL_LIGHTNING_BOLT
                 || spell == SPELL_CHAIN_LIGHTNING
                 || spell == SPELL_TITANS_LIGHTNING_BOLT)
                 return 0.0f;
             break;
         case eCreatureWaterElemental:
-        case CREATURE_ICE_ELEMENTAL:
+        case eCreatureIceElemental:
             if (spell == SPELL_ICE_BOLT || spell == SPELL_FROST_RING)
                 return 0.0f;
             break;
         case eCreatureGreenDragon:
         case eCreatureRedDragon:
-        case CREATURE_AZURE_DRAGON:
+        case eCreatureAzureDragon:
             if (spellRec->m_level <= 3)
                 return 0.0f;
             break;
@@ -549,7 +549,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
                 return 0.0f;
             break;
         case eCreatureBlackDragon:
-        case CREATURE_MAGIC_ELEMENTAL:
+        case eCreatureMagicElemental:
             return 0.0f;
         }
         if (targetHero)
@@ -1000,7 +1000,7 @@ int armyGroup::getArmyLuck(int index, const hero* ownerHero, const town* ownerTo
             == moralAlignmentNeutral)
             luck += 2;
     }
-    if (m_armies[index] == CREATURE_HALFLING && luck < 1)
+    if (m_armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
     if (applyLimits)
         return limit(-3, luck, 3);
@@ -1014,7 +1014,7 @@ long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
 {
     switch (creature) {
     case eCreatureAirElemental:
-    case CREATURE_STORM_ELEMENTAL:
+    case eCreatureStormElemental:
         if (spell == SPELL_ARMAGEDDON || spell == SPELL_LIGHTNING_BOLT
             || spell == SPELL_CHAIN_LIGHTNING
             || spell == SPELL_TITANS_LIGHTNING_BOLT) {
@@ -1023,21 +1023,21 @@ long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
         }
         break;
     case eCreatureFireElemental:
-    case CREATURE_ENERGY_ELEMENTAL:
+    case eCreatureEnergyElemental:
         if (spell == SPELL_ICE_BOLT || spell == SPELL_FROST_RING) {
             damage *= 2;
             break;
         }
         break;
     case eCreatureEarthElemental:
-    case CREATURE_MAGMA_ELEMENTAL:
+    case eCreatureMagmaElemental:
         if (spell == SPELL_METEOR_SHOWER) {
             damage *= 2;
             break;
         }
         break;
     case eCreatureWaterElemental:
-    case CREATURE_ICE_ELEMENTAL:
+    case eCreatureIceElemental:
         if (spell == SPELL_FIREBALL || spell == SPELL_INFERNO
             || spell == SPELL_ARMAGEDDON) {
             damage *= 2;
@@ -1376,7 +1376,7 @@ std::string armyGroup::getLuckDescription(
         }
     }
 
-    if (creature == CREATURE_HALFLING && currentLuck < 1) {
+    if (creature == eCreatureHalfling && currentLuck < 1) {
         result += formatString("%s are always lucky",
                                 getArmyName(creature, 2));
         currentLuck = 1;

@@ -1143,7 +1143,7 @@ public:
     DC_ADDRESS(0x04cc74, 0x18)
     void markCreatureEffect(int group, int index)
     {
-        if (Armies[group][index].m_creatureType == CREATURE_ARROW_TOWER)
+        if (Armies[group][index].m_creatureType == eCreatureArrowTower)
             markTowerForEffect(&Armies[group][index]);
         else
             m_creatureEffect[group][index] = 1;

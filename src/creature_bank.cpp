@@ -102,7 +102,7 @@ unsigned char initializeCreatureBankTraits()
         { eCreatureDragonFly, eCreatureNone },
         { eCreatureWight, eCreatureNone },
         { eCreatureWaterElemental, eCreatureNone },
-        { eCreatureSkeleton, CREATURE_WALKING_DEAD,
+        { eCreatureSkeleton, eCreatureWalkingDead,
           eCreatureWight, eCreatureVampire, eCreatureNone },
         { eCreatureGreenDragon, eCreatureRedDragon,
           eCreatureGoldDragon, eCreatureBlackDragon, eCreatureNone }

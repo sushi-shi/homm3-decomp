@@ -67,7 +67,7 @@ bool combatManager::automateCatapult()
     };
 
     army* currentArmy = getCurrentArmy();
-    if (currentArmy->m_creatureType != CREATURE_CATAPULT)
+    if (currentArmy->m_creatureType != eCreatureCatapult)
         return false;
 
     if (fortificationLevel == eFortificationNone) {
@@ -171,7 +171,7 @@ bool combatManager::automateFirstAidTent()
     const army* currentArmy = getCurrentArmy();
     int side = currentArmy->getControllingSide();
 
-    if (currentArmy->m_creatureType != CREATURE_FIRST_AID_TENT)
+    if (currentArmy->m_creatureType != eCreatureFirstAidTent)
         return false;
 
     int bestIndex = -1;
@@ -705,8 +705,8 @@ bool combatManager::isComputerAction(const army* currentArmy)
 
     hero* owner = currentArmy->getController();
     switch (currentArmy->m_creatureType) {
-    case CREATURE_BALLISTA:
-    case CREATURE_ARROW_TOWER:
+    case eCreatureBallista:
+    case eCreatureArrowTower:
         if (m_creaturePlacement)
             return false;
         if (autoCombatOn && gConfig.m_combatBallista)
@@ -718,7 +718,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
         if (g_goSolo && m_thisNetHasControl)
             return true;
         break;
-    case CREATURE_CATAPULT:
+    case eCreatureCatapult:
         if (m_creaturePlacement)
             return false;
         if (autoCombatOn && gConfig.m_combatCatapult)
@@ -728,7 +728,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
         if (g_goSolo && m_thisNetHasControl)
             return true;
         break;
-    case CREATURE_FIRST_AID_TENT:
+    case eCreatureFirstAidTent:
         if (m_creaturePlacement)
             return false;
         if (autoCombatOn && gConfig.m_combatFirstAidTent)
@@ -1085,7 +1085,7 @@ int combatManager::processCombatMsg(message& msg)
                 break;
             {
                 army* currentArmy = getCurrentArmy();
-                if (currentArmy->m_creatureType == CREATURE_FAERIE_DRAGON
+                if (currentArmy->m_creatureType == eCreatureFaerieDragon
                         && currentArmy->m_monInfo.m_hasSpell) {
                     initiateSpell(
                         static_cast<ESpellId>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
@@ -1382,7 +1382,7 @@ int combatManager::getCommand(int newIndex)
     hexcell* tcell = &cell[newIndex];
 
     if (tcell->hasArmy()
-            && currentArmy->m_creatureType != CREATURE_CATAPULT) {
+            && currentArmy->m_creatureType != eCreatureCatapult) {
         long targetSide;
         army* target = tcell->getArmy();
         targetSide = target->getOwningSide();
@@ -1391,13 +1391,13 @@ int combatManager::getCommand(int newIndex)
             return SELECT_ARMY_INFO;
         if (target == currentArmy)
             return SELECT_ARMY_INFO;
-        if (currentArmy->m_creatureType == CREATURE_FAERIE_DRAGON
+        if (currentArmy->m_creatureType == eCreatureFaerieDragon
                 && currentArmy->canCastSpell(newIndex))
             return SELECT_CREATURE_SPELL;
         if (targetSide == m_currentSide && currentArmy->canCastSpell(newIndex))
             return SELECT_CREATURE_SPELL;
         if (targetSide == m_currentSide
-                && currentArmy->m_creatureType == CREATURE_FIRST_AID_TENT
+                && currentArmy->m_creatureType == eCreatureFirstAidTent
                 && target->m_topCreatureDamage > 0
                 && !target->is(creatureSiegeWeapon))
             return SELECT_FIRST_AID;
@@ -1408,7 +1408,7 @@ int combatManager::getCommand(int newIndex)
         currentArmy->indexToAttack = tcell->m_armySlot;
 
         if (currentArmy->canShoot(NULL)) {
-            if (currentArmy->m_creatureType == CREATURE_ARROW_TOWER)
+            if (currentArmy->m_creatureType == eCreatureArrowTower)
                 return SELECT_SPECIAL_ATTACK;
             if (shotIsThroughWall(currentArmy, currentArmy->m_gridIndex,
                                   newIndex)
@@ -1417,7 +1417,7 @@ int combatManager::getCommand(int newIndex)
             return SELECT_SPECIAL_ATTACK;
         }
         if (currentArmy->validPath(newIndex, 0))
-            return currentArmy->m_creatureType == CREATURE_BALLISTA
+            return currentArmy->m_creatureType == eCreatureBallista
                 ? SELECT_SPECIAL_ATTACK : SELECT_ATTACK;
 
         currentArmy->groupToAttack = -1;
@@ -2019,7 +2019,7 @@ inline bool combatManager::automateTower()
         return false;
 
     army* currentArmy = getCurrentArmy();
-    if (currentArmy->m_creatureType != CREATURE_ARROW_TOWER)
+    if (currentArmy->m_creatureType != eCreatureArrowTower)
         return false;
 
     int wall;
@@ -2457,7 +2457,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
             resetMouse();
             return 2;
         }
-        if (currentArmy->m_creatureType != CREATURE_ARROW_TOWER) {
+        if (currentArmy->m_creatureType != eCreatureArrowTower) {
             checkApplyGoodMorale(currArmyGroup, currArmyIndex);
             memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
             currentArmy->checkObstacleAttacks(false);

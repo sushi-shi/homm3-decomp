@@ -115,7 +115,7 @@ VA_COMPGEN(0x004c882b, 0x36b, STATIC_CTOR, aCastleBuildingTraits)
 
 DATA(0x005a5a70) const TAbsoluteGeneratorTraits castleGenerator1(eCreaturePikeman, eCreatureHalberdier);
 VA_COMPGEN(0x004c8ba9, 0x1c, STATIC_CTOR, castleGenerator1)
-DATA(0x005a6150) const TAbsoluteGeneratorTraits castleGenerator2(CREATURE_ARCHER, CREATURE_MARKSMAN);
+DATA(0x005a6150) const TAbsoluteGeneratorTraits castleGenerator2(eCreatureArcher, eCreatureMarksman);
 VA_COMPGEN(0x004c8be7, 0x1f, STATIC_CTOR, castleGenerator2)
 DATA(0x005a6190) const TAbsoluteGeneratorTraits castleGenerator3(eCreatureGriffin, eCreatureRoyalGriffin);
 VA_COMPGEN(0x004c8c06, 0x1f, STATIC_CTOR, castleGenerator3)
@@ -157,7 +157,7 @@ DATA(0x005a6820) TTown::TBuildingTraits aRampartBuildingTraits[kNumBuildings] = 
 };
 VA_COMPGEN(0x004c8ca6, 0x36b, STATIC_CTOR, aRampartBuildingTraits)
 
-DATA(0x005a5218) const TAbsoluteGeneratorTraits rampartGenerator1(eCreatureCentaur, CREATURE_CENTAUR_CAPTAIN);
+DATA(0x005a5218) const TAbsoluteGeneratorTraits rampartGenerator1(eCreatureCentaur, eCreatureCentaurCaptain);
 VA_COMPGEN(0x004c9011, 0x1f, STATIC_CTOR, rampartGenerator1)
 DATA(0x005a67c8) const TAbsoluteGeneratorTraits rampartGenerator2(eCreatureDwarf, eCreatureBattleDwarf);
 VA_COMPGEN(0x004c9030, 0x1f, STATIC_CTOR, rampartGenerator2)
@@ -165,7 +165,7 @@ DATA(0x005a65b8) const TAbsoluteGeneratorTraits rampartGenerator3(eCreatureWoodE
 VA_COMPGEN(0x004c904f, 0x1f, STATIC_CTOR, rampartGenerator3)
 DATA(0x005a6a38) const TAbsoluteGeneratorTraits rampartGenerator4(eCreaturePegasus, eCreatureSilverPegasus);
 VA_COMPGEN(0x004c906e, 0x1f, STATIC_CTOR, rampartGenerator4)
-DATA(0x005a6a28) const TAbsoluteGeneratorTraits rampartGenerator5(CREATURE_DENDROID_GUARD, CREATURE_DENDROID_SOLDIER);
+DATA(0x005a6a28) const TAbsoluteGeneratorTraits rampartGenerator5(eCreatureDendroidGuard, eCreatureDendroidSoldier);
 VA_COMPGEN(0x004c908d, 0x1f, STATIC_CTOR, rampartGenerator5)
 DATA(0x005a64f0) const TAbsoluteGeneratorTraits rampartGenerator6(eCreatureUnicorn, eCreatureWarUnicorn);
 VA_COMPGEN(0x004c90ac, 0x1f, STATIC_CTOR, rampartGenerator6)
@@ -201,7 +201,7 @@ DATA(0x005a5850) TTown::TBuildingTraits aTowerBuildingTraits[kNumBuildings] = {
 };
 VA_COMPGEN(0x004c90ef, 0x367, STATIC_CTOR, aTowerBuildingTraits)
 
-DATA(0x005a6510) const TAbsoluteGeneratorTraits towerGenerator1(CREATURE_GREMLIN, eCreatureMasterGremlin);
+DATA(0x005a6510) const TAbsoluteGeneratorTraits towerGenerator1(eCreatureGremlin, eCreatureMasterGremlin);
 VA_COMPGEN(0x004c9456, 0x1f, STATIC_CTOR, towerGenerator1)
 DATA(0x005a64c0) const TAbsoluteGeneratorTraits towerGenerator2(eCreatureStoneGargoyle, eCreatureObsidianGargoyle);
 VA_COMPGEN(0x004c9475, 0x1f, STATIC_CTOR, towerGenerator2)
@@ -209,11 +209,11 @@ DATA(0x005a6a18) const TAbsoluteGeneratorTraits towerGenerator3(eCreatureStoneGo
 VA_COMPGEN(0x004c9494, 0x1f, STATIC_CTOR, towerGenerator3)
 DATA(0x005a67b8) const TAbsoluteGeneratorTraits towerGenerator4(eCreatureMage, eCreatureArchMage);
 VA_COMPGEN(0x004c94b3, 0x1f, STATIC_CTOR, towerGenerator4)
-DATA(0x005a6530) const TAbsoluteGeneratorTraits towerGenerator5(eCreatureGenie, CREATURE_MASTER_GENIE);
+DATA(0x005a6530) const TAbsoluteGeneratorTraits towerGenerator5(eCreatureGenie, eCreatureMasterGenie);
 VA_COMPGEN(0x004c94d2, 0x1f, STATIC_CTOR, towerGenerator5)
-DATA(0x005a6800) const TAbsoluteGeneratorTraits towerGenerator6(eCreatureNagaSentinel, CREATURE_NAGA_QUEEN);
+DATA(0x005a6800) const TAbsoluteGeneratorTraits towerGenerator6(eCreatureNagaSentinel, eCreatureNagaQueen);
 VA_COMPGEN(0x004c94f1, 0x1f, STATIC_CTOR, towerGenerator6)
-DATA(0x005a5628) const TAbsoluteGeneratorTraits towerGenerator7(CREATURE_GIANT, CREATURE_TITAN);
+DATA(0x005a5628) const TAbsoluteGeneratorTraits towerGenerator7(eCreatureGiant, eCreatureTitan);
 VA_COMPGEN(0x004c9510, 0x1f, STATIC_CTOR, towerGenerator7)
 
 DATA(0x00544a08) const TTownGeneratorTraits* const apTowerGeneratorTraits[TTown::s_kNumGeneratorTypes] = {
@@ -251,11 +251,11 @@ DATA(0x005a6180) const TAbsoluteGeneratorTraits infernoGenerator2(eCreatureGog, 
 VA_COMPGEN(0x004c98b7, 0x1f, STATIC_CTOR, infernoGenerator2)
 DATA(0x005a5a90) const TAbsoluteGeneratorTraits infernoGenerator3(eCreatureHellHound, eCreatureCerberus);
 VA_COMPGEN(0x004c98d6, 0x1f, STATIC_CTOR, infernoGenerator3)
-DATA(0x005a5a50) const TAbsoluteGeneratorTraits infernoGenerator4(CREATURE_DEMON, CREATURE_HORNED_DEMON);
+DATA(0x005a5a50) const TAbsoluteGeneratorTraits infernoGenerator4(eCreatureDemon, eCreatureHornedDemon);
 VA_COMPGEN(0x004c98f5, 0x1f, STATIC_CTOR, infernoGenerator4)
-DATA(0x005a5a40) const TAbsoluteGeneratorTraits infernoGenerator5(eCreaturePitFiend, CREATURE_PIT_LORD);
+DATA(0x005a5a40) const TAbsoluteGeneratorTraits infernoGenerator5(eCreaturePitFiend, eCreaturePitLord);
 VA_COMPGEN(0x004c9914, 0x1f, STATIC_CTOR, infernoGenerator5)
-DATA(0x005a5840) const TAbsoluteGeneratorTraits infernoGenerator6(CREATURE_EFREETI, eCreatureEfreetSultan);
+DATA(0x005a5840) const TAbsoluteGeneratorTraits infernoGenerator6(eCreatureEfreeti, eCreatureEfreetSultan);
 VA_COMPGEN(0x004c9933, 0x1f, STATIC_CTOR, infernoGenerator6)
 DATA(0x005a5cc0) const TAbsoluteGeneratorTraits infernoGenerator7(eCreatureDevil, eCreatureArchDevil);
 VA_COMPGEN(0x004c9952, 0x1f, STATIC_CTOR, infernoGenerator7)
@@ -291,15 +291,15 @@ VA_COMPGEN(0x004c9976, 0x364, STATIC_CTOR, aNecropolisBuildingTraits)
 
 DATA(0x005a6480) const TAbsoluteGeneratorTraits necropolisGenerator1(eCreatureSkeleton, eCreatureSkeletonWarrior);
 VA_COMPGEN(0x004c9cda, 0x1f, STATIC_CTOR, necropolisGenerator1)
-DATA(0x005a64b0) const TAbsoluteGeneratorTraits necropolisGenerator2(CREATURE_WALKING_DEAD, CREATURE_ZOMBIE);
+DATA(0x005a64b0) const TAbsoluteGeneratorTraits necropolisGenerator2(eCreatureWalkingDead, eCreatureZombie);
 VA_COMPGEN(0x004c9cf9, 0x1f, STATIC_CTOR, necropolisGenerator2)
 DATA(0x005a6500) const TAbsoluteGeneratorTraits necropolisGenerator3(eCreatureWight, eCreatureWraith);
 VA_COMPGEN(0x004c9d18, 0x1f, STATIC_CTOR, necropolisGenerator3)
-DATA(0x005a67d8) const TAbsoluteGeneratorTraits necropolisGenerator4(eCreatureVampire, CREATURE_VAMPIRE_LORD);
+DATA(0x005a67d8) const TAbsoluteGeneratorTraits necropolisGenerator4(eCreatureVampire, eCreatureVampireLord);
 VA_COMPGEN(0x004c9d37, 0x1f, STATIC_CTOR, necropolisGenerator4)
 DATA(0x005a6810) const TAbsoluteGeneratorTraits necropolisGenerator5(eCreatureLich, eCreaturePowerLich);
 VA_COMPGEN(0x004c9d56, 0x1f, STATIC_CTOR, necropolisGenerator5)
-DATA(0x005a6120) const TAbsoluteGeneratorTraits necropolisGenerator6(eCreatureBlackKnight, CREATURE_DREAD_KNIGHT);
+DATA(0x005a6120) const TAbsoluteGeneratorTraits necropolisGenerator6(eCreatureBlackKnight, eCreatureDreadKnight);
 VA_COMPGEN(0x004c9d75, 0x1f, STATIC_CTOR, necropolisGenerator6)
 DATA(0x005a6140) const TAbsoluteGeneratorTraits necropolisGenerator7(eCreatureBoneDragon, eCreatureGhostDragon);
 VA_COMPGEN(0x004c9d94, 0x1f, STATIC_CTOR, necropolisGenerator7)
@@ -379,7 +379,7 @@ VA_COMPGEN(0x004ca1f9, 0x35f, STATIC_CTOR, aStrongholdBuildingTraits)
 
 DATA(0x005a5cd0) const TAbsoluteGeneratorTraits strongholdGenerator1(eCreatureGoblin, eCreatureHobgoblin);
 VA_COMPGEN(0x004ca558, 0x1f, STATIC_CTOR, strongholdGenerator1)
-DATA(0x005a5ab0) const TAbsoluteGeneratorTraits strongholdGenerator2(CREATURE_WOLF_RIDER, CREATURE_WOLF_RAIDER);
+DATA(0x005a5ab0) const TAbsoluteGeneratorTraits strongholdGenerator2(eCreatureWolfRider, eCreatureWolfRaider);
 VA_COMPGEN(0x004ca577, 0x1f, STATIC_CTOR, strongholdGenerator2)
 DATA(0x005a64d0) const TAbsoluteGeneratorTraits strongholdGenerator3(eCreatureOrc, eCreatureOrcChieftain);
 VA_COMPGEN(0x004ca596, 0x1f, STATIC_CTOR, strongholdGenerator3)
@@ -387,9 +387,9 @@ DATA(0x005a6520) const TAbsoluteGeneratorTraits strongholdGenerator4(eCreatureOg
 VA_COMPGEN(0x004ca5b5, 0x1f, STATIC_CTOR, strongholdGenerator4)
 DATA(0x005a64a0) const TAbsoluteGeneratorTraits strongholdGenerator5(eCreatureRoc, eCreatureThunderbird);
 VA_COMPGEN(0x004ca5d4, 0x1f, STATIC_CTOR, strongholdGenerator5)
-DATA(0x005a6490) const TAbsoluteGeneratorTraits strongholdGenerator6(eCreatureCyclops, CREATURE_CYCLOPS_KING);
+DATA(0x005a6490) const TAbsoluteGeneratorTraits strongholdGenerator6(eCreatureCyclops, eCreatureCyclopsKing);
 VA_COMPGEN(0x004ca5f3, 0x1f, STATIC_CTOR, strongholdGenerator6)
-DATA(0x005a6420) const TAbsoluteGeneratorTraits strongholdGenerator7(CREATURE_BEHEMOTH, eCreatureAncientBehemoth);
+DATA(0x005a6420) const TAbsoluteGeneratorTraits strongholdGenerator7(eCreatureBehemoth, eCreatureAncientBehemoth);
 VA_COMPGEN(0x004ca612, 0x1f, STATIC_CTOR, strongholdGenerator7)
 
 DATA(0x00544a78) const TTownGeneratorTraits* const apStrongholdGeneratorTraits[TTown::s_kNumGeneratorTypes] = {
@@ -423,13 +423,13 @@ VA_COMPGEN(0x004ca636, 0x35c, STATIC_CTOR, aFortressBuildingTraits)
 
 DATA(0x005a6170) const TAbsoluteGeneratorTraits fortressGenerator1(eCreatureGnoll, eCreatureGnollMarauder);
 VA_COMPGEN(0x004ca992, 0x1f, STATIC_CTOR, fortressGenerator1)
-DATA(0x005a6450) const TAbsoluteGeneratorTraits fortressGenerator2(CREATURE_LIZARDMAN, CREATURE_LIZARD_WARRIOR);
+DATA(0x005a6450) const TAbsoluteGeneratorTraits fortressGenerator2(eCreatureLizardman, eCreatureLizardWarrior);
 VA_COMPGEN(0x004ca9b1, 0x1f, STATIC_CTOR, fortressGenerator2)
 DATA(0x005a6470) const TAbsoluteGeneratorTraits fortressGenerator3(eCreatureSerpentFly, eCreatureDragonFly);
 VA_COMPGEN(0x004ca9d0, 0x1f, STATIC_CTOR, fortressGenerator3)
 DATA(0x005a6400) const TAbsoluteGeneratorTraits fortressGenerator4(eCreatureBasilisk, eCreatureGreaterBasilisk);
 VA_COMPGEN(0x004ca9ef, 0x1f, STATIC_CTOR, fortressGenerator4)
-DATA(0x005a5f00) const TAbsoluteGeneratorTraits fortressGenerator5(CREATURE_GORGON, CREATURE_MIGHTY_GORGON);
+DATA(0x005a5f00) const TAbsoluteGeneratorTraits fortressGenerator5(eCreatureGorgon, eCreatureMightyGorgon);
 VA_COMPGEN(0x004caa0e, 0x1f, STATIC_CTOR, fortressGenerator5)
 DATA(0x005a6130) const TAbsoluteGeneratorTraits fortressGenerator6(eCreatureWyvern, eCreatureWyvernMonarch);
 VA_COMPGEN(0x004caa2d, 0x1f, STATIC_CTOR, fortressGenerator6)
@@ -465,19 +465,19 @@ DATA(0x005a5d00) TTown::TBuildingTraits aConfluxBuildingTraits[kNumBuildings] = 
 };
 VA_COMPGEN(0x004caa70, 0x364, STATIC_CTOR, aConfluxBuildingTraits)
 
-DATA(0x005a6410) const TAbsoluteGeneratorTraits confluxGenerator1(CREATURE_PIXIE, CREATURE_SPRITE);
+DATA(0x005a6410) const TAbsoluteGeneratorTraits confluxGenerator1(eCreaturePixie, eCreatureSprite);
 VA_COMPGEN(0x004cadd4, 0x1f, STATIC_CTOR, confluxGenerator1)
-DATA(0x005a6440) const TAbsoluteGeneratorTraits confluxGenerator2(eCreatureWaterElemental, CREATURE_ICE_ELEMENTAL);
+DATA(0x005a6440) const TAbsoluteGeneratorTraits confluxGenerator2(eCreatureWaterElemental, eCreatureIceElemental);
 VA_COMPGEN(0x004cadf3, 0x1f, STATIC_CTOR, confluxGenerator2)
-DATA(0x005a63c0) const TAbsoluteGeneratorTraits confluxGenerator3(eCreatureEarthElemental, CREATURE_MAGMA_ELEMENTAL);
+DATA(0x005a63c0) const TAbsoluteGeneratorTraits confluxGenerator3(eCreatureEarthElemental, eCreatureMagmaElemental);
 VA_COMPGEN(0x004cae12, 0x1f, STATIC_CTOR, confluxGenerator3)
-DATA(0x005a61a0) const TAbsoluteGeneratorTraits confluxGenerator4(eCreatureAirElemental, CREATURE_STORM_ELEMENTAL);
+DATA(0x005a61a0) const TAbsoluteGeneratorTraits confluxGenerator4(eCreatureAirElemental, eCreatureStormElemental);
 VA_COMPGEN(0x004cae31, 0x1f, STATIC_CTOR, confluxGenerator4)
-DATA(0x005a5a80) const TAbsoluteGeneratorTraits confluxGenerator5(eCreatureFireElemental, CREATURE_ENERGY_ELEMENTAL);
+DATA(0x005a5a80) const TAbsoluteGeneratorTraits confluxGenerator5(eCreatureFireElemental, eCreatureEnergyElemental);
 VA_COMPGEN(0x004cae50, 0x1f, STATIC_CTOR, confluxGenerator5)
-DATA(0x005a5aa0) const TAbsoluteGeneratorTraits confluxGenerator6(CREATURE_PSYCHIC_ELEMENTAL, CREATURE_MAGIC_ELEMENTAL);
+DATA(0x005a5aa0) const TAbsoluteGeneratorTraits confluxGenerator6(eCreaturePsychicElemental, eCreatureMagicElemental);
 VA_COMPGEN(0x004cae6f, 0x1f, STATIC_CTOR, confluxGenerator6)
-DATA(0x005a5a60) const TAbsoluteGeneratorTraits confluxGenerator7(CREATURE_FIREBIRD, CREATURE_PHOENIX);
+DATA(0x005a5a60) const TAbsoluteGeneratorTraits confluxGenerator7(eCreatureFirebird, eCreaturePhoenix);
 VA_COMPGEN(0x004cae8e, 0x1f, STATIC_CTOR, confluxGenerator7)
 
 DATA(0x00544ab0) const TTownGeneratorTraits* const apConfluxGeneratorTraits[TTown::s_kNumGeneratorTypes] = {

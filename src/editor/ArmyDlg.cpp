@@ -189,7 +189,7 @@ BOOL TArmyDlg::OnInitDialog()
         typeCombo.SetItemData(index, eCreatureNone);
         if (_m_army[stackNum].getCreatureType() == eCreatureNone)
             typeCombo.SetCurSel(index);
-        unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : CREATURE_PIXIE;
+        unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : eCreaturePixie;
         for (unsigned int creature = 0; creature < numCreatures; creature++) {
             if (akCreatureTypeTraits[creature].level >= 0)
                 addCreature(typeCombo, TCreatureType(creature));

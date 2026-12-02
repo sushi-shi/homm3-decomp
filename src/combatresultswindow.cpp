@@ -176,7 +176,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         for (int slot = 0; slot < 20; slot++) {
             army& stack = gpCombatManager->Armies[0][slot];
             if (stack.m_creatureType != eCreatureNone &&
-                    stack.m_creatureType != CREATURE_ARROW_TOWER) {
+                    stack.m_creatureType != eCreatureArrowTower) {
                 numMons++;
                 int value = stack.m_monInfo.AI_value;
                 if (value > amount) {
@@ -217,7 +217,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         for (int slot = 0; slot < 20; slot++) {
             army& stack = gpCombatManager->Armies[1][slot];
             if (stack.m_creatureType != eCreatureNone &&
-                    stack.m_creatureType != CREATURE_ARROW_TOWER) {
+                    stack.m_creatureType != eCreatureArrowTower) {
                 numMons++;
                 int value = stack.m_monInfo.AI_value;
                 if (value > amount) {

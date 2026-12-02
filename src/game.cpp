@@ -62,7 +62,7 @@
 #include "winmgr.h"
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x0063d570) const TCreatureType g_creatureGenerator1Types[80] = { eCreatureBasilisk, CREATURE_BEHEMOTH, eCreatureBeholder, eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur, eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil, eCreatureSerpentFly, eCreatureDwarf, eCreatureEarthElemental, CREATURE_EFREETI, eCreatureWoodElf, eCreatureFireElemental, eCreatureStoneGargoyle, eCreatureGenie, CREATURE_WOLF_RIDER, eCreatureGnoll, eCreatureGoblin, eCreatureGog, CREATURE_GORGON, eCreatureGreenDragon, eCreatureGriffin, eCreatureHarpy, eCreatureHellHound, eCreatureHydra, eCreatureImp, CREATURE_LIZARDMAN, eCreatureMage, eCreatureManticore, eCreatureMedusa, eCreatureMinotaur, eCreatureMonk, eCreatureNagaSentinel, CREATURE_DEMON, eCreatureOgre, eCreatureOrc, eCreaturePitFiend, eCreatureRedDragon, eCreatureRoc, CREATURE_GREMLIN, CREATURE_GIANT, CREATURE_DENDROID_GUARD, eCreatureTroglodyte, eCreatureWaterElemental, eCreatureWight, eCreatureWyvern, eCreaturePegasus, eCreatureUnicorn, eCreatureLich, eCreatureVampire, eCreatureSkeleton, CREATURE_WALKING_DEAD, eCreaturePikeman, CREATURE_ARCHER, eCreatureSwordsman, CREATURE_PIXIE, CREATURE_PSYCHIC_ELEMENTAL, CREATURE_FIREBIRD, CREATURE_AZURE_DRAGON, CREATURE_CRYSTAL_DRAGON, CREATURE_FAERIE_DRAGON, CREATURE_RUST_DRAGON, CREATURE_ENCHANTER, CREATURE_SHARPSHOOTER, eCreatureUnicorn, eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental, eCreatureWaterElemental, CREATURE_HALFLING, CREATURE_PEASANT, CREATURE_BOAR, CREATURE_MUMMY, CREATURE_NOMAD, CREATURE_ROGUE, CREATURE_TROLL };
+DATA(0x0063d570) const TCreatureType g_creatureGenerator1Types[80] = { eCreatureBasilisk, eCreatureBehemoth, eCreatureBeholder, eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur, eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil, eCreatureSerpentFly, eCreatureDwarf, eCreatureEarthElemental, eCreatureEfreeti, eCreatureWoodElf, eCreatureFireElemental, eCreatureStoneGargoyle, eCreatureGenie, eCreatureWolfRider, eCreatureGnoll, eCreatureGoblin, eCreatureGog, eCreatureGorgon, eCreatureGreenDragon, eCreatureGriffin, eCreatureHarpy, eCreatureHellHound, eCreatureHydra, eCreatureImp, eCreatureLizardman, eCreatureMage, eCreatureManticore, eCreatureMedusa, eCreatureMinotaur, eCreatureMonk, eCreatureNagaSentinel, eCreatureDemon, eCreatureOgre, eCreatureOrc, eCreaturePitFiend, eCreatureRedDragon, eCreatureRoc, eCreatureGremlin, eCreatureGiant, eCreatureDendroidGuard, eCreatureTroglodyte, eCreatureWaterElemental, eCreatureWight, eCreatureWyvern, eCreaturePegasus, eCreatureUnicorn, eCreatureLich, eCreatureVampire, eCreatureSkeleton, eCreatureWalkingDead, eCreaturePikeman, eCreatureArcher, eCreatureSwordsman, eCreaturePixie, eCreaturePsychicElemental, eCreatureFirebird, eCreatureAzureDragon, eCreatureCrystalDragon, eCreatureFaerieDragon, eCreatureRustDragon, eCreatureEnchanter, eCreatureSharpshooter, eCreatureUnicorn, eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental, eCreatureWaterElemental, eCreatureHalfling, eCreaturePeasant, eCreatureBoar, eCreatureMummy, eCreatureNomad, eCreatureRogue, eCreatureTroll };
 DATA(0x00677938) TCreatureType g_creatureGenerator4Types[2][4] = {
     { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
     { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
@@ -177,9 +177,9 @@ DATA(0x0063e668) static const int g_resources[4] = {
 // ids when it rolls an ordinary creature month.
 DATA(0x0063e678) static const char g_monType[12] = {
     eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
-    CREATURE_GREMLIN, eCreatureHobgoblin, eCreatureGog,
-    eCreatureTroglodyte, eCreatureHarpy, CREATURE_LIZARDMAN,
-    eCreaturePegasus, CREATURE_WOLF_RIDER, eCreatureWight
+    eCreatureGremlin, eCreatureHobgoblin, eCreatureGog,
+    eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
+    eCreaturePegasus, eCreatureWolfRider, eCreatureWight
 };
 
 // Calendar roll bounds and growth amounts used by PerWeek.
@@ -570,7 +570,7 @@ void game::calculateProduction()
 
         // Mac calculateProduction calls the mutable getArmy at 0xcac1c.
         // Windows folds both overload bodies at 0x5c1460.
-        if (currentTown.getArmy().getCreatureTotal(CREATURE_CRYSTAL_DRAGON) > 0)
+        if (currentTown.getArmy().getCreatureTotal(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currentTown.m_owner] = 1;
 
         if (currentTown.m_type == TOWN_RAMPART && m_day == 1) {
@@ -608,7 +608,7 @@ void game::calculateProduction()
         const hero& currHero = m_heroes[i];
         if (currHero.playerOwner == -1)
             continue;
-        if (currHero.heroArmy.getCreatureTotal(CREATURE_CRYSTAL_DRAGON) > 0)
+        if (currHero.heroArmy.getCreatureTotal(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currHero.playerOwner] = 1;
         long (&production)[NUM_RESOURCES] =
             m_players[currHero.playerOwner].m_ai.m_turnProductionResource;
@@ -7510,7 +7510,7 @@ void game::perWeek()
         giWeekType = weekTypeCreature;
         i = 0;
 
-        for (align = m_gameVersion ? CREATURE_CATAPULT : CREATURE_PIXIE;
+        for (align = m_gameVersion ? eCreatureCatapult : eCreaturePixie;
              align--;) {
             if (getAlignment(align) != -1
                 && akCreatureTypeTraits[align].level >= 0)
@@ -7518,7 +7518,7 @@ void game::perWeek()
         }
 
         i = rand() % i;
-        for (align = m_gameVersion ? CREATURE_CATAPULT : CREATURE_PIXIE;
+        for (align = m_gameVersion ? eCreatureCatapult : eCreaturePixie;
              align--;) {
             if (getAlignment(align) != -1
                 && akCreatureTypeTraits[align].level >= 0) {
@@ -7738,12 +7738,12 @@ void game::perMonth()
 // bitset that starts all-ones and is punched down by the expansion and
 // campaign filters.
 //
-// The width is 145, CREATURE_CATAPULT: the traits table holds 150 rows but
+// The width is 145, eCreatureCatapult: the traits table holds 150 rows but
 // the last five are war machines, so the roll domain is every id below the
 // first of them.
 //
 // m_gameVersion == 0 is the no-expansion map - everything from
-// CREATURE_PIXIE up is struck out. On an expansion map only the six
+// eCreaturePixie up is struck out. On an expansion map only the six
 // Armageddon's Blade neutral specials go, plus, in a Shadow of Death
 // campaign, the ten Conflux-exclusive creatures.
 //
@@ -7759,36 +7759,36 @@ TCreatureType game::getRandomMonster(int minLevel, int maxLevel)
     int curCount;
     int x;
 
-    std::bitset<CREATURE_CATAPULT> monsterOk;
+    std::bitset<eCreatureCatapult> monsterOk;
     monsterOk.set();
 
     if (!m_gameVersion) {
-        std::fill(bitset_iterator<CREATURE_CATAPULT>(monsterOk) + CREATURE_PIXIE,
-                  bitset_iterator<CREATURE_CATAPULT>(monsterOk, CREATURE_CATAPULT),
+        std::fill(bitset_iterator<eCreatureCatapult>(monsterOk) + eCreaturePixie,
+                  bitset_iterator<eCreatureCatapult>(monsterOk, eCreatureCatapult),
                   false);
     } else {
-        monsterOk[CREATURE_AZURE_DRAGON] = false;
-        monsterOk[CREATURE_CRYSTAL_DRAGON] = false;
-        monsterOk[CREATURE_FAERIE_DRAGON] = false;
-        monsterOk[CREATURE_RUST_DRAGON] = false;
-        monsterOk[CREATURE_ENCHANTER] = false;
-        monsterOk[CREATURE_SHARPSHOOTER] = false;
+        monsterOk[eCreatureAzureDragon] = false;
+        monsterOk[eCreatureCrystalDragon] = false;
+        monsterOk[eCreatureFaerieDragon] = false;
+        monsterOk[eCreatureRustDragon] = false;
+        monsterOk[eCreatureEnchanter] = false;
+        monsterOk[eCreatureSharpshooter] = false;
         if (gbInCampaign
             && m_campaign.m_currentCampaign >= g_firstShadowOfDeathCampaign) {
-            monsterOk[CREATURE_PIXIE] = false;
-            monsterOk[CREATURE_SPRITE] = false;
-            monsterOk[CREATURE_PSYCHIC_ELEMENTAL] = false;
-            monsterOk[CREATURE_MAGIC_ELEMENTAL] = false;
-            monsterOk[CREATURE_ICE_ELEMENTAL] = false;
-            monsterOk[CREATURE_MAGMA_ELEMENTAL] = false;
-            monsterOk[CREATURE_STORM_ELEMENTAL] = false;
-            monsterOk[CREATURE_ENERGY_ELEMENTAL] = false;
-            monsterOk[CREATURE_FIREBIRD] = false;
-            monsterOk[CREATURE_PHOENIX] = false;
+            monsterOk[eCreaturePixie] = false;
+            monsterOk[eCreatureSprite] = false;
+            monsterOk[eCreaturePsychicElemental] = false;
+            monsterOk[eCreatureMagicElemental] = false;
+            monsterOk[eCreatureIceElemental] = false;
+            monsterOk[eCreatureMagmaElemental] = false;
+            monsterOk[eCreatureStormElemental] = false;
+            monsterOk[eCreatureEnergyElemental] = false;
+            monsterOk[eCreatureFirebird] = false;
+            monsterOk[eCreaturePhoenix] = false;
         }
     }
 
-    for (i = 0; i < CREATURE_CATAPULT; ++i) {
+    for (i = 0; i < eCreatureCatapult; ++i) {
         if (akCreatureTypeTraits[i].level < minLevel
             || akCreatureTypeTraits[i].level > maxLevel)
             monsterOk[i] = false;
@@ -7970,10 +7970,10 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
 
     i = 1;
     if (random(1, 100) <= 88 && traits->m_2ndStack != -1) {
-        if (traits->m_2ndStack == CREATURE_BALLISTA) {
+        if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
             m_heroes[heroId].giveArtifact(artifact, 0, 0);
-        } else if (traits->m_2ndStack == CREATURE_FIRST_AID_TENT) {
+        } else if (traits->m_2ndStack == eCreatureFirstAidTent) {
             type_artifact artifact(eArtifactFirstAidTent);
             m_heroes[heroId].giveArtifact(artifact, 0, 0);
         } else {

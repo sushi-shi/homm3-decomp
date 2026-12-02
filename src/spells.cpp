@@ -340,7 +340,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                     } while (picked >= 0
                              && (Armies[m_currentSide][picked].is(creatureImmobilized)
                                  || Armies[m_currentSide][picked].m_creatureType
-                                        == CREATURE_ARROW_TOWER));
+                                        == eCreatureArrowTower));
                     m_nextActionGridIndex2 = Armies[m_currentSide][picked].m_gridIndex;
                 }
             }
@@ -4102,7 +4102,7 @@ void combatManager::demonicResurrection(const army* caster, army* target)
     long raised = caster->getResurrectionSize(target);
     long origPosition = target->m_originalIndex;
     army* demons = addArmy(caster->getControllingSide(),
-                           CREATURE_DEMON, raised,
+                           eCreatureDemon, raised,
                            target->m_gridIndex, 0, 1);
     demons->m_originalIndex = origPosition;
     resetLimitCreature();

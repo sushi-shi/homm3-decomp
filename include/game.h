@@ -1466,10 +1466,10 @@ public:
     TCreatureType downgradedCreatureType(TCreatureType creature) const
     {
         if (m_gameVersion == 0
-            && (creature == CREATURE_ICE_ELEMENTAL
-                || creature == CREATURE_STORM_ELEMENTAL
-                || creature == CREATURE_MAGMA_ELEMENTAL
-                || creature == CREATURE_ENERGY_ELEMENTAL))
+            && (creature == eCreatureIceElemental
+                || creature == eCreatureStormElemental
+                || creature == eCreatureMagmaElemental
+                || creature == eCreatureEnergyElemental))
             return eCreatureNone;
         return ::downgradedCreatureType(creature);
     }

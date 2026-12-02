@@ -110,7 +110,7 @@ DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTrait
     { eCreatureMedusa, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
     { static_cast<TCreatureType>(88) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 785, 222, 615, 557, 596, 80, "porchx.def" },
     { static_cast<TCreatureType>(100) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 795, 230, 626, 575, 580, 85, "pplizax.def" },
-    { CREATURE_STORM_ELEMENTAL, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
+    { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
 DATA(0x00641e08) const TSpellEffectTraits g_spellEffectTraits[kNumSpellEffects] = {
     { "C10spW.def", "Prayer", 256 },
@@ -955,14 +955,14 @@ void combatManager::loadArmies(unsigned char isSurrounded)
         }
         if (combatHero && !isSurrounded) {
             if (fortificationLevel > 0 && side == 0) {
-                Armies[0][placed].init(CREATURE_CATAPULT, 1, combatHero,
+                Armies[0][placed].init(eCreatureCatapult, 1, combatHero,
                                        side, placed, 0x77, -1);
                 Armies[0][placed].loadResources();
                 placed++;
             }
             if (combatHero->isWieldingArtifact(eArtifactBallista)) {
                 if (!fortificationLevel || side != 1) {
-                    Armies[side][placed].init(CREATURE_BALLISTA, 1,
+                    Armies[side][placed].init(eCreatureBallista, 1,
                                               combatHero, side, placed,
                                               side ? 0x43 : 0x33, -1);
                     Armies[side][placed].loadResources();
@@ -970,14 +970,14 @@ void combatManager::loadArmies(unsigned char isSurrounded)
                 }
             }
             if (combatHero->isWieldingArtifact(eArtifactFirstAidTent)) {
-                Armies[side][placed].init(CREATURE_FIRST_AID_TENT, 1,
+                Armies[side][placed].init(eCreatureFirstAidTent, 1,
                                           combatHero, side, placed,
                                           side ? 0xa9 : 0x99, -1);
                 Armies[side][placed].loadResources();
                 placed++;
             }
             if (combatHero->isWieldingArtifact(eArtifactAmmoCart)) {
-                Armies[side][placed].init(CREATURE_AMMO_CART, 1, combatHero,
+                Armies[side][placed].init(eCreatureAmmoCart, 1, combatHero,
                                           side, placed, side ? 0x20 : 0x12,
                                           -1);
                 Armies[side][placed].loadResources();
@@ -988,19 +988,19 @@ void combatManager::loadArmies(unsigned char isSurrounded)
             int numArchers;
             int archerLevel;
             m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
-            Armies[1][placed].init(CREATURE_ARROW_TOWER, numArchers,
+            Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                    combatHero, side, placed,
                                    COMBAT_HEX_KEEP, -1);
             Archers[eArcherMainBuilding].m_armySlot = placed;
             placed++;
             if (fortificationLevel == eFortificationCastle) {
                 numArchers = (numArchers + 1) / 2;
-                Armies[1][placed].init(CREATURE_ARROW_TOWER, numArchers,
+                Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                        combatHero, side, placed,
                                        COMBAT_HEX_UPPER_TOWER, -1);
                 Archers[eArcherUpperTower].m_armySlot = placed;
                 placed++;
-                Armies[1][placed].init(CREATURE_ARROW_TOWER, numArchers,
+                Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                        combatHero, side, placed,
                                        COMBAT_HEX_LOWER_TOWER, -1);
                 Archers[eArcherLowerTower].m_armySlot = placed;
@@ -1600,7 +1600,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
 {
     if (selected->is(creatureNoMorale))
         return 0;
-    if (selected->m_creatureType == CREATURE_AZURE_DRAGON)
+    if (selected->m_creatureType == eCreatureAzureDragon)
         return 0;
 
     int actualSide = selected->getControllingSide();
@@ -1609,7 +1609,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
     int azureDragons = 0;
     army* stack = Armies[opposingSide];
     for (int count = numArmies[opposingSide]; count--; stack++) {
-        if (stack->m_creatureType == CREATURE_AZURE_DRAGON)
+        if (stack->m_creatureType == eCreatureAzureDragon)
             azureDragons += stack->m_numTroops;
     }
     if (!azureDragons)
@@ -1623,7 +1623,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
             0x0066ff88, fearSampleName, "Fear.wav"));
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
-                getArmyName(CREATURE_AZURE_DRAGON, azureDragons),
+                getArmyName(eCreatureAzureDragon, azureDragons),
                 selected->getName());
         m_combatWindow->combatMessage(gText, true, false);
         spellEffect(15, selected, 100, true);
@@ -1640,13 +1640,13 @@ unsigned char combatManager::actsBefore(
     if (incumbent->is(creatureMorale) != (candidate->is(creatureMorale)))
         return incumbent->is(creatureMorale);
 
-    int incumbentSpecial = incumbent->m_creatureType == CREATURE_ARROW_TOWER;
-    int candidateSpecial = candidate->m_creatureType == CREATURE_ARROW_TOWER;
+    int incumbentSpecial = incumbent->m_creatureType == eCreatureArrowTower;
+    int candidateSpecial = candidate->m_creatureType == eCreatureArrowTower;
     if (incumbentSpecial != candidateSpecial)
         return incumbentSpecial;
 
-    incumbentSpecial = incumbent->m_creatureType == CREATURE_CATAPULT;
-    candidateSpecial = candidate->m_creatureType == CREATURE_CATAPULT;
+    incumbentSpecial = incumbent->m_creatureType == eCreatureCatapult;
+    candidateSpecial = candidate->m_creatureType == eCreatureCatapult;
     if (incumbentSpecial != candidateSpecial)
         return incumbentSpecial;
 
@@ -1671,7 +1671,7 @@ MAC_ADDRESS(0x070b74, 0x328)
 bool combatManager::nextArmy(bool checkingForBadMorale)
 {
     if (currArmyIndex >= 0 && currArmyGroup == 0
-        && getCurrentArmy()->m_creatureType == CREATURE_CATAPULT) {
+        && getCurrentArmy()->m_creatureType == eCreatureCatapult) {
         currArmyGroup = 1;
         currArmyIndex = 0;
     }
@@ -1699,7 +1699,7 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                         if (m_placementBoundaryDepth < 0 && side != 1)
                             continue;
                     }
-                    if (stack->m_creatureType == CREATURE_AMMO_CART)
+                    if (stack->m_creatureType == eCreatureAmmoCart)
                         continue;
                     if (m_creaturePlacement && stack->is(creatureSiegeWeapon))
                         continue;
@@ -1836,10 +1836,10 @@ void combatManager::setNextArmy(int group, int index)
                 }
             }
             break;
-        case CREATURE_FAERIE_DRAGON:
+        case eCreatureFaerieDragon:
             stack->chooseFaerieDragonSpell();
             break;
-        case CREATURE_ENCHANTER:
+        case eCreatureEnchanter:
             if (m_turnSinceLastEnchanter[m_currentSide] > 2 && stack->castEnchanterSpell())
                 m_turnSinceLastEnchanter[m_currentSide] = 0;
             break;
@@ -2726,9 +2726,9 @@ unsigned char combatManager::shotIsThroughWall(const army* shooter, int sourceIn
     int side = shooter->getControllingSide();
     if (shooter->m_creatureType == eCreatureMage
             || shooter->m_creatureType == eCreatureArchMage
-            || shooter->m_creatureType == CREATURE_ENCHANTER
-            || shooter->m_creatureType == CREATURE_SHARPSHOOTER
-            || shooter->m_creatureType == CREATURE_ARROW_TOWER)
+            || shooter->m_creatureType == eCreatureEnchanter
+            || shooter->m_creatureType == eCreatureSharpshooter
+            || shooter->m_creatureType == eCreatureArrowTower)
         return 0;
     if (inCastle(sourceIndex) || !inCastle(destIndex))
         return 0;
@@ -2751,8 +2751,8 @@ bool combatManager::shotIsNotOptimal(const army* attacker, const army* defender)
                 || Heroes[side]->isWieldingArtifact(
                     eArtifactBowOfTheSharpshooter)))
         return false;
-    if (attacker->m_creatureType == CREATURE_ARROW_TOWER
-            || attacker->m_creatureType == CREATURE_SHARPSHOOTER)
+    if (attacker->m_creatureType == eCreatureArrowTower
+            || attacker->m_creatureType == eCreatureSharpshooter)
         return false;
 
     int source = attacker->m_gridIndex;
@@ -3453,7 +3453,7 @@ void combatManager::cheatKillSide(int side)
     army* stack = &Armies[side][0];
     for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
         if (stack->m_creatureType != eCreatureNone
-                && stack->m_creatureType != CREATURE_ARROW_TOWER) {
+                && stack->m_creatureType != eCreatureArrowTower) {
             stack->m_numTroops = 0;
             stack->processDeath(0);
         }
@@ -3467,7 +3467,7 @@ void combatManager::checkRebirth()
     for (int side = 0; side < 2; side++) {
         army* stack = &Armies[side][0];
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->m_creatureType != CREATURE_PHOENIX
+            if (stack->m_creatureType != eCreaturePhoenix
                     || !stack->is(creatureImmobilized)
                     || stack->m_monInfo.m_hasSpell <= 0
                     || stack->is(creatureClone))

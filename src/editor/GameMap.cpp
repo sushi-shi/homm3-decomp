@@ -279,7 +279,7 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_SOD;
         break;
     case MONSTER:
-        if (objType.getExtra() >= CREATURE_PIXIE)
+        if (objType.getExtra() >= eCreaturePixie)
             return GAME_VERSION_AB;
         break;
     case TOWN:

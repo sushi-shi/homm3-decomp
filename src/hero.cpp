@@ -190,7 +190,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillNavigation } },
     { eHeroAbilitySecondarySkill, { eSecSkillEstates } },
     { eHeroAbilityCreature, { 6 } },
-    { eHeroAbilityCreature, { CREATURE_BALLISTA } },
+    { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureCavalier } },
     { eHeroAbilitySecondarySkill, { eSecSkillFirstAid } },
     { eHeroAbilitySpell, { 41 } },
@@ -203,7 +203,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { eCreatureDwarf } },
     { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityCreature, { CREATURE_DENDROID_GUARD } },
+    { eHeroAbilityCreature, { eCreatureDendroidGuard } },
     { eHeroAbilitySecondarySkill, { eSecSkillMagicResistance } },
     { eHeroAbilityCreature, { eCreatureWoodElf } },
     { eHeroAbilityCreature, { 24 } },
@@ -220,7 +220,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityCreature, { 36 } },
     { eHeroAbilityCreature, { eCreatureStoneGolem } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
-    { eHeroAbilityCreature, { CREATURE_BALLISTA } },
+    { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureNagaSentinel } },
     { eHeroAbilityResource, { 1 } },
     { eHeroAbilityCreature, { 36 } },
@@ -238,7 +238,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityCreature, { eCreatureImp } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityCreature, { 44 } },
-    { eHeroAbilityCreature, { CREATURE_BALLISTA } },
+    { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { 50 } },
     { eHeroAbilitySecondarySkill, { eSecSkillIntelligence } },
     { eHeroAbilitySpell, { 22 } },
@@ -248,7 +248,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySpell, { 43 } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
     { eHeroAbilitySpell, { 21 } },
-    { eHeroAbilityCreature, { CREATURE_WALKING_DEAD } },
+    { eHeroAbilityCreature, { eCreatureWalkingDead } },
     { eHeroAbilityCreature, { eCreatureVampire } },
     { eHeroAbilityCreature, { eCreatureLich } },
     { eHeroAbilityCreature, { eCreatureWight } },
@@ -265,7 +265,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillNecromancy } },
     { eHeroAbilityResource, { 6 } },
     { eHeroAbilityCreature, { 72 } },
-    { eHeroAbilityCreature, { CREATURE_BALLISTA } },
+    { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureMinotaur } },
     { eHeroAbilityCreature, { 74 } },
     { eHeroAbilityResource, { 6 } },
@@ -281,7 +281,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityResource, { 4 } },
     { eHeroAbilitySpell, { 46 } },
     { eHeroAbilityCreature, { eCreatureCyclops } },
-    { eHeroAbilityCreature, { CREATURE_BALLISTA } },
+    { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { 88 } },
     { eHeroAbilityCreature, { 92 } },
     { eHeroAbilityCreature, { 84 } },
@@ -302,7 +302,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { 102 } },
     { eHeroAbilityCreature, { 104 } },
-    { eHeroAbilityCreature, { CREATURE_BALLISTA } },
+    { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureWyvern } },
     { eHeroAbilitySpell, { 45 } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
@@ -312,11 +312,11 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
     { eHeroAbilitySecondarySkill, { eSecSkillIntelligence } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilityCreatureUniversal, { CREATURE_PSYCHIC_ELEMENTAL }, 3, 3, 0 },
+    { eHeroAbilityCreatureUniversal, { eCreaturePsychicElemental }, 3, 3, 0 },
     { eHeroAbilityCreatureUniversal, { eCreatureEarthElemental }, 2, 1, 5 },
     { eHeroAbilityCreatureUniversal, { eCreatureFireElemental }, 1, 2, 2 },
     { eHeroAbilityCreatureUniversal, { eCreatureWaterElemental }, 2, 0, 0 },
-    { eHeroAbilityCreatureUniversal, { CREATURE_PSYCHIC_ELEMENTAL }, 3, 3, 0 },
+    { eHeroAbilityCreatureUniversal, { eCreaturePsychicElemental }, 3, 3, 0 },
     { eHeroAbilityCreatureUniversal, { eCreatureEarthElemental }, 2, 1, 5 },
     { eHeroAbilityCreatureUniversal, { eCreatureFireElemental }, 1, 2, 2 },
     { eHeroAbilityCreatureUniversal, { eCreatureWaterElemental }, 2, 0, 0 },
@@ -331,8 +331,8 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityKind5, { 2 } },
     { -1, { 0 } },
     { eHeroAbilityCreature, { 6 } },
-    { eHeroAbilityCreatureUpgrade, { 8 }, 0, 0, 0, eCreatureMage, CREATURE_ENCHANTER },
-    { eHeroAbilityCreatureUpgrade, { 2 }, 0, 0, 0, eCreatureWoodElf, CREATURE_SHARPSHOOTER },
+    { eHeroAbilityCreatureUpgrade, { 8 }, 0, 0, 0, eCreatureMage, eCreatureEnchanter },
+    { eHeroAbilityCreatureUpgrade, { 2 }, 0, 0, 0, eCreatureWoodElf, eCreatureSharpshooter },
     { eHeroAbilityCreatureUniversal, { 96 }, 5, 5, 10 },
     { eHeroAbilityCreatureUniversal, { eCreatureBlackKnight }, 5, 5, 10 },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
@@ -1266,15 +1266,15 @@ void hero::destroySiegeWeaponArtifact(int creatureType)
 {
     int artifact;
     switch (creatureType) {
-    case CREATURE_CATAPULT:
+    case eCreatureCatapult:
         return;
-    case CREATURE_BALLISTA:
+    case eCreatureBallista:
         artifact = eArtifactBallista;
         break;
-    case CREATURE_FIRST_AID_TENT:
+    case eCreatureFirstAidTent:
         artifact = eArtifactFirstAidTent;
         break;
-    case CREATURE_AMMO_CART:
+    case eCreatureAmmoCart:
         artifact = eArtifactAmmoCart;
         break;
     default:
@@ -5270,7 +5270,7 @@ TCreatureType hero::getNecromancyCreature()
         if (getSecondarySkill(eSecSkillNecromancy) >= 2)
             return eCreatureWight;
         if (getSecondarySkill(eSecSkillNecromancy) >= 1)
-            return CREATURE_WALKING_DEAD;
+            return eCreatureWalkingDead;
     }
     return eCreatureSkeleton;
 }
@@ -5615,7 +5615,7 @@ int hero::getMobility(bool seaMovement) const
                     if (creature == g_heroSpecificAbilities[id].m_creature)
                         speed++;
                     else if (g_heroSpecificAbilities[id].m_creature !=
-                                 CREATURE_BALLISTA &&
+                                 eCreatureBallista &&
                              creature == gpGame->upgradedCreatureType(
                                  g_heroSpecificAbilities[id].m_creature))
                         speed++;
@@ -6061,7 +6061,7 @@ MAC_ADDRESS(0x106ce0, 0x54)
 TSkillMastery hero::getIdentifyLevel() const
 {
     if (identifyLevel < eMasteryExpert
-        && heroArmy.getCreatureTotal(CREATURE_ROGUE) != 0)
+        && heroArmy.getCreatureTotal(eCreatureRogue) != 0)
         return eMasteryExpert;
     return identifyLevel;
 }
@@ -6103,12 +6103,12 @@ bool hero::isMobile() const
     if (flags & HERO_FLAG_IN_BOAT) {
         cost = minimumTerrainCost(
             cell, currMobility, getSecondarySkill(eSecSkillPathfinding), -1, -1,
-            heroArmy.getCreatureTotal(CREATURE_NOMAD) > 0);
+            heroArmy.getCreatureTotal(eCreatureNomad) > 0);
     } else {
         cost = minimumTerrainCost(
             cell, currMobility, getSecondarySkill(eSecSkillPathfinding),
             flightLevel, waterWalkLevel,
-            heroArmy.getCreatureTotal(CREATURE_NOMAD) > 0);
+            heroArmy.getCreatureTotal(eCreatureNomad) > 0);
     }
     return currMobility >= cost;
 }
@@ -6171,7 +6171,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUniversal:
         if (creatureType == ability.m_creature
-            || (ability.m_creature != CREATURE_BALLISTA
+            || (ability.m_creature != eCreatureBallista
                 && creatureType == gpGame->upgradedCreatureType(ability.m_creature))) {
             if (ability.m_type == eHeroAbilityCreature) {
                 double scale = Level / (traits->level + 1) * 0.05;

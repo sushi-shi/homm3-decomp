@@ -210,7 +210,7 @@ DC_ADDRESS(0x071934, 0x12)
 MAC_ADDRESS(0x08897c, 0x24)
 unsigned char IsSiegeWeapon(TCreatureType creature)
 {
-    if (creature >= CREATURE_CATAPULT && creature <= CREATURE_AMMO_CART)
+    if (creature >= eCreatureCatapult && creature <= eCreatureAmmoCart)
         return 1;
     return 0;
 }

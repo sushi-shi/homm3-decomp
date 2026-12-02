@@ -1009,7 +1009,7 @@ DC_ADDRESS(0x027c78, 0x24)
 inline bool army::canCastResurrect() const
     {
         return (m_creatureType == eCreatureArchangel
-                || m_creatureType == CREATURE_PIT_LORD)
+                || m_creatureType == eCreaturePitLord)
                && m_monInfo.m_hasSpell > 0;
     }
 
@@ -1199,8 +1199,8 @@ DC_ADDRESS(0x027e1c, 0x54)
 inline bool army::cannotAttack() const
     {
         return isIncapacitated() || is(creatureImmobilized)
-               || m_creatureType == CREATURE_FIRST_AID_TENT
-               || m_creatureType == CREATURE_AMMO_CART;
+               || m_creatureType == eCreatureFirstAidTent
+               || m_creatureType == eCreatureAmmoCart;
     }
 
     // E:\gamedcs\Army.h:864

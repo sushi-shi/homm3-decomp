@@ -140,7 +140,7 @@ bool combatManager::failedSiege()
     { for (long i = 0; i < numArmies[1 - m_currentSide]; i++, enemyArmy++) {
             if (enemyArmy->is(creatureImmobilized))
                 continue;
-            if (enemyArmy->m_creatureType == CREATURE_ARROW_TOWER)
+            if (enemyArmy->m_creatureType == eCreatureArrowTower)
                 continue;
             if (!combatManager::inCastle(enemyArmy->m_gridIndex))
                 return false;
@@ -385,7 +385,7 @@ long combatManager::getTotalCombatValue(long side, long lowestAttack, long lowes
     long total = 0;
     const army* currentArmy = Armies[side];
     for (long i = 0; i < numArmies[side]; i++, currentArmy++) {
-        if (currentArmy->is(creatureImmobilized) || currentArmy->m_creatureType == CREATURE_ARROW_TOWER)
+        if (currentArmy->is(creatureImmobilized) || currentArmy->m_creatureType == eCreatureArrowTower)
             continue;
         if (!includeCripples && currentArmy->cannotAttack())
             continue;
@@ -443,7 +443,7 @@ long combatManager::chooseShooterTarget(const army* currentArmy, type_AI_combat_
 
     for (long i = 0; i < numArmies[enemyGroup]; i++) {
         const army* target = &Armies[enemyGroup][i];
-        if (target->is(creatureImmobilized) || target->m_creatureType == CREATURE_ARROW_TOWER)
+        if (target->is(creatureImmobilized) || target->m_creatureType == eCreatureArrowTower)
             continue;
         if (data.m_simulated && target->getTotalHitPoints(true) == 0)
             continue;
@@ -602,8 +602,8 @@ DC_ADDRESS(0x024604, 0x90)
 MAC_ADDRESS(0x020ab4, 0xe0)
 static long getMoveOrder(const army* currentArmy)
 {
-    if (currentArmy->m_creatureType == CREATURE_FIRST_AID_TENT
-            || currentArmy->m_creatureType == CREATURE_AMMO_CART)
+    if (currentArmy->m_creatureType == eCreatureFirstAidTent
+            || currentArmy->m_creatureType == eCreatureAmmoCart)
         return -100000;
     if (currentArmy->getSpellTime(SPELL_BLIND) > 1
             || currentArmy->getSpellTime(SPELL_STONE) > 1)
@@ -625,7 +625,7 @@ void combatManager::findMoveOrder(std::vector<army*>* result)
     for (long side = 0; side < 2; side++) {
         for (long i = 0; i < numArmies[side]; i++) {
             army* currentArmy = &Armies[side][i];
-            if (currentArmy->m_creatureType == CREATURE_ARROW_TOWER)
+            if (currentArmy->m_creatureType == eCreatureArrowTower)
                 continue;
             if (currentArmy->is(creatureImmobilized))
                 continue;
@@ -698,7 +698,7 @@ long combatManager::getAttackChange(const army* currentArmy, const army* enemy, 
         return 0;
     const army* friendly = Armies[m_currentSide];
     for (long i = 0; i < numArmies[m_currentSide]; i++, friendly++) {
-        if (friendly->m_creatureType == CREATURE_ARROW_TOWER)
+        if (friendly->m_creatureType == eCreatureArrowTower)
             continue;
         if ((friendly->getAIPossibleTargets() & (1 << enemy->index)) == 0)
             continue;
@@ -908,7 +908,7 @@ void combatManager::markFriendlyArmies(const army* ourArmy, long* enemyAttacks, 
     for (long i = 0; i < numArmies[estimate.getGroup()]; i++, friendly++) {
         if (friendly->is(creatureImmobilized))
             continue;
-        if (friendly->m_creatureType == CREATURE_ARROW_TOWER)
+        if (friendly->m_creatureType == eCreatureArrowTower)
             continue;
         if (friendly == ourArmy)
             continue;
@@ -1014,7 +1014,7 @@ void combatManager::markMultiheadedEnemy(const army* ourArmy, const army* enemy,
             continue;
         if (other == ourArmy)
             continue;
-        if (other->m_creatureType == CREATURE_ARROW_TOWER)
+        if (other->m_creatureType == eCreatureArrowTower)
             continue;
         if (estimate.m_simulated && other->getTotalHitPoints(true) == 0)
             continue;
@@ -1081,7 +1081,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
     dangerousEnemies = 0;
     for (long i = 0; i < numArmies[enemySide]; i++, enemy++) {
         if (enemy->cannotAttack()
-                || enemy->m_creatureType == CREATURE_ARROW_TOWER)
+                || enemy->m_creatureType == eCreatureArrowTower)
             continue;
         if (enemy->canShoot(NULL)) {
             dangerousEnemies |= 1 << enemy->index;
@@ -1095,7 +1095,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
         for (j = 0; j < numArmies[side]; j++, friendly++) {
             if (friendly->is(creatureImmobilized))
                 continue;
-            if (friendly->m_creatureType == CREATURE_ARROW_TOWER)
+            if (friendly->m_creatureType == eCreatureArrowTower)
                 continue;
             const pathCell* pathHex = gpSearchArray->getHex(friendly->m_gridIndex);
             if (cell[friendly->m_gridIndex].m_validMove
@@ -1230,8 +1230,8 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
     for (long i = 0; i < numArmies[m_currentSide]; i++, client++) {
         if (client->is(creatureImmobilized))
             continue;
-        if (client->m_creatureType == CREATURE_ARROW_TOWER
-                || client->m_creatureType == CREATURE_CATAPULT)
+        if (client->m_creatureType == eCreatureArrowTower
+                || client->m_creatureType == eCreatureCatapult)
             continue;
         if (!client->canShoot(NULL))
             continue;
@@ -1340,7 +1340,7 @@ bool combatManager::hasRangedAdvantage(type_AI_combat_parameters& data)
         for (long i = 0; i < numArmies[side]; i++, stack++) {
             if (!stack->is(creatureImmobilized)
                     && !stack->isIncapacitated()
-                    && stack->m_creatureType != CREATURE_ARROW_TOWER) {
+                    && stack->m_creatureType != eCreatureArrowTower) {
                 long value = stack->getTotalCombatValue(
                     data.m_lowestAttack, data.m_lowestDefense);
                 totalValue[side] += value;
@@ -1360,16 +1360,16 @@ bool combatManager::hasRangedAdvantage(type_AI_combat_parameters& data)
         int archerLevel;
         m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
         if (wallLevel[14] > 0)
-            shooterValue[1] += akCreatureTypeTraits[CREATURE_ARCHER].AI_value
+            shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
                                 * numArchers;
         if (fortificationLevel == eFortificationCastle) {
             if (wallLevel[13] > 0)
                 shooterValue[1] +=
-                    akCreatureTypeTraits[CREATURE_ARCHER].AI_value
+                    akCreatureTypeTraits[eCreatureArcher].AI_value
                     * (numArchers + 1) / 2;
             if (wallLevel[5] > 0)
                 shooterValue[1] +=
-                    akCreatureTypeTraits[CREATURE_ARCHER].AI_value
+                    akCreatureTypeTraits[eCreatureArcher].AI_value
                     * (numArchers + 1) / 2;
         }
     }
@@ -1415,7 +1415,7 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
         const army* target = &Armies[side][i];
         if (target == currentArmy)
             continue;
-        if (target->m_creatureType == CREATURE_ARROW_TOWER)
+        if (target->m_creatureType == eCreatureArrowTower)
             continue;
         if (!currentArmy->canCastSpell(target->m_gridIndex))
             continue;
@@ -1425,7 +1425,7 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
             continue;
         long value;
         switch (currentArmy->m_creatureType) {
-        case CREATURE_MASTER_GENIE:
+        case eCreatureMasterGenie:
             value = caster.getCaliphValue(target);
             break;
         case eCreatureOgreMage:
@@ -1447,7 +1447,7 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
 }
 
 // RETAIL-ONLY SoD chooser. choose_spell_action's jump table routes only
-// CREATURE_FAERIE_DRAGON here. It scans the visible 15 columns of every
+// eCreatureFaerieDragon here. It scans the visible 15 columns of every
 // combat row and asks the creature-specific spell valuer for the best hex;
 // positive ties do not replace an earlier choice.
 
@@ -1508,18 +1508,18 @@ bool combatManager::chooseResurrectAction(const army* currentArmy, long& bestVal
     if (!currentArmy->canCastResurrect())
         return false;
     army demonArmy;  // Original: demon_army.
-    if (currentArmy->m_creatureType == CREATURE_PIT_LORD)
-        demonArmy.initialize(CREATURE_DEMON, 1,
+    if (currentArmy->m_creatureType == eCreaturePitLord)
+        demonArmy.initialize(eCreatureDemon, 1,
                              Heroes[estimate.getGroup()],
                              estimate.getGroup(), 0, 0);
     for (long i = numArmies[estimate.getGroup()]; i--; ) {
         const army* target = &Armies[estimate.getGroup()][i];
         if (target == currentArmy)
             continue;
-        if (target->m_creatureType == CREATURE_ARROW_TOWER)
+        if (target->m_creatureType == eCreatureArrowTower)
             continue;
         long hex = target->m_gridIndex;
-        if (currentArmy->m_creatureType == CREATURE_PIT_LORD) {
+        if (currentArmy->m_creatureType == eCreaturePitLord) {
             if (findDemonicResurrectionTarget(
                     estimate.getGroup(), hex) != target) {
                 if (!target->is(creatureDoubleWide))
@@ -1546,7 +1546,7 @@ bool combatManager::chooseResurrectAction(const army* currentArmy, long& bestVal
         if (size == 0)
             continue;
         long value;
-        if (currentArmy->m_creatureType == CREATURE_PIT_LORD)
+        if (currentArmy->m_creatureType == eCreaturePitLord)
             value = static_cast<long>(demonArmy.getUnitCombatValue(
                                           estimate.m_lowestAttack,
                                           estimate.m_lowestDefense, false, NULL)
@@ -1585,16 +1585,16 @@ bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, 
         return false;
     switch (currentArmy->m_creatureType) {
     case eCreatureArchangel:
-    case CREATURE_PIT_LORD:
+    case eCreaturePitLord:
         if (chooseResurrectAction(currentArmy, *bestValue, *estimate))
             return true;
         break;
-    case CREATURE_MASTER_GENIE:
+    case eCreatureMasterGenie:
     case eCreatureOgreMage:
         if (chooseCreatureSpell(currentArmy, *bestValue, *estimate))
             return true;
         break;
-    case CREATURE_FAERIE_DRAGON:
+    case eCreatureFaerieDragon:
         if (chooseFaerieDragonSpellTarget(currentArmy, *bestValue, *estimate))
             return true;
         break;
@@ -1629,7 +1629,7 @@ bool combatManager::shouldStayInCastle(type_AI_combat_parameters* estimate)
     const army* ourArmy = &Armies[estimate->getGroup()][0];
     for (long i = 0; i < numArmies[estimate->getGroup()]; i++, ourArmy++) {
         if (!ourArmy->is(creatureImmobilized)
-                && ourArmy->m_creatureType != CREATURE_ARROW_TOWER
+                && ourArmy->m_creatureType != eCreatureArrowTower
                 && !combatManager::inCastle(ourArmy->m_gridIndex))
             return false;
     }
@@ -1760,7 +1760,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         army* enemy = &Armies[enemyGroup][i];
         if (enemy->is(creatureImmobilized))
             continue;
-        if (enemy->m_creatureType == CREATURE_ARROW_TOWER)
+        if (enemy->m_creatureType == eCreatureArrowTower)
             continue;
         if (estimate.m_simulated && enemy->getTotalHitPoints(true) == 0)
             continue;
@@ -2039,7 +2039,7 @@ void combatManager::doCompAI(int whichGroup)
     currentArmy->indexToAttack = -1;
     long action;
     if (currentArmy->canShoot(NULL)
-            || currentArmy->m_creatureType == CREATURE_BALLISTA)
+            || currentArmy->m_creatureType == eCreatureBallista)
         action = 1;
     else if (currentArmy->is(creatureFlyingArmy))
         action = 2;
@@ -2236,7 +2236,7 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
         army* currentArmy = list[i];
         if (currentArmy->cannotAttack() || currentArmy->getSpellTime(SPELL_BERSERK))
             continue;
-        if (currentArmy->m_creatureType == CREATURE_CATAPULT)
+        if (currentArmy->m_creatureType == eCreatureCatapult)
             continue;
         if (currentArmy->getTotalHitPoints(true) == 0)
             continue;
@@ -2319,7 +2319,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
         if (ours->is(creatureImmobilized))
             continue;
         if (ours->is(creatureSiegeWeapon)
-            && ours->m_creatureType != CREATURE_BALLISTA)
+            && ours->m_creatureType != eCreatureBallista)
             continue;
         if (data->m_simulated && ours->getTotalHitPoints(true) == 0)
             continue;
@@ -2348,7 +2348,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
 
         theirs = Armies[enemyGroup];
         for (j = 0; j < numArmies[enemyGroup]; j++, theirs++) {
-            if (theirs->m_creatureType == CREATURE_ARROW_TOWER)
+            if (theirs->m_creatureType == eCreatureArrowTower)
                 continue;
             if (meleeOnly && theirs->m_expectedMoveOrder >= ours->m_expectedMoveOrder)
                 continue;

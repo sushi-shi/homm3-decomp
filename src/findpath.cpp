@@ -240,7 +240,7 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
                            dest->m_roadSet, flying, waterWalking,
                            currentHero->heroArmy.getNativeTerrain(),
                            currentHero->heroArmy.getCreatureTotal(
-                               CREATURE_NOMAD) > 0);
+                               eCreatureNomad) > 0);
 }
 
 // E:\gamedcs\findpath.cpp:271..447 (). Dreamcast proves
@@ -503,7 +503,7 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
 // byte-flat at 99.2%; all other findpath Windows/Mac scores are unchanged.
 // Mac's extra getSpecialTerrain calls are nested in getSpellLevel(spell),
 // not missing caller operations; its Nomad predicate follows the terrain
-// read and uses the retained canonical getCreatureTotal(CREATURE_NOMAD).
+// read and uses the retained canonical getCreatureTotal(eCreatureNomad).
 // Original TestPossibleDirections public at DC file 0x5e7d0b encodes
 // adjacent_monster as _N. Preserve the private bool interface and the
 // caller's 0/1 latch, which retail forwards without normalization.
@@ -521,7 +521,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
     const NewmapCell* const srcCell = gpAdvManager->getCell(source);
     TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->m_groundSet);
     unsigned char hasNomad =
-        currentHero->heroArmy.getCreatureTotal(CREATURE_NOMAD) > 0;
+        currentHero->heroArmy.getCreatureTotal(eCreatureNomad) > 0;
 
     pathCell dest;
 
@@ -907,12 +907,12 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
     }
 
     if (thisArmy->canShoot(NULL) && !inPlacementPhase
-            && thisArmy->m_creatureType != CREATURE_CATAPULT) {
+            && thisArmy->m_creatureType != eCreatureCatapult) {
         long other = 1 - currentGroup;
         const army* enemy = gpCombatManager->Armies[other];
         for (long j = 0; j < gpCombatManager->numArmies[other]; j++, enemy++) {
             if (!enemy->is(creatureImmobilized)
-                    && enemy->m_creatureType != CREATURE_ARROW_TOWER) {
+                    && enemy->m_creatureType != eCreatureArrowTower) {
                 gpCombatManager->cell[enemy->m_gridIndex].m_validMove = 1;
                 if (enemy->is(creatureDoubleWide))
                     gpCombatManager->cell[enemy->getSecondGridIndex()]
@@ -957,7 +957,7 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
                 ++enemyIndex, ++enemy) {
             if (enemy == currentArmy
                     || enemy->is(creatureImmobilized)
-                    || enemy->m_creatureType == CREATURE_ARROW_TOWER)
+                    || enemy->m_creatureType == eCreatureArrowTower)
                 continue;
 
             long direction = enemy->is(creatureDoubleWide) ? 8 : 6;

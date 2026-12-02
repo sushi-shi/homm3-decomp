@@ -752,9 +752,9 @@ DATA(0x0068a340) static const char* g_boatDefNames[kNumTownTypes] = {
 // local and calls type_artifact::get_description on it, which is the
 // artifact record's own member. The pair spelling was a placeholder.
 DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
-    CREATURE_BALLISTA, CREATURE_FIRST_AID_TENT, CREATURE_AMMO_CART,
-    CREATURE_AMMO_CART, CREATURE_FIRST_AID_TENT, CREATURE_BALLISTA,
-    CREATURE_AMMO_CART, CREATURE_FIRST_AID_TENT, CREATURE_BALLISTA
+    eCreatureBallista, eCreatureFirstAidTent, eCreatureAmmoCart,
+    eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista,
+    eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista
 };
 // Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
 // runs directly before g_blacksmithArtifacts' (0x5c2e20): VC6 emits a unit's

@@ -4975,9 +4975,9 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                 break;
             short quantity = 4000;
             recruitUnit* unitRecruiter = new recruitUnit(
-                currentHero, CREATURE_BALLISTA, &quantity,
-                CREATURE_FIRST_AID_TENT, &quantity,
-                CREATURE_AMMO_CART, &quantity, eCreatureNone, 0);
+                currentHero, eCreatureBallista, &quantity,
+                eCreatureFirstAidTent, &quantity,
+                eCreatureAmmoCart, &quantity, eCreatureNone, 0);
             if (!unitRecruiter)
                 memError();
             gpExec->doDialog(unitRecruiter);

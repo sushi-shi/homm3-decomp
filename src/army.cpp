@@ -278,7 +278,7 @@ void army::loadResources()
         m_armySample[WALK_SAMPLE] = NULL;
     }
 
-    if (m_creatureType == CREATURE_BALLISTA)
+    if (m_creatureType == eCreatureBallista)
         sprintf(gText, DATA_COMPGEN(0x00660a04, shotSampleFormat,
                                     "%sshot.82M"),
                 m_monInfo.cSamplePrefix);
@@ -316,7 +316,7 @@ void army::loadResources()
     s = ResourceManager::GetSample(gText);
     m_armySample[DEFEND_SAMPLE] = s;
 
-    if (is(creatureShootingArmy) || m_creatureType == CREATURE_MASTER_GENIE
+    if (is(creatureShootingArmy) || m_creatureType == eCreatureMasterGenie
         || m_creatureType == eCreatureOgreMage) {
         sprintf(gText, DATA_COMPGEN(0x00660a04, shotSampleFormat,
                                     "%sshot.82M"),
@@ -328,7 +328,7 @@ void army::loadResources()
     }
 
     if (m_creatureType == eCreatureVampire
-        || m_creatureType == CREATURE_VAMPIRE_LORD
+        || m_creatureType == eCreatureVampireLord
         || m_creatureType == eCreatureDevil
         || m_creatureType == eCreatureArchDevil) {
         sprintf(gText, DATA_COMPGEN(0x006609c8, ext1SampleFormat,
@@ -363,8 +363,8 @@ void army::loadResources()
     if (is(creatureShootingArmy)) {
         const char* missileName;
         switch (m_creatureType) {
-        case CREATURE_ARCHER:
-        case CREATURE_MARKSMAN:
+        case eCreatureArcher:
+        case eCreatureMarksman:
             missileName = DATA_COMPGEN(0x006609b0, crossbowMissileName,
                                        "plcbowx.def");
             break;
@@ -375,7 +375,7 @@ void army::loadResources()
             break;
         case eCreatureWoodElf:
         case eCreatureGrandElf:
-        case CREATURE_SHARPSHOOTER:
+        case eCreatureSharpshooter:
             missileName = DATA_COMPGEN(0x00660998, elfMissileName,
                                        "pelfx.def");
             break;
@@ -383,7 +383,7 @@ void army::loadResources()
             missileName = DATA_COMPGEN(0x0066098c, gremlinMissileName,
                                        "cprgre.def");
             break;
-        case CREATURE_HALFLING:
+        case eCreatureHalfling:
             missileName = DATA_COMPGEN(0x00660980, halflingMissileName,
                                        "Phalf.def");
             break;
@@ -408,20 +408,20 @@ void army::loadResources()
                                        "porchx.def");
             break;
         case eCreatureCyclops:
-        case CREATURE_CYCLOPS_KING:
+        case eCreatureCyclopsKing:
             missileName = DATA_COMPGEN(0x00660944, cyclopsMissileName,
                                        "PCYCLBX.def");
             break;
-        case CREATURE_LIZARDMAN:
-        case CREATURE_LIZARD_WARRIOR:
+        case eCreatureLizardman:
+        case eCreatureLizardWarrior:
             missileName = DATA_COMPGEN(0x00660938, lizardMissileName,
                                        "pplizax.def");
             break;
-        case CREATURE_BALLISTA:
+        case eCreatureBallista:
             missileName = DATA_COMPGEN(0x0066092c, ballistaMissileName,
                                        "SMBalx.def");
             break;
-        case CREATURE_CATAPULT:
+        case eCreatureCatapult:
             missileName = DATA_COMPGEN(0x00660920, catapultMissileName,
                                        "SMCatx.def");
             break;
@@ -429,16 +429,16 @@ void army::loadResources()
         case eCreatureArchMage:
         case eCreatureBeholder:
         case eCreatureEvilEye:
-        case CREATURE_ENCHANTER:
+        case eCreatureEnchanter:
             missileName = DATA_COMPGEN(0x00660914, mageMissileName,
                                        "pmagex.def");
             break;
-        case CREATURE_ICE_ELEMENTAL:
+        case eCreatureIceElemental:
             missileName = DATA_COMPGEN(0x00660908, iceMissileName,
                                        "PiceE.def");
             break;
-        case CREATURE_TITAN:
-        case CREATURE_STORM_ELEMENTAL:
+        case eCreatureTitan:
+        case eCreatureStormElemental:
             missileName = DATA_COMPGEN(0x006608fc, titanMissileName,
                                        "cprgtix.def");
             break;
@@ -478,7 +478,7 @@ void army::setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                 value += 2;
         }
 
-        if (m_creatureType == CREATURE_HALFLING && value < 1)
+        if (m_creatureType == eCreatureHalfling && value < 1)
             value = 1;
     }
     m_luck = value;
@@ -1027,7 +1027,7 @@ void army::animateMissile(army* armyToAttack)
     int arrowtraveldist = static_cast<int>(sqrt(
         static_cast<double>(deltaY * deltaY + deltaX * deltaX)));
 
-    if (m_creatureType == CREATURE_ENCHANTER) {
+    if (m_creatureType == eCreatureEnchanter) {
         gpCombatManager->animateMagicArrow(startX, startY, armyToAttack);
     } else if (is(creatureShootsRay)) {
         GameTime::delay(static_cast<long>(
@@ -1039,8 +1039,8 @@ void army::animateMissile(army* armyToAttack)
             break;
         case eCreatureBeholder:
         case eCreatureEvilEye:
-        case CREATURE_PSYCHIC_ELEMENTAL:
-        case CREATURE_MAGIC_ELEMENTAL:
+        case eCreaturePsychicElemental:
+        case eCreatureMagicElemental:
             color = BOLT_COLOR_4;
             break;
         default:
@@ -1268,7 +1268,7 @@ void army::rangeAttack()
     if (indexToAttack < 0)
         return;
     army* target = &gpCombatManager->Armies[groupToAttack][indexToAttack];
-    if (m_creatureType == CREATURE_ARROW_TOWER) {
+    if (m_creatureType == eCreatureArrowTower) {
         gpCombatManager->keepAttack(indexToAttack);
         return;
     }
@@ -1286,7 +1286,7 @@ void army::rangeAttack()
     rangeAttack(target);
     if (is(creatureTwoAttacks) && target->m_numTroops > 0)
         rangeAttack(target);
-    if (m_creatureType == CREATURE_BALLISTA && target->m_numTroops > 0
+    if (m_creatureType == eCreatureBallista && target->m_numTroops > 0
         && getController()
         && getController()->SSLevel[eSecSkillBattlefieldBallistics]
                > 1) {
@@ -1392,7 +1392,7 @@ bool army::checkSpecialAttack(army* target)
                                                target, true, 1))
             target->m_postPowSpellToCast = SPELL_AGE;
         return false;
-    case CREATURE_ZOMBIE:
+    case eCreatureZombie:
         if (target->is(creatureAlive) && sRandom(1, 100) <= 20
             && target->m_numTroops > 0
             && gpCombatManager->spellCastWorks(SPELL_DISEASE,
@@ -1410,16 +1410,16 @@ bool army::checkSpecialAttack(army* target)
             return true;
         }
         return false;
-    case CREATURE_DENDROID_GUARD:
-    case CREATURE_DENDROID_SOLDIER:
+    case eCreatureDendroidGuard:
+    case eCreatureDendroidSoldier:
         if (!addItem(target->m_binders, this))
             return false;
         target->m_postPowSpellToCast = SPELL_BIND;
         addItem(m_boundArmies, target);
         return false;
     case eCreatureBlackKnight:
-    case CREATURE_DREAD_KNIGHT:
-    case CREATURE_MUMMY:
+    case eCreatureDreadKnight:
+    case eCreatureMummy:
         if (sRandom(1, 100) <= 25 && target->m_numTroops > 0
             && gpCombatManager->spellCastWorks(SPELL_CURSE,
                                                getControllingSide(),
@@ -1438,7 +1438,7 @@ bool army::checkSpecialAttack(army* target)
             return true;
         }
         return false;
-    case CREATURE_RUST_DRAGON:
+    case eCreatureRustDragon:
         if (target->m_numTroops > 0 && target->m_monInfo.defenseSkill > 0)
             target->m_postPowSpellToCast = SPELL_ACID_BREATH_DEFENSE;
         return false;
@@ -1524,7 +1524,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
                           int totalLife)
 {
     switch (m_creatureType) {
-    case CREATURE_VAMPIRE_LORD:
+    case eCreatureVampireLord:
         if (target->is(creatureAlive)) {
             long deadVampires = 0;
             long missingTroops = m_origNumTroops - m_numTroops;
@@ -1570,7 +1570,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
         }
         break;
 
-    case CREATURE_MIGHTY_GORGON: {
+    case eCreatureMightyGorgon: {
         int stares = 0;
         if (target->is(creatureAlive)) {
             for (long i = 0; i < m_numTroops; i++) {
@@ -1666,7 +1666,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
         }
         break;
 
-    case CREATURE_RUST_DRAGON:
+    case eCreatureRustDragon:
         if (target->m_numTroops > 0 && sRandom(1, 100) <= 20) {
             long damage = sRandom(m_monInfo.damageLowBound, m_monInfo.damageHighBound) * m_numTroops / 2;
             if (damage > 0) {
@@ -1802,7 +1802,7 @@ bool army::doAttack(army* armyToAttack, int direction)
             || direction == COMBAT_DIRECTION_0) {
             if (behind && m_stdIcon->IsValidSeq(cs_special_ur))
                 m_showAttackFrameType = cs_special_ur;
-            else if (m_creatureType == CREATURE_BALLISTA)
+            else if (m_creatureType == eCreatureBallista)
                 m_showAttackFrameType = cs_range_ur;
             else
                 m_showAttackFrameType = cs_attack_ur;
@@ -1810,7 +1810,7 @@ bool army::doAttack(army* armyToAttack, int direction)
                    || direction == COMBAT_DIRECTION_4) {
             if (behind && m_stdIcon->IsValidSeq(cs_special_r)) {
                 m_showAttackFrameType = cs_special_r;
-            } else if (m_creatureType == CREATURE_BALLISTA) {
+            } else if (m_creatureType == eCreatureBallista) {
                 m_showAttackFrameType = cs_range_r;
             } else {
                 m_showAttackFrameType = cs_attack_r;
@@ -1818,7 +1818,7 @@ bool army::doAttack(army* armyToAttack, int direction)
         } else {
             if (behind && m_stdIcon->IsValidSeq(cs_special_dr))
                 m_showAttackFrameType = cs_special_dr;
-            else if (m_creatureType == CREATURE_BALLISTA)
+            else if (m_creatureType == eCreatureBallista)
                 m_showAttackFrameType = cs_range_dr;
             else
                 m_showAttackFrameType = cs_attack_dr;
@@ -1921,7 +1921,7 @@ MAC_ADDRESS(0x04dc2c, 0x44)
 // boolean domains; Complete delegates the older inline operation.
 bool army::checkObstacleAttacks(bool isWalking)
 {
-    if (m_creatureType == CREATURE_ARROW_TOWER)
+    if (m_creatureType == eCreatureArrowTower)
         return false;
     return gpCombatManager->checkObstacleAttacks(this, isWalking);
 }
@@ -2111,7 +2111,7 @@ long army::getAdjustedDefense(const army* enemy,
         return 0;
     long defense = m_monInfo.defenseSkill;
     if (enemy) {
-        if (enemy->m_creatureType == CREATURE_BEHEMOTH)
+        if (enemy->m_creatureType == eCreatureBehemoth)
             defense = static_cast<long>(defense - defense * 0.4f);
         else if (enemy->m_creatureType == eCreatureAncientBehemoth)
             defense = static_cast<long>(defense - defense * 0.8f);
@@ -2178,17 +2178,17 @@ unsigned char isNaturalEnemy(TCreatureType attacker, TCreatureType defender)
     case eCreatureArchDevil:
         return defender == eCreatureAngel
                || defender == eCreatureArchangel;
-    case CREATURE_EFREETI:
+    case eCreatureEfreeti:
     case eCreatureEfreetSultan:
         return defender == eCreatureGenie
-               || defender == CREATURE_MASTER_GENIE;
+               || defender == eCreatureMasterGenie;
     case eCreatureGenie:
-    case CREATURE_MASTER_GENIE:
-        return defender == CREATURE_EFREETI
+    case eCreatureMasterGenie:
+        return defender == eCreatureEfreeti
                || defender == eCreatureEfreetSultan;
     case eCreatureBlackDragon:
-        return defender == CREATURE_TITAN;
-    case CREATURE_TITAN:
+        return defender == eCreatureTitan;
+    case eCreatureTitan:
         return defender == eCreatureBlackDragon;
     }
     return 0;
@@ -2250,8 +2250,8 @@ DC_ADDRESS(0x047c04, 0x6e)
 MAC_ADDRESS(0x04e840, 0x118)
 bool army::canShoot(const army* excluded) const
 {
-    if (m_creatureType == CREATURE_BALLISTA
-        || m_creatureType == CREATURE_ARROW_TOWER)
+    if (m_creatureType == eCreatureBallista
+        || m_creatureType == eCreatureArrowTower)
         return true;
     if (!is(creatureShootingArmy) || m_monInfo.numShots <= 0)
         return false;
@@ -2306,7 +2306,7 @@ double army::getUnitCombatValue(long lowestAttack, long lowestDefense,
     double attack = attackDiff * 0.05 + 1.0;
     if (!ranged && is(creatureShootingArmy))
         attack = attack * 0.5;
-    if (m_creatureType == CREATURE_BALLISTA) {
+    if (m_creatureType == eCreatureBallista) {
         if (getController()) {
             if (getController()
                     ->getSecondarySkill(eSecSkillBattlefieldBallistics) > 1)
@@ -2437,7 +2437,7 @@ int army::computeBaseDamage(unsigned char simulateOnly) const
 
     int low;
     int high;
-    if (m_creatureType == CREATURE_BALLISTA) {
+    if (m_creatureType == eCreatureBallista) {
         const hero* shooter = getController();
         low = (shooter->getPrimarySkill(ePriSkillAttack) + 1) * m_monInfo.damageLowBound;
         high = (shooter->getPrimarySkill(ePriSkillAttack) + 1) * m_monInfo.damageHighBound;
@@ -2499,27 +2499,27 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     if (defender != NULL) {
         switch (m_creatureType) {
         case eCreatureEarthElemental:
-        case CREATURE_MAGMA_ELEMENTAL:
+        case eCreatureMagmaElemental:
             if (defender->m_creatureType == eCreatureAirElemental
-                || defender->m_creatureType == CREATURE_STORM_ELEMENTAL)
+                || defender->m_creatureType == eCreatureStormElemental)
                 bonus += baseDamage;
             break;
         case eCreatureAirElemental:
-        case CREATURE_STORM_ELEMENTAL:
+        case eCreatureStormElemental:
             if (defender->m_creatureType == eCreatureEarthElemental
-                || defender->m_creatureType == CREATURE_MAGMA_ELEMENTAL)
+                || defender->m_creatureType == eCreatureMagmaElemental)
                 bonus += baseDamage;
             break;
         case eCreatureWaterElemental:
-        case CREATURE_ICE_ELEMENTAL:
+        case eCreatureIceElemental:
             if (defender->m_creatureType == eCreatureFireElemental
-                || defender->m_creatureType == CREATURE_ENERGY_ELEMENTAL)
+                || defender->m_creatureType == eCreatureEnergyElemental)
                 bonus += baseDamage;
             break;
         case eCreatureFireElemental:
-        case CREATURE_ENERGY_ELEMENTAL:
+        case eCreatureEnergyElemental:
             if (defender->m_creatureType == eCreatureWaterElemental
-                || defender->m_creatureType == CREATURE_ICE_ELEMENTAL)
+                || defender->m_creatureType == eCreatureIceElemental)
                 bonus += baseDamage;
             break;
         }
@@ -2590,7 +2590,7 @@ int army::computeAttackerDamageBonuses(int baseDamage,
     int result = computeAttackerBonus(baseDamage, isShooting, defender,
                                         simulateOnly == 0, distance);
     switch (m_creatureType) {
-    case CREATURE_BALLISTA: {
+    case eCreatureBallista: {
         hero* controlling = getController();
         long mastery =
             controlling->getSecondarySkill(eSecSkillBattlefieldBallistics);
@@ -2610,7 +2610,7 @@ int army::computeAttackerDamageBonuses(int baseDamage,
         break;
     }
 
-    case CREATURE_DREAD_KNIGHT:
+    case eCreatureDreadKnight:
         if (!simulateOnly && sRandom(1, 100) <= 20) {
             result += baseDamage;
             if (!gpCombatManager->isQuickCombat()) {
@@ -2662,11 +2662,11 @@ double army::computeAttackerDamageReduction(const army* defender,
             factor = 0.3;
         reduction = factor;
     }
-    if (m_creatureType == CREATURE_PSYCHIC_ELEMENTAL
+    if (m_creatureType == eCreaturePsychicElemental
             && defender->is(creatureImmuneToMindSpells))
         reduction *= 0.5;
-    if (m_creatureType == CREATURE_MAGIC_ELEMENTAL
-            && (defender->m_creatureType == CREATURE_MAGIC_ELEMENTAL
+    if (m_creatureType == eCreatureMagicElemental
+            && (defender->m_creatureType == eCreatureMagicElemental
                 || defender->m_creatureType == eCreatureBlackDragon))
         reduction *= 0.5;
     if (isShooting) {
@@ -3286,7 +3286,7 @@ void army::getBerserkTargets(std::vector<army*>& armies) const
                 continue;
             if (target == this)
                 continue;
-            if (target->m_creatureType == CREATURE_ARROW_TOWER)
+            if (target->m_creatureType == eCreatureArrowTower)
                 continue;
             long value;
             if (canShootTarget) {
@@ -3553,7 +3553,7 @@ void army::attackWall(int targetGridIndex)
     hero* controller = getController();
     long level;
     switch (m_creatureType) {
-    case CREATURE_CATAPULT:
+    case eCreatureCatapult:
         level = controller->getSecondarySkill(eSecSkillSiegeBallistics);
         break;
 
@@ -3561,7 +3561,7 @@ void army::attackWall(int targetGridIndex)
         level = 1;
         break;
 
-    case CREATURE_CYCLOPS_KING:
+    case eCreatureCyclopsKing:
         level = 2;
         break;
     }
@@ -4122,7 +4122,7 @@ void army::newTurn()
         // Not getOwner(): DC NewTurn has no get_owner call.
         if (m_creatureType == eCreatureWight
             || m_creatureType == eCreatureWraith
-            || m_creatureType == CREATURE_TROLL
+            || m_creatureType == eCreatureTroll
             || ((akCreatureTypeTraits[m_creatureType].attributes
                  & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
@@ -4220,7 +4220,7 @@ long army::getResurrectionSize(const army* target) const
     }
     int totalLife = target->m_monInfo.hitPoints * target->m_origNumTroops;
     int raised = min(totalLife, m_numTroops * 50)
-        / akCreatureTypeTraits[CREATURE_DEMON].hitPoints;
+        / akCreatureTypeTraits[eCreatureDemon].hitPoints;
     return min(raised, target->m_origNumTroops);
 }
 
@@ -4235,7 +4235,7 @@ bool army::canCastResurrect(long hex) const
     if (!gpCombatManager->canCastSpells(side, false))
         return false;
     army* target;
-    if (m_creatureType == CREATURE_PIT_LORD)
+    if (m_creatureType == eCreaturePitLord)
         target = gpCombatManager->findDemonicResurrectionTarget(side, hex);
     else
         target = gpCombatManager->findResurrectionTarget(side, hex, 1);
@@ -4314,27 +4314,27 @@ bool army::canCastSpell(long hex) const
     army* target = gpCombatManager->cell[hex].getArmy();
     switch (m_creatureType) {
     case eCreatureArchangel:
-    case CREATURE_PIT_LORD:
+    case eCreaturePitLord:
         return canCastResurrect(hex);
-    case CREATURE_MASTER_GENIE:
+    case eCreatureMasterGenie:
         return target && getValidCaliphSpells(target) > 0;
-    case CREATURE_FAERIE_DRAGON:
+    case eCreatureFaerieDragon:
         return target != NULL
             && gpCombatManager->validSpellTargetArmy(
                 m_faerieDragonSpell, getControllingSide(), target, true, 1);
-    case CREATURE_STORM_ELEMENTAL:
+    case eCreatureStormElemental:
         return target != NULL
             && gpCombatManager->validSpellTargetArmy(
                 SPELL_PROTECTION_FROM_AIR, getControllingSide(), target, true, 1);
-    case CREATURE_ICE_ELEMENTAL:
+    case eCreatureIceElemental:
         return target != NULL
             && gpCombatManager->validSpellTargetArmy(
                 SPELL_PROTECTION_FROM_WATER, getControllingSide(), target, true, 1);
-    case CREATURE_ENERGY_ELEMENTAL:
+    case eCreatureEnergyElemental:
         return target != NULL
             && gpCombatManager->validSpellTargetArmy(
                 SPELL_PROTECTION_FROM_FIRE, getControllingSide(), target, true, 1);
-    case CREATURE_MAGMA_ELEMENTAL:
+    case eCreatureMagmaElemental:
         return target != NULL
             && gpCombatManager->validSpellTargetArmy(
                 SPELL_PROTECTION_FROM_EARTH, getControllingSide(), target, true, 1);
@@ -4598,7 +4598,7 @@ unsigned char army::castEnchanterSpell()
         long side = getControllingSide();
         army* stack = gpCombatManager->Armies[side];
         for (long i = 0; i < gpCombatManager->numArmies[side]; i++, stack++) {
-            if (stack->m_creatureType == CREATURE_ENCHANTER
+            if (stack->m_creatureType == eCreatureEnchanter
                 && !stack->isIncapacitated()
                 && !stack->is(creatureImmobilized)) {
                 stack->m_showAttackFrames = 1;
@@ -4675,28 +4675,28 @@ void army::castSpell(long hex)
     case eCreatureArchangel:
         castResurrect(hex);
         break;
-    case CREATURE_PIT_LORD:
+    case eCreaturePitLord:
         castDemonicResurrect(hex);
         break;
-    case CREATURE_MASTER_GENIE:
+    case eCreatureMasterGenie:
         castCaliphSpell(hex);
         break;
-    case CREATURE_FAERIE_DRAGON:
+    case eCreatureFaerieDragon:
         castFaerieDragonSpell(hex);
         break;
-    case CREATURE_STORM_ELEMENTAL:
+    case eCreatureStormElemental:
         gpCombatManager->castSpell(SPELL_PROTECTION_FROM_AIR, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
-    case CREATURE_ICE_ELEMENTAL:
+    case eCreatureIceElemental:
         gpCombatManager->castSpell(SPELL_PROTECTION_FROM_WATER, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
-    case CREATURE_ENERGY_ELEMENTAL:
+    case eCreatureEnergyElemental:
         gpCombatManager->castSpell(SPELL_PROTECTION_FROM_FIRE, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
-    case CREATURE_MAGMA_ELEMENTAL:
+    case eCreatureMagmaElemental:
         gpCombatManager->castSpell(SPELL_PROTECTION_FROM_EARTH, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
@@ -4718,7 +4718,7 @@ int army::getMagicMirrorChance() const
     int effect = 0;
     if (getSpellTime(SPELL_MAGIC_MIRROR) > 0)
         effect = m_backlashChance;
-    if (m_creatureType == CREATURE_FAERIE_DRAGON) {
+    if (m_creatureType == eCreatureFaerieDragon) {
         const TSpellTraits* mirrorTraits =
             &akSpellTraits[SPELL_MAGIC_MIRROR];
         int current = effect;

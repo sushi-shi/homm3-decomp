@@ -60,11 +60,11 @@ static void getCreatureSpellMessage(char* buffer,
             currentSide, currentHex, 1);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->getName());
         break;
-    case CREATURE_MASTER_GENIE:
+    case eCreatureMasterGenie:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->getName());
         break;
-    case CREATURE_PIT_LORD:
+    case eCreaturePitLord:
         targetArmy = gpCombatManager->findDemonicResurrectionTarget(
             currentSide, currentHex);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT), targetArmy->getName());
@@ -72,7 +72,7 @@ static void getCreatureSpellMessage(char* buffer,
     // Complete adds the null-target message absent from DC line 79. Its
     // retail expansion places format 27 before the named format 28; both
     // a negative if/else and an early switch break reproduce that ordering.
-    case CREATURE_FAERIE_DRAGON:
+    case eCreatureFaerieDragon:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         if (!targetArmy) {
             sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_FORMAT),
@@ -83,25 +83,25 @@ static void getCreatureSpellMessage(char* buffer,
                     targetArmy->getName());
         }
         break;
-    case CREATURE_STORM_ELEMENTAL:
+    case eCreatureStormElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_AIR].m_name,
                 targetArmy->getName());
         break;
-    case CREATURE_ICE_ELEMENTAL:
+    case eCreatureIceElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_WATER].m_name,
                 targetArmy->getName());
         break;
-    case CREATURE_ENERGY_ELEMENTAL:
+    case eCreatureEnergyElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_FIRE].m_name,
                 targetArmy->getName());
         break;
-    case CREATURE_MAGMA_ELEMENTAL:
+    case eCreatureMagmaElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[SPELL_PROTECTION_FROM_EARTH].m_name,
@@ -158,7 +158,7 @@ static std::string getEstimatedDamage(const army* currentArmy,
     if (currentArmy->getSpellTime(SPELL_BLESS)
         || currentArmy->getSpellTime(SPELL_CURSE)) {
         low = high = currentArmy->computeBaseDamage(1);
-    } else if (currentArmy->m_creatureType == CREATURE_BALLISTA) {
+    } else if (currentArmy->m_creatureType == eCreatureBallista) {
         hero* controller = currentArmy->getController();
         low *= controller->getPrimarySkill(ePriSkillAttack) + 1;
         high *= controller->getPrimarySkill(ePriSkillAttack) + 1;
@@ -187,7 +187,7 @@ bool combatManager::showCreatureSpellError(
     char* buffer, const army* currentArmy)
 {
     if (validHex(lastCellIndex) && (currentArmy->m_creatureType == eCreatureArchangel
-            || currentArmy->m_creatureType == CREATURE_PIT_LORD
+            || currentArmy->m_creatureType == eCreaturePitLord
             || currentArmy->m_creatureType == eCreatureOgreMage)) {
         hexcell* tcell;
         army* targetArmy;
@@ -219,7 +219,7 @@ bool combatManager::showCreatureSpellError(
             return false;
         }
         if (!(targetArmy->is(creatureImmobilized))
-                && currentArmy->m_creatureType == CREATURE_PIT_LORD) {
+                && currentArmy->m_creatureType == eCreaturePitLord) {
             return false;
         }
 
@@ -263,10 +263,10 @@ bool combatManager::showCreatureSpellError(
             return true;
         }
 
-        case CREATURE_PIT_LORD: {
+        case eCreaturePitLord: {
             if (!(targetArmy->is(creatureAlive))) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT),
-                        getArmyName(CREATURE_DEMON, 2));
+                        getArmyName(eCreatureDemon, 2));
                 return true;
             }
             if (currentArmy->getResurrectionSize(targetArmy) > 0) {
@@ -274,10 +274,10 @@ bool combatManager::showCreatureSpellError(
             }
             if (targetArmy->m_numTroops == 1) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT), targetArmy->getName(),
-                        getArmyName(CREATURE_DEMON, 2));
+                        getArmyName(eCreatureDemon, 2));
             } else {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT), targetArmy->getName(),
-                        getArmyName(CREATURE_DEMON, 2));
+                        getArmyName(eCreatureDemon, 2));
             }
             return true;
         }
@@ -601,7 +601,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
 {
     if (isQuickCombat())
         return;
-    if (thisArmy->m_creatureType == CREATURE_ARROW_TOWER)
+    if (thisArmy->m_creatureType == eCreatureArrowTower)
         return;
     // DC 0x842c8 tests gConfig+0x6c, the shade preference.
     if (!gConfig.m_combatShadeLevel && !m_creaturePlacement)
@@ -1813,7 +1813,7 @@ void combatManager::cycleCombatScreen()
             army* stack = &Armies[side][slot];
             if (!(stack->is(creatureImmobilized))
                     && !stack->isIncapacitated()
-                    && stack->m_creatureType != CREATURE_ARROW_TOWER
+                    && stack->m_creatureType != eCreatureArrowTower
                     && (stack->m_currFrameType == cs_fidget
                         || (stack->m_currFrameType == cs_wait
                             && stack->m_stdIcon->GetNumFrames(cs_fidget) > 0

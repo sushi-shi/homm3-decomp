@@ -487,13 +487,13 @@ MAC_ADDRESS(0x14f3cc, 0x50)
 TArtifact siegeMonsterToSiegeArtifact(TCreatureType siegeMon)
 {
     switch (siegeMon) {
-    case CREATURE_CATAPULT:
+    case eCreatureCatapult:
         return eArtifactCatapult;
-    case CREATURE_BALLISTA:
+    case eCreatureBallista:
         return eArtifactBallista;
-    case CREATURE_FIRST_AID_TENT:
+    case eCreatureFirstAidTent:
         return eArtifactFirstAidTent;
-    case CREATURE_AMMO_CART:
+    case eCreatureAmmoCart:
         return eArtifactAmmoCart;
     }
     return eArtifactNone;
@@ -506,13 +506,13 @@ TCreatureType siegeArtifactToCreature(TArtifact engine)
 {
     switch (engine) {
     case eArtifactCatapult:
-        return CREATURE_CATAPULT;
+        return eCreatureCatapult;
     case eArtifactBallista:
-        return CREATURE_BALLISTA;
+        return eCreatureBallista;
     case eArtifactFirstAidTent:
-        return CREATURE_FIRST_AID_TENT;
+        return eCreatureFirstAidTent;
     case eArtifactAmmoCart:
-        return CREATURE_AMMO_CART;
+        return eCreatureAmmoCart;
     }
     return eCreatureNone;
 }
@@ -921,11 +921,11 @@ int recruitUnit::main(message& msg)
                     }
 
                     for (int i = 0; i < m_numberToBuy; i++) {
-                        if (m_monsterType == CREATURE_BALLISTA) {
+                        if (m_monsterType == eCreatureBallista) {
                             m_thisHero->giveArtifact(type_artifact(eArtifactBallista), 1, 1);
-                        } else if (m_monsterType == CREATURE_FIRST_AID_TENT) {
+                        } else if (m_monsterType == eCreatureFirstAidTent) {
                             m_thisHero->giveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
-                        } else if (m_monsterType == CREATURE_AMMO_CART) {
+                        } else if (m_monsterType == eCreatureAmmoCart) {
                             m_thisHero->giveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
                         }
                     }

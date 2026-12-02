@@ -4949,7 +4949,7 @@ long type_undead_king_cloak_artifact::getValue(const hero* owner,
     TCreatureType creature;
     switch (owner->getSecondarySkill(eSecSkillNecromancy)) {
     case eMasteryBasic:
-        creature = CREATURE_WALKING_DEAD;
+        creature = eCreatureWalkingDead;
         break;
     case eMasteryAdvanced:
         creature = eCreatureWight;

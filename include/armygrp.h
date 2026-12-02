@@ -27,15 +27,28 @@ template<class E, class Tr, class A> class basic_string;
 // Creature IDs shared by the game and the editor's serialized stacks.
 // Dreamcast CodeView types armies[] and IsMember's parameter as
 // TCreatureType; retail compares empty slots against -1.
-// Spelling: a member whose Dreamcast CodeView enumerator has the same
-// creature and the same value takes Dreamcast's name (eCreatureNone and
-// the town creatures 0..117). Dreamcast's beta names for the other ids
-// below 118 (eCreatureApprenticeGremlin for 28, eCreatureCaliph for 37,
-// eCreatureLesserTitan for 40 ...) and Complete's ids from 118, which
-// Dreamcast numbers differently (its eCreatureCatapult is 118), keep
-// NH3API's CREATURE_* spellings; so does CREATURE_ZOMBIE (59), whose
-// Dreamcast namesake eCreatureZombie is 58. The notes below that say
-// "NH3API spellings" predate the Dreamcast respelling.
+// Spelling, all in Dreamcast's eCreature* style:
+// - Dreamcast CodeView's own enumerator where it names the same creature
+//   at the same value: eCreatureNone and the town creatures 0..117.
+// - NH3API's creature name otherwise, with Complete's identity deciding:
+//   Complete's ids from 118 (Dreamcast numbers its war machines from 118:
+//   its eCreatureCatapult is 118, Complete's 145), the walking dead pair
+//   (Complete 58 eCreatureWalkingDead, 59 eCreatureZombie, where
+//   Dreamcast has eCreatureZombie 58, eCreatureZombieLord 59), and the
+//   ids Dreamcast spells with beta names. Those beta spellings, for
+//   reference: 2 eCreatureLightCrossbowman, 3 eCreatureHeavyCrossbowman,
+//   15 eCreatureEliteCentaur, 22 eCreatureTreefolk, 23
+//   eCreatureBriarTreefolk, 28 eCreatureApprenticeGremlin, 37
+//   eCreatureCaliph, 39 eCreatureNagaGuardian, 40 eCreatureLesserTitan,
+//   41 eCreatureGreaterTitan, 48 eCreatureSingleHornedDemon, 49
+//   eCreatureDualHornedDemon, 51 eCreaturePitFoe, 52 eCreatureEfreet, 63
+//   eCreatureNosferatu, 67 eCreatureBlackLord, 86 eCreatureGoblinWolfRider,
+//   87 eCreatureHobgoblinWolfRider, 95 eCreatureCyclopsLord, 96
+//   eCreatureYoungBehemoth, 100 eCreaturePrimitiveLizardman, 101
+//   eCreatureAdvancedLizardman, 102 eCreatureCopperGorgon, 103
+//   eCreatureBronzeGorgon.
+// The notes below that say "NH3API spellings" predate the respelling;
+// they now mean NH3API's creature names.
 enum TCreatureType {
     eCreatureNone = -1,
     // Complete's editor table at 0x58b100 stores these fourteen choices
@@ -75,7 +88,7 @@ enum TCreatureType {
     eCreatureWaterElemental = 0x73,
     // Proven by GetArmyLuck's min-luck clamp at 0x44b415 (NH3API
     // spelling; the +1-luck special).
-    CREATURE_HALFLING = 0x8a,
+    eCreatureHalfling = 0x8a,
     // Proven by GetArmyMorale's min-morale clamp at 0x44b221 (the
     // always-positive-morale pair).
     eCreatureMinotaur = 0x4e,
@@ -117,10 +130,10 @@ enum TCreatureType {
     eCreatureIronGolem = 0x21,
     eCreatureGoldGolem = 0x74,
     eCreatureDiamondGolem = 0x75,
-    CREATURE_ICE_ELEMENTAL = 0x7b,
-    CREATURE_MAGMA_ELEMENTAL = 0x7d,
-    CREATURE_STORM_ELEMENTAL = 0x7f,
-    CREATURE_ENERGY_ELEMENTAL = 0x81,
+    eCreatureIceElemental = 0x7b,
+    eCreatureMagmaElemental = 0x7d,
+    eCreatureStormElemental = 0x7f,
+    eCreatureEnergyElemental = 0x81,
     // NH3API-lineage names for the Complete-numbering ids the AI and
     // spell-work code compare (the DC enum carries the older AB
     // numbering - Catapult=118 there vs 145 here).
@@ -140,7 +153,7 @@ enum TCreatureType {
     // and 0x5b to CastSpell(SPELL_BLOODLUST, ...), the Ogre Mage's one
     // spell. NH3API spellings, Complete numbering (0x24 the plain
     // Genie, 0x5a the plain Ogre).
-    CREATURE_MASTER_GENIE = 0x25,
+    eCreatureMasterGenie = 0x25,
     eCreatureOgreMage = 0x5b,
     // The on-attack debuff roster, byte-proven in one function:
     // army::check_special_attack (0x440500) switches over the
@@ -163,11 +176,11 @@ enum TCreatureType {
     eCreatureCerberus = 0x2f,
     eCreatureHydra = 0x6e,
     eCreatureChaosHydra = 0x6f,
-    CREATURE_DENDROID_GUARD = 0x16,
-    CREATURE_DENDROID_SOLDIER = 0x17,
-    CREATURE_ZOMBIE = 0x3b,
+    eCreatureDendroidGuard = 0x16,
+    eCreatureDendroidSoldier = 0x17,
+    eCreatureZombie = 0x3b,
     eCreatureBlackKnight = 0x42,
-    CREATURE_DREAD_KNIGHT = 0x43,
+    eCreatureDreadKnight = 0x43,
     eCreatureMedusa = 0x4c,
     eCreatureMedusaQueen = 0x4d,
     eCreatureScorpicore = 0x51,
@@ -182,10 +195,10 @@ enum TCreatureType {
     eCreatureDragonFly = 105,
     eCreatureVampire = 62,
     eCreatureWyvern = 108,
-    CREATURE_MUMMY = 0x8d,
+    eCreatureMummy = 0x8d,
     // Retail army::get_mirror_effect floors this creature's backlash chance
     // at Magic Mirror's base value. NH3API supplies the Complete-era spelling.
-    CREATURE_FAERIE_DRAGON = 0x86,
+    eCreatureFaerieDragon = 0x86,
     // The other two war machines, used by recruit.obj's
     // siege_artifact_to_creature (0x550360), whose jump table returns
     // 0x91..0x94 for the four siege artifacts in order. The numbering
@@ -206,17 +219,17 @@ enum TCreatureType {
     // side: Rogues are the army that reveals enemy hero detail, and the
     // only consumer of this compare is the identify-range gate. NH3API
     // spelling.
-    CREATURE_ROGUE = 0x8f,
-    CREATURE_CATAPULT = 0x91,
+    eCreatureRogue = 0x8f,
+    eCreatureCatapult = 0x91,
     // Dreamcast TCreatureType::kNumCreatureTypes (= eCreatureCatapult): the
     // creature types before the war machines, 145 in Complete. It sizes the
     // AI's creature value tables and the campaign crossover creature mask
     // (NH3API MAX_CREATURES).
-    kNumCreatureTypes = CREATURE_CATAPULT,
-    CREATURE_BALLISTA = 0x92,
-    CREATURE_FIRST_AID_TENT = 0x93,
-    CREATURE_AMMO_CART = 0x94,
-    CREATURE_ARROW_TOWER = 0x95,
+    kNumCreatureTypes = eCreatureCatapult,
+    eCreatureBallista = 0x92,
+    eCreatureFirstAidTent = 0x93,
+    eCreatureAmmoCart = 0x94,
+    eCreatureArrowTower = 0x95,
     // The four shooters combatManager::ShotIsThroughWall lets past its
     // wall gate alongside the Arrow Tower: the compare chain at
     // 0x46753d tests 0x22, 0x23, 0x88, 0x89, 0x95 in that order and
@@ -233,8 +246,8 @@ enum TCreatureType {
     eCreatureWoodElf = 0x12,
     eCreatureMage = 0x22,
     eCreatureArchMage = 0x23,
-    CREATURE_ENCHANTER = 0x88,
-    CREATURE_SHARPSHOOTER = 0x89,
+    eCreatureEnchanter = 0x88,
+    eCreatureSharpshooter = 0x89,
     // The rest of the two blocks the note above already brackets, added
     // 2026-08-20 for game::GetRandomMonster (0x4c92c0). That body strikes
     // ids out of its roll domain with PUSHED IMMEDIATES, so every value
@@ -253,12 +266,12 @@ enum TCreatureType {
     // MAGIC_ELEMENTAL 0x79, AZURE_DRAGON 0x84 and CRYSTAL_DRAGON 0x85 are
     // NOT repeated here - get_spell_work_chance's immunity switch already
     // carries all three below, at the same values this body proves.
-    CREATURE_PIXIE = 0x76,
-    CREATURE_SPRITE = 0x77,
-    CREATURE_PSYCHIC_ELEMENTAL = 0x78,
-    CREATURE_FIREBIRD = 0x82,
-    CREATURE_PHOENIX = 0x83,
-    CREATURE_RUST_DRAGON = 0x87,
+    eCreaturePixie = 0x76,
+    eCreatureSprite = 0x77,
+    eCreaturePsychicElemental = 0x78,
+    eCreatureFirebird = 0x82,
+    eCreaturePhoenix = 0x83,
+    eCreatureRustDragon = 0x87,
     // hero::GetManaCost (0x4e5240) crosses two pairs: 0x14/0x15 in the
     // ENEMY group add 2 to the cost, 0x22/0x23 in the caster's own
     // group take 2 off. The second pair is the Mage/Arch Mage above -
@@ -271,12 +284,11 @@ enum TCreatureType {
     // hero::GetNecromancyCreature (0x4e3c60) returns exactly these four
     // off the Necromancy mastery byte, in this order - HoMM3's
     // Necropolis undead ladder, and the Cloak of the Undead King's own
-    // basic/advanced/expert upgrades. DC spellings for 58 and 59 are
-    // eCreatureZombie / eCreatureZombieLord; the NH3API pair used here
-    // (Walking Dead / Zombie) is the same two ids, kept because
-    // Dreamcast's eCreatureZombie names the other one.
+    // basic/advanced/expert upgrades. Dreamcast names 58 and 59
+    // eCreatureZombie / eCreatureZombieLord; Complete's Walking Dead /
+    // Zombie decide the names here (see the spelling note above).
     eCreatureSkeleton = 0x38,
-    CREATURE_WALKING_DEAD = 0x3a,
+    eCreatureWalkingDead = 0x3a,
     eCreatureWight = 0x3c,
     eCreatureLich = 0x40,
     // get_spell_work_chance's per-creature immunity switch (0x44a9xx):
@@ -289,10 +301,10 @@ enum TCreatureType {
     eCreatureGoldDragon = 0x1b,
     eCreatureRedDragon = 0x52,
     eCreatureBlackDragon = 0x53,
-    CREATURE_MAGIC_ELEMENTAL = 0x79,
-    CREATURE_AZURE_DRAGON = 0x84,
-    CREATURE_CRYSTAL_DRAGON = 0x85,
-    // 0x8e, one slot below Rogue in the six-slot run the CREATURE_ROGUE
+    eCreatureMagicElemental = 0x79,
+    eCreatureAzureDragon = 0x84,
+    eCreatureCrystalDragon = 0x85,
+    // 0x8e, one slot below Rogue in the six-slot run the eCreatureRogue
     // note above reconstructs (Peasant, Boar, Mummy, NOMAD, Rogue,
     // Troll). Retail pins the ROLE independently: findpath's
     // GetTerrainCost (0x4b18c0) asks get_creature_total(0x8e) > 0 and
@@ -300,41 +312,41 @@ enum TCreatureType {
     // is `terrain == 1 -> terrain = 0` - it erases terrain 1's movement
     // penalty, terrain 1 is Sand (terrain.h's ten-mask permutation),
     // and Nomads are the creature that cancels the sand penalty.
-    CREATURE_NOMAD = 0x8e,
+    eCreatureNomad = 0x8e,
     // The rest of the roster, which the editors' town generator tables and
     // the game's per-creature switches name. Dreamcast TCreatureType gives
     // every town creature 0..117 at these ids (eCreatureHalberdier ..
     // eCreatureBronzeGorgon), spelled as above; NH3API's Complete
     // numbering for the neutrals.
     eCreatureHalberdier = 1,
-    CREATURE_ARCHER = 2,
-    CREATURE_MARKSMAN = 3,
+    eCreatureArcher = 2,
+    eCreatureMarksman = 3,
     eCreatureSwordsman = 6,
     eCreatureCrusader = 7,
     eCreatureMonk = 8,
     eCreatureZealot = 9,
     eCreatureCentaur = 14,
-    CREATURE_CENTAUR_CAPTAIN = 15,
+    eCreatureCentaurCaptain = 15,
     eCreatureGrandElf = 19,
     eCreatureUnicorn = 24,
     eCreatureWarUnicorn = 25,
-    CREATURE_GREMLIN = 28,
+    eCreatureGremlin = 28,
     eCreatureMasterGremlin = 29,
     eCreatureGenie = 36,
-    CREATURE_NAGA_QUEEN = 39,
-    CREATURE_GIANT = 40,
-    CREATURE_TITAN = 41,
+    eCreatureNagaQueen = 39,
+    eCreatureGiant = 40,
+    eCreatureTitan = 41,
     eCreatureGog = 44,
     eCreatureMagog = 45,
     eCreatureHellHound = 46,
-    CREATURE_DEMON = 48,
-    CREATURE_HORNED_DEMON = 49,
+    eCreatureDemon = 48,
+    eCreatureHornedDemon = 49,
     eCreaturePitFiend = 50,
-    CREATURE_PIT_LORD = 51,
-    CREATURE_EFREETI = 52,
+    eCreaturePitLord = 51,
+    eCreatureEfreeti = 52,
     eCreatureSkeletonWarrior = 57,
     eCreatureWraith = 61,
-    CREATURE_VAMPIRE_LORD = 63,
+    eCreatureVampireLord = 63,
     eCreaturePowerLich = 65,
     eCreatureHarpy = 72,
     eCreatureHarpyHag = 73,
@@ -343,26 +355,26 @@ enum TCreatureType {
     eCreatureManticore = 80,
     eCreatureGoblin = 84,
     eCreatureHobgoblin = 85,
-    CREATURE_WOLF_RIDER = 86,
-    CREATURE_WOLF_RAIDER = 87,
+    eCreatureWolfRider = 86,
+    eCreatureWolfRaider = 87,
     eCreatureOrc = 88,
     eCreatureOrcChieftain = 89,
     eCreatureOgre = 90,
     eCreatureRoc = 92,
     eCreatureThunderbird = 93,
-    CREATURE_CYCLOPS_KING = 95,
-    CREATURE_BEHEMOTH = 96,
+    eCreatureCyclopsKing = 95,
+    eCreatureBehemoth = 96,
     eCreatureAncientBehemoth = 97,
     eCreatureGnoll = 98,
     eCreatureGnollMarauder = 99,
-    CREATURE_LIZARDMAN = 100,
-    CREATURE_LIZARD_WARRIOR = 101,
-    CREATURE_GORGON = 102,
-    CREATURE_MIGHTY_GORGON = 103,
+    eCreatureLizardman = 100,
+    eCreatureLizardWarrior = 101,
+    eCreatureGorgon = 102,
+    eCreatureMightyGorgon = 103,
     eCreatureSerpentFly = 104,
-    CREATURE_PEASANT = 139,
-    CREATURE_BOAR = 140,
-    CREATURE_TROLL = 144,
+    eCreaturePeasant = 139,
+    eCreatureBoar = 140,
+    eCreatureTroll = 144,
     // Dreamcast TCreatureType::kNumSiegeWeaponTypes and
     // kNumCreatureAndSiegeWeaponTypes: the war machines that follow
     // kNumCreatureTypes, and the creature ids through the Ammo Cart.

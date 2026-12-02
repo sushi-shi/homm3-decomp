@@ -292,7 +292,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
             const army* ourArmy = &combat->Armies[group][i];
             if (ourArmy->m_numTroops <= 0)
                 continue;
-            if (ourArmy->m_creatureType == CREATURE_ARROW_TOWER)
+            if (ourArmy->m_creatureType == eCreatureArrowTower)
                 continue;
             bool ranged = ourArmy->canShoot(NULL);
             long attack = ourArmy->getAttackModifier(NULL, ranged);
@@ -773,7 +773,7 @@ unsigned char type_AI_spellcaster::shouldAttackNow(const army& enemy) const
         const army* ourArmy = &gpCombatManager->Armies[m_side][j];
         if (ourArmy->is(creatureImmobilized) || ourArmy->isIncapacitated())
             continue;
-        if (ourArmy->m_creatureType == CREATURE_ARROW_TOWER)
+        if (ourArmy->m_creatureType == eCreatureArrowTower)
             continue;
         if (ourArmy == current)
             continue;
@@ -788,7 +788,7 @@ DC_ADDRESS(0x03d96c, 0x110)
 MAC_ADDRESS(0x03e7d4, 0x234) // MAC_ABSTRACTION_FROM(tokens1:8acf25749253,18.4397): isIncapacitated now reads durations through getSpellTime; native Mac 0x3e930 expands spell slots 62/70/74.
 long type_AI_spellcaster::getDamageValue(SpellID spell, long baseDamage, const hero* targetHero, const army* target) const
 {
-    if (target->is(creatureImmobilized) || target->m_creatureType == CREATURE_ARROW_TOWER)
+    if (target->is(creatureImmobilized) || target->m_creatureType == eCreatureArrowTower)
         return 0;
     long damage = gpCombatManager->modifySpellDamage(baseDamage, spell, m_ourHero,
                                                      targetHero, target, 0);
@@ -2511,7 +2511,7 @@ void type_AI_spellcaster::considerEarthquake(type_spell_choice& choice) const
     for (; count-- > 0; ++enemy) {
         if (enemy->is(creatureImmobilized))
             continue;
-        if (enemy->m_creatureType == CREATURE_ARROW_TOWER)
+        if (enemy->m_creatureType == eCreatureArrowTower)
             continue;
         if (combatManager::inCastle(enemy->m_gridIndex))
             break;
@@ -2708,7 +2708,7 @@ void type_AI_spellcaster::findEnemyAttacks()
     for (long i = 0; i < gpCombatManager->numArmies[m_side]; i++, ourArmy++) {
         if (ourArmy->is(creatureImmobilized))
             continue;
-        if (ourArmy->m_creatureType == CREATURE_ARROW_TOWER)
+        if (ourArmy->m_creatureType == eCreatureArrowTower)
             continue;
         army* enemy = &gpCombatManager->Armies[m_enemySide][0];
         const army* meleeEnemy = melee_enemies[i].m_enemy;
@@ -2717,7 +2717,7 @@ void type_AI_spellcaster::findEnemyAttacks()
                 continue;
             if (enemy->getSpellTime(SPELL_HYPNOTIZE))
                 continue;
-            if (enemy->m_creatureType == CREATURE_ARROW_TOWER)
+            if (enemy->m_creatureType == eCreatureArrowTower)
                 continue;
             if (enemy->getTotalHitPoints(true) == 0)
                 continue;
@@ -2872,7 +2872,7 @@ unsigned char type_AI_spellcaster::spellsNotRequired() const
     for (; count-- > 0; ++ourArmy) {
         if (ourArmy->is(creatureImmobilized))
             continue;
-        if (ourArmy->m_creatureType == CREATURE_ARROW_TOWER)
+        if (ourArmy->m_creatureType == eCreatureArrowTower)
             continue;
         if (ourArmy->getAIExpectedDamage() + ourArmy->m_topCreatureDamage
                 >= ourArmy->m_monInfo.hitPoints)

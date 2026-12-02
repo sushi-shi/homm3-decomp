@@ -210,7 +210,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     if (showOk
             && thisArmy->getControllingSide()
                    == gpCombatManager->m_currentSide
-            && thisArmy->m_creatureType == CREATURE_FAERIE_DRAGON
+            && thisArmy->m_creatureType == eCreatureFaerieDragon
             && stackTraits->m_hasSpell > 0
             && !gpCombatManager->m_creaturePlacement) {
         Widgets.push_back(new bitmapBorder(
@@ -825,7 +825,7 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
 
     int low = traits.damageLowBound;
     int high = traits.damageHighBound;
-    if (ourHero != NULL && m_armyType == CREATURE_BALLISTA) {
+    if (ourHero != NULL && m_armyType == eCreatureBallista) {
         low *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
         high *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
     }
