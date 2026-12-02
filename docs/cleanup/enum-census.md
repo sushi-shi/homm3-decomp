@@ -295,3 +295,15 @@ the map editor's `TRewardType` (game `TSeerRewardType`, same h3m field;
 whether the editor's spelling is Loki-native is not checked). Dreamcast
 `TRace` and `TSex` have no tree enum (`THeroTraits::m_race`, `m_sex` are
 int).
+
+### Respellings applied (2026-12-02)
+
+The user approved the table above ("proper naming always beats fake
+ones"); each family is one pure-rename commit. A function whose CUR was
+already below its MAX resets to that CUR (HIST keeps the peak); each
+commit lists those functions.
+
+| Family | Commit | Notes |
+| --- | --- | --- |
+| `TArtifact` | `ARTIFACT_*` -> `eArtifact*` | Dreamcast names for -1..126 by value; NH3API names in the same style for 127..143; `ARTIFACT_COUNT` (144) kept (Rust import; Dreamcast's `kNumArtifacts` is RoE's 127). 37 accepted resets in the game |
+| `THeroClass` | `classKnight` -> `eClassKnight` | the two Conflux classes in the same style. 3 game and 1 h3maped accepted resets |
