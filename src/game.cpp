@@ -8005,7 +8005,7 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
 
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        currentArmy->m_armies[i] = -1;
+        currentArmy->m_armies[i] = CREATURE_NONE;
         currentArmy->m_numTroops[i] = 0;
     }
 

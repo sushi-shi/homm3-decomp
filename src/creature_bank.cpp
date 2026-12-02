@@ -153,7 +153,7 @@ static void splitSlot(armyGroup* currentArmyGroup, long slot, long groups)
     long groupsLeft = groups;
     for (; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
-               && currentArmyGroup->m_armies[freeSlot] != -1)
+               && currentArmyGroup->m_armies[freeSlot] != CREATURE_NONE)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;
