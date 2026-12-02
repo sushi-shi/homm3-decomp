@@ -1150,4 +1150,15 @@ Proposals for lane A:
 8. herodefs.cpp `akHeroClassTraits`'s extent is 18 where the table it binds
    is declared `[kNumHeroClasses]`.
 
-Validation: see the hand-back of this batch.
+Validation (still based on `4884411ff`, not rebased): every commit was
+checked with single-unit fast builds of the units it touches, in the game
+and, for rmg and rmg_terrain, in h3maped (rmg 244/264 and 309/338,
+rmg_terrain 81/83 and 81/82 at MAX 100; no MAX change; low rows compared
+to the last digit after each step). The max-drops check prints 0 for the
+game, h3maped and h3ccmped on the final tip. Not run on the final tip:
+all-units fast builds and the cleanliness board (a landing held the lock
+when the lane was handed over). No file of this batch is compiled by
+h3ccmped.
+
+Remaining for this lane: the all-units builds and board on the tip, then
+the "Consistency pass, not done" list above.
