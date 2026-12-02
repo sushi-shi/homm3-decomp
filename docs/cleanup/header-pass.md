@@ -27,7 +27,7 @@ lines and definition positions to lane C.
 
 ## Second worker (2026-12-02)
 
-- Read in full (every line): the 85 headers of 100 lines or fewer that
+- Read in full (every line): the 79 headers of 45 lines or fewer that
   were not reached (videogamestate, magicterrain, ownership, ai, ...,
   dxplay_records; the list is in the hand-back), plus hero.h's class body
   again for the pilot.
