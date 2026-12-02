@@ -9,6 +9,7 @@
 #include "va.h"
 #include "editor/Clamp.h"
 #include "editor/Digits.h"
+#include "editor/GameMap.h"
 #include "editor/MapEditorText.h"
 #include "editor/ObjectSpecializations.h"
 #include "editor/ResourcePropsGeneralPage.h"
