@@ -23,9 +23,12 @@ typedef int (*TDialogHandler)(message& msg);
 // grows as consumers prove values.
 enum EDialogReturnType {
     DIALOG_RETURN_TIMEOUT = 9999,
+    // The exit button's id and reply in the windows that close without a
+    // choice. recruitUnit::open and close broadcast a dim and its undo to
+    // this id in every window beneath the recruit dialog.
+    DIALOG_RETURN_CLOSE = 0x7800,
     DIALOG_RETURN_CANCEL = 0x7801,
     DIALOG_RETURN_OK = 0x7802,
-    DIALOG_RETURN_SPLIT_ACCEPT = 0x7802,
     DIALOG_RETURN_ACCEPT = 0x7805,
     // ACCEPT's partner in the iMBType-2 yes/no pair, byte-proven by the
     // two wandering-stack refusals: advManager::monsters_join (0x4a7000)

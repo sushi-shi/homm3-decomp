@@ -528,7 +528,7 @@ int CHSInputDlg::onWidgetDeselect(int id, bool& exitFlag)
     if (id == OKAY_ID) {
         if (onOK()) {
             exitFlag = true;
-            g_windowManager->m_dialogReturn = DIALOG_RETURN_SPLIT_ACCEPT;
+            g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
             return 1;
         }
     }

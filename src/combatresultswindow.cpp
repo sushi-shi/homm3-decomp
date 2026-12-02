@@ -382,7 +382,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         384, 506, 66, 32, BACKGROUND_ID, "Box64x30.pcx", 0x800));
 
     button* accept = new button(
-        385, 507, 64, 30, DIALOG_RETURN_SPLIT_ACCEPT, "iOkay.def",
+        385, 507, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
         0, 1, false, 0, 2);
     accept->setHotkey(28);
     accept->setHotkey(1);
@@ -457,7 +457,7 @@ static int combatResultsWindowHandler(message& msg)
     if (msg.m_id != MESSAGE_KEY_DOWN) {
         if (msg.m_id == MESSAGE_WIDGET
             && msg.m_codeX == widget::WIDGET_DESELECT
-            && msg.m_codeY == DIALOG_RETURN_SPLIT_ACCEPT)
+            && msg.m_codeY == DIALOG_RETURN_OK)
             exitFlag = 1;
     }
 
@@ -465,7 +465,7 @@ static int combatResultsWindowHandler(message& msg)
     unsigned long deadline = g_dialogDeadline;
     if (deadline > 0
         && GameTime::isPast(deadline)) {
-        msg.m_codeY = DIALOG_RETURN_SPLIT_ACCEPT;
+        msg.m_codeY = DIALOG_RETURN_OK;
         exitFlag = 1;
     }
 

@@ -45,7 +45,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0, false, 0, 2));
 
     button* accept = new button(
-        357, 359, 100, 48, DIALOG_RETURN_SPLIT_ACCEPT, "soretrn.def",
+        357, 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
         1, 0, false, 28, 2);
     accept->setHotkey(1);
     m_widgets.push_back(accept);
@@ -236,7 +236,7 @@ DC_ADDRESS(0x067a14, 0x2c)
 MAC_ADDRESS(0x07d4cc, 0x40)
 int TCombatOptionsWindow::convertID2HelpID(int id) const
 {
-    if (id == DIALOG_RETURN_SPLIT_ACCEPT)
+    if (id == DIALOG_RETURN_OK)
         return 0;
     if (id >= DEFAULT_ID && id <= ANIMATE_SPELLBOOK_ID)
         return id - BACKGROUND_ID;
@@ -343,7 +343,7 @@ static int combatOptionsWindowHandler(message& msg)
         }
         case widget::WIDGET_DESELECT: {
             int id = msg.m_codeY;
-            if (id == DIALOG_RETURN_SPLIT_ACCEPT) {
+            if (id == DIALOG_RETURN_OK) {
                 exitFlag = 1;
             } else {
                 unsigned char prefsChanged = 0;
@@ -608,7 +608,7 @@ static int combatOptionsWindowHandler(message& msg)
     }
     if (exitFlag) {
         msg.m_id = MESSAGE_WIDGET;
-        g_windowManager->m_dialogReturn = DIALOG_RETURN_SPLIT_ACCEPT;
+        g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
         msg.m_codeY = widget::WIDGET_END_DIALOG;
         msg.m_codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

@@ -12,16 +12,11 @@
 
 class message;
 
-// Widget and dialog-return domains proven by TSplitWindow's constructor and
-// handler. The 0x7800 close result has no stronger semantic name yet.
+// Widget ids proven by TSplitWindow's constructor and handler. Its buttons
+// and replies are winmgr.h's DIALOG_RETURN_CLOSE/CANCEL/OK.
 enum TSplitWidgetId {
     SPLIT_WIDGET_SOURCE_ENTRY = 4,
     SPLIT_WIDGET_DESTINATION_ENTRY = 5
-};
-
-enum TSplitDialogReturn {
-    DIALOG_RETURN_SPLIT_CLOSE = 0x7800,
-    DIALOG_RETURN_SPLIT_CANCEL = 0x7801
 };
 
 // Retail allocates 0x80 bytes for this source-private dialog.

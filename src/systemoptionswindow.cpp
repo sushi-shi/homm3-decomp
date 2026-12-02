@@ -70,7 +70,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     m_widgets.push_back(new button(246, 415, 100, 48,
         TMainMenu::QUIT_ID, "soquit.def", 1, 0, false, 16, 2));
     m_widgets.push_back(new button(357, 415, 100, 48,
-        DIALOG_RETURN_SPLIT_ACCEPT, "soretrn.def", 1, 0, false, 1, 2));
+        DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, 1, 2));
 
     // Retail indexes both slider rows by slot and derives the x coordinate.
     for (int musicSlot = 0; musicSlot < 10; musicSlot++) {
@@ -302,7 +302,7 @@ int TSystemOptionsWindow::convertID2HelpID(int id) const
     case TMainMenu::SAVE_GAME_ID: helpID = 2; break;
     case TMainMenu::RESTART_ID: helpID = 3; break;
     case TMainMenu::QUIT_ID: helpID = 4; break;
-    case DIALOG_RETURN_SPLIT_ACCEPT: helpID = 5; break;
+    case DIALOG_RETURN_OK: helpID = 5; break;
     default: helpID = -1; break;
     }
     return helpID;
@@ -395,7 +395,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         exitFlag = true;
                 }
                 else if (id == TMainMenu::SAVE_GAME_ID || id == TMainMenu::RESTART_ID ||
-                         id == DIALOG_RETURN_SPLIT_ACCEPT)
+                         id == DIALOG_RETURN_OK)
                     exitFlag = true;
 
                 else

@@ -152,7 +152,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         8, font::CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new button(
-        20, 263, 64, 32, DIALOG_RETURN_SPLIT_ACCEPT,
+        20, 263, 64, 32, DIALOG_RETURN_OK,
         "iOk6432.def", 0, 1, true, 0x1c, 2));
     m_widgets.push_back(new button(
         214, 263, 64, 30, DIALOG_RETURN_CANCEL,
@@ -228,7 +228,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     g_splitWindow->updateSplitArmy(0);
     g_splitWindow->doModal(false);
 
-    if (g_windowManager->m_dialogReturn == DIALOG_RETURN_SPLIT_ACCEPT) {
+    if (g_windowManager->m_dialogReturn == DIALOG_RETURN_OK) {
         int maximumTransfer = g_splitWindow->m_totalTroops
             - g_splitWindow->m_sourceMustKeep;
         g_splitWindow->m_destinationTroops = limit(
@@ -257,11 +257,11 @@ MAC_ADDRESS(0x05751c, 0x118)
 void TSplitWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
-    case DIALOG_RETURN_SPLIT_CANCEL:
+    case DIALOG_RETURN_CANCEL:
         sprintf(g_text,
                 g_generalText->GetText(GENERAL_TEXT_SPLIT_OTHER_ROLLOVER));
         break;
-    case DIALOG_RETURN_SPLIT_ACCEPT:
+    case DIALOG_RETURN_OK:
         sprintf(g_text,
                 g_generalText->GetText(GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT),
                 akCreatureTypeTraits[m_creature].m_plural_name);
@@ -318,12 +318,12 @@ int TSplitWindow::windowHandler(message& msg)
 
         case widget::WIDGET_DESELECT:
             switch (msg.m_codeY) {
-            case DIALOG_RETURN_SPLIT_CLOSE:
-            case DIALOG_RETURN_SPLIT_CANCEL:
+            case DIALOG_RETURN_CLOSE:
+            case DIALOG_RETURN_CANCEL:
                 g_windowManager->m_dialogReturn = msg.m_codeY;
                 break;
-            case DIALOG_RETURN_SPLIT_ACCEPT:
-                g_windowManager->m_dialogReturn = DIALOG_RETURN_SPLIT_ACCEPT;
+            case DIALOG_RETURN_OK:
+                g_windowManager->m_dialogReturn = DIALOG_RETURN_OK;
                 break;
             default:
                 return MESSAGE_DISPATCH_CONSUME;

@@ -4068,7 +4068,7 @@ THeroScreenWindow::THeroScreenWindow()
         0x1c6, 0x1ae, 0x34, 0x24, 0x81, "hsbtns2.def",
         0, 0x1, false, 0x20, 0x2));
     button* exitButton = new button(
-        0x262, 0x204, 0x34, 0x24, 0x7800, "hsbtns.def",
+        0x262, 0x204, 0x34, 0x24, EXIT_ID, "hsbtns.def",
         0, 0x1, true, 0x1c, 0x2);
     exitButton->setHotkey(1);
     m_widgets.push_back(exitButton);
