@@ -398,27 +398,27 @@ public:
     enum { TOWN_DOCK_SITE_NONE = 0xff };
     // Index of this town in gpGame->towns (byte, sign-extended).
     // Dreamcast types id, playerOwner and townType as signed char.
-    signed char m_id;
+    signed char id;
     // Owning player, -1 when unowned (Deallocate stores -1 here).
     signed char m_owner;
     // can_build's first gate: nonzero in gpGame->towns[id] refuses
     // every build. Dreamcast's inline game::TownAlreadyBuiltOn reads it.
-    unsigned char m_builtThisTurn;
+    unsigned char builtThisTurn;
     // DC names the next byte `threatening_heroes`; retail's
     // type_town_threat_checker::mark_town increments exactly +3.
-    unsigned char m_threateningHeroes;
+    unsigned char threatening_heroes;
     // Faction id (armyGroup::GetLuck gates the Fountain of Fortune on
     // type == 1, Rampart).
     // Before normalization (Dreamcast): townType.
-    signed char m_type;
+    signed char townType;
     // +5..+7, the town's map cell. can_take_town (0x428410) widens all
     // three with movzx from these bytes and packs them into a
     // type_point (x &0x3ff, y &0x3ff, z &0xf) before asking
     // game::get_cell for the tile; the DC roster names them
     // mapX/mapY/mapZ at the same offsets.
-    unsigned char m_mapX;
-    unsigned char m_mapY;
-    unsigned char m_mapZ;
+    unsigned char mapX;
+    unsigned char mapY;
+    unsigned char mapZ;
     // The shipyard's boat square, as a pair of map bytes, in the original
     // Dreamcast spellings (ShipyardInfo names its pair the same way).
     // check_shipyard_square (0x5c0c90) writes BOTH on success - `mov
@@ -429,38 +429,38 @@ public:
     unsigned char boatX;
     unsigned char boatY;
     // Before normalization (Dreamcast): garrisonHero.
-    int m_garrisonHeroId;
+    int garrisonHero;
     // The hero on the town's map tile, -1 for none. HasGarrison
     // short-circuits to "defended" on this one alone.
     // Before normalization (Dreamcast): occupyingHero.
-    int m_visitingHeroId;
+    int occupyingHero;
     // Mage guild level. SIGNED char:
     // BuildBuilding re-reads it with movsx at both spell-count loops
     // and guards them with `cmp cl,1 / jl`.
-    signed char m_mageLevel;
-    short m_population[14];
+    signed char mageLevel;
+    short population[14];
     char m_isGrouped;
-    unsigned char m_manaVortexFull;
+    unsigned char ManaVortexFull;
     // UNSIGNED, byte-proven by game::calculate_production's special-
     // building arm: retail tests it `mov al,[esi+0x34] / test al,al /
     // jbe` and widens it `and eax,0xff`. A signed `char` gives `jle` and
     // `movsx`.
-    unsigned char m_pondAmount;
+    unsigned char pond_amount;
     // +0x35..+0x37 alignment padding (retail's ??4town skips it).
-    int m_pondResource;
+    int pond_resource;
     // +0x3c. DC `summoningType` at its own
     // 52, the row straight ahead of summoningPopulation below; the type
     // is what TCastleWindow::WindowHandler 0x5dcf80 proves, which hands
     // this member to a `recruitUnit` whose parameter IS a TCreatureType
     // (and the fort page's constructor already indexes
     // akCreatureTypeTraits with it).
-    TCreatureType m_summoningType;
+    TCreatureType summoningType;
     // +0x40. DC `summoningPopulation`, a T_SHORT at its own 56 - the row
     // straight after `summoningType` at 52.
     // townManager::SetupWell (0x5dd5fa) prints the summoning portal's
     // stock with `movsx ecx, word ptr [town+0x40]`;
     // town::SetSummoningGenerator writes it.
-    short m_summoningPopulation;
+    short summoningPopulation;
     // +0x42..+0x43 alignment padding (retail's ??4town skips it).
     // +0x44, five mage-guild rows of six spell ids. GiveSpells walks
     // rows with a 0x18 stride and pairs them with the signed counts at
@@ -488,15 +488,15 @@ public:
 
 protected:
     // DC town records generator_bonus as long[14] (at +0x10c there).
-    long m_generatorBonus[14];
+    long generator_bonus[14];
 
     // DC town records prove these protected __int64 fields, originally
     // populationMask, full_building_mask and legal_buildings. Retail reads
     // each as two dwords. They hold installed buildings, installed plus
     // included buildings, and the town's legal buildings, respectively.
-    __int64 m_populationMask;
-    __int64 m_fullBuildingMask;
-    __int64 m_legalBuildings;
+    __int64 populationMask;
+    __int64 full_building_mask;
+    __int64 legal_buildings;
 
 public:
     void applySpecialBuildingEffect(hero* townHero);
@@ -509,15 +509,15 @@ public:
     // ai_player.obj, ?get_generator_bonus@town@@QBAJJ@Z in townmgr.obj),
     // declared with IsCastle/IsCapitol below: four DC-attested members.
     // DC Town.h:299/300 returns full_building_mask (+0x150 in DC);
-    // Complete's is m_fullBuildingMask at +0x158. Inlined in getBuildableMask.
+    // Complete's is at +0x158. Inlined in getBuildableMask.
     DC_ADDRESS(0x037f50, 0x12)
-    __int64 getBuildingMask() const { return m_fullBuildingMask; }
+    __int64 getBuildingMask() const { return full_building_mask; }
     long getCastleGrowthBonus(TCreatureType creature) const;
 
     // DC Town.h:305-306 returns generatorBonus[dwelling].
     // set_bonus_display calls this header helper; inlined.
     DC_ADDRESS(0x181404, 0x12)
-    const long& getGeneratorBonus(long dwelling) const { return m_generatorBonus[dwelling]; }
+    const long& getGeneratorBonus(long dwelling) const { return generator_bonus[dwelling]; }
     // Original ?get_gold_income@town@@QBAF_N@Z proves bool includeSilo.
     short getGoldIncome(bool includeSilo) const;
     // Original ?get_horde@town@@QBA?AW4type_building_id@@J@Z proves enum return.
@@ -536,7 +536,7 @@ public:
     DC_ADDRESS(0x01fdac, 0x68)
     type_point getLocation() const
     {
-        return type_point(m_mapX, m_mapY, m_mapZ);
+        return type_point(mapX, mapY, mapZ);
     }
     void calcNumLevelArchers(int* numArchers, int* archerLevel);
 
@@ -557,16 +557,16 @@ public:
     bool hasBuilding(int buildingId, bool checkIncluded) const
     {
         if (checkIncluded) {
-            return (m_fullBuildingMask & bitNumber[buildingId]) != 0;
+            return (full_building_mask & bitNumber[buildingId]) != 0;
         }
-        return (m_populationMask & bitNumber[buildingId]) != 0;
+        return (populationMask & bitNumber[buildingId]) != 0;
     }
 
     // Original: town::set_mask; Town.h:331
     DC_ADDRESS(0x168dfc, 0x28)
     void setMask(__int64 newMask)
     {
-        m_populationMask = newMask;
+        populationMask = newMask;
         updateFullBuildingMask();
     }
 

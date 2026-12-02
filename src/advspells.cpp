@@ -447,7 +447,7 @@ void advManager::townGate(TSkillMastery level)
         TTownGateWindow tgWindow(true);
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].m_owner)) {
-                if (gpGame->getTown(i)->m_visitingHeroId == -1) {
+                if (gpGame->getTown(i)->occupyingHero == -1) {
                     tgWindow.addTown(i);
                 }
             }
@@ -476,7 +476,7 @@ void advManager::townGate(TSkillMastery level)
         return;
 
     town* destination = gpGame->getTown(selectedTown);
-    if (destination->m_visitingHeroId != -1) {
+    if (destination->occupyingHero != -1) {
         if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],

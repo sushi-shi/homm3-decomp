@@ -168,7 +168,7 @@ void TTownGateWindow::updateTownLocator(int i)
         msg.codeX = widget::WIDGET_SET_COLOR;
         const town* whichTown = gpGame->getTown(m_towns[m_topTown + i]);
         if ((whichTown->hasBuilding(EXTRA_1_ID, true) || m_adventureSpell)
-            && whichTown->m_visitingHeroId < 0) {
+            && whichTown->occupyingHero < 0) {
             msg.m_extra = font::PRIMARY;
             if (m_topTown + i == m_selectedTown) {
                 broadcastMessage(msg);

@@ -272,11 +272,11 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
                 DWELLING_0_UPG_ID + dwelling, true))
             continue;
 
-        TCreatureType upgrade = g_dwellingType[currentTown->m_type][dwelling + TOWN_DWELLING_COUNT];
+        TCreatureType upgrade = g_dwellingType[currentTown->townType][dwelling + TOWN_DWELLING_COUNT];
 
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (currentHero->heroArmy.m_armyTypes[slot]
-                    != g_dwellingType[currentTown->m_type][dwelling])
+                    != g_dwellingType[currentTown->townType][dwelling])
                 continue;
 
             // DC :232/:236 retains base_cost and upgrade_cost as pointers
@@ -412,9 +412,9 @@ MAC_ADDRESS(0x13ed50, 0x324)
 static void buySpecialBuilding(const hero* currentHero, town* currentTown)
 {
     if (currentHero->playerOwner != currentTown->m_owner
-        || gpGame->townAlreadyBuiltOn(currentTown->m_id))
+        || gpGame->townAlreadyBuiltOn(currentTown->id))
         return;
-    switch (currentTown->m_type) {
+    switch (currentTown->townType) {
     case TOWN_TOWER: {
         if (!currentTown->canBuild(EXTRA_2_ID))
             break;
@@ -525,7 +525,7 @@ static unsigned char shouldGarrisonTown(const hero* currentHero,
     if (victory.m_type == VICTORY_CONDITION_CAPTURE_TOWN) {
         int townId = gpGame->getTownId(victory.m_townX, victory.m_townY,
                                         victory.m_townZ);
-        if (townId >= 0 && townId == currentTown->m_id) {
+        if (townId >= 0 && townId == currentTown->id) {
             const hero* bestHero = getBestHero(g_netLocalGamePos);
             if (currentHero != bestHero)
                 return 1;
@@ -558,7 +558,7 @@ static void markShipyards(playerData* player)
 
         NewmapCell* cell = gpGame->worldMap.cell(
             currentTown->boatX, currentTown->boatY,
-            currentTown->m_mapZ);
+            currentTown->mapZ);
         unsigned char canBuildShip = 0;
         if (currentTown->hasBuilding(DOCK_ID, true)) {
             canBuildShip = 1;
@@ -605,7 +605,7 @@ static void clearShipyards(playerData* player)
             && currentTown->boatY < town::TOWN_DOCK_SITE_NONE) {
             NewmapCell* cell = gpGame->worldMap.cell(
                 currentTown->boatX, currentTown->boatY,
-                currentTown->m_mapZ);
+                currentTown->mapZ);
             cell->m_canBuildShip = 0;
         }
     }
@@ -775,8 +775,8 @@ static hero* determineHeroToMove(int playerId, unsigned char* isLastHero)
         for (short townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
             short townId = player->m_townIds[townIndex];
             town* currentTown = gpGame->getTown(townId);
-            short garrisonHeroId = currentTown->m_garrisonHeroId;
-            if (garrisonHeroId < 0 || currentTown->m_visitingHeroId >= 0)
+            short garrisonHeroId = currentTown->garrisonHero;
+            if (garrisonHeroId < 0 || currentTown->occupyingHero >= 0)
                 continue;
             currentHero = gpGame->getHero(garrisonHeroId);
             int creatureCount = currentHero->heroArmy.getCreatureTotal();
@@ -1915,12 +1915,12 @@ void considerGarrisoning(hero* currentHero, town* currentTown)
 {
     if (g_currentPlayer->m_numHeroes < 2
         || !gpGame->m_setup.m_difficulty
-        || currentTown->m_threateningHeroes > 0)
+        || currentTown->threatening_heroes > 0)
         return;
 
     hero* secondHero = NULL;
-    if (currentTown->m_garrisonHeroId != -1)
-        secondHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+    if (currentTown->garrisonHero != -1)
+        secondHero = gpGame->getHero(currentTown->garrisonHero);
     if (secondHero
         && secondHero->getPrimarySkillTotal()
                >= currentHero->getPrimarySkillTotal())
@@ -1963,8 +1963,8 @@ void aiEnterTown(hero* currentHero, town* currentTown)
     }
 
     hero* garrisonHero = NULL;
-    if (currentTown->m_garrisonHeroId != -1)
-        garrisonHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+    if (currentTown->garrisonHero != -1)
+        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
 
     if (currentHero->playerOwner == currentTown->m_owner) {
         considerGarrisoning(currentHero, currentTown);
@@ -2000,14 +2000,14 @@ void aiEnterTown(hero* currentHero, town* currentTown)
             }
 
             buySiegeEngine(currentHero, currentTown, BLACKSMITH_ID,
-                           g_blacksmithArtifacts[currentTown->m_type].m_artifactId);
-            if (currentTown->m_type == TOWN_STRONGHOLD)
+                           g_blacksmithArtifacts[currentTown->townType].m_artifactId);
+            if (currentTown->townType == TOWN_STRONGHOLD)
                 buySiegeEngine(currentHero, currentTown, EXTRA_1_ID,
                                  eArtifactBallista);
         }
     }
 
-    if (currentTown->m_type == TOWN_CONFLUX) {
+    if (currentTown->townType == TOWN_CONFLUX) {
         if (currentTown->hasBuilding(EXTRA_0_ID, true)) {
             type_university university;
             university.initializeMagicSkills();
@@ -2018,8 +2018,8 @@ void aiEnterTown(hero* currentHero, town* currentTown)
     gpAdvManager->demobilizeCurrHero(false, false);
     if (garrisonHero)
         currentTown->applySpecialBuildingEffect(garrisonHero);
-    if (currentTown->m_visitingHeroId != -1) {
-        hero* visitingHero = gpGame->getHero(currentTown->m_visitingHeroId);
+    if (currentTown->occupyingHero != -1) {
+        hero* visitingHero = gpGame->getHero(currentTown->occupyingHero);
         currentTown->applySpecialBuildingEffect(visitingHero);
     }
 }
@@ -2029,8 +2029,8 @@ DC_ADDRESS(0x10db74, 0x150)
 MAC_ADDRESS(0x13debc, 0x1e0)  // MAC_ABSTRACTION_FROM(tokens1:7356389b5c96,99.7917): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 static void buyArtifacts(hero* currentHero, town* currentTown)
 {
-    if (currentTown->m_type != TOWN_TOWER
-        && currentTown->m_type != TOWN_DUNGEON)
+    if (currentTown->townType != TOWN_TOWER
+        && currentTown->townType != TOWN_DUNGEON)
         return;
 
     long marketCount = 0;
@@ -2264,11 +2264,11 @@ static void moveHero(hero* currentHero, long* dangerZones,
             town* currentTown = gpGame->getTown(townId);
             gpAdvManager->demobilizeCurrHero(false, true);
             if (currentTown->m_owner == currentHero->playerOwner) {
-                if (currentTown->m_garrisonHeroId < 0) {
+                if (currentTown->garrisonHero < 0) {
                     player->addGarrisonHero(currentTown);
                 } else {
                     hero* garrisonHero = gpGame->getHero(
-                        currentTown->m_garrisonHeroId);
+                        currentTown->garrisonHero);
                     if ((garrisonHero->currMobility > 0
                          && !garrisonHero->IsSleeping)
                         || (currentTown->getArmy().getCreatureTotal() > 0
@@ -2949,8 +2949,8 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
     hero* defendingHero;
     playerData* player = currentHero->getPlayer();
     defendingHero = NULL;
-    if (enemyTown->m_garrisonHeroId >= 0)
-        defendingHero = gpGame->getHero(enemyTown->m_garrisonHeroId);
+    if (enemyTown->garrisonHero >= 0)
+        defendingHero = gpGame->getHero(enemyTown->garrisonHero);
 
     long townValue = 0;
     long combatValue = aiValueOfCombat(
@@ -2976,13 +2976,13 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
         >= 7)
         includeGrowth = 1;
     for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
-        long population = enemyTown->m_population[dwelling];
+        long population = enemyTown->population[dwelling];
         if (includeGrowth)
             population += const_cast<town*>(enemyTown)->getGrowthRate(
                 dwelling);
 
         if (population > 0) {
-            creature = g_dwellingType[enemyTown->m_type][dwelling];
+            creature = g_dwellingType[enemyTown->townType][dwelling];
             getMonsterCost(creature, creatureCost);
             long profit = akCreatureTypeTraits[creature].AI_value
                 - aiResourceCost(player, creatureCost);
@@ -3001,9 +3001,9 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
 
     LossConditionStruct& loss = gpGame->m_mapHeader.m_lossCondition;
     if (loss.m_type == LOSS_CONDITION_LOSE_TOWN
-        && loss.m_townX == enemyTown->m_mapX
-        && loss.m_townY == enemyTown->m_mapY
-        && loss.m_townZ == enemyTown->m_mapZ)
+        && loss.m_townX == enemyTown->mapX
+        && loss.m_townY == enemyTown->mapY
+        && loss.m_townZ == enemyTown->mapZ)
         townValue += 5000000;
 
     return combatValue + townValue;
@@ -3359,9 +3359,9 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         if (onMySide(currentTown->m_owner))
             return valueOfTownVisitBonuses(currentHero, currentTown);
 
-        if (currentTown->m_visitingHeroId >= 0) {
+        if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
-                gpGame->getHero(currentTown->m_visitingHeroId);
+                gpGame->getHero(currentTown->occupyingHero);
             aiValueOfCombat(currentHero, visitingHero,
                                visitingHero->heroArmy, NULL, cell);
         }
@@ -3378,9 +3378,9 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)) {
         if (victory.m_type == VICTORY_CONDITION_BUILD_GRAIL) {
-            if (victory.m_townX == currentTown->m_mapX
-                && victory.m_townY == currentTown->m_mapY
-                && victory.m_townZ == currentTown->m_mapZ) {
+            if (victory.m_townX == currentTown->mapX
+                && victory.m_townY == currentTown->mapY
+                && victory.m_townZ == currentTown->mapZ) {
                 value += 5000000;
             }
         } else {
@@ -3393,19 +3393,19 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     if (victory.m_type == VICTORY_CONDITION_TRANSPORT_ARTIFACT
         && static_cast<unsigned char>(
                victory.appliesToPlayer(g_netLocalGamePos))
-        && victory.m_townX == currentTown->m_mapX
-        && victory.m_townY == currentTown->m_mapY
-        && victory.m_townZ == currentTown->m_mapZ
+        && victory.m_townX == currentTown->mapX
+        && victory.m_townY == currentTown->mapY
+        && victory.m_townZ == currentTown->mapZ
         && currentHero->hasArtifact(
                victory.m_artifactNum)) {
         value += 5000000;
     }
 
-    if (currentTown->m_threateningHeroes > 0) {
+    if (currentTown->threatening_heroes > 0) {
         if (victory.m_type == VICTORY_CONDITION_CAPTURE_TOWN
-            && victory.m_townX == currentTown->m_mapX
-            && victory.m_townY == currentTown->m_mapY
-            && victory.m_townZ == currentTown->m_mapZ) {
+            && victory.m_townX == currentTown->mapX
+            && victory.m_townY == currentTown->mapY
+            && victory.m_townZ == currentTown->mapZ) {
             value += 5000000;
         } else {
             value += 5000000 / gpGame->townPool.size();
@@ -3413,8 +3413,8 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     }
 
     hero* garrisonHero = NULL;
-    if (currentTown->m_garrisonHeroId >= 0)
-        garrisonHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+    if (currentTown->garrisonHero >= 0)
+        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
 
     if (garrisonHero) {
         for (int i = 0; i < 5; ++i) {
@@ -3433,9 +3433,9 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
                          ->getPrimarySkillTotal())
         && shouldGarrisonTown(currentHero, currentTown)) {
         if (victory.m_type == VICTORY_CONDITION_CAPTURE_TOWN
-            && victory.m_townX == currentTown->m_mapX
-            && victory.m_townY == currentTown->m_mapY
-            && victory.m_townZ == currentTown->m_mapZ) {
+            && victory.m_townX == currentTown->mapX
+            && victory.m_townY == currentTown->mapY
+            && victory.m_townZ == currentTown->mapZ) {
             value += 5000000;
         } else {
             value += 5000000 / gpGame->townPool.size();
@@ -3456,8 +3456,8 @@ static long valueOfReinforcing(hero* currentHero, town* currentTown, short moveC
     type_AI_creature_purchaser purchaser(playerId, currentTown);
 
     hero* garrisonHero = NULL;
-    if (currentTown->m_garrisonHeroId >= 0)
-        garrisonHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+    if (currentTown->garrisonHero >= 0)
+        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
 
     unsigned char hasAngelicAlliance =
         gpGame->player[currentHero->playerOwner].hasGivenArtifact(
@@ -3491,7 +3491,7 @@ MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_u
 long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 {
     long value = 0;
-    if (currentTown->m_type == TOWN_CONFLUX
+    if (currentTown->townType == TOWN_CONFLUX
         && currentTown->hasBuilding(EXTRA_0_ID, true)) {
         type_university university;
         university.initializeMagicSkills();
@@ -3506,7 +3506,7 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
         } else {
             for (int level = 0;
                  level < currentHero->getSecondarySkill(eSecSkillWisdom) + 2; level++) {
-                if (level > currentTown->m_mageLevel)
+                if (level > currentTown->mageLevel)
                     break;
                 for (int slot = 0;
                      slot < currentTown->m_mageGuildSpellCounts[level];
@@ -3520,10 +3520,10 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
     }
 
     if (const_cast<hero*>(currentHero)->TownSpecialGrantedMask.test(
-            currentTown->m_id))
+            currentTown->id))
         return value;
 
-    switch (currentTown->m_type) {
+    switch (currentTown->townType) {
     case TOWN_TOWER:
         if (currentTown->hasBuilding(EXTRA_2_ID, true))
             value += currentHero->getValueOfKnowledge();

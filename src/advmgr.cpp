@@ -7291,8 +7291,8 @@ void advManager::townQuickView(int townId, int x, int y,
 
         msg = thisTown->m_name;
         msg += "\n\n";
-        if (thisTown->m_garrisonHeroId >= 0) {
-            const hero* thisHero = gpGame->getHero(thisTown->m_garrisonHeroId);
+        if (thisTown->garrisonHero >= 0) {
+            const hero* thisHero = gpGame->getHero(thisTown->garrisonHero);
             msg += thisHero->name;
             first = 0;
         }
@@ -7320,7 +7320,7 @@ void advManager::townQuickView(int townId, int x, int y,
                 if (!first)
                     msg += ", ";
                 first = 0;
-                msg += getBuildingName(thisTown->m_type, building);
+                msg += getBuildingName(thisTown->townType, building);
             }
         }
 
@@ -7626,9 +7626,9 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     player->m_currTownId = townId;
 
     town* currTown = gpGame->getTown(player->m_currTownId);
-    map_origin.x = currTown->m_mapX - HERO_VIEW_TILE_X;
-    map_origin.y = currTown->m_mapY - HERO_VIEW_TILE_Y;
-    map_origin.z = currTown->m_mapZ;
+    map_origin.x = currTown->mapX - HERO_VIEW_TILE_X;
+    map_origin.y = currTown->mapY - HERO_VIEW_TILE_Y;
+    map_origin.z = currTown->mapZ;
 
     advWindow->setElevationToggleImage(map_origin.z);
 
@@ -8577,9 +8577,9 @@ void advManager::setInitialMapOrigin()
 
     if (g_currentPlayer->isLocalHuman() && gpGame->getCurrTownId() != -1) {
         town* startTown = gpGame->getCurrTown();
-        map_origin.x = startTown->m_mapX - HERO_VIEW_TILE_X;
-        map_origin.y = startTown->m_mapY - HERO_VIEW_TILE_Y;
-        map_origin.z = startTown->m_mapZ;
+        map_origin.x = startTown->mapX - HERO_VIEW_TILE_X;
+        map_origin.y = startTown->mapY - HERO_VIEW_TILE_Y;
+        map_origin.z = startTown->mapZ;
     } else if (g_currentPlayer->isLocalHuman()) {
         mobilizeCurrHero(0, false, false);
     } else {
@@ -8597,9 +8597,9 @@ void advManager::setInitialMapOrigin()
         } else if (player->m_numTowns > 0) {
             // The town pool is indexed without a guard too.
             town* startTown = &gpGame->townPool[player->m_townIds[0]];
-            map_origin.x = startTown->m_mapX - HERO_VIEW_TILE_X;
-            map_origin.y = startTown->m_mapY - HERO_VIEW_TILE_Y;
-            map_origin.z = startTown->m_mapZ;
+            map_origin.x = startTown->mapX - HERO_VIEW_TILE_X;
+            map_origin.y = startTown->mapY - HERO_VIEW_TILE_Y;
+            map_origin.z = startTown->mapZ;
         } else {
             map_origin.x = 0;
             map_origin.y = 0;

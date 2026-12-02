@@ -549,7 +549,7 @@ void type_obscuring_object::obscureCell(TAdventureObjectType newType, long id)
         cell->m_extraInfo = id;
 
         if (m_obscuredType == TOWN && m_wasTrigger)
-            gpGame->getTown(m_extraInfo)->m_visitingHeroId = id;
+            gpGame->getTown(m_extraInfo)->occupyingHero = id;
     }
 }
 
@@ -567,7 +567,7 @@ void type_obscuring_object::restoreCell()
         cell->m_extraInfo = m_extraInfo;
 
         if (m_obscuredType == TOWN && m_wasTrigger)
-            gpGame->getTown(m_extraInfo)->m_visitingHeroId = -1;
+            gpGame->getTown(m_extraInfo)->occupyingHero = -1;
     }
 }
 
@@ -1613,8 +1613,8 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     int townId = gpGame->getTownId(m_x, m_y, m_z);
     if (townId >= 0) {
         town* visited = gpGame->getTown(townId);
-        if (visited->m_garrisonHeroId == id) {
-            visited->m_garrisonHeroId = -1;
+        if (visited->garrisonHero == id) {
+            visited->garrisonHero = -1;
             freedTownVisitor = 1;
         }
     }
@@ -2871,7 +2871,7 @@ std::string hero::getMoraleDescription() const
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
-                && ownedTown->m_type == TOWN_CASTLE) {
+                && ownedTown->townType == TOWN_CASTLE) {
                 // An explicit LF preserves Mac retail's 0a byte; CodeWarrior
                 // interprets an ordinary \n escape as Mac CR here.
                 result += formatString(
@@ -3001,7 +3001,7 @@ std::string hero::getLuckDescription() const
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
-                && ownedTown->m_type == TOWN_RAMPART) {
+                && ownedTown->townType == TOWN_RAMPART) {
                 // An explicit LF, as in the shared Mac Grail format.
                 result += formatString(
                     "\x0A%s +2",
@@ -5200,7 +5200,7 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
-                ownedTown->m_type == TOWN_RAMPART) {
+                ownedTown->townType == TOWN_RAMPART) {
                 luck += 2;
                 break;
             }
@@ -5247,7 +5247,7 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
-                ownedTown->m_type == TOWN_CASTLE) {
+                ownedTown->townType == TOWN_CASTLE) {
                 morale += 2;
                 break;
             }
@@ -5298,7 +5298,7 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
             playerData& player = *getPlayer();
             for (int i = 0; i < player.m_numTowns; i++) {
                 town* ownedTown = gpGame->getTown(player.m_townIds[i]);
-                if (ownedTown->m_type == TOWN_NECROPOLIS) {
+                if (ownedTown->townType == TOWN_NECROPOLIS) {
                     if (ownedTown->hasBuilding(EXTRA_0_ID, true))
                         factor += 0.1f;
                     if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true))
@@ -5598,7 +5598,7 @@ int hero::getMobility(bool seaMovement) const
             mobility += g_moveConstants.m_lighthouseBonus;
 
         for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
-            if (gpGame->townPool[t].m_type == TOWN_CASTLE &&
+            if (gpGame->townPool[t].townType == TOWN_CASTLE &&
                 gpGame->townPool[t].hasBuilding(SPECIAL_BUILDING_ID, false))
                 mobility += g_moveConstants.m_lighthouseBonus;
         }

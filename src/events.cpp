@@ -5143,13 +5143,13 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         else
             aiEnterTown(currentHero, thisTown);
     } else if (!thisTown->getArmy().hasCreatures()
-               && (thisTown->m_visitingHeroId < 0
-                   || thisTown->m_visitingHeroId == currentHero->id)) {
-        if (thisTown->m_garrisonHeroId > -1) {
-            heroLoses(gpGame->getHero(thisTown->m_garrisonHeroId), -1);
-            thisTown->m_garrisonHeroId = -1;
+               && (thisTown->occupyingHero < 0
+                   || thisTown->occupyingHero == currentHero->id)) {
+        if (thisTown->garrisonHero > -1) {
+            heroLoses(gpGame->getHero(thisTown->garrisonHero), -1);
+            thisTown->garrisonHero = -1;
         }
-        gpGame->claimTown(thisTown->m_id, g_netLocalGamePos, false, true);
+        gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
         thisTown->destroyExtraCapitol();
         gpGame->m_mapHeader.m_lossCondition.checkForDefeatedTownLoss(oldOwner,
                                                                  thisTown);
@@ -5173,9 +5173,9 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         hero* defender;
         armyGroup* defendingArmy;
 
-        if (thisTown->m_visitingHeroId >= 0) {
-            defender = gpGame->getHero(thisTown->m_visitingHeroId);
-            if (thisTown->m_garrisonHeroId >= 0) {
+        if (thisTown->occupyingHero >= 0) {
+            defender = gpGame->getHero(thisTown->occupyingHero);
+            if (thisTown->garrisonHero >= 0) {
                 doCombat(point, currentHero, &currentHero->heroArmy,
                          defender->playerOwner, NULL, defender, &defender->heroArmy,
                          -1, true, false);
@@ -5186,18 +5186,18 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             defender->heroArmy.mergeArmies(thisTown->getArmy());
             defendingArmy = &defender->heroArmy;
         } else {
-            if (thisTown->m_garrisonHeroId < 0)
+            if (thisTown->garrisonHero < 0)
                 defender = NULL;
             else
-                defender = gpGame->getHero(thisTown->m_garrisonHeroId);
+                defender = gpGame->getHero(thisTown->garrisonHero);
             defendingArmy = &thisTown->getArmy();
         }
 
         if (doCombat(point, currentHero, &currentHero->heroArmy,
                      thisTown->m_owner, thisTown, defender, defendingArmy,
                      -1, true, false) == 0) {
-            thisTown->m_garrisonHeroId = -1;
-            gpGame->claimTown(thisTown->m_id, g_netLocalGamePos, false, true);
+            thisTown->garrisonHero = -1;
+            gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
             thisTown->destroyExtraCapitol();
             if (gpGame->m_mapHeader.m_lossCondition.checkForDefeatedTownLoss(
                     oldOwner, thisTown))
@@ -5942,7 +5942,7 @@ int advManager::doNetCombat(CNetMsg* netMsg)
         if (rightHero)
             setHeroContext(rightHero->id, 0, true, true);
         else if (rightTown)
-            setTownContext(rightTown->m_id, true, true);
+            setTownContext(rightTown->id, true, true);
     }
 
     winner = doCombat(point, leftHero, leftArmyGroup, rightPlayer,
@@ -6360,7 +6360,7 @@ combatFinished:
         switch (gpCombatManager->winner) {
         case COMBAT_WINNER_LEFT:
             if (rightTown && rightHero
-                && rightTown->m_garrisonHeroId == rightHero->id)
+                && rightTown->garrisonHero == rightHero->id)
                 heroLoses(rightHero, -1);
             else
                 heroLoses(rightHero, 0);
@@ -6371,7 +6371,7 @@ combatFinished:
         case COMBAT_WINNER_NONE:
             heroLoses(leftHero, 0);
             if (rightTown && rightHero
-                && rightTown->m_garrisonHeroId == rightHero->id)
+                && rightTown->garrisonHero == rightHero->id)
                 heroLoses(rightHero, -1);
             else
                 heroLoses(rightHero, 0);

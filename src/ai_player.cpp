@@ -293,7 +293,7 @@ MAC_ADDRESS(0x02aff8, 0x44)
 void type_town_threat_checker::clearMarks() const
 {
     for (unsigned int i = 0; i < gpGame->townPool.size(); ++i)
-        gpGame->townPool[i].m_threateningHeroes = 0;
+        gpGame->townPool[i].threatening_heroes = 0;
 }
 
 VA(0x004282b0, 0x157)
@@ -347,7 +347,7 @@ DC_ADDRESS(0x02dfa4, 0x12)
 MAC_ADDRESS(0x02b1f0, 0x10)
 void type_town_threat_checker::markTown(town* ourTown) const
 {
-    ++ourTown->m_threateningHeroes;
+    ++ourTown->threatening_heroes;
 }
 
 class type_garrison_purchaser : public type_town_threat_checker {
@@ -507,12 +507,12 @@ void type_AI_player::calculateDemand()
         town* currentTown = gpGame->getTown(
             player->m_townIds[dwellingTownIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
-            creature.m_amount = currentTown->m_population[dwelling];
+            creature.m_amount = currentTown->population[dwelling];
             if (gpGame->day >= 5) {
                 creature.m_amount += currentTown->getGrowthRate(dwelling);
             }
             if (creature.m_amount > 0) {
-                creature.m_type = g_dwellingType[currentTown->m_type][dwelling];
+                creature.m_type = g_dwellingType[currentTown->townType][dwelling];
                 creatures[creature.m_type].m_amount += creature.m_amount;
             }
         }
@@ -802,8 +802,8 @@ void type_AI_player::startTurn()
 
     for (int j = 0; j < player->m_numTowns; j++) {
         town* currentTown = gpGame->getTown(player->m_townIds[j]);
-        if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+        if (currentTown->garrisonHero >= 0) {
+            hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             currentHero->target_is_critical = 0;
             currentHero->IsSleeping = 0;
         }
@@ -877,9 +877,9 @@ void type_AI_player::calculateReserve()
 
         dwelling = 0;
         for (; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
-            if (currentTown->m_population[dwelling] > 0) {
-                creature_info.m_type = g_dwellingType[currentTown->m_type][dwelling];
-                short amount = currentTown->m_population[dwelling];
+            if (currentTown->population[dwelling] > 0) {
+                creature_info.m_type = g_dwellingType[currentTown->townType][dwelling];
+                short amount = currentTown->population[dwelling];
                 creature_info.m_amount = amount;
                 short value = amount * akCreatureTypeTraits[creature_info.m_type].AI_value;
                 creature_info.m_value = value;
@@ -921,7 +921,7 @@ static long sumPlayerDwellings(long playerId)
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             long growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
+                TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
                 value += akCreatureTypeTraits[creature].AI_value * growth;
             }
         }
@@ -948,7 +948,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             short growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
+                TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
                 getMonsterCost(creature, resources);
                 for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
                     income[resource] -= resources[resource] * growth;
@@ -1322,18 +1322,18 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
     case HALL_CAPITOL_ID:
         return valueOfHall(currentTown, building);
     case MARKETPLACE_SILO_ID:
-        if (currentTown->m_threateningHeroes)
+        if (currentTown->threatening_heroes)
             return -1;
         return valueOfSilo(currentTown, player);
     case HORDE_ID:
     case HORDE_2_ID:
-        if (currentTown->m_threateningHeroes)
+        if (currentTown->threatening_heroes)
             return -1;
         return valueOfHorde(currentTown, building, prohibitedCreatures,
                               extraCost);
     case HORDE_UPG_ID:
     case HORDE_2_UPG_ID:
-        if (currentTown->m_threateningHeroes)
+        if (currentTown->threatening_heroes)
             return -1;
         return valueOfHordeUpgrade(currentTown, building,
                                       prohibitedCreatures, extraCost);
@@ -1344,7 +1344,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
     case DWELLING_4_ID:
     case DWELLING_5_ID:
     case DWELLING_6_ID:
-        if (currentTown->m_threateningHeroes)
+        if (currentTown->threatening_heroes)
             return -1;
         return valueOfDwelling(currentTown, building - DWELLING_0_ID,
                                  prohibitedCreatures, extraCost);
@@ -1355,13 +1355,13 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
     case DWELLING_4_UPG_ID:
     case DWELLING_5_UPG_ID:
     case DWELLING_6_UPG_ID:
-        if (currentTown->m_threateningHeroes)
+        if (currentTown->threatening_heroes)
             return -1;
         return valueOfDwellingUpgrade(currentTown,
                                          building - DWELLING_0_ID,
                                          extraCost);
     default:
-        switch (currentTown->m_type) {
+        switch (currentTown->townType) {
         case TOWN_RAMPART:
             if (building == EXTRA_1_ID) {
                 // DC line 1227 and Mac 0x2dc04 keep this early return 0.
@@ -1380,8 +1380,8 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
             break;
         case TOWN_STRONGHOLD:
             if (building == SPECIAL_BUILDING_ID
-                && currentTown->m_threateningHeroes
-                && currentTown->m_garrisonHeroId >= 0)
+                && currentTown->threatening_heroes
+                && currentTown->garrisonHero >= 0)
                 return 5000;
             break;
         case TOWN_NECROPOLIS:
@@ -1399,7 +1399,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
             break;
         case TOWN_FORTRESS:
             if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
-                && currentTown->m_threateningHeroes)
+                && currentTown->threatening_heroes)
                 // Mac valueOfBuilding calls the mutable getArmy at 0x1b6fdc;
                 // Windows folds both overload bodies at 0x5c1460.
                 return currentTown->getArmy().getAIValue() / 20;
@@ -1435,7 +1435,7 @@ static __int64 getRequirements(const town* currentTown,
             if (!currentTown->isLegalBuilding(H3_ENUM_DECODE(type_building_id, building)))
                 return 0;
             requirements |= bitNumber[building];
-            prerequisites |= gHierarchyMask[currentTown->m_type][building];
+            prerequisites |= gHierarchyMask[currentTown->townType][building];
             prerequisites &= ~currentTown->getBuildingMask();
             prerequisites &= ~requirements;
             building = H3_ENUM_DECODE(type_building_id, 0);
@@ -1538,7 +1538,7 @@ bool type_AI_player::purchaseBuilding(
          ++townIndex) {
         town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
         buildMask = currentTown->getBuildableMask();
-        if (gpGame->townAlreadyBuiltOn(currentTown->m_id))
+        if (gpGame->townAlreadyBuiltOn(currentTown->id))
             continue;
 
         memset(extraCosts, 0, sizeof(extraCosts));
@@ -1587,7 +1587,7 @@ bool type_AI_player::purchaseBuilding(
 
     bestTown->getBuildCost(H3_ENUM_DECODE(type_building_id, bestBuilding), cost);
     tradeResources(cost, 1);
-    if (gpGame->townAlreadyBuiltOn(bestTown->m_id))
+    if (gpGame->townAlreadyBuiltOn(bestTown->id))
         return false;
     if (bestBuilding >= HALL_VILLAGE_ID
         && bestBuilding <= MARKETPLACE_SILO_ID) {
@@ -1612,7 +1612,7 @@ DC_ADDRESS(0x02f4b0, 0x96)
 MAC_ADDRESS(0x02cc84, 0x138)
 static long valueOfDwelling(town* currentTown, short dwelling, bool* prohibited, int* extraCost)
 {
-    TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
+    TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
     if (prohibited[creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
@@ -1630,9 +1630,9 @@ MAC_ADDRESS(0x02cdbc, 0x190)
 static long valueOfDwellingUpgrade(town* currentTown, short dwelling, int* extraCost)
 {
     short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
-    TCreatureType creature = g_dwellingType[currentTown->m_type][baseDwelling];
-    TCreatureType upgraded = g_dwellingType[currentTown->m_type][dwelling];
-    long amount = currentTown->m_population[baseDwelling];
+    TCreatureType creature = g_dwellingType[currentTown->townType][baseDwelling];
+    TCreatureType upgraded = g_dwellingType[currentTown->townType][dwelling];
+    long amount = currentTown->population[baseDwelling];
     if (gpGame->day >= 5)
         amount += currentTown->getGrowthRate(baseDwelling);
     const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
@@ -1651,9 +1651,9 @@ static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
     long value = 0;
     if (gpGame->m_mapHeader.m_victoryCondition.m_type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->m_mapX
-        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->m_mapY
-        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->m_mapZ
+        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->mapX
+        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->mapY
+        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->mapZ
         && !currentTown->hasBuilding(
             CASTLE_FORT_ID + gpGame->m_mapHeader.m_victoryCondition.m_castleLevel,
             true))
@@ -1661,7 +1661,7 @@ static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
     if (gpGame->day >= 5) {
         for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             if (currentTown->getGrowthRate(dwelling) > 0) {
-                int creature = g_dwellingType[currentTown->m_type][dwelling];
+                int creature = g_dwellingType[currentTown->townType][dwelling];
                 const TCreatureTypeTraits* traits =
                     akCreatureTypeTraits + creature;
                 for (int i = 0; i < NUM_RESOURCES; ++i)
@@ -1713,13 +1713,13 @@ MAC_ADDRESS(0x02d914, 0x1b8)
 static long valueOfHall(town* currentTown, type_building_id building)
 {
     long value = 0;
-    if (currentTown->m_threateningHeroes > 0)
+    if (currentTown->threatening_heroes > 0)
         return -1;
     if (gpGame->m_mapHeader.m_victoryCondition.m_type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->m_mapX
-        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->m_mapY
-        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->m_mapZ
+        && gpGame->m_mapHeader.m_victoryCondition.m_townX == currentTown->mapX
+        && gpGame->m_mapHeader.m_victoryCondition.m_townY == currentTown->mapY
+        && gpGame->m_mapHeader.m_victoryCondition.m_townZ == currentTown->mapZ
         && building >= gpGame->m_mapHeader.m_victoryCondition.m_hallLevel
                            + HALL_TOWN_ID)
         value = 5000000;
@@ -1783,7 +1783,7 @@ void type_AI_player::purchaseBuildings()
 
 // E:\gamedcs\ai_player.cpp:1850
 // Retail expands the purchaser ctor, do_swap, both set overloads,
-// TownAlreadyBuiltOn (m_builtThisTurn) and is_human_ally in place while
+// TownAlreadyBuiltOn (builtThisTurn) and is_human_ally in place while
 // keeping set(town-ctor path)/do_purchase/get_purchase_value/AI_arrange_army
 // out of line. The dwelling scan walks bitNumber[DWELLING_0_ID..DWELLING_6_ID]
 // against get_buildable_mask and prices each candidate through the
@@ -1797,8 +1797,8 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
     type_AI_creature_purchaser purchaser(currentHero->playerOwner, currentTown);
 
     hero* garrisonHero = NULL;
-    if (currentTown->m_garrisonHeroId > -1)
-        garrisonHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+    if (currentTown->garrisonHero > -1)
+        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
 
     unsigned char alliance = gpGame->player[currentHero->playerOwner]
         .hasGivenArtifact(eArtifactAngelicAlliance);
@@ -1830,7 +1830,7 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
     // purchaser destructor leaves Mac flat, and modeling the MSL vector as
     // implicit without its base destructor emits an unsupported call, so
     // neither probe is retained.
-    if (gpGame->townAlreadyBuiltOn(currentTown->m_id))
+    if (gpGame->townAlreadyBuiltOn(currentTown->id))
         return;
     if (!gpGame->m_setup.m_difficulty
         && !gpGame->isHumanAlly(g_netLocalGamePos))
@@ -1847,7 +1847,7 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
     for (int building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
         if (*maskPtr & bitNumber[building]) {
-            creature = g_dwellingType[currentTown->m_type][building - DWELLING_0_ID];
+            creature = g_dwellingType[currentTown->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
             int* cost = currentTown->getBuildCostArray(
                 static_cast<type_building_id>(building));
@@ -1892,7 +1892,7 @@ MAC_ADDRESS(0x02f660, 0x214)
 void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
 {
     int building;
-    building = currentTown->m_mageLevel;
+    building = currentTown->mageLevel;
 
     if (building >= 5
         || building >= currentHero->SSLevel[eSecSkillWisdom] + 2
@@ -1913,10 +1913,10 @@ void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
         for (int townIndex = 0; townIndex < player->m_numTowns;
              ++townIndex) {
             town* otherTown = gpGame->getTown(player->m_townIds[townIndex]);
-            int otherLevel = otherTown->m_mageLevel;
+            int otherLevel = otherTown->mageLevel;
             if (otherLevel > building
                 && otherLevel < currentHero->SSLevel[eSecSkillWisdom] + 2
-                && otherTown->canBuild(otherTown->m_mageLevel))
+                && otherTown->canBuild(otherTown->mageLevel))
                 return;
         }
     }
@@ -1926,7 +1926,7 @@ void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
     tradeResources(cost, 1);
     // Dreamcast ai_player.cpp:2011 calls game::TownAlreadyBuiltOn here.
     if (canBuy(currentTown, building)
-        && !gpGame->townAlreadyBuiltOn(currentTown->m_id))
+        && !gpGame->townAlreadyBuiltOn(currentTown->id))
         currentTown->buyBuilding(type_building_id(building));
 }
 
@@ -2424,9 +2424,9 @@ void type_AI_creature_purchaser::set(town* currentTown)
     m_creatures.clear();
     int dwelling = 0;
     int remaining = TOWN_DWELLING_SLOTS;
-    short* population = currentTown->m_population;
+    short* population = currentTown->population;
     for (; remaining; ++dwelling, ++population, --remaining) {
-        TCreatureType type = g_dwellingType[currentTown->m_type][dwelling];
+        TCreatureType type = g_dwellingType[currentTown->townType][dwelling];
         short amount = *population;
         if (amount > 0) {
             m_creatures.push_back(type_creature_source(type, population, false));
@@ -3330,9 +3330,9 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
                                     currentHero->m_z);
     if (townId >= 0) {
         town* currentTown = gpGame->getTown(townId);
-        if (currentTown->m_threateningHeroes > 0) {
+        if (currentTown->threatening_heroes > 0) {
             protectingTown = 1;
-            if (currentTown->m_threateningHeroes > 1) {
+            if (currentTown->threatening_heroes > 1) {
                 delete[] friendlyDistances;
                 return currentValue;
             }
@@ -4128,7 +4128,7 @@ static town* getShipyardTown(const playerData* player, long x, long y,
     for (long i = 0; i < player->m_numTowns; ++i) {
         town* currentTown = gpGame->getTown(player->m_townIds[i]);
         if (currentTown->boatX == x && currentTown->boatY == y
-            && currentTown->m_mapZ == z)
+            && currentTown->mapZ == z)
             return currentTown;
     }
     return NULL;
@@ -4294,7 +4294,7 @@ static bool considerHiring(long playerId, hero* candidate)
 
     for (int i = 0; i < player.m_numTowns; ++i) {
         town* currentTown = gpGame->getTown(player.m_townIds[i]);
-        if (currentTown->m_visitingHeroId >= 0)
+        if (currentTown->occupyingHero >= 0)
             continue;
         long value = total;
         if (!currentTown->hasBuilding(TAVERN_ID, true)) {
@@ -4378,7 +4378,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     int resources[NUM_RESOURCES];
     memcpy(resources, player->m_resources, sizeof(resources));
     short population[TOWN_DWELLING_SLOTS];
-    memcpy(population, currentTown->m_population, sizeof(population));
+    memcpy(population, currentTown->population, sizeof(population));
     player->m_resources[GOLD] -= gHeroGoldCost;
 
     unsigned char hasAlliance =
@@ -4389,9 +4389,9 @@ static long valueOfHiring(town* currentTown, hero* candidate,
                           &townArmy, player->m_resources, false, hasAlliance);
 
     std::vector<HeroDestination> destinations;
-    candidate->m_x = currentTown->m_mapX;
-    candidate->m_y = currentTown->m_mapY;
-    candidate->m_z = currentTown->m_mapZ;
+    candidate->m_x = currentTown->mapX;
+    candidate->m_y = currentTown->mapY;
+    candidate->m_z = currentTown->mapZ;
     findAllDestinations(candidate, &currentSearchArray, destinations, 0x7fff,
                           1, 0, 0);
 
@@ -4450,7 +4450,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
     candidate->playerOwner = -1;
     candidate->heroArmy = heroArmy;
     memcpy(player->m_resources, resources, sizeof(resources));
-    memcpy(currentTown->m_population, population, sizeof(population));
+    memcpy(currentTown->population, population, sizeof(population));
     return (bestHeroValue + totalValue) / heroesTouched;
 }
 
@@ -4824,13 +4824,13 @@ long type_creature_growth_artifact::getValue(const hero* owner,
         town* currentTown = gpGame->getTown(townId);
         if (!currentTown->hasBuilding(DWELLING_0_ID + m_bonus, true))
             return 0;
-        if (currentTown->m_garrisonHeroId != owner->id)
+        if (currentTown->garrisonHero != owner->id)
             return 1;
 
         int dwelling = m_bonus;
         if (currentTown->hasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
+        TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
         return akCreatureTypeTraits[creature].AI_value * m_growthBonus;
     }
 
@@ -4841,7 +4841,7 @@ long type_creature_growth_artifact::getValue(const hero* owner,
         int dwelling = m_bonus;
         if (currentTown->hasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = g_dwellingType[currentTown->m_type][dwelling];
+        TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
         value = max(
             value, akCreatureTypeTraits[creature].AI_value * m_growthBonus);
     }
@@ -5002,7 +5002,7 @@ long type_statue_of_legion_artifact::getValue(
                 & bitNumber[DWELLING_0_UPG_ID + dwelling]) {
                 dwellingSlot += TOWN_DWELLING_COUNT;
             }
-            TCreatureType creature = g_dwellingType[currentTown->m_type][dwellingSlot];
+            TCreatureType creature = g_dwellingType[currentTown->townType][dwellingSlot];
             long growth = akCreatureTypeTraits[creature].growthRate;
             growth += currentTown->getCastleGrowthBonus(creature);
             total += akCreatureTypeTraits[creature].AI_value * growth / 2;

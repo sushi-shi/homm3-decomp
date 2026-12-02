@@ -254,7 +254,7 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
     const town* ourTown = gpGame->getTown(startTown);
     if (!gpGame->onSameTeam(ourTown->m_owner, currentHero->playerOwner))
         return;
-    if (ourTown->m_type != TOWN_INFERNO)
+    if (ourTown->townType != TOWN_INFERNO)
         return;
     long barrierValue = 0;
     int gates = 0;
@@ -284,9 +284,9 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
         if (townId == startTown)
             continue;
         town* otherTown = gpGame->getTown(townId);
-        if (otherTown->m_type != TOWN_INFERNO)
+        if (otherTown->townType != TOWN_INFERNO)
             continue;
-        if (otherTown->m_visitingHeroId >= 0)
+        if (otherTown->occupyingHero >= 0)
             continue;
         newCell = currentPathCell;
         if (!otherTown->hasBuilding(EXTRA_1_ID, true)) {
@@ -296,9 +296,9 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
                 continue;
             newCell.m_barrierValue -= aiResourceCost(player, cost);
         }
-        newCell.x = otherTown->m_mapX;
-        newCell.y = otherTown->m_mapY;
-        newCell.z = otherTown->m_mapZ;
+        newCell.x = otherTown->mapX;
+        newCell.y = otherTown->mapY;
+        newCell.z = otherTown->mapZ;
         newCell.m_castleGate = 1;
         pushPoint(currentPathCell, newCell, 0, 0, limit,
                   newCell.m_barrierValue + barrierValue, newCell.m_monster,
@@ -500,7 +500,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
     if (currentHero->getSpellLevel(SPELL_TOWN_PORTAL) >= eMasteryAdvanced) {
         for (i = 0; i < player->m_numTowns; i++) {
             town* currentTown = gpGame->getTown(player->m_townIds[i]);
-            if (currentTown->m_visitingHeroId < 0)
+            if (currentTown->occupyingHero < 0)
                 destinations.push_back(currentTown->getLocation());
         }
     } else {
@@ -508,10 +508,10 @@ void searchArray::checkTownPortal(const hero* currentHero,
         long closest = 0;
         for (i = 0; i < player->m_numTowns; i++) {
             town* currentTown = gpGame->getTown(player->m_townIds[i]);
-            if (currentTown->m_mapZ != startCell.z)
+            if (currentTown->mapZ != startCell.z)
                 continue;
-            int deltaY = currentTown->m_mapY - startCell.y;
-            int deltaX = currentTown->m_mapX - startCell.x;
+            int deltaY = currentTown->mapY - startCell.y;
+            int deltaX = currentTown->mapX - startCell.x;
             int distance = deltaX * deltaX + deltaY * deltaY;
             if (!closestTown || distance < closest) {
                 closestTown = currentTown;
@@ -520,7 +520,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
         }
         if (!closestTown)
             return;
-        if (closestTown->m_visitingHeroId >= 0)
+        if (closestTown->occupyingHero >= 0)
             return;
         destinations.push_back(closestTown->getLocation());
     }

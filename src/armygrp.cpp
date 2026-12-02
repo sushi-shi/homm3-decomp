@@ -908,7 +908,7 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
     if (ownerTown) {
         if (ownerTown->hasBuilding(TAVERN_ID, false))
             morale++;
-        if (ownerTown->m_type == TOWN_CASTLE
+        if (ownerTown->townType == TOWN_CASTLE
             && ownerTown->hasBuilding(EXTRA_1_ID, true))
             morale += 2;
     }
@@ -978,7 +978,7 @@ int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero*
         && (otherGroup->isMember(eCreatureDevil)
             || otherGroup->isMember(eCreatureArchDevil)))
         luck--;
-    if (ownerTown && ownerTown->m_type == TOWN_RAMPART
+    if (ownerTown && ownerTown->townType == TOWN_RAMPART
         && ownerTown->hasBuilding(EXTRA_0_ID, true))
         luck += 2;
     if (applyLimits)
@@ -1279,8 +1279,8 @@ std::string armyGroup::getMoraleDescription(
     if (ownerTown) {
         if (ownerTown->hasBuilding(TAVERN_ID, false))
             result += formatString(
-                "\n%s +1", getBuildingName(ownerTown->m_type, TAVERN_ID));
-        if (ownerTown->m_type == TOWN_CASTLE
+                "\n%s +1", getBuildingName(ownerTown->townType, TAVERN_ID));
+        if (ownerTown->townType == TOWN_CASTLE
             && ownerTown->hasBuilding(EXTRA_1_ID, true))
             result += formatString(
                 "\n%s +2", getBuildingName(TOWN_CASTLE, EXTRA_1_ID));
@@ -1368,7 +1368,7 @@ std::string armyGroup::getLuckDescription(
     }
 
     if (ourTown) {
-        char ourTownType = ourTown->m_type;
+        char ourTownType = ourTown->townType;
         if (ourTownType == TOWN_RAMPART
             && ourTown->hasBuilding(EXTRA_0_ID, true)) {
             result += formatString(

@@ -95,8 +95,8 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     g_castleWindow->broadcastMessage(msg);
 
-    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
-        g_castleBuildOrder[i] = g_townSpecStructScreen[m_townToView->m_type][i];
+    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->townType]; ++i) {
+        g_castleBuildOrder[i] = g_townSpecStructScreen[m_townToView->townType][i];
 
         if (g_castleBuildOrder[i] >= DWELLING_0_ID) {
             if (m_townToView->hasBuilding(g_castleBuildOrder[i], true))
@@ -144,8 +144,8 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
                 else if (m_townToView->hasBuilding(MAGE_GUILD2_ID, false))
                     g_castleBuildOrder[i] = MAGE_GUILD3_ID;
                 else if (m_townToView->hasBuilding(MAGE_GUILD3_ID, false)) {
-                    if (m_townToView->m_type == TOWN_STRONGHOLD
-                        || m_townToView->m_type == TOWN_FORTRESS)
+                    if (m_townToView->townType == TOWN_STRONGHOLD
+                        || m_townToView->townType == TOWN_FORTRESS)
                         g_castleBuildOrder[i] = MAGE_GUILD3_ID;
                     else
                         g_castleBuildOrder[i] = MAGE_GUILD4_ID;
@@ -153,7 +153,7 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
                     // DC lines 398..401 retain this as an if/else pair. VC6
                     // folds that source shape to the retail setne/add sequence;
                     // spelling the arithmetic directly narrows the add to DL.
-                    if (m_townToView->m_type == TOWN_CASTLE) {
+                    if (m_townToView->townType == TOWN_CASTLE) {
                         g_castleBuildOrder[i] = MAGE_GUILD4_ID;
                     } else {
                         g_castleBuildOrder[i] = MAGE_GUILD5_ID;
@@ -169,7 +169,7 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
         }
     }
 
-    switch (m_townToView->m_type) {
+    switch (m_townToView->townType) {
     case TOWN_CASTLE:
         if (m_townToView->hasBuilding(DWELLING_2_UPG_ID, true))
             g_castleBuildOrder[14] = HORDE_UPG_ID;
@@ -229,32 +229,32 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
     }
 
     m_canBuyMask = 0;
-    if (m_townToView->m_builtThisTurn)
+    if (m_townToView->builtThisTurn)
         m_canBuildMask = 0;
     else
         m_canBuildMask = m_townToView->getBuildableMask();
 
-    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
+    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->townType]; ++i) {
         if (canBuy(m_townToView, g_castleBuildOrder[i]))
             m_canBuyMask |= bitNumber[g_castleBuildOrder[i]];
     }
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
+    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
         msg.m_extra = g_castleBuildOrder[i];
         g_castleWindow->broadcastMessage(msg);
     }
 
     msg.codeX = widget::WIDGET_SET_TEXT;
-    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
+    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.m_extraText =
-            getBuildingName(m_townToView->m_type, g_castleBuildOrder[i]);
+            getBuildingName(m_townToView->townType, g_castleBuildOrder[i]);
         g_castleWindow->broadcastMessage(msg);
     }
 
-    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->m_type]; ++i) {
+    for (i = 0; i < g_numOfTownSpecStrScreen[m_townToView->townType]; ++i) {
         int state = -1;
         if (m_townToView->hasBuilding(g_castleBuildOrder[i], true))
             state = 0;
@@ -375,12 +375,12 @@ int THallWindow::windowHandler(message& msg)
             case DWELLING_4_UPG_ID:
             case DWELLING_5_UPG_ID:
             case DWELLING_6_UPG_ID:
-                if (gpGame->townAlreadyBuiltOn(gpTownManager->m_townToView->m_id)) {
+                if (gpGame->townAlreadyBuiltOn(gpTownManager->m_townToView->id)) {
                     // Dreamcast castle.cpp:654 names TTextResource::operator[].
                     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
                 } else if (gpTownManager->m_townToView->hasBuilding(building, false)) {
                     sprintf(gText, g_hallInfo[4],
-                            getBuildingName(gpTownManager->m_townToView->m_type, building));
+                            getBuildingName(gpTownManager->m_townToView->townType, building));
                 } else if (!(gpTownManager->m_canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
                         if (gpGame->player[gpTownManager->m_townToView->m_owner].hasCapitol()) {
@@ -397,14 +397,14 @@ int THallWindow::windowHandler(message& msg)
                         strcpy(gText, g_hallInfo[2]);
                     } else {
                         sprintf(gText, g_hallInfo[5],
-                                getBuildingName(gpTownManager->m_townToView->m_type, building));
+                                getBuildingName(gpTownManager->m_townToView->townType, building));
                     }
                 } else if (!(gpTownManager->m_canBuyMask & bitNumber[building])) {
                     sprintf(gText, g_hallInfo[6],
-                            getBuildingName(gpTownManager->m_townToView->m_type, building));
+                            getBuildingName(gpTownManager->m_townToView->townType, building));
                 } else {
                     sprintf(gText, g_hallInfo[7],
-                            getBuildingName(gpTownManager->m_townToView->m_type, building));
+                            getBuildingName(gpTownManager->m_townToView->townType, building));
                 }
                 break;
 

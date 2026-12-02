@@ -399,7 +399,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
             town* garrison = gpGame->getTown(player->m_townIds[townIndex]);
-            if (garrison->m_type == faction) {
+            if (garrison->townType == faction) {
                 garrison->getArmy().add(creature, m_count, -1);
                 return;
             }
@@ -2816,8 +2816,8 @@ void SCampaign::completeCurrentMap(
 
     for (index = 0; index < player->m_numTowns; ++index) {
         town* thisTown = gpGame->getTown(player->m_townIds[index]);
-        if (thisTown->m_garrisonHeroId >= 0) {
-            crossover.push_back(*gpGame->getHero(thisTown->m_garrisonHeroId));
+        if (thisTown->garrisonHero >= 0) {
+            crossover.push_back(*gpGame->getHero(thisTown->garrisonHero));
         }
     }
 

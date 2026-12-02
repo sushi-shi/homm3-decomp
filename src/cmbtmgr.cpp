@@ -825,11 +825,11 @@ void combatManager::loadIcons()
         DATA_COMPGEN(0x0066ff10, numberWindowName, "CmNumWin.pcx"));
 
     if (fortificationLevel > 0) {
-        TWallTraits* traits = s_wallTraits[m_defendingTown->m_type];
+        TWallTraits* traits = s_wallTraits[m_defendingTown->townType];
         for (int wall = 0; wall < kNumWallSections; wall++) {
             for (int icon = 0; icon < 5; icon++) {
                 if ((gpGame->m_gameVersion >= 2
-                        || m_defendingTown->m_type != TOWN_STRONGHOLD
+                        || m_defendingTown->townType != TOWN_STRONGHOLD
                         || wall != WALL_TRAITS_ROW_MOAT)
                         && traits[wall].m_filenames[icon] != NULL)
                     wallImages[wall][icon] = ResourceManager::GetBitmap816(
@@ -1084,16 +1084,16 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
             m_moatOn = 0;
         } else if (rightTown->hasBuilding(CASTLE_CITADEL_ID, false)) {
             fortificationLevel = eFortificationCitadel;
-            m_moatOn = rightTown->m_type != TOWN_TOWER
-                         && (rightTown->m_type != TOWN_STRONGHOLD
+            m_moatOn = rightTown->townType != TOWN_TOWER
+                         && (rightTown->townType != TOWN_STRONGHOLD
                              || gpGame->m_gameVersion >= 2);
-            moatIsWide = rightTown->m_type == TOWN_FORTRESS;
+            moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else if (rightTown->hasBuilding(CASTLE_CASTLE_ID, false)) {
             fortificationLevel = eFortificationCastle;
-            m_moatOn = rightTown->m_type != TOWN_TOWER
-                         && (rightTown->m_type != TOWN_STRONGHOLD
+            m_moatOn = rightTown->townType != TOWN_TOWER
+                         && (rightTown->townType != TOWN_STRONGHOLD
                              || gpGame->m_gameVersion >= 2);
-            moatIsWide = rightTown->m_type == TOWN_FORTRESS;
+            moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else {
             fortificationLevel = eFortificationNone;
             moatIsWide = 0;
@@ -1153,7 +1153,7 @@ void combatManager::initNonVisualVars()
         original_mana = Heroes[1]->mana;
 
         if (m_defendingTown) {
-            switch (m_defendingTown->m_type) {
+            switch (m_defendingTown->townType) {
             case TOWN_TOWER:
                 if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->mana = static_cast<short>(
@@ -1433,7 +1433,7 @@ const char* combatManager::getBackgroundName()
 {
     const char* background;
     if (fortificationLevel > 0) {
-        background = g_townCombatBackgrounds[m_defendingTown->m_type];
+        background = g_townCombatBackgrounds[m_defendingTown->townType];
     } else {
         int magicTerrain = m_magicTerrain;
         if (magicTerrain != -1 && magicTerrain != 0) {
@@ -2207,7 +2207,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
             continue;
 
         if (gpGame->m_gameVersion < 2 && fortificationLevel >= 2
-                && m_defendingTown->m_type == TOWN_STRONGHOLD) {
+                && m_defendingTown->townType == TOWN_STRONGHOLD) {
             int wallColumn = g_castleWallColumns[row];
             if (wallColumn == COMBAT_HEX_GATE)
                 wallColumn = 0x5d;
@@ -2258,7 +2258,7 @@ void combatManager::setupAndLoadObstacles()
     if (fortificationLevel > eFortificationNone) {
         for (int wall = 0; wall < kNumWallSections; wall++)
             wallLevel[wall] =
-                s_wallTraits[m_defendingTown->m_type][wall].m_hitpoints;
+                s_wallTraits[m_defendingTown->townType][wall].m_hitpoints;
         wallLevel[17] = 1;
         wallLevel[16] = 1;
         wallLevel[15] = 1;
@@ -2280,7 +2280,7 @@ void combatManager::setupAndLoadObstacles()
         // greater of the town's own moat figure and what the defending
         // hero's Land Mine would do.
         if (fortificationLevel >= eFortificationCitadel
-                && m_defendingTown->m_type == TOWN_TOWER) {
+                && m_defendingTown->townType == TOWN_TOWER) {
             for (int row = 0; row < 11; row++) {
                 if (row == COMBAT_GATE_ROW)
                     continue;
@@ -2327,7 +2327,7 @@ void combatManager::setupAndLoadObstacles()
 
         if (gpGame->m_gameVersion >= 2)
             return;
-        if (m_defendingTown->m_type != TOWN_STRONGHOLD)
+        if (m_defendingTown->townType != TOWN_STRONGHOLD)
             return;
         if (fortificationLevel < eFortificationCitadel)
             return;
@@ -2346,7 +2346,7 @@ void combatManager::setupAndLoadObstacles()
 
     int budget;
     if (fortificationLevel >= eFortificationCitadel
-            && m_defendingTown->m_type == TOWN_STRONGHOLD)
+            && m_defendingTown->townType == TOWN_STRONGHOLD)
         budget = sRandom(10, 16);
     else
         budget = sRandom(5, 12);
@@ -2359,7 +2359,7 @@ void combatManager::setupAndLoadObstacles()
         terrainMask = 1 << m_terrainType;
 
     if ((fortificationLevel < eFortificationCitadel
-                || m_defendingTown->m_type != TOWN_STRONGHOLD)
+                || m_defendingTown->townType != TOWN_STRONGHOLD)
             && sRandom(1, 100) <= 40)
         budget -= placeLargeObstacle(terrainMask, specialTerrainMask) / 2;
 
@@ -2494,7 +2494,7 @@ void combatManager::initializeArchers()
     if (fortificationLevel < eFortificationCitadel)
         return;
 
-    const TArcherTraits& info = s_archerTraits[m_defendingTown->m_type];
+    const TArcherTraits& info = s_archerTraits[m_defendingTown->townType];
     TArcherLoadState locals;
     locals.m_spriteName =
         akCreatureTypeTraits[info.m_creatureType].m_sprite_name;
@@ -2676,7 +2676,7 @@ void combatManager::testRaiseDoor()
     if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].m_bodiesInHex)
         return;
-    if (m_defendingTown->m_type == TOWN_FORTRESS
+    if (m_defendingTown->townType == TOWN_FORTRESS
             && (cell[COMBAT_HEX_OUTER_MOAT].hasArmy()
                 || cell[COMBAT_HEX_OUTER_MOAT].m_bodiesInHex))
         return;
@@ -3713,7 +3713,7 @@ bool combatManager::isInMoat(int hex, int* index)
                 return true;
             }
         }
-        if (m_defendingTown->m_type == TOWN_FORTRESS) {
+        if (m_defendingTown->townType == TOWN_FORTRESS) {
             for (int row = 0; row < 11; row++) {
                 if (g_innerMoatHexes[row] == hex
                         && (m_drawbridgeState == DOOR_UP
@@ -3739,10 +3739,10 @@ unsigned char combatManager::applyMoatDamage(
         if (playSound)
             stack->stopSample(army::WALK_SAMPLE);
 
-        int damage = g_moatDamage[m_defendingTown->m_type];
+        int damage = g_moatDamage[m_defendingTown->townType];
         if (damage) {
             int killed = stack->damage(damage);
-            damageMessage(g_moatDamageMessages[m_defendingTown->m_type], 1,
+            damageMessage(g_moatDamageMessages[m_defendingTown->townType], 1,
                            damage, stack, killed);
             powEffect(eSpellEffectNone, 1);
             if (stack->numTroops > 0 && playSound)

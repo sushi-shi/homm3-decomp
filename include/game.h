@@ -1055,7 +1055,7 @@ public:
     // the signed magic-multiply, and guards the whole thing on
     // `_First != 0` - which is Dinkumware's own
     // `size() { return _First == 0 ? 0 : _Last - _First; }`.
-    // town::can_build reads gpGame->towns[this->id].m_builtThisTurn and
+    // town::can_build reads gpGame->towns[this->id].builtThisTurn and
     // town::Deallocate writes gpGame->towns[this->id].owner, both with
     // that same 360-byte stride.
     // Before normalization (Dreamcast): townPool.
@@ -2013,7 +2013,7 @@ inline const std::vector<type_point>& game::getWhirlpools() const
 DC_ADDRESS(0x03803c, 0x28)
 inline bool game::townAlreadyBuiltOn(int townId) const
 {
-    return townPool[townId].m_builtThisTurn != 0;
+    return townPool[townId].builtThisTurn != 0;
 }
 
 // Mac expands this complete global operation in checkAdvCheatCode

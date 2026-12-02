@@ -369,7 +369,7 @@ void type_record_claim_town::replay(bool draw)
     gpGame->townPool[m_id].m_owner = m_newOwner;
     if (draw) {
         town& claimed = gpGame->townPool[m_id];
-        if (getMapExtra(claimed.m_mapX, claimed.m_mapY, claimed.m_mapZ)
+        if (getMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
             gpAdvManager->completeDraw(false);
             gpAdvManager->updateScreen(0, 0);
@@ -1351,7 +1351,7 @@ void game::playRecordedEvents()
     if (currHero != NULL)
         gpAdvManager->setHeroContext(currHero->id, 0, false, true);
     if (currTown != NULL)
-        gpAdvManager->setTownContext(currTown->m_id, false, true);
+        gpAdvManager->setTownContext(currTown->id, false, true);
 
     gConfig.m_walkSpeed[0] = savedWalkSpeed;
     gConfig.m_blackoutComputer = savedSuppress;

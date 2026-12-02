@@ -75,7 +75,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
             76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", hallLevel,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-        if (thisTown->m_garrisonHeroId != -1) {
+        if (thisTown->garrisonHero != -1) {
             Widgets.push_back(new bitmapBorder(
                 158, 86, 22, 30, GARRISON_HERO_ID, "townqkgh.pcx",
                 0x800));

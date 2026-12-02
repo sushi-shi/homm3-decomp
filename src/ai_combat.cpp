@@ -1276,7 +1276,7 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
                 defeatedHero->transferArtifacts(m_currentHero);
 
             if (enemyTown)
-                gpGame->claimTown(enemyTown->m_id, m_currentHero->playerOwner, false, true);
+                gpGame->claimTown(enemyTown->id, m_currentHero->playerOwner, false, true);
         }
     } else if (m_currentHero) {
         m_currentHero->removeArtifact(eArtifactHolyGrail);

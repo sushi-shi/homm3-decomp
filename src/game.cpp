@@ -406,7 +406,7 @@ void generator::removeBonus()
 
     for (long i = 0; i < player.m_numTowns; i++) {
         town* currentTown = gpGame->getTown(player.m_townIds[i]);
-        if (currentTown->m_type == alignment)
+        if (currentTown->townType == alignment)
             currentTown->changeGeneratorBonus(m_type[0], -1);
     }
 }
@@ -427,7 +427,7 @@ inline void generator::updateBonus()
 
     for (int index = 0; index < player.m_numTowns; index++) {
         town* currentTown = gpGame->getTown(player.m_townIds[index]);
-        if (currentTown->m_type == townType)
+        if (currentTown->townType == townType)
             currentTown->changeGeneratorBonus(m_type[0], 1);
     }
 }
@@ -572,12 +572,12 @@ void game::calculateProduction()
         if (currentTown.getArmy().getCreatureTotal(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currentTown.m_owner] = 1;
 
-        if (currentTown.m_type == TOWN_RAMPART && day == 1) {
+        if (currentTown.townType == TOWN_RAMPART && day == 1) {
             if ((currentTown.getBuildingMask() & bitNumber[EXTRA_1_ID]) != 0)
                 production[GOLD] += currentPlayer.m_resources[GOLD] / 10;
             if ((currentTown.getBuildingMask() & bitNumber[SPECIAL_BUILDING_ID]) != 0
-                && currentTown.m_pondAmount > 0)
-                production[currentTown.m_pondResource] += currentTown.m_pondAmount;
+                && currentTown.pond_amount > 0)
+                production[currentTown.pond_resource] += currentTown.pond_amount;
         }
     }
 
@@ -1119,12 +1119,12 @@ bool playerData::addGarrisonHero(town* ourTown)
     hero* ourHero;
     int found;
 
-    if (ourTown->m_visitingHeroId < 0)
+    if (ourTown->occupyingHero < 0)
         return false;
-    if (ourTown->m_garrisonHeroId >= 0)
+    if (ourTown->garrisonHero >= 0)
         return false;
 
-    ourHero = gpGame->getHero(ourTown->m_visitingHeroId);
+    ourHero = gpGame->getHero(ourTown->occupyingHero);
     if (!ourHero->heroArmy.merge(&ourTown->getArmy()))
         return false;
 
@@ -1151,8 +1151,8 @@ bool playerData::addGarrisonHero(town* ourTown)
     }
     --m_numHeroes;
 
-    ourTown->m_garrisonHeroId = ourHero->id;
-    ourTown->m_visitingHeroId = -1;
+    ourTown->garrisonHero = ourHero->id;
+    ourTown->occupyingHero = -1;
     return true;
 }
 
@@ -1653,10 +1653,10 @@ int playerData::buildingsOwned(int townType, int buildingId, int mageLevel)
     int count = 0;
     for (int i = 0; i < m_numTowns; ++i) {
         town* currentTown = gpGame->getTown(m_townIds[i]);
-        if (buildingId < DWELLING_0_ID || currentTown->m_type == townType) {
+        if (buildingId < DWELLING_0_ID || currentTown->townType == townType) {
             if (buildingId == MAGE_GUILD_ID) {
                 if (currentTown->hasBuilding(MAGE_GUILD_ID, false)
-                    && currentTown->m_mageLevel == mageLevel)
+                    && currentTown->mageLevel == mageLevel)
                     ++count;
             } else if (currentTown->hasBuilding(buildingId, false)) {
                 ++count;
@@ -1683,8 +1683,8 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
 
     for (int townIndex = 0; townIndex < m_numTowns; townIndex++) {
         town* currentTown = gpGame->getTown(m_townIds[townIndex]);
-        if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+        if (currentTown->garrisonHero >= 0) {
+            hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
                 if (currentHero->getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
                     count++;
@@ -1707,8 +1707,8 @@ bool playerData::hasGivenArtifact(int artifact)
 
     for (int townIndex = 0; townIndex < m_numTowns; townIndex++) {
         town* currentTown = gpGame->getTown(m_townIds[townIndex]);
-        if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = gpGame->getHero(currentTown->m_garrisonHeroId);
+        if (currentTown->garrisonHero >= 0) {
+            hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             if (currentHero->isWieldingArtifact(artifact))
                 return true;
         }
@@ -2159,7 +2159,7 @@ MAC_ADDRESS(0x0ceb24, 0x5c)
 int game::getTownId(int x, int y, int z)
 {
     for (unsigned i = 0; i < townPool.size(); i++) {
-        if (townPool[i].m_mapX == x && townPool[i].m_mapY == y && townPool[i].m_mapZ == z)
+        if (townPool[i].mapX == x && townPool[i].mapY == y && townPool[i].mapZ == z)
             return i;
     }
     return -1;
@@ -3459,7 +3459,7 @@ void game::giveTroopsToNeutralTown(int townId)
         roll -= g_neutralTownLevelWeights[monsterLevel];
     }
 
-    int townType = currentTown->m_type;
+    int townType = currentTown->townType;
     armyGroup& townArmy = currentTown->getArmy();
     TCreatureType creature;
     TCreatureType upgradedCreature;
@@ -3487,16 +3487,16 @@ void game::giveTroopsToNeutralTown(int townId)
     }
 
     townArmy.add(creature, amount, -1);
-    if (currentTown->m_population[monsterLevel] < amount)
-        currentTown->m_population[monsterLevel] = 0;
+    if (currentTown->population[monsterLevel] < amount)
+        currentTown->population[monsterLevel] = 0;
     else
-        currentTown->m_population[monsterLevel] -= amount;
+        currentTown->population[monsterLevel] -= amount;
 
     int upgradedSlot = monsterLevel + TOWN_DWELLING_COUNT;
-    if (currentTown->m_population[upgradedSlot] < amount)
-        currentTown->m_population[upgradedSlot] = 0;
+    if (currentTown->population[upgradedSlot] < amount)
+        currentTown->population[upgradedSlot] = 0;
     else
-        currentTown->m_population[upgradedSlot] -= amount;
+        currentTown->population[upgradedSlot] -= amount;
 
     if (creature != upgradedCreature && random(1, 100) <= 5) {
         for (long slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -6620,7 +6620,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
     if (thisTown->m_owner != -1) {
         if (isComputerTeam(getTeam(thisTown->m_owner))
             && isHumanTeam(getTeam(newPlayerOwner)))
-            thisTown->m_builtThisTurn = 0;
+            thisTown->builtThisTurn = 0;
         gpGame->getTown(townId)->deallocate();
     }
 
@@ -6639,13 +6639,13 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
             && m_mapHeader.m_victoryCondition.checkForTownCaptureWin())
             ::checkEndGame(0);
 
-        setVisibility(townPool[townId].m_mapX, townPool[townId].m_mapY,
-                      townPool[townId].m_mapZ, newPlayerOwner, 5, 0);
+        setVisibility(townPool[townId].mapX, townPool[townId].mapY,
+                      townPool[townId].mapZ, newPlayerOwner, 5, 0);
 
-        if (thisTown->m_type == TOWN_TOWER) {
+        if (thisTown->townType == TOWN_TOWER) {
             if (thisTown->hasBuilding(EXTRA_0_ID, false))
-                gpGame->setVisibility(thisTown->m_mapX, thisTown->m_mapY,
-                                      thisTown->m_mapZ, newPlayerOwner,
+                gpGame->setVisibility(thisTown->mapX, thisTown->mapY,
+                                      thisTown->mapZ, newPlayerOwner,
                                       20, false);
             if (thisTown->hasBuilding(HOLY_GRAIL_ID, false)) {
                 gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
@@ -6781,9 +6781,9 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
     unsigned char hasAngelicAlliance = 0;
     TCreatureType upgradeToType = eCreatureNone;
 
-    if (thisTown && getAlignment(armyType) == thisTown->m_type) {
+    if (thisTown && getAlignment(armyType) == thisTown->townType) {
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
-            if (g_dwellingType[thisTown->m_type][i - DWELLING_0_ID]
+            if (g_dwellingType[thisTown->townType][i - DWELLING_0_ID]
                     == armyType
                 && thisTown->hasBuilding(town::upgradedDwellingID(i), true)) {
                 upgradeToType = upgradedCreatureType(armyType);
@@ -7009,8 +7009,8 @@ void game::nextPlayer()
     }
     for (i = 0; i < player[g_netLocalGamePos].m_numTowns; ++i) {
         town* currentTown = getTown(player[g_netLocalGamePos].m_townIds[i]);
-        if (currentTown->m_garrisonHeroId >= 0) {
-            hero* currentHero = getHero(currentTown->m_garrisonHeroId);
+        if (currentTown->garrisonHero >= 0) {
+            hero* currentHero = getHero(currentTown->garrisonHero);
             currentHero->maxMobility = currentHero->currMobility = currentHero->getMobility();
             currentHero->IsSleeping = 0;
         }
@@ -7097,8 +7097,8 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
     for (i = 0; i < townPool.size(); ++i) {
         if (townPool[i].m_owner == whichPlayer) {
             gold += townPool[i].getGoldIncome(includeSilo);
-            if (townPool[i].m_garrisonHeroId >= 0)
-                gold += getHero(townPool[i].m_garrisonHeroId)->getEstatesBonus();
+            if (townPool[i].garrisonHero >= 0)
+                gold += getHero(townPool[i].garrisonHero)->getEstatesBonus();
         }
     }
 
@@ -7137,10 +7137,10 @@ bool game::growCoverOfDarkness()
 {
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
-        if (townPool[i].m_type == TOWN_NECROPOLIS
+        if (townPool[i].townType == TOWN_NECROPOLIS
             && townPool[i].hasBuilding(SPECIAL_BUILDING_ID, false)) {
-            gpGame->resetVisibility(townPool[i].m_mapX, townPool[i].m_mapY,
-                                    townPool[i].m_mapZ, townPool[i].m_owner,
+            gpGame->resetVisibility(townPool[i].mapX, townPool[i].mapY,
+                                    townPool[i].mapZ, townPool[i].m_owner,
                                     20);
             changed = true;
         }
@@ -7163,16 +7163,16 @@ void game::resetAllPlayerVisibility()
 
     for (i = 0; i < townPool.size(); ++i) {
         int range = 5;
-        if (townPool[i].m_type == TOWN_TOWER
+        if (townPool[i].townType == TOWN_TOWER
             && townPool[i].hasBuilding(EXTRA_0_ID, false)) {
             range = 20;
         }
 
         if (townPool[i].m_owner != -1) {
-            setVisibility(townPool[i].m_mapX, townPool[i].m_mapY, townPool[i].m_mapZ,
+            setVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
                           townPool[i].m_owner, range, 0);
             if (day == 1 && week == 1 && month == 1
-                && townPool[i].m_type == TOWN_TOWER
+                && townPool[i].townType == TOWN_TOWER
                 && townPool[i].hasBuilding(HOLY_GRAIL_ID, false)) {
                 setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                               townPool[i].m_owner, MAP_WIDTH, 0);
@@ -7247,9 +7247,9 @@ void game::perDay()
         if (gpGame->m_setup.m_difficulty >= 2
             || isHumanAlly(townPool[i].m_owner)
             || !townAlreadyBuiltOn(i)) {
-            townPool[i].m_builtThisTurn = 0;
+            townPool[i].builtThisTurn = 0;
         } else {
-            --townPool[i].m_builtThisTurn;
+            --townPool[i].builtThisTurn;
         }
     }
 
@@ -7270,13 +7270,13 @@ void game::perDay()
     if (day == 1) {
         for (long townId = 0; townId < townPool.size(); ++townId) {
             town& currentTown = townPool[townId];
-            if (currentTown.m_type == TOWN_RAMPART
+            if (currentTown.townType == TOWN_RAMPART
                 && currentTown.hasBuilding(SPECIAL_BUILDING_ID, true)) {
-                currentTown.m_pondResource = g_resources[random(0, 3)];
-                currentTown.m_pondAmount = random(1, 4);
+                currentTown.pond_resource = g_resources[random(0, 3)];
+                currentTown.pond_amount = random(1, 4);
             } else {
-                currentTown.m_pondResource = -1;
-                currentTown.m_pondAmount = 0;
+                currentTown.pond_resource = -1;
+                currentTown.pond_amount = 0;
             }
         }
     }
@@ -7313,14 +7313,14 @@ void game::perDay()
     for (i = 0; i < townPool.size(); ++i) {
         town* currTown = getTown(i);
         if (currTown->hasBuilding(MAGE_GUILD_ID, true)) {
-            if (currTown->m_visitingHeroId != -1) {
-                hero* currHero = getHero(currTown->m_visitingHeroId);
+            if (currTown->occupyingHero != -1) {
+                hero* currHero = getHero(currTown->occupyingHero);
                 int maxMana = currHero->getMaxMana();
                 if (maxMana > currHero->mana)
                     currHero->mana = static_cast<short>(maxMana);
             }
-            if (currTown->m_garrisonHeroId != -1) {
-                hero* currHero = getHero(currTown->m_garrisonHeroId);
+            if (currTown->garrisonHero != -1) {
+                hero* currHero = getHero(currTown->garrisonHero);
                 int maxMana = currHero->getMaxMana();
                 if (maxMana > currHero->mana)
                     currHero->mana = static_cast<short>(maxMana);
@@ -7536,7 +7536,7 @@ void game::perWeek()
     }
 
     for (i = 0; i < townPool.size(); ++i) {
-        if (townPool[i].m_type == TOWN_INFERNO
+        if (townPool[i].townType == TOWN_INFERNO
             && townPool[i].hasBuilding(HOLY_GRAIL_ID, false)) {
             giWeekType = weekTypeInfernoGrail;
             bonusCreature = eCreatureImp;
@@ -7552,7 +7552,7 @@ void game::perWeek()
             bonusCreature, alternateBonus, bonusAmount);
 
     for (i = 0; i < townPool.size(); ++i)
-        townPool[i].m_manaVortexFull = 1;
+        townPool[i].ManaVortexFull = 1;
 
     ++week;
 
@@ -7687,17 +7687,17 @@ void game::perMonth()
             if (growth > 0) {
                 if (giMonthType == g_monthEffectCreature
                     && giWeekType != weekTypeInfernoGrail
-                    && g_dwellingType[currTown->m_type][j]
+                    && g_dwellingType[currTown->townType][j]
                        == giMonthTypeExtra) {
-                    currTown->m_population[j] *= 2;
+                    currTown->population[j] *= 2;
                 }
 
                 if (giMonthType == g_monthEffectPlague) {
                     growth = currTown->getGrowthRate(j);
-                    currTown->m_population[j] -= growth;
-                    if (currTown->m_population[j] < 0)
-                        currTown->m_population[j] = 0;
-                    currTown->m_population[j] >>= 1;
+                    currTown->population[j] -= growth;
+                    if (currTown->population[j] < 0)
+                        currTown->population[j] = 0;
+                    currTown->population[j] >>= 1;
                 }
             }
         }
@@ -8591,10 +8591,10 @@ void game::processOnMapTowns()
                     townExtra = &m_scenarioTowns[townnum];
                     currTown = &townPool[townnum];
 
-                    currTown->m_mapX = x;
-                    currTown->m_mapY = y;
-                    currTown->m_mapZ = z;
-                    currTown->m_id = townnum;
+                    currTown->mapX = x;
+                    currTown->mapY = y;
+                    currTown->mapZ = z;
+                    currTown->id = townnum;
 
                     if (tempCell->m_type == RANDOM_TOWN) {
                         tempCell->m_type = TOWN;
@@ -9529,7 +9529,7 @@ int game::getNumThievesGuilds(int whichPlayer)
         const game& gameState = *gpGame;
         const town* currentTown = gameState.getTown(player[whichPlayer].m_townIds[i]);
         if (currentTown->hasBuilding(TAVERN_ID, false) ||
-            (currentTown->m_type == TOWN_CASTLE &&
+            (currentTown->townType == TOWN_CASTLE &&
              currentTown->hasBuilding(EXTRA_1_ID, false))) {
             count++;
         }
@@ -9593,7 +9593,7 @@ void game::setSummoningGenerators()
             playerData* pPlayer = &player[i];
             for (int j = 0; j < pPlayer->m_numTowns; ++j) {
                 town* currentTown = getTown(pPlayer->m_townIds[j]);
-                if (currentTown->m_type == TOWN_DUNGEON
+                if (currentTown->townType == TOWN_DUNGEON
                     && currentTown->hasBuilding(EXTRA_1_ID, false))
                     currentTown->setSummoningGenerator();
             }
@@ -9857,10 +9857,10 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
                 for (i = 0; i < g_currentPlayer->m_numTowns; ++i) {
                     town* currentTown = getTown(g_currentPlayer->m_townIds[i]);
                     for (j = 0; j < 4; ++j) {
-                        currentTown->m_population[j]
-                            = currentTown->m_population[j] / 2;
-                        currentTown->m_population[j + TOWN_DWELLING_COUNT]
-                            = currentTown->m_population[j + TOWN_DWELLING_COUNT] / 2;
+                        currentTown->population[j]
+                            = currentTown->population[j] / 2;
+                        currentTown->population[j + TOWN_DWELLING_COUNT]
+                            = currentTown->population[j + TOWN_DWELLING_COUNT] / 2;
                     }
                 }
             }

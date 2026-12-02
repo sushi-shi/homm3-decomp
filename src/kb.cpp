@@ -4056,9 +4056,9 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
                          i++) {
                         town* currentTown = gpGame->getTown(
                             gpGame->player[g_netLocalGamePos].m_townIds[i]);
-                        if (currentTown->m_garrisonHeroId >= 0) {
+                        if (currentTown->garrisonHero >= 0) {
                             hero* currentHero =
-                                gpGame->getHero(currentTown->m_garrisonHeroId);
+                                gpGame->getHero(currentTown->garrisonHero);
                             currentHero->maxMobility = currentHero->currMobility =
                                 currentHero->getMobility();
                             currentHero->IsSleeping = 0;

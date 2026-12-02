@@ -269,7 +269,7 @@ bool combatManager::aiCheckRetreat()
     if (count == 1 && sideFV == 1 && besiegedTownOnly)
         return false;
     if (m_defendingTown && sideFV == 1
-        && (m_defendingTown->m_type != TOWN_STRONGHOLD
+        && (m_defendingTown->townType != TOWN_STRONGHOLD
             || !m_defendingTown->hasBuilding(SPECIAL_BUILDING_ID, true)))
         return false;
     if (failedSiege())
@@ -1671,7 +1671,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
         long hex = g_moatHexes[row];
         if (m_drawbridgeState == DOOR_UP
                 || hex != COMBAT_HEX_GATE_MOAT) {
-            long damage = g_moatDamage[m_defendingTown->m_type];
+            long damage = g_moatDamage[m_defendingTown->townType];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
                     estimate->m_lowestAttack, estimate->m_lowestAttack, false,
                     damage, estimate->m_killsOnly);
@@ -1684,7 +1684,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
         long hex = g_innerMoatHexes[row];
         if (m_drawbridgeState == DOOR_UP
                 || hex != COMBAT_HEX_OUTER_MOAT) {
-            long damage = g_moatDamage[m_defendingTown->m_type];
+            long damage = g_moatDamage[m_defendingTown->townType];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
                     estimate->m_lowestAttack, estimate->m_lowestAttack, false,
                     damage, estimate->m_killsOnly);

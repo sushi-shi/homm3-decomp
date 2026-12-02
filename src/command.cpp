@@ -2182,7 +2182,7 @@ void combatManager::getControl()
 
             if (!Heroes[m_currentSide]
                     || (m_currentSide == 1 && m_defendingTown
-                        && (m_defendingTown->m_type != TOWN_STRONGHOLD
+                        && (m_defendingTown->townType != TOWN_STRONGHOLD
                             || !m_defendingTown->hasBuilding(
                                 SPECIAL_BUILDING_ID, true))))
                 m_combatWindow->widgetSetStatus(
@@ -2755,12 +2755,12 @@ std::string combatManager::getTowerString(TWallSection wall, long archers,
     if (wallLevel[wall] <= 0) {
         return formatString(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_WALL_DESTROYED_FORMAT),
-            s_wallTraits[m_defendingTown->m_type][wall].m_name);
+            s_wallTraits[m_defendingTown->townType][wall].m_name);
     }
 
     return formatString(
         g_generalText->GetText(GENERAL_TEXT_COMBAT_WALL_STATUS_FORMAT),
-        s_wallTraits[m_defendingTown->m_type][wall].m_name,
+        s_wallTraits[m_defendingTown->townType][wall].m_name,
         skill, archers * 2, archers * 3);
 }
 

@@ -1134,12 +1134,12 @@ bool searchArray::findCombatPath(const army* currentArmy,
             siegePressure = 1;
         if (currentArmy->getTotalHitPoints(false)
                 <= g_moatDamage[
-                        gpCombatManager->m_defendingTown->m_type] * 4)
+                        gpCombatManager->m_defendingTown->townType] * 4)
             siegePressure = 1;
         if (siegePressure
                 && currentArmy->getTotalHitPoints(false)
                     > g_moatDamage[
-                            gpCombatManager->m_defendingTown->m_type] * 40)
+                            gpCombatManager->m_defendingTown->townType] * 40)
             siegePressure = 0;
     }
 

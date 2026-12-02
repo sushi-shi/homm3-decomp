@@ -1101,8 +1101,8 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainSc
     m_inTownMainScreen = inInTownMainScreen;
     m_type = RECRUIT_SOURCE_TOWN;
     m_thisHero = NULL;
-    m_monsterType = g_dwellingType[newTown->m_type][newDwellingIndex];
-    m_numAvail = &newTown->m_population[newDwellingIndex];
+    m_monsterType = g_dwellingType[newTown->townType][newDwellingIndex];
+    m_numAvail = &newTown->population[newDwellingIndex];
     m_currArmyGroup = &newTown->getArmy();
     m_currArmyGroupIsTownGarrison = 1;
     m_viewOnly = newTown->m_owner != g_netLocalGamePos;
@@ -1116,7 +1116,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainSc
     m_available[2] = NULL;
     m_available[3] = NULL;
     if (newDwellingIndex >= TOWN_DWELLING_COUNT) {
-        m_monType2 = g_dwellingType[newTown->m_type][newDwellingIndex - TOWN_DWELLING_COUNT];
+        m_monType2 = g_dwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
         m_available[1] = m_numAvail;
     }
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
@@ -1153,8 +1153,8 @@ MAC_ADDRESS(0x150b70, 0x48)
 void quickViewRecruit(town* newTown, int newDwellingIndex)
 {
     quickViewRecruit(
-        g_dwellingType[newTown->m_type][newDwellingIndex],
-        &newTown->m_population[newDwellingIndex]);
+        g_dwellingType[newTown->townType][newDwellingIndex],
+        &newTown->population[newDwellingIndex]);
 }
 
 // DC recruit.cpp:1295 names GetArmyName.

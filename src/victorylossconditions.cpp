@@ -314,7 +314,7 @@ bool VictoryConditionStruct::isTownCaptureTarget(town* thisTown)
     if (m_type != VICTORY_CONDITION_CAPTURE_TOWN)
         return false;
 
-    if (thisTown->m_id != gpGame->getTownId(m_townX, m_townY, m_townZ))
+    if (thisTown->id != gpGame->getTownId(m_townX, m_townY, m_townZ))
         return false;
     return true;
 }
