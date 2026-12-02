@@ -774,7 +774,7 @@ void advManager::giveArtifact(hero* currentHero, type_point point,
     NewmapCell* cell = getCell(point);
 
     type_artifact artifact;
-    artifact.m_artifactId = cell->getArtifactIndex();
+    artifact.type = cell->getArtifactIndex();
     currentHero->giveArtifact(artifact, 1, 1);
     if (!humanPlayer)
         aiEquipArtifacts(currentHero);
@@ -1319,7 +1319,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                     currentHero->name), rewards, RES_ARTIFACT,
                            blackBox->m_artifacts[i]);
-            artifact.m_artifactId = blackBox->m_artifacts[i];
+            artifact.type = blackBox->m_artifacts[i];
             currentHero->giveArtifact(artifact, 1, 1);
             if (!humanPlayer)
                 aiEquipArtifacts(currentHero);
@@ -3068,13 +3068,13 @@ void advManager::doEventSeaChest(hero* currentHero, NewmapCell* cell,
         currentHero->giveResource(GOLD, 1500);
         break;
     case const_sea_chest_artifact:
-        artifact.m_artifactId = cell->getSeaChestArtifact();
+        artifact.type = cell->getSeaChestArtifact();
         if (humanPlayer) {
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_ARTIFACT_FORMAT],
-                    akArtifactTraits[artifact.m_artifactId].m_name);
+                    akArtifactTraits[artifact.type].m_name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_ARTIFACT, artifact.m_artifactId,
+                         RES_ARTIFACT, artifact.type,
                          RES_SMALL_GOLD, 1000, -1, 0, -1, 0);
         }
         currentHero->giveArtifact(artifact, 1, 1);
@@ -3102,7 +3102,7 @@ void advManager::doEventSurvivor(hero* currentHero, NewmapCell* cell,
                          RES_ARTIFACT, cell->m_extraInfo, -1, 0, -1, 0, -1, 0);
         }
         type_artifact artifact;
-        artifact.m_artifactId = TArtifact(cell->m_extraInfo);
+        artifact.type = TArtifact(cell->m_extraInfo);
         currentHero->giveArtifact(artifact, 1, 1);
         if (!humanPlayer)
             aiEquipArtifacts(currentHero);
@@ -3133,9 +3133,9 @@ void advManager::doEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
                 sprintf(gText,
                         DATA_COMPGEN(0x00660344, twoWordFormat, "%s %s"),
                         (*g_adventureEventText)[ADV_EVENT_TEXT_SKELETON_ARTIFACT_PREFIX],
-                        akArtifactTraits[artifact.m_artifactId].m_name);
+                        akArtifactTraits[artifact.type].m_name);
                 normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                             RES_ARTIFACT, artifact.m_artifactId, -1, 0, -1, 0,
+                             RES_ARTIFACT, artifact.type, -1, 0, -1, 0,
                              -1, 0);
             }
             currentHero->giveArtifact(artifact, 1, 1);
@@ -3509,9 +3509,9 @@ void advManager::doEventTreasure(hero* currentHero, NewmapCell* cell,
             if (humanPlayer) {
                 sprintf(gText,
                         (*g_adventureEventText)[ADV_EVENT_TEXT_TREASURE_ARTIFACT_FORMAT],
-                        akArtifactTraits[artifact.m_artifactId].m_name);
+                        akArtifactTraits[artifact.type].m_name);
                 normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                             RES_ARTIFACT, artifact.m_artifactId, -1, 0, -1, 0,
+                             RES_ARTIFACT, artifact.type, -1, 0, -1, 0,
                              -1, 0);
             }
             currentHero->giveArtifact(artifact, 1, 1);
@@ -3629,9 +3629,9 @@ void advManager::doEventWagon(hero* currentHero, ExtraInfoUnion* cell,
         if (humanPlayer) {
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_WAGON_ARTIFACT_FORMAT],
-                    akArtifactTraits[artifact.m_artifactId].m_name);
+                    akArtifactTraits[artifact.type].m_name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
-                         artifact.m_artifactId, -1, 0, -1, 0, -1, 0);
+                         artifact.type, -1, 0, -1, 0, -1, 0);
         }
         currentHero->giveArtifact(artifact, 1, 1);
         if (!humanPlayer)
@@ -4107,9 +4107,9 @@ void advManager::doEventWarriorTomb(hero* currentHero, ExtraInfoUnion* cell,
         if (humanPlayer) {
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_WARRIOR_TOMB_ARTIFACT_FORMAT],
-                    akArtifactTraits[artifact.m_artifactId].m_name);
+                    akArtifactTraits[artifact.type].m_name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
-                         artifact.m_artifactId, -1, 0, -1, 0, -1, 0);
+                         artifact.type, -1, 0, -1, 0, -1, 0);
         }
         currentHero->giveArtifact(artifact, 1, 1);
         if (!humanPlayer)

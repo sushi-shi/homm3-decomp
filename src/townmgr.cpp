@@ -4185,7 +4185,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
 
     hero* visitor = gpGame->getHero(gpTownManager->currTown->occupyingHero);
     if (gpGame->player[gpGame->getLocalPlayerGamePos()].resources[GOLD] < cost
-        || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].m_artifactId)) {
+        || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].type)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
         msg.m_extra = widget::WIDGET_DIMMED_NODRAW;

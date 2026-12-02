@@ -215,7 +215,7 @@ SIZE(boat, 0x28);
 struct type_artifact {
 public:
     // Before normalization (Dreamcast): type.
-    TArtifact m_artifactId;
+    TArtifact type;
     int m_extra;
 
     // DC Hero.h:211-212 stores the artifact ID before the -1 payload,
@@ -223,7 +223,7 @@ public:
     DC_ADDRESS(0x002e54, 0xa)
     type_artifact(TArtifact id = eArtifactNone)
     {
-        m_artifactId = id;
+        type = id;
         m_extra = -1;
     }
 
@@ -233,7 +233,7 @@ public:
     DC_ADDRESS(0x07ea04, 0xa)
     explicit type_artifact(SpellID spell)
     {
-        m_artifactId = eArtifactSpellScroll;
+        type = eArtifactSpellScroll;
         m_extra = spell;
     }
     void getRolloverText(char* buffer) const;

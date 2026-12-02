@@ -845,7 +845,7 @@ DC_ADDRESS(0x15c66c, 0x3d8)
 MAC_ADDRESS(0x1a61d8, 0x478)  // full retail body +  dossier
 int swapManager::open(int newPriority)
 {
-    g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+    g_heroScreenDraggedArtifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
     if (!m_parent)
         memError();
@@ -1002,10 +1002,10 @@ DC_ADDRESS(0x15ca44, 0x98)
 MAC_ADDRESS(0x1a6650, 0x128)
 void swapManager::close()
 {
-    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+    if (g_heroScreenDraggedArtifact.type != eArtifactNone)
     {
         m_heroes[0]->giveArtifact(g_heroScreenDraggedArtifact, 0, 0);
-        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+        g_heroScreenDraggedArtifact.type = eArtifactNone;
     }
     m_border->dispose();
     gpWindowManager->removeWindow(m_parent);
@@ -1110,7 +1110,7 @@ DC_ADDRESS(0x15cd2c, 0x8e)
 MAC_ADDRESS(0x1a6aa0, 0x17c)
 void swapManager::updateSlot(int hero, TArtifactSlot slot)
 {
-    int artifact = m_heroes[hero]->getArtifact(TArtifactSlot(slot)).m_artifactId;
+    int artifact = m_heroes[hero]->getArtifact(TArtifactSlot(slot)).type;
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
@@ -1128,16 +1128,16 @@ void swapManager::updateSlot(int hero, TArtifactSlot slot)
                     artifact = 0x91;
                     break;
                 }
-                if (m_heroes[hero]->getArtifact(TArtifactSlot(i)).m_artifactId == eArtifactNone
+                if (m_heroes[hero]->getArtifact(TArtifactSlot(i)).type == eArtifactNone
                     && --remaining == 0)
                     break;
             }
         }
     }
 
-    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone
+    if (g_heroScreenDraggedArtifact.type != eArtifactNone
         && m_heroes[hero]->canReplaceArtifactInSlot(
-               g_heroScreenDraggedArtifact.m_artifactId, slot))
+               g_heroScreenDraggedArtifact.type, slot))
     {
         int converted;
         converted = artifact;
@@ -1191,7 +1191,7 @@ void swapManager::updateBackpackItem(int hero, int i)
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     // Complete shifts the backpack widget band by two from Dreamcast's 0x57.
     msg.codeY = kSwapRolloverLeftBackpack0 + 5 * hero + i;
-    if (artifact.m_artifactId == eArtifactNone)
+    if (artifact.type == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
@@ -1199,7 +1199,7 @@ void swapManager::updateBackpackItem(int hero, int i)
     else
     {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = artifact.m_artifactId;
+        msg.m_extra = artifact.type;
         m_parent->broadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
@@ -1318,23 +1318,23 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
     hero* ourHero = m_heroes[side];
     type_artifact oldArtifact = ourHero->getArtifact(TArtifactSlot(slot));
 
-    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone) {
-        if (oldArtifact.m_artifactId == eArtifactNone)
+    if (g_heroScreenDraggedArtifact.type == eArtifactNone) {
+        if (oldArtifact.type == eArtifactNone)
             return;
 
         if (rightClick) {
-            if (oldArtifact.m_artifactId == eArtifactSpellbook) {
+            if (oldArtifact.type == eArtifactSpellbook) {
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                     NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
                 if (gpGame->m_gameVersion >= GAME_VERSION_SOD) {
                     int targetCombo =
-                        akArtifactTraits[oldArtifact.m_artifactId].m_targetCombo;
-                    if (akArtifactTraits[oldArtifact.m_artifactId].m_comboType
+                        akArtifactTraits[oldArtifact.type].m_targetCombo;
+                    if (akArtifactTraits[oldArtifact.type].m_comboType
                         != -1) {
                         if (ourHero->showDisassembleArtifactDialog(
-                                oldArtifact.m_artifactId)
+                                oldArtifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->disassembleCombinationArtifact(slot);
                             this->update();
@@ -1346,7 +1346,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
                     if (targetCombo != -1
                         && ourHero->hasCombinationArtifactComponents(targetCombo)) {
                         if (ourHero->showAssembleArtifactDialog(
-                                oldArtifact.m_artifactId)
+                                oldArtifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->assembleCombinationArtifact(targetCombo, slot);
                             this->update();
@@ -1377,7 +1377,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
             ourHero->removeArtifact(slot);
             this->update();
             gpMouseManager->setPointer(
-                g_heroScreenDraggedArtifact.m_artifactId,
+                g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
             reset();
         }
@@ -1387,11 +1387,11 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
     if (rightClick)
         return;
     if (!ourHero->canReplaceArtifactInSlot(
-            g_heroScreenDraggedArtifact.m_artifactId, slot))
+            g_heroScreenDraggedArtifact.type, slot))
         return;
 
     if (gbInCampaign
-        && oldArtifact.m_artifactId == eArtifactArmageddonsBlade
+        && oldArtifact.type == eArtifactArmageddonsBlade
         && gpGame->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->id != ARMAGEDDONS_BLADE_EXEMPT_HERO) {
@@ -1401,11 +1401,11 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         return;
     }
 
-    if (oldArtifact.m_artifactId == eArtifactNone) {
+    if (oldArtifact.type == eArtifactNone) {
         ourHero->equipArtifact(g_heroScreenDraggedArtifact, slot);
         if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
-        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+        g_heroScreenDraggedArtifact.type = eArtifactNone;
         this->update();
         gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
         reset();
@@ -1417,7 +1417,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         g_heroScreenDraggedArtifact = oldArtifact;
         this->update();
         gpMouseManager->setPointer(
-            g_heroScreenDraggedArtifact.m_artifactId,
+            g_heroScreenDraggedArtifact.type,
             mouseManager::ARTIFACT_SET);
         reset();
     }
@@ -1432,8 +1432,8 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
     hero* ourHero = m_heroes[side];
     type_artifact oldArtifact = ourHero->getBackpack(id);
 
-    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone) {
-        if (oldArtifact.m_artifactId != eArtifactNone && canModHero(side)) {
+    if (g_heroScreenDraggedArtifact.type == eArtifactNone) {
+        if (oldArtifact.type != eArtifactNone && canModHero(side)) {
             if (rightClick) {
                 ourHero->viewArtifact(oldArtifact, rightClick);
                 return;
@@ -1443,7 +1443,7 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
             updateBackpack(side);
             updateAllSlots();
             gpMouseManager->setPointer(
-                g_heroScreenDraggedArtifact.m_artifactId,
+                g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
         }
     } else if (!rightClick) {
@@ -1451,12 +1451,12 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
             normalDialog(
                 ourHero
                     ->getBackpackError(
-                        g_heroScreenDraggedArtifact.m_artifactId)
+                        g_heroScreenDraggedArtifact.type)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
-        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+        g_heroScreenDraggedArtifact.type = eArtifactNone;
         updateBackpack(side);
         updateAllSlots();
         gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
@@ -1603,7 +1603,7 @@ int swapManager::main(message& msg)
             case kSwapRolloverLeftSkill5:
             case kSwapRolloverLeftSkill6:
             case kSwapRolloverLeftSkill7:
-                if (g_heroScreenDraggedArtifact.m_artifactId
+                if (g_heroScreenDraggedArtifact.type
                     != eArtifactNone)
                     break;
                 skillHero = 0;
@@ -1618,7 +1618,7 @@ int swapManager::main(message& msg)
             case kSwapRolloverRightSkill5:
             case kSwapRolloverRightSkill6:
             case kSwapRolloverRightSkill7:
-                if (g_heroScreenDraggedArtifact.m_artifactId
+                if (g_heroScreenDraggedArtifact.type
                     != eArtifactNone)
                     break;
                 skillHero = 1;
@@ -1648,7 +1648,7 @@ int swapManager::main(message& msg)
                 break;
 
                 case kSwapRolloverHeroLeft:
-                    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone
+                    if (g_heroScreenDraggedArtifact.type == eArtifactNone
                         && isLeftHero() && m_givingToAlly)
                     {
                         heroView(m_heroes[0]->id, 1, 0, 0);
@@ -1659,7 +1659,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverHeroRight:
-                    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone
+                    if (g_heroScreenDraggedArtifact.type == eArtifactNone
                         && isRightHero() && m_givingToAlly)
                     {
                         heroView(m_heroes[1]->id, 1, 0, 0);
@@ -1749,7 +1749,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftArmy4:
                 case kSwapRolloverLeftArmy5:
                 case kSwapRolloverLeftArmy6:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         handleMonster(
@@ -1766,7 +1766,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftArmyCount4:
                 case kSwapRolloverLeftArmyCount5:
                 case kSwapRolloverLeftArmyCount6:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         handleMonster(
@@ -1783,7 +1783,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightArmy4:
                 case kSwapRolloverRightArmy5:
                 case kSwapRolloverRightArmy6:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         handleMonster(
@@ -1800,7 +1800,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightArmyCount4:
                 case kSwapRolloverRightArmyCount5:
                 case kSwapRolloverRightArmyCount6:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         handleMonster(
@@ -1814,7 +1814,7 @@ int swapManager::main(message& msg)
                 // three left text cases (the older Dreamcast switch laid the
                 // left text statements first).
                 case kSwapRolloverMoraleLeft:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         gpGame->showMoraleInfo(
                             m_heroes[0],
@@ -1824,7 +1824,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverLuckLeft:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         gpGame->showLuckInfo(
                             m_heroes[0],
@@ -1834,7 +1834,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverExperienceLeft:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         int level = m_heroes[0]->Level;
@@ -1851,7 +1851,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverSpellPointsLeft:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
@@ -1867,7 +1867,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverSpecialtyLeft:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         strcpy(gText,
@@ -1884,7 +1884,7 @@ int swapManager::main(message& msg)
                 // Complete repeats the same paired ordering for the right
                 // hero.
                 case kSwapRolloverMoraleRight:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         gpGame->showMoraleInfo(
                             m_heroes[1],
@@ -1894,7 +1894,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverLuckRight:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         gpGame->showLuckInfo(
                             m_heroes[1],
@@ -1904,7 +1904,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverExperienceRight:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         int level = m_heroes[1]->Level;
@@ -1921,7 +1921,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverSpellPointsRight:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
@@ -1937,7 +1937,7 @@ int swapManager::main(message& msg)
                     break;
 
                 case kSwapRolloverSpecialtyRight:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
                         strcpy(gText,
@@ -1955,7 +1955,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftPrimary1:
                 case kSwapRolloverLeftPrimary2:
                 case kSwapRolloverLeftPrimary3:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         m_heroes[0]->viewStat(
                             msg.codeY - kSwapRolloverLeftPrimary0,
@@ -1966,7 +1966,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightPrimary1:
                 case kSwapRolloverRightPrimary2:
                 case kSwapRolloverRightPrimary3:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         m_heroes[1]->viewStat(
                             msg.codeY - kSwapRolloverRightPrimary0,
@@ -1977,7 +1977,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverPrimaryIcon1:
                 case kSwapRolloverPrimaryIcon2:
                 case kSwapRolloverPrimaryIcon3:
-                    if (g_heroScreenDraggedArtifact.m_artifactId
+                    if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                         m_heroes[1]->viewStat(
                             msg.codeY - kSwapRolloverPrimaryIcon0,

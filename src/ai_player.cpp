@@ -4105,12 +4105,12 @@ static long totalArtifactValue(hero* candidate, long playerId)
     long slot;
     for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
         type_artifact backpackArtifact(
-            candidate->getBackpack(slot).m_artifactId);
+            candidate->getBackpack(slot).type);
         total += aiGetValueOfArtifact(backpackArtifact, playerId);
     }
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact equippedArtifact(
-            candidate->getArtifact(TArtifactSlot(slot)).m_artifactId);
+            candidate->getArtifact(TArtifactSlot(slot)).type);
         total += aiGetValueOfArtifact(equippedArtifact, playerId);
     }
     return total;
@@ -5023,11 +5023,11 @@ DC_ADDRESS(0x037194, 0x2d0)
 MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
 long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned char equipped, unsigned char exact)
 {
-    if (artifact.m_artifactId == eArtifactNone)
+    if (artifact.type == eArtifactNone)
         return 0;
 
     long value = 0;
-    switch (artifact.m_artifactId) {
+    switch (artifact.type) {
     case eArtifactSpellScroll: {
         if (owner->isInSpellbook(SpellID(artifact.m_extra)))
             return 0;
@@ -5090,12 +5090,12 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
     }
 
     const std::vector<type_artifact_effect*>& effects =
-        g_constArtifactEffects[artifact.m_artifactId];
+        g_constArtifactEffects[artifact.type];
     signed char victoryType = gpGame->m_mapHeader.m_victoryCondition.Type;
     if ((victoryType == VICTORY_CONDITION_ARTIFACT
          || victoryType == VICTORY_CONDITION_TRANSPORT_ARTIFACT)
         && gpGame->m_mapHeader.m_victoryCondition.ArtifactNum
-               == artifact.m_artifactId) {
+               == artifact.type) {
         value = 5000000;
     }
 
@@ -5105,7 +5105,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
             owner, equipped, exact);
     }
 
-    int combination = akArtifactTraits[artifact.m_artifactId].m_comboType;
+    int combination = akArtifactTraits[artifact.type].m_comboType;
     if (combination != -1) {
         const std::bitset<ARTIFACT_COUNT>& components =
             g_combinationArtifacts[combination].m_components;
@@ -5132,7 +5132,7 @@ long aiGetEquipValue(type_artifact artifact, const hero* ourHero,
     int slot;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         if (const_cast<hero*>(ourHero)->canEquipArtifactInEmptySlot(
-                artifact.m_artifactId, slot)) {
+                artifact.type, slot)) {
             break;
         }
     }
@@ -5144,7 +5144,7 @@ long aiGetEquipValue(type_artifact artifact, const hero* ourHero,
         for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1;
              ++equippedSlot) {
             if (const_cast<hero*>(ourHero)->canReplaceArtifactInSlot(
-                    artifact.m_artifactId, equippedSlot)) {
+                    artifact.type, equippedSlot)) {
                 replacedValue = aiGetValueOfArtifact(
                     ourHero->getArtifact(TArtifactSlot(equippedSlot)), ourHero, 1, exact);
             }
@@ -5159,7 +5159,7 @@ DC_ADDRESS(0x037514, 0x72)
 MAC_ADDRESS(0x038cf4, 0xc4)
 long aiGetValueOfArtifact(const type_artifact& artifact, long playerId)
 {
-    if (artifact.m_artifactId == eArtifactNone)
+    if (artifact.type == eArtifactNone)
         return 0;
     playerData* player = &gpGame->player[playerId];
     long best = 10;
@@ -5189,7 +5189,7 @@ void aiEquipArtifacts(hero* ourHero)
     int backpackSlot = ourHero->getLastBackpackIndex() + 1;
     while (backpackSlot-- > 0) {
         artifact = ourHero->getBackpack(backpackSlot);
-        if (artifact.m_artifactId != eArtifactNone
+        if (artifact.type != eArtifactNone
             && addArtifact(ourHero, artifact, &baseValue, NULL, 19, NULL, 0)) {
             ourHero->removeBackpackArtifact(backpackSlot);
         }
@@ -5212,7 +5212,7 @@ static long removeNegativeArtifacts(hero* ourHero)
     // spellbook, so Complete's fifth misc slot (after it) is never considered.
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != eArtifactNone) {
+        if (artifact.type != eArtifactNone) {
             ourHero->removeArtifact(slot);
             long value = getFullValue(ourHero);
             if (value <= bestValue) {
@@ -5273,7 +5273,7 @@ static long getFullValue(const hero* ourHero)
     type_artifact artifact(eArtifactNone);
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = ourHero->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != eArtifactNone)
+        if (artifact.type != eArtifactNone)
             value += aiGetValueOfArtifact(artifact, ourHero, 1, 1);
     }
     return value;
@@ -5298,7 +5298,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
     long newSourceValue = 0;
 
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
-        if (!ourHero->canReplaceArtifactInSlot(artifact.m_artifactId, slot))
+        if (!ourHero->canReplaceArtifactInSlot(artifact.type, slot))
             continue;
 
         oldArtifact = ourHero->getArtifact(TArtifactSlot(slot));
@@ -5307,10 +5307,10 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
         if (sourceValue)
             newSourceValue = *sourceValue;
 
-        if (oldArtifact.m_artifactId != eArtifactNone) {
+        if (oldArtifact.type != eArtifactNone) {
             ourHero->removeArtifact(slot);
             if (sourceHero &&
-                sourceHero->canReplaceArtifactInSlot(oldArtifact.m_artifactId,
+                sourceHero->canReplaceArtifactInSlot(oldArtifact.type,
                                              sourceSlot)) {
                 sourceHero->equipArtifact(oldArtifact, sourceSlot);
                 newSourceValue = getFullValue(sourceHero);
@@ -5326,7 +5326,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
         long newValue = getFullValue(ourHero);
         value += newValue - *baseValue;
         ourHero->removeArtifact(slot);
-        if (oldArtifact.m_artifactId != eArtifactNone)
+        if (oldArtifact.type != eArtifactNone)
             ourHero->equipArtifact(oldArtifact, slot);
 
         if (value > bestChange) {
@@ -5336,7 +5336,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
             bestSourceValue = newSourceValue;
             bestIsSwap = isSwap;
         }
-        if (oldArtifact.m_artifactId == eArtifactNone)
+        if (oldArtifact.type == eArtifactNone)
             break;
     }
 
@@ -5344,7 +5344,7 @@ static unsigned char addArtifact(hero* ourHero, type_artifact artifact,
         return 0;
 
     oldArtifact = ourHero->getArtifact(TArtifactSlot(bestSlot));
-    if (oldArtifact.m_artifactId != eArtifactNone) {
+    if (oldArtifact.type != eArtifactNone) {
         ourHero->removeArtifact(bestSlot);
         if (bestIsSwap) {
             sourceHero->equipArtifact(oldArtifact, sourceSlot);
@@ -5369,7 +5369,7 @@ void aiSwapArtifacts(hero* source, hero* dest)
 
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = source->getArtifact(TArtifactSlot(slot));
-        if (artifact.m_artifactId != eArtifactNone) {
+        if (artifact.type != eArtifactNone) {
             source->removeArtifact(slot);
             long newSourceValue = getFullValue(source);
             if (addArtifact(dest, artifact, &destValue, source, slot,
@@ -5385,7 +5385,7 @@ void aiSwapArtifacts(hero* source, hero* dest)
     int backpackSlot = source->getLastBackpackIndex() + 1;
     while (backpackSlot-- > 0) {
         artifact = source->getBackpack(backpackSlot);
-        if (artifact.m_artifactId != eArtifactNone
+        if (artifact.type != eArtifactNone
             && addArtifact(dest, artifact, &destValue, NULL, 19, NULL, 0)) {
             source->removeBackpackArtifact(backpackSlot);
         }

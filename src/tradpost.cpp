@@ -1610,7 +1610,7 @@ void TSellArtifactWindow::updateSellArtifactWidget(message& msg, long i)
                 ((g_backpackStart & 0xff) + i - 18) % numInBackpack);
     }
 
-    if (art.m_artifactId == eArtifactNone) {
+    if (art.type == eArtifactNone) {
         msg.codeY = i + 0x54;
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
@@ -1621,7 +1621,7 @@ void TSellArtifactWindow::updateSellArtifactWidget(message& msg, long i)
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         broadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = art.m_artifactId;
+        msg.m_extra = art.type;
     }
     broadcastMessage(msg);
     if (g_selectedArtifact == i)
@@ -2438,11 +2438,11 @@ void TSellArtifactWindow::update(bool update)
         else
             rightQty = 1;
         if (g_selectedArtifact < kNumArtifactSlots) {
-            art = g_marketHero->getArtifact(TArtifactSlot(g_selectedArtifact)).m_artifactId;
+            art = g_marketHero->getArtifact(TArtifactSlot(g_selectedArtifact)).type;
         } else {
             art = g_marketHero->getBackpack(
                 (g_backpackStart + g_selectedArtifact - kNumArtifactSlots)
-                % g_marketHero->getNumberInBackpack(true)).m_artifactId;
+                % g_marketHero->getNumberInBackpack(true)).type;
         }
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_TRADE_RESOURCE_FOR_ARTIFACT_FORMAT),
                 rightQty,
@@ -2500,11 +2500,11 @@ void TSellArtifactWindow::update(bool update)
                 msg.codeY = 9;
                 if (g_selectedArtifact < kNumArtifactSlots) {
                     msg.m_extra = g_marketHero->getArtifact(TArtifactSlot(
-                        g_selectedArtifact)).m_artifactId;
+                        g_selectedArtifact)).type;
                 } else {
                     msg.m_extra = g_marketHero->getBackpack(
                         (g_backpackStart + g_selectedArtifact - kNumArtifactSlots)
-                        % g_marketHero->getNumberInBackpack(true)).m_artifactId;
+                        % g_marketHero->getNumberInBackpack(true)).type;
                 }
                 broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
@@ -2915,7 +2915,7 @@ void TSellArtifactWindow::computeTradeRatios(int inLeftResource, int inRightReso
         artifact = g_marketHero->getBackpack(inLeftResource - kNumArtifactSlots);
 
     float leftValue =
-        static_cast<float>(akArtifactTraits[artifact.m_artifactId].m_cost)
+        static_cast<float>(akArtifactTraits[artifact.type].m_cost)
         * fArtifactEfficency[g_marketCount];
     float marketValue =
         static_cast<float>(g_marketValues[inRightResource + 1]);
@@ -3048,7 +3048,7 @@ void TSellArtifactWindow::updateMarketBackpack()
     while (k < 5 && k < numInBackpack) {
         msg.codeY = k + 0x66;
         msg.m_extra = g_marketHero->getBackpack(
-            ((g_backpackStart & 0xff) + k) % numInBackpack).m_artifactId;
+            ((g_backpackStart & 0xff) + k) % numInBackpack).type;
         broadcastMessage(msg);
         k++;
     }
@@ -3766,7 +3766,7 @@ void TSellArtifactWindow::setRolloverText(int codeY)
                                  % g_marketHero->getNumberInBackpack(true);
             artifact = g_marketHero->getBackpack(backpackIndex);
         }
-        strcpy(gText, akArtifactTraits[artifact.m_artifactId].m_name);
+        strcpy(gText, akArtifactTraits[artifact.type].m_name);
         break;
     }
     default: strcpy(gText, ""); break;

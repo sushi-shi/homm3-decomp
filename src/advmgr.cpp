@@ -3967,7 +3967,7 @@ int advManager::processSearch(int x, int y, int z)
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             type_artifact grail;
-            grail.m_artifactId = eArtifactHolyGrail;
+            grail.type = eArtifactHolyGrail;
 
             if (g_currentPlayer->IsHuman()) {
                 iWhichPlayerFoundGrail = g_netLocalGamePos;

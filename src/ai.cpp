@@ -279,26 +279,26 @@ bool combatManager::aiCheckRetreat()
     type_artifact artifact;
     { for (long i = 0; i < kNumArtifactSlots + 1; i++) {
             artifact = Heroes[m_currentSide]->getArtifact(TArtifactSlot(i));
-            if (artifact.m_artifactId == eArtifactNone)
+            if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
                 artifact, m_playerIds[m_currentSide]);
             artifactsValue += max(
                 artifactValue,
                 static_cast<long>(
-                    akArtifactTraits[artifact.m_artifactId].m_cost / 2));
+                    akArtifactTraits[artifact.type].m_cost / 2));
         }
     }
     { for (long i = 0; i < 64; i++) {
             artifact = Heroes[m_currentSide]->getBackpack(i);
-            if (artifact.m_artifactId == eArtifactNone)
+            if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
                 artifact, m_playerIds[m_currentSide]);
             artifactsValue += max(
                 artifactValue,
                 static_cast<long>(
-                    akArtifactTraits[artifact.m_artifactId].m_cost / 2));
+                    akArtifactTraits[artifact.type].m_cost / 2));
         }
     }
     if (artifactsValue < 1000

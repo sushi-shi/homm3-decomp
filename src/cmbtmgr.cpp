@@ -3816,13 +3816,13 @@ void combatManager::lootDeadHero(int side,
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         // Complete walks 19 equipped ordinals; getArtifact retains DC's TArtifactSlot argument (Hero.h:18 positions).
         type_artifact artifact = dead->getArtifact(static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        if (artifact.m_artifactId == eArtifactNone
-            || artifact.m_artifactId == eArtifactHolyGrail
-            || artifact.m_artifactId == eArtifactSpellbook
-            || artifact.m_artifactId == eArtifactCatapult
-            || artifact.m_artifactId == eArtifactBallista
-            || artifact.m_artifactId == eArtifactAmmoCart
-            || artifact.m_artifactId == eArtifactFirstAidTent)
+        if (artifact.type == eArtifactNone
+            || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook
+            || artifact.type == eArtifactCatapult
+            || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart
+            || artifact.type == eArtifactFirstAidTent)
             continue;
         if (!winningHero->giveArtifact(artifact, 1, 0))
             return;
@@ -3831,13 +3831,13 @@ void combatManager::lootDeadHero(int side,
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->getBackpack(index);
-        if (artifact.m_artifactId == eArtifactNone
-            || artifact.m_artifactId == eArtifactHolyGrail
-            || artifact.m_artifactId == eArtifactSpellbook
-            || artifact.m_artifactId == eArtifactCatapult
-            || artifact.m_artifactId == eArtifactBallista
-            || artifact.m_artifactId == eArtifactAmmoCart
-            || artifact.m_artifactId == eArtifactFirstAidTent)
+        if (artifact.type == eArtifactNone
+            || artifact.type == eArtifactHolyGrail
+            || artifact.type == eArtifactSpellbook
+            || artifact.type == eArtifactCatapult
+            || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart
+            || artifact.type == eArtifactFirstAidTent)
             continue;
         if (!winningHero->giveArtifact(artifact, 1, 0))
             return;

@@ -2967,11 +2967,11 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
-                heroData->m_artifacts[x].m_artifactId =
+                heroData->m_artifacts[x].type =
                     H3_ENUM_DECODE(TArtifact, charBuffer);
             } else {
                 shortBuffer = readLittleEndianValue<short>(infile);
-                heroData->m_artifacts[x].m_artifactId =
+                heroData->m_artifacts[x].type =
                     H3_ENUM_DECODE(TArtifact, shortBuffer);
             }
         }
@@ -2982,11 +2982,11 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
-                heroData->m_backpack[x].m_artifactId =
+                heroData->m_backpack[x].type =
                     H3_ENUM_DECODE(TArtifact, charBuffer);
             } else {
                 shortBuffer = readLittleEndianValue<short>(infile);
-                heroData->m_backpack[x].m_artifactId =
+                heroData->m_backpack[x].type =
                     H3_ENUM_DECODE(TArtifact, shortBuffer);
             }
         }

@@ -758,14 +758,14 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         item * 48 + 316, row * 116 + 90,
                         44, 44,
                         rowWidgetId + item + OVERVIEW_HERO_BACKPACK_FIRST_ID,
-                        "artifact.def", artifact.m_artifactId,
+                        "artifact.def", artifact.type,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!g_iconWidgetDynamic[row * 70 + curIcon])
                         memError();
                     g_overWin->addWidget(
                         g_iconWidgetDynamic[row * 70 + curIcon], -1);
 
-                    if (artifact.m_artifactId == eArtifactNone)
+                    if (artifact.type == eArtifactNone)
                         g_overWin->widgetClearStatus(
                             rowWidgetId + item + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                             widget::WIDGET_DRAWN);
@@ -800,7 +800,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         item * 48 + 292, row * 116 + 90,
                         44, 44,
                         rowWidgetId + item + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
-                        "artifact.def", artifact.m_artifactId,
+                        "artifact.def", artifact.type,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!g_iconWidgetDynamic[row * 70 + curIcon])
                         memError();
@@ -808,7 +808,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         g_iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
 
-                    if (artifact.m_artifactId == eArtifactNone) {
+                    if (artifact.type == eArtifactNone) {
                         message msg;
                         msg.id = MESSAGE_WIDGET;
                         msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1224,9 +1224,9 @@ static void updateArtifacts(int slot)
         artifact = currHero->getArtifact(TArtifactSlot(
             (g_overviewHeroArtifactPage[heroNumber] * (kNumArtifactSlots / 2)
                 + i) % kNumArtifactSlots));
-        msg.m_extra = artifact.m_artifactId;
+        msg.m_extra = artifact.type;
         g_overWin->broadcastMessage(msg);
-        msg.codeX = artifact.m_artifactId == eArtifactNone
+        msg.codeX = artifact.type == eArtifactNone
             ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
         g_overWin->broadcastMessage(msg);
@@ -1259,10 +1259,10 @@ static void updateBackpack(int slot)
         msg.codeY = i + slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->getBackpack(
             (g_overviewBackpackStart[heroNumber] + i) % lastBackpackIndex);
-        msg.m_extra = artifact.m_artifactId;
+        msg.m_extra = artifact.type;
         g_overWin->broadcastMessage(msg);
 
-        if (artifact.m_artifactId == eArtifactNone)
+        if (artifact.type == eArtifactNone)
             g_overWin->widgetClearStatus(
                 i + slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                 widget::WIDGET_DRAWN);
@@ -1343,12 +1343,12 @@ static void showArtifact(hero* currHero,
                                  const type_artifact& artifact,
                                  unsigned char rightMouse)
 {
-    if (artifact.m_artifactId == eArtifactSpellbook) {
+    if (artifact.type == eArtifactSpellbook) {
         TSpellbookWindow spellBookWindow(
             *currHero, NULL, TSpellbookWindow::eContextNeither,
             currHero->getSpecialTerrain());
         spellBookWindow.doModal(false);
-    } else if (artifact.m_artifactId != eArtifactNone) {
+    } else if (artifact.type != eArtifactNone) {
         normalDialog(
             artifact.getDescription().c_str(),
             rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE

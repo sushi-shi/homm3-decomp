@@ -1676,7 +1676,7 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
         hero* currentHero = gpGame->getHero(heroes[heroIndex]);
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            if (currentHero->getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
+            if (currentHero->getArtifact(TArtifactSlot(slot)).type == whichArtifact)
                 count++;
         }
     }
@@ -1686,7 +1686,7 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-                if (currentHero->getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
+                if (currentHero->getArtifact(TArtifactSlot(slot)).type == whichArtifact)
                     count++;
             }
         }
@@ -3774,7 +3774,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     if (gbInCampaign && m_campaign.m_currentCampaign == CAMPAIGN_YOG) {
         hero* campaignHero = getHero(eHeroSolmyr);
-        if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).m_artifactId
+        if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).type
             != eArtifactNone)
             campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
         if (m_campaign.m_currentMap == GAME_SCENARIO_2) {
@@ -7422,7 +7422,7 @@ void game::setWeeklyRecruits(int playerPos)
         backpackSlot = HERO_BACKPACK_CAPACITY;
         while (backpackSlot--) {
             artifact = newHero->getBackpack(backpackSlot);
-            if (artifact.m_artifactId != eArtifactNone
+            if (artifact.type != eArtifactNone
                 && newHero->equipArtifact(artifact, -1))
                 newHero->removeBackpackArtifact(backpackSlot);
         }

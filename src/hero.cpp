@@ -937,7 +937,7 @@ void hero::initialize(short index)
                akHeroTraits[index].m_2ndSkillLevel);
     }
     if (akHeroTraits[index].m_startsWithSpellbook) {
-        equipped[EQUIPPED_SLOT_SPELLBOOK].m_artifactId = TArtifact(eArtifactSpellbook);
+        equipped[EQUIPPED_SLOT_SPELLBOOK].type = TArtifact(eArtifactSpellbook);
     }
     if (akHeroTraits[index].m_startingSpell != -1)
         addSpell(akHeroTraits[index].m_startingSpell);
@@ -946,7 +946,7 @@ void hero::initialize(short index)
                 akHeroClassTraits[hero_class].m_aggression /
                 static_cast<float>(random(100, 125));
 
-    equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = eArtifactCatapult;
+    equipped[EQUIPPED_SLOT_WAR_MACHINE_4].type = eArtifactCatapult;
     MEMSET(heroArmy.m_armies, eCreatureNone, sizeof(heroArmy.m_armies), i);
     targetY = -1;
     targetX = -1;
@@ -1060,16 +1060,16 @@ void hero::initialize(const HeroExtra* setup)
 
     if (setup->m_customArtifacts) {
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (equipped[i].m_artifactId != eArtifactNone)
+            if (equipped[i].type != eArtifactNone)
                 removeArtifact(i);
         }
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (setup->m_artifacts[i].m_artifactId != eArtifactNone)
+            if (setup->m_artifacts[i].type != eArtifactNone)
                 equipArtifact(setup->m_artifacts[i], i);
         }
         std::fill_n(backpack, 64, eArtifactNone);
         for (i = 0; i < sizeof(setup->m_backpack) / sizeof(setup->m_backpack[0]); i++) {
-            if (setup->m_backpack[i].m_artifactId != eArtifactNone)
+            if (setup->m_backpack[i].type != eArtifactNone)
                 addToBackpack(setup->m_backpack[i], -1);
         }
     }
@@ -1156,7 +1156,7 @@ long hero::getEquippedArtifacts(bool countWarMachines) const
 {
     long count = 0;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        int artifactId = equipped[slot].m_artifactId;
+        int artifactId = equipped[slot].type;
         if (artifactId != -1 && artifactId != eArtifactSpellbook && !countWarMachines &&
             artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
             artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
@@ -1175,7 +1175,7 @@ long hero::getNumberInBackpack(bool countWarMachines) const
     if (countWarMachines)
         return backpack_count;
     for (int slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-        int artifactId = backpack[slot].m_artifactId;
+        int artifactId = backpack[slot].type;
         if (artifactId != -1 && artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
             artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
             count++;
@@ -1229,11 +1229,11 @@ MAC_ADDRESS(0x0f4d94, 0x68)
 unsigned char hero::hasArtifact(int whichArtifact) const
 {
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        if (equipped[slot].m_artifactId == whichArtifact)
+        if (equipped[slot].type == whichArtifact)
             return 1;
     }
     for (int pack = 0; pack < HERO_BACKPACK_CAPACITY; pack++) {
-        if (backpack[pack].m_artifactId == whichArtifact)
+        if (backpack[pack].type == whichArtifact)
             return 1;
     }
     return 0;
@@ -1245,10 +1245,10 @@ MAC_ADDRESS(0x0f4dfc, 0xc4)
 unsigned char hero::isWieldingArtifact(int whichArtifact) const
 {
     if (whichArtifact == eArtifactSpellbook) {
-        return getArtifact(eArtifactSlotSpellbook).m_artifactId == eArtifactSpellbook;
+        return getArtifact(eArtifactSlotSpellbook).type == eArtifactSpellbook;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            if (getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
+            if (getArtifact(TArtifactSlot(slot)).type == whichArtifact)
                 return 1;
         }
     }
@@ -1282,7 +1282,7 @@ void hero::destroySiegeWeaponArtifact(int creatureType)
     }
     // Nineteen equipped slots, one more than the DC build's eighteen.
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        if (equipped[slot].m_artifactId == artifact) {
+        if (equipped[slot].type == artifact) {
             removeArtifact(slot);
             return;
         }
@@ -1382,7 +1382,7 @@ void hero::updateSpellList()
 
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact current = equipped[slot];
-        int artifactId = current.m_artifactId;
+        int artifactId = current.type;
         long extra = current.m_extra;
         if (artifactId != eArtifactNone) {
             if (artifactId == eArtifactSpellScroll) {
@@ -1547,7 +1547,7 @@ DC_ADDRESS(0x0cc75c, 0xa2)
 MAC_ADDRESS(0x0f59c8, 0x124)
 void hero::viewArtifact(const type_artifact& artifact, int isQuickView)
 {
-    if (artifact.m_artifactId == eArtifactSpellScroll) {
+    if (artifact.type == eArtifactSpellScroll) {
         normalDialog(artifact.getDescription().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -2152,7 +2152,7 @@ DC_ADDRESS(0x0cd6e8, 0x58)
 MAC_ADDRESS(0x0f71ec, 0x124)
 void THeroScreenWindow::updateSlot(TArtifactSlot slot)
 {
-    TArtifact artifact = TArtifact(g_currentHero->getArtifact(slot).m_artifactId);
+    TArtifact artifact = TArtifact(g_currentHero->getArtifact(slot).type);
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
         unsigned int remaining = g_currentHero->m_artifactSlotCounts[slotType];
@@ -2166,16 +2166,16 @@ void THeroScreenWindow::updateSlot(TArtifactSlot slot)
                     artifact = TArtifact(0x91);
                     break;
                 }
-                if (g_currentHero->getArtifact(TArtifactSlot(i)).m_artifactId == eArtifactNone
+                if (g_currentHero->getArtifact(TArtifactSlot(i)).type == eArtifactNone
                     && --remaining == 0)
                     break;
             }
         }
     }
 
-    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone
+    if (g_heroScreenDraggedArtifact.type != eArtifactNone
         && g_currentHero->canReplaceArtifactInSlot(
-               g_heroScreenDraggedArtifact.m_artifactId, slot)) {
+               g_heroScreenDraggedArtifact.type, slot)) {
         updateArtifactSlot(slot + 0x15, artifact);
         updateArtifactSlot(slot + 2, TArtifact(0x90));
     } else {
@@ -2209,7 +2209,7 @@ MAC_ADDRESS(0x0f7360, 0x38)
 inline void updateBackpackItem(int i)
 {
     updateArtifactSlot(i + 0x28,
-                       TArtifact(g_currentHero->getBackpack(i).m_artifactId));
+                       TArtifact(g_currentHero->getBackpack(i).type));
 }
 
 VA(0x004db1f0, 0x160)
@@ -2254,13 +2254,13 @@ DC_ADDRESS(0x0cd86c, 0x4c)
 MAC_ADDRESS(0x0f74d4, 0x7c)
 void type_artifact::getRolloverText(char* buffer) const
 {
-    if (m_artifactId == eArtifactNone)
+    if (type == eArtifactNone)
         strcpy(buffer, g_heroScreen[11]);
-    else if (m_artifactId == eArtifactSpellbook)
+    else if (type == eArtifactSpellbook)
         strcpy(buffer, g_heroScreen[14]);
     else
         sprintf(buffer, g_heroScreen[15],
-                akArtifactTraits[m_artifactId].m_name);
+                akArtifactTraits[type].m_name);
 }
 
 // E:\gamedcs\hero.cpp:2450
@@ -2277,11 +2277,11 @@ DC_ADDRESS(0x0cd8b8, 0x10a)
 MAC_ADDRESS(0x0f7550, 0x15c)  // anchor-bracket
 std::string type_artifact::getDescription() const
 {
-    if (m_artifactId != eArtifactSpellScroll)
-        return akArtifactTraits[m_artifactId].m_description;
+    if (type != eArtifactSpellScroll)
+        return akArtifactTraits[type].m_description;
 
     std::string result;
-    const char* cursor = akArtifactTraits[m_artifactId].m_description;
+    const char* cursor = akArtifactTraits[type].m_description;
     while (*cursor != 0 && *cursor != '[')
         result += *cursor++;
     if (*cursor == '[') {
@@ -2300,7 +2300,7 @@ DC_ADDRESS(0x0cd9c4, 0x56c)
 MAC_ADDRESS(0x0f76ac, 0x7b8)
 void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
 {
-    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+    if (g_heroScreenDraggedArtifact.type != eArtifactNone)
         return;
 
     switch (msg->codeY) {
@@ -2505,8 +2505,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact oldArtifact = g_currentHero->getArtifact(TArtifactSlot(slot));
 
-    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone) {
-        if (oldArtifact.m_artifactId != eArtifactNone) {
+    if (g_heroScreenDraggedArtifact.type == eArtifactNone) {
+        if (oldArtifact.type != eArtifactNone) {
             if (rightMouse) {
                 if (gpGame->getGameVersion() >= 2) {
                     // Retail +0x95d..+0x963 loads both indices before the test.
@@ -2514,12 +2514,12 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                     // retaining those reads instead of a cached traits reference
                     // raises WindowHandler 85.54032 -> 85.96526% under VC6.
                     int comboType =
-                        akArtifactTraits[oldArtifact.m_artifactId].m_comboType;
+                        akArtifactTraits[oldArtifact.type].m_comboType;
                     int targetCombo =
-                        akArtifactTraits[oldArtifact.m_artifactId].m_targetCombo;
+                        akArtifactTraits[oldArtifact.type].m_targetCombo;
                     if (comboType != -1) {
                         if (g_currentHero->showDisassembleArtifactDialog(
-                                oldArtifact.m_artifactId)
+                                oldArtifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             g_currentHero->disassembleCombinationArtifact(slot);
                             g_currentHero->updateStats();
@@ -2535,7 +2535,7 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                         // combination predicate; VC6 expands it here.
                         if (g_currentHero->hasCombinationArtifactComponents(targetCombo)) {
                             if (g_currentHero->showAssembleArtifactDialog(
-                                    oldArtifact.m_artifactId)
+                                    oldArtifact.type)
                                 == DIALOG_RETURN_ACCEPT) {
                                 g_currentHero->assembleCombinationArtifact(targetCombo,
                                                                slot);
@@ -2570,19 +2570,19 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                 g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                                WINDOW_ALL_WIDGETS_HIGH);
                 gpMouseManager->setPointer(
-                    g_heroScreenDraggedArtifact.m_artifactId,
+                    g_heroScreenDraggedArtifact.type,
                     mouseManager::ARTIFACT_SET);
             }
         }
     } else if (!rightMouse && g_currentHero->canReplaceArtifactInSlot(
-                g_heroScreenDraggedArtifact.m_artifactId, slot)) {
-        if (oldArtifact.m_artifactId == eArtifactNone) {
+                g_heroScreenDraggedArtifact.type, slot)) {
+        if (oldArtifact.type == eArtifactNone) {
             g_currentHero->equipArtifact(
                 g_heroScreenDraggedArtifact, slot);
             if (gpGame->getGameVersion() >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->updateStats();
-            g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+            g_heroScreenDraggedArtifact.type = eArtifactNone;
             g_heroScreenWindow->updateAllSlots();
             g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                            WINDOW_ALL_WIDGETS_HIGH);
@@ -2600,7 +2600,7 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
             g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                            WINDOW_ALL_WIDGETS_HIGH);
             gpMouseManager->setPointer(
-                g_heroScreenDraggedArtifact.m_artifactId,
+                g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
         }
     }
@@ -2612,7 +2612,7 @@ MAC_ADDRESS(0x0f8290, 0x38)
 long hero::getLastBackpackIndex() const
 {
     for (long slot = HERO_BACKPACK_CAPACITY; slot--; ) {
-        if (backpack[slot].m_artifactId != -1)
+        if (backpack[slot].type != -1)
             return slot;
     }
     return -1;
@@ -2662,7 +2662,7 @@ unsigned char hero::hasCombinationArtifactComponents(int combination)
     std::bitset<ARTIFACT_COUNT> missingComponents =
         g_combinationArtifacts[combination].m_components;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        int artifactId = getArtifact(TArtifactSlot(slot)).m_artifactId;
+        int artifactId = getArtifact(TArtifactSlot(slot)).type;
         if (artifactId != eArtifactNone)
             missingComponents[artifactId] = false;
     }
@@ -2676,19 +2676,19 @@ unsigned char hero::assembleCombinationArtifact(int combination, long slot)
     std::bitset<ARTIFACT_COUNT> components =
         g_combinationArtifacts[combination].m_components;
     if (slot != -1) {
-        components[getArtifact(TArtifactSlot(slot)).m_artifactId] = false;
+        components[getArtifact(TArtifactSlot(slot)).type] = false;
         removeArtifact(slot);
     }
 
     int i = kNumArtifactSlots + 1;
     while (components.any()) {
         i--;
-        int artifactId = getArtifact(TArtifactSlot(i)).m_artifactId;
+        int artifactId = getArtifact(TArtifactSlot(i)).type;
         if (artifactId == eArtifactNone)
             continue;
         if (!components[artifactId])
             continue;
-        components[getArtifact(TArtifactSlot(i)).m_artifactId] = false;
+        components[getArtifact(TArtifactSlot(i)).type] = false;
         removeArtifact(i);
     }
 
@@ -2703,7 +2703,7 @@ MAC_ADDRESS(0x0f8638, 0xb4)
 void hero::disassembleCombinationArtifact(long slot)
 {
     int combination =
-        akArtifactTraits[equipped[slot].m_artifactId].m_comboType;
+        akArtifactTraits[equipped[slot].type].m_comboType;
     removeArtifact(slot);
 
     const std::bitset<ARTIFACT_COUNT>& components =
@@ -2727,7 +2727,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
 {
     playerData& player = gpGame->player[playerOwner];
     int comboType =
-        akArtifactTraits[equipped[slot].m_artifactId].m_comboType;
+        akArtifactTraits[equipped[slot].type].m_comboType;
 
     if (comboType != -1) {
         player.m_assembledCombinations[comboType] = true;
@@ -2735,7 +2735,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
     }
 
     int targetCombo =
-        akArtifactTraits[equipped[slot].m_artifactId].m_targetCombo;
+        akArtifactTraits[equipped[slot].type].m_targetCombo;
     if (targetCombo == -1)
         return;
     if (player.m_assembledCombinations[targetCombo])
@@ -3034,8 +3034,8 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
     long index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
     type_artifact oldArtifact = g_currentHero->getBackpack(index);
 
-    if (g_heroScreenDraggedArtifact.m_artifactId == eArtifactNone) {
-        if (oldArtifact.m_artifactId == eArtifactNone)
+    if (g_heroScreenDraggedArtifact.type == eArtifactNone) {
+        if (oldArtifact.type == eArtifactNone)
             return;
 
         if (rightMouse) {
@@ -3052,7 +3052,7 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
         g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                        WINDOW_ALL_WIDGETS_HIGH);
         gpMouseManager->setPointer(
-            g_heroScreenDraggedArtifact.m_artifactId,
+            g_heroScreenDraggedArtifact.type,
             mouseManager::ARTIFACT_SET);
     } else {
         if (rightMouse)
@@ -3060,13 +3060,13 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
         if (!g_currentHero->addToBackpack(
                 g_heroScreenDraggedArtifact, index)) {
             std::string msg = g_currentHero->getBackpackError(
-                g_heroScreenDraggedArtifact.m_artifactId);
+                g_heroScreenDraggedArtifact.type);
             normalDialog(msg.c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
         updateBackpack();
-        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+        g_heroScreenDraggedArtifact.type = eArtifactNone;
         g_heroScreenWindow->updateAllSlots();
         g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                        WINDOW_ALL_WIDGETS_HIGH);
@@ -3383,14 +3383,14 @@ int THeroScreenWindow::windowHandler(message& msg)
         case PRIMARY_SKILL_1_ID:
         case PRIMARY_SKILL_2_ID:
         case PRIMARY_SKILL_3_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             g_currentHero->viewStat(msg.codeY - PRIMARY_SKILL_0_ID,
                                             rightMouse);
             break;
 
         case PORTRAIT_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             normalDialog(g_currentHero->getBiography(),
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3399,7 +3399,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             break;
 
         case MORALE_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             gpGame->showMoraleInfo(g_currentHero,
                                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3407,7 +3407,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             break;
 
         case LUCK_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             gpGame->showLuckInfo(g_currentHero,
                                  rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3417,7 +3417,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case SPECIALTY_LABEL_ID:
         case SPECIALTY_ICON_ID:
         case SPECIALTY_TEXT_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             strcpy(gText, g_currentHero->getSpecificAbilityText());
             normalDialog(gText,
@@ -3430,7 +3430,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case MANA_TEXT_ID:
         case MANA_ICON_ID:
             {
-                if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+                if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                     break;
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                         g_currentHero->name, g_currentHero->mana,
@@ -3445,7 +3445,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case EXPERIENCE_LABEL_ID:
         case EXPERIENCE_TEXT_ID:
         case EXPERIENCE_ICON_ID:
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
                     g_currentHero->Level,
@@ -3560,7 +3560,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             }
             if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT)
                 break;
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             g_heroScreenHeroPosition =
                 m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
@@ -3605,7 +3605,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             // Retail 0x4de4fc..0x4de5d4 handles the skill-popup range here.
             // DC show_skills instead calls GetWidget/show; it cannot own
             // this widget-id/rightMouse popup or justify a new wrapper.
-            if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone)
+            if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             int nth;
             if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
@@ -4094,9 +4094,9 @@ DC_ADDRESS(0x0d2be8, 0x98)
 MAC_ADDRESS(0x101ea4, 0xfc)
 THeroScreenWindow::~THeroScreenWindow()
 {
-    if (g_heroScreenDraggedArtifact.m_artifactId != eArtifactNone) {
+    if (g_heroScreenDraggedArtifact.type != eArtifactNone) {
         g_currentHero->giveArtifact(g_heroScreenDraggedArtifact, 0, 0);
-        g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+        g_heroScreenDraggedArtifact.type = eArtifactNone;
         gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     }
 
@@ -4183,7 +4183,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
 {
     g_heroScreenNoDismiss = noDismiss;
     g_heroScreenHeroId = heroID;
-    g_heroScreenDraggedArtifact.m_artifactId = eArtifactNone;
+    g_heroScreenDraggedArtifact.type = eArtifactNone;
     g_heroScreenArmyStripLive = 0;
     gpAdvManager->trimLoopingSounds(4);
 
@@ -4554,13 +4554,13 @@ void hero::transferArtifacts(hero* src)
     type_artifact artifact;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         artifact = src->equipped[slot];
-        if (artifact.m_artifactId == eArtifactNone ||
-            artifact.m_artifactId == eArtifactHolyGrail ||
-            artifact.m_artifactId == eArtifactSpellbook ||
-            artifact.m_artifactId == eArtifactCatapult ||
-            artifact.m_artifactId == eArtifactBallista ||
-            artifact.m_artifactId == eArtifactAmmoCart ||
-            artifact.m_artifactId == eArtifactFirstAidTent)
+        if (artifact.type == eArtifactNone ||
+            artifact.type == eArtifactHolyGrail ||
+            artifact.type == eArtifactSpellbook ||
+            artifact.type == eArtifactCatapult ||
+            artifact.type == eArtifactBallista ||
+            artifact.type == eArtifactAmmoCart ||
+            artifact.type == eArtifactFirstAidTent)
             continue;
         if (!addToBackpack(artifact, -1))
             return;
@@ -4568,13 +4568,13 @@ void hero::transferArtifacts(hero* src)
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         artifact = src->backpack[index];
-        if (artifact.m_artifactId == eArtifactNone ||
-            artifact.m_artifactId == eArtifactHolyGrail ||
-            artifact.m_artifactId == eArtifactSpellbook ||
-            artifact.m_artifactId == eArtifactCatapult ||
-            artifact.m_artifactId == eArtifactBallista ||
-            artifact.m_artifactId == eArtifactAmmoCart ||
-            artifact.m_artifactId == eArtifactFirstAidTent)
+        if (artifact.type == eArtifactNone ||
+            artifact.type == eArtifactHolyGrail ||
+            artifact.type == eArtifactSpellbook ||
+            artifact.type == eArtifactCatapult ||
+            artifact.type == eArtifactBallista ||
+            artifact.type == eArtifactAmmoCart ||
+            artifact.type == eArtifactFirstAidTent)
             continue;
         if (!addToBackpack(artifact, -1))
             return;
@@ -4634,7 +4634,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
     if (remaining != 0) {
         do {
             bool skipSlot = false;
-            if (getArtifact(TArtifactSlot(slot)).m_artifactId != eArtifactNone)
+            if (getArtifact(TArtifactSlot(slot)).type != eArtifactNone)
                 skipSlot = true;
             else if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
                 skipSlot = true;
@@ -4650,7 +4650,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                         int occupied = 0;
                         for (int i = 0; i < kNumArtifactSlots + 1; i++) {
                             if (classSlots[i] &&
-                                getArtifact(TArtifactSlot(i)).m_artifactId != eArtifactNone)
+                                getArtifact(TArtifactSlot(i)).type != eArtifactNone)
                                 occupied++;
                         }
                         if (worn >= capacity - occupied)
@@ -4696,7 +4696,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                                  == componentClass) ? 1 : 0;
                             for (int i = 0; i < kNumArtifactSlots + 1; i++) {
                                 if (classSlots[i] &&
-                                    getArtifact(TArtifactSlot(i)).m_artifactId != eArtifactNone)
+                                    getArtifact(TArtifactSlot(i)).type != eArtifactNone)
                                     occupied++;
                             }
                             if (componentCount >= capacity - occupied) {
@@ -4738,7 +4738,7 @@ unsigned char hero::canReplaceArtifactInSlot(long artifact, long slot)
     if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
         return 0;
 
-    if (current.m_artifactId == eArtifactNone)
+    if (current.type == eArtifactNone)
         return canEquipArtifactInEmptySlot(artifact, slot);
 
     type_artifact displaced = current;
@@ -4767,27 +4767,27 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
         while (1) {
             if (slot >= kNumArtifactSlots + 1)
                 return false;
-            if (canEquipArtifactInEmptySlot(artifact.m_artifactId, slot))
+            if (canEquipArtifactInEmptySlot(artifact.type, slot))
                 break;
             ++slot;
         }
     } else {
-        if (!canEquipArtifactInEmptySlot(artifact.m_artifactId, slot))
+        if (!canEquipArtifactInEmptySlot(artifact.type, slot))
             return false;
     }
 
-    equipped[slot].m_artifactId = artifact.m_artifactId;
+    equipped[slot].type = artifact.type;
     equipped[slot].m_extra = artifact.m_extra;
 
-    if (artifact.m_artifactId == eArtifactTitansThunder
-        && equipped[eArtifactSlotSpellbook].m_artifactId == eArtifactNone) {
+    if (artifact.type == eArtifactTitansThunder
+        && equipped[eArtifactSlotSpellbook].type == eArtifactNone) {
         type_artifact spellbook(eArtifactSpellbook);
         equipArtifact(spellbook, EQUIPPED_SLOT_SPELLBOOK);
     }
 
     bool updateSpells = false;
     int combinationIndex =
-        akArtifactTraits[artifact.m_artifactId].m_comboType;
+        akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != -1) {
         const std::bitset<ARTIFACT_COUNT>& components =
             g_combinationArtifacts[combinationIndex].m_components;
@@ -4802,7 +4802,7 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
                 int componentSlot =
                     akArtifactTraits[component].m_allowableSlotMask;
                 if (componentSlot
-                        == akArtifactTraits[artifact.m_artifactId]
+                        == akArtifactTraits[artifact.type]
                                .m_allowableSlotMask
                     && !keptSlot)
                     keptSlot = true;
@@ -4814,10 +4814,10 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
 
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         adjustPrimarySkill(skill,
-            g_artifactPrimarySkillBonuses[artifact.m_artifactId][skill]);
+            g_artifactPrimarySkillBonuses[artifact.type][skill]);
 
     if (updateSpells
-        || akArtifactTraits[artifact.m_artifactId].m_givesSpells)
+        || akArtifactTraits[artifact.type].m_givesSpells)
         updateSpellList();
     return true;
 }
@@ -4837,12 +4837,12 @@ MAC_ADDRESS(0x103854, 0x200)  // anchor-bracket
 void hero::removeArtifact(long slot)
 {
     type_artifact artifact = equipped[slot];
-    if (artifact.m_artifactId == eArtifactNone)
+    if (artifact.type == eArtifactNone)
         return;
 
     bool updateSpells = false;
     int combinationIndex =
-        akArtifactTraits[artifact.m_artifactId].m_comboType;
+        akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != -1) {
         const std::bitset<ARTIFACT_COUNT>& components =
             g_combinationArtifacts[combinationIndex].m_components;
@@ -4857,7 +4857,7 @@ void hero::removeArtifact(long slot)
                 int componentSlot =
                     akArtifactTraits[component].m_allowableSlotMask;
                 if (componentSlot
-                        == akArtifactTraits[artifact.m_artifactId].m_allowableSlotMask
+                        == akArtifactTraits[artifact.type].m_allowableSlotMask
                     && !keptSlot)
                     keptSlot = true;
                 else
@@ -4869,9 +4869,9 @@ void hero::removeArtifact(long slot)
     equipped[slot] = type_artifact(eArtifactNone);
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         adjustPrimarySkill(skill,
-            -g_artifactPrimarySkillBonuses[artifact.m_artifactId][skill]);
+            -g_artifactPrimarySkillBonuses[artifact.type][skill]);
     if (updateSpells
-        || akArtifactTraits[artifact.m_artifactId].m_givesSpells)
+        || akArtifactTraits[artifact.type].m_givesSpells)
         updateSpellList();
 }
 
@@ -4880,14 +4880,14 @@ DC_ADDRESS(0x0d3b74, 0x76)
 MAC_ADDRESS(0x103a54, 0xb0)
 void hero::removeBackpackArtifact(short slot)
 {
-    if (backpack[slot].m_artifactId == -1)
+    if (backpack[slot].type == -1)
         return;
     long last = getLastBackpackIndex();
     while (slot < last) {
         backpack[slot] = backpack[slot + 1];
         slot++;
     }
-    backpack[slot].m_artifactId = eArtifactNone;
+    backpack[slot].type = eArtifactNone;
     backpack_count--;
 }
 
@@ -4903,13 +4903,13 @@ bool hero::removeArtifact(TArtifact artifact)
     long last = getLastBackpackIndex();
     short slot;
     for (slot = 0; slot <= last; slot++) {
-        if (backpack[slot].m_artifactId == artifact) {
+        if (backpack[slot].type == artifact) {
             removeBackpackArtifact(slot);
             return true;
         }
     }
     for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        if (equipped[slot].m_artifactId == artifact) {
+        if (equipped[slot].type == artifact) {
             removeArtifact(slot);
             return true;
         }
@@ -4939,18 +4939,18 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
 {
     if (backpack_count >= HERO_BACKPACK_CAPACITY)
         return false;
-    if (artifact.m_artifactId == eArtifactCatapult ||
-        artifact.m_artifactId == eArtifactBallista ||
-        artifact.m_artifactId == eArtifactAmmoCart ||
-        artifact.m_artifactId == eArtifactFirstAidTent)
+    if (artifact.type == eArtifactCatapult ||
+        artifact.type == eArtifactBallista ||
+        artifact.type == eArtifactAmmoCart ||
+        artifact.type == eArtifactFirstAidTent)
         return false;
     if (slot < 0) {
         for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-            if (backpack[slot].m_artifactId == -1)
+            if (backpack[slot].type == -1)
                 break;
         }
     }
-    if (backpack[slot].m_artifactId != -1) {
+    if (backpack[slot].type != -1) {
         long last = getLastBackpackIndex();
         for (long i = last; i >= slot; i--)
             backpack[i + 1] = backpack[i];
@@ -5042,7 +5042,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
         placed = 1;
         if (gpGame->getGameVersion() >= 2) {
             int targetCombo =
-                akArtifactTraits[artifact.m_artifactId].m_targetCombo;
+                akArtifactTraits[artifact.type].m_targetCombo;
             if (targetCombo != -1 && playerOwner >= 0 && playerOwner < 8
                 && hasCombinationArtifactComponents(targetCombo)) {
                 playerData& player = gpGame->player[playerOwner];
@@ -5072,10 +5072,10 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
     if (!placed)
         return 0;
 
-    if (akArtifactTraits[artifact.m_artifactId].m_comboType != -1
+    if (akArtifactTraits[artifact.type].m_comboType != -1
         && playerOwner >= 0 && playerOwner < NUM_PLAYERS)
         gpGame->player[playerOwner].m_assembledCombinations[
-            akArtifactTraits[artifact.m_artifactId].m_comboType] = true;
+            akArtifactTraits[artifact.type].m_comboType] = true;
 
     if (checkEnd
         && gpGame->m_mapHeader.m_victoryCondition.checkForArtifactWin()) {
@@ -5090,11 +5090,11 @@ int hero::giveRandomArtifact()
 {
     type_artifact artifact(gpGame->getRandomArtifactId(
         ArtifactClassTreasure | ArtifactClassMinor | ArtifactClassMajor));
-    if (artifact.m_artifactId == eArtifactNone)
+    if (artifact.type == eArtifactNone)
         giveResource(GOLD, 1000);
     else
         giveArtifact(artifact, 1, 1);
-    return artifact.m_artifactId;
+    return artifact.type;
 }
 
 // Original DC public ?GiveExperience@hero@@QAAHHH_N@Z proves the final
@@ -6219,14 +6219,14 @@ void hero::resetArtifacts()
     int slot;
     for (slot = 0; slot < sizeof(equipped) / sizeof(equipped[0]); ++slot) {
         artifact = equipped[slot];
-        if (artifact.m_artifactId != eArtifactNone
-            && artifact.m_artifactId != eArtifactSpellbook
-            && artifact.m_artifactId != eArtifactCatapult)
+        if (artifact.type != eArtifactNone
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult)
             removeArtifact(slot);
     }
     for (slot = HERO_BACKPACK_CAPACITY - 1; slot >= 0; --slot) {
         artifact = backpack[slot];
-        if (artifact.m_artifactId != eArtifactNone)
+        if (artifact.type != eArtifactNone)
             removeBackpackArtifact(static_cast<short>(slot));
     }
 }
