@@ -177,10 +177,6 @@ DATA(0x0063e678) static const char g_monType[12] = {
     CREATURE_PEGASUS, CREATURE_WOLF_RIDER, CREATURE_WIGHT
 };
 
-// Complete artifact 138, the Wizard's Well combination. PerDay is the
-// identifying retail body: wearing it restores full mana every day instead
-// of applying the ordinary Mysticism increment.
-const int g_artifactWizardsWellId = 0x8a;
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_weekNameLast = 14;
@@ -273,16 +269,6 @@ const int g_shrineLevelThree = 3;
 const unsigned char g_whirlpoolTriggerXOffset = 2;
 const unsigned char g_whirlpoolTriggerYOffset = 1;
 
-const int g_productionArtifactCrystal = 0x6d;
-const int g_productionArtifactGems = 0x6e;
-const int g_productionArtifactMercury = 0x6f;
-const int g_productionArtifactOre = 0x70;
-const int g_productionArtifactSulfur = 0x71;
-const int g_productionArtifactWood = 0x72;
-const int g_productionArtifactEndlessSackOfGold = 0x73;
-const int g_productionArtifactEndlessBagOfGold = 0x74;
-const int g_productionArtifactEndlessPurseOfGold = 0x75;
-const int g_productionArtifactCornucopia = 0x8c;
 const int g_gameDifficultyEasy = 0;
 const int g_gameDifficultyExpert = 3;
 const int g_gameDifficultyImpossible = 4;
@@ -599,19 +585,19 @@ void game::calculateProduction()
         playerData& currentPlayer = m_players[playerId];
         long (&production)[NUM_RESOURCES] = currentPlayer.m_ai.m_turnProductionResource;
         int cornucopias = currentPlayer.numOfGivenArtifact(
-            g_productionArtifactCornucopia) * 5;
+            ARTIFACT_CORNUCOPIA) * 5;
         production[SULFUR] += cornucopias + currentPlayer.numOfGivenArtifact(
-            g_productionArtifactSulfur);
+            ARTIFACT_EVERSMOKING_RING_OF_SULFUR);
         production[MERCURY] += cornucopias + currentPlayer.numOfGivenArtifact(
-            g_productionArtifactMercury);
+            ARTIFACT_EVERPOURING_VIAL_OF_MERCURY);
         production[GEMS] += cornucopias + currentPlayer.numOfGivenArtifact(
-            g_productionArtifactGems);
+            ARTIFACT_RING_OF_INFINITE_GEMS);
         production[WOOD] += currentPlayer.numOfGivenArtifact(
-            g_productionArtifactWood);
+            ARTIFACT_INEXHAUSTIBLE_CART_OF_LUMBER);
         production[ORE] += currentPlayer.numOfGivenArtifact(
-            g_productionArtifactOre);
+            ARTIFACT_INEXHAUSTIBLE_CART_OF_ORE);
         production[CRYSTAL] += cornucopias + currentPlayer.numOfGivenArtifact(
-            g_productionArtifactCrystal);
+            ARTIFACT_EVERFLOWING_CRYSTAL_CLOAK);
         production[GOLD] += computeDailyGold(playerId, false);
     }
 
@@ -7115,11 +7101,11 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
     }
 
     gold += p.numOfGivenArtifact(
-                 g_productionArtifactEndlessSackOfGold) * 1000;
+                 ARTIFACT_ENDLESS_SACK_OF_GOLD) * 1000;
     gold += p.numOfGivenArtifact(
-                 g_productionArtifactEndlessBagOfGold) * 750;
+                 ARTIFACT_ENDLESS_BAG_OF_GOLD) * 750;
     gold += p.numOfGivenArtifact(
-                 g_productionArtifactEndlessPurseOfGold) * 500;
+                 ARTIFACT_ENDLESS_PURSE_OF_GOLD) * 500;
 
     for (i = 0; i < p.m_numHeroes; ++i)
         gold += getHero(p.m_heroes[i])->getEstatesBonus();
@@ -7309,7 +7295,7 @@ void game::perDay()
     for (i = 0; i < HERO_COUNT; ++i) {
         hero& currHero = m_heroes[i];
         int maxMana = currHero.getMaxMana();
-        if (currHero.isWieldingArtifact(g_artifactWizardsWellId)) {
+        if (currHero.isWieldingArtifact(ARTIFACT_WIZARDS_WELL)) {
             if (maxMana > currHero.m_mana)
                 currHero.m_mana = maxMana;
         } else {
