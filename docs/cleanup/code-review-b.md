@@ -703,7 +703,102 @@ fast build per image: game 4757/4830, h3maped 6212/6271, h3ccmped
 prints 0 for all three. The cleanliness board is unchanged (casts to enum
 types 32, reinterpret_casts 24, .cpp-local enums 48).
 
-Remaining for this lane: cspriteframe (not read); the sources taken over
-from the first lane (game, resourcemanager, herodefs, artifact,
-objecttype, textresource, spelldefs, creaturetype, rmg*, victor*); the
-final consistency pass.
+## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to 2360)
+
+advmgr: the three ranges the batch-10 audit had not read line by line
+(330-600, 2640-3344, 3690-6992) are read; the whole file now has a
+line-by-line read. Comments only:
+- Bug mark: `handleNetMsg` answers `RS_RESET_VISIBILITY` with
+  `setVisibility` (retail, Dreamcast and Mac agree), so a remote Cover of
+  Darkness uncovers its area for the visitor's team.
+- Quirks noted in the non-exact bodies: `updateRadar`'s view-world marker
+  for a large map is frame 10 at both the full and the far scale (frame 8
+  is never selected); `quickInfo` reads the four per-player visit masks
+  (dead guy, lean-to, magic spring, mystical garden) from
+  `g_currentPlayer` where `setRolloverText` reads the local player's, and
+  its lean-to line uses the rollover's format.
+- `drawHeroPart`: `HeroCellY`/`HeroCellX` are the Dreamcast names; Y holds
+  the column and X the row.
+
+cspriteframe (read whole; compiled by all three images). No static, local
+static or declaration was added, removed, renamed or moved.
+- Bug marks: the general-RLE delegations pass `sw` as the source x
+  (`DrawAdvObjImpl` to `DrawCreature`, `DrawTile` to `Draw`);
+  `DrawAdvObjWithFlagScaled25`'s flag run steps by 2 where every other
+  quarter-size loop steps by 4; `DrawAdvObjShadowScaled25`'s partial runs
+  do not advance the output cursor.
+- Notes corrected: `DrawCreatureImpl`'s control runs keep three quarters
+  or one half of the destination; `DrawSpellEffect`'s note named
+  `pal.data`, a trailing 0 and a direct `DrawAdvObjWithFlagAlpha` call;
+  `DrawTileShadow` walks rows. The score chronology in the
+  `DrawCreatureImpl` and `DrawAdvObjShadowImpl` notes is reduced to the
+  source facts and failed probes. The two flag-colour cases that fall
+  into `default` are marked.
+- One token change: `SetPixelFormat`'s local `bits` is the blue bit count,
+  now `bBits` (CUR 100 in all three images after it).
+- Seen, not marked (Dreamcast-only reconstructions with no retail body to
+  check): `importCroppedPCXFile` and `Crop` index the source with offsets
+  of -1 for a fully transparent image; `GetPixel`'s switch has no default.
+
+game.cpp, lines 1-2360 (data and constants, generator, the pool loaders
+and savers, playerData, puzzle pieces, boats, the hero pickers,
+loadString). The rest is not read. `loadMap`, `randomizeEvents`,
+`readMapPlayerSlot`, `validateVictoryLossConditions` (non-exact) and
+`transmitSaveGame` (CUR 99.98) lie beyond that line; the `volatile` lever
+in `setupPuzzlePieces` is untouched.
+- `g_monType` spells its twelve creatures (the compiled object carries the
+  same twelve bytes); `generator::grow` tests `CREATURE_NONE`;
+  `playerData::addGarrisonHero` returns `false`/`true`.
+- Bug mark: `loadSignPool`/`saveSignPool` carry the sign count in a
+  signed char, so more than 127 signs resize to a negative count on load.
+  Quirk: `playerData::nextTown` reads `g_currentPlayer`'s selected town.
+- Notes: the hourglass note described a second global that is not there;
+  the stale "RandomizeEvents residual (87.01%)" block above the
+  black-box constants is gone and its failed probes sit in that
+  function's note; `calculateProduction`, `playerData::save` and
+  `getNewHeroId` lose residual scores of functions that are exact now
+  (`save`'s note names `writePackedBits`, which owns the statements it
+  described).
+- Not applied: the file constants that copy header values
+  (`g_mapHeaderPlayerCount` 8, `g_productionArtifact*`,
+  `g_artifactWizardsWellId`, the general-text rows 10/431/209/213/264/265)
+  are constant names, lane A's; `m_townIds[0x48]` and the `0x48` loops in
+  `playerData::load`/`save`, the four generator slots, the 64-boat cap and
+  the save-version thresholds 25/28/37 at their non-hero uses have no
+  names; `m_difficulty > 2` would need `>= g_gameDifficultyExpert`, a
+  different compare; `updBottomView(1, 1, 1)` passes int literals for
+  `bool` parameters at 43 sites tree-wide.
+
+Proposals for lane A (headers, enum and constant names):
+1. `advmgr.h` `ECursorTypeState` `CURSOR_TYPE_8`/`CURSOR_TYPE_34` are
+   `BOAT` (8) and `HERO` (34) of `TAdventureObjectType`: `setHeroContext`
+   picks between them by `HERO_FLAG_IN_BOAT`, `DoEventBoat` stores 8 on
+   boarding and `DoEventAnchor` 34 on landing, and `seedTo` passes
+   `m_cursorType == 8` as `seedPosition`'s in-boat argument. The header
+   note says no name covers the domain.
+2. `advmgr.h` `ADVENTURE_ANIMATION_MAX_ELAPSED` (180) is the animation
+   interval: `updateScreen` advances the timer by `max(180, elapsed)` and
+   `open` sets the first deadline to `get() + 180`. It is a minimum step.
+3. `advmgr.h`, the note on `EHeroViewTile`: the view is 608x544, 19 by 17
+   tiles, and the draw loops run -1..`COMPLETE_DRAW_LAST_X/Y` (one margin
+   cell on each side); (9, 8) is the centre tile. The note says
+   `LAST + 1` by `LAST + 1`.
+4. `mapcell.h` `CObjectType::m_suppressDraw` is the Dreamcast `IsUnderlay`
+   member (the roster comment at mapcell.h:751 lists it; mapcell.cpp
+   copies `getBUnderlay()` into it): `drawUnderlay` draws exactly these
+   objects and `drawAdvObj`/`drawAdvObjShadow` skip them.
+5. `videogamestate.h`/`gamecontext.h`: `g_videoGameState` is the
+   installed-product context (its backing int is `g_defaultGameContext`,
+   3 in Complete). It indexes `g_gameContextFeatures` and
+   `g_resourceArchiveContexts`, is sent as `CNetPlayerInfo::m_version`,
+   rejects AB-format maps under value 2 (game.h), and in
+   `game::getNewHeroId` value 2 keeps Conflux heroes out of other towns'
+   pools. `EVideoGameState` (1..3, named after two video uses) and
+   `SINGLE_SELECTION_CONTEXT_1..3` are the same domain.
+
+Validation: see the hand-back of this batch.
+
+Remaining for this lane: game.cpp from line 2360; the shared sources
+resourcemanager, herodefs, artifact, objecttype (textresource, spelldefs
+and creaturetype have a recorded read by the first lane); rmg* and
+victor*; the final consistency pass.
