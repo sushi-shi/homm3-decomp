@@ -4265,7 +4265,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c99f8	0x8	data	_randomGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator6 at +0x2
 0x000c9a00	0x8	data	_randomGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator5 at +0x2
 0x000c9a08	0x10	data	_dungeonGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$dungeonGenerator4 at +0x2
-0x000c9a18	0x1ec	data	?aConfluxBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aConfluxBuildingTraits at +0xa
+0x000c9a18	0x1f0	data	?aConfluxBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aConfluxBuildingTraits at +0xa
 0x000c9c08	0x10	data	_dungeonGenerator3	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$dungeonGenerator3 at +0x2
 0x000c9c18	0x10	data	_fortressGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$fortressGenerator5 at +0x2
 0x000c9c28	0x10	data	_dungeonGenerator1	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$dungeonGenerator1 at +0x2
@@ -4314,7 +4314,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ca4e8	0x10	data	_towerGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator4 at +0x2
 0x000ca4f8	0x10	data	_rampartGenerator2	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$rampartGenerator2 at +0x2
 0x000ca508	0x10	data	_necropolisGenerator4	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$necropolisGenerator4 at +0x2
-0x000ca518	0xc	data	_towerGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator6 at +0x2
+0x000ca518	0x10	data	_towerGenerator6	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$towerGenerator6 at +0x2
 0x000ca528	0x10	data	_necropolisGenerator5	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$necropolisGenerator5 at +0x2
 0x000ca538	0x1f0	data	?aRampartBuildingTraits@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp496021698@@3PAUTBuildingTraits@TTown@@A	TownTypeTraits	external	referenced by __h3cg$TownTypeTraits$static_ctor$aRampartBuildingTraits at +0x8
 0x000ca728	0x8	data	_randomGenerator7	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$randomGenerator7 at +0x2
