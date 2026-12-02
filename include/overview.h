@@ -32,6 +32,8 @@ enum EOverviewFlaggableAction {
 // mana, specialty, summoning-portal, and second help bands. The band bases
 // and unique controls below are byte-proven by the retail switch tables;
 // individual consecutive slots are written as base-plus-offset at use sites.
+// Each *_COUNT_FIRST_ID band holds the quantity labels setupDynamicStuff
+// puts under the icons of the band named before it.
 enum EOverviewIconId {
     // The four fixed strip-navigation buttons and the unlabelled control
     // dispatched between them. Their actions are fixed by the retail
@@ -43,17 +45,17 @@ enum EOverviewIconId {
     OVERVIEW_FLAGGABLE_NEXT_ID = 16,
     OVERVIEW_TOWN_EXIT_ID = 4,
     OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID = 5,
-    OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID = 12,
+    OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID = 12,
     OVERVIEW_TOWN_RECRUIT_FIRST_ID = 19,
     OVERVIEW_RESOURCE_TOTAL_ID = 28,
     OVERVIEW_MINE_FIRST_ID = 29,
-    OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID = 33,
+    OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID = 33,
     OVERVIEW_FLAGGABLE_FIRST_ID = 40,
     OVERVIEW_TOWN_VISITING_HERO_LEFT_ID = 48,
     OVERVIEW_TOWN_VISITING_HERO_RIGHT_ID = 50,
     OVERVIEW_TOWN_GARRISON_HERO_ID = 53,
     OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID = 54,
-    OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID = 61,
+    OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID = 61,
     OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID = 69,
     OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID = 83,
     OVERVIEW_TOWN_SUMMONING_GROWTH_ICON_ID = 99,
@@ -63,7 +65,7 @@ enum EOverviewIconId {
     OVERVIEW_HERO_VIEW_ICON_ID = 103,
     OVERVIEW_HERO_VIEW_NAME_ID = 104,
     OVERVIEW_HERO_ARMY_FIRST_ID = 105,
-    OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID = 112,
+    OVERVIEW_HERO_ARMY_COUNT_FIRST_ID = 112,
     OVERVIEW_HERO_ARTIFACT_FIRST_ID = 119,
     OVERVIEW_HERO_ARTIFACT_PAGE_1_ID = 128,
     OVERVIEW_HERO_ARTIFACT_PAGE_2_ID = 129,

@@ -386,7 +386,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         monsterX[item] + 347,
                         monsterY[item] + row * 116 + 48,
                         20, 11, g_text, "tiny.fnt", font::PRIMARY,
-                        rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID,
+                        rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID,
                         font::RIGHT_JUSTIFIED, 0, 8);
                     g_overWin->addWidget(
                         g_textWidgetDynamic[row * 70 + curText], -1);
@@ -431,7 +431,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                             monsterX[item] + 571,
                             monsterY[item] + row * 116 + 48,
                             28, 11, g_text, "tiny.fnt", font::PRIMARY,
-                            rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID,
+                            rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID,
                             font::RIGHT_JUSTIFIED, 0, 8);
                         g_overWin->addWidget(
                             g_textWidgetDynamic[row * 70 + curText], -1);
@@ -504,7 +504,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                 g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                     offsetToMon * 37 + 434, row * 116 + 123,
                     28, 11, g_text, "tiny.fnt", font::PRIMARY,
-                    rowWidgetId + lookup + OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID,
+                    rowWidgetId + lookup + OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID,
                     font::RIGHT_JUSTIFIED, 0, 8);
                 g_overWin->addWidget(
                     g_textWidgetDynamic[row * 70 + curText], -1);
@@ -661,7 +661,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                     g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                         offsetToMon * 36 + 39, row * 116 + 122,
                         20, 11, g_text, "tiny.fnt", font::PRIMARY,
-                        rowWidgetId + item + OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID,
+                        rowWidgetId + item + OVERVIEW_HERO_ARMY_COUNT_FIRST_ID,
                         font::RIGHT_JUSTIFIED, 0, 8);
                     g_overWin->addWidget(
                         g_textWidgetDynamic[row * 70 + curText], -1);
@@ -1423,13 +1423,13 @@ int game::processIconSelect(int codeY, bool rightMouse)
                                               WINDOW_SCREEN_HEIGHT);
                 break;
 
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 6:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 1:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 2:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 3:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 4:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 codeY -= 7;
             case OVERVIEW_HERO_ARMY_FIRST_ID:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 1:
@@ -1622,13 +1622,13 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 break;
             }
 
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 6:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 1:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 2:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 3:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 4:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 codeY -= 7;
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 1:
@@ -1650,13 +1650,13 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 break;
             }
 
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 6:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 1:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 2:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 3:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 4:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 5:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 6:
                 codeY -= 7;
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 1:
@@ -1675,20 +1675,20 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 break;
             }
 
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 6:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 7:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 8:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 9:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 10:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 11:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 12:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 13:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 1:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 2:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 3:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 4:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 5:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 6:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 7:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 8:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 9:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 10:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 11:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 12:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 13:
                 codeY -= 14;
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 1:
@@ -2174,16 +2174,16 @@ void TOverviewWindow::doRollover(int codeY)
                         currHero->m_name, currHero->getClassName());
                 break;
 
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID + 6:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 1:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 2:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 3:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 4:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
+            case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(g_text, g_heroScreen[1],
                         getArmyName(currHero->m_army.m_armies[
-                            codeY - OVERVIEW_HERO_ARMY_SECOND_ROW_FIRST_ID],
+                            codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID],
                                     2));
                 break;
 
@@ -2335,17 +2335,17 @@ void TOverviewWindow::doRollover(int codeY)
                 }
                 break;
 
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID + 6:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 1:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 2:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 3:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 4:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
+            case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(g_text, g_heroScreen[1],
                         getArmyName(currTown->getArmy().m_armies[
                             codeY
-                            - OVERVIEW_TOWN_GARRISON_ARMY_SECOND_ROW_FIRST_ID],
+                            - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID],
                                     2));
                 break;
 
@@ -2362,13 +2362,13 @@ void TOverviewWindow::doRollover(int codeY)
                                     2));
                 break;
 
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID + 6:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 1:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 2:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 3:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 4:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 5:
+            case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 6:
                 if (currTown->m_visitingHeroId < 0)
                     break;
                 sprintf(g_text, g_heroScreen[1],
@@ -2376,7 +2376,7 @@ void TOverviewWindow::doRollover(int codeY)
                             g_game->getHero(currTown->m_visitingHeroId)
                                 ->m_army.m_armies[
                                     codeY
-                                    - OVERVIEW_TOWN_VISITING_ARMY_SECOND_ROW_FIRST_ID],
+                                    - OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID],
                             2));
                 break;
 
@@ -2398,22 +2398,22 @@ void TOverviewWindow::doRollover(int codeY)
                             2));
                 break;
 
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 1:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 2:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 3:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 4:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 5:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 6:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 7:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 8:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 9:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 10:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 11:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 12:
-            case OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID + 13:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 1:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 2:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 3:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 4:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 5:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 6:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 7:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 8:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 9:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 10:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 11:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 12:
+            case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 13:
                 sprintf(g_text, g_heroScreen[1],
-                        getArmyName(g_dwellingType[currTown->m_type][codeY - OVERVIEW_TOWN_RECRUIT_SECOND_ROW_FIRST_ID], 1));
+                        getArmyName(g_dwellingType[currTown->m_type][codeY - OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID:
