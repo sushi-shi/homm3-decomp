@@ -2555,8 +2555,8 @@ void aiSetHeroBonuses(hero* ourHero)
 // AI_get_artifact_player_value helper. Keep this revision local: the
 // independently exact value_of_obelisk still calls the older overload.
 
-// Residual (97.8723%): all 13 CFG blocks and the 94-instruction multiset
-// agree.  Retail reloads the staged double numerator before converting the
+// Without the embedded assignment below the natural form scores 97.8723%:
+// all 13 CFG blocks and the 94-instruction multiset agree. Retail reloads the staged double numerator before converting the
 // divisor; VC6 schedules that reload immediately afterward. why-reg reports
 // only a two-slot B16/C3/C4 transpose: its 16 guided mutations are flat or
 // worse. Naming the numerator is byte-flat, while carrying it through a

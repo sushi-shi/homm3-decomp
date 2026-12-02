@@ -8711,10 +8711,10 @@ void game::processOnMapHeroes()
 // bytesLeft/current/curBlock reset inside it; 0xe2a08 sets done before the
 // end-message send. Restoring that loop raises Windows 83.8044% -> 85.0897%.
 // Placing done around the final log/end-message statements is Windows-flat.
-// Residual: the DC-order candidate's frame is 0x3b0 versus retail's 0x3a4.
-// Retail keeps isDiff/newSize in BL/EBX through disjoint phases and bytesLeft
-// in EBX through transmission; the candidate keeps the packet pointer there
-// and spills these values. Moving the fileSize declaration alone and swapping
+// At that point the DC-order candidate's frame was 0x3b0 against retail's
+// 0x3a4: retail keeps isDiff/newSize in BL/EBX through disjoint phases and
+// bytesLeft in EBX through transmission; the candidate kept the packet
+// pointer there and spilled these values. Moving the fileSize declaration alone and swapping
 // isDiff/diffSize declarations were byte-flat in earlier controls. Missing DC
 // queueSize/attempts/pNetMsg have no independent retail semantics proven yet.
 // DC 10473..10491, Mac e2e84..e2ef0 and retail's resend arm store the block
