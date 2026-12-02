@@ -356,7 +356,7 @@ bool CDPlayHeroes::transmitRemoteData(CNetMsg* msg, int toWho,
 {
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
-        dpidTo = gpGame->player[toWho].m_dpid;
+        dpidTo = gpGame->player[toWho].dpid;
         if (!dpidTo)
             return true;
     }
@@ -1905,7 +1905,7 @@ MAC_ADDRESS(0x213ba4, 0xec)
 int getPlayerPos(unsigned long dpid)
 {
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->player[i].m_dpid == dpid)
+        if (gpGame->player[i].dpid == dpid)
             return i;
     }
     return -1;
@@ -1948,13 +1948,13 @@ void updateCurrentPlayers()
     g_dPlay->EnumPlayers(&playerArray, NULL, 0);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->player[i].m_dpid
-            && isValidHuman(playerArray, gpGame->player[i].m_dpid))
+        if (gpGame->player[i].dpid
+            && isValidHuman(playerArray, gpGame->player[i].dpid))
             continue;
 
-        gpGame->player[i].m_dpid = 0;
-        gpGame->player[i].m_isHuman = 0;
-        gpGame->player[i].m_isLocal = 0;
+        gpGame->player[i].dpid = 0;
+        gpGame->player[i].isHuman = 0;
+        gpGame->player[i].isLocal = 0;
         strcpy(gpGame->player[i].m_name,
                g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
@@ -2920,7 +2920,7 @@ unsigned char getQueueSize(int toWho, unsigned long& numMsgs,
         return 0;
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
-        dpidTo = gpGame->player[toWho].m_dpid;
+        dpidTo = gpGame->player[toWho].dpid;
     if (!g_dPlay->GetSendQueueSize(g_thisNetPlayerInfo.m_dpid, dpidTo,
                                  numMsgs, queueSize))
         return 0;

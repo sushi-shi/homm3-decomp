@@ -652,8 +652,8 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
         return;
     }
 
-    if (gpGame->player[g_netLocalGamePos].m_resources[GOLD] < 1000
-        || gpGame->player[g_netLocalGamePos].m_resources[WOOD] < 10) {
+    if (gpGame->player[g_netLocalGamePos].resources[GOLD] < 1000
+        || gpGame->player[g_netLocalGamePos].resources[WOOD] < 10) {
         normalDialog((*g_generalText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -665,8 +665,8 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
                cell->m_shipyardInfo.boatX,
                cell->m_shipyardInfo.boatY,
                point.z, g_netLocalGamePos, false, 1) != -1) {
-        gpGame->player[g_netLocalGamePos].m_resources[GOLD] -= 1000;
-        gpGame->player[g_netLocalGamePos].m_resources[WOOD] -= 10;
+        gpGame->player[g_netLocalGamePos].resources[GOLD] -= 1000;
+        gpGame->player[g_netLocalGamePos].resources[WOOD] -= 10;
     }
 }
 
@@ -885,7 +885,7 @@ void advManager::payForArtifact(hero* currentHero, NewmapCell* cell,
         return;
     }
 
-    long* resources = gpGame->player[currentHero->playerOwner].m_resources;
+    long* resources = gpGame->player[currentHero->playerOwner].resources;
     if (resources[GOLD] < goldCost ||
         resources[resourceType] < resourceCost) {
         if (humanPlayer)
@@ -2345,7 +2345,7 @@ void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
             normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_LEAN_TO_EMPTY],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
-        g_currentPlayer->m_leanToFlags |= 1 << id;
+        g_currentPlayer->LeanToFlags |= 1 << id;
     } else {
         int resource = cell->getLeanToResource();
         if (humanPlayer)
@@ -2354,7 +2354,7 @@ void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
                          -1, 0, -1, 0);
         currentHero->giveResource(resource, amount);
         cell->setLeanTo(id, 0, 0);
-        g_currentPlayer->m_leanToFlags |= 1 << id;
+        g_currentPlayer->LeanToFlags |= 1 << id;
     }
 }
 
@@ -2412,7 +2412,7 @@ void advManager::doEventMagicSchool(hero* currentHero, NewmapCell* cell,
 
     game* g = gpGame;
     g->setInfoFlag(MagicSchoolInfo, g_netLocalGamePos);
-    if (g_currentPlayer->m_resources[GOLD] < 1000) {
+    if (g_currentPlayer->resources[GOLD] < 1000) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_MAGIC_SCHOOL_NO_GOLD],
@@ -2446,7 +2446,7 @@ void advManager::doEventMagicSchool(hero* currentHero, NewmapCell* cell,
 
     currentHero->adjustPrimarySkill(skill, 1);
     currentHero->MagicSchoolFlags |= 1 << cell->m_extraInfo;
-    g_currentPlayer->m_resources[GOLD] -= 1000;
+    g_currentPlayer->resources[GOLD] -= 1000;
 }
 
 VA(0x004a3590, 0x19C)
@@ -2458,7 +2458,7 @@ void advManager::doEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
     game* g = gpGame;
     g->setInfoFlag(MagicSpringInfo, g_netLocalGamePos);
     short id = cell->getItemId();
-    g_currentPlayer->m_magicSpringFlags |= 1 << id;
+    g_currentPlayer->MagicSpringFlags |= 1 << id;
 
     if (!cell->magicSpringIsFull()) {
         if (humanPlayer)
@@ -2621,7 +2621,7 @@ void advManager::doEventMysticalGarden(hero* currentHero, ExtraInfoUnion* cell,
     // getItemId call follows GiveResource on the reward path instead.
     short id = cell->getItemId();
     EGameResource resource = cell->getGardenResource();
-    g_currentPlayer->m_mysticalGardenFlags |= 1 << id;
+    g_currentPlayer->MysticalGardenFlags |= 1 << id;
 
     if (!cell->gardenIsFull()) {
         if (humanPlayer)
@@ -2707,7 +2707,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
         return;
     }
 
-    if (g_currentPlayer->m_numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (g_currentPlayer->numHeroes >= playerData::HERO_SLOT_COUNT) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_PRISON_HERO_LIMIT],
@@ -2733,9 +2733,9 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     prisoner->playerOwner = currentHero->playerOwner;
     gpGame->m_heroAvailability[heroID] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[heroID][currentHero->playerOwner] = true;
-    g_currentPlayer->m_heroes[g_currentPlayer->m_numHeroes] =
+    g_currentPlayer->heroes[g_currentPlayer->numHeroes] =
         static_cast<THeroID>(heroID);
-    ++g_currentPlayer->m_numHeroes;
+    ++g_currentPlayer->numHeroes;
     prisoner->m_x = point.x;
     prisoner->m_y = point.y;
     prisoner->m_z = point.z;
@@ -3159,7 +3159,7 @@ void advManager::doEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
                          -1, 0);
     }
 
-    g_currentPlayer->m_deadGuyFlags |= 1 << cell->getItemId();
+    g_currentPlayer->DeadGuyFlags |= 1 << cell->getItemId();
 }
 
 VA(0x004a5610, 0x346)
@@ -3560,7 +3560,7 @@ void advManager::doEventTreeOfKnowledge(hero* currentHero,
                 -1, 0);
         break;
     case const_tree_wants_gold:
-        if (g_currentPlayer->m_resources[GOLD] < 2000) {
+        if (g_currentPlayer->resources[GOLD] < 2000) {
             if (humanPlayer)
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_NO_GOLD],
@@ -3578,10 +3578,10 @@ void advManager::doEventTreeOfKnowledge(hero* currentHero,
                                                     experience)) {
             return;
         }
-        g_currentPlayer->m_resources[GOLD] -= 2000;
+        g_currentPlayer->resources[GOLD] -= 2000;
         break;
     case const_tree_wants_gems:
-        if (g_currentPlayer->m_resources[GEMS] < 10) {
+        if (g_currentPlayer->resources[GEMS] < 10) {
             if (humanPlayer)
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_NO_GEMS],
@@ -3599,7 +3599,7 @@ void advManager::doEventTreeOfKnowledge(hero* currentHero,
                                                     experience)) {
             return;
         }
-        g_currentPlayer->m_resources[GEMS] -= 10;
+        g_currentPlayer->resources[GEMS] -= 10;
         break;
     }
 
@@ -3829,7 +3829,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
     int numMons = cell->m_monsterInfo.m_qty;
     int cost = akCreatureTypeTraits[monType].cost[GOLD] * numMons;
 
-    if (cost > gpGame->player[currentHero->playerOwner].m_resources[GOLD])
+    if (cost > gpGame->player[currentHero->playerOwner].resources[GOLD])
         return false;
 
     if (!humanPlayer) {
@@ -3860,7 +3860,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
     }
 
     gpGame->worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
-    gpGame->player[currentHero->playerOwner].m_resources[GOLD] -= cost;
+    gpGame->player[currentHero->playerOwner].resources[GOLD] -= cost;
     if (!currentHero->heroArmy.add(monType, numMons, -1)) {
         if (humanPlayer)
             doMonsterJoinDialog(currentHero, monType, numMons);
@@ -4038,7 +4038,7 @@ void advManager::doEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 
     game* g = gpGame;
     g->setInfoFlag(WarSchoolInfo, g_netLocalGamePos);
-    if (g_currentPlayer->m_resources[GOLD] < 1000) {
+    if (g_currentPlayer->resources[GOLD] < 1000) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_WAR_SCHOOL_NO_GOLD],
@@ -4075,7 +4075,7 @@ void advManager::doEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 
     currentHero->adjustPrimarySkill(whichStat, 1);
     currentHero->WarSchoolFlags |= 1 << cell->m_value;
-    g_currentPlayer->m_resources[GOLD] -= 1000;
+    g_currentPlayer->resources[GOLD] -= 1000;
 }
 
 // The two guards on the AI arm are what the prompt replaces: it declines
@@ -4469,7 +4469,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
-            if (g_currentPlayer->m_resources[GOLD] < 1000) {
+            if (g_currentPlayer->resources[GOLD] < 1000) {
                 normalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4494,7 +4494,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             }
             if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
-            g_currentPlayer->m_resources[GOLD] += -1000;
+            g_currentPlayer->resources[GOLD] += -1000;
             gpGame->makeTerrainVisible(
                 g_netLocalGamePos,
                 gpGame->cartographerMask[cell->m_objectIndex]);
@@ -6044,8 +6044,8 @@ inline CTurnDurationPause::CTurnDurationPause()
 {
     g_turnDuration.pause();
     if (g_goSolo) {
-        gpGame->player[g_soloPos].m_isLocal = 1;
-        gpGame->player[g_soloPos].m_isHuman = 1;
+        gpGame->player[g_soloPos].isLocal = 1;
+        gpGame->player[g_soloPos].isHuman = 1;
     }
 }
 
@@ -6058,8 +6058,8 @@ inline CTurnDurationPause::~CTurnDurationPause()
 {
     g_turnDuration.resume();
     if (g_goSolo && g_netLocalGamePos == g_soloPos) {
-        gpGame->player[g_soloPos].m_isLocal = 0;
-        gpGame->player[g_soloPos].m_isHuman = 0;
+        gpGame->player[g_soloPos].isLocal = 0;
+        gpGame->player[g_soloPos].isHuman = 0;
     }
 }
 
@@ -6418,7 +6418,7 @@ void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     if (leftHero) {
         combatInitMsg.m_leftOwner = leftHero->playerOwner;
         combatInitMsg.m_leftGold =
-            gpGame->player[leftHero->playerOwner].m_resources[GOLD];
+            gpGame->player[leftHero->playerOwner].resources[GOLD];
     } else {
         combatInitMsg.m_leftOwner = -1;
         combatInitMsg.m_leftGold = 0;
@@ -6426,7 +6426,7 @@ void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     combatInitMsg.m_rightOwner = rightPlayer;
     if (rightHero)
         combatInitMsg.m_rightGold =
-            gpGame->player[rightHero->playerOwner].m_resources[GOLD];
+            gpGame->player[rightHero->playerOwner].resources[GOLD];
     else
         combatInitMsg.m_rightGold = 0;
 
@@ -6467,12 +6467,12 @@ void advManager::receiveHeroTownData(CCombatInitMsg* combatInitMsg, int* fromWho
     *combatSurrender = combatInitMsg->m_combatSurrender;
 
     if (combatInitMsg->m_leftOwner > 0)
-        gpGame->player[combatInitMsg->m_leftOwner].m_resources[GOLD] =
+        gpGame->player[combatInitMsg->m_leftOwner].resources[GOLD] =
             combatInitMsg->m_leftGold;
     int rightOwner = combatInitMsg->m_rightOwner;
     *rightPlayer = rightOwner;
     if (rightOwner > 0)
-        gpGame->player[rightOwner].m_resources[GOLD] =
+        gpGame->player[rightOwner].resources[GOLD] =
             combatInitMsg->m_rightGold;
 
     *leftArmyGroup = new armyGroup;

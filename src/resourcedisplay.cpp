@@ -125,7 +125,7 @@ void TResourceDisplay::update(bool drawRequested, bool update)
     playerData& player = gpGame->player[playerPos];
     m_backgroundWidget->setPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(gText, "%d", player.m_resources[g_resourceDisplayOrder[i]]);
+        sprintf(gText, "%d", player.resources[g_resourceDisplayOrder[i]]);
         m_resourceWidgets[i]->setText(gText);
     }
 

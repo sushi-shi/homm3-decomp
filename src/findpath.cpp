@@ -592,7 +592,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 && searchType != const_AI_enemy_search) {
             if (g_currentPlayer->IsHuman()
                     || (!(getMapExtra(source) & g_curPlayerBit)
-                        && g_currentPlayer->m_numTowns > 0)) {
+                        && g_currentPlayer->numTowns > 0)) {
                 dest.m_canStop = 0;
                 flyingRequired = 1;
             }

@@ -1303,8 +1303,8 @@ void game::playRecordedEvents()
         currTown = NULL;
 
     if (currHero == NULL && currTown == NULL) {
-        if (actingPlayer->m_numHeroes > 0) {
-            currHero = gpGame->getHero(actingPlayer->m_heroes[0]);
+        if (actingPlayer->numHeroes > 0) {
+            currHero = gpGame->getHero(actingPlayer->heroes[0]);
         } else {
             currTown = gpGame->getTown(actingPlayer->m_townIds[0]);
         }

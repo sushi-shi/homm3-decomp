@@ -769,12 +769,12 @@ int combatManager::open(int newPriority)
     if (m_creaturePlacement
             && gpGame->isLocalHuman(m_playerIds[m_currentSide])
             && gpGame->player[m_playerIds[m_currentSide]]
-                   .m_placementHelpEnabled
+                   .placement_help_enabled
             && !isQuickCombat()) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        gpGame->player[m_playerIds[m_currentSide]].m_placementHelpEnabled = 0;
+        gpGame->player[m_playerIds[m_currentSide]].placement_help_enabled = 0;
     }
 
     g_chatMan.resumeTimeOuts();
@@ -3894,7 +3894,7 @@ bool combatManager::isQuickCombat() const
 
     const playerData& firstPlayer = gpGame->player[m_playerIds[0]];
     const playerData& secondPlayer = gpGame->player[m_playerIds[1]];
-    if (firstPlayer.m_quickCombat && secondPlayer.m_quickCombat)
+    if (firstPlayer.quickCombat && secondPlayer.quickCombat)
         return true;
     return false;
 }

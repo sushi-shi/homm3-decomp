@@ -80,8 +80,8 @@ bool VictoryConditionStruct::checkForArtifactWin()
             pieces.push_back(eArtifactLionsShieldOfCourage);
         }
 
-        for (int i = 0; i < g_currentPlayer->m_numHeroes; ++i) {
-            hero* h = gpGame->getHero(g_currentPlayer->m_heroes[i]);
+        for (int i = 0; i < g_currentPlayer->numHeroes; ++i) {
+            hero* h = gpGame->getHero(g_currentPlayer->heroes[i]);
             for (std::vector<TArtifact>::iterator it = pieces.begin();
                  it != pieces.end();) {
                 if (h->hasArtifact(*it))
@@ -109,8 +109,8 @@ bool VictoryConditionStruct::checkForArtifactWin()
     int team = gpGame->getTeam(g_netLocalGamePos);
     if ((team >= 0 && gpGame->isHumanTeam(team)) || m_appliesToComputer) {
         int j;
-        for (j = 0; j < g_currentPlayer->m_numHeroes; ++j) {
-            if (gpGame->getHero(g_currentPlayer->m_heroes[j])
+        for (j = 0; j < g_currentPlayer->numHeroes; ++j) {
+            if (gpGame->getHero(g_currentPlayer->heroes[j])
                     ->hasArtifact(m_artifactNum)) {
                 m_playerWinner = static_cast<signed char>(g_netLocalGamePos);
                 m_gameWon = 1;
@@ -123,9 +123,9 @@ bool VictoryConditionStruct::checkForArtifactWin()
 
         const std::bitset<ARTIFACT_COUNT>& components =
             g_combinationArtifacts[comboIdx].m_components;
-        for (j = 0; j < g_currentPlayer->m_numHeroes; ++j) {
+        for (j = 0; j < g_currentPlayer->numHeroes; ++j) {
             int remaining = components.count();
-            hero* h = gpGame->getHero(g_currentPlayer->m_heroes[j]);
+            hero* h = gpGame->getHero(g_currentPlayer->heroes[j]);
             for (int i = 0;; ++i) {
                 int hasComponent = components.test(i);
                 if (hasComponent) {
@@ -155,10 +155,10 @@ unsigned char VictoryConditionStruct::checkForTotalCreatures()
         if (g_currentPlayer && !gpGame->m_playerDisabled[g_netLocalGamePos]) {
             if (gpGame->isHumanAlly(g_netLocalGamePos) || m_appliesToComputer) {
                 int i;
-                for (i = 0; i < g_currentPlayer->m_numHeroes; ++i)
-                    total += gpGame->getHero(g_currentPlayer->m_heroes[i])
+                for (i = 0; i < g_currentPlayer->numHeroes; ++i)
+                    total += gpGame->getHero(g_currentPlayer->heroes[i])
                         ->heroArmy.getCreatureTotal(m_creatureType);
-                for (i = 0; i < g_currentPlayer->m_numTowns; ++i)
+                for (i = 0; i < g_currentPlayer->numTowns; ++i)
                     total += gpGame->getTown(g_currentPlayer->m_townIds[i])
                         ->getArmy().getCreatureTotal(m_creatureType);
                 if (total >= m_numCreatures) {
@@ -181,7 +181,7 @@ unsigned char VictoryConditionStruct::checkForTotalResources()
         && g_currentPlayer
         && !gpGame->m_playerDisabled[g_netLocalGamePos]) {
         if (gpGame->isHumanAlly(g_netLocalGamePos) || m_appliesToComputer) {
-            if (g_currentPlayer->m_resources[m_resourceType] >= m_resourceAmount) {
+            if (g_currentPlayer->resources[m_resourceType] >= m_resourceAmount) {
                 m_playerWinner = static_cast<signed char>(g_netLocalGamePos);
                 m_gameWon = 1;
                 return 1;
@@ -257,7 +257,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
     int player = 0;
     for (;;) {
         if (gpGame->onSameTeam(player, g_netLocalGamePos)) {
-            for (int j = 0; j < gpGame->player[player].m_numTowns; ++j) {
+            for (int j = 0; j < gpGame->player[player].numTowns; ++j) {
                 town* thisTown = gpGame->getTown(
                     gpGame->player[player].m_townIds[j]);
                 type_point thisTownLoc = thisTown->getLocation();

@@ -1434,7 +1434,7 @@ unsigned char type_resource_quest::isSatisfied(hero* currentHero)
     if (owner < 0)
         return 0;
 
-    long* playerResources = gpGame->player[owner].m_resources;
+    long* playerResources = gpGame->player[owner].resources;
     int i = 0;
     while (i <= GOLD) {
         if (playerResources[i] < m_resources[i])
@@ -1448,7 +1448,7 @@ VA(0x00571800, 0x3D)
 MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
 void type_resource_quest::takePayment(hero* currentHero)
 {
-    long* playerResource = gpGame->player[currentHero->playerOwner].m_resources;
+    long* playerResource = gpGame->player[currentHero->playerOwner].resources;
     for (int i = 0; i < NUM_RESOURCES; ++i)
         playerResource[i] -= m_resources[i];
 }
@@ -1462,7 +1462,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
     long* playerResources =
-        gpGame->player[currentHero->playerOwner].m_resources;
+        gpGame->player[currentHero->playerOwner].resources;
 
     for (int i = 0; i <= GOLD; ++i) {
         if (playerResources[i] < m_resources[i]) {
@@ -2177,7 +2177,7 @@ int TSeerReward::getValue(const hero* currentHero)
         playerData* player = currentHero->getPlayer();
         quantity = m_value.m_resource.m_quantity;
         return static_cast<int>(
-            quantity * player->m_ai.m_resourceValue[m_value.m_resource.m_resourceType]);
+            quantity * player->ai.m_resourceValue[m_value.m_resource.m_resourceType]);
     }
 
     case eRewardPrimarySkill:

@@ -336,8 +336,8 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     playerData* player = &gpGame->player[whichPlayer];
     switch (heroSelector) {
     case CAMPAIGN_BONUS_HERO_STRONGEST: {
-        for (int heroIndex = 0; heroIndex < player->m_numHeroes; ++heroIndex) {
-            int heroId = player->m_heroes[heroIndex];
+        for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+            int heroId = player->heroes[heroIndex];
             hero* candidate = gpGame->getHero(heroId);
             if (!best || heroPower(best) < heroPower(candidate))
                 best = candidate;
@@ -345,11 +345,11 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
         return best;
     }
     case CAMPAIGN_BONUS_HERO_FIRST:
-        if (player->m_numHeroes == 0)
+        if (player->numHeroes == 0)
             return NULL;
-        if (player->m_heroes[0] == -1)
+        if (player->heroes[0] == -1)
             return NULL;
-        return gpGame->getHero(player->m_heroes[0]);
+        return gpGame->getHero(player->heroes[0]);
     case CAMPAIGN_BONUS_HERO_NONE:
         return NULL;
     }
@@ -397,7 +397,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
          gpGame->m_campaign.m_currentMap == g_creatureBonusTownScenarioB)) {
         int creature = m_creature;
         int faction = gpGame->getAlignment(creature);
-        for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
+        for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             town* garrison = gpGame->getTown(player->m_townIds[townIndex]);
             if (garrison->townType == faction) {
                 garrison->getArmy().add(creature, m_count, -1);
@@ -411,12 +411,12 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
     if (target->heroArmy.add(m_creature, m_count, -1) != 0)
         return;
     int i;
-    for (i = 0; i < player->m_numHeroes; ++i) {
-        hero* other = gpGame->getHero(player->m_heroes[i]);
+    for (i = 0; i < player->numHeroes; ++i) {
+        hero* other = gpGame->getHero(player->heroes[i]);
         if (other->heroArmy.add(m_creature, m_count, -1) != 0)
             return;
     }
-    for (i = 0; i < player->m_numTowns; ++i) {
+    for (i = 0; i < player->numTowns; ++i) {
         town* garrison = gpGame->getTown(player->m_townIds[i]);
         if (garrison->getArmy().add(m_creature, m_count, -1) != 0)
             return;
@@ -507,12 +507,12 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
     playerData* player = &gpGame->player[whichPlayer];
     CMapHeaderData::TPlayerSlotAttributes* slot =
         &gpGame->m_mapHeader.m_playerSlotAttributes[whichPlayer];
-    if (player->m_numTowns == 0)
+    if (player->numTowns == 0)
         return;
     if (gpGame->m_campaign.isCurrentScenario(g_buildingBonusAllTownsCampaign,
                                              g_buildingBonusAllTownsScenario)
         && m_building == 0) {
-        for (int townIndex = 0; townIndex < player->m_numTowns; ++townIndex) {
+        for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             town* each = gpGame->getTown(player->m_townIds[townIndex]);
             each->buildBuilding(m_building, false, false);
         }
@@ -806,17 +806,17 @@ void TCampaignResourceBonus::apply(int whichPlayer) const
     case CRYSTAL:
     case GEMS:
     case GOLD:
-        player->m_resources[m_resource] += m_amount;
+        player->resources[m_resource] += m_amount;
         break;
     case CAMPAIGN_BONUS_RESOURCE_WOOD_AND_ORE:
-        player->m_resources[WOOD] += m_amount;
-        player->m_resources[ORE] += m_amount;
+        player->resources[WOOD] += m_amount;
+        player->resources[ORE] += m_amount;
         break;
     case CAMPAIGN_BONUS_RESOURCE_RARE:
-        player->m_resources[MERCURY] += m_amount;
-        player->m_resources[SULFUR] += m_amount;
-        player->m_resources[CRYSTAL] += m_amount;
-        player->m_resources[GEMS] += m_amount;
+        player->resources[MERCURY] += m_amount;
+        player->resources[SULFUR] += m_amount;
+        player->resources[CRYSTAL] += m_amount;
+        player->resources[GEMS] += m_amount;
         break;
     case CAMPAIGN_BONUS_RESOURCE_NONE:
         break;
@@ -1581,9 +1581,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             --currentHero->m_x;
     }
 
-    gpGame->player[currentHero->playerOwner].m_heroes[
-        gpGame->player[currentHero->playerOwner].m_numHeroes] = currentHero->id;
-    ++gpGame->player[currentHero->playerOwner].m_numHeroes;
+    gpGame->player[currentHero->playerOwner].heroes[
+        gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
+    ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscureCell();
     gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
@@ -1600,8 +1600,8 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
                                        int player)
 {
     playerData& recipient = gpGame->player[player];
-    for (int playerHero = 0; playerHero < recipient.m_numHeroes; ++playerHero) {
-        hero* target = gpGame->getHero(recipient.m_heroes[playerHero]);
+    for (int playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
+        hero* target = gpGame->getHero(recipient.heroes[playerHero]);
         if (target->giveArtifact(artifact, 0, 0))
             break;
     }
@@ -1655,9 +1655,9 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
             --currentHero->m_x;
     }
 
-    gpGame->player[currentHero->playerOwner].m_heroes[
-        gpGame->player[currentHero->playerOwner].m_numHeroes] = currentHero->id;
-    ++gpGame->player[currentHero->playerOwner].m_numHeroes;
+    gpGame->player[currentHero->playerOwner].heroes[
+        gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
+    ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscureCell();
     gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
@@ -1793,7 +1793,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 
     // Quirk: `placeholder` is whichever placeholder the last loop above
     // visited, not necessarily one of this player's.
-    if (gpGame->player[player].m_numHeroes == 0)
+    if (gpGame->player[player].numHeroes == 0)
         placeStartingHero(placeholder);
 }
 
@@ -2116,8 +2116,8 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
     int position = getStartOptions()->getPlayer(option);
-    gpGame->player[position].m_isHuman = 1;
-    gpGame->player[position].m_isLocal = 1;
+    gpGame->player[position].isHuman = 1;
+    gpGame->player[position].isLocal = 1;
 
     THeroID playerHeroFaces[NUM_PLAYERS];
     int i;
@@ -2810,11 +2810,11 @@ void SCampaign::completeCurrentMap(
     }
 
     playerData* player = &gpGame->player[gamePos];
-    for (index = 0; index < player->m_numHeroes; ++index) {
-        crossover.push_back(*gpGame->getHero(player->m_heroes[index]));
+    for (index = 0; index < player->numHeroes; ++index) {
+        crossover.push_back(*gpGame->getHero(player->heroes[index]));
     }
 
-    for (index = 0; index < player->m_numTowns; ++index) {
+    for (index = 0; index < player->numTowns; ++index) {
         town* thisTown = gpGame->getTown(player->m_townIds[index]);
         if (thisTown->garrisonHero >= 0) {
             crossover.push_back(*gpGame->getHero(thisTown->garrisonHero));

@@ -255,7 +255,7 @@ bool combatManager::aiCheckRetreat()
     long count = 0;
     unsigned char besiegedTownOnly = 0;
     playerData* player = &gpGame->player[Heroes[m_currentSide]->playerOwner];
-    long numTowns = player->m_numTowns;
+    long numTowns = player->numTowns;
     for (long i = 0; i < numTowns; i++) {
         town* currentTown = gpGame->getTown(player->m_townIds[i]);
         if (currentTown->hasBuilding(TAVERN_ID, true)) {
@@ -319,7 +319,7 @@ bool combatManager::aiCheckRetreat()
     }
     if (remaining < 0)
         return true;
-    if (player->m_resources[GOLD] < surrenderCost + 2500)
+    if (player->resources[GOLD] < surrenderCost + 2500)
         return false;
     { for (long side = 0; side < 2; side++) {
             combatValue = 0;

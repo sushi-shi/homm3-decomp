@@ -404,7 +404,7 @@ void generator::removeBonus()
     if (alignment == -1)
         return;
 
-    for (long i = 0; i < player.m_numTowns; i++) {
+    for (long i = 0; i < player.numTowns; i++) {
         town* currentTown = gpGame->getTown(player.m_townIds[i]);
         if (currentTown->townType == alignment)
             currentTown->changeGeneratorBonus(m_type[0], -1);
@@ -425,7 +425,7 @@ inline void generator::updateBonus()
     if (townType == -1)
         return;
 
-    for (int index = 0; index < player.m_numTowns; index++) {
+    for (int index = 0; index < player.numTowns; index++) {
         town* currentTown = gpGame->getTown(player.m_townIds[index]);
         if (currentTown->townType == townType)
             currentTown->changeGeneratorBonus(m_type[0], 1);
@@ -532,7 +532,7 @@ void game::calculateProduction()
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         if (!m_playerDisabled[playerId]) {
             long (&production)[NUM_RESOURCES] =
-                player[playerId].m_ai.m_turnProductionResource;
+                player[playerId].ai.m_turnProductionResource;
             MEMSET(production, 0, sizeof(production), i);
         }
     }
@@ -542,7 +542,7 @@ void game::calculateProduction()
         mine& currentMine = minePool[mineId];
         if (currentMine.m_playerOwner >= 0 && currentMine.m_type < GOLD) {
             player[currentMine.m_playerOwner]
-                .m_ai.m_turnProductionResource[currentMine.m_type] +=
+                .ai.m_turnProductionResource[currentMine.m_type] +=
                     g_mineProduction[currentMine.m_type];
         }
     }
@@ -560,7 +560,7 @@ void game::calculateProduction()
             continue;
 
         playerData& currentPlayer = player[currentTown.m_owner];
-        long* production = currentPlayer.m_ai.m_turnProductionResource;
+        long* production = currentPlayer.ai.m_turnProductionResource;
         if (currentTown.hasBuilding(MARKETPLACE_SILO_ID, false)) {
             int* siloIncome = currentTown.getSiloIncome();
             for (i = 0; i < NUM_RESOURCES; ++i)
@@ -574,7 +574,7 @@ void game::calculateProduction()
 
         if (currentTown.townType == TOWN_RAMPART && day == 1) {
             if ((currentTown.getBuildingMask() & bitNumber[EXTRA_1_ID]) != 0)
-                production[GOLD] += currentPlayer.m_resources[GOLD] / 10;
+                production[GOLD] += currentPlayer.resources[GOLD] / 10;
             if ((currentTown.getBuildingMask() & bitNumber[SPECIAL_BUILDING_ID]) != 0
                 && currentTown.pond_amount > 0)
                 production[currentTown.pond_resource] += currentTown.pond_amount;
@@ -585,7 +585,7 @@ void game::calculateProduction()
         if (m_playerDisabled[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
-        long (&production)[NUM_RESOURCES] = currentPlayer.m_ai.m_turnProductionResource;
+        long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
         int cornucopias = currentPlayer.numOfGivenArtifact(
             eArtifactCornucopia) * 5;
         production[SULFUR] += cornucopias + currentPlayer.numOfGivenArtifact(
@@ -610,7 +610,7 @@ void game::calculateProduction()
         if (currHero.heroArmy.getCreatureTotal(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currHero.playerOwner] = 1;
         long (&production)[NUM_RESOURCES] =
-            player[currHero.playerOwner].m_ai.m_turnProductionResource;
+            player[currHero.playerOwner].ai.m_turnProductionResource;
         if (g_heroSpecificAbilities[i].m_type == eHeroAbilityResource) {
             if (g_heroSpecificAbilities[i].m_skill >= WOOD
                 && g_heroSpecificAbilities[i].m_skill <= GEMS)
@@ -620,7 +620,7 @@ void game::calculateProduction()
 
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         if (day == 1 && crystalDragonIncome[playerId])
-            player[playerId].m_ai.m_turnProductionResource[CRYSTAL] += 3;
+            player[playerId].ai.m_turnProductionResource[CRYSTAL] += 3;
     }
 
     if (m_setup.m_difficulty > 2) {
@@ -628,7 +628,7 @@ void game::calculateProduction()
             if (isHuman(playerId) || m_playerDisabled[playerId])
                 continue;
             playerData& currentPlayer = player[playerId];
-            long (&production)[NUM_RESOURCES] = currentPlayer.m_ai.m_turnProductionResource;
+            long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
             production[WOOD] += getDayBonus(
                 WOOD, production[WOOD] * 7 / 4, day);
             production[ORE] += getDayBonus(
@@ -647,7 +647,7 @@ void game::calculateProduction()
             continue;
         playerData& currentPlayer = player[playerId];
         playerHandicap = g_productionHandicap[m_setup.m_handicap[playerId]];
-        long (&production)[NUM_RESOURCES] = currentPlayer.m_ai.m_turnProductionResource;
+        long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
         for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1))
             production[resource] -= production[resource] * playerHandicap;
@@ -1061,34 +1061,34 @@ DC_ADDRESS(0x0a4d58, 0x128)
 MAC_ADDRESS(0x0cc360, 0x10c)
 void playerData::init()
 {
-    m_numHeroes = 0;
+    numHeroes = 0;
     m_currHeroId = -1;
     m_currTownId = 0;
-    m_shipyards.clear();
+    shipyards.clear();
 
-    m_puzzleGuess.x = -1;
-    m_puzzleGuess.y = -1;
-    m_puzzleGuess.z = -1;
+    puzzle_guess.x = -1;
+    puzzle_guess.y = -1;
+    puzzle_guess.z = -1;
 
-    m_startingNumHeroes = 0;
-    m_mysticalGardenFlags = 0;
-    m_magicSpringFlags = 0;
-    m_deadGuyFlags = 0;
-    m_leanToFlags = 0;
-    m_numTowns = 0;
+    startingNumHeroes = 0;
+    MysticalGardenFlags = 0;
+    MagicSpringFlags = 0;
+    DeadGuyFlags = 0;
+    LeanToFlags = 0;
+    numTowns = 0;
     m_deathCountDown = -1;
-    m_extraPuzzlePieces = 0;
-    m_recruits[0] = eHeroNone;
-    m_recruits[1] = eHeroNone;
-    m_personality = 0;
-    memset(&m_ai, 0, sizeof(m_ai));
+    extraPuzzlePieces = 0;
+    recruits[0] = eHeroNone;
+    recruits[1] = eHeroNone;
+    personality = 0;
+    memset(&ai, 0, sizeof(ai));
     int heroIndex;
-    MEMSET(m_heroes, eHeroNone, sizeof(m_heroes), heroIndex);
+    MEMSET(heroes, eHeroNone, sizeof(heroes), heroIndex);
     memset(m_townIds, 0xff, sizeof(m_townIds));
-    m_isLocal = 0;
-    m_isHuman = 0;
-    m_quickCombat = 0;
-    m_placementHelpEnabled = 1;
+    isLocal = 0;
+    isHuman = 0;
+    quickCombat = 0;
+    placement_help_enabled = 1;
     m_assembledCombinations.reset();
     clearNetInfo();
 }
@@ -1099,7 +1099,7 @@ MAC_ADDRESS(0x0cc46c, 0x90)
 bool playerData::hasCapitol()
 {
     int i = 0;
-    int towns = m_numTowns;
+    int towns = numTowns;
 
     if (towns <= 0)
         return false;
@@ -1138,9 +1138,9 @@ bool playerData::addGarrisonHero(town* ourTown)
     found = findHero(ourHero->id);
     ourHero->restoreCell();
 
-    for (i = found; i < m_numHeroes - 1; ++i)
-        m_heroes[i] = m_heroes[i + 1];
-    m_heroes[m_numHeroes - 1] = eHeroNone;
+    for (i = found; i < numHeroes - 1; ++i)
+        heroes[i] = heroes[i + 1];
+    heroes[numHeroes - 1] = eHeroNone;
 
     if (m_currHeroId == ourHero->id) {
         m_currHeroId = -1;
@@ -1149,7 +1149,7 @@ bool playerData::addGarrisonHero(town* ourTown)
             gpAdvManager->m_curHeroMobile = 0;
         }
     }
-    --m_numHeroes;
+    --numHeroes;
 
     ourTown->garrisonHero = ourHero->id;
     ourTown->occupyingHero = -1;
@@ -1171,8 +1171,8 @@ MAC_ADDRESS(0x0cc6e0, 0x4c)
 void playerData::assignNetInfo(CNetPlayerInfo* netPlayerInfo)
 {
     setName(netPlayerInfo->m_name);
-    m_dpid = netPlayerInfo->m_dpid;
-    m_isHuman = 1;
+    dpid = netPlayerInfo->m_dpid;
+    isHuman = 1;
 }
 
 // Original: playerData::GetNetInfo; game.cpp:1395
@@ -1180,7 +1180,7 @@ DC_ADDRESS(0x0a5138, 0x2e)
 void playerData::getNetInfo(CNetPlayerInfo* netPlayerInfo)
 {
     strcpy(netPlayerInfo->m_name, m_name);
-    netPlayerInfo->m_dpid = m_dpid;
+    netPlayerInfo->m_dpid = dpid;
 }
 
 VA(0x004ba170, 0x4E)
@@ -1189,9 +1189,9 @@ MAC_ADDRESS(0x0cc72c, 0x5c)
 void playerData::clearNetInfo()
 {
     strcpy(m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
-    m_dpid = 0;
-    m_isHuman = 0;
-    m_isLocal = 0;
+    dpid = 0;
+    isHuman = 0;
+    isLocal = 0;
 }
 
 VA(0x004ba1c0, 0x50)
@@ -1248,37 +1248,37 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     char value;
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    m_color = value;
+    color = value;
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    m_numHeroes = value;
+    numHeroes = value;
 
     m_currHeroId = loadHeroId(infile, saveVersion);
 
     int i;
     for (i = 0; i < playerData::HERO_SLOT_COUNT; i++) {
-        m_heroes[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+        heroes[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
     for (i = 0; i < 2; i++) {
-        m_recruits[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+        recruits[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
     unsigned char flag;
     if (readValue(infile, flag) < sizeof(flag))
         return -1;
-    m_startingNumHeroes = flag;
+    startingNumHeroes = flag;
 
     int number;
     if (readValue(infile, number) < sizeof(number))
         return -1;
-    m_personality = number;
+    personality = number;
 
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    m_extraPuzzlePieces = value;
+    extraPuzzlePieces = value;
 
-    if (infile->read(&m_puzzleGuess, sizeof(m_puzzleGuess)) < sizeof(m_puzzleGuess))
+    if (infile->read(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
     if (readValue(infile, value) < sizeof(value))
@@ -1286,7 +1286,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     m_deathCountDown = value;
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    m_numTowns = value;
+    numTowns = value;
     if (readValue(infile, value) < sizeof(value))
         return -1;
     m_currTownId = value;
@@ -1300,26 +1300,26 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     for (i = 0; i < NUM_RESOURCES; i++) {
         if (readValue(infile, number) < sizeof(number))
             return -1;
-        m_resources[i] = number;
+        resources[i] = number;
     }
 
     unsigned long flags;
     if (readValue(infile, flags) < sizeof(flags))
         return -1;
-    m_mysticalGardenFlags = flags;
+    MysticalGardenFlags = flags;
     if (readValue(infile, flags) < sizeof(flags))
         return -1;
-    m_magicSpringFlags = flags;
+    MagicSpringFlags = flags;
     if (readValue(infile, flags) < sizeof(flags))
         return -1;
-    m_deadGuyFlags = flags;
+    DeadGuyFlags = flags;
     if (readValue(infile, flags) < sizeof(flags))
         return -1;
-    m_leanToFlags = flags;
+    LeanToFlags = flags;
 
     if (readValue(infile, flag) < sizeof(flag))
         return -1;
-    m_placementHelpEnabled = flag != 0;
+    placement_help_enabled = flag != 0;
 
     if (saveVersion >= 37) {
         m_assembledCombinations = readPackedBits<12>(infile);
@@ -1355,11 +1355,11 @@ int playerData::save(TAbstractFile* outfile)
     unsigned char ucharBuffer;
     char charBuffer;
 
-    charBuffer = m_color;
+    charBuffer = color;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
-    charBuffer = m_numHeroes;
+    charBuffer = numHeroes;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
@@ -1369,45 +1369,45 @@ int playerData::save(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < playerData::HERO_SLOT_COUNT; x++) {
-        charBuffer = static_cast<char>(m_heroes[x]);
+        charBuffer = static_cast<char>(heroes[x]);
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
     }
 
-    charBuffer = static_cast<char>(m_recruits[0]);
+    charBuffer = static_cast<char>(recruits[0]);
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
-    charBuffer = static_cast<char>(m_recruits[1]);
+    charBuffer = static_cast<char>(recruits[1]);
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
 
-    ucharBuffer = m_startingNumHeroes;
+    ucharBuffer = startingNumHeroes;
     count = writeScalar(outfile, ucharBuffer);
     if (count < sizeof(unsigned char))
         return -1;
 
-    intBuffer = m_personality;
+    intBuffer = personality;
     count = writeScalar(outfile, intBuffer);
     if (count < sizeof(int))
         return -1;
 
-    charBuffer = m_extraPuzzlePieces;
+    charBuffer = extraPuzzlePieces;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
 
-    count = outfile->write(&m_puzzleGuess, sizeof(m_puzzleGuess));
-    if (count < sizeof(m_puzzleGuess))
+    count = outfile->write(&puzzle_guess, sizeof(puzzle_guess));
+    if (count < sizeof(puzzle_guess))
         return -1;
 
     charBuffer = m_deathCountDown;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
-    charBuffer = m_numTowns;
+    charBuffer = numTowns;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
@@ -1424,30 +1424,30 @@ int playerData::save(TAbstractFile* outfile)
     }
 
     for (x = 0; x < NUM_RESOURCES; x++) {
-        intBuffer = m_resources[x];
+        intBuffer = resources[x];
         count = writeScalar(outfile, intBuffer);
         if (count < sizeof(int))
             return -1;
     }
 
-    uintBuffer = m_mysticalGardenFlags;
+    uintBuffer = MysticalGardenFlags;
     count = writeScalar(outfile, uintBuffer);
     if (count < sizeof(unsigned long))
         return -1;
-    uintBuffer = m_magicSpringFlags;
+    uintBuffer = MagicSpringFlags;
     count = writeScalar(outfile, uintBuffer);
     if (count < sizeof(unsigned long))
         return -1;
-    uintBuffer = m_deadGuyFlags;
+    uintBuffer = DeadGuyFlags;
     count = writeScalar(outfile, uintBuffer);
     if (count < sizeof(unsigned long))
         return -1;
-    uintBuffer = m_leanToFlags;
+    uintBuffer = LeanToFlags;
     count = writeScalar(outfile, uintBuffer);
     if (count < sizeof(unsigned long))
         return -1;
 
-    ucharBuffer = m_placementHelpEnabled;
+    ucharBuffer = placement_help_enabled;
     count = writeScalar(outfile, ucharBuffer);
     if (count < sizeof(unsigned char))
         return -1;
@@ -1564,8 +1564,8 @@ MAC_ADDRESS(0x0cd5c0, 0x44)
 int playerData::findHero(int id) const
 {
     if (id != -1) {
-        for (int i = 0; i < m_numHeroes; i++) {
-            if (id == m_heroes[i])
+        for (int i = 0; i < numHeroes; i++) {
+            if (id == heroes[i])
                 return i;
         }
     }
@@ -1578,7 +1578,7 @@ MAC_ADDRESS(0x0cd604, 0x48)
 int playerData::findTown(int id) const
 {
     if (id != -1) {
-        for (int i = 0; i < m_numTowns; i++) {
+        for (int i = 0; i < numTowns; i++) {
             if (id == m_townIds[i])
                 return i;
         }
@@ -1593,15 +1593,15 @@ int playerData::nextHero()
 {
     int cur = findHero(m_currHeroId);
 
-    for (int i = cur + 1; i < m_numHeroes; i++) {
-        hero* h = gpGame->getHero(m_heroes[i]);
+    for (int i = cur + 1; i < numHeroes; i++) {
+        hero* h = gpGame->getHero(heroes[i]);
         if (h->isMobile() && !h->IsSleeping)
-            return m_heroes[i];
+            return heroes[i];
     }
     for (int j = 0; j <= cur; j++) {
-        hero* h = gpGame->getHero(m_heroes[j]);
+        hero* h = gpGame->getHero(heroes[j]);
         if (h->isMobile() && !h->IsSleeping)
-            return m_heroes[j];
+            return heroes[j];
     }
     return -1;
 }
@@ -1613,12 +1613,12 @@ int playerData::nextTown()
 {
     // Retail quirk: the selected town is g_currentPlayer's, not this
     // player's.
-    if (m_numTowns > 0) {
+    if (numTowns > 0) {
         if (g_currentPlayer->m_currTownId == -1)
             return m_townIds[0];
-        for (int i = 0; i < m_numTowns; i++) {
+        for (int i = 0; i < numTowns; i++) {
             if (g_currentPlayer->m_currTownId == m_townIds[i])
-                return m_townIds[(i + 1) % m_numTowns];
+                return m_townIds[(i + 1) % numTowns];
         }
     }
     return -1;
@@ -1651,7 +1651,7 @@ DC_ADDRESS(0x0a5f30, 0xbe)
 int playerData::buildingsOwned(int townType, int buildingId, int mageLevel)
 {
     int count = 0;
-    for (int i = 0; i < m_numTowns; ++i) {
+    for (int i = 0; i < numTowns; ++i) {
         town* currentTown = gpGame->getTown(m_townIds[i]);
         if (buildingId < DWELLING_0_ID || currentTown->townType == townType) {
             if (buildingId == MAGE_GUILD_ID) {
@@ -1673,15 +1673,15 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
 {
     int count = 0;
 
-    for (int heroIndex = 0; heroIndex < m_numHeroes; heroIndex++) {
-        hero* currentHero = gpGame->getHero(m_heroes[heroIndex]);
+    for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
+        hero* currentHero = gpGame->getHero(heroes[heroIndex]);
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (currentHero->getArtifact(TArtifactSlot(slot)).m_artifactId == whichArtifact)
                 count++;
         }
     }
 
-    for (int townIndex = 0; townIndex < m_numTowns; townIndex++) {
+    for (int townIndex = 0; townIndex < numTowns; townIndex++) {
         town* currentTown = gpGame->getTown(m_townIds[townIndex]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
@@ -1699,13 +1699,13 @@ VA(0x004bacb0, 0xCA)
 MAC_ADDRESS(0x0cda7c, 0x128)  // hd-crossbuild + anchor-callee
 bool playerData::hasGivenArtifact(int artifact)
 {
-    for (int heroIndex = 0; heroIndex < m_numHeroes; heroIndex++) {
-        hero* currentHero = gpGame->getHero(m_heroes[heroIndex]);
+    for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
+        hero* currentHero = gpGame->getHero(heroes[heroIndex]);
         if (currentHero->isWieldingArtifact(artifact))
             return true;
     }
 
-    for (int townIndex = 0; townIndex < m_numTowns; townIndex++) {
+    for (int townIndex = 0; townIndex < numTowns; townIndex++) {
         town* currentTown = gpGame->getTown(m_townIds[townIndex]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
@@ -1722,7 +1722,7 @@ DC_ADDRESS(0x0a6114, 0x2e)
 MAC_ADDRESS(0x0cdba4, 0x4c)
 bool playerData::isLocalHuman() const
 {
-    if (IsHuman() && m_isLocal)
+    if (IsHuman() && isLocal)
         return true;
     return false;
 }
@@ -1732,7 +1732,7 @@ DC_ADDRESS(0x0a6144, 0x3c)
 MAC_ADDRESS(0x0cdbf0, 0x18)
 bool playerData::IsHuman() const
 {
-    if (m_isHuman)
+    if (isHuman)
         return true;
     return false;
 }
@@ -1746,7 +1746,7 @@ char* playerData::getName()
     if ((!IsHuman() && strcmpi(m_name, g_generalText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
         (IsHuman() && !strcmpi(m_name, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
-        strcpy(m_name, g_colors[m_color]);
+        strcpy(m_name, g_colors[color]);
     }
     m_name[0] = toupper(m_name[0]);
     return m_name;
@@ -1758,7 +1758,7 @@ MAC_ADDRESS(0x0cdcd8, 0x38)
 void playerData::guessGrailLocation(long playerId)
 {
     type_point guess = aiAttemptPuzzleGuess(playerId);
-    m_puzzleGuess = guess;
+    puzzle_guess = guess;
 }
 
 VA(0x004bae70, 0x55)
@@ -1837,7 +1837,7 @@ int game::setupPuzzlePieces(int whichPlayer, int countOnly)
     if (getNumObelisks(whichPlayer) == numObelisks)
         piecesRemoved = g_obeliskCount;
 
-    piecesRemoved += player[whichPlayer].m_extraPuzzlePieces;
+    piecesRemoved += player[whichPlayer].extraPuzzlePieces;
     if (piecesRemoved > g_obeliskCount)
         piecesRemoved = g_obeliskCount;
     if (!numObelisks)
@@ -2385,7 +2385,7 @@ void game::setupShipyards()
     boat* obscuringBoat = NULL;
     long i;
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        player[i].m_shipyards.clear();
+        player[i].shipyards.clear();
     }
 
     // Original bug: y is bounded by MAP_WIDTH and x by MAP_HEIGHT
@@ -2411,7 +2411,7 @@ void game::setupShipyards()
                         static_cast<void*>(&mapCell->m_extraInfo));
                 if (mapCell->m_type == SHIPYARD && mapCell->m_isTrigger &&
                     shipyardInfo->owner >= 0) {
-                    player[shipyardInfo->owner].m_shipyards.push_back(
+                    player[shipyardInfo->owner].shipyards.push_back(
                         location);
                 }
 
@@ -3734,10 +3734,10 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     loadMap(mapFile);
 
     for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex) {
-        player[playerIndex].m_color = static_cast<signed char>(playerIndex);
-        player[playerIndex].m_numTowns = 0;
+        player[playerIndex].color = static_cast<signed char>(playerIndex);
+        player[playerIndex].numTowns = 0;
         player[playerIndex].m_currTownId = -1;
-        player[playerIndex].m_numHeroes = 0;
+        player[playerIndex].numHeroes = 0;
         player[playerIndex].m_currHeroId = -1;
     }
 
@@ -3764,8 +3764,8 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     std::fill_n(m_playerDisabled, 8, false);
     for (int disabledPlayer = 0; disabledPlayer < NUM_PLAYERS; ++disabledPlayer)
         m_playerDisabled[disabledPlayer] =
-            player[disabledPlayer].m_numHeroes == 0
-            && player[disabledPlayer].m_numTowns == 0;
+            player[disabledPlayer].numHeroes == 0
+            && player[disabledPlayer].numTowns == 0;
 
     week = 1;
     setRecruits();
@@ -3788,25 +3788,25 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             continue;
 
         if (player[setupPlayer].IsHuman()) {
-            player[setupPlayer].m_personality = 3;
-            memcpy(player[setupPlayer].m_resources,
+            player[setupPlayer].personality = 3;
+            memcpy(player[setupPlayer].resources,
                    gInitResourcesHuman[m_setup.m_difficulty],
-                   sizeof(player[setupPlayer].m_resources));
+                   sizeof(player[setupPlayer].resources));
             if (is_tutorial)
-                memcpy(player[setupPlayer].m_resources,
+                memcpy(player[setupPlayer].resources,
                        g_tutorialStartingResources,
-                       sizeof(player[setupPlayer].m_resources));
+                       sizeof(player[setupPlayer].resources));
         } else {
-            player[setupPlayer].m_personality = random(0, 2);
-            memcpy(player[setupPlayer].m_resources,
+            player[setupPlayer].personality = random(0, 2);
+            memcpy(player[setupPlayer].resources,
                    gInitResourcesComputer[m_setup.m_difficulty],
-                   sizeof(player[setupPlayer].m_resources));
+                   sizeof(player[setupPlayer].resources));
         }
 
         if (!gbInCampaign) {
             int bonus = g_newMapStartingBonus[setupPlayer];
             unsigned char hasHero = true;
-            if (getHero(player[setupPlayer].m_heroes[0]) == NULL)
+            if (getHero(player[setupPlayer].heroes[0]) == NULL)
                 hasHero = false;
             if (bonus == NEW_MAP_BONUS_RANDOM) {
                 if (hasHero)
@@ -3821,7 +3821,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             case NEW_MAP_BONUS_ARTIFACT: {
                 int heroId = gpGame->m_setup.m_startingHero[setupPlayer];
                 if (heroId == -1)
-                    heroId = player[setupPlayer].m_heroes[0];
+                    heroId = player[setupPlayer].heroes[0];
                 if (heroId == -1)
                     break;
                 hero* bonusHero = getHero(heroId);
@@ -3833,46 +3833,46 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 break;
             }
             case NEW_MAP_BONUS_GOLD:
-                player[setupPlayer].m_resources[GOLD] += random(5, 10) * 100;
+                player[setupPlayer].resources[GOLD] += random(5, 10) * 100;
                 break;
             case NEW_MAP_BONUS_RESOURCE: {
                 int amount = random(3, 6);
                 switch (m_setup.m_alignment[setupPlayer]) {
                 case TOWN_CASTLE: {
                     amount = random(5, 10);
-                    player[setupPlayer].m_resources[WOOD] += amount;
-                    player[setupPlayer].m_resources[ORE] += amount;
+                    player[setupPlayer].resources[WOOD] += amount;
+                    player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
                 case TOWN_RAMPART:
-                    player[setupPlayer].m_resources[CRYSTAL] += amount;
+                    player[setupPlayer].resources[CRYSTAL] += amount;
                     break;
                 case TOWN_TOWER:
-                    player[setupPlayer].m_resources[GEMS] += amount;
+                    player[setupPlayer].resources[GEMS] += amount;
                     break;
                 case TOWN_INFERNO:
                 case TOWN_CONFLUX:
-                    player[setupPlayer].m_resources[MERCURY] += amount;
+                    player[setupPlayer].resources[MERCURY] += amount;
                     break;
                 case TOWN_NECROPOLIS: {
                     amount = random(5, 10);
-                    player[setupPlayer].m_resources[WOOD] += amount;
-                    player[setupPlayer].m_resources[ORE] += amount;
+                    player[setupPlayer].resources[WOOD] += amount;
+                    player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
                 case TOWN_DUNGEON:
-                    player[setupPlayer].m_resources[SULFUR] += amount;
+                    player[setupPlayer].resources[SULFUR] += amount;
                     break;
                 case TOWN_STRONGHOLD: {
                     amount = random(5, 10);
-                    player[setupPlayer].m_resources[WOOD] += amount;
-                    player[setupPlayer].m_resources[ORE] += amount;
+                    player[setupPlayer].resources[WOOD] += amount;
+                    player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
                 case TOWN_FORTRESS: {
                     amount = random(5, 10);
-                    player[setupPlayer].m_resources[WOOD] += amount;
-                    player[setupPlayer].m_resources[ORE] += amount;
+                    player[setupPlayer].resources[WOOD] += amount;
+                    player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
                 }
@@ -3888,9 +3888,9 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                     handicap = 0.85;
                 else
                     handicap = 0.7;
-                player[setupPlayer].m_resources[resource] =
+                player[setupPlayer].resources[resource] =
                     static_cast<long>(
-                        player[setupPlayer].m_resources[resource] * handicap);
+                        player[setupPlayer].resources[resource] * handicap);
             }
         }
     }
@@ -6630,9 +6630,9 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
 
     thisTown->getArmy().initialize();
     if (thisTown->m_owner != -1) {
-        player[newPlayerOwner].m_townIds[player[newPlayerOwner].m_numTowns] =
+        player[newPlayerOwner].m_townIds[player[newPlayerOwner].numTowns] =
             static_cast<char>(townId);
-        player[newPlayerOwner].m_numTowns++;
+        player[newPlayerOwner].numTowns++;
 
         if (checkEndGame
             && m_mapHeader.m_victoryCondition.isTownCaptureTarget(thisTown)
@@ -6742,20 +6742,20 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
         if (cell->m_shipyardInfo.owner >= 0) {
             playerData* currentPlayer = &player[cell->m_shipyardInfo.owner];
             long i = 0;
-            while (i < currentPlayer->m_shipyards.size()) {
-                if (currentPlayer->m_shipyards[i] == location)
+            while (i < currentPlayer->shipyards.size()) {
+                if (currentPlayer->shipyards[i] == location)
                     break;
                 ++i;
             }
-            if (i < currentPlayer->m_shipyards.size())
-                currentPlayer->m_shipyards.erase(
-                    currentPlayer->m_shipyards.begin() + i);
+            if (i < currentPlayer->shipyards.size())
+                currentPlayer->shipyards.erase(
+                    currentPlayer->shipyards.begin() + i);
         }
 
         if (newPlayerOwner >= 0) {
             setVisibility(location.x, location.y, location.z,
                           newPlayerOwner, 3, 0);
-            player[newPlayerOwner].m_shipyards.push_back(location);
+            player[newPlayerOwner].shipyards.push_back(location);
         }
 
         cell->m_shipyardInfo.owner = newPlayerOwner;
@@ -6833,7 +6833,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
             long upgradeCost[NUM_RESOURCES];
             getUpgradeCost(armyType, upgradeToType, numTroops, upgradeCost);
             for (int i = 0; i < NUM_RESOURCES; i++)
-                g_currentPlayer->m_resources[i] -= upgradeCost[i];
+                g_currentPlayer->resources[i] -= upgradeCost[i];
             group.m_armies[iarmy] = upgradeToType;
             break;
         }
@@ -6910,7 +6910,7 @@ void game::nextPlayer()
     giCurPlayerSave = g_netLocalGamePos;
 
     for (i = 0; i < 2; ++i) {
-        int recruitId = g_currentPlayer->m_recruits[i];
+        int recruitId = g_currentPlayer->recruits[i];
         if (recruitId != -1)
             heroPool[recruitId].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
@@ -6979,8 +6979,8 @@ void game::nextPlayer()
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gbRemoteOn = save;
         if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
-            gpGame->player[g_soloPos].m_isHuman = 1;
-            gpGame->player[g_soloPos].m_isLocal = 1;
+            gpGame->player[g_soloPos].isHuman = 1;
+            gpGame->player[g_soloPos].isLocal = 1;
             g_goSolo = false;
             g_mapVisibilityBit = 1 << g_soloPos;
         } else {
@@ -6997,17 +6997,17 @@ void game::nextPlayer()
     }
     clearEventRecords(static_cast<char>(g_netLocalGamePos));
 
-    for (i = 0; i < player[g_netLocalGamePos].m_numHeroes; ++i) {
-        hero* temp = &heroPool[player[g_netLocalGamePos].m_heroes[i]];
+    for (i = 0; i < player[g_netLocalGamePos].numHeroes; ++i) {
+        hero* temp = &heroPool[player[g_netLocalGamePos].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->getMobility();
     }
     for (i = 0; i < 2; ++i) {
-        if (player[g_netLocalGamePos].m_recruits[i] == eHeroNone)
+        if (player[g_netLocalGamePos].recruits[i] == eHeroNone)
             continue;
-        hero* temp = getHero(player[g_netLocalGamePos].m_recruits[i]);
+        hero* temp = getHero(player[g_netLocalGamePos].recruits[i]);
         temp->maxMobility = temp->currMobility = temp->getMobility();
     }
-    for (i = 0; i < player[g_netLocalGamePos].m_numTowns; ++i) {
+    for (i = 0; i < player[g_netLocalGamePos].numTowns; ++i) {
         town* currentTown = getTown(player[g_netLocalGamePos].m_townIds[i]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = getHero(currentTown->garrisonHero);
@@ -7109,8 +7109,8 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
     gold += p.numOfGivenArtifact(
                  eArtifactEndlessPurseOfGold) * 500;
 
-    for (i = 0; i < p.m_numHeroes; ++i)
-        gold += getHero(p.m_heroes[i])->getEstatesBonus();
+    for (i = 0; i < p.numHeroes; ++i)
+        gold += getHero(p.heroes[i])->getEstatesBonus();
 
     if (!isHuman(whichPlayer)) {
         if (m_setup.m_difficulty == g_gameDifficultyEasy)
@@ -7284,8 +7284,8 @@ void game::perDay()
     calculateProduction();
     for (i = 0; i < NUM_PLAYERS; ++i) {
         if (!m_playerDisabled[i]) {
-            long (&production)[NUM_RESOURCES] = player[i].m_ai.m_turnProductionResource;
-            long (&resources)[NUM_RESOURCES] = player[i].m_resources;
+            long (&production)[NUM_RESOURCES] = player[i].ai.m_turnProductionResource;
+            long (&resources)[NUM_RESOURCES] = player[i].resources;
             for (int j = 0; j < NUM_RESOURCES; ++j)
                 resources[j] += production[j];
         }
@@ -7389,14 +7389,14 @@ void game::setWeeklyRecruits(int playerPos)
     long recruitSlot;
 
     for (recruitSlot = 0; recruitSlot < 2; ++recruitSlot) {
-        if (pPlayer->m_recruits[recruitSlot] >= 0)
+        if (pPlayer->recruits[recruitSlot] >= 0)
             continue;
 
-        if (pPlayer->m_recruits[1 - recruitSlot] < 0)
+        if (pPlayer->recruits[1 - recruitSlot] < 0)
             otherClass = kNumHeroClasses;
         else
         {
-            otherClass = getHero(pPlayer->m_recruits[1 - recruitSlot])->hero_class;
+            otherClass = getHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
         }
 
         if (is_tutorial
@@ -7413,7 +7413,7 @@ void game::setWeeklyRecruits(int playerPos)
                 playerPos, otherClass, recruitSlot == 0, kNumHeroClasses);
         }
 
-        pPlayer->m_recruits[recruitSlot] = heroId;
+        pPlayer->recruits[recruitSlot] = heroId;
         if (heroId == eHeroNone)
             continue;
 
@@ -7438,13 +7438,13 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
 {
     THeroClass otherClass = kNumHeroClasses;
     playerData* pPlayer = &player[playerPos];
-    if (pPlayer->m_recruits[1 - recruitSlot] != eHeroNone)
+    if (pPlayer->recruits[1 - recruitSlot] != eHeroNone)
     {
-        otherClass = getHero(pPlayer->m_recruits[1 - recruitSlot])->hero_class;
+        otherClass = getHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
     }
 
     THeroID heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
-    pPlayer->m_recruits[recruitSlot] = heroId;
+    pPlayer->recruits[recruitSlot] = heroId;
     if (heroId != eHeroNone) {
         m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         heroPool[heroId].mana = static_cast<short>(heroPool[heroId].getMaxMana());
@@ -7461,7 +7461,7 @@ void game::setRecruits()
 {
     long i;
     for (i = 0; i < NUM_PLAYERS; ++i)
-        clearRecruits(player[i].m_recruits);
+        clearRecruits(player[i].recruits);
     for (i = 0; i < NUM_PLAYERS; ++i) {
         if (m_playerDisabled[i])
             continue;
@@ -8406,7 +8406,7 @@ void game::showComputerScreen()
 
     if (gConfig.m_blackoutComputer && !g_currentPlayer->IsHuman()) {
         unsigned char wasLocalHuman = g_currentPlayer->isLocalHuman();
-        g_currentPlayer->m_isLocal = 1;
+        g_currentPlayer->isLocal = 1;
         gbAllBlack = 1;
         gpAdvManager->completeDraw(true);
         gpAdvManager->advWindow->updateHeroLocators(-1, true, false);
@@ -8416,7 +8416,7 @@ void game::showComputerScreen()
         gpAdvManager->advWindow->updateResourceDisplay(true, true);
         gpAdvManager->updateScreen(0, 1);
         gbAllBlack = 0;
-        g_currentPlayer->m_isLocal = wasLocalHuman;
+        g_currentPlayer->isLocal = wasLocalHuman;
     } else {
         gpAdvManager->advWindow->updateHeroLocators(-1, true, false);
         gpAdvManager->advWindow->updateTownLocators(-1, true, false);
@@ -8644,9 +8644,9 @@ void game::processOnMapHeroes()
 
             if (m_heroAvailability[heroExtra->m_id]
                 != hero::HERO_AVAILABILITY_PRISON) {
-                player[currHero->playerOwner].m_heroes[
-                    player[currHero->playerOwner].m_numHeroes] = currHero->id;
-                ++player[currHero->playerOwner].m_numHeroes;
+                player[currHero->playerOwner].heroes[
+                    player[currHero->playerOwner].numHeroes] = currHero->id;
+                ++player[currHero->playerOwner].numHeroes;
                 currHero->obscureCell();
                 setVisibility(currHero->m_x, currHero->m_y, currHero->m_z,
                               currHero->playerOwner, currHero->getVisibility(), 1);
@@ -8919,9 +8919,9 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                 if (gpWindowManager->m_dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     if (inGame && toWho != NET_MESSAGE_RECIPIENT_ALL) {
-                        unsigned long killDPID = player[toWho].m_dpid;
-                        g_dPlay->DestroyPlayer(player[toWho].m_dpid);
-                        handlePlayerDrop(player[toWho].m_dpid);
+                        unsigned long killDPID = player[toWho].dpid;
+                        g_dPlay->DestroyPlayer(player[toWho].dpid);
+                        handlePlayerDrop(player[toWho].dpid);
                         player[toWho].clearNetInfo();
                         g_playerDrop = 1;
                         transmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
@@ -8932,9 +8932,9 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                             if (player[i].IsHuman() && !playerDone[i]
                                     && i != gpGame->getLocalPlayerGamePos()) {
                                 unsigned long killDPID =
-                                    player[i].m_dpid;
-                                g_dPlay->DestroyPlayer(player[i].m_dpid);
-                                handlePlayerDrop(player[i].m_dpid);
+                                    player[i].dpid;
+                                g_dPlay->DestroyPlayer(player[i].dpid);
+                                handlePlayerDrop(player[i].dpid);
                                 player[toWho].clearNetInfo();
                                 transmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                        NET_BROADCAST_DPID, false, true);
@@ -9084,7 +9084,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     if (fromWho >= NUM_PLAYERS || fromWho < 0)
         fromWho = 0;
 
-    unsigned long fromDPID = gpGame->player[fromWho].m_dpid;
+    unsigned long fromDPID = gpGame->player[fromWho].dpid;
 
     if (inGame) {
         smack.setup(622, 403, 0, 1);
@@ -9131,9 +9131,9 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
                         0);
                     shutDown(NULL);
                 } else {
-                    unsigned long killDPID = player[fromWho].m_dpid;
-                    g_dPlay->DestroyPlayer(player[fromWho].m_dpid);
-                    g_dPlay->handlePlayerDrop(player[fromWho].m_dpid);
+                    unsigned long killDPID = player[fromWho].dpid;
+                    g_dPlay->DestroyPlayer(player[fromWho].dpid);
+                    g_dPlay->handlePlayerDrop(player[fromWho].dpid);
                     CDestroyPlayerMsg msg(killDPID);
                     transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
                 }
@@ -9441,7 +9441,7 @@ void game::doNewTurn()
     newHero = g_currentPlayer->nextHero();
     if (newHero >= 0) {
         gpAdvManager->setHeroContext(newHero, 0, false, true);
-    } else if (g_currentPlayer->m_numTowns > 0) {
+    } else if (g_currentPlayer->numTowns > 0) {
         gpAdvManager->setTownContext(g_currentPlayer->m_townIds[0], false, true);
     }
     gpAdvManager->checkDimNextHeroBut();
@@ -9525,7 +9525,7 @@ MAC_ADDRESS(0x0e42ec, 0xc4)
 int game::getNumThievesGuilds(int whichPlayer)
 {
     int count = 0;
-    for (int i = 0; i < player[whichPlayer].m_numTowns; i++) {
+    for (int i = 0; i < player[whichPlayer].numTowns; i++) {
         const game& gameState = *gpGame;
         const town* currentTown = gameState.getTown(player[whichPlayer].m_townIds[i]);
         if (currentTown->hasBuilding(TAVERN_ID, false) ||
@@ -9551,8 +9551,8 @@ void game::setMapSize(int width, int height)
 DC_ADDRESS(0x0b9b54, 0x44)
 int game::heroIdToHeroPos(playerData* pPlayer, int id)
 {
-    for (int i = 0; i < pPlayer->m_numHeroes; ++i) {
-        if (pPlayer->m_heroes[i] == id)
+    for (int i = 0; i < pPlayer->numHeroes; ++i) {
+        if (pPlayer->heroes[i] == id)
             return i;
     }
     return -1;
@@ -9562,7 +9562,7 @@ int game::heroIdToHeroPos(playerData* pPlayer, int id)
 DC_ADDRESS(0x0b9b98, 0x6c)
 int game::townIdToTownPos(playerData* pPlayer, int id)
 {
-    for (int i = 0; i < pPlayer->m_numTowns; ++i) {
+    for (int i = 0; i < pPlayer->numTowns; ++i) {
         if (pPlayer->m_townIds[i] == id)
             return i;
     }
@@ -9591,7 +9591,7 @@ void game::setSummoningGenerators()
     for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (!m_playerDisabled[i]) {
             playerData* pPlayer = &player[i];
-            for (int j = 0; j < pPlayer->m_numTowns; ++j) {
+            for (int j = 0; j < pPlayer->numTowns; ++j) {
                 town* currentTown = getTown(pPlayer->m_townIds[j]);
                 if (currentTown->townType == TOWN_DUNGEON
                     && currentTown->hasBuilding(EXTRA_1_ID, false))
@@ -9824,15 +9824,15 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
     for (j = 0; j < NUM_RESOURCES; ++j) {
         resToShow = thisEvent->ResQty[j];
         if (-resToShow
-            > gpGame->player[g_netLocalGamePos].m_resources[j]) {
+            > gpGame->player[g_netLocalGamePos].resources[j]) {
             resToShow =
-                -gpGame->player[g_netLocalGamePos].m_resources[j];
+                -gpGame->player[g_netLocalGamePos].resources[j];
         }
 
-        gpGame->player[g_netLocalGamePos].m_resources[j]
+        gpGame->player[g_netLocalGamePos].resources[j]
             += thisEvent->ResQty[j];
-        if (gpGame->player[g_netLocalGamePos].m_resources[j] < 0)
-            gpGame->player[g_netLocalGamePos].m_resources[j] = 0;
+        if (gpGame->player[g_netLocalGamePos].resources[j] < 0)
+            gpGame->player[g_netLocalGamePos].resources[j] = 0;
 
         if (j <= GOLD && resToShow < 0)
             resToShow -= 100000;
@@ -9854,7 +9854,7 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
                     == g_campaignPopulationEventCampaign
                 && m_campaign.m_currentMap
                     == g_campaignPopulationEventScenario) {
-                for (i = 0; i < g_currentPlayer->m_numTowns; ++i) {
+                for (i = 0; i < g_currentPlayer->numTowns; ++i) {
                     town* currentTown = getTown(g_currentPlayer->m_townIds[i]);
                     for (j = 0; j < 4; ++j) {
                         currentTown->population[j]
@@ -10188,7 +10188,7 @@ MAC_ADDRESS(0x0e6e7c, 0xe4)
 int game::getGamePosFromDPID(unsigned long dpid) const
 {
     for (int i = 0; i < NUM_PLAYERS; i++) {
-        if (player[i].m_dpid == dpid)
+        if (player[i].dpid == dpid)
             return i;
     }
     return -1;

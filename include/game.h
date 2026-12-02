@@ -817,10 +817,10 @@ public:
     };
     // +0x00. playerData::GetName indexes the colour-name table at
     // .bss 0x6a7df8 with `movsx` of this byte.
-    signed char m_color;
+    signed char color;
     // +0x01. Signed: FindHero/NextHero both `movsx` it and gate on
     // `test/jle`.
-    signed char m_numHeroes;
+    signed char numHeroes;
     // +0x04. DC spells it `currHero` (a char at DC 2); retail widened
     // it to a dword - NextHero compares the full register against -1.
     int m_currHeroId;  // +0x04 (Deactivate stores -1)
@@ -828,18 +828,18 @@ public:
     // then PROVEN from retail: playerData::Init (0x4b9e20) fills it
     // with `lea edi,[this+8] / mov ecx,8 / rep stosd` of -1.
     // Original heroes/recruits use THeroID (DC playerData 0x1c50).
-    THeroID m_heroes[HERO_SLOT_COUNT];
+    THeroID heroes[HERO_SLOT_COUNT];
     // +0x28, the two heroes the player's taverns are currently
     // offering. DC type 0x35C7 is 8 bytes; retail reads them as DWORDS
     // - hero::hire (0x4d7890) scans `[player + 0x28 + 4*i]` for the
     // hero's own id with a stride of 4: two four-byte THeroID values.
-    THeroID m_recruits[2];
-    unsigned char m_startingNumHeroes;  // +0x30
-    int m_personality;  // +0x34
+    THeroID recruits[2];
+    unsigned char startingNumHeroes;  // +0x30
+    int personality;  // +0x34
 #pragma pack(push, 1)
     // Original extraPuzzlePieces, iDeathCountDown, numTowns, currTown and
     // towns all use signed char in the three native playerData records.
-    signed char m_extraPuzzlePieces;  // +0x38
+    signed char extraPuzzlePieces;  // +0x38
     // +0x39. A type_point by DC type; see the alignment note above.
     // playerData::Init settles both the offset and the BIT layout:
     // `or word [this+0x39], 0x3ff` then `or word [this+0x3b], 0x3fff`
@@ -847,9 +847,9 @@ public:
     // (x 10 bits in the first unit, y 10 + z 4 in the second) at an
     // ODD base - which is the alignment finding above, from the other
     // side.
-    type_point m_puzzleGuess;
+    type_point puzzle_guess;
     signed char m_deathCountDown;  // +0x3d
-    signed char m_numTowns;  // +0x3e
+    signed char numTowns;  // +0x3e
     signed char m_currTownId;  // +0x3f (advManager::DeactivateCurrTown stores -1)
 #pragma pack(pop)
     // 0x48 entries, now PROVEN three ways: "nothing addresses
@@ -859,7 +859,7 @@ public:
     // with `lea edi,[this+0x40] / mov ecx,0x12 / rep stosd` - eighteen
     // dwords, i.e. exactly 72 bytes.
     signed char m_townIds[0x48];  // +0x40
-    unsigned char m_placementHelpEnabled;  // +0x88
+    unsigned char placement_help_enabled;  // +0x88
     // +0x8c. DC `std::vector<type_point> shipyards` - twelve bytes of
     // STLport there, sixteen of Dinkumware here, which is exactly the
     // slack that puts resources back on its proven +0x9c. Retail then
@@ -869,7 +869,7 @@ public:
     // `mov cl,[ebp-1]` is the temporary `allocator<type_point>()`) and
     // zeroes +0x90/+0x94/+0x98, and the destructor at 0x4ce570 frees
     // +0x90 and re-zeroes the same triple.
-    std::vector<type_point> m_shipyards;
+    std::vector<type_point> shipyards;
     // The seven-resource row.
     // Byte-proven twice over, from two unrelated TUs:
     // recruitUnit::Update (0x550274) divides `[player+0xb4]` by the
@@ -877,19 +877,19 @@ public:
     // price, and TResourceDisplay::Update (0x558f45) prints
     // `[player + 4*id + 0x9c]` for the seven ids in the table at
     // 0x641008..0x641024. Gold is index 6 (0x9c + 4*6 == 0xb4).
-    long m_resources[NUM_RESOURCES];
-    unsigned long m_mysticalGardenFlags;  // +0xb8
-    unsigned long m_magicSpringFlags;  // +0xbc
-    unsigned long m_deadGuyFlags;  // +0xc0
-    unsigned long m_leanToFlags;  // +0xc4
+    long resources[NUM_RESOURCES];
+    unsigned long MysticalGardenFlags;  // +0xb8
+    unsigned long MagicSpringFlags;  // +0xbc
+    unsigned long DeadGuyFlags;  // +0xc0
+    unsigned long LeanToFlags;  // +0xc4
     // +0xc8 / +0xcc. AssignNetInfo copies both out of a
     // CNetPlayerInfo; SetName's strncpy bound (0x14) fits the
     // twenty-one byte buffer the DC repack gives (DC 196..217).
-    unsigned long m_dpid;
+    unsigned long dpid;
     char m_name[21];
-    unsigned char m_isLocal;  // +0xe1
-    unsigned char m_isHuman;  // +0xe2
-    int m_quickCombat;  // +0xe4
+    unsigned char isLocal;  // +0xe1
+    unsigned char isHuman;  // +0xe2
+    int quickCombat;  // +0xe4
     // Complete adds the combination-artifact bitset before the older AI
     // member. Constructors and load/save prove bitset<12> at +0xe8;
     // hero::offerCombinationArtifactAssembly uses its Dinkumware bounds check and word index.
@@ -901,7 +901,7 @@ public:
     // AI's production row lands at +0x108, resource values at +0x128,
     // average at +0x160, and artifact value at +0x164, matching the retail
     // get_total_value/calculate_demand accesses independently.
-    AI m_ai;  // +0xf0
+    AI ai;  // +0xf0
     // Implicit destructor; CodeView dc 0xbd630 compgenx.
     int load(TAbstractFile* infile, int saveVersion);
     // town::buy_building calls it

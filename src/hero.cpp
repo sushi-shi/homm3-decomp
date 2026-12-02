@@ -606,11 +606,11 @@ void hero::hire(int playerId, type_point point)
 {
     playerData* player = &gpGame->player[playerId];
     int recruitSlot = 0;
-    while (player->m_recruits[recruitSlot] != id)
+    while (player->recruits[recruitSlot] != id)
         recruitSlot++;
 
-    player->m_resources[GOLD] =
-        player->m_resources[GOLD] - gHeroGoldCost;
+    player->resources[GOLD] =
+        player->resources[GOLD] - gHeroGoldCost;
     placeInMap(playerId, point, true);
     gpGame->replaceRecruit(playerId, recruitSlot);
 }
@@ -626,8 +626,8 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     gpGame->recordShowHero(this, static_cast<signed char>(playerId),
                              point, 0);
 
-    player->m_heroes[player->m_numHeroes] = id;
-    ++player->m_numHeroes;
+    player->heroes[player->numHeroes] = id;
+    ++player->numHeroes;
     gpGame->m_heroAvailability[id] = static_cast<signed char>(playerId);
     gpGame->m_heroPoolMap[id][playerId] = true;
 
@@ -1646,10 +1646,10 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
 
     int pos = player->findHero(id);
     if (pos >= 0) {
-        for (int i = pos; i < player->m_numHeroes - 1; i++)
-            player->m_heroes[i] = player->m_heroes[i + 1];
-        player->m_heroes[player->m_numHeroes - 1] = eHeroNone;
-        player->m_numHeroes--;
+        for (int i = pos; i < player->numHeroes - 1; i++)
+            player->heroes[i] = player->heroes[i + 1];
+        player->heroes[player->numHeroes - 1] = eHeroNone;
+        player->numHeroes--;
     }
     if (player->m_currHeroId == id) {
         player->m_currHeroId = -1;
@@ -1663,16 +1663,16 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
 
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = random(0, 1);
-        int other = gpGame->player[playerOwner].m_recruits[slot];
+        int other = gpGame->player[playerOwner].recruits[slot];
         if (other != -1) {
             if (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN) {
                 slot = 1 - slot;
-                other = gpGame->player[playerOwner].m_recruits[slot];
+                other = gpGame->player[playerOwner].recruits[slot];
             }
             if (other != -1 && gpGame->m_heroAvailability[other] == HERO_AVAILABILITY_TAVERN_POOL)
                 gpGame->m_heroAvailability[other] = -1;
         }
-        gpGame->player[playerOwner].m_recruits[slot] = id;
+        gpGame->player[playerOwner].recruits[slot] = id;
         gpGame->m_heroAvailability[id] = HERO_AVAILABILITY_TAVERN_POOL;
         flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
@@ -2867,7 +2867,7 @@ std::string hero::getMoraleDescription() const
     if (playerOwner >= 0) {
         // Direct row: DC get_morale_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
-        for (int i = 0; i < player.m_numTowns; i++) {
+        for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
@@ -2997,7 +2997,7 @@ std::string hero::getLuckDescription() const
     if (playerOwner >= 0) {
         // Direct row: DC get_luck_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
-        for (int i = 0; i < player.m_numTowns; i++) {
+        for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
@@ -3550,7 +3550,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             if (rightMouse) {
                 // DC local: infowin.
                 TQuickHeroWindow infoWin(
-                    gpGame->getHero(localPlayer->m_heroes[
+                    gpGame->getHero(localPlayer->heroes[
                         m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
                     TQuickHeroWindow::ViewAll);
                 infoWin.x = 0x1a4;
@@ -3565,7 +3565,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             g_heroScreenHeroPosition =
                 m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
             g_currentHero =
-                gpGame->getHero(localPlayer->m_heroes[g_heroScreenHeroPosition]);
+                gpGame->getHero(localPlayer->heroes[g_heroScreenHeroPosition]);
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
@@ -4113,13 +4113,13 @@ MAC_ADDRESS(0x101fa0, 0x110)
 void THeroScreenWindow::updateHeroLocator(int which)
 {
     playerData* localPlayer = gpGame->getLocalPlayer();
-    if (which >= localPlayer->m_numHeroes) {
+    if (which >= localPlayer->numHeroes) {
         widgetClearStatus(which + HERO_LOCATOR_0_ID, widget::WIDGET_ACTIVE);
         return;
     }
 
     hero* displayedHero = gpGame->getHero(
-        localPlayer->m_heroes[m_topHero + which]);
+        localPlayer->heroes[m_topHero + which]);
     const char* portraitName =
         akHeroTraits[displayedHero->portrait].m_small_portrait_name;
     union {
@@ -4281,7 +4281,7 @@ void THeroScreenWindow::setupHeroView()
     }
 
     if (!noDismiss && !g_castleOpen &&
-        (localPlayer->m_numTowns || localPlayer->m_numHeroes != 1)) {
+        (localPlayer->numTowns || localPlayer->numHeroes != 1)) {
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
@@ -5059,7 +5059,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
                         if (gpWindowManager->m_dialogReturn ==
                             DIALOG_RETURN_ACCEPT)
                             assembleCombinationArtifact(targetCombo, -1);
-                    } else if (!player.m_isHuman) {
+                    } else if (!player.isHuman) {
                         assembleCombinationArtifact(targetCombo, -1);
                     }
                 }
@@ -5140,9 +5140,9 @@ MAC_ADDRESS(0x104224, 0x128)
 void hero::giveResource(int whichRes, int howMuch)
 {
     if (whichRes >= 0 && whichRes <= NUM_RESOURCES - 1) {
-        gpGame->player[playerOwner].m_resources[whichRes] += howMuch;
-        if (gpGame->player[playerOwner].m_resources[whichRes] < 0)
-            gpGame->player[playerOwner].m_resources[whichRes] = 0;
+        gpGame->player[playerOwner].resources[whichRes] += howMuch;
+        if (gpGame->player[playerOwner].resources[whichRes] < 0)
+            gpGame->player[playerOwner].resources[whichRes] = 0;
     }
 
     if (&gpGame->player[playerOwner] == g_currentPlayer
@@ -5197,7 +5197,7 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
     if (playerOwner >= 0) {
         // Direct row, not getPlayer(): DC GetLuck has no get_player call.
         playerData& player = gpGame->player[playerOwner];
-        for (int i = 0; i < player.m_numTowns; i++) {
+        for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_RAMPART) {
@@ -5244,7 +5244,7 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
 
     if (playerOwner >= 0) {
         playerData& player = *getPlayer();
-        for (int i = 0; i < player.m_numTowns; i++) {
+        for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_CASTLE) {
@@ -5296,7 +5296,7 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
 
         if (playerOwner >= 0) {
             playerData& player = *getPlayer();
-            for (int i = 0; i < player.m_numTowns; i++) {
+            for (int i = 0; i < player.numTowns; i++) {
                 town* ownedTown = gpGame->getTown(player.m_townIds[i]);
                 if (ownedTown->townType == TOWN_NECROPOLIS) {
                     if (ownedTown->hasBuilding(EXTRA_0_ID, true))
@@ -5644,7 +5644,7 @@ int hero::getMobility(bool seaMovement) const
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
         // is no owner guard after isHuman.
-        if (gpGame->player[playerOwner].m_personality == AI_PERSONALITY_AGGRESSIVE)
+        if (gpGame->player[playerOwner].personality == AI_PERSONALITY_AGGRESSIVE)
             mobility += 50;
     }
     return mobility;

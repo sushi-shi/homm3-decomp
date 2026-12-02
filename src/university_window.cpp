@@ -381,7 +381,7 @@ void type_university_window::skillClick(TSecondarySkill skill)
     m_purchaseButton->setHelpText(newText.c_str(), NULL, true);
     updateSkillButton(m_selectedSkill);
     m_purchaseButton->enable(
-        m_currentHero->getPlayer()->m_resources[GOLD] >= TUITION);
+        m_currentHero->getPlayer()->resources[GOLD] >= TUITION);
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
@@ -495,7 +495,7 @@ int type_university_window::purchaseClick(message& msg)
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
         playerData* player = window->m_currentHero->getPlayer();
-        player->m_resources[GOLD] -= TUITION;
+        player->resources[GOLD] -= TUITION;
         window->m_currentHero->giveSS(window->m_selectedSkill.m_skill, 1);
         window->setSelectionMode();
         window->drawWindow(

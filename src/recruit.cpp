@@ -427,7 +427,7 @@ int recruitUnit::open(int newPriority)
     g_recruitWindow->m_acceptButton->enable(0);
 
     getMonsterCost(m_monsterType, resCost);
-    if (*m_numAvail == 0 || g_currentPlayer->m_resources[GOLD] < resCost[GOLD]) {
+    if (*m_numAvail == 0 || g_currentPlayer->resources[GOLD] < resCost[GOLD]) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -575,9 +575,9 @@ void recruitUnit::update(bool newMonster, long slot)
     msg.m_extraText = gText;
     g_recruitWindow->broadcastMessage(msg);
 
-    long maxGold = g_currentPlayer->m_resources[GOLD] / m_goldPerTroop;
+    long maxGold = g_currentPlayer->resources[GOLD] / m_goldPerTroop;
     if (m_altResource != -1) {
-        int byResource = g_currentPlayer->m_resources[m_altResource] / m_resourcesPerTroop;
+        int byResource = g_currentPlayer->resources[m_altResource] / m_resourcesPerTroop;
         m_maxAvail = maxGold < byResource ? maxGold : byResource;
     } else {
         m_maxAvail = maxGold;
@@ -945,10 +945,10 @@ int recruitUnit::main(message& msg)
                     break;
                 }
 
-                g_currentPlayer->m_resources[GOLD] -=
+                g_currentPlayer->resources[GOLD] -=
                     m_goldPerTroop * m_numberToBuy;
                 if (m_altResource != -1)
-                    g_currentPlayer->m_resources[m_altResource] -=
+                    g_currentPlayer->resources[m_altResource] -=
                         m_resourcesPerTroop * m_numberToBuy;
                 *m_numAvail -= static_cast<short>(m_numberToBuy);
                 m_numberToBuy = 0;

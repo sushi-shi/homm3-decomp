@@ -73,7 +73,7 @@ int canBuy(const town* currTown, int buildingId)
 
     playerData* player = &gpGame->player[g_netLocalGamePos];
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
-        if (player->m_resources[resource] < cost[resource])
+        if (player->resources[resource] < cost[resource])
             return 0;
     }
     return 1;

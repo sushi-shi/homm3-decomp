@@ -711,16 +711,16 @@ void town::deallocate()
 {
     playerData* player = &gpGame->player[m_owner];
     int slot = -1;
-    for (int i = 0; i < player->m_numTowns; i++) {
+    for (int i = 0; i < player->numTowns; i++) {
         if (player->m_townIds[i] == id)
             slot = i;
     }
-    for (int j = slot; j < player->m_numTowns - 1; j++)
+    for (int j = slot; j < player->numTowns - 1; j++)
         player->m_townIds[j] = player->m_townIds[j + 1];
-    player->m_townIds[player->m_numTowns - 1] = -1;
+    player->m_townIds[player->numTowns - 1] = -1;
     if (player->m_currTownId == id)
         player->m_currTownId = -1;
-    player->m_numTowns--;
+    player->numTowns--;
     gpAdvManager->advWindow->updateTownLocators(0, true, true);
     gpGame->townPool[id].m_owner = -1;
     m_owner = -1;
@@ -770,10 +770,10 @@ void town::swapHeroes()
         sendMapChange(&hideHero);
     }
 
-    for (int i = rosterIndex; i < g_currentPlayer->m_numHeroes - 1; ++i)
-        g_currentPlayer->m_heroes[i] = g_currentPlayer->m_heroes[i + 1];
-    --g_currentPlayer->m_numHeroes;
-    g_currentPlayer->m_heroes[g_currentPlayer->m_numHeroes] = eHeroNone;
+    for (int i = rosterIndex; i < g_currentPlayer->numHeroes - 1; ++i)
+        g_currentPlayer->heroes[i] = g_currentPlayer->heroes[i + 1];
+    --g_currentPlayer->numHeroes;
+    g_currentPlayer->heroes[g_currentPlayer->numHeroes] = eHeroNone;
 
     if (g_currentPlayer->m_currHeroId == visitingHero->id) {
         g_currentPlayer->m_currHeroId = -1;
@@ -943,7 +943,7 @@ void town::destroyExtraCapitol()
 {
     if (isCapitol() && m_owner >= 0) {
         playerData* player = &gpGame->player[m_owner];
-        int townCount = player->m_numTowns;
+        int townCount = player->numTowns;
 
         for (int slot = 0; slot < townCount; ++slot) {
             const signed char& townId = player->m_townIds[slot];
@@ -1094,11 +1094,11 @@ bool town::buyBuilding(type_building_id building)
             return false;
     }
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
-        if (player->m_resources[resource] < costs[resource])
+        if (player->resources[resource] < costs[resource])
             return false;
     }
     for (int paid = 0; paid < NUM_RESOURCES; paid++)
-        player->m_resources[paid] -= costs[paid];
+        player->resources[paid] -= costs[paid];
     buildBuilding(building, true, true);
     return true;
 }
@@ -1857,11 +1857,11 @@ void town::hire(hero* newHero, long playerId)
     int recruitSlot;
     int heroId = newHero->id;
     for (recruitSlot = 0; recruitSlot < 2; recruitSlot++) {
-        if (player->m_recruits[recruitSlot] == heroId)
+        if (player->recruits[recruitSlot] == heroId)
             break;
     }
 
-    player->m_resources[GOLD] -= gHeroGoldCost;
+    player->resources[GOLD] -= gHeroGoldCost;
     placeInMap(heroId, playerId, true);
     giveSpells(NULL);
     gpGame->replaceRecruit(playerId, recruitSlot);

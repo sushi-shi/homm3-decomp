@@ -6210,8 +6210,8 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
     giNumHumanPlayers = 0;
     int i;
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        gpGame->player[i].m_isLocal = 0;
-        gpGame->player[i].m_isHuman = 0;
+        gpGame->player[i].isLocal = 0;
+        gpGame->player[i].isHuman = 0;
     }
 
     if (isMultiPlayer()) {
@@ -6222,8 +6222,8 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
             if (player && player->isHuman()) {
                 gpGame->player[i].assignNetInfo(player);
                 if (iMPNetProtocol == MP_HOTSEAT) {
-                    gpGame->player[i].m_isLocal = 1;
-                    gpGame->player[i].m_isHuman = 1;
+                    gpGame->player[i].isLocal = 1;
+                    gpGame->player[i].isHuman = 1;
                 }
                 ++giNumHumanPlayers;
             } else {
@@ -6233,8 +6233,8 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
         if (iMPNetProtocol != MP_HOTSEAT) {
             giThisGamePos = getThisPlayerGamePos();
             if (giThisGamePos != -1) {
-                gpGame->player[giThisGamePos].m_isLocal = 1;
-                gpGame->player[giThisGamePos].m_isHuman = 1;
+                gpGame->player[giThisGamePos].isLocal = 1;
+                gpGame->player[giThisGamePos].isHuman = 1;
             }
             if (isHost() && updateCurPlayer)
                 g_netLocalGamePos = giThisGamePos;
@@ -6244,8 +6244,8 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player) {
             giThisGamePos = player->m_playerPos;
-            gpGame->player[giThisGamePos].m_isHuman = 1;
-            gpGame->player[giThisGamePos].m_isLocal = 1;
+            gpGame->player[giThisGamePos].isHuman = 1;
+            gpGame->player[giThisGamePos].isLocal = 1;
             giNumHumanPlayers = 1;
         }
     }

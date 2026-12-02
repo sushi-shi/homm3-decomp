@@ -319,7 +319,7 @@ void TSystemOptionsWindow::doModal()
     if (m_prefsChanged) {
         if (gbRemoteOn
                 && gConfig.m_quickCombat != m_quickCombatSave) {
-            gpGame->getLocalPlayer()->m_quickCombat =
+            gpGame->getLocalPlayer()->quickCombat =
                 gConfig.m_quickCombat;
             CCombatTypeMsg msg(gConfig.m_quickCombat);
             transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);

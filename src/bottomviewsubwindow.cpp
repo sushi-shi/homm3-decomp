@@ -769,7 +769,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     int townCount[4];
     memset(townCount, 0, sizeof(townCount));
 
-    for (i = 0; i < g_currentPlayer->m_numTowns; i++) {
+    for (i = 0; i < g_currentPlayer->numTowns; i++) {
         town* which = gpGame->getTown(g_currentPlayer->m_townIds[i]);
         if (which->hasBuilding(HALL_CAPITOL_ID, true))
             townCount[3]++;
@@ -917,8 +917,8 @@ long TBottomViewEnemyTurn::sumMobility(long playerId)
 {
     playerData* player = &gpGame->player[playerId];
     long total = 1000;
-    for (int i = 0; i < player->m_numHeroes; i++)
-        total += gpGame->getHero(player->m_heroes[i])->getMobility();
+    for (int i = 0; i < player->numHeroes; i++)
+        total += gpGame->getHero(player->heroes[i])->getMobility();
     return total;
 }
 
@@ -957,9 +957,9 @@ void TBottomViewEnemyTurn::animate()
         return;
 
     int movePointsLeft = 0;
-    for (int i = 0; i < g_currentPlayer->m_numHeroes; i++)
+    for (int i = 0; i < g_currentPlayer->numHeroes; i++)
         movePointsLeft +=
-            gpGame->getHero(g_currentPlayer->m_heroes[i])->currMobility;
+            gpGame->getHero(g_currentPlayer->heroes[i])->currMobility;
 
     int total = m_mobility[g_netLocalGamePos];
     if (movePointsLeft > total)

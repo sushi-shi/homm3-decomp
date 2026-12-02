@@ -892,8 +892,8 @@ void game::setupNewOverviewType(int whichType, bool update)
 {
     g_overviewType = whichType;
     g_overviewItemCount = g_overviewType == 0
-        ? gpGame->getLocalPlayer()->m_numHeroes
-        : gpGame->getLocalPlayer()->m_numTowns;
+        ? gpGame->getLocalPlayer()->numHeroes
+        : gpGame->getLocalPlayer()->numTowns;
 
     if (g_overviewTop[g_overviewType] > g_overviewItemCount - 4)
         g_overviewTop[g_overviewType] = g_overviewItemCount - 4;
@@ -1101,12 +1101,12 @@ void game::overview()
 
     g_overviewItemCounts[0] = 0;
     for (int heroSlot = 0;
-         heroSlot < gpGame->getLocalPlayer()->m_numHeroes; heroSlot++) {
+         heroSlot < gpGame->getLocalPlayer()->numHeroes; heroSlot++) {
         g_overviewHeroIds[g_overviewItemCounts[0]] =
-            gpGame->getLocalPlayer()->m_heroes[heroSlot];
+            gpGame->getLocalPlayer()->heroes[heroSlot];
         g_overviewItemCounts[0]++;
     }
-    g_overviewItemCounts[1] = gpGame->getLocalPlayer()->m_numTowns;
+    g_overviewItemCounts[1] = gpGame->getLocalPlayer()->numTowns;
 
     if (g_overviewItemCounts[0] > 0) {
         memset(g_overviewBackpackStart, 0, g_overviewItemCounts[0]);
@@ -1286,10 +1286,10 @@ DC_ADDRESS(0x1078e8, 0x8c)
 MAC_ADDRESS(0x136e7c, 0x90)
 static long getLastBackpackIndex(long heroNumber)
 {
-    if (heroNumber >= gpGame->getLocalPlayer()->m_numHeroes)
+    if (heroNumber >= gpGame->getLocalPlayer()->numHeroes)
         return 0;
     hero* currHero = gpGame->getHero(
-        gpGame->getLocalPlayer()->m_heroes[heroNumber]);
+        gpGame->getLocalPlayer()->heroes[heroNumber]);
     return currHero->getLastBackpackIndex();
 }
 
@@ -2037,7 +2037,7 @@ TOverviewWindow::TOverviewWindow()
     }
 
     playerData& player = gpGame->player[localPlayer];
-    for (i = 0; i < player.m_shipyards.size(); ++i) {
+    for (i = 0; i < player.shipyards.size(); ++i) {
         addFlaggableItem('W');
     }
 }

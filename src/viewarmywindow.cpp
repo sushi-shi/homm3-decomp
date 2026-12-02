@@ -345,7 +345,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
         getUpgradeCost(m_armyType,
                          TCreatureType(upgrade), m_armySize, cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
-            if (g_currentPlayer->m_resources[i] < cost[i]) {
+            if (g_currentPlayer->resources[i] < cost[i]) {
                 widgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
                 break;
             }

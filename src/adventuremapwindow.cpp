@@ -571,7 +571,7 @@ static void checkAdvCheatCode(std::string& chatString)
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
-        g_currentPlayer->m_extraPuzzlePieces = 0x30;
+        g_currentPlayer->extraPuzzlePieces = 0x30;
         gpAdvManager->viewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
@@ -591,7 +591,7 @@ static void checkAdvCheatCode(std::string& chatString)
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
-            g_currentPlayer->m_resources[resource] +=
+            g_currentPlayer->resources[resource] +=
                 resource == GOLD ? 100000 : 100;
         gpAdvManager->advWindow->updateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
@@ -793,10 +793,10 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
         if (!portrait)
             return 0;
 
-        if (m_topHero + slot >= player->m_numHeroes)
+        if (m_topHero + slot >= player->numHeroes)
             return 0;
 
-        gpAdvManager->heroQuickView(player->m_heroes[m_topHero + slot], 508,
+        gpAdvManager->heroQuickView(player->heroes[m_topHero + slot], 508,
             portrait->y + portrait->height / 2, false);
         return 1;
     }
@@ -880,18 +880,18 @@ bool TAdventureMapWindow::processHover(int hx, int hy)
 hero_rollover: {
                 int heroID;
                 if (hoverID >= HERO_0_ID && hoverID <= HERO_4_ID)
-                    heroID = player->m_heroes[
+                    heroID = player->heroes[
                         m_topHero + hoverID - HERO_0_ID];
                 else if (hoverID >= HERO_MOVEMENT_0_ID
                          && hoverID <= HERO_MOVEMENT_4_ID)
-                    heroID = player->m_heroes[
+                    heroID = player->heroes[
                         m_topHero + hoverID - HERO_MOVEMENT_0_ID];
                 else if (hoverID >= HERO_MANA_0_ID
                          && hoverID <= HERO_MANA_4_ID)
-                    heroID = player->m_heroes[
+                    heroID = player->heroes[
                         m_topHero + hoverID - HERO_MANA_0_ID];
                 else
-                    heroID = player->m_heroes[
+                    heroID = player->heroes[
                         m_topHero + hoverID - HERO_LOCATOR_0_ID];
 
                 if (heroID == -1)
@@ -955,7 +955,7 @@ void TAdventureMapWindow::doHeroKnob(bool up)
         if (m_topHero > 0)
             m_topHero--;
     } else {
-        if (m_topHero < player->m_numHeroes - NUM_HERO_BUTTONS)
+        if (m_topHero < player->numHeroes - NUM_HERO_BUTTONS)
             m_topHero++;
     }
     updateHeroLocators(-1, true, true);
@@ -971,7 +971,7 @@ void TAdventureMapWindow::doTownKnob(bool up)
         if (m_topTown > 0)
             m_topTown--;
     } else {
-        if (m_topTown < player->m_numTowns - NUM_TOWN_BUTTONS)
+        if (m_topTown < player->numTowns - NUM_TOWN_BUTTONS)
             m_topTown++;
     }
     updateTownLocators(-1, true, true);
@@ -988,8 +988,8 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
         return;
 
     if (top >= 0 && (top < m_topHero || top >= m_topHero + NUM_HERO_BUTTONS)) {
-        if (top > player->m_numHeroes - NUM_HERO_BUTTONS)
-            top = player->m_numHeroes - NUM_HERO_BUTTONS;
+        if (top > player->numHeroes - NUM_HERO_BUTTONS)
+            top = player->numHeroes - NUM_HERO_BUTTONS;
         if (top < 0)
             top = 0;
         m_topHero = top;
@@ -1004,7 +1004,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
     else
         widgetClearStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
 
-    if (player->m_numHeroes <= m_topHero + NUM_HERO_BUTTONS)
+    if (player->numHeroes <= m_topHero + NUM_HERO_BUTTONS)
         widgetSetStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
     else
         widgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
@@ -1013,7 +1013,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 
         for (i = 0; i < NUM_HERO_BUTTONS; i++) {
-            int heroId = player->m_heroes[m_topHero + i];
+            int heroId = player->heroes[m_topHero + i];
             if (heroId != -1 && !gbAllBlack
                 && heroId == player->m_currHeroId) {
                 m_heroLocators[i]->setVisible(true);
@@ -1039,8 +1039,8 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
         return;
 
     if (top >= 0 && (top < m_topTown || top >= m_topTown + NUM_TOWN_BUTTONS)) {
-        if (top > player->m_numTowns - NUM_TOWN_BUTTONS)
-            top = player->m_numTowns - NUM_TOWN_BUTTONS;
+        if (top > player->numTowns - NUM_TOWN_BUTTONS)
+            top = player->numTowns - NUM_TOWN_BUTTONS;
         if (top < 0)
             top = 0;
         m_topTown = top;
@@ -1055,7 +1055,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
     else
         widgetClearStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
 
-    if (player->m_numTowns <= m_topTown + NUM_TOWN_BUTTONS)
+    if (player->numTowns <= m_topTown + NUM_TOWN_BUTTONS)
         widgetSetStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
     else
         widgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
@@ -1091,7 +1091,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
     if (which < 0) {
         if (player->m_currHeroId != -1) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
-                if (player->m_currHeroId == player->m_heroes[m_topHero + slot]) {
+                if (player->m_currHeroId == player->heroes[m_topHero + slot]) {
                     which = slot;
                     break;
                 }
@@ -1101,7 +1101,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
             return;
     }
 
-    int heroId = player->m_heroes[m_topHero + which];
+    int heroId = player->heroes[m_topHero + which];
     if (heroId != -1 && !gbAllBlack) {
         hero* thisHero = gpGame->getHero(heroId);
         widgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
@@ -1152,7 +1152,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
     playerData* player = gpGame->getLocalPlayer();
     int townId = player->m_townIds[m_topTown + which];
 
-    if (which < player->m_numTowns && !gbAllBlack) {
+    if (which < player->numTowns && !gbAllBlack) {
         widgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, gpGame->getTown(townId)->getPortraitFrame(true));
@@ -1164,7 +1164,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
 
     if (drawWinSect) {
         drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
-        if (which < player->m_numTowns && !gbAllBlack
+        if (which < player->numTowns && !gbAllBlack
             && townId == player->m_currTownId) {
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + which, 1);
@@ -1198,7 +1198,7 @@ void TAdventureMapWindow::highlightLocators(bool update)
         m_heroLocators[i]->setVisible(false);
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
-        int heroId = player->m_heroes[m_topHero + i];
+        int heroId = player->heroes[m_topHero + i];
         if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
             m_heroLocators[i]->setVisible(true);

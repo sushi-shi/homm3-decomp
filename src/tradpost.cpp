@@ -1346,7 +1346,7 @@ MAC_ADDRESS(0x1f4ad4, 0xcc)
 static void countMarkets()
 {
     g_marketCount = 0;
-    for (int i = 0; i < g_currentPlayer->m_numTowns; ++i) {
+    for (int i = 0; i < g_currentPlayer->numTowns; ++i) {
         town* currentTown = gpGame->getTown(g_currentPlayer->m_townIds[i]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true))
             ++g_marketCount;
@@ -1973,7 +1973,7 @@ void TTradeResourceWindow::update(bool update)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0x23 + i;
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                        g_currentPlayer->m_resources[i]);
+                        g_currentPlayer->resources[i]);
                 broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.m_extra = g_resourceValueWidgetY[i];
@@ -2160,7 +2160,7 @@ void TGiveResourceWindow::update(bool update)
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, decimalFormat,
                                      "%d"),
-                        g_currentPlayer->m_resources[resource]);
+                        g_currentPlayer->resources[resource]);
                 broadcastMessage(msg);
 
                 msg.codeX = widget::WIDGET_SET_Y;
@@ -2359,7 +2359,7 @@ void TBuyArtifactWindow::update(bool update)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0x23 + i;
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                        g_currentPlayer->m_resources[i]);
+                        g_currentPlayer->resources[i]);
                 broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.m_extra = g_resourceValueWidgetY[i];
@@ -2853,11 +2853,11 @@ void TTradeResourceWindow::computeTradeRatios(int inLeftResource,
         *inLeftDenominated = 0;
         *inTradeRatio = static_cast<long>(ratio + 0.5);
         *inMaxUnitsToTrade =
-            g_currentPlayer->m_resources[inLeftResource] / *inTradeRatio;
+            g_currentPlayer->resources[inLeftResource] / *inTradeRatio;
     } else {
         *inLeftDenominated = 1;
         *inTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
-        *inMaxUnitsToTrade = g_currentPlayer->m_resources[inLeftResource];
+        *inMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource];
     }
 }
 
@@ -2870,7 +2870,7 @@ void TGiveResourceWindow::computeTradeRatios(int inLeftResource,
 {
     *inLeftDenominated = 0;
     *inTradeRatio = 1;
-    *inMaxUnitsToTrade = g_currentPlayer->m_resources[inLeftResource];
+    *inMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource];
 }
 
 // Original: TBuyArtifactWindow::ComputeTradeRatios; tradpost.cpp:2209
@@ -2892,7 +2892,7 @@ void TBuyArtifactWindow::computeTradeRatios(int inLeftResource,
     } else {
         float ratio = artifactValue / leftValue;
         *inTradeRatio = static_cast<long>(ratio + 0.5);
-        *inMaxUnitsToTrade = g_currentPlayer->m_resources[inLeftResource]
+        *inMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource]
             / *inTradeRatio;
     }
 }
@@ -3006,7 +3006,7 @@ void TBuyArtifactWindow::setupNewTrade()
 {
     computeTradeRatios(g_selectedArtifact, g_leftResource,
         &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
-    g_rightAmount = g_currentPlayer->m_resources[g_selectedArtifact]
+    g_rightAmount = g_currentPlayer->resources[g_selectedArtifact]
         >= g_giveQuantity;
 }
 
@@ -3109,13 +3109,13 @@ int TTradeResourceWindow::windowHandler(message& msg)
             if (g_rightAmount == 0)
                 return 1;
             if (g_ratioInverted) {
-                g_currentPlayer->m_resources[g_leftResource] +=
+                g_currentPlayer->resources[g_leftResource] +=
                     g_giveQuantity * g_rightAmount;
-                g_currentPlayer->m_resources[g_selectedArtifact] -= g_rightAmount;
+                g_currentPlayer->resources[g_selectedArtifact] -= g_rightAmount;
             } else {
-                g_currentPlayer->m_resources[g_selectedArtifact] -=
+                g_currentPlayer->resources[g_selectedArtifact] -=
                     g_giveQuantity * g_rightAmount;
-                g_currentPlayer->m_resources[g_leftResource] += g_rightAmount;
+                g_currentPlayer->resources[g_leftResource] += g_rightAmount;
             }
             g_leftDenominated = 1;
             g_leftResource = -1;
@@ -3289,9 +3289,9 @@ int TGiveResourceWindow::windowHandler(message& msg)
             case MARKET_DEAL_ID: {
                 if (g_rightAmount == 0)
                     break;
-                g_currentPlayer->m_resources[g_selectedArtifact] -= g_rightAmount;
+                g_currentPlayer->resources[g_selectedArtifact] -= g_rightAmount;
                 int color = m_slotPlayerColor[g_leftResource];
-                gpGame->player[color].m_resources[g_selectedArtifact] += g_rightAmount;
+                gpGame->player[color].resources[g_selectedArtifact] += g_rightAmount;
                 if (gbRemoteOn && gpGame->player[color].IsHuman()) {
                     CGiftMsg m(gpGame->getLocalPlayerGamePos(),
                                g_selectedArtifact, g_rightAmount);
@@ -3408,10 +3408,10 @@ int TBuyArtifactWindow::windowHandler(message& msg)
                 if (g_rightAmount == 0)
                     return MESSAGE_DISPATCH_CONSUME;
                 if (g_ratioInverted) {
-                    g_currentPlayer->m_resources[g_leftResource] +=
+                    g_currentPlayer->resources[g_leftResource] +=
                         g_giveQuantity * g_rightAmount;
                 } else {
-                    g_currentPlayer->m_resources[g_selectedArtifact] -=
+                    g_currentPlayer->resources[g_selectedArtifact] -=
                         g_giveQuantity * g_rightAmount;
                     type_artifact artifact(
                         g_marketArtifacts[g_leftResource]);
@@ -3661,7 +3661,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
                 if (g_rightAmount == 0)
                     break;
                 if (g_ratioInverted) {
-                    g_currentPlayer->m_resources[g_leftResource] +=
+                    g_currentPlayer->resources[g_leftResource] +=
                         g_giveQuantity * g_rightAmount;
                     if (g_selectedArtifact < kNumArtifactSlots)
                         g_marketHero->removeArtifact(g_selectedArtifact);
@@ -3814,14 +3814,14 @@ int TSellCreatureWindow::windowHandler(message& msg)
                 if (g_rightAmount == 0)
                     return MESSAGE_DISPATCH_CONSUME;
                 if (g_ratioInverted) {
-                    g_currentPlayer->m_resources[g_leftResource] +=
+                    g_currentPlayer->resources[g_leftResource] +=
                         g_giveQuantity * g_rightAmount;
                     g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] -=
                         g_rightAmount;
                 } else {
                     g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] -=
                         g_giveQuantity * g_rightAmount;
-                    g_currentPlayer->m_resources[g_leftResource] +=
+                    g_currentPlayer->resources[g_leftResource] +=
                         g_rightAmount;
                 }
                 if (g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] == 0)

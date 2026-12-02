@@ -870,7 +870,7 @@ int combatManager::processCombatMsg(message& msg)
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_0_ID:
                 if (doSurrender()) {
-                    if (gpGame->player[m_playerIds[m_currentSide]].m_resources[GOLD]
+                    if (gpGame->player[m_playerIds[m_currentSide]].resources[GOLD]
                             < g_surrenderCost) {
                         normalDialog(
                             (*g_generalText)[GENERAL_TEXT_COMBAT_NOT_ENOUGH_GOLD],
@@ -2093,7 +2093,7 @@ void combatManager::checkGetAIMove()
 
                 g_surrenderCost = getSurrenderCost();
                 if ((!m_defendingTown || m_currentSide == 0)
-                        && gpGame->player[m_playerIds[m_currentSide]].m_resources[GOLD]
+                        && gpGame->player[m_playerIds[m_currentSide]].resources[GOLD]
                             >= g_surrenderCost + 2500
                         && combatValue > g_surrenderCost + 2500) {
                     std::string msg;
@@ -2507,8 +2507,8 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         } else {
             any_action_taken = 1;
             SideSurrendered[m_currentSide] = 1;
-            gpGame->player[m_playerIds[m_currentSide]].m_resources[GOLD] -= m_nextActionExtra;
-            gpGame->player[m_playerIds[1 - m_currentSide]].m_resources[GOLD] += m_nextActionExtra;
+            gpGame->player[m_playerIds[m_currentSide]].resources[GOLD] -= m_nextActionExtra;
+            gpGame->player[m_playerIds[1 - m_currentSide]].resources[GOLD] += m_nextActionExtra;
             resetCycleTimers();
         }
         break;
