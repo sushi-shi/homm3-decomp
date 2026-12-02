@@ -815,16 +815,12 @@ static int g_runStartEventsOnEntry;
 // here rather than in a shared header because oldmain is their only
 // reader. bDefeatedAllPlayers is remote.obj's cell: remote.cpp writes 0
 // and 1 for lost/won, and the campaign-map arm below writes 2 for "this
-// campaign map was already scored". The campaign ordinals are the rows
-// of SCampaign::campaignCompleted (0..20); 3 and 18 are the two whose
-// completion runs the epilogue frame and the congratulations screen with
-// no following page, and 20 is the last row there is. Ordinal spellings -
-// neither the Dreamcast dump nor retail names these rows.
+// campaign map was already scored". In the campaign arm, CAMPAIGN_GOOD3
+// and CAMPAIGN_FINAL are the two campaigns whose completion runs the
+// epilogue frame and the congratulations screen with no following page,
+// and CAMPAIGN_CUSTOM offers no next campaign.
 const int g_gameResultLocalPlayerLost = 0;
 const int g_gameResultCampaignMapScored = 2;
-const int g_campaignOrdinal03 = CAMPAIGN_GOOD3;
-const int g_campaignOrdinal18 = CAMPAIGN_FINAL;
-const int g_campaignOrdinalLast = CAMPAIGN_CUSTOM;
 
 // remote.cpp owns the body (0x51d900); declared here rather than in
 // remote.h so oldmain's one call site adds no declarator to the header's
@@ -1318,11 +1314,11 @@ int oldmain()
                     g_game->m_campaign.completeCurrentMap(&campaignBrief);
                     saveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
-                    if ((campaign.m_currentCampaign == g_campaignOrdinal03
+                    if ((campaign.m_currentCampaign == CAMPAIGN_GOOD3
                          && campaign.campaignComplete())
-                        || (campaign.m_currentCampaign == g_campaignOrdinal18
+                        || (campaign.m_currentCampaign == CAMPAIGN_FINAL
                             && campaign.campaignComplete())) {
-                        if (campaign.m_currentCampaign == g_campaignOrdinal03)
+                        if (campaign.m_currentCampaign == CAMPAIGN_GOOD3)
                             playFramedVideo(
                                 32,
                                 DATA_COMPGEN(0x0067f6d8,
@@ -1353,7 +1349,7 @@ int oldmain()
                         g_showHighScore = 0;
                         g_highScoreManager->viewHiScore();
                     }
-                    if (campaign.m_currentCampaign != g_campaignOrdinalLast) {
+                    if (campaign.m_currentCampaign != CAMPAIGN_CUSTOM) {
                         if (doCampaignWindow(false, nextCampaign)) {
                             g_gameOver = 0;
                             g_runStartEventsOnEntry = 1;
@@ -1363,7 +1359,7 @@ int oldmain()
                 } else if (g_defeatedAllPlayers
                                == g_gameResultCampaignMapScored
                            && campaign.campaignComplete()) {
-                    if (campaign.m_currentCampaign != g_campaignOrdinalLast) {
+                    if (campaign.m_currentCampaign != CAMPAIGN_CUSTOM) {
                         doCampaignWindow(false, nextCampaign);
                     }
                 } else {
