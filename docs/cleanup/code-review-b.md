@@ -703,7 +703,7 @@ fast build per image: game 4757/4830, h3maped 6212/6271, h3ccmped
 prints 0 for all three. The cleanliness board is unchanged (casts to enum
 types 32, reinterpret_casts 24, .cpp-local enums 48).
 
-## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to 3097)
+## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to game::save)
 
 advmgr: the three ranges the batch-10 audit had not read line by line
 (330-600, 2640-3344, 3690-6992) are read; the whole file now has a
@@ -740,8 +740,8 @@ static or declaration was added, removed, renamed or moved.
   check): `importCroppedPCXFile` and `Crop` index the source with offsets
   of -1 for a fully transparent image; `GetPixel`'s switch has no default.
 
-game.cpp, lines 1-3097 (data and constants, generator, the pool loaders
-and savers, playerData, puzzle pieces, boats, the hero pickers, the
+game.cpp, from the top to line 3100 (data and constants, generator, the
+pool loaders and savers, playerData, puzzle pieces, boats, the hero pickers, the
 string, rumour and vector serializers, setupShipyards, SavedGameHeader,
 `game::load`, `SGameSetupOptions`, up to the body of the `game::save`
 lever). The rest is not read. `loadMap`, `randomizeEvents`,
@@ -805,7 +805,13 @@ Proposals for lane A (headers, enum and constant names):
    pools. `EVideoGameState` (1..3, named after two video uses) and
    `SINGLE_SELECTION_CONTEXT_1..3` are the same domain.
 
-Validation: see the hand-back of this batch.
+Validation (rebased onto `9a0a6142f`): single-unit fast builds after each
+step (advmgr 123/127, game 289/294, cspriteframe 14/14, 23/23 and 3/3 at
+MAX 100, no MAX change), then one all-units fast build per image: game
+4757/4830, h3maped 6212/6271, h3ccmped 1596/1606, each with no
+per-function MAX change. The max-drops check prints 0 for all three. The
+cleanliness board is unchanged (casts to enum types 32, reinterpret_casts
+24, .cpp-local enums 48).
 
 Seen in game.cpp, not marked: `loadString` and `saveString` leak their
 buffer on a short read or write; the rumour serializers test the
@@ -813,7 +819,7 @@ buffer on a short read or write; the rumour serializers test the
 with `random(1, 0) - 1` when no hero is free; the black-market count is a
 signed char like the sign count.
 
-Remaining for this lane: game.cpp from line 3097 (`game::save`); the shared sources
+Remaining for this lane: game.cpp from `game::save` (line 3101); the shared sources
 resourcemanager, herodefs, artifact, objecttype (textresource, spelldefs
 and creaturetype have a recorded read by the first lane); rmg* and
 victor*; the final consistency pass.
