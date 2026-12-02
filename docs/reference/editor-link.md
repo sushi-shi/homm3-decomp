@@ -73,7 +73,10 @@ kept from the game's line.
   The map editor's first object includes `afx.h` first (`nafxcw`, `libcmt`,
   ...), the campaign editor's first object named `libcpmt` first (it reached
   `<yvals.h>` before any MFC header, or included none). The candidate's
-  first campaign-editor object, `Army`, starts with `afx.h`.
+  first campaign-editor object, `Army`, starts with `afx.h`. A diagnostic
+  link with a first object whose `.drectve` names `libcpmt` first gives
+  retail's plain `.text` order exactly (LIBCPMT, LIBCMT, imports, CTL3D32S,
+  `appmodul`, victor) and lowers code-order from 165 to 151.
 - Unresolved symbols (2026-12-02): the shared `creaturetype` references
   `g_dwellingType` (`town.cpp`, linked by neither editor) from
   `IsBaseCreature`, `UpgradedCreatureType` and `downgradedCreatureType` in
