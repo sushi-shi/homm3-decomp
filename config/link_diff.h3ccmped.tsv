@@ -2,10 +2,10 @@
 # Written by `homm3 verify link-diff --update`; lower it when the link
 # moves closer to retail, never raise it to admit a regression.
 region	count
-headers	8
-rich	36
+headers	0
+rich	35
 imports	381
-rsrc	397416
+rsrc	0
 code-exact	12427
 code-order	165
 code-unplaced	18645

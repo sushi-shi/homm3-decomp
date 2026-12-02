@@ -95,12 +95,25 @@ kept from the game's line.
   `<string>` guard and many the ten `terrain.h` masks that the retail
   objects do not run.
 
+## Resources
+
+`src/campaign_editor/CampaignEditor.rc` and `src/editor/MapEditor.rc` are
+the editors' resource scripts in the AppWizard layout: the application's
+icon, bitmaps, toolbars, menus, accelerators, dialogs, cursors, version and
+string table in retail payload order, then MFC's `afxres.rc` with the four
+AppWizard exclusions (`_AFX_NO_SPLITTER/OLE/TRACKER/PROPERTY_RESOURCES`).
+Retail holds exactly the rest of afxres.rc (the context-help cursor 30977,
+CTL3D's 26567 bitmap, the new-type dialog 30721, the mini-frame and
+check-list bitmaps 30994..30996 and its string blocks) and nothing of
+`afxprint.rc`. The application's texts are placeholders (`"."`, `""`): the
+editors load every caption, label and menu text at run time. With the
+binary files rebuilt from the user's executables (homm3.build.resources),
+both scripts compile to every retail payload byte for byte; the links'
+`rsrc` and `headers` regions are 0 and the Rich header gains CVTRES's
+6/1735 object.
+
 ## Not reconstructed yet
 
-- Resources: the editors' `.rsrc` (dialogs, menus, string tables,
-  accelerators, toolbars, bitmaps, icons, cursors, version) has no `.rc`
-  source yet, so the candidate links none and `rsrc` counts all of it; the
-  Rich header lacks CVTRES's 6/1735 object for the same reason.
 - The import thunk order inside a DLL (LINK sorts it with the C runtime's
   `qsort`, whose result follows the order LINK first saw each import) and
   fourteen import (1/0) and unmarked (0/0) Rich entries in each editor.

@@ -2,10 +2,10 @@
 # the README's linked-executable line renders. Rewritten by every full
 # build of the image (and committed by `homm3 land`); not a gate.
 region	count
-headers	8
-rich	36
+headers	0
+rich	35
 imports	381
-rsrc	397416
+rsrc	0
 code-exact	12427
 code-order	165
 code-unplaced	18645
