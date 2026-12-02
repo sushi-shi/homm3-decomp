@@ -196,7 +196,6 @@ DATA(0x006985c0) extern int giOverviewReturnAction;
 DATA(0x0069873c) extern int giOverviewReturnActionExtra;
 
 DATA(0x00682a38) extern unsigned char g_followPlayerMode;
-extern int gbDrawingPuzzle;
 extern int gbBlackoutPlayer;
 extern bool g_goSolo;
 
@@ -455,9 +454,10 @@ extern unsigned char g_cloudType[256];
 // retail name survives, so the spelling remains provisional.
 extern unsigned char g_mapVisibilityBit;
 
-// DC publishes this as `int gbInViewWorld`; retail corroborates the role:
-// its xrefs gate CompleteDraw's normal layers, ScanForHeroOrBoat, ViewPuzzle,
-// and the separate view-world renderer.
+// Retail .bss 0x6989f4, in global.obj's explicit-zero tail at the place of
+// Dreamcast global.obj's gbDrawingPuzzle (Dreamcast's gbInViewWorld is a
+// viewwrld.obj object). Its xrefs gate CompleteDraw's normal layers,
+// ScanForHeroOrBoat, ViewPuzzle, and the separate view-world renderer.
 extern int gbDrawingPuzzle;
 
 // Retail .bss 0x699538. CompleteDraw forces the source origin to (0, 0)

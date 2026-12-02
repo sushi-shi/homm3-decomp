@@ -343,14 +343,6 @@ enum EGameResource {
 // kb.obj's dialog-icon switch is the first proven cross-TU consumer.
 extern const char* townBuildingSpriteNames[9];
 
-// town.cpp owns the DATA claim; TResourceDisplay consumes the current
-// player-position selector directly, as its retail bodies do.
-extern int giCurWatchPlayer;
-
-// Retail .data 0x67814c; Dreamcast publishes the same global name. Both
-// hero::hire and town::hire subtract it from the player's gold resource.
-extern int gHeroGoldCost;
-
 // DC struct.h roster: exactly two dwords. make_gift's retail vector
 // advances by eight bytes and writes the resource id followed by the
 // displayed quantity before inserting an entry.

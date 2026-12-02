@@ -1791,9 +1791,6 @@ extern int g_playerTurn;
 // remote.obj owns the definition. NextPlayer consumes this recovery latch
 // while retrying a failed turn-state transfer.
 extern unsigned char g_playerDrop;
-// advmgr.cpp owns the retail datum; ResetGame only clears the turn-control
-// latch after rebuilding the session.
-extern int gbThisNetGotAdventureControl;
 extern int gHeroGoldCost;
 extern int iWhichPlayerFoundGrail;
 // One-byte session latch: the normal-victory paths in kb.cpp and remote.cpp
@@ -1843,7 +1840,6 @@ extern int gbInNewGameSetup;
 // against [0,8) before use.
 DATA(0x0069cca8)
 extern int g_netLocalGamePos;                // .bss 0x69cca8
-extern unsigned char g_curPlayerBit;
 
 void startAITheme();
 // 0x699554: the same answer for every other protocol, handed back

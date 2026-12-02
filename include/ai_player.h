@@ -257,7 +257,6 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
                           bool allowSpells,
                           bool exploreMode);
 
-extern const char* g_resourceNames[8];
 extern char g_aiResourceWarningFormat[];
 
 // Retail .bss 0x693718, one byte per TAdventureObjectType.

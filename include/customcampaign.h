@@ -580,12 +580,6 @@ enum ECampaignBonusResource {
     CAMPAIGN_BONUS_RESOURCE_NONE = -1
 };
 
-// The seven localized resource names, as advmgr.h / ai_player.h /
-// newgame.h / tradpost.cpp already declare them; the resource
-// bonus's description indexes the same table and this is the cheaper
-// include-set edge.
-extern const char* g_resourceNames[8];
-
 // The three sentinel hero selectors a campaign bonus can carry, byte-read
 // off the picker's own jump chain at 0x4840d0 (`cmp ecx,-3 / -2 / -1`
 // with the plain-id arm falling through). Names are role inventions.

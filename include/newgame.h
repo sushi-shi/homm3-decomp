@@ -23,9 +23,4 @@ TTownType pickPrevAlignment(int legalAlignments, TTownType type);
 
 TTownType pickNextAlignment(int legalAlignments, TTownType type);
 
-// The seven resource names (retail 0x6a5e64, defined in text.cpp);
-// GetVictoryConditionText's resource arm formats one. Consumer-side plain
-// extern, the advmgr.h / ai_player.h pattern.
-extern const char* g_resourceNames[8];
-
 #endif  /* HOMM3_NEWGAME_H */

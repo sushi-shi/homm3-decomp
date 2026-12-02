@@ -151,8 +151,6 @@ extern char gcTCPAddress[21];
 
 extern "C" const GUID guidHeroes3;
 
-extern bool gbInCampaign;
-
 // Retail's chat methods independently prove every offset used here; the
 // Dreamcast CodeView field list supplies the source names and the 0x88-byte
 // nested record extent.
@@ -422,7 +420,6 @@ extern CTurnDuration g_turnDuration;
 // Written together by advManager::StartLocalPlayerTurn (the acting
 // player's game position and an armed byte) and read back by
 // CAdvMgrNetMsgHandler::HandleNetMsg.
-extern int g_playerTurn;
 extern unsigned char g_weMoved;
 
 // Retail's constructor/destructor pair stores and tests only this byte;

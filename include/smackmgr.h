@@ -96,10 +96,8 @@ struct SVideoDescriptor {
 };
 extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0
 
-// Foreign globals the video wrappers read (gamecontext.h and prefs.h
-// declare them too):
+// A foreign global the video wrappers read (gamecontext.h declares it too):
 extern int& g_videoGameState;    // .bss 0x69923c - the installed-game context (EGameContext)
-extern int gbFirstTimeThrough;        // .bss 0x699524 - nonzero blocks the user abort
 
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids
@@ -174,7 +172,6 @@ extern VideoHeaderStruct* g_videoHeader1;
 extern VideoHeaderStruct* g_videoHeader2;
 extern int g_videoCount1;
 extern int g_videoCount2;
-extern int g_videoCount3;
 // Spelt `void*` and not `HANDLE`: this header pulls in no windows.h of its
 // own and several of its sixteen consumers include it first. HANDLE is a
 // typedef of void* either side of winnt.h's STRICT switch, so the definitions
