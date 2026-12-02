@@ -47,6 +47,245 @@
 #include "widget.h"
 #include "winmgr.h"
 
+// adventuremapwindow.obj owns this eight-byte rollover/right-click record;
+// Dreamcast supplies the public name and THelpText type. The fort page and
+// SetCommandAndText select its two columns through the shared building map.
+DATA(0x00642e70) const int g_resourceHelpIndices[8] = { 19, 20, 21, 22, 23, 24, 18, 25 };
+// The war machine each town's blacksmith sells, as a creature type
+// (146 Ballista, 147 First Aid Tent, 148 Ammo Cart). All seven references
+// to the table land inside townmgr's bracket, so this compiland owns it.
+DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
+    eCreatureBallista, eCreatureFirstAidTent, eCreatureAmmoCart,
+    eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista,
+    eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista
+};
+// Retail initial data; dimensions follow the typed table consumers.
+DATA(0x00642eb4) const signed char g_townBuildOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
+    {
+    26, 23, 7, 8, 9, 0, 1, 2,
+    3, 14, 15, 36, 43, 30, 37, 31,
+    38, 32, 39, 18, 19, 33, 40, 21,
+    35, 42, 6, 20, 34, 41, 17, 10,
+    11, 12, 13, 5, 16, 22, -1, -1,
+    -1, -1, -1, -1
+},
+    {
+    7, 8, 9, 36, 43, 26, 16, 32,
+    39, 35, 42, 33, 40, 31, 38, 18,
+    19, 22, 34, 41, 24, 25, 0, 1,
+    2, 3, 4, 10, 11, 12, 13, 28,
+    5, 30, 37, 23, 27, 29, 14, 15,
+    17, 21, -1, -1
+},
+    {
+    7, 8, 9, 26, 30, 37, 31, 38,
+    18, 19, 21, 36, 43, 32, 39, 34,
+    41, 0, 1, 2, 3, 4, 22, 33,
+    40, 23, 35, 42, 10, 11, 12, 13,
+    16, 5, 14, 15, 17, -1, -1, -1,
+    -1, -1, -1, -1
+},
+    {
+    26, 10, 11, 12, 13, 32, 24, 39,
+    25, 36, 43, 0, 1, 2, 3, 4,
+    23, 21, 7, 8, 9, 22, 33, 40,
+    34, 41, 31, 38, 35, 42, 5, 14,
+    15, 30, 18, 37, 19, 16, -1, -1,
+    -1, -1, -1, -1
+},
+    {
+    35, 42, 21, 0, 1, 2, 3, 4,
+    17, 7, 8, 9, 36, 43, 10, 11,
+    12, 13, 26, 15, 14, 5, 33, 40,
+    34, 41, 31, 38, 30, 18, 37, 19,
+    22, 6, 20, 29, 28, 16, 27, 23,
+    32, 39, -1, -1
+},
+    {
+    35, 42, 33, 40, 41, 7, 8, 9,
+    34, 5, 16, 14, 15, 17, 0, 1,
+    2, 3, 4, 21, 10, 11, 12, 13,
+    36, 43, 32, 39, 30, 18, 37, 19,
+    31, 38, 22, 23, 26, -1, -1, -1,
+    -1, -1, -1, -1
+},
+    {
+    34, 41, 36, 43, 35, 42, 27, 23,
+    0, 1, 2, 7, 8, 9, 17, 10,
+    11, 12, 13, 33, 40, 30, 37, 18,
+    19, 32, 39, 31, 38, 14, 15, 21,
+    5, 16, 22, 26, -1, -1, -1, -1,
+    -1, -1, -1, -1
+},
+    {
+    23, 22, 7, 8, 9, 21, 16, 15,
+    14, 30, 18, 37, 19, 34, 41, 0,
+    1, 2, 32, 39, 35, 42, 17, 31,
+    38, 10, 11, 12, 13, 33, 40, 5,
+    26, 36, 43, 6, 20, -1, -1, -1,
+    -1, -1, -1, -1
+},
+    {
+    22, 7, 8, 9, 36, 43, 31, 38,
+    23, 27, 28, 34, 41, 26, 6, 20,
+    33, 40, 16, 5, 15, 21, 0, 1,
+    2, 3, 4, 32, 39, 14, 17, 10,
+    11, 12, 13, 29, 35, 42, 30, 37,
+    18, 19, -1, -1
+}
+};
+DATA(0x00643040) const char* const g_townBackgroundPrefix[kNumTownTypes] = { "TBCs", "TBRm", "TBTw", "TBIn", "TBNc", "TBDn", "TBSt", "TBFr", "TBEl" };
+DATA(0x00643064) const char* const g_townBuildingSprites[kNumTownTypes][MAX_BUILDING_TYPE] = {
+    {
+    "TBCsmage", "TBCsmag2", "TBCsmag3", "TBCsmag4", "TBCsmag5", "TBCstvrn", "TBCsdock", "TBCscstl",
+    "TBCscas2", "TBCscas3", "TBCshall", "TBCshal2", "TBCshal3", "TBCshal4", "TBCsmark", "TBCssilo",
+    "TBCsblak", "TBCsspec", "TBCshrd1", "TBCshrd2", "TBCsboat", "TBCsext0", "TBCsext1", "TBCsext2",
+    "TBCshrd3", "TBCshrd4", "TBCsholy", "TBCsext3", "TBCsext4", "TBCsext5", "TBCsdw_0", "TBCsdw_1",
+    "TBCsdw_2", "TBCsdw_3", "TBCsdw_4", "TBCsdw_5", "TBCsdw_6", "TBCsup_0", "TBCsup_1", "TBCsup_2",
+    "TBCsup_3", "TBCsup_4", "TBCsup_5", "TBCsup_6"
+},
+    {
+    "TBRmmage", "TBRmmag2", "TBRmmag3", "TBRmmag4", "TBRmmag5", "TBRmtvrn", "TBRmdock", "TBRmcstl",
+    "TBRmcas2", "TBRmcas3", "TBRmhall", "TBRmhal2", "TBRmhal3", "TBRmhal4", "TBRmmark", "TBRmsilo",
+    "TBRmblak", "TBRmspec", "TBRmhrd1", "TBRmhrd2", "TBRmboat", "TBRmext0", "TBRmext1", "TBRmext2",
+    "TBRmhrd3", "TBRmhrd4", "TBRmholy", "TBRmext3", "TBRmext4", "TBRmext5", "TBRmdw_0", "TBRmdw_1",
+    "TBRmdw_2", "TBRmdw_3", "TBRmdw_4", "TBRmdw_5", "TBRmdw_6", "TBRmup_0", "TBRmup_1", "TBRmup_2",
+    "TBRmup_3", "TBRmup_4", "TBRmup_5", "TBRmup_6"
+},
+    {
+    "TBTwmage", "TBTwmag2", "TBTwmag3", "TBTwmag4", "TBTwmag5", "TBTwtvrn", "TBTwdock", "TBTwcstl",
+    "TBTwcas2", "TBTwcas3", "TBTwhall", "TBTwhal2", "TBTwhal3", "TBTwhal4", "TBTwmark", "TBTwsilo",
+    "TBTwblak", "TBTwspec", "TBTwhrd1", "TBTwhrd2", "TBTwboat", "TBTwext0", "TBTwext1", "TBTwext2",
+    "TBTwhrd3", "TBTwhrd4", "TBTwholy", "TBTwext3", "TBTwext4", "TBTwext5", "TBTwdw_0", "TBTwdw_1",
+    "TBTwdw_2", "TBTwdw_3", "TBTwdw_4", "TBTwdw_5", "TBTwdw_6", "TBTwup_0", "TBTwup_1", "TBTwup_2",
+    "TBTwup_3", "TBTwup_4", "TBTwup_5", "TBTwup_6"
+},
+    {
+    "TBInmage", "TBInmag2", "TBInmag3", "TBInmag4", "TBInmag5", "TBIntvrn", "TBIndock", "TBIncstl",
+    "TBIncas2", "TBIncas3", "TBInhall", "TBInhal2", "TBInhal3", "TBInhal4", "TBInmark", "TBInsilo",
+    "TBInblak", "TBInspec", "TBInhrd1", "TBInhrd2", "TBInboat", "TBInext0", "TBInext1", "TBInext2",
+    "TBInhrd3", "TBInhrd4", "TBInholy", "TBInext3", "TBInext4", "TBInext5", "TBIndw_0", "TBIndw_1",
+    "TBIndw_2", "TBIndw_3", "TBIndw_4", "TBIndw_5", "TBIndw_6", "TBInup_0", "TBInup_1", "TBInup_2",
+    "TBInup_3", "TBInup_4", "TBInup_5", "TBInup_6"
+},
+    {
+    "TBNcmage", "TBNcmag2", "TBNcmag3", "TBNcmag4", "TBNcmag5", "TBNctvrn", "TBNcdock", "TBNccstl",
+    "TBNccas2", "TBNccas3", "TBNchall", "TBNchal2", "TBNchal3", "TBNchal4", "TBNcmark", "TBNcsilo",
+    "TBNcblak", "TBNcspec", "TBNchrd1", "TBNchrd2", "TBNcboat", "TBNcext0", "TBNcext1", "TBNcext2",
+    "TBNchrd3", "TBNchrd4", "TBNcholy", "TBNcext3", "TBNcext4", "TBNcext5", "TBNcdw_0", "TBNcdw_1",
+    "TBNcdw_2", "TBNcdw_3", "TBNcdw_4", "TBNcdw_5", "TBNcdw_6", "TBNcup_0", "TBNcup_1", "TBNcup_2",
+    "TBNcup_3", "TBNcup_4", "TBNcup_5", "TBNcup_6"
+},
+    {
+    "TBDnmage", "TBDnmag2", "TBDnmag3", "TBDnmag4", "TBDnmag5", "TBDntvrn", "TBDndock", "TBDncstl",
+    "TBDncas2", "TBDncas3", "TBDnhall", "TBDnhal2", "TBDnhal3", "TBDnhal4", "TBDnmark", "TBDnsilo",
+    "TBDnblak", "TBDnspec", "TBDnhrd1", "TBDnhrd2", "TBDnboat", "TBDnext0", "TBDnext1", "TBDnext2",
+    "TBDnhrd3", "TBDnhrd4", "TBDnholy", "TBDnext3", "TBDnext4", "TBDnext5", "TBDndw_0", "TBDndw_1",
+    "TBDndw_2", "TBDndw_3", "TBDndw_4", "TBDndw_5", "TBDndw_6", "TBDnup_0", "TBDnup_1", "TBDnup_2",
+    "TBDnup_3", "TBDnup_4", "TBDnup_5", "TBDnup_6"
+},
+    {
+    "TBStmage", "TBStmag2", "TBStmag3", "TBStmag4", "TBStmag5", "TBSttvrn", "TBStdock", "TBStcstl",
+    "TBStcas2", "TBStcas3", "TBSthall", "TBSthal2", "TBSthal3", "TBSthal4", "TBStmark", "TBStsilo",
+    "TBStblak", "TBStspec", "TBSthrd1", "TBSthrd2", "TBStboat", "TBStext0", "TBStext1", "TBStext2",
+    "TBSthrd3", "TBSthrd4", "TBStholy", "TBStext3", "TBStext4", "TBStext5", "TBStdw_0", "TBStdw_1",
+    "TBStdw_2", "TBStdw_3", "TBStdw_4", "TBStdw_5", "TBStdw_6", "TBStup_0", "TBStup_1", "TBStup_2",
+    "TBStup_3", "TBStup_4", "TBStup_5", "TBStup_6"
+},
+    {
+    "TBFrmage", "TBFrmag2", "TBFrmag3", "TBFrmag4", "TBFrmag5", "TBFrtvrn", "TBFrdock", "TBFrcstl",
+    "TBFrcas2", "TBFrcas3", "TBFrhall", "TBFrhal2", "TBFrhal3", "TBFrhal4", "TBFrmark", "TBFrsilo",
+    "TBFrblak", "TBFrspec", "TBFrhrd1", "TBFrhrd2", "TBFrboat", "TBFrext0", "TBFrext1", "TBFrext2",
+    "TBFrhrd3", "TBFrhrd4", "TBFrholy", "TBFrext3", "TBFrext4", "TBFrext5", "TBFrdw_0", "TBFrdw_1",
+    "TBFrdw_3", "TBFrdw_4", "TBFrdw_2", "TBFrdw_5", "TBFrdw_6", "TBFrup_0", "TBFrup_1", "TBFrup_3",
+    "TBFrup_4", "TBFrup_2", "TBFrup_5", "TBFrup_6"
+},
+    {
+    "TbElmage", "TbElmag2", "TbElmag3", "TbElmag4", "TbElmag5", "TbElTvrn", "TbElDock", "TbElCstl",
+    "TbElcas2", "TbElcas3", "TbElhall", "TbElhal2", "TbElhal3", "TbElhal4", "TbElmark", "TbElsilo",
+    "TbElBlak", "TbElSpec", "TbElHrd1", "TbElHrd2", "TbElBoat", "TbElExt6", "TbElExt5", "TbElExt1",
+    "", "", "TbElHoly", "TbElExt2", "TbElExt3", "TbElExt4", "TbElDw_0", "TbElDw_1",
+    "TbElDw_2", "TbElDw_3", "TbElDw_4", "TbElDw_5", "TbElDw_6", "TbElUp_0", "TbElUp_1", "TbElUp_2",
+    "TbElUp_3", "TbElUp_4", "TbElUp_5", "TbElUp_6"
+}
+};
+// Original: townManager::TownNativeTerrains. Complete's full table is
+// {-1,2,2,3,7,0,6,5,4,2}; GetNativeTerrain biases town type -1 by one.
+DATA(0x00643694) const TTerrainType townManager::s_townNativeTerrains[10] = {
+    TERRAIN_NONE, eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava,
+    eTerrainDirt, eTerrainSubterranean, eTerrainRough, eTerrainSwamp,
+    eTerrainGrass
+};
+DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
+// The eight resource icons of the town screen's bottom bar, as x/y
+// pairs; the constructor's one loop walks them. Its single image-wide
+// reference is that loop, so this compiland owns it.
+DATA(0x006436e0) static const int g_resourceIconPos[8][2] = {
+    { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
+    { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
+};
+// SetupThievesGuild's per-player crest sprite names (PRRed.pcx ..
+// PRRose.pcx, read from the image); its other name table, the personality
+// display names playerData::personality indexes, is text.cpp's 0x6a7794.
+DATA(0x0068a2d4) const char* g_playerFlagSprites[NUM_PLAYERS] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
+// The fort page's creature-slot background per town type, with a
+// NEUTRAL row in front: TCastleWindow indexes it with `type + 1`, and
+// both of its loads fold the +1 into the reloc (`[4*eax + 0x68a2f8]`),
+// which is what proves the extra leading element rather than a
+// nine-long table read one short. Ten pointers close exactly on
+// gMageGuildDefNames below. Both references are this compiland's.
+DATA(0x0068a2f4) static const char* g_townCastleDefNames[10] = {
+    "TPCasNeu.pcx", "TPCasCas.pcx", "TPCasRam.pcx", "TPCasTow.pcx",
+    "TPCasInf.pcx", "TPCasNec.pcx", "TPCasDun.pcx", "TPCasStr.pcx",
+    "TPCasFor.pcx", "TPCasEle.pcx"
+};
+// The mage guild background for each town type, indexed by town::type.
+// The table's ONE image-wide reference is the load inside
+// TMageGuildWindow's constructor, so this compiland owns it.
+DATA(0x0068a31c) static const char* g_mageGuildDefNames[kNumTownTypes] = {
+    "TPMageCs.pcx", "TPMageRm.pcx", "TPMageTw.pcx", "TPMageIn.pcx",
+    "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx", "TPMageFr.pcx",
+    "TPMageEl.pcx"
+};
+// The nine boat pictures the shipyard dialog shows, indexed by town
+// type; the five towns with no boat of their own share the empty
+// rollover string. The table's ONE image-wide reference is the load
+// inside TShipWindow's constructor, so this compiland owns it.
+DATA(0x0068a340) static const char* g_boatDefNames[kNumTownTypes] = {
+    "AB02_.def",       "", "",
+    "", "AB01_.def",       "",
+    "", "AB03_.def",       "AB01_.def"
+};
+// Retail .data 0x68a364 / 0x68a378: per-town-type dwelling slots for
+// the two horde-building pairs, [type][id - HORDE_ID] and
+// [type][id - HORDE_2_ID]. Values read from the pinned image:
+// {2,9},{1,8},{1,8},{0,7}x6 and {0,0},{4,11},{0,0},{2,9},{0,0}x5 -
+// Castle's Griffin Bastion is dwelling 2/9, Rampart's dwarves 1/8 and
+// dendroids 4/11, and so on. SetCommandAndText's HORDE arms fold the
+// -HORDE_ID bias into the relocation (0x68a352 / 0x68a360). Names
+// invented (no DC symbol).
+DATA(0x0068a364) unsigned char g_hordeDwellingSlot[kNumTownTypes][2] = {
+    { 2, 9 },
+    { 1, 8 },
+    { 1, 8 },
+    { 0, 7 },
+    { 0, 7 },
+    { 0, 7 },
+    { 0, 7 },
+    { 0, 7 },
+    { 0, 7 }
+};
+DATA(0x0068a378) unsigned char g_horde2DwellingSlot[kNumTownTypes][2] = {
+    { 0, 0 },
+    { 4, 11 },
+    { 0, 0 },
+    { 2, 9 },
+    { 0, 0 },
+    { 0, 0 },
+    { 0, 0 },
+    { 0, 0 },
+    { 0, 0 }
+};
 // Initial contents recovered from the pinned Complete image.
 // The two townObject tables, indexed together by town type and building
 // slot. Their EXTENTS chain, which is what fixes the position record's
@@ -510,159 +749,6 @@ DATA(0x0068a9bc) short g_townObjectPositions[kNumTownTypes][MAX_BUILDING_TYPE][3
         { 10, 43, 0 }
     }
 };
-
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00642eb4) const signed char g_townBuildOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
-    {
-    26, 23, 7, 8, 9, 0, 1, 2,
-    3, 14, 15, 36, 43, 30, 37, 31,
-    38, 32, 39, 18, 19, 33, 40, 21,
-    35, 42, 6, 20, 34, 41, 17, 10,
-    11, 12, 13, 5, 16, 22, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    7, 8, 9, 36, 43, 26, 16, 32,
-    39, 35, 42, 33, 40, 31, 38, 18,
-    19, 22, 34, 41, 24, 25, 0, 1,
-    2, 3, 4, 10, 11, 12, 13, 28,
-    5, 30, 37, 23, 27, 29, 14, 15,
-    17, 21, -1, -1
-},
-    {
-    7, 8, 9, 26, 30, 37, 31, 38,
-    18, 19, 21, 36, 43, 32, 39, 34,
-    41, 0, 1, 2, 3, 4, 22, 33,
-    40, 23, 35, 42, 10, 11, 12, 13,
-    16, 5, 14, 15, 17, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    26, 10, 11, 12, 13, 32, 24, 39,
-    25, 36, 43, 0, 1, 2, 3, 4,
-    23, 21, 7, 8, 9, 22, 33, 40,
-    34, 41, 31, 38, 35, 42, 5, 14,
-    15, 30, 18, 37, 19, 16, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    35, 42, 21, 0, 1, 2, 3, 4,
-    17, 7, 8, 9, 36, 43, 10, 11,
-    12, 13, 26, 15, 14, 5, 33, 40,
-    34, 41, 31, 38, 30, 18, 37, 19,
-    22, 6, 20, 29, 28, 16, 27, 23,
-    32, 39, -1, -1
-},
-    {
-    35, 42, 33, 40, 41, 7, 8, 9,
-    34, 5, 16, 14, 15, 17, 0, 1,
-    2, 3, 4, 21, 10, 11, 12, 13,
-    36, 43, 32, 39, 30, 18, 37, 19,
-    31, 38, 22, 23, 26, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    34, 41, 36, 43, 35, 42, 27, 23,
-    0, 1, 2, 7, 8, 9, 17, 10,
-    11, 12, 13, 33, 40, 30, 37, 18,
-    19, 32, 39, 31, 38, 14, 15, 21,
-    5, 16, 22, 26, -1, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    23, 22, 7, 8, 9, 21, 16, 15,
-    14, 30, 18, 37, 19, 34, 41, 0,
-    1, 2, 32, 39, 35, 42, 17, 31,
-    38, 10, 11, 12, 13, 33, 40, 5,
-    26, 36, 43, 6, 20, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    22, 7, 8, 9, 36, 43, 31, 38,
-    23, 27, 28, 34, 41, 26, 6, 20,
-    33, 40, 16, 5, 15, 21, 0, 1,
-    2, 3, 4, 32, 39, 14, 17, 10,
-    11, 12, 13, 29, 35, 42, 30, 37,
-    18, 19, -1, -1
-}
-};
-DATA(0x00643040) const char* const g_townBackgroundPrefix[kNumTownTypes] = { "TBCs", "TBRm", "TBTw", "TBIn", "TBNc", "TBDn", "TBSt", "TBFr", "TBEl" };
-DATA(0x00643064) const char* const g_townBuildingSprites[kNumTownTypes][MAX_BUILDING_TYPE] = {
-    {
-    "TBCsmage", "TBCsmag2", "TBCsmag3", "TBCsmag4", "TBCsmag5", "TBCstvrn", "TBCsdock", "TBCscstl",
-    "TBCscas2", "TBCscas3", "TBCshall", "TBCshal2", "TBCshal3", "TBCshal4", "TBCsmark", "TBCssilo",
-    "TBCsblak", "TBCsspec", "TBCshrd1", "TBCshrd2", "TBCsboat", "TBCsext0", "TBCsext1", "TBCsext2",
-    "TBCshrd3", "TBCshrd4", "TBCsholy", "TBCsext3", "TBCsext4", "TBCsext5", "TBCsdw_0", "TBCsdw_1",
-    "TBCsdw_2", "TBCsdw_3", "TBCsdw_4", "TBCsdw_5", "TBCsdw_6", "TBCsup_0", "TBCsup_1", "TBCsup_2",
-    "TBCsup_3", "TBCsup_4", "TBCsup_5", "TBCsup_6"
-},
-    {
-    "TBRmmage", "TBRmmag2", "TBRmmag3", "TBRmmag4", "TBRmmag5", "TBRmtvrn", "TBRmdock", "TBRmcstl",
-    "TBRmcas2", "TBRmcas3", "TBRmhall", "TBRmhal2", "TBRmhal3", "TBRmhal4", "TBRmmark", "TBRmsilo",
-    "TBRmblak", "TBRmspec", "TBRmhrd1", "TBRmhrd2", "TBRmboat", "TBRmext0", "TBRmext1", "TBRmext2",
-    "TBRmhrd3", "TBRmhrd4", "TBRmholy", "TBRmext3", "TBRmext4", "TBRmext5", "TBRmdw_0", "TBRmdw_1",
-    "TBRmdw_2", "TBRmdw_3", "TBRmdw_4", "TBRmdw_5", "TBRmdw_6", "TBRmup_0", "TBRmup_1", "TBRmup_2",
-    "TBRmup_3", "TBRmup_4", "TBRmup_5", "TBRmup_6"
-},
-    {
-    "TBTwmage", "TBTwmag2", "TBTwmag3", "TBTwmag4", "TBTwmag5", "TBTwtvrn", "TBTwdock", "TBTwcstl",
-    "TBTwcas2", "TBTwcas3", "TBTwhall", "TBTwhal2", "TBTwhal3", "TBTwhal4", "TBTwmark", "TBTwsilo",
-    "TBTwblak", "TBTwspec", "TBTwhrd1", "TBTwhrd2", "TBTwboat", "TBTwext0", "TBTwext1", "TBTwext2",
-    "TBTwhrd3", "TBTwhrd4", "TBTwholy", "TBTwext3", "TBTwext4", "TBTwext5", "TBTwdw_0", "TBTwdw_1",
-    "TBTwdw_2", "TBTwdw_3", "TBTwdw_4", "TBTwdw_5", "TBTwdw_6", "TBTwup_0", "TBTwup_1", "TBTwup_2",
-    "TBTwup_3", "TBTwup_4", "TBTwup_5", "TBTwup_6"
-},
-    {
-    "TBInmage", "TBInmag2", "TBInmag3", "TBInmag4", "TBInmag5", "TBIntvrn", "TBIndock", "TBIncstl",
-    "TBIncas2", "TBIncas3", "TBInhall", "TBInhal2", "TBInhal3", "TBInhal4", "TBInmark", "TBInsilo",
-    "TBInblak", "TBInspec", "TBInhrd1", "TBInhrd2", "TBInboat", "TBInext0", "TBInext1", "TBInext2",
-    "TBInhrd3", "TBInhrd4", "TBInholy", "TBInext3", "TBInext4", "TBInext5", "TBIndw_0", "TBIndw_1",
-    "TBIndw_2", "TBIndw_3", "TBIndw_4", "TBIndw_5", "TBIndw_6", "TBInup_0", "TBInup_1", "TBInup_2",
-    "TBInup_3", "TBInup_4", "TBInup_5", "TBInup_6"
-},
-    {
-    "TBNcmage", "TBNcmag2", "TBNcmag3", "TBNcmag4", "TBNcmag5", "TBNctvrn", "TBNcdock", "TBNccstl",
-    "TBNccas2", "TBNccas3", "TBNchall", "TBNchal2", "TBNchal3", "TBNchal4", "TBNcmark", "TBNcsilo",
-    "TBNcblak", "TBNcspec", "TBNchrd1", "TBNchrd2", "TBNcboat", "TBNcext0", "TBNcext1", "TBNcext2",
-    "TBNchrd3", "TBNchrd4", "TBNcholy", "TBNcext3", "TBNcext4", "TBNcext5", "TBNcdw_0", "TBNcdw_1",
-    "TBNcdw_2", "TBNcdw_3", "TBNcdw_4", "TBNcdw_5", "TBNcdw_6", "TBNcup_0", "TBNcup_1", "TBNcup_2",
-    "TBNcup_3", "TBNcup_4", "TBNcup_5", "TBNcup_6"
-},
-    {
-    "TBDnmage", "TBDnmag2", "TBDnmag3", "TBDnmag4", "TBDnmag5", "TBDntvrn", "TBDndock", "TBDncstl",
-    "TBDncas2", "TBDncas3", "TBDnhall", "TBDnhal2", "TBDnhal3", "TBDnhal4", "TBDnmark", "TBDnsilo",
-    "TBDnblak", "TBDnspec", "TBDnhrd1", "TBDnhrd2", "TBDnboat", "TBDnext0", "TBDnext1", "TBDnext2",
-    "TBDnhrd3", "TBDnhrd4", "TBDnholy", "TBDnext3", "TBDnext4", "TBDnext5", "TBDndw_0", "TBDndw_1",
-    "TBDndw_2", "TBDndw_3", "TBDndw_4", "TBDndw_5", "TBDndw_6", "TBDnup_0", "TBDnup_1", "TBDnup_2",
-    "TBDnup_3", "TBDnup_4", "TBDnup_5", "TBDnup_6"
-},
-    {
-    "TBStmage", "TBStmag2", "TBStmag3", "TBStmag4", "TBStmag5", "TBSttvrn", "TBStdock", "TBStcstl",
-    "TBStcas2", "TBStcas3", "TBSthall", "TBSthal2", "TBSthal3", "TBSthal4", "TBStmark", "TBStsilo",
-    "TBStblak", "TBStspec", "TBSthrd1", "TBSthrd2", "TBStboat", "TBStext0", "TBStext1", "TBStext2",
-    "TBSthrd3", "TBSthrd4", "TBStholy", "TBStext3", "TBStext4", "TBStext5", "TBStdw_0", "TBStdw_1",
-    "TBStdw_2", "TBStdw_3", "TBStdw_4", "TBStdw_5", "TBStdw_6", "TBStup_0", "TBStup_1", "TBStup_2",
-    "TBStup_3", "TBStup_4", "TBStup_5", "TBStup_6"
-},
-    {
-    "TBFrmage", "TBFrmag2", "TBFrmag3", "TBFrmag4", "TBFrmag5", "TBFrtvrn", "TBFrdock", "TBFrcstl",
-    "TBFrcas2", "TBFrcas3", "TBFrhall", "TBFrhal2", "TBFrhal3", "TBFrhal4", "TBFrmark", "TBFrsilo",
-    "TBFrblak", "TBFrspec", "TBFrhrd1", "TBFrhrd2", "TBFrboat", "TBFrext0", "TBFrext1", "TBFrext2",
-    "TBFrhrd3", "TBFrhrd4", "TBFrholy", "TBFrext3", "TBFrext4", "TBFrext5", "TBFrdw_0", "TBFrdw_1",
-    "TBFrdw_3", "TBFrdw_4", "TBFrdw_2", "TBFrdw_5", "TBFrdw_6", "TBFrup_0", "TBFrup_1", "TBFrup_3",
-    "TBFrup_4", "TBFrup_2", "TBFrup_5", "TBFrup_6"
-},
-    {
-    "TbElmage", "TbElmag2", "TbElmag3", "TbElmag4", "TbElmag5", "TbElTvrn", "TbElDock", "TbElCstl",
-    "TbElcas2", "TbElcas3", "TbElhall", "TbElhal2", "TbElhal3", "TbElhal4", "TbElmark", "TbElsilo",
-    "TbElBlak", "TbElSpec", "TbElHrd1", "TbElHrd2", "TbElBoat", "TbElExt6", "TbElExt5", "TbElExt1",
-    "", "", "TbElHoly", "TbElExt2", "TbElExt3", "TbElExt4", "TbElDw_0", "TbElDw_1",
-    "TbElDw_2", "TbElDw_3", "TbElDw_4", "TbElDw_5", "TbElDw_6", "TbElUp_0", "TbElUp_1", "TbElUp_2",
-    "TbElUp_3", "TbElUp_4", "TbElUp_5", "TbElUp_6"
-}
-};
-DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
-
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: castleOpen; DoTavern brackets the modal window lifetime.
 DATA(0x006aa9d8) int g_castleOpen;
@@ -681,14 +767,6 @@ long aiApproximateStrength(const hero* currentHero,
 void getCategoryStats(int whichCat, long* value, signed char* index);
 void sortStats(long* value, signed char* index);
 
-// Original: townManager::TownNativeTerrains. Complete's full table is
-// {-1,2,2,3,7,0,6,5,4,2}; GetNativeTerrain biases town type -1 by one.
-DATA(0x00643694) const TTerrainType townManager::s_townNativeTerrains[10] = {
-    TERRAIN_NONE, eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava,
-    eTerrainDirt, eTerrainSubterranean, eTerrainRough, eTerrainSwamp,
-    eTerrainGrass
-};
-
 // Shared state of the tavern chooser. DoTavern selects a recruit into the
 // hero pointer; the flag distinguishes map-object hiring from town hiring.
 // Roles and storage are retail-byte-proven; names are provisional.
@@ -701,65 +779,16 @@ DATA(0x006aaa48) int g_mapTavern;
 DATA(0x006aa9e8) static int g_outlinedTownObjectId;
 DATA(0x006aa9ec) static heroWindow* g_tavernWindow;
 
-// The eight resource icons of the town screen's bottom bar, as x/y
-// pairs; the constructor's one loop walks them. Its single image-wide
-// reference is that loop, so this compiland owns it.
-DATA(0x006436e0) static const int g_resourceIconPos[8][2] = {
-    { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
-    { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
-};
-
-// The fort page's creature-slot background per town type, with a
-// NEUTRAL row in front: TCastleWindow indexes it with `type + 1`, and
-// both of its loads fold the +1 into the reloc (`[4*eax + 0x68a2f8]`),
-// which is what proves the extra leading element rather than a
-// nine-long table read one short. Ten pointers close exactly on
-// gMageGuildDefNames below. Both references are this compiland's.
-DATA(0x0068a2f4) static const char* g_townCastleDefNames[10] = {
-    "TPCasNeu.pcx", "TPCasCas.pcx", "TPCasRam.pcx", "TPCasTow.pcx",
-    "TPCasInf.pcx", "TPCasNec.pcx", "TPCasDun.pcx", "TPCasStr.pcx",
-    "TPCasFor.pcx", "TPCasEle.pcx"
-};
-
-// The mage guild background for each town type, indexed by town::type.
-// The table's ONE image-wide reference is the load inside
-// TMageGuildWindow's constructor, so this compiland owns it.
-DATA(0x0068a31c) static const char* g_mageGuildDefNames[kNumTownTypes] = {
-    "TPMageCs.pcx", "TPMageRm.pcx", "TPMageTw.pcx", "TPMageIn.pcx",
-    "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx", "TPMageFr.pcx",
-    "TPMageEl.pcx"
-};
-
-// The nine boat pictures the shipyard dialog shows, indexed by town
-// type; the five towns with no boat of their own share the empty
-// rollover string. The table's ONE image-wide reference is the load
-// inside TShipWindow's constructor, so this compiland owns it.
-DATA(0x0068a340) static const char* g_boatDefNames[kNumTownTypes] = {
-    "AB02_.def",       "", "",
-    "", "AB01_.def",       "",
-    "", "AB03_.def",       "AB01_.def"
-};
-
-// The war machine each town's blacksmith sells, as a creature type
-// (146 Ballista, 147 First Aid Tent, 148 Ammo Cart), and the artifact
-// that machine occupies once bought. All seven references to the
-// creature table land inside townmgr's bracket, so this compiland owns
-// it; the artifact table is also read from advmgr's town-event path
-// (0x525903), so it is a definition rather than a file-static.
-
-// The artifact table is a table of RECORDS, not of int pairs:
-// SetRightClickText 0x5d1aa0 copies both dwords of a row into an 8-byte
-// local and calls type_artifact::get_description on it, which is the
-// artifact record's own member. The pair spelling was a placeholder.
-DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
-    eCreatureBallista, eCreatureFirstAidTent, eCreatureAmmoCart,
-    eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista,
-    eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista
-};
 // Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
 // runs directly before g_blacksmithArtifacts' (0x5c2e20): VC6 emits a unit's
 // dynamic initializers in definition order, so this definition precedes it.
 DATA(0x006aa660) armyGroup g_creatureArmies[8];
+// The artifact each blacksmith's war machine occupies once bought. advmgr's
+// town-event path (0x525903) reads it too, so it is a definition rather
+// than a file-static. It is a table of RECORDS, not of int pairs:
+// SetRightClickText 0x5d1aa0 copies both dwords of a row into an 8-byte
+// local and calls type_artifact::get_description on it, which is the
+// artifact record's own member.
 // Original: blacksmithArtifactType (const type_artifact[] in Dreamcast).
 // Retail CRT initializer 0x5c2e20 constructs these nine records, in town
 // order, with the ordinary artifact constructor's -1 extra field.
@@ -803,45 +832,6 @@ DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithWindow;
 // so the cell is this compiland's file-static and the name follows the
 // same gp<Type> convention.
 DATA(0x006aa62c) static TThievesGuildWindow* g_thievesGuildWindow;
-
-// Retail .data 0x68a364 / 0x68a378: per-town-type dwelling slots for
-// the two horde-building pairs, [type][id - HORDE_ID] and
-// [type][id - HORDE_2_ID]. Values read from the pinned image:
-// {2,9},{1,8},{1,8},{0,7}x6 and {0,0},{4,11},{0,0},{2,9},{0,0}x5 -
-// Castle's Griffin Bastion is dwelling 2/9, Rampart's dwarves 1/8 and
-// dendroids 4/11, and so on. SetCommandAndText's HORDE arms fold the
-// -HORDE_ID bias into the relocation (0x68a352 / 0x68a360). Names
-// invented (no DC symbol).
-DATA(0x0068a364) unsigned char g_hordeDwellingSlot[kNumTownTypes][2] = {
-    { 2, 9 },
-    { 1, 8 },
-    { 1, 8 },
-    { 0, 7 },
-    { 0, 7 },
-    { 0, 7 },
-    { 0, 7 },
-    { 0, 7 },
-    { 0, 7 }
-};
-DATA(0x0068a378) unsigned char g_horde2DwellingSlot[kNumTownTypes][2] = {
-    { 0, 0 },
-    { 4, 11 },
-    { 0, 0 },
-    { 2, 9 },
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 },
-    { 0, 0 }
-};
-// SetupThievesGuild's per-player crest sprite names (PRRed.pcx ..
-// PRRose.pcx, read from the image); its other name table, the personality
-// display names playerData::personality indexes, is text.cpp's 0x6a7794.
-DATA(0x0068a2d4) const char* g_playerFlagSprites[NUM_PLAYERS] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
-// adventuremapwindow.obj owns this eight-byte rollover/right-click record;
-// Dreamcast supplies the public name and THelpText type. The fort page and
-// SetCommandAndText select its two columns through the shared building map.
-DATA(0x00642e70) const int g_resourceHelpIndices[8] = { 19, 20, 21, 22, 23, 24, 18, 25 };
 
 // The town screen's network dispatch. HandleGiftMsg (0x5c66b0) forwards
 // to the adventure handler's gift path with the same `this` - a direct,
