@@ -9,7 +9,7 @@
 // The dialogReturn command band the window's buttons post (codeY) and
 // advManager::DoSystemOptions dispatches. 106 saves in place and 107 runs
 // the quit confirm (general text 68); the other values are forwarded whole
-// to the exit-command latch at 0x6976d8, so their labels stay ordinal
+// to the exit-command latch g_gameCommand (0x6976d8), so their labels stay ordinal
 // placeholders until that consumer names them.
 enum ESystemOptionsCommand {
     // 101 has no producer in this window - advManager::ProcessKeyPress's
@@ -28,7 +28,7 @@ enum ESystemOptionsCommand {
     // tests for it immediately after DoAdventureOptions and then runs the
     // byte-identical confirm DoSystemOptions runs for SYSOPT_QUIT - general
     // text 68, iMBType 2, DIALOG_RETURN_ACCEPT - latching SYSOPT_QUIT itself
-    // into 0x6976d8 on accept. Its producer is unlocated, so the label stays
+    // into g_gameCommand on accept. Its producer is unlocated, so the label stays
     // an ordinal placeholder like its neighbours.
     SYSOPT_COMMAND_111 = 111
 };

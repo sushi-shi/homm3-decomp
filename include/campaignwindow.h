@@ -147,8 +147,8 @@ extern THelpText g_campaignWindowHelp[24];
 // SCampaign::select_campaign. Retail addresses them as
 // `[4*id + 0x66c92c]` with id in 108..127, i.e. base 0x66cadc indexed by
 // id - CAMPAIGN_FIRST_ID - the constant-folded form of a twenty-entry
-// table that starts immediately after the 0x66cad8 hover latch. No DATA
-// claim yet: the fold means the table's own extent is not carved.
+// table that starts immediately after the 0x66cad8 hover latch
+// (campaignwindow.cpp claims it at 0x66cadc).
 extern const char* g_campaignFileNames[20];
 
 #endif  /* HOMM3_CAMPAIGNWINDOW_H */

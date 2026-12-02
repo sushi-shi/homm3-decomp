@@ -62,7 +62,7 @@ enum CombatHeroSequence {
     combatHeroCast = 4
 };
 
-// Live VIEW (grown from the button.h bootstrap). Retail layout proven
+// Retail layout proven
 // by consumers: GetPalette (0x47bcc0) returns p ? p + 0x1c : 0;
 // button::Draw reads s@0x1c (CSequence**), numSequences@0x28,
 // validSeqMask@0x2c, Width@0x30, Height@0x34; the button-family dtors

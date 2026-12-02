@@ -84,7 +84,7 @@ public:
         // this field to the underlying stream offset before loadMapHeader
         // opens the next inflater. Retail tests it with signed jle.
         // ScenarioStruct::read owns its only write; callers query the span
-        // or hasMap. The original name is unknown (formerly m_inflatedSize).
+        // or hasMap. The original name is unknown.
         int m_mapDataSize;
 
     public:

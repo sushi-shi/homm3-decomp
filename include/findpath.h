@@ -282,15 +282,14 @@ private:
     // the back with `mov esi,[queue+8]; add esi,-0x1e; mov [queue+8],esi`
     // - a 30-byte stride on _Last, which only a by-value pathCell gives.
     std::vector<pathCell> m_queue;
-    // ELEMENT TYPE PROVEN, 2026-08-08. move_toward (0x41f580) walks
+    // Element type proven: move_toward (0x41f580) walks
     // this vector's extent with `sar 2` (4-byte elements) and then
     // dereferences `[_First + 4*i]` at +4 to read a pathCell bitfield -
-    // so the elements are pathCell POINTERS, not the admitted int
-    // placeholder. FindCombatPath (0x4b3400) corroborates: it loads
+    // so the elements are pathCell pointers. FindCombatPath (0x4b3400) corroborates: it loads
     // `[result._First]` and immediately reads `word [that + 8]`,
     // pathCell::last_point.
     std::vector<pathCell*> m_result;
-    // ELEMENT TYPE PROVEN by PushPoint (0x4b1a70) - the one located body that
+    // Element type proven by PushPoint (0x4b1a70) - the one located body that
     // touches it. Its tail inserts into this vector with
     // the four-byte stride (`sub ecx,eax; sar ecx,2` for the capacity test,
     // `add ebx,4` / `add edx,4` in the copy loops) and the value it hands

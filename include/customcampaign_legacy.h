@@ -134,7 +134,7 @@ struct LegacyCampaignSave {
     bool m_scenarioCompleted[8][32];            // +0x006e
     short m_scenarioDays[8][32];                // +0x016e
     short m_scenarioScores[8][32];              // +0x036e
-    // Dreamcast bCampaignCompleted has eight slots; field_0575 was the last.
+    // Dreamcast bCampaignCompleted has eight slots (the last at +0x0575).
     // Retail promotion copies only the seven built-in campaign flags.
     unsigned char m_campaignCompleted[8];       // +0x056e
     int m_briefingChoice;                       // +0x0576

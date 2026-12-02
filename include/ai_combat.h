@@ -61,9 +61,9 @@ public:
     long m_number;  // +0x08
     long m_originalNumber;  // +0x0c
     long m_speed;  // +0x10
-    // Synthetic field_14 was alignment: Dreamcast type 0x5d4f and
-    // NH3API both place the first double at +0x18 after speed at +0x10.
-    // The four-byte gap is implicit under the proven eight-byte alignment.
+    // +0x14 is alignment: Dreamcast type 0x5d4f and NH3API both place
+    // the first double at +0x18 after speed at +0x10. The four-byte gap
+    // is implicit under the proven eight-byte alignment.
     double m_meleeModifier;  // +0x18
     double m_finalMeleeModifier;  // +0x20
     double m_rangedModifier;  // +0x28

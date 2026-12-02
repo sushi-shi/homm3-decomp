@@ -58,13 +58,10 @@ public:
 };
 SIZE(TCombatResultsWindow, 0x4c);
 
-// Retail .bss 0x695014, declared here for want of a proven owner: the
-// constructor below writes it eight times, always paired with the video id it
-// hands VideoOpen, and the ONLY other site in the image that touches it is the
-// still-unclaimed 0x477470 (config/retail/reloc-evidence.tsv lists exactly ten
-// references, eight of them ours). No DATA claim is made - this TU does not
-// define it - and the declaration moves to the real owner's header as soon as
-// 0x477470's compiland is located.
+// Retail .bss 0x695014, defined in combatresultswindow.cpp: the constructor
+// writes it eight times, always paired with the video id it hands VideoOpen,
+// and the only other site in the image that touches it is command.obj's
+// DoVictory (0x477470), which reads it.
 extern int g_combatResult;
 // Retail .data 0x6701a8, the six MP3 names the flag above selects,
 // READ FROM THE IMAGE in order: "win battle", "losecombat",
@@ -73,8 +70,8 @@ extern int g_combatResult;
 // only proven reader is command.obj's DoVictory (0x477470), which loads
 // `[4*gCombatResultFlag695014 + 0x6701a8]` straight into
 // soundManager::StartMP3; declared here beside its index rather than in
-// command.h because the two are one datum. DECLARATION ONLY - no TU in
-// this tree defines it yet, so no DATA claim.
+// command.h because the two are one datum. Defined in
+// combatresultswindow.cpp.
 extern const char* g_combatResultMusic[6];
 
 #endif  /* HOMM3_COMBATRESULTSWINDOW_H */

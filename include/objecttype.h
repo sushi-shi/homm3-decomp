@@ -216,7 +216,7 @@ extern const unsigned int kMaxObjHeight;
 
 // Shared header definition for the resize default value. Retail expands
 // this constructor, which does not establish an explicit inline keyword:
-// an ordinary definition in objecttype.cpp was byte-flat (2026-09-06).
+// an ordinary definition in objecttype.cpp was byte-flat.
 // Retail load calls _Tidy for the trigger and both terrain masks. Default
 // construction reproduces that frontier; the flipped passable temporary
 // keeps its explicit unsigned-long zero constructor.

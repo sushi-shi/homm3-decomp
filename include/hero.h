@@ -571,18 +571,17 @@ public:
     // (0x4da510) opens by zeroing both from one `xor al,al`, storing
     // +0x11b BEFORE +0x11a, and then clears twenty-two `flags` bits -
     // which is what marks the whole body as post-combat cleanup.
-    // Neither byte has a Dreamcast row at these offsets; the names come
-    // from the morale and luck readers, and the signedness is unproven
-    // (a zero store shows neither).
+    // Dreamcast moraleBonus/luckBonus (DC +296/+297, the same -14 shift
+    // IsSleeping and the two neighbours below follow); the signedness is
+    // unproven (a zero store shows neither).
     signed char m_moraleBonus;  // +0x11a
     signed char m_luckBonus;  // +0x11b
     // +0x11c, the "skip me" byte. playerData::NextHero (0x4baa40)
     // takes a hero only when IsMobile() is true AND this byte is zero,
     // which is exactly the adventure screen's next-hero button skipping
-    // a sleeping hero. The DC roster has `IsSleeping` (T_UCHAR) a few
-    // slots along in this band, so that is very likely the field - but
-    // the repack shift stops being uniform right here, so only the
-    // offset and the role are proven.
+    // a sleeping hero. The DC roster has `IsSleeping` (T_UCHAR) at DC
+    // +298, right after moraleBonus/luckBonus at +296/+297, which land at
+    // +0x11a/+0x11b here: the same -14 shift puts IsSleeping at +0x11c.
     unsigned char m_isSleeping;  // +0x11c
     int m_bounty;  // +0x11d (DC name)
     // Packed retail counterpart of DC's std::bitset<48> member. Its reset

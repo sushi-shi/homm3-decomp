@@ -256,7 +256,7 @@ public:
     // 0x5ae500 sets this for a network trade between distinct human owners;
     // sendHeroUpdate and canModHero use it for the two-player handshake.
     unsigned char m_humanPlayerTrade;  // +0x5c  two-human cross-owner network trade
-    // clears this, GiveMeStuff sets it. updateArrows points away from our
+    // Role-derived name: receive-from-ally clears this, GiveMeStuff sets it. updateArrows points away from our
     // hero while set; canModHero prevents editing during the receiving phase.
     unsigned char m_givingToAlly;  // +0x5d  default 1; giver/receiver phase in a human trade
     // +0x5e, +0x5f pad

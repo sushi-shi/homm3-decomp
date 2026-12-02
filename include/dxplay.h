@@ -155,8 +155,9 @@ public:
     unsigned char* m_data;
     unsigned long m_dataSize;
 
-    // separate line rows prove body assignments rather than an initializer
-    // list; inlined in its callers.
+    // Dreamcast dxplay.h:137 (dc 0x8bda8): the constructor's separate line
+    // rows prove body assignments rather than an initializer list; inlined
+    // in its callers.
     DC_ADDRESS(0x08bda8, 0xa)
     CDPlayMsg()
     {
@@ -174,7 +175,8 @@ public:
         Destroy();
     }
 
-    // early size guard, conditional delete, allocation, and size store.
+    // Dreamcast dxplay.h:150 (dc 0x8bdcc) proves the early size guard,
+    // conditional delete, allocation, and size store.
     DC_ADDRESS(0x08bdcc, 0x40)
     bool AllocSize(unsigned long dSize)
     {

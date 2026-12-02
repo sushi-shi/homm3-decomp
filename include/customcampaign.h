@@ -28,8 +28,6 @@ class TAbstractFile;
 // inner elements are trivially destroyed and its element type stays
 // unidentified. SCampaign carries both slots as those nested vectors (the
 // retail PC layout agrees with IDA's independently recovered type record).
-// The two four-dword opaque twins that once shadowed them for
-// campaignwindow.obj alone are RETIRED (2026-09-05).
 
 // Complete's per-scenario campaign progress record. The name and return type
 // survive in the independently located HD GetCurrentScenario signature;
@@ -567,8 +565,8 @@ SIZE(TCampaignStartHeroOption, 0x14);
 // The building bonus's two per-town tables, both indexed with the town
 // as the outer row: 0x6755b8 gives the icon .def name for each of a
 // town's 44 building slots and 0x6888c0 remaps a bonus's building index
-// when the town is set (41 rows a town). Neither table is claimed yet, so
-// the outer bound is left open rather than invented.
+// when the town is set (41 rows a town). Their definitions
+// (customcampaign.cpp, town.cpp) carry the town-type outer bound.
 extern const char* g_campaignBuildingIconNames[][MAX_BUILDING_TYPE];
 extern int g_eventBuildingIds[][41];
 

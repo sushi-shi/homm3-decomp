@@ -103,7 +103,8 @@ private:
     void createRolloverWidget();
     int convertID2HelpID(int id) const;
 
-    // retail keeps this four-byte field at +0x60. Upgrade below is int.
+    // Dreamcast ArmyType; DC CodeView proves TCreatureType and retail
+    // keeps this four-byte field at +0x60. Upgrade below is int.
     TCreatureType m_armyType;
     int m_armySize;
     // Inferred helpers; no native record. The combat constructor passes the

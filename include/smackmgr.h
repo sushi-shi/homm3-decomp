@@ -72,14 +72,11 @@ struct VideoHeaderStruct {
     unsigned long m_offset;
 };
 
-// Per-id video descriptor table in a foreign TU's .data (0x6839c0,
-// stride 20; ids below VIDEO_ID_FIRST_TABLED never consult it). The
-// record starts EIGHT bytes below the flag byte the earlier wrappers
-// modelled it from: ShowVideo reads the two archive stems it opens the
-// video and audio Smacker tracks with out of +0 and +4, so the byte
-// that selects the bink arm is at +8, not at +0. Names provisional;
-// owning TU unknown - declared with its known consumer until the
-// owner's TU lands.
+// Per-id video descriptor table (.data 0x6839c0, defined in smackmgr.cpp;
+// stride 20; ids below VIDEO_ID_FIRST_TABLED never consult it).
+// ShowVideo reads the two archive stems it opens the video and audio
+// Smacker tracks with out of +0 and +4; the byte that selects the bink
+// arm is at +8. Names provisional.
 // Pointer qualification is inferred from the DC-proven char* interface of
 // BinkManager::GetBinkFilePtr; retail passes both fields directly. This does
 // not establish the descriptor's original name or owning translation unit.
@@ -99,15 +96,15 @@ struct SVideoDescriptor {
 };
 extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0
 
-// Foreign globals without an owning header yet (all provisional):
+// Foreign globals the video wrappers read (gamecontext.h and prefs.h
+// declare them too):
 extern int& g_videoGameState;    // .bss 0x69923c - the installed-game context (EGameContext)
 extern int g_firstTimeThrough;        // .bss 0x699524 - nonzero blocks the user abort
-       // .bss 0x699290 - nonzero suppresses the video sound tracks
 
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids
 // below FIRST_TABLED always take the bink arm; the STATE_GATED id is
-// forced onto bink while *gpVideoGameState holds either forced-bink
+// forced onto bink while g_videoGameState holds either forced-bink
 // state; the OVERLAY_BLIT id draws through the primary-surface Blt
 // instead of the merged dirty rect.
 enum EVideoId {

@@ -8,8 +8,8 @@
 // Transcribed COMPLETE from the Dreamcast CodeView enum (163
 // enumerators, every value written out explicitly so the four values
 // the DC build leaves unnamed - 1, 18, 19 and 40 - stay visibly
-// unnamed rather than being invented). Retail proof so far is one
-// value: find_magus_hut_value (0x429910) compares the dword at
+// unnamed rather than being invented). One retail anchor:
+// find_magus_hut_value (0x429910) compares the dword at
 // NewmapCell+0x1e against 0x1b, and 0x1b is EYE_OF_MAGI - the object
 // a Hut of Magi reveals, which is exactly what that function sums.
 enum TAdventureObjectType {

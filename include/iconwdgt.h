@@ -24,26 +24,13 @@ public:
         ICON_STYLE_CREATURE = 0x12
     };
 
-    // The EResourceType values Draw's two jump tables span: DC
-    // RType_sprite..RType_combat_hero, 64..73 (NB11 enum records), byte-proven contiguous by those tables' `resType - 64`
-    // bound of 9 and by each arm calling the CSprite entry point its
-    // type is named after. SPRITEDEF (65) and SPRITEFRAME (72) are the
-    // two that fall to the default, which is why both tables carry a
-    // default at index 1 and index 8; they are listed because that gap
-    // is what fixes the span.
-
-    // These belong in resource.h's EResourceType and are deliberately
-    // NOT there yet. resource.h sits at the head of recruit.obj's
-    // include closure and recruitUnit::Update is knife-edge on
-    // symbol-handle position, dropping 90.8376% -> 88.2360% when the
-    // enum grows (the same-sized edit made to csprite.h instead is
-    // inert).
-
-    // Practical consequence: three more enumerators can be added to
-    // EResourceType for free, but this ten-name block still cannot
-    // move. Scoping the names to iconWidget keeps them collision-free
-    // for the lane that eventually does add them, once
-    // recruitUnit::Update is closed.
+    // Draw's two jump tables span resrce.h's EResourceType
+    // RESOURCE_TYPE_SPRITE..RESOURCE_TYPE_COMBAT_HERO (DC
+    // RType_sprite..RType_combat_hero, 64..73), byte-proven contiguous by
+    // those tables' `resType - 64` bound of 9 and by each arm calling the
+    // CSprite entry point its type is named after. SPRITE_DEFINITION (65)
+    // and SPRITE_FRAME (72) fall to the default, which is why both tables
+    // carry a default at index 1 and index 8.
 
     CSprite* m_sprite;
     int m_frame;

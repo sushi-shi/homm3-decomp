@@ -7,7 +7,7 @@
 
 class message;
 
-// PROVEN layout (2026-08-04): Dreamcast size 56 (vptr@0, nextManager@4,
+// Proven layout: Dreamcast size 56 (vptr@0, nextManager@4,
 // prevManager@8, id@12, priority@16, cMgrName@20 char[32], status@52),
 // corroborated store-for-store by the retail ctor (0x44d530).
 

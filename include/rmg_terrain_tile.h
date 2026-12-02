@@ -20,7 +20,7 @@ struct TRmgTerrainTile {
     // +0x0a..0x0b are natural alignment padding, not source members.
     // Painter copies at 0x55edc0 and 0x55f350 transfer the two dwords and
     // only these two flip bytes; an explicit padding array makes copies
-    // transfer data that neither retail operation owns. Prior role: pad000a.
+    // transfer data that neither retail operation owns.
 
     TRmgTerrainTile() {}
     TRmgTerrainTile(s32 newTerrain, s32 newFrame)

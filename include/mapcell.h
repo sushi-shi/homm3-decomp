@@ -951,7 +951,8 @@ public:
     // +0x16, a four-byte stride and the SIXTEEN-BIT objectIndex compare are
     // all in that one body.
     struct TObjectCell {
-        // denoted the same unsigned word, not alternative representations.
+        // Dreamcast objectIndex / ObjectIndex: the two spellings denoted the
+        // same unsigned word, not alternative representations.
         unsigned short m_objectIndex;
         union {
             unsigned char m_offsets;

@@ -51,12 +51,14 @@ DATA(0x0069e728) extern TSeerHutTextColumn g_seerHutTextA[3];
 DATA(0x0069f0e8) extern TSeerHutTextColumn g_seerHutTextB[3];
 DATA(0x0069faa8) extern std::vector<std::string> g_seerHutNames;
 
-// Retail 0x56c120. Free fastcall under /Gr: the sheet arrives in ECX, the
-// destination column record in EDX and the spreadsheet column index on the
-// stack (`ret 4`).
+// The quest readers' column pointers (seerhuttext.cpp): A points to
+// g_seerHutTextB and B to g_seerHutTextA.
 extern const TSeerHutTextColumn* g_questTextA;
 extern const TSeerHutTextColumn* g_questTextB;
 
+// Retail 0x56c120. Free fastcall under /Gr: the sheet arrives in ECX, the
+// destination column record in EDX and the spreadsheet column index on the
+// stack (`ret 4`).
 void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
                            TSeerHutTextColumn* column, int col);
 

@@ -219,7 +219,6 @@ public:
 
     // Shared caller 0x5464cd..0x5464de passes the selected property reference,
     // generator and zone, then consumes the result as a type_object pointer.
-    // This replaces the earlier placeholder void*/int/int factory signature.
     virtual type_object* generate(TRmgObjectPropertiesRef* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
@@ -516,7 +515,7 @@ struct TRmgZoneConnection {
     unsigned char m_connected;               // +0x0a
     unsigned char isConnected() const;
     void setConnected();
-    // Replaces synthetic opaque000b: +0x0b aligns four int limits.
+    // +0x0b aligns four int limits.
     // Retail connection reader 0x5382c9..0x538304 parses spreadsheet
     // columns 81..84 into +0x0c/+0x10/+0x14/+0x18. At 0x538307..0x53832b
     // it compares the first pair with humanPlayerCount and the second
@@ -568,7 +567,8 @@ struct TRmgTemplateZone {
     unsigned char m_allowedTowns[9];    // +0x41
     int m_mineCounts[7];
     int m_mineDensities[7];
-    // template byte to prefer the aligned town's native terrain table.
+    // chooseTerrain 0x532ab0 uses this template byte to prefer the aligned
+    // town's native terrain table.
     // Complete-only provisional role name.
     unsigned char m_useNativeTerrain;
     unsigned char m_allowedTerrain[8];  // +0x85
@@ -768,18 +768,18 @@ struct TRmgGroundTile {
     // getter 0x532288 sign-extends it. River adapter 0x532520 writes the
     // four-bit type at 14 and eight-bit frame at 18; 0x5327c0 sign-extends
     // both. Role-derived names; original spellings unknown.
-    // Replaces unknown06.
     signed m_terrainFrame : 8;
     signed m_riverType : 4;
     signed m_riverFrame : 8;
-    // this at bit 26; getter 0x532447..0x532450 sign-extends four bits.
+    // Road adapter 0x532360 writes this at bit 26; getter
+    // 0x532447..0x532450 sign-extends four bits.
     signed m_roadType : 4;
     unsigned m_unknown30 : 2;
 };
 
 struct TRmgGroundTileData {
     // Road adapter 0x532360 writes all eight low bits; 0x53244a/0x532453
-    // sign-extends the frame. Replaces roadSprite and synthetic unknown07.
+    // sign-extends the frame.
     signed m_roadFrame : 8;
     // Bit k bars a river from entering through side k. North is up:
     //     3
@@ -790,7 +790,6 @@ struct TRmgGroundTileData {
     // Adapter setters store paired flips: terrain 0x5321e6 (bits 15/16),
     // river 0x532587 (17/18), road 0x5323bd (19/20). The matching getters
     // extract each bit into TRmgTerrainTile's flipX/flipY bytes.
-    // Replaces the first six bits of unknown15.
     unsigned m_terrainFlipX : 1;
     unsigned m_terrainFlipY : 1;
     unsigned m_riverFlipX : 1;
@@ -1431,7 +1430,8 @@ struct TRmgTreasureGroup {
     TRmgZoneBounds m_bounds;                // +0x18
     std::vector<type_object*> m_objects;    // +0x28
     std::vector<TRmgPoint> m_outline;           // +0x38
-    // with the guard's local coordinates; canPlaceTreasureGroup checks them.
+    // addGuard 0x535575 sets this flag with the guard's local coordinates;
+    // canPlaceTreasureGroup checks them.
     unsigned char m_hasGuard;               // +0x48, cleared by reset
     char m_padding0049[3];
     // addGuard stores x/y at 0x53556f.
@@ -1824,7 +1824,7 @@ public:
     int m_humanTeamCount;                              // +0x0f4c
     int m_computerPlayerCount;                         // +0x0f50
     int m_computerTeamCount;                           // +0x0f54
-    // Role-derived names; original spellings unknown. Replaces opaque0f58.
+    // Role-derived names; original spellings unknown.
     // 0x54b834 advances +0xf58 modulo objectPrototypes[83].size();
     // seer-hut value paths 0x534af0/0x534c80 require this prototype index.
     int m_nextSeerHutPrototypeIndex;                   // +0x0f58
@@ -1839,7 +1839,7 @@ public:
     int m_primaryTownZoneCount;                        // +0x0f60
     int m_primaryTownZoneCountsByAlignment[9];          // +0x0f64
     unsigned char m_disabledHeroes[RMG_HERO_COUNT];               // +0x0f88
-    // Role-derived names; original spellings unknown. Replaces opaque1024.
+    // Role-derived names; original spellings unknown.
     // Ctor 0x537cc6 clears 144 bytes. Quest selection 0x54b490 excludes
     // marked artifacts; successful placement 0x54b813 marks the chosen ID.
     unsigned char m_usedQuestArtifacts[ARTIFACT_COUNT];           // +0x1024
@@ -1852,13 +1852,11 @@ public:
     // Retail ctor 0x537b10 initializes a Dinkumware string at +0x10c0.
     // 0x54999c calls basic_string::assign with the selected template's
     // leading name string; 0x537fcc destroys it with basic_string::_Tidy.
-    // The old templateName pointer at +0x10c4 was only its buffer member.
-    // Replaces synthetic opaque10c0 and the first half of opaque10c8.
+    // The pointer at +0x10c4 is its buffer member.
     std::string m_templateName;                        // +0x10c0
     // Retail 0x538450 inserts TRmgTemplate pointers into this vector;
     // 0x537e84 destroys its elements with TRmgTemplate::~TRmgTemplate,
     // and 0x537fbc destroys the vector itself. Role-derived name.
-    // Replaces the remaining half of synthetic opaque10c8.
     std::vector<TRmgTemplate*> m_templates;            // +0x10d0
     std::vector<TRmgZone*> m_zones;                    // +0x10e0
     std::vector<type_treasure_def*> m_objectGenerators; // +0x10f0

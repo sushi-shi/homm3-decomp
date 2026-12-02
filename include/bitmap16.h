@@ -24,15 +24,6 @@ public:
     const unsigned char* m_bytes;
 };
 
-// Bootstrap VIEW of Bitmap16Bit (resource lineage). Layout PROVEN at
-// retail size 0x38: heroWindow::SaveBackground news it with
-// `push 0x38`, and the DC roster (DataSize@0x1c, ImageSize@0x20,
-// Width@0x24, Height@0x28, Pitch@0x2c, map@0x30, referenced@0x34)
-// lands on the exact offsets heroWindow/CenterWindow read - retail
-// dropped DC's per-bitmap DDSURFACEDESC/surface tail. pad_04 spans the
-// unmodeled resource base fields. Method signatures are DC-attested
-// (?Grab@Bitmap16Bit@@QAAXPBGHHHHH@Z, ?Draw@...PAGHHHHH_N@Z const);
-// Darken's retail body is 0x44e5f0 (called by widget::Dim).
 class Bitmap816;
 
 // The two green-channel widths a 16-bit surface comes in. wingraph's
@@ -50,12 +41,20 @@ enum {
     GREEN_MASK_565 = 0x7e0
 };
 
+// Bitmap16Bit (resource lineage). Layout proven at retail size 0x38:
+// heroWindow::SaveBackground news it with `push 0x38`, and the DC roster
+// (DataSize@0x1c, ImageSize@0x20, Width@0x24, Height@0x28, Pitch@0x2c,
+// map@0x30, referenced@0x34) lands on the exact offsets heroWindow/
+// CenterWindow read - retail dropped DC's per-bitmap DDSURFACEDESC/surface
+// tail. The resource base supplies +0x00..+0x1b. Method signatures are
+// DC-attested (?Grab@Bitmap16Bit@@QAAXPBGHHHHH@Z, ?Draw@...PAGHHHHH_N@Z
+// const); Darken's retail body is 0x44e5f0 (called by widget::Dim).
 class Bitmap16Bit : public resource {
 public:
     // Original class statics red_mask/green_mask/blue_mask. Complete's
     // ResourceManager::setPixelFormat stores its arguments at 0x694d68,
     // 0x694d60 and 0x694d64 respectively. PCX bytes are BGR, so its first
-    // byte uses s_blueMask; the earlier global names reversed red and blue.
+    // byte uses blue_mask.
     static unsigned int red_mask;
     static unsigned int green_mask;
     static unsigned int blue_mask;
