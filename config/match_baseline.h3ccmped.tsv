@@ -659,7 +659,7 @@ CampaignMapWnd	?_getScenario@TCampaignMapWnd@@AAEIABVCPoint@@@Z	100.0000	100.000
 CampaignMapWnd	?_removeTool@TCampaignMapWnd@@AAEXXZ	100.0000	100.0000	100.0000	0x19f70	tokens1:29103180ead1
 CampaignMapWnd	?erase@?$vector@UTRegionImages@TCampaignMapWnd@@V?$allocator@UTRegionImages@TCampaignMapWnd@@@std@@@std@@QAEPAUTRegionImages@TCampaignMapWnd@@PAU34@0@Z	100.0000	100.0000	100.0000	0x1b3c0	-
 CampaignMapWnd	?getSize@TCampaignMapWnd@@QBE?AVCSize@@XZ	100.0000	100.0000	100.0000	0x19f30	tokens1:e20a66e1b9d3
-CampaignMapWnd	?initialUpdate@TCampaignMapWnd@@QAEXXZ	89.0023	90.4103	90.4103	0x198c0	tokens1:704b0beea498
+CampaignMapWnd	?initialUpdate@TCampaignMapWnd@@QAEXXZ	90.4103	90.4103	90.4103	0x198c0	tokens1:704b0beea498
 CampaignMapWnd	?insert@?$vector@UTRegionImages@TCampaignMapWnd@@V?$allocator@UTRegionImages@TCampaignMapWnd@@@std@@@std@@QAEXPAUTRegionImages@TCampaignMapWnd@@IABU34@@Z	100.0000	100.0000	100.0000	0x1b050	-
 CampaignMapWnd	?size@?$vector@UTRegionImages@TCampaignMapWnd@@V?$allocator@UTRegionImages@TCampaignMapWnd@@@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x1b020	-
 CampaignMapWnd	?update@TCampaignMapWnd@@QAEXXZ	100.0000	100.0000	100.0000	0x19f20	tokens1:20dfac237242
