@@ -436,7 +436,7 @@ def scan_uses(source: str, path: str, by_name: dict, blocks_by_key: dict,
         if text == "switch" and i + 1 < n and toks[i + 1].text == "(":
             close = _skip(toks, i + 1, "(", ")")
             pending_switch = _last_identifier_left(toks, close - 2)
-            i = close
+            i += 1          # the condition itself may hold members: scan it
             continue
         if text in ("class", "struct") and i + 1 < n and toks[i + 1].kind == "word":
             # The class name is the last word before the body or base clause.

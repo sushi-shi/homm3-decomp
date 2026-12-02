@@ -64,6 +64,15 @@ class ContextTests(unittest.TestCase):
         }
     """
 
+    def test_member_inside_a_switch_condition_is_a_reference(self):
+        blocks, _, _ = _blocks({"a.cpp": """
+            enum EMask { CLASS_MASK = 0x18, CLASS_A = 8 };
+            int f() { switch (obj->m_flags & CLASS_MASK) { case CLASS_A: return 1; } return 0; }
+        """})
+        contexts = blocks["a.cpp:EMask"].contexts
+        self.assertEqual(contexts["mask:m_flags"], 1)
+        self.assertEqual(sum(contexts.values()), 2)
+
     def test_contexts(self):
         blocks, _, stats = _blocks({"a.cpp": self.SOURCE})
         kind = blocks["a.cpp:EKind"].contexts
