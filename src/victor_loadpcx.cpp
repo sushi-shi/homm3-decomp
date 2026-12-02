@@ -152,6 +152,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                         planesRemaining = victorPcxRgbPlanes;
                         plane = planeStart;
                         victorConvertRgbPlanesToBgr(decoded, planeStart, width);
+                        // Falls into the indexed row copy.
                     case victorPcxIndexedMode:
                     copyRow:
                         memcpy(destination, decoded, copyBytes);

@@ -823,3 +823,153 @@ Remaining for this lane: game.cpp from `game::save` (line 3101); the shared sour
 resourcemanager, herodefs, artifact, objecttype (textresource, spelldefs
 and creaturetype have a recorded read by the first lane); rmg* and
 victor*; the final consistency pass.
+
+## Batch 12 (the rest of game.cpp, the shared sources, the small RMG units, Victor)
+
+Rule change for this batch: what blocks a token change is a current score
+below the banked one. A non-exact function whose CUR equals its MAX may
+take an existing enumerator for the same literal; nothing that could alter
+its bytes is touched. The four game.cpp bodies edited that way keep their
+scores to the last digit (below).
+
+game.cpp, from `game::save` (line 3101) to the end; the whole file is now
+read. `game::save` (lever) and `transmitSaveGame` (CUR below MAX in the
+previous batch's builds) received comments only.
+
+- Bug marks:
+  - `setCannedRumour` takes the text by the roll (1..available), not by the
+    slot it marks: row 0 is never told, a roll of 256 reads one past the
+    256-row table, and the used marks do not follow the rumours shown. Its
+    locals now carry Dreamcast's names (`numValidRumours`, `x`,
+    `rumourIndex`), under which the bug reads as written.
+  - `setSpecialRumour`'s grail direction tests `m_ultimateArtifactX` in every
+    arm and never reads y; only north-west, south-east and centre can be
+    told (seerhut.cpp's monster direction chain is the intended shape).
+  - `perMonth` scans y by the width and x by the height, and its dwelling
+    loop runs `j <= 14`, one past the fourteen slots (harmless: building id
+    44 does not exist).
+  - `randomizeHolyGrail` bounds y by `g_mapWidth`; with no diggable cell it
+    rolls `random(0, -1)` on a flipped level.
+  - `getNewHero` returns `HERO_COUNT` when no hero of the class is free;
+    `setWeeklyRecruits` tests for -1.
+  - `createTownHeroes`: the campaign arm and the plain arm are the same call.
+- Names in exact functions: `heroIdNone`, `ARTIFACT_NONE`,
+  `VICTORY_CONDITION_NONE`, `hero::HERO_AVAILABILITY_TAVERN_POOL` (the 0x40
+  and 64 stores into `m_heroAvailability`), `NET_MESSAGE_RECIPIENT_ALL`
+  (`toWho = 0x7f`), `NUM_PLAYERS`, `WINDOW_SCREEN_WIDTH/HEIGHT`,
+  `TOWN_DWELLING_COUNT`, `LITH_ONEWAY_EXIT`/`LITH_TWOWAY`/`WHIRLPOOL` for
+  the three teleporter cell types, the `TAdventureMapWindow` button ids in
+  `setComputerScreenWidgetsEnabled`, `1 << eTerrainWater` and
+  `1 << eTerrainSubterranean` for two cartographer masks, `false`/`true`
+  in `getRandomLith`.
+- Names in non-exact bodies (CUR equal to MAX before and after):
+  `randomizeEvents` 93.691956 and `randomizeTomb`, which it expands (the
+  artifact class bits, `ARTIFACT_NONE`, `CREATURE_TROGLODYTE`, `MB_OK`);
+  `loadMap` 99.98594 (`SPELL_FLAG_DISABLED_BY_DEFAULT`); `readMapPlayerSlot`
+  96.58685 (`heroIdNone`); `validateVictoryLossConditions` 98.162964
+  (`VICTORY_CONDITION_NONE`, four stores).
+- Notes: stale field spellings (`f_1f698`, `field_1f644`) in `game::save`
+  and `getRandomMonster`; `NewSMapHeader::load`'s "Residual (98.41%)"
+  sentence (the function is exact); evidence comments that sat between the
+  address lines and the signature moved above them (`viewArmy`,
+  `computeDailyGold`, `perDay`, `transmitSaveGame`); detached paragraphs
+  joined to their functions.
+- Not applied: `std::fill_n(m_playerDisabled, 8, false)` (an enumerator
+  changes `fill_n`'s deduced count type); `m_legalAlignments &= 0xfeff`
+  (`~(1 << TOWN_CONFLUX)` is a different constant type; a comment names the
+  bit); `m_gameVersion` 0/1/2, the `< 13` campaign bound, the visibility
+  radii 3/5/20, `m_ultimateRadius = 0x7f`, the 9/8 grail view offsets,
+  `g_newTurn[0..7]`, the 256 rumours and the eight lith colours (no names);
+  `m_heroId == -1` in the two condition records (`int` fields);
+  `m_armies[i] = -1` in `setRandomHeroArmies` (consistency pass).
+- Seen, not marked: `nextPlayer` counts `humans` and never reads it;
+  `readString` leaks its buffer on a short read; `giveTimeEventReward`'s
+  `j <= GOLD` is always true; `transmitSaveGame`'s single-recipient abort
+  returns without `delete[] data` and never destroys its main message;
+  `receiveSaveGame`'s dropped-player return leaks both buffers and a failed
+  open still writes; `getRandomArtifactId`'s recursion has no floor;
+  `processOnMapTowns` converts a random town's cell twice.
+
+Shared sources (compiled by the editor images). Read whole:
+resourcemanager.cpp, artifact.cpp, objecttype.cpp and herodefs.cpp (its two
+initial tables were rewritten by script and checked through the compiled
+data, not row by row).
+
+- herodefs: the hero table's `THeroClass(n)` casts and starting-spell
+  numbers become enumerators, the class table's town types `TOWN_*`; the
+  spreadsheet row guards read `kNumHeroClasses + 2` and `kNumSecSkills + 2`.
+- artifact: `g_spellGivingArtifacts` lists its nine artifacts by name.
+- objecttype: `sizeof` for the four mask reads; the trigger scan is bounded
+  by `kMaxObjWidth`; the text reader's nine-bit masks are
+  `bitset<kNumTerrainTypes - 1>` as the writer's are; the map writer's
+  "wall (90.58)" note is reduced to its source facts (the function is exact).
+- resourcemanager: `MB_OK`; bug mark in `GetSprite` (the compact frame arm
+  passes `croppedHeader.m_encoding`, which that arm never read; the map
+  editor's copy is exact); the Dreamcast note on `GetFromCache` moves back
+  from above a library row; `reportMissingSample`'s 98.23% note is condensed
+  (`loadSample` is exact).
+- Not applied: `g_combinationArtifactTable` and `g_disabledArtifacts`
+  (`TArtifact` names 103 of 144 ids; 138, 140..143 and several components
+  have none); `TCacheMapKey`'s 12/13, the eight archive slots and
+  `Open`'s notes (global and constructor positions are the layout lane's);
+  herodefs' 156 (`game::HERO_COUNT` is not visible there);
+  `InitializeArtifactTraitsTable`'s 146/3/9/12 (non-exact in all images).
+- Candidate objects name their anonymous namespace per compile
+  (`objecttype.cpp1...`, `...cpp2...`), so a unit's `.bss` order differs
+  between two builds of the same source; compare initialised sections only.
+
+RMG, small units. Read whole: rmg_support.cpp, rmg_river.cpp, rmg_road.cpp,
+rmg_voronoi.cpp. One comment: `clearRmgLineRectangle` refreshes the right
+column down to `height - 1` where the left column goes to `height`, so the
+cell below the right column is skipped when the rectangle ends one row
+above the bottom. Nothing else adoptable (the pattern-table definitions
+are the layout lane's).
+
+Victor (third-party C library): read whole, all seven units. Two comments:
+the kernels' header named victor.cpp as their caller (it is
+victor_loadpcx.cpp); `loadpcx`'s RGB arm falls into the indexed copy.
+Seen and left: the status literals -1/-4/-12/-14/-16/-42 (Victor's public
+error codes, no names here), `_llseek` origins 0 and 2, `biBitCount == 1`
+beside `victorMonochrome` uses.
+
+Proposals for lane A:
+1. `perMonth`'s local `numcreaturemonthcreatures` is Dreamcast's
+   `NUM_CREATURE_MONTH_CREATURES` (CodeView local constant of
+   `game::PerMonth`).
+2. Hero id 45 has three names (`g_campaignArmyOverrideHero` in game.cpp,
+   `hero::LEVEL_UP_OVERRIDE_HERO_ID`, `g_lossHero45` in
+   victorylossconditions.cpp) and a literal `getHero(45)` in `newMap`;
+   Dreamcast's `THeroID::eHeroSolmyr` is the id.
+3. `g_savedHeroNone` (0xff) also tests the victory and loss type bytes in
+   `NewSMapHeader::read` and `load`: a "no condition" sentinel, not a hero.
+4. There is no `LOSS_CONDITION_NONE` (-1): `validateVictoryLossConditions`
+   (three stores), `NewSMapHeader::save` and the record's constructor
+   spell -1 beside `VICTORY_CONDITION_NONE`.
+5. `MonsterInfo::m_unused27` (mapcell.h) is used: `perWeek` keeps the
+   sixteenths of the weekly growth in it (`count = (m_qty << 4) + it`).
+6. `TArtifact` lacks 41 of 144 ids, among them 138 (game.cpp's
+   `g_artifactWizardsWellId`), 140 and the disabled 141..143; with them
+   artifact.cpp's combination and disabled tables can be spelled by name.
+7. herodefs.cpp's 156 (four uses) is `game::HERO_COUNT`, which that file
+   cannot see; `THeroClassTraits::m_foundInTownType[9]` is
+   `TOWN_TYPE_COUNT`.
+8. `g_mapHeaderPlayerCount` walks `m_players` in `nextPlayer`, and
+   `g_monthCreatureRollMax` bounds the month-name roll in `perMonth`: both
+   constants are used outside the role their names give.
+
+Remaining for this lane: rmg.cpp and rmg_terrain.cpp (not read); the final
+consistency pass (item 4 of the lane brief), including the 43
+`updBottomView(1, 1, 1)`-style sites, `ARTIFACT_RECANTERS_CLOAK` for the
+two `= 0x53` copies, the hero visit bits in `setRolloverText` and
+`quickInfo`, and `m_armies[...] != -1`.
+
+Validation (rebased onto `4884411ff`): single-unit fast builds after each
+step (game 289/294 at MAX 100; artifact, herodefs, objecttype and
+resourcemanager in every image that compiles them; the two edited Victor
+units in all three), then one all-units fast build per image: game
+4757/4830, h3maped 6212/6271, h3ccmped 1596/1606, each with no per-function
+MAX change. The max-drops check prints 0 for all three. The initialised
+data sections of the game's four shared objects and of the map editor's
+herodefs are byte-identical before and after. The cleanliness board is
+unchanged (casts to enum types 32, reinterpret_casts 24, .cpp-local enums
+48, C-style casts 0).

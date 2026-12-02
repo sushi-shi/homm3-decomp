@@ -1,7 +1,7 @@
 // Reconstructed Victor PCX assembly kernels (Catenary Systems).
 // The original source and object boundaries are unknown.
-// /O2 /Og- preserves the RLE kernel's EBX save/restore; the C++ wrappers in
-// victor.cpp use ordinary /O2. See docs/vc6/victor-library.md.
+// /O2 /Og- preserves the RLE kernel's EBX save/restore; their caller, loadpcx
+// in victor_loadpcx.cpp, uses ordinary /O2. See docs/vc6/victor-library.md.
 #include "va.h"
 
 #include "victor.h"
