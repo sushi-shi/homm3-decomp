@@ -764,7 +764,7 @@ bool combatManager::moveToward(const army* currentArmy, long targetHex, const lo
                     if (!validHex(hex))
                         break;
                     const pathCell* pathHex = gpSearchArray->getHex(hex);
-                    if (pathHex->m_flightCost == 0) {
+                    if (pathHex->flight_cost == 0) {
                         long secondHex = (currentArmy->is(creatureDoubleWide))
                                 ? hex + currentArmy->offsetToFront(-1) : hex;
                         if (!(((step <= limit && committed) || considerWaiting)
@@ -1021,7 +1021,7 @@ void combatManager::markMultiheadedEnemy(const army* ourArmy, const army* enemy,
         if (!cell[other->gridIndex].m_validMove)
             continue;
         const pathCell* pathHex = currentSearchArray->getHex(other->gridIndex);
-        if (pathHex->m_cost > enemy->getSpeed())
+        if (pathHex->cost > enemy->getSpeed())
             continue;
         memset(counted, 0, COMBAT_GRID_CELLS);
         findAttackHexes(other, enemy, currentSearchArray, hexes);
@@ -1061,9 +1061,9 @@ static void findAttackHexes(const army* ourArmy, long targetHex, long start, lon
         if (!combatManager::validHex(hex))
             continue;
         const pathCell* cell = currentSearchArray->getHex(hex);
-        if (!cell->m_visited)
+        if (!cell->visited)
             continue;
-        if (cell->m_cost > limitCost)
+        if (cell->cost > limitCost)
             continue;
         result->push_back(hex);
     }
@@ -1099,7 +1099,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
                 continue;
             const pathCell* pathHex = gpSearchArray->getHex(friendly->gridIndex);
             if (cell[friendly->gridIndex].m_validMove
-                    && pathHex->m_cost <= enemy->getSpeed())
+                    && pathHex->cost <= enemy->getSpeed())
                 break;
         }
         if (j < numArmies[side]) {
@@ -1115,7 +1115,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
             continue;
         for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
             const pathCell* pathHex = gpSearchArray->getHex(hex);
-            if (!pathHex->m_visited)
+            if (!pathHex->visited)
                 continue;
             enemyAttacks[hex] += value;
             if (enemyAttacks[hex] < floorValue)
@@ -1125,7 +1125,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
             long direction = enemy->facing ? 1 : 4;
             for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
                 const pathCell* pathHex = gpSearchArray->getHex(hex);
-                if (!pathHex->m_visited)
+                if (!pathHex->visited)
                     continue;
                 if (gpSearchArray->isMoat(static_cast<short>(hex)))
                     continue;
@@ -1133,7 +1133,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
                 if (!validHex(adjacent))
                     continue;
                 const pathCell* other = gpSearchArray->getHex(adjacent);
-                if (other->m_visited)
+                if (other->visited)
                     continue;
                 enemyAttacks[adjacent] += value;
                 if (enemyAttacks[adjacent] < floorValue)
@@ -1179,7 +1179,7 @@ bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client
             continue;
         (*openHexes)++;
         const pathCell* path = currentSearchArray->getHex(hex);
-        if (!path->m_visited)
+        if (!path->visited)
             continue;
         long travelTime = m_creaturePlacement
                 ? 1
@@ -1291,10 +1291,10 @@ bool combatManager::chooseToRun(const army* ourArmy, const long* enemyAttacks, c
     long bestHex = -1;
     for (long hex = 0; hex < COMBAT_GRID_CELLS; ++hex) {
         const pathCell* pathHex = currentSearchArray->getHex(hex);
-        if (!pathHex->m_visited || pathHex->m_flightCost > 0)
+        if (!pathHex->visited || pathHex->flight_cost > 0)
             continue;
 
-        long distance = pathHex->m_cost;
+        long distance = pathHex->cost;
         if (distance > ourArmy->getSpeed())
             continue;
 
@@ -1766,7 +1766,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
             continue;
         if (currentArmy->getSpeed() == 0 || currentArmy->getSpellTime(SPELL_BIND)) {
             const pathCell* stand = gpSearchArray->getHex(enemy->gridIndex);
-            if (stand->m_cost > 0)
+            if (stand->cost > 0)
                 continue;
         }
         if (stayingInCastle && !combatManager::inCastle(enemy->gridIndex)
@@ -1781,7 +1781,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
                 && !currentArmy->cannotAttack()
                 && !enemy->is(creatureMultiHeaded)) {
             const pathCell* reach = gpSearchArray->getHex(enemy->gridIndex);
-            if (reach->m_cost <= currentArmy->getSpeed())
+            if (reach->cost <= currentArmy->getSpeed())
                 change = getAttackChange(currentArmy, enemy, estimate);
         }
 
@@ -1793,7 +1793,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
             long distance = 0;
             if (chooser.getAttackTime() == 1) {
                 const pathCell* attackCell = gpSearchArray->getHex(chooser.getBestHex());
-                distance = attackCell->m_cost;
+                distance = attackCell->cost;
             }
             change += estimate.getSimpleAttackEffect(*(currentArmy), *(enemy), false, distance);
         }
@@ -1838,7 +1838,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
                             const pathCell* held = gpSearchArray->getHex(bestHex);
                             const pathCell* offered
                                     = gpSearchArray->getHex(chooser.getBestHex());
-                            if (held->m_cost < offered->m_cost)
+                            if (held->cost < offered->cost)
                                 continue;
                         }
                     }
@@ -1882,7 +1882,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
             long hex = g_castleWallColumns[combatManager::gridY(currentArmy->gridIndex)];
             while (hex > currentArmy->gridIndex) {
                 const pathCell* pathHex = gpSearchArray->getHex(hex);
-                if (pathHex->m_visited) {
+                if (pathHex->visited) {
                     if (!isInMoat(hex, NULL)) {
                         if (!currentArmy->is(creatureDoubleWide))
                             break;
@@ -1979,7 +1979,7 @@ void combatManager::placeShooter(const army* currentArmy)
     for (newHex = 0; newHex < COMBAT_GRID_CELLS; newHex++) {
         if (!validHex(newHex) || isOutsidePlacementBoundry(m_currentSide, newHex))
             continue;
-        if (!gpSearchArray->getHex(newHex)->m_visited)
+        if (!gpSearchArray->getHex(newHex)->visited)
             continue;
         long value = 0;
         for (long dir = 0; dir < COMBAT_DIRECTION_WIDE_LOWER + 1; dir++) {
@@ -2094,7 +2094,7 @@ void combatManager::berserkAttack(army* currentArmy, const army* target)
     }
     long step = gpSearchArray->getStepCell(1)->x;
     const pathCell* pathHex = gpSearchArray->getHex(target->gridIndex);
-    if (pathHex->m_cost > currentArmy->getSpeed()) {
+    if (pathHex->cost > currentArmy->getSpeed()) {
         currentArmy->groupToAttack = -1;
         currentArmy->indexToAttack = -1;
         moveToward(currentArmy, step, NULL, 0);
@@ -2184,7 +2184,7 @@ void combatManager::simulateMeleeAttack(army* currentArmy, long hex,
     }
 
     simulateSimpleAttack(currentArmy, target,
-                           gpSearchArray->getHex(hex)->m_cost, 0, 0);
+                           gpSearchArray->getHex(hex)->cost, 0, 0);
 
     if (currentArmy->is(creatureHasExtendedAttack)) {
         long direction = currentArmy->getAttackDirection(hex, target,
@@ -2361,7 +2361,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
             if (shooter) {
                 time = 1;
             } else {
-                time = currentSearchArray->getHex(theirs->gridIndex)->m_cost;
+                time = currentSearchArray->getHex(theirs->gridIndex)->cost;
                 if (ours->getSpeed() == 0 && time > 0)
                     continue;
             }

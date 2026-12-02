@@ -2001,7 +2001,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
         } else {
             const pathCell* const pathAt =
                 gpSearchArray->getCell(last_map_hover, false);
-            if (g_currentPlayer->isLocalHuman() && pathAt && pathAt->m_visited) {
+            if (g_currentPlayer->isLocalHuman() && pathAt && pathAt->visited) {
                 if (!heroMobile
                     || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                     || (gConfig.m_showRoute
@@ -3788,11 +3788,11 @@ int advManager::processHover(int mouseX, int mouseY)
                 int turns;
                 int mouseOffset = 0;
                 type_adventure_cursor new_cursor;
-                if (path_cell->m_visited) {
-                    if (path_cell->m_cost <= currHero->currMobility) {
+                if (path_cell->visited) {
+                    if (path_cell->cost <= currHero->currMobility) {
                         turns = 0;
                     } else {
-                        turns = (path_cell->m_cost - currHero->currMobility - 1)
+                        turns = (path_cell->cost - currHero->currMobility - 1)
                                  / currHero->maxMobility + 1;
                         if (turns > 3)
                             turns = 3;

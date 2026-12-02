@@ -3294,7 +3294,7 @@ void army::getBerserkTargets(std::vector<army*>& armies) const
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].m_validMove)
                     continue;
-                value = gpSearchArray->getHex(target->gridIndex)->m_cost;
+                value = gpSearchArray->getHex(target->gridIndex)->cost;
             }
             if (armies.size() > 0 && value > closest)
                 continue;

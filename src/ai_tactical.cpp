@@ -413,8 +413,8 @@ MAC_ADDRESS(0x03dc80, 0x6c)
 long type_AI_attack_hex_chooser::getAttackTime(const pathCell* cell) const
 {
     if (speed == 0)
-        return 0 < cell->m_cost ? 100 : 1;
-    long turns = (cell->m_cost + speed - 1) / speed;
+        return 0 < cell->cost ? 100 : 1;
+    long turns = (cell->cost + speed - 1) / speed;
     if (search_array->isMoat(cell->x))
         turns++;
     if (turns < 1)
@@ -450,9 +450,9 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
         if (!gpCombatManager->validHex(hex))
             continue;
         const pathCell* cell = search_array->getHex(hex);
-        if (!cell->m_visited)
+        if (!cell->visited)
             continue;
-        if (cell->m_flightCost > 0)
+        if (cell->flight_cost > 0)
             continue;
         turns = getAttackTime(cell);
         if (getBestHex() >= 0) {
@@ -500,7 +500,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
                 continue;
             if (value == getHexValue()) {
                 const pathCell* bestCell = search_array->getHex(getBestHex());
-                long difference = cell->m_cost - bestCell->m_cost;
+                long difference = cell->cost - bestCell->cost;
                 if ((attacker->armyType == eCreatureCavalier
                             || attacker->armyType == eCreatureChampion)
                         && (gpGame->m_setup.m_difficulty > 0

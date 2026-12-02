@@ -51,30 +51,30 @@ enum EPathMobilityLimit {
 #pragma pack(push, 1)
 struct pathCell : public type_point {
 public:
-    unsigned int m_visited : 1;
+    unsigned int visited : 1;
     unsigned int m_isTrigger : 1;
-    unsigned int m_inBoat : 1;
-    unsigned int m_magicForbidden : 1;
-    unsigned int m_flying : 1;
-    unsigned int m_waterWalking : 1;
-    unsigned int m_townPortal : 1;
-    unsigned int m_dimensionDoor : 1;
-    unsigned int m_castleGate : 1;
+    unsigned int in_boat : 1;
+    unsigned int magic_forbidden : 1;
+    unsigned int flying : 1;
+    unsigned int water_walking : 1;
+    unsigned int town_portal : 1;
+    unsigned int dimension_door : 1;
+    unsigned int castle_gate : 1;
     // PC-only starting-trigger flag.
     unsigned int m_startAtTrigger : 1;
-    unsigned int m_canStop : 1;
-    unsigned int m_lastCanStop : 1;
-    unsigned int m_direction : 4;
-    int m_deltaX : 5;
-    int m_deltaY : 5;
-    unsigned int m_flightCost : 6;
-    type_point m_lastPoint;
-    type_point m_monster;
-    long m_barrierValue;
-    long m_dangerValue;
-    unsigned short m_cost;
-    unsigned short m_adjustedCost;
-    unsigned short m_moveLeft;
+    unsigned int can_stop : 1;
+    unsigned int last_can_stop : 1;
+    unsigned int direction : 4;
+    int delta_x : 5;
+    int delta_y : 5;
+    unsigned int flight_cost : 6;
+    type_point last_point;
+    type_point monster;
+    long barrier_value;
+    long danger_value;
+    unsigned short cost;
+    unsigned short adjusted_cost;
+    unsigned short move_left;
 
     // CodeView dc 0xa115c explicitly marks the default constructor generated
     // (compgenx). Its type_point base and members already make construction nontrivial;
@@ -178,7 +178,7 @@ public:
     DC_ADDRESS(0x02012c, 0x38)
     unsigned char getStep(long i) const
     {
-        return m_result[i]->m_direction;
+        return m_result[i]->direction;
     }
 
     DC_ADDRESS(0x028000, 0x18)
