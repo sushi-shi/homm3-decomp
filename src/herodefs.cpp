@@ -249,14 +249,14 @@ unsigned char InitializeHeroTraitsTable()
     if (!resource)
         return 0;
 
-    if (resource->GetNumberOfRows() < 158) {
+    if (resource->GetNumberOfRows() < kNumHeroes + 2) {
         ResourceManager::Dispose(resource);
         return 0;
     }
 
     int id = 0;
     int row = 2;
-    for (; id < 156; ++id, ++row) {
+    for (; id < kNumHeroes; ++id, ++row) {
         InitializeHeroTraits(id, resource->GetRow(row));
     }
 
@@ -324,14 +324,14 @@ DC_ADDRESS(0x0d5bc0, 0x10c)
 MAC_ADDRESS(0x107a74, 0x134)
 static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& values)
 {
-    assert(id >= 0 && id < 156);
+    assert(id >= 0 && id < kNumHeroes);
     assert(values.size() >= 10);
     THeroTraits& traits = g_heroTraitsStorage[id];
 
     DATA_COMPGEN_GUARD(0x00698b99, heroStringsGuard, heroStrings)
     VA_COMPGEN(0x004e6ce0, 0x17, STATIC_DTOR, heroStrings)
     DATA(0x00698eb0)
-    static TAutoStrPtr heroStrings[156];
+    static TAutoStrPtr heroStrings[kNumHeroes];
 
     heroStrings[id].set(new char[strlen(values[0]) + 1]);
     strcpy(heroStrings[id].get(), values[0]);

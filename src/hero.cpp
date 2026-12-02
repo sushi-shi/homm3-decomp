@@ -184,7 +184,7 @@ DATA(0x00679cbc) static TSecondarySkill g_magicSchools[kNumSpellSchools] = {
 // 0x678420 and the reference cell immediately after it at 0x679c80, which is
 // what fixes the 156-row extent (0x679c80 - 0x678420 = 156 * 40).
 DATA(0x00678420)
-THeroSpecificAbility g_heroSpecificAbilitiesImp[game::HERO_COUNT] = {
+THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillArchery } },
     { eHeroAbilityCreature, { 2 } },
     { eHeroAbilityCreature, { CREATURE_GRIFFIN } },
@@ -344,7 +344,7 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[game::HERO_COUNT] = {
 };
 
 DATA(0x00679c80)
-const THeroSpecificAbility (&g_heroSpecificAbilities)[game::HERO_COUNT] =
+const THeroSpecificAbility (&g_heroSpecificAbilities)[kNumHeroes] =
     g_heroSpecificAbilitiesImp;
 
 VA(0x004d71a0, 0x71)
@@ -357,12 +357,12 @@ unsigned char initializeHeroSpecificAbilitiesTable()
     if (text == NULL)
         return 0;
 
-    if (text->GetNumberOfRows() < game::HERO_COUNT + 2) {
+    if (text->GetNumberOfRows() < kNumHeroes + 2) {
         ResourceManager::Dispose(text);
         return 0;
     }
 
-    for (int i = 2; i < game::HERO_COUNT + 2; i++) {
+    for (int i = 2; i < kNumHeroes + 2; i++) {
         const TSpreadsheetResource::TStringVector& row = text->GetRow(i);
         g_heroSpecificAbilitiesImp[i - 2].m_shortText = row[0];
         g_heroSpecificAbilitiesImp[i - 2].m_mediumText = row[1];

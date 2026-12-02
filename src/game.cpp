@@ -147,7 +147,6 @@ const int g_saveVersionWideAlignments = 28;
 const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
 const int g_mapHeaderLegacyHeroCount = 128;
-const int g_mapHeaderHeroCount = game::HERO_COUNT;
 const int g_mapHeaderCompleteLegacyHeroFirst = 128;
 const int g_mapHeaderCompleteLegacyHeroLast = 143;
 const int g_mapHeaderPaddingSize = 31;
@@ -597,7 +596,7 @@ void game::calculateProduction()
         production[GOLD] += computeDailyGold(playerId, false);
     }
 
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         const hero& currHero = m_heroes[i];
         if (currHero.m_owner == -1)
             continue;
@@ -1527,7 +1526,7 @@ int game::saveHeroPool(TAbstractFile* outfile)
 {
     // Complete's 156-entry loop uses an unsigned bound (`jb`) in its
     // expansion inside game::save; the older Dreamcast roster had 128 heroes.
-    for (unsigned int x = 0; x < HERO_COUNT; ++x) {
+    for (unsigned int x = 0; x < kNumHeroes; ++x) {
         int err = m_heroes[x].save(outfile);
         if (err < 0)
             return err;
@@ -1541,7 +1540,7 @@ DC_ADDRESS(0x0a5bf4, 0x56)
 MAC_ADDRESS(0x0cd544, 0x7c)
 int game::loadHeroPool(TAbstractFile* infile, int saveVersion)
 {
-    int heroCount = HERO_COUNT;
+    int heroCount = kNumHeroes;
     if (saveVersion < g_saveVersionCompleteHeroRoster)
         heroCount = g_mapHeaderLegacyHeroCount;
     for (int x = 0; x < heroCount; ++x) {
@@ -1957,7 +1956,7 @@ DC_ADDRESS(0x0a68d8, 0x3fc)
 MAC_ADDRESS(0x0ce1c8, 0x1d0)
 THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosition)
 {
-    THeroID heroArray[HERO_COUNT];
+    THeroID heroArray[kNumHeroes];
     THeroClass heroClass1 = classKnight;
     THeroClass heroClass2 = classCleric;
 
@@ -2002,7 +2001,7 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 
     int top = 0;
     int heroIndex;
-    for (heroIndex = 0; heroIndex < HERO_COUNT; heroIndex++) {
+    for (heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
         if (m_heroAvailability[heroIndex] == -1
             && m_heroPoolMap[heroIndex][playerPos]
             && (m_heroes[heroIndex].m_heroClass == heroClass1
@@ -2012,7 +2011,7 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     }
 
     if (top == 0) {
-        for (heroIndex = 0; heroIndex < HERO_COUNT; heroIndex++) {
+        for (heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
             if (m_heroAvailability[heroIndex] == -1
                 && m_heroPoolMap[heroIndex][playerPos]) {
                 heroArray[top++] = THeroID(heroIndex);
@@ -2068,7 +2067,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
             akHeroClassTraits[heroClass].m_foundInTownType[alignment];
     }
 
-    for (heroId = THeroID(0); heroId < HERO_COUNT; heroId = THeroID(heroId + 1)) {
+    for (heroId = THeroID(0); heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
         if (m_heroAvailability[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])) {
             totalCount++;
@@ -2136,7 +2135,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
     }
 
     choice = random(1, counts[heroClass]);
-    for (heroId = THeroID(0); heroId < HERO_COUNT; heroId = THeroID(heroId + 1)) {
+    for (heroId = THeroID(0); heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
         if (m_heroAvailability[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])
             && m_heroes[heroId].m_heroClass == heroClass
@@ -2163,7 +2162,7 @@ int game::getTownId(int x, int y, int z)
 DC_ADDRESS(0x0a707c, 0x90)
 int game::getHeroId(type_point heroLocation)
 {
-    for (int i = 0; i < HERO_COUNT; ++i) {
+    for (int i = 0; i < kNumHeroes; ++i) {
         if (m_heroes[i].getLocation() == heroLocation)
             return i;
     }
@@ -2795,12 +2794,12 @@ int game::load(TAbstractFile* infile)
             < g_mapHeaderLegacyHeroCount * sizeof(m_heroAvailability[0]))
             return -1;
         std::fill(m_heroAvailability + g_mapHeaderLegacyHeroCount,
-                  m_heroAvailability + HERO_COUNT,
+                  m_heroAvailability + kNumHeroes,
                   static_cast<signed char>(hero::HERO_AVAILABILITY_TAVERN_POOL));
     }
 
     if (saved.m_version >= 31) {
-        for (i = 0; i < HERO_COUNT; ++i) {
+        for (i = 0; i < kNumHeroes; ++i) {
             std::bitset<8> poolMap;
             unsigned char poolBits[1];
             readValue(infile, poolBits);
@@ -3107,7 +3106,7 @@ int game::save(TAbstractFile* outfile)
     // Retail retains bitset<8>::test. Reading through const operator[]
     // preserves that boundary without a pin (59.5944% for the whole save);
     // direct test(), including on a const reference, expands it (57.4921%).
-    for (int heroId = 0; heroId < HERO_COUNT; ++heroId)
+    for (int heroId = 0; heroId < kNumHeroes; ++heroId)
         writePackedBits(outfile, m_heroPoolMap[heroId]);
 
     // The twelve guarded scalar writes. Retail carries FOUR temps for
@@ -3373,10 +3372,10 @@ void game::setupOrigData()
     MEMSET(m_heroAvailability, -1, sizeof(m_heroAvailability), i);
 
     std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
-    for (i = 0; i < HERO_COUNT; ++i)
+    for (i = 0; i < kNumHeroes; ++i)
         m_heroPoolMap[i] = allPlayers;
 
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         m_heroSetup[i].reset(i);
         m_heroes[i].initialize(i);
     }
@@ -3609,7 +3608,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         type_point vcheroLoc(m_mapHeader.m_victoryCondition.m_heroX, m_mapHeader.m_victoryCondition.m_heroY,
                             m_mapHeader.m_victoryCondition.m_heroZ);
         m_mapHeader.m_victoryCondition.m_heroId = -1;
-        for (i = 0; i < HERO_COUNT; ++i) {
+        for (i = 0; i < kNumHeroes; ++i) {
             type_point poolheroLoc(m_heroes[i].m_x, m_heroes[i].m_y,
                                    m_heroes[i].m_z);
             if (vcheroLoc == poolheroLoc) {
@@ -3647,7 +3646,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
     if (m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO) {
         type_point lcheroLoc(m_mapHeader.m_lossCondition.m_heroX, m_mapHeader.m_lossCondition.m_heroY, m_mapHeader.m_lossCondition.m_heroZ);
         m_mapHeader.m_lossCondition.m_heroId = -1;
-        for (i = 0; i < HERO_COUNT; ++i) {
+        for (i = 0; i < kNumHeroes; ++i) {
             type_point poolheroLoc(m_heroes[i].m_x, m_heroes[i].m_y,
                                    m_heroes[i].m_z);
             if (lcheroLoc == poolheroLoc) {
@@ -5093,7 +5092,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     setMapSize(m_mapHeader.m_size, m_mapHeader.m_size);
 
     if (m_gameVersion < 1) {
-        for (int heroId = 128; heroId < HERO_COUNT; ++heroId) {
+        for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
             m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         }
     }
@@ -5235,7 +5234,7 @@ VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset walk
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 {
-    for (int heroId = 0; heroId < HERO_COUNT; ++heroId) {
+    for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
         HeroExtra* heroRecord = &m_heroSetup[heroId];
 
         if (!readValue<char>(mapFile))
@@ -6078,7 +6077,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
                 availableHeroesMask, 0),
             bitset_iterator<g_mapHeaderLegacyHeroCount>(
                 availableHeroesMask, g_mapHeaderLegacyHeroCount),
-            bitset_iterator<g_mapHeaderHeroCount>(m_availableHeroes, 0));
+            bitset_iterator<kNumHeroes>(m_availableHeroes, 0));
 
         if (!g_inCampaign) {
             for (int i = g_mapHeaderCompleteLegacyHeroFirst;
@@ -6086,8 +6085,8 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
                 m_availableHeroes[i] = true;
         }
     } else {
-        std::bitset<g_mapHeaderHeroCount> availableHeroesMask =
-            readPackedBits<g_mapHeaderHeroCount>(infile);
+        std::bitset<kNumHeroes> availableHeroesMask =
+            readPackedBits<kNumHeroes>(infile);
         m_availableHeroes = availableHeroesMask;
     }
 
@@ -6144,7 +6143,7 @@ VA(0x004c4e30, 0xD3)
 MAC_ADDRESS(0x0db6b0, 0x154)  // sole new-map caller + map-header/member layout
 void game::applyMapHeaderAvailability()
 {
-    for (int heroId = 0; heroId < HERO_COUNT; ++heroId) {
+    for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
         if (m_mapHeader.m_availableHeroes.test(heroId))
             m_heroAvailability[heroId] = -1;
         else
@@ -7148,7 +7147,7 @@ MAC_ADDRESS(0x0de438, 0x3e0)
 void game::resetAllPlayerVisibility()
 {
     int i;
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         if (m_heroes[i].m_owner != -1) {
             setVisibility(m_heroes[i].m_x, m_heroes[i].m_y, m_heroes[i].m_z,
                           m_heroes[i].m_owner, m_heroes[i].getVisibility(), 0);
@@ -7247,7 +7246,7 @@ void game::perDay()
         }
     }
 
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = m_heroes[i];
         currHero.m_flags &= ~(hero::HERO_FLAG_FLED_TO_TAVERN
                               | hero::HERO_FLAG_VISITED_MAGIC_WELL);
@@ -7288,7 +7287,7 @@ void game::perDay()
     if (m_mapHeader.m_victoryCondition.checkForTotalResources())
         checkEndGame(0);
 
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = m_heroes[i];
         int maxMana = currHero.getMaxMana();
         if (currHero.isWieldingArtifact(ARTIFACT_WIZARDS_WELL)) {
@@ -7350,7 +7349,7 @@ void game::clearRecruits(THeroID recruits[2])
 
 // Original: get_new_hero; game.cpp:8290. The static function's THeroID
 // result and hero_id loop local retain the native hero-ID domain.
-// Original bug: with no free hero of the class the result is HERO_COUNT, not
+// Original bug: with no free hero of the class the result is kNumHeroes, not
 // eHeroNone, and setWeeklyRecruits (the tutorial's only caller) tests for -1:
 // it would store 156 as the recruit and write m_heroAvailability[156].
 DC_ADDRESS(0x0b3e00, 0x5e)
@@ -7358,7 +7357,7 @@ MAC_ADDRESS(0x0def98, 0x114)
 static THeroID getNewHero(THeroClass heroClass)
 {
     THeroID heroId = THeroID(0);
-    for (; heroId < game::HERO_COUNT; heroId = THeroID(heroId + 1)) {
+    for (; heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
         if (g_game->getHero(heroId)->m_heroClass == heroClass
             && g_game->m_heroAvailability[heroId] == -1)
             return heroId;
@@ -7627,7 +7626,7 @@ void game::perWeek()
         }
     }
 
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         currHero = &m_heroes[i];
         if (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)
             currHero->m_flags -= hero::HERO_FLAG_VISITED_STABLES;
@@ -7915,7 +7914,7 @@ MAC_ADDRESS(0x0e085c, 0xb4)
 void game::randomizeHeroPool()
 {
     int heroIndex;
-    for (heroIndex = 0; heroIndex < HERO_COUNT; ++heroIndex) {
+    for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
         m_heroes[heroIndex].m_experience = random(0, 50) + 40;
         setRandomHeroArmies(heroIndex, 0, false);
         int mobility = m_heroes[heroIndex].getMobility();
@@ -8621,7 +8620,7 @@ void game::processOnMapHeroes()
     NewmapCell* townCell;
     type_point townLoc;
 
-    for (i = 0; i < HERO_COUNT; ++i) {
+    for (i = 0; i < kNumHeroes; ++i) {
         heroExtra = &m_heroSetup[i];
         if (heroExtra->m_location.m_x >= 0) {
             townLoc = heroExtra->m_location;
@@ -10046,7 +10045,7 @@ game::game()
     std::fill_n(m_heroAvailability, sizeof(m_heroAvailability), -1);
 
     std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
-    std::fill_n(m_heroPoolMap, static_cast<int>(HERO_COUNT), allPlayers);
+    std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), allPlayers);
     std::fill_n(m_artifactUsed, sizeof(m_artifactUsed), static_cast<unsigned char>(0));
     std::fill_n(m_artifactDisabled, sizeof(m_artifactDisabled), static_cast<unsigned char>(0));
     std::fill_n(m_obeliskFlags, sizeof(m_obeliskFlags), static_cast<signed char>(0));

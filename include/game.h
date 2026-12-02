@@ -1031,8 +1031,7 @@ public:
     // lea eax,[ecx+8*edx] / lea eax,[eax+4*eax] / lea esi,[edx+4*eax+0xa4]`
     // = gpGame + 820*id + 0xa4, and 156 * 0x334 == 0x1f3b0 - 0xa4 + 0x1f3b0
     // lands exactly on difficultyRating.
-    enum { HERO_COUNT = 156 };
-    HeroExtra m_heroSetup[HERO_COUNT];
+    HeroExtra m_heroSetup[kNumHeroes];
     short m_difficultyRating;
     // Dreamcast difficultyRating is a short before aligned sCampaign.
     // Retail retains this two-byte alignment gap at +0x1f456.
@@ -1110,14 +1109,14 @@ public:
     // Before normalization (Dreamcast): townPool.
     std::vector<town> m_towns;
     // Before normalization (Dreamcast): heroPool.
-    hero m_heroes[HERO_COUNT];
+    hero m_heroes[kNumHeroes];
     // Original game::heroAllocInfo is signed char[128] in all four DC
     // records. Complete extends the same status array to 156 heroes.
-    signed char m_heroAvailability[HERO_COUNT];  // +0x4df18
+    signed char m_heroAvailability[kNumHeroes];  // +0x4df18
     // One eight-player eligibility mask per hero. GetStartingHeroId tests
     // the caller's player position through Dinkumware bitset::test(), and
     // the hero-placement path sets the same bit through bitset::set().
-    std::bitset<NUM_PLAYERS> m_heroPoolMap[HERO_COUNT];  // +0x4dfb4
+    std::bitset<NUM_PLAYERS> m_heroPoolMap[kNumHeroes];  // +0x4dfb4
     unsigned char m_artifactUsed[ARTIFACT_COUNT];
     unsigned char m_artifactDisabled[ARTIFACT_COUNT];
 

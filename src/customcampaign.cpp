@@ -2188,7 +2188,7 @@ MAC_ADDRESS(0x096cd8, 0x8c)
 void TCampaignBrief::CampaignHeaderStruct::markRequiredCampaignHeroes(
     bool* wanted) const
 {
-    memset(wanted, 0, game::HERO_COUNT);
+    memset(wanted, 0, kNumHeroes);
     for (unsigned int mapIndex = 0; mapIndex < m_scenarios.size(); ++mapIndex) {
         if (!g_game->m_campaign.m_mapScores[mapIndex].m_completed)
             m_scenarios[mapIndex]->markCrossoverHeroes(wanted);
@@ -2893,7 +2893,7 @@ VA(0x00489e20, 0x450)
 MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(CompleteCurrentMap +0x5e8), retail-only
 void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header)
 {
-    bool wanted[game::HERO_COUNT];
+    bool wanted[kNumHeroes];
     header->markRequiredCampaignHeroes(wanted);
 
     for (int pool = m_carryOverHeroes.size(); pool--;) {
