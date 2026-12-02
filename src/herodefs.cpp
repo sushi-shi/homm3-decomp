@@ -203,7 +203,7 @@ THeroClassTraits g_heroClassTraits[kNumHeroClasses] = {
 
 DATA(0x00698cf0) TSSkillTraits g_sSkillTraitsStorage[kNumSecSkills];
 DATA(0x0067dce8) const THeroTraits (&akHeroTraits)[163] = g_heroTraitsStorage;
-DATA(0x0067dcec) const THeroClassTraits (&akHeroClassTraits)[18] = g_heroClassTraits;
+DATA(0x0067dcec) const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses] = g_heroClassTraits;
 DATA(0x0067dcf0) const TSSkillTraits (&akSSkillTraits)[kNumSecSkills] = g_sSkillTraitsStorage;
 
 namespace {

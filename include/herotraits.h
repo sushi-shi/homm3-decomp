@@ -97,7 +97,7 @@ public:
 SIZE(THeroClassTraits, 0x40);
 
 extern THeroClassTraits g_heroClassTraits[kNumHeroClasses];
-extern const THeroClassTraits (&akHeroClassTraits)[18];
+extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 
 // Retail .data 0x67dce8 (reloc-evidence datum; read by strip::DrawOwner
 // as pointer+index). The IDA-lineage mangling
