@@ -801,7 +801,7 @@ static void moveAllHeroes(long playerId, long* dangerZones)
 {
     unsigned char isLastHero = 0;
     bool exploreMode = true;
-    if (!gpGame->m_setup.m_difficulty || !g_currentPlayer->numTowns)
+    if (!gpGame->m_setup.difficulty || !g_currentPlayer->numTowns)
         exploreMode = false;
     hero* currentHero;
     while ((currentHero = determineHeroToMove(playerId, &isLastHero)) != NULL) {
@@ -1310,7 +1310,7 @@ static long valueOfHeroEvent(const hero* currentHero,
             currentHero, currentTown, moveCost, cell) + value;
     }
 
-    if (!gpGame->m_setup.m_difficulty)
+    if (!gpGame->m_setup.difficulty)
         return 0;
 
     type_AI_creature_swapper swapper;
@@ -1886,7 +1886,7 @@ MAC_ADDRESS(0x13f074, 0x160)
 static long valueOfWarFactory(const hero* currentHero,
                                  TArtifact engine, long moveCost)
 {
-    if (currentHero->hasArtifact(engine) || !gpGame->m_setup.m_difficulty)
+    if (currentHero->hasArtifact(engine) || !gpGame->m_setup.difficulty)
         return 0;
 
     long artifactValue = aiGetValueOfArtifact(
@@ -1914,7 +1914,7 @@ MAC_ADDRESS(0x13f784, 0x158)
 void considerGarrisoning(hero* currentHero, town* currentTown)
 {
     if (g_currentPlayer->numHeroes < 2
-        || !gpGame->m_setup.m_difficulty
+        || !gpGame->m_setup.difficulty
         || currentTown->threatening_heroes > 0)
         return;
 
@@ -1993,7 +1993,7 @@ void aiEnterTown(hero* currentHero, town* currentTown)
 
         buyArtifacts(currentHero, currentTown);
 
-        if (gpGame->m_setup.m_difficulty) {
+        if (gpGame->m_setup.difficulty) {
             if (garrisonHero) {
                 aiSwapArtifacts(currentHero, garrisonHero);
                 aiSwapArtifacts(garrisonHero, currentHero);
@@ -2244,7 +2244,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
             memset(dangerZones, 0,
                    MAP_WIDTH * MAP_HEIGHT * gpGame->getNumMapLevels()
                        * sizeof(long));
-            if (gpGame->m_setup.m_difficulty > 0
+            if (gpGame->m_setup.difficulty > 0
                 || gpGame->isHumanAlly(g_netLocalGamePos))
                 aiMarkDangerZones(currentHero, dangerZones);
         }
@@ -2613,7 +2613,7 @@ void philAI::getTurnAIVars(int whichPlayer)
         static_cast<float>((numerator = static_cast<double>(totalArtifactValue))
                            / static_cast<double>(artifactCount));
 
-    signed char difficulty = gpGame->m_setup.m_difficulty;
+    signed char difficulty = gpGame->m_setup.difficulty;
     if (!difficulty) {
         type_AI_player::setAttackBonuses(1.0f, -0.4f);
         return;
@@ -3426,7 +3426,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         }
     }
 
-    if (g_currentPlayer->numHeroes > 1 && gpGame->m_setup.m_difficulty > 0
+    if (g_currentPlayer->numHeroes > 1 && gpGame->m_setup.difficulty > 0
         && (!garrisonHero
             || garrisonHero->getPrimarySkillTotal() * 5 / 4
                    < const_cast<hero*>(currentHero)

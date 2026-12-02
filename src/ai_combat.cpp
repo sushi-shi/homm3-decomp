@@ -1372,7 +1372,7 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     if ((defendingTown && defendingTown->m_owner >= 0
          && gpGame->isHuman(defendingTown->m_owner))
         || humanCombat)
-        defenderLuck = g_defenseEstimates[gpGame->m_setup.m_difficulty];
+        defenderLuck = g_defenseEstimates[gpGame->m_setup.difficulty];
 
     type_AI_combat_data attacker(attackingHero, &localArmy, aggression,
                                  defendingHero, defendingTown, cell);

@@ -414,7 +414,7 @@ MAC_ADDRESS(0x147f70, 0x148)
 static unsigned char markAIPuzzle(long player, unsigned char* visible)
 {
     long puzzle;
-    if (player < 0 || (puzzle = gpGame->m_setup.m_alignment[player]) == -1)
+    if (player < 0 || (puzzle = gpGame->m_setup.alignment[player]) == -1)
         puzzle = 0;
     if (gpGame->m_ultimateArtifactX < 0 || !gpGame->m_ultimateArtifactPresent)
         return 0;
@@ -471,7 +471,7 @@ type_point aiAttemptPuzzleGuess(long player)
     int found = gpGame->setupPuzzlePieces(player, 1);
     double uncovered =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (g_puzzleGuessThreshold[gpGame->m_setup.m_difficulty] <= uncovered) {
+    if (g_puzzleGuessThreshold[gpGame->m_setup.difficulty] <= uncovered) {
         unsigned char visible[17 * 19];
         if (markAIPuzzle(player, visible)) {
             type_point origin = gpGame->getPuzzleOrigin();

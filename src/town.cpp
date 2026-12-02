@@ -1004,7 +1004,7 @@ type_building_id town::buildBuilding(int buildingId,
     built = createBuilding(type_building_id(buildingId));
 
     if (setBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
-        if (gpGame->m_setup.m_difficulty >= 2
+        if (gpGame->m_setup.difficulty >= 2
             || gpGame->isHumanAlly(m_owner)) {
             builtThisTurn = 1;
         } else {

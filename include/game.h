@@ -623,23 +623,23 @@ SIZE(mine, 0x40);
 
 class SGameSetupOptions {
 public:
-    signed char m_color[NUM_PLAYERS];
-    signed char m_handicap[NUM_PLAYERS];
+    signed char color[NUM_PLAYERS];
+    signed char handicap[NUM_PLAYERS];
     // Original SGameSetupOptions::alignment is TTownType[8].
-    TTownType m_alignment[NUM_PLAYERS];
-    signed char m_playerPos[NUM_PLAYERS];
-    signed char m_difficulty;
+    TTownType alignment[NUM_PLAYERS];
+    signed char playerPos[NUM_PLAYERS];
+    signed char difficulty;
     char m_filename[251];
     char m_path[100];
     // Dreamcast canFlipFromToComputer and bThisFileInitialized are signed
     // char; newgame stores -1 into an unflippable slot.
-    signed char m_canFlipFromToComputer[NUM_PLAYERS];
-    signed char m_curSelectedPlayer;
+    signed char canFlipFromToComputer[NUM_PLAYERS];
+    signed char curSelectedPlayer;
     signed char m_fileInitialized;
-    signed char m_initializationNumHumans;
-    signed char m_turnDuration;
-    int m_startingHero[NUM_PLAYERS];
-    signed char m_startingBonus[NUM_PLAYERS];
+    signed char initializationNumHumans;
+    signed char turnDuration;
+    int startingHero[NUM_PLAYERS];
+    signed char startingBonus[NUM_PLAYERS];
     int save(TAbstractFile* outfile);
 
     VA(0x0045ac20, 0xD2)
@@ -648,21 +648,21 @@ public:
     SGameSetupOptions()
     {
         for (int i = 0; i < NUM_PLAYERS; ++i) {
-            m_color[i] = i;
-            m_handicap[i] = 0;
-            m_alignment[i] = TTownType(i % 9);
-            m_playerPos[i] = i;
-            m_canFlipFromToComputer[i] = i;
-            m_startingHero[i] = -1;
-            m_startingBonus[i] = 3;
+            color[i] = i;
+            handicap[i] = 0;
+            alignment[i] = TTownType(i % 9);
+            playerPos[i] = i;
+            canFlipFromToComputer[i] = i;
+            startingHero[i] = -1;
+            startingBonus[i] = 3;
         }
-        m_difficulty = 0;
-        m_turnDuration = 10;
+        difficulty = 0;
+        turnDuration = 10;
         memset(m_filename, 0, sizeof(m_filename));
         memset(m_path, 0, sizeof(m_path));
-        m_curSelectedPlayer = 0;
+        curSelectedPlayer = 0;
         m_fileInitialized = 0;
-        m_initializationNumHumans = 0;
+        initializationNumHumans = 0;
     }
     int load(TAbstractFile* infile, int saveVersion);
 };
@@ -1966,7 +1966,7 @@ DC_ADDRESS(0x02000c, 0x58)
 inline TTownType game::getPlayerAlignment(int playerId) const
 {
     return playerId >= 0
-        ? m_setup.m_alignment[playerId] : eTownNeutral;
+        ? m_setup.alignment[playerId] : eTownNeutral;
 }
 
 // Game.h:1380; the out-of-line copy is ai_player.obj's, and DispatchEvent

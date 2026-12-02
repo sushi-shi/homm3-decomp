@@ -181,7 +181,7 @@ void type_AI_combat_parameters::simulateAttack(const army& currentArmy, long& ou
     if (ourHits == 0 || enemyHits <= 0 || ranged)
         return;
     if (enemy.canRetaliate(currentArmy)
-            && (gpGame->m_setup.m_difficulty > 0 || gpCombatManager->IsHuman[m_ourGroup])) {
+            && (gpGame->m_setup.difficulty > 0 || gpCombatManager->IsHuman[m_ourGroup])) {
         simulateSingleAttack(enemy, enemyHits, currentArmy, ourHits, false, 0);
         if (ourHits == 0 || enemyHits == 0)
             return;
@@ -235,7 +235,7 @@ MAC_ADDRESS(0x03d3fc, 0x1dc)
 long type_AI_combat_parameters::getRangedAttackValue(const army& currentArmy, const army& enemy) const
 {
     long value = getSimpleAttackEffect(currentArmy, enemy, true, 0);
-    if (!gpGame->m_setup.m_difficulty && !gpCombatManager->IsHuman[m_ourGroup])
+    if (!gpGame->m_setup.difficulty && !gpCombatManager->IsHuman[m_ourGroup])
         return value;
     if (enemy.isIncapacitated())
         return value / 10;
@@ -315,7 +315,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     m_awakeEnemyValue = combat->getTotalCombatValue(m_enemyGroup, m_lowestAttack,
                                                       m_lowestDefense, false);
     if (m_friendlyCombatValue * 2 < m_enemyCombatValue
-            && (gpGame->m_setup.m_difficulty > 0
+            && (gpGame->m_setup.difficulty > 0
                 || gpCombatManager->IsHuman[this->m_ourGroup]))
         m_killsOnly = true;
     long high = m_awakeFriendlyValue;
@@ -369,7 +369,7 @@ long type_AI_attack_hex_chooser::getHexAttackValue(long hex, long& checked)
 {
     double combatValue;
     long value = 0;
-    if (!gpGame->m_setup.m_difficulty
+    if (!gpGame->m_setup.difficulty
         && !gpCombatManager->IsHuman[estimate.getGroup()])
         return 0;
     for (long direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
@@ -461,7 +461,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
         }
         checked = 0;
         long value = getHexAttackValue(hex, checked);
-        if (gpGame->m_setup.m_difficulty > 0
+        if (gpGame->m_setup.difficulty > 0
                 || gpCombatManager->IsHuman[estimate.getGroup()]) {
             if (attacker->is(creatureMultiHeaded))
                 value += getMultiHeadBonus(gpCombatManager->m_currentSide,
@@ -503,7 +503,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
                 long difference = cell->cost - bestCell->cost;
                 if ((attacker->armyType == eCreatureCavalier
                             || attacker->armyType == eCreatureChampion)
-                        && (gpGame->m_setup.m_difficulty > 0
+                        && (gpGame->m_setup.difficulty > 0
                             || gpCombatManager->IsHuman[estimate.getGroup()])) {
                     if (difference <= 0)
                         continue;

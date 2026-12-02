@@ -1292,14 +1292,14 @@ int oldmain()
                 playerSave[i] = gpGame->player[i];
 
             TTownType alignment[8];
-            memcpy(alignment, gpGame->m_setup.m_alignment, sizeof(alignment));
+            memcpy(alignment, gpGame->m_setup.alignment, sizeof(alignment));
 
             if (gbInCampaign)
-                gpGame->resetGame(gpGame->m_setup.m_difficulty,
+                gpGame->resetGame(gpGame->m_setup.difficulty,
                                   gpGame->m_campaign.m_currentMap,
                                   &gpGame->m_mapHeader);
             else
-                gpGame->resetGame(gpGame->m_setup.m_difficulty, 0, NULL);
+                gpGame->resetGame(gpGame->m_setup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
                 // Original lifetime defect: retail +0x10dd destroys the
@@ -1330,14 +1330,14 @@ int oldmain()
                     if ((1 << alignment[j])
                         & gpGame->m_mapHeader.m_playerSlotAttributes[j]
                               .m_legalAlignments) {
-                        gpGame->m_setup.m_alignment[j] = alignment[j];
+                        gpGame->m_setup.alignment[j] = alignment[j];
                         g_startingHeroOverrides[j] =
-                            THeroID(gpGame->m_setup.m_startingHero[j]);
+                            THeroID(gpGame->m_setup.startingHero[j]);
                     }
                     strcpy(gpGame->player[j].m_name, playerSave[j].m_name);
                     gpGame->player[j].isLocal = playerSave[j].isLocal;
                     gpGame->player[j].isHuman = playerSave[j].isHuman;
-                    g_newMapStartingBonus[j] = gpGame->m_setup.m_startingBonus[j];
+                    g_newMapStartingBonus[j] = gpGame->m_setup.startingBonus[j];
                 }
 
                 incProgressBar(true);
@@ -1613,10 +1613,10 @@ static int doNewGame()
 
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 g_newMapStartingBonus[i] = 3;
-                gpGame->m_setup.m_startingBonus[i] = 3;
-                gpGame->m_setup.m_startingHero[i] = -1;
+                gpGame->m_setup.startingBonus[i] = 3;
+                gpGame->m_setup.startingHero[i] = -1;
             }
-            gpGame->m_setup.m_turnDuration = 10;
+            gpGame->m_setup.turnDuration = 10;
             giThisGamePos = 0;
             gpGame->setupFirstPlayer();
 
@@ -3574,7 +3574,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                 "%d"), base);
             break;
         case CONGRATS_COLUMN_DIFFICULTY:
-            strcpy(temp, g_difficulty[gpGame->m_setup.m_difficulty]);
+            strcpy(temp, g_difficulty[gpGame->m_setup.difficulty]);
             break;
         case CONGRATS_COLUMN_SCORE:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
@@ -3626,7 +3626,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                         break;
                     case CONGRATS_COLUMN_DIFFICULTY:
                         strcpy(temp,
-                               g_difficulty[gpGame->m_setup.m_difficulty]);
+                               g_difficulty[gpGame->m_setup.difficulty]);
                         break;
                     case CONGRATS_COLUMN_SCORE:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,
@@ -3679,7 +3679,7 @@ short game::getMapScore() const
 {
     short baseScore = getBaseMapScore();
     return static_cast<short>(static_cast<float>(baseScore)
-                              * g_mapScoreDifficultyFactor[m_setup.m_difficulty]);
+                              * g_mapScoreDifficultyFactor[m_setup.difficulty]);
 }
 
 std::string getCampaignName();
@@ -3715,7 +3715,7 @@ static void showCongrats(int hsType)
         score = gpGame->getMapScore();
         dayz = gpGame->getCurrentTurn();
         rating = static_cast<int>(
-            g_mapScoreDifficultyFactor[gpGame->m_setup.m_difficulty] * 100.0f);
+            g_mapScoreDifficultyFactor[gpGame->m_setup.difficulty] * 100.0f);
         landName = gpGame->m_mapHeader.m_mapName.c_str();
     } else {
         score = gpGame->m_campaign.getScore();

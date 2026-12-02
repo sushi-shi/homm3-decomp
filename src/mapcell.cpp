@@ -2746,7 +2746,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
             && (gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer].m_canBeHuman
                 || gpGame->m_mapHeader.m_playerSlotAttributes[alignmentPlayer]
                        .m_canBeComputer)) {
-            tempTown.m_townType = gpGame->m_setup.m_alignment[alignmentPlayer];
+            tempTown.m_townType = gpGame->m_setup.alignment[alignmentPlayer];
         } else if (tempTown.m_playerOwner == -1) {
             // Eight town bits, widened to the ninth only for an
             // expansion-era scenario in the two game states that allow it.
@@ -2761,7 +2761,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                 legalAlignments = 0x1ff;
             tempTown.m_townType = pickAlignment(legalAlignments, false);
         } else {
-            tempTown.m_townType = gpGame->m_setup.m_alignment[tempTown.m_playerOwner];
+            tempTown.m_townType = gpGame->m_setup.alignment[tempTown.m_playerOwner];
         }
     }
 
@@ -2792,7 +2792,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // (0x4ba1c0), then the per-player reservation g_startingHeroOverrides
 // (0x69fb24; CONSUMED on use - the slot is stored -1 again), then
 // getStartingHeroId as the fallback. Whichever answer wins is also latched
-// into the setup screen's m_startingHero slot if that is still -1.
+// into the setup screen's startingHero slot if that is still -1.
 
 // The two spell formats are exclusive and THE PRIMARY SKILLS RIDE WITH THE
 // SECOND: Armageddon's Blade carries one signed spell id (-2 = no record,
@@ -2892,12 +2892,12 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             heroID = g_startingHeroOverrides[owner];
             g_startingHeroOverrides[owner] = eHeroNone;
         } else {
-            heroID = gpGame->getStartingHeroId(gpGame->m_setup.m_alignment[owner],
+            heroID = gpGame->getStartingHeroId(gpGame->m_setup.alignment[owner],
                 owner, experience);
         }
     }
-    if (gpGame->m_setup.m_startingHero[owner] == -1)
-        gpGame->m_setup.m_startingHero[owner] = heroID;
+    if (gpGame->m_setup.startingHero[owner] == -1)
+        gpGame->m_setup.startingHero[owner] = heroID;
 
     heroData = &gpGame->m_heroSetup[heroID];
     heroData->m_objRef = identifier;

@@ -3963,7 +3963,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     short diplomacy = currentHero->getSecondarySkill(eSecSkillDiplomacy);
     short forceModifier = getForceModifier(strengthRatio);
 
-    if (!gpGame->m_setup.m_difficulty && humanPlayer) {
+    if (!gpGame->m_setup.difficulty && humanPlayer) {
         // DC 0x97466 retains min(int,int).
         int cappedDiplomacy = min(diplomacy + 1, 3);
         diplomacy = cappedDiplomacy;

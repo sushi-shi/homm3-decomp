@@ -5640,7 +5640,7 @@ int hero::getMobility(bool seaMovement) const
     // NUM_PLAYERS, so computer players 6 and 7 never get the hard-difficulty
     // movement bonus.
     if (playerOwner >= 0 && playerOwner < 6 && !gpGame->isHuman(playerOwner) &&
-        gpGame->m_setup.m_difficulty > 2) {
+        gpGame->m_setup.difficulty > 2) {
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
         // is no owner guard after isHuman.

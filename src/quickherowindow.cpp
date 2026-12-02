@@ -129,7 +129,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                 int townType = gpGame->getAlignment(creature);
 
                 int alignment = owner >= 0
-                    ? gpGame->m_setup.m_alignment[owner]
+                    ? gpGame->m_setup.alignment[owner]
                     : -1;
                 if (townType == alignment &&
                     (disguiseCreature == eCreatureNone ||

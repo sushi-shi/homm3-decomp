@@ -129,7 +129,7 @@ static int decreaseCampaignDifficulty(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
-        --gpGame->m_setup.m_difficulty;
+        --gpGame->m_setup.difficulty;
         window->updateDifficultyButtons();
         window->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                            WINDOW_ALL_WIDGETS_HIGH);
@@ -146,7 +146,7 @@ static int increaseCampaignDifficulty(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
-        ++gpGame->m_setup.m_difficulty;
+        ++gpGame->m_setup.difficulty;
         window->updateDifficultyButtons();
         window->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                            WINDOW_ALL_WIDGETS_HIGH);
@@ -258,7 +258,7 @@ void TCampaignBrief::updateAllyEnemyFlags()
     for (; i < NUM_PLAYERS; i++) {
         getWidget(i + ENEMY_FLAG1_ID)->hide();
         getWidget(i + ALLY_FLAG1_ID)->hide();
-        if (gpGame->m_setup.m_playerPos[i] >= 0) {
+        if (gpGame->m_setup.playerPos[i] >= 0) {
             if (gpGame->onSameTeam(i, g_campaignBriefPlayerSlot)) {
                 int id = ALLY_FLAG1_ID + allyFlag;
                 getWidget(id)->show();
@@ -468,17 +468,17 @@ MAC_ADDRESS(0x0653d0, 0x148)
 void TCampaignBrief::updateDifficultyButtons()
 {
     for (int i = 0; i < 5; i++) {
-        if (i == gpGame->m_setup.m_difficulty)
+        if (i == gpGame->m_setup.difficulty)
             m_difficultyButtons[i]->show();
         else
             m_difficultyButtons[i]->hide();
     }
     if (!g_campaignBriefViewFromGame && m_difficultyDecrButton) {
-        if (gpGame->m_setup.m_difficulty > 0 && m_campaign->m_variableDifficulty)
+        if (gpGame->m_setup.difficulty > 0 && m_campaign->m_variableDifficulty)
             m_difficultyDecrButton->show();
         else
             m_difficultyDecrButton->hide();
-        if (gpGame->m_setup.m_difficulty < 4 && m_campaign->m_variableDifficulty)
+        if (gpGame->m_setup.difficulty < 4 && m_campaign->m_variableDifficulty)
             m_difficultyIncrButton->show();
         else
             m_difficultyIncrButton->hide();
@@ -1223,7 +1223,7 @@ static int campaignBriefHandler(message& msg)
     case DIALOG_RETURN_OK: {
         int selected = brief->m_selectedScenario;
         int choice = gpGame->m_campaign.m_briefingChoice;
-        int difficulty = gpGame->m_setup.m_difficulty;
+        int difficulty = gpGame->m_setup.difficulty;
 
         gpGame->m_campaign.m_currentMap = static_cast<signed char>(selected);
         ResourceManager::del_Spr_from_Cache();

@@ -623,7 +623,7 @@ void game::calculateProduction()
             player[playerId].ai.m_turnProductionResource[CRYSTAL] += 3;
     }
 
-    if (m_setup.m_difficulty > 2) {
+    if (m_setup.difficulty > 2) {
         for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
             if (isHuman(playerId) || m_playerDisabled[playerId])
                 continue;
@@ -635,7 +635,7 @@ void game::calculateProduction()
                 ORE, production[ORE] * 7 / 4, day);
             for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1)) {
-                long weeklyBonus = (m_setup.m_difficulty - 2) * production[resource];
+                long weeklyBonus = (m_setup.difficulty - 2) * production[resource];
                 production[resource] += getDayBonus(
                     resource, weeklyBonus, day);
             }
@@ -643,10 +643,10 @@ void game::calculateProduction()
     }
 
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (!m_setup.m_handicap[playerId] || m_playerDisabled[playerId])
+        if (!m_setup.handicap[playerId] || m_playerDisabled[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
-        playerHandicap = g_productionHandicap[m_setup.m_handicap[playerId]];
+        playerHandicap = g_productionHandicap[m_setup.handicap[playerId]];
         long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
         for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1))
@@ -2948,27 +2948,27 @@ int SGameSetupOptions::save(TAbstractFile* outfile)
     // Original bug: the second write sends m_color again (retail pushes
     // `this` and 8 twice, 0x4be14c..0x4be15d), so the handicaps are never
     // saved; load mirrors it and leaves m_handicap as constructed.
-    outfile->write(m_color, sizeof(m_color));
-    outfile->write(m_color, sizeof(m_handicap));
-    outfile->write(m_alignment, sizeof(m_alignment));
-    outfile->write(m_playerPos, sizeof(m_playerPos));
+    outfile->write(color, sizeof(color));
+    outfile->write(color, sizeof(handicap));
+    outfile->write(alignment, sizeof(alignment));
+    outfile->write(playerPos, sizeof(playerPos));
 
-    writeValue<char>(outfile, m_difficulty);
+    writeValue<char>(outfile, difficulty);
     outfile->write(m_filename, sizeof(m_filename));
     outfile->write(m_path, sizeof(m_path));
-    outfile->write(m_canFlipFromToComputer, sizeof(m_canFlipFromToComputer));
+    outfile->write(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
-    writeValue<char>(outfile, m_curSelectedPlayer);
+    writeValue<char>(outfile, curSelectedPlayer);
     writeValue<char>(outfile, m_fileInitialized);
-    writeValue<char>(outfile, m_initializationNumHumans);
-    writeValue<char>(outfile, m_turnDuration);
+    writeValue<char>(outfile, initializationNumHumans);
+    writeValue<char>(outfile, turnDuration);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        writeValue<char>(outfile, m_startingHero[i]);
+        writeValue<char>(outfile, startingHero[i]);
     }
 
-    return outfile->write(m_startingBonus, sizeof(m_startingBonus)) <
-                   sizeof(m_startingBonus)
+    return outfile->write(startingBonus, sizeof(startingBonus)) <
+                   sizeof(startingBonus)
                ? -1
                : 0;
 }
@@ -2980,24 +2980,24 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     TAbstractFile* input = infile;
     // Original bug, as in save: the colours are read twice and m_handicap
     // is not read.
-    input->read(m_color, sizeof(m_color));
-    input->read(m_color, sizeof(m_handicap));
-    input->read(m_alignment, sizeof(m_alignment));
-    input->read(m_playerPos, sizeof(m_playerPos));
+    input->read(color, sizeof(color));
+    input->read(color, sizeof(handicap));
+    input->read(alignment, sizeof(alignment));
+    input->read(playerPos, sizeof(playerPos));
 
-    m_difficulty = readValue<char>(input);
+    difficulty = readValue<char>(input);
     input->read(m_filename, sizeof(m_filename));
     input->read(m_path, sizeof(m_path));
     if (saveVersion < 28)
         strcpy(m_path, "maps");
-    input->read(m_canFlipFromToComputer, sizeof(m_canFlipFromToComputer));
+    input->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
-    m_curSelectedPlayer = readValue<char>(input);
+    curSelectedPlayer = readValue<char>(input);
     m_fileInitialized = readValue<char>(input) != 0;
-    m_initializationNumHumans = readValue<char>(input);
-    m_turnDuration = readValue<char>(input);
+    initializationNumHumans = readValue<char>(input);
+    turnDuration = readValue<char>(input);
 
-    int* heroPos = m_startingHero;
+    int* heroPos = startingHero;
     int heroesRemaining = 8;
     do {
         *heroPos = loadHeroId(input, saveVersion);
@@ -3005,8 +3005,8 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
         --heroesRemaining;
     } while (heroesRemaining);
 
-    return input->read(m_startingBonus, sizeof(m_startingBonus)) <
-                   sizeof(m_startingBonus)
+    return input->read(startingBonus, sizeof(startingBonus)) <
+                   sizeof(startingBonus)
                ? -1
                : 0;
 }
@@ -3724,8 +3724,8 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 THeroID heroId = playerHeroFaces[facePlayer];
                 if (heroId != eHeroNone) {
                     m_heroAvailability[heroId] = static_cast<signed char>(facePlayer);
-                    if (gpGame->m_setup.m_startingHero[facePlayer] == -1)
-                        gpGame->m_setup.m_startingHero[facePlayer] = heroId;
+                    if (gpGame->m_setup.startingHero[facePlayer] == -1)
+                        gpGame->m_setup.startingHero[facePlayer] = heroId;
                 }
             }
         }
@@ -3790,7 +3790,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (player[setupPlayer].IsHuman()) {
             player[setupPlayer].personality = 3;
             memcpy(player[setupPlayer].resources,
-                   gInitResourcesHuman[m_setup.m_difficulty],
+                   gInitResourcesHuman[m_setup.difficulty],
                    sizeof(player[setupPlayer].resources));
             if (is_tutorial)
                 memcpy(player[setupPlayer].resources,
@@ -3799,7 +3799,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         } else {
             player[setupPlayer].personality = random(0, 2);
             memcpy(player[setupPlayer].resources,
-                   gInitResourcesComputer[m_setup.m_difficulty],
+                   gInitResourcesComputer[m_setup.difficulty],
                    sizeof(player[setupPlayer].resources));
         }
 
@@ -3814,12 +3814,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 else
                     bonus = random(1, 2);
             }
-            gpGame->m_setup.m_startingBonus[setupPlayer] =
+            gpGame->m_setup.startingBonus[setupPlayer] =
                 static_cast<signed char>(bonus);
 
             switch (bonus) {
             case NEW_MAP_BONUS_ARTIFACT: {
-                int heroId = gpGame->m_setup.m_startingHero[setupPlayer];
+                int heroId = gpGame->m_setup.startingHero[setupPlayer];
                 if (heroId == -1)
                     heroId = player[setupPlayer].heroes[0];
                 if (heroId == -1)
@@ -3837,7 +3837,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 break;
             case NEW_MAP_BONUS_RESOURCE: {
                 int amount = random(3, 6);
-                switch (m_setup.m_alignment[setupPlayer]) {
+                switch (m_setup.alignment[setupPlayer]) {
                 case TOWN_CASTLE: {
                     amount = random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
@@ -3881,10 +3881,10 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             }
         }
 
-        if (m_setup.m_handicap[setupPlayer]) {
+        if (m_setup.handicap[setupPlayer]) {
             for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
                 double handicap;
-                if (m_setup.m_handicap[setupPlayer] == NEW_MAP_HANDICAP_MILD)
+                if (m_setup.handicap[setupPlayer] == NEW_MAP_HANDICAP_MILD)
                     handicap = 0.85;
                 else
                     handicap = 0.7;
@@ -7113,17 +7113,17 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
         gold += getHero(p.heroes[i])->getEstatesBonus();
 
     if (!isHuman(whichPlayer)) {
-        if (m_setup.m_difficulty == g_gameDifficultyEasy)
+        if (m_setup.difficulty == g_gameDifficultyEasy)
             gold = static_cast<int>(gold * 0.75);
-        if (m_setup.m_difficulty == g_gameDifficultyExpert)
+        if (m_setup.difficulty == g_gameDifficultyExpert)
             gold = static_cast<int>(gold * 1.25);
-        if (m_setup.m_difficulty == g_gameDifficultyImpossible)
+        if (m_setup.difficulty == g_gameDifficultyImpossible)
             gold = static_cast<int>(gold * 1.5);
     }
 
-    if (m_setup.m_handicap[whichPlayer] == NEW_MAP_HANDICAP_MILD)
+    if (m_setup.handicap[whichPlayer] == NEW_MAP_HANDICAP_MILD)
         return static_cast<int>(gold * 0.85);
-    if (m_setup.m_handicap[whichPlayer] == NEW_MAP_HANDICAP_SEVERE)
+    if (m_setup.handicap[whichPlayer] == NEW_MAP_HANDICAP_SEVERE)
         return static_cast<int>(gold * 0.7);
     return gold;
 }
@@ -7244,7 +7244,7 @@ void game::perDay()
 
     int i;
     for (i = 0; i < townPool.size(); ++i) {
-        if (gpGame->m_setup.m_difficulty >= 2
+        if (gpGame->m_setup.difficulty >= 2
             || isHumanAlly(townPool[i].m_owner)
             || !townAlreadyBuiltOn(i)) {
             townPool[i].builtThisTurn = 0;
@@ -8265,12 +8265,12 @@ void game::createTownHeroes(THeroID* startingHeroIds)
             && startingHeroIds[i] != eHeroNone)
             heroId = startingHeroIds[i];
         else if (gbInCampaign)
-            heroId = getStartingHeroId(m_setup.m_alignment[i], i, 0);
+            heroId = getStartingHeroId(m_setup.alignment[i], i, 0);
         else
-            heroId = getStartingHeroId(m_setup.m_alignment[i], i, 0);
+            heroId = getStartingHeroId(m_setup.alignment[i], i, 0);
 
-        if (m_setup.m_startingHero[i] == -1)
-            m_setup.m_startingHero[i] = heroId;
+        if (m_setup.startingHero[i] == -1)
+            m_setup.startingHero[i] = heroId;
         m_heroAvailability[heroId] = static_cast<signed char>(i);
         thisTown->placeInMap(heroId, i, true);
         thisTown->giveSpells(NULL);

@@ -242,7 +242,7 @@ public:
     {
         memset(m_title, 0, sizeof(m_title));
         memset(m_description, 0, sizeof(m_description));
-        m_setup.m_difficulty = 1;
+        m_setup.difficulty = 1;
     }
 
     unsigned char read(TAbstractFile* infile);

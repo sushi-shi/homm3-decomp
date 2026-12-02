@@ -71,8 +71,8 @@ void game::initNewGame(int difficulty, int campaignMap,
     int humanCount = 0;
 
     m_setup.m_fileInitialized = 0;
-    m_setup.m_curSelectedPlayer = -1;
-    m_setup.m_initializationNumHumans =
+    m_setup.curSelectedPlayer = -1;
+    m_setup.initializationNumHumans =
         static_cast<signed char>(giNumHumanPlayers);
 
     if (mapHeader) {
@@ -94,51 +94,51 @@ void game::initNewGame(int difficulty, int campaignMap,
 
     int slot;
     for (slot = 0; slot < NUM_PLAYERS; slot++)
-        m_setup.m_color[slot] = static_cast<signed char>(slot);
+        m_setup.color[slot] = static_cast<signed char>(slot);
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
         if (!this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.m_handicap[slot] = -1;
-            m_setup.m_alignment[slot] = eTownNeutral;
-            m_setup.m_playerPos[slot] = -1;
-            m_setup.m_canFlipFromToComputer[slot] = -1;
+            m_setup.handicap[slot] = -1;
+            m_setup.alignment[slot] = eTownNeutral;
+            m_setup.playerPos[slot] = -1;
+            m_setup.canFlipFromToComputer[slot] = -1;
         } else {
-            m_setup.m_handicap[slot] = 0;
+            m_setup.handicap[slot] = 0;
 
-            m_setup.m_alignment[slot] = pickAlignment(
+            m_setup.alignment[slot] = pickAlignment(
                 this->m_mapHeader.m_playerSlotAttributes[slot].m_legalAlignments, false);
-            m_setup.m_playerPos[slot] = -1;
-            m_setup.m_canFlipFromToComputer[slot] = -1;
+            m_setup.playerPos[slot] = -1;
+            m_setup.canFlipFromToComputer[slot] = -1;
         }
     }
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
         if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.m_canFlipFromToComputer[slot] = 0;
-            m_setup.m_playerPos[slot] = static_cast<signed char>(humanCount);
+            m_setup.canFlipFromToComputer[slot] = 0;
+            m_setup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
         } else if (!this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.m_playerPos[slot] = g_setupPlayerPosComputer;
-            m_setup.m_canFlipFromToComputer[slot] = 0;
+            m_setup.playerPos[slot] = g_setupPlayerPosComputer;
+            m_setup.canFlipFromToComputer[slot] = 0;
         } else if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.m_canFlipFromToComputer[slot] = 1;
+            m_setup.canFlipFromToComputer[slot] = 1;
         }
     }
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
-        if (m_setup.m_playerPos[slot] != -1)
+        if (m_setup.playerPos[slot] != -1)
             continue;
 
         if (humanCount < giNumHumanPlayers && this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeHuman) {
-            m_setup.m_playerPos[slot] = static_cast<signed char>(humanCount);
+            m_setup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
         } else if (this->m_mapHeader.m_playerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.m_playerPos[slot] = g_setupPlayerPosComputer;
+            m_setup.playerPos[slot] = g_setupPlayerPosComputer;
         }
     }
 
     m_setup.m_fileInitialized = 1;
-    m_setup.m_difficulty = static_cast<signed char>(difficulty);
+    m_setup.difficulty = static_cast<signed char>(difficulty);
 }
 
 VA(0x00513740, 0xBC)

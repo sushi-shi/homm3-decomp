@@ -1623,13 +1623,13 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     int owner = static_cast<signed char>(placeholder->m_owner);
     if (heroId == -1) {
         heroId = gpGame->getStartingHeroId(
-            gpGame->m_setup.m_alignment[owner], owner, 0);
+            gpGame->m_setup.alignment[owner], owner, 0);
     } else {
         gpGame->rehomeCampaignHeroSetup(heroId);
     }
 
-    if (gpGame->m_setup.m_startingHero[owner] == -1)
-        gpGame->m_setup.m_startingHero[owner] = heroId;
+    if (gpGame->m_setup.startingHero[owner] == -1)
+        gpGame->m_setup.startingHero[owner] = heroId;
 
     CObject* object = placeholder->m_object;
     hero* currentHero = gpGame->getHero(heroId);
@@ -3328,15 +3328,15 @@ void SCampaign::applyBriefingChoice(int option)
     m_assignedCarryover.clear();
     if (m_currentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_A
         && m_currentMap == ALIGNMENT_CHOICE_MAP)
-        gpGame->m_setup.m_alignment[2] = TOWN_INFERNO;
+        gpGame->m_setup.alignment[2] = TOWN_INFERNO;
     if (m_currentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_B
         && m_currentMap == ALIGNMENT_CHOICE_MAP) {
         switch (option) {
         case BRIEFING_CHOICE_FIRST:
-            gpGame->m_setup.m_alignment[2] = TOWN_INFERNO;
+            gpGame->m_setup.alignment[2] = TOWN_INFERNO;
             break;
         case BRIEFING_CHOICE_SECOND:
-            gpGame->m_setup.m_alignment[2] = TOWN_DUNGEON;
+            gpGame->m_setup.alignment[2] = TOWN_DUNGEON;
             break;
         }
     }

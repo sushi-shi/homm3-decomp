@@ -811,7 +811,7 @@ void type_AI_player::startTurn()
 
     gpGame->calculateProduction();
     m_magusHutValue = findMagusHutValue(
-        m_team, gpGame->m_setup.m_difficulty > 0 && player->numTowns > 0);
+        m_team, gpGame->m_setup.difficulty > 0 && player->numTowns > 0);
 
     type_garrison_purchaser garrisonPurchaser(m_team);
     garrisonPurchaser.checkTowns();
@@ -959,7 +959,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
 
     long localGrowth = 0;
     humanStrength = 0;
-    if (gpGame->m_setup.m_difficulty == 0) {
+    if (gpGame->m_setup.difficulty == 0) {
         if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
             for (i = 0; i < NUM_PLAYERS; ++i) {
                 if (!gpGame->m_playerDisabled[i]
@@ -980,7 +980,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
                 prohibited[creature] = true;
         }
 
-        if (gpGame->m_setup.m_difficulty == 0) {
+        if (gpGame->m_setup.difficulty == 0) {
             if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
                 if (akCreatureTypeTraits[creature].level
                         == TOWN_DWELLING_COUNT - 1)
@@ -1832,7 +1832,7 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
     // neither probe is retained.
     if (gpGame->townAlreadyBuiltOn(currentTown->id))
         return;
-    if (!gpGame->m_setup.m_difficulty
+    if (!gpGame->m_setup.difficulty
         && !gpGame->isHumanAlly(g_netLocalGamePos))
         return;
     short amount;
@@ -4214,7 +4214,7 @@ bool type_AI_player::hireHeroes()
         return false;
     if (player->resources[GOLD] < gHeroGoldCost)
         return false;
-    if (player->numHeroes >= g_heroLimits[gpGame->m_setup.m_difficulty])
+    if (player->numHeroes >= g_heroLimits[gpGame->m_setup.difficulty])
         return false;
 
     long globalHeroes = 0;
@@ -4225,7 +4225,7 @@ bool type_AI_player::hireHeroes()
         }
     }
     if (player->numHeroes > 0
-        && globalHeroes >= g_globalLimits[gpGame->m_setup.m_difficulty]) {
+        && globalHeroes >= g_globalLimits[gpGame->m_setup.difficulty]) {
         return false;
     }
 
