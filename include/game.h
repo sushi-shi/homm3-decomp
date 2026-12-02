@@ -229,11 +229,6 @@ enum EMapFormatVersion {
     MAP_FORMAT_SHADOW_OF_DEATH = 28
 };
 
-// Original bool gbInCampaign (DC public ?gbInCampaign@@3_NA, data 0x2c9cc).
-// Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::reset and
-// game::load copy it directly to/from the canonical saved-header bool.
-// This is not DC's separate campaignMode selection-window flag (0x327d8).
-extern bool gbInCampaign;
 
 // The upgrade-town victory's two level domains (map-format ordinals).
 // CheckForUpgradedTown (0x5f1d40) maps each to the matching
@@ -1761,6 +1756,14 @@ extern WeekType giWeekType;
 extern int giWeekTypeExtra;
 extern int giMonthType;
 extern int giMonthTypeExtra;
+// Original bool gbInCampaign (DC public ?gbInCampaign@@3_NA, data 0x2c9cc).
+// Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::reset and
+// game::load copy it directly to/from the canonical saved-header bool.
+// This is not DC's separate campaignMode selection-window flag (0x327d8).
+// Declared behind giWeekType: the two names collide in VC6's order of
+// global.obj's uninitialized objects, and retail places gbInCampaign
+// (0x69774c) first, as it does the later declared of two colliding names.
+extern bool gbInCampaign;
 // The map's live width and height, Dreamcast-named (`?MAP_WIDTH@@3HA` /
 // `?MAP_HEIGHT@@3HA` in kb.obj's PlayerDead scan) and initialised to 72 -
 // a Medium map - in retail's .data.  96 retail bodies reference the pair,

@@ -22,6 +22,15 @@
 // initializer, which Dreamcast keeps in .data between the others. The
 // second block interleaves the two by Dreamcast's .data order; the third
 // is in retail address order, its original definition order being unknown.
+//
+// Names. Each object carries the spelling of Dreamcast's public symbol at
+// the same position of global.obj's data (its sstModule contributions
+// 3:0xca64 and 3:0x2c5b4; docs/reference/original-names.tsv has the rows).
+// Retail confirms the uninitialized ones: VC6 orders them by name, and
+// under these names, with terrain.h's ten masks between them, the run
+// 0x6972e8..0x6989c7 comes out at retail's addresses. Two names that
+// collide in that order are placed in reverse order of first declaration
+// (docs/vc6/data-layout.md).
 #include "va.h"
 
 #include <bitset>
@@ -168,6 +177,12 @@ DATA(0x006989f8) unsigned short* mapExtra = NULL;
 DATA(0x006989fc)
 int gbClosingApp = 0;
 DATA(0x006783d0) unsigned char gbForegroundApp = 1;
+// Dreamcast's glMilliCounter, gbAllowTextEntryEscape, gbDontTryRedbook,
+// gbDontTryMIDI, gbShowAllMaps and, in the third block, giTCPNumPlayers and
+// giTCPType: no retail code names their addresses. Each is Dreamcast's
+// object at the same place between the same neighbours, with the type its
+// decorated name gives; 0x6783d4 holds 1 in both images.
+DATA(0x00698a00) unsigned long glMilliCounter = 0;
 // InitVars loads these five font resources at 0x698a04..0x698a14;
 // smallFont was also declared under the provisional g_unnamed698a08 name.
 DATA(0x00698a04) font* tinyFont = NULL;
@@ -175,6 +190,7 @@ DATA(0x00698a08) font* smallFont = NULL;
 DATA(0x00698a0c) font* medFont = NULL;
 DATA(0x00698a10) font* bigFont = NULL;
 DATA(0x00698a14) font* caligFont = NULL;
+DATA(0x006783d4) int gbAllowTextEntryEscape = 1;
 // Original DC name by position (Dreamcast global.obj's .data): retail assigns
 // it the combat manager's cycle type and compares it with the fast cycle.
 DATA(0x00698a18) int giCycleType = 0;
@@ -189,6 +205,8 @@ DATA(0x00698a1c) int gbSendMouseMoveMessages = 0;
 // Original DC name: giMapSizes; the S/M/L/XL map widths, byte for byte the
 // Dreamcast object. No Windows code reads it.
 DATA(0x006783dc) unsigned char giMapSizes[4] = { 36, 72, 108, 144 };
+DATA(0x00698a20) int gbDontTryRedbook = 0;
+DATA(0x00698a24) int gbDontTryMIDI = 0;
 DATA(0x00698a28) int gbDontTryDigital = 0;
 // Dreamcast publishes gbNoCDRom, and retail oldmain writes the same address
 // from SetupCDRom before both front-end menus consume it.
@@ -199,6 +217,7 @@ DATA(0x00698a30) int gbLeaveNetBoxAlone = 0;
 DATA(0x00698a34) int gbCheatMenus = 0;
 DATA(0x00698a38)
 int gbUseWaveout = 0;
+DATA(0x00698a3c) int gbShowAllMaps = 0;
 
 // Uninitialized objects (.bss 0x6972e8..0x6989c7), in retail address order.
 // Original DC name: giSetupGameType; zero for DoNewGame, one for DoLoadGame.
@@ -217,10 +236,12 @@ unsigned char giSetupGameType;
 DATA(0x006972f0) char cOverrideMIDIDriver[16];
 // Original DC name: bSaveMusicPosition.
 DATA(0x00697300) unsigned char bSaveMusicPosition[60];
+// Original DC name: gcBotViewText. Defined ahead of hMainWindow: the two
+// names collide in VC6's order, and retail has hMainWindow first, which is
+// where the later declared of two colliding names goes.
+DATA(0x00697340) char gcBotViewText[152];
 // Original DC name: hMainWindow (void*).
 DATA(0x0069733c) void* hMainWindow;
-// Original DC name: gcBotViewText.
-DATA(0x00697340) char gcBotViewText[152];
 // Original gText is 768 bytes in DC; retail's next datum starts at +0x300.
 DATA(0x006973d8) char gText[768];
 // Original DC name: gGameCommand. The exit-command latch: processKeyPress's
@@ -229,6 +250,7 @@ DATA(0x006973d8) char gText[768];
 // loop ends.
 DATA(0x006976d8) int gGameCommand;
 DATA(0x006976dc) int giTCPHostStatus;
+DATA(0x006976e0) int giTCPNumPlayers;
 DATA(0x006976f0) __int64 gTownEligibleBuildMask[kNumTownTypes];
 DATA(0x00697738) int giHeroScreenSrcIndex;
 // Retail table initializers, in the layouts used by their named consumers.
@@ -256,6 +278,7 @@ DATA(0x00697784) unsigned long giDialogTimeout;
 // every remote-turn consumer.
 DATA(0x00697788) int gbThisNetGotAdventureControl;
 DATA(0x0069778c) int giCurWatchPlayer;
+DATA(0x00697790) int giTCPType;
 DATA(0x00697798) __int64 gHierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 // Dreamcast names this shared cursor-suppression flag bSpecialHideCursor.
 // Its retail cell immediately follows the nine-row town hierarchy table; this
@@ -266,7 +289,8 @@ DATA(0x006983fc) int giWeekTypeExtra;
 // scenario-setup pass and clears it at the end; every reader treats
 // nonzero as "suppress the interactive path" - game::claimTown skips its
 // notify call, checkLevel skips the level-up window entirely. Eight
-// references image-wide, three in hero::checkLevel. Name unattested.
+// references image-wide, three in hero::checkLevel. Dreamcast's
+// gbInNewGameSetup at this position.
 DATA(0x00698400) int gbInNewGameSetup;
 // Original DC name: bMusicIsLooping.
 DATA(0x00698404) unsigned char bMusicIsLooping[60];
