@@ -8051,7 +8051,7 @@ const char* TSingleSelectionWindow::getHeroName(int gamePos)
         if (it != setups.end()
                 && it->second.m_name.size() != 0)
             return it->second.m_name.c_str();
-        return gpGame->m_heroes[heroId].m_name;
+        return gpGame->m_heroes[heroId].name;
     }
     int heroId = getHeroInPos(gamePos);
     if (heroId == -1)
@@ -8069,7 +8069,7 @@ const char* TSingleSelectionWindow::getHeroName(int gamePos)
     if (it != setups.end()
             && it->second.m_name.size() != 0)
         return it->second.m_name.c_str();
-    return gpGame->m_heroes[heroId].m_name;
+    return gpGame->m_heroes[heroId].name;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:8230

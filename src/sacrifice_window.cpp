@@ -303,7 +303,7 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     m_widgets.push_back(m_rolloverText);
 
-    int townType = akHeroClassTraits[m_currentHero->m_heroClass].m_townType;
+    int townType = akHeroClassTraits[m_currentHero->hero_class].m_townType;
     m_canSacrificeArtifacts =
         !(townType > TOWN_TOWER && townType < TOWN_STRONGHOLD);
     m_canSacrificeCreatures = townType > TOWN_TOWER;
@@ -498,7 +498,7 @@ void type_sacrifice_window::createCreatureWidgets(
 
     buffer = formatString(
         (*g_generalText)[SACRIFICE_GENERAL_TEXT_HERO_NAME],
-        m_currentHero->m_name);
+        m_currentHero->name);
 
     textWidget* currentTextWidget = new textWidget(
         28, 21, 256, 18, buffer.c_str(), "smalfont.fnt",
@@ -730,8 +730,8 @@ void type_sacrifice_window::updateExperience()
 {
     std::string text;
     text = convertWithCommas(
-        hero::getExperience(m_currentHero->m_level + 1)
-        - m_currentHero->m_experience);
+        hero::getExperience(m_currentHero->Level + 1)
+        - m_currentHero->experience);
     m_experienceWidget->setText(text.c_str());
 
     text = convertWithCommas(m_totalExperience);
@@ -884,8 +884,8 @@ void type_sacrifice_window::updateCreatureOffering(
         creatureType = CREATURE_NONE;
         creature.m_amount = 0;
     } else {
-        creatureType = m_currentHero->m_army.m_armyTypes[creature.m_group];
-        available = m_currentHero->m_army.m_numTroops[creature.m_group];
+        creatureType = m_currentHero->heroArmy.m_armyTypes[creature.m_group];
+        available = m_currentHero->heroArmy.m_numTroops[creature.m_group];
     }
 
     if (creatureType == CREATURE_NONE) {
@@ -966,7 +966,7 @@ void type_sacrifice_window::setCreatureMode()
         NULL, true);
     m_creatureNameWidget->setVisible(false);
     m_allCreaturesButton->enable(
-        m_currentHero->m_army.getCreatureTotal() > 1);
+        m_currentHero->heroArmy.getCreatureTotal() > 1);
     m_artifactsButton->enable(m_canSacrificeArtifacts);
     updateExperience();
 }
@@ -1357,7 +1357,7 @@ int type_sacrifice_window::sacrifice(message& msg)
             if (window->m_holdingArtifact.m_artifactId != ARTIFACT_NONE)
                 window->putDownArtifact(0);
         } else {
-            armyGroup* army = &window->m_currentHero->m_army;
+            armyGroup* army = &window->m_currentHero->heroArmy;
             long group;
             for (group = 0;
                  group < armyGroup::ARMY_GROUP_SLOT_COUNT; ++group) {
@@ -1495,7 +1495,7 @@ void type_sacrifice_window::setCreatureSacrifice(long slot, long newAmount)
     if (m_creatureOfferings[slot].m_amount == newAmount)
         return;
 
-    TCreatureType creatureType = m_currentHero->m_army.m_armyTypes[slot];
+    TCreatureType creatureType = m_currentHero->heroArmy.m_armyTypes[slot];
     long value = sacrificeValue(creatureType);
     long oldExperience = static_cast<long>(
         (value * m_creatureOfferings[slot].m_amount)
@@ -1519,7 +1519,7 @@ DC_ADDRESS(0x126ed8, 0x54)
 MAC_ADDRESS(0x15aecc, 0x114)
 long type_sacrifice_window::getMaxAmount(long slot) const
 {
-    long amount = m_currentHero->m_army.m_numTroops[slot];
+    long amount = m_currentHero->heroArmy.m_numTroops[slot];
     if (amount <= 0)
         return 0;
 
@@ -1527,7 +1527,7 @@ long type_sacrifice_window::getMaxAmount(long slot) const
     for (other = 0; other < armyGroup::ARMY_GROUP_SLOT_COUNT; ++other) {
         if (other != slot
             && m_creatureOfferings[other].m_amount
-                < m_currentHero->m_army.m_numTroops[other])
+                < m_currentHero->heroArmy.m_numTroops[other])
             break;
     }
     if (other == armyGroup::ARMY_GROUP_SLOT_COUNT)
@@ -1632,10 +1632,10 @@ void type_sacrifice_window::creatureClick(
             return;
         }
 
-        TCreatureType creatureType = m_currentHero->m_army.m_armyTypes[slot];
+        TCreatureType creatureType = m_currentHero->heroArmy.m_armyTypes[slot];
         long amount = m_creatureOfferings[slot].m_amount;
         if (leftPane)
-            amount = m_currentHero->m_army.m_numTroops[slot] - amount;
+            amount = m_currentHero->heroArmy.m_numTroops[slot] - amount;
         if (creatureType != CREATURE_NONE && amount > 0) {
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
@@ -1657,13 +1657,13 @@ void type_sacrifice_window::creatureClick(
         updateCreatureOffering(m_currentCreature);
         updateCreatureOffering(m_creatureOfferings[slot]);
 
-        if (m_currentHero->m_army.m_armyTypes[slot] == CREATURE_NONE) {
+        if (m_currentHero->heroArmy.m_armyTypes[slot] == CREATURE_NONE) {
             m_creatureNameWidget->setVisible(false);
         } else {
             std::string buffer;
             buffer = formatString(
                 (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURE_NAME],
-                getArmyName(m_currentHero->m_army.m_armyTypes[slot], 0));
+                getArmyName(m_currentHero->heroArmy.m_armyTypes[slot], 0));
             m_creatureNameWidget->setText(buffer.c_str());
             m_creatureNameWidget->setVisible(true);
             m_creatureOfferings[slot].m_offeringSelectionFrame->setVisible(true);

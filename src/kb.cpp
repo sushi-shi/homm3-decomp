@@ -2658,7 +2658,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                                    victoryCondition.m_playerWinner)) {
                 gameWon = 1;
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT),
-                        gpGame->getHero(victoryCondition.m_heroId)->m_name);
+                        gpGame->getHero(victoryCondition.m_heroId)->name);
                 if (!remoteCheck)
                     sendPlayerWon();
                 normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -2928,13 +2928,13 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
                 gameLost = 1;
                 if (localPos == lossCondition.m_playerLoser) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT),
-                            gpGame->getHero(lossCondition.m_heroId)->m_name);
+                            gpGame->getHero(lossCondition.m_heroId)->name);
                 } else {
                     char* loserName =
                         gpGame->getPlayerName(lossCondition.m_playerLoser);
                     if (loserName)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT), loserName,
-                                gpGame->getHero(lossCondition.m_heroId)->m_name);
+                                gpGame->getHero(lossCondition.m_heroId)->name);
                 }
                 if (remoteCheck) {
                     gbGameOver = 1;
@@ -3748,7 +3748,7 @@ int handleAppSpecificMenuCommands(int idItem)
     case APP_MENU_CHEAT_MOVEMENT:
         markGameAsCheated();
         if (currentHero)
-            currentHero->m_movePoints = APP_MENU_MOVEMENT_BONUS;
+            currentHero->currMobility = APP_MENU_MOVEMENT_BONUS;
         break;
 
     case APP_MENU_CHEAT_RESOURCES: {
@@ -3817,7 +3817,7 @@ int handleAppSpecificMenuCommands(int idItem)
             markGameAsCheated();
             if (gpGame->getCurrHeroId() != -1) {
                 gpGame->giveArmy(
-                    &gpGame->getHeroReference(gpGame->getCurrHeroId()).m_army,
+                    &gpGame->getHeroReference(gpGame->getCurrHeroId()).heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->updBottomView(true, true, true);
             }
@@ -3891,7 +3891,7 @@ int handleAppSpecificMenuCommands(int idItem)
                     break;
                 }
                 }
-                currentHero->m_mana = APP_MENU_SPELL_POINTS;
+                currentHero->mana = APP_MENU_SPELL_POINTS;
             }
         }
         return 1;
@@ -3963,7 +3963,7 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
                          i++) {
                         hero* currentHero = &gpGame->m_heroes
                             [gpGame->m_players[g_netLocalGamePos].m_heroes[i]];
-                        currentHero->m_maxMovePoints = currentHero->m_movePoints =
+                        currentHero->maxMobility = currentHero->currMobility =
                             currentHero->getMobility();
                     }
                     for (i = 0; i < 2; i++) {
@@ -3972,7 +3972,7 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
                             hero* currentHero = gpGame->getHero(
                                 gpGame->m_players[g_netLocalGamePos]
                                     .m_recruits[i]);
-                            currentHero->m_maxMovePoints = currentHero->m_movePoints =
+                            currentHero->maxMobility = currentHero->currMobility =
                                 currentHero->getMobility();
                         }
                     }
@@ -3984,9 +3984,9 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
                         if (currentTown->m_garrisonHeroId >= 0) {
                             hero* currentHero =
                                 gpGame->getHero(currentTown->m_garrisonHeroId);
-                            currentHero->m_maxMovePoints = currentHero->m_movePoints =
+                            currentHero->maxMobility = currentHero->currMobility =
                                 currentHero->getMobility();
-                            currentHero->m_isSleeping = 0;
+                            currentHero->IsSleeping = 0;
                         }
                     }
                 }

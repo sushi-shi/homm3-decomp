@@ -30,8 +30,8 @@ MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
 int searchArray::buildPath(const hero* currentHero, long limit)
 {
     type_point source(currentHero->m_x, currentHero->m_y, currentHero->m_z);
-    type_point dest(currentHero->m_pathTargetX, currentHero->m_pathTargetY,
-                    currentHero->m_pathTargetZ);
+    type_point dest(currentHero->targetX, currentHero->targetY,
+                    currentHero->targetZ);
     pathCell* currentPathCell;
     bool flying = false;
     int previousCost = 0x30d400;
@@ -170,8 +170,8 @@ void searchArray::enterLith(const hero* currentHero,
         type_point exitPoint = list[i];
         NewmapCell* cell = gpGame->getCell(exitPoint);
         if (cell->m_type == HERO) {
-            if (gpGame->onSameTeam(gpGame->getHero(cell->m_extraInfo)->m_owner,
-                                   currentHero->m_owner))
+            if (gpGame->onSameTeam(gpGame->getHero(cell->m_extraInfo)->playerOwner,
+                                   currentHero->playerOwner))
                 continue;
         } else if (cell->m_type != cellType || cell->m_extraInfo == excluded
                    || !cell->m_isTrigger) {
@@ -252,7 +252,7 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
                              type_search_type searchType)
 {
     const town* ourTown = gpGame->getTown(startTown);
-    if (!gpGame->onSameTeam(ourTown->m_owner, currentHero->m_owner))
+    if (!gpGame->onSameTeam(ourTown->m_owner, currentHero->playerOwner))
         return;
     if (ourTown->m_type != TOWN_INFERNO)
         return;
@@ -375,18 +375,18 @@ bool searchArray::enter_trigger(const hero* current_hero,
             &gpGame->m_worldMap.m_questGuardList[mapCell->m_extraInfo];
         if (!guard->m_quest || guard->m_quest->hasExpired())
             return false;
-        if (!guard->playerHasInfo(current_hero->m_owner))
+        if (!guard->playerHasInfo(current_hero->playerOwner))
             return true;
         if (!guard->m_quest->isSatisfied(const_cast<hero*>(current_hero)))
             return false;
         type_quest* quest = guard->m_quest;
-        int player = current_hero->m_owner;
+        int player = current_hero->playerOwner;
         cell.m_barrierValue -= quest->getAIPaymentValue(player);
         return true;
     }
     case HERO:
         if (gpGame->onSameTeam(gpGame->m_heroAvailability[mapCell->m_extraInfo],
-                               current_hero->m_owner))
+                               current_hero->playerOwner))
             return false;
         if (search_type == const_AI_enemy_search)
             return true;
@@ -397,7 +397,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         garrison* currentGarrison =
             gpGame->getGarrison(mapCell->m_extraInfo);
         if (gpGame->onSameTeam(currentGarrison->m_playerOwner,
-                               current_hero->m_owner))
+                               current_hero->playerOwner))
             return true;
     }
         // Falls through: an enemy garrison answers as a monster.
@@ -490,7 +490,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
 {
     if (!currentHero->spellIsAvailable(SPELL_TOWN_PORTAL))
         return;
-    if (currentHero->m_mana < currentHero->getManaCost(SPELL_TOWN_PORTAL) + 20)
+    if (currentHero->mana < currentHero->getManaCost(SPELL_TOWN_PORTAL) + 20)
         return;
     if (startCell.m_inBoat)
         return;
@@ -592,8 +592,8 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     m_canCastWaterWalk = 0;
     m_landMovement = currentHero->getMobility(false);
     m_seaMovement = currentHero->getMobility(true);
-    m_flightLevel = currentHero->m_flightLevel;
-    m_waterWalkLevel = currentHero->m_waterWalkLevel;
+    m_flightLevel = currentHero->flightLevel;
+    m_waterWalkLevel = currentHero->waterWalkLevel;
 
     if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
         m_flightLevel = eMasteryExpert;
@@ -609,7 +609,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         if (searchType == const_AI_search) {
             if (currentHero->spellIsAvailable(SPELL_DIMENSION_DOOR)
                 && currentHero->getManaCost(SPELL_DIMENSION_DOOR) + 20
-                       <= currentHero->m_mana)
+                       <= currentHero->mana)
                 m_canCastTeleport = 1;
 
             m_canSummonBoat = checkSummonBoat(currentHero);
@@ -620,7 +620,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
                 m_canCastFlight =
                     currentHero->spellIsAvailable(SPELL_FLY)
                     && currentHero->getManaCost(SPELL_FLY) + 20
-                           <= currentHero->m_mana;
+                           <= currentHero->mana;
                 m_flightLevel = currentHero->getSpellLevel(SPELL_FLY);
             }
 
@@ -630,17 +630,17 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
                 m_canCastWaterWalk =
                     currentHero->spellIsAvailable(SPELL_WATER_WALK)
                     && currentHero->getManaCost(SPELL_WATER_WALK) + 20
-                           <= currentHero->m_mana;
+                           <= currentHero->mana;
                 m_waterWalkLevel =
                     currentHero->getSpellLevel(SPELL_WATER_WALK);
             }
 
-            if (currentHero->m_flightLevel > eMasteryInvalid
-                && m_flightLevel > currentHero->m_flightLevel)
-                m_flightLevel = currentHero->m_flightLevel;
-            if (currentHero->m_waterWalkLevel > eMasteryInvalid
-                && m_waterWalkLevel > currentHero->m_waterWalkLevel)
-                m_waterWalkLevel = currentHero->m_waterWalkLevel;
+            if (currentHero->flightLevel > eMasteryInvalid
+                && m_flightLevel > currentHero->flightLevel)
+                m_flightLevel = currentHero->flightLevel;
+            if (currentHero->waterWalkLevel > eMasteryInvalid
+                && m_waterWalkLevel > currentHero->waterWalkLevel)
+                m_waterWalkLevel = currentHero->waterWalkLevel;
         }
     }
 
@@ -715,7 +715,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     }
 
     pathCell nextCell;
-    TTerrainType nativeTerrain = currentHero->m_army.getNativeTerrain();
+    TTerrainType nativeTerrain = currentHero->heroArmy.getNativeTerrain();
 
     while (m_queue.size()) {
         cell = m_queue.back();

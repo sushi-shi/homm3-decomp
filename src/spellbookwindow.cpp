@@ -175,11 +175,11 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     // DC181 names the cache hook; its Complete body is empty.
     ResourceManager::del_Spr_from_Cache();
 
-    if (h.m_id != g_lastSpellbookHeroId) {
+    if (h.id != g_lastSpellbookHeroId) {
         s_lastPage = -1;
         s_lastSchool = const_invalid_school;
         s_lastContext = eContextInvalid;
-        g_lastSpellbookHeroId = m_hero.m_id;
+        g_lastSpellbookHeroId = m_hero.id;
     }
     g_spellbookWindow = this;
 
@@ -189,8 +189,8 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         0, 0, 620, 595, BACKGROUND_ID,
         DATA_COMPGEN(0x00684bcc, spellbookBackground, "Spelback.pcx"),
         0x800);
-    if (h.m_owner >= 0)
-        background->setPlayerPaletteColors(h.m_owner);
+    if (h.playerOwner >= 0)
+        background->setPlayerPaletteColors(h.playerOwner);
     else
         background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     m_widgets.push_back(background);
@@ -296,7 +296,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     sprintf(gText,
         DATA_COMPGEN(0x00660a1c, spellbookDecimalFormat, "%d"),
-        m_hero.m_mana);
+        m_hero.mana);
     m_widgets.push_back(new textWidget(
         417, 405, 36, 45, gText,
         DATA_COMPGEN(0x0065f2f8, spellbookSmallFont, "smalfont.fnt"),
@@ -494,7 +494,7 @@ void TSpellbookWindow::gotoPage(int page)
         m_spellNameWidgets[widgetIndex]->setText(gText);
 
         if (m_hero.getManaCost(
-                displaySpell, m_enemyGroup, m_magicTerrain) <= m_hero.m_mana)
+                displaySpell, m_enemyGroup, m_magicTerrain) <= m_hero.mana)
             m_spellNameWidgets[widgetIndex]->m_status &= ~widget::WIDGET_DIMMED;
         else
             m_spellNameWidgets[widgetIndex]->m_status |= widget::WIDGET_DIMMED;
@@ -697,12 +697,12 @@ int TSpellbookWindow::windowHandler(message& msg)
                         && getContextMask() == eAdventureContextMask)) {
                     int manaCost = m_hero.getManaCost(
                         spell, m_enemyGroup, m_magicTerrain);
-                    if (manaCost <= m_hero.m_mana) {
+                    if (manaCost <= m_hero.mana) {
                         exitFlag = 1;
                         msg.m_codeY = m_spellMap[msg.m_codeY - SPELL_0_ID];
                     } else {
                         sprintf(gText, (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
-                                manaCost, m_hero.m_mana);
+                                manaCost, m_hero.mana);
                         normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                                      -1, 0, -1, 0);
                     }

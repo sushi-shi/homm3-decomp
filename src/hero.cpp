@@ -132,7 +132,7 @@ static const int g_dialogReturnDismissHero = THeroScreenWindow::DISMISS_ID;
 static const int g_heroScreenWinText = 6;
 // hero::initialize's start-level override: one campaign/scenario pair
 // whose hero starts at another scenario hero's level plus five. The
-// displacements are exact (gpGame + 0x4c893 IS m_heroes[151].m_level), but
+// displacements are exact (gpGame + 0x4c893 IS m_heroes[151].Level), but
 // the campaign's identity is inference, so the names stay role-based.
 static const int g_startLevelCampaign = CAMPAIGN_BLOOD;
 static const int g_startLevelScenario = 3;
@@ -374,7 +374,7 @@ unsigned char initializeHeroSpecificAbilitiesTable()
 DC_ADDRESS(0x0ca7c0, 0x12)
 const char* hero::getSpecificAbilityText()
 {
-    return g_heroSpecificAbilities[m_id].m_longText;
+    return g_heroSpecificAbilities[id].m_longText;
 }
 
 VA(0x004d7220, 0x11)
@@ -382,7 +382,7 @@ DC_ADDRESS(0x0ca7d4, 0x12)
 MAC_ADDRESS(0x0f1d98, 0x1c)
 const char* hero::getSpecificAbilityTextShort()
 {
-    return g_heroSpecificAbilities[m_id].m_shortText;
+    return g_heroSpecificAbilities[id].m_shortText;
 }
 
 // E:\gamedcs\hero.cpp:267
@@ -606,7 +606,7 @@ void hero::hire(int playerId, type_point point)
 {
     playerData* player = &gpGame->m_players[playerId];
     int recruitSlot = 0;
-    while (player->m_recruits[recruitSlot] != m_id)
+    while (player->m_recruits[recruitSlot] != id)
         recruitSlot++;
 
     player->m_resources[GOLD] =
@@ -626,22 +626,22 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
     gpGame->recordShowHero(this, static_cast<signed char>(playerId),
                              point, 0);
 
-    player->m_heroes[player->m_numHeroes] = m_id;
+    player->m_heroes[player->m_numHeroes] = id;
     ++player->m_numHeroes;
-    gpGame->m_heroAvailability[m_id] = static_cast<signed char>(playerId);
-    gpGame->m_heroPoolMap[m_id][playerId] = true;
+    gpGame->m_heroAvailability[id] = static_cast<signed char>(playerId);
+    gpGame->m_heroPoolMap[id][playerId] = true;
 
-    m_owner = static_cast<signed char>(playerId);
+    playerOwner = static_cast<signed char>(playerId);
     m_x = point.m_x;
     m_y = point.m_y;
     m_z = point.m_z;
-    m_facing = MAP_DIRECTION_EAST;
+    facing = MAP_DIRECTION_EAST;
     if (resetFlags)
-        m_flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
+        flags &= ~(HERO_FLAG_FLED_TO_TAVERN | HERO_FLAG_IN_BOAT);
 
     obscureCell();
 
-    CMCRecruitHero change(m_id, point, g_netLocalGamePos);
+    CMCRecruitHero change(id, point, g_netLocalGamePos);
     sendMapChange(&change);
 }
 
@@ -670,81 +670,81 @@ int hero::load(TAbstractFile* infile, int saveVersion)
         m_biography = readLengthPrefixedString(infile);
     }
 
-    m_owner = readValue<char>(infile);
-    m_patrolRadius = readValue<char>(infile);
-    m_moraleBonus = readValue<char>(infile);
-    m_luckBonus = readValue<char>(infile);
-    m_backpackCount = readValue<char>(infile);
-    m_disguiseLevel = static_cast<TSkillMastery>(
+    playerOwner = readValue<char>(infile);
+    patrolRadius = readValue<char>(infile);
+    moraleBonus = readValue<char>(infile);
+    luckBonus = readValue<char>(infile);
+    backpack_count = readValue<char>(infile);
+    disguiseLevel = static_cast<TSkillMastery>(
         static_cast<signed char>(readValue<char>(infile)));
-    m_flightLevel = static_cast<TSkillMastery>(
+    flightLevel = static_cast<TSkillMastery>(
         static_cast<signed char>(readValue<char>(infile)));
-    m_waterWalkLevel = static_cast<TSkillMastery>(
+    waterWalkLevel = static_cast<TSkillMastery>(
         static_cast<signed char>(readValue<char>(infile)));
-    m_dWalkSpellsCast = readValue<char>(infile);
-    m_identifyLevel = static_cast<TSkillMastery>(
+    dWalkSpellsCast = readValue<char>(infile);
+    identifyLevel = static_cast<TSkillMastery>(
         static_cast<signed char>(readValue<char>(infile)));
-    m_id = static_cast<THeroID>(readValue<unsigned char>(infile));
-    m_heroClass = static_cast<THeroClass>(
+    id = static_cast<THeroID>(readValue<unsigned char>(infile));
+    hero_class = static_cast<THeroClass>(
         static_cast<signed char>(readValue<char>(infile)));
-    m_portrait = readValue<unsigned char>(infile);
-    m_patrolX = readValue<unsigned char>(infile);
-    m_patrolY = readValue<unsigned char>(infile);
-    m_facing = readValue<unsigned char>(infile);
-    m_formation = readValue<unsigned char>(infile);
-    m_levelSeed = readValue<unsigned char>(infile);
-    m_lastWisdom = readValue<unsigned char>(infile);
+    portrait = readValue<unsigned char>(infile);
+    patrolX = readValue<unsigned char>(infile);
+    patrolY = readValue<unsigned char>(infile);
+    facing = readValue<unsigned char>(infile);
+    formation = readValue<unsigned char>(infile);
+    iLevelSeed = readValue<unsigned char>(infile);
+    lastWisdom = readValue<unsigned char>(infile);
 
-    m_pathTargetX = readValue<int>(infile);
-    m_pathTargetY = readValue<int>(infile);
-    m_pathTargetZ = readValue<short>(infile);
-    m_lastMagicSchoolLevel = readValue<short>(infile);
-    m_maxMovePoints = readValue<int>(infile);
-    m_movePoints = readValue<int>(infile);
-    m_experience = readValue<int>(infile);
-    m_skillCount = readValue<int>(infile);
-    m_mana = readValue<short>(infile);
-    m_level = readValue<short>(infile);
-    m_targetDistance = readValue<unsigned short>(infile);
+    targetX = readValue<int>(infile);
+    targetY = readValue<int>(infile);
+    targetZ = readValue<short>(infile);
+    last_magic_school_level = readValue<short>(infile);
+    maxMobility = readValue<int>(infile);
+    currMobility = readValue<int>(infile);
+    experience = readValue<int>(infile);
+    numSSs = readValue<int>(infile);
+    mana = readValue<short>(infile);
+    Level = readValue<short>(infile);
+    target_distance = readValue<unsigned short>(infile);
 
-    m_trainingGroundsFlags = readValue<unsigned int>(infile);
-    m_defenseTowerFlags = readValue<unsigned int>(infile);
-    m_gardenOfRevelationFlags = readValue<unsigned int>(infile);
-    m_mercCampFlags = readValue<unsigned int>(infile);
-    m_powerSchoolFlags = readValue<unsigned int>(infile);
-    m_treeOfKnowledgeFlags = readValue<unsigned int>(infile);
-    m_libraryFlags = readValue<unsigned int>(infile);
-    m_arenaFlags = readValue<unsigned int>(infile);
-    m_magicSchoolFlags = readValue<unsigned int>(infile);
-    m_warSchoolFlags = readValue<unsigned int>(infile);
-    m_universityFlags = readValue<unsigned int>(infile);
-    m_shrine1Flags = readValue<unsigned int>(infile);
-    m_shrine2Flags = readValue<unsigned int>(infile);
-    m_shrine3Flags = readValue<unsigned int>(infile);
-    m_flags = readValue<unsigned int>(infile);
+    TrainingGroundFlags = readValue<unsigned int>(infile);
+    DefenseTowerFlags = readValue<unsigned int>(infile);
+    GardenOfRevelationFlags = readValue<unsigned int>(infile);
+    MercCampFlags = readValue<unsigned int>(infile);
+    PowerSchoolFlags = readValue<unsigned int>(infile);
+    TreeOfKnowledgeFlags = readValue<unsigned int>(infile);
+    LibraryFlags = readValue<unsigned int>(infile);
+    ArenaFlags = readValue<unsigned int>(infile);
+    MagicSchoolFlags = readValue<unsigned int>(infile);
+    WarSchoolFlags = readValue<unsigned int>(infile);
+    UniversityFlags = readValue<unsigned int>(infile);
+    Shrine1Flags = readValue<unsigned int>(infile);
+    Shrine2Flags = readValue<unsigned int>(infile);
+    Shrine3Flags = readValue<unsigned int>(infile);
+    flags = readValue<unsigned int>(infile);
 
-    m_army.load(infile);
+    heroArmy.load(infile);
 
-    infile->read(m_name, sizeof(m_name));
-    infile->read(m_skillLevel, sizeof(m_skillLevel));
-    infile->read(m_skillOrder, sizeof(m_skillOrder));
-    infile->read(m_stats, sizeof(m_stats));
-    infile->read(m_inSpellbook, sizeof(m_inSpellbook));
-    infile->read(m_availableSpells, sizeof(m_availableSpells));
+    infile->read(name, sizeof(name));
+    infile->read(SSLevel, sizeof(SSLevel));
+    infile->read(SSOrder, sizeof(SSOrder));
+    infile->read(stats, sizeof(stats));
+    infile->read(in_spellbook, sizeof(in_spellbook));
+    infile->read(available_spells, sizeof(available_spells));
 
     if (saveVersion <= 30) {
-        infile->read(m_equipped, 18 * sizeof(type_artifact));
-        m_equipped[EQUIPPED_SLOT_SOD_MISC] = type_artifact();
+        infile->read(equipped, 18 * sizeof(type_artifact));
+        equipped[EQUIPPED_SLOT_SOD_MISC] = type_artifact();
     } else {
-        infile->read(m_equipped, sizeof(m_equipped));
+        infile->read(equipped, sizeof(equipped));
     }
-    infile->read(m_backpack, sizeof(m_backpack));
+    infile->read(backpack, sizeof(backpack));
     if (saveVersion >= 32)
         infile->read(m_artifactSlotCounts, sizeof(m_artifactSlotCounts));
 
-    m_isSleeping = readValue<unsigned char>(infile) != 0;
+    IsSleeping = readValue<unsigned char>(infile) != 0;
 
-    m_townSpecialGrantedMask = readPackedBits<48>(infile);
+    TownSpecialGrantedMask = readPackedBits<48>(infile);
     return 0;
 }
 
@@ -771,69 +771,69 @@ int hero::save(TAbstractFile* outfile)
     writeValue(outfile, static_cast<unsigned int>(m_biography.length()));
     outfile->write(m_biography.c_str(), m_biography.length());
 
-    writeValue(outfile, static_cast<char>(m_owner));
-    writeValue(outfile, static_cast<char>(m_patrolRadius));
-    writeValue(outfile, static_cast<char>(m_moraleBonus));
-    writeValue(outfile, static_cast<char>(m_luckBonus));
-    writeValue(outfile, static_cast<char>(m_backpackCount));
-    writeValue(outfile, static_cast<char>(m_disguiseLevel));
-    writeValue(outfile, static_cast<char>(m_flightLevel));
-    writeValue(outfile, static_cast<char>(m_waterWalkLevel));
-    writeValue(outfile, static_cast<char>(m_dWalkSpellsCast));
-    writeValue(outfile, static_cast<char>(m_identifyLevel));
-    writeValue(outfile, static_cast<char>(m_id));
-    writeValue(outfile, static_cast<char>(m_heroClass));
-    writeValue(outfile, static_cast<unsigned char>(m_portrait));
-    writeValue(outfile, static_cast<unsigned char>(m_patrolX));
-    writeValue(outfile, static_cast<unsigned char>(m_patrolY));
-    writeValue(outfile, static_cast<unsigned char>(m_facing));
-    writeValue(outfile, static_cast<unsigned char>(m_formation));
-    writeValue(outfile, static_cast<unsigned char>(m_levelSeed));
-    writeValue(outfile, static_cast<unsigned char>(m_lastWisdom));
+    writeValue(outfile, static_cast<char>(playerOwner));
+    writeValue(outfile, static_cast<char>(patrolRadius));
+    writeValue(outfile, static_cast<char>(moraleBonus));
+    writeValue(outfile, static_cast<char>(luckBonus));
+    writeValue(outfile, static_cast<char>(backpack_count));
+    writeValue(outfile, static_cast<char>(disguiseLevel));
+    writeValue(outfile, static_cast<char>(flightLevel));
+    writeValue(outfile, static_cast<char>(waterWalkLevel));
+    writeValue(outfile, static_cast<char>(dWalkSpellsCast));
+    writeValue(outfile, static_cast<char>(identifyLevel));
+    writeValue(outfile, static_cast<char>(id));
+    writeValue(outfile, static_cast<char>(hero_class));
+    writeValue(outfile, static_cast<unsigned char>(portrait));
+    writeValue(outfile, static_cast<unsigned char>(patrolX));
+    writeValue(outfile, static_cast<unsigned char>(patrolY));
+    writeValue(outfile, static_cast<unsigned char>(facing));
+    writeValue(outfile, static_cast<unsigned char>(formation));
+    writeValue(outfile, static_cast<unsigned char>(iLevelSeed));
+    writeValue(outfile, static_cast<unsigned char>(lastWisdom));
 
-    writeValue(outfile, static_cast<int>(m_pathTargetX));
-    writeValue(outfile, static_cast<int>(m_pathTargetY));
-    writeValue(outfile, static_cast<short>(m_pathTargetZ));
-    writeValue(outfile, static_cast<short>(m_lastMagicSchoolLevel));
-    writeValue(outfile, static_cast<int>(m_maxMovePoints));
-    writeValue(outfile, static_cast<int>(m_movePoints));
-    writeValue(outfile, static_cast<int>(m_experience));
-    writeValue(outfile, static_cast<int>(m_skillCount));
-    writeValue(outfile, static_cast<short>(m_mana));
-    writeValue(outfile, static_cast<short>(m_level));
-    writeValue(outfile, m_targetDistance);
+    writeValue(outfile, static_cast<int>(targetX));
+    writeValue(outfile, static_cast<int>(targetY));
+    writeValue(outfile, static_cast<short>(targetZ));
+    writeValue(outfile, static_cast<short>(last_magic_school_level));
+    writeValue(outfile, static_cast<int>(maxMobility));
+    writeValue(outfile, static_cast<int>(currMobility));
+    writeValue(outfile, static_cast<int>(experience));
+    writeValue(outfile, static_cast<int>(numSSs));
+    writeValue(outfile, static_cast<short>(mana));
+    writeValue(outfile, static_cast<short>(Level));
+    writeValue(outfile, target_distance);
 
-    writeValue(outfile, static_cast<unsigned int>(m_trainingGroundsFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_defenseTowerFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_gardenOfRevelationFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_mercCampFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_powerSchoolFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_treeOfKnowledgeFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_libraryFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_arenaFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_magicSchoolFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_warSchoolFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_universityFlags));
-    writeValue(outfile, static_cast<unsigned int>(m_shrine1Flags));
-    writeValue(outfile, static_cast<unsigned int>(m_shrine2Flags));
-    writeValue(outfile, static_cast<unsigned int>(m_shrine3Flags));
-    writeValue(outfile, static_cast<unsigned int>(m_flags));
+    writeValue(outfile, static_cast<unsigned int>(TrainingGroundFlags));
+    writeValue(outfile, static_cast<unsigned int>(DefenseTowerFlags));
+    writeValue(outfile, static_cast<unsigned int>(GardenOfRevelationFlags));
+    writeValue(outfile, static_cast<unsigned int>(MercCampFlags));
+    writeValue(outfile, static_cast<unsigned int>(PowerSchoolFlags));
+    writeValue(outfile, static_cast<unsigned int>(TreeOfKnowledgeFlags));
+    writeValue(outfile, static_cast<unsigned int>(LibraryFlags));
+    writeValue(outfile, static_cast<unsigned int>(ArenaFlags));
+    writeValue(outfile, static_cast<unsigned int>(MagicSchoolFlags));
+    writeValue(outfile, static_cast<unsigned int>(WarSchoolFlags));
+    writeValue(outfile, static_cast<unsigned int>(UniversityFlags));
+    writeValue(outfile, static_cast<unsigned int>(Shrine1Flags));
+    writeValue(outfile, static_cast<unsigned int>(Shrine2Flags));
+    writeValue(outfile, static_cast<unsigned int>(Shrine3Flags));
+    writeValue(outfile, static_cast<unsigned int>(flags));
 
-    m_army.save(outfile);
+    heroArmy.save(outfile);
 
-    outfile->write(m_name, sizeof(m_name));
-    outfile->write(m_skillLevel, sizeof(m_skillLevel));
-    outfile->write(m_skillOrder, sizeof(m_skillOrder));
-    outfile->write(m_stats, sizeof(m_stats));
-    outfile->write(m_inSpellbook, sizeof(m_inSpellbook));
-    outfile->write(m_availableSpells, sizeof(m_availableSpells));
-    outfile->write(m_equipped, sizeof(m_equipped));
-    outfile->write(m_backpack, sizeof(m_backpack));
+    outfile->write(name, sizeof(name));
+    outfile->write(SSLevel, sizeof(SSLevel));
+    outfile->write(SSOrder, sizeof(SSOrder));
+    outfile->write(stats, sizeof(stats));
+    outfile->write(in_spellbook, sizeof(in_spellbook));
+    outfile->write(available_spells, sizeof(available_spells));
+    outfile->write(equipped, sizeof(equipped));
+    outfile->write(backpack, sizeof(backpack));
     outfile->write(m_artifactSlotCounts, sizeof(m_artifactSlotCounts));
 
-    writeValue(outfile, static_cast<unsigned char>(m_isSleeping));
+    writeValue(outfile, static_cast<unsigned char>(IsSleeping));
 
-    writePackedBits(outfile, m_townSpecialGrantedMask);
+    writePackedBits(outfile, TownSpecialGrantedMask);
     return 0;
 }
 
@@ -849,22 +849,22 @@ DC_ADDRESS(0x0cbdb8, 0xc8)
 MAC_ADDRESS(0x0f3e2c, 0x1b8)  // anchor-bracket
 hero::hero()
 {
-    m_id = eHeroNone;
-    m_owner = -1;
+    id = eHeroNone;
+    playerOwner = -1;
     m_x = 0;
     m_y = 0;
-    m_heroClass = classKnight;
-    m_portrait = 0;
-    m_name[0] = 0;
+    hero_class = classKnight;
+    portrait = 0;
+    name[0] = 0;
 
-    std::fill_n(m_equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
+    std::fill_n(equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
     std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), static_cast<unsigned char>(0));
-    std::fill_n(m_backpack, 64, ARTIFACT_NONE);
-    m_townSpecialGrantedMask.reset();
+    std::fill_n(backpack, 64, ARTIFACT_NONE);
+    TownSpecialGrantedMask.reset();
 
     g_heroScreenWindow = NULL;
     giHeroScreenSrcIndex = -1;
-    m_isSleeping = 0;
+    IsSleeping = 0;
 }
 
 // E:\gamedcs\hero.cpp:1233
@@ -897,35 +897,35 @@ void hero::initialize(short index)
     const int& initialSex = akHeroTraits[index].m_sex;
 
     type_obscuring_object::initialize();
-    std::fill_n(m_inSpellbook, sizeof(m_inSpellbook),
+    std::fill_n(in_spellbook, sizeof(in_spellbook),
                 static_cast<unsigned char>(0));
-    std::fill_n(m_availableSpells, sizeof(m_availableSpells),
+    std::fill_n(available_spells, sizeof(available_spells),
                 static_cast<unsigned char>(0));
 
     short i;
-    std::fill_n(m_equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
+    std::fill_n(equipped, kNumArtifactSlots + 1, ARTIFACT_NONE);
 
     std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), 0);
-    std::fill_n(m_backpack, 64, ARTIFACT_NONE);
-    m_backpackCount = 0;
-    std::fill_n(m_skillLevel, sizeof(m_skillLevel), 0);
-    std::fill_n(m_skillOrder, sizeof(m_skillOrder), 0);
+    std::fill_n(backpack, 64, ARTIFACT_NONE);
+    backpack_count = 0;
+    std::fill_n(SSLevel, sizeof(SSLevel), 0);
+    std::fill_n(SSOrder, sizeof(SSOrder), 0);
 
-    m_patrolY = kPatrolNone;
-    m_patrolX = kPatrolNone;
-    m_id = static_cast<THeroID>(index);
-    m_portrait = static_cast<unsigned char>(index);
+    patrolY = kPatrolNone;
+    patrolX = kPatrolNone;
+    id = static_cast<THeroID>(index);
+    portrait = static_cast<unsigned char>(index);
     m_sex = initialSex;
-    m_townSpecialGrantedMask.reset();
-    m_owner = -1;
-    m_facing = MAP_DIRECTION_EAST;
+    TownSpecialGrantedMask.reset();
+    playerOwner = -1;
+    facing = MAP_DIRECTION_EAST;
 
-    strncpy(m_name, akHeroTraits[index].m_name, sizeof(m_name));
-    m_name[sizeof(m_name) - 1] = 0;
-    m_heroClass = akHeroTraits[index].m_class;
-    m_skillCount = 0;
+    strncpy(name, akHeroTraits[index].m_name, sizeof(name));
+    name[sizeof(name) - 1] = 0;
+    hero_class = akHeroTraits[index].m_class;
+    numSSs = 0;
     for (i = 0; i < kNumPrimarySkills; ++i) {
-        setPrimarySkill(i, akHeroClassTraits[m_heroClass].m_initialPrimarySkill[i]);
+        setPrimarySkill(i, akHeroClassTraits[hero_class].m_initialPrimarySkill[i]);
     }
 
     if (akHeroTraits[index].m_1stSkill != eSecSkillNone) {
@@ -937,51 +937,51 @@ void hero::initialize(short index)
                akHeroTraits[index].m_2ndSkillLevel);
     }
     if (akHeroTraits[index].m_startsWithSpellbook) {
-        m_equipped[EQUIPPED_SLOT_SPELLBOOK].m_artifactId = TArtifact(ARTIFACT_SPELLBOOK);
+        equipped[EQUIPPED_SLOT_SPELLBOOK].m_artifactId = TArtifact(ARTIFACT_SPELLBOOK);
     }
     if (akHeroTraits[index].m_startingSpell != -1)
         addSpell(akHeroTraits[index].m_startingSpell);
 
-    m_aggression = static_cast<float>(random(75, 100)) *
-                akHeroClassTraits[m_heroClass].m_aggression /
+    aggression = static_cast<float>(random(75, 100)) *
+                akHeroClassTraits[hero_class].m_aggression /
                 static_cast<float>(random(100, 125));
 
-    m_equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = ARTIFACT_CATAPULT;
-    MEMSET(m_army.m_armies, CREATURE_NONE, sizeof(m_army.m_armies), i);
-    m_pathTargetY = -1;
-    m_pathTargetX = -1;
-    m_level = 1;
+    equipped[EQUIPPED_SLOT_WAR_MACHINE_4].m_artifactId = ARTIFACT_CATAPULT;
+    MEMSET(heroArmy.m_armies, CREATURE_NONE, sizeof(heroArmy.m_armies), i);
+    targetY = -1;
+    targetX = -1;
+    Level = 1;
 
-    m_mana = static_cast<short>(getMaxMana());
+    mana = static_cast<short>(getMaxMana());
 
-    m_maxMovePoints = 0;
-    m_movePoints = 0;
-    m_flightLevel = eMasteryInvalid;
-    m_waterWalkLevel = eMasteryInvalid;
-    m_disguiseLevel = eMasteryInvalid;
-    m_dWalkSpellsCast = 0;
-    m_identifyLevel = eMasteryInvalid;
+    maxMobility = 0;
+    currMobility = 0;
+    flightLevel = eMasteryInvalid;
+    waterWalkLevel = eMasteryInvalid;
+    disguiseLevel = eMasteryInvalid;
+    dWalkSpellsCast = 0;
+    identifyLevel = eMasteryInvalid;
     m_hasCustomBiography = 0;
     m_biography = "";
-    m_isSleeping = 0;
-    m_formation = 2;
-    m_flags = 0;
-    m_trainingGroundsFlags = 0;
-    m_defenseTowerFlags = 0;
-    m_gardenOfRevelationFlags = 0;
-    m_mercCampFlags = 0;
-    m_powerSchoolFlags = 0;
-    m_treeOfKnowledgeFlags = 0;
-    m_libraryFlags = 0;
-    m_arenaFlags = 0;
-    m_magicSchoolFlags = 0;
-    m_warSchoolFlags = 0;
-    m_universityFlags = 0;
-    m_shrine1Flags = 0;
-    m_shrine2Flags = 0;
-    m_shrine3Flags = 0;
-    m_moraleBonus = 0;
-    m_luckBonus = 0;
+    IsSleeping = 0;
+    formation = 2;
+    flags = 0;
+    TrainingGroundFlags = 0;
+    DefenseTowerFlags = 0;
+    GardenOfRevelationFlags = 0;
+    MercCampFlags = 0;
+    PowerSchoolFlags = 0;
+    TreeOfKnowledgeFlags = 0;
+    LibraryFlags = 0;
+    ArenaFlags = 0;
+    MagicSchoolFlags = 0;
+    WarSchoolFlags = 0;
+    UniversityFlags = 0;
+    Shrine1Flags = 0;
+    Shrine2Flags = 0;
+    Shrine3Flags = 0;
+    moraleBonus = 0;
+    luckBonus = 0;
 }
 
 // Three Complete-only hero members sit between initialize and
@@ -1007,25 +1007,25 @@ void hero::initialize(const HeroExtra* setup)
     m_x = setup->m_location.m_x;
     m_y = setup->m_location.m_y;
     m_z = setup->m_location.m_z;
-    m_owner = setup->m_owner;
-    m_id = static_cast<THeroID>(setup->m_id);
-    m_heroClass = akHeroTraits[setup->m_id].m_class;
+    playerOwner = setup->m_owner;
+    id = static_cast<THeroID>(setup->m_id);
+    hero_class = akHeroTraits[setup->m_id].m_class;
 
-    m_patrolRadius = setup->m_patrolRadius;
+    patrolRadius = setup->m_patrolRadius;
     if (setup->m_patrolRadius >= 0) {
-        m_patrolX = m_x;
-        m_patrolY = m_y;
+        patrolX = m_x;
+        patrolY = m_y;
     } else {
-        m_patrolY = kPatrolNone;
-        m_patrolX = kPatrolNone;
+        patrolY = kPatrolNone;
+        patrolX = kPatrolNone;
     }
 
     if (setup->m_hasCustomName) {
-        strncpy(m_name, setup->m_nameBuffer, sizeof(m_name));
-        m_name[sizeof(m_name) - 1] = 0;
+        strncpy(name, setup->m_nameBuffer, sizeof(name));
+        name[sizeof(name) - 1] = 0;
     }
     if (setup->m_customPortraitNumber)
-        m_portrait = setup->m_portraitNumber;
+        portrait = setup->m_portraitNumber;
 
     if (setup->m_customPrimarySkills) {
         for (i = 0; i < kNumPrimarySkills; i++)
@@ -1033,20 +1033,20 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->m_customSecondarySkills) {
-        std::fill_n(m_skillLevel, sizeof(m_skillLevel), 0);
-        std::fill_n(m_skillOrder, sizeof(m_skillOrder), 0);
-        m_skillCount = 0;
+        std::fill_n(SSLevel, sizeof(SSLevel), 0);
+        std::fill_n(SSOrder, sizeof(SSOrder), 0);
+        numSSs = 0;
         for (i = 0; i < setup->m_numSecondarySkills; i++)
             giveSS(setup->m_secondarySkill[i], setup->m_secondarySkillLevel[i]);
     }
 
     if (setup->m_customArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            m_army.m_numTroops[i] = setup->m_numTroops[i];
-            if (m_army.m_numTroops[i] > 0)
-                m_army.m_armies[i] = setup->m_armies[i];
+            heroArmy.m_numTroops[i] = setup->m_numTroops[i];
+            if (heroArmy.m_numTroops[i] > 0)
+                heroArmy.m_armies[i] = setup->m_armies[i];
             else
-                m_army.m_armies[i] = CREATURE_NONE;
+                heroArmy.m_armies[i] = CREATURE_NONE;
         }
     }
 
@@ -1060,14 +1060,14 @@ void hero::initialize(const HeroExtra* setup)
 
     if (setup->m_customArtifacts) {
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (m_equipped[i].m_artifactId != ARTIFACT_NONE)
+            if (equipped[i].m_artifactId != ARTIFACT_NONE)
                 removeArtifact(i);
         }
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
             if (setup->m_artifacts[i].m_artifactId != ARTIFACT_NONE)
                 equipArtifact(setup->m_artifacts[i], i);
         }
-        std::fill_n(m_backpack, 64, ARTIFACT_NONE);
+        std::fill_n(backpack, 64, ARTIFACT_NONE);
         for (i = 0; i < sizeof(setup->m_backpack) / sizeof(setup->m_backpack[0]); i++) {
             if (setup->m_backpack[i].m_artifactId != ARTIFACT_NONE)
                 addToBackpack(setup->m_backpack[i], -1);
@@ -1083,14 +1083,14 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->m_customExperience) {
-        m_experience = 0;
+        experience = 0;
         int amount = setup->m_experience;
         // The one campaign that starts its hero at a level derived from
         // another scenario's hero.
         if (gbInCampaign
             && gpGame->m_campaign.isCurrentScenario(g_startLevelCampaign,
                                                     g_startLevelScenario)) {
-            int level = gpGame->getHero(g_startLevelHeroId)->m_level
+            int level = gpGame->getHero(g_startLevelHeroId)->Level
                        + g_startLevelBonus;
             amount = getExperience(level);
         }
@@ -1098,26 +1098,26 @@ void hero::initialize(const HeroExtra* setup)
         checkLevel();
     }
 
-    m_mana = static_cast<short>(getMaxMana());
-    m_maxMovePoints = m_movePoints = getMobility();
+    mana = static_cast<short>(getMaxMana());
+    maxMobility = currMobility = getMobility();
 }
 
 // Returns the campaign override (hero id 0x1b under scenario 0xf) or
-// akHeroClassTraits[m_heroClass].m_name.
+// akHeroClassTraits[hero_class].m_name.
 VA(0x004d8f70, 0x3E)
 MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
 {
-    if (m_id == CLASS_NAME_OVERRIDE_HERO_ID && gbInCampaign &&
+    if (id == CLASS_NAME_OVERRIDE_HERO_ID && gbInCampaign &&
         gpGame->m_campaign.m_currentCampaign == CAMPAIGN_GEM)
         return g_generalText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
-    return akHeroClassTraits[m_heroClass].m_name;
+    return akHeroClassTraits[hero_class].m_name;
 }
 
 // The custom name when its flag is set; otherwise the shared name table
 // entry, but only while the live name still equals the akHeroTraits default.
 // Mac 0xf4b70/0xf4ba4 rematerializes `addi r3,r31,0x23` for the return, so
-// strcmp and the return read m_name directly with no name/default locals;
+// strcmp and the return read name directly with no name/default locals;
 // this body stays exact and WindowHandler's expansion then keeps retail's
 // separate strcmp cursor copy (97.85 -> 98.32%).
 VA(0x004d8fb0, 0xA0)
@@ -1129,12 +1129,12 @@ const char* hero::getBiography()
 
     if (gbInCampaign &&
         gpGame->m_campaign.m_currentCampaign != CAMPAIGN_CUSTOM &&
-        g_currentHero->m_portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
+        g_currentHero->portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
         return g_heroBio[156];
 
-    if (strcmp(m_name, akHeroTraits[m_id].m_name) == 0)
-        return g_heroBio[m_id];
-    return m_name;
+    if (strcmp(name, akHeroTraits[id].m_name) == 0)
+        return g_heroBio[id];
+    return name;
 }
 
 VA(0x004d9050, 0x20)
@@ -1142,9 +1142,9 @@ DC_ADDRESS(0x0cc0bc, 0x26)
 MAC_ADDRESS(0x0f4bc0, 0x5c)
 bool hero::belongsToHuman() const
 {
-    if (m_owner < 0)
+    if (playerOwner < 0)
         return 0;
-    return gpGame->isHuman(m_owner) != 0;
+    return gpGame->isHuman(playerOwner) != 0;
 }
 
 // DC public ?get_equipped_artifacts@hero@@QBAJ_N@Z proves bool
@@ -1156,10 +1156,10 @@ long hero::getEquippedArtifacts(bool countWarMachines) const
 {
     long count = 0;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        int id = m_equipped[slot].m_artifactId;
-        if (id != -1 && id != ARTIFACT_SPELLBOOK && !countWarMachines &&
-            id != ARTIFACT_CATAPULT && id != ARTIFACT_BALLISTA &&
-            id != ARTIFACT_AMMO_CART && id != ARTIFACT_FIRST_AID_TENT)
+        int artifactId = equipped[slot].m_artifactId;
+        if (artifactId != -1 && artifactId != ARTIFACT_SPELLBOOK && !countWarMachines &&
+            artifactId != ARTIFACT_CATAPULT && artifactId != ARTIFACT_BALLISTA &&
+            artifactId != ARTIFACT_AMMO_CART && artifactId != ARTIFACT_FIRST_AID_TENT)
             count++;
     }
     return count;
@@ -1173,11 +1173,11 @@ long hero::getNumberInBackpack(bool countWarMachines) const
 {
     long count = 0;
     if (countWarMachines)
-        return m_backpackCount;
+        return backpack_count;
     for (int slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-        int id = m_backpack[slot].m_artifactId;
-        if (id != -1 && id != ARTIFACT_CATAPULT && id != ARTIFACT_BALLISTA &&
-            id != ARTIFACT_AMMO_CART && id != ARTIFACT_FIRST_AID_TENT)
+        int artifactId = backpack[slot].m_artifactId;
+        if (artifactId != -1 && artifactId != ARTIFACT_CATAPULT && artifactId != ARTIFACT_BALLISTA &&
+            artifactId != ARTIFACT_AMMO_CART && artifactId != ARTIFACT_FIRST_AID_TENT)
             count++;
     }
     return count;
@@ -1188,7 +1188,7 @@ DC_ADDRESS(0x0cc1b0, 0x38)
 MAC_ADDRESS(0x0f4cf0, 0x50)
 hero_seqid hero::getStandSequence()
 {
-    switch (m_facing) {
+    switch (facing) {
     case MAP_DIRECTION_NORTH:
         return hs_stand_n;
     case MAP_DIRECTION_NORTHEAST:
@@ -1229,11 +1229,11 @@ MAC_ADDRESS(0x0f4d94, 0x68)
 unsigned char hero::hasArtifact(int whichArtifact) const
 {
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        if (m_equipped[slot].m_artifactId == whichArtifact)
+        if (equipped[slot].m_artifactId == whichArtifact)
             return 1;
     }
     for (int pack = 0; pack < HERO_BACKPACK_CAPACITY; pack++) {
-        if (m_backpack[pack].m_artifactId == whichArtifact)
+        if (backpack[pack].m_artifactId == whichArtifact)
             return 1;
     }
     return 0;
@@ -1282,7 +1282,7 @@ void hero::destroySiegeWeaponArtifact(int creatureType)
     }
     // Nineteen equipped slots, one more than the DC build's eighteen.
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        if (m_equipped[slot].m_artifactId == artifact) {
+        if (equipped[slot].m_artifactId == artifact) {
             removeArtifact(slot);
             return;
         }
@@ -1294,8 +1294,8 @@ DC_ADDRESS(0x0cc300, 0x48)
 MAC_ADDRESS(0x0f4f4c, 0xa0)
 void hero::useSpell(int cost)
 {
-    int remainingMana = max(m_mana - cost, 0);
-    m_mana = remainingMana;
+    int remainingMana = max(mana - cost, 0);
+    mana = remainingMana;
     if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE &&
         g_currentPlayer->isLocalHuman())
         gpAdvManager->m_advWindow->updateHeroLocator(-1, true, true);
@@ -1306,8 +1306,8 @@ DC_ADDRESS(0x0cc348, 0x18)
 MAC_ADDRESS(0x0f4fec, 0x1c)
 void hero::addSpell(int whichSpell)
 {
-    m_inSpellbook[whichSpell] = 1;
-    m_availableSpells[whichSpell] = 1;
+    in_spellbook[whichSpell] = 1;
+    available_spells[whichSpell] = 1;
 }
 
 // E:\gamedcs\hero.cpp:1527
@@ -1378,22 +1378,22 @@ DC_ADDRESS(0x0cc38c, 0x10e)
 MAC_ADDRESS(0x0f52d0, 0x298)
 void hero::updateSpellList()
 {
-    std::copy(m_inSpellbook, m_inSpellbook + NUM_SPELLS, m_availableSpells);
+    std::copy(in_spellbook, in_spellbook + NUM_SPELLS, available_spells);
 
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-        type_artifact current = m_equipped[slot];
+        type_artifact current = equipped[slot];
         int artifactId = current.m_artifactId;
         long extra = current.m_extra;
         if (artifactId != ARTIFACT_NONE) {
             if (artifactId == ARTIFACT_SPELL_SCROLL) {
-                m_availableSpells[extra] = 1;
+                available_spells[extra] = 1;
             } else {
                 if (akArtifactTraits[artifactId].m_givesSpells) {
                     std::bitset<NUM_SPELLS> granted = markArtifactSpells(artifactId);
-                    std::transform(m_availableSpells,
-                                   m_availableSpells + NUM_SPELLS,
+                    std::transform(available_spells,
+                                   available_spells + NUM_SPELLS,
                                    bitset_iterator<NUM_SPELLS>(granted, 0),
-                                   m_availableSpells, std::logical_or<bool>());
+                                   available_spells, std::logical_or<bool>());
                 }
                 int comboType = akArtifactTraits[artifactId].m_comboType;
                 if (comboType != -1) {
@@ -1403,10 +1403,10 @@ void hero::updateSpellList()
                         if (components.test(component) &&
                             akArtifactTraits[component].m_givesSpells) {
                             std::bitset<NUM_SPELLS> granted = markArtifactSpells(component);
-                            std::transform(m_availableSpells,
-                                           m_availableSpells + NUM_SPELLS,
+                            std::transform(available_spells,
+                                           available_spells + NUM_SPELLS,
                                            bitset_iterator<NUM_SPELLS>(granted, 0),
-                                           m_availableSpells,
+                                           available_spells,
                                            std::logical_or<bool>());
                         }
                     }
@@ -1473,7 +1473,7 @@ void hero::updateArmies()
     msg.m_id = MESSAGE_WIDGET;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (m_army.m_armies[slot] == CREATURE_NONE) {
+        if (heroArmy.m_armies[slot] == CREATURE_NONE) {
             msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
             msg.m_codeY = slot + 0x36;
             msg.m_extra = widget::WIDGET_DRAWN;
@@ -1489,13 +1489,13 @@ void hero::updateArmies()
 
         msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.m_codeY = slot + 0x36;
-        msg.m_extra = m_army.m_armies[slot] + 2;
+        msg.m_extra = heroArmy.m_armies[slot] + 2;
         g_heroScreenWindow->broadcastMessage(msg);
         msg.m_codeX = widget::WIDGET_SET_STATUS;
         msg.m_extra = widget::WIDGET_DRAWN;
         g_heroScreenWindow->broadcastMessage(msg);
 
-        sprintf(gText, "%d", m_army.m_numTroops[slot]);
+        sprintf(gText, "%d", heroArmy.m_numTroops[slot]);
         msg.m_codeX = widget::WIDGET_SET_TEXT;
         msg.m_codeY = slot + 0x3d;
         msg.m_extraText = gText;
@@ -1513,7 +1513,7 @@ void hero::updateArmies()
                 g_heroScreenWindow->widgetSetStatus(widgetId,
                                                     widget::WIDGET_DRAWN);
         } else if (g_heroScreenArmyStripLive && giHeroScreenSrcIndex >= 0 &&
-                   m_army.m_armies[slot] == m_army.m_armies[giHeroScreenSrcIndex]) {
+                   heroArmy.m_armies[slot] == heroArmy.m_armies[giHeroScreenSrcIndex]) {
             g_heroScreenWindow->widgetSetStatus(widgetId,
                                                 widget::WIDGET_DRAWN);
         } else {
@@ -1613,94 +1613,94 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     int townId = gpGame->getTownId(m_x, m_y, m_z);
     if (townId >= 0) {
         town* visited = gpGame->getTown(townId);
-        if (visited->m_garrisonHeroId == m_id) {
+        if (visited->m_garrisonHeroId == id) {
             visited->m_garrisonHeroId = -1;
             freedTownVisitor = 1;
         }
     }
 
     if (gameLoaded && !remoteMove) {
-        CMCDeadHero change(m_id, getLocation());
+        CMCDeadHero change(id, getLocation());
         sendMapChange(&change);
         gpGame->recordHideHero(this, -1, freedTownVisitor);
     }
 
-    int oldOwner = m_owner;
+    int oldOwner = playerOwner;
     playerData* player = &gpGame->m_players[oldOwner];
     if (gameLoaded) {
         gpAdvManager->mobilizeCurrHero(0, false, true);
         gpAdvManager->hideRoute(0, 0, 0);
     }
 
-    if (m_flags & HERO_FLAG_IN_BOAT) {
-        gpGame->getHeroBoat(m_id, true)->m_allocated = 0;
-        m_flags &= ~HERO_FLAG_IN_BOAT;
+    if (flags & HERO_FLAG_IN_BOAT) {
+        gpGame->getHeroBoat(id, true)->m_allocated = 0;
+        flags &= ~HERO_FLAG_IN_BOAT;
     }
 
     type_obscuring_object::restoreCell();
 
     if (!gbSurrenderWin) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++)
-            m_army.dismiss(slot);
+            heroArmy.dismiss(slot);
     }
 
-    int pos = player->findHero(m_id);
+    int pos = player->findHero(id);
     if (pos >= 0) {
         for (int i = pos; i < player->m_numHeroes - 1; i++)
             player->m_heroes[i] = player->m_heroes[i + 1];
         player->m_heroes[player->m_numHeroes - 1] = eHeroNone;
         player->m_numHeroes--;
     }
-    if (player->m_currHeroId == m_id) {
+    if (player->m_currHeroId == id) {
         player->m_currHeroId = -1;
-        if (g_netLocalGamePos == m_owner)
+        if (g_netLocalGamePos == playerOwner)
             gpAdvManager->m_drawCursor = 0;
         if (oldOwner == g_netLocalGamePos)
             gpAdvManager->m_curHeroMobile = 0;
     }
     gpAdvManager->m_advWindow->updateHeroLocators(0, true, true);
-    gpGame->m_heroAvailability[m_id] = -1;
+    gpGame->m_heroAvailability[id] = -1;
 
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = random(0, 1);
-        int other = gpGame->m_players[m_owner].m_recruits[slot];
+        int other = gpGame->m_players[playerOwner].m_recruits[slot];
         if (other != -1) {
-            if (gpGame->m_heroes[other].m_flags & HERO_FLAG_FLED_TO_TAVERN) {
+            if (gpGame->m_heroes[other].flags & HERO_FLAG_FLED_TO_TAVERN) {
                 slot = 1 - slot;
-                other = gpGame->m_players[m_owner].m_recruits[slot];
+                other = gpGame->m_players[playerOwner].m_recruits[slot];
             }
             if (other != -1 && gpGame->m_heroAvailability[other] == HERO_AVAILABILITY_TAVERN_POOL)
                 gpGame->m_heroAvailability[other] = -1;
         }
-        gpGame->m_players[m_owner].m_recruits[slot] = m_id;
-        gpGame->m_heroAvailability[m_id] = HERO_AVAILABILITY_TAVERN_POOL;
-        m_flags |= HERO_FLAG_FLED_TO_TAVERN;
+        gpGame->m_players[playerOwner].m_recruits[slot] = id;
+        gpGame->m_heroAvailability[id] = HERO_AVAILABILITY_TAVERN_POOL;
+        flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (gbInCampaign) {
         switch (gpGame->m_campaign.m_currentCampaign) {
         case CAMPAIGN_BLOOD:
-            if (m_portrait == DEALLOCATE_KEPT_PORTRAIT)
-                gpGame->m_heroAvailability[m_id] = HERO_AVAILABILITY_TAVERN_POOL;
+            if (portrait == DEALLOCATE_KEPT_PORTRAIT)
+                gpGame->m_heroAvailability[id] = HERO_AVAILABILITY_TAVERN_POOL;
             break;
         case CAMPAIGN_FIRE:
-            if (m_id == eHeroLordHaartLich)
+            if (id == eHeroLordHaartLich)
                 gpGame->m_heroAvailability[eHeroLordHaartLich] =
                     HERO_AVAILABILITY_TAVERN_POOL;
             break;
         }
     }
 
-    m_owner = -1;
-    m_pathTargetY = -1;
-    m_pathTargetX = -1;
-    if (!(m_flags & HERO_FLAG_FLED_TO_TAVERN)) {
-        m_mana = static_cast<short>(getMaxMana());
-        m_maxMovePoints = m_movePoints = getMobility();
+    playerOwner = -1;
+    targetY = -1;
+    targetX = -1;
+    if (!(flags & HERO_FLAG_FLED_TO_TAVERN)) {
+        mana = static_cast<short>(getMaxMana());
+        maxMobility = currMobility = getMobility();
     }
 
     if (!gbSurrenderWin)
-        gpGame->setRandomHeroArmies(m_id, 0, true);
+        gpGame->setRandomHeroArmies(id, 0, true);
 }
 
 VA(0x004da3a0, 0x76)
@@ -1734,18 +1734,18 @@ int hero::getExperienceIncrement(int level)
 // Classic Mac and Dreamcast retain a callable GetLevel body.
 DC_ADDRESS(0x0ccc8c, 0x110)
 MAC_ADDRESS(0x0f6390, 0xd0)
-int hero::getLevel(int experience)
+int hero::getLevel(int iExperience)
 {
     int heroLevel;
     for (heroLevel = 1; heroLevel <= 12; heroLevel++) {
-        if (experience < g_experienceForLevel[heroLevel - 1])
+        if (iExperience < g_experienceForLevel[heroLevel - 1])
             return heroLevel - 1;
     }
     int total = g_experienceForLevel[11];
     int increment =
         static_cast<int>((total - g_experienceForLevel[10]) * 1.2);
     total += increment;
-    for (heroLevel = 13; experience >= total; heroLevel++) {
+    for (heroLevel = 13; iExperience >= total; heroLevel++) {
         increment = static_cast<int>(increment * 1.2);
         total += increment;
     }
@@ -1757,51 +1757,51 @@ DC_ADDRESS(0x0ccd9c, 0x1ca)
 MAC_ADDRESS(0x0f6460, 0x220)
 void hero::applyBattleWinTemps()
 {
-    m_moraleBonus = m_luckBonus = 0;
-    if (m_flags & HERO_FLAG_VISITED_MERMAID)
-        m_flags -= HERO_FLAG_VISITED_MERMAID;
-    if (m_flags & HERO_FLAG_EMPTY_SEPULCHER)
-        m_flags -= HERO_FLAG_EMPTY_SEPULCHER;
-    if (m_flags & HERO_FLAG_EMPTY_SHIPWRECK)
-        m_flags -= HERO_FLAG_EMPTY_SHIPWRECK;
-    if (m_flags & HERO_FLAG_VISITED_BUOY)
-        m_flags -= HERO_FLAG_VISITED_BUOY;
-    if (m_flags & HERO_FLAG_VISITED_OASIS)
-        m_flags -= HERO_FLAG_VISITED_OASIS;
-    if (m_flags & HERO_FLAG_VISITED_TEMPLE)
-        m_flags -= HERO_FLAG_VISITED_TEMPLE;
-    if (m_flags & HERO_FLAG_TEMPLE_SUNDAY)
-        m_flags -= HERO_FLAG_TEMPLE_SUNDAY;
-    if (m_flags & HERO_FLAG_VISITED_CLOVER_FIELD)
-        m_flags -= HERO_FLAG_VISITED_CLOVER_FIELD;
-    if (m_flags & HERO_FLAG_IDOL_LUCK)
-        m_flags -= HERO_FLAG_IDOL_LUCK;
-    if (m_flags & HERO_FLAG_IDOL_MORALE)
-        m_flags -= HERO_FLAG_IDOL_MORALE;
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
-        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_MINUS_1;
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
-        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_1;
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
-        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_2;
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
-        m_flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_3;
-    if (m_flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH)
-        m_flags -= HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH;
-    if (m_flags & HERO_FLAG_VISITED_WATERING_HOLE)
-        m_flags -= HERO_FLAG_VISITED_WATERING_HOLE;
-    if (m_flags & HERO_FLAG_EMPTY_DERELICT_SHIP)
-        m_flags -= HERO_FLAG_EMPTY_DERELICT_SHIP;
-    if (m_flags & HERO_FLAG_VISITED_SIRENS)
-        m_flags -= HERO_FLAG_VISITED_SIRENS;
-    if (m_flags & HERO_FLAG_EMPTY_PYRAMID)
-        m_flags -= HERO_FLAG_EMPTY_PYRAMID;
-    if (m_flags & HERO_FLAG_VISITED_FAERIE_RING)
-        m_flags -= HERO_FLAG_VISITED_FAERIE_RING;
-    if (m_flags & HERO_FLAG_VISITED_RALLY_FLAG)
-        m_flags -= HERO_FLAG_VISITED_RALLY_FLAG;
-    if (m_flags & HERO_FLAG_VISITED_WARRIOR_TOMB)
-        m_flags -= HERO_FLAG_VISITED_WARRIOR_TOMB;
+    moraleBonus = luckBonus = 0;
+    if (flags & HERO_FLAG_VISITED_MERMAID)
+        flags -= HERO_FLAG_VISITED_MERMAID;
+    if (flags & HERO_FLAG_EMPTY_SEPULCHER)
+        flags -= HERO_FLAG_EMPTY_SEPULCHER;
+    if (flags & HERO_FLAG_EMPTY_SHIPWRECK)
+        flags -= HERO_FLAG_EMPTY_SHIPWRECK;
+    if (flags & HERO_FLAG_VISITED_BUOY)
+        flags -= HERO_FLAG_VISITED_BUOY;
+    if (flags & HERO_FLAG_VISITED_OASIS)
+        flags -= HERO_FLAG_VISITED_OASIS;
+    if (flags & HERO_FLAG_VISITED_TEMPLE)
+        flags -= HERO_FLAG_VISITED_TEMPLE;
+    if (flags & HERO_FLAG_TEMPLE_SUNDAY)
+        flags -= HERO_FLAG_TEMPLE_SUNDAY;
+    if (flags & HERO_FLAG_VISITED_CLOVER_FIELD)
+        flags -= HERO_FLAG_VISITED_CLOVER_FIELD;
+    if (flags & HERO_FLAG_IDOL_LUCK)
+        flags -= HERO_FLAG_IDOL_LUCK;
+    if (flags & HERO_FLAG_IDOL_MORALE)
+        flags -= HERO_FLAG_IDOL_MORALE;
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+        flags -= HERO_FLAG_FOUNTAIN_LUCK_MINUS_1;
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+        flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_1;
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+        flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_2;
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
+        flags -= HERO_FLAG_FOUNTAIN_LUCK_PLUS_3;
+    if (flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH)
+        flags -= HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH;
+    if (flags & HERO_FLAG_VISITED_WATERING_HOLE)
+        flags -= HERO_FLAG_VISITED_WATERING_HOLE;
+    if (flags & HERO_FLAG_EMPTY_DERELICT_SHIP)
+        flags -= HERO_FLAG_EMPTY_DERELICT_SHIP;
+    if (flags & HERO_FLAG_VISITED_SIRENS)
+        flags -= HERO_FLAG_VISITED_SIRENS;
+    if (flags & HERO_FLAG_EMPTY_PYRAMID)
+        flags -= HERO_FLAG_EMPTY_PYRAMID;
+    if (flags & HERO_FLAG_VISITED_FAERIE_RING)
+        flags -= HERO_FLAG_VISITED_FAERIE_RING;
+    if (flags & HERO_FLAG_VISITED_RALLY_FLAG)
+        flags -= HERO_FLAG_VISITED_RALLY_FLAG;
+    if (flags & HERO_FLAG_VISITED_WARRIOR_TOMB)
+        flags -= HERO_FLAG_VISITED_WARRIOR_TOMB;
 }
 
 VA(0x004da710, 0x5)
@@ -1835,7 +1835,7 @@ bool hero::isLevelUpCampaignOverride() const
         return false;
     if (gpGame->m_campaign.m_currentCampaign != CAMPAIGN_YOG)
         return false;
-    return m_id == eHeroSolmyr;
+    return id == eHeroSolmyr;
 }
 
 // E:\gamedcs\hero.cpp:2147
@@ -1845,32 +1845,32 @@ bool hero::isLevelUpCampaignOverride() const
 // before skills[1] is drawn and again inside the two-entry loop. The inner
 // braces in the third arm matter: that window's destructor runs before the
 // dialogReturn chain, where the second arm's giveSS runs inside its window's
-// lifetime. The primary-skill roll reseeds from the level and m_levelSeed.
+// lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
 void hero::checkLevel()
 {
-    int newLevel = getLevel(m_experience);
-    if (m_level != newLevel) {
-        while (m_level < newLevel) {
-            m_level = m_level + 1;
+    int newLevel = getLevel(experience);
+    if (Level != newLevel) {
+        while (Level < newLevel) {
+            Level = Level + 1;
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
-                    m_name);
-            sRand(static_cast<unsigned>(m_level) * 214013
-                  + m_levelSeed * 156823 + 154079);
+                    name);
+            sRand(static_cast<unsigned>(Level) * 214013
+                  + iLevelSeed * 156823 + 154079);
 
             // DC names SRandom here.
             int roll = sRandom(1, 100);
             int stat = 0;
             const signed char* chances;
-            if (m_level <= LEVEL_UP_LOW_LEVEL_LAST)
-                chances = akHeroClassTraits[m_heroClass].m_gainPrimarySkillChance;
+            if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
+                chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
             else
-                chances = akHeroClassTraits[m_heroClass].m_gainPrimarySkillChance10P;
+                chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
             if (isLevelUpCampaignOverride()) {
-                if (m_level <= LEVEL_UP_LOW_LEVEL_LAST)
+                if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
                     chances = akHeroClassTraits[classBarbarian]
                                   .m_gainPrimarySkillChance;
                 else
@@ -1899,7 +1899,7 @@ void hero::checkLevel()
                 skills[0] == eSecSkillSchoolOfAirMagic ||
                 skills[0] == eSecSkillSchoolOfWaterMagic ||
                 skills[0] == eSecSkillSchoolOfEarthMagic)
-                m_lastMagicSchoolLevel = m_level;
+                last_magic_school_level = Level;
 
             skills[1] = getSkillAward(this, eMasteryNone, eMasteryBasic,
                                         skills[0]);
@@ -1909,16 +1909,16 @@ void hero::checkLevel()
 
             for (int i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
                 if (skills[i] == eSecSkillWisdom)
-                    m_lastWisdom = static_cast<unsigned char>(m_level);
+                    lastWisdom = static_cast<unsigned char>(Level);
                 if (skills[i] == eSecSkillSchoolOfFireMagic ||
                     skills[i] == eSecSkillSchoolOfAirMagic ||
                     skills[i] == eSecSkillSchoolOfWaterMagic ||
                     skills[i] == eSecSkillSchoolOfEarthMagic)
-                    m_lastMagicSchoolLevel = m_level;
+                    last_magic_school_level = Level;
             }
 
-            if (!gbInNewGameSetup && m_owner >= 0 &&
-                gpGame->isLocalHuman(m_owner)) {
+            if (!gbInNewGameSetup && playerOwner >= 0 &&
+                gpGame->isLocalHuman(playerOwner)) {
                 launchSample("nwherolv.82m", -1, 3);
                 if (g_remoteOn)
                     g_currentPlayer->isLocalHuman();
@@ -1932,7 +1932,7 @@ void hero::checkLevel()
                 } else if (skills[1] == eSecSkillNone) {
                     TLevelUpWindow window(
                         this, stat,
-                        skills[0] * 3 + 3 + m_skillLevel[skills[0]], -1);
+                        skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
                     if (gpGame->isMultiplayer() &&
                         g_turnDuration.isExpired())
                         giDialogTimeout = 15000;
@@ -1941,16 +1941,16 @@ void hero::checkLevel()
                 } else {
                     sprintf(text,
                             (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
-                            g_secondarySkillLevels[m_skillLevel[skills[0]]],
+                            g_secondarySkillLevels[SSLevel[skills[0]]],
                             akSSkillTraits[skills[0]].m_name,
-                            g_secondarySkillLevels[m_skillLevel[skills[1]]],
+                            g_secondarySkillLevels[SSLevel[skills[1]]],
                             akSSkillTraits[skills[1]].m_name);
                     strcat(gText, text);
                     {
                         TLevelUpWindow window(
                             this, stat,
-                            skills[0] * 3 + 3 + m_skillLevel[skills[0]],
-                            skills[1] * 3 + 3 + m_skillLevel[skills[1]]);
+                            skills[0] * 3 + 3 + SSLevel[skills[0]],
+                            skills[1] * 3 + 3 + SSLevel[skills[1]]);
                         if (gpGame->isMultiplayer() &&
                             g_turnDuration.isExpired())
                             giDialogTimeout = 15000;
@@ -1960,7 +1960,7 @@ void hero::checkLevel()
                         DIALOG_RETURN_TIMEOUT) {
                         giveSS(aiChooseSecondarySkill(
                                    this, skills[0], skills[1],
-                                   !gbInNewGameSetup && m_owner >= 0), 1);
+                                   !gbInNewGameSetup && playerOwner >= 0), 1);
                     } else if (gpWindowManager->m_dialogReturn ==
                                TLevelUpWindow::SKILLICON_1_ID) {
                         giveSS(skills[0], 1);
@@ -1973,12 +1973,12 @@ void hero::checkLevel()
                 if (skills[1] != eSecSkillNone)
                     giveSS(aiChooseSecondarySkill(
                                this, skills[0], skills[1],
-                               !gbInNewGameSetup && m_owner >= 0), 1);
+                               !gbInNewGameSetup && playerOwner >= 0), 1);
                 else
                     giveSS(skills[0], 1);
             }
         }
-        m_level = newLevel;
+        Level = newLevel;
     }
 }
 
@@ -2008,12 +2008,12 @@ MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
 static TSecondarySkill getSkillAward(const hero* currentHero, TSkillMastery minLevel, TSkillMastery maxLevel, TSecondarySkill excluded)
 {
     const THeroClassTraits& classTraits =
-        akHeroClassTraits[currentHero->m_heroClass];
+        akHeroClassTraits[currentHero->hero_class];
     const char* skillDisabled = gpGame->m_ssDisabled;
     if (currentHero->isLevelUpCampaignOverride())
         skillDisabled = g_campaignDisabledSkills;
 
-    if (currentHero->m_skillCount >= kNumSecSkillsPerHero)
+    if (currentHero->numSSs >= kNumSecSkillsPerHero)
         minLevel = eMasteryBasic;
     if (minLevel >= maxLevel)
         return eSecSkillNone;
@@ -2021,14 +2021,14 @@ static TSecondarySkill getSkillAward(const hero* currentHero, TSkillMastery minL
     int wisdomGap;
     // Dreamcast local: long levels_between_schools.
     long levelsBetweenSchools;
-    if (currentHero->m_heroClass == classCleric ||
-        currentHero->m_heroClass == classDruid ||
-        currentHero->m_heroClass == classWizard ||
-        currentHero->m_heroClass == classHeretic ||
-        currentHero->m_heroClass == classNecromancer ||
-        currentHero->m_heroClass == classWarlock ||
-        currentHero->m_heroClass == classBattleMage ||
-        currentHero->m_heroClass == classWitch) {
+    if (currentHero->hero_class == classCleric ||
+        currentHero->hero_class == classDruid ||
+        currentHero->hero_class == classWizard ||
+        currentHero->hero_class == classHeretic ||
+        currentHero->hero_class == classNecromancer ||
+        currentHero->hero_class == classWarlock ||
+        currentHero->hero_class == classBattleMage ||
+        currentHero->hero_class == classWitch) {
         wisdomGap = 3;
         levelsBetweenSchools = 3;
     } else {
@@ -2038,7 +2038,7 @@ static TSecondarySkill getSkillAward(const hero* currentHero, TSkillMastery minL
 
     // Dreamcast hero.cpp:2051 calls the typed Hero.h get_secondary_skill
     // accessor here.
-    if (currentHero->m_lastWisdom + wisdomGap <= currentHero->m_level &&
+    if (currentHero->lastWisdom + wisdomGap <= currentHero->Level &&
         currentHero->getSecondarySkill(eSecSkillWisdom) < maxLevel &&
         currentHero->getSecondarySkill(eSecSkillWisdom) >= minLevel &&
         excluded != eSecSkillWisdom &&
@@ -2046,8 +2046,8 @@ static TSecondarySkill getSkillAward(const hero* currentHero, TSkillMastery minL
         return eSecSkillWisdom;
 
     int i;
-    if (currentHero->m_lastMagicSchoolLevel + levelsBetweenSchools <=
-            currentHero->m_level &&
+    if (currentHero->last_magic_school_level + levelsBetweenSchools <=
+            currentHero->Level &&
         excluded != eSecSkillSchoolOfFireMagic &&
         excluded != eSecSkillSchoolOfAirMagic &&
         excluded != eSecSkillSchoolOfWaterMagic &&
@@ -2315,7 +2315,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case PORTRAIT_ID:
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
-                g_currentHero->m_name, g_currentHero->getClassName());
+                g_currentHero->name, g_currentHero->getClassName());
         break;
 
     case MORALE_ID:
@@ -2345,41 +2345,41 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case ARMY_SLOT_6_ID: {
         int slot = msg->m_codeY - ARMY_SLOT_0_ID;
         if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-            if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE)
+            if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE)
                 sprintf(gText, g_heroScreen[10],
-                        getArmyName(g_currentHero->m_army.m_armies[slot], 1));
+                        getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
                 strcpy(gText, g_heroScreen[11]);
         } else if (giHeroScreenSrcIndex == slot) {
             sprintf(gText, g_heroScreen[10],
-                    getArmyName(g_currentHero->m_army.m_armies[slot], 1));
+                    getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
         } else if (g_castleOpen != 0) {
-            if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE)
+            if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE)
                 sprintf(gText, g_heroScreen[10],
-                        getArmyName(g_currentHero->m_army.m_armies[slot], 1));
+                        getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
                 strcpy(gText, g_heroScreen[11]);
-        } else if (g_currentHero->m_army.m_armies[slot] == CREATURE_NONE) {
+        } else if (g_currentHero->heroArmy.m_armies[slot] == CREATURE_NONE) {
             if (g_heroScreenArmyStripLive)
                 sprintf(gText, g_heroScreen[20],
-                        getArmyName(g_currentHero->m_army.m_armies[
+                        getArmyName(g_currentHero->heroArmy.m_armies[
                                         giHeroScreenSrcIndex],
                                     2));
             else
                 sprintf(gText, g_heroScreen[12],
-                        getArmyName(g_currentHero->m_army.m_armies[
+                        getArmyName(g_currentHero->heroArmy.m_armies[
                                         giHeroScreenSrcIndex],
                                     2));
-        } else if (g_currentHero->m_army.m_armies[slot]
-                   == g_currentHero->m_army.m_armies[giHeroScreenSrcIndex]) {
+        } else if (g_currentHero->heroArmy.m_armies[slot]
+                   == g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex]) {
             sprintf(gText, g_heroScreen[19],
-                    getArmyName(g_currentHero->m_army.m_armies[slot], 2));
+                    getArmyName(g_currentHero->heroArmy.m_armies[slot], 2));
         } else {
             sprintf(gText, g_heroScreen[13],
-                    getArmyName(g_currentHero->m_army.m_armies[
+                    getArmyName(g_currentHero->heroArmy.m_armies[
                                     giHeroScreenSrcIndex],
                                 1),
-                    getArmyName(g_currentHero->m_army.m_armies[slot], 1));
+                    getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
         }
         break;
     }
@@ -2432,7 +2432,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
         break;
 
     case TACTICS_ID:
-        if (g_currentHero->m_formation & HERO_FORMATION_TACTICS)
+        if (g_currentHero->formation & HERO_FORMATION_TACTICS)
             strcpy(gText, g_heroScreen[25]);
         else
             strcpy(gText, g_heroScreen[26]);
@@ -2449,7 +2449,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
 
     case DISMISS_ID:
         sprintf(gText, g_heroScreen[16],
-                g_currentHero->m_name, g_currentHero->getClassName());
+                g_currentHero->name, g_currentHero->getClassName());
         break;
 
     case EXIT_ID:
@@ -2471,11 +2471,11 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
             gText[0] = 0;
             break;
         }
-        if (nth < g_currentHero->m_skillCount) {
+        if (nth < g_currentHero->numSSs) {
             int skill = g_currentHero->getNthSS(nth);
             sprintf(gText, g_heroScreen[21],
                     g_secondarySkillLevels[
-                        g_currentHero->m_skillLevel[skill] - 1],
+                        g_currentHero->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
         } else {
             gText[0] = 0;
@@ -2612,7 +2612,7 @@ MAC_ADDRESS(0x0f8290, 0x38)
 long hero::getLastBackpackIndex() const
 {
     for (long slot = HERO_BACKPACK_CAPACITY; slot--; ) {
-        if (m_backpack[slot].m_artifactId != -1)
+        if (backpack[slot].m_artifactId != -1)
             return slot;
     }
     return -1;
@@ -2626,10 +2626,10 @@ void hero::rotateBackpackLeft()
     long last = getLastBackpackIndex();
     if (last < 0)
         return;
-    type_artifact saved = m_backpack[last];
+    type_artifact saved = backpack[last];
     for (long slot = last; slot > 0; slot--)
-        m_backpack[slot] = m_backpack[slot - 1];
-    m_backpack[0] = saved;
+        backpack[slot] = backpack[slot - 1];
+    backpack[0] = saved;
 }
 
 VA(0x004dbe10, 0x68)
@@ -2640,10 +2640,10 @@ void hero::rotateBackpackRight()
     long last = getLastBackpackIndex();
     if (last <= 0)
         return;
-    type_artifact saved = m_backpack[0];
+    type_artifact saved = backpack[0];
     for (long slot = 0; slot < last; slot++)
-        m_backpack[slot] = m_backpack[slot + 1];
-    m_backpack[last] = saved;
+        backpack[slot] = backpack[slot + 1];
+    backpack[last] = saved;
 }
 
 VA(0x004dbe80, 0xA4)
@@ -2703,7 +2703,7 @@ MAC_ADDRESS(0x0f8638, 0xb4)
 void hero::disassembleCombinationArtifact(long slot)
 {
     int combination =
-        akArtifactTraits[m_equipped[slot].m_artifactId].m_comboType;
+        akArtifactTraits[equipped[slot].m_artifactId].m_comboType;
     removeArtifact(slot);
 
     const std::bitset<ARTIFACT_COUNT>& components =
@@ -2725,9 +2725,9 @@ VA(0x004dc100, 0x217)
 MAC_ADDRESS(0x0f86ec, 0x1e0)  // retail-only, hero member, ret 4
 void hero::offerCombinationArtifactAssembly(long slot)
 {
-    playerData& player = gpGame->m_players[m_owner];
+    playerData& player = gpGame->m_players[playerOwner];
     int comboType =
-        akArtifactTraits[m_equipped[slot].m_artifactId].m_comboType;
+        akArtifactTraits[equipped[slot].m_artifactId].m_comboType;
 
     if (comboType != -1) {
         player.m_assembledCombinations[comboType] = true;
@@ -2735,7 +2735,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
     }
 
     int targetCombo =
-        akArtifactTraits[m_equipped[slot].m_artifactId].m_targetCombo;
+        akArtifactTraits[equipped[slot].m_artifactId].m_targetCombo;
     if (targetCombo == -1)
         return;
     if (player.m_assembledCombinations[targetCombo])
@@ -2773,7 +2773,7 @@ std::string hero::getMoraleDescription() const
     int morale = 0;
     std::string result;
 
-    if (m_flags & HERO_FLAG_CHEAT_MORALE) {
+    if (flags & HERO_FLAG_CHEAT_MORALE) {
         result = (*g_generalText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:2857 adds the override to the tracked bonus.
         morale += 500;
@@ -2800,73 +2800,73 @@ std::string hero::getMoraleDescription() const
         morale++;
     }
 
-    if (m_flags & HERO_FLAG_IDOL_MORALE) {
+    if (flags & HERO_FLAG_IDOL_MORALE) {
         result += g_moraleInfo[8];
         morale++;
     }
-    if (m_flags & HERO_FLAG_VISITED_BUOY) {
+    if (flags & HERO_FLAG_VISITED_BUOY) {
         result += g_moraleInfo[9];
         morale++;
     }
-    if (m_flags & HERO_FLAG_VISITED_OASIS) {
+    if (flags & HERO_FLAG_VISITED_OASIS) {
         result += g_moraleInfo[10];
         morale++;
     }
-    if (m_flags & HERO_FLAG_VISITED_TEMPLE) {
+    if (flags & HERO_FLAG_VISITED_TEMPLE) {
         result += g_moraleInfo[11];
         morale++;
     }
-    if (m_flags & HERO_FLAG_TEMPLE_SUNDAY) {
+    if (flags & HERO_FLAG_TEMPLE_SUNDAY) {
         result += g_moraleInfo[12];
         morale += 2;
     }
-    if (m_flags & HERO_FLAG_EMPTY_SEPULCHER) {
+    if (flags & HERO_FLAG_EMPTY_SEPULCHER) {
         result += g_moraleInfo[13];
         morale--;
     }
-    if (m_flags & HERO_FLAG_EMPTY_SHIPWRECK) {
+    if (flags & HERO_FLAG_EMPTY_SHIPWRECK) {
         result += g_moraleInfo[14];
         morale--;
     }
-    if (m_flags & HERO_FLAG_VISITED_WATERING_HOLE) {
+    if (flags & HERO_FLAG_VISITED_WATERING_HOLE) {
         result += g_moraleInfo[15];
         morale++;
     }
-    if (m_flags & HERO_FLAG_EMPTY_DERELICT_SHIP) {
+    if (flags & HERO_FLAG_EMPTY_DERELICT_SHIP) {
         result += g_moraleInfo[16];
         morale--;
     }
-    if (m_flags & HERO_FLAG_VISITED_RALLY_FLAG) {
+    if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
         result += g_moraleInfo[17];
         morale++;
     }
-    if (m_flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
+    if (flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
         result += g_moraleInfo[18];
         morale++;
     }
-    if (m_flags & HERO_FLAG_VISITED_WARRIOR_TOMB) {
+    if (flags & HERO_FLAG_VISITED_WARRIOR_TOMB) {
         result += g_moraleInfo[19];
         morale -= 3;
     }
 
     // DC hero.cpp:2962/2968/2974 reload the leadership byte directly (no
     // Hero.h GetSecondarySkill row).
-    if (m_skillLevel[eSecSkillLeadership] == eMasteryBasic) {
+    if (SSLevel[eSecSkillLeadership] == eMasteryBasic) {
         result += g_moraleInfo[20];
         morale++;
     }
-    if (m_skillLevel[eSecSkillLeadership] == eMasteryAdvanced) {
+    if (SSLevel[eSecSkillLeadership] == eMasteryAdvanced) {
         result += g_moraleInfo[21];
         morale += 2;
     }
-    if (m_skillLevel[eSecSkillLeadership] == eMasteryExpert) {
+    if (SSLevel[eSecSkillLeadership] == eMasteryExpert) {
         result += g_moraleInfo[22];
         morale += 3;
     }
 
-    if (m_owner >= 0) {
+    if (playerOwner >= 0) {
         // Direct row: DC get_morale_description has no get_player call.
-        playerData& player = gpGame->m_players[m_owner];
+        playerData& player = gpGame->m_players[playerOwner];
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
@@ -2910,7 +2910,7 @@ std::string hero::getLuckDescription() const
     int luck = 0;
     std::string result;
 
-    if (m_flags & HERO_FLAG_CHEAT_LUCK) {
+    if (flags & HERO_FLAG_CHEAT_LUCK) {
         // Dreamcast hero.cpp:3028 names TTextResource::operator[].
         result = (*g_generalText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:3029 adds the override to tracked_bonus.
@@ -2938,65 +2938,65 @@ std::string hero::getLuckDescription() const
         luck++;
     }
 
-    if (m_flags & HERO_FLAG_VISITED_CLOVER_FIELD) {
+    if (flags & HERO_FLAG_VISITED_CLOVER_FIELD) {
         result += g_luckInfo[8];
         luck += 2;
     }
-    if (m_flags & HERO_FLAG_IDOL_LUCK) {
+    if (flags & HERO_FLAG_IDOL_LUCK) {
         result += g_luckInfo[9];
         luck++;
     }
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
         result += formatString(g_luckInfo[10], "-1");
         luck--;
     }
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
         result += formatString(g_luckInfo[10], "+1");
         luck++;
     }
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
         result += formatString(g_luckInfo[10], "+2");
         luck += 2;
     }
-    if (m_flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
+    if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
         result += formatString(g_luckInfo[10], "+3");
         luck += 3;
     }
-    if (m_flags & HERO_FLAG_EMPTY_PYRAMID) {
+    if (flags & HERO_FLAG_EMPTY_PYRAMID) {
         result += g_luckInfo[11];
         luck -= 2;
     }
-    if (m_flags & HERO_FLAG_VISITED_FAERIE_RING) {
+    if (flags & HERO_FLAG_VISITED_FAERIE_RING) {
         result += g_luckInfo[12];
         luck++;
     }
-    if (m_flags & HERO_FLAG_VISITED_MERMAID) {
+    if (flags & HERO_FLAG_VISITED_MERMAID) {
         result += g_luckInfo[13];
         luck++;
     }
-    if (m_flags & HERO_FLAG_VISITED_RALLY_FLAG) {
+    if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
         result.append(g_luckInfo[14]);
         luck++;
     }
 
     // DC reads the luck byte directly (no Hero.h row), as in
     // getMoraleDescription.
-    if (m_skillLevel[eSecSkillLuck] == eMasteryBasic) {
+    if (SSLevel[eSecSkillLuck] == eMasteryBasic) {
         result += g_luckInfo[15];
         luck++;
     }
-    if (m_skillLevel[eSecSkillLuck] == eMasteryAdvanced) {
+    if (SSLevel[eSecSkillLuck] == eMasteryAdvanced) {
         result += g_luckInfo[16];
         luck += 2;
     }
-    if (m_skillLevel[eSecSkillLuck] == eMasteryExpert) {
+    if (SSLevel[eSecSkillLuck] == eMasteryExpert) {
         result += g_luckInfo[17];
         luck += 3;
     }
 
-    if (m_owner >= 0) {
+    if (playerOwner >= 0) {
         // Direct row: DC get_luck_description has no get_player call.
-        playerData& player = gpGame->m_players[m_owner];
+        playerData& player = gpGame->m_players[playerOwner];
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
@@ -3275,12 +3275,12 @@ int THeroScreenWindow::exitDialog(message& msg)
 // together with the skill popup reading msg.m_codeY directly, as
 // updateHeroScreenStatusBar does, instead of an unevidenced `code` copy, it
 // scores 97.85%. DC 3930 tests the mastery range positively and then
-// breaks. getBiography's direct m_name reads (Mac) give 98.32%. Residual:
+// breaks. getBiography's direct name reads (Mac) give 98.32%. Residual:
 // the inlined backpack rotations, disassembly and backpack removal keep the
 // inline `this` copy in a second register where we coalesce it with the
 // g_currentHero load; viewStat's arg5/arg6 scheduling; the getBiography
 // gpGame load register. Byte-flat: int slot, exitFlag after the base call,
-// a nested `nth < m_skillCount` block, DC-shaped rotate bodies (if-block,
+// a nested `nth < numSSs` block, DC-shaped rotate bodies (if-block,
 // `temp`, loop on `last`), viewStat without its statValue local, a positive
 // DC 3661 guard around viewStat, and `!strcmp`; inlining comboType into its
 // test costs 97.75%, and indexing disassembly's components per iteration
@@ -3356,22 +3356,22 @@ int THeroScreenWindow::windowHandler(message& msg)
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case FORMATION_LOOSE_ID:
-            g_currentHero->m_formation &= ~HERO_FORMATION_TIGHT;
+            g_currentHero->formation &= ~HERO_FORMATION_TIGHT;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case FORMATION_TIGHT_ID:
-            g_currentHero->m_formation |= HERO_FORMATION_TIGHT;
+            g_currentHero->formation |= HERO_FORMATION_TIGHT;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case TACTICS_ID:
-            g_currentHero->m_formation ^= HERO_FORMATION_TACTICS;
+            g_currentHero->formation ^= HERO_FORMATION_TACTICS;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case QUEST_LOG_ID:
-            doQuestLog(g_currentHero->m_owner);
+            doQuestLog(g_currentHero->playerOwner);
             break;
         }
         break;
@@ -3433,7 +3433,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                 if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                     break;
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
-                        g_currentHero->m_name, g_currentHero->m_mana,
+                        g_currentHero->name, g_currentHero->mana,
                         g_currentHero->getMaxMana());
                 normalDialog(gText,
                              rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -3448,9 +3448,9 @@ int THeroScreenWindow::windowHandler(message& msg)
             if (g_heroScreenDraggedArtifact.m_artifactId != ARTIFACT_NONE)
                 break;
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
-                    g_currentHero->m_level,
-                    hero::getExperience(g_currentHero->m_level + 1),
-                    g_currentHero->m_experience);
+                    g_currentHero->Level,
+                    hero::getExperience(g_currentHero->Level + 1),
+                    g_currentHero->experience);
             normalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -3468,50 +3468,50 @@ int THeroScreenWindow::windowHandler(message& msg)
                 long slot = msg.m_codeY - ARMY_SLOT_0_ID;
                 if (!rightMouse
                     && giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-                    if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE) {
+                    if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
                     }
                 } else if ((rightMouse
-                            && g_currentHero->m_army.m_armies[slot]
+                            && g_currentHero->heroArmy.m_armies[slot]
                                    != CREATURE_NONE)
                            || (!rightMouse && giHeroScreenSrcIndex == slot)) {
                     g_heroScreenArmyStripLive = 0;
-                    gpGame->viewArmy(g_currentHero->m_army, slot, g_currentHero,
+                    gpGame->viewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
                                      !g_castleOpen
-                                         && g_currentHero->m_army.getNumArmies() > 1,
+                                         && g_currentHero->heroArmy.getNumArmies() > 1,
                                      rightMouse);
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     setupHeroView();
                     drawWindow(true, 0xffff0001, 0xffff);
                 } else if (!rightMouse && g_castleOpen) {
-                    if (g_currentHero->m_army.m_armies[slot] != CREATURE_NONE) {
+                    if (g_currentHero->heroArmy.m_armies[slot] != CREATURE_NONE) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
                     }
                 } else if (!rightMouse) {
                     if ((g_heroScreenArmyStripLive
                          || (msg.m_qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
-                        && (g_currentHero->m_army.m_armies[slot] == CREATURE_NONE
-                            || g_currentHero->m_army.m_armies[slot]
-                                   == g_currentHero->m_army
+                        && (g_currentHero->heroArmy.m_armies[slot] == CREATURE_NONE
+                            || g_currentHero->heroArmy.m_armies[slot]
+                                   == g_currentHero->heroArmy
                                           .m_armies[giHeroScreenSrcIndex])) {
                         g_heroScreenArmyStripLive = 0;
-                        g_currentHero->m_army.splitArmy(
-                            giHeroScreenSrcIndex, &g_currentHero->m_army, slot,
+                        g_currentHero->heroArmy.splitArmy(
+                            giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
                             0, 0);
-                    } else if (g_currentHero->m_army.m_armies[slot]
-                               == g_currentHero->m_army
+                    } else if (g_currentHero->heroArmy.m_armies[slot]
+                               == g_currentHero->heroArmy
                                       .m_armies[giHeroScreenSrcIndex]) {
-                        g_currentHero->m_army.m_numTroops[slot] +=
-                            g_currentHero->m_army.m_numTroops[giHeroScreenSrcIndex];
-                        g_currentHero->m_army.m_numTroops[giHeroScreenSrcIndex] = 0;
-                        g_currentHero->m_army.m_armies[giHeroScreenSrcIndex] =
+                        g_currentHero->heroArmy.m_numTroops[slot] +=
+                            g_currentHero->heroArmy.m_numTroops[giHeroScreenSrcIndex];
+                        g_currentHero->heroArmy.m_numTroops[giHeroScreenSrcIndex] = 0;
+                        g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex] =
                             CREATURE_NONE;
                     } else {
-                        g_currentHero->m_army.swap(slot, &g_currentHero->m_army,
+                        g_currentHero->heroArmy.swap(slot, &g_currentHero->heroArmy,
                                                  giHeroScreenSrcIndex);
                     }
                     giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
@@ -3619,7 +3619,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                 nth = msg.m_codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
             else
                 break;
-            if (nth >= g_currentHero->m_skillCount)
+            if (nth >= g_currentHero->numSSs)
                 break;
             int skill = g_currentHero->getNthSS(nth);
             // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
@@ -3627,12 +3627,12 @@ int THeroScreenWindow::windowHandler(message& msg)
             // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
             strcpy(gText,
                    akSSkillTraits[skill]
-                       .m_levelNames[g_currentHero->m_skillLevel[skill] - 1]);
+                       .m_levelNames[g_currentHero->SSLevel[skill] - 1]);
             normalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, 0x14,
-                         3 * skill + g_currentHero->m_skillLevel[skill] + 2,
+                         3 * skill + g_currentHero->SSLevel[skill] + 2,
                          -1, 0, -1, 0, -1, 0);
             break;
         }
@@ -4121,7 +4121,7 @@ void THeroScreenWindow::updateHeroLocator(int which)
     hero* displayedHero = gpGame->getHero(
         localPlayer->m_heroes[m_topHero + which]);
     const char* portraitName =
-        akHeroTraits[displayedHero->m_portrait].m_small_portrait_name;
+        akHeroTraits[displayedHero->portrait].m_small_portrait_name;
     union {
         const char* m_pointer;
         int m_value;
@@ -4195,7 +4195,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
     setWinText(g_heroScreenWindow, g_heroScreenWinText);
 
     if (g_currentPlayer->isLocalHuman()
-        && g_currentPlayer->m_currHeroId == g_currentHero->m_id) {
+        && g_currentPlayer->m_currHeroId == g_currentHero->id) {
         type_point position = g_currentHero->getLocation();
         NewmapCell* cell = gpAdvManager->getCell(position);
         if (cell->m_type != HERO || !cell->m_isTrigger)
@@ -4203,7 +4203,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
     }
 
     playerData* localPlayer = gpGame->getLocalPlayer();
-    g_heroScreenHeroPosition = localPlayer->findHero(g_currentHero->m_id);
+    g_heroScreenHeroPosition = localPlayer->findHero(g_currentHero->id);
     g_heroScreenWindow->setupHeroView();
 
     if (quickView) {
@@ -4223,7 +4223,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
         }
         return 1;
     }
-    g_currentHero->m_maxMovePoints =
+    g_currentHero->maxMobility =
         g_currentHero->getMobility();
     g_currentHero = NULL;
     return 0;
@@ -4254,7 +4254,7 @@ void THeroScreenWindow::setupHeroView()
     msg.m_extra = gpGame->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
-    strcpy(gText, g_currentHero->m_name);
+    strcpy(gText, g_currentHero->name);
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = 0x1;
     msg.m_extraText = gText;
@@ -4262,7 +4262,7 @@ void THeroScreenWindow::setupHeroView()
 
     sprintf(gText,
             (*g_generalText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
-            g_currentHero->m_level, g_currentHero->getClassName());
+            g_currentHero->Level, g_currentHero->getClassName());
     msg.m_codeY = 0x8c;
     msg.m_extraText = gText;
     broadcastMessage(msg);
@@ -4296,7 +4296,7 @@ void THeroScreenWindow::setupHeroView()
         int m_value;
     } portraitMessage;
     portraitMessage.m_pointer =
-        akHeroTraits[g_currentHero->m_portrait].m_large_portrait_name;
+        akHeroTraits[g_currentHero->portrait].m_large_portrait_name;
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
                      portraitMessage.m_value);
 
@@ -4304,20 +4304,20 @@ void THeroScreenWindow::setupHeroView()
 
     msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.m_codeY = SPECIALTY_ICON_ID;
-    msg.m_extra = g_currentHero->m_id;
+    msg.m_extra = g_currentHero->id;
     broadcastMessage(msg);
 
-    sprintf(gText, g_heroSpecificAbilities[g_currentHero->m_id].m_shortText);
+    sprintf(gText, g_heroSpecificAbilities[g_currentHero->id].m_shortText);
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = SPECIALTY_TEXT_ID;
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
-    sprintf(gText, "%d", g_currentHero->m_experience);
+    sprintf(gText, "%d", g_currentHero->experience);
     msg.m_codeY = EXPERIENCE_TEXT_ID;
     broadcastMessage(msg);
 
-    if (g_currentHero->m_formation & HERO_FORMATION_TIGHT) {
+    if (g_currentHero->formation & HERO_FORMATION_TIGHT) {
         msg.m_codeX = widget::WIDGET_SET_STATUS;
         msg.m_codeY = FORMATION_TIGHT_ID;
         msg.m_extra = widget::WIDGET_HIGHLIGHTED;
@@ -4340,7 +4340,7 @@ void THeroScreenWindow::setupHeroView()
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
-        if (g_currentHero->m_formation & HERO_FORMATION_TACTICS)
+        if (g_currentHero->formation & HERO_FORMATION_TACTICS)
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                              widget::WIDGET_HIGHLIGHTED);
         else
@@ -4353,7 +4353,7 @@ void THeroScreenWindow::setupHeroView()
                          widget::WIDGET_HIGHLIGHTED);
     }
 
-    sprintf(gText, "%d/%d", g_currentHero->m_mana,
+    sprintf(gText, "%d/%d", g_currentHero->mana,
             g_currentHero->getMaxMana());
     msg.m_codeX = widget::WIDGET_SET_TEXT;
     msg.m_codeY = MANA_TEXT_ID;
@@ -4362,22 +4362,22 @@ void THeroScreenWindow::setupHeroView()
 
     msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.m_codeY = 0x8d;
-    if (g_currentHero->m_owner == -1)
+    if (g_currentHero->playerOwner == -1)
         msg.m_extra = 8;
     else
-        msg.m_extra = g_currentHero->m_owner;
+        msg.m_extra = g_currentHero->playerOwner;
     broadcastMessage(msg);
 
     g_currentHero->updateArmies();
 
     for (int i = 0; i < 8; i++) {
-        if (i < g_currentHero->m_skillCount) {
+        if (i < g_currentHero->numSSs) {
             int skill = g_currentHero->getNthSS(i);
 
             msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.m_codeY = i + SKILL_ICON_FIRST_ID;
             msg.m_extra = skill * 3
-                + g_currentHero->m_skillLevel[skill] + 2;
+                + g_currentHero->SSLevel[skill] + 2;
             broadcastMessage(msg);
 
             strcpy(gText, akSSkillTraits[skill].m_name);
@@ -4388,7 +4388,7 @@ void THeroScreenWindow::setupHeroView()
 
             strcpy(gText,
                    g_secondarySkillLevels[
-                       g_currentHero->m_skillLevel[skill] - 1]);
+                       g_currentHero->SSLevel[skill] - 1]);
             msg.m_codeY = i + SKILL_LEVEL_FIRST_ID;
             broadcastMessage(msg);
 
@@ -4449,32 +4449,32 @@ void hero::setSS(int whichSS, int levelToSet)
         takeSS(whichSS, 3);
         return;
     }
-    if (m_skillLevel[whichSS] == 0) {
+    if (SSLevel[whichSS] == 0) {
         giveSS(whichSS, levelToSet);
         return;
     }
-    m_skillLevel[whichSS] = levelToSet;
+    SSLevel[whichSS] = levelToSet;
 }
 
 VA(0x004e2250, 0x76)
 DC_ADDRESS(0x0d3730, 0x8e)
 int hero::takeSS(int whichSS, int numLevelsToTake)
 {
-    int oldLevel = m_skillLevel[whichSS];
-    if (m_skillLevel[whichSS] > 0) {
-        m_skillLevel[whichSS] -= numLevelsToTake;
-        if (m_skillLevel[whichSS] < 0)
-            m_skillLevel[whichSS] = 0;
-        if (m_skillLevel[whichSS] == 0) {
+    int oldLevel = SSLevel[whichSS];
+    if (SSLevel[whichSS] > 0) {
+        SSLevel[whichSS] -= numLevelsToTake;
+        if (SSLevel[whichSS] < 0)
+            SSLevel[whichSS] = 0;
+        if (SSLevel[whichSS] == 0) {
             for (int i = 0; i < kNumSecSkills; i++) {
-                if (m_skillOrder[i] > m_skillOrder[whichSS])
-                    m_skillOrder[i]--;
+                if (SSOrder[i] > SSOrder[whichSS])
+                    SSOrder[i]--;
             }
-            m_skillOrder[whichSS] = 0;
-            m_skillCount--;
+            SSOrder[whichSS] = 0;
+            numSSs--;
         }
     }
-    return oldLevel - m_skillLevel[whichSS];
+    return oldLevel - SSLevel[whichSS];
 }
 
 VA(0x004e22d0, 0x61)
@@ -4484,19 +4484,19 @@ int hero::giveSS(int whichSS, int numLevelsToGive)
 {
     assert(whichSS >= 0
         && whichSS < sizeof(m_skillLevel) / sizeof(m_skillLevel[0]));
-    int oldLevel = m_skillLevel[whichSS];
-    if (m_skillLevel[whichSS] > 0) {
-        m_skillLevel[whichSS] += numLevelsToGive;
+    int oldLevel = SSLevel[whichSS];
+    if (SSLevel[whichSS] > 0) {
+        SSLevel[whichSS] += numLevelsToGive;
     } else {
-        if (m_skillCount < kNumSecSkillsPerHero) {
-            m_skillLevel[whichSS] = numLevelsToGive;
-            m_skillOrder[whichSS] = m_skillCount + 1;
-            m_skillCount++;
+        if (numSSs < kNumSecSkillsPerHero) {
+            SSLevel[whichSS] = numLevelsToGive;
+            SSOrder[whichSS] = numSSs + 1;
+            numSSs++;
         }
     }
-    if (m_skillLevel[whichSS] > 3)
-        m_skillLevel[whichSS] = 3;
-    return m_skillLevel[whichSS] - oldLevel;
+    if (SSLevel[whichSS] > 3)
+        SSLevel[whichSS] = 3;
+    return SSLevel[whichSS] - oldLevel;
 }
 
 // The DC formal type is non-const, and its source body tests skillOrder.
@@ -4505,7 +4505,7 @@ DC_ADDRESS(0x0d38d8, 0x12)
 MAC_ADDRESS(0x103018, 0x20)
 bool hero::hasSecondarySkill(int whichSkill)
 {
-    return m_skillOrder[whichSkill] > 0;
+    return SSOrder[whichSkill] > 0;
 }
 
 VA(0x004e2340, 0x2A)
@@ -4515,7 +4515,7 @@ int hero::creatureTypeCount(int creatureType)
 {
     int count = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        if (m_army.m_armies[slot] == creatureType && m_army.m_numTroops[slot] > 0)
+        if (heroArmy.m_armies[slot] == creatureType && heroArmy.m_numTroops[slot] > 0)
             count++;
     }
     return count;
@@ -4527,8 +4527,8 @@ MAC_ADDRESS(0x102fa8, 0x38)
 void hero::upgradeCreatures(int sourceCreatureType, int destCreatureType)
 {
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-        if (m_army.m_armies[slot] == sourceCreatureType)
-            m_army.m_armies[slot] = destCreatureType;
+        if (heroArmy.m_armies[slot] == sourceCreatureType)
+            heroArmy.m_armies[slot] = destCreatureType;
     }
 }
 
@@ -4538,7 +4538,7 @@ MAC_ADDRESS(0x102fe0, 0x38)
 int hero::getNthSS(int which)
 {
     for (int skill = 0; skill < kNumSecSkills; skill++) {
-        if (m_skillOrder[skill] == which + 1)
+        if (SSOrder[skill] == which + 1)
             return skill;
     }
     return -1;
@@ -4553,7 +4553,7 @@ void hero::transferArtifacts(hero* src)
         return;
     type_artifact artifact;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        artifact = src->m_equipped[slot];
+        artifact = src->equipped[slot];
         if (artifact.m_artifactId == ARTIFACT_NONE ||
             artifact.m_artifactId == ARTIFACT_HOLY_GRAIL ||
             artifact.m_artifactId == ARTIFACT_SPELLBOOK ||
@@ -4567,7 +4567,7 @@ void hero::transferArtifacts(hero* src)
         src->removeArtifact(slot);
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
-        artifact = src->m_backpack[index];
+        artifact = src->backpack[index];
         if (artifact.m_artifactId == ARTIFACT_NONE ||
             artifact.m_artifactId == ARTIFACT_HOLY_GRAIL ||
             artifact.m_artifactId == ARTIFACT_SPELLBOOK ||
@@ -4776,11 +4776,11 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
             return false;
     }
 
-    m_equipped[slot].m_artifactId = artifact.m_artifactId;
-    m_equipped[slot].m_extra = artifact.m_extra;
+    equipped[slot].m_artifactId = artifact.m_artifactId;
+    equipped[slot].m_extra = artifact.m_extra;
 
     if (artifact.m_artifactId == ARTIFACT_TITANS_THUNDER
-        && m_equipped[eArtifactSlotSpellbook].m_artifactId == ARTIFACT_NONE) {
+        && equipped[eArtifactSlotSpellbook].m_artifactId == ARTIFACT_NONE) {
         type_artifact spellbook(ARTIFACT_SPELLBOOK);
         equipArtifact(spellbook, EQUIPPED_SLOT_SPELLBOOK);
     }
@@ -4836,7 +4836,7 @@ DC_ADDRESS(0x0d3ad0, 0xa2)
 MAC_ADDRESS(0x103854, 0x200)  // anchor-bracket
 void hero::removeArtifact(long slot)
 {
-    type_artifact artifact = m_equipped[slot];
+    type_artifact artifact = equipped[slot];
     if (artifact.m_artifactId == ARTIFACT_NONE)
         return;
 
@@ -4866,7 +4866,7 @@ void hero::removeArtifact(long slot)
         }
     }
 
-    m_equipped[slot] = type_artifact(ARTIFACT_NONE);
+    equipped[slot] = type_artifact(ARTIFACT_NONE);
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         adjustPrimarySkill(skill,
             -g_artifactPrimarySkillBonuses[artifact.m_artifactId][skill]);
@@ -4880,15 +4880,15 @@ DC_ADDRESS(0x0d3b74, 0x76)
 MAC_ADDRESS(0x103a54, 0xb0)
 void hero::removeBackpackArtifact(short slot)
 {
-    if (m_backpack[slot].m_artifactId == -1)
+    if (backpack[slot].m_artifactId == -1)
         return;
     long last = getLastBackpackIndex();
     while (slot < last) {
-        m_backpack[slot] = m_backpack[slot + 1];
+        backpack[slot] = backpack[slot + 1];
         slot++;
     }
-    m_backpack[slot].m_artifactId = ARTIFACT_NONE;
-    m_backpackCount--;
+    backpack[slot].m_artifactId = ARTIFACT_NONE;
+    backpack_count--;
 }
 
 // Original public ?remove_artifact@hero@@QAA_NW4TArtifact@@@Z
@@ -4903,13 +4903,13 @@ bool hero::removeArtifact(TArtifact artifact)
     long last = getLastBackpackIndex();
     short slot;
     for (slot = 0; slot <= last; slot++) {
-        if (m_backpack[slot].m_artifactId == artifact) {
+        if (backpack[slot].m_artifactId == artifact) {
             removeBackpackArtifact(slot);
             return true;
         }
     }
     for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        if (m_equipped[slot].m_artifactId == artifact) {
+        if (equipped[slot].m_artifactId == artifact) {
             removeArtifact(slot);
             return true;
         }
@@ -4922,7 +4922,7 @@ DC_ADDRESS(0x0d3c64, 0x98)
 MAC_ADDRESS(0x103bd8, 0x9c)
 std::string hero::getBackpackError(TArtifact artifact) const
 {
-    if (m_backpackCount >= HERO_BACKPACK_CAPACITY) {
+    if (backpack_count >= HERO_BACKPACK_CAPACITY) {
         return std::string((*g_generalText)[GENERAL_TEXT_BACKPACK_FULL]);
     }
     return formatString((*g_generalText)[GENERAL_TEXT_BACKPACK_ARTIFACT_FORMAT],
@@ -4937,7 +4937,7 @@ DC_ADDRESS(0x0d3cfc, 0xe8)
 MAC_ADDRESS(0x103c74, 0x134)
 bool hero::addToBackpack(const type_artifact& artifact, long slot)
 {
-    if (m_backpackCount >= HERO_BACKPACK_CAPACITY)
+    if (backpack_count >= HERO_BACKPACK_CAPACITY)
         return false;
     if (artifact.m_artifactId == ARTIFACT_CATAPULT ||
         artifact.m_artifactId == ARTIFACT_BALLISTA ||
@@ -4946,17 +4946,17 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
         return false;
     if (slot < 0) {
         for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
-            if (m_backpack[slot].m_artifactId == -1)
+            if (backpack[slot].m_artifactId == -1)
                 break;
         }
     }
-    if (m_backpack[slot].m_artifactId != -1) {
+    if (backpack[slot].m_artifactId != -1) {
         long last = getLastBackpackIndex();
         for (long i = last; i >= slot; i--)
-            m_backpack[i + 1] = m_backpack[i];
+            backpack[i + 1] = backpack[i];
     }
-    m_backpack[slot] = artifact;
-    m_backpackCount++;
+    backpack[slot] = artifact;
+    backpack_count++;
     return true;
 }
 
@@ -5013,7 +5013,7 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
 // a placement result and uses its two byte flags for assembly announcements
 // and victory checking. DC instead names int bCheckEnd and bool equip_it;
 // retain the desktop result and flag behavior while restoring the reference.
-// Retail and Mac index gpGame->m_players[m_owner] without get_player's guard
+// Retail and Mac index gpGame->m_players[playerOwner] without get_player's guard
 // and test the human byte in place: Mac 0x103f74 is `lbz; cmplwi; bne`, not
 // its retained playerData::isHuman body (0xcdbf0, which normalizes), and
 // neither compiler can expand that out-of-line function across units, so
@@ -5043,11 +5043,11 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
         if (gpGame->getGameVersion() >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.m_artifactId].m_targetCombo;
-            if (targetCombo != -1 && m_owner >= 0 && m_owner < 8
+            if (targetCombo != -1 && playerOwner >= 0 && playerOwner < 8
                 && hasCombinationArtifactComponents(targetCombo)) {
-                playerData& player = gpGame->m_players[m_owner];
+                playerData& player = gpGame->m_players[playerOwner];
                 if (announce) {
-                    if (m_owner == gpGame->getLocalPlayerGamePos() &&
+                    if (playerOwner == gpGame->getLocalPlayerGamePos() &&
                         !player.m_assembledCombinations[targetCombo]) {
                         int assembled =
                             g_combinationArtifacts[targetCombo].m_artifactId;
@@ -5073,8 +5073,8 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
         return 0;
 
     if (akArtifactTraits[artifact.m_artifactId].m_comboType != -1
-        && m_owner >= 0 && m_owner < NUM_PLAYERS)
-        gpGame->m_players[m_owner].m_assembledCombinations[
+        && playerOwner >= 0 && playerOwner < NUM_PLAYERS)
+        gpGame->m_players[playerOwner].m_assembledCombinations[
             akArtifactTraits[artifact.m_artifactId].m_comboType] = true;
 
     if (checkEnd
@@ -5105,21 +5105,21 @@ MAC_ADDRESS(0x104098, 0x18c)
 int hero::giveExperience(int howMuch, int checkForLevelUp,
                          bool showCapWindow)
 {
-    int entryLevel = m_level;
+    int entryLevel = Level;
     if (gpGame->m_mapHeader.m_maxHeroLevel > 0) {
         int cap = getExperience(gpGame->m_mapHeader.m_maxHeroLevel);
-        if (m_experience + howMuch > cap) {
-            if (m_experience < cap) {
-                m_experience = cap;
+        if (experience + howMuch > cap) {
+            if (experience < cap) {
+                experience = cap;
                 if (checkForLevelUp)
                     checkLevel();
             }
-            if (m_experience > cap)
-                m_experience = cap;
+            if (experience > cap)
+                experience = cap;
             if (static_cast<unsigned char>(showCapWindow)
-                && gpGame->isLocalHuman(m_owner)) {
+                && gpGame->isLocalHuman(playerOwner)) {
                 std::string text =
-                    formatString((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], m_name);
+                    formatString((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
                 normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_EXPERIENCE, 0, -1, 0, -1, 0, -1, 0);
             }
@@ -5127,8 +5127,8 @@ int hero::giveExperience(int howMuch, int checkForLevelUp,
         }
     }
 
-    m_experience += howMuch;
-    int newLevel = getLevel(m_experience);
+    experience += howMuch;
+    int newLevel = getLevel(experience);
     if (checkForLevelUp)
         checkLevel();
     return newLevel - entryLevel;
@@ -5140,21 +5140,21 @@ MAC_ADDRESS(0x104224, 0x128)
 void hero::giveResource(int whichRes, int howMuch)
 {
     if (whichRes >= 0 && whichRes <= NUM_RESOURCES - 1) {
-        gpGame->m_players[m_owner].m_resources[whichRes] += howMuch;
-        if (gpGame->m_players[m_owner].m_resources[whichRes] < 0)
-            gpGame->m_players[m_owner].m_resources[whichRes] = 0;
+        gpGame->m_players[playerOwner].m_resources[whichRes] += howMuch;
+        if (gpGame->m_players[playerOwner].m_resources[whichRes] < 0)
+            gpGame->m_players[playerOwner].m_resources[whichRes] = 0;
     }
 
-    if (&gpGame->m_players[m_owner] == g_currentPlayer
+    if (&gpGame->m_players[playerOwner] == g_currentPlayer
         && gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
         gpAdvManager->m_advWindow->updateResourceDisplay(true, true);
 
-    gpGame->isHuman(m_owner);
+    gpGame->isHuman(playerOwner);
 }
 
 // The mastery-scaled getters below (getLuck through getFirstAidFactor, and
 // getHeroSpellBonus) test the hero's specialty row by indexing the table
-// afresh for each field: Mac reloads m_id and the table reference for the
+// afresh for each field: Mac reloads id and the table reference for the
 // type and the subject reads, and DC records no row reference, so no
 // `ability` alias. Their mastery reads go through Hero.h's get_secondary_skill
 // (Mac's paired lbz/extsb per read). VC6 folds both, so Windows is unchanged.
@@ -5166,7 +5166,7 @@ MAC_ADDRESS(0x10434c, 0x300)
 int hero::getLuck(const hero* otherHero, bool onCursedGround,
                   bool applyLimits) const
 {
-    if (!(m_flags & HERO_FLAG_CHEAT_LUCK)) {
+    if (!(flags & HERO_FLAG_CHEAT_LUCK)) {
         if (onCursedGround)
             return 0;
         if (isWieldingArtifact(ARTIFACT_HOURGLASS_OF_THE_EVIL_HOUR) ||
@@ -5178,9 +5178,9 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
 
     int luck = g_luckBonuses[getSecondarySkill(eSecSkillLuck)];
     if (getSecondarySkill(eSecSkillLuck) > eMasteryNone) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillLuck)
-            luck = static_cast<long>((m_level * 0.05f + 1.0f) * luck);
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillLuck)
+            luck = static_cast<long>((Level * 0.05f + 1.0f) * luck);
     }
 
     if (isWieldingArtifact(ARTIFACT_PENDANT_OF_COURAGE))
@@ -5194,9 +5194,9 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
     if (isWieldingArtifact(ARTIFACT_LADYBIRD_OF_LUCK))
         luck++;
 
-    if (m_owner >= 0) {
+    if (playerOwner >= 0) {
         // Direct row, not getPlayer(): DC GetLuck has no get_player call.
-        playerData& player = gpGame->m_players[m_owner];
+        playerData& player = gpGame->m_players[playerOwner];
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
@@ -5207,8 +5207,8 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
         }
     }
 
-    luck += m_luckBonus;
-    if (m_flags & HERO_FLAG_CHEAT_LUCK)
+    luck += luckBonus;
+    if (flags & HERO_FLAG_CHEAT_LUCK)
         luck += 500;
     return applyLimits ? limit(-3, luck, 3) : luck;
 }
@@ -5226,9 +5226,9 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
 
     morale = g_leadershipBonuses[getSecondarySkill(eSecSkillLeadership)];
     if (getSecondarySkill(eSecSkillLeadership) > eMasteryNone) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillLeadership)
-            morale = static_cast<long>((m_level * 0.05f + 1.0f) * morale);
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillLeadership)
+            morale = static_cast<long>((Level * 0.05f + 1.0f) * morale);
     }
 
     if (isWieldingArtifact(ARTIFACT_PENDANT_OF_COURAGE))
@@ -5242,7 +5242,7 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
     if (isWieldingArtifact(ARTIFACT_GLYPH_OF_GALLANTRY))
         morale++;
 
-    if (m_owner >= 0) {
+    if (playerOwner >= 0) {
         playerData& player = *getPlayer();
         for (int i = 0; i < player.m_numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.m_townIds[i]);
@@ -5254,8 +5254,8 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
         }
     }
 
-    morale += m_moraleBonus;
-    if (m_flags & HERO_FLAG_CHEAT_MORALE)
+    morale += moraleBonus;
+    if (flags & HERO_FLAG_CHEAT_MORALE)
         morale += 500;
     return applyLimits ? limit(-3, morale, 3) : morale;
 }
@@ -5283,9 +5283,9 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
 {
     float factor = g_necromancyFactors[getSecondarySkill(eSecSkillNecromancy)];
     if (getSecondarySkill(eSecSkillNecromancy) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillNecromancy)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
+            factor = (Level * 0.05f + 1.0f) * factor;
 
         if (isWieldingArtifact(ARTIFACT_AMULET_OF_THE_UNDERTAKER))
             factor += 0.05f;
@@ -5294,7 +5294,7 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
         if (isWieldingArtifact(ARTIFACT_DEAD_MANS_BOOTS))
             factor += 0.15f;
 
-        if (m_owner >= 0) {
+        if (playerOwner >= 0) {
             playerData& player = *getPlayer();
             for (int i = 0; i < player.m_numTowns; i++) {
                 town* ownedTown = gpGame->getTown(player.m_townIds[i]);
@@ -5322,9 +5322,9 @@ int hero::getMysticismBonus() const
 {
     int bonus = g_mysticismBonuses[getSecondarySkill(eSecSkillMysticism)];
     if (getSecondarySkill(eSecSkillMysticism) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillMysticism) {
-            bonus = (m_level * 0.05f + 1.0f) * bonus;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillMysticism) {
+            bonus = (Level * 0.05f + 1.0f) * bonus;
             bonus++;
         }
     }
@@ -5344,9 +5344,9 @@ int hero::getVisibility() const
 {
     int visibility = g_scoutingVisibility[getSecondarySkill(eSecSkillScouting)];
     if (getSecondarySkill(eSecSkillScouting) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillScouting)
-            visibility = (m_level * 0.05f + 1.0f) * visibility;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillScouting)
+            visibility = (Level * 0.05f + 1.0f) * visibility;
     }
     if (isWieldingArtifact(ARTIFACT_SPECULUM))
         visibility++;
@@ -5362,9 +5362,9 @@ float hero::getArcheryFactor() const
 {
     float factor = g_archeryFactors[getSecondarySkill(eSecSkillArchery)];
     if (getSecondarySkill(eSecSkillArchery) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillArchery)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillArchery)
+            factor = (Level * 0.05f + 1.0f) * factor;
         if (isWieldingArtifact(ARTIFACT_BOW_OF_ELVEN_CHERRYWOOD))
             factor = factor + 0.05f;
         if (isWieldingArtifact(ARTIFACT_BOWSTRING_OF_THE_UNICORNS_MANE))
@@ -5382,9 +5382,9 @@ float hero::getOffenseFactor() const
 {
     float factor = g_offenseFactors[getSecondarySkill(eSecSkillOffense)];
     if (getSecondarySkill(eSecSkillOffense) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillOffense)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillOffense)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     return factor;
 }
@@ -5396,9 +5396,9 @@ float hero::getDefenseFactor() const
 {
     float factor = g_defenseFactors[getSecondarySkill(eSecSkillDefense)];
     if (getSecondarySkill(eSecSkillDefense) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillDefense)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillDefense)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     if (factor > 1.0f)
         factor = 1.0f;
@@ -5412,12 +5412,12 @@ int hero::getEstatesBonus() const
 {
     int bonus = g_estatesGold[getSecondarySkill(eSecSkillEstates)];
     if (getSecondarySkill(eSecSkillEstates) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillEstates)
-            bonus = static_cast<int>((m_level * 0.05f + 1.0f) * bonus);
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillEstates)
+            bonus = static_cast<int>((Level * 0.05f + 1.0f) * bonus);
     }
-    if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilityResource
-        && static_cast<int>(g_heroSpecificAbilities[m_id].m_skill) == GOLD)
+    if (g_heroSpecificAbilities[id].m_type == eHeroAbilityResource
+        && static_cast<int>(g_heroSpecificAbilities[id].m_skill) == GOLD)
         bonus += 350;
     return bonus;
 }
@@ -5429,9 +5429,9 @@ float hero::getEagleEyeChance() const
 {
     float factor = g_eagleEyeFactors[getSecondarySkill(eSecSkillEagleEye)];
     if (getSecondarySkill(eSecSkillEagleEye) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillEagleEye)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillEagleEye)
+            factor = (Level * 0.05f + 1.0f) * factor;
         if (isWieldingArtifact(ARTIFACT_BIRD_OF_PERCEPTION))
             factor = factor + 0.05f;
         if (isWieldingArtifact(ARTIFACT_STOIC_WATCHMAN))
@@ -5451,9 +5451,9 @@ float hero::getSurrenderCostFactor() const
 {
     float factor = g_diplomacyFactors[getSecondarySkill(eSecSkillDiplomacy)];
     if (getSecondarySkill(eSecSkillDiplomacy) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillDiplomacy)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     if (isWieldingArtifact(ARTIFACT_STATESMANS_MEDAL))
         factor = factor + 0.1f;
@@ -5473,9 +5473,9 @@ float hero::getMagicResistanceFactor() const
 {
     float factor = g_magicResistanceFactors[getSecondarySkill(eSecSkillMagicResistance)];
     if (getSecondarySkill(eSecSkillMagicResistance) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillMagicResistance)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     if (isWieldingArtifact(ARTIFACT_GARNITURE_OF_INTERFERENCE))
         factor = factor + 0.05f;
@@ -5495,9 +5495,9 @@ float hero::getExperienceBonusFactor() const
 {
     float factor = g_learningFactors[getSecondarySkill(eSecSkillLearning)];
     if (getSecondarySkill(eSecSkillLearning) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillLearning)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillLearning)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     return factor + 1.0f;
 }
@@ -5514,9 +5514,9 @@ float hero::getLogisticsFactor() const
 {
     float factor = g_logisticsFactors[getSecondarySkill(eSecSkillLogistics)];
     if (getSecondarySkill(eSecSkillLogistics) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillLogistics)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillLogistics)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     return factor + 1.0f;
 }
@@ -5528,9 +5528,9 @@ long hero::getNavigationFactor() const
 {
     long movement = g_moveConstants.m_sea[getSecondarySkill(eSecSkillNavigation)];
     if (getSecondarySkill(eSecSkillNavigation) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillNavigation)
-            movement += m_level * g_moveConstants.m_sea[0] / 20;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillNavigation)
+            movement += Level * g_moveConstants.m_sea[0] / 20;
     }
     return movement;
 }
@@ -5542,9 +5542,9 @@ float hero::getSorceryFactor() const
 {
     float factor = g_sorceryFactors[getSecondarySkill(eSecSkillSorcery)];
     if (getSecondarySkill(eSecSkillSorcery) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillSorcery)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillSorcery)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     return factor + 1.0f;
 }
@@ -5556,9 +5556,9 @@ float hero::getIntelligenceFactor() const
 {
     float factor = g_intelligenceFactors[getSecondarySkill(eSecSkillIntelligence)];
     if (getSecondarySkill(eSecSkillIntelligence) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillIntelligence)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     return factor + 1.0f;
 }
@@ -5570,9 +5570,9 @@ float hero::getFirstAidFactor() const
 {
     float factor = g_firstAidFactors[getSecondarySkill(eSecSkillFirstAid)];
     if (getSecondarySkill(eSecSkillFirstAid) > 0) {
-        if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySecondarySkill
-            && g_heroSpecificAbilities[m_id].m_skill == eSecSkillFirstAid)
-            factor = (m_level * 0.05f + 1.0f) * factor;
+        if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
+            && g_heroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
+            factor = (Level * 0.05f + 1.0f) * factor;
     }
     return factor + 1.0f;
 }
@@ -5583,15 +5583,15 @@ MAC_ADDRESS(0x105898, 0x348)
 // Original ?GetMobility@hero@@QBAH_N@Z proves the Boolean movement mode.
 int hero::getMobility(bool seaMovement) const
 {
-    if (m_flags & HERO_FLAG_CHEAT_MOVEMENT)
+    if (flags & HERO_FLAG_CHEAT_MOVEMENT)
         return 1000000;
 
     int mobility;
     if (seaMovement) {
         mobility = getNavigationFactor();
 
-        if (m_owner != -1)
-            mobility += gpGame->mineTypesOwned(m_owner, 100) *
+        if (playerOwner != -1)
+            mobility += gpGame->mineTypesOwned(playerOwner, 100) *
                         g_moveConstants.m_lighthouseBonus;
 
         if (isWieldingArtifact(ARTIFACT_SEA_CAPTAINS_HAT))
@@ -5608,16 +5608,16 @@ int hero::getMobility(bool seaMovement) const
     } else {
         int slowest = 20;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            int creature = m_army.m_armies[slot];
+            int creature = heroArmy.m_armies[slot];
             if (creature != CREATURE_NONE) {
                 int speed = akCreatureTypeTraits[creature].speed;
-                if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilityCreature) {
-                    if (creature == g_heroSpecificAbilities[m_id].m_creature)
+                if (g_heroSpecificAbilities[id].m_type == eHeroAbilityCreature) {
+                    if (creature == g_heroSpecificAbilities[id].m_creature)
                         speed++;
-                    else if (g_heroSpecificAbilities[m_id].m_creature !=
+                    else if (g_heroSpecificAbilities[id].m_creature !=
                                  CREATURE_BALLISTA &&
                              creature == gpGame->upgradedCreatureType(
-                                 g_heroSpecificAbilities[m_id].m_creature))
+                                 g_heroSpecificAbilities[id].m_creature))
                         speed++;
                 }
                 if (speed < slowest)
@@ -5632,19 +5632,19 @@ int hero::getMobility(bool seaMovement) const
             mobility += g_moveConstants.m_bootsOfSpeedBonus;
         if (isWieldingArtifact(ARTIFACT_EQUESTRIANS_GLOVES))
             mobility += g_moveConstants.m_equestriansGlovesBonus;
-        if (m_flags & HERO_FLAG_VISITED_STABLES)
+        if (flags & HERO_FLAG_VISITED_STABLES)
             mobility += g_stablesMovementBonus;
     }
 
     // Likely original bug (retail behaviour, kept): the bound is 6, not
     // NUM_PLAYERS, so computer players 6 and 7 never get the hard-difficulty
     // movement bonus.
-    if (m_owner >= 0 && m_owner < 6 && !gpGame->isHuman(m_owner) &&
+    if (playerOwner >= 0 && playerOwner < 6 && !gpGame->isHuman(playerOwner) &&
         gpGame->m_setup.m_difficulty > 2) {
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
         // is no owner guard after isHuman.
-        if (gpGame->m_players[m_owner].m_personality == AI_PERSONALITY_AGGRESSIVE)
+        if (gpGame->m_players[playerOwner].m_personality == AI_PERSONALITY_AGGRESSIVE)
             mobility += 50;
     }
     return mobility;
@@ -5656,7 +5656,7 @@ MAC_ADDRESS(0x105be0, 0x38)
 // DC 5933 tests the boat flag inline.
 int hero::getMobility() const
 {
-    return getMobility((m_flags & HERO_FLAG_IN_BOAT) != 0);
+    return getMobility((flags & HERO_FLAG_IN_BOAT) != 0);
 }
 
 VA(0x004e4db0, 0x10D)
@@ -5744,20 +5744,20 @@ TSkillMastery hero::getSpellSchoolLevel(TSpellSchool schoolMask,
     } else {
         level = eMasteryNone;
         if (schoolMask & eSchoolAir) {
-            if (m_skillLevel[eSecSkillSchoolOfAirMagic] > level)
-                level = TSkillMastery(m_skillLevel[eSecSkillSchoolOfAirMagic]);
+            if (SSLevel[eSecSkillSchoolOfAirMagic] > level)
+                level = TSkillMastery(SSLevel[eSecSkillSchoolOfAirMagic]);
         }
         if (schoolMask & eSchoolFire) {
-            if (m_skillLevel[eSecSkillSchoolOfFireMagic] > level)
-                level = TSkillMastery(m_skillLevel[eSecSkillSchoolOfFireMagic]);
+            if (SSLevel[eSecSkillSchoolOfFireMagic] > level)
+                level = TSkillMastery(SSLevel[eSecSkillSchoolOfFireMagic]);
         }
         if (schoolMask & eSchoolEarth) {
-            if (m_skillLevel[eSecSkillSchoolOfEarthMagic] > level)
-                level = TSkillMastery(m_skillLevel[eSecSkillSchoolOfEarthMagic]);
+            if (SSLevel[eSecSkillSchoolOfEarthMagic] > level)
+                level = TSkillMastery(SSLevel[eSecSkillSchoolOfEarthMagic]);
         }
         if (schoolMask & eSchoolWater) {
-            if (m_skillLevel[eSecSkillSchoolOfWaterMagic] > level)
-                level = TSkillMastery(m_skillLevel[eSecSkillSchoolOfWaterMagic]);
+            if (SSLevel[eSecSkillSchoolOfWaterMagic] > level)
+                level = TSkillMastery(SSLevel[eSecSkillSchoolOfWaterMagic]);
         }
     }
     return level;
@@ -5772,23 +5772,23 @@ TSpellSchool hero::getHighestSchool(TSpellSchool schoolMask) const
     int bestLevel = -1;
     TSpellSchool bestSchool;
     if ((schoolMask & eSchoolAir)
-        && m_skillLevel[eSecSkillSchoolOfAirMagic] > bestLevel) {
-        bestLevel = m_skillLevel[eSecSkillSchoolOfAirMagic];
+        && SSLevel[eSecSkillSchoolOfAirMagic] > bestLevel) {
+        bestLevel = SSLevel[eSecSkillSchoolOfAirMagic];
         bestSchool = eSchoolAir;
     }
     if ((schoolMask & eSchoolFire)
-        && m_skillLevel[eSecSkillSchoolOfFireMagic] > bestLevel) {
-        bestLevel = m_skillLevel[eSecSkillSchoolOfFireMagic];
+        && SSLevel[eSecSkillSchoolOfFireMagic] > bestLevel) {
+        bestLevel = SSLevel[eSecSkillSchoolOfFireMagic];
         bestSchool = eSchoolFire;
     }
     if ((schoolMask & eSchoolEarth)
-        && m_skillLevel[eSecSkillSchoolOfEarthMagic] > bestLevel) {
-        bestLevel = m_skillLevel[eSecSkillSchoolOfEarthMagic];
+        && SSLevel[eSecSkillSchoolOfEarthMagic] > bestLevel) {
+        bestLevel = SSLevel[eSecSkillSchoolOfEarthMagic];
         bestSchool = eSchoolEarth;
     }
     if ((schoolMask & eSchoolWater)
-        && m_skillLevel[eSecSkillSchoolOfWaterMagic] > bestLevel) {
-        bestLevel = m_skillLevel[eSecSkillSchoolOfWaterMagic];
+        && SSLevel[eSecSkillSchoolOfWaterMagic] > bestLevel) {
+        bestLevel = SSLevel[eSecSkillSchoolOfWaterMagic];
         bestSchool = eSchoolWater;
     }
     return bestSchool;
@@ -5823,14 +5823,14 @@ MAC_ADDRESS(0x106308, 0x70)
 int hero::getMobilityFrame() const
 {
     int frame;
-    if (m_movePoints <= 0)
+    if (currMobility <= 0)
         frame = 0;
-    else if (m_movePoints < 2300)
-        frame = m_movePoints / 100;
-    else if (m_movePoints < 2500)
+    else if (currMobility < 2300)
+        frame = currMobility / 100;
+    else if (currMobility < 2500)
         frame = 23;
     else
-        frame = 24 + (m_movePoints >= 2800);
+        frame = 24 + (currMobility >= 2800);
     return frame;
 }
 
@@ -5839,7 +5839,7 @@ DC_ADDRESS(0x0d5024, 0x3c)
 MAC_ADDRESS(0x106378, 0x60)
 int hero::getManaFrame() const
 {
-    short currentMana = m_mana;
+    short currentMana = mana;
     int frame;
     if (currentMana < 116)
         frame = (currentMana + 4) / 5;
@@ -5855,7 +5855,7 @@ DC_ADDRESS(0x0d5060, 0x12)
 MAC_ADDRESS(0x1063d8, 0x28)
 bool hero::visitedArena(const NewmapCell* cell) const
 {
-    return (m_arenaFlags & (1 << cell->m_extraInfo)) != 0;
+    return (ArenaFlags & (1 << cell->m_extraInfo)) != 0;
 }
 
 VA(0x004e53e0, 0x18)
@@ -5863,7 +5863,7 @@ DC_ADDRESS(0x0d5074, 0x2c)
 MAC_ADDRESS(0x106400, 0x1c)
 void hero::setVisitedArena(const NewmapCell* cell)
 {
-    m_arenaFlags |= 1 << cell->m_extraInfo;
+    ArenaFlags |= 1 << cell->m_extraInfo;
 }
 
 // Dreamcast hero.cpp:6173 calls GetPrimarySkill for attack and defense.
@@ -5883,7 +5883,7 @@ DC_ADDRESS(0x0d519c, 0xb0)
 MAC_ADDRESS(0x106508, 0x10c)
 boat* hero::findSummonableBoat() const
 {
-    boat* result = gpGame->getHeroBoat(m_id, false);
+    boat* result = gpGame->getHeroBoat(id, false);
     if (result)
         return result;
 
@@ -5915,7 +5915,7 @@ bool hero::canSummonBoat() const
         SPELL_SUMMON_BOAT, MAGIC_TERRAIN_INVALID);
 
     int cost = getManaCost(SPELL_SUMMON_BOAT);
-    if (m_mana < cost)
+    if (mana < cost)
         return 0;
     if (findSummonableBoat())
         return 1;
@@ -5929,9 +5929,9 @@ DC_ADDRESS(0x0d52b0, 0x20)
 MAC_ADDRESS(0x1066e4, 0x38)
 playerData* hero::getPlayer() const
 {
-    if (m_owner < 0)
+    if (playerOwner < 0)
         return NULL;
-    return &gpGame->m_players[m_owner];
+    return &gpGame->m_players[playerOwner];
 }
 
 VA(0x004e56e0, 0x7C)
@@ -5940,12 +5940,12 @@ MAC_ADDRESS(0x10671c, 0xd0)
 // DC names distance.
 bool hero::isInPatrolRadius(type_point point) const
 {
-    if (m_patrolRadius < 0 || m_patrolX == kPatrolNone)
+    if (patrolRadius < 0 || patrolX == kPatrolNone)
         return 1;
     if (point.m_z != m_z)
         return 0;
-    long distance = abs(point.m_x - m_patrolX) + abs(point.m_y - m_patrolY);
-    return distance <= m_patrolRadius;
+    long distance = abs(point.m_x - patrolX) + abs(point.m_y - patrolY);
+    return distance <= patrolRadius;
 }
 
 VA(0x004e5760, 0x1F2)
@@ -5988,7 +5988,7 @@ MAC_ADDRESS(0x1069d0, 0x50)
 void hero::fly(int level)
 {
     // The original setter takes int; the stored field has the mastery domain.
-    m_flightLevel = static_cast<TSkillMastery>(level);
+    flightLevel = static_cast<TSkillMastery>(level);
     useSpell(getManaCost(SPELL_FLY));
 }
 
@@ -6004,7 +6004,7 @@ long hero::getCombatSpeedBonus() const
         bonus++;
     if (isWieldingArtifact(ARTIFACT_CAPE_OF_VELOCITY))
         bonus += 2;
-    if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilityKind5)
+    if (g_heroSpecificAbilities[id].m_type == eHeroAbilityKind5)
         bonus += 2;
     return bonus;
 }
@@ -6035,7 +6035,7 @@ bool hero::canLand() const
 {
     NewmapCell* cell = gpGame->getCell(getLocation());
     if ((cell->m_groundSet == eTerrainWater)
-        == ((m_flags & HERO_FLAG_IN_BOAT) == 0)) {
+        == ((flags & HERO_FLAG_IN_BOAT) == 0)) {
         return false;
     }
     if (!(cell->m_flags0011 & 0x40))
@@ -6051,7 +6051,7 @@ MAC_ADDRESS(0x106cd8, 0x8)
 void hero::walkOnWater(int level)
 {
     // The original setter takes int; the stored field has the mastery domain.
-    m_waterWalkLevel = static_cast<TSkillMastery>(level);
+    waterWalkLevel = static_cast<TSkillMastery>(level);
 }
 
 // Complete adds the Rogue-aware identify-level getter; its original name is
@@ -6060,10 +6060,10 @@ VA(0x004e5de0, 0x2D)
 MAC_ADDRESS(0x106ce0, 0x54)
 TSkillMastery hero::getIdentifyLevel() const
 {
-    if (m_identifyLevel < eMasteryExpert
-        && m_army.getCreatureTotal(CREATURE_ROGUE) != 0)
+    if (identifyLevel < eMasteryExpert
+        && heroArmy.getCreatureTotal(CREATURE_ROGUE) != 0)
         return eMasteryExpert;
-    return m_identifyLevel;
+    return identifyLevel;
 }
 
 // Original IsInIdentifyRange@hero@@QBA_NABUtype_point@@@Z proves the
@@ -6073,8 +6073,8 @@ DC_ADDRESS(0x0d55c0, 0x82)
 MAC_ADDRESS(0x106d34, 0x138)
 bool hero::isInIdentifyRange(const type_point& location) const
 {
-    TSkillMastery identifyLevel = getIdentifyLevel();
-    int range = akSpellTraits[SPELL_VISIONS].m_mastery_bonus[identifyLevel]
+    TSkillMastery identifyMastery = getIdentifyLevel();
+    int range = akSpellTraits[SPELL_VISIONS].m_mastery_bonus[identifyMastery]
         * getPrimarySkill(ePriSkillPower);
     if (range < 3)
         range = 3;
@@ -6100,17 +6100,17 @@ bool hero::isMobile() const
 {
     NewmapCell* cell = gpAdvManager->getCell(getLocation());
     int cost;
-    if (m_flags & HERO_FLAG_IN_BOAT) {
+    if (flags & HERO_FLAG_IN_BOAT) {
         cost = minimumTerrainCost(
-            cell, m_movePoints, getSecondarySkill(eSecSkillPathfinding), -1, -1,
-            m_army.getCreatureTotal(CREATURE_NOMAD) > 0);
+            cell, currMobility, getSecondarySkill(eSecSkillPathfinding), -1, -1,
+            heroArmy.getCreatureTotal(CREATURE_NOMAD) > 0);
     } else {
         cost = minimumTerrainCost(
-            cell, m_movePoints, getSecondarySkill(eSecSkillPathfinding),
-            m_flightLevel, m_waterWalkLevel,
-            m_army.getCreatureTotal(CREATURE_NOMAD) > 0);
+            cell, currMobility, getSecondarySkill(eSecSkillPathfinding),
+            flightLevel, waterWalkLevel,
+            heroArmy.getCreatureTotal(CREATURE_NOMAD) > 0);
     }
-    return m_movePoints >= cost;
+    return currMobility >= cost;
 }
 
 VA(0x004e5ff0, 0x123)
@@ -6122,8 +6122,8 @@ int hero::getHeroSpellBonus(SpellID spellId, int targetLevel, int value) const
     assert(m_id < sizeof(g_heroSpecificAbilities)
         / sizeof(g_heroSpecificAbilities[0]));
     int bonus = 0;
-    if (g_heroSpecificAbilities[m_id].m_type == eHeroAbilitySpell
-        && static_cast<int>(g_heroSpecificAbilities[m_id].m_skill) == spellId) {
+    if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySpell
+        && static_cast<int>(g_heroSpecificAbilities[id].m_skill) == spellId) {
         switch (spellId) {
         case SPELL_BLOODLUST:
         case SPELL_PRECISION:
@@ -6144,7 +6144,7 @@ int hero::getHeroSpellBonus(SpellID spellId, int targetLevel, int value) const
             return value >> 1;
         }
         bonus = static_cast<int>(
-            ceil(m_level / (targetLevel + 1) * value * 0.03));
+            ceil(Level / (targetLevel + 1) * value * 0.03));
     }
     return bonus;
 }
@@ -6158,7 +6158,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
     traits->attackSkill += getPrimarySkill(ePriSkillAttack);
     traits->defenseSkill += getPrimarySkill(ePriSkillDefense);
 
-    const THeroSpecificAbility& ability = g_heroSpecificAbilities[m_id];
+    const THeroSpecificAbility& ability = g_heroSpecificAbilities[id];
 
     if (isWieldingArtifact(ARTIFACT_VIAL_OF_DRAGON_BLOOD)
         && (traits->attributes & creatureDragon)) {
@@ -6174,7 +6174,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
             || (ability.m_creature != CREATURE_BALLISTA
                 && creatureType == gpGame->upgradedCreatureType(ability.m_creature))) {
             if (ability.m_type == eHeroAbilityCreature) {
-                double scale = m_level / (traits->level + 1) * 0.05;
+                double scale = Level / (traits->level + 1) * 0.05;
                 traits->attackSkill = static_cast<int>(
                     ceil(akCreatureTypeTraits[creatureType].attackSkill * scale)
                     + traits->attackSkill);
@@ -6188,7 +6188,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
                 traits->defenseSkill += ability.m_creatureDefenseBonus;
                 traits->damageLowBound += ability.m_creatureDamageBonus;
                 traits->damageHighBound += ability.m_creatureDamageBonus;
-                if (m_id == eHeroXeron)
+                if (id == eHeroXeron)
                     traits->speed++;
             }
         }
@@ -6217,15 +6217,15 @@ void hero::resetArtifacts()
     // Complete adds the nineteenth equipped slot; use the owning array's
     // extent while preserving DC's spellbook/catapult exceptions.
     int slot;
-    for (slot = 0; slot < sizeof(m_equipped) / sizeof(m_equipped[0]); ++slot) {
-        artifact = m_equipped[slot];
+    for (slot = 0; slot < sizeof(equipped) / sizeof(equipped[0]); ++slot) {
+        artifact = equipped[slot];
         if (artifact.m_artifactId != ARTIFACT_NONE
             && artifact.m_artifactId != ARTIFACT_SPELLBOOK
             && artifact.m_artifactId != ARTIFACT_CATAPULT)
             removeArtifact(slot);
     }
     for (slot = HERO_BACKPACK_CAPACITY - 1; slot >= 0; --slot) {
-        artifact = m_backpack[slot];
+        artifact = backpack[slot];
         if (artifact.m_artifactId != ARTIFACT_NONE)
             removeBackpackArtifact(static_cast<short>(slot));
     }

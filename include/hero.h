@@ -277,6 +277,10 @@ extern int g_castleOpen;
 // flag-bit-1 arm, the third reader that fixes its role.
 extern int g_stablesMovementBonus;
 
+// Data members carry their Dreamcast CodeView spellings (the four complete
+// hero records 0x1a6e/0x4d63/0x6311/0x71dc). The retail-only members
+// (m_order, m_artifactSlotCounts, m_sex, m_hasCustomBiography,
+// m_biography) have no native name and follow the project convention.
 class hero : public type_obscuring_object {
     // DC DoCombat (events.cpp:6569, dc 0x9bf56) and Loki's (0x080f9ca9)
     // pass the private stats array straight to CHeroLevelUpdateMsg.
@@ -342,11 +346,11 @@ public:
     // (0x423f3d) widens it into the combat record's long mana, and
     // AI_auto_combat (0x4275a6/0x4275b6) writes the simulated mana back
     // with 16-bit stores.
-    short m_mana;  // +0x18
+    short mana;  // +0x18
     // Original hero::id is public THeroID in four DC class records
     // (0x1a6e/0x4d63/0x6311/0x71dc). The enum's underlying int and the
     // Windows town callers' dword loads agree with this packed offset.
-    THeroID m_id;  // +0x1a
+    THeroID id;  // +0x1a
     // +0x1e. hero::initialize copies the setup record's +0x08 dword
     // straight in here, which is the only retail body that touches these
     // four bytes at all - hence a full DWORD and hence a member rather
@@ -360,26 +364,26 @@ public:
     // `movsx edx, byte [gpGame + 1170*id + 0x21642]` before comparing
     // it against the acting-player id. Name provisional.
     // Before normalization (Dreamcast): playerOwner.
-    signed char m_owner;  // +0x22
+    signed char playerOwner;  // +0x22
     // +0x23. hero::initialize copies exactly thirteen bytes of the setup
     // record's name here; SetRolloverText passes this band to sprintf.
-    char m_name[13];
+    char name[13];
     // Original hero_class is THeroClass in all four complete DC hero records
     // (0x1a6e/0x4d63/0x6311/0x71dc). Retail keeps the same dword at +0x30
     // and adds the two Conflux classes to its cursor and traits tables.
-    THeroClass m_heroClass;
+    THeroClass hero_class;
     // +0x34. The current-hero gate in hero::getBiography compares this byte
     // directly against portrait id 156. Dreamcast independently places its
     // `portrait` byte at the same offset.
-    unsigned char m_portrait;
+    unsigned char portrait;
     // BuildPath copies this packed target point out of the record. The
     // two leading coordinates are dwords - their four-byte spacing
     // proves the stored type, and BuildPath's own load widths are
     // narrowed only by the destination bitfields.
     // Before normalization (Dreamcast): targetX.
-    int m_pathTargetX;  // +0x35
+    int targetX;  // +0x35
     // Before normalization (Dreamcast): targetY.
-    int m_pathTargetY;  // +0x39
+    int targetY;  // +0x39
     // +0x3d..+0x42, three SHORTS, proven by hero::save (0x4d80c0),
     // which serialises this band as `mov cx, word [this+0x3d]` /
     // `+0x3f` / `+0x41` into a 16-bit scratch and writes each with
@@ -390,13 +394,13 @@ public:
     // searchArray::BuildPath (0x56a0d0) takes `mov dl, byte [eax+0x3d]`
     // on BOTH sides because type_point's z is a four-bit bitfield.
     // Before normalization (Dreamcast): targetZ.
-    short m_pathTargetZ;  // +0x3d
+    short targetZ;  // +0x3d
     // +0x3f, DC-attested (`hero,66,T_SHORT,last_magic_school_level`,
     // retail +0x3f under the same -5 repack). hero::CheckLevel writes the
     // new `level` here whenever the level-up offers a magic school.
-    short m_lastMagicSchoolLevel;  // +0x3f
-    unsigned short m_targetDistance;  // +0x41, Dreamcast unsigned short
-    unsigned char m_targetIsCritical;  // +0x43
+    short last_magic_school_level;  // +0x3f
+    unsigned short target_distance;  // +0x41, Dreamcast unsigned short
+    unsigned char target_is_critical;  // +0x43
     // The patrol triple at +0x44..+0x46 and the compass facing at
     // +0x47, all byte-proven by hero::is_in_patrol_radius (0x4e56e0)
     // and hero::GetStandSequence (0x4d9110). The two coordinates are
@@ -413,43 +417,43 @@ public:
     // both the value and the unsigned type. Name role-inferred,
     // PROVISIONAL.
     enum { kPatrolNone = 0xff };
-    // m_facing below takes an EMapDirection (struct.h). The stand jump
+    // facing below takes an EMapDirection (struct.h). The stand jump
     // table sends facing 0->hs_stand_n, 1->hs_stand_ne, 2->hs_stand_e,
     // 3->hs_stand_se, 4->hs_stand_s, and folds 5,6,7 back onto se, e, ne
     // - which fixes 0..4 as n..s going clockwise and 5..7 as the mirrored
     // sw, w, nw.
-    unsigned char m_patrolX;  // +0x44
-    unsigned char m_patrolY;  // +0x45
-    signed char m_patrolRadius;  // +0x46
-    unsigned char m_facing;  // +0x47
-    unsigned char m_formation;  // +0x48 (DC name)
+    unsigned char patrolX;  // +0x44
+    unsigned char patrolY;  // +0x45
+    signed char patrolRadius;  // +0x46
+    unsigned char facing;  // +0x47
+    unsigned char formation;  // +0x48 (DC name)
     // +0x49. ProcessHover uses this full signed DWORD as the movement
     // allowance for each later day when converting a path cost to turns.
     // Dreamcast names the corresponding field maxMobility.
-    int m_maxMovePoints;
+    int maxMobility;
     // +0x4d, the hero's remaining movement points. A full DWORD read
     // SIGNED: hero::GetMobilityFrame (0x4e5330) loads it whole, takes
     // the <= 0 arm with `jg`, and divides it by 100 with the signed
     // 0x51eb851f reciprocal - an unsigned field would use the unsigned
     // magic instead. Name provisional.
     // Before normalization (Dreamcast): currMobility.
-    int m_movePoints;  // +0x4d
-    int m_experience;  // +0x51 (DC name; retail packed)
+    int currMobility;  // +0x4d
+    int experience;  // +0x51 (DC name; retail packed)
     // +0x55, a SHORT the five specialty factor getters (0x4e42b0,
     // 0x4e4310, 0x4e4840, 0x4e48b0, 0x4e4920) widen with `movsx eax,
     // word [this+0x55]` and turn into the specialty scale
     // `x * 0.05f + 1.0f`. That is HoMM3's per-level specialty growth,
     // so the field is the hero's level - name role-inferred, PROVISIONAL.
-    short m_level;  // +0x55
-    unsigned long m_trainingGroundsFlags;  // +0x57
-    unsigned long m_defenseTowerFlags;  // +0x5b
-    unsigned long m_gardenOfRevelationFlags;  // +0x5f
-    unsigned long m_mercCampFlags;  // +0x63
-    unsigned long m_powerSchoolFlags;  // +0x67
+    short Level;  // +0x55
+    unsigned long TrainingGroundFlags;  // +0x57
+    unsigned long DefenseTowerFlags;  // +0x5b
+    unsigned long GardenOfRevelationFlags;  // +0x5f
+    unsigned long MercCampFlags;  // +0x63
+    unsigned long PowerSchoolFlags;  // +0x67
     // +0x6b, one visit bit per Tree of Knowledge id. SetTreeHelpText
     // masks the cell's low five extra-info bits into this dword.
-    unsigned long m_treeOfKnowledgeFlags;
-    unsigned long m_libraryFlags;  // +0x6f
+    unsigned long TreeOfKnowledgeFlags;
+    unsigned long LibraryFlags;  // +0x6f
     // +0x73. One dword of "this hero has already used that object"
     // bits, indexed by the cell's extraInfo: hero::VisitedArena
     // (0x4e53c0) tests `(1 << cell->extraInfo) & [this+0x73]` and
@@ -461,13 +465,13 @@ public:
     // WarSchool +0x7b, University +0x7f, Shrine1 +0x83, Shrine2 +0x87.
     // SetTreeHelpText now independently proves TreeOfKnowledgeFlags above;
     // SetRolloverText proves the fields it reads directly.
-    unsigned long m_arenaFlags;
-    unsigned long m_magicSchoolFlags;  // +0x77
-    unsigned long m_warSchoolFlags;  // +0x7b
-    unsigned long m_universityFlags;  // +0x7f
-    unsigned long m_shrine1Flags;  // +0x83
-    unsigned long m_shrine2Flags;  // +0x87
-    unsigned long m_shrine3Flags;  // +0x8b
+    unsigned long ArenaFlags;
+    unsigned long MagicSchoolFlags;  // +0x77
+    unsigned long WarSchoolFlags;  // +0x7b
+    unsigned long UniversityFlags;  // +0x7f
+    unsigned long Shrine1Flags;  // +0x83
+    unsigned long Shrine2Flags;  // +0x87
+    unsigned long Shrine3Flags;  // +0x8b
     // +0x8f / +0x90, DC-attested (NB11 member records rows
     // `hero,148,iLevelSeed` and `hero,149,lastWisdom` - the same uniform
     // -5 repack the flag band above already answers to, and the two rows
@@ -481,40 +485,40 @@ public:
     // BYTE into +0x90 (`mov dl,[ebx+0x55] / mov [ebx+0x90],dl`) whenever
     // the level-up offers Wisdom - the "guaranteed Wisdom within N
     // levels" bookkeeping, which is what makes the DC name fit.
-    unsigned char m_levelSeed;  // +0x8f
-    unsigned char m_lastWisdom;  // +0x90
+    unsigned char iLevelSeed;  // +0x8f
+    unsigned char lastWisdom;  // +0x90
     // Seven army slots: creature type at 0x91+i*4, count at 0xad+i*4
     // (CreatureTypeCount reads [ecx-0x1c] against [ecx] with ecx
     // walking from 0xad) - exactly armyGroup's 56-byte layout, and
     // AI_approximate_strength (0x427657) hands `hero + 0x91` straight
     // to armyGroup::get_AI_value as a this pointer.
     // Before normalization (Dreamcast): heroArmy.
-    armyGroup m_army;
+    armyGroup heroArmy;
     // Before normalization (Dreamcast): SSLevel.
-    signed char m_skillLevel[kNumSecSkills];  // +0xc9
+    signed char SSLevel[kNumSecSkills];  // +0xc9
     // Acquisition-order band, 28 entries at +0xe5, read UNSIGNED
     // (TakeSS's renumbering sweep compares with `jbe`, not `jle`).
     // GetNthSS scans it for order iWhich+1 and returns the slot index;
     // GiveSS writes skillCount+1 into the newly-learned slot and TakeSS
     // decrements every entry above the vacated one before zeroing it.
     // Before normalization (Dreamcast): SSOrder.
-    unsigned char m_skillOrder[kNumSecSkills];  // +0xe5
+    unsigned char SSOrder[kNumSecSkills];  // +0xe5
     // Number of secondary skills known. A full DWORD: GiveSS's cap test
     // is `cmp dword [this+0x101],8` and both trio bodies increment /
     // decrement it 32 bits wide; the narrowed `mov al,byte [this+0x101]`
     // in GiveSS is just VC6 sinking the load into a byte store.
-    int m_skillCount;  // +0x101
+    int numSSs;  // +0x101
     // +0x105, the hero's flag word. Read as a full DWORD and tested
     // bitwise: hero::GetMobility() (0x4e4d90) hands bit 18 (0x40000)
     // to the sea-movement overload, and hero::can_land (0x4e5ce0)
-    // tests the same 0x40000 for "aboard a boat". Before normalization
-    // (Dreamcast): flags, explicitly public in the native type record.
+    // tests the same 0x40000 for "aboard a boat". Dreamcast name,
+    // explicitly public in the native type record.
     // The bit names are invented from the roles below; no native
     // enumerator survives.
     //
     // Most bits mark an adventure object visited since the hero's last
     // battle, usually with a morale or luck change carried in
-    // m_moraleBonus/m_luckBonus: applyBattleWinTemps clears every one
+    // moraleBonus/luckBonus: applyBattleWinTemps clears every one
     // of them together with the two bonuses, and the morale and luck
     // descriptions print a line per set bit. The well mark lasts the
     // day and the stables mark the week (game::perDay, game::perWeek).
@@ -557,16 +561,16 @@ public:
         HERO_FLAG_FOUNTAIN_LUCK_PLUS_2 = 0x10000000,
         HERO_FLAG_FOUNTAIN_LUCK_PLUS_3 = 0x20000000
     };
-    unsigned int m_flags;  // +0x105
-    float m_turnExperienceToRvRatio;  // +0x109 (DC name)
-    signed char m_dWalkSpellsCast;  // +0x10d (DC name)
+    unsigned int flags;  // +0x105
+    float turnExperienceToRVRatio;  // +0x109 (DC name)
+    signed char dWalkSpellsCast;  // +0x10d (DC name)
     // Original public disguiseLevel, flightLevel and waterWalkLevel are
     // TSkillMastery in all four DC hero records (0x1a6e/0x4d63/0x6311/0x71dc).
     // Complete retains their dword widths at these shifted offsets. Disguise
     // controls the enemy-army view; flight/water-walking feed movement costs.
-    TSkillMastery m_disguiseLevel;  // +0x10e
-    TSkillMastery m_flightLevel;  // +0x112
-    TSkillMastery m_waterWalkLevel;  // +0x116
+    TSkillMastery disguiseLevel;  // +0x10e
+    TSkillMastery flightLevel;  // +0x112
+    TSkillMastery waterWalkLevel;  // +0x116
     // Two one-byte battle temporaries. hero::ApplyBattleWinTemps
     // (0x4da510) opens by zeroing both from one `xor al,al`, storing
     // +0x11b BEFORE +0x11a, and then clears twenty-two `flags` bits -
@@ -574,26 +578,26 @@ public:
     // Dreamcast moraleBonus/luckBonus (DC +296/+297, the same -14 shift
     // IsSleeping and the two neighbours below follow); the signedness is
     // unproven (a zero store shows neither).
-    signed char m_moraleBonus;  // +0x11a
-    signed char m_luckBonus;  // +0x11b
+    signed char moraleBonus;  // +0x11a
+    signed char luckBonus;  // +0x11b
     // +0x11c, the "skip me" byte. playerData::NextHero (0x4baa40)
     // takes a hero only when IsMobile() is true AND this byte is zero,
     // which is exactly the adventure screen's next-hero button skipping
     // a sleeping hero. The DC roster has `IsSleeping` (T_UCHAR) at DC
     // +298, right after moraleBonus/luckBonus at +296/+297, which land at
     // +0x11a/+0x11b here: the same -14 shift puts IsSleeping at +0x11c.
-    unsigned char m_isSleeping;  // +0x11c
-    int m_bounty;  // +0x11d (DC name)
+    unsigned char IsSleeping;  // +0x11c
+    int bounty;  // +0x11d (DC name)
     // Packed retail counterpart of DC's std::bitset<48> member. Its reset
     // writes the two backing dwords at +0x121/+0x125.
-    std::bitset<48> m_townSpecialGrantedMask;  // +0x121 (DC name)
+    std::bitset<48> TownSpecialGrantedMask;  // +0x121 (DC name)
     // Original public identifyLevel is TSkillMastery in all four DC hero
     // records (0x1a6e/0x4d63/0x6311/0x71dc). Complete retains the dword
     // at +0x129; its getter also grants expert identification to Rogues.
-    TSkillMastery m_identifyLevel;  // +0x129
+    TSkillMastery identifyLevel;  // +0x129
 
 private:
-    type_artifact m_equipped[kNumArtifactSlots + 1];
+    type_artifact equipped[kNumArtifactSlots + 1];
 
 public:
     // One byte per artifact slot class. remove_artifact decrements the
@@ -603,12 +607,12 @@ public:
     unsigned char m_artifactSlotCounts[15];  // +0x1c5
 
 private:
-    type_artifact m_backpack[HERO_BACKPACK_CAPACITY];
+    type_artifact backpack[HERO_BACKPACK_CAPACITY];
     // +0x3d4, a cached backpack count. hero::get_number_in_backpack
     // (0x4d90c0) returns it with `movsx eax, byte [ecx+0x3d4]` on its
     // flag arm instead of walking the 64 slots, which is what proves
     // both the offset and the SIGNED char width. Name provisional.
-    signed char m_backpackCount;  // +0x3d4
+    signed char backpack_count;  // +0x3d4
 
 public:
     // Per-hero sex copied from THeroTraits during initialize. The retail
@@ -661,19 +665,19 @@ public:
     enum { NUM_SPELLS = 70 };  // DC SpellID::kNumSpells
 
 private:
-    bool m_inSpellbook[NUM_SPELLS];  // +0x3ea
-    bool m_availableSpells[NUM_SPELLS];  // +0x430
+    bool in_spellbook[NUM_SPELLS];  // +0x3ea
+    bool available_spells[NUM_SPELLS];  // +0x430
     // The four primary skills (DC name `stats`), byte-proven by
     // hero::get_primary_skill_total 0x4e5960 - a four-iteration
     // stride-1 SIGNED-char loop from [this+0x476], clamped to 0..99 -
     // and by 0x4e6120, which adds artifact bonuses into the same band.
-    signed char m_stats[kNumPrimarySkills];  // +0x476
+    signed char stats[kNumPrimarySkills];  // +0x476
 
 public:
     // +0x47a. AI_value_of_combat (0x42730f) reads this as a float,
     // widens it to double and uses it as the attacking side's combat
     // modifier. DC-attested accessor name: getAggression.
-    float m_aggression;
+    float aggression;
 
 public:
     // 0x4d85f0, retail's own default constructor. The base and the four
@@ -693,26 +697,26 @@ private:
     // TSeerReward::getValue reads value_of_power and value_of_knowledge at
     // +0x47e/+0x486. The +0x1e cross-build shift follows the already-proven
     // retail packing above; the band still closes SIZE(hero) exactly.
-    long m_valueOfPower;
-    long m_valueOfDuration;
-    long m_valueOfKnowledge;
-    long m_valueOfSpring;
-    long m_valueOfWell;
+    long value_of_power;
+    long value_of_duration;
+    long value_of_knowledge;
+    long value_of_spring;
+    long value_of_well;
 
 public:
     // Retail level-update messages carry the raw four-byte skill band,
     // including values outside GetPrimarySkill's clamped gameplay range.
     // Bulk-copy boundary name provisional; its body precedes its caller.
-    void setPrimarySkills(const signed char* stats);
+    void setPrimarySkills(const signed char* newStats);
     unsigned char hasArtifact(int whichArtifact) const;
     bool hasSecondarySkill(int whichSkill);
     // Complete-only custom-spell setup and campaign carry-over share these
     // clears (name provisional); DC hero::initialize fills them directly.
     void clearSpells()
     {
-        std::fill_n(m_inSpellbook, sizeof(m_inSpellbook),
+        std::fill_n(in_spellbook, sizeof(in_spellbook),
                     static_cast<unsigned char>(0));
-        std::fill_n(m_availableSpells, sizeof(m_availableSpells),
+        std::fill_n(available_spells, sizeof(available_spells),
                     static_cast<unsigned char>(0));
     }
     // 0x4d9070 / 0x4d90c0, the two artifact tallies.
@@ -738,7 +742,7 @@ public:
     // carries it expanded.
     // DC hero.cpp:1862 has only the experience parameter, no receiver;
     // retail GiveExperience expands the same receiver-independent helper.
-    static int getLevel(int experience);
+    static int getLevel(int iExperience);
     // Mac retains one predicate body at 0xf66a0, called by both level-up paths.
     // Its original source spelling is unknown.
     bool isLevelUpCampaignOverride() const;
@@ -871,7 +875,7 @@ public:
     DC_ADDRESS(0x01fbc8, 0x14)
     bool getHflip()
     {
-        return m_facing > MAP_DIRECTION_SOUTH;
+        return facing > MAP_DIRECTION_SOUTH;
     }
     // 0x004d9110 - the idle frame for the hero's current facing.
     hero_seqid getStandSequence();
@@ -952,8 +956,8 @@ public:
     DC_ADDRESS(0x01fbdc, 0x98)
     bool isFlying(bool checkTerrain) const
     {
-        return !(m_flags & HERO_FLAG_IN_BOAT)
-            && (m_flightLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
+        return !(flags & HERO_FLAG_IN_BOAT)
+            && (flightLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
             && (!checkTerrain || !canLand());
     }
 
@@ -961,8 +965,8 @@ public:
     DC_ADDRESS(0x01fc74, 0x98)
     bool canWalkOnWater(bool checkTerrain) const
     {
-        return !(m_flags & HERO_FLAG_IN_BOAT)
-            && (m_waterWalkLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
+        return !(flags & HERO_FLAG_IN_BOAT)
+            && (waterWalkLevel != eMasteryInvalid || isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
             && (!checkTerrain || !canLand());
     }
 
@@ -983,10 +987,10 @@ public:
     DC_ADDRESS(0x02c668, 0x28)
     int getPrimarySkill(int skill) const
     {
-        if (m_stats[skill] > 99)
+        if (stats[skill] > 99)
             return 99;
-        if (m_stats[skill] > 0)
-            return m_stats[skill];
+        if (stats[skill] > 0)
+            return stats[skill];
         if (skill >= 2)
             return 1;
         return 0;
@@ -995,7 +999,7 @@ public:
     DC_ADDRESS(0x01fd0c, 0x24)
     void obscureCell()
     {
-        type_obscuring_object::obscureCell(HERO, m_id);
+        type_obscuring_object::obscureCell(HERO, id);
     }
 
     // DC-attested header inline (E:\gamedcs\hero.h:687, params `skill` and
@@ -1003,7 +1007,7 @@ public:
     // combatManager ints; the int parameter is why each is loaded as a dword
     // before the byte store.
     DC_ADDRESS(0x070a1c, 0x10)
-    void setPrimarySkill(int skill, int amount) { m_stats[skill] = amount; }
+    void setPrimarySkill(int skill, int amount) { stats[skill] = amount; }
 
     // `?AdjustPrimarySkill@hero@@QAAXHH@Z`, a Hero.h inline the Dreamcast
     // build calls out of line. The DC line table for
@@ -1013,7 +1017,7 @@ public:
     // `stats[i] += 2` expressions. No clamp - the byte read-modify-write is
     // all there is.
     DC_ADDRESS(0x063a30, 0x12)
-    void adjustPrimarySkill(int skill, int amount) { m_stats[skill] += amount; }
+    void adjustPrimarySkill(int skill, int amount) { stats[skill] += amount; }
     // Original ViewStat is the ordinary hero.cpp:1709 body at 0x4d9990.
     void viewStat(int whichStat, int isQuickView);
     int giveSS(int whichSS, int numLevelsToGive);
@@ -1047,7 +1051,7 @@ public:
     DC_ADDRESS(0x0d58f8, 0x1c)
     bool hasArmy(TCreatureType type) const
     {
-        return m_army.isMember(type);
+        return heroArmy.isMember(type);
     }
 
     // E:\gamedcs\Hero.h:707
@@ -1090,7 +1094,7 @@ public:
     // DC-attested inline accessor (ai_combat.h roster); inlined in
     // AI_value_of_combat.
     DC_ADDRESS(0x02c690, 0x8)
-    float getAggression() const { return m_aggression; }
+    float getAggression() const { return aggression; }
 
     // LF_MFUNCTION returns const type_artifact&, with TArtifactSlot as the
     // equipped-slot domain. UI-decoded indices convert to that domain at use.
@@ -1098,14 +1102,14 @@ public:
     DC_ADDRESS(0x027e8c, 0x10)
     const type_artifact& getArtifact(TArtifactSlot slot) const
     {
-        return m_equipped[slot];
+        return equipped[slot];
     }
 
     // E:\gamedcs\Hero.h:970
     DC_ADDRESS(0x027e9c, 0x10)
     const type_artifact& getBackpack(long slot) const
     {
-        return m_backpack[slot];
+        return backpack[slot];
     }
 
     // E:\gamedcs\Hero.h:976. Dreamcast keeps this const header wrapper as a
@@ -1113,7 +1117,7 @@ public:
     DC_ADDRESS(0x002e60, 0x1c)
     int getExperienceIncrement() const
     {
-        return getExperienceIncrement(m_level);
+        return getExperienceIncrement(Level);
     }
 
     // E:\gamedcs\Hero.h:981. Dreamcast records this exact typed boundary;
@@ -1124,7 +1128,7 @@ public:
         // skillLevel is the packed byte-backed persistence array.  The
         // original typed facade necessarily widens that stored ordinal back
         // into its CodeView-proven enum domain at this boundary.
-        return TSkillMastery(m_skillLevel[skill]);
+        return TSkillMastery(SSLevel[skill]);
     }
 
     // E:\gamedcs\Hero.h:986. SetHeroContext preserves this header-inline
@@ -1132,18 +1136,18 @@ public:
     DC_ADDRESS(0x01fd30, 0x60)
     type_point getTarget() const
     {
-        return type_point(m_pathTargetX, m_pathTargetY, m_pathTargetZ);
+        return type_point(targetX, targetY, targetZ);
     }
 
     // DC hero.h:991 and the class signature record the const
     // long-returning duration accessor used by AI reward valuation.
     DC_ADDRESS(0x037dc4, 0x8)
-    long getValueOfDuration() const { return m_valueOfDuration; }
+    long getValueOfDuration() const { return value_of_duration; }
 
     DC_ADDRESS(0x037dcc, 0x8)
     __forceinline long getValueOfKnowledge() const
     {
-        return m_valueOfKnowledge;
+        return value_of_knowledge;
     }
 
     // Dreamcast hero.h:1001/1006; both one-field accessors are inlined in
@@ -1151,16 +1155,16 @@ public:
     DC_ADDRESS(0x037dd4, 0x8)
     __forceinline long getValueOfPower() const
     {
-        return m_valueOfPower;
+        return value_of_power;
     }
 
     // DC hero.h:1006/1011; each is one cached-value load, inlined in the
     // philai callers.
     DC_ADDRESS(0x114b88, 0x8)
-    long getValueOfSpring() const { return m_valueOfSpring; }
+    long getValueOfSpring() const { return value_of_spring; }
 
     DC_ADDRESS(0x114b90, 0x8)
-    long getValueOfWell() const { return m_valueOfWell; }
+    long getValueOfWell() const { return value_of_well; }
 
     // DC hero.h:1016. The const-bool mangling
     // (?is_in_spellbook@hero@@QBA_NW4SpellID@@@Z) proves this source-visible
@@ -1168,7 +1172,7 @@ public:
     DC_ADDRESS(0x037ddc, 0x10)
     bool isInSpellbook(SpellID spell) const
     {
-        return m_inSpellbook[spell];
+        return in_spellbook[spell];
     }
 
     // Dreamcast keeps these five source-visible setter boundaries; inlined in
@@ -1177,35 +1181,35 @@ public:
     DC_ADDRESS(0x114b98, 0x8)
     void setValueOfDuration(long arg)
     {
-        m_valueOfDuration = arg;
+        value_of_duration = arg;
     }
 
     // E:\gamedcs\Hero.h:1026
     DC_ADDRESS(0x114ba0, 0x8)
     void setValueOfKnowledge(long arg)
     {
-        m_valueOfKnowledge = arg;
+        value_of_knowledge = arg;
     }
 
     // E:\gamedcs\Hero.h:1031
     DC_ADDRESS(0x114ba8, 0x8)
     void setValueOfPower(long arg)
     {
-        m_valueOfPower = arg;
+        value_of_power = arg;
     }
 
     // E:\gamedcs\Hero.h:1036
     DC_ADDRESS(0x114bb0, 0x8)
     void setValueOfSpring(long arg)
     {
-        m_valueOfSpring = arg;
+        value_of_spring = arg;
     }
 
     // E:\gamedcs\Hero.h:1041
     DC_ADDRESS(0x114bb8, 0x8)
     void setValueOfWell(long arg)
     {
-        m_valueOfWell = arg;
+        value_of_well = arg;
     }
 
     // DC-attested inline helper; inlined in SetShrineHelpText. The original
@@ -1213,7 +1217,7 @@ public:
     DC_ADDRESS(0x01fd90, 0x1a)
     bool spellIsAvailable(int spell) const
     {
-        return m_availableSpells[spell];
+        return available_spells[spell];
     }
     TCreatureType getNecromancyCreature();
     const char* getBiography();
@@ -1364,7 +1368,7 @@ public:
     };
     // The "no army slot selected" sentinel gHeroScreenArmySlot carries.
     enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
-    // Bit 1 of hero::m_formation (`test byte [hero+0x48],2`): the tactics
+    // Bit 1 of hero::formation (`test byte [hero+0x48],2`): the tactics
     // toggle. TACTICS_ID flips it, and SetupHeroView highlights that button
     // from it while the hero has Battle Tactics.
     enum { HERO_FORMATION_TACTICS = 2 };

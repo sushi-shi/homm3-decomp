@@ -60,18 +60,18 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
     bitmapBorder* background = new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "heroqvbk.pcx", 0x800);
     // Mac retains a call in each branch at 0:0x14a8d4 and 0:0x14a8ec.
-    if (thisHero->m_owner >= 0)
-        background->setPlayerPaletteColors(thisHero->m_owner);
+    if (thisHero->playerOwner >= 0)
+        background->setPlayerPaletteColors(thisHero->playerOwner);
     else
         background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     widgets.push_back(background);
 
     widgets.push_back(new bitmapBorder(
         12, 13, 58, 64, PORTRAIT_ID,
-        akHeroTraits[thisHero->m_portrait].m_large_portrait_name, 0x800));
+        akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
 
     widgets.push_back(new textWidget(
-        75, 13, 107, 17, thisHero->m_name, "smalfont.fnt", font::WHITE,
+        75, 13, 107, 17, thisHero->name, "smalfont.fnt", font::WHITE,
         NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     if (viewLevel >= ViewAll) {
@@ -88,7 +88,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
 
         widgets.push_back(new textWidget(
             154, 104, 27, 13,
-            formatString("%d", thisHero->m_mana).c_str(), "tiny.fnt",
+            formatString("%d", thisHero->mana).c_str(), "tiny.fnt",
             font::WHITE, MANA_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         int morale = limit(
@@ -104,13 +104,13 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    if (viewLevel >= ViewSome && thisHero->m_army.getNumArmies() > 0) {
+    if (viewLevel >= ViewSome && thisHero->heroArmy.getNumArmies() > 0) {
         TCreatureType disguiseCreature = CREATURE_NONE;
-        if (thisHero->m_disguiseLevel != TQuickHeroWindow::DisguiseInvalid &&
-            thisHero->m_disguiseLevel <= TQuickHeroWindow::DisguiseAdvanced) {
+        if (thisHero->disguiseLevel != TQuickHeroWindow::DisguiseInvalid &&
+            thisHero->disguiseLevel <= TQuickHeroWindow::DisguiseAdvanced) {
             // Native armyGroup record 0x1a9d owns TCreatureType[7]
             // (array 0x1bf7); both disguise and display scans read that view.
-            const TCreatureType* currentArmy = thisHero->m_army.m_armyTypes;
+            const TCreatureType* currentArmy = thisHero->heroArmy.m_armyTypes;
             for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT;
                  ++slot, ++currentArmy) {
                 TCreatureType creature = *currentArmy;
@@ -122,10 +122,10 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                          akCreatureTypeTraits[disguiseCreature].AI_value))
                     disguiseCreature = creature;
             }
-        } else if (thisHero->m_disguiseLevel == TQuickHeroWindow::DisguiseExpert) {
+        } else if (thisHero->disguiseLevel == TQuickHeroWindow::DisguiseExpert) {
             int creature = gpGame->getGameVersion() ? kNumCreatureTypes : 118;
             while (creature--) {
-                int owner = thisHero->m_owner;
+                int owner = thisHero->playerOwner;
                 int townType = gpGame->getAlignment(creature);
 
                 int alignment = owner >= 0
@@ -145,7 +145,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
         // out of the neighboring numTroops member.
         int displaySlot = 0;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            TCreatureType creature = thisHero->m_army.m_armyTypes[slot];
+            TCreatureType creature = thisHero->heroArmy.m_armyTypes[slot];
             if (creature == CREATURE_NONE)
                 continue;
             if (disguiseCreature != CREATURE_NONE)
@@ -158,10 +158,10 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                 iconWidget::ICON_STYLE_PLAIN));
 
             int count;
-            if (thisHero->m_disguiseLevel >= DisguiseAdvanced)
+            if (thisHero->disguiseLevel >= DisguiseAdvanced)
                 count = 0;
             else
-                count = thisHero->m_army.m_numTroops[slot];
+                count = thisHero->heroArmy.m_numTroops[slot];
             std::ostrstream quantityText;
             if (viewLevel >= ViewAll) {
                 if (count < 10000)

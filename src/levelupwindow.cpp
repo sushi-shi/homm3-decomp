@@ -55,15 +55,15 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
 
     bitmapBorder* background = new bitmapBorder(
         0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
-    background->setPlayerPaletteColors(thisHero->m_owner);
+    background->setPlayerPaletteColors(thisHero->playerOwner);
     m_widgets.push_back(background);
 
     m_widgets.push_back(new bitmapBorder(
         171, 66, 58, 64, PORTRAIT_ID,
-        akHeroTraits[thisHero->m_portrait].m_large_portrait_name, 0x800));
+        akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
 
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT),
-            thisHero->m_name);
+            thisHero->name);
     m_widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -71,7 +71,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gainedSkill,
     // Dreamcast lines 71, 86 and 117 retain TTextResource::operator[] for
     // these three formatted labels.
     sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
-            thisHero->m_name, thisHero->m_level, thisHero->getClassName());
+            thisHero->name, thisHero->Level, thisHero->getClassName());
     m_widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));

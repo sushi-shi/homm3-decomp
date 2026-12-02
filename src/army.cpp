@@ -1288,7 +1288,7 @@ void army::rangeAttack()
         rangeAttack(target);
     if (m_creatureType == CREATURE_BALLISTA && target->m_numTroops > 0
         && getController()
-        && getController()->m_skillLevel[eSecSkillBattlefieldBallistics]
+        && getController()->SSLevel[eSecSkillBattlefieldBallistics]
                > 1) {
         rangeAttack(target);
     }

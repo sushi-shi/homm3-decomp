@@ -97,7 +97,7 @@ type_record_move_hero::type_record_move_hero(hero* currentHero,
                                              type_point destination)
 {
     m_currentHero = currentHero;
-    m_restoreFlag = currentHero->m_facing;
+    m_restoreFlag = currentHero->facing;
     m_direction = direction;
     m_source = currentHero->getLocation();
     m_destination = destination;
@@ -148,7 +148,7 @@ DC_ADDRESS(0x08c8bc, 0x60)
 MAC_ADDRESS(0x0bf340, 0xe4)
 bool type_record_move_hero::save(TAbstractFile* outfile)
 {
-    int heroId = m_currentHero->m_id;
+    int heroId = m_currentHero->id;
     type_event_record::save(outfile);
     outfile->write(&heroId, sizeof(heroId));
     outfile->write(&m_direction, 1);
@@ -164,12 +164,12 @@ void type_record_move_hero::replay(bool draw)
 {
     setPlayer(m_playerId);
 
-    if (g_currentPlayer->m_currHeroId != m_currentHero->m_id
+    if (g_currentPlayer->m_currHeroId != m_currentHero->id
         || !gpAdvManager->m_curHeroMobile) {
-        gpAdvManager->setHeroContext(m_currentHero->m_id, 1, false, draw);
+        gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
     }
 
-    m_currentHero->m_facing = m_direction;
+    m_currentHero->facing = m_direction;
     bShowIt = draw && gpAdvManager->getMoveShowIt(m_currentHero, m_direction);
     if (bShowIt)
         gpAdvManager->m_drawCursor = 1;
@@ -192,7 +192,7 @@ void type_record_move_hero::undo()
 {
     unsigned char wasOnMap = m_currentHero->isOnMap();
     m_currentHero->restoreCell();
-    m_currentHero->m_facing = m_restoreFlag;
+    m_currentHero->facing = m_restoreFlag;
     m_currentHero->m_x = m_source.m_x;
     m_currentHero->m_y = m_source.m_y;
     m_currentHero->m_z = m_source.m_z;
@@ -208,7 +208,7 @@ DC_ADDRESS(0x08ca54, 0x70)
 MAC_ADDRESS(0x0bf61c, 0x44)
 type_record_teleport::type_record_teleport(hero* currentHero,
                                            type_point destination)
-    : type_record_move_hero(currentHero, currentHero->m_facing, destination)
+    : type_record_move_hero(currentHero, currentHero->facing, destination)
 {
 }
 
@@ -673,7 +673,7 @@ inline type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
     // DC preserves this helper boundary; the two retail inline expansions
     // prove the snapshot is written before the requested replacement owner.
     m_currentHero = who;
-    m_prevOwner = who->m_owner;
+    m_prevOwner = who->playerOwner;
     m_newOwner = newOwner;
     m_townGarrison = townGarrison;
 }
@@ -717,7 +717,7 @@ MAC_ADDRESS(0x0c0bfc, 0xdc)
 bool type_record_hide_hero::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
-    outfile->write(&m_currentHero->m_id, sizeof(m_currentHero->m_id));
+    outfile->write(&m_currentHero->id, sizeof(m_currentHero->id));
     outfile->write(&m_newOwner, 1);
     unsigned char packed = m_prevOwner;
     if (m_townGarrison)
@@ -735,16 +735,16 @@ void type_record_hide_hero::replay(bool draw)
 
     if (!m_townGarrison) {
         if (g_netLocalGamePos == m_prevOwner) {
-            if (g_currentPlayer->m_currHeroId != m_currentHero->m_id
+            if (g_currentPlayer->m_currHeroId != m_currentHero->id
                 || !gpAdvManager->m_curHeroMobile) {
-                gpAdvManager->setHeroContext(m_currentHero->m_id, 1, false, draw);
+                gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
             }
         }
         m_currentHero->restoreCell();
     }
     m_currentHero->restoreCell();
 
-    m_currentHero->m_owner = m_newOwner;
+    m_currentHero->playerOwner = m_newOwner;
     if (g_netLocalGamePos == m_prevOwner && !m_townGarrison) {
         gpAdvManager->m_drawCursor = 0;
         gpAdvManager->m_curHeroMobile = 0;
@@ -760,7 +760,7 @@ DC_ADDRESS(0x08d688, 0x80)
 MAC_ADDRESS(0x0c0e08, 0x44)
 void type_record_hide_hero::undo()
 {
-    m_currentHero->m_owner = m_prevOwner;
+    m_currentHero->playerOwner = m_prevOwner;
     if (!m_townGarrison)
         m_currentHero->obscureCell();
 }
@@ -772,7 +772,7 @@ inline type_record_show_hero::type_record_show_hero(hero* who, char newOwner,
                                                     unsigned char onBoat)
     : type_record_hide_hero(who, newOwner, 0)
 {
-    m_previousBoat = (who->m_flags >> 18) & 1;
+    m_previousBoat = (who->flags >> 18) & 1;
     m_onBoat = onBoat;
     m_previousLocation = who->getLocation();
     m_location = location;
@@ -836,17 +836,17 @@ void type_record_show_hero::replay(bool draw)
     m_currentHero->m_y = m_location.m_y;
     m_currentHero->m_z = m_location.m_z;
     m_currentHero->obscureCell();
-    m_currentHero->m_owner = m_newOwner;
+    m_currentHero->playerOwner = m_newOwner;
     if (m_onBoat)
-        m_currentHero->m_flags |= hero::HERO_FLAG_IN_BOAT;
+        m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
     else
-        m_currentHero->m_flags &= ~hero::HERO_FLAG_IN_BOAT;
+        m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 
     if (draw && (getMapExtra(m_location.m_x, m_location.m_y, m_location.m_z)
                  & g_mapVisibilityBit)) {
-        if (g_currentPlayer->m_currHeroId != m_currentHero->m_id
+        if (g_currentPlayer->m_currHeroId != m_currentHero->id
             || !gpAdvManager->m_curHeroMobile) {
-            gpAdvManager->setHeroContext(m_currentHero->m_id, 1, false, draw);
+            gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
         }
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
@@ -863,14 +863,14 @@ void type_record_show_hero::undo()
         gpAdvManager->m_drawCursor = 0;
         gpAdvManager->m_curHeroMobile = 0;
     }
-    m_currentHero->m_owner = m_prevOwner;
+    m_currentHero->playerOwner = m_prevOwner;
     m_currentHero->m_x = m_previousLocation.m_x;
     m_currentHero->m_y = m_previousLocation.m_y;
     m_currentHero->m_z = m_previousLocation.m_z;
     if (m_previousBoat)
-        m_currentHero->m_flags |= hero::HERO_FLAG_IN_BOAT;
+        m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
     else
-        m_currentHero->m_flags &= ~hero::HERO_FLAG_IN_BOAT;
+        m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 }
 
 // E:\gamedcs\event_record.cpp:842
@@ -1349,7 +1349,7 @@ void game::playRecordedEvents()
     setPlayer(savedPlayer);
 
     if (currHero != NULL)
-        gpAdvManager->setHeroContext(currHero->m_id, 0, false, true);
+        gpAdvManager->setHeroContext(currHero->id, 0, false, true);
     if (currTown != NULL)
         gpAdvManager->setTownContext(currTown->m_id, false, true);
 

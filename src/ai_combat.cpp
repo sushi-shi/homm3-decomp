@@ -157,7 +157,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
     if (newHero == NULL)
         m_mana = 0;
     else
-        m_mana = m_currentHero->m_mana;
+        m_mana = m_currentHero->mana;
 
     m_canCastSpells = 1;
     if (m_currentHero == NULL
@@ -1250,10 +1250,10 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
     hero* defeatedHero = defender.getHero();
 
     if (m_currentHero)
-        m_currentHero->m_mana = static_cast<short>(m_mana);
+        m_currentHero->mana = static_cast<short>(m_mana);
     if (defeatedHero)
         // The mana's low word is read directly here.
-        defeatedHero->m_mana = static_cast<short>(defender.m_mana);
+        defeatedHero->mana = static_cast<short>(defender.m_mana);
 
     if (m_totalCombatValue > 0) {
         if (m_currentHero) {
@@ -1276,7 +1276,7 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
                 defeatedHero->transferArtifacts(m_currentHero);
 
             if (enemyTown)
-                gpGame->claimTown(enemyTown->m_id, m_currentHero->m_owner, false, true);
+                gpGame->claimTown(enemyTown->m_id, m_currentHero->playerOwner, false, true);
         }
     } else if (m_currentHero) {
         m_currentHero->removeArtifact(ARTIFACT_HOLY_GRAIL);
@@ -1310,7 +1310,7 @@ bool aiQuickCombat(hero* attackingHero, hero* defendingHero, armyGroup& defendin
 {
     float attackerModifier = random(75, 125) / 100.0f;
     float defenderModifier = random(75, 125) / 100.0f;
-    type_AI_combat_data attacker(attackingHero, &attackingHero->m_army,
+    type_AI_combat_data attacker(attackingHero, &attackingHero->heroArmy,
                                  attackerModifier, defendingHero,
                                  defendingTown, cell);
     type_AI_combat_data defender(defendingHero, &defendingArmy,
@@ -1341,9 +1341,9 @@ void aiAutoCombat(hero* attackingHero, hero* defendingHero, armyGroup& attacking
     attacker.simulateCombat(defender);
     attacker.adjustArmy(0);
     defender.adjustArmy(0);
-    attackingHero->m_mana = static_cast<short>(attacker.getMana());
+    attackingHero->mana = static_cast<short>(attacker.getMana());
     if (defendingHero)
-        defendingHero->m_mana = static_cast<short>(defender.getMana());
+        defendingHero->mana = static_cast<short>(defender.getMana());
 }
 
 VA(0x00427330, 0x318)
@@ -1353,14 +1353,14 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
                         const armyGroup& defendingArmy,
                         const town* defendingTown, NewmapCell* cell)
 {
-    armyGroup localArmy = attackingHero->m_army;
+    armyGroup localArmy = attackingHero->heroArmy;
     double aggression = attackingHero->getAggression();
     armyGroup localDefender = defendingArmy;
     double defenderLuck = 1.25;
     unsigned char humanCombat = 0;
 
     if (gpGame->m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_HERO
-        && gpGame->m_mapHeader.m_victoryCondition.m_heroId == attackingHero->m_id)
+        && gpGame->m_mapHeader.m_victoryCondition.m_heroId == attackingHero->id)
         aggression *= 0.5;
 
     if (attackingHero
@@ -1395,7 +1395,7 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     // DC1612 first computes get_creature_total for its short-amount helper.
     // Complete passes the whole defeated army to its species-aware helper.
     createSkeletons(attackingHero, &defendingArmy, localArmy);
-    long originalValue = attackingHero->m_army.getAIValue();
+    long originalValue = attackingHero->heroArmy.getAIValue();
     long armyLoss = originalValue - localArmy.getAIValue();
     value -= armyLoss;
     if (value < 0 && armyLoss * 4 < originalValue)
@@ -1404,7 +1404,7 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     if (defendingHero || defendingTown) {
         short defenderPlayer = -1;
         if (defendingHero)
-            defenderPlayer = defendingHero->m_owner;
+            defenderPlayer = defendingHero->playerOwner;
         if (defendingTown)
             defenderPlayer = defendingTown->m_owner;
         value = static_cast<long>(
@@ -1415,12 +1415,12 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
         if (defendingHero) {
             if (gpGame->m_mapHeader.m_victoryCondition.m_type
                     == VICTORY_CONDITION_DEFEAT_HERO
-                && gpGame->m_mapHeader.m_victoryCondition.m_heroId == defendingHero->m_id
+                && gpGame->m_mapHeader.m_victoryCondition.m_heroId == defendingHero->id
                 && static_cast<unsigned char>(gpGame->m_mapHeader.m_victoryCondition
                     .appliesToPlayer(g_netLocalGamePos)))
                 value += 5000000;
             if (gpGame->m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO
-                && gpGame->m_mapHeader.m_lossCondition.m_heroId == defendingHero->m_id)
+                && gpGame->m_mapHeader.m_lossCondition.m_heroId == defendingHero->id)
                 value += 5000000;
         }
     }
@@ -1444,7 +1444,7 @@ DC_ADDRESS(0x02c614, 0x14)
 MAC_ADDRESS(0x0296ec, 0x24)
 long aiApproximateStrength(const hero* currentHero)
 {
-    return aiApproximateStrength(currentHero, currentHero->m_army);
+    return aiApproximateStrength(currentHero, currentHero->heroArmy);
 }
 
 // E:\gamedcs\ai_combat.cpp:1674

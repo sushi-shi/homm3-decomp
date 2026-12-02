@@ -109,7 +109,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
             "trrecb.def", 0, 1, false, 0, 2);
         updateArrows();
     } else {
-        if (heroes[1]->m_owner != gpGame->getLocalPlayerGamePos()) {
+        if (heroes[1]->playerOwner != gpGame->getLocalPlayerGamePos()) {
             m_widgets.push_back(new bitmapBorder(
                 0x16e, 0xfa, 0x43, 0x10f, 0,
                 "trarrowr.pcx", 0x800));
@@ -768,9 +768,9 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_givingToAlly = 1;
     m_humanPlayerTrade = 0;
     if (g_remoteOn
-        && leftHero->m_owner != rightHero->m_owner
-        && gpGame->isHuman(leftHero->m_owner)
-        && gpGame->isHuman(rightHero->m_owner))
+        && leftHero->playerOwner != rightHero->playerOwner
+        && gpGame->isHuman(leftHero->playerOwner)
+        && gpGame->isHuman(rightHero->playerOwner))
     {
         m_humanPlayerTrade = 1;
         if (isLeftHero())
@@ -872,34 +872,34 @@ int swapManager::open(int newPriority)
         m_parent->broadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, hero + 1,
             reinterpret_cast<int>(
-                akHeroTraits[m_heroes[hero]->m_portrait].m_large_portrait_name));
+                akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
-                m_heroes[hero]->m_name, m_heroes[hero]->m_level,
+                m_heroes[hero]->name, m_heroes[hero]->Level,
                 m_heroes[hero]->getClassName());
         msg.m_codeX = widget::WIDGET_SET_TEXT;
         msg.m_codeY = hero + 87;
         msg.m_extraText = gText;
         m_parent->broadcastMessage(msg);
 
-        if (m_heroes[hero]->m_experience < 10000)
-            sprintf(gText, "%d", m_heroes[hero]->m_experience);
+        if (m_heroes[hero]->experience < 10000)
+            sprintf(gText, "%d", m_heroes[hero]->experience);
         else
-            sprintf(gText, "%dk", m_heroes[hero]->m_experience / 1000);
+            sprintf(gText, "%dk", m_heroes[hero]->experience / 1000);
         msg.m_codeY = hero + 81;
         m_parent->broadcastMessage(msg);
 
-        sprintf(gText, "%d", m_heroes[hero]->m_mana);
+        sprintf(gText, "%d", m_heroes[hero]->mana);
         msg.m_codeY = hero + 83;
         m_parent->broadcastMessage(msg);
 
         msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.m_codeY = kSwapRolloverSpecialtyLeft + hero;
-        msg.m_extra = m_heroes[hero]->m_id;
+        msg.m_extra = m_heroes[hero]->id;
         m_parent->broadcastMessage(msg);
 
         for (int skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
-            if (skillIndex < m_heroes[hero]->m_skillCount) {
+            if (skillIndex < m_heroes[hero]->numSSs) {
                 int skill = m_heroes[hero]->getNthSS(skillIndex);
                 msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.m_codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
@@ -957,7 +957,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
             m_abortPopupMsg = netMsg;
             return NULL;
         }
-        int otherPlayer = g_swapManager->getOtherHero()->m_owner;
+        int otherPlayer = g_swapManager->getOtherHero()->playerOwner;
         if (gpGame->getGamePosFromDPID(netMsg->m_dpidFrom)
             == otherPlayer)
             m_field0c = 1;
@@ -1034,7 +1034,7 @@ void swapManager::drawSelector()
 
     if (g_splitArmyMode)
     {
-        int selectedType = m_heroes[m_sourceHeroIndex]->m_army.m_armies[m_sourceArmySlot];
+        int selectedType = m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[m_sourceArmySlot];
         x = 0x43;
         for (int hero = 0; hero < 2; hero++)
         {
@@ -1042,7 +1042,7 @@ void swapManager::drawSelector()
             {
                 if (!(hero == m_sourceHeroIndex && slot == m_sourceArmySlot))
                 {
-                    int creature = m_heroes[hero]->m_army.m_armies[slot];
+                    int creature = m_heroes[hero]->heroArmy.m_armies[slot];
                     if (creature == -1 || creature == selectedType)
                     {
                         m_border->Draw(0, 0, 0x24, 0x24,
@@ -1244,15 +1244,15 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
 {
     if (rightMouse)
     {
-        if (m_heroes[hero]->m_army.m_armies[monster] != CREATURE_NONE)
-            gpGame->viewArmy(m_heroes[hero]->m_army, monster, m_heroes[hero],
+        if (m_heroes[hero]->heroArmy.m_armies[monster] != CREATURE_NONE)
+            gpGame->viewArmy(m_heroes[hero]->heroArmy, monster, m_heroes[hero],
                              NULL, 0x77, 0x14, false, true);
         return;
     }
 
     if (m_armySelectionPending)
     {
-        if (m_heroes[hero]->m_army.m_armies[monster] != CREATURE_NONE
+        if (m_heroes[hero]->heroArmy.m_armies[monster] != CREATURE_NONE
             && canModHero(hero))
         {
             m_sourceHeroIndex = hero;
@@ -1261,7 +1261,7 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
             m_sourceArmySlot = monster;
             m_destinationArmySlot = -1;
 
-            if (m_heroes[m_sourceHeroIndex]->m_owner == g_netLocalGamePos)
+            if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
             {
                 gpWindowManager->broadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -1282,17 +1282,17 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
     m_destinationArmySlot = monster;
     if (m_sourceHeroIndex == hero && m_sourceArmySlot == monster)
         viewMon();
-    else if (m_heroes[m_sourceHeroIndex]->m_owner == g_netLocalGamePos)
+    else if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
     {
         if ((g_splitArmyMode || shift)
-            && (m_heroes[m_destinationHeroIndex]->m_army.m_armies[m_destinationArmySlot] == CREATURE_NONE
-                || m_heroes[m_destinationHeroIndex]->m_army.m_armies[m_destinationArmySlot]
-                       == m_heroes[m_sourceHeroIndex]->m_army.m_armies[m_sourceArmySlot]))
+            && (m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot] == CREATURE_NONE
+                || m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot]
+                       == m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[m_sourceArmySlot]))
         {
             g_splitArmyMode = 0;
             if (canModHero(m_destinationHeroIndex))
-                m_heroes[m_sourceHeroIndex]->m_army.splitArmy(
-                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->m_army, m_destinationArmySlot, 1, 1);
+                m_heroes[m_sourceHeroIndex]->heroArmy.splitArmy(
+                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, 1, 1);
         }
         else
             swapMons();
@@ -1394,7 +1394,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         && oldArtifact.m_artifactId == ARTIFACT_ARMAGEDDONS_BLADE
         && gpGame->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
                                                 ARMAGEDDONS_BLADE_MAP)
-        && ourHero->m_id != ARMAGEDDONS_BLADE_EXEMPT_HERO) {
+        && ourHero->id != ARMAGEDDONS_BLADE_EXEMPT_HERO) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1469,7 +1469,7 @@ MAC_ADDRESS(0x1a779c, 0x144)
 void swapManager::sendHeroUpdate()
 {
     if (g_remoteOn && m_humanPlayerTrade && m_givingToAlly) {
-        int otherPlayer = getOtherHero()->m_owner;
+        int otherPlayer = getOtherHero()->playerOwner;
         if (!m_netMsgHandler->getAbortPopupMsg()) {
             hero* leftHero = m_heroes[0];
             hero* rightHero = m_heroes[1];
@@ -1541,7 +1541,7 @@ int swapManager::main(message& msg)
     {
         if (g_remoteOn)
         {
-            transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->m_owner, false, true);
+            transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
         }
         return exitSwapManager(msg);
     }
@@ -1553,7 +1553,7 @@ int swapManager::main(message& msg)
         {
             if (isLeftHero())
             {
-                transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->m_owner, false, true);
+                transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
             }
             exitFlag = 1;
         }
@@ -1583,7 +1583,7 @@ int swapManager::main(message& msg)
             case widget::WIDGET_END_DIALOG:
                 if (g_remoteOn && m_humanPlayerTrade)
                 {
-                    transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->m_owner,
+                    transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner,
                                        false, true);
                 }
                 exitFlag = 1;
@@ -1627,7 +1627,7 @@ int swapManager::main(message& msg)
             // DC lines 1311-1338 expose two side/index assignments and
             // one shared GetNthSS/string/dialog scope.
             show_secondary_skill:
-                if (skillIndex < m_heroes[skillHero]->m_skillCount)
+                if (skillIndex < m_heroes[skillHero]->numSSs)
                 {
                     int skill = m_heroes[skillHero]->getNthSS(skillIndex);
                     strcpy(gText,
@@ -1651,7 +1651,7 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId == ARTIFACT_NONE
                         && isLeftHero() && m_givingToAlly)
                     {
-                        heroView(m_heroes[0]->m_id, 1, 0, 0);
+                        heroView(m_heroes[0]->id, 1, 0, 0);
                         drawSwapWin();
                         reset();
                         sendHeroUpdate();
@@ -1662,7 +1662,7 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId == ARTIFACT_NONE
                         && isRightHero() && m_givingToAlly)
                     {
-                        heroView(m_heroes[1]->m_id, 1, 0, 0);
+                        heroView(m_heroes[1]->id, 1, 0, 0);
                         drawSwapWin();
                         reset();
                         sendHeroUpdate();
@@ -1837,10 +1837,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                     {
-                        int level = m_heroes[0]->m_level;
+                        int level = m_heroes[0]->Level;
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::getExperience(level + 1),
-                                m_heroes[0]->m_experience);
+                                m_heroes[0]->experience);
                         normalDialog(
                             gText,
                             rightMouse
@@ -1855,7 +1855,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
-                                m_heroes[0]->m_name, m_heroes[0]->m_mana,
+                                m_heroes[0]->name, m_heroes[0]->mana,
                                 m_heroes[0]->getMaxMana());
                         normalDialog(
                             gText,
@@ -1871,7 +1871,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         strcpy(gText,
-                               g_heroSpecificAbilities[m_heroes[0]->m_id].m_longText);
+                               g_heroSpecificAbilities[m_heroes[0]->id].m_longText);
                         normalDialog(
                             gText,
                             rightMouse
@@ -1907,10 +1907,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.m_artifactId
                         == ARTIFACT_NONE)
                     {
-                        int level = m_heroes[1]->m_level;
+                        int level = m_heroes[1]->Level;
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::getExperience(level + 1),
-                                m_heroes[1]->m_experience);
+                                m_heroes[1]->experience);
                         normalDialog(
                             gText,
                             rightMouse
@@ -1925,7 +1925,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
-                                m_heroes[1]->m_name, m_heroes[1]->m_mana,
+                                m_heroes[1]->name, m_heroes[1]->mana,
                                 m_heroes[1]->getMaxMana());
                         normalDialog(
                             gText,
@@ -1941,7 +1941,7 @@ int swapManager::main(message& msg)
                         == ARTIFACT_NONE)
                     {
                         strcpy(gText,
-                               g_heroSpecificAbilities[m_heroes[1]->m_id].m_longText);
+                               g_heroSpecificAbilities[m_heroes[1]->id].m_longText);
                         normalDialog(
                             gText,
                             rightMouse
@@ -2062,7 +2062,7 @@ void swapManager::setRolloverText(int codeY)
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
-                m_heroes[codeY - kSwapRolloverHeroLeft]->m_name,
+                m_heroes[codeY - kSwapRolloverHeroLeft]->name,
                 m_heroes[codeY - kSwapRolloverHeroLeft]->getClassName());
         break;
 
@@ -2109,11 +2109,11 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverLeftArmy2: case kSwapRolloverLeftArmy3:
     case kSwapRolloverLeftArmy4: case kSwapRolloverLeftArmy5:
     case kSwapRolloverLeftArmy6:
-        if (m_heroes[0]->m_army.m_armies[codeY - kSwapRolloverLeftArmy0] == CREATURE_NONE)
+        if (m_heroes[0]->heroArmy.m_armies[codeY - kSwapRolloverLeftArmy0] == CREATURE_NONE)
             strcpy(gText, "");
         else
             sprintf(gText, g_heroScreen[1],
-                    getArmyName(m_heroes[0]->m_army.m_armies[
+                    getArmyName(m_heroes[0]->heroArmy.m_armies[
                                     codeY - kSwapRolloverLeftArmy0], 2));
         break;
 
@@ -2121,11 +2121,11 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverRightArmy2: case kSwapRolloverRightArmy3:
     case kSwapRolloverRightArmy4: case kSwapRolloverRightArmy5:
     case kSwapRolloverRightArmy6:
-        if (m_heroes[1]->m_army.m_armies[codeY - kSwapRolloverRightArmy0] == CREATURE_NONE)
+        if (m_heroes[1]->heroArmy.m_armies[codeY - kSwapRolloverRightArmy0] == CREATURE_NONE)
             strcpy(gText, "");
         else
             sprintf(gText, g_heroScreen[1],
-                    getArmyName(m_heroes[1]->m_army.m_armies[
+                    getArmyName(m_heroes[1]->heroArmy.m_armies[
                                     codeY - kSwapRolloverRightArmy0], 2));
         break;
 
@@ -2133,7 +2133,7 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverLeftSkill2: case kSwapRolloverLeftSkill3:
     case kSwapRolloverLeftSkill4: case kSwapRolloverLeftSkill5:
     case kSwapRolloverLeftSkill6: case kSwapRolloverLeftSkill7:
-        if (codeY - kSwapRolloverLeftSkill0 < m_heroes[0]->m_skillCount) {
+        if (codeY - kSwapRolloverLeftSkill0 < m_heroes[0]->numSSs) {
             int skill = m_heroes[0]->getNthSS(
                 codeY - kSwapRolloverLeftSkill0);
             sprintf(gText, g_heroScreen[21],
@@ -2147,7 +2147,7 @@ void swapManager::setRolloverText(int codeY)
     case kSwapRolloverRightSkill2: case kSwapRolloverRightSkill3:
     case kSwapRolloverRightSkill4: case kSwapRolloverRightSkill5:
     case kSwapRolloverRightSkill6: case kSwapRolloverRightSkill7:
-        if (codeY - kSwapRolloverRightSkill0 < m_heroes[1]->m_skillCount) {
+        if (codeY - kSwapRolloverRightSkill0 < m_heroes[1]->numSSs) {
             int skill = m_heroes[1]->getNthSS(
                 codeY - kSwapRolloverRightSkill0);
             sprintf(gText, g_heroScreen[21],
@@ -2225,9 +2225,9 @@ DC_ADDRESS(0x15e85c, 0x5e)
 MAC_ADDRESS(0x1a8cd4, 0xa0)
 void swapManager::viewMon()
 {
-    gpGame->viewArmy(m_heroes[m_sourceHeroIndex]->m_army, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
+    gpGame->viewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
                      NULL, 0x77, 0x14,
-                     m_heroes[m_sourceHeroIndex]->m_army.getNumArmies() > 1, false);
+                     m_heroes[m_sourceHeroIndex]->heroArmy.getNumArmies() > 1, false);
 }
 
 VA(0x005b0da0, 0x141)
@@ -2237,11 +2237,11 @@ void swapManager::swapMons()
 {
     int nonemptyTroops = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
-        if (m_heroes[m_sourceHeroIndex]->m_army.m_armies[slot] != CREATURE_NONE
-            && m_heroes[m_sourceHeroIndex]->m_army.m_numTroops[slot] > 0)
+        if (m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[slot] != CREATURE_NONE
+            && m_heroes[m_sourceHeroIndex]->heroArmy.m_numTroops[slot] > 0)
             ++nonemptyTroops;
-    armyGroup* source = &m_heroes[m_sourceHeroIndex]->m_army;
-    armyGroup* destination = &m_heroes[m_destinationHeroIndex]->m_army;
+    armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
+    armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
     if (destination->m_armies[m_destinationArmySlot] == source->m_armies[m_sourceArmySlot]) {
         if (source->getNumArmies() == 1)
@@ -2289,7 +2289,7 @@ void swapManager::update()
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
             msg.m_codeY = kSwapRolloverLeftArmy0 + side * 7 + i;
-            if (m_heroes[side]->m_army.m_armies[i] == CREATURE_NONE)
+            if (m_heroes[side]->heroArmy.m_armies[i] == CREATURE_NONE)
             {
                 msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
@@ -2300,7 +2300,7 @@ void swapManager::update()
                 msg.m_extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
                 msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_extra = m_heroes[side]->m_army.m_armies[i] + 2;
+                msg.m_extra = m_heroes[side]->heroArmy.m_armies[i] + 2;
             }
             m_parent->broadcastMessage(msg);
         }
@@ -2308,7 +2308,7 @@ void swapManager::update()
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
             msg.m_codeY = kSwapRolloverLeftArmyCount0 + side * 7 + i;
-            if (m_heroes[side]->m_army.m_armies[i] == CREATURE_NONE)
+            if (m_heroes[side]->heroArmy.m_armies[i] == CREATURE_NONE)
             {
                 msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.m_extra = widget::WIDGET_DRAWN;
@@ -2321,7 +2321,7 @@ void swapManager::update()
                 msg.m_codeX = widget::WIDGET_SET_TEXT;
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
-                        m_heroes[side]->m_army.m_numTroops[i]);
+                        m_heroes[side]->heroArmy.m_numTroops[i]);
                 msg.m_extraText = gText;
             }
             m_parent->broadcastMessage(msg);
@@ -2349,8 +2349,8 @@ MAC_ADDRESS(0x1a91f8, 0x7a0)
 void swapManager::handleHeroUpdateMsg(CNetMsg* netMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(netMsg);
-    gpGame->m_heroes[update->m_leftHero.m_id] = update->m_leftHero;
-    gpGame->m_heroes[update->m_rightHero.m_id] = update->m_rightHero;
+    gpGame->m_heroes[update->m_leftHero.id] = update->m_leftHero;
+    gpGame->m_heroes[update->m_rightHero.id] = update->m_rightHero;
 
     if (!m_netMsgHandler->isInPopup())
     {
@@ -2427,7 +2427,7 @@ void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
             && g_currentPlayer->isLocalHuman()
             && m_humanPlayerTrade)
         {
-            transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->m_owner, false, true);
+            transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
         }
         exitFlag = 1;
         break;
@@ -2441,7 +2441,7 @@ DC_ADDRESS(0x15edf8, 0x2a)
 MAC_ADDRESS(0x1a9bcc, 0x4c)
 inline bool swapManager::isLeftHero()
 {
-    if (m_heroes[0]->m_owner == gpGame->getLocalPlayerGamePos())
+    if (m_heroes[0]->playerOwner == gpGame->getLocalPlayerGamePos())
         return true;
     return false;
 }
@@ -2452,7 +2452,7 @@ DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
 inline bool swapManager::isRightHero()
 {
-    if (m_heroes[1]->m_owner == gpGame->getLocalPlayerGamePos())
+    if (m_heroes[1]->playerOwner == gpGame->getLocalPlayerGamePos())
         return true;
     return false;
 }
@@ -2486,14 +2486,14 @@ bool swapManager::canModHero(int whichHero)
     // order are the DC-proved ones.
     if (iMPNetProtocol == MP_HOTSEAT) {
         if (!gpGame->onSameTeam(
-                m_heroes[whichHero]->m_owner,
+                m_heroes[whichHero]->playerOwner,
                 gpGame->getLocalPlayerGamePos()))
             return false;
         return true;
     }
     if (m_humanPlayerTrade && !m_givingToAlly)
         return false;
-    return m_heroes[whichHero]->m_owner == gpGame->getLocalPlayerGamePos();
+    return m_heroes[whichHero]->playerOwner == gpGame->getLocalPlayerGamePos();
 }
 
 // E:\gamedcs\swapmgr.cpp:2287
@@ -2506,7 +2506,7 @@ void swapManager::onReceiveFromAlly()
     drawSwapWin();
 
     // DC line 2294 is one ctor/GetOtherHero/transmit statement, with no locals.
-    transmitRemoteData(&CGiveMeStuffMsg(), getOtherHero()->m_owner, false, true);
+    transmitRemoteData(&CGiveMeStuffMsg(), getOtherHero()->playerOwner, false, true);
 }
 
 // E:\gamedcs\swapmgr.cpp:2298

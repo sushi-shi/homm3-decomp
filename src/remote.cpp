@@ -2266,9 +2266,9 @@ int CLevelPickWaitDlg::onPlayerDrop(CNetMsg* netMsg, message& msg)
 // The incoming level-update packet restores the raw four-byte skill band,
 // rather than the clamped gameplay accessor. Name provisional; retain an
 // ordinary body before its caller so VC6 can expand the copy.
-void hero::setPrimarySkills(const signed char* stats)
+void hero::setPrimarySkills(const signed char* newStats)
 {
-    memcpy(m_stats, stats, sizeof(m_stats));
+    memcpy(stats, newStats, sizeof(stats));
 }
 
 // E:\gamedcs\remote.cpp:2567. DC names the message fields: the 28
@@ -2282,10 +2282,10 @@ void CLevelPickWaitDlg::onHeroLevelUpdate(CNetMsg* netMsg)
         static_cast<CHeroLevelUpdateMsg*>(netMsg);
     hero* targetHero = gpGame->getHero(levelMsg->m_hero);
     if (targetHero) {
-        memcpy(targetHero->m_skillLevel, levelMsg->m_ssLevel,
+        memcpy(targetHero->SSLevel, levelMsg->m_ssLevel,
                sizeof(levelMsg->m_ssLevel));
         targetHero->setPrimarySkills(levelMsg->m_stats);
-        targetHero->m_skillCount = levelMsg->m_numSSs;
+        targetHero->numSSs = levelMsg->m_numSSs;
     }
 }
 

@@ -249,12 +249,12 @@ bool combatManager::aiCheckRetreat()
         return false;
     if (gpGame->m_mapHeader.m_victoryCondition.m_type == VICTORY_CONDITION_DEFEAT_HERO
         && gpGame->m_mapHeader.m_victoryCondition.m_heroId
-           == m_heroes[m_currentSide]->m_id)
+           == m_heroes[m_currentSide]->id)
         return false;
     long sideFV = m_currentSide;
     long count = 0;
     unsigned char besiegedTownOnly = 0;
-    playerData* player = &gpGame->m_players[m_heroes[m_currentSide]->m_owner];
+    playerData* player = &gpGame->m_players[m_heroes[m_currentSide]->playerOwner];
     long numTowns = player->m_numTowns;
     for (long i = 0; i < numTowns; i++) {
         town* currentTown = gpGame->getTown(player->m_townIds[i]);
@@ -302,7 +302,7 @@ bool combatManager::aiCheckRetreat()
         }
     }
     if (artifactsValue < 1000
-        && m_heroes[m_currentSide]->m_experience < 2000)
+        && m_heroes[m_currentSide]->experience < 2000)
         return false;
     surrenderCost = getSurrenderCost();
     simulateCombat(m_currentSide, 1);
@@ -358,7 +358,7 @@ bool combatManager::aiCheckRetreat()
         threshold += 0.04f;
     threshold -= (4 - gpGame->m_setup.m_difficulty) * 0.015;
     float experienceBonus =
-        m_heroes[m_currentSide]->m_experience / 200000;
+        m_heroes[m_currentSide]->experience / 200000;
     if (experienceBonus > 0.03)
         experienceBonus = 0.03f;
     threshold += experienceBonus;
@@ -859,7 +859,7 @@ long combatManager::getAreaEffect(long side, const army* ourArmy, long markedEne
                     castingHero->getSpellLevel(spell, m_magicTerrain);
                 if (castingHero->getManaCost(spell, m_armyGroups[1 - side],
                                               m_magicTerrain)
-                        > castingHero->m_mana)
+                        > castingHero->mana)
                     continue;
                 long damage = computeSpellDamage(spell, m_spellPower[side],
                                                  mastery, castingHero,

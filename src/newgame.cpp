@@ -181,7 +181,7 @@ void game::getLossConditionText(char* text)
         }
         case LOSS_CONDITION_LOSE_HERO: {
             hero* targetHero = getHero(loss.m_heroId);
-            sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->m_name);
+            sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
             break;
         }
         case LOSS_CONDITION_TIME_LIMIT: {
@@ -222,7 +222,7 @@ void game::getVictoryConditionText(char* text)
         }
         case VICTORY_CONDITION_DEFEAT_HERO: {
             hero* targetHero = getHero(victory.m_heroId);
-            sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->m_name);
+            sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
             break;
         }
         case VICTORY_CONDITION_ARTIFACT:

@@ -400,8 +400,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     m_widgets.push_back(new bitmapBorder(3, 2, 58, 64,
         BOTTOM_VIEW_HERO_PORTRAIT_ID,
-        akHeroTraits[who->m_portrait].m_large_portrait_name, 0x800));
-    m_widgets.push_back(new textWidget(66, 2, 107, 17, who->m_name,
+        akHeroTraits[who->portrait].m_large_portrait_name, 0x800));
+    m_widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
         "smalfont.fnt", font::WHITE, BOTTOM_VIEW_HERO_NAME_ID,
         font::LEFT_JUSTIFIED, 0, 8));
 
@@ -414,7 +414,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         id++;
     }
 
-    sprintf(gText, "%d", who->m_mana);
+    sprintf(gText, "%d", who->mana);
     m_widgets.push_back(new textWidget(145, 93, 27, 14, gText, "tiny.fnt",
         font::WHITE, BOTTOM_VIEW_HERO_SPELL_POINTS_ID, font::CENTER_JUSTIFIED,
         0, 8));
@@ -430,24 +430,24 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     int numStacks = 0;
     for (int n = 0; n < armyGroup::ARMY_GROUP_SLOT_COUNT; n++) {
-        if (who->m_army.m_armyTypes[n] != CREATURE_NONE)
+        if (who->heroArmy.m_armyTypes[n] != CREATURE_NONE)
             numStacks++;
     }
 
     if (numStacks > 0) {
         id = BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID;
         for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
-            TCreatureType type = who->m_army.m_armyTypes[j];
+            TCreatureType type = who->heroArmy.m_armyTypes[j];
             if (type != CREATURE_NONE) {
                 m_widgets.push_back(new iconWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1], 32, 32, id++, "cprsmall.def",
                     type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
                 std::string text;
-                if (who->m_army.m_numTroops[j] < 10000)
-                    text = formatString("%d", who->m_army.m_numTroops[j]);
+                if (who->heroArmy.m_numTroops[j] < 10000)
+                    text = formatString("%d", who->heroArmy.m_numTroops[j]);
                 else
-                    text = formatString("%dk", who->m_army.m_numTroops[j] / 1000);
+                    text = formatString("%dk", who->heroArmy.m_numTroops[j] / 1000);
 
                 m_widgets.push_back(new textWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1] + 34, 32, 13, text.c_str(),
@@ -959,7 +959,7 @@ void TBottomViewEnemyTurn::animate()
     int movePointsLeft = 0;
     for (int i = 0; i < g_currentPlayer->m_numHeroes; i++)
         movePointsLeft +=
-            gpGame->getHero(g_currentPlayer->m_heroes[i])->m_movePoints;
+            gpGame->getHero(g_currentPlayer->m_heroes[i])->currMobility;
 
     int total = m_mobility[g_netLocalGamePos];
     if (movePointsLeft > total)

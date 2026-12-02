@@ -440,8 +440,8 @@ void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
     char buffer[64];
     hero& mutableInfo = const_cast<hero&>(info);
 
-    m_backgroundWidget->setPlayerPaletteColors(info.m_owner);
-    m_portrait->setImage(akHeroTraits[info.m_portrait].m_large_portrait_name);
+    m_backgroundWidget->setPlayerPaletteColors(info.playerOwner);
+    m_portrait->setImage(akHeroTraits[info.portrait].m_large_portrait_name);
 
     sprintf(buffer, "%d", info.getPrimarySkill(0));
     m_attackText->setText(buffer);
@@ -457,7 +457,7 @@ void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
     m_luckIcon->setIconFrame(
         mutableInfo.getLuck(otherHero, onCursedGround, true) + 3);
 
-    sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.m_mana,
+    sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             mutableInfo.getMaxMana());
     m_manaText->setText(buffer);
 }
@@ -660,7 +660,7 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
     char buffer[64];
 
     m_backgroundWidget->setPlayerPaletteColors(
-        owner != NULL ? owner->m_owner : gpGame->getLocalPlayerGamePos());
+        owner != NULL ? owner->playerOwner : gpGame->getLocalPlayerGamePos());
 
     if (m_viewLevel == 1) {
         m_creatureIcon->setIconFrame(info.m_creatureType + 2);

@@ -227,19 +227,19 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
     NewmapCell* from = gpGame->getCell(start);
     type_point to(destX, destY, start.m_z);
     NewmapCell* dest = gpGame->getCell(to);
-    long flying = currentHero->m_flightLevel;
-    long waterWalking = currentHero->m_waterWalkLevel;
+    long flying = currentHero->flightLevel;
+    long waterWalking = currentHero->waterWalkLevel;
     if (currentHero->isWieldingArtifact(ARTIFACT_ANGEL_WINGS))
         flying = eMasteryExpert;
     if (currentHero->isWieldingArtifact(ARTIFACT_BOOTS_OF_LEVITATION))
         waterWalking = eMasteryExpert;
-    if (currentHero->m_flags & hero::HERO_FLAG_IN_BOAT)
+    if (currentHero->flags & hero::HERO_FLAG_IN_BOAT)
         waterWalking = flying = eMasteryInvalid;
     long mastery = currentHero->getSecondarySkill(eSecSkillPathfinding);
     return calcTerrainCost(from, direction, moveLeft, mastery,
                            dest->m_roadSet, flying, waterWalking,
-                           currentHero->m_army.getNativeTerrain(),
-                           currentHero->m_army.getCreatureTotal(
+                           currentHero->heroArmy.getNativeTerrain(),
+                           currentHero->heroArmy.getCreatureTotal(
                                CREATURE_NOMAD) > 0);
 }
 
@@ -521,7 +521,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
     const NewmapCell* const srcCell = gpAdvManager->getCell(source);
     TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->m_groundSet);
     unsigned char hasNomad =
-        currentHero->m_army.getCreatureTotal(CREATURE_NOMAD) > 0;
+        currentHero->heroArmy.getCreatureTotal(CREATURE_NOMAD) > 0;
 
     pathCell dest;
 
@@ -681,7 +681,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         if (destCell->m_type == HERO && destCell->m_isTrigger) {
             hero* other = gpGame->getHero(destCell->m_extraInfo);
             if (other->obscuredIsTrigger() && other->getObscuredType() == SANCTUARY
-                    && other->m_owner != currentHero->m_owner) {
+                    && other->playerOwner != currentHero->playerOwner) {
                 flyingRequired = 1;
                 dest.m_canStop = 0;
             }

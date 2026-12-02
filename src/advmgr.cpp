@@ -503,10 +503,10 @@ MAC_ADDRESS(0x006890, 0x794)
 void CAdvMgrNetMsgHandler::handleTradeRequestMsg(CNetMsg* netMsg)
 {
     CTradeRequestMsg* msg = static_cast<CTradeRequestMsg*>(netMsg);
-    gpGame->m_heroes[msg->m_left.m_id] = msg->m_left;
-    gpGame->m_heroes[msg->m_right.m_id] = msg->m_right;
-    gpAdvManager->heroSwap(&gpGame->m_heroes[msg->m_left.m_id],
-                           &gpGame->m_heroes[msg->m_right.m_id]);
+    gpGame->m_heroes[msg->m_left.id] = msg->m_left;
+    gpGame->m_heroes[msg->m_right.id] = msg->m_right;
+    gpAdvManager->heroSwap(&gpGame->m_heroes[msg->m_left.id],
+                           &gpGame->m_heroes[msg->m_right.id]);
 }
 
 // E:\gamedcs\advmgr.cpp:734
@@ -1014,15 +1014,15 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
     case ADV_COMMAND_MOVE_HERO:
         if (!currHero)
             break;
-        currHero->m_pathTargetX = m_lastMapHover.m_x;
-        currHero->m_pathTargetY = m_lastMapHover.m_y;
-        currHero->m_pathTargetZ = m_lastMapHover.m_z;
+        currHero->targetX = m_lastMapHover.m_x;
+        currHero->targetY = m_lastMapHover.m_y;
+        currHero->targetZ = m_lastMapHover.m_z;
         /* FALLS THROUGH into ADV_COMMAND_WALK_ROUTE - retail's own */
 
     case ADV_COMMAND_WALK_ROUTE:
         if (!currHero)
             break;
-        if (currHero->m_pathTargetX == -1 || currHero->m_pathTargetY == -1)
+        if (currHero->targetX == -1 || currHero->targetY == -1)
             break;
 
         {
@@ -1040,10 +1040,10 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         gpSearchArray->buildPath(
             currHero,
             (currHero->isFlying(false) || currHero->canWalkOnWater(false))
-                ? currHero->m_movePoints
+                ? currHero->currMobility
                 : 0xea5f);
 
-        currHero->m_isSleeping = 0;
+        currHero->IsSleeping = 0;
         m_advWindow->setSleepImage(0);
 
         if (gpSearchArray->getPathSteps() > 0) {
@@ -1095,8 +1095,8 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
                 }
             }
             reseed(0, 0);
-            if ((i <= 0 && currHero->m_x == currHero->m_pathTargetX
-                 && currHero->m_y == currHero->m_pathTargetY)
+            if ((i <= 0 && currHero->m_x == currHero->targetX
+                 && currHero->m_y == currHero->targetY)
                 || (interrupted && !gConfig.m_showRoute) || eventCell) {
                 hideRoute(0, 1, 1);
             } else if (m_advCommand == ADV_COMMAND_WALK_ROUTE || gConfig.m_showRoute) {
@@ -1564,9 +1564,9 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             hideRoute(1, 1, 1);
 
             gpMouseManager->hidePointer();
-            walker->m_pathTargetX = walker->m_x + normalDirTable[moveDir].m_x;
-            walker->m_pathTargetY = walker->m_y + normalDirTable[moveDir].m_y;
-            walker->m_pathTargetZ = walker->m_z;
+            walker->targetX = walker->m_x + normalDirTable[moveDir].m_x;
+            walker->targetY = walker->m_y + normalDirTable[moveDir].m_y;
+            walker->targetZ = walker->m_z;
 
             peventCell = moveHero(moveDir, true, walkTrigger, &noMove, false,
                                    &foughtBattle, false);
@@ -1708,14 +1708,14 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::SLEEP_ID: {
         hero* sleeper = gpGame->getHero(localPlayer->m_currHeroId);
         if (sleeper) {
-            sleeper->m_isSleeping = !sleeper->m_isSleeping;
-            if (sleeper->m_isSleeping) {
+            sleeper->IsSleeping = !sleeper->IsSleeping;
+            if (sleeper->IsSleeping) {
                 if (!waitingPlayer)
                     hideRoute(1, 0, 1);
                 setHeroContext(localPlayer->nextHero(), 0, waitingPlayer, true);
                 sleeper = gpGame->getHero(localPlayer->m_currHeroId);
             }
-            m_advWindow->setSleepImage(sleeper->m_isSleeping);
+            m_advWindow->setSleepImage(sleeper->IsSleeping);
             checkDimNextHeroBut();
         }
         break;
@@ -2012,11 +2012,11 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
                 if (!heroMobile
                     || (msg.m_qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                     || (gConfig.m_showRoute
-                        && (currHero->m_pathTargetX != m_lastMapHover.m_x
-                            || currHero->m_pathTargetY != m_lastMapHover.m_y))) {
-                    currHero->m_pathTargetX = m_lastMapHover.m_x;
-                    currHero->m_pathTargetY = m_lastMapHover.m_y;
-                    currHero->m_pathTargetZ = m_lastMapHover.m_z;
+                        && (currHero->targetX != m_lastMapHover.m_x
+                            || currHero->targetY != m_lastMapHover.m_y))) {
+                    currHero->targetX = m_lastMapHover.m_x;
+                    currHero->targetY = m_lastMapHover.m_y;
+                    currHero->targetZ = m_lastMapHover.m_z;
                     showRoute(1, 1, 1);
                     return;
                 }
@@ -2036,7 +2036,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
             doAdvCommand(triggerPoint);
             return;
         }
-        if (myPos != gpGame->getHero(clickedIndex)->m_owner)
+        if (myPos != gpGame->getHero(clickedIndex)->playerOwner)
             return;
         bool waitingPlayer = !g_currentPlayer->isLocalHuman();
         setHeroContext(clickedIndex, 0, waitingPlayer, true);
@@ -2087,7 +2087,7 @@ void advManager::processMapSelect2(const message& msg, type_point& triggerPoint,
         if (id == gpGame->getLocalPlayer()->m_currHeroId) {
             m_advCommand = ADV_COMMAND_VIEW_HERO;
             doAdvCommand(triggerPoint);
-        } else if (localPlayer == gpGame->getHero(id)->m_owner) {
+        } else if (localPlayer == gpGame->getHero(id)->playerOwner) {
             bool waiting = !g_currentPlayer->isLocalHuman();
             setHeroContext(id, 0, waiting, true);
         }
@@ -2130,7 +2130,7 @@ void setHeroHelp(char* buffer, const NewmapCell* cell)
     hero* mapHero = gpGame->getHero(cell->m_extraInfo);
     sprintf(buffer,
             g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
-            mapHero->m_name, mapHero->getClassName());
+            mapHero->name, mapHero->getClassName());
 }
 
 DC_ADDRESS(0x00b2b8, 0x104)
@@ -2142,7 +2142,7 @@ void setPyramidHelp(
     strcpy(buffer, g_quickViewText[PYRAMID]);
     if (cell->m_isTrigger && currentHero) {
         strcat(buffer, separator);
-        if (cell->playerKnowsCell(currentHero->m_owner))
+        if (cell->playerKnowsCell(currentHero->playerOwner))
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2516,7 +2516,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
-                visited = (currHero->m_arenaFlags & (1UL << testCell->m_skeletonInfo.m_id));
+                visited = (currHero->ArenaFlags & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2565,7 +2565,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_BUOY);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_BUOY);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2588,7 +2588,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2664,7 +2664,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_defenseTowerFlags
+                visited = (currHero->DefenseTowerFlags
                     & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
@@ -2711,7 +2711,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2745,10 +2745,10 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
-                    + (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
-                    + (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
-                    + (currHero->m_flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
+                visited = (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+                    + (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+                    + (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+                    + (currHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2771,7 +2771,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2794,7 +2794,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_gardenOfRevelationFlags
+                visited = (currHero->GardenOfRevelationFlags
                     & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
@@ -2833,8 +2833,8 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_IDOL_MORALE)
-                    + (currHero->m_flags & hero::HERO_FLAG_IDOL_LUCK);
+                visited = (currHero->flags & hero::HERO_FLAG_IDOL_MORALE)
+                    + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2874,7 +2874,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_libraryFlags & (1UL << testCell->m_skeletonInfo.m_id));
+                visited = (currHero->LibraryFlags & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2910,7 +2910,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_magicSchoolFlags
+                visited = (currHero->MagicSchoolFlags
                     & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
@@ -2958,7 +2958,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2981,7 +2981,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_mercCampFlags & (1UL << testCell->m_skeletonInfo.m_id));
+                visited = (currHero->MercCampFlags & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3004,7 +3004,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_MERMAID);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3061,7 +3061,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_OASIS);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_OASIS);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3099,7 +3099,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_powerSchoolFlags
+                visited = (currHero->PowerSchoolFlags
                     & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
@@ -3126,7 +3126,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3164,7 +3164,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_SIRENS);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3181,7 +3181,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_STABLES);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3204,8 +3204,8 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
-                    + (currHero->m_flags & hero::HERO_FLAG_VISITED_TEMPLE);
+                visited = (currHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
+                    + (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3231,7 +3231,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_trainingGroundsFlags
+                visited = (currHero->TrainingGroundFlags
                     & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
@@ -3273,7 +3273,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_warSchoolFlags & (1UL << testCell->m_skeletonInfo.m_id));
+                visited = (currHero->WarSchoolFlags & (1UL << testCell->m_skeletonInfo.m_id));
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3302,7 +3302,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3468,7 +3468,7 @@ static void setTreeHelpText(char* buffer, hero* currentHero, NewmapCell* cell, c
 
     if (currentHero) {
         unsigned char heroVisited =
-            (currentHero->m_treeOfKnowledgeFlags
+            (currentHero->TreeOfKnowledgeFlags
              & (1UL << (static_cast<unsigned char>(cell->m_extraInfo)
                         & 0x1f))) != 0;
         strcat(buffer, separator2);
@@ -3558,8 +3558,8 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
             }
             case HERO: {
                 class hero* hero = gpGame->getHero(currCell->m_extraInfo);
-                if (gpGame->isLocalHuman(hero->m_owner)
-                    && hero->m_owner == g_netLocalGamePos) {
+                if (gpGame->isLocalHuman(hero->playerOwner)
+                    && hero->playerOwner == g_netLocalGamePos) {
                     gpMouseManager->setPointer(
                         ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     m_advCommand = thisPlayer->m_currHeroId == -1
@@ -3714,7 +3714,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 }
 
                 if (currCell->m_type == HERO
-                    && gpGame->getHero(currCell->m_extraInfo)->m_owner == g_netLocalGamePos) {
+                    && gpGame->getHero(currCell->m_extraInfo)->playerOwner == g_netLocalGamePos) {
                     gpMouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     m_advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
@@ -3770,7 +3770,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     return 1;
                 }
 
-                if (!(currHero->m_flags & hero::HERO_FLAG_IN_BOAT)
+                if (!(currHero->flags & hero::HERO_FLAG_IN_BOAT)
                     && currCell->m_groundSet == eTerrainWater
                     && (currCell->m_type != HERO || !currCell->m_isTrigger)
                     && (currCell->m_type != BOAT || !currCell->m_isTrigger)
@@ -3780,7 +3780,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     return 1;
                 }
 
-                if ((currHero->m_flags & hero::HERO_FLAG_IN_BOAT)
+                if ((currHero->flags & hero::HERO_FLAG_IN_BOAT)
                     && currCell->m_groundSet != eTerrainWater
                     && currCell->m_type != ANCHOR_POINT) {
                     gpSearchArray->clearPath();
@@ -3796,11 +3796,11 @@ int advManager::processHover(int mouseX, int mouseY)
                 int mouseOffset = 0;
                 type_adventure_cursor new_cursor;
                 if (path_cell->m_visited) {
-                    if (path_cell->m_cost <= currHero->m_movePoints) {
+                    if (path_cell->m_cost <= currHero->currMobility) {
                         turns = 0;
                     } else {
-                        turns = (path_cell->m_cost - currHero->m_movePoints - 1)
-                                 / currHero->m_maxMovePoints + 1;
+                        turns = (path_cell->m_cost - currHero->currMobility - 1)
+                                 / currHero->maxMobility + 1;
                         if (turns > 3)
                             turns = 3;
                     }
@@ -3828,7 +3828,7 @@ int advManager::processHover(int mouseX, int mouseY)
                         break;
                     case HERO: {
                         hero* mapHero = gpGame->getHero(currCell->m_extraInfo);
-                        if (!gpGame->onSameTeam(mapHero->m_owner, g_netLocalGamePos)) {
+                        if (!gpGame->onSameTeam(mapHero->playerOwner, g_netLocalGamePos)) {
                             new_cursor = ADV_SWORD_POINTER;
                         } else {
                             new_cursor = ADV_EXCHANGE_POINTER;
@@ -3905,7 +3905,7 @@ int advManager::processSearch(int x, int y, int z)
 
     currHero = gpGame->getCurrHero();
 
-    if (currHero->m_movePoints != currHero->m_maxMovePoints) {
+    if (currHero->currMobility != currHero->maxMobility) {
         if (!g_currentPlayer->isHuman()) {
             type_point invalidPoint(-1, -1, -1);
             g_currentPlayer->m_puzzleGuess = invalidPoint;
@@ -4014,7 +4014,7 @@ int advManager::processSearch(int x, int y, int z)
             computeUALoc(player);
     }
 
-    currHero->m_movePoints = 0;
+    currHero->currMobility = 0;
     updBottomView(true, true, true);
 
     checkDimHero();
@@ -4372,8 +4372,8 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
-    if (currHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->getHeroBoat(currHero->m_id, true);
+    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
+        boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
         NewmapCell* heroCell = getCell(currHero->getLocation());
 
         if (!heroCell->m_isBeachBorder) {
@@ -4404,19 +4404,19 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->m_screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
-    } else if (currHero->m_owner >= 0 && currHero->m_owner < NUM_PLAYERS) {
-        m_flagIcons[currHero->m_owner]->DrawHero(
+    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < NUM_PLAYERS) {
+        m_flagIcons[currHero->playerOwner]->DrawHero(
             currHero->getStandSequence(),
-            m_animCtr % m_flagIcons[currHero->m_owner]->GetNumFrames(hs_stand_n),
+            m_animCtr % m_flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->m_screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
 
-        m_cursorIcons[currHero->m_heroClass]->DrawHero(
+        m_cursorIcons[currHero->hero_class]->DrawHero(
             currHero->getStandSequence(),
             m_animCtr
-                % m_cursorIcons[currHero->m_heroClass]->GetNumFrames(hs_stand_n),
+                % m_cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->m_screenBitmap, baseX, baseY + 8,
@@ -4436,11 +4436,11 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
-    if (currHero->m_flags & hero::HERO_FLAG_IN_BOAT) {
-        if (currHero->m_owner < 0 || currHero->m_owner >= NUM_PLAYERS)
+    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
+        if (currHero->playerOwner < 0 || currHero->playerOwner >= NUM_PLAYERS)
             return;
 
-        boat* currBoat = gpGame->getHeroBoat(currHero->m_id, true);
+        boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
         NewmapCell* heroCell = getCell(currHero->getLocation());
 
         if (!heroCell->m_isBeachBorder) {
@@ -4471,19 +4471,19 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->m_screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
-    } else if (currHero->m_owner >= 0 && currHero->m_owner < NUM_PLAYERS) {
-        m_flagIcons[currHero->m_owner]->DrawHeroShadow(
+    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < NUM_PLAYERS) {
+        m_flagIcons[currHero->playerOwner]->DrawHeroShadow(
             currHero->getStandSequence(),
-            m_animCtr % m_flagIcons[currHero->m_owner]->GetNumFrames(hs_stand_n),
+            m_animCtr % m_flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->m_screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
 
-        m_cursorIcons[currHero->m_heroClass]->DrawHeroShadow(
+        m_cursorIcons[currHero->hero_class]->DrawHeroShadow(
             currHero->getStandSequence(),
             m_animCtr
-                % m_cursorIcons[currHero->m_heroClass]->GetNumFrames(hs_stand_n),
+                % m_cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->m_screenBitmap, baseX, baseY + 8,
@@ -5598,7 +5598,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
             } else {
                 color = m_groundTileset[currCell->m_groundSet]->GetPaletteColor(8);
                 if (x == current_hero_x && y == current_hero_y) {
-                    color = g_systemPalette->Palette[64 + current_hero->m_owner];
+                    color = g_systemPalette->Palette[64 + current_hero->playerOwner];
                 } else if (currCell->m_type == HERO
                            && currCell->m_isTrigger) {
                     color = g_systemPalette->Palette[64 +
@@ -6057,7 +6057,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
-                        visited = currHero->m_arenaFlags
+                        visited = currHero->ArenaFlags
                             & (1UL << testCell->m_skeletonInfo.m_id);
                         if (visited) {
                             sprintf(tempText,
@@ -6113,7 +6113,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = currHero->m_flags & hero::HERO_FLAG_VISITED_BUOY;
+                        visited = currHero->flags & hero::HERO_FLAG_VISITED_BUOY;
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6139,7 +6139,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6220,7 +6220,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_defenseTowerFlags
+                        visited = (currHero->DefenseTowerFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6274,7 +6274,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6302,13 +6302,13 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited =
-                            (currHero->m_flags
+                            (currHero->flags
                              & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
-                            + (currHero->m_flags
+                            + (currHero->flags
                                & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
-                            + (currHero->m_flags
+                            + (currHero->flags
                                & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
-                            + (currHero->m_flags
+                            + (currHero->flags
                                & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                         if (visited) {
                             sprintf(tempText,
@@ -6335,7 +6335,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6361,7 +6361,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_gardenOfRevelationFlags
+                        visited = (currHero->GardenOfRevelationFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6404,9 +6404,9 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags
+                        visited = (currHero->flags
                                    & hero::HERO_FLAG_IDOL_MORALE)
-                            + (currHero->m_flags & hero::HERO_FLAG_IDOL_LUCK);
+                            + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6452,7 +6452,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_libraryFlags
+                        visited = (currHero->LibraryFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6494,7 +6494,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_magicSchoolFlags
+                        visited = (currHero->MagicSchoolFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6548,7 +6548,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6574,7 +6574,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_mercCampFlags
+                        visited = (currHero->MercCampFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6601,7 +6601,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_MERMAID);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_MERMAID);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6649,7 +6649,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_OASIS);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_OASIS);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6693,7 +6693,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_powerSchoolFlags
+                        visited = (currHero->PowerSchoolFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6723,7 +6723,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6764,7 +6764,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_SIRENS);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_SIRENS);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6783,7 +6783,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_STABLES);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6809,9 +6809,9 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags
+                        visited = (currHero->flags
                                    & hero::HERO_FLAG_VISITED_TEMPLE)
-                            + (currHero->m_flags
+                            + (currHero->flags
                                & hero::HERO_FLAG_TEMPLE_SUNDAY);
                         if (visited) {
                             sprintf(tempText,
@@ -6838,7 +6838,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_trainingGroundsFlags
+                        visited = (currHero->TrainingGroundFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6885,7 +6885,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_warSchoolFlags
+                        visited = (currHero->WarSchoolFlags
                             & (1UL << testCell->m_skeletonInfo.m_id));
                         if (visited) {
                             sprintf(tempText,
@@ -6918,7 +6918,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->m_flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
+                        visited = (currHero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -7247,7 +7247,7 @@ void advManager::heroQuickView(int heroId, int x, int y,
     TSkillMastery identifyLevel = getIdentifyLevel(heroPoint);
 
     TQuickHeroWindow::TViewLevel level;
-    if (gpGame->onSameTeam(theHero->m_owner, gpGame->getLocalPlayerGamePos())
+    if (gpGame->onSameTeam(theHero->playerOwner, gpGame->getLocalPlayerGamePos())
         || identifyLevel >= eMasteryAdvanced || m_debugViewAll)
         level = TQuickHeroWindow::ViewAll;
     else
@@ -7300,7 +7300,7 @@ void advManager::townQuickView(int townId, int x, int y,
         msg += "\n\n";
         if (thisTown->m_garrisonHeroId >= 0) {
             const hero* thisHero = gpGame->getHero(thisTown->m_garrisonHeroId);
-            msg += thisHero->m_name;
+            msg += thisHero->name;
             first = 0;
         }
 
@@ -7603,7 +7603,7 @@ void advManager::demobilizeCurrHero(bool waitingPlayer,
     type_point point = curr->getLocation();
     NewmapCell* cell = getCell(point);
 
-    curr->m_facing = m_cursorDirection;
+    curr->facing = m_cursorDirection;
     m_drawCursor = 0;
 
     if (!g_inViewWorld && drawChanges && bShowIt) {
@@ -7711,10 +7711,10 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     NewmapCell* cell = getCell(curr->getLocation());
 
     if (!waitingPlayer) {
-        m_cursorType = (curr->m_flags & hero::HERO_FLAG_IN_BOAT)
+        m_cursorType = (curr->flags & hero::HERO_FLAG_IN_BOAT)
                            ? BOAT
                            : HERO;
-        m_cursorDirection = curr->m_facing;
+        m_cursorDirection = curr->facing;
         m_cursorSequence = curr->getStandSequence();
         m_cursorFrameCount = 0;
         if (g_remoteOn && !g_followPlayerMode && !g_completeDrawMessageBypass) {
@@ -7754,7 +7754,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         m_advWindow->updateHeroLocators(found, drawChanges, false);
         m_advWindow->updateTownLocators(-1, drawChanges, false);
         m_advWindow->updateSpellButton(curr);
-        m_advWindow->setSleepImage(curr->m_isSleeping);
+        m_advWindow->setSleepImage(curr->IsSleeping);
         m_advWindow->updateSleepButton(curr);
         m_advWindow->updateResourceDisplay(true, false);
         m_advWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
@@ -7764,7 +7764,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     if (drawChanges && !inMove
         && (m_status == STATUS_ACTIVE || g_currentPlayer->isLocalHuman())) {
         reseed(0, 0);
-        if (curr->m_pathTargetX >= 0) {
+        if (curr->targetX >= 0) {
             type_point routeTarget = curr->getTarget();
             seedTo(routeTarget);
         }
@@ -8258,7 +8258,7 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
         return;
     }
     curr = gpGame->getCurrHero();
-    if (curr->m_pathTargetX == -1) {
+    if (curr->targetX == -1) {
         hideRoute(updateScreen, 1, 1);
         return;
     }
@@ -8270,9 +8270,9 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
                gpGame->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT
                    * sizeof(unsigned short));
         m_showRoute = 1;
-        testMobility = curr->m_movePoints;
+        testMobility = curr->currMobility;
         point = curr->getLocation();
-        nativeTerrain = curr->m_army.getNativeTerrain();
+        nativeTerrain = curr->heroArmy.getNativeTerrain();
 
         for (i = gpSearchArray->getPathSteps() - 1; i >= 0; i--) {
             dir = gpSearchArray->getStep(i);
@@ -8331,8 +8331,8 @@ void advManager::hideRoute(int updateScreen, int removeTarget,
         int heroId = gpGame->getCurrHeroId();
         if (heroId != -1) {
             hero* currentHero = gpGame->getCurrHero();
-            currentHero->m_pathTargetX = -1;
-            currentHero->m_pathTargetY = -1;
+            currentHero->targetX = -1;
+            currentHero->targetY = -1;
         }
     }
 
@@ -8399,7 +8399,7 @@ void advManager::seedTo(type_point target)
                                     PATH_UNLIMITED_MOBILITY,
                                     m_cursorType == BOAT,
                                     const_normal_search,
-                                    currentHero->m_movePoints, 0);
+                                    currentHero->currMobility, 0);
     } else {
         if (m_fullySeeded)
             return;
@@ -8407,7 +8407,7 @@ void advManager::seedTo(type_point target)
                                     PATH_UNLIMITED_MOBILITY,
                                     m_cursorType == BOAT,
                                     const_normal_search,
-                                    currentHero->m_movePoints, 1);
+                                    currentHero->currMobility, 1);
     }
 }
 

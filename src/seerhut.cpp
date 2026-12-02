@@ -319,7 +319,7 @@ VA(0x0056d490, 0x1A)
 MAC_ADDRESS(0x164884, 0x1c)
 unsigned char type_experience_quest::isSatisfied(hero* currentHero)
 {
-    return currentHero->m_level >= m_requiredLevel;
+    return currentHero->Level >= m_requiredLevel;
 }
 
 VA(0x0056d4b0, 0x9F)
@@ -636,7 +636,7 @@ VA(0x0056e240, 0xF2)
 MAC_ADDRESS(0x165520, 0x54)
 std::string type_defeat_hero_quest::getRequirementText()
 {
-    return gpGame->getHero(m_defeatedHero)->m_name;
+    return gpGame->getHero(m_defeatedHero)->name;
 }
 
 VA(0x0056e340, 0x8B)
@@ -644,7 +644,7 @@ MAC_ADDRESS(0x165574, 0xc8)
 std::string type_defeat_hero_quest::getQuestDescription()
 {
     return formatString(questTexts().m_text3.c_str(),
-                         gpGame->getHero(m_defeatedHero)->m_name);
+                         gpGame->getHero(m_defeatedHero)->name);
 }
 
 VA(0x0056e3d0, 0x06)
@@ -658,9 +658,9 @@ VA(0x0056e3e0, 0x29)
 MAC_ADDRESS(0x165644, 0x38)
 unsigned char type_defeat_hero_quest::isSatisfied(hero* currentHero)
 {
-    if (currentHero->m_owner < 0)
+    if (currentHero->playerOwner < 0)
         return 0;
-    return (m_satisfiedMask & (1 << currentHero->m_owner)) != 0;
+    return (m_satisfiedMask & (1 << currentHero->playerOwner)) != 0;
 }
 
 VA(0x0056e410, 0x99)
@@ -747,13 +747,13 @@ void type_defeat_hero_quest::setDefaultText()
     }
     if (m_defeatedHero != -1 && m_proposalText.length() == 0)
         m_proposalText = formatString(texts.m_text0.c_str(),
-                              defeatedHero->m_name);
+                              defeatedHero->name);
     if (m_defeatedHero != -1 && m_progressText.length() == 0)
         m_progressText = formatString(texts.m_text1.c_str(),
-                              defeatedHero->m_name);
+                              defeatedHero->name);
     if (m_defeatedHero != -1 && m_completionText.length() == 0)
         m_completionText = formatString(texts.m_text2.c_str(),
-                              defeatedHero->m_name);
+                              defeatedHero->name);
 }
 
 MAC_ADDRESS(0x165b2c, 0x50)
@@ -794,7 +794,7 @@ VA(0x0056ebd0, 0x26)
 MAC_ADDRESS(0x165ca0, 0x28)
 unsigned char type_monster_quest::isSatisfied(hero* currentHero)
 {
-    int owner = currentHero->m_owner;
+    int owner = currentHero->playerOwner;
 
     if (owner < 0)
         return 0;
@@ -1196,7 +1196,7 @@ unsigned char type_creature_quest::isSatisfied(hero* currentHero)
     if (m_types.size() == 0)
         return 0;
     for (unsigned i = 0; i < m_types.size(); ++i)
-        if (currentHero->m_army.getCreatureTotal(m_types[i]) < m_counts[i])
+        if (currentHero->heroArmy.getCreatureTotal(m_types[i]) < m_counts[i])
             return 0;
     return 1;
 }
@@ -1207,14 +1207,14 @@ void type_creature_quest::takePayment(hero* currentHero)
 {
     for (unsigned i = 0; i < m_types.size(); ++i) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            if (currentHero->m_army.m_armies[slot] != m_types[i])
+            if (currentHero->heroArmy.m_armies[slot] != m_types[i])
                 continue;
-            if (currentHero->m_army.m_numTroops[slot] > m_counts[i]) {
-                currentHero->m_army.m_numTroops[slot] -= m_counts[i];
+            if (currentHero->heroArmy.m_numTroops[slot] > m_counts[i]) {
+                currentHero->heroArmy.m_numTroops[slot] -= m_counts[i];
                 break;
             }
-            m_counts[i] -= currentHero->m_army.m_numTroops[slot];
-            currentHero->m_army.dismiss(slot);
+            m_counts[i] -= currentHero->heroArmy.m_numTroops[slot];
+            currentHero->heroArmy.dismiss(slot);
         }
     }
 }
@@ -1232,7 +1232,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
     type_dialog_resource resource;
 
     for (unsigned i = 0; i < m_types.size(); ++i) {
-        if (currentHero->m_army.getCreatureTotal(m_types[i]) < m_counts[i]) {
+        if (currentHero->heroArmy.getCreatureTotal(m_types[i]) < m_counts[i]) {
             text = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 m_counts[i], getArmyName(m_types[i], m_counts[i]));
@@ -1430,7 +1430,7 @@ VA(0x005717b0, 0x4B)
 MAC_ADDRESS(0x168004, 0xf0)  // anchor-vtable
 unsigned char type_resource_quest::isSatisfied(hero* currentHero)
 {
-    int owner = currentHero->m_owner;
+    int owner = currentHero->playerOwner;
     if (owner < 0)
         return 0;
 
@@ -1448,7 +1448,7 @@ VA(0x00571800, 0x3D)
 MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
 void type_resource_quest::takePayment(hero* currentHero)
 {
-    long* playerResource = gpGame->m_players[currentHero->m_owner].m_resources;
+    long* playerResource = gpGame->m_players[currentHero->playerOwner].m_resources;
     for (int i = 0; i < NUM_RESOURCES; ++i)
         playerResource[i] -= m_resources[i];
 }
@@ -1462,7 +1462,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
     long* playerResources =
-        gpGame->m_players[currentHero->m_owner].m_resources;
+        gpGame->m_players[currentHero->playerOwner].m_resources;
 
     for (int i = 0; i <= GOLD; ++i) {
         if (playerResources[i] < m_resources[i]) {
@@ -1567,7 +1567,7 @@ VA(0x00571f00, 0x19)
 MAC_ADDRESS(0x168800, 0x18)
 unsigned char type_be_hero_quest::isSatisfied(hero* currentHero)
 {
-    return currentHero->m_id == m_requiredHero;
+    return currentHero->id == m_requiredHero;
 }
 
 VA(0x00571f20, 0x99)
@@ -1592,7 +1592,7 @@ VA(0x00572060, 0xF2)
 MAC_ADDRESS(0x168900, 0x54)
 std::string type_be_hero_quest::getRequirementText()
 {
-    return gpGame->getHero(m_requiredHero)->m_name;
+    return gpGame->getHero(m_requiredHero)->name;
 }
 
 VA(0x00572160, 0x8B)
@@ -1600,7 +1600,7 @@ MAC_ADDRESS(0x168954, 0xc8)
 std::string type_be_hero_quest::getQuestDescription()
 {
     return formatString(questTexts().m_text3.c_str(),
-                         gpGame->getHero(m_requiredHero)->m_name);
+                         gpGame->getHero(m_requiredHero)->name);
 }
 
 VA(0x005721f0, 0x06)
@@ -1651,13 +1651,13 @@ void type_be_hero_quest::setDefaultText()
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
         m_proposalText = formatString(texts.m_text0.c_str(),
-                              requiredHero->m_name);
+                              requiredHero->name);
     if (m_progressText.length() == 0)
         m_progressText = formatString(texts.m_text1.c_str(),
-                              requiredHero->m_name);
+                              requiredHero->name);
     if (m_completionText.length() == 0)
         m_completionText = formatString(texts.m_text2.c_str(),
-                              requiredHero->m_name);
+                              requiredHero->name);
 }
 
 MAC_ADDRESS(0x168cf0, 0x40)
@@ -1670,7 +1670,7 @@ VA(0x005724f0, 0x1A)
 MAC_ADDRESS(0x168d30, 0x1c)
 unsigned char type_belong_to_player_quest::isSatisfied(hero* currentHero)
 {
-    return currentHero->m_owner == m_requiredOwner;
+    return currentHero->playerOwner == m_requiredOwner;
 }
 
 VA(0x00572510, 0x99)
@@ -1799,7 +1799,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     }
 
     if (humanPlayer) {
-        if (!playerHasInfo(currentHero->m_owner))
+        if (!playerHasInfo(currentHero->playerOwner))
             m_quest->doProposalDialog();
         else if (!m_quest->isSatisfied(currentHero))
             m_quest->doProgressDialog(currentHero);
@@ -1993,12 +1993,12 @@ int TSeerHut::getValue(hero* currentHero)
 {
     int value = m_reward.getValue(currentHero);
 
-    if (!playerHasInfo(currentHero->m_owner))
+    if (!playerHasInfo(currentHero->playerOwner))
         return ::max(value, 20);
 
     if (m_quest && !m_quest->hasExpired()
         && m_quest->isSatisfied(currentHero))
-        return value - m_quest->getAIPaymentValue(currentHero->m_owner);
+        return value - m_quest->getAIPaymentValue(currentHero->playerOwner);
 
     return 0;
 }
@@ -2156,7 +2156,7 @@ int TSeerReward::getValue(const hero* currentHero)
     switch (m_rewardType) {
     case eRewardExperience:
         return static_cast<int>(m_value.m_dwords[0]
-            * currentHero->m_turnExperienceToRvRatio);
+            * currentHero->turnExperienceToRVRatio);
 
     case eRewardMana:
         return currentHero->getValueOfKnowledge() * m_value.m_dwords[0] / 20;
@@ -2186,7 +2186,7 @@ int TSeerReward::getValue(const hero* currentHero)
         case ePriSkillDefense: {
             int experience = currentHero->getExperienceIncrement();
             return static_cast<int>(m_value.m_primarySkill.m_bonus
-                * currentHero->m_turnExperienceToRvRatio * experience);
+                * currentHero->turnExperienceToRVRatio * experience);
         }
         case ePriSkillPower:
             return m_value.m_primarySkill.m_bonus * currentHero->getValueOfPower();
@@ -2205,7 +2205,7 @@ int TSeerReward::getValue(const hero* currentHero)
             return 0;
         return aiGetValueOfArtifact(
             type_artifact(static_cast<TArtifact>(m_value.m_dwords[0]) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
-            currentHero->m_owner);
+            currentHero->playerOwner);
     }
 
     case eRewardSpell:
@@ -2237,22 +2237,22 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     case eRewardMana:
     {
         int amount;
-        if (currentHero->m_mana + m_value.m_dwords[0] > 999)
-            amount = 999 - currentHero->m_mana;
-        else if (currentHero->m_mana + m_value.m_dwords[0] < 0)
-            amount = currentHero->m_mana;
+        if (currentHero->mana + m_value.m_dwords[0] > 999)
+            amount = 999 - currentHero->mana;
+        else if (currentHero->mana + m_value.m_dwords[0] < 0)
+            amount = currentHero->mana;
         else
             amount = m_value.m_dwords[0];
-        currentHero->m_mana += amount;
+        currentHero->mana += amount;
         break;
     }
 
     case eRewardMorale:
-        currentHero->m_moraleBonus += m_value.m_signedLow.m_bonus;
+        currentHero->moraleBonus += m_value.m_signedLow.m_bonus;
         break;
 
     case eRewardLuck:
-        currentHero->m_luckBonus += m_value.m_signedLow.m_bonus;
+        currentHero->luckBonus += m_value.m_signedLow.m_bonus;
         break;
 
     case eRewardResource:
@@ -2270,7 +2270,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         int skill = m_value.m_secondarySkill.m_skillType;
         int bonus = m_value.m_secondarySkill.m_bonus;
         if (currentHero->getSecondarySkill(TSecondarySkill(skill)) == 0) {
-            if (currentHero->m_skillCount < kNumSecSkillsPerHero) {
+            if (currentHero->numSSs < kNumSecSkillsPerHero) {
                 currentHero->giveSS(skill, bonus);
                 break;
             }
@@ -2302,7 +2302,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         break;
 
     case eRewardCreature:
-        if (!currentHero->m_army.add(m_value.m_creature.m_creatureType,
+        if (!currentHero->heroArmy.add(m_value.m_creature.m_creatureType,
                                    m_value.m_creature.m_count, -1)) {
             if (humanPlayer) {
                 TCreatureType creature;

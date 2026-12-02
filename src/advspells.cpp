@@ -152,10 +152,10 @@ void advManager::summonBoat(TSkillMastery level)
 
     type_point point = who->getLocation();
     if (getCell(point)->m_groundSet == eTerrainWater) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
-                    who->m_name);
+                    who->name);
             normalDialog(gText,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
@@ -179,7 +179,7 @@ void advManager::summonBoat(TSkillMastery level)
         }
     }
     if (!foundWater) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_NO_WATER],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -211,9 +211,9 @@ void advManager::summonBoat(TSkillMastery level)
             theBoat->obscureCell();
         } else {
             if (level < eMasteryAdvanced
-                || gpGame->createBoat(x, y, who->m_z, who->m_owner, false, 0)
+                || gpGame->createBoat(x, y, who->m_z, who->playerOwner, false, 0)
                        < 0) {
-                if (gpGame->isLocalHuman(who->m_owner)) {
+                if (gpGame->isLocalHuman(who->playerOwner)) {
                     normalDialog(
                         (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_NONE_AVAILABLE],
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -233,10 +233,10 @@ void advManager::summonBoat(TSkillMastery level)
         updateScreen(0, 0);
         reseed(0, 0);
         waitEndSample(sample, -1);
-    } else if (gpGame->isLocalHuman(who->m_owner)) {
+    } else if (gpGame->isLocalHuman(who->playerOwner)) {
         sprintf(gText,
                 (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
-                who->m_name);
+                who->name);
         normalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
@@ -293,10 +293,10 @@ void advManager::skuttleBoat(TSkillMastery level)
         reseed(0, 0);
         waitEndSample(sample, -1);
     } else {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT],
-                    who->m_name);
+                    who->name);
             normalDialog(gText,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
@@ -320,8 +320,8 @@ void advManager::dimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[SPELL_DIMENSION_DOOR];
     hero* who = gpGame->getCurrHero();
-    if (who->m_movePoints <= 0) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+    if (who->currMobility <= 0) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -330,11 +330,11 @@ void advManager::dimensionDoor(TSkillMastery level)
     }
 
     TSkillMastery mastery = who->getSpellLevel(SPELL_DIMENSION_DOOR);
-    if (who->m_dWalkSpellsCast >= traits.m_mastery_bonus[mastery]) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+    if (who->dWalkSpellsCast >= traits.m_mastery_bonus[mastery]) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
-                    who->m_name);
+                    who->name);
             normalDialog(gText,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
@@ -349,11 +349,11 @@ void advManager::dimensionDoor(TSkillMastery level)
     type_point destination = get_mouse_map_point();
     if (destination.isValid() && gpWindowManager->m_dialogReturn == 1) {
         NewmapCell* cell = getCell(destination);
-        if (((who->m_flags & hero::HERO_FLAG_IN_BOAT) != 0
+        if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
              && cell->m_groundSet != eTerrainWater)
-            || ((who->m_flags & hero::HERO_FLAG_IN_BOAT) == 0
+            || ((who->flags & hero::HERO_FLAG_IN_BOAT) == 0
                 && cell->m_groundSet == eTerrainWater)) {
-            if (gpGame->isLocalHuman(who->m_owner)) {
+            if (gpGame->isLocalHuman(who->playerOwner)) {
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -362,13 +362,13 @@ void advManager::dimensionDoor(TSkillMastery level)
         } else {
             teleportTo(who, destination, traits.m_sample, false, true, false);
         }
-        who->m_movePoints -= level == eMasteryExpert ? 200 : 300;
-        if (who->m_movePoints < 0)
-            who->m_movePoints = 0;
+        who->currMobility -= level == eMasteryExpert ? 200 : 300;
+        if (who->currMobility < 0)
+            who->currMobility = 0;
         who->useSpell(who->getManaCost(SPELL_DIMENSION_DOOR));
         m_advWindow->updateHeroLocator(-1, true, true);
         reseed(0, 0);
-        ++who->m_dWalkSpellsCast;
+        ++who->dWalkSpellsCast;
         return;
     }
 
@@ -410,8 +410,8 @@ void advManager::townGate(TSkillMastery level)
     hero* who = gpGame->getCurrHero();
 
     int cost = movementCost[level];
-    if (who->m_movePoints < cost) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+    if (who->currMobility < cost) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -421,11 +421,11 @@ void advManager::townGate(TSkillMastery level)
 
     int numTowns = 0;
     for (unsigned i = 0; i < gpGame->m_towns.size(); i++) {
-        if (gpGame->onSameTeam(who->m_owner, gpGame->m_towns[i].m_owner))
+        if (gpGame->onSameTeam(who->playerOwner, gpGame->m_towns[i].m_owner))
             numTowns++;
     }
     if (numTowns == 0) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_TOWN_PORTAL_NO_TOWN],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -433,8 +433,8 @@ void advManager::townGate(TSkillMastery level)
         return;
     }
 
-    if ((who->m_flags & hero::HERO_FLAG_IN_BOAT) != 0) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+    if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_SPELL_NOT_FROM_BOAT],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -446,7 +446,7 @@ void advManager::townGate(TSkillMastery level)
     if (level >= eMasteryAdvanced) {
         TTownGateWindow tgWindow(true);
         for (unsigned i = 0; i < gpGame->m_towns.size(); i++) {
-            if (gpGame->onSameTeam(who->m_owner, gpGame->m_towns[i].m_owner)) {
+            if (gpGame->onSameTeam(who->playerOwner, gpGame->m_towns[i].m_owner)) {
                 if (gpGame->getTown(i)->m_visitingHeroId == -1) {
                     tgWindow.addTown(i);
                 }
@@ -459,7 +459,7 @@ void advManager::townGate(TSkillMastery level)
         int closestDistance2 = (std::numeric_limits<int>::max)();
         type_point heroLoc = who->getLocation();
         for (unsigned i = 0; i < gpGame->m_towns.size(); i++) {
-            if (gpGame->onSameTeam(who->m_owner, gpGame->m_towns[i].m_owner)) {
+            if (gpGame->onSameTeam(who->playerOwner, gpGame->m_towns[i].m_owner)) {
                 type_point townLoc = gpGame->getTown(i)->getLocation();
                 if (heroLoc.distanceSquared(townLoc)
                     < closestDistance2) {
@@ -477,7 +477,7 @@ void advManager::townGate(TSkillMastery level)
 
     town* destination = gpGame->getTown(selectedTown);
     if (destination->m_visitingHeroId != -1) {
-        if (gpGame->isLocalHuman(who->m_owner)) {
+        if (gpGame->isLocalHuman(who->playerOwner)) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -487,8 +487,8 @@ void advManager::townGate(TSkillMastery level)
 
     teleportTo(who, destination->getLocation(), traits.m_sample, false, true, false);
     destination->giveSpells(NULL);
-    who->m_movePoints -= cost;
-    who->m_movePoints = ::max(who->m_movePoints, 0);
+    who->currMobility -= cost;
+    who->currMobility = ::max(who->currMobility, 0);
     who->useSpell(who->getManaCost(SPELL_TOWN_PORTAL));
     m_advWindow->updateHeroLocator(-1, true, true);
     if (gpGame->m_mapHeader.m_victoryCondition.checkForArtifactTransportWin(
@@ -506,8 +506,8 @@ void advManager::identify(TSkillMastery level)
 {
     hero* who = gpGame->getCurrHero();
     SAMPLE2 sample = loadPlaySample(akSpellTraits[SPELL_VISIONS].m_sample);
-    who->m_identifyLevel = level;
-    if (gpGame->isLocalHuman(who->m_owner)) {
+    who->identifyLevel = level;
+    if (gpGame->isLocalHuman(who->playerOwner)) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_VISIONS_CAST),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
@@ -543,7 +543,7 @@ void advManager::disguise(TSkillMastery level)
 {
     hero* who = gpGame->getCurrHero();
     SAMPLE2 sample = loadPlaySample(akSpellTraits[SPELL_DISGUISE].m_sample);
-    who->m_disguiseLevel = level;
+    who->disguiseLevel = level;
     who->useSpell(who->getManaCost(SPELL_DISGUISE));
     waitEndSample(sample, -1);
 }
@@ -562,7 +562,7 @@ void advManager::flight(TSkillMastery level)
     if (who->isFlying(false))
         return;
 
-    if ((who->m_flags & hero::HERO_FLAG_IN_BOAT) != 0) {
+    if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_SPELL_NOT_WHILE_ON_BOAT),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -594,7 +594,7 @@ void advManager::teleportTo(hero* who, type_point destination,
         bShowIt = 0;
 
     if (!isRemoteMove && !isReplay) {
-        CMCTeleportHero mapChange(who->m_id, destination);
+        CMCTeleportHero mapChange(who->id, destination);
         sendMapChange(&mapChange);
         gpGame->recordTeleport(who, destination);
     }
@@ -603,7 +603,7 @@ void advManager::teleportTo(hero* who, type_point destination,
     getCell(who->getLocation());
 
     unsigned char wasMobilized = m_curHeroMobile;
-    setHeroContext(who->m_id, 0, false, drawChanges);
+    setHeroContext(who->id, 0, false, drawChanges);
 
     SAMPLE2 teleportSample;
     teleportSample.m_playSample = NULL;

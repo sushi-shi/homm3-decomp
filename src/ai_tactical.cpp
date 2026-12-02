@@ -1664,7 +1664,7 @@ long type_AI_spellcaster::getProtectionValue(const army* ourArmy,
         mastery = m_enemyHero->getSpellLevel(i, gpCombatManager->m_magicTerrain);
         long manaCost = m_enemyHero->getManaCost(
             i, group, gpCombatManager->m_magicTerrain);
-        if (manaCost > m_enemyHero->m_mana)
+        if (manaCost > m_enemyHero->mana)
             continue;
         long damage = akSpellTraits[i].m_mastery_bonus[mastery]
             + akSpellTraits[i].m_power_factor * power;
@@ -2934,7 +2934,7 @@ bool type_AI_spellcaster::castSpell(bool retreating)
             spell, gpCombatManager->m_magicTerrain);
         long cost = m_ourHero->getManaCost(spell, enemyGroup,
                                           gpCombatManager->m_magicTerrain);
-        if (cost > m_ourHero->m_mana)
+        if (cost > m_ourHero->mana)
             continue;
         if (healingOnly) {
             if (spell != SPELL_RESURRECTION && spell != SPELL_ANIMATE_DEAD)
@@ -2945,11 +2945,11 @@ bool type_AI_spellcaster::castSpell(bool retreating)
         considerSpell(choice);
         if (choice.m_value <= 0)
             continue;
-        if (m_ourHero->m_mana >= cost * 7)
+        if (m_ourHero->mana >= cost * 7)
             choice.m_value = choice.m_value * 5 / 2;
         else
             choice.m_value = static_cast<long>(
-                sqrt(static_cast<double>(m_ourHero->m_mana / cost)) * choice.m_value);
+                sqrt(static_cast<double>(m_ourHero->mana / cost)) * choice.m_value);
         choice.m_value = random(75, 100) * choice.m_value / 100;
         if (choice.m_value > best.m_value)
             best = choice;

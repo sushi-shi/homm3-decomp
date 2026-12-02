@@ -608,12 +608,12 @@ void game::calculateProduction()
 
     for (i = 0; i < kNumHeroes; ++i) {
         const hero& currHero = m_heroes[i];
-        if (currHero.m_owner == -1)
+        if (currHero.playerOwner == -1)
             continue;
-        if (currHero.m_army.getCreatureTotal(CREATURE_CRYSTAL_DRAGON) > 0)
-            crystalDragonIncome[currHero.m_owner] = 1;
+        if (currHero.heroArmy.getCreatureTotal(CREATURE_CRYSTAL_DRAGON) > 0)
+            crystalDragonIncome[currHero.playerOwner] = 1;
         long (&production)[NUM_RESOURCES] =
-            m_players[currHero.m_owner].m_ai.m_turnProductionResource;
+            m_players[currHero.playerOwner].m_ai.m_turnProductionResource;
         if (g_heroSpecificAbilities[i].m_type == eHeroAbilityResource) {
             if (g_heroSpecificAbilities[i].m_skill >= WOOD
                 && g_heroSpecificAbilities[i].m_skill <= GEMS)
@@ -1128,33 +1128,33 @@ bool playerData::addGarrisonHero(town* ourTown)
         return false;
 
     ourHero = gpGame->getHero(ourTown->m_visitingHeroId);
-    if (!ourHero->m_army.merge(&ourTown->getArmy()))
+    if (!ourHero->heroArmy.merge(&ourTown->getArmy()))
         return false;
 
-    gpGame->recordHideHero(ourHero, ourHero->m_owner, 0);
+    gpGame->recordHideHero(ourHero, ourHero->playerOwner, 0);
 
     if (g_remoteOn) {
-        CMCHideHero hideHero(ourHero->m_id);
+        CMCHideHero hideHero(ourHero->id);
         sendMapChange(&hideHero);
     }
 
-    found = findHero(ourHero->m_id);
+    found = findHero(ourHero->id);
     ourHero->restoreCell();
 
     for (i = found; i < m_numHeroes - 1; ++i)
         m_heroes[i] = m_heroes[i + 1];
     m_heroes[m_numHeroes - 1] = eHeroNone;
 
-    if (m_currHeroId == ourHero->m_id) {
+    if (m_currHeroId == ourHero->id) {
         m_currHeroId = -1;
-        if (g_netLocalGamePos == ourHero->m_owner) {
+        if (g_netLocalGamePos == ourHero->playerOwner) {
             gpAdvManager->m_drawCursor = 0;
             gpAdvManager->m_curHeroMobile = 0;
         }
     }
     --m_numHeroes;
 
-    ourTown->m_garrisonHeroId = ourHero->m_id;
+    ourTown->m_garrisonHeroId = ourHero->id;
     ourTown->m_visitingHeroId = -1;
     return true;
 }
@@ -1598,12 +1598,12 @@ int playerData::nextHero()
 
     for (int i = cur + 1; i < m_numHeroes; i++) {
         hero* h = gpGame->getHero(m_heroes[i]);
-        if (h->isMobile() && !h->m_isSleeping)
+        if (h->isMobile() && !h->IsSleeping)
             return m_heroes[i];
     }
     for (int j = 0; j <= cur; j++) {
         hero* h = gpGame->getHero(m_heroes[j]);
-        if (h->isMobile() && !h->m_isSleeping)
+        if (h->isMobile() && !h->IsSleeping)
             return m_heroes[j];
     }
     return -1;
@@ -2014,8 +2014,8 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     for (heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
         if (m_heroAvailability[heroIndex] == -1
             && m_heroPoolMap[heroIndex][playerPos]
-            && (m_heroes[heroIndex].m_heroClass == heroClass1
-                || m_heroes[heroIndex].m_heroClass == heroClass2)) {
+            && (m_heroes[heroIndex].hero_class == heroClass1
+                || m_heroes[heroIndex].hero_class == heroClass2)) {
             heroArray[top++] = THeroID(heroIndex);
         }
     }
@@ -2081,7 +2081,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
         if (m_heroAvailability[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])) {
             totalCount++;
-            heroClass = m_heroes[heroId].m_heroClass;
+            heroClass = m_heroes[heroId].hero_class;
             counts[heroClass]++;
         }
     }
@@ -2148,7 +2148,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
     for (heroId = THeroID(0); heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
         if (m_heroAvailability[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])
-            && m_heroes[heroId].m_heroClass == heroClass
+            && m_heroes[heroId].hero_class == heroClass
             && --choice == 0) {
             return heroId;
         }
@@ -3622,7 +3622,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             type_point poolheroLoc(m_heroes[i].m_x, m_heroes[i].m_y,
                                    m_heroes[i].m_z);
             if (vcheroLoc == poolheroLoc) {
-                if (isHumanTeam(m_heroes[i].m_owner)) {
+                if (isHumanTeam(m_heroes[i].playerOwner)) {
                     m_mapHeader.m_victoryCondition.m_type = VICTORY_CONDITION_NONE;
                 } else {
                     m_mapHeader.m_victoryCondition.m_heroId = i;
@@ -3666,7 +3666,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                         ++numHumanTeams;
                 }
                 if (numHumanTeams > 1
-                    || isComputerTeam(getTeam(m_heroes[i].m_owner))) {
+                    || isComputerTeam(getTeam(m_heroes[i].playerOwner))) {
                     m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
                 } else {
                     m_mapHeader.m_lossCondition.m_heroId = i;
@@ -6797,7 +6797,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
 
     if (thisHero) {
         const THeroSpecificAbility& ability =
-            g_heroSpecificAbilities[thisHero->m_id];
+            g_heroSpecificAbilities[thisHero->id];
         if (ability.m_type == eHeroAbilityCreatureUpgrade) {
             if (armyType == ability.m_creature
                 || armyType == upgradedCreatureType(ability.m_creature)
@@ -6812,8 +6812,8 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
             hasAngelicAlliance = m_players[thisTown->m_owner]
                                      .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
     } else if (thisHero) {
-        if (thisHero->m_owner >= 0)
-            hasAngelicAlliance = m_players[thisHero->m_owner]
+        if (thisHero->playerOwner >= 0)
+            hasAngelicAlliance = m_players[thisHero->playerOwner]
                                      .hasGivenArtifact(ARTIFACT_ANGELIC_ALLIANCE);
         else
             hasAngelicAlliance =
@@ -6915,7 +6915,7 @@ void game::nextPlayer()
     for (i = 0; i < 2; ++i) {
         int recruitId = g_currentPlayer->m_recruits[i];
         if (recruitId != -1)
-            m_heroes[recruitId].m_flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
+            m_heroes[recruitId].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (g_currentPlayer->isLocalHuman())
@@ -7002,20 +7002,20 @@ void game::nextPlayer()
 
     for (i = 0; i < m_players[g_netLocalGamePos].m_numHeroes; ++i) {
         hero* temp = &m_heroes[m_players[g_netLocalGamePos].m_heroes[i]];
-        temp->m_maxMovePoints = temp->m_movePoints = temp->getMobility();
+        temp->maxMobility = temp->currMobility = temp->getMobility();
     }
     for (i = 0; i < 2; ++i) {
         if (m_players[g_netLocalGamePos].m_recruits[i] == eHeroNone)
             continue;
         hero* temp = getHero(m_players[g_netLocalGamePos].m_recruits[i]);
-        temp->m_maxMovePoints = temp->m_movePoints = temp->getMobility();
+        temp->maxMobility = temp->currMobility = temp->getMobility();
     }
     for (i = 0; i < m_players[g_netLocalGamePos].m_numTowns; ++i) {
         town* currentTown = getTown(m_players[g_netLocalGamePos].m_townIds[i]);
         if (currentTown->m_garrisonHeroId >= 0) {
             hero* currentHero = getHero(currentTown->m_garrisonHeroId);
-            currentHero->m_maxMovePoints = currentHero->m_movePoints = currentHero->getMobility();
-            currentHero->m_isSleeping = 0;
+            currentHero->maxMobility = currentHero->currMobility = currentHero->getMobility();
+            currentHero->IsSleeping = 0;
         }
     }
 
@@ -7158,9 +7158,9 @@ void game::resetAllPlayerVisibility()
 {
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
-        if (m_heroes[i].m_owner != -1) {
+        if (m_heroes[i].playerOwner != -1) {
             setVisibility(m_heroes[i].m_x, m_heroes[i].m_y, m_heroes[i].m_z,
-                          m_heroes[i].m_owner, m_heroes[i].getVisibility(), 0);
+                          m_heroes[i].playerOwner, m_heroes[i].getVisibility(), 0);
         }
     }
 
@@ -7258,13 +7258,13 @@ void game::perDay()
 
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = m_heroes[i];
-        currHero.m_flags &= ~(hero::HERO_FLAG_FLED_TO_TAVERN
+        currHero.flags &= ~(hero::HERO_FLAG_FLED_TO_TAVERN
                               | hero::HERO_FLAG_VISITED_MAGIC_WELL);
-        currHero.m_disguiseLevel = eMasteryInvalid;
-        currHero.m_flightLevel = eMasteryInvalid;
-        currHero.m_waterWalkLevel = eMasteryInvalid;
-        currHero.m_identifyLevel = eMasteryInvalid;
-        currHero.m_dWalkSpellsCast = 0;
+        currHero.disguiseLevel = eMasteryInvalid;
+        currHero.flightLevel = eMasteryInvalid;
+        currHero.waterWalkLevel = eMasteryInvalid;
+        currHero.identifyLevel = eMasteryInvalid;
+        currHero.dWalkSpellsCast = 0;
     }
 
     if (growCoverOfDarkness())
@@ -7301,15 +7301,15 @@ void game::perDay()
         hero& currHero = m_heroes[i];
         int maxMana = currHero.getMaxMana();
         if (currHero.isWieldingArtifact(ARTIFACT_WIZARDS_WELL)) {
-            if (maxMana > currHero.m_mana)
-                currHero.m_mana = maxMana;
+            if (maxMana > currHero.mana)
+                currHero.mana = maxMana;
         } else {
-            int tempMana = currHero.m_mana;
+            int tempMana = currHero.mana;
             tempMana += currHero.getMysticismBonus();
             if (tempMana > maxMana)
                 tempMana = maxMana;
-            if (tempMana > currHero.m_mana)
-                currHero.m_mana = tempMana;
+            if (tempMana > currHero.mana)
+                currHero.mana = tempMana;
         }
     }
 
@@ -7319,14 +7319,14 @@ void game::perDay()
             if (currTown->m_visitingHeroId != -1) {
                 hero* currHero = getHero(currTown->m_visitingHeroId);
                 int maxMana = currHero->getMaxMana();
-                if (maxMana > currHero->m_mana)
-                    currHero->m_mana = static_cast<short>(maxMana);
+                if (maxMana > currHero->mana)
+                    currHero->mana = static_cast<short>(maxMana);
             }
             if (currTown->m_garrisonHeroId != -1) {
                 hero* currHero = getHero(currTown->m_garrisonHeroId);
                 int maxMana = currHero->getMaxMana();
-                if (maxMana > currHero->m_mana)
-                    currHero->m_mana = static_cast<short>(maxMana);
+                if (maxMana > currHero->mana)
+                    currHero->mana = static_cast<short>(maxMana);
             }
         }
     }
@@ -7349,7 +7349,7 @@ void game::clearRecruits(THeroID recruits[2])
         heroId = recruits[recruit];
         if (heroId >= 0) {
             oldHero = getHero(heroId);
-            if (oldHero->m_flags & hero::HERO_FLAG_FLED_TO_TAVERN)
+            if (oldHero->flags & hero::HERO_FLAG_FLED_TO_TAVERN)
                 continue;
             m_heroAvailability[heroId] = -1;
             recruits[recruit] = eHeroNone;
@@ -7368,7 +7368,7 @@ static THeroID getNewHero(THeroClass heroClass)
 {
     THeroID heroId = THeroID(0);
     for (; heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
-        if (gpGame->getHero(heroId)->m_heroClass == heroClass
+        if (gpGame->getHero(heroId)->hero_class == heroClass
             && gpGame->m_heroAvailability[heroId] == -1)
             return heroId;
     }
@@ -7399,7 +7399,7 @@ void game::setWeeklyRecruits(int playerPos)
             otherClass = kNumHeroClasses;
         else
         {
-            otherClass = getHero(player->m_recruits[1 - recruitSlot])->m_heroClass;
+            otherClass = getHero(player->m_recruits[1 - recruitSlot])->hero_class;
         }
 
         if (m_isTutorial
@@ -7430,7 +7430,7 @@ void game::setWeeklyRecruits(int playerPos)
                 newHero->removeBackpackArtifact(backpackSlot);
         }
 
-        newHero->m_mana = static_cast<short>(newHero->getMaxMana());
+        newHero->mana = static_cast<short>(newHero->getMaxMana());
         setRandomHeroArmies(heroId, 0, false);
     }
 }
@@ -7443,14 +7443,14 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
     playerData* player = &m_players[playerPos];
     if (player->m_recruits[1 - recruitSlot] != eHeroNone)
     {
-        otherClass = getHero(player->m_recruits[1 - recruitSlot])->m_heroClass;
+        otherClass = getHero(player->m_recruits[1 - recruitSlot])->hero_class;
     }
 
     THeroID heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     player->m_recruits[recruitSlot] = heroId;
     if (heroId != eHeroNone) {
         m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
-        m_heroes[heroId].m_mana = static_cast<short>(m_heroes[heroId].getMaxMana());
+        m_heroes[heroId].mana = static_cast<short>(m_heroes[heroId].getMaxMana());
         setRandomHeroArmies(heroId, 0, true);
     }
 }
@@ -7638,8 +7638,8 @@ void game::perWeek()
 
     for (i = 0; i < kNumHeroes; ++i) {
         currHero = &m_heroes[i];
-        if (currHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)
-            currHero->m_flags -= hero::HERO_FLAG_VISITED_STABLES;
+        if (currHero->flags & hero::HERO_FLAG_VISITED_STABLES)
+            currHero->flags -= hero::HERO_FLAG_VISITED_STABLES;
     }
 
     setupNewRumour();
@@ -7925,15 +7925,15 @@ void game::randomizeHeroPool()
 {
     int heroIndex;
     for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
-        m_heroes[heroIndex].m_experience = random(0, 50) + 40;
+        m_heroes[heroIndex].experience = random(0, 50) + 40;
         setRandomHeroArmies(heroIndex, 0, false);
         int mobility = m_heroes[heroIndex].getMobility();
-        m_heroes[heroIndex].m_movePoints = mobility;
-        m_heroes[heroIndex].m_maxMovePoints = mobility;
-        m_heroes[heroIndex].m_levelSeed =
+        m_heroes[heroIndex].currMobility = mobility;
+        m_heroes[heroIndex].maxMobility = mobility;
+        m_heroes[heroIndex].iLevelSeed =
             static_cast<unsigned char>(random(1, 255));
-        m_heroes[heroIndex].m_lastWisdom = 0;
-        m_heroes[heroIndex].m_lastMagicSchoolLevel = 0;
+        m_heroes[heroIndex].lastWisdom = 0;
+        m_heroes[heroIndex].last_magic_school_level = 0;
     }
 }
 
@@ -7946,7 +7946,7 @@ DC_ADDRESS(0x0b5094, 0x268)
 MAC_ADDRESS(0x0e0910, 0x1c4)
 void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
 {
-    armyGroup* currentArmy = &m_heroes[heroId].m_army;
+    armyGroup* currentArmy = &m_heroes[heroId].heroArmy;
     const THeroTraits* traits = &akHeroTraits[heroId];
 
     if (gbInCampaign
@@ -8282,7 +8282,7 @@ void game::createTownHeroes(THeroID* startingHeroIds)
             && gpGame->m_campaign.m_currentCampaign == g_startLevelCampaign
             && gpGame->m_campaign.m_currentMap == g_startLevelScenario)
             m_heroes[heroId].giveExperience(
-                hero::getExperience(gpGame->getHero(g_startLevelHeroId)->m_level
+                hero::getExperience(gpGame->getHero(g_startLevelHeroId)->Level
                                     + g_startLevelBonus),
                 1, false);
     }
@@ -8647,12 +8647,12 @@ void game::processOnMapHeroes()
 
             if (m_heroAvailability[heroExtra->m_id]
                 != hero::HERO_AVAILABILITY_PRISON) {
-                m_players[currHero->m_owner].m_heroes[
-                    m_players[currHero->m_owner].m_numHeroes] = currHero->m_id;
-                ++m_players[currHero->m_owner].m_numHeroes;
+                m_players[currHero->playerOwner].m_heroes[
+                    m_players[currHero->playerOwner].m_numHeroes] = currHero->id;
+                ++m_players[currHero->playerOwner].m_numHeroes;
                 currHero->obscureCell();
                 setVisibility(currHero->m_x, currHero->m_y, currHero->m_z,
-                              currHero->m_owner, currHero->getVisibility(), 1);
+                              currHero->playerOwner, currHero->getVisibility(), 1);
             }
         } else {
             currHero = getHero(heroExtra->m_id);
@@ -9957,7 +9957,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
             exitPoint.m_x, exitPoint.m_y, exitPoint.m_z);
         if (exitCell->m_type == HERO && exitCell->m_isTrigger
             && !onSameTeam(
-                m_heroes[exitCell->m_extraInfo].m_owner, g_netLocalGamePos)) {
+                m_heroes[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
             ++openCount;
         } else if (exitCell->m_type == cellType
                    && exitCell->m_extraInfo != excluded
@@ -9976,7 +9976,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
             exitPoint.m_x, exitPoint.m_y, exitPoint.m_z);
         if (exitCell->m_type == HERO && exitCell->m_isTrigger
             && !onSameTeam(
-                m_heroes[exitCell->m_extraInfo].m_owner, g_netLocalGamePos)) {
+                m_heroes[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
             if (--openCount == 0) {
                 result = exitPoint;
                 return true;

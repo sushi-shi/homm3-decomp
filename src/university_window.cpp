@@ -307,12 +307,12 @@ void type_university_window::updateSkillButton(type_university_skill& skill)
         text = g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
         skill.m_topBar->setIconFrame(0);
         skill.m_bottomBar->setIconFrame(0);
-    } else if (akHeroClassTraits[m_currentHero->m_heroClass]
+    } else if (akHeroClassTraits[m_currentHero->hero_class]
                    .m_gainSecondarySkillChance[skill.m_skill] == 0) {
         text = g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL);
         skill.m_topBar->setIconFrame(2);
         skill.m_bottomBar->setIconFrame(2);
-    } else if (m_currentHero->m_skillCount == MAX_SECONDARY_SKILLS) {
+    } else if (m_currentHero->numSSs == MAX_SECONDARY_SKILLS) {
         text = g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS);
         skill.m_topBar->setIconFrame(2);
         skill.m_bottomBar->setIconFrame(2);
@@ -351,13 +351,13 @@ void type_university_window::skillClick(TSecondarySkill skill)
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
-    if (akHeroClassTraits[m_currentHero->m_heroClass]
+    if (akHeroClassTraits[m_currentHero->hero_class]
             .m_gainSecondarySkillChance[skill] == 0) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
-    if (m_currentHero->m_skillCount == MAX_SECONDARY_SKILLS) {
+    if (m_currentHero->numSSs == MAX_SECONDARY_SKILLS) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;

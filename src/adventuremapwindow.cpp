@@ -520,16 +520,16 @@ static void checkAdvCheatCode(std::string& chatString)
         && currentHero) {
         cheatUsed = true;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (currentHero->m_army.m_armies[slot] == CREATURE_NONE)
-                currentHero->m_army.add(CREATURE_ARCHANGEL, 5, slot);
+            if (currentHero->heroArmy.m_armies[slot] == CREATURE_NONE)
+                currentHero->heroArmy.add(CREATURE_ARCHANGEL, 5, slot);
         }
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(agentsCode)
                && currentHero) {
         cheatUsed = true;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            if (currentHero->m_army.m_armies[slot] == CREATURE_NONE)
-                currentHero->m_army.add(CREATURE_BLACK_KNIGHT, 10, slot);
+            if (currentHero->heroArmy.m_armies[slot] == CREATURE_NONE)
+                currentHero->heroArmy.add(CREATURE_BLACK_KNIGHT, 10, slot);
         }
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(lotsOfGunsCode)
@@ -555,19 +555,19 @@ static void checkAdvCheatCode(std::string& chatString)
     } else if (code.compare(followTheWhiteRabbitCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_flags |= hero::HERO_FLAG_CHEAT_LUCK;
+        currentHero->flags |= hero::HERO_FLAG_CHEAT_LUCK;
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(nebuchadnezzarCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
+        currentHero->flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
         int mobility = currentHero->getMobility();
-        currentHero->m_movePoints = mobility;
-        currentHero->m_maxMovePoints = mobility;
+        currentHero->currMobility = mobility;
+        currentHero->maxMobility = mobility;
     } else if (code.compare(morpheusCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_flags |= hero::HERO_FLAG_CHEAT_MORALE;
+        currentHero->flags |= hero::HERO_FLAG_CHEAT_MORALE;
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
@@ -603,7 +603,7 @@ static void checkAdvCheatCode(std::string& chatString)
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
-        currentHero->m_mana = 999;
+        currentHero->mana = 999;
         if (!currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
             type_artifact spellbook(ARTIFACT_SPELLBOOK);
             currentHero->giveArtifact(spellbook, 1, 1);
@@ -901,7 +901,7 @@ hero_rollover: {
                 // Dreamcast adventuremapwindow.cpp:733 names operator[].
                 sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    mapHero->m_name, mapHero->getClassName());
+                    mapHero->name, mapHero->getClassName());
                 rolloverText = gText;
                 break;
             }
@@ -1106,7 +1106,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
         hero* thisHero = gpGame->getHero(heroId);
         widgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         m_heroPortraits[which]->setImage(
-            akHeroTraits[thisHero->m_portrait].m_small_portrait_name);
+            akHeroTraits[thisHero->portrait].m_small_portrait_name);
         widgetSetStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MOVEMENT_0_ID + which, thisHero->getMobilityFrame());
@@ -1269,7 +1269,7 @@ void TAdventureMapWindow::updateSpellButton(const hero* thisHero)
 {
     unsigned char enabled = 0;
     if (g_currentPlayer->isLocalHuman() && thisHero) {
-        if (thisHero->m_owner < 0)
+        if (thisHero->playerOwner < 0)
             return;
         enabled = 1;
     }

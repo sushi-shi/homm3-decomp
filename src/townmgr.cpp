@@ -2011,9 +2011,9 @@ void townManager::newStrips()
         hero* garrisonHero = gpGame->getHero(m_townToView->m_garrisonHeroId);
         m_garrisonStrip = new strip(
             0xf1, 0x183, 0, 0xa2,
-            gpGame->getHero(m_townToView->m_garrisonHeroId)->m_portrait,
+            gpGame->getHero(m_townToView->m_garrisonHeroId)->portrait,
             m_townToView->m_owner,
-            garrisonHero, &garrisonHero->m_army,
+            garrisonHero, &garrisonHero->heroArmy,
             0x64, 0, m_townWindow);
         if (!m_garrisonStrip)
             memError();
@@ -2031,8 +2031,8 @@ void townManager::newStrips()
         hero* visitingHero = gpGame->getHero(m_townToView->m_visitingHeroId);
         m_heroStrip = new strip(
             0xf1, 0x1e3, 1, 0xa2,
-            visitingHero->m_portrait, visitingHero->m_owner,
-            visitingHero, &visitingHero->m_army,
+            visitingHero->portrait, visitingHero->playerOwner,
+            visitingHero, &visitingHero->heroArmy,
             0x7c, 0, m_townWindow);
         if (!m_heroStrip)
             memError();
@@ -2144,32 +2144,32 @@ void townManager::setHeroCommand()
         hero* clickedHero = garrisonHero;
         if (m_srcStrip->m_pos)
             clickedHero = visitingHero;
-        sprintf(m_statusText, g_townCommand[4], clickedHero->m_name);
+        sprintf(m_statusText, g_townCommand[4], clickedHero->name);
         m_command = 4;
         return;
     }
 
     if (!m_srcStrip->m_pos) {
         if (m_townToView->m_visitingHeroId == -1) {
-            sprintf(m_statusText, g_townCommand[6], garrisonHero->m_name);
+            sprintf(m_statusText, g_townCommand[6], garrisonHero->name);
             m_command = 8;
             return;
         }
-        if (garrisonHero->m_owner == visitingHero->m_owner) {
-            sprintf(m_statusText, g_townCommand[7], garrisonHero->m_name,
-                    visitingHero->m_name);
+        if (garrisonHero->playerOwner == visitingHero->playerOwner) {
+            sprintf(m_statusText, g_townCommand[7], garrisonHero->name,
+                    visitingHero->name);
             m_command = 9;
             return;
         }
     } else {
-        if (visitingHero->m_owner == m_townToView->m_owner) {
+        if (visitingHero->playerOwner == m_townToView->m_owner) {
             if (m_townToView->m_garrisonHeroId == -1) {
-                sprintf(m_statusText, g_townCommand[6], visitingHero->m_name);
+                sprintf(m_statusText, g_townCommand[6], visitingHero->name);
                 m_command = 7;
                 return;
             }
-            sprintf(m_statusText, g_townCommand[7], visitingHero->m_name,
-                    garrisonHero->m_name);
+            sprintf(m_statusText, g_townCommand[7], visitingHero->name,
+                    garrisonHero->name);
             m_command = 9;
             return;
         }
@@ -2357,7 +2357,7 @@ void townManager::setCommandAndText(message& msg)
                 m_command = -2;
             } else {
                 hero* garrison = gpGame->getHero(m_townToView->m_garrisonHeroId);
-                sprintf(m_statusText, g_townCommand[12], garrison->m_name);
+                sprintf(m_statusText, g_townCommand[12], garrison->name);
                 m_command = 0;
             }
         }
@@ -2390,7 +2390,7 @@ void townManager::setCommandAndText(message& msg)
             visiting = (m_townToView->m_visitingHeroId == -1)
                            ? NULL
                            : gpGame->getHero(m_townToView->m_visitingHeroId);
-            sprintf(m_statusText, g_townCommand[32], visiting->m_name);
+            sprintf(m_statusText, g_townCommand[32], visiting->name);
             m_command = 0;
         }
         break;
@@ -2773,7 +2773,7 @@ void TThievesGuildWindow::setRolloverText(int codeY)
     switch (codeY) {
     case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
     case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-        strcpy(gText, gpGame->getHero(g_heroWidgetMap[codeY - HERO_P0])->m_name);
+        strcpy(gText, gpGame->getHero(g_heroWidgetMap[codeY - HERO_P0])->name);
         break;
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
@@ -3520,7 +3520,7 @@ void townManager::handleMageGuildClick()
 
     if (currentHero && !currentHero->hasArtifact(ARTIFACT_SPELLBOOK) && g_currentPlayer->isLocalHuman()) {
         if (gbInCampaign
-            && currentHero->m_id == eHeroSolmyr
+            && currentHero->id == eHeroSolmyr
             && gpGame->m_campaign.m_currentCampaign
                    == CAMPAIGN_YOG) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
@@ -3760,8 +3760,8 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     if (!gpTownManager->m_garrisonStrip)
         memError();
     gpTownManager->m_heroStrip = new strip(m_x + 28, m_y + 222, 1, 162,
-                                         inHero->m_portrait, inHero->m_owner,
-                                         inHero, &inHero->m_army, 124, 0, this);
+                                         inHero->portrait, inHero->playerOwner,
+                                         inHero, &inHero->heroArmy, 124, 0, this);
     if (!gpTownManager->m_heroStrip)
         memError();
 
@@ -4025,7 +4025,7 @@ MAC_ADDRESS(0x1ccb80, 0x284)  // anchor-vtable 0x643854 + ??_G call edge + arity
 type_monster_join_window::type_monster_join_window(hero* inHero,
                                                    armyGroup* monsters,
                                                    unsigned char flags)
-    : type_garrison_base_window(inHero, inHero->m_owner, *monsters)
+    : type_garrison_base_window(inHero, inHero->playerOwner, *monsters)
 {
     std::string title;
     m_isJoinDialog = 1;
@@ -4729,7 +4729,7 @@ void townManager::doSkeletonTransformer()
     armyGroup* transformGroup;
     if (m_townToView->m_visitingHeroId >= 0) {
         hero* visitor = gpGame->getHero(m_townToView->m_visitingHeroId);
-        transformGroup = &visitor->m_army;
+        transformGroup = &visitor->heroArmy;
     } else
         transformGroup = &m_townToView->getArmy();
 
@@ -5661,7 +5661,7 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
 
     case TOWN_COMMAND_VIEW_HERO:
         if (isGarrison) {
-            heroView(m_destStrip->m_thisHero->m_id, 1, 0, 0);
+            heroView(m_destStrip->m_thisHero->id, 1, 0, 0);
             gpAdvManager->redrawAdvScreen(0, 0);
             garrisonWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                                        WINDOW_ALL_WIDGETS_HIGH);
@@ -6579,7 +6579,7 @@ void TTavernWindow::setRolloverText(int codeY)
             gText[0] = 0;
         else
             sprintf(gText, g_tavernInfo[4],
-                    gpGame->getHero(player->m_recruits[codeY - RECRUIT_0_ID])->m_name);
+                    gpGame->getHero(player->m_recruits[codeY - RECRUIT_0_ID])->name);
         break;
 
     case THIEVES_GUILD_BUTTON_ID:
@@ -6600,7 +6600,7 @@ void TTavernWindow::setRolloverText(int codeY)
                 gText[0] = 0;
             } else {
                 hero* recruit = gpGame->getHero(player->m_recruits[m_selectedRecruit]);
-                sprintf(gText, g_tavernInfo[3], recruit->m_name,
+                sprintf(gText, g_tavernInfo[3], recruit->name,
                         recruit->getClassName());
             }
         }
@@ -6713,7 +6713,7 @@ int TTavernWindow::windowHandler(message& msg)
                     int artifacts = g_tavernHero->getNumberInBackpack(false)
                                   + currentHero->getEquippedArtifacts(false);
                     sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
-                            g_tavernHero->m_name, g_tavernHero->m_level,
+                            g_tavernHero->name, g_tavernHero->Level,
                             g_tavernHero->getClassName(), artifacts);
                     if (artifacts == 1) {
                         int end = strlen(gText);
@@ -6842,7 +6842,7 @@ static unsigned char doTavern()
         msg.m_codeX = widget::WIDGET_SET_IMAGE;
         msg.m_codeY = 5;
         msg.m_extraText =
-            akHeroTraits[gpGame->getHero(player->m_recruits[0])->m_portrait]
+            akHeroTraits[gpGame->getHero(player->m_recruits[0])->portrait]
                 .m_large_portrait_name;
         g_tavernWindow->broadcastMessage(msg);
     }
@@ -6853,7 +6853,7 @@ static unsigned char doTavern()
     } else {
         msg.m_codeY = 6;
         msg.m_extraText =
-            akHeroTraits[gpGame->getHero(player->m_recruits[1])->m_portrait]
+            akHeroTraits[gpGame->getHero(player->m_recruits[1])->portrait]
                 .m_large_portrait_name;
         g_tavernWindow->broadcastMessage(msg);
         if (g_tavernHero == NULL)
@@ -6863,8 +6863,8 @@ static unsigned char doTavern()
     if (g_tavernHero) {
         int total = g_tavernHero->getNumberInBackpack(false)
                   + g_tavernHero->getEquippedArtifacts(false);
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernHero->m_name,
-                g_tavernHero->m_level, g_tavernHero->getClassName(), total);
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernHero->name,
+                g_tavernHero->Level, g_tavernHero->getClassName(), total);
         if (total == 1) {
             int len = strlen(gText);
             gText[len - 2] = '.';
@@ -6923,9 +6923,9 @@ void townManager::doTownTavern()
     if (m_heroStrip)
         delete m_heroStrip;
     m_heroStrip = new strip(0xf1, 0x1e3, 1, 0xa2,
-                          gpGame->getHero(m_townToView->m_visitingHeroId)->m_portrait,
+                          gpGame->getHero(m_townToView->m_visitingHeroId)->portrait,
                           gpGame->getLocalPlayerGamePos(), g_tavernHero,
-                          &g_tavernHero->m_army, 0x7c, 0, m_townWindow);
+                          &g_tavernHero->heroArmy, 0x7c, 0, m_townWindow);
     if (!m_heroStrip)
         memError();
 
@@ -8171,10 +8171,10 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
             }
         }
         if (iBestHero) {
-            g_heroWidgetMap[column] = iBestHero->m_id;
+            g_heroWidgetMap[column] = iBestHero->id;
             // DC 9413/9414 re-fetch the hero by the recorded id before
             // reading its portrait; retail expands that getHero here.
-            int portrait = gpGame->getHero(g_heroWidgetMap[column])->m_portrait;
+            int portrait = gpGame->getHero(g_heroWidgetMap[column])->portrait;
             m_widgets.push_back(new bitmapBorder(
                 66 * column + 0x104, 0x168, 0x30, 0x20,
                 column + HERO_P0,
@@ -8257,15 +8257,15 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         for (i = 0; i < gpGame->m_players[playerIndex].m_numHeroes; i++) {
             hero* h = gpGame->getHero(gpGame->m_players[playerIndex].m_heroes[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
-                if (h->m_army.m_armies[index2] != -1
-                    && h->m_army.m_numTroops[index2] > 0
-                    && akCreatureTypeTraits[h->m_army.m_armies[index2]]
+                if (h->heroArmy.m_armies[index2] != -1
+                    && h->heroArmy.m_numTroops[index2] > 0
+                    && akCreatureTypeTraits[h->heroArmy.m_armies[index2]]
                                .AI_value
                            > iBestMonsterValue) {
-                    iBestMonster = h->m_army.m_armies[index2];
+                    iBestMonster = h->heroArmy.m_armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
-                        h->m_army.m_armies[index2]].AI_value;
-                    g_creatureArmies[column] = h->m_army;
+                        h->heroArmy.m_armies[index2]].AI_value;
+                    g_creatureArmies[column] = h->heroArmy;
                     g_creatureWidgetMap1[column] = index2;
                 }
             }

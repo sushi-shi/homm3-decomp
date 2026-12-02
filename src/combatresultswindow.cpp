@@ -160,11 +160,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     if (attacker) {
         m_widgets.push_back(new textWidget(
-            89, 37, 115, 20, attacker->m_name, "smalfont.fnt", font::WHITE,
+            89, 37, 115, 20, attacker->name, "smalfont.fnt", font::WHITE,
             ATTACKER_NAME, font::LEFT_JUSTIFIED, 0, 8));
         m_widgets.push_back(new bitmapBorder(
             21, 38, 58, 64, ATTACKER_PORTRAIT,
-            akHeroTraits[attacker->m_portrait].m_large_portrait_name, 0x800));
+            akHeroTraits[attacker->portrait].m_large_portrait_name, 0x800));
     } else {
         // No hero on this side: name the side's strongest surviving stack
         // instead, ranked by the embedded traits row's AI value, and say it
@@ -205,11 +205,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     if (defender) {
         m_widgets.push_back(new textWidget(
-            266, 37, 115, 20, defender->m_name, "smalfont.fnt", font::WHITE,
+            266, 37, 115, 20, defender->name, "smalfont.fnt", font::WHITE,
             DEFENDER_NAME, font::RIGHT_JUSTIFIED, 0, 8));
         m_widgets.push_back(new bitmapBorder(
             392, 38, 58, 64, DEFENDER_PORTRAIT,
-            akHeroTraits[defender->m_portrait].m_large_portrait_name, 0x800));
+            akHeroTraits[defender->portrait].m_large_portrait_name, 0x800));
     } else {
         amount = 0;
         type = TCreatureType(0);
@@ -271,7 +271,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         if (myHero) {
             char temp[150];
             sprintf(temp, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
-                myHero->m_name, experience);
+                myHero->name, experience);
             strcat(gText, temp);
         }
         if (isSiege && myHero == defender) {
@@ -283,11 +283,11 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     } else if (myHero) {
         if (gbSurrenderWin)
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->m_name);
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_SURRENDERED_FORMAT], myHero->name);
         else if (gbRetreatWin)
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->m_name);
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_FLED_FORMAT], myHero->name);
         else
-            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->m_name);
+            sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESULT_HERO_DEFEATED_FORMAT], myHero->name);
         if (isSiege && myHero == defender) {
             videoId = 1;
             g_combatResult = 5;

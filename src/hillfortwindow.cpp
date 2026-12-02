@@ -82,7 +82,7 @@ THillFortWindow::THillFortWindow()
         font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new bitmapBorder(
         0x1e, 0x3c, 0x3a, 0x40, HERO_PORTRAIT_ID,
-        akHeroTraits[currentHero->m_portrait].m_large_portrait_name, 0x800));
+        akHeroTraits[currentHero->portrait].m_large_portrait_name, 0x800));
     m_widgets.push_back(new bitmapBackedTextWidget(
         7, 0x142, 0x27d, 0x13, NULL,
         DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
@@ -266,8 +266,8 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         s.m_goldCost[0] = 0;
         s.m_resourceCost[0] = 0;
         s.m_resourceIndex = -1;
-        s.m_type = currHero->m_army.m_armyTypes[i];
-        s.m_count = currHero->m_army.m_numTroops[i];
+        s.m_type = currHero->heroArmy.m_armyTypes[i];
+        s.m_count = currHero->heroArmy.m_numTroops[i];
         s.m_level = akCreatureTypeTraits[s.m_type].level;
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
@@ -461,7 +461,7 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
                 TCreatureType baseType = m_slot[which].m_type;
                 upgraded = gpGame->upgradedCreatureType(baseType);
 
-                gpGame->getCurrHero()->m_army.m_armies[which] = upgraded;
+                gpGame->getCurrHero()->heroArmy.m_armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)
                     g_currentPlayer->m_resources[i] -= m_slot[which].m_cost[i];
             }
@@ -511,7 +511,7 @@ void THillFortWindow::handleClick(message& msg)
     case HERO_PORTRAIT_ID:
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
-                gpGame->getCurrHero()->m_name, gpGame->getCurrHero()->getClassName());
+                gpGame->getCurrHero()->name, gpGame->getCurrHero()->getClassName());
         if (rightClick)
             normalDialog(gText,
                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -611,7 +611,7 @@ static int hillFortWindowHandler(message& msg)
         case THillFortWindow::HERO_PORTRAIT_ID:
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    gpGame->getCurrHero()->m_name, gpGame->getCurrHero()->getClassName());
+                    gpGame->getCurrHero()->name, gpGame->getCurrHero()->getClassName());
             msg.m_extraText = gText;
             break;
 

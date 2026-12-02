@@ -95,7 +95,7 @@ public:
         m_startingHero = startingHero;
         // Retail +0xf72..+0xf91 selects the name into one GetBitmap816 call.
         m_heroPortrait = ResourceManager::GetBitmap816(m_startingHero
-            ? akHeroTraits[m_startingHero->m_portrait].m_small_portrait_name
+            ? akHeroTraits[m_startingHero->portrait].m_small_portrait_name
             : "hpsrand6.pcx");
     }
 
@@ -438,7 +438,7 @@ void CScenarioPlayerInfoWidget::draw() const
     }
     if (m_startingHero) {
         tinyFont->DrawBoundedString(
-            m_startingHero->m_name, gpWindowManager->m_screenBitmap,
+            m_startingHero->name, gpWindowManager->m_screenBitmap,
             windowX + 237, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -631,7 +631,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
                     playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
             hero* startingHero = gpGame->getHero(heroId);
             CHeroDlg dlg(false);
-            dlg.createWin(row->m_heroPortrait, startingHero->m_name,
+            dlg.createWin(row->m_heroPortrait, startingHero->name,
                           m_heroSpecificAbility, heroId,
                           startingHero->getSpecificAbilityTextShort(),
                           startingHero->getClassName());

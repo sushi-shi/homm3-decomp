@@ -1635,7 +1635,7 @@ void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
         if (rewards.size() == 0) {
             // General text 222 is the "<hero> learns <spell>" opener;
             // its enum name describes those two arguments.
-            msg = formatString(g_generalText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winner->m_name,
+            msg = formatString(g_generalText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winner->name,
                                 akSpellTraits[spell].m_name);
         } else {
             if (x == m_eagleEyeData[winningGroup].end()
@@ -1778,7 +1778,7 @@ void combatManager::doVictory(int winningGroup)
         m_heroes[1]->setPrimarySkill(ePriSkillDefense, m_originalDefenseSkill);
         m_heroes[1]->setPrimarySkill(ePriSkillPower, m_originalPowerSkill);
         if (m_defendingTown) {
-            m_heroes[1]->m_mana = min(m_originalMana, m_heroes[1]->m_mana);
+            m_heroes[1]->mana = min(m_originalMana, m_heroes[1]->mana);
         }
     }
 
@@ -1895,7 +1895,7 @@ inline int combatManager::doSurrender()
 {
     g_surrenderCost = getSurrenderCost();
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT),
-            m_heroes[1 - m_currentSide]->m_name, g_surrenderCost);
+            m_heroes[1 - m_currentSide]->name, g_surrenderCost);
     normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
     return gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT;
@@ -2066,7 +2066,7 @@ void combatManager::checkGetAIMove()
         if (isHuman) {
             if (m_autoRetreatOn) {
                 std::string result = formatString(
-                    (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], m_heroes[m_currentSide]->m_name);
+                    (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], m_heroes[m_currentSide]->name);
                 normalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->m_dialogReturn
@@ -2099,7 +2099,7 @@ void combatManager::checkGetAIMove()
                     std::string msg;
                     if (isHuman) {
                         msg = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
-                                            m_heroes[m_currentSide]->m_name,
+                                            m_heroes[m_currentSide]->name,
                                             g_surrenderCost);
                         normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                                      GOLD, g_surrenderCost, -1, 0, -1, 0,
@@ -2487,7 +2487,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         if ((m_heroes[0] && m_heroes[0]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))
                 || (m_heroes[1] && m_heroes[1]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
-                    m_heroes[m_currentSide]->m_name);
+                    m_heroes[m_currentSide]->name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         } else {
@@ -2501,7 +2501,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         if ((m_heroes[0] && m_heroes[0]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))
                 || (m_heroes[1] && m_heroes[1]->isWieldingArtifact(ARTIFACT_SHACKLES_OF_WAR))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
-                    m_heroes[m_currentSide]->m_name);
+                    m_heroes[m_currentSide]->name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         } else {

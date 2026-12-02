@@ -697,7 +697,7 @@ int combatManager::open(int newPriority)
     m_placementBoundaryDepth = leftTactics - rightTactics;
     m_creaturePlacement = m_placementBoundaryDepth != 0 && !m_isSurrounded;
     if (m_creaturePlacement && !isQuickCombat() && IsHuman[tacticsSide]
-            && !(m_heroes[tacticsSide]->m_formation & 2))
+            && !(m_heroes[tacticsSide]->formation & 2))
         m_creaturePlacement = false;
 
     m_turnNumber = 0;
@@ -848,8 +848,8 @@ void combatManager::loadIcons()
         if (m_heroes[side]) {
             cmbtHero[side] = ResourceManager::GetSprite(
                 g_combatHeroSprites[
-                    akHeroClassTraits[m_heroes[side]->m_heroClass].m_townType][
-                    akHeroTraits[m_heroes[side]->m_id].m_sex].m_defName);
+                    akHeroClassTraits[m_heroes[side]->hero_class].m_townType][
+                    akHeroTraits[m_heroes[side]->id].m_sex].m_defName);
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == 0
                 ? DATA_COMPGEN(0x0066ff04, leftFlagSpriteName, "CmFlagL.def")
                 : DATA_COMPGEN(0x0066fef8, rightFlagSpriteName, "CmFlagR.def"));
@@ -930,7 +930,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
         hero* combatHero = m_heroes[side];
         armyGroup* group = m_armyGroups[side];
         const unsigned char grouped =
-            combatHero && (combatHero->m_formation & 1) && IsHuman[side];
+            combatHero && (combatHero->formation & 1) && IsHuman[side];
         const int layout = group->getNumArmies() - 1;
         int placed = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -1054,7 +1054,7 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
     m_combatCell = gpAdvManager->getCell(point);
     m_autoRetreatOn = 1;
     if (leftHero)
-        m_playerIds[0] = leftHero->m_owner;
+        m_playerIds[0] = leftHero->playerOwner;
     else
         m_playerIds[0] = -1;
     m_playerIds[1] = rightPlayer;
@@ -1150,14 +1150,14 @@ void combatManager::initNonVisualVars()
         m_originalAttackSkill = m_heroes[1]->getPrimarySkill(ePriSkillAttack);
         m_originalDefenseSkill = m_heroes[1]->getPrimarySkill(ePriSkillDefense);
         m_originalPowerSkill = m_heroes[1]->getPrimarySkill(ePriSkillPower);
-        m_originalMana = m_heroes[1]->m_mana;
+        m_originalMana = m_heroes[1]->mana;
 
         if (m_defendingTown) {
             switch (m_defendingTown->m_type) {
             case TOWN_TOWER:
                 if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
-                    m_heroes[1]->m_mana = static_cast<short>(
-                        m_heroes[1]->m_mana + 150);
+                    m_heroes[1]->mana = static_cast<short>(
+                        m_heroes[1]->mana + 150);
                 break;
             case TOWN_INFERNO:
                 if (m_defendingTown->hasBuilding(EXTRA_0_ID, true))
@@ -1366,8 +1366,8 @@ void combatManager::determineCombatTerrain()
     int terrain;
     if (m_defendingTown) {
         terrain = m_defendingTown->getNativeTerrain();
-    } else if ((m_heroes[0] && (m_heroes[0]->m_flags & hero::HERO_FLAG_IN_BOAT))
-            || (m_heroes[1] && (m_heroes[1]->m_flags & hero::HERO_FLAG_IN_BOAT))
+    } else if ((m_heroes[0] && (m_heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
+            || (m_heroes[1] && (m_heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
             || (m_combatCell->getMapObject() == SHIPWRECK
                 && m_combatCell->m_isTrigger)
             || (m_combatCell->getMapObject() == DERELICT_SHIP
@@ -1440,8 +1440,8 @@ const char* combatManager::getBackgroundName()
             background = g_magicTerrainCombatBackgrounds[magicTerrain];
         } else {
             unsigned int boatFlag = hero::HERO_FLAG_IN_BOAT;
-            if (m_heroes[0] && (m_heroes[0]->m_flags & boatFlag)
-                && m_heroes[1] && (m_heroes[1]->m_flags & boatFlag)) {
+            if (m_heroes[0] && (m_heroes[0]->flags & boatFlag)
+                && m_heroes[1] && (m_heroes[1]->flags & boatFlag)) {
                 background = DATA_COMPGEN(
                     0x0066ff5c, boatCombatBackground, "CmBkBoat.pcx");
             } else if (m_onBoats) {
@@ -1808,11 +1808,11 @@ void combatManager::setNextArmy(int group, int index)
                 hero* drained = m_heroes[1 - stack->getControllingSide()];
                 if (!drained)
                     break;
-                if (drained->m_mana <= 0)
+                if (drained->mana <= 0)
                     break;
-                drained->m_mana = static_cast<short>(drained->m_mana - 2);
-                if (drained->m_mana < 0)
-                    drained->m_mana = 0;
+                drained->mana = static_cast<short>(drained->mana - 2);
+                if (drained->mana < 0)
+                    drained->mana = 0;
                 if (!isQuickCombat()) {
                     SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
                         0x0066ff94, manaDrainSampleName, "ManaDrai.wav"));
@@ -1822,13 +1822,13 @@ void combatManager::setNextArmy(int group, int index)
                             g_generalText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT),
                             stack->getName(),
-                            drained->m_name);
+                            drained->name);
                     else
                         result = formatString(
                             g_generalText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT),
                             stack->getName(),
-                            drained->m_name);
+                            drained->name);
                     if (m_combatWindow)
                         m_combatWindow->combatMessage(result.c_str(), true, false);
                     spellEffect(77, stack, 100, false);
@@ -2336,8 +2336,8 @@ void combatManager::setupAndLoadObstacles()
     // Two boats meeting at sea: the hulls block thirty-two hexes and
     // nothing else is placed at all.
     if (m_terrainType == eTerrainWater
-            && m_heroes[0] && (m_heroes[0]->m_flags & hero::HERO_FLAG_IN_BOAT)
-            && m_heroes[1] && (m_heroes[1]->m_flags & hero::HERO_FLAG_IN_BOAT)) {
+            && m_heroes[0] && (m_heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
+            && m_heroes[1] && (m_heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
         for (const int* hex = g_boatBlockedHexes;
                 hex < g_boatBlockedHexes + 32; hex++)
             m_cells[*hex].m_attributes |= hexcell::blocked;

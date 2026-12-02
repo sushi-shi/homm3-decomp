@@ -255,7 +255,7 @@ int heroPower(hero* candidate)
     int skills = 0;
     // DC game.cpp:3281 reads the array in place.
     for (int skill = 0; skill < g_crossoverSecondarySkills; ++skill)
-        skills += candidate->m_skillLevel[skill];
+        skills += candidate->SSLevel[skill];
     // DC line 3284 adds sec_skill to pri_skill.
     return primary + skills;
 }
@@ -275,11 +275,11 @@ bool CrossoverHeroStronger::operator()(hero& lhs, hero& rhs) const
     int rightValue = heroPower(&rhs);
     if (leftValue != rightValue)
         return leftValue > rightValue;
-    leftValue += lhs.m_experience;
-    rightValue += rhs.m_experience;
+    leftValue += lhs.experience;
+    rightValue += rhs.experience;
     if (leftValue != rightValue)
         return leftValue > rightValue;
-    return lhs.m_id > rhs.m_id;
+    return lhs.id > rhs.id;
 }
 
 // --- the eight campaign start bonuses ---
@@ -354,7 +354,7 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
         return NULL;
     }
     hero* chosen = gpGame->getHero(heroSelector);
-    return chosen->m_owner == whichPlayer ? chosen : NULL;
+    return chosen->playerOwner == whichPlayer ? chosen : NULL;
 }
 
 // The two spell rows share the general-text pair 708/709: the campaign
@@ -408,12 +408,12 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
         return;
-    if (target->m_army.add(m_creature, m_count, -1) != 0)
+    if (target->heroArmy.add(m_creature, m_count, -1) != 0)
         return;
     int i;
     for (i = 0; i < player->m_numHeroes; ++i) {
         hero* other = gpGame->getHero(player->m_heroes[i]);
-        if (other->m_army.add(m_creature, m_count, -1) != 0)
+        if (other->heroArmy.add(m_creature, m_count, -1) != 0)
             return;
     }
     for (i = 0; i < player->m_numTowns; ++i) {
@@ -718,7 +718,7 @@ void TCampaignSecondarySkillBonus::apply(int whichPlayer) const
         if (target->getSecondarySkill(TSecondarySkill(m_skill)) == 0)
             target->giveSS(m_skill, m_level);
         else
-            target->m_skillLevel[m_skill] = m_level;
+            target->SSLevel[m_skill] = m_level;
     }
 }
 
@@ -1077,7 +1077,7 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
     hero* first = getFirstCrossoverHero(static_cast<SCampaign*>(campaignRecord), which);
     if (first == NULL)
         return "hpl000kn.pcx";
-    return akHeroTraits[first->m_portrait].m_large_portrait_name;
+    return akHeroTraits[first->portrait].m_large_portrait_name;
 }
 
 // The help text names the MAP the heroes come from, which is not the choice's
@@ -1371,14 +1371,14 @@ void SCampaign::doPreLoadCustomization()
     for (poolIndex = m_carryOverHeroes.size(); poolIndex--;) {
         std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
         for (unsigned int heroIndex = pool.size(); heroIndex--;)
-            gpGame->m_heroAvailability[pool[heroIndex].m_id] =
+            gpGame->m_heroAvailability[pool[heroIndex].id] =
                 hero::HERO_AVAILABILITY_TAVERN_POOL;
     }
 
     for (poolIndex = m_carryOverHeroes.size(); poolIndex--;) {
         std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
         for (unsigned int heroIndex = pool.size(); heroIndex--;)
-            gpGame->rehomeCampaignHeroSetup(pool[heroIndex].m_id);
+            gpGame->rehomeCampaignHeroSetup(pool[heroIndex].id);
     }
 }
 
@@ -1394,10 +1394,10 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     HeroPlaceholderData* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
-    hero* currentHero = gpGame->getHero(sourceHero->m_id);
+    hero* currentHero = gpGame->getHero(sourceHero->id);
     SCampaign* currentCampaign = &gpGame->m_campaign;
     currentHero->m_order = 0;
-    currentHero->m_id = sourceHero->m_id;
+    currentHero->id = sourceHero->id;
     int slot;
 
     if (currentCampaign->m_currentCampaign == g_crossoverSplitCampaign
@@ -1410,8 +1410,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     if (m_retainXp) {
-        currentHero->m_experience = sourceHero->m_experience;
-        currentHero->m_level = sourceHero->m_level;
+        currentHero->experience = sourceHero->experience;
+        currentHero->Level = sourceHero->Level;
     }
 
     if (m_retainPskills) {
@@ -1452,11 +1452,11 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     if (m_retainSskills) {
-        currentHero->m_skillCount = sourceHero->m_skillCount;
-        memcpy(currentHero->m_skillLevel, sourceHero->m_skillLevel,
-               sizeof(currentHero->m_skillLevel));
-        memcpy(currentHero->m_skillOrder, sourceHero->m_skillOrder,
-               sizeof(currentHero->m_skillOrder));
+        currentHero->numSSs = sourceHero->numSSs;
+        memcpy(currentHero->SSLevel, sourceHero->SSLevel,
+               sizeof(currentHero->SSLevel));
+        memcpy(currentHero->SSOrder, sourceHero->SSOrder,
+               sizeof(currentHero->SSOrder));
     }
 
     int triggerX;
@@ -1465,18 +1465,18 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->m_x = static_cast<short>(triggerX);
     currentHero->m_y = static_cast<short>(triggerY);
     currentHero->m_z = object->m_z;
-    currentHero->m_owner = static_cast<signed char>(placeholder->m_owner);
-    currentHero->m_heroClass = sourceHero->m_heroClass;
-    currentHero->m_patrolRadius = -1;
-    currentHero->m_patrolX = hero::kPatrolNone;
-    strcpy(currentHero->m_name, sourceHero->m_name);
-    currentHero->m_portrait = sourceHero->m_portrait;
+    currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
+    currentHero->hero_class = sourceHero->hero_class;
+    currentHero->patrolRadius = -1;
+    currentHero->patrolX = hero::kPatrolNone;
+    strcpy(currentHero->name, sourceHero->name);
+    currentHero->portrait = sourceHero->portrait;
 
     if (gbInCampaign) {
         if (currentCampaign->isCurrentScenario(g_crossoverBonusCampaign,
                                                g_crossoverBonusScenario)
-            && sourceHero->m_id == g_crossoverBonusHero) {
-            currentHero->m_portrait = g_crossoverBonusPortrait;
+            && sourceHero->id == g_crossoverBonusHero) {
+            currentHero->portrait = g_crossoverBonusPortrait;
             currentHero->setPrimarySkill(
                 0, currentHero->getPrimarySkill(0)
                     + g_crossoverBonusAmount);
@@ -1489,23 +1489,23 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                     == g_crossoverPatrolFirstScenario
                 || currentCampaign->m_currentMap
                     == g_crossoverPatrolLastScenario)
-            && sourceHero->m_id == g_crossoverPatrolHero) {
-            currentHero->m_patrolRadius = g_crossoverPatrolRadius;
-            currentHero->m_patrolX = static_cast<unsigned char>(triggerX);
-            currentHero->m_patrolY = static_cast<unsigned char>(triggerY);
+            && sourceHero->id == g_crossoverPatrolHero) {
+            currentHero->patrolRadius = g_crossoverPatrolRadius;
+            currentHero->patrolX = static_cast<unsigned char>(triggerX);
+            currentHero->patrolY = static_cast<unsigned char>(triggerY);
         }
     }
 
-    currentHero->m_army.initialize();
+    currentHero->heroArmy.initialize();
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (sourceHero->m_army.m_armies[slot] != -1
-            && m_crossoverCreatures[sourceHero->m_army.m_armies[slot]]) {
-            currentHero->m_army.add(sourceHero->m_army.m_armies[slot],
-                                  sourceHero->m_army.m_numTroops[slot], -1);
+        if (sourceHero->heroArmy.m_armies[slot] != -1
+            && m_crossoverCreatures[sourceHero->heroArmy.m_armies[slot]]) {
+            currentHero->heroArmy.add(sourceHero->heroArmy.m_armies[slot],
+                                  sourceHero->heroArmy.m_numTroops[slot], -1);
         }
     }
-    if (currentHero->m_army.getCreatureTotal() == 0)
-        gpGame->setRandomHeroArmies(currentHero->m_id, 0, 0);
+    if (currentHero->heroArmy.getCreatureTotal() == 0)
+        gpGame->setRandomHeroArmies(currentHero->id, 0, 0);
 
     if (m_retainSpellbook) {
         currentHero->clearSpells();
@@ -1569,8 +1569,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         currentHero->m_biography = customName;
     }
 
-    currentHero->m_mana = static_cast<short>(currentHero->getMaxMana());
-    currentHero->m_maxMovePoints = currentHero->m_movePoints
+    currentHero->mana = static_cast<short>(currentHero->getMaxMana());
+    currentHero->maxMobility = currentHero->currMobility
         = currentHero->getMobility();
 
     type_point heroLocation = currentHero->getLocation();
@@ -1581,15 +1581,15 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             --currentHero->m_x;
     }
 
-    gpGame->m_players[currentHero->m_owner].m_heroes[
-        gpGame->m_players[currentHero->m_owner].m_numHeroes] = currentHero->m_id;
-    ++gpGame->m_players[currentHero->m_owner].m_numHeroes;
+    gpGame->m_players[currentHero->playerOwner].m_heroes[
+        gpGame->m_players[currentHero->playerOwner].m_numHeroes] = currentHero->id;
+    ++gpGame->m_players[currentHero->playerOwner].m_numHeroes;
     currentHero->obscureCell();
-    gpGame->m_heroAvailability[currentHero->m_id] = currentHero->m_owner;
-    gpGame->m_heroPoolMap[currentHero->m_id][currentHero->m_owner] = true;
+    gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
+    gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
-                          currentHero->m_owner, currentHero->getVisibility(), 1);
-    gpGame->m_campaign.m_assignedCarryover.push_back(currentHero->m_id);
+                          currentHero->playerOwner, currentHero->getVisibility(), 1);
+    gpGame->m_campaign.m_assignedCarryover.push_back(currentHero->id);
 }
 
 // Mac retains this artifact offer; its only caller passes one collected
@@ -1642,9 +1642,9 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->m_x = static_cast<short>(triggerX);
     currentHero->m_y = static_cast<short>(triggerY);
     currentHero->m_z = object->m_z;
-    currentHero->m_owner = static_cast<signed char>(placeholder->m_owner);
-    gpGame->setRandomHeroArmies(currentHero->m_id, 0, false);
-    currentHero->m_maxMovePoints = currentHero->m_movePoints
+    currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
+    gpGame->setRandomHeroArmies(currentHero->id, 0, false);
+    currentHero->maxMobility = currentHero->currMobility
         = currentHero->getMobility();
 
     type_point heroLocation = currentHero->getLocation();
@@ -1655,14 +1655,14 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
             --currentHero->m_x;
     }
 
-    gpGame->m_players[currentHero->m_owner].m_heroes[
-        gpGame->m_players[currentHero->m_owner].m_numHeroes] = currentHero->m_id;
-    ++gpGame->m_players[currentHero->m_owner].m_numHeroes;
+    gpGame->m_players[currentHero->playerOwner].m_heroes[
+        gpGame->m_players[currentHero->playerOwner].m_numHeroes] = currentHero->id;
+    ++gpGame->m_players[currentHero->playerOwner].m_numHeroes;
     currentHero->obscureCell();
-    gpGame->m_heroAvailability[currentHero->m_id] = currentHero->m_owner;
-    gpGame->m_heroPoolMap[currentHero->m_id][currentHero->m_owner] = true;
+    gpGame->m_heroAvailability[currentHero->id] = currentHero->playerOwner;
+    gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->setVisibility(currentHero->m_x, currentHero->m_y, currentHero->m_z,
-                          currentHero->m_owner, currentHero->getVisibility(), 1);
+                          currentHero->playerOwner, currentHero->getVisibility(), 1);
 }
 
 // The map placeholders are handed the campaign's carried heroes strongest
@@ -1689,7 +1689,7 @@ hero* SCampaign::findCrossoverHero(int heroId)
     for (int poolIndex = m_carryOverHeroes.size(); poolIndex--;) {
         std::vector<hero>& pool = getCrossoverHeroes(poolIndex);
         for (int heroIndex = pool.size(); heroIndex--;) {
-            if (pool[heroIndex].m_id == heroId)
+            if (pool[heroIndex].id == heroId)
                 return &pool[heroIndex];
         }
     }
@@ -1745,7 +1745,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 
         int carried;
         for (carried = heroes.size(); carried--;) {
-            if (heroes[carried].m_id == placeholder->m_heroId)
+            if (heroes[carried].id == placeholder->m_heroId)
                 break;
         }
         if (carried >= 0)
@@ -1845,7 +1845,7 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
         unsigned int itemIndex;
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
             hero& carried = heroes[itemIndex];
-            if (gpGame->m_heroAvailability[carried.m_id]
+            if (gpGame->m_heroAvailability[carried.id]
                 != hero::HERO_AVAILABILITY_TAVERN_POOL)
                 continue;
             collectCrossoverArtifacts(artifacts, carried);
@@ -2789,7 +2789,7 @@ void SCampaign::completeCurrentMap(
             std::vector<hero>& pooled = getCrossoverHeroes(pool);
             int which = pooled.size();
             while (which--) {
-                if (pooled[which].m_id == heroId) {
+                if (pooled[which].id == heroId) {
                     break;
                 }
             }
@@ -2823,22 +2823,22 @@ void SCampaign::completeCurrentMap(
 
     if (m_currentCampaign == CAMPAIGN_AB
         && m_currentMap == g_campaignMapOrdinal06) {
-        if (gpGame->getHero(155)->m_owner != gamePos) {
+        if (gpGame->getHero(155)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(155));
         }
     }
     if (m_currentCampaign == CAMPAIGN_FINAL
         && m_currentMap == g_campaignMapOrdinal07) {
-        if (gpGame->getHero(27)->m_owner != gamePos) {
+        if (gpGame->getHero(27)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(27));
         }
-        if (gpGame->getHero(102)->m_owner != gamePos) {
+        if (gpGame->getHero(102)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(102));
         }
-        if (gpGame->getHero(148)->m_owner != gamePos) {
+        if (gpGame->getHero(148)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(148));
         }
-        if (gpGame->getHero(96)->m_owner != gamePos) {
+        if (gpGame->getHero(96)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(96));
         }
     }
@@ -2901,7 +2901,7 @@ void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct*
         std::vector<hero> kept;
 
         for (unsigned int which = pooled.size(); which--;) {
-            if (wanted[pooled[which].m_id]) {
+            if (wanted[pooled[which].id]) {
                 kept.push_back(pooled[which]);
                 pooled.erase(pooled.begin() + which);
             }
@@ -3000,22 +3000,22 @@ MAC_ADDRESS(0x098cb0, 0x218)
 static void convertLegacyCampaignHero(hero& newHero,
                                       const LegacyCampaignHero& oldHero)
 {
-    newHero.m_id = oldHero.m_id;
-    newHero.m_owner = oldHero.m_owner;
-    strcpy(newHero.m_name, oldHero.m_name);
-    newHero.m_heroClass = oldHero.m_heroClass;
-    newHero.m_portrait = oldHero.m_portrait;
-    newHero.m_lastMagicSchoolLevel = oldHero.m_lastMagicSchoolLevel;
-    newHero.m_experience = oldHero.m_experience;
-    newHero.m_level = oldHero.m_level;
-    newHero.m_levelSeed = oldHero.m_levelSeed;
-    newHero.m_lastWisdom = oldHero.m_lastWisdom;
-    newHero.m_army = oldHero.m_army;
-    memcpy(newHero.m_skillLevel, oldHero.m_skillLevel,
-           sizeof(newHero.m_skillLevel));
-    memcpy(newHero.m_skillOrder, oldHero.m_skillOrder,
-           sizeof(newHero.m_skillOrder));
-    newHero.m_skillCount = oldHero.m_skillCount;
+    newHero.id = oldHero.m_id;
+    newHero.playerOwner = oldHero.m_owner;
+    strcpy(newHero.name, oldHero.m_name);
+    newHero.hero_class = oldHero.m_heroClass;
+    newHero.portrait = oldHero.m_portrait;
+    newHero.last_magic_school_level = oldHero.m_lastMagicSchoolLevel;
+    newHero.experience = oldHero.m_experience;
+    newHero.Level = oldHero.m_level;
+    newHero.iLevelSeed = oldHero.m_levelSeed;
+    newHero.lastWisdom = oldHero.m_lastWisdom;
+    newHero.heroArmy = oldHero.m_army;
+    memcpy(newHero.SSLevel, oldHero.m_skillLevel,
+           sizeof(newHero.SSLevel));
+    memcpy(newHero.SSOrder, oldHero.m_skillOrder,
+           sizeof(newHero.SSOrder));
+    newHero.numSSs = oldHero.m_skillCount;
 
     for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1; ++equippedSlot) {
         type_artifact artifact = oldHero.m_equipped[equippedSlot];

@@ -56,7 +56,7 @@ void checkCombatCheatCode(std::string& chatString)
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
-        currentHero->m_mana = 999;
+        currentHero->mana = 999;
         if (!currentHero->isWieldingArtifact(ARTIFACT_SPELLBOOK)) {
             // DC line82 constructs the artifact in the GiveArtifact call.
             currentHero->giveArtifact(type_artifact(ARTIFACT_SPELLBOOK), 1, 1);

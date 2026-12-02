@@ -346,7 +346,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                 g_bitmapBorderDynamic[row * 70 + curBitmap] = new bitmapBorder(
                     265, row * 116 + 30, 58, 64,
                     rowWidgetId + OVERVIEW_TOWN_GARRISON_HERO_ID,
-                    akHeroTraits[occupyingHero->m_portrait].m_large_portrait_name,
+                    akHeroTraits[occupyingHero->portrait].m_large_portrait_name,
                     0x800);
                 if (!g_bitmapBorderDynamic[row * 70 + curBitmap])
                     memError();
@@ -396,7 +396,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                 g_bitmapBorderDynamic[row * 70 + curBitmap] = new bitmapBorder(
                     497, row * 116 + 30, 58, 64,
                     rowWidgetId + OVERVIEW_TOWN_VISITING_HERO_LEFT_ID,
-                    akHeroTraits[occupyingHero->m_portrait].m_large_portrait_name,
+                    akHeroTraits[occupyingHero->portrait].m_large_portrait_name,
                     0x800);
                 if (!g_bitmapBorderDynamic[row * 70 + curBitmap])
                     memError();
@@ -404,15 +404,15 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                 curBitmap++;
 
                 for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                    if (occupyingHero->m_army.m_armies[item] != CREATURE_NONE
-                            && occupyingHero->m_army.m_numTroops[item] > 0) {
+                    if (occupyingHero->heroArmy.m_armies[item] != CREATURE_NONE
+                            && occupyingHero->heroArmy.m_numTroops[item] > 0) {
                         g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                             monsterX[item] + 568,
                             monsterY[item] + row * 116 + 27,
                             32, 32,
                             rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID,
                             "cprsmall.def",
-                            occupyingHero->m_army.m_armies[item] + 2,
+                            occupyingHero->heroArmy.m_armies[item] + 2,
                             0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                         if (!g_iconWidgetDynamic[row * 70 + curIcon])
                             memError();
@@ -421,7 +421,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         curIcon++;
 
                         sprintf(gText, "%d",
-                                occupyingHero->m_army.m_numTroops[item]);
+                                occupyingHero->heroArmy.m_numTroops[item]);
                         g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                             monsterX[item] + 571,
                             monsterY[item] + row * 116 + 48,
@@ -572,7 +572,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             g_overWin->addWidget(g_iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            strcpy(gText, currHero->m_name);
+            strcpy(gText, currHero->name);
             g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                 97, row * 116 + 31, 185, 20, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 186,
@@ -583,7 +583,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             g_bitmapBorderDynamic[row * 70 + curIcon] = new bitmapBorder(
                 27, row * 116 + 30, 58, 64,
                 rowWidgetId + OVERVIEW_HERO_VIEW_ICON_ID,
-                akHeroTraits[currHero->m_portrait].m_large_portrait_name,
+                akHeroTraits[currHero->portrait].m_large_portrait_name,
                 0x800);
             if (!g_bitmapBorderDynamic[row * 70 + curIcon])
                 memError();
@@ -638,13 +638,13 @@ void game::setupDynamicStuff(int update, int forceUpdate)
 
             offsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                if (currHero->m_army.m_armies[item] != CREATURE_NONE
-                        && currHero->m_army.m_numTroops[item] > 0) {
+                if (currHero->heroArmy.m_armies[item] != CREATURE_NONE
+                        && currHero->heroArmy.m_numTroops[item] > 0) {
                     g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         offsetToMon * 36 + 28, row * 116 + 101,
                         32, 32,
                         rowWidgetId + item + OVERVIEW_HERO_ARMY_FIRST_ID,
-                        "cprsmall.def", currHero->m_army.m_armies[item] + 2,
+                        "cprsmall.def", currHero->heroArmy.m_armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!g_iconWidgetDynamic[row * 70 + curIcon])
                         memError();
@@ -652,7 +652,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         g_iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
 
-                    sprintf(gText, "%d", currHero->m_army.m_numTroops[item]);
+                    sprintf(gText, "%d", currHero->heroArmy.m_numTroops[item]);
                     g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                         offsetToMon * 36 + 39, row * 116 + 122,
                         20, 11, gText, "tiny.fnt", font::PRIMARY,
@@ -668,7 +668,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             g_iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                 398, row * 116 + 30, 32, 32,
                 rowWidgetId + OVERVIEW_HERO_SPECIALTY_ID,
-                "un32.def", currHero->m_id, 0, false, 0,
+                "un32.def", currHero->id, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!g_iconWidgetDynamic[row * 70 + curIcon])
                 memError();
@@ -685,10 +685,10 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             g_overWin->addWidget(g_iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            if (currHero->m_experience < 10000)
-                sprintf(gText, "%d", currHero->m_experience);
+            if (currHero->experience < 10000)
+                sprintf(gText, "%d", currHero->experience);
             else
-                sprintf(gText, "%dk", currHero->m_experience / 1000);
+                sprintf(gText, "%dk", currHero->experience / 1000);
             g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                 346, row * 116 + 49, 48, 20, gText, "tiny.fnt",
                 font::PRIMARY, rowWidgetId + 190,
@@ -706,7 +706,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             g_overWin->addWidget(g_iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            sprintf(gText, "%d/%d", currHero->m_mana,
+            sprintf(gText, "%d/%d", currHero->mana,
                     currHero->getMaxMana());
             g_textWidgetDynamic[row * 70 + curText] = new textWidget(
                 294, row * 116 + 49, 48, 20, gText, "tiny.fnt",
@@ -1434,9 +1434,9 @@ int game::processIconSelect(int codeY, bool rightMouse)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6: {
                 int armySlot = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
-                gpGame->viewArmy(currHero->m_army, armySlot, currHero, NULL,
+                gpGame->viewArmy(currHero->heroArmy, armySlot, currHero, NULL,
                                  119, 20,
-                                 currHero->m_army.getNumArmies() > 1,
+                                 currHero->heroArmy.getNumArmies() > 1,
                                  rightMouse);
                 if (!rightMouse)
                     setupDynamicStuff(1, 1);
@@ -1531,11 +1531,11 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 break;
 
             case OVERVIEW_HERO_LEVEL_ID: {
-                int level = currHero->m_level;
+                int level = currHero->Level;
                 // DC overview.cpp:1801 calls the text resource indexer here.
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
                         hero::getExperience(level + 1),
-                        currHero->m_experience);
+                        currHero->experience);
                 normalDialog(
                     gText,
                     rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1545,8 +1545,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
             }
 
             case OVERVIEW_HERO_MANA_ID:
-                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->m_name,
-                        currHero->m_mana, currHero->getMaxMana());
+                sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->name,
+                        currHero->mana, currHero->getMaxMana());
                 normalDialog(
                     gText,
                     rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1556,7 +1556,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
 
             case OVERVIEW_HERO_SPECIALTY_ID:
                 strcpy(gText,
-                       g_heroSpecificAbilities[currHero->m_id].m_longText);
+                       g_heroSpecificAbilities[currHero->id].m_longText);
                 normalDialog(
                     gText,
                     rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1638,7 +1638,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 gpGame->viewArmy(
                     currTown->getArmy(),
                     armySlot, NULL, currTown, 119, 20,
-                    !garrison || garrison->m_army.getNumArmies() > 1,
+                    !garrison || garrison->heroArmy.getNumArmies() > 1,
                     rightMouse);
                 if (!rightMouse)
                     setupDynamicStuff(1, 1);
@@ -1663,7 +1663,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 // Mac 0x137acc likewise computes the slot before GetHero.
                 int armySlot = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
                 gpGame->viewArmy(
-                    gpGame->getHero(currTown->m_visitingHeroId)->m_army,
+                    gpGame->getHero(currTown->m_visitingHeroId)->heroArmy,
                     armySlot, NULL, currTown, 119, 20, true, rightMouse);
                 if (!rightMouse)
                     setupDynamicStuff(1, 1);
@@ -2166,7 +2166,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 sprintf(gText,
                         (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        currHero->m_name, currHero->getClassName());
+                        currHero->name, currHero->getClassName());
                 break;
 
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
@@ -2177,7 +2177,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currHero->m_army.m_armies[
+                        getArmyName(currHero->heroArmy.m_armies[
                             codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID],
                                     2));
                 break;
@@ -2190,7 +2190,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currHero->m_army.m_armies[
+                        getArmyName(currHero->heroArmy.m_armies[
                                         codeY - OVERVIEW_HERO_ARMY_FIRST_ID],
                                     2));
                 break;
@@ -2243,7 +2243,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 6:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
                 int nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
-                if (nth < currHero->m_skillCount) {
+                if (nth < currHero->numSSs) {
                     int skill = currHero->getNthSS(nth);
                     sprintf(gText, g_heroScreen[21],
                             g_secondarySkillLevels[
@@ -2312,7 +2312,7 @@ void TOverviewWindow::doRollover(int codeY)
                         gpGame->getHero(currTown->m_visitingHeroId);
                     sprintf(gText,
                             (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                            currHero->m_name,
+                            currHero->name,
                             currHero->getClassName());
                 }
                 break;
@@ -2325,7 +2325,7 @@ void TOverviewWindow::doRollover(int codeY)
                         gpGame->getHero(currTown->m_garrisonHeroId);
                     sprintf(gText,
                             (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                            currHero->m_name,
+                            currHero->name,
                             currHero->getClassName());
                 }
                 break;
@@ -2369,7 +2369,7 @@ void TOverviewWindow::doRollover(int codeY)
                 sprintf(gText, g_heroScreen[1],
                         getArmyName(
                             gpGame->getHero(currTown->m_visitingHeroId)
-                                ->m_army.m_armies[
+                                ->heroArmy.m_armies[
                                     codeY
                                     - OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID],
                             2));
@@ -2387,7 +2387,7 @@ void TOverviewWindow::doRollover(int codeY)
                 sprintf(gText, g_heroScreen[1],
                         getArmyName(
                             gpGame->getHero(currTown->m_visitingHeroId)
-                                ->m_army.m_armies[
+                                ->heroArmy.m_armies[
                                     codeY
                                     - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID],
                             2));

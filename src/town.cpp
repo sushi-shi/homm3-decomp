@@ -502,32 +502,32 @@ void town::applySpecialBuildingEffect(hero* townHero)
     if (m_type == TOWN_DUNGEON && m_manaVortexFull
         && hasBuilding(EXTRA_0_ID, false)) {
         int maxMana = townHero->getMaxMana() * 2;
-        if (townHero->m_mana < maxMana) {
+        if (townHero->mana < maxMana) {
             if (gpGame->isLocalHuman(m_owner))
                 normalDialog((*g_generalText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                              -1, 0);
-            townHero->m_mana = static_cast<short>(maxMana);
+            townHero->mana = static_cast<short>(maxMana);
             m_manaVortexFull = 0;
         }
     }
 
     if (m_type == TOWN_CASTLE && hasBuilding(EXTRA_0_ID, false)
-        && !(townHero->m_flags & hero::HERO_FLAG_VISITED_STABLES)) {
-        townHero->m_flags |= hero::HERO_FLAG_VISITED_STABLES;
-        townHero->m_maxMovePoints += g_stablesMovementBonus;
-        townHero->m_movePoints += g_stablesMovementBonus;
-        if (gpGame->isLocalHuman(townHero->m_owner))
+        && !(townHero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
+        townHero->flags |= hero::HERO_FLAG_VISITED_STABLES;
+        townHero->maxMobility += g_stablesMovementBonus;
+        townHero->currMobility += g_stablesMovementBonus;
+        if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog((*g_generalText)[GENERAL_TEXT_STABLES_VISIT], // Stables
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
     }
 
     if (m_type == TOWN_TOWER && hasBuilding(EXTRA_2_ID, false)
-        && townHero->m_townSpecialGrantedMask[m_id] == 0) {
-        townHero->m_townSpecialGrantedMask[m_id] = true;
+        && townHero->TownSpecialGrantedMask[m_id] == 0) {
+        townHero->TownSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(ePriSkillKnowledge, 1);
-        if (gpGame->isLocalHuman(townHero->m_owner))
+        if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_WALL_OF_KNOWLEDGE_VISIT], // Wall of Knowledge
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_KNOWLEDGE, 1,
@@ -535,10 +535,10 @@ void town::applySpecialBuildingEffect(hero* townHero)
     }
 
     if (m_type == TOWN_INFERNO && hasBuilding(EXTRA_2_ID, false)
-        && townHero->m_townSpecialGrantedMask[m_id] == 0) {
-        townHero->m_townSpecialGrantedMask[m_id] = true;
+        && townHero->TownSpecialGrantedMask[m_id] == 0) {
+        townHero->TownSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(ePriSkillPower, 1);
-        if (gpGame->isLocalHuman(townHero->m_owner))
+        if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_POWER, 1,
@@ -546,37 +546,37 @@ void town::applySpecialBuildingEffect(hero* townHero)
     }
 
     if (m_type == TOWN_DUNGEON && hasBuilding(EXTRA_2_ID, false)
-        && townHero->m_townSpecialGrantedMask[m_id] == 0) {
+        && townHero->TownSpecialGrantedMask[m_id] == 0) {
         int experience = static_cast<int>(
             townHero->getExperienceBonusFactor() * 1000.0f);
-        if (gpGame->isLocalHuman(townHero->m_owner))
+        if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_BATTLE_SCHOLAR_ACADEMY_VISIT], // Battle Scholar Academy
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE, experience,
                 -1, 0, -1, 0, -1, 0);
-        townHero->m_townSpecialGrantedMask[m_id] = true;
+        townHero->TownSpecialGrantedMask[m_id] = true;
         townHero->giveExperience(experience, 1, true);
     }
 
     if (m_type == TOWN_STRONGHOLD && hasBuilding(EXTRA_2_ID, false)
-        && townHero->m_townSpecialGrantedMask[m_id] == 0) {
-        if (gpGame->isLocalHuman(townHero->m_owner))
+        && townHero->TownSpecialGrantedMask[m_id] == 0) {
+        if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_HALL_OF_VALHALLA_VISIT], // Hall of Valhalla
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK, 1,
                 -1, 0, -1, 0, -1, 0);
-        townHero->m_townSpecialGrantedMask[m_id] = true;
+        townHero->TownSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(ePriSkillAttack, 1);
     }
 
     if (m_type == TOWN_FORTRESS && hasBuilding(SPECIAL_BUILDING_ID, false)
-        && townHero->m_townSpecialGrantedMask[m_id] == 0) {
-        if (gpGame->isLocalHuman(townHero->m_owner))
+        && townHero->TownSpecialGrantedMask[m_id] == 0) {
+        if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_CAGE_OF_WARLORDS_VISIT], // Cage of Warlords
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_DEFENSE, 1,
                 -1, 0, -1, 0, -1, 0);
-        townHero->m_townSpecialGrantedMask[m_id] = true;
+        townHero->TownSpecialGrantedMask[m_id] = true;
         townHero->adjustPrimarySkill(ePriSkillDefense, 1);
     }
 }
@@ -716,8 +716,8 @@ void town::view(int alreadyFaded)
     int heroId = viewedTown->m_visitingHeroId;
     if (heroId != -1) {
         hero* visitingHero = gpGame->getHero(heroId);
-        if (visitingHero->m_owner == giCurWatchPlayer) {
-            gpAdvManager->setHeroContext(visitingHero->m_id, 0, false, true);
+        if (visitingHero->playerOwner == giCurWatchPlayer) {
+            gpAdvManager->setHeroContext(visitingHero->id, 0, false, true);
             g_adventureGraphicsPreserveMode = 0;
             g_townViewActive = 0;
             return;
@@ -762,7 +762,7 @@ void town::removeGarrisonHero()
     int player = m_owner;
     m_visitingHeroId = m_garrisonHeroId;
     m_garrisonHeroId = -1;
-    placeInMap(garrisonHero->m_id, player, false);
+    placeInMap(garrisonHero->id, player, false);
 }
 
 // E:\gamedcs\town.cpp:1111
@@ -784,12 +784,12 @@ void town::swapHeroes()
 
     std::swap(currentTown->m_garrisonHeroId, currentTown->m_visitingHeroId);
 
-    int rosterIndex = g_currentPlayer->findHero(visitingHero->m_id);
-    gpGame->recordHideHero(visitingHero, visitingHero->m_owner, 0);
+    int rosterIndex = g_currentPlayer->findHero(visitingHero->id);
+    gpGame->recordHideHero(visitingHero, visitingHero->playerOwner, 0);
     visitingHero->restoreCell();
 
     {
-        CMCHideHero hideHero(visitingHero->m_id);
+        CMCHideHero hideHero(visitingHero->id);
         sendMapChange(&hideHero);
     }
 
@@ -798,9 +798,9 @@ void town::swapHeroes()
     --g_currentPlayer->m_numHeroes;
     g_currentPlayer->m_heroes[g_currentPlayer->m_numHeroes] = eHeroNone;
 
-    if (g_currentPlayer->m_currHeroId == visitingHero->m_id) {
+    if (g_currentPlayer->m_currHeroId == visitingHero->id) {
         g_currentPlayer->m_currHeroId = -1;
-        if (g_netLocalGamePos == visitingHero->m_owner) {
+        if (g_netLocalGamePos == visitingHero->playerOwner) {
             gpAdvManager->m_drawCursor = 0;
             gpAdvManager->m_curHeroMobile = 0;
         }
@@ -808,7 +808,7 @@ void town::swapHeroes()
 
     // Dreamcast town.cpp:1143 retains the ordinary town::PlaceInMap call.
     int player = currentTown->m_owner;
-    currentTown->placeInMap(garrisonHero->m_id, player, false);
+    currentTown->placeInMap(garrisonHero->id, player, false);
 }
 
 // The array access and the DC-attested bitset reference assignment.
@@ -1878,7 +1878,7 @@ void town::hire(hero* newHero, long playerId)
 {
     playerData* player = &gpGame->m_players[playerId];
     int recruitSlot;
-    int heroId = newHero->m_id;
+    int heroId = newHero->id;
     for (recruitSlot = 0; recruitSlot < 2; recruitSlot++) {
         if (player->m_recruits[recruitSlot] == heroId)
             break;
@@ -1925,7 +1925,7 @@ armyGroup& town::getArmy()
 {
     if (m_garrisonHeroId < 0)
         return m_garrison;
-    return gpGame->getHero(m_garrisonHeroId)->m_army;
+    return gpGame->getHero(m_garrisonHeroId)->heroArmy;
 }
 
 VA(0x005c1460, 0x38)
@@ -1935,7 +1935,7 @@ const armyGroup& town::getArmy() const
 {
     if (m_garrisonHeroId < 0)
         return m_garrison;
-    return gpGame->getHero(m_garrisonHeroId)->m_army;
+    return gpGame->getHero(m_garrisonHeroId)->heroArmy;
 }
 
 VA(0x005c14a0, 0x19)

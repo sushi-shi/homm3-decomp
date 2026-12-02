@@ -134,7 +134,7 @@ int combatManager::viewSpells() const
             && m_heroes[i]->isWieldingArtifact(ARTIFACT_ORB_OF_INHIBITION)) {
             normalDialog(
                 formatString(
-                    g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), m_heroes[i]->m_name,
+                    g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), m_heroes[i]->name,
                     akArtifactTraits[ARTIFACT_ORB_OF_INHIBITION].m_name)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -173,7 +173,7 @@ int combatManager::viewSpells() const
                 std::string message = formatString(
                     g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
                     akArtifactTraits[ARTIFACT_RECANTERS_CLOAK].m_name,
-                    m_heroes[m_currentSide]->m_name);
+                    m_heroes[m_currentSide]->name);
                 normalDialog(message.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return -1;
@@ -466,7 +466,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
             else
                 gender = g_generalText->GetText(GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN);
             const char* creatureNameText = getArmyName(m_summonedElemental[side], 2);
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->m_name,
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->name,
                     creatureNameText, gender);
             normalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -712,7 +712,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     int manaCost = 0;
     if (!isMonsterSpell) {
         if (!canCastSpells(m_currentSide, true)) {
-            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->m_name);
+            sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             return;
@@ -777,22 +777,22 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         // DC 726/727 and 731/732 assign castY inside each side's arm;
         // retail cross-jumps the two copies.
         if (m_currentSide == 0) {
-            castX = g_combatHeroSprites[akHeroClassTraits[castingHero->m_heroClass].m_townType][
-                akHeroTraits[castingHero->m_id].m_sex].m_castX - 43;
-            castY = g_combatHeroSprites[akHeroClassTraits[castingHero->m_heroClass].m_townType][
-                akHeroTraits[castingHero->m_id].m_sex].m_castY - 19;
+            castX = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].m_castX - 43;
+            castY = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].m_castY - 19;
         } else {
             castX = cmbtHero[1]->GetWidth()
-                - g_combatHeroSprites[akHeroClassTraits[castingHero->m_heroClass].m_townType][
-                akHeroTraits[castingHero->m_id].m_sex].m_castX + 693;
-            castY = g_combatHeroSprites[akHeroClassTraits[castingHero->m_heroClass].m_townType][
-                akHeroTraits[castingHero->m_id].m_sex].m_castY - 19;
+                - g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].m_castX + 693;
+            castY = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].m_castY - 19;
         }
 
         cmbtHeroFrameType[m_currentSide] = 4;
         for (int frame = 0;
-             frame < g_combatHeroSprites[akHeroClassTraits[castingHero->m_heroClass].m_townType][
-                akHeroTraits[castingHero->m_id].m_sex].m_castFrame; frame++) {
+             frame < g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].m_castFrame; frame++) {
             cmbtHeroFrameIndex[m_currentSide] = frame;
             drawFrame(true, false, false, 100, true, true);
         }
@@ -1648,8 +1648,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // update in this order.
     if (!isMonsterSpell || isMonsterSpell == SPELL_CASTER_ARTIFACT) {
         int nframes = cmbtHero[m_currentSide]->GetNumFrames(4);
-        for (int frame = g_combatHeroSprites[akHeroClassTraits[castingHero->m_heroClass].m_townType][
-                akHeroTraits[castingHero->m_id].m_sex].m_castFrame;
+        for (int frame = g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
+                akHeroTraits[castingHero->id].m_sex].m_castFrame;
              frame < nframes; ++frame) {
             cmbtHeroFrameIndex[m_currentSide] = frame;
             drawFrame(true, false, false, 100, true, true);
@@ -1682,7 +1682,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         }
 
         if (numFamiliars > 0) {
-            otherHero->m_mana += manaRecovered;
+            otherHero->mana += manaRecovered;
             if (!isQuickCombat()) {
                 std::string msg;
                 if (numFamiliars == 1) {
@@ -4041,7 +4041,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType monType,
     if (!isQuickCombat()) {
         m_combatWindow->combatMessage(
             formatString((*g_generalText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
-                          m_heroes[m_currentSide]->m_name, count,
+                          m_heroes[m_currentSide]->name, count,
                           getArmyName(monType, count))
                 .c_str(),
             true, false);
@@ -4886,11 +4886,11 @@ void combatManager::showSpellMessage(int isMonsterSpell, SpellID spellId,
     default:
         if (targetName)
             message = formatString(g_generalText->GetText(GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT),
-                                    m_heroes[m_currentSide]->m_name, spellName,
+                                    m_heroes[m_currentSide]->name, spellName,
                                     targetName);
         else
             message = formatString(g_generalText->GetText(GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT),
-                                    m_heroes[m_currentSide]->m_name, spellName);
+                                    m_heroes[m_currentSide]->name, spellName);
         break;
     }
     m_combatWindow->combatMessage(message.c_str(), true, false);

@@ -2465,7 +2465,7 @@ void TSellArtifactWindow::update(bool update)
     broadcastMessage(msg);
 
     msg.m_codeY = 0xe;
-    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_ARTIFACTS_FORMAT), g_marketHero->m_name);
+    sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_ARTIFACTS_FORMAT), g_marketHero->name);
     broadcastMessage(msg);
 
     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_TRADE_AVAILABLE));
@@ -2614,10 +2614,10 @@ void TSellCreatureWindow::update(bool update)
                 g_resourceNames[g_leftResource], rightQty,
                 rightQty > 1
                     ? akCreatureTypeTraits[
-                          g_marketHero->m_army.m_armies[g_selectedArtifact]]
+                          g_marketHero->heroArmy.m_armies[g_selectedArtifact]]
                           .m_plural_name
                     : akCreatureTypeTraits[
-                          g_marketHero->m_army.m_armies[g_selectedArtifact]]
+                          g_marketHero->heroArmy.m_armies[g_selectedArtifact]]
                           .m_name);
     } else {
         if (g_leftDenominated)
@@ -2637,7 +2637,7 @@ void TSellCreatureWindow::update(bool update)
     broadcastMessage(msg);
 
     msg.m_codeY = 14;
-    sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_CREATURES_FORMAT], g_marketHero->m_name);
+    sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_CREATURES_FORMAT], g_marketHero->name);
     broadcastMessage(msg);
 
     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TRADE_AVAILABLE]);
@@ -2679,7 +2679,7 @@ void TSellCreatureWindow::update(bool update)
             msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
             if (side == 0) {
                 msg.m_codeY = 10;
-                msg.m_extra = g_marketHero->m_army.m_armies[g_selectedArtifact] + 2;
+                msg.m_extra = g_marketHero->heroArmy.m_armies[g_selectedArtifact] + 2;
                 broadcastMessage(msg);
                 msg.m_codeX = widget::WIDGET_SET_TEXT;
                 msg.m_codeY = 4;
@@ -2723,7 +2723,7 @@ void TSellCreatureWindow::update(bool update)
                 msg.m_extra = widgetOff;
                 broadcastMessage(msg);
 
-                if (g_marketHero->m_army.m_numTroops[resource] == 0) {
+                if (g_marketHero->heroArmy.m_numTroops[resource] == 0) {
                     msg.m_codeY = resource + 132;
                     broadcastMessage(msg);
                     msg.m_codeY = resource + 35;
@@ -2741,13 +2741,13 @@ void TSellCreatureWindow::update(bool update)
 
                     msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
                     msg.m_codeY = resource + 132;
-                    msg.m_extra = g_marketHero->m_army.m_armies[resource] + 2;
+                    msg.m_extra = g_marketHero->heroArmy.m_armies[resource] + 2;
                     broadcastMessage(msg);
 
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_marketHero->m_army.m_numTroops[resource]);
+                            g_marketHero->heroArmy.m_numTroops[resource]);
                     msg.m_codeX = widget::WIDGET_SET_TEXT;
                     msg.m_codeY = resource + 35;
                     msg.m_extraText = gText;
@@ -2940,18 +2940,18 @@ MAC_ADDRESS(0x1f8574, 0x1e4)  // anchor-callee (TSellCreatureWindow::Update+Wind
 void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightResource, int* inTradeRatio, int* inLeftDenominated, int* inMaxUnitsToTrade)
 {
     float denominator = static_cast<float>(akCreatureTypeTraits[
-                            g_marketHero->m_army.m_armies[inLeftResource]].cost[GOLD])
+                            g_marketHero->heroArmy.m_armies[inLeftResource]].cost[GOLD])
                       * fCreatureEfficency[g_marketCount];
     float ratio = static_cast<float>(g_marketValues[inRightResource + 1]) / denominator;
     if (ratio >= 1.0f) {
         *inLeftDenominated = 0;
         *inTradeRatio = static_cast<long>(ratio + 0.5);
-        if (g_marketHero->m_army.getNumArmies() == 1)
+        if (g_marketHero->heroArmy.getNumArmies() == 1)
             *inMaxUnitsToTrade =
-                (g_marketHero->m_army.m_numTroops[inLeftResource] - 1) / *inTradeRatio;
+                (g_marketHero->heroArmy.m_numTroops[inLeftResource] - 1) / *inTradeRatio;
         else
             *inMaxUnitsToTrade =
-                g_marketHero->m_army.m_numTroops[inLeftResource] / *inTradeRatio;
+                g_marketHero->heroArmy.m_numTroops[inLeftResource] / *inTradeRatio;
     } else {
         if (ratio == 0.0f) {
             *inLeftDenominated = 1;
@@ -2960,12 +2960,12 @@ void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightReso
         } else {
             *inLeftDenominated = 1;
             *inTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
-            if (g_marketHero->m_army.getNumArmies() == 1)
+            if (g_marketHero->heroArmy.getNumArmies() == 1)
                 *inMaxUnitsToTrade =
-                    g_marketHero->m_army.m_numTroops[inLeftResource] - 1;
+                    g_marketHero->heroArmy.m_numTroops[inLeftResource] - 1;
             else
                 *inMaxUnitsToTrade =
-                    g_marketHero->m_army.m_numTroops[inLeftResource];
+                    g_marketHero->heroArmy.m_numTroops[inLeftResource];
         }
     }
     // DC 2268 and 2274 store bInLeftDenominated in the zero and nonzero
@@ -3801,7 +3801,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
             if (msg.m_codeY >= MARKET_CREATURE_SLOT_0_ID
                 && msg.m_codeY <= MARKET_CREATURE_SLOT_6_ID) {
                 gpGame->viewArmy(
-                    g_marketHero->m_army,
+                    g_marketHero->heroArmy,
                     msg.m_codeY - MARKET_CREATURE_SLOT_0_ID,
                     g_marketHero, NULL, 0x77, 0x14, false, true);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -3816,16 +3816,16 @@ int TSellCreatureWindow::windowHandler(message& msg)
                 if (g_ratioInverted) {
                     g_currentPlayer->m_resources[g_leftResource] +=
                         g_giveQuantity * g_rightAmount;
-                    g_marketHero->m_army.m_numTroops[g_selectedArtifact] -=
+                    g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] -=
                         g_rightAmount;
                 } else {
-                    g_marketHero->m_army.m_numTroops[g_selectedArtifact] -=
+                    g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] -=
                         g_giveQuantity * g_rightAmount;
                     g_currentPlayer->m_resources[g_leftResource] +=
                         g_rightAmount;
                 }
-                if (g_marketHero->m_army.m_numTroops[g_selectedArtifact] == 0)
-                    g_marketHero->m_army.m_armies[g_selectedArtifact] =
+                if (g_marketHero->heroArmy.m_numTroops[g_selectedArtifact] == 0)
+                    g_marketHero->heroArmy.m_armies[g_selectedArtifact] =
                         CREATURE_NONE;
                 g_leftDenominated = 1;
                 g_leftResource = -1;
@@ -3942,7 +3942,7 @@ void TSellCreatureWindow::setRolloverText(int codeY)
     case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
     case MARKET_CREATURE_SLOT_6_ID: {
         int creatureType =
-            g_marketHero->m_army.m_armies[codeY - MARKET_CREATURE_SLOT_0_ID];
+            g_marketHero->heroArmy.m_armies[codeY - MARKET_CREATURE_SLOT_0_ID];
         sprintf(gText, getArmyName(creatureType, 2));
         break;
     }
