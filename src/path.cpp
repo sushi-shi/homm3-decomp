@@ -69,12 +69,12 @@ int army::validAttack(int currIndex, int direction, int criteria, int literalInd
     if (is(creatureDoubleWide)) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
             *testCellIndex = getAdjacentCellIndex(currIndex,
-                m_facing ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST);
+                facing ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST);
         } else if (direction == COMBAT_DIRECTION_WIDE_LOWER) {
             *testCellIndex = getAdjacentCellIndex(currIndex,
-                m_facing ? COMBAT_DIRECTION_SOUTHEAST : COMBAT_DIRECTION_SOUTHWEST);
+                facing ? COMBAT_DIRECTION_SOUTHEAST : COMBAT_DIRECTION_SOUTHWEST);
         } else {
-            switch (m_facing) {
+            switch (facing) {
                 case FACING_ATTACKER:
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         other = getAdjacentCellIndex(currIndex,
@@ -123,10 +123,10 @@ int army::getAdjacentCellIndex(int currIndex, int direction) const
     if (!combatManager::validHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
-        direction = (m_facing == FACING_DEFENDER)
+        direction = (facing == FACING_DEFENDER)
             ? COMBAT_DIRECTION_NORTHWEST : COMBAT_DIRECTION_NORTHEAST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
-        direction = (m_facing == FACING_DEFENDER)
+        direction = (facing == FACING_DEFENDER)
             ? COMBAT_DIRECTION_SOUTHWEST : COMBAT_DIRECTION_SOUTHEAST;
     return gpCombatManager->m_adjacentCells[currIndex][direction];
 }
@@ -139,7 +139,7 @@ long army::getAdjacentHex(long hex, long direction) const
     // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
     // adjustment.
     if (is(creatureDoubleWide)) {
-        if (m_facing == FACING_ATTACKER) {
+        if (facing == FACING_ATTACKER) {
             if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                 hex += offsetToFront(-1);
         } else if ((direction >= COMBAT_DIRECTION_NORTHEAST

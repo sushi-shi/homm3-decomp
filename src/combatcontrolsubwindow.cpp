@@ -663,9 +663,9 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
         owner != NULL ? owner->playerOwner : gpGame->getLocalPlayerGamePos());
 
     if (m_viewLevel == 1) {
-        m_creatureIcon->setIconFrame(info.m_creatureType + 2);
+        m_creatureIcon->setIconFrame(info.armyType + 2);
         const TCreatureTypeTraits& normalTraits =
-            akCreatureTypeTraits[info.m_creatureType];
+            akCreatureTypeTraits[info.armyType];
 
         bool canShoot = info.canShoot(NULL);
         long attack = info.getAdjustedAttack(NULL, canShoot);
@@ -692,25 +692,25 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
         m_moraleIcon->setIconFrame(info.getMorale(1) + 3);
         m_luckIcon->setIconFrame(info.getLuck(1) + 3);
 
-        int count = info.m_numTroopsToShowOverride;
+        int count = info.numTroopsToShowOverride;
         if (count == -1)
-            count = info.m_numTroops;
+            count = info.numTroops;
         sprintf(buffer, "%d", count);
         m_countText->setText(buffer);
     }
 
     unsigned int spell = max(
-        0, static_cast<int>(info.m_spellInfluenceQueue.size()) - 3);
+        0, static_cast<int>(info.SpellInfluenceQueue.size()) - 3);
     for (int icon = 0; icon < 3; ++icon) {
-        if (spell < info.m_spellInfluenceQueue.size()) {
-            m_spellIcons[icon]->setIconFrame(info.m_spellInfluenceQueue[spell] + 1);
+        if (spell < info.SpellInfluenceQueue.size()) {
+            m_spellIcons[icon]->setIconFrame(info.SpellInfluenceQueue[spell] + 1);
         } else {
             m_spellIcons[icon]->setIconFrame(0);
         }
         ++spell;
     }
 
-    if (info.m_spellInfluenceQueue.size() == 0)
+    if (info.SpellInfluenceQueue.size() == 0)
         m_spellText->setText((*g_generalText)[GENERAL_TEXT_NO_ACTIVE_SPELLS]);
     else
         m_spellText->setText("");

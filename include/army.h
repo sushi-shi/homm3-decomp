@@ -274,13 +274,13 @@ public:
     // army::Fly (0x4b4a40) raises it for the duration of the flight
     // animation and clears it in the same quick-combat-gated tail that
     // stops the walk sample.
-    unsigned char m_isMoving;       // +0x30
+    unsigned char IsMoving;       // +0x30
     // DC army.LetsPretendImNotHere (members.csv army@49, the byte
     // straight after IsMoving in the run this header already pairs
     // unshifted). SetupAnimation (0x446830) raises it across the single
     // combatManager::DrawFrame that captures the clean background and
     // drops it again immediately after - "draw the field without me".
-    unsigned char m_letsPretendImNotHere; // +0x31
+    unsigned char LetsPretendImNotHere; // +0x31
     // Creature roster id: ai_tactical compares it against the war
     // machines 0x93/0x94 (get_ranged_attack_value 0x435cb0,
     // set_melee_enemies 0x43bf20) and 0x95 (get_damage_value 0x436e30).
@@ -289,35 +289,35 @@ public:
     // ELABORATED spelling parses in every include order without armygrp.h
     // being visible, which is why this needs no view macro.
     // Before normalization (Dreamcast): armyType.
-    enum TCreatureType m_creatureType;   // +0x34, DC army::armyType
+    enum TCreatureType armyType;   // +0x34, DC army::armyType
     // Occupied combat cell. ai_tactical's find_attack_hex (0x436840)
     // feeds it straight into check_adjacent_hexes as the enemy hex,
     // and the type_AI_spellcaster ctor walks armies by it.
-    int m_gridIndex;                // +0x38
+    int gridIndex;                // +0x38
     // DC army.currFrameType / army.currFrameIndex (members.csv army@60
     // and @64). army::Fly drives BOTH: it parks frame type 2 (the stand
     // pose) with index 0 before the drawbridge redraw, switches to type
     // 0 (cs_walk) for the flight, and uses currFrameIndex itself as the
     // per-step frame loop's induction variable.
-    int m_currFrameType;            // +0x3c
-    int m_currFrameIndex;           // +0x40
+    int currFrameType;            // +0x3c
+    int currFrameIndex;           // +0x40
     // 0 = attacker-facing, 1 = defender-facing: selects the 6/7
     // special-direction remaps in GetAdjacentCellIndex.
-    int m_facing;                   // +0x44
+    int facing;                   // +0x44
     // DC army.walkDirection (members.csv army@72), the direction id of
     // the step in progress - the run 48..100 this class already pairs
     // unshifted (facing 68/+0x44 one line above, numTroops 76/+0x4c one
     // line below). army::Walk (0x43f0b0) stores its `direction`
     // parameter here before it touches the animation.
-    int m_walkDirection;            // +0x48
+    int walkDirection;            // +0x48
     // Stack size: set_melee_enemies (0x43bf20) feeds it to
     // get_average_damage as the attacking creature count.
-    int m_numTroops;                // +0x4c
+    int numTroops;                // +0x4c
     // Dreamcast names the adjacent display override and the count restored
     // during this battle. Retail get_surrender_cost subtracts the latter
     // before pricing the surviving stack, independently fixing +0x54.
-    int m_numTroopsToShowOverride;  // +0x50
-    int m_numTroopsBattleResurrected; // +0x54
+    int numTroopsToShowOverride;  // +0x50
+    int numTroopsBattleResurrected; // +0x54
     // Damage already carried by the stack's top creature: the AI adds
     // its expected extra damage to it and compares against hitPoints to
     // decide whether a boost saves a creature (get_defense_boost_value
@@ -336,7 +336,7 @@ public:
     // residualDamage 0x58, origPos 0x5c, origNumTroops 0x60,
     // origSpeed 0x64 all land on the offsets already proven here),
     // so the pairing is positional, not just nominal.
-    int m_origNumTroops;            // +0x60
+    int origNumTroops;            // +0x60
     // Unmodified speed: get_speed_value (0x439550) adds the spell's
     // increase to it and re-times the stack against the result, while
     // GetSpeed() returns the modified value.
@@ -345,12 +345,12 @@ public:
     // iLuckStatus note below always placed here. Proven by
     // CancelIndividualSpell (0x444510): its HASTE and SLOW arms both
     // restore frameInfoWalkCycleTime (+0x158) from this word.
-    int m_origWalkCycleTime;         // +0x68
+    int origWalkCycleTime;         // +0x68
     // DC army.origHitPoints (members.csv army@108), the third of the
     // orig* trio after origPos 92/+0x5c and origSpeed 100/+0x64 that
     // this class already carries unshifted. ResetRound recomputes
     // hitPoints from it every round rather than from the live word.
-    int m_origHitPoints;             // +0x6c
+    int origHitPoints;             // +0x6c
     // DC army.iLuckStatus (members.csv army@112), UNSHIFTED in this band
     // exactly like origHitPoints 108/+0x6c above and origWalkCycleTime
     // 104/+0x68. do_multi_head_attack (0x440310) clears it
@@ -390,7 +390,7 @@ public:
     // do_multi_head_attack (0x440310) is the witness - it raises the
     // byte on the head it burned, and only when adjust_damage handed
     // back a non-zero fire component.
-    unsigned char m_showFireShield;  // +0xe8
+    unsigned char show_fire_shield;  // +0xe8
     // Damage sets m_someUnitsDamaged on every hit and m_allUnitsKilled when the
     // stack becomes empty.
     unsigned char m_someUnitsDamaged; // +0xe9
@@ -406,7 +406,7 @@ public:
     // the iMirror pair, which is a second and independent witness that
     // +0xec is a dword field and not pad.
     int m_postPowSpellToCast;         // +0xec
-    unsigned char m_hitByCreature;  // +0xf0
+    unsigned char hitByCreature;  // +0xf0
     // The stack's own place in combatManager::Armies, the original
     // Dreamcast (group, index) pair that groupToAttack/indexToAttack
     // above mirror for the target. group is the side that OWNS the
@@ -439,8 +439,8 @@ public:
     // +0x100 carries the Y difference and +0x104 the X one. The names
     // are role-derived: the behaviour is proven, the roster has no row
     // for either, and nothing else decoded reads them.
-    int m_ySpecialMod;                 // +0x100
-    int m_xSpecialMod;                 // +0x104
+    int ySpecialMod;                 // +0x100
+    int xSpecialMod;                 // +0x104
     // +0x108, the DC roster's `bPowSequenceComplete` (army@244, the same
     // flat +0x14 the band above carries). PowEffect clears it for every
     // stack before the animation loop and raises it the frame a stack
@@ -458,7 +458,7 @@ public:
     // +0xf4, index 228 -> +0xf8, sMonFrameInfo 252 -> +0x110), so DC
     // 248 lands here. range_attack (0x440160) clears it as its first
     // statement and nothing located reads it.
-    char* m_yModify;                 // +0x10c
+    char* yModify;                 // +0x10c
     // sMonFrameInfo.iMissileOffset (DC SMonFrameInfo@0, short[6] -
     // monframeinfo.h carries the record), the three launch-point pairs
     // for the ranged poses ur/r/dr. Byte-proven by attack_wall
@@ -501,7 +501,7 @@ public:
     // whole refcount run - stdIcon, missileIcon, image_height's plain dword
     // in the middle of it, and the eight-iteration armySample loop
     // (fn+0x192..fn+0x202).
-    TResourceHandle<CSprite> m_stdIcon;    // +0x164
+    TResourceHandle<CSprite> stdIcon;    // +0x164
     // DC army.missileIcon (members.csv army@340, right between stdIcon
     // @336 = +0x164 and image_height @344 = +0x16c). attack_wall
     // (0x445fd0) hands it to ShootBallisticMissile as the CSprite*
@@ -510,16 +510,16 @@ public:
     // from the hexcell's own y, and LoadResources (0x43dd62) writes it
     // as `0x10b - <stdIcon frame metric>` - the stack's own vertical
     // span on the combat field. InitClean zeroes it.
-    TResourceHandle<CSprite> m_missileIcon;  // +0x168
-    int m_imageHeight;             // +0x16c
+    TResourceHandle<CSprite> missileIcon;  // +0x168
+    int image_height;             // +0x16c
     // DC army::armySample is sample*[8] at +0x15c; retail's preceding STL
     // expansion shifts it to +0x170, independently confirmed by play_sample.
-    TResourceHandle<sample> m_armySample[MAX_SAMPLES];  // +0x170
+    TResourceHandle<sample> armySample[MAX_SAMPLES];  // +0x170
     // Ordering key the AI compares BETWEEN stacks: should_attack_now
     // (0x436c60) refuses to cast now when any other still-able stack
     // on our side outranks the target's own value here. Name pending a
     // writer.
-    int m_expectedMoveOrder;                // +0x190
+    int expected_move_order;                // +0x190
     // DC army.numSpellInfluences (members.csv army@384, which is retail
     // +0x194 on the flat +0x14 shift this class carries from
     // hitByCreature 220/+0xf0 onward).
@@ -527,8 +527,8 @@ public:
     // The two spell rows and their queue are original aggregate members.
     // They stay source-visible in every TU; replacing them with padding in
     // selected consumers changed the class declaration stream seen by C1.
-    int m_numSpellInfluences;       // +0x194
-    int m_spellInfluence[kNumSpellsAndCreatureEffects];          // +0x198 .. +0x2db
+    int numSpellInfluences;       // +0x194
+    int spellInfluence[kNumSpellsAndCreatureEffects];          // +0x198 .. +0x2db
     // THE SECOND ROW, and it is the one the spellInfluence note above
     // already predicted: "DC's own spellInfluence[80] at 388 with
     // spell_level[80] straight after it at 708". Retail's pair is
@@ -572,13 +572,13 @@ public:
     // codegen; only the mangled COMDAT name differs, and those are
     // unclaimed rows whose reloc names are cosmetic anyway.
     typedef std::deque<int> TSpellQueue;
-    int m_spellLevel[kNumSpellsAndCreatureEffects];          // +0x2dc .. +0x41f
-    TSpellQueue m_spellInfluenceQueue;  // +0x420 .. +0x44f
-    float m_paletteEffect;          // +0x450 (DC army@1068)
+    int spell_level[kNumSpellsAndCreatureEffects];          // +0x2dc .. +0x41f
+    TSpellQueue SpellInfluenceQueue;  // +0x420 .. +0x44f
+    float PaletteEffect;          // +0x450 (DC army@1068)
     // Retaliations left this round: simulate_attack (0x4359b0) only
     // lets the defender strike back while it is positive, and the DC
     // roster has army::set_retaliation_count feeding it.
-    int m_retaliationCount;         // +0x454
+    int retaliationCount;         // +0x454
     // The two signed amounts get_average_damage (0x4426f0) pairs with
     // the Bless and Curse round counters above: it adds +0x458 to
     // maxDamage under Bless and subtracts +0x45c from minDamage under
@@ -599,7 +599,7 @@ public:
     //     own akSpellTraits level sits BELOW this dword.
     // That is Anti-Magic's rule from each end, and the same rounds/amount
     // pairing the Bless and Curse fields above already carry.
-    int m_antiMagicSpellLevel;      // +0x460
+    int antiMagicSpellLevel;      // +0x460
     // The two attack amounts get_adjusted_attack pairs with the
     // Bloodlust and Precision round counters above.
     int m_bloodlustAmount;          // +0x464
@@ -612,17 +612,17 @@ public:
     // defenseSkill, and its PRAYER arm subtracts +0x478 from attack,
     // defense and speed. The slot between them, DC 1104
     // disruptiverayPenalty/+0x474, is an int there too.
-    int m_weaknessPenalty;          // +0x46c
-    int m_toughskinBonus;           // +0x470
-    int m_disruptiverayPenalty;     // +0x474
-    int m_prayerBonus;              // +0x478
+    int weaknessPenalty;          // +0x46c
+    int toughskinBonus;           // +0x470
+    int disruptiverayPenalty;     // +0x474
+    int prayerBonus;              // +0x478
     int m_moraleBonus;              // +0x47c
     int m_moralePenalty;            // +0x480
     int m_luckBonus;                // +0x484
     int m_luckPenalty;              // +0x488
     // Slayer's mastery level: get_adjusted_attack admits creature bit 7
     // at any level, bit 8 from 2 up and bit 9 from 3 up.
-    int m_slayerLevel;              // +0x48c
+    int slayerLevel;              // +0x48c
     // DC army.counterstrokeBonus (members.csv army@1136 on the flat
     // +0x24 shift retaliationCount 1072/+0x454 fixes for this run;
     // slayerLevel 1128/+0x48c two lines above is the same shift).
@@ -635,8 +635,8 @@ public:
     // `distance`, which is the Champion's per-hex charge bonus.
     // process_move_then_attack clears it before movement and once more
     // after the strike.
-    int m_joustBonus;                // +0x490
-    int m_counterstrokeBonus;        // +0x494
+    int joustBonus;                // +0x490
+    int counterstrokeBonus;        // +0x494
     // Frenzy's defense-to-attack conversion factor: while frenzyRounds
     // is up, get_adjusted_attack answers
     // `get_adjusted_defense(enemy, 0) * this + attack`. It is also what
@@ -651,17 +651,17 @@ public:
     // shieldDamageFactor / airShieldDamageFactor / residualBlindness /
     // residualParalyze - lands on retail +0x498..+0x4c1 unshifted
     // against the three names this header already proved from bodies.
-    float m_blindFactor;            // +0x49c
+    float blindFactor;            // +0x49c
     // Active Fire Shield multiplier.  get_fire_shield_strength loads
     // this float whenever fireShieldRounds is non-zero; otherwise the
     // innate Efreet Sultan path supplies the shared 0.2f constant.
-    float m_fireShieldStrength;     // +0x4a0
+    float fire_shield_strength;     // +0x4a0
     // DC army.poison_penalty (members.csv army@1152), the word straight
     // after fire_shield_strength 1148/+0x4a0 in the same DC run. It is
     // a MULTIPLIER, not a count: ResetRound subtracts 0.1f from it once
     // per round, floors the result at 0.5 and rescales the stack's
     // hitPoints by what is left.
-    float m_poisonPenalty;           // +0x4a4
+    float poison_penalty;           // +0x4a4
     // The four Protection-from-<school> damage multipliers, DC-named
     // (members.csv army 1156/1160/1164/1168 protectionFrom{Air,Fire,
     // Water,Earth}Factor) and pinned to these retail offsets by the same
@@ -670,10 +670,10 @@ public:
     // retail +0x4b8, so the four words between them are +0x4a8..+0x4b4
     // in DC order. ModifySpellDamageForSpells (0x5a7bb0) reads all four
     // and pairs each with the round counter at +0x210..+0x21c above.
-    float m_protectionFromAirFactor;   // +0x4a8
-    float m_protectionFromFireFactor;  // +0x4ac
-    float m_protectionFromWaterFactor; // +0x4b0
-    float m_protectionFromEarthFactor; // +0x4b4
+    float protectionFromAirFactor;   // +0x4a8
+    float protectionFromFireFactor;  // +0x4ac
+    float protectionFromWaterFactor; // +0x4b0
+    float protectionFromEarthFactor; // +0x4b4
     // The two damage multipliers ComputeDefenderDamageReduction pairs
     // with shieldRounds and airShieldRounds above.
     float m_shieldFactor;           // +0x4b8
@@ -684,15 +684,15 @@ public:
     // mastery percentage, and a stack carrying BOTH takes the smaller of
     // the two. DC names (members.csv army@1180 / @1181), both T_UCHAR,
     // and the retail body loads each with a byte `mov`/`test` pair.
-    unsigned char m_residualBlindness;  // +0x4c0
-    unsigned char m_residualParalyze;   // +0x4c1
+    unsigned char residualBlindness;  // +0x4c0
+    unsigned char residualParalyze;   // +0x4c1
     // Forgetfulness's mastery level, the gate can_shoot pairs with
     // forgetfulnessRounds: `>= 2` (advanced or expert) stops the stack
     // shooting outright. It does NOT land on any of the per-spell rows
     // this class already models - neither the +0x198 round base nor
     // slayerLevel's - so it rests on the body alone and the row it
     // belongs to is left open.
-    int m_forgetfulnessLevel;       // +0x4c4
+    int forgetfulness_level;       // +0x4c4
     // Slow's speed multiplier, applied by GetSpeed while slowRounds is up.
     float m_slowFactor;             // +0x4c8
     // The tail of the DC amounts run on the +0x20 shift this band
@@ -702,22 +702,22 @@ public:
     // CancelIndividualSpell (0x444510): its HASTE arm subtracts +0x4cc
     // from the speed word and its DISEASE arm adds +0x4d0/+0x4d4 back
     // onto defenseSkill/attackSkill.
-    int m_tailwindBonus;            // +0x4cc
-    int m_diseaseDefensePenalty;    // +0x4d0
-    int m_diseaseAttackPenalty;     // +0x4d4
+    int tailwindBonus;            // +0x4cc
+    int diseaseDefensePenalty;    // +0x4d0
+    int diseaseAttackPenalty;     // +0x4d4
     // +0x4d8. combatManager::InitNonVisualVars (0x463c60) is the one
     // decoded reader: its closing walk scans each side's stacks and
     // raises the per-side latch at combatManager+0x1329c the moment it
     // finds a stack whose byte here is non-zero, so the byte is a
     // per-stack "this side has one of these" marker whose meaning that
     // latch does not name either.
-    unsigned char m_onNativeTerrain;      // +0x4d8
+    unsigned char OnNativeTerrain;      // +0x4d8
     // The DEFEND stance's banked defense bonus: new_turn (0x446e30)
     // subtracts it back out of defenseSkill and clears creatureId bit
     // 27 in the same breath, so the bit is "is defending" and this word
     // is what the stance added. The name is role-derived - no roster row
     // reaches it and the writer (the defend command) is not decoded.
-    int m_defendBonus;                // +0x4dc
+    int DefendBonus;                // +0x4dc
     // Read by combatManager::ViewArmy and forwarded as the first
     // argument of the post-dialog command. The DC name for the nearby
     // scalar run does not survive the retail STL-layout shift, so the
@@ -725,7 +725,7 @@ public:
     int m_faerieDragonSpell;                // +0x4e0
     // Magic Mirror redirect percentage; DC/NH3API name backlash_chance,
     // a long in the Dreamcast fieldlist.
-    long m_backlashChance;  // +0x4e4
+    long backlash_chance;  // +0x4e4
 
     // Dreamcast LF_FIELDLIST 0x205b, entries 97..114.  This is the exact
     // declaration prefix through do_attack, after the public data run and
@@ -734,7 +734,7 @@ public:
     // this stream before C2 optimizes any individual function.
     army();
     void init(int armyId, int newNumTroops, const hero* owner, int side,
-              int inIndex, int gridIndex, int origPos);
+              int inIndex, int iGridIndex, int origPos);
     void initialize(TCreatureType type, long number, const hero* owner,
                     long newGroup, long newIndex, long newGridIndex);
     void initClean();
@@ -974,12 +974,12 @@ private:
     // retail layout while the gate records the Dreamcast names.
     int m_morale;                           // +0x4e8, DC iMorale
     int m_luck;                             // +0x4ec, DC iLuck
-    unsigned char m_resetThisRound;              // +0x4f0, DC reset_this_round
-    unsigned char m_isAreaEffectTarget;  // +0x4f1
-    std::vector<army*> m_boundArmies;      // +0x4f4
-    std::vector<army*> m_binders;           // +0x504
-    std::vector<army*> m_auraClients;      // +0x514
-    std::vector<army*> m_auraSources;      // +0x524
+    unsigned char reset_this_round;              // +0x4f0, DC reset_this_round
+    unsigned char is_area_effect_target;  // +0x4f1
+    std::vector<army*> bound_armies;      // +0x4f4
+    std::vector<army*> binders;           // +0x504
+    std::vector<army*> aura_clients;      // +0x514
+    std::vector<army*> aura_sources;      // +0x524
     // The combat AI's per-stack target record, in the original Dreamcast
     // spellings. considerAttack keeps the best enemy, its value and the
     // attack DISTANCE in hexes; getAITargetTime divides that distance by
@@ -1015,8 +1015,8 @@ SIZE(army, 0x548);
 DC_ADDRESS(0x027c78, 0x24)
 inline bool army::canCastResurrect() const
     {
-        return (m_creatureType == eCreatureArchangel
-                || m_creatureType == eCreaturePitLord)
+        return (armyType == eCreatureArchangel
+                || armyType == eCreaturePitLord)
                && m_monInfo.m_hasSpell > 0;
     }
 
@@ -1043,7 +1043,7 @@ inline int army::offsetToFront(int direction) const
             return 1;
         if (direction >= 3 && direction <= 5)
             return -1;
-        return m_facing ? 1 : -1;
+        return facing ? 1 : -1;
     }
 
     // E:\gamedcs\Army.h:752 The older DC helper clears
@@ -1063,7 +1063,7 @@ inline void army::clearAIValues()
 DC_ADDRESS(0x04c9ec, 0x20)
 inline bool army::needToTurn(int direction) const
     {
-        return direction < COMBAT_DIRECTION_COUNT && (m_facing == 0) != (direction >= 3);
+        return direction < COMBAT_DIRECTION_COUNT && (facing == 0) != (direction >= 3);
     }
 
     // Original: army::Is; E:\gamedcs\Army.h:765
@@ -1126,7 +1126,7 @@ VA(0x00440140, 0x1F)  // anchor-callee + body identity, retail-only slot
 DC_ADDRESS(0x027d44, 0x30)
 inline int army::getControllingSide() const
     {
-        if (m_spellInfluence[60])
+        if (spellInfluence[60])
             return 1 - getOwningSide();
         return getOwningSide();
     }
@@ -1135,14 +1135,14 @@ inline int army::getControllingSide() const
 DC_ADDRESS(0x04ca0c, 0x20)
 inline const char* army::getName() const
     {
-        return getArmyName(m_creatureType, m_numTroops);
+        return getArmyName(armyType, numTroops);
     }
 
     // E:\gamedcs\Army.h:815
 DC_ADDRESS(0x04ca2c, 0x18)
 inline const char* army::getName(int count) const
     {
-        return getArmyName(m_creatureType, count);
+        return getArmyName(armyType, count);
     }
 
     // SpellID is still represented by its retail-width int domain here.
@@ -1151,20 +1151,20 @@ inline const char* army::getName(int count) const
     // line, yet only is_valid_caliph_spell calls get_spell_time in army.obj;
     // the is_incapacitated, can_retaliate and get_controlling_side copies
     // read the rows directly. Army members with a DC counterpart therefore
-    // read m_spellInfluence; the getter belongs to the external readers DC
+    // read spellInfluence; the getter belongs to the external readers DC
     // records (ai, spells, findpath, path, command, viewarmywindow) and to
     // Complete-only code.
 DC_ADDRESS(0x027d74, 0x12)
 inline long army::getSpellTime(int spell) const
     {
-        return m_spellInfluence[spell];
+        return spellInfluence[spell];
     }
 
     // E:\gamedcs\Army.h:825
 DC_ADDRESS(0x042a28, 0x12)
 inline TSkillMastery army::getSpellLevel(int spell) const
     {
-        return TSkillMastery(m_spellLevel[spell]);
+        return TSkillMastery(spell_level[spell]);
     }
 
     // E:\gamedcs\Army.h:830
@@ -1172,30 +1172,30 @@ inline TSkillMastery army::getSpellLevel(int spell) const
 DC_ADDRESS(0x027d88, 0x14)
 inline bool army::isActive() const
     {
-        return m_creatureType >= 0 && m_numTroops > 0;
+        return armyType >= 0 && numTroops > 0;
     }
 
     // E:\gamedcs\Army.h:835
 DC_ADDRESS(0x158180, 0x20)
 inline bool army::isInAura() const
     {
-        return m_auraSources.size() > 0;
+        return aura_sources.size() > 0;
     }
 
 VA(0x0041f380, 0x27)  // anchor-callee
 DC_ADDRESS(0x027d9c, 0x3a)
 inline bool army::isIncapacitated() const
     {
-        return m_spellInfluence[62] || m_spellInfluence[70]
-               || m_spellInfluence[74];
+        return spellInfluence[62] || spellInfluence[70]
+               || spellInfluence[74];
     }
 
     // E:\gamedcs\Army.h:847
 DC_ADDRESS(0x027dd8, 0x44)
 inline bool army::canRetaliate(const army& attacker) const
     {
-        return !attacker.is(creatureFreeAttack) && !m_spellInfluence[70]
-               && m_retaliationCount > 0;
+        return !attacker.is(creatureFreeAttack) && !spellInfluence[70]
+               && retaliationCount > 0;
     }
 
     // E:\gamedcs\Army.h:855
@@ -1206,22 +1206,22 @@ DC_ADDRESS(0x027e1c, 0x54)
 inline bool army::cannotAttack() const
     {
         return isIncapacitated() || is(creatureImmobilized)
-               || m_creatureType == eCreatureFirstAidTent
-               || m_creatureType == eCreatureAmmoCart;
+               || armyType == eCreatureFirstAidTent
+               || armyType == eCreatureAmmoCart;
     }
 
     // E:\gamedcs\Army.h:864
 DC_ADDRESS(0x027e70, 0x1c)
 inline long army::getAdjacentHex(long direction) const
     {
-        return getAdjacentHex(m_gridIndex, direction);
+        return getAdjacentHex(gridIndex, direction);
     }
 
     // E:\gamedcs\Army.h:869
 DC_ADDRESS(0x04ca44, 0x1c)
 inline long army::getAttackDirection(const army* enemy) const
     {
-        return getAttackDirection(m_gridIndex, enemy);
+        return getAttackDirection(gridIndex, enemy);
     }
 
     // E:\gamedcs\Army.h:875
@@ -1235,7 +1235,7 @@ inline bool army::leavesNoBody() const
 DC_ADDRESS(0x0872f4, 0xa)
 inline bool army::isInAreaHighlight() const
     {
-        return m_isAreaEffectTarget;
+        return is_area_effect_target;
     }
 // The WIDE-creature direction ring, byte-read from the hash-verified
 // image and self-proving: the two tables are exact mutual inverses

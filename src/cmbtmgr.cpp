@@ -922,8 +922,8 @@ void combatManager::loadArmies(unsigned char isSurrounded)
     int side;
     for (side = 0; side < 2; side++) {
         for (int slot = 0; slot < 20; slot++) {
-            Armies[side][slot].m_numTroops = 0;
-            Armies[side][slot].m_creatureType = eCreatureNone;
+            Armies[side][slot].numTroops = 0;
+            Armies[side][slot].armyType = eCreatureNone;
             Armies[side][slot].initClean();
         }
         numArmies[side] = 0;
@@ -1035,7 +1035,7 @@ void combatManager::checkNativeTerrain()
         OnNativeTerrain[side] = 0;
         army* stack = &Armies[side][0];
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->m_onNativeTerrain) {
+            if (stack->OnNativeTerrain) {
                 OnNativeTerrain[side] = 1;
                 break;
             }
@@ -1300,7 +1300,7 @@ void combatManager::updateArmyGroup(int whichSide)
 
     for (int index = 0; index < numArmies[whichSide]; index++) {
         army& current = Armies[whichSide][index];
-        if (current.m_numTroops <= 0)
+        if (current.numTroops <= 0)
             continue;
 
         if (current.is(creatureImmobilized))
@@ -1318,9 +1318,9 @@ void combatManager::updateArmyGroup(int whichSide)
             continue;
 
         ArmyGroups[whichSide]->m_armies[current.m_originalIndex] =
-            current.m_creatureType;
+            current.armyType;
         ArmyGroups[whichSide]->m_numTroops[current.m_originalIndex] =
-            current.m_numTroops;
+            current.numTroops;
     }
 }
 
@@ -1549,7 +1549,7 @@ void combatManager::checkApplyGoodMorale(int group, int index)
         return;
     if (stack->is(creatureMorale))
         return;
-    if (!stack->m_numTroops)
+    if (!stack->numTroops)
         return;
     if (sRandom(1, 24) > stack->getMorale(1))
         return;
@@ -1600,7 +1600,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
 {
     if (selected->is(creatureNoMorale))
         return 0;
-    if (selected->m_creatureType == eCreatureAzureDragon)
+    if (selected->armyType == eCreatureAzureDragon)
         return 0;
 
     int actualSide = selected->getControllingSide();
@@ -1609,8 +1609,8 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
     int azureDragons = 0;
     army* stack = Armies[opposingSide];
     for (int count = numArmies[opposingSide]; count--; stack++) {
-        if (stack->m_creatureType == eCreatureAzureDragon)
-            azureDragons += stack->m_numTroops;
+        if (stack->armyType == eCreatureAzureDragon)
+            azureDragons += stack->numTroops;
     }
     if (!azureDragons)
         return 0;
@@ -1640,13 +1640,13 @@ unsigned char combatManager::actsBefore(
     if (incumbent->is(creatureMorale) != (candidate->is(creatureMorale)))
         return incumbent->is(creatureMorale);
 
-    int incumbentSpecial = incumbent->m_creatureType == eCreatureArrowTower;
-    int candidateSpecial = candidate->m_creatureType == eCreatureArrowTower;
+    int incumbentSpecial = incumbent->armyType == eCreatureArrowTower;
+    int candidateSpecial = candidate->armyType == eCreatureArrowTower;
     if (incumbentSpecial != candidateSpecial)
         return incumbentSpecial;
 
-    incumbentSpecial = incumbent->m_creatureType == eCreatureCatapult;
-    candidateSpecial = candidate->m_creatureType == eCreatureCatapult;
+    incumbentSpecial = incumbent->armyType == eCreatureCatapult;
+    candidateSpecial = candidate->armyType == eCreatureCatapult;
     if (incumbentSpecial != candidateSpecial)
         return incumbentSpecial;
 
@@ -1671,7 +1671,7 @@ MAC_ADDRESS(0x070b74, 0x328)
 bool combatManager::nextArmy(bool checkingForBadMorale)
 {
     if (currArmyIndex >= 0 && currArmyGroup == 0
-        && getCurrentArmy()->m_creatureType == eCreatureCatapult) {
+        && getCurrentArmy()->armyType == eCreatureCatapult) {
         currArmyGroup = 1;
         currArmyIndex = 0;
     }
@@ -1687,7 +1687,7 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                         continue;
                     if (stack->is(creatureWaiting))
                         continue;
-                    if (stack->m_resetThisRound && stack->isIncapacitated())
+                    if (stack->reset_this_round && stack->isIncapacitated())
                         continue;
                     if (m_creaturePlacement) {
                         if (!stack->m_monInfo.speed)
@@ -1699,7 +1699,7 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                         if (m_placementBoundaryDepth < 0 && side != 1)
                             continue;
                     }
-                    if (stack->m_creatureType == eCreatureAmmoCart)
+                    if (stack->armyType == eCreatureAmmoCart)
                         continue;
                     if (m_creaturePlacement && stack->is(creatureSiegeWeapon))
                         continue;
@@ -1800,7 +1800,7 @@ void combatManager::setNextArmy(int group, int index)
             m_artifactCast[m_currentSide] = 0;
         }
 
-        switch (stack->m_creatureType) {
+        switch (stack->armyType) {
         case eCreatureWraith:
             if (in_second_phase)
                 break;
@@ -1817,7 +1817,7 @@ void combatManager::setNextArmy(int group, int index)
                     SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
                         0x0066ff94, manaDrainSampleName, "ManaDrai.wav"));
                     std::string result;
-                    if (stack->m_numTroops == 1)
+                    if (stack->numTroops == 1)
                         result = formatString(
                             g_generalText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT),
@@ -1862,7 +1862,7 @@ unsigned char combatManager::combatIsOver() const
         unsigned char hasArmy = 0;
         for (int slot = 0; slot < 20; slot++) {
             const army& currentArmy = Armies[side][slot];
-            if (currentArmy.m_creatureType == eCreatureNone)
+            if (currentArmy.armyType == eCreatureNone)
                 continue;
             if (currentArmy.is(creatureImmobilized))
                 continue;
@@ -1887,7 +1887,7 @@ unsigned char combatManager::isWinner(int thisSide) const
     bool noStacks = true;
     for (int slot = 0; slot < 20; slot++) {
         const army& a = Armies[thisSide][slot];
-        if (a.m_creatureType == eCreatureNone)
+        if (a.armyType == eCreatureNone)
             continue;
         if (a.is(creatureSummoned))
             continue;
@@ -1903,7 +1903,7 @@ unsigned char combatManager::isWinner(int thisSide) const
     if (!SideSurrendered[otherSide] && !SideRetreated[otherSide]) {
         for (other = 0; other < 20; other++) {
             const army& a = Armies[otherSide][other];
-            if (a.m_creatureType == eCreatureNone)
+            if (a.armyType == eCreatureNone)
                 continue;
             if (a.is(creatureImmobilized))
                 continue;
@@ -2013,7 +2013,7 @@ void combatManager::keepAttack(int towerPos)
 {
     army* tower = getCurrentArmy();
     int archerIndex;
-    switch (tower->m_gridIndex) {
+    switch (tower->gridIndex) {
     case COMBAT_HEX_LOWER_TOWER:
         archerIndex = eArcherLowerTower;
         break;
@@ -2074,7 +2074,7 @@ void combatManager::keepAttack(int towerPos)
     }
 
     int damage = 0;
-    for (int shot = tower->m_numTroops; shot > 0; shot--)
+    for (int shot = tower->numTroops; shot > 0; shot--)
         damage += sRandom(2, 4);
     // Platform difference in this caller:
     // Mac 0x71c20 divides by that multiplier, Windows multiplies it.
@@ -2119,7 +2119,7 @@ void combatManager::chooseArrowTowerAction()
     int numArchers;
     int archerLevel;
     m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
-    if (getCurrentArmy()->m_gridIndex != COMBAT_HEX_KEEP)
+    if (getCurrentArmy()->gridIndex != COMBAT_HEX_KEEP)
         numArchers = (numArchers + 1) / 2;
 
     int target = chooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
@@ -2128,7 +2128,7 @@ void combatManager::chooseArrowTowerAction()
         return;
     }
     m_nextAction = AI_ORDER_SHOOT;
-    m_nextActionGridIndex = Armies[0][target].m_gridIndex;
+    m_nextActionGridIndex = Armies[0][target].gridIndex;
 }
 
 // Original: combatManager::ComputeDamageModifier; cmbtmgr.cpp:2727
@@ -2149,10 +2149,10 @@ int combatManager::experienceValueOfStack(int whichGroup)
     int total = 0;
     for (int slot = 0; slot < 20; ++slot) {
         const army& a = Armies[whichGroup][slot];
-        if (a.m_creatureType != eCreatureNone && !a.is(creatureSummoned)
+        if (a.armyType != eCreatureNone && !a.is(creatureSummoned)
             && !a.is(creatureSiegeWeapon))
-            total += (a.m_origNumTroops - a.m_numTroops)
-                * akCreatureTypeTraits[a.m_creatureType].hitPoints;
+            total += (a.origNumTroops - a.numTroops)
+                * akCreatureTypeTraits[a.armyType].hitPoints;
     }
     if (Heroes[whichGroup])
         total += 500;
@@ -2166,7 +2166,7 @@ void combatManager::resetHitByCreature()
 {
     for (int side = 0; side < 2; side++) {
         for (int slot = 0; slot < 20; slot++)
-            Armies[side][slot].m_hitByCreature = 0;
+            Armies[side][slot].hitByCreature = 0;
     }
 }
 
@@ -2581,11 +2581,11 @@ void combatManager::makeCreaturesVanish()
             if (!bCreatureVanish[side][index])
                 continue;
             const army& stack = Armies[side][index];
-            cell[stack.m_gridIndex].m_armySide = -1;
-            cell[stack.m_gridIndex].m_armySlot = -1;
+            cell[stack.gridIndex].m_armySide = -1;
+            cell[stack.gridIndex].m_armySlot = -1;
             if (stack.m_monInfo.attributes & creatureDoubleWide) {
-                cell[stack.m_gridIndex + stack.offsetToFront(-1)].m_armySide = -1;
-                cell[stack.m_gridIndex + stack.offsetToFront(-1)].m_armySlot = -1;
+                cell[stack.gridIndex + stack.offsetToFront(-1)].m_armySide = -1;
+                cell[stack.gridIndex + stack.offsetToFront(-1)].m_armySlot = -1;
             }
         }
     }
@@ -2724,11 +2724,11 @@ unsigned char combatManager::shotIsThroughWall(const army* shooter, int sourceIn
                                                int destIndex) const
 {
     int side = shooter->getControllingSide();
-    if (shooter->m_creatureType == eCreatureMage
-            || shooter->m_creatureType == eCreatureArchMage
-            || shooter->m_creatureType == eCreatureEnchanter
-            || shooter->m_creatureType == eCreatureSharpshooter
-            || shooter->m_creatureType == eCreatureArrowTower)
+    if (shooter->armyType == eCreatureMage
+            || shooter->armyType == eCreatureArchMage
+            || shooter->armyType == eCreatureEnchanter
+            || shooter->armyType == eCreatureSharpshooter
+            || shooter->armyType == eCreatureArrowTower)
         return 0;
     if (inCastle(sourceIndex) || !inCastle(destIndex))
         return 0;
@@ -2751,12 +2751,12 @@ bool combatManager::shotIsNotOptimal(const army* attacker, const army* defender)
                 || Heroes[side]->isWieldingArtifact(
                     eArtifactBowOfTheSharpshooter)))
         return false;
-    if (attacker->m_creatureType == eCreatureArrowTower
-            || attacker->m_creatureType == eCreatureSharpshooter)
+    if (attacker->armyType == eCreatureArrowTower
+            || attacker->armyType == eCreatureSharpshooter)
         return false;
 
-    int source = attacker->m_gridIndex;
-    int dest = defender->m_gridIndex;
+    int source = attacker->gridIndex;
+    int dest = defender->gridIndex;
     if (attacker->is(creatureDoubleWide))
         source = attacker->getSecondGridIndex();
     if (getDistance(source, dest) <= 10)
@@ -3137,11 +3137,11 @@ DC_ADDRESS(0x062358, 0x74)
 MAC_ADDRESS(0x074c94, 0x7c)
 void combatManager::removeArmyFromGrid(const army& a)
 {
-    cell[a.m_gridIndex].m_armySlot = -1;
-    cell[a.m_gridIndex].m_armySide = -1;
-    cell[a.m_gridIndex].m_partOfDouble = -1;
+    cell[a.gridIndex].m_armySlot = -1;
+    cell[a.gridIndex].m_armySide = -1;
+    cell[a.gridIndex].m_partOfDouble = -1;
     if (a.is(creatureDoubleWide)) {
-        int hex = a.m_gridIndex + a.offsetToFront(-1);
+        int hex = a.gridIndex + a.offsetToFront(-1);
         cell[hex].m_armySlot = -1;
         cell[hex].m_armySide = -1;
         cell[hex].m_partOfDouble = -1;
@@ -3158,12 +3158,12 @@ void combatManager::placeArmyInGrid(const army& a, int hex)
     cell[hex].m_armySlot = static_cast<signed char>(a.index);
     cell[hex].m_partOfDouble = -1;
     if (a.is(creatureDoubleWide)) {
-        cell[hex].m_partOfDouble = a.m_facing == 0 ? 1 : 0;
+        cell[hex].m_partOfDouble = a.facing == 0 ? 1 : 0;
         signed char owningSide = static_cast<signed char>(a.group);
         int second = hex + a.offsetToFront(-1);
         cell[second].m_armySide = owningSide;
         cell[second].m_armySlot = static_cast<signed char>(a.index);
-        cell[second].m_partOfDouble = a.m_facing != 0 ? 1 : 0;
+        cell[second].m_partOfDouble = a.facing != 0 ? 1 : 0;
     }
 }
 
@@ -3176,8 +3176,8 @@ MAC_ADDRESS(0x074dcc, 0x120)
 void combatManager::viewArmy(army* thisArmy, int isQuickView)
 {
     if (thisArmy) {
-        int x = cell[thisArmy->m_gridIndex].m_refX - 149;
-        int y = cell[thisArmy->m_gridIndex].m_refY - 140;
+        int x = cell[thisArmy->gridIndex].m_refX - 149;
+        int y = cell[thisArmy->gridIndex].m_refY - 140;
         if (x < 0)
             x = 0;
         else if (x > 502)
@@ -3225,9 +3225,9 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
         for (side = 0; side < 2; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
                 army& stack = Armies[side][slot];
-                if (stack.m_currFrameType == cs_range_ur
-                    || stack.m_currFrameType == cs_range_r
-                    || stack.m_currFrameType == cs_range_dr)
+                if (stack.currFrameType == cs_range_ur
+                    || stack.currFrameType == cs_range_r
+                    || stack.currFrameType == cs_range_dr)
                     stack.m_showRangeFrames = 1;
                 else
                     stack.m_showRangeFrames = 0;
@@ -3242,8 +3242,8 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
                     else
                         stack.m_nextFrameType = cs_wince;
                     stack.m_remainingFramesToPlay = static_cast<signed char>(
-                        stack.m_stdIcon->GetNumFrames(stack.m_nextFrameType));
-                    if (stack.m_nextFrameType == stack.m_currFrameType)
+                        stack.stdIcon->GetNumFrames(stack.m_nextFrameType));
+                    if (stack.m_nextFrameType == stack.currFrameType)
                         stack.m_remainingFramesToPlay--;
                     if (stack.m_drawPriority < 5)
                         stack.m_drawPriority = 5;
@@ -3279,14 +3279,14 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
                 army& stack = Armies[side][slot];
                 if (stack.m_showAttackFrames)
                     attackFrames = max(attackFrames,
-                        stack.m_stdIcon->GetNumFrames(
+                        stack.stdIcon->GetNumFrames(
                             stack.m_showAttackFrameType));
                 else if (stack.m_allUnitsKilled)
                     winceFrames = max(winceFrames,
-                        stack.m_stdIcon->GetNumFrames(cs_death));
+                        stack.stdIcon->GetNumFrames(cs_death));
                 else if (stack.m_someUnitsDamaged)
                     winceFrames = max(winceFrames,
-                        stack.m_stdIcon->GetNumFrames(cs_wince));
+                        stack.stdIcon->GetNumFrames(cs_wince));
             }
         }
         numFrames = max(max(numFrames, winceFrames), attackFrames);
@@ -3316,14 +3316,14 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
                     army& stack = Armies[side][slot];
 
                     if (stack.m_showRangeFrames
-                            && stack.m_currFrameType != cs_wait) {
-                        if (stack.m_currFrameIndex
-                                < stack.m_stdIcon->GetNumFrames(
-                                    stack.m_currFrameType) - 1) {
-                            stack.m_currFrameIndex++;
+                            && stack.currFrameType != cs_wait) {
+                        if (stack.currFrameIndex
+                                < stack.stdIcon->GetNumFrames(
+                                    stack.currFrameType) - 1) {
+                            stack.currFrameIndex++;
                         } else {
-                            stack.m_currFrameType = cs_wait;
-                            stack.m_currFrameIndex = 0;
+                            stack.currFrameType = cs_wait;
+                            stack.currFrameIndex = 0;
                         }
                     }
                     if (stack.m_nextFrameType != -1) {
@@ -3332,11 +3332,11 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
                                 || winceStartOffset <= stack.m_remainingFramesToPlay
                                 || (attackFrames && frameCount >= attackFrames - 1)
                                 || (!attackFrames
-                                    && (stack.m_currFrameType != cs_wince
-                                        || stack.m_currFrameIndex
-                                            < stack.m_stdIcon->GetNumFrames(
-                                                stack.m_currFrameType) - 1)))) {
-                            if (stack.m_currFrameType != stack.m_nextFrameType) {
+                                    && (stack.currFrameType != cs_wince
+                                        || stack.currFrameIndex
+                                            < stack.stdIcon->GetNumFrames(
+                                                stack.currFrameType) - 1)))) {
+                            if (stack.currFrameType != stack.m_nextFrameType) {
                                 if (!isQuickCombat()) {
                                     if (stack.m_showAttackFrames)
                                         stack.playSample(army::ATTACK_SAMPLE);
@@ -3347,16 +3347,16 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
                                     else if (stack.m_nextFrameType == cs_defend)
                                         stack.playSample(army::DEFEND_SAMPLE);
                                 }
-                                stack.m_currFrameType = stack.m_nextFrameType;
-                                stack.m_currFrameIndex = 0;
-                            } else if (stack.m_currFrameIndex
-                                    < stack.m_stdIcon->GetNumFrames(
-                                        stack.m_currFrameType) - 1) {
-                                stack.m_currFrameIndex++;
-                            } else if (stack.m_currFrameType != cs_wait
-                                    && stack.m_currFrameType != cs_death) {
-                                stack.m_currFrameType = cs_wait;
-                                stack.m_currFrameIndex = 0;
+                                stack.currFrameType = stack.m_nextFrameType;
+                                stack.currFrameIndex = 0;
+                            } else if (stack.currFrameIndex
+                                    < stack.stdIcon->GetNumFrames(
+                                        stack.currFrameType) - 1) {
+                                stack.currFrameIndex++;
+                            } else if (stack.currFrameType != cs_wait
+                                    && stack.currFrameType != cs_death) {
+                                stack.currFrameType = cs_wait;
+                                stack.currFrameIndex = 0;
                                 stack.m_powSequenceComplete = 1;
                             }
                         }
@@ -3378,8 +3378,8 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
         for (slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             if (stack.m_postPowSpellToCast != -1) {
-                if (stack.m_numTroops > 0)
-                    castSpell(stack.m_postPowSpellToCast, stack.m_gridIndex,
+                if (stack.numTroops > 0)
+                    castSpell(stack.m_postPowSpellToCast, stack.gridIndex,
                               1, -1, eMasteryNone, 3);
                 stack.m_postPowSpellToCast = -1;
             }
@@ -3393,15 +3393,15 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
             for (side = 0; side < 2; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
                     army& stack = Armies[side][slot];
-                    if (stack.m_currFrameType != cs_wait) {
-                        if (stack.m_currFrameIndex
-                                < stack.m_stdIcon->GetNumFrames(
-                                    stack.m_currFrameType) - 1) {
-                            stack.m_currFrameIndex++;
+                    if (stack.currFrameType != cs_wait) {
+                        if (stack.currFrameIndex
+                                < stack.stdIcon->GetNumFrames(
+                                    stack.currFrameType) - 1) {
+                            stack.currFrameIndex++;
                             framesChanged = 1;
-                        } else if (stack.m_currFrameType != cs_death) {
-                            stack.m_currFrameType = cs_wait;
-                            stack.m_currFrameIndex = 0;
+                        } else if (stack.currFrameType != cs_death) {
+                            stack.currFrameType = cs_wait;
+                            stack.currFrameIndex = 0;
                             framesChanged = 1;
                         }
                     }
@@ -3423,7 +3423,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
                 stack.processDeath(0);
                 if (stack.is(creatureSiegeWeapon))
                     Heroes[side]->destroySiegeWeaponArtifact(
-                        stack.m_creatureType);
+                        stack.armyType);
             }
         }
     }
@@ -3437,7 +3437,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
             stack.m_someUnitsDamaged = 0;
             stack.m_drawPriority = 4;
             stack.m_showAttackFrames = 0;
-            stack.m_numTroopsToShowOverride = -1;
+            stack.numTroopsToShowOverride = -1;
         }
     }
     drawFrame(true, false, false, 0, true, false);
@@ -3452,9 +3452,9 @@ void combatManager::cheatKillSide(int side)
 
     army* stack = &Armies[side][0];
     for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-        if (stack->m_creatureType != eCreatureNone
-                && stack->m_creatureType != eCreatureArrowTower) {
-            stack->m_numTroops = 0;
+        if (stack->armyType != eCreatureNone
+                && stack->armyType != eCreatureArrowTower) {
+            stack->numTroops = 0;
             stack->processDeath(0);
         }
     }
@@ -3467,17 +3467,17 @@ void combatManager::checkRebirth()
     for (int side = 0; side < 2; side++) {
         army* stack = &Armies[side][0];
         for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->m_creatureType != eCreaturePhoenix
+            if (stack->armyType != eCreaturePhoenix
                     || !stack->is(creatureImmobilized)
                     || stack->m_monInfo.m_hasSpell <= 0
                     || stack->is(creatureClone))
                 continue;
 
             stack->m_monInfo.m_hasSpell--;
-            stack->m_numTroops = 0;
+            stack->numTroops = 0;
             stack->m_topCreatureDamage = 0;
-            int resurrected = stack->m_origNumTroops / 5;
-            int rolls = stack->m_origNumTroops % 5;
+            int resurrected = stack->origNumTroops / 5;
+            int rolls = stack->origNumTroops % 5;
             while (rolls--) {
                 if (rand() % 5 == 0)
                     resurrected++;
@@ -3735,7 +3735,7 @@ MAC_ADDRESS(0x076598, 0x144)
 unsigned char combatManager::applyMoatDamage(
     int hex, army* stack, unsigned char playSound)
 {
-    if (gpGame->m_gameVersion >= 2 && stack->m_numTroops && isInMoat(hex, NULL)) {
+    if (gpGame->m_gameVersion >= 2 && stack->numTroops && isInMoat(hex, NULL)) {
         if (playSound)
             stack->stopSample(army::WALK_SAMPLE);
 
@@ -3745,7 +3745,7 @@ unsigned char combatManager::applyMoatDamage(
             damageMessage(g_moatDamageMessages[m_defendingTown->m_type], 1,
                            damage, stack, killed);
             powEffect(eSpellEffectNone, 1);
-            if (stack->m_numTroops > 0 && playSound)
+            if (stack->numTroops > 0 && playSound)
                 stack->playSample(army::WALK_SAMPLE);
             checkRebirth();
             return 1;
@@ -3867,7 +3867,7 @@ VA(0x0046a460, 0x39)
 MAC_ADDRESS(0x076b70, 0x58)
 void combatManager::markTowerForEffect(const army* tower)
 {
-    switch (tower->m_gridIndex) {
+    switch (tower->gridIndex) {
     case COMBAT_HEX_LOWER_TOWER:
         m_archerEffect[eArcherLowerTower] = 1;
         break;
@@ -3904,7 +3904,7 @@ MAC_ADDRESS(0x076c74, 0x7c)
 void combatManager::beginObstacleTraversal(army* stack)
 {
     memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-    m_obstacleAttackVisited[stack->m_gridIndex] = 1;
+    m_obstacleAttackVisited[stack->gridIndex] = 1;
     if (stack->is(creatureDoubleWide))
         m_obstacleAttackVisited[stack->getSecondGridIndex()] = 1;
 }
@@ -3917,7 +3917,7 @@ bool combatManager::checkObstacleAttacks(army* thisArmy, bool isWalking)
 {
     bool attacked = false;
     bool moatAttacked = false;
-    int hex = thisArmy->m_gridIndex;
+    int hex = thisArmy->gridIndex;
 
     if (!m_obstacleAttackVisited[hex]) {
         m_obstacleAttackVisited[hex] = 1;

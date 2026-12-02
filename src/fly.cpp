@@ -48,7 +48,7 @@ bool army::findFlyerAttackCell(int start, int target) const
 {
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
         long adjacent = gpCombatManager->m_adjacentCells[target][dir];
-        long hex = adjacent - start + m_gridIndex;
+        long hex = adjacent - start + gridIndex;
         if (adjacent >= 0 && combatManager::validHex(hex)
                 && combatManager::getDistance(start, adjacent) <= getSpeed()
                 && canFit(hex, 0, NULL))
@@ -62,7 +62,7 @@ DC_ADDRESS(0x0a13e8, 0x46)
 MAC_ADDRESS(0x0c7fe8, 0x88)
 bool army::findFlyerAttackCell(int target) const
 {
-    if (findFlyerAttackCell(m_gridIndex, target))
+    if (findFlyerAttackCell(gridIndex, target))
         return true;
     if (is(creatureDoubleWide)
             && findFlyerAttackCell(getSecondGridIndex(), target))
@@ -79,14 +79,14 @@ bool army::validFlight(int destIndex, bool literalTest) const
         return false;
 
     if (literalTest || groupToAttack == -1 || indexToAttack == -1) {
-        if (combatManager::getDistance(m_gridIndex, destIndex) > getSpeed()
+        if (combatManager::getDistance(gridIndex, destIndex) > getSpeed()
                 && !gpCombatManager->m_creaturePlacement)
             return false;
         if (!canFit(destIndex, 0, NULL))
             return false;
     } else {
         const army* enemy = &gpCombatManager->Armies[groupToAttack][indexToAttack];
-        long enemyHex = enemy->m_gridIndex;
+        long enemyHex = enemy->gridIndex;
         if (!findFlyerAttackCell(enemyHex)) {
             if (!enemy->is(creatureDoubleWide)
                     || !findFlyerAttackCell(
@@ -103,12 +103,12 @@ MAC_ADDRESS(0x0c81bc, 0xe4)
 int army::flyTo(int destIndex, bool restoreFacing)
 {
     if (combatManager::validHex(destIndex)) {
-        int oldFacing = m_facing;
+        int oldFacing = facing;
         removeAura();
         removeBinding();
         fly(destIndex);
         addAura();
-        if (m_facing != oldFacing && restoreFacing)
+        if (facing != oldFacing && restoreFacing)
             this->turn(true);
         playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
@@ -134,19 +134,19 @@ MAC_ADDRESS(0x0c82a0, 0x5dc)
 int army::fly(int destIndex)
 {
     unsigned char turn;
-    int sourceX = combatManager::gridX(m_gridIndex);
+    int sourceX = combatManager::gridX(gridIndex);
     int destX = combatManager::gridX(destIndex);
 
     if (sourceX > destX)
-        turn = m_facing == FACING_DEFENDER;
+        turn = facing == FACING_DEFENDER;
     else if (sourceX < destX)
-        turn = m_facing == FACING_ATTACKER;
+        turn = facing == FACING_ATTACKER;
     else
         turn = 0;
 
     if (gpCombatManager->shouldLowerDoor(this, destIndex)) {
-        m_currFrameType = cs_wait;
-        m_currFrameIndex = 0;
+        currFrameType = cs_wait;
+        currFrameIndex = 0;
         gpCombatManager->drawFrame(true, false, false, 0, true, false);
         gpCombatManager->lowerDoor();
     }
@@ -158,8 +158,8 @@ int army::fly(int destIndex)
     if (turn)
         this->turn(true);
 
-    int startX = gpCombatManager->cell[m_gridIndex].m_refX;
-    long startY = gpCombatManager->cell[m_gridIndex].m_refY;
+    int startX = gpCombatManager->cell[gridIndex].m_refX;
+    long startY = gpCombatManager->cell[gridIndex].m_refY;
     long spanX = gpCombatManager->cell[destIndex].m_refX - startX;
     long spanY = gpCombatManager->cell[destIndex].m_refY - startY;
     int ttlLoops = static_cast<int>(
@@ -177,14 +177,14 @@ int army::fly(int destIndex)
     int loop;
 
     if (!gpCombatManager->isQuickCombat()) {
-        m_isMoving = 1;
+        IsMoving = 1;
         playSample(PRE_WALK_SAMPLE);
         playAnimation(cs_prewalk, -1, 0);
         playSample(WALK_SAMPLE);
         gpCombatManager->removeArmyFromGrid(*this);
 
-        m_currFrameType = cs_walk;
-        int numFlapFrames = m_stdIcon->GetNumFrames(cs_walk);
+        currFrameType = cs_walk;
+        int numFlapFrames = stdIcon->GetNumFrames(cs_walk);
         float x = static_cast<float>(startX);
         float y = static_cast<float>(startY);
         const int flyPeriod = static_cast<long>(
@@ -193,8 +193,8 @@ int army::fly(int destIndex)
             / static_cast<float>(numFlapFrames));
 
         for (loop = 0; loop < ttlLoops; loop++) {
-            for (m_currFrameIndex = 0; m_currFrameIndex < numFlapFrames;
-                    m_currFrameIndex++) {
+            for (currFrameIndex = 0; currFrameIndex < numFlapFrames;
+                    currFrameIndex++) {
                 SLimitData ttlExtent = gpCombatManager->Extent;
                 x += stepX / static_cast<float>(numFlapFrames);
                 y += stepY / static_cast<float>(numFlapFrames);
@@ -226,14 +226,14 @@ int army::fly(int destIndex)
     }
 
     gpCombatManager->placeArmyInGrid(*this, destIndex);
-    m_gridIndex = destIndex;
+    gridIndex = destIndex;
 
     if (!gpCombatManager->isQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
-        gpSoundManager->stopSample(m_armySample[WALK_SAMPLE]->memSample.memHSample);
+        gpSoundManager->stopSample(armySample[WALK_SAMPLE]->memSample.memHSample);
         playAnimation(cs_postwalk, -1, 0);
         playAnimation(cs_wait, 1, 0);
-        m_isMoving = 0;
+        IsMoving = 0;
     }
 
     cancelSpellType(0);
@@ -246,12 +246,12 @@ MAC_ADDRESS(0x0c887c, 0xe4)
 int army::teleportTo(int destIndex, bool restoreFacing)
 {
     if (combatManager::validHex(destIndex)) {
-        int oldFacing = m_facing;
+        int oldFacing = facing;
         removeAura();
         removeBinding();
         teleport(destIndex);
         addAura();
-        if (m_facing != oldFacing && restoreFacing)
+        if (facing != oldFacing && restoreFacing)
             this->turn(true);
         playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
@@ -266,13 +266,13 @@ MAC_ADDRESS(0x0c8960, 0x1bc)
 int army::teleport(int destIndex)
 {
     unsigned char turn;
-    int sourceX = combatManager::gridX(m_gridIndex);
+    int sourceX = combatManager::gridX(gridIndex);
     int destX = combatManager::gridX(destIndex);
 
     if (sourceX > destX)
-        turn = m_facing == FACING_DEFENDER;
+        turn = facing == FACING_DEFENDER;
     else if (sourceX < destX)
-        turn = m_facing == FACING_ATTACKER;
+        turn = facing == FACING_ATTACKER;
     else
         turn = 0;
 
@@ -290,7 +290,7 @@ int army::teleport(int destIndex)
 
     gpCombatManager->removeArmyFromGrid(*this);
     gpCombatManager->placeArmyInGrid(*this, destIndex);
-    m_gridIndex = destIndex;
+    gridIndex = destIndex;
 
     if (!gpCombatManager->isQuickCombat()) {
         playSample(POST_WALK_SAMPLE);

@@ -801,7 +801,7 @@ public:
     // pad declarator into several, or adding a member declarator, changes
     // command.obj's GetCommand; retyping a pad in place does not.
     // The per-side pair InitNonVisualVars' closing walk raises when a
-    // side owns at least one stack with army::m_onNativeTerrain set.
+    // side owns at least one stack with army::OnNativeTerrain set.
     // Byte-wide and indexed by side.
     // Original Dreamcast OnNativeTerrain (+0x12970): retail
     // InitNonVisualVars scans each side for an army on native terrain;
@@ -1145,7 +1145,7 @@ public:
     DC_ADDRESS(0x04cc74, 0x18)
     void markCreatureEffect(int group, int index)
     {
-        if (Armies[group][index].m_creatureType == eCreatureArrowTower)
+        if (Armies[group][index].armyType == eCreatureArrowTower)
             markTowerForEffect(&Armies[group][index]);
         else
             m_creatureEffect[group][index] = 1;

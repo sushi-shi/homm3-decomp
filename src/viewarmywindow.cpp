@@ -95,8 +95,8 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
                                  bool showOk)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      m_armyType(thisArmy->m_creatureType),
-      m_armySize(thisArmy->m_numTroops),
+      m_armyType(thisArmy->armyType),
+      m_armySize(thisArmy->numTroops),
       m_showingUpgradeButton(0),
       m_showingDismissButton(0),
       m_showingOkButton(showOk)
@@ -105,7 +105,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // (army.h's sMonInfo slice); the table row is the unmodified one.
     const TCreatureTypeTraits* stackTraits = &thisArmy->m_monInfo;
     const TCreatureTypeTraits& typeTraits =
-        akCreatureTypeTraits[thisArmy->m_creatureType];
+        akCreatureTypeTraits[thisArmy->armyType];
 
     // At 97.20% (before the 2026-11-29 reorder noted below) every block,
     // reloc and call agreed, and the sole residual was one stack slot -
@@ -137,7 +137,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     createNameWidget(thisArmy->getName());
 
     createPortraitWidget(stackTraits->m_sprite_name,
-                           static_cast<TTownType>(stackTraits->townType), thisArmy->m_numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                           static_cast<TTownType>(stackTraits->townType), thisArmy->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
     createAttackWidget(typeTraits.attackSkill, attack);
     createDefenseWidget(typeTraits.defenseSkill, defense);
     createShotsWidget(*stackTraits, typeTraits.numShots,
@@ -210,7 +210,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     if (showOk
             && thisArmy->getControllingSide()
                    == gpCombatManager->m_currentSide
-            && thisArmy->m_creatureType == eCreatureFaerieDragon
+            && thisArmy->armyType == eCreatureFaerieDragon
             && stackTraits->m_hasSpell > 0
             && !gpCombatManager->m_creaturePlacement) {
         Widgets.push_back(new bitmapBorder(
@@ -978,11 +978,11 @@ void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
     int widgetId = AFFECTING_SPELLS_0_ID;
     // DC 0x19292e calls includes.h's by-value max.
     unsigned int spell = max(
-        0, static_cast<int>(thisArmy->m_spellInfluenceQueue.size()) - NSPELLS);
+        0, static_cast<int>(thisArmy->SpellInfluenceQueue.size()) - NSPELLS);
 
     for (int xp = 0; xp < NSPELLS; ++xp) {
-        if (spell < thisArmy->m_spellInfluenceQueue.size()) {
-            m_influence[xp] = thisArmy->m_spellInfluenceQueue[spell];
+        if (spell < thisArmy->SpellInfluenceQueue.size()) {
+            m_influence[xp] = thisArmy->SpellInfluenceQueue[spell];
             m_duration[xp] = thisArmy->getSpellTime(m_influence[xp]);
             Widgets.push_back(new iconWidget(
                 widgetX, 186, 48, 36, widgetId,

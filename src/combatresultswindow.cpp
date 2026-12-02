@@ -175,8 +175,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         int numMons = 0;
         for (int slot = 0; slot < 20; slot++) {
             army& stack = gpCombatManager->Armies[0][slot];
-            if (stack.m_creatureType != eCreatureNone &&
-                    stack.m_creatureType != eCreatureArrowTower) {
+            if (stack.armyType != eCreatureNone &&
+                    stack.armyType != eCreatureArrowTower) {
                 numMons++;
                 int value = stack.m_monInfo.AI_value;
                 if (value > amount) {
@@ -196,7 +196,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             21, 38, 58, 64, ATTACKER_PORTRAIT_ID, "TwCrPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         static_cast<iconWidget*>(Widgets.back())->setIconFrame(
-            gpCombatManager->Armies[0][type].m_creatureType + 2);
+            gpCombatManager->Armies[0][type].armyType + 2);
     }
 
     Widgets.push_back(new textWidget(
@@ -216,8 +216,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         int numMons = 0;
         for (int slot = 0; slot < 20; slot++) {
             army& stack = gpCombatManager->Armies[1][slot];
-            if (stack.m_creatureType != eCreatureNone &&
-                    stack.m_creatureType != eCreatureArrowTower) {
+            if (stack.armyType != eCreatureNone &&
+                    stack.armyType != eCreatureArrowTower) {
                 numMons++;
                 int value = stack.m_monInfo.AI_value;
                 if (value > amount) {
@@ -237,7 +237,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             392, 38, 58, 64, DEFENDER_PORTRAIT_ID, "TwCrPort.def",
             0, 0, true, 0, iconWidget::ICON_STYLE_PLAIN));
         static_cast<iconWidget*>(Widgets.back())->setIconFrame(
-            gpCombatManager->Armies[1][type].m_creatureType + 2);
+            gpCombatManager->Armies[1][type].armyType + 2);
     }
 
     // Retail's defender status text repeats the defender NAME rectangle
@@ -343,9 +343,9 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     for (int side = 0; side < 2; side++) {
         ttlDeadArmies[side] = 0;
         for (int slot = 0; slot < 20; slot++) {
-            type = gpCombatManager->Armies[side][slot].m_creatureType;
-            amount = gpCombatManager->Armies[side][slot].m_origNumTroops
-                - gpCombatManager->Armies[side][slot].m_numTroops;
+            type = gpCombatManager->Armies[side][slot].armyType;
+            amount = gpCombatManager->Armies[side][slot].origNumTroops
+                - gpCombatManager->Armies[side][slot].numTroops;
             if (type != eCreatureNone && amount > 0) {
                 int row;
                 for (row = 0; row < ttlDeadArmies[side]; row++)
