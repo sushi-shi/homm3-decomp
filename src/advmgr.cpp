@@ -2672,19 +2672,19 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case DERELICT_SHIP:
-        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_DERELICT,
+        getCreatureBankHelpText(gText, testCell, const_derelict_bank,
             giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case SEPULCHER:
-        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_SEPULCHER,
+        getCreatureBankHelpText(gText, testCell, const_sepulcher_bank,
             giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case SHIPWRECK:
-        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_SHIPWRECK,
+        getCreatureBankHelpText(gText, testCell, const_shipwreck_bank,
             giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case DRAGON_CITY:
-        getCreatureBankHelpText(gText, testCell, CREATURE_BANK_DRAGON,
+        getCreatureBankHelpText(gText, testCell, const_dragon_bank,
             giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), 0);
         break;
     case QUEST_GUARD: {
@@ -6231,22 +6231,22 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             }
             case DERELICT_SHIP:
                 getCreatureBankHelpText(
-                    gText, testCell, CREATURE_BANK_DERELICT,
+                    gText, testCell, const_derelict_bank,
                     giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case SEPULCHER:
                 getCreatureBankHelpText(
-                    gText, testCell, CREATURE_BANK_SEPULCHER,
+                    gText, testCell, const_sepulcher_bank,
                     giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case SHIPWRECK:
                 getCreatureBankHelpText(
-                    gText, testCell, CREATURE_BANK_SHIPWRECK,
+                    gText, testCell, const_shipwreck_bank,
                     giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case DRAGON_CITY:
                 getCreatureBankHelpText(
-                    gText, testCell, CREATURE_BANK_DRAGON,
+                    gText, testCell, const_dragon_bank,
                     giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), 1);
                 break;
             case QUEST_GUARD: {
@@ -7970,13 +7970,13 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
         switch (thisCell->m_type) {
         case CREATURE_BANK:
             switch (thisCell->m_objectIndex) {
-            case CREATURE_BANK_CYCLOPS: return cyclops_bank_sound;
-            case CREATURE_BANK_DWARF: return dwarf_bank_sound;
-            case CREATURE_BANK_GRIFFIN: return griffin_bank_sound;
-            case CREATURE_BANK_IMP: return imp_bank_sound;
-            case CREATURE_BANK_MEDUSA: return medusa_bank_sound;
-            case CREATURE_BANK_NAGA: return naga_bank_sound;
-            case CREATURE_BANK_DRAGONFLY: return dragonfly_bank_sound;
+            case const_cyclops_bank: return cyclops_bank_sound;
+            case const_dwarf_bank: return dwarf_bank_sound;
+            case const_griffin_bank: return griffin_bank_sound;
+            case const_imp_bank: return imp_bank_sound;
+            case const_medusa_bank: return medusa_bank_sound;
+            case const_naga_bank: return naga_bank_sound;
+            case const_dragonfly_bank: return dragonfly_bank_sound;
             default: return invalid_sound;
             }
         case MINE: {

@@ -4677,7 +4677,7 @@ void game::randomizeEvents()
                         tempCell->m_creatureBankInfo.m_empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
-                                                 CREATURE_BANK_DERELICT);
+                                                 const_derelict_bank);
                         m_creatureBanks.push_back(bank);
                     }
                     break;
@@ -4690,7 +4690,7 @@ void game::randomizeEvents()
                         tempCell->m_creatureBankInfo.m_empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
-                                                 CREATURE_BANK_SEPULCHER);
+                                                 const_sepulcher_bank);
                         m_creatureBanks.push_back(bank);
                     }
                     break;
@@ -4703,7 +4703,7 @@ void game::randomizeEvents()
                         tempCell->m_creatureBankInfo.m_empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
-                                                 CREATURE_BANK_SHIPWRECK);
+                                                 const_shipwreck_bank);
                         m_creatureBanks.push_back(bank);
                     }
                     break;
@@ -4716,7 +4716,7 @@ void game::randomizeEvents()
                         tempCell->m_creatureBankInfo.m_empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
-                                                 CREATURE_BANK_DRAGON);
+                                                 const_dragon_bank);
                         m_creatureBanks.push_back(bank);
                     }
                     break;

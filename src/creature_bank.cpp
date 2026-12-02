@@ -19,7 +19,7 @@
 // `mov edx, [0x67029c]` - a pointer LOAD. The array carries a constructor,
 // so its cinit initializer at 0x47aa20 is retail's own and stays excluded.
 DATA(0x00695038)
-static type_creature_bank_traits g_creatureBankTraits[CREATURE_BANK_COUNT];
+static type_creature_bank_traits g_creatureBankTraits[const_creature_bank_types];
 
 DATA(0x0067029c)
 const type_creature_bank_traits* g_constCreatureBankTraits =
@@ -92,7 +92,7 @@ unsigned char initializeCreatureBankTraits()
     }
 
     DATA(0x006702a0)
-    static TCreatureType guardTypes[CREATURE_BANK_COUNT][CREATURE_BANK_GUARD_TYPE_COUNT + 1] = {
+    static TCreatureType guardTypes[const_creature_bank_types][CREATURE_BANK_GUARD_TYPE_COUNT + 1] = {
         { CREATURE_CYCLOPS, CREATURE_NONE },
         { CREATURE_DWARF, CREATURE_NONE },
         { CREATURE_GRIFFIN, CREATURE_NONE },
@@ -108,14 +108,14 @@ unsigned char initializeCreatureBankTraits()
           CREATURE_GOLD_DRAGON, CREATURE_BLACK_DRAGON, CREATURE_NONE }
     };
     DATA(0x0067037c)
-    static TCreatureType rewardTypes[CREATURE_BANK_COUNT] = {
+    static TCreatureType rewardTypes[const_creature_bank_types] = {
         CREATURE_NONE, CREATURE_NONE, CREATURE_ANGEL, CREATURE_NONE,
         CREATURE_NONE, CREATURE_NONE, CREATURE_WYVERN, CREATURE_NONE,
         CREATURE_NONE, CREATURE_NONE, CREATURE_NONE
     };
 
     int row = 2;
-    for (int bank = 0; bank < CREATURE_BANK_COUNT; ++bank) {
+    for (int bank = 0; bank < const_creature_bank_types; ++bank) {
         type_creature_bank_traits* traits = &g_creatureBankTraits[bank];
         const TSpreadsheetResource::TStringVector& resource = sheet->GetRow(row);
         traits->m_name = resource[0];

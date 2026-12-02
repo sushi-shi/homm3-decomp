@@ -10,18 +10,18 @@
 // bounds the player bit, then indexes this domain through a 400-byte traits
 // record. Only the currently consumed name field is exposed.
 enum type_creature_bank_type {
-    CREATURE_BANK_CYCLOPS = 0,
-    CREATURE_BANK_DWARF,
-    CREATURE_BANK_GRIFFIN,
-    CREATURE_BANK_IMP,
-    CREATURE_BANK_MEDUSA,
-    CREATURE_BANK_NAGA,
-    CREATURE_BANK_DRAGONFLY,
-    CREATURE_BANK_SHIPWRECK,
-    CREATURE_BANK_DERELICT,
-    CREATURE_BANK_SEPULCHER,
-    CREATURE_BANK_DRAGON,
-    CREATURE_BANK_COUNT
+    const_cyclops_bank = 0,
+    const_dwarf_bank,
+    const_griffin_bank,
+    const_imp_bank,
+    const_medusa_bank,
+    const_naga_bank,
+    const_dragonfly_bank,
+    const_shipwreck_bank,
+    const_derelict_bank,
+    const_sepulcher_bank,
+    const_dragon_bank,
+    const_creature_bank_types
 };
 
 // The spreadsheet names at most four guard types. The loader adds
