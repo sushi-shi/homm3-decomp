@@ -158,7 +158,7 @@ static int increaseCampaignDifficulty(message& msg)
 VA_COMPGEN(0x00457cb0, 0x2B8, IMPLICIT_COPY_ASSIGN, CMapHeaderData)
 MAC_COMPGEN_ADDRESS(0x064044, 0x228, IMPLICIT_COPY_ASSIGN, CMapHeaderData)
 
-VA_COMPGEN(0x0054DEB0, 0x13, VECTOR_CAPACITY, HeroId)
+VA_COMPGEN(0x0054DEB0, 0x13, VECTOR_CAPACITY, THeroID)
 
 // Both native Mac body order and DC lines 392/437/452 put these helpers
 // after Select; both inlined.

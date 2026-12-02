@@ -9,6 +9,7 @@
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "artifact.h"
+#include "heroid.h"
 #include "herospec.h"
 #include "mapcell.h"
 #include "primaryskill.h"
@@ -20,15 +21,6 @@ extern const char* g_statDesc[kNumPrimarySkills];
 
 #include "heroclass.h"
 #include "herotraits.h"
-
-// Dreamcast names the hero-ID domain THeroID; Complete uses 156 hero slots.
-// The -1 sentinel is serialized as 0xff; hero.cpp independently identifies
-// Xeron as 0x9b. Other admitted IDs retain their existing corpus constants.
-// The remaining original enumerator names are not yet recovered.
-enum HeroId {
-    heroIdNone = -1,
-    heroIdXeron = 0x9b
-};
 
 // Hero/boat sprite sequence ids, transcribed COMPLETE from the
 // Dreamcast CodeView enum `hero_seqid` (the creature_seqid precedent in
@@ -355,7 +347,7 @@ public:
     // Original hero::id is public THeroID in four DC class records
     // (0x1a6e/0x4d63/0x6311/0x71dc). The enum's underlying int and the
     // Windows town callers' dword loads agree with this packed offset.
-    HeroId m_id;  // +0x1a
+    THeroID m_id;  // +0x1a
     // +0x1e. hero::initialize copies the setup record's +0x08 dword
     // straight in here, which is the only retail body that touches these
     // four bytes at all - hence a full DWORD and hence a member rather

@@ -404,8 +404,8 @@ public:
         // +0x19..+0x1b: alignment hole (0x45da70 goes +0x18 byte -> +0x1c dword).
         // Original nonRandomHeroId and nonRandomHeroCustomPortrait both
         // have domain THeroID (DC class records 0x2457 and 0x68f8).
-        HeroId m_nonRandomHeroId;
-        HeroId m_nonRandomHeroCustomPortrait;
+        THeroID m_nonRandomHeroId;
+        THeroID m_nonRandomHeroCustomPortrait;
         char m_nonRandomHeroCustomName[12];
         int m_defaultPlaceholders;
         // Hero IDs and names read from the map player slot.
@@ -423,8 +423,8 @@ public:
             m_hasRandomAlignment = 0;
             m_generateHero = 0;
             m_hasRandomHero = 0;
-            m_nonRandomHeroId = heroIdNone;
-            m_nonRandomHeroCustomPortrait = heroIdNone;
+            m_nonRandomHeroId = eHeroNone;
+            m_nonRandomHeroCustomPortrait = eHeroNone;
             m_nonRandomHeroCustomName[0] = 0;
             m_defaultPlaceholders = 0;
         }
@@ -457,7 +457,7 @@ public:
     // +0x1d..+0x1f: alignment hole (0x5904f0 goes +0x1c byte -> +0x20 vector).
     // Native Mac clears the hero IDs through the element walk at 0x68f40;
     // the enum preserves that boundary instead of MSL's integer POD path.
-    std::vector<HeroId> m_placeholders;
+    std::vector<THeroID> m_placeholders;
     // The victory/loss records; game's map header puts them at
     // +0x1f89c/+0x1f8e8. The defeat-hero ids are fixed independently by
     // AI_value_of_combat's two objective-bonus branches.
@@ -876,12 +876,12 @@ public:
     // then PROVEN from retail: playerData::Init (0x4b9e20) fills it
     // with `lea edi,[this+8] / mov ecx,8 / rep stosd` of -1.
     // Original heroes/recruits use THeroID (DC playerData 0x1c50).
-    HeroId m_heroes[HERO_SLOT_COUNT];
+    THeroID m_heroes[HERO_SLOT_COUNT];
     // +0x28, the two heroes the player's taverns are currently
     // offering. DC type 0x35C7 is 8 bytes; retail reads them as DWORDS
     // - hero::hire (0x4d7890) scans `[player + 0x28 + 4*i]` for the
-    // hero's own id with a stride of 4: two four-byte HeroId values.
-    HeroId m_recruits[2];
+    // hero's own id with a stride of 4: two four-byte THeroID values.
+    THeroID m_recruits[2];
     unsigned char m_startingNumHeroes;  // +0x30
     int m_personality;  // +0x34
 #pragma pack(push, 1)
@@ -1218,7 +1218,7 @@ public:
     std::vector<MonsterIdentifier> m_monsterIdentifiers;
     NewfullMap* getWorldMapData();
     type_point getMonsterLocationByIdentifier(int identifier);
-    HeroId getStartingHeroId(TTownType alignment, int playerPos,
+    THeroID getStartingHeroId(TTownType alignment, int playerPos,
                           int mapPosition);  // 0x4bb400
     int scan(signed char* whichList, int start, int length);
     int randomScan(signed char* whichList, int start, int length,
@@ -1227,7 +1227,7 @@ public:
     // Original CreateBoat public encodes _NC: bool remote move, signed type.
     int createBoat(int x, int y, int z, int owner,
                    bool isRemoteMove, signed char type);  // 0x4bb250
-    HeroId getNewHeroId(int playerPos, THeroClass excluded,
+    THeroID getNewHeroId(int playerPos, THeroClass excluded,
                         bool preferAlignment,
                         THeroClass preferredClass);  // 0x4bb5e0
     // Retail 0x486110, customcampaign.obj's own game member and
@@ -1285,7 +1285,7 @@ public:
     // strength-reduces it into a four-byte-stride walker it dereferences,
     // i.e. an eight-entry hero-ID array of pre-chosen starting heroes that
     // overrides GetStartingHeroId for human players.
-    void createTownHeroes(HeroId* startingHeroIds);
+    void createTownHeroes(THeroID* startingHeroIds);
     int getAlignment(int creature) const;
     TTownType getPlayerAlignment(int playerId) const;
     void claimShipyard(type_point location, int newPlayerOwner);  // 0x4c6a30
@@ -1407,10 +1407,10 @@ public:
     void giveTroopsToNeutralTowns();
     void giveTroopsToNeutralTown(int townId);  // 0x4bf570
     void setupOrigData();
-    void newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
+    void newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
     unsigned char newMap(const char* mapPath, const char* mapName,
-                         HeroId* playerHeroFaces, int gameVersion);
+                         THeroID* playerHeroFaces, int gameVersion);
     void setupFirstPlayer();
     bool loadMap(TAbstractFile* mapFile);
     void applyMapHeaderAvailability();
@@ -1434,7 +1434,7 @@ private:
     // Original DC clear_recruits and set_weekly_recruits carry private
     // AAAX mangling. The Complete helpers are called only by game methods.
     void setWeeklyRecruits(int playerPos);
-    void clearRecruits(HeroId recruits[2]);
+    void clearRecruits(THeroID recruits[2]);
 
 public:
     void randomizeHeroPool();
@@ -1847,7 +1847,7 @@ extern unsigned char g_normalVictory;
 // (0x4bf1a0) is what fills the array with -1 to begin with
 // (`mov edi,0x69fb24 / mov ecx,8 / or eax,-1 / rep stosd`), so game.obj owns
 // the definition; this is the shared declaration.
-extern HeroId g_startingHeroOverrides[NUM_PLAYERS];
+extern THeroID g_startingHeroOverrides[NUM_PLAYERS];
 // Dreamcast public `iCurHourGlassPhase`; game.cpp owns the retail word and
 // philAI::DoAI advances it as computer heroes are processed.
 extern int g_curHourGlassPhase;

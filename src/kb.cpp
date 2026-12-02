@@ -1207,7 +1207,7 @@ int oldmain()
                               .m_legalAlignments) {
                         g_game->m_setup.m_alignment[j] = alignment[j];
                         g_startingHeroOverrides[j] =
-                            HeroId(g_game->m_setup.m_startingHero[j]);
+                            THeroID(g_game->m_setup.m_startingHero[j]);
                     }
                     strcpy(g_game->m_players[j].m_name, playerSave[j].m_name);
                     g_game->m_players[j].m_isLocal = playerSave[j].m_isLocal;

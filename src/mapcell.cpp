@@ -2800,8 +2800,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // format carries a 70-bit mask in nine bytes and then the four primaries.
 
 // All thirteen DC locals are function-scope: one int_buffer, short_buffer
-// and char_buffer are reused across the reads. HeroID uses THeroID through
-// canonical HeroId; Complete expands the roster to 156.
+// and char_buffer are reused across the reads. HeroID is a THeroID;
+// Complete expands the roster to 156.
 
 // Both bit stores use `operator[]`. Complete has no Random here: unlike
 // Dreamcast, an absent custom experience stays zero and is passed unchanged
@@ -2819,7 +2819,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // buffers and counters are reused.
     char padding[16];
     unsigned char isRandomHero;
-    HeroId heroID;  // Dreamcast type: THeroID; Complete extends the domain.
+    THeroID heroID;
     int intBuffer;
     short shortBuffer;
     char owner;
@@ -2844,7 +2844,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     charBuffer = readValue<char>(infile);
     owner = charBuffer;
 
-    heroID = H3_ENUM_DECODE(HeroId, readHeroId(infile, mapVersion));
+    heroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
     isRandomHero = 0;
     if (heroID == -1)
         isRandomHero = 1;
@@ -2890,7 +2890,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (heroID == -1) {
         if (g_startingHeroOverrides[owner] != -1) {
             heroID = g_startingHeroOverrides[owner];
-            g_startingHeroOverrides[owner] = heroIdNone;
+            g_startingHeroOverrides[owner] = eHeroNone;
         } else {
             heroID = g_game->getStartingHeroId(g_game->m_setup.m_alignment[owner],
                 owner, experience);

@@ -14,7 +14,7 @@
 #pragma pack(push, 1)
 struct LegacyCampaignHero : public type_obscuring_object {
     short m_mana;                              // +0x018
-    HeroId m_id;                               // +0x01a, DC THeroID id
+    THeroID m_id;                               // +0x01a, DC THeroID id
     signed char m_owner;                       // +0x01e
     char m_name[13];                           // +0x01f
     THeroClass m_heroClass;                    // +0x02c, DC THeroClass hero_class

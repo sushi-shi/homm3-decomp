@@ -2423,7 +2423,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     setHelpText(g_singleSelectionHelp + 4, 104, 345, false);
     for (i = 0; i < NUM_PLAYERS; ++i) {
         g_newMapStartingBonus[i] = 3;
-        g_startingHeroOverrides[i] = heroIdNone;
+        g_startingHeroOverrides[i] = eHeroNone;
     }
 
     if (m_saveMode) {
@@ -3166,7 +3166,7 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 // the other machines through SendPlayerPositions. Mac 0x178a08/0x178a30
 // address the member directly; avoid an inferred cached local-header reference.
 // This restores Windows's local-header frame and destructor frontier (97.69%).
-// Retail keeps the header's ~vector<HeroId> as a call, and the inline replay
+// Retail keeps the header's ~vector<THeroID> as a call, and the inline replay
 // fits only root cb 753..758. Two `for (int ...)` loops gave 764: each
 // declaration-initializer costs three tuples more than an assignment to a
 // function-scope index. One `int i` shared by both loops, as makeHeroFilter
@@ -3213,7 +3213,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
             i < header.m_maxNumHumanPlayers;
         header.m_playerSlotAttributes[i].m_hasRandomAlignment = 1;
         header.m_playerSlotAttributes[i].m_generateHero = 1;
-        header.m_playerSlotAttributes[i].m_nonRandomHeroId = heroIdNone;
+        header.m_playerSlotAttributes[i].m_nonRandomHeroId = eHeroNone;
         if (i < header.m_numPlayers)
             header.m_playerSlotAttributes[i].m_canBeComputer = 1;
         else
@@ -7743,7 +7743,7 @@ bool TSingleSelectionWindow::beginNewGame()
         CNetPlayerHandlerPlayer* player = &m_players.m_humanPlayers[i];
         if (player->m_playerPos != -1 && player->m_heroIndex != -1)
             g_startingHeroOverrides[player->m_playerPos] =
-                HeroId(player->m_availableHeroes[player->m_heroIndex]);
+                THeroID(player->m_availableHeroes[player->m_heroIndex]);
     }
     g_game->newMap(g_game->m_setup.m_path, g_mapName, g_startingHeroOverrides,
                    gameVersionClass);
@@ -8957,7 +8957,7 @@ VA_COMPGEN(0x0058ffc0, 0xA8, TREE_INIT, type_map_hero_info)
 
 VA_COMPGEN(0x00590810, 0x2BD, IMPLICIT_COPY_CTOR, CMapHeaderData)
 
-VA_COMPGEN(0x0058fe80, 0x66, VECTOR_COPY_CTOR, HeroId)
+VA_COMPGEN(0x0058fe80, 0x66, VECTOR_COPY_CTOR, THeroID)
 
 VA_COMPGEN(0x005941b0, 0x6C, VECTOR_COPY_CTOR, hero_vector)
 

@@ -1091,12 +1091,12 @@ const char* TCampaignStartCrossoverOption::getIconResourceName(void* campaignRec
 // Sharing the choice-to-score lookup with the icon and getCrossoverPoolIndex callers restores
 // the retained loadMapHeader call and all 19 retail blocks: 75.24 -> 92.51%.
 // Remaining named differences are map/_Tree destruction and a retained
-// vector<HeroId>::_Destroy; preserve the complete canonical helper path.
+// vector<THeroID>::_Destroy; preserve the complete canonical helper path.
 // Native +0x93a64..+0x93a8c obtains the map-name pointer before the text
 // lookup and constructs the formatted string directly in the return slot.
 // A named string result adds two CodeWarrior copies absent from that body.
 // The old flattened source gave 86.04%, but omitted both Mac helpers.
-// 2026-11-28: retail expands ~CMapHeaderData's vector<HeroId>::_Destroy
+// 2026-11-28: retail expands ~CMapHeaderData's vector<THeroID>::_Destroy
 // here, which the replay admits with findLatestCrossoverScenario at cost
 // 106..124 (141 before) or the root at cb 509..510; a free getCrossoverSlot
 // overshoots and moves eleven decisions. Mac's scan addresses each score
@@ -1385,7 +1385,7 @@ void SCampaign::doPreLoadCustomization()
 // Complete-only campaign carry-over expansion. Dreamcast's campaign path has
 // no counterpart, but its debug types still corroborate hero, army and
 // artifact source boundaries. The campaign base is bound before the hero
-// stores, and the final append converts the HeroId member to
+// stores, and the final append converts the THeroID member to
 // m_assignedCarryover's int element type.
 MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 VA(0x00486590, 0xA84)
@@ -2119,10 +2119,10 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     g_game->m_players[position].m_isHuman = 1;
     g_game->m_players[position].m_isLocal = 1;
 
-    HeroId playerHeroFaces[NUM_PLAYERS];
+    THeroID playerHeroFaces[NUM_PLAYERS];
     int i;
-    MEMSET(playerHeroFaces, heroIdNone, sizeof(playerHeroFaces), i);
-    playerHeroFaces[position] = HeroId(getStartOptions()->getStartingHeroId(option));
+    MEMSET(playerHeroFaces, eHeroNone, sizeof(playerHeroFaces), i);
+    playerHeroFaces[position] = THeroID(getStartOptions()->getStartingHeroId(option));
     g_game->setupFirstPlayer();
 
     stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
@@ -2287,7 +2287,7 @@ static int getCampaignRegionCount(int regionMap)
 // The two call differences are the ones getText and the briefing
 // constructor show around NewSMapHeader: retail keeps the header's second
 // string constructor out of line (nested budget here 82 against cost 44)
-// and expands ~CMapHeaderData's vector<HeroId>::_Destroy. The replay fits
+// and expands ~CMapHeaderData's vector<THeroID>::_Destroy. The replay fits
 // both only with more spent before the header (readValue, c_str or string
 // operator= charged at every site) or the root at cb 765..780. Mac keeps
 // the scenario pointer as its own local in the map loop (stored at

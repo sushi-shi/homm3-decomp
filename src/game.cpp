@@ -96,7 +96,7 @@ DATA(0x006779b0) int g_neutralTownLevelWeights[6] = { 2, 3, 4, 5, 4, 3 };
 DATA(0x006779c8) int g_tutorialStartingResources[NUM_RESOURCES] =
     { 50, 50, 50, 50, 50, 50, 50000 };
 DATA(0x0069fbf8) int g_newMapStartingBonus[8];
-DATA(0x0069fb24) HeroId g_startingHeroOverrides[8];
+DATA(0x0069fb24) THeroID g_startingHeroOverrides[8];
 
 // randtvrn.txt itself, kept alive because g_cannedRumours points into it.
 // InitializeRandomTavernText is its only writer and nothing else in the
@@ -1075,12 +1075,12 @@ void playerData::init()
     m_numTowns = 0;
     m_deathCountDown = -1;
     m_extraPuzzlePieces = 0;
-    m_recruits[0] = heroIdNone;
-    m_recruits[1] = heroIdNone;
+    m_recruits[0] = eHeroNone;
+    m_recruits[1] = eHeroNone;
     m_personality = 0;
     memset(&m_ai, 0, sizeof(m_ai));
     int heroIndex;
-    MEMSET(m_heroes, heroIdNone, sizeof(m_heroes), heroIndex);
+    MEMSET(m_heroes, eHeroNone, sizeof(m_heroes), heroIndex);
     memset(m_townIds, 0xff, sizeof(m_townIds));
     m_isLocal = 0;
     m_isHuman = 0;
@@ -1137,7 +1137,7 @@ bool playerData::addGarrisonHero(town* ourTown)
 
     for (i = found; i < m_numHeroes - 1; ++i)
         m_heroes[i] = m_heroes[i + 1];
-    m_heroes[m_numHeroes - 1] = heroIdNone;
+    m_heroes[m_numHeroes - 1] = eHeroNone;
 
     if (m_currHeroId == ourHero->m_id) {
         m_currHeroId = -1;
@@ -1254,11 +1254,11 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 
     int i;
     for (i = 0; i < playerData::HERO_SLOT_COUNT; i++) {
-        m_heroes[i] = static_cast<HeroId>(loadHeroId(infile, saveVersion));
+        m_heroes[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
     for (i = 0; i < 2; i++) {
-        m_recruits[i] = static_cast<HeroId>(loadHeroId(infile, saveVersion));
+        m_recruits[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
     unsigned char flag;
@@ -1958,9 +1958,9 @@ int game::randomScan(signed char* whichList, int start, int length,
 VA(0x004bb400, 0x1DC)
 DC_ADDRESS(0x0a68d8, 0x3fc)
 MAC_ADDRESS(0x0ce1c8, 0x1d0)
-HeroId game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosition)
+THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosition)
 {
-    HeroId heroArray[HERO_COUNT];
+    THeroID heroArray[HERO_COUNT];
     THeroClass heroClass1 = classKnight;
     THeroClass heroClass2 = classCleric;
 
@@ -2010,7 +2010,7 @@ HeroId game::getStartingHeroId(TTownType alignment, int playerPos, int mapPositi
             && m_heroPoolMap[heroIndex][playerPos]
             && (m_heroes[heroIndex].m_heroClass == heroClass1
                 || m_heroes[heroIndex].m_heroClass == heroClass2)) {
-            heroArray[top++] = HeroId(heroIndex);
+            heroArray[top++] = THeroID(heroIndex);
         }
     }
 
@@ -2018,7 +2018,7 @@ HeroId game::getStartingHeroId(TTownType alignment, int playerPos, int mapPositi
         for (heroIndex = 0; heroIndex < HERO_COUNT; heroIndex++) {
             if (m_heroAvailability[heroIndex] == -1
                 && m_heroPoolMap[heroIndex][playerPos]) {
-                heroArray[top++] = HeroId(heroIndex);
+                heroArray[top++] = THeroID(heroIndex);
             }
         }
     }
@@ -2047,7 +2047,7 @@ HeroId game::getStartingHeroId(TTownType alignment, int playerPos, int mapPositi
 VA(0x004bb5e0, 0x282)
 DC_ADDRESS(0x0a6cd4, 0x2fe)
 MAC_ADDRESS(0x0ce398, 0x78c)  // anchor-global
-HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
+THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
                           bool preferAlignment,
                           THeroClass preferredClass)
 {
@@ -2056,7 +2056,7 @@ HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
     long choice = 0;
     long counts[kNumHeroClasses];
     // CodeView records THeroID; Complete retains the same signed domain.
-    HeroId heroId;
+    THeroID heroId;
     long weights[kNumHeroClasses];
     long alignedCount;
 
@@ -2071,7 +2071,7 @@ HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
             akHeroClassTraits[heroClass].m_foundInTownType[alignment];
     }
 
-    for (heroId = HeroId(0); heroId < HERO_COUNT; heroId = HeroId(heroId + 1)) {
+    for (heroId = THeroID(0); heroId < HERO_COUNT; heroId = THeroID(heroId + 1)) {
         if (m_heroAvailability[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])) {
             totalCount++;
@@ -2081,7 +2081,7 @@ HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
     }
 
     if (totalCount == 0)
-        return heroIdNone;
+        return eHeroNone;
 
     for (heroClass = classKnight; heroClass < kNumHeroClasses;
          heroClass = THeroClass(heroClass + 1)) {
@@ -2139,7 +2139,7 @@ HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
     }
 
     choice = random(1, counts[heroClass]);
-    for (heroId = HeroId(0); heroId < HERO_COUNT; heroId = HeroId(heroId + 1)) {
+    for (heroId = THeroID(0); heroId < HERO_COUNT; heroId = THeroID(heroId + 1)) {
         if (m_heroAvailability[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])
             && m_heroes[heroId].m_heroClass == heroClass
@@ -2147,7 +2147,7 @@ HeroId game::getNewHeroId(int playerPos, THeroClass excluded,
             return heroId;
         }
     }
-    return heroIdNone;
+    return eHeroNone;
 }
 
 VA(0x004bb870, 0x89)
@@ -3693,7 +3693,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
 VA(0x004bfe70, 0x6A8)
 DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)
-void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
+void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                   TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion)
 {
     g_inSetup = 1;
@@ -3718,8 +3718,8 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
         for (int facePlayer = 0; facePlayer < NUM_PLAYERS; ++facePlayer) {
             if (m_players[facePlayer].isHuman()
                 && m_mapHeader.m_playerSlotAttributes[facePlayer].m_generateHero) {
-                HeroId heroId = playerHeroFaces[facePlayer];
-                if (heroId != heroIdNone) {
+                THeroID heroId = playerHeroFaces[facePlayer];
+                if (heroId != eHeroNone) {
                     m_heroAvailability[heroId] = static_cast<signed char>(facePlayer);
                     if (g_game->m_setup.m_startingHero[facePlayer] == -1)
                         g_game->m_setup.m_startingHero[facePlayer] = heroId;
@@ -3912,7 +3912,7 @@ void game::newMap(TAbstractFile* mapFile, HeroId* playerHeroFaces,
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
 unsigned char game::newMap(const char* mapPath, const char* mapName,
-                           HeroId* playerHeroFaces, int gameVersion)
+                           THeroID* playerHeroFaces, int gameVersion)
 {
     strcpy(g_text, mapPath);
     strcat(g_text,
@@ -5907,16 +5907,16 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     }
 
     infile->read(&m_hasRandomHero, sizeof(m_hasRandomHero));
-    m_nonRandomHeroId = static_cast<HeroId>(readHeroId(infile, mapVersion));
+    m_nonRandomHeroId = static_cast<THeroID>(readHeroId(infile, mapVersion));
     m_defaultPlaceholders = 0;
-    if (m_nonRandomHeroId != heroIdNone) {
+    if (m_nonRandomHeroId != eHeroNone) {
         m_nonRandomHeroCustomPortrait =
-            static_cast<HeroId>(readHeroId(infile, mapVersion));
+            static_cast<THeroID>(readHeroId(infile, mapVersion));
         // Keep the decoded name alive through the copy into the player slot.
         std::string name = readLengthPrefixedString(infile);
         strcpy(m_nonRandomHeroCustomName, name.c_str());
     } else {
-        m_nonRandomHeroCustomPortrait = heroIdNone;
+        m_nonRandomHeroCustomPortrait = eHeroNone;
         m_nonRandomHeroCustomName[0] = 0;
     }
 
@@ -6099,7 +6099,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         unsigned int count = readLittleEndianValue<unsigned int>(infile);
         while (count--)
             m_placeholders.push_back(
-                H3_ENUM_DECODE(HeroId, readValue<unsigned char>(infile)));
+                H3_ENUM_DECODE(THeroID, readValue<unsigned char>(infile)));
     }
 
     m_heroPlayerSetups.clear();
@@ -6288,7 +6288,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
             < sizeof(sbyteBuffer))
             return -1;
 
-        if (m_playerSlotAttributes[i].m_nonRandomHeroId != heroIdNone) {
+        if (m_playerSlotAttributes[i].m_nonRandomHeroId != eHeroNone) {
             sbyteBuffer = m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait;
             if (outfile->write(&sbyteBuffer, sizeof(sbyteBuffer))
                 < sizeof(sbyteBuffer))
@@ -6461,17 +6461,17 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
         }
 
         m_playerSlotAttributes[i].m_nonRandomHeroId =
-            static_cast<HeroId>(loadHeroId(infile, saveVersion));
-        if (m_playerSlotAttributes[i].m_nonRandomHeroId != heroIdNone) {
+            static_cast<THeroID>(loadHeroId(infile, saveVersion));
+        if (m_playerSlotAttributes[i].m_nonRandomHeroId != eHeroNone) {
             std::string strTemp;
             m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
-                static_cast<HeroId>(loadHeroId(infile, saveVersion));
+                static_cast<THeroID>(loadHeroId(infile, saveVersion));
             game::loadString(infile, strTemp);
             strcpy(m_playerSlotAttributes[i].m_nonRandomHeroCustomName,
                    strTemp.c_str());
         } else {
             m_playerSlotAttributes[i].m_nonRandomHeroCustomPortrait =
-                heroIdNone;
+                eHeroNone;
             m_playerSlotAttributes[i].m_nonRandomHeroCustomName[0] = 0;
         }
     }
@@ -6999,7 +6999,7 @@ void game::nextPlayer()
         temp->m_maxMovePoints = temp->m_movePoints = temp->getMobility();
     }
     for (i = 0; i < 2; ++i) {
-        if (m_players[g_netLocalGamePos].m_recruits[i] == heroIdNone)
+        if (m_players[g_netLocalGamePos].m_recruits[i] == eHeroNone)
             continue;
         hero* temp = getHero(m_players[g_netLocalGamePos].m_recruits[i]);
         temp->m_maxMovePoints = temp->m_movePoints = temp->getMobility();
@@ -7333,10 +7333,10 @@ void game::perDay()
 // hero pointer old_hero.
 DC_ADDRESS(0x0b3d8c, 0x74)
 MAC_ADDRESS(0x0deefc, 0x9c)
-void game::clearRecruits(HeroId recruits[2])
+void game::clearRecruits(THeroID recruits[2])
 {
     hero* oldHero;
-    HeroId heroId;
+    THeroID heroId;
     long recruit;
 
     for (recruit = 0; recruit < 2; ++recruit) {
@@ -7346,7 +7346,7 @@ void game::clearRecruits(HeroId recruits[2])
             if (oldHero->m_flags & hero::HERO_FLAG_FLED_TO_TAVERN)
                 continue;
             m_heroAvailability[heroId] = -1;
-            recruits[recruit] = heroIdNone;
+            recruits[recruit] = eHeroNone;
         }
     }
 }
@@ -7354,14 +7354,14 @@ void game::clearRecruits(HeroId recruits[2])
 // Original: get_new_hero; game.cpp:8290. The static function's THeroID
 // result and hero_id loop local retain the native hero-ID domain.
 // Original bug: with no free hero of the class the result is HERO_COUNT, not
-// heroIdNone, and setWeeklyRecruits (the tutorial's only caller) tests for -1:
+// eHeroNone, and setWeeklyRecruits (the tutorial's only caller) tests for -1:
 // it would store 156 as the recruit and write m_heroAvailability[156].
 DC_ADDRESS(0x0b3e00, 0x5e)
 MAC_ADDRESS(0x0def98, 0x114)
-static HeroId getNewHero(THeroClass heroClass)
+static THeroID getNewHero(THeroClass heroClass)
 {
-    HeroId heroId = HeroId(0);
-    for (; heroId < game::HERO_COUNT; heroId = HeroId(heroId + 1)) {
+    THeroID heroId = THeroID(0);
+    for (; heroId < game::HERO_COUNT; heroId = THeroID(heroId + 1)) {
         if (g_game->getHero(heroId)->m_heroClass == heroClass
             && g_game->m_heroAvailability[heroId] == -1)
             return heroId;
@@ -7382,7 +7382,7 @@ void game::setWeeklyRecruits(int playerPos)
     THeroClass otherClass;
     type_artifact artifact(ARTIFACT_NONE);
     long backpackSlot;
-    HeroId heroId;
+    THeroID heroId;
     long recruitSlot;
 
     for (recruitSlot = 0; recruitSlot < 2; ++recruitSlot) {
@@ -7411,7 +7411,7 @@ void game::setWeeklyRecruits(int playerPos)
         }
 
         player->m_recruits[recruitSlot] = heroId;
-        if (heroId == heroIdNone)
+        if (heroId == eHeroNone)
             continue;
 
         m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
@@ -7435,14 +7435,14 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
 {
     THeroClass otherClass = kNumHeroClasses;
     playerData* player = &m_players[playerPos];
-    if (player->m_recruits[1 - recruitSlot] != heroIdNone)
+    if (player->m_recruits[1 - recruitSlot] != eHeroNone)
     {
         otherClass = getHero(player->m_recruits[1 - recruitSlot])->m_heroClass;
     }
 
-    HeroId heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
+    THeroID heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     player->m_recruits[recruitSlot] = heroId;
-    if (heroId != heroIdNone) {
+    if (heroId != eHeroNone) {
         m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         m_heroes[heroId].m_mana = static_cast<short>(m_heroes[heroId].getMaxMana());
         setRandomHeroArmies(heroId, 0, true);
@@ -8243,9 +8243,9 @@ void game::processRandomObjects()
 VA(0x004ca040, 0x1F1)
 DC_ADDRESS(0x0b5cdc, 0x2a2)
 MAC_ADDRESS(0x0e13f0, 0x1dc)  // linkorder
-void game::createTownHeroes(HeroId* startingHeroIds)
+void game::createTownHeroes(THeroID* startingHeroIds)
 {
-    HeroId heroId;
+    THeroID heroId;
     int i;
 
     for (i = 0; i < NUM_PLAYERS; i++) {
@@ -8259,7 +8259,7 @@ void game::createTownHeroes(HeroId* startingHeroIds)
 
         // Quirk: the campaign arm and the plain arm are the same call.
         if (startingHeroIds != NULL && m_players[i].isHuman()
-            && startingHeroIds[i] != heroIdNone)
+            && startingHeroIds[i] != eHeroNone)
             heroId = startingHeroIds[i];
         else if (g_inCampaign)
             heroId = getStartingHeroId(m_setup.m_alignment[i], i, 0);

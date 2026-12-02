@@ -2594,7 +2594,7 @@ type_object* type_prison_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     int heroIndex = generator->selectPrisonHero();
-    if (heroIndex == heroIdNone)
+    if (heroIndex == eHeroNone)
         return NULL;
     return new type_hero(properties, generator,
         generator->m_nextObjectId++, heroIndex, m_experience);
@@ -11237,7 +11237,7 @@ int type_random_map_generator::selectPrisonHero()
             ++available;
     }
     if (!available)
-        return heroIdNone;
+        return eHeroNone;
 
     int selected = rand() % available;
     for (hero = (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? RMG_PRISON_HERO_COUNT : RMG_ROE_HERO_COUNT) - 1; hero >= 0; --hero) {

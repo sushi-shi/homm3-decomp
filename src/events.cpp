@@ -2734,7 +2734,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     g_game->m_heroAvailability[heroID] = currentHero->m_owner;
     g_game->m_heroPoolMap[heroID][currentHero->m_owner] = true;
     g_currentPlayer->m_heroes[g_currentPlayer->m_numHeroes] =
-        static_cast<HeroId>(heroID);
+        static_cast<THeroID>(heroID);
     ++g_currentPlayer->m_numHeroes;
     prisoner->m_x = point.m_x;
     prisoner->m_y = point.m_y;

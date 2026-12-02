@@ -685,7 +685,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     m_dWalkSpellsCast = readValue<char>(infile);
     m_identifyLevel = static_cast<TSkillMastery>(
         static_cast<signed char>(readValue<char>(infile)));
-    m_id = static_cast<HeroId>(readValue<unsigned char>(infile));
+    m_id = static_cast<THeroID>(readValue<unsigned char>(infile));
     m_heroClass = static_cast<THeroClass>(
         static_cast<signed char>(readValue<char>(infile)));
     m_portrait = readValue<unsigned char>(infile);
@@ -850,7 +850,7 @@ DC_ADDRESS(0x0cbdb8, 0xc8)
 MAC_ADDRESS(0x0f3e2c, 0x1b8)  // anchor-bracket
 hero::hero()
 {
-    m_id = heroIdNone;
+    m_id = eHeroNone;
     m_owner = -1;
     m_x = 0;
     m_y = 0;
@@ -914,7 +914,7 @@ void hero::initialize(short index)
 
     m_patrolY = kPatrolNone;
     m_patrolX = kPatrolNone;
-    m_id = static_cast<HeroId>(index);
+    m_id = static_cast<THeroID>(index);
     m_portrait = static_cast<unsigned char>(index);
     m_sex = initialSex;
     m_townSpecialGrantedMask.reset();
@@ -1009,7 +1009,7 @@ void hero::initialize(const HeroExtra* setup)
     m_y = setup->m_location.m_y;
     m_z = setup->m_location.m_z;
     m_owner = setup->m_owner;
-    m_id = static_cast<HeroId>(setup->m_id);
+    m_id = static_cast<THeroID>(setup->m_id);
     m_heroClass = akHeroTraits[setup->m_id].m_class;
 
     m_patrolRadius = setup->m_patrolRadius;
@@ -1649,7 +1649,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     if (pos >= 0) {
         for (int i = pos; i < player->m_numHeroes - 1; i++)
             player->m_heroes[i] = player->m_heroes[i + 1];
-        player->m_heroes[player->m_numHeroes - 1] = heroIdNone;
+        player->m_heroes[player->m_numHeroes - 1] = eHeroNone;
         player->m_numHeroes--;
     }
     if (player->m_currHeroId == m_id) {
@@ -6189,7 +6189,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
                 traits->defenseSkill += ability.m_creatureDefenseBonus;
                 traits->damageLowBound += ability.m_creatureDamageBonus;
                 traits->damageHighBound += ability.m_creatureDamageBonus;
-                if (m_id == heroIdXeron)
+                if (m_id == eHeroXeron)
                     traits->speed++;
             }
         }
