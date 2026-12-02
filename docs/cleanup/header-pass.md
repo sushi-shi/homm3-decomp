@@ -66,7 +66,8 @@ lines and definition positions to lane C.
   Batch 1: hero (65 members), message (7), advManager (44); batch 2:
   heroWindow (14), widget (14), combatManager (61); batch 3: army (60),
   game (26), type_point (3), town (20), playerData (21), heroWindowManager
-  (10), townManager (24), after playerData::isHuman became IsHuman (DC).
+  (10), townManager (24), after playerData::isHuman became IsHuman (DC);
+  batch 4: 18 classes (TSingleSelectionWindow ... TSubWindow, 263 members).
   Parameters
   and locals the new spellings would shadow are renamed (the Dreamcast
   spelling where one exists, e.g. getLevel's iExperience); a parameter
@@ -142,7 +143,7 @@ worktree's ignored `build/headers/notes.md`.
   `ai_tactical.h`, `netmsg.h`, `singleselectionwindow.h`, `quest.h`,
   `events.h`, `textntry.h`, `soundmgr.h`, `herospec.h`, `mousemgr.h`,
   `hexcell.h`, `tradpost.h`, `rmg.h`, `remote.h`, `font.h`, ...).
-- Member renames to Dreamcast spellings: batches 1-3 (hero, message,
+- Member renames to Dreamcast spellings: batches 1-4 (hero, message,
   advManager, heroWindow, widget, combatManager, army, game, type_point,
   town, playerData, heroWindowManager, townManager) done; the remaining candidate rows of the census (1165
   members in 159 classes before batch 1) are listed in docs/reference/original-member-names.tsv (25,479
