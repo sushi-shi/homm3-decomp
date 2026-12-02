@@ -154,7 +154,7 @@ int type_text_scroller::main(message& msg)
         case WIDGET_DRAW:
             if (!m_background) {
                 m_background = new Bitmap16Bit(width, height);
-                m_background->Grab(gpWindowManager->m_screenBitmap,
+                m_background->Grab(gpWindowManager->screenBitmap,
                     x + parentWindow->x, y + parentWindow->y);
             }
             break;
@@ -179,7 +179,7 @@ MAC_ADDRESS(0x25b7b8, 0x120)
 void type_text_scroller::refresh(int firstLine)
 {
     m_background->Draw(0, 0, width - 16, height,
-                     gpWindowManager->m_screenBitmap,
+                     gpWindowManager->screenBitmap,
                      x + parentWindow->x, y + parentWindow->y,
                      false);
 

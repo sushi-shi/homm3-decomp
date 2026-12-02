@@ -43,23 +43,23 @@ void advManager::checkCastSpell()
         spellBookWindow.doModal(false);
     }
 
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return;
 
     TAdventureObjectType objectType = currentHero->getSpecialTerrainObjectType();
     if (objectType == CURSED_GROUND) {
-        if (akSpellTraits[gpWindowManager->m_dialogReturn].m_level > 1) {
+        if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
-            castSpell(gpWindowManager->m_dialogReturn);
+            castSpell(gpWindowManager->dialogReturn);
         }
     } else if (objectType == GARRISON) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        castSpell(gpWindowManager->m_dialogReturn);
+        castSpell(gpWindowManager->dialogReturn);
     }
 
     updBottomView(1, 1, 1);
@@ -257,7 +257,7 @@ void advManager::skuttleBoat(TSkillMastery level)
         skuttleWindow.doModal(false);
     }
 
-    if (gpWindowManager->m_dialogReturn == 0) {
+    if (gpWindowManager->dialogReturn == 0) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -347,7 +347,7 @@ void advManager::dimensionDoor(TSkillMastery level)
     }
 
     type_point destination = get_mouse_map_point();
-    if (destination.isValid() && gpWindowManager->m_dialogReturn == 1) {
+    if (destination.isValid() && gpWindowManager->dialogReturn == 1) {
         NewmapCell* cell = getCell(destination);
         if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
              && cell->m_groundSet != eTerrainWater)
@@ -453,7 +453,7 @@ void advManager::townGate(TSkillMastery level)
             }
         }
         tgWindow.doModal();
-        selectedTown = gpWindowManager->m_dialogReturn;
+        selectedTown = gpWindowManager->dialogReturn;
     } else {
         int closestTown = -1;
         int closestDistance2 = (std::numeric_limits<int>::max)();

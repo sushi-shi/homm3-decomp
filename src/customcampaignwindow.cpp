@@ -62,7 +62,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
         0x800);
     Widgets.push_back(border);
     border->m_image->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                          gpWindowManager->m_screenBitmap, 0, 0, false);
+                          gpWindowManager->screenBitmap, 0, 0, false);
 
     textWidget* title = new textWidget(
         25, 23, 366, 22,
@@ -248,7 +248,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
     if (GameTime::elapsedSince(m_lastClickTime) < 400) {
         if (acceptSelection()) {
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = 1;
+            gpWindowManager->dialogReturn = 1;
             return 1;
         }
     }

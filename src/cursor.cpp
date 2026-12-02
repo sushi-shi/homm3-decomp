@@ -99,7 +99,7 @@ void advManager::drawCursor(int cellX, int cellY)
                 boatFrothIcons[currBoat->m_type]->DrawHero(
                     cursorSequence, cursorFrameCount,
                     cellX * 32, cellY * 32, 32, 32,
-                    gpWindowManager->m_screenBitmap,
+                    gpWindowManager->screenBitmap,
                     refX, refY, curr->getHflip());
             }
             boatFlagIcons[currBoat->m_type][currBoat->m_playerOwner]
@@ -107,23 +107,23 @@ void advManager::drawCursor(int cellX, int cellY)
                     cursorSequence,
                     (animCtr + cursorFrameCount) % 8,
                     cellX * 32, cellY * 32, 32, 32,
-                    gpWindowManager->m_screenBitmap,
+                    gpWindowManager->screenBitmap,
                     refX, refY, curr->getHflip());
             boatIcons[currBoat->m_type]->DrawHero(
                 cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 refX, refY, curr->getHflip());
         } else {
             flagIcons[curr->playerOwner]->DrawHero(
                 cursorSequence, (animCtr + cursorFrameCount) % 8,
                 cellX * 32, cellY * 32, 32, 32,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 refX, refY, curr->getHflip());
             cursorIcons[curr->hero_class]->DrawHero(
                 cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 refX, refY, curr->getHflip());
         }
     }
@@ -149,13 +149,13 @@ void advManager::drawCursorShadow(int cellX, int cellY)
             boatIcons[currBoat->m_type]->DrawHeroShadow(
                 cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 refX, refY, curr->getHflip());
         } else {
             cursorIcons[curr->hero_class]->DrawHeroShadow(
                 cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 refX, refY, curr->getHflip());
         }
     }
@@ -197,24 +197,24 @@ void advManager::drawCursorAlpha()
                     cursorSequence, (animCtr + cursorFrameCount) % 8,
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
-                    gpWindowManager->m_screenBitmap, refX, refY,
+                    gpWindowManager->screenBitmap, refX, refY,
                     curr->getHflip());
                 boatIcons[currBoat->m_type]->DrawHeroAlpha(
                     cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
-                    gpWindowManager->m_screenBitmap, refX, refY,
+                    gpWindowManager->screenBitmap, refX, refY,
                     curr->getHflip());
             } else {
                 flagIcons[curr->playerOwner]->DrawHeroAlpha(
                     cursorSequence, (animCtr + cursorFrameCount) % 8,
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
-                    gpWindowManager->m_screenBitmap, refX, refY,
+                    gpWindowManager->screenBitmap, refX, refY,
                     curr->getHflip());
                 cursorIcons[curr->hero_class]->DrawHeroAlpha(
                     cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
-                    gpWindowManager->m_screenBitmap, refX, refY,
+                    gpWindowManager->screenBitmap, refX, refY,
                     curr->getHflip());
             }
 

@@ -172,7 +172,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                 normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 videoResume();
-                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     DestroyWindow(window);
                 return 0;
             }

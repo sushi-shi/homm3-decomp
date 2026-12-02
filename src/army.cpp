@@ -696,10 +696,10 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
         if (gpCombatManager->drawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
             if (numSpellInfluences == 0) {
-                gpWindowManager->m_screenBitmap->Colorize(
+                gpWindowManager->screenBitmap->Colorize(
                     numboxX + 1, numboxY + 1, 0x1c, 9, 0.75f, 0.8f);
             } else {
-                gpWindowManager->m_screenBitmap->Colorize(
+                gpWindowManager->screenBitmap->Colorize(
                     numboxX + 1, numboxY + 1, 0x1c, 9,
                     static_cast<float>((computeKarma() + 1.0) * 0.1667f),
                     0.8f);
@@ -711,7 +711,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
             sprintf(countText,
                     DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), x);
             tinyFont->DrawBoundedString(
-                countText, gpWindowManager->m_screenBitmap, numboxX,
+                countText, gpWindowManager->screenBitmap, numboxX,
                 numboxY, 0x1e, 0xf, font::WHITE, 1, -1);
         }
     }
@@ -1080,14 +1080,14 @@ void army::animateMissile(army* armyToAttack)
                     GameTime::get() + missileperiod;
                 if (frame != 0) {
                     saved.Draw(0, 0, width, height,
-                               gpWindowManager->m_screenBitmap, x, y, false);
+                               gpWindowManager->screenBitmap, x, y, false);
                     updateArea = SLimitData(x, y, x + width - 1, y + height - 1);
                     x += stepX;
                     y += stepY;
                 }
-                saved.Grab(gpWindowManager->m_screenBitmap, x, y);
+                saved.Grab(gpWindowManager->screenBitmap, x, y);
                 missileIcon->Draw(0, missileFrame, 0, 0, width, height,
-                                  gpWindowManager->m_screenBitmap, x, y,
+                                  gpWindowManager->screenBitmap, x, y,
                                   targetX < startX, true);
                 // DC army.cpp:1326-1327: Include, then Clip.
                 updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
@@ -1098,7 +1098,7 @@ void army::animateMissile(army* armyToAttack)
                 GameTime::delayTil(nextFrameTime);
             }
         }
-        saved.Draw(0, 0, width, height, gpWindowManager->m_screenBitmap, x, y, false);
+        saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
         gpCombatManager->updateCombatArea(x, y, width, height);  // DC army.cpp:1348
     }
 }
@@ -3739,7 +3739,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.width(),
                         gpCombatManager->Extent.height(),
-                        gpWindowManager->m_screenBitmap,
+                        gpWindowManager->screenBitmap,
                         destX - explosion->GetWidth() / 2,
                         destY - explosion->GetHeight() / 2, false, true);
         // DC army.cpp:4719/4720: the fixed-viewport scroll and area update.
@@ -3961,7 +3961,7 @@ void army::setupAnimation()
     LetsPretendImNotHere = 1;
     gpCombatManager->drawFrame(false, false, false, 0, true, false);
     LetsPretendImNotHere = 0;
-    gpWindowManager->m_screenBitmap->Draw(
+    gpWindowManager->screenBitmap->Draw(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->m_backgroundDrawn = 0;
@@ -4001,7 +4001,7 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
             frame.m_minX, frame.m_minY,
             frame.width(),
             frame.height(),
-            gpWindowManager->m_screenBitmap,
+            gpWindowManager->screenBitmap,
             frame.m_minX, frame.m_minY, false);
 
         gpCombatManager->Extent = heroWindowManager::s_nullLimits;

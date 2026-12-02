@@ -159,7 +159,7 @@ static int gameTypeWindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_DESELECT
             && msg.codeY >= TGameTypeWindow::SINGLE_ID
             && msg.codeY <= TGameTypeWindow::QUIT_ID) {
-            gpWindowManager->m_dialogReturn = msg.codeY;
+            gpWindowManager->dialogReturn = msg.codeY;
             exitFlag = 1;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
@@ -204,7 +204,7 @@ static int gameTypeWindowHandler(message& msg)
 
     if (exitFlag) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.codeY;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

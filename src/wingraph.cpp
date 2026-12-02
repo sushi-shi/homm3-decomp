@@ -240,8 +240,8 @@ void robAppBlit(tagRECT* combRect)
         ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x13e);
 
-    if (gpWindowManager->m_screenBitmap) {
-        gpWindowManager->m_screenBitmap->reference(
+    if (gpWindowManager->screenBitmap) {
+        gpWindowManager->screenBitmap->reference(
             surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
     }
@@ -470,8 +470,8 @@ IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x26a);
 
-        if (gpWindowManager->m_screenBitmap) {
-            gpWindowManager->m_screenBitmap->reference(
+        if (gpWindowManager->screenBitmap) {
+            gpWindowManager->screenBitmap->reference(
                 surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
                 static_cast<unsigned short*>(surfaceDesc.lpSurface));
         }
@@ -1384,7 +1384,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
     unsigned long savedGreen = 0;
     unsigned long savedBlue = 0;
     if (!gbClosingApp) {
-        savedScreen.Grab(gpWindowManager->m_screenBitmap, 0, 0);
+        savedScreen.Grab(gpWindowManager->screenBitmap, 0, 0);
         savedRed = Bitmap16Bit::red_mask;
         savedGreen = Bitmap16Bit::green_mask;
         savedBlue = Bitmap16Bit::blue_mask;
@@ -1419,7 +1419,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus)
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
         }
-        savedScreen.Draw(0, 0, 800, 600, gpWindowManager->m_screenBitmap, 0, 0, false);
+        savedScreen.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
     }
 
     gpMouseManager->reset();

@@ -228,7 +228,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     g_splitWindow->updateSplitArmy(0);
     g_splitWindow->doModal(false);
 
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_OK) {
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
         int maximumTransfer = g_splitWindow->m_totalTroops
             - g_splitWindow->m_sourceMustKeep;
         g_splitWindow->m_destinationTroops = limit(
@@ -320,10 +320,10 @@ int TSplitWindow::windowHandler(message& msg)
             switch (msg.codeY) {
             case DIALOG_RETURN_CLOSE:
             case DIALOG_RETURN_CANCEL:
-                gpWindowManager->m_dialogReturn = msg.codeY;
+                gpWindowManager->dialogReturn = msg.codeY;
                 break;
             case DIALOG_RETURN_OK:
-                gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+                gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
                 break;
             default:
                 return MESSAGE_DISPATCH_CONSUME;
@@ -334,8 +334,8 @@ int TSplitWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY != gpWindowManager->m_lastHover) {
-            gpWindowManager->m_lastHover = msg.codeY;
+        if (msg.codeY != gpWindowManager->lastHover) {
+            gpWindowManager->lastHover = msg.codeY;
             setRolloverText(msg.codeY);
         }
         return MESSAGE_DISPATCH_CONSUME;

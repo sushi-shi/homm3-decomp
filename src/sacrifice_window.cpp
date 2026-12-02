@@ -1479,7 +1479,7 @@ int type_sacrifice_window::exitClick(message& msg)
             static_cast<type_sacrifice_window*>(msg.window);
         window->clear();
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = 0;
+        gpWindowManager->dialogReturn = 0;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1743,7 +1743,7 @@ int type_sacrifice_window::exitDialog(message& msg)
 {
     type_artifact_offering* artifact = &m_holdingArtifact;
     msg.id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = 0;
+    gpWindowManager->dialogReturn = 0;
     msg.codeY = widget::WIDGET_END_DIALOG;
     msg.codeX = widget::WIDGET_END_DIALOG;
 
@@ -2054,7 +2054,7 @@ MAC_ADDRESS(0x15cc44, 0x2c)
 int type_skeleton_window::exitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = 0;
+    gpWindowManager->dialogReturn = 0;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
@@ -2185,7 +2185,7 @@ int type_skeleton_window::exitClick(message& msg)
             static_cast<type_skeleton_window*>(msg.window);
         moveAllArmies(window->m_armies[1], window->m_armies[0]);
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = 0;
+        gpWindowManager->dialogReturn = 0;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

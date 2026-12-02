@@ -427,13 +427,13 @@ unsigned char saveValid(const char* filename)
     strcpy(name, filename);
     strtok(name, ".");
     if (strlen(name) != 0) {
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_ACCEPT;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_ACCEPT;
         if (savedGameExists(name)) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT), name);
             normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             valid = 1;
             strcpy(g_saveGameName, name);
             strcpy(g_newGameFileName,
@@ -1687,7 +1687,7 @@ public:
         void save(int x, int y)
         {
             m_saved = 1;
-            Grab(gpWindowManager->m_screenBitmap, x, y);
+            Grab(gpWindowManager->screenBitmap, x, y);
         }
 
         DC_ADDRESS(0x148c8c, 0x12)
@@ -1726,7 +1726,7 @@ public:
     void restoreBackground() const
     {
         m_save->Draw(0, 0, width, height,
-                     gpWindowManager->m_screenBitmap,
+                     gpWindowManager->screenBitmap,
                      x + parentWindow->x,
                      y + parentWindow->y, false);
     }
@@ -1903,7 +1903,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 {
     startMouseThread();
 
-    g_selectionCampaignMode = (gpWindowManager->m_dialogReturn
+    g_selectionCampaignMode = (gpWindowManager->dialogReturn
                         == SINGLE_SELECTION_LAUNCHED_FROM_CAMPAIGN
                     || gbInCampaign != 0);
     g_singleSelectionWindow = this;
@@ -1980,7 +1980,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         0, 0, 800, 600, 100, gText, 0x800);
     Widgets.push_back(tempBack16);
     tempBack16->m_image->Draw(0, 0, tempBack16->m_image->GetWidth(),
-        tempBack16->m_image->GetHeight(), gpWindowManager->m_screenBitmap,
+        tempBack16->m_image->GetHeight(), gpWindowManager->screenBitmap,
         tempBack16->x + x, tempBack16->y + y, false);
 
     // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden
@@ -1991,7 +1991,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     // earlier insert(end(), ...) spelling chosen only for its inline depth.
     Widgets.push_back(tempBack);
     tempBack->m_image->Draw(0, 0, tempBack->m_image->GetWidth(),
-        tempBack->m_image->GetHeight(), gpWindowManager->m_screenBitmap,
+        tempBack->m_image->GetHeight(), gpWindowManager->screenBitmap,
         tempBack->x + x, tempBack->y + y, false);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, 101,
@@ -3318,7 +3318,7 @@ void TSingleSelectionWindow::setupScenarioOptions(unsigned char randomMaps)
         startMouseThread();
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         smallFont->DrawBoundedString(
-            (*g_generalText)[GENERAL_TEXT_SCENARIO_READING_MAP_FILES], gpWindowManager->m_screenBitmap,
+            (*g_generalText)[GENERAL_TEXT_SCENARIO_READING_MAP_FILES], gpWindowManager->screenBitmap,
             123, 122, 184, 25, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         this->update();
         m_inScenarioOptions = 1;
@@ -4382,7 +4382,7 @@ void TSingleSelectionWindow::drawBasicMapInfo()
         name = getMapName(m_currentMap);
     else
         name = getFileName(m_currentMap);
-    bigFont->DrawBoundedString(name, gpWindowManager->m_screenBitmap,
+    bigFont->DrawBoundedString(name, gpWindowManager->screenBitmap,
                                  422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED, -1);
     if (m_currentMap != -1
             && (m_loadMode != 0 || m_saveMode != 0 || m_randomMapMode != 0)) {
@@ -4406,15 +4406,15 @@ void TSingleSelectionWindow::drawBasicMapInfo()
                 st.wMonth, st.wDay, st.wYear, st.wHour, st.wMinute);
 #endif
         smallFont->DrawBoundedString(dateBuf,
-            gpWindowManager->m_screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            gpWindowManager->screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
     smallFont->DrawBoundedString(g_difficulty[hdr->m_difficulty],
-        gpWindowManager->m_screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     char ratingBuf[256];
     sprintf(ratingBuf, DATA_COMPGEN(0x006831e4, percentFormat, "%d%%"),
             g_difficultyRatingPercent[gpGame->m_setup.m_difficulty]);
     smallFont->DrawBoundedString(ratingBuf,
-        gpWindowManager->m_screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        gpWindowManager->screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (m_chatShowing != 0)
         return;
     char vcText[256];
@@ -4422,25 +4422,25 @@ void TSingleSelectionWindow::drawBasicMapInfo()
     getVCText(vc, vcText);
     getLCText(lc, lcText);
     smallFont->DrawBoundedString(vcText,
-        gpWindowManager->m_screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
+        gpWindowManager->screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
     smallFont->DrawBoundedString(lcText,
-        gpWindowManager->m_screenBitmap, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
+        gpWindowManager->screenBitmap, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
     if (vc->m_type >= 0 && vc->m_type <= 11)
         m_victoryIcon->Draw(0, vc->m_type, 0, 0,
             m_victoryIcon->GetWidth(), m_victoryIcon->GetHeight(),
-            gpWindowManager->m_screenBitmap, 420, 308, false, true);
+            gpWindowManager->screenBitmap, 420, 308, false, true);
     else
         m_victoryIcon->Draw(0, 11, 0, 0,
             m_victoryIcon->GetWidth(), m_victoryIcon->GetHeight(),
-            gpWindowManager->m_screenBitmap, 420, 308, false, true);
+            gpWindowManager->screenBitmap, 420, 308, false, true);
     if (lc->m_type >= 0)
         m_lossIcon->Draw(0, lc->m_type, 0, 0,
             m_lossIcon->GetWidth(), m_lossIcon->GetHeight(),
-            gpWindowManager->m_screenBitmap, 420, 365, false, true);
+            gpWindowManager->screenBitmap, 420, 365, false, true);
     else
         m_lossIcon->Draw(0, 3, 0, 0,
             m_lossIcon->GetWidth(), m_lossIcon->GetHeight(),
-            gpWindowManager->m_screenBitmap, 420, 365, false, true);
+            gpWindowManager->screenBitmap, 420, 365, false, true);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:4239
@@ -4453,7 +4453,7 @@ int TSingleSelectionWindow::update()
         if (isHost())
             return 1;
         smallFont->DrawBoundedString(
-            g_generalText->GetText(GENERAL_TEXT_RECEIVING_MAP_HEADERS), gpWindowManager->m_screenBitmap,
+            g_generalText->GetText(GENERAL_TEXT_RECEIVING_MAP_HEADERS), gpWindowManager->screenBitmap,
             433, 46, 210, 23, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
         gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
@@ -4465,7 +4465,7 @@ int TSingleSelectionWindow::update()
             if (m_selectionHeaders.size() < static_cast<unsigned int>(rows))
                 rows = m_selectionHeaders.size();
             smallFont->DrawBoundedString(
-                g_generalText->GetText(GENERAL_TEXT_MAP_SIZES), gpWindowManager->m_screenBitmap,
+                g_generalText->GetText(GENERAL_TEXT_MAP_SIZES), gpWindowManager->screenBitmap,
                 25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             int i = 0;
             if (rows > 0) {
@@ -4527,7 +4527,7 @@ int TSingleSelectionWindow::update()
                                              "%d/%d"),
                                 hdr->m_header.m_numPlayers, hdr->m_header.m_maxNumHumanPlayers);
                         smallFont->DrawBoundedString(
-                            text, gpWindowManager->m_screenBitmap,
+                            text, gpWindowManager->screenBitmap,
                             26, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                         const char* sizeText;
                         if (hdr->m_header.m_size == MAP_DIMENSION_SMALL)
@@ -4540,15 +4540,15 @@ int TSingleSelectionWindow::update()
                             sizeText = g_generalText->GetText(GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION);
                         strcpy(text, sizeText);
                         smallFont->DrawBoundedString(
-                            text, gpWindowManager->m_screenBitmap,
+                            text, gpWindowManager->screenBitmap,
                             59, rowY - 1, 30, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                         if (frame >= 0)
                             m_versionIcon->Draw(0, frame, 0, 0,
                                 m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 91, rowY, false, true);
+                                gpWindowManager->screenBitmap, 91, rowY, false, true);
                         smallFont->DrawBoundedString(
                             getMapName(m_currentIndex + i),
-                            gpWindowManager->m_screenBitmap,
+                            gpWindowManager->screenBitmap,
                             125, rowY - 1, 184, 25, font::TColor(color), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                         if (hdr->m_header.m_victoryCondition.m_type >= 0
                                 && hdr->m_header.m_victoryCondition.m_type <= 11)
@@ -4556,23 +4556,23 @@ int TSingleSelectionWindow::update()
                                 hdr->m_header.m_victoryCondition.m_type, 0, 0,
                                 m_victoryIcon->GetWidth(),
                                 m_victoryIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 309, rowY, false, true);
+                                gpWindowManager->screenBitmap, 309, rowY, false, true);
                         else
                             m_victoryIcon->Draw(0, 11, 0, 0,
                                 m_victoryIcon->GetWidth(),
                                 m_victoryIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 309, rowY, false, true);
+                                gpWindowManager->screenBitmap, 309, rowY, false, true);
                         if (hdr->m_header.m_lossCondition.m_type >= 0)
                             m_lossIcon->Draw(0,
                                 hdr->m_header.m_lossCondition.m_type, 0, 0,
                                 m_lossIcon->GetWidth(),
                                 m_lossIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 342, rowY, false, true);
+                                gpWindowManager->screenBitmap, 342, rowY, false, true);
                         else
                             m_lossIcon->Draw(0, 3, 0, 0,
                                 m_lossIcon->GetWidth(),
                                 m_lossIcon->GetHeight(),
-                                gpWindowManager->m_screenBitmap, 342, rowY, false, true);
+                                gpWindowManager->screenBitmap, 342, rowY, false, true);
                     }
                     ++i;
                 } while (i < rows);
@@ -4582,14 +4582,14 @@ int TSingleSelectionWindow::update()
             updateNames();
             int pos;
             bigFont->DrawBoundedString(
-                g_generalText->GetText(GENERAL_TEXT_ADVANCED_OPTIONS), gpWindowManager->m_screenBitmap,
+                g_generalText->GetText(GENERAL_TEXT_ADVANCED_OPTIONS), gpWindowManager->screenBitmap,
                 58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
             smallFont->DrawBoundedString(
-                g_generalText->GetText(GENERAL_TEXT_ADVANCED_OPTIONS_HELP), gpWindowManager->m_screenBitmap,
+                g_generalText->GetText(GENERAL_TEXT_ADVANCED_OPTIONS_HELP), gpWindowManager->screenBitmap,
                 58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
             smallFont->DrawBoundedString(
                 g_turnDurationText[gpGame->m_setup.m_turnDuration],
-                gpWindowManager->m_screenBitmap, 256, 556, 134, 18, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                gpWindowManager->screenBitmap, 256, 556, 134, 18, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             pos = 0;
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 if (gpGame->m_setup.m_playerPos[i] >= 0
@@ -4602,10 +4602,10 @@ int TSingleSelectionWindow::update()
         }
         if (m_inFilterOptions) {
             bigFont->DrawBoundedString(
-                g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_SETUP), gpWindowManager->m_screenBitmap,
+                g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_SETUP), gpWindowManager->screenBitmap,
                 58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
             smallFont->DrawBoundedString(
-                g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_SETUP_HELP), gpWindowManager->m_screenBitmap,
+                g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_SETUP_HELP), gpWindowManager->screenBitmap,
                 58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
             updateRandomMapOptionWidgets();
         }
@@ -6035,7 +6035,7 @@ int TSingleSelectionWindow::exitDialog(message& msg)
     }
 
     msg.id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = msg.codeY;
+    gpWindowManager->dialogReturn = msg.codeY;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     return 2;
 }
@@ -7392,7 +7392,7 @@ void TSingleSelectionWindow::onNameClick(int pos)
     if (w) {
         m_panels[pos]->Draw(w->x - 57, w->y - 128 - colorPos * 50,
                           w->width, w->height,
-                          gpWindowManager->m_screenBitmap, 57,
+                          gpWindowManager->screenBitmap, 57,
                           128 + colorPos * 50, true);
         w->setText(player->m_name);
         w->show();
@@ -8153,7 +8153,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
     getWidget(playerPos + 263)->draw();
     m_panels[playerPos]->Draw(0, 0, m_panels[0]->GetWidth(),
                                  m_panels[0]->GetHeight(),
-                                 gpWindowManager->m_screenBitmap, 57,
+                                 gpWindowManager->screenBitmap, 57,
                                  position * 50 + 128, true);
     getWidget(playerPos + 199)->draw();
     getWidget(playerPos + 207)->draw();
@@ -8163,24 +8163,24 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
     if (m_loadMode != 0) {
         int townType = gpGame->m_setup.m_alignment[playerPos];
         m_townPix->Draw(0, townType * 2 + 2, 0, 0, m_townPix->GetWidth(),
-                        m_townPix->GetHeight(), gpWindowManager->m_screenBitmap,
+                        m_townPix->GetHeight(), gpWindowManager->screenBitmap,
                         176, position * 50 + 130, false, true);
         tinyFont->DrawBoundedString(townManager::getTownTypeName(townType),
-            gpWindowManager->m_screenBitmap, 164, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         int face = getDisplayFace(playerPos);
         if (face != -1) {
             m_heroPix[face]->Draw(0, 0, m_heroPix[0]->GetWidth(),
-                m_heroPix[0]->GetHeight(), gpWindowManager->m_screenBitmap,
+                m_heroPix[0]->GetHeight(), gpWindowManager->screenBitmap,
                 252, position * 50 + 130, false);
             const char* name = getHeroName(playerPos);
             tinyFont->DrawBoundedString(name,
-                gpWindowManager->m_screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         } else {
             m_noHeroBmp->Draw(0, 0, m_noHeroBmp->GetWidth(), m_noHeroBmp->GetHeight(),
-                gpWindowManager->m_screenBitmap, 252, position * 50 + 130, false);
+                gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
             tinyFont->DrawBoundedString(g_generalText->GetText(GENERAL_TEXT_NO_HERO),
-                gpWindowManager->m_screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         }
         int bonus = gpGame->m_setup.m_startingBonus[playerPos];
@@ -8201,14 +8201,14 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
         }
         m_resource->Draw(0, sprite, 0, 0, m_resource->GetWidth(),
                          m_resource->GetHeight(),
-                         gpWindowManager->m_screenBitmap, 328, position * 50 + 130, false, true);
+                         gpWindowManager->screenBitmap, 328, position * 50 + 130, false, true);
         if (bonus == NEW_MAP_BONUS_RANDOM)
             tinyFont->DrawBoundedString(g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO),
-                gpWindowManager->m_screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         else
             tinyFont->DrawBoundedString(g_agrText[bonus],
-                gpWindowManager->m_screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
+                gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
     } else {
         TTownType town = getDisplayTown(playerPos);
@@ -8229,17 +8229,17 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
         }
         if (town == -1) {
             m_randomTownBmp->Draw(0, 0, m_randomHeroBmp->GetWidth(),
-                m_randomHeroBmp->GetHeight(), gpWindowManager->m_screenBitmap,
+                m_randomHeroBmp->GetHeight(), gpWindowManager->screenBitmap,
                 176, position * 50 + 130, false);
             tinyFont->DrawBoundedString(g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO),
-                gpWindowManager->m_screenBitmap, 164, position * 50 + 162, 71, 16,
+                gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         } else {
             m_townPix->Draw(0, town * 2 + 2, 0, 0, m_townPix->GetWidth(),
-                m_townPix->GetHeight(), gpWindowManager->m_screenBitmap, 176,
+                m_townPix->GetHeight(), gpWindowManager->screenBitmap, 176,
                 position * 50 + 130, false, true);
             tinyFont->DrawBoundedString(townManager::getTownTypeName(town),
-                gpWindowManager->m_screenBitmap, 164, position * 50 + 162, 71, 16,
+                gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
         int face = getDisplayFace(playerPos);
@@ -8266,27 +8266,27 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
             if (canChooseHero == 0 && (town != -1 || noHero != 0)
                     && !hasRandomHero(playerPos)) {
                 m_noHeroBmp->Draw(0, 0, m_noHeroBmp->GetWidth(), m_noHeroBmp->GetHeight(),
-                    gpWindowManager->m_screenBitmap, 252, position * 50 + 130, false);
+                    gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
                     g_generalText->GetText(GENERAL_TEXT_NO_HERO),
-                    gpWindowManager->m_screenBitmap, 240, position * 50 + 162, 71,
+                    gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             } else {
                 m_randomHeroBmp->Draw(0, 0, m_randomHeroBmp->GetWidth(),
                     m_randomHeroBmp->GetHeight(),
-                    gpWindowManager->m_screenBitmap, 252, position * 50 + 130, false);
+                    gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
                     g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO),
-                    gpWindowManager->m_screenBitmap, 240, position * 50 + 162, 71,
+                    gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
         } else {
             const char* name = getHeroName(playerPos);
             m_heroPix[face]->Draw(0, 0, m_heroPix[0]->GetWidth(),
-                m_heroPix[0]->GetHeight(), gpWindowManager->m_screenBitmap,
+                m_heroPix[0]->GetHeight(), gpWindowManager->screenBitmap,
                 252, position * 50 + 130, false);
             tinyFont->DrawBoundedString(name,
-                gpWindowManager->m_screenBitmap, 240, position * 50 + 162, 71, 16,
+                gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
         left = getWidget(playerPos + 247);
@@ -8317,14 +8317,14 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
         }
         if (bonus == NEW_MAP_BONUS_RANDOM)
             tinyFont->DrawBoundedString(g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO),
-                gpWindowManager->m_screenBitmap, 316, position * 50 + 162, 71, 16,
+                gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         else
             tinyFont->DrawBoundedString(g_agrText[bonus],
-                gpWindowManager->m_screenBitmap, 316, position * 50 + 162, 71, 16,
+                gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         m_resource->Draw(0, frame, 0, 0, m_resource->GetWidth(),
-            m_resource->GetHeight(), gpWindowManager->m_screenBitmap, 328,
+            m_resource->GetHeight(), gpWindowManager->screenBitmap, 328,
             position * 50 + 130, false, true);
         unsigned char townChosen = 1;
         if (town == -1)
@@ -8404,7 +8404,7 @@ void TSingleSelectionWindow::onDeleteFile()
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT), fileName);
     normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
-    if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
     chdir("games");
     DeleteFileA(fileName);

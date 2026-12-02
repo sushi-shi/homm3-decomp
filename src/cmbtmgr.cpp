@@ -2893,16 +2893,16 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
                 (deltaY - flatness * (nframes - step)) * step
                 / static_cast<double>(nframes) + startY);
         }
-        saved.Grab(gpWindowManager->m_screenBitmap, x, y);
+        saved.Grab(gpWindowManager->screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->m_screenBitmap, x, y, false, true);
+                      gpWindowManager->screenBitmap, x, y, false, true);
         updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3717
         updateArea.clip(combatManager::s_combatAreaLimits);
         updateCombatArea(updateArea);
         saved.Draw(0, 0, width, height,
-                   gpWindowManager->m_screenBitmap, x, y, false);
+                   gpWindowManager->screenBitmap, x, y, false);
         ++frame;
         if (frame >= missile->GetNumFrames(0))
             frame = 0;
@@ -2985,15 +2985,15 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       gpWindowManager->m_screenBitmap, x, y, false);
+                       gpWindowManager->screenBitmap, x, y, false);
             updateArea = SLimitData(
                 x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(gpWindowManager->m_screenBitmap, x, y);
+        saved.Grab(gpWindowManager->screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->m_screenBitmap, x, y, flipped, true);
+                      gpWindowManager->screenBitmap, x, y, flipped, true);
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3865
         updateArea.include(SLimitData(
@@ -3007,7 +3007,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
     }
 
     saved.Draw(0, 0, width, height,
-               gpWindowManager->m_screenBitmap, x, y, false);
+               gpWindowManager->screenBitmap, x, y, false);
     updateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:3890
     ResourceManager::Dispose(missile);
 }
@@ -3098,15 +3098,15 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
-                       gpWindowManager->m_screenBitmap, x, y, false);
+                       gpWindowManager->screenBitmap, x, y, false);
             updateArea = SLimitData(x, y, x + width - 1, y + height - 1);
             x += addX;
             y += addY;
         }
-        saved.Grab(gpWindowManager->m_screenBitmap, x, y);
+        saved.Grab(gpWindowManager->screenBitmap, x, y);
         // DC cmbtmgr.cpp:4008 calls the const bitmap-forwarding overload.
         missile->Draw(0, frame, 0, 0, width, height,
-                      gpWindowManager->m_screenBitmap, x, y, flipped, true);
+                      gpWindowManager->screenBitmap, x, y, flipped, true);
         updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 4016
@@ -3116,7 +3116,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
     }
 
     saved.Draw(0, 0, width, height,
-               gpWindowManager->m_screenBitmap, x, y, false);
+               gpWindowManager->screenBitmap, x, y, false);
     updateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:4033
 }
 
@@ -3193,7 +3193,7 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
             view->quickView();
         } else {
             view->doModal();
-            if (gpWindowManager->m_dialogReturn == TViewArmyWindow::OK_ID) {
+            if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
                 initiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                 if (m_nextAction == AI_ORDER_CAST_SPELL)

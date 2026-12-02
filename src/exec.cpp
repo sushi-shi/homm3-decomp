@@ -213,7 +213,7 @@ void executive::callManager(baseManager* newManager)
             gpAdvManager->forceNewHover();
             gpAdvManager->overrideBottomView(
                 advManager::BVTYPE_NONE, -1);
-            if (gpWindowManager->m_isWaitingForFadeIn)
+            if (gpWindowManager->isWaitingForFadeIn)
                 gpWindowManager->fadeScreen(0, 4, 0);
         } else {
             if (addManager(saved, -1))

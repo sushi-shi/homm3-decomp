@@ -6825,7 +6825,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
         viewArmyWindow->quickView();
     } else {
         viewArmyWindow->doModal();
-        switch (gpWindowManager->m_dialogReturn) {
+        switch (gpWindowManager->dialogReturn) {
         case TViewArmyWindow::DISMISS_ID:
             group.dismiss(iarmy);
             break;
@@ -6978,7 +6978,7 @@ void game::nextPlayer()
             (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gbRemoteOn = save;
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             gpGame->player[g_soloPos].isHuman = 1;
             gpGame->player[g_soloPos].isLocal = 1;
             g_goSolo = false;
@@ -8461,7 +8461,7 @@ void game::showHeroesLogo()
     y = gpAdvManager->advWindow->m_radarWidget->y;
     w = gpAdvManager->advWindow->m_radarWidget->width;
     h = gpAdvManager->advWindow->m_radarWidget->height;
-    heroLogo->Draw(0, 0, w, h, gpWindowManager->m_screenBitmap, x, y, false);
+    heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->updateScreen(x, y, w, h);
     heroLogo->dispose();
 }
@@ -8916,7 +8916,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                 normalDialog(
                     g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn
+                if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     if (inGame && toWho != NET_MESSAGE_RECIPIENT_ALL) {
                         unsigned long killDPID = player[toWho].dpid;
@@ -9108,7 +9108,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 lastDataReceiveTime = GameTime::get();
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {

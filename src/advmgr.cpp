@@ -775,7 +775,7 @@ int advManager::open(int newPriority)
         bShowIt = g_currentPlayer->isLocalHuman();
         char sText[256];
         sprintf(sText, (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_FORMAT], g_currentPlayer->getName());
-        gpWindowManager->m_isWaitingForFadeIn = 0;
+        gpWindowManager->isWaitingForFadeIn = 0;
         gpGame->waitForPlayer(sText, g_netLocalGamePos);
         redrawAdvScreen(1, 0);
         overrideBottomView(BVTYPE_NEW_TURN, -1);
@@ -1465,7 +1465,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
         gGameCommand = SYSOPT_NEW_GAME;
@@ -1477,7 +1477,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         normalDialog((*g_generalText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
         gGameCommand = SYSOPT_LOAD_GAME;
@@ -1489,7 +1489,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         videoResume();
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;
         gGameCommand = SYSOPT_MAIN_MENU;
@@ -1502,12 +1502,12 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     case KEYCODE_I:
         gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpGame->showScenInfo();
-        if (gpWindowManager->m_dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
+        if (gpWindowManager->dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
             break;
         normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         gGameCommand = SYSOPT_RESTART;
         exitFlag = true;
@@ -1721,11 +1721,11 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         doAdventureOptions();
-        if (gpWindowManager->m_dialogReturn == SYSOPT_CAMPAIGN_BRIEF_RESTART) {
+        if (gpWindowManager->dialogReturn == SYSOPT_CAMPAIGN_BRIEF_RESTART) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 gGameCommand = SYSOPT_RESTART;
                 exitFlag = true;
             }
@@ -1744,7 +1744,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             normalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                 gpGame->nextPlayer();
         } else {
             gpGame->nextPlayer();
@@ -4050,13 +4050,13 @@ void advManager::drawAdventureMapGems()
 {
     int player = gpGame->getLocalPlayerGamePos();
     gemIcons[0]->Draw(0, player, 0, 0, 46, 46,
-                      gpWindowManager->m_screenBitmap, 6, 6, false, true);
+                      gpWindowManager->screenBitmap, 6, 6, false, true);
     gemIcons[1]->Draw(0, player, 0, 0, 46, 46,
-                      gpWindowManager->m_screenBitmap, 556, 6, false, true);
+                      gpWindowManager->screenBitmap, 556, 6, false, true);
     gemIcons[2]->Draw(0, player, 0, 0, 46, 46,
-                      gpWindowManager->m_screenBitmap, 6, 508, false, true);
+                      gpWindowManager->screenBitmap, 6, 508, false, true);
     gemIcons[3]->Draw(0, player, 0, 0, 46, 46,
-                      gpWindowManager->m_screenBitmap, 556, 508, false, true);
+                      gpWindowManager->screenBitmap, 556, 508, false, true);
 }
 
 VA(0x0040f3f0, 0x47D)
@@ -4376,7 +4376,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
                     % boatFrothIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-                gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+                gpWindowManager->screenBitmap, baseX, baseY + 8,
                 currHero->getHflip());
         }
 
@@ -4386,7 +4386,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
 
         boatIcons[currBoat->m_type]->DrawHero(
@@ -4395,7 +4395,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
                 % boatIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
     } else if (currHero->playerOwner >= 0 && currHero->playerOwner < NUM_PLAYERS) {
         flagIcons[currHero->playerOwner]->DrawHero(
@@ -4403,7 +4403,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
 
         cursorIcons[currHero->hero_class]->DrawHero(
@@ -4412,7 +4412,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
     }
 }
@@ -4443,7 +4443,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
                     % boatFrothIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-                gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+                gpWindowManager->screenBitmap, baseX, baseY + 8,
                 currHero->getHflip());
         }
 
@@ -4453,7 +4453,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
 
         boatIcons[currBoat->m_type]->DrawHeroShadow(
@@ -4462,7 +4462,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
                 % boatIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
     } else if (currHero->playerOwner >= 0 && currHero->playerOwner < NUM_PLAYERS) {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
@@ -4470,7 +4470,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
 
         cursorIcons[currHero->hero_class]->DrawHeroShadow(
@@ -4479,7 +4479,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
     }
 }
@@ -4502,7 +4502,7 @@ void advManager::drawBoatPart(int part, TDrawParts& boatParts, int baseX,
                 % boatFrothIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currBoat->getHflip());
     }
 
@@ -4511,7 +4511,7 @@ void advManager::drawBoatPart(int part, TDrawParts& boatParts, int baseX,
         animCtr % boatIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
-        gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+        gpWindowManager->screenBitmap, baseX, baseY + 8,
         currBoat->getHflip());
 }
 
@@ -4532,7 +4532,7 @@ void advManager::drawBoatPartShadow(int part, TDrawParts& boatParts,
                 % boatFrothIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             currBoat->getHflip());
     }
 
@@ -4541,7 +4541,7 @@ void advManager::drawBoatPartShadow(int part, TDrawParts& boatParts,
         animCtr % boatIcons[currBoat->m_type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
-        gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+        gpWindowManager->screenBitmap, baseX, baseY + 8,
         currBoat->getHflip());
 }
 
@@ -4664,7 +4664,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                         % sprite->GetNumFrames(0),
                                     tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                     tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                                    tilew, tileh, gpWindowManager->m_screenBitmap,
+                                    tilew, tileh, gpWindowManager->screenBitmap,
                                     baseX, baseY + 8, false);
                                 break;
                             }
@@ -4684,7 +4684,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                     % sprite->GetNumFrames(0),
                                 tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                                tilew, tileh, gpWindowManager->m_screenBitmap,
+                                tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8,
                                 g_systemPalette->Palette[64 + owner], false);
                         } else if (objCell->m_objectIndex == monAttackObjIndex) {
@@ -4693,7 +4693,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 monAttackSpriteIndex * 2 + monAttackFlip,
                                 tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                                tilew, tileh, gpWindowManager->m_screenBitmap,
+                                tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8, false);
                         } else {
                             sprite->DrawAdvObj(
@@ -4701,7 +4701,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                     % sprite->GetNumFrames(0),
                                 tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                                tilew, tileh, gpWindowManager->m_screenBitmap,
+                                tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8, false);
                         }
                     }
@@ -4901,7 +4901,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                 frame,
                 tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                 tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                tilew, tileh, gpWindowManager->m_screenBitmap,
+                tilew, tileh, gpWindowManager->screenBitmap,
                 baseX, baseY + 8, false);
         } else {
             if (objCell->m_objectIndex == monAttackObjIndex) {
@@ -4909,7 +4909,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                     monAttackSpriteIndex * 2 + monAttackFlip,
                     tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                     tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->m_screenBitmap,
+                    tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             } else {
                 int frame = (animCtr
@@ -4920,7 +4920,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                     frame,
                     tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                     tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->m_screenBitmap,
+                    tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             }
         }
@@ -5001,7 +5001,7 @@ void advManager::drawRiver(int srcX, int srcY, int z, int destX, int destY)
 
     riverTileset[thisCell->m_riverSet]->DrawTile(
         thisCell->m_riverIndex, tilex, tiley, tilew, tileh,
-        gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+        gpWindowManager->screenBitmap, baseX, baseY + 8,
         thisCell->m_riverFlippedHorizontal,
         thisCell->m_riverFlippedVertical);
 }
@@ -5046,7 +5046,7 @@ void advManager::drawRoad(int srcX, int srcY, int z, int destX, int destY)
 
     roadTileset[thisCell->m_roadSet]->DrawTile(
         thisCell->m_roadIndex, tilex, tiley, tilew, tileh,
-        gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+        gpWindowManager->screenBitmap, baseX, baseY + 8,
         thisCell->m_roadFlippedHorizontal,
         thisCell->m_roadFlippedVertical);
 }
@@ -5094,7 +5094,7 @@ void advManager::drawArrowShadow(int srcX, int srcY, int z, int destX,
         return;
 
     arrowTileset->DrawTileShadow(arrow - 1, tilex, tiley, tilew, tileh,
-                                 gpWindowManager->m_screenBitmap, baseX,
+                                 gpWindowManager->screenBitmap, baseX,
                                  baseY + 8, false, false);
 }
 
@@ -5139,7 +5139,7 @@ void advManager::drawArrow(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     arrowTileset->DrawTile(arrow - 1, tilex, tiley, tilew, tileh,
-                           gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+                           gpWindowManager->screenBitmap, baseX, baseY + 8,
                            false, false);
 }
 
@@ -5207,14 +5207,14 @@ void advManager::drawShroud(int srcX, int srcY, int z, int destX, int destY)
             lookup = CLOUD_DRAW_FRAME_4;
         cloudIcons->DrawShroudTile(
             lookup - 1, tilex, tiley, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8, hflip, false);
+            gpWindowManager->screenBitmap, baseX, baseY + 8, hflip, false);
         return;
     } while (0);
 
     int frame = ((srcX * 85 ^ srcY * 85) / 64) & 3;
     starTileset->DrawShroudTile(
         frame, tilex, tiley, tilew, tileh,
-        gpWindowManager->m_screenBitmap, baseX, baseY + 8, false, false);
+        gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
 }
 
 // E:\gamedcs\advmgr.cpp:6805
@@ -5303,7 +5303,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                     frame,
                     tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                     tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->m_screenBitmap,
+                    tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8,
                     g_systemPalette->Palette[64 + owner], false);
             } else {
@@ -5316,7 +5316,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                     frame,
                     tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
                     tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->m_screenBitmap,
+                    tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             }
         }
@@ -5359,7 +5359,7 @@ void advManager::drawGround(int srcX, int srcY, int z, int destX, int destY)
         && srcY < MAP_HEIGHT) {
         groundTileset[thisCell->m_groundSet]->DrawTile(
             thisCell->m_groundIndex, tilex, tiley, tilew, tileh,
-            gpWindowManager->m_screenBitmap, baseX, baseY + 8,
+            gpWindowManager->screenBitmap, baseX, baseY + 8,
             thisCell->m_flags0011 & 1,
             (thisCell->m_flags0011 >> 1) & 1);
         return;
@@ -5395,7 +5395,7 @@ void advManager::drawGround(int srcX, int srcY, int z, int destX, int destY)
 
     borderTileset->DrawTile(
         frame, tilex, tiley, tilew, tileh,
-        gpWindowManager->m_screenBitmap, baseX, baseY + 8, false, false);
+        gpWindowManager->screenBitmap, baseX, baseY + 8, false, false);
 }
 
 // Original: advManager::GetCell; advmgr.cpp:7019
@@ -5502,24 +5502,24 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int x;
     switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
-        radarRowStart = gpWindowManager->m_screenBitmap->GetMap(
+        radarRowStart = gpWindowManager->screenBitmap->GetMap(
             radar_x, radar_y + ulY / 4);
         xOffset = ulX / 4;
         break;
     case MAP_DIMENSION_MEDIUM:
-        radarRowStart = gpWindowManager->m_screenBitmap->GetMap(
+        radarRowStart = gpWindowManager->screenBitmap->GetMap(
             radar_x, radar_y + ulY / 2);
         xOffset = ulX / 2;
         break;
     case MAP_DIMENSION_LARGE:
-        radarRowStart = gpWindowManager->m_screenBitmap->GetMap(
+        radarRowStart = gpWindowManager->screenBitmap->GetMap(
             radar_x, radar_y + (ulY * 4 + 2) / 3);
         xOffset = (ulX * 4 + 2) / 3;
         xTwoThirds = ulX % 3;
         yTwoThirds = ulY % 3;
         break;
     default:
-        radarRowStart = gpWindowManager->m_screenBitmap->GetMap(
+        radarRowStart = gpWindowManager->screenBitmap->GetMap(
             radar_x, radar_y + ulY);
         xOffset = ulX;
         break;
@@ -5546,29 +5546,29 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
         case MAP_DIMENSION_SMALL:
             radarRowStart = static_cast<unsigned short*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(radarRowStart))
-                + 4 * gpWindowManager->m_screenBitmap->GetPitch()));
+                + 4 * gpWindowManager->screenBitmap->GetPitch()));
             break;
         case MAP_DIMENSION_MEDIUM:
             radarRowStart = static_cast<unsigned short*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(radarRowStart))
-                + 2 * gpWindowManager->m_screenBitmap->GetPitch()));
+                + 2 * gpWindowManager->screenBitmap->GetPitch()));
             break;
         case MAP_DIMENSION_LARGE:
             radarRowStart = static_cast<unsigned short*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(radarRowStart))
-                + gpWindowManager->m_screenBitmap->GetPitch()));
+                + gpWindowManager->screenBitmap->GetPitch()));
             if (++yTwoThirds > 2)
                 yTwoThirds = 0;
             if (yTwoThirds == 0) {
                 radarRowStart = static_cast<unsigned short*>(static_cast<void*>(
                     static_cast<unsigned char*>(static_cast<void*>(radarRowStart))
-                    + gpWindowManager->m_screenBitmap->GetPitch()));
+                    + gpWindowManager->screenBitmap->GetPitch()));
             }
             break;
         case MAP_DIMENSION_EXTRA_LARGE:
             radarRowStart = static_cast<unsigned short*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(radarRowStart))
-                + gpWindowManager->m_screenBitmap->GetPitch()));
+                + gpWindowManager->screenBitmap->GetPitch()));
             break;
         }
         int z = origin.z;
@@ -5835,7 +5835,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
 
     if (!bSkipMarkerDraw)
         icons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
-                             gpWindowManager->m_screenBitmap, scr_x, scr_y,
+                             gpWindowManager->screenBitmap, scr_x, scr_y,
                              false);
 
     if (updateFlag)
@@ -7496,7 +7496,7 @@ void advManager::redrawAdvScreen(unsigned char update, unsigned char forceSaveBo
     if (bmp) {
         setPlayerPaletteColors(bmp->GetPalette().m_colors.m_data, playerId);
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
-                  gpWindowManager->m_screenBitmap, 0, 0, false);
+                  gpWindowManager->screenBitmap, 0, 0, false);
         bmp->dispose();
         m_heroLogoShowing = 0;
     }
@@ -8648,7 +8648,7 @@ void popupPlayerTurnInfo()
             normalDialogTimeOut(text, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                                 RES_COLOR, gpGame->getLocalPlayerGamePos(),
                                 -1, 0, -1, -1, 0);
-            dialogReturn = gpWindowManager->m_dialogReturn;
+            dialogReturn = gpWindowManager->dialogReturn;
             if (dialogReturn == DIALOG_RETURN_TIMEOUT) {
                 if (IsIconic(g_hwndApp))
                     ShowWindow(g_hwndApp, SW_RESTORE);
@@ -8680,7 +8680,7 @@ void advManager::startLocalPlayerTurn()
             normalDialogTimeOut(g_generalText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE),
                                 NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
                 gpGame->player[g_soloPos].isHuman = 1;
                 gpGame->player[g_soloPos].isLocal = 1;
                 g_goSolo = false;
@@ -9012,7 +9012,7 @@ void advManager::viewPuzzle()
         type_point centre = gpGame->getPuzzleOrigin();
         puzzleDraw(centre.x, centre.y, centre.z,
                    gpGame->m_ultimateArtifactX, gpGame->m_ultimateArtifactY);
-        gpWindowManager->m_screenBitmap->Colorize(8, 8, 592, 544, 0.625f,
+        gpWindowManager->screenBitmap->Colorize(8, 8, 592, 544, 0.625f,
                                                 0.0f);
         int revealed = puzzle.updatePuzzle(0);
         drawAdventureMapGems();
@@ -9042,7 +9042,7 @@ void advManager::puzzleDraw(int startX, int startY, int z, int ultX, int ultY)
     completeDraw(startX, startY, z, false, false);
     gbDrawingPuzzle = 0;
     arrowTileset->DrawTile(
-        0, 0, 0, 32, 32, gpWindowManager->m_screenBitmap,
+        0, 0, 0, 32, 32, gpWindowManager->screenBitmap,
         (ultX - startX) * 32 + (32 - arrowTileset->GetWidth()) / 2,
         (ultY - startY) * 32 + (32 - arrowTileset->GetHeight()) / 2,
         false, false);
@@ -9064,7 +9064,7 @@ void advManager::doAdventureOptions()
         adventureOptionsWindow.doModal(false);
     }
 
-    switch (gpWindowManager->m_dialogReturn) {
+    switch (gpWindowManager->dialogReturn) {
     case TAdventureOptionsWindow::VIEW_WORLD_ID:
         viewWorld(0, eMasteryNone);
         break;
@@ -9105,19 +9105,19 @@ bool advManager::doSystemOptions()
         systemOptionsWindow.doModal();
     }
 
-    switch (gpWindowManager->m_dialogReturn) {
+    switch (gpWindowManager->dialogReturn) {
     case SYSOPT_RESTART:
-        result = gpWindowManager->m_dialogReturn;
+        result = gpWindowManager->dialogReturn;
         normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             result = -1;
         break;
     case SYSOPT_LOAD_GAME:
     case SYSOPT_QUIT:
     case SYSOPT_MAIN_MENU:
-        result = gpWindowManager->m_dialogReturn;
+        result = gpWindowManager->dialogReturn;
         break;
     case SYSOPT_SAVE_GAME:
         saveGame(false);
@@ -9266,7 +9266,7 @@ DC_ADDRESS(0x01ec80, 0x32)
 MAC_ADDRESS(0x01befc, 0x30)  // CAdvPopup vtable 0x63a6a8 slot 14
 int CAdvPopup::exitDialog(message& msg)
 {
-    gpWindowManager->m_dialogReturn = m_exitCommand;
+    gpWindowManager->dialogReturn = m_exitCommand;
     msg.id = m_exitId;
     msg.codeX = m_exitCodeX;
     msg.codeY = widget::WIDGET_END_DIALOG;

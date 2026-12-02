@@ -1495,7 +1495,7 @@ static void doMarket()
             g_tradeWindow->update(false);
             g_tradeWindow->doModal(false);
             delete g_tradeWindow;
-            g_marketWindow = gpWindowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->dialogReturn;
             break;
 
         case MARKET_WINDOW_GIVE: {
@@ -1522,7 +1522,7 @@ static void doMarket()
             g_giveWindow->update(false);
             g_giveWindow->doModal(false);
             delete g_giveWindow;
-            g_marketWindow = gpWindowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->dialogReturn;
             break;
         }
 
@@ -1543,7 +1543,7 @@ static void doMarket()
             g_buyWindow->update(false);
             g_buyWindow->doModal(false);
             delete g_buyWindow;
-            g_marketWindow = gpWindowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->dialogReturn;
             break;
 
         case MARKET_WINDOW_SELL_ARTIFACT:
@@ -1563,7 +1563,7 @@ static void doMarket()
             g_sellArtWindow->update(false);
             g_sellArtWindow->doModal(false);
             delete g_sellArtWindow;
-            g_marketWindow = gpWindowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->dialogReturn;
             break;
 
         case MARKET_WINDOW_SELL_CREATURE:
@@ -1583,7 +1583,7 @@ static void doMarket()
             g_sellCreatureWindow->update(false);
             g_sellCreatureWindow->doModal(false);
             delete g_sellCreatureWindow;
-            g_marketWindow = gpWindowManager->m_dialogReturn;
+            g_marketWindow = gpWindowManager->dialogReturn;
             break;
 
         default:
@@ -3128,7 +3128,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
         case MARKET_TAB_GIVE_ID:
         case MARKET_TAB_BUY_ARTIFACT_ID:
         case MARKET_TAB_SELL_CREATURE_ID:
-            gpWindowManager->m_dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
+            gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
             exit = 1;
             g_leftResource = -1;
             g_selectedArtifact = -1;
@@ -3312,7 +3312,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
             case MARKET_TAB_BUY_ARTIFACT_ID:
                 updateFlag = 1;
                 exit = 1;
-                gpWindowManager->m_dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
+                gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
                 g_leftResource = -1;
                 g_selectedArtifact = -1;
                 g_leftDenominated = 0;
@@ -3427,7 +3427,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
             case MARKET_TAB_SELL_ARTIFACT_ID:
-                gpWindowManager->m_dialogReturn =
+                gpWindowManager->dialogReturn =
                     msg.codeY - MARKET_TAB_TRADE_ID;
                 exitFlag = 1;
                 g_leftResource = -1;
@@ -3691,7 +3691,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
             case MARKET_TAB_BUY_ARTIFACT_ID:
-                gpWindowManager->m_dialogReturn =
+                gpWindowManager->dialogReturn =
                     msg.codeY - MARKET_TAB_TRADE_ID;
                 exitFlag = 1;
                 g_leftResource = -1;
@@ -3839,7 +3839,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
 
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_GIVE_ID:
-                gpWindowManager->m_dialogReturn =
+                gpWindowManager->dialogReturn =
                     msg.codeY - MARKET_TAB_TRADE_ID;
                 switchWindow = 1;
                 g_leftResource = -1;

@@ -608,7 +608,7 @@ static int combatOptionsWindowHandler(message& msg)
     }
     if (exitFlag) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

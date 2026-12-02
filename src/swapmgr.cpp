@@ -1046,7 +1046,7 @@ void swapManager::drawSelector()
                     if (creature == -1 || creature == selectedType)
                     {
                         m_border->Draw(0, 0, 0x24, 0x24,
-                                     gpWindowManager->m_screenBitmap,
+                                     gpWindowManager->screenBitmap,
                                      x - 2, 0x81, true);
                         gpWindowManager->updateScreen(x - 2, 0x81,
                                                       0x24, 0x24);
@@ -1075,7 +1075,7 @@ void swapManager::drawSelector()
             }
             break;
         }
-        m_border->Draw(0, 0, 0x24, 0x24, gpWindowManager->m_screenBitmap,
+        m_border->Draw(0, 0, 0x24, 0x24, gpWindowManager->screenBitmap,
                      x, y, true);
         gpWindowManager->updateScreen(x, y, 0x24, 0x24);
     }
@@ -2005,9 +2005,9 @@ int swapManager::main(message& msg)
 
         case MESSAGE_MOUSE_MOVE:
             gpWindowManager->convertToHover(msg);
-            if (msg.codeY == gpWindowManager->m_lastHover)
+            if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
-            gpWindowManager->m_lastHover = msg.codeY;
+            gpWindowManager->lastHover = msg.codeY;
             setRolloverText(msg.codeY);
             break;
         }

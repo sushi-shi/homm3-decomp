@@ -1812,8 +1812,8 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     if (humanPlayer) {
         normalDialog(m_quest->getCompletionText().c_str(),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT
-            && gpWindowManager->m_dialogReturn != DIALOG_RETURN_CHOICE_1)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
+            && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
             return;
     }
 
@@ -2044,8 +2044,8 @@ void TSeerHut::doSeerEvent(hero* currentHero, bool humanPlayer)
                          m_reward.getRewardExtra(currentHero),
                          -1, 0, -1, 0, -1, 0);
 
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT
-                && gpWindowManager->m_dialogReturn
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
+                && gpWindowManager->dialogReturn
                        != DIALOG_RETURN_CHOICE_1)
                 return;
         } else if (getValue(currentHero) <= 0)
@@ -2088,8 +2088,8 @@ void TSeerHut::doCompletionDialog(
                  m_reward.getRewardExtra(currentHero),
                  -1, 0, -1, 0, -1, 0);
 
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT
-        || gpWindowManager->m_dialogReturn == DIALOG_RETURN_CHOICE_1) {
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT
+        || gpWindowManager->dialogReturn == DIALOG_RETURN_CHOICE_1) {
         m_quest->takePayment(currentHero);
         m_reward.giveReward(currentHero, humanPlayer);
         m_quest = NULL;

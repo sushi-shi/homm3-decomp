@@ -237,7 +237,7 @@ int TPuzzleWindow::windowHandler(message& msg)
     }
 
     msg.id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = msg.codeY;
+    gpWindowManager->dialogReturn = msg.codeY;
     msg.codeY = widget::WIDGET_END_DIALOG;
     msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
@@ -257,7 +257,7 @@ int TPuzzleWindow::updatePuzzle(int full)
             const short* xCoordinate = g_puzzleCoordinates[m_puzWhich].m_x;
             const short* yCoordinate = g_puzzleCoordinates[m_puzWhich].m_y;
             bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
-                         gpWindowManager->m_screenBitmap,
+                         gpWindowManager->screenBitmap,
                          xCoordinate[piece], yCoordinate[piece], true);
             ++piecesNotFound;
         }

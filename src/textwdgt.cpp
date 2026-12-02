@@ -182,7 +182,7 @@ void textWidget::draw() const
         int drawX = x + parentWindow->x;
         int drawY = y + parentWindow->y;
         if (m_backColor) {
-            gpWindowManager->m_screenBitmap->FillRect(
+            gpWindowManager->screenBitmap->FillRect(
                 drawX, drawY, width, height,
                 g_systemPalette->Palette[m_backColor]);
         }
@@ -191,7 +191,7 @@ void textWidget::draw() const
             colorScheme = m_color + 2;
         else
             colorScheme = m_color;
-        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
+        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
                                 drawX, drawY, width, height,
                                 font::TColor(colorScheme), m_justify, -1);
     }
@@ -235,7 +235,7 @@ void iconBackedTextWidget::draw() const
     int drawY = y + parentWindow->y;
     m_background->DrawInterface(m_backgroundFrame, 0, 0,
         m_background->GetWidth(), m_background->GetHeight(),
-        gpWindowManager->m_screenBitmap, drawX, drawY, false);
+        gpWindowManager->screenBitmap, drawX, drawY, false);
     textWidget::draw();
 }
 
@@ -294,6 +294,6 @@ void bitmapBackedTextWidget::draw() const
     int blitWidth = min(m_image->GetWidth(), width);
     int blitHeight = min(m_image->GetHeight(), height);
     m_image->Draw(0, 0, blitWidth, blitHeight,
-                gpWindowManager->m_screenBitmap, drawX, drawY, false);
+                gpWindowManager->screenBitmap, drawX, drawY, false);
     textWidget::draw();
 }

@@ -207,7 +207,7 @@ DC_ADDRESS(0x196fc8, 0x34)
 MAC_ADDRESS(0x20aa80, 0x54)
 void widget::dim() const
 {
-    gpWindowManager->m_screenBitmap->Darken(
+    gpWindowManager->screenBitmap->Darken(
         x + parentWindow->x, y + parentWindow->y, width, height);
 }
 

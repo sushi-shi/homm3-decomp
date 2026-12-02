@@ -192,7 +192,7 @@ int TLevelUpWindow::windowHandler(message& msg)
         int result = CAdvPopup::windowHandler(msg);
         if (result) {
             if (g_turnDuration.isExpired())
-                gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
+                gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
             return result;
         }
     }
@@ -202,7 +202,7 @@ int TLevelUpWindow::windowHandler(message& msg)
     unsigned long deadline = giDialogTimeout;
     if (deadline && GameTime::isPast(deadline)) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
@@ -313,7 +313,7 @@ int TLevelUpWindow::windowHandler(message& msg)
 
             case LEVELUP_ACCEPT_ID:
                 msg.id = MESSAGE_WIDGET;
-                gpWindowManager->m_dialogReturn = g_levelUpWindow->m_selected;
+                gpWindowManager->dialogReturn = g_levelUpWindow->m_selected;
                 msg.codeY = widget::WIDGET_END_DIALOG;
                 msg.codeX = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;

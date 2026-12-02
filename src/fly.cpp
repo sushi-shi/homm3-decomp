@@ -203,12 +203,12 @@ int army::fly(int destIndex)
                            gpCombatManager->Extent.m_minY,
                            gpCombatManager->Extent.width(),
                            gpCombatManager->Extent.height(),
-                           gpWindowManager->m_screenBitmap->GetMap(0, 0),
+                           gpWindowManager->screenBitmap->GetMap(0, 0),
                            gpCombatManager->Extent.m_minX,
                            gpCombatManager->Extent.m_minY,
-                           gpWindowManager->m_screenBitmap->GetWidth(),
-                           gpWindowManager->m_screenBitmap->GetHeight(),
-                           gpWindowManager->m_screenBitmap->GetPitch(),
+                           gpWindowManager->screenBitmap->GetWidth(),
+                           gpWindowManager->screenBitmap->GetHeight(),
+                           gpWindowManager->screenBitmap->GetPitch(),
                            false);
                 gpCombatManager->Extent = heroWindowManager::s_nullLimits;
                 gpCombatManager->SaveBiggestExtent = true;

@@ -455,7 +455,7 @@ int type_university_window::exitClick(message& msg)
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = 0;
+        gpWindowManager->dialogReturn = 0;
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -512,7 +512,7 @@ MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14
 int type_university_window::exitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
-    gpWindowManager->m_dialogReturn = 0;
+    gpWindowManager->dialogReturn = 0;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }

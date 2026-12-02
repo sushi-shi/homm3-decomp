@@ -2469,7 +2469,7 @@ void TCampaignBrief::MapTextStruct::play()
     if (m_audio != -1)
         music = g_campaignMusicTraits[m_audio].m_name;
 
-    gpWindowManager->m_screenBitmap->FillRect(0, 0, 800, 600, 0);
+    gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
 
     if (m_subtitles.length() > 0 && (gConfig.m_videoSubtitles || !speechName)) {
         if (textHeight < g_campaignSubtitleHeight)
@@ -2539,32 +2539,32 @@ void TCampaignBrief::MapTextStruct::play()
                 if (scrollDelay) {
                     strip->Draw(0, 0, g_campaignSubtitleWidth,
                                 g_campaignSubtitleHeight - scrollDelay,
-                                gpWindowManager->m_screenBitmap->GetMap(0, 0),
+                                gpWindowManager->screenBitmap->GetMap(0, 0),
                                 g_campaignSubtitleX,
                                 g_campaignSubtitleY + scrollDelay,
-                                gpWindowManager->m_screenBitmap->GetWidth(),
-                                gpWindowManager->m_screenBitmap->GetHeight(),
-                                gpWindowManager->m_screenBitmap->GetPitch(), false);
+                                gpWindowManager->screenBitmap->GetWidth(),
+                                gpWindowManager->screenBitmap->GetHeight(),
+                                gpWindowManager->screenBitmap->GetPitch(), false);
                 } else {
                     if (scrollY < textHeight - g_campaignSubtitleHeight) {
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
-                                    gpWindowManager->m_screenBitmap->GetMap(0, 0),
+                                    gpWindowManager->screenBitmap->GetMap(0, 0),
                                     g_campaignSubtitleX, g_campaignSubtitleY,
-                                    gpWindowManager->m_screenBitmap->GetWidth(),
-                                    gpWindowManager->m_screenBitmap->GetHeight(),
-                                    gpWindowManager->m_screenBitmap->GetPitch(), false);
+                                    gpWindowManager->screenBitmap->GetWidth(),
+                                    gpWindowManager->screenBitmap->GetHeight(),
+                                    gpWindowManager->screenBitmap->GetPitch(), false);
                     } else {
                         if (!textDone)
                             textEnd = GameTime::get();
                         textDone = 1;
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
-                                    gpWindowManager->m_screenBitmap->GetMap(0, 0),
+                                    gpWindowManager->screenBitmap->GetMap(0, 0),
                                     g_campaignSubtitleX, g_campaignSubtitleY,
-                                    gpWindowManager->m_screenBitmap->GetWidth(),
-                                    gpWindowManager->m_screenBitmap->GetHeight(),
-                                    gpWindowManager->m_screenBitmap->GetPitch(), false);
+                                    gpWindowManager->screenBitmap->GetWidth(),
+                                    gpWindowManager->screenBitmap->GetHeight(),
+                                    gpWindowManager->screenBitmap->GetPitch(), false);
                     }
                 }
                 if (redraw) {

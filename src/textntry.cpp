@@ -40,7 +40,7 @@ public:
     void save(int saveX, int saveY)
     {
         m_saved = 1;
-        Grab(gpWindowManager->m_screenBitmap, saveX, saveY);
+        Grab(gpWindowManager->screenBitmap, saveX, saveY);
     }
 
     // E:\gamedcs\textntry.cpp:50
@@ -411,14 +411,14 @@ void textEntryWidget::draw() const
 
     if (m_textBack) {
         m_textBack->Draw(0, 0, m_boxWidth, m_boxHeight,
-            gpWindowManager->m_screenBitmap,
+            gpWindowManager->screenBitmap,
             x + parentWindow->x, y + parentWindow->y, false);
     } else if (m_saveBack) {
         if (!m_saveBack->isSaved())
             saveBackground();
         else
             m_saveBack->Draw(0, 0, m_boxWidth, m_boxHeight,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 x + parentWindow->x, y + parentWindow->y, false);
     }
 
@@ -429,21 +429,21 @@ void textEntryWidget::draw() const
         while (m_font->LineWidth(shown) > m_boxWidth)
             shown[--len] = 0;
         if (m_hasFocus)
-            m_font->DrawBoundedString(shown, gpWindowManager->m_screenBitmap,
+            m_font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
                 m_boxX + parentWindow->x, m_boxY + parentWindow->y,
                 m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, m_cursorIndex);
         else
-            m_font->DrawBoundedString(shown, gpWindowManager->m_screenBitmap,
+            m_font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
                 m_boxX + parentWindow->x, m_boxY + parentWindow->y,
                 m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, -1);
     } else if (m_hasFocus) {
-        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
+        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
             m_boxX + parentWindow->x, m_boxY + parentWindow->y,
             m_boxWidth, m_boxHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
             m_justify, m_cursorIndex);
     } else {
-        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
+        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
             m_boxX + parentWindow->x, m_boxY + parentWindow->y,
             m_boxWidth, m_boxHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),

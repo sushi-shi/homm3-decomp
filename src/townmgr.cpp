@@ -938,7 +938,7 @@ void townObject::drawOutline()
 {
     if (m_objOutline && gConfig.m_townOutlines)
         m_objOutline->Draw(0, 0, m_w, m_h,
-                           gpWindowManager->m_screenBitmap, m_x, m_y, true);
+                           gpWindowManager->screenBitmap, m_x, m_y, true);
 }
 
 // Original: townObject::DrawHotspot; townmgr.cpp:1919
@@ -976,11 +976,11 @@ void townObject::draw(int incFrame, bool drawHotspots)
             if (currTown->hasBuilding(MAGE_GUILD5_ID, false)) {
                 m_objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
                               m_objIcon->GetWidth(), m_objIcon->GetHeight(),
-                              gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                              gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 if (m_currFrame != GUILD_LIT_FIRST_FRAME)
                     m_objIcon->Draw(0, m_currFrame, 0, 0, m_objIcon->GetWidth(),
                                   m_objIcon->GetHeight(),
-                                  gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 if (incFrame == 1) {
                     m_currFrame++;
                     if (m_currFrame == GUILD_LIT_FRAME_END)
@@ -989,11 +989,11 @@ void townObject::draw(int incFrame, bool drawHotspots)
             } else {
                 m_objIcon->Draw(0, 0, 0, 0, m_objIcon->GetWidth(),
                               m_objIcon->GetHeight(),
-                              gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                              gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 if (m_currFrame != 0)
                     m_objIcon->Draw(0, m_currFrame, 0, 0, m_objIcon->GetWidth(),
                                   m_objIcon->GetHeight(),
-                                  gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 if (incFrame == 1) {
                     m_currFrame++;
                     if (m_currFrame == GUILD_LIT_FIRST_FRAME)
@@ -1011,11 +1011,11 @@ void townObject::draw(int incFrame, bool drawHotspots)
             if (m_numFrames > 2) {
                 m_objIcon->Draw(0, 0, 0, 0, m_objIcon->GetWidth(),
                               m_objIcon->GetHeight(),
-                              gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                              gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 if (m_currFrame != 0)
                     m_objIcon->Draw(0, m_currFrame, 0, 0, m_objIcon->GetWidth(),
                                   m_objIcon->GetHeight(),
-                                  gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 if (incFrame == 1) {
                     m_currFrame++;
                     if (m_currFrame == m_numFrames)
@@ -1025,11 +1025,11 @@ void townObject::draw(int incFrame, bool drawHotspots)
                 if (m_numFrames == 0)
                     m_objIcon->Draw(0, 0, 0, 0,
                                   m_objIcon->GetWidth(), m_objIcon->GetHeight(),
-                                  gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
                 else
                     m_objIcon->Draw(0, m_currFrame, 0, 0,
                                   m_objIcon->GetWidth(), m_objIcon->GetHeight(),
-                                  gpWindowManager->m_screenBitmap, m_x, m_y, false, true);
+                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
             }
         }
         if (g_outlinedTownObjectId == m_objId)
@@ -1927,7 +1927,7 @@ void townManager::setupTown(bool fade)
                 m_townObjectCount++;
             }
         }
-        if (fade && !gpWindowManager->m_isWaitingForFadeIn)
+        if (fade && !gpWindowManager->isWaitingForFadeIn)
             gpWindowManager->fadeScreen(1, 4, 1);
         gpWindowManager->addWindow(m_townWindow, 0, true);
     } else {
@@ -1950,7 +1950,7 @@ void townManager::setupTown(bool fade)
                 m_townObjectCount++;
             }
         }
-        if (fade && !gpWindowManager->m_isWaitingForFadeIn)
+        if (fade && !gpWindowManager->isWaitingForFadeIn)
             gpWindowManager->fadeScreen(1, 4, 1);
         delete m_heroStrip;
         m_heroStrip = NULL;
@@ -2872,8 +2872,8 @@ int TThievesGuildWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY != gpWindowManager->m_lastHover) {
-            gpWindowManager->m_lastHover = msg.codeY;
+        if (msg.codeY != gpWindowManager->lastHover) {
+            gpWindowManager->lastHover = msg.codeY;
             setRolloverText(msg.codeY);
         }
         break;
@@ -3460,9 +3460,9 @@ int TMageGuildWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY == gpWindowManager->m_lastHover)
+        if (msg.codeY == gpWindowManager->lastHover)
             return 1;
-        gpWindowManager->m_lastHover = msg.codeY;
+        gpWindowManager->lastHover = msg.codeY;
         setRolloverText(msg.codeY);
         return 1;
     }
@@ -3527,7 +3527,7 @@ void townManager::handleMageGuildClick()
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT),
             NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
         type_artifact spellbook(eArtifactSpellbook);
         currentHero->giveArtifact(spellbook, 1, 1);
@@ -4332,7 +4332,7 @@ void doBlacksmith(int heroId, int townType)
     delete g_blacksmithWindow;
 
     if (g_currentPlayer->isLocalHuman()
-        && gpWindowManager->m_dialogReturn
+        && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
         gpGame->getHero(heroId)->giveArtifact(
             g_blacksmithArtifacts[townType], 1, 1);
@@ -4506,8 +4506,8 @@ int TShipWindow::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY != gpWindowManager->m_lastHover) {
-            gpWindowManager->m_lastHover = msg.codeY;
+        if (msg.codeY != gpWindowManager->lastHover) {
+            gpWindowManager->lastHover = msg.codeY;
             setRolloverText(msg.codeY);
         }
         return 1;
@@ -4769,7 +4769,7 @@ void townManager::handleHallClick()
         if (m_townToView->isLegalBuilding(HOLY_GRAIL_ID)) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 townHero->removeArtifact(eArtifactHolyGrail);
                 buildObj(HOLY_GRAIL_ID);
                 if (gpGame->m_mapHeader.m_victoryCondition.checkForGrailBuildingWin())
@@ -4796,7 +4796,7 @@ DC_ADDRESS(0x174f60, 0x18)
 MAC_ADDRESS(0x1d008c, 0x34)
 int exitTownManager(message& msg)
 {
-    gpWindowManager->m_dialogReturn = DIALOG_RETURN_CLOSE;
+    gpWindowManager->dialogReturn = DIALOG_RETURN_CLOSE;
     msg.id = MESSAGE_EXECUTIVE;
     msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
     msg.codeY = 0xa;
@@ -5061,7 +5061,7 @@ int townManager::main(message& msg)
                     if (gpGame->getBoatsBuilt() < 0x40) {
                         doShipyard(m_townToView->townType);
                         m_resourceDisplay->update(true, true);
-                        if (gpWindowManager->m_dialogReturn
+                        if (gpWindowManager->dialogReturn
                             == DIALOG_RETURN_OK) {
                             if (gpGame->createBoat(
                                     m_townToView->boatX,
@@ -6168,7 +6168,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
             window->broadcastMessage(msg);
         }
         window->doModal(false);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_OK) {
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
             m_objToBuild = buildingId;
             for (i = 0; i < numResources; i++)
                 g_currentPlayer->resources[resources[i]] -= amounts[i];
@@ -6178,7 +6178,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     delete window;
     if (quickView)
         return 0;
-    return gpWindowManager->m_dialogReturn == DIALOG_RETURN_OK;
+    return gpWindowManager->dialogReturn == DIALOG_RETURN_OK;
 }
 
 // Original: TBuyBuildWindow::SetRolloverText; townmgr.cpp:7489
@@ -6241,9 +6241,9 @@ int TBuyBuildWindow::windowHandler(message& msg)
         break;
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY == gpWindowManager->m_lastHover)
+        if (msg.codeY == gpWindowManager->lastHover)
             return 1;
-        gpWindowManager->m_lastHover = msg.codeY;
+        gpWindowManager->lastHover = msg.codeY;
         setRolloverText(msg.codeY);
         break;
     }
@@ -6677,7 +6677,7 @@ int TTavernWindow::windowHandler(message& msg)
 
             case HIRE_BUTTON_ID:
             case DIALOG_RETURN_CLOSE:
-                gpWindowManager->m_dialogReturn = msg.codeY;
+                gpWindowManager->dialogReturn = msg.codeY;
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             }
@@ -6882,7 +6882,7 @@ static unsigned char doTavern()
     g_tavernWindow->doModal(false);
     delete g_tavernWindow;
     g_castleOpen = 0;
-    return gpWindowManager->m_dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
+    return gpWindowManager->dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
 }
 
 // The town's own tavern. Same chooser as the map object's - the flag the
@@ -6965,8 +6965,8 @@ void townManager::doTownGate()
     gateWindow->doModal();
     delete gateWindow;
 
-    if (gpWindowManager->m_dialogReturn != -1) {
-        int selectedTown = gpWindowManager->m_dialogReturn;
+    if (gpWindowManager->dialogReturn != -1) {
+        int selectedTown = gpWindowManager->dialogReturn;
         town* fromTown = m_townToView;
         town* toTown = gpGame->getTown(selectedTown);
         m_townToView = toTown;

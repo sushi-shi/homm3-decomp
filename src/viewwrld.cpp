@@ -166,7 +166,7 @@ void vwDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
             frame += 8 * 19;
 
         srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
-                      gpWindowManager->m_screenBitmap, drawX, drawY, false,
+                      gpWindowManager->screenBitmap, drawX, drawY, false,
                       true);
     }
 }
@@ -182,7 +182,7 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
         return;
 
     int mwidth = g_memoryBuffer->GetWidth();
-    int swidth = gpWindowManager->m_screenBitmap->GetWidth();
+    int swidth = gpWindowManager->screenBitmap->GetWidth();
 
     int screenX = destX;
     int screenY = destY;
@@ -196,7 +196,7 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
         screenY = ADVENTURE_VIEW_BOTTOM;
 
     unsigned short* screenBufferLineStart =
-        gpWindowManager->m_screenBitmap->GetMap(screenX, screenY);
+        gpWindowManager->screenBitmap->GetMap(screenX, screenY);
     unsigned short* sourceBufferLineStart = g_memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < g_viewWorldScale; ++y) {
@@ -239,9 +239,9 @@ inline void vwScaleToScreenBuffer(int destX, int destY)
     }
 
     int mwidth = g_memoryBuffer->GetWidth();
-    int swidth = gpWindowManager->m_screenBitmap->GetWidth();
+    int swidth = gpWindowManager->screenBitmap->GetWidth();
     unsigned short* screenBufferLineStart =
-        gpWindowManager->m_screenBitmap->GetMap(destX, destY);
+        gpWindowManager->screenBitmap->GetMap(destX, destY);
     unsigned short* sourceBufferLineStart = g_memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < g_viewWorldScale; ++y) {
@@ -1504,7 +1504,7 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
     g_csVwIcons = ResourceManager::GetSprite("VWsymbol.def");
     g_memoryBuffer = new Bitmap16Bit(64, 64);
     gpAdvManager->demobilizeCurrHero(false, true);
-    gpWindowManager->m_colorCyclingOn = 0;
+    gpWindowManager->colorCyclingOn = 0;
     giCycleType = 2;
     {
         TViewWorldWindow viewWorldWindow;
@@ -1512,15 +1512,15 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
 
         viewWorldWindow.init(mapCenter, false);
         viewWorldWindow.drawWindow();
-        gpWindowManager->m_colorCyclingOn = 1;
+        gpWindowManager->colorCyclingOn = 1;
         viewWorldWindow.doModal(false);
     }
     g_inViewWorld = 0;
     updateRadar(false, true, g_viewMines, g_viewHeroes, g_viewTowns);
-    gpWindowManager->m_colorCyclingOn = 0;
+    gpWindowManager->colorCyclingOn = 0;
     redrawAdvScreen(1, 0);
     giCycleType = 0;
-    gpWindowManager->m_colorCyclingOn = 1;
+    gpWindowManager->colorCyclingOn = 1;
 }
 
 // E:\gamedcs\viewwrld.cpp:1496
@@ -1606,7 +1606,7 @@ void advManager::vwCompleteDraw(int startX, int startY, int z, int drawwidth,
     int row;
     int col;
 
-    gpWindowManager->m_screenBitmap->FillRect(8, 8, 592, 544, 0);
+    gpWindowManager->screenBitmap->FillRect(8, 8, 592, 544, 0);
     for (row = -1; row <= drawheight; row++) {
         for (col = -1; col <= drawwidth; col++)
             vwDrawGround(startX + col, startY + row, z, col, row);
@@ -1742,7 +1742,7 @@ int TViewWorldWindow::windowHandler(message& msg)
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
-            gpWindowManager->m_dialogReturn = msg.codeY;
+            gpWindowManager->dialogReturn = msg.codeY;
             msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         }
@@ -1814,7 +1814,7 @@ int TViewWorldWindow::windowHandler(message& msg)
                 gpWindowManager->updateScreen();
                 return MESSAGE_DISPATCH_CONSUME;
             case ACCEPT_ID:
-                gpWindowManager->m_dialogReturn = msg.codeY;
+                gpWindowManager->dialogReturn = msg.codeY;
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             }

@@ -91,10 +91,10 @@ int heroWindow::open(int newPriority, bool update)
     }
     priority = newPriority;
     if (type & WINDOW_FLAG_SHADOWED) {
-        gpWindowManager->m_screenBitmap->Darken(x + width, y + 9, 7, height - 9);
-        gpWindowManager->m_screenBitmap->Darken(x + width, y + 8, 8, height - 8);
-        gpWindowManager->m_screenBitmap->Darken(x + 9, y + height, width - 2, 7);
-        gpWindowManager->m_screenBitmap->Darken(x + 8, y + height, width, 8);
+        gpWindowManager->screenBitmap->Darken(x + width, y + 9, 7, height - 9);
+        gpWindowManager->screenBitmap->Darken(x + width, y + 8, 8, height - 8);
+        gpWindowManager->screenBitmap->Darken(x + 9, y + height, width - 2, 7);
+        gpWindowManager->screenBitmap->Darken(x + 8, y + height, width, 8);
     }
     if (videoPlaying()) {
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -339,7 +339,7 @@ int heroWindow::saveBackground()
         background = new Bitmap16Bit(width + 8, height + 8);
     else
         background = new Bitmap16Bit(width, height);
-    background->Grab(gpWindowManager->m_screenBitmap, x, y);
+    background->Grab(gpWindowManager->screenBitmap, x, y);
     return 0;
 }
 
@@ -351,10 +351,10 @@ void heroWindow::restoreBackground(unsigned char update)
     if (!background)
         return;
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
-                     gpWindowManager->m_screenBitmap->GetMap(0, 0), x, y,
-                     gpWindowManager->m_screenBitmap->GetWidth(),
-                     gpWindowManager->m_screenBitmap->GetHeight(),
-                     gpWindowManager->m_screenBitmap->GetPitch(), false);
+                     gpWindowManager->screenBitmap->GetMap(0, 0), x, y,
+                     gpWindowManager->screenBitmap->GetWidth(),
+                     gpWindowManager->screenBitmap->GetHeight(),
+                     gpWindowManager->screenBitmap->GetPitch(), false);
     if (update)
         gpWindowManager->updateScreen(x, y, background->GetWidth(), background->GetHeight());
     delete background;
@@ -383,10 +383,10 @@ void heroWindow::moveWindow(int deltaX, int deltaY)
     if (height + newY > WINDOW_SCREEN_HEIGHT)
         newY = WINDOW_SCREEN_HEIGHT - height;
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
-                       gpWindowManager->m_screenBitmap, x, y, false);
+                       gpWindowManager->screenBitmap, x, y, false);
     x = newX;
     y = newY;
-    background->Grab(gpWindowManager->m_screenBitmap, x, y);
+    background->Grab(gpWindowManager->screenBitmap, x, y);
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     startW += abs(x - startX);
     startH += abs(y - startY);
@@ -435,10 +435,10 @@ void heroWindow::centerWindow(int centerX, int centerY)
         y = newY;
     } else {
         background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
-                           gpWindowManager->m_screenBitmap, x, y, false);
+                           gpWindowManager->screenBitmap, x, y, false);
         x = newX;
         y = newY;
-        background->Grab(gpWindowManager->m_screenBitmap, x, y);
+        background->Grab(gpWindowManager->screenBitmap, x, y);
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         startW += abs(x - startX);
         startH += abs(y - startY);

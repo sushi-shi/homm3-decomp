@@ -295,7 +295,7 @@ void drawProgressCount()
         progDots->Draw(0, i, 0, 0,
                          progDots->GetWidth(),
                          progDots->GetHeight(),
-                         gpWindowManager->m_screenBitmap,
+                         gpWindowManager->screenBitmap,
                          395 + i * 18, 548, false, false);
     }
 }
@@ -330,7 +330,7 @@ void showProgressBar()
     if (loadBar) {
         loadBar->Draw(0, 0, loadBar->GetWidth(),
                         loadBar->GetHeight(),
-                        gpWindowManager->m_screenBitmap, 0, 0, false);
+                        gpWindowManager->screenBitmap, 0, 0, false);
         drawProgressCount();
         gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
@@ -603,9 +603,9 @@ void creditsWait()
     Bitmap16Bit* background = new Bitmap16Bit(328, 580);
     if (!background)
         memError();
-    gpWindowManager->m_screenBitmap->Draw(
-        460, 10, gpWindowManager->m_screenBitmap->GetWidth(),
-        gpWindowManager->m_screenBitmap->GetHeight(), background->GetMap(0, 0),
+    gpWindowManager->screenBitmap->Draw(
+        460, 10, gpWindowManager->screenBitmap->GetWidth(),
+        gpWindowManager->screenBitmap->GetHeight(), background->GetMap(0, 0),
         0, 0, background->GetWidth(), background->GetHeight(),
         background->GetPitch(), true);
     Bitmap16Bit* credits =
@@ -639,34 +639,34 @@ void creditsWait()
             // fall through
         default:
             if (videoNeedsUpdate()) {
-                Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+                Bitmap16Bit* screen = gpWindowManager->screenBitmap;
                 background->Draw(0, 0, background->GetWidth(),
                                  background->GetHeight(), screen->GetMap(0, 0),
                                  460, 10, screen->GetWidth(), screen->GetHeight(),
                                  screen->GetPitch(), false);
                 if (startOffset) {
                     startOffset -= 2;
-                    screen = gpWindowManager->m_screenBitmap;
+                    screen = gpWindowManager->screenBitmap;
                     credits->Draw(0, 0, 328, 580 - startOffset,
                                   screen->GetMap(0, 0), 460, startOffset + 10,
                                   screen->GetWidth(), screen->GetHeight(),
                                   screen->GetPitch(), true);
                 } else if (yOffset < textHeight - 580) {
                     yOffset += 2;
-                    screen = gpWindowManager->m_screenBitmap;
+                    screen = gpWindowManager->screenBitmap;
                     credits->Draw(0, yOffset, 328, 580, screen->GetMap(0, 0), 460,
                                   10, screen->GetWidth(), screen->GetHeight(),
                                   screen->GetPitch(), true);
                 } else if (endOffset >= 0) {
                     endOffset -= 2;
                     yOffset += 2;
-                    screen = gpWindowManager->m_screenBitmap;
+                    screen = gpWindowManager->screenBitmap;
                     credits->Draw(0, yOffset, 328, endOffset, screen->GetMap(0, 0),
                                   460, 10, screen->GetWidth(), screen->GetHeight(),
                                   screen->GetPitch(), true);
                     if (endOffset < 435)
                         smallFont->DrawBoundedString(
-                            g_credits[1], gpWindowManager->m_screenBitmap, 460, 10,
+                            g_credits[1], gpWindowManager->screenBitmap, 460, 10,
                             328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
                 } else {
                     done = 1;
@@ -833,7 +833,7 @@ static void playFramedVideo(int videoId, const char* frameName)
 
     videoOpen(videoId, 80, 187, 0, 0, 0, false, true);
     frame->Draw(0, 0, frame->GetWidth(), frame->GetHeight(),
-                gpWindowManager->m_screenBitmap, 0, 0, false);
+                gpWindowManager->screenBitmap, 0, 0, false);
     videoNextFrame();
     gpInputManager->flush();
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -987,11 +987,11 @@ void showCredits()
 {
     videoDrawCurrentFrame();
     mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                   gpWindowManager->m_screenBitmap, 460, 0, false);
+                   gpWindowManager->screenBitmap, 460, 0, false);
     creditsWait();
     videoDrawCurrentFrame();
     mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                   gpWindowManager->m_screenBitmap, 460, 0, false);
+                   gpWindowManager->screenBitmap, 460, 0, false);
 }
 
 // E:\gamedcs\kb.cpp:962. Dreamcast proves the menu/helper boundaries,
@@ -1155,7 +1155,7 @@ int oldmain()
             writePrefs();
     }
 
-    gpWindowManager->m_screenBitmap->FillRect(0, 0, 800, 600, 0);
+    gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
     gpWindowManager->updateScreen(0, 0, 800, 600);
 
     if (!g_lobbyLaunched) {
@@ -1196,10 +1196,10 @@ int oldmain()
         videoDrawCurrentFrame();
         g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                              g_gameSelectBack->GetHeight(),
-                             gpWindowManager->m_screenBitmap, 0, 0, false);
+                             gpWindowManager->screenBitmap, 0, 0, false);
         gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
         if (gGameCommand != TMainMenu::QUIT_ID)
-            gpWindowManager->m_colorCyclingOn = 1;
+            gpWindowManager->colorCyclingOn = 1;
 
         if (g_lobbyLaunched) {
             g_runStartEventsOnEntry = 1;
@@ -1218,16 +1218,16 @@ int oldmain()
                 }
                 videoPause();
 
-                if (gpWindowManager->m_dialogReturn
+                if (gpWindowManager->dialogReturn
                     == TMainMenu::LOAD_GAME_ID) {
-                    gpWindowManager->m_dialogReturn = -1;
+                    gpWindowManager->dialogReturn = -1;
                     if (!pickLoadGame())
                         unused = 1;
                     else
                         videoResume();
-                } else if (gpWindowManager->m_dialogReturn
+                } else if (gpWindowManager->dialogReturn
                            == TMainMenu::NEW_GAME_ID) {
-                    gpWindowManager->m_dialogReturn = -1;
+                    gpWindowManager->dialogReturn = -1;
                     if (!doSinglePlayerWindow())
                         unused = 1;
                     else
@@ -1252,7 +1252,7 @@ int oldmain()
                 mainMenu.doModal();
             }
             gbInSetupDialog = 0;
-            command = gpWindowManager->m_dialogReturn;
+            command = gpWindowManager->dialogReturn;
         }
 
         switch (command) {
@@ -1275,7 +1275,7 @@ int oldmain()
             videoResume();
             videoRestart();
             mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
-                           gpWindowManager->m_screenBitmap, 0, 0, false);
+                           gpWindowManager->screenBitmap, 0, 0, false);
             continue;
 
         case TMainMenu::CREDITS_ID:
@@ -1369,7 +1369,7 @@ int oldmain()
         if (!unused) {
         runGame:
             campaignScored = false;
-            gpWindowManager->m_colorCyclingOn = 1;
+            gpWindowManager->colorCyclingOn = 1;
             computeAdvNetControl();
             gbGameInitialized = 1;
             gpSoundManager->stopAllSamples(1);
@@ -1496,7 +1496,7 @@ int oldmain()
                     campaignBriefWindow.doModal();
                 }
 
-                if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL) {
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
                     gbGameOver = 0;
                     g_runStartEventsOnEntry = 1;
                     goto runGame;
@@ -1504,7 +1504,7 @@ int oldmain()
             } else {
                 showCongrats(1);
                 if (!gbShowHighScore)
-                    gpWindowManager->m_colorCyclingOn = 1;
+                    gpWindowManager->colorCyclingOn = 1;
                 else
                     gpSoundManager->startMP3(
                         DATA_COMPGEN(0x0066c29c, congratsMusicName,
@@ -1547,7 +1547,7 @@ static int doNewGame()
 
     g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                          g_gameSelectBack->GetHeight(),
-                         gpWindowManager->m_screenBitmap, 0, 0, false);
+                         gpWindowManager->screenBitmap, 0, 0, false);
 
     int exitNewGame = 0;
     while (!exitNewGame) {
@@ -1556,11 +1556,11 @@ static int doNewGame()
             gameTypeWindow.doModal();
         }
 
-        if (gpWindowManager->m_dialogReturn != TGameTypeWindow::QUIT_ID
-            && gpWindowManager->m_dialogReturn != TGameTypeWindow::CAMPAIGN_ID)
+        if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID
+            && gpWindowManager->dialogReturn != TGameTypeWindow::CAMPAIGN_ID)
             videoPause();
 
-        switch (static_cast<short>(gpWindowManager->m_dialogReturn)) {
+        switch (static_cast<short>(gpWindowManager->dialogReturn)) {
         case TGameTypeWindow::SINGLE_ID:
             // DC kb.cpp:1875 and retail oldmain+0x940 retain this call.
             // The old inline pin is unnecessary after the menu/source fixes:
@@ -1644,13 +1644,13 @@ static int doNewGame()
             videoRestart();
             g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                                  g_gameSelectBack->GetHeight(),
-                                 gpWindowManager->m_screenBitmap,
+                                 gpWindowManager->screenBitmap,
                                  0, 0, false);
         }
     }
 
     gbInSetupDialog = 0;
-    return gpWindowManager->m_dialogReturn != TGameTypeWindow::QUIT_ID;
+    return gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID;
 }
 
 // Original DoCampaignWindow, DC kb.cpp:1962, dc 0xe15b0. DC proves the int
@@ -1674,13 +1674,13 @@ static int doCampaignWindow(bool newGame, int campaignSet)
         }
         openCampaignVideo();
         videoPause();
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return 0;
         {
             TCampaignBrief campaignBrief(newGame, false);
             campaignBrief.doModal();
         }
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
             return 1;
     }
 }
@@ -1701,7 +1701,7 @@ static unsigned char doCampaignWindow()
 
     g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                          g_gameSelectBack->GetHeight(),
-                         gpWindowManager->m_screenBitmap, 0, 0, false);
+                         gpWindowManager->screenBitmap, 0, 0, false);
 
     while (1) {
         {
@@ -1709,7 +1709,7 @@ static unsigned char doCampaignWindow()
             campaignSetWindow.doModal();
         }
 
-        switch (gpWindowManager->m_dialogReturn) {
+        switch (gpWindowManager->dialogReturn) {
         case TCampaignSetWindow::CAMPAIGN_SET_SOD_ID: {
             videoPause();
             if (doCampaignWindow(true, 2))
@@ -1738,11 +1738,11 @@ static unsigned char doCampaignWindow()
             videoPause();
             TCustomCampaignWindow customCampaignWindow;
             customCampaignWindow.doModal(false);
-            if (gpWindowManager->m_dialogReturn) {
+            if (gpWindowManager->dialogReturn) {
                 gbInCampaign = true;
                 TCampaignBrief campaignBrief(true, false);
                 campaignBrief.doModal();
-                if (gpWindowManager->m_dialogReturn
+                if (gpWindowManager->dialogReturn
                     != DIALOG_RETURN_CANCEL)
                     return 1;
                 gbInCampaign = false;
@@ -1759,7 +1759,7 @@ static unsigned char doCampaignWindow()
         videoRestart();
         g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                              g_gameSelectBack->GetHeight(),
-                             gpWindowManager->m_screenBitmap, 0, 0, false);
+                             gpWindowManager->screenBitmap, 0, 0, false);
         if (exitCampaigns)
             return 0;
     }
@@ -1792,7 +1792,7 @@ static int doSinglePlayerWindow()
     // size estimate past the 175 save gate, so oldmain's two lobby sites
     // could not expand this helper; the goto form stays under it (oldmain
     // 80.81% -> 88.67% CUR).
-    switch (gpWindowManager->m_dialogReturn) {
+    switch (gpWindowManager->dialogReturn) {
     case DIALOG_RETURN_CANCEL:
         goto done;
 
@@ -1807,7 +1807,7 @@ static int doSinglePlayerWindow()
     }
 
 done:
-    return gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL;
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
 VA(0x004f0590, 0x71)
@@ -1819,7 +1819,7 @@ static int doMultiPlayerWindow()
         TMultiPlayerWindow multiPlayerWindow;
         multiPlayerWindow.doModal(false);
     }
-    return gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL;
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
 
 // E:\gamedcs\kb.cpp:2059. Dreamcast proves the source-static helper, its
@@ -1842,7 +1842,7 @@ static int doLoadGame()
 
     g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                          g_gameSelectBack->GetHeight(),
-                         gpWindowManager->m_screenBitmap, 0, 0, false);
+                         gpWindowManager->screenBitmap, 0, 0, false);
 
     int exitLoadGame = 0;
     while (!exitLoadGame) {
@@ -1851,10 +1851,10 @@ static int doLoadGame()
             gameTypeWindow.doModal();
         }
 
-        if (gpWindowManager->m_dialogReturn != TGameTypeWindow::QUIT_ID)
+        if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID)
             videoPause();
 
-        switch (static_cast<short>(gpWindowManager->m_dialogReturn)) {
+        switch (static_cast<short>(gpWindowManager->dialogReturn)) {
         case TGameTypeWindow::SINGLE_ID:
             // DC2096 and retail oldmain+0xc68 retain PickLoadGame.
             // The recovered helper/control flow needs no compiler pin.
@@ -1895,14 +1895,14 @@ static int doLoadGame()
             videoRestart();
             g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                                  g_gameSelectBack->GetHeight(),
-                                 gpWindowManager->m_screenBitmap,
+                                 gpWindowManager->screenBitmap,
                                  0, 0, false);
         }
     }
 
     gbInSetupDialog = 0;
-    return gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL
-        && gpWindowManager->m_dialogReturn != TGameTypeWindow::QUIT_ID;
+    return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL
+        && gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID;
 }
 
 // DC2153/2159/2162 records the success guard and separate final return.
@@ -1915,7 +1915,7 @@ static int pickLoadGame()
         TSingleSelectionWindow singleSelectionWindow(1);
         singleSelectionWindow.doModal(false);
     }
-    if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL)
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
         return 1;
     return 0;
 }
@@ -2012,20 +2012,20 @@ int exitNormalDialog(message& msg)
     switch (giNormalDialogMBType) {
     case NORMAL_DIALOG_DEFAULT:
     case NORMAL_DIALOG_ORDINAL_5:
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
         break;
     case NORMAL_DIALOG_YESNO:
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_DECLINE;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_DECLINE;
         break;
     case NORMAL_DIALOG_CHOOSE:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL:
         if (rand() % 2 == 0)
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CHOICE_1;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_1;
         else
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CHOICE_2;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CHOICE_2;
         break;
     default:
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         break;
     }
     msg.id = MESSAGE_WIDGET;
@@ -2189,7 +2189,7 @@ int eventWindowHandler(message& msg)
 {
     if (giDialogTimeout && GameTime::isPast(giDialogTimeout)) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_TIMEOUT;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         giDialogTimeout = 0;
@@ -2233,9 +2233,9 @@ int eventWindowHandler(message& msg)
         case DIALOG_RETURN_OK: {
             if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
                 || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
-                gpWindowManager->m_dialogReturn = g_normalDialogSelection;
+                gpWindowManager->dialogReturn = g_normalDialogSelection;
             } else {
-                gpWindowManager->m_dialogReturn = msg.codeY;
+                gpWindowManager->dialogReturn = msg.codeY;
             }
             msg.codeY = widget::WIDGET_END_DIALOG;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2246,7 +2246,7 @@ int eventWindowHandler(message& msg)
         case DIALOG_RETURN_CANCEL:
         case DIALOG_RETURN_ACCEPT:
         case DIALOG_RETURN_DECLINE:
-            gpWindowManager->m_dialogReturn = msg.codeY;
+            gpWindowManager->dialogReturn = msg.codeY;
             msg.codeY = widget::WIDGET_END_DIALOG;
             msg.codeX = widget::WIDGET_END_DIALOG;
             giDialogTimeout = 0;
@@ -3257,7 +3257,7 @@ void shutDown(const char* inExitMessage)
         gpSoundManager->close();
 
         if (inExitMessage) {
-            if (gpWindowManager && gpWindowManager->m_screenBitmap)
+            if (gpWindowManager && gpWindowManager->screenBitmap)
                 setFullScreenStatus(0);
             MessageBox(g_hwndApp, inExitMessage,
                        DATA_COMPGEN(0x0067f7f4, shutDownCaption,
@@ -3559,7 +3559,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
         x = i * 160;
         currentFont->DrawBoundedString(labels[i],
-                                       gpWindowManager->m_screenBitmap,
+                                       gpWindowManager->screenBitmap,
                                        x, 450, 160, 100, font::TColor(281),
                                        font::CENTER_JUSTIFIED
                                            | font::VERT_CENTER_JUSTIFIED,
@@ -3584,7 +3584,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
             strcpy(temp, rank);
             break;
         }
-        currentFont->DrawBoundedString(temp, gpWindowManager->m_screenBitmap,
+        currentFont->DrawBoundedString(temp, gpWindowManager->screenBitmap,
                                        x, 540, 160, 50, font::TColor(281),
                                        font::CENTER_JUSTIFIED
                                            | font::VERT_CENTER_JUSTIFIED,
@@ -3611,7 +3611,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                 for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
                     x = i * 160;
                     currentFont->DrawBoundedString(
-                        labels[i], gpWindowManager->m_screenBitmap, x, 450,
+                        labels[i], gpWindowManager->screenBitmap, x, 450,
                         160, 100, font::TColor(281),
                         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                         -1);
@@ -3637,7 +3637,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                         break;
                     }
                     currentFont->DrawBoundedString(
-                        temp, gpWindowManager->m_screenBitmap, x, 540, 160,
+                        temp, gpWindowManager->screenBitmap, x, 540, 160,
                         50, font::TColor(281),
                         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                         -1);
@@ -3709,7 +3709,7 @@ static void showCongrats(int hsType)
     char temp[30];
 
     gpMouseManager->hidePointer();
-    gpWindowManager->m_colorCyclingOn = 0;
+    gpWindowManager->colorCyclingOn = 0;
     if (hsType == 1) {
         baseScore = gpGame->getBaseMapScore();
         score = gpGame->getMapScore();
@@ -3738,7 +3738,7 @@ static void showCongrats(int hsType)
     gpHighScoreManager->addScoreToHighScore(score, dayz, rating, hsType,
                                            landName.c_str());
     gpMouseManager->showPointer(false);
-    gpWindowManager->m_colorCyclingOn = 1;
+    gpWindowManager->colorCyclingOn = 1;
     gpWindowManager->fadeScreen(1, 4, 0);
 }
 
@@ -4966,7 +4966,7 @@ static int waitHandler(message& msg)
             && msg.codeY >= DIALOG_RETURN_CLOSE
             && msg.codeY <= DIALOG_RETURN_OK) {
         gbFunctionComplete = 0;
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         msg.id = MESSAGE_WIDGET;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;

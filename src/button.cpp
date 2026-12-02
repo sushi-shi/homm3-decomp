@@ -369,7 +369,7 @@ void button::draw() const
     if (frame >= frameCount)
         frame = 0;
     m_buttonIcon->DrawInterface(frame, 0, 0, m_buttonIcon->GetWidth(), m_buttonIcon->GetHeight(),
-                              gpWindowManager->m_screenBitmap,
+                              gpWindowManager->screenBitmap,
                               x + parentWindow->x, y + parentWindow->y,
                               false);
 }
@@ -457,7 +457,7 @@ void textButton::draw() const
         drawX = x + parent->x + 1;
     else
         drawX = x + parent->x;
-    m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->m_screenBitmap,
+    m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
                             drawX, drawY, width, height, font::TColor(color),
                             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                             -1);

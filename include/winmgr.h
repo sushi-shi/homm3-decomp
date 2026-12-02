@@ -56,20 +56,20 @@ class heroWindowManager : public baseManager {
 public:
     // +0x38: NormalDialog's result slot (AppWndProc's WM_CLOSE tests
     // it against 0x7805, the confirm-OK command).
-    int m_dialogReturn;
+    int dialogReturn;
     // +0x3c: DC's lastHover (members.csv heroWindowManager@60), the
     // first of DC's lastHover/lastHoverAK pair - retail dropped the
     // second, which is why screenBitmap lands at 0x40 here and 68
     // there. Byte-proven: DoDialog stores -1 into it right before
     // AddWindow, exactly where the buka twin writes m_lastHoverId.
     // Native heroWindowManager field list 0x1893 proves lastHover public.
-    int m_lastHover;
-    Bitmap16Bit* m_screenBitmap;
+    int lastHover;
+    Bitmap16Bit* screenBitmap;
     // Original public const statics: ScreenLimits and NullLimits.
     static const SLimitData s_screenLimits;
     static const SLimitData s_nullLimits;
-    int m_colorCyclingOn;
-    unsigned char m_isWaitingForFadeIn;
+    int colorCyclingOn;
+    unsigned char isWaitingForFadeIn;
     // NH3API confirms three alignment bytes between the PC fade-in
     // flag at +0x48 and bmpFizzleSource at +0x4c. Close proves the pointer role.
     char m_paddingBeforeFizzleSource[3];
@@ -79,7 +79,7 @@ public:
     // besides screenBitmap the destructor path touches - the fizzle
     // source the Save/Release pair works on. Dreamcast supplies the
     // bmpFizzleSource member name.
-    Bitmap16Bit* m_bmpFizzleSource;
+    Bitmap16Bit* bmpFizzleSource;
     heroWindowManager();
     virtual int open(int newPriority);
     virtual void close();
@@ -151,7 +151,7 @@ public:
     }
     // 0x6030c0, the fizzle buffer's release. Order-mapped between
     // FizzleForwardX and FadeToBlack and byte-shaped: it deletes
-    // m_bmpFizzleSource through the virtual slot-0 tail and nulls it.
+    // bmpFizzleSource through the virtual slot-0 tail and nulls it.
     void releaseFizzleSource();
     int convertToHover(message& msg);
     void fadeToBlack(int speed, unsigned char expectFadein);
@@ -162,12 +162,12 @@ private:
 
     // The window list, byte-proven by RemoveWindow: headWindow@0x50,
     // tailWindow@0x54, lastActive@0x58, activeWindow@0x5c.
-    heroWindow* m_headWindow;
-    heroWindow* m_tailWindow;
+    heroWindow* headWindow;
+    heroWindow* tailWindow;
 
 public:
-    heroWindow* m_lastActive;
-    heroWindow* m_activeWindow;
+    heroWindow* lastActive;
+    heroWindow* activeWindow;
 };
 
 // Retail .bss 0x699280 (DC ?gpWindowManager@@3PAVheroWindowManager@@A),

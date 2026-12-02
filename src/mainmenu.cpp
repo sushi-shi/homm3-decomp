@@ -169,7 +169,7 @@ static int mainMenuHandler(message& msg)
             normalDialog((*g_generalText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             done = 1;
-            gpWindowManager->m_dialogReturn = TMainMenu::QUIT_ID;
+            gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
         }
         checkDiskSpace = 0;
     }
@@ -206,7 +206,7 @@ static int mainMenuHandler(message& msg)
     }
 
     pollSound();
-    if (gpWindowManager->m_isWaitingForFadeIn)
+    if (gpWindowManager->isWaitingForFadeIn)
         gpWindowManager->fadeScreen(0, 4, 0);
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
@@ -239,14 +239,14 @@ static int mainMenuHandler(message& msg)
                                  2, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
                     videoResume();
-                    if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT) {
+                    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
                         done = 0;
                         break;
                     }
                 }
             }
             done = 1;
-            gpWindowManager->m_dialogReturn = msg.codeY;
+            gpWindowManager->dialogReturn = msg.codeY;
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
@@ -284,7 +284,7 @@ static int mainMenuHandler(message& msg)
     if (!done) {
         if (g_lobbyLaunched) {
             if (GameTime::elapsedSince(g_lastDiskSpaceCheck) > 10000) {
-                gpWindowManager->m_dialogReturn = TMainMenu::NEW_GAME_ID;
+                gpWindowManager->dialogReturn = TMainMenu::NEW_GAME_ID;
                 done = 1;
             }
         }

@@ -497,7 +497,7 @@ bool CDPlayHeroes::sendIt(CNetMsg* msg, unsigned long dpidTo,
             normalDialogTimeOut(
                 g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
             } else {
                 shutDown(NULL);
@@ -1409,7 +1409,7 @@ void CAnimatedDlg::drawSprite()
     int dy = y + m_spriteY + s0y - m_sprite->GetCroppedY(m_seq, 0);
     m_sprite->DrawCreature(
         m_seq, m_spriteFrame, s0x, s0y, sw, sh,
-        gpWindowManager->m_screenBitmap, dx, dy, false, 0);
+        gpWindowManager->screenBitmap, dx, dy, false, 0);
 }
 
 VA(0x00554d90, 0x80)
@@ -2390,7 +2390,7 @@ void CSaveScreen::save(int x, int y)
     m_x = x;
     m_y = y;
     m_screenSaved = 1;
-    Grab(gpWindowManager->m_screenBitmap, x, y);
+    Grab(gpWindowManager->screenBitmap, x, y);
 }
 
 VA(0x00557390, 0x69)
@@ -2399,7 +2399,7 @@ MAC_ADDRESS(0x214f88, 0xb8)
 void CSaveScreen::restore(unsigned char update)
 {
     if (m_screenSaved) {
-        Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->m_screenBitmap,
+        Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->screenBitmap,
              m_x, m_y, false);
         if (update)
             gpWindowManager->updateScreen(m_x, m_y, GetWidth(), GetHeight());
@@ -2485,7 +2485,7 @@ void CGameTransferSmack::setPercentage(float pct)
 
     if (m_drawText) {
         medFont->DrawBoundedString(
-            text, gpWindowManager->m_screenBitmap, m_x, m_y, 160, 160,
+            text, gpWindowManager->screenBitmap, m_x, m_y, 160, 160,
             font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }

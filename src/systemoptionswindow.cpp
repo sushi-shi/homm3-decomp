@@ -391,7 +391,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     normalDialog(
                         (*g_generalText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                         exitFlag = true;
                 }
                 else if (id == TMainMenu::SAVE_GAME_ID || id == TMainMenu::RESTART_ID ||
@@ -615,7 +615,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
     {
         int command = msg.codeY;
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = command;
+        gpWindowManager->dialogReturn = command;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

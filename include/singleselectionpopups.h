@@ -103,7 +103,7 @@ public:
     int exitDialog(message& msg)
     {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.codeY;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return 2;

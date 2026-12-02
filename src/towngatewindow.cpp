@@ -258,11 +258,11 @@ int TTownGateWindow::windowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case DIALOG_RETURN_CANCEL:
-                gpWindowManager->m_dialogReturn = -1;
+                gpWindowManager->dialogReturn = -1;
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             case DIALOG_RETURN_OK:
-                gpWindowManager->m_dialogReturn =
+                gpWindowManager->dialogReturn =
                     g_townGateWindow->m_towns[g_townGateWindow->m_selectedTown];
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;

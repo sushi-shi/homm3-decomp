@@ -155,10 +155,10 @@ int combatManager::viewSpells() const
         spellbook.doModal(false);
     }
 
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return -1;
 
-    int level = akSpellTraits[gpWindowManager->m_dialogReturn].m_level;
+    int level = akSpellTraits[gpWindowManager->dialogReturn].m_level;
     if (level > 1 && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
@@ -181,7 +181,7 @@ int combatManager::viewSpells() const
         }
     }
 
-    return gpWindowManager->m_dialogReturn;
+    return gpWindowManager->dialogReturn;
 }
 
 // Retail reaches GetGridIndex through the global gpCombatManager at both
@@ -2931,7 +2931,7 @@ void combatManager::armageddon(int level, int power)
                             ? 800 - dx : twidth;
                         m_powSprite->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
-                            gpWindowManager->m_screenBitmap, dx, dy, false, false);
+                            gpWindowManager->screenBitmap, dx, dy, false, false);
                     } }
                 } }
             }
@@ -3150,28 +3150,28 @@ void combatManager::drawBolt(SBolt* bolt, int drawLength)
             switch (bolt->m_color) {
             case BOLT_COLOR_4: {
                 unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
-                (gpWindowManager->m_screenBitmap->GetMap(0, 0) + y * 800)[x] =
+                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(
                         rgBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_2: {
                 unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
-                (gpWindowManager->m_screenBitmap->GetMap(0, 0) + y * 800)[x] =
+                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(
                         rgBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_0: {
                 unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
-                (gpWindowManager->m_screenBitmap->GetMap(0, 0) + y * 800)[x] =
+                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(rgBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_3: {
                 unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
-                (gpWindowManager->m_screenBitmap->GetMap(0, 0) + y * 800)[x] =
+                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(rgBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
@@ -3189,12 +3189,12 @@ void combatManager::drawBolt(SBolt* bolt, int drawLength)
                     color = rgBto16(200, 200, 255);
                 else
                     color = rgBto16(192, 192, 255);
-                (gpWindowManager->m_screenBitmap->GetMap(0, 0) + y * 800)[x] = color;
+                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] = color;
                 break;
             default:
                 // Anything outside the six special values is a raw
                 // 16-bit pixel, written straight through.
-                (gpWindowManager->m_screenBitmap->GetMap(0, 0) + y * 800)[x] =
+                (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(bolt->m_color);
                 break;
             }
@@ -4403,7 +4403,7 @@ void combatManager::earthquake(int level)
     int counts[kNumWallTargets];
     if (!isQuickCombat()) {
         gpMouseManager->hidePointer();
-        SaveScreenPostGrid->Grab(gpWindowManager->m_screenBitmap, 0, 0);
+        SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
         const int shakeDelay = static_cast<int>(
             combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
@@ -4411,7 +4411,7 @@ void combatManager::earthquake(int level)
                 unsigned long shakeTil = GameTime::get() + shakeDelay;
                 pollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
-                                 gpWindowManager->m_screenBitmap,
+                                 gpWindowManager->screenBitmap,
                                  g_earthquakeShakeOffsets[step][0],
                                  g_earthquakeShakeOffsets[step][1], false);
                 updateCombatArea();
@@ -4473,7 +4473,7 @@ void combatManager::earthquake(int level)
                 }
                 blast->Draw(0, frame, 0, 0,
                             Extent.width(), Extent.height(),
-                            gpWindowManager->m_screenBitmap,
+                            gpWindowManager->screenBitmap,
                             x - blast->GetWidth() / 2, y - blast->GetHeight() / 2,
                             false, true);
                 // DC spells.cpp:5292/5293 passes the extent by value through

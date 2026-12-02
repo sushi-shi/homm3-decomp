@@ -797,7 +797,7 @@ void combatManager::drawBackground()
                      SaveScreenPreGrid, 0, 0, false);
     updateGrid(1, 0);
     SaveScreenPostGrid->Draw(0, 0, 800, 556,
-                     gpWindowManager->m_screenBitmap, 0, 0, false);
+                     gpWindowManager->screenBitmap, 0, 0, false);
     m_backgroundDrawn = 1;
 }
 
@@ -892,7 +892,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
     SaveScreenPostGrid->Draw(
         Extent.m_minX, Extent.m_minY,
         Extent.width(), Extent.height(),
-        gpWindowManager->m_screenBitmap,
+        gpWindowManager->screenBitmap,
         Extent.m_minX, Extent.m_minY, false);
     drawFrame(false, false, false, 0, true, false);
     updateCombatArea(Extent);
@@ -976,7 +976,7 @@ void combatManager::drawFrame(bool update,
                 m_combatWindow->m_chatWidget->y,
                 m_combatWindow->m_chatWidget->width,
                 m_combatWindow->m_chatWidget->height,
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 m_combatWindow->m_chatWidget->x,
                 m_combatWindow->m_chatWidget->y, false);
         } else {
@@ -988,11 +988,11 @@ void combatManager::drawFrame(bool update,
                 SaveScreenPostGrid->Draw(
                     Extent.m_minX, Extent.m_minY,
                     Extent.width(), Extent.height(),
-                    gpWindowManager->m_screenBitmap,
+                    gpWindowManager->screenBitmap,
                     Extent.m_minX, Extent.m_minY, false);
             } else {
                 SaveScreenPostGrid->Draw(0, 0, 800, 556,
-                                 gpWindowManager->m_screenBitmap,
+                                 gpWindowManager->screenBitmap,
                                  0, 0, false);
             }
         } else {
@@ -1349,7 +1349,7 @@ int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame,
     unsigned int paletteIndex = 0;
     if (colorRow)
         paletteIndex = 96;
-    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), 232, screen,
         x, y, isFlipped, g_systemPalette->Palette[paletteIndex]);
@@ -1379,7 +1379,7 @@ int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame,
             return 0;
     }
 
-    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawCreature(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(), screen,
         x, y, isFlipped, color);
@@ -1405,7 +1405,7 @@ int combatManager::drawCreatureAlpha(const CSprite* sprite, int sequence,
             return 0;
     }
     sprite->DrawCreatureAlpha(sequence, frame, 0, 0,
-        sprite->GetWidth(), sprite->GetHeight(), gpWindowManager->m_screenBitmap,
+        sprite->GetWidth(), sprite->GetHeight(), gpWindowManager->screenBitmap,
         x, y, isFlipped, static_cast<unsigned short>(color));
     return 1;
 }
@@ -1434,7 +1434,7 @@ int combatManager::drawCombatHero(const CSprite* sprite, int sequence,
             return 0;
     }
 
-    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawCombatHero(
         sequence, frame, 0, 0, sprite->GetWidth(), sprite->GetHeight(), screen,
         x, y, isFlipped);
@@ -1469,7 +1469,7 @@ int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
             return 0;
     }
 
-    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawSpellEffect(
         0, frame, 0, 0, sprite->GetWidth(), limits.m_maxY - y + 1,
         screen, x, y, isFlipped, isAlpha);
@@ -1500,7 +1500,7 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
             return 0;
     }
 
-    Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->Draw(
         0, frame, 0, 0, sprite->GetWidth(), limits.m_maxY - y + 1,
         screen, x, y, isFlipped, true);
@@ -1571,7 +1571,7 @@ int combatManager::drawWall(const Bitmap816* image, int x, int y,
     }
 
     image->Draw(x, y, width, limits.m_maxY - dy + 1,
-                gpWindowManager->m_screenBitmap, dx, dy, true);
+                gpWindowManager->screenBitmap, dx, dy, true);
     return 1;
 }
 
@@ -1599,7 +1599,7 @@ int combatManager::drawObject(const Bitmap816* image, int x, int y)
     }
 
     image->Draw(0, 0, image->GetWidth(), limits.m_maxY - y + 1,
-                gpWindowManager->m_screenBitmap, x, y, true);
+                gpWindowManager->screenBitmap, x, y, true);
     return 1;
 }
 
@@ -1651,7 +1651,7 @@ int combatManager::drawMoatOverlay(int index)
 
     image->Draw(sourceX, sourceY,
                 moatExtent.width(), moatExtent.height(),
-                gpWindowManager->m_screenBitmap,
+                gpWindowManager->screenBitmap,
                 moatExtent.m_minX, moatExtent.m_minY, true);
     return 1;
 }
@@ -2040,7 +2040,7 @@ void combatManager::spellEffect(int effect, int hex, int delay,
     for (int frame = 0; frame < m_powSprite->GetNumFrames(cs_walk); frame++) {
         drawFrame(false, false, false, delay, true, true);
 
-        Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+        Bitmap16Bit* screen = gpWindowManager->screenBitmap;
         m_powSprite->DrawSpellEffect(
             0, frame, 0, 0, m_powSprite->GetWidth(), m_powSprite->GetHeight(),
             screen, x, y, false, (traits.m_flags >> 8) & 1);

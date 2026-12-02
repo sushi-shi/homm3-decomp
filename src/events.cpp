@@ -660,7 +660,7 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
     }
 
     doShipyard(0);
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_OK
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK
         && gpGame->createBoat(
                cell->m_shipyardInfo.boatX,
                cell->m_shipyardInfo.boatY,
@@ -741,7 +741,7 @@ void advManager::doEventArena(hero* currentHero, NewmapCell* cell,
                      NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1,
                      RES_PRIMARY_SKILL_ATTACK, 2, RES_PRIMARY_SKILL_DEFENSE, 2,
                      -1, 0, -1, 0);
-        switch (gpWindowManager->m_dialogReturn) {
+        switch (gpWindowManager->dialogReturn) {
         case DIALOG_RETURN_CHOICE_1:
             whichStat = 0;
             break;
@@ -825,7 +825,7 @@ void advManager::fightForArtifact(hero* currentHero, NewmapCell* cell,
                 getArmyName(monsterType, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT) {
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_FIGHT_DECLINED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -875,7 +875,7 @@ void advManager::payForArtifact(hero* currentHero, NewmapCell* cell,
         }
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1,
                      RES_ARTIFACT, artifact, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT) {
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_DECLINED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -968,7 +968,7 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
                 normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             }
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
         } else if (aiValueOfEvent(currentHero, point) <= 0) {
             return;
@@ -1436,7 +1436,7 @@ void advManager::doEventBlackBox(hero* currentHero, NewmapCell* cell,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     } else if (aiValueOfEvent(currentHero, point) <= 0) {
         return;
@@ -1667,7 +1667,7 @@ void advManager::doEventCreatureBank(hero* currentHero, NewmapCell* cell,
         updBottomView(0, 1, 1);
         normalDialog(dialogText.c_str(),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     } else if (aiValueOfEvent(currentHero, point) <= 0) {
         return;
@@ -1725,7 +1725,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                     getArmyName(guardType, 2));
                 normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
                     return;
             } else if (aiValueOfEvent(currentHero, point) <= 0) {
                 return;
@@ -1756,7 +1756,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
         }
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
 
         if (currentGenerator.getOwner() == g_netLocalGamePos) {
@@ -1851,7 +1851,7 @@ void advManager::doEventDragonCity(hero* currentHero, NewmapCell* cell,
         updBottomView(0, 1, 1);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_DRAGON_CITY_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
     }
 
@@ -2019,7 +2019,7 @@ inline void advManager::doEventBorderGuard(type_point point, NewmapCell* cell,
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BORDER_GUARD_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
         }
         eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -2428,7 +2428,7 @@ void advManager::doEventMagicSchool(hero* currentHero, NewmapCell* cell,
             (*g_adventureEventText)[ADV_EVENT_TEXT_MAGIC_SCHOOL_CHOOSE],
             NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1, RES_PRIMARY_SKILL_POWER, 1,
             RES_PRIMARY_SKILL_KNOWLEDGE, 1, -1, 0, -1, 0);
-        switch (gpWindowManager->m_dialogReturn) {
+        switch (gpWindowManager->dialogReturn) {
         case DIALOG_RETURN_CANCEL:
             return;
         case DIALOG_RETURN_CHOICE_1:
@@ -2573,7 +2573,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MINE_DEFENDED_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
         } else if (aiValueOfEvent(currentHero, point) <= 0) {
             return;
@@ -2771,7 +2771,7 @@ void advManager::doEventPyramid(hero* currentHero, NewmapCell* cell,
         normalDialog(g_adventureEventText->GetText(
                          ADV_EVENT_TEXT_PYRAMID_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
     } else if (aiValueOfEvent(currentHero, point) <= 0) {
         return;
@@ -2885,7 +2885,7 @@ void advManager::doEventRefugeeCamp(hero* currentHero, NewmapCell* cell,
                 getArmyName(cell->m_objectIndex, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     }
 
@@ -2912,7 +2912,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* currentHero,
                 updBottomView(0, 1, 1);
                 normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
             }
         } else if (aiValueOfEvent(currentHero, point) <= 0) {
@@ -3267,7 +3267,7 @@ void advManager::doCustomSpellScroll(hero* currentHero, NewmapCell* cell,
             if (treasure->m_message.length() > 0) {
                 normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
             }
         } else if (aiValueOfEvent(currentHero, point) <= 0) {
@@ -3481,8 +3481,8 @@ void advManager::doTreasureDialog(hero* currentHero, int amount,
             (*g_adventureEventText)[ADV_EVENT_TEXT_TREASURE_GOLD_OR_EXPERIENCE],
             NORMAL_DIALOG_CHOOSE, -1, -1, GOLD, amount, RES_EXPERIENCE,
             experience, 1, 0, -1, 0);
-        takeGold = gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT
-            || gpWindowManager->m_dialogReturn == DIALOG_RETURN_CHOICE_1;
+        takeGold = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT
+            || gpWindowManager->dialogReturn == DIALOG_RETURN_CHOICE_1;
     } else {
         takeGold = aiChooseResourceOrExperience(currentHero, GOLD, amount,
                                                 experience);
@@ -3572,7 +3572,7 @@ void advManager::doEventTreeOfKnowledge(hero* currentHero,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_GOLD_PROMPT],
                 NORMAL_DIALOG_YESNO, -1, -1, RES_EXPERIENCE, -1, -1, 0, -1, 0,
                 -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
                 return;
         } else if (aiChooseResourceOrExperience(currentHero, GOLD, 2000,
                                                     experience)) {
@@ -3593,7 +3593,7 @@ void advManager::doEventTreeOfKnowledge(hero* currentHero,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_GEMS_PROMPT],
                 NORMAL_DIALOG_YESNO, -1, -1, RES_EXPERIENCE, -1, -1, 0, -1, 0,
                 -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
                 return;
         } else if (aiChooseResourceOrExperience(currentHero, GEMS, 10,
                                                     experience)) {
@@ -3750,7 +3750,7 @@ void advManager::monstersFlee(hero* currentHero, NewmapCell* cell,
                 getArmyName(monType, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             monstersFight(currentHero, cell, point, humanPlayer);
             return;
         }
@@ -3788,7 +3788,7 @@ bool advManager::monstersJoin(hero* currentHero, NewmapCell* cell,
                 getArmyName(monType, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             if (wantToFight)
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_INSULTED],
@@ -3850,7 +3850,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
         }
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost, -1, 0,
                      -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE) {
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             if (wantToFight)
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_INSULTED],
@@ -4054,7 +4054,7 @@ void advManager::doEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
                      NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1,
                      RES_PRIMARY_SKILL_ATTACK, 1, RES_PRIMARY_SKILL_DEFENSE, 1,
                      -1, 0, -1, 0);
-        switch (gpWindowManager->m_dialogReturn) {
+        switch (gpWindowManager->dialogReturn) {
         case DIALOG_RETURN_CANCEL:
             return;
         case DIALOG_RETURN_CHOICE_1:
@@ -4093,7 +4093,7 @@ void advManager::doEventWarriorTomb(hero* currentHero, ExtraInfoUnion* cell,
         normalDialog(
             (*g_adventureEventText)[ADV_EVENT_TEXT_WARRIOR_TOMB_PROMPT],
             NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     } else {
         if (cell->playerKnowsCell(g_netLocalGamePos))
@@ -4492,7 +4492,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                              2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
             g_currentPlayer->resources[GOLD] += -1000;
             gpGame->makeTerrainVisible(
@@ -4971,7 +4971,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             normalDialog((*g_adventureEventText)[
                              ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
                          2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_ACCEPT)
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
             short quantity = 4000;
             recruitUnit* unitRecruiter = new recruitUnit(
@@ -5593,7 +5593,7 @@ void advManager::doEventUndeadLair(hero* currentHero, NewmapCell* cell, const ch
     if (humanPlayer) {
         normalDialog(questionText, NORMAL_DIALOG_YESNO, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_DECLINE)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
     } else if (aiValueOfEvent(currentHero, point) <= 0) {
         return;

@@ -1573,7 +1573,7 @@ int hero::showDisassembleArtifactDialog(int artifact)
     text += g_generalText->GetText(GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT);
     normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  -1, 0, -1, 0, -1, 0, -1, 0);
-    return gpWindowManager->m_dialogReturn;
+    return gpWindowManager->dialogReturn;
 }
 
 // Complete-only: the ASSEMBLE partner of showDisassembleArtifactDialog. It
@@ -1598,7 +1598,7 @@ int hero::showAssembleArtifactDialog(int artifact)
                           akArtifactTraits[assembled].m_name);
     normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
-    return gpWindowManager->m_dialogReturn;
+    return gpWindowManager->dialogReturn;
 }
 
 // Dreamcast hero.cpp:1737 constructs CMCDeadHero with get_location.
@@ -1956,15 +1956,15 @@ void hero::checkLevel()
                             giDialogTimeout = 15000;
                         window.doModal(false);
                     }
-                    if (gpWindowManager->m_dialogReturn ==
+                    if (gpWindowManager->dialogReturn ==
                         DIALOG_RETURN_TIMEOUT) {
                         giveSS(aiChooseSecondarySkill(
                                    this, skills[0], skills[1],
                                    !gbInNewGameSetup && playerOwner >= 0), 1);
-                    } else if (gpWindowManager->m_dialogReturn ==
+                    } else if (gpWindowManager->dialogReturn ==
                                TLevelUpWindow::SKILLICON_1_ID) {
                         giveSS(skills[0], 1);
-                    } else if (gpWindowManager->m_dialogReturn ==
+                    } else if (gpWindowManager->dialogReturn ==
                                TLevelUpWindow::SKILLICON_2_ID) {
                         giveSS(skills[1], 1);
                     }
@@ -2751,7 +2751,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
                                        akArtifactTraits[assembled].m_name);
     normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
         assembleCombinationArtifact(targetCombo, slot);
 }
 
@@ -3083,7 +3083,7 @@ DC_ADDRESS(0x0cebe0, 0x3c)
 MAC_ADDRESS(0x0f9684, 0x2c)  // anchor-vtable (slot 14 of 0x63eae8)
 int THeroScreenWindow::exitDialog(message& msg)
 {
-    gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+    gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = 10;
     msg.codeX = 10;
@@ -3304,9 +3304,9 @@ int THeroScreenWindow::windowHandler(message& msg)
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
         gpWindowManager->convertToHover(msg);
-        if (gpWindowManager->m_lastHover == msg.codeY)
+        if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
-        gpWindowManager->m_lastHover = msg.codeY;
+        gpWindowManager->lastHover = msg.codeY;
         updateHeroScreenStatusBar(&msg);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -3314,19 +3314,19 @@ int THeroScreenWindow::windowHandler(message& msg)
     if (msg.id == MESSAGE_KEY_UP
         && (msg.codeX == KEYCODE_LEFT_SHIFT
             || msg.codeX == KEYCODE_RIGHT_SHIFT)) {
-        gpWindowManager->m_lastHover = -1;
+        gpWindowManager->lastHover = -1;
         gpInputManager->forceMouseMove();
     }
     if (msg.id == MESSAGE_KEY_DOWN
         && (msg.codeX == KEYCODE_LEFT_SHIFT
             || msg.codeX == KEYCODE_RIGHT_SHIFT)) {
-        gpWindowManager->m_lastHover = -1;
+        gpWindowManager->lastHover = -1;
         gpInputManager->forceMouseMove();
     }
     if (msg.id != MESSAGE_WIDGET)
         return MESSAGE_DISPATCH_CONSUME;
 
-    gpWindowManager->m_lastHover = -1;
+    gpWindowManager->lastHover = -1;
 
     switch (msg.codeX) {
     case widget::WIDGET_DESELECT:
@@ -3336,7 +3336,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case DISMISS_ID:
             normalDialog((*g_generalText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT) {
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 exitFlag = 1;
             }
             break;
@@ -3518,7 +3518,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                     g_currentHero->heroScreenUpdate();
                 }
                 if (!rightMouse) {
-                    gpWindowManager->m_lastHover = -1;
+                    gpWindowManager->lastHover = -1;
                     updateHeroScreenStatusBar(&msg);
                 }
             }
@@ -3641,7 +3641,7 @@ int THeroScreenWindow::windowHandler(message& msg)
     }
 
     if (exitFlag) {
-        gpWindowManager->m_dialogReturn = msg.codeY;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = 10;
         msg.codeX = 10;
         return MESSAGE_DISPATCH_FORWARD;
@@ -4214,7 +4214,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
     }
     delete g_heroScreenWindow;
 
-    if (gpWindowManager->m_dialogReturn == g_dialogReturnDismissHero) {
+    if (gpWindowManager->dialogReturn == g_dialogReturnDismissHero) {
         g_currentHero->deallocate(true, false);
         if (!alreadyFaded) {
             gpAdvManager->fizzleCenter(0);
@@ -5056,7 +5056,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
                             akArtifactTraits[assembled].m_name);
                         normalDialog(prompt.c_str(), 2, -1, -1, 8,
                                      assembled, -1, 0, -1, 0, -1, 0);
-                        if (gpWindowManager->m_dialogReturn ==
+                        if (gpWindowManager->dialogReturn ==
                             DIALOG_RETURN_ACCEPT)
                             assembleCombinationArtifact(targetCombo, -1);
                     } else if (!player.isHuman) {

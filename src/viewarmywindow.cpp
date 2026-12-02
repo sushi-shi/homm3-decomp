@@ -585,14 +585,14 @@ int TViewArmyWindow::windowHandler(message& msg)
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
                 break;
             }
             case DISMISS_ID:
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;
                 break;
             case ACCEPT_ID:
@@ -653,7 +653,7 @@ int TViewArmyWindow::windowHandler(message& msg)
 
     if (exitFlag) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.codeY;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

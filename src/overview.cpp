@@ -2818,7 +2818,7 @@ int TOverviewWindow::windowHandler(message& msg)
                 break;
             case OVERVIEW_CONTROL_14_ID:
                 res = 1;
-                gpWindowManager->m_dialogReturn = msg.codeY;
+                gpWindowManager->dialogReturn = msg.codeY;
                 break;
             }
             break;
@@ -2827,9 +2827,9 @@ int TOverviewWindow::windowHandler(message& msg)
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
         gpWindowManager->convertToHover(msg);
-        if (gpWindowManager->m_lastHover == msg.codeY)
+        if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
-        gpWindowManager->m_lastHover = msg.codeY;
+        gpWindowManager->lastHover = msg.codeY;
         doRollover(msg.codeY);
         return MESSAGE_DISPATCH_CONSUME;
     }

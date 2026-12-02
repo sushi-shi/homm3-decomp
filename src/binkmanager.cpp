@@ -161,9 +161,9 @@ void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
     g_playingBink.m_y = y;
     g_playingBink.m_w = w;
     g_playingBink.m_h = h;
-    g_playingBink.m_screen = gpWindowManager->m_screenBitmap->GetMap(x, y);
-    g_playingBink.m_pitch = gpWindowManager->m_screenBitmap->GetPitch();
-    g_playingBink.m_height = gpWindowManager->m_screenBitmap->GetHeight();
+    g_playingBink.m_screen = gpWindowManager->screenBitmap->GetMap(x, y);
+    g_playingBink.m_pitch = gpWindowManager->screenBitmap->GetPitch();
+    g_playingBink.m_height = gpWindowManager->screenBitmap->GetHeight();
     g_playingBinkActive = true;
 }
 
@@ -333,7 +333,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
             vw = g_playingBink.m_bink->Width;
             vh = g_playingBink.m_bink->Height;
         }
-        g_playingBink.m_screen = gpWindowManager->m_screenBitmap->GetMap(
+        g_playingBink.m_screen = gpWindowManager->screenBitmap->GetMap(
             g_playingBink.m_x, g_playingBink.m_y);
         aborted = 0;
         gpInputManager->flush();

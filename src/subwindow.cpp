@@ -98,7 +98,7 @@ void TSubWindow::saveBackground()
 {
     m_background = new Bitmap16Bit(m_width, m_height);
     pollSound();
-    m_background->Grab(gpWindowManager->m_screenBitmap,
+    m_background->Grab(gpWindowManager->screenBitmap,
         m_x + m_parentWindow->x, m_y + m_parentWindow->y);
     pollSound();
 }
@@ -111,7 +111,7 @@ void TSubWindow::restoreBackground()
     if (m_background) {
         int drawX = m_x + m_parentWindow->x;
         int drawY = m_y + m_parentWindow->y;
-        Bitmap16Bit* screen = gpWindowManager->m_screenBitmap;
+        Bitmap16Bit* screen = gpWindowManager->screenBitmap;
         // The Bitmap16Bit-destination Draw overload.
         m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
             screen, drawX, drawY, false);

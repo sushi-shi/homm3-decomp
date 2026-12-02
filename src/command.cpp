@@ -863,7 +863,7 @@ int combatManager::processCombatMsg(message& msg)
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT)
+                if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     m_nextAction = g_combatActionRetreat;
                 resetMouse();
                 return MESSAGE_DISPATCH_CONSUME;
@@ -1816,7 +1816,7 @@ void combatManager::doVictory(int winningGroup)
     // Complete shares the pointer restoration before its result branches.
     gpMouseManager->enable();
     if (!isQuickCombat()) {
-        gpWindowManager->m_screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
+        gpWindowManager->screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
                                                 WINDOW_SCREEN_HEIGHT);
         gpWindowManager->updateScreen();
     }
@@ -1898,7 +1898,7 @@ inline int combatManager::doSurrender()
             Heroes[1 - m_currentSide]->name, g_surrenderCost);
     normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
-    return gpWindowManager->m_dialogReturn == DIALOG_RETURN_ACCEPT;
+    return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
 VA(0x00477ac0, 0x95)
@@ -2069,7 +2069,7 @@ void combatManager::checkGetAIMove()
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[m_currentSide]->name);
                 normalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
-                if (gpWindowManager->m_dialogReturn
+                if (gpWindowManager->dialogReturn
                         == DIALOG_RETURN_DECLINE) {
                     proceed = 0;
                     auto_retreat_on = proceed;
@@ -2104,7 +2104,7 @@ void combatManager::checkGetAIMove()
                         normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                                      GOLD, g_surrenderCost, -1, 0, -1, 0,
                                      -1, 0);
-                        if (gpWindowManager->m_dialogReturn
+                        if (gpWindowManager->dialogReturn
                                 == DIALOG_RETURN_ACCEPT) {
                             m_nextAction = g_combatActionSurrender;
                             m_nextActionExtra = g_surrenderCost;

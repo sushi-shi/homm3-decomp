@@ -984,7 +984,7 @@ MAC_ADDRESS(0x0679a0, 0x50)
 void TCampaignBrief::doModal()
 {
     if (!m_campaign) {
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return;
     }
     gpWindowManager->doDialog(this, campaignBriefHandler, 0);
@@ -1256,7 +1256,7 @@ static int campaignBriefHandler(message& msg)
 
     if (exitFlag) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->m_dialogReturn = msg.codeY;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

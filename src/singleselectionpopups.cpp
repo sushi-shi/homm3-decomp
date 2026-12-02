@@ -172,7 +172,7 @@ MAC_ADDRESS(0x16d230, 0x9c)
 void CSpriteWidget::draw() const
 {
     m_sprite->Draw(0, m_frame, 0, 0, width, height,
-        gpWindowManager->m_screenBitmap, x + parentWindow->x,
+        gpWindowManager->screenBitmap, x + parentWindow->x,
         y + parentWindow->y, false, true);
 }
 
@@ -234,7 +234,7 @@ MAC_ADDRESS(0x16d144, 0x68)
 void CBitmapWidget::draw() const
 {
     m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
-        gpWindowManager->m_screenBitmap, x + parentWindow->x,
+        gpWindowManager->screenBitmap, x + parentWindow->x,
         y + parentWindow->y, true);
 }
 
@@ -563,13 +563,13 @@ void TRandomMapProgress::updateProgressBar()
 
     for (int i = 0; i < fullRow; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
-                        gpWindowManager->m_screenBitmap,
+                        gpWindowManager->screenBitmap,
                         m_window->x + i * 18 + 16, m_window->y + 0x3c,
                         false, false);
     }
     for (int j = 0; j < partialRow; j++) {
         m_barSprite->Draw(0, j, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
-                        gpWindowManager->m_screenBitmap,
+                        gpWindowManager->screenBitmap,
                         m_window->x + j * 18 + 16, m_window->y + 0x50,
                         false, false);
     }

@@ -713,7 +713,7 @@ DC_ADDRESS(0x11a2f4, 0x18)
 MAC_ADDRESS(0x14fb24, 0x30)
 int exitRecruitUnit(message& msg)
 {
-    gpWindowManager->m_dialogReturn = DIALOG_RETURN_CLOSE;
+    gpWindowManager->dialogReturn = DIALOG_RETURN_CLOSE;
     msg.id = MESSAGE_EXECUTIVE;
     msg.codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
     msg.codeY = widget::WIDGET_END_DIALOG;
@@ -986,9 +986,9 @@ int recruitUnit::main(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY == gpWindowManager->m_lastHover)
+        if (msg.codeY == gpWindowManager->lastHover)
             return MESSAGE_DISPATCH_CONSUME;
-        gpWindowManager->m_lastHover = msg.codeY;
+        gpWindowManager->lastHover = msg.codeY;
         setRolloverText(msg.codeY);
         break;
     }

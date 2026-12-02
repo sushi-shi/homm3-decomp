@@ -77,7 +77,7 @@ int TDimensionDoorWindow::windowHandler(message& msg)
     switch (msg.id) {
     case MESSAGE_KEY_DOWN:
         if (msg.codeX == KEYCODE_ESCAPE) {
-            gpWindowManager->m_dialogReturn = 0;
+            gpWindowManager->dialogReturn = 0;
             exitFlag = true;
         }
         break;
@@ -93,17 +93,17 @@ int TDimensionDoorWindow::windowHandler(message& msg)
                 NewmapCell* cell = gpAdvManager->getCell(
                     gpAdvManager->get_mouse_map_point());
                 if (!(cell->m_flags0011 & 0x100) && !cell->m_isTrigger) {
-                    gpWindowManager->m_dialogReturn = 1;
+                    gpWindowManager->dialogReturn = 1;
                     gpMouseManager->setPointer(ADV_DIMENSION_DOOR_POINTER,
                         mouseManager::ADVENTURE_SET);
                 } else {
-                    gpWindowManager->m_dialogReturn = 0;
+                    gpWindowManager->dialogReturn = 0;
                     gpMouseManager->setPointer(ADV_ARROW_POINTER,
                         mouseManager::ADVENTURE_SET);
                 }
             }
         } else {
-            gpWindowManager->m_dialogReturn = 0;
+            gpWindowManager->dialogReturn = 0;
             gpMouseManager->setPointer(ADV_ARROW_POINTER,
                 mouseManager::ADVENTURE_SET);
         }
@@ -114,20 +114,20 @@ int TDimensionDoorWindow::windowHandler(message& msg)
         case widget::WIDGET_SELECT:
             if (msg.codeY != 0)
                 break;
-            if (gpWindowManager->m_dialogReturn != 1)
+            if (gpWindowManager->dialogReturn != 1)
                 break;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         case widget::WIDGET_DESELECT:
             if (msg.codeY == DIALOG_RETURN_CANCEL) {
-                gpWindowManager->m_dialogReturn = 0;
+                gpWindowManager->dialogReturn = 0;
                 exitFlag = true;
             }
             break;
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY == 0) {
-                gpWindowManager->m_dialogReturn = 0;
+                gpWindowManager->dialogReturn = 0;
                 exitFlag = true;
             }
             break;
@@ -153,7 +153,7 @@ int TDimensionDoorWindow::exitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-    gpWindowManager->m_dialogReturn = 0;
+    gpWindowManager->dialogReturn = 0;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -215,7 +215,7 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
     switch (msg.id) {
     case MESSAGE_KEY_DOWN:
         if (msg.codeX == KEYCODE_ESCAPE) {
-            gpWindowManager->m_dialogReturn = 0;
+            gpWindowManager->dialogReturn = 0;
             exitFlag = true;
         }
         break;
@@ -231,17 +231,17 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
                 NewmapCell* cell = gpAdvManager->getCell(
                     gpAdvManager->get_mouse_map_point());
                 if (cell->m_type == BOAT && cell->m_isTrigger) {
-                    gpWindowManager->m_dialogReturn = 1;
+                    gpWindowManager->dialogReturn = 1;
                     gpMouseManager->setPointer(ADV_SKUTTLE_BOAT_POINTER,
                         mouseManager::ADVENTURE_SET);
                 } else {
-                    gpWindowManager->m_dialogReturn = 0;
+                    gpWindowManager->dialogReturn = 0;
                     gpMouseManager->setPointer(ADV_ARROW_POINTER,
                         mouseManager::ADVENTURE_SET);
                 }
             }
         } else {
-            gpWindowManager->m_dialogReturn = 0;
+            gpWindowManager->dialogReturn = 0;
             gpMouseManager->setPointer(ADV_ARROW_POINTER,
                 mouseManager::ADVENTURE_SET);
         }
@@ -252,14 +252,14 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
         case widget::WIDGET_SELECT:
             if (msg.codeY != 0)
                 break;
-            if (gpWindowManager->m_dialogReturn != 1)
+            if (gpWindowManager->dialogReturn != 1)
                 break;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY == 0) {
-                gpWindowManager->m_dialogReturn = 0;
+                gpWindowManager->dialogReturn = 0;
                 exitFlag = true;
             }
             break;
@@ -282,6 +282,6 @@ int TSkuttleBoatWindow::exitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-    gpWindowManager->m_dialogReturn = 0;
+    gpWindowManager->dialogReturn = 0;
     return MESSAGE_DISPATCH_FORWARD;
 }

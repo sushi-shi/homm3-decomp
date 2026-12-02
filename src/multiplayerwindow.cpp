@@ -651,21 +651,21 @@ void TMultiPlayerWindow::update()
                 m_gameState->Draw(0, status, 0, 0,
                                 g_multiPlayerWindow->m_gameState->GetWidth(),
                                 g_multiPlayerWindow->m_gameState->GetHeight(),
-                                gpWindowManager->m_screenBitmap, wx + 0x12,
+                                gpWindowManager->screenBitmap, wx + 0x12,
                                 rowY, false, true);
                 int fontColor = isSelected ? font::WHITE_HIGHLIGHT
                                            : font::PRIMARY;
                 smallFont->DrawBoundedString(
-                    nameBuf, gpWindowManager->m_screenBitmap, wx + 0x2b, rowY,
+                    nameBuf, gpWindowManager->screenBitmap, wx + 0x2b, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 smallFont->DrawBoundedString(
-                    userBuf, gpWindowManager->m_screenBitmap, wx + 0xad, rowY,
+                    userBuf, gpWindowManager->screenBitmap, wx + 0xad, rowY,
                     0x80, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 sprintf(countBuf, "%d", numPlayers);
                 smallFont->DrawBoundedString(
-                    countBuf, gpWindowManager->m_screenBitmap, wx + 0x130,
+                    countBuf, gpWindowManager->screenBitmap, wx + 0x130,
                     rowY, 0x1e, 0x16, font::TColor(fontColor),
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
@@ -753,7 +753,7 @@ bool TMultiPlayerWindow::onModemHost()
     ShowCursor(1);
     if (!hostSession(g_generalText->GetText(GENERAL_TEXT_MODEM_SESSION), NULL)) {
         ShowCursor(0);
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         remoteCleanup();
         return false;
     }
@@ -823,7 +823,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
             update();
         } else {
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
             remoteCleanup();
         }
         break;
@@ -832,7 +832,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         goSessionList();
         if (!onIPX()) {
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
             remoteCleanup();
         }
         break;
@@ -842,7 +842,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         if (!onTCP()) {
             remoteCleanup();
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
         break;
 
@@ -851,7 +851,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         if (!onModem()) {
             remoteCleanup();
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
         break;
 
@@ -860,7 +860,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         if (!onDirect()) {
             remoteCleanup();
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
         break;
 
@@ -872,8 +872,8 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
 
     case HOST_ID:
         if (!onHost()) {
-            if (gpWindowManager->m_dialogReturn != DIALOG_RETURN_CANCEL) {
-                gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
+                gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
                 remoteCleanup();
                 exitFlag = true;
             } else {
@@ -1068,7 +1068,7 @@ bool TMultiPlayerWindow::onDirectHost()
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         remoteCleanup();
         return false;
     }
@@ -1100,7 +1100,7 @@ bool TMultiPlayerWindow::onHost()
     sessDlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
     sessDlg.doModal(false);
 
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
     const char* password = sessDlg.m_field2->getText();
@@ -1191,14 +1191,14 @@ int CMPInputDlg::onWidgetDeselect(int id, bool& exitFlag)
     case OKAY_ID:
         if (onOK()) {
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
             return 1;
         }
         break;
 
     case BACK_ID:
         exitFlag = true;
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return 1;
     }
 
@@ -1339,7 +1339,7 @@ bool TMultiPlayerWindow::onJoin()
     if (iMPNetProtocol == MP_SERIAL)
         return onDirectJoin();
 
-    gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+    gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
     iMPExtendedType = 2;
     iMPBaseType = 1;
     gbWaitForRemoteReceive = 1;
@@ -1370,7 +1370,7 @@ bool TMultiPlayerWindow::onJoin()
         dlg.m_field1->setHelpText(g_mpHelp[6].m_text, NULL, false);
         dlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
         dlg.doModal(false);
-        if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return false;
         password = dlg.m_field2->getText();
     }
@@ -1496,7 +1496,7 @@ bool TMultiPlayerWindow::OnSearch()
     searchDlg.disableOK();
     searchDlg.doModal(false);
 
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
     remoteCleanup();
@@ -1551,7 +1551,7 @@ bool TMultiPlayerWindow::onHotSeat()
 {
     CHotSeatDlg dlg;
     dlg.doModal(false);
-    if (gpWindowManager->m_dialogReturn == DIALOG_RETURN_CANCEL)
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
     iMPNetProtocol = MP_HOTSEAT;
     return true;
@@ -1649,13 +1649,13 @@ int CHotSeatDlg::onWidgetDeselect(int id, bool& exitFlag)
     case OKAY_ID:
         if (onOK()) {
             exitFlag = true;
-            gpWindowManager->m_dialogReturn = DIALOG_RETURN_OK;
+            gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
         }
         break;
 
     case BACK_ID:
         exitFlag = true;
-        gpWindowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return 1;
     }
 

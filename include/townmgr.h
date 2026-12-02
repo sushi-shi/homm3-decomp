@@ -194,7 +194,7 @@ extern const char* const g_townMusic[9];
 class TTownScreenWindow : public heroWindow {
 public:
     // The exit button's id is DIALOG_RETURN_CLOSE (winmgr.h): townManager
-    // stores that value in m_dialogReturn to leave the screen and its
+    // stores that value in dialogReturn to leave the screen and its
     // handlers switch on it.
     enum {
         // Widget 50: townManager::SetCommandAndText's 0x32 arm reads a
@@ -519,7 +519,7 @@ public:
 class TBlacksmithWindow : public CAdvPopup {
 public:
     // The two buttons are DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK:
-    // townManager reads the purchase from m_dialogReturn.
+    // townManager reads the purchase from dialogReturn.
     // +0x60, the widget the cursor was last over. Read and written by
     // WindowHandler 0x5d1c60 and by NOTHING else - the constructor never
     // initialises it, which is retail's own behaviour and not an
@@ -566,7 +566,7 @@ class TBuyBuildWindow : public CAdvPopup {
 public:
     // The two buttons the constructor and the handler share are
     // DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK (buyBuild returns
-    // `m_dialogReturn == DIALOG_RETURN_OK`); the rest of this dialog's
+    // `dialogReturn == DIALOG_RETURN_OK`); the rest of this dialog's
     // widgets are numbered 1..9 and stay literal.
     textWidget* m_rolloverText;  // +0x60
     int m_buildingId;  // +0x64
