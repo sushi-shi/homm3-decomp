@@ -559,13 +559,21 @@ DATA(0x006409B0)
 static const int g_rmgSnowRiverDeltaIndex[4] = {7, 5, 4, 6};
 
 // Terrain-indexed town preferences consumed by initialization 0x53bf85.
-// Nine four-entry rows read from the SHA-256-pinned retail image. The
-// unusual sentinel/version scan is retained in the caller as retail code.
+// Nine four-entry rows read from the SHA-256-pinned retail image; a row ends
+// at eTownNeutral and the rest is zero fill. The unusual sentinel/version
+// scan is retained in the caller as retail code: it draws from all four
+// entries, so the terminator and the fill (Castle's value) are candidates too.
 DATA(0x00682450)
-int g_rmgTerrainTownChoices[9][4] = {
-    {0, 1, 4, -1}, {6, -1, 0, 0}, {0, 1, -1, 0},
-    {2, -1, 0, 0}, {7, 4, -1, 0}, {6, 8, -1, 0},
-    {5, 3, 4, -1}, {3, -1, 0, 0}, {-1, 0, 0, 0}
+int g_rmgTerrainTownChoices[9][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
+    {TOWN_CASTLE, TOWN_RAMPART, TOWN_NECROPOLIS, eTownNeutral},   // dirt
+    {TOWN_STRONGHOLD, eTownNeutral, 0, 0},                        // sand
+    {TOWN_CASTLE, TOWN_RAMPART, eTownNeutral, 0},                 // grass
+    {TOWN_TOWER, eTownNeutral, 0, 0},                             // snow
+    {TOWN_FORTRESS, TOWN_NECROPOLIS, eTownNeutral, 0},            // swamp
+    {TOWN_STRONGHOLD, TOWN_CONFLUX, eTownNeutral, 0},             // rough
+    {TOWN_DUNGEON, TOWN_INFERNO, TOWN_NECROPOLIS, eTownNeutral},  // subterranean
+    {TOWN_INFERNO, eTownNeutral, 0, 0},                           // lava
+    {eTownNeutral, 0, 0, 0}                                       // water
 };
 
 // Town-alignment preference used by chooseTerrain 0x532ace..0x532ad5.
@@ -2344,7 +2352,7 @@ void type_witch_hut::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        unsigned int allowedSkills = 0xefdf;
+        unsigned int allowedSkills = RMG_WITCH_HUT_ALLOWED_SKILLS;
         outfile->write(&allowedSkills, sizeof(allowedSkills));
     }
 }
@@ -2395,7 +2403,7 @@ type_object* type_artifact_def::generate(TRmgObjectPropertiesRef* properties,
 VA(0x00534250, 0xB5)
 MAC_ADDRESS(0x231dfc, 0x108)
 type_black_box_creature_def::type_black_box_creature_def(int newCreatureType)
-    : type_treasure_def(6, 0, -1, 3),
+    : type_treasure_def(BLACK_BOX, 0, -1, 3),
       m_creatureType(newCreatureType)
 {
     m_creatureCount =
@@ -2420,10 +2428,10 @@ int type_black_box_creature_def::getValue(
 {
     int alignment = akCreatureTypeTraits[m_creatureType].townType;
     if (alignment != zone->m_creatureTownType)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     int value = akCreatureTypeTraits[m_creatureType].AI_value * m_creatureCount;
     int alignmentCount = 0;
-    if (alignment != -1)
+    if (alignment != eTownNeutral)
         alignmentCount = generator->m_primaryTownZoneCountsByAlignment[alignment];
     int zoneCount = generator->m_primaryTownZoneCount;
     if (zoneCount > 0)
@@ -2449,7 +2457,7 @@ type_object* type_black_box_creature_def::generate(TRmgObjectPropertiesRef* prop
 // argument registers the same way.
 MAC_ADDRESS(0x231fdc, 0x70)
 type_black_box_experience_def::type_black_box_experience_def(int experience)
-    : type_treasure_def(6, 0, experience * 12 / 10, 20)
+    : type_treasure_def(BLACK_BOX, 0, experience * 12 / 10, 20)
 {
     this->m_experience = experience;
 }
@@ -2466,7 +2474,7 @@ type_object* type_black_box_experience_def::generate(TRmgObjectPropertiesRef* pr
 
 MAC_ADDRESS(0x2320b0, 0x58)
 type_black_box_gold_def::type_black_box_gold_def(int gold)
-    : type_treasure_def(6, 0, gold, 5)
+    : type_treasure_def(BLACK_BOX, 0, gold, 5)
 {
     this->m_gold = gold;
 }
@@ -2477,13 +2485,13 @@ type_object* type_black_box_gold_def::generate(TRmgObjectPropertiesRef* properti
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
-    object->m_resources[6] += m_gold;
+    object->m_resources[GOLD] += m_gold;
     return object;
 }
 
 MAC_ADDRESS(0x232174, 0x78)
 type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel, int maximumLevel, int schoolMask)
-    : type_treasure_def(6, 0, value, 2)
+    : type_treasure_def(BLACK_BOX, 0, value, 2)
 {
     this->m_minimumLevel = minimumLevel;
     this->m_maximumLevel = maximumLevel;
@@ -2497,7 +2505,7 @@ type_object* type_black_box_spells_def::generate(TRmgObjectPropertiesRef* proper
 {
     type_black_box* object = new type_black_box(properties);
     for (int level = m_maximumLevel; level >= m_minimumLevel; --level) {
-        for (long spell = 0; spell < 70; ++spell) {
+        for (long spell = 0; spell < kNumSpells; ++spell) {
             if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
                 && akSpellTraits[spell].m_level == level
                 && (akSpellTraits[spell].m_school & m_schoolMask))
@@ -2526,7 +2534,7 @@ type_object* type_flaggable_def::generate(TRmgObjectPropertiesRef* properties,
 
 MAC_ADDRESS(0x232334, 0x48)
 type_map_dwelling_def::type_map_dwelling_def(int subtype)
-    : type_flaggable_def(17, subtype, -1, 40)
+    : type_flaggable_def(CREATURE_GENERATOR_1, subtype, -1, 40)
 {
 }
 
@@ -2537,11 +2545,11 @@ int type_map_dwelling_def::getValue(TRmgZone* zone, type_random_map_generator* g
     const TCreatureTypeTraits& creature =
         akCreatureTypeTraits[g_creatureGenerator1Types[m_subtype]];
     if (creature.townType != zone->m_creatureTownType)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
 
     int value = creature.growthRate * creature.AI_value;
     int zoneCount = 0;
-    if (creature.townType != -1)
+    if (creature.townType != eTownNeutral)
         zoneCount = generator->m_primaryTownZoneCountsByAlignment[creature.townType];
     if (generator->m_primaryTownZoneCount > 0)
         value += zoneCount * value / generator->m_primaryTownZoneCount;
@@ -2567,7 +2575,7 @@ type_object* type_resource_lump_def::generate(TRmgObjectPropertiesRef* propertie
 
 MAC_ADDRESS(0x23248c, 0x58)
 type_prison_def::type_prison_def(int experience, int value)
-    : type_treasure_def(62, 0, value, 30)
+    : type_treasure_def(PRISON, 0, value, 30)
 {
     this->m_experience = experience;
 }
@@ -2586,7 +2594,7 @@ type_object* type_prison_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     int heroIndex = generator->selectPrisonHero();
-    if (heroIndex == -1)
+    if (heroIndex == heroIdNone)
         return NULL;
     return new type_hero(properties, generator,
         generator->m_nextObjectId++, heroIndex, m_experience);
@@ -2594,7 +2602,7 @@ type_object* type_prison_def::generate(TRmgObjectPropertiesRef* properties,
 
 MAC_ADDRESS(0x232568, 0x48)
 type_scholar_def::type_scholar_def()
-    : type_treasure_def(81, 0, 1500, 100)
+    : type_treasure_def(SCHOLAR, 0, 1500, 100)
 {
 }
 
@@ -2626,7 +2634,7 @@ type_object* type_shrine_def::generate(TRmgObjectPropertiesRef* properties,
 VA(0x00534A60, 0x25)
 MAC_ADDRESS(0x232694, 0x48)
 type_witch_hut_def::type_witch_hut_def()
-    : type_treasure_def(0x71, 0, 1500, 80)
+    : type_treasure_def(WITCH_HUT, 0, 1500, 80)
 {
 }
 
@@ -2643,7 +2651,7 @@ MAC_ADDRESS(0x23272c, 0x50)
 type_quest_creature_def::type_quest_creature_def(int creatureType, int questIndex)
     : type_black_box_creature_def(creatureType)
 {
-    m_objectType = 83;
+    m_objectType = SEER;
     m_subtype = questIndex;
 }
 
@@ -2652,9 +2660,9 @@ MAC_ADDRESS(0x23277c, 0x68)
 int type_quest_creature_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
     if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     if (generator->m_questArtifactPoolLow)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     int value = type_black_box_creature_def::getValue(zone, generator);
     return (2 * value - 4000) / 3;
 }
@@ -2675,7 +2683,7 @@ type_object* type_quest_creature_def::generate(TRmgObjectPropertiesRef* properti
 
 MAC_ADDRESS(0x232890, 0x70)
 type_quest_experience_def::type_quest_experience_def(int experience, int questIndex)
-    : type_treasure_def(83, questIndex, (2 * experience - 4000) / 3, 10)
+    : type_treasure_def(SEER, questIndex, (2 * experience - 4000) / 3, 10)
 {
     this->m_experience = experience;
 }
@@ -2688,18 +2696,18 @@ MAC_ADDRESS(0x232900, 0x34)
 int type_quest_experience_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
     if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     if (generator->m_questArtifactPoolLow)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     return m_value;
 }
 
 int type_quest_gold_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
     if (generator->m_nextSeerHutPrototypeIndex != m_subtype)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     if (generator->m_questArtifactPoolLow)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     return m_value;
 }
 
@@ -2709,7 +2717,7 @@ type_object* type_quest_experience_def::generate(TRmgObjectPropertiesRef* proper
     type_random_map_generator* generator, TRmgZone*)
 {
     type_seer_hut* seerHut = new type_seer_hut(properties);
-    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, 0x41, 0);
+    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
     seerHut->m_experience = m_experience;
     return object;
@@ -2717,7 +2725,7 @@ type_object* type_quest_experience_def::generate(TRmgObjectPropertiesRef* proper
 
 MAC_ADDRESS(0x2329d8, 0x70)
 type_quest_gold_def::type_quest_gold_def(int gold, int questIndex)
-    : type_treasure_def(83, questIndex, (2 * gold - 4000) / 3, 10)
+    : type_treasure_def(SEER, questIndex, (2 * gold - 4000) / 3, 10)
 {
     this->m_gold = gold;
 }
@@ -2728,10 +2736,10 @@ type_object* type_quest_gold_def::generate(TRmgObjectPropertiesRef* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     type_seer_hut* seerHut = new type_seer_hut(properties);
-    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, 0x41, 0);
+    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
     int amount = m_gold;
-    seerHut->m_resourceType = 6;
+    seerHut->m_resourceType = GOLD;
     seerHut->m_resourceCount = amount;
     return object;
 }
@@ -2739,7 +2747,7 @@ type_object* type_quest_gold_def::generate(TRmgObjectPropertiesRef* properties,
 VA(0x00534EA0, 0x30)
 MAC_ADDRESS(0x232b28, 0x58)
 type_spell_scroll_def::type_spell_scroll_def(int newSpellLevel, int newValue)
-    : type_treasure_def(0x5d, 0, newValue, 30)
+    : type_treasure_def(SPELL_SCROLL, 0, newValue, 30)
 {
     m_spellLevel = newSpellLevel;
 }
@@ -2751,14 +2759,14 @@ type_object* type_spell_scroll_def::generate(TRmgObjectPropertiesRef* properties
 {
     int count = 0;
     int spell;
-    for (spell = 0; spell < 70; ++spell) {
+    for (spell = 0; spell < kNumSpells; ++spell) {
         if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
             && akSpellTraits[spell].m_schoolBits
             && akSpellTraits[spell].m_level == m_spellLevel)
             ++count;
     }
     int selected = rand() % count;
-    for (spell = 0; spell < 70; ++spell) {
+    for (spell = 0; spell < kNumSpells; ++spell) {
         if (!(akSpellTraits[spell].m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
             && akSpellTraits[spell].m_schoolBits
             && akSpellTraits[spell].m_level == m_spellLevel) {
@@ -2771,7 +2779,7 @@ type_object* type_spell_scroll_def::generate(TRmgObjectPropertiesRef* properties
 
 MAC_ADDRESS(0x232c88, 0x4c)
 type_key_tent_def::type_key_tent_def(int subtype, int value)
-    : type_treasure_def(10, subtype, value, 10)
+    : type_treasure_def(BORDER_TENT, subtype, value, 10)
 {
 }
 
@@ -2780,7 +2788,7 @@ MAC_ADDRESS(0x232cd4, 0x20)
 int type_key_tent_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
     if (generator->m_nextKeyTentColor != m_subtype)
-        return -1;
+        return RMG_TREASURE_NOT_OFFERED;
     return m_value;
 }
 
@@ -2802,7 +2810,7 @@ type_object* type_key_tent_def::generate(TRmgObjectPropertiesRef* properties,
 // not linked). It takes only `this` and builds the 16x16 single-level map.
 MAC_ADDRESS(0x232d6c, 0x104)
 TRmgTreasureGroup::TRmgTreasureGroup()
-    : m_map(16, 16, 1), m_hasGuard(0), m_ready(0)
+    : m_map(RMG_TREASURE_GROUP_MAP_SIZE, RMG_TREASURE_GROUP_MAP_SIZE, 1), m_hasGuard(0), m_ready(0)
 {
     reset();
 }
@@ -3052,14 +3060,14 @@ unsigned char TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* propertie
     origin.m_x -= trigger.m_x;
     origin.m_y -= trigger.m_y;
     if (!akAdvObjectTypeTraits[objectType].m_enterableFromNorth) {
-        for (int direction = 5; direction < RMG_DIRECTION_COUNT; ++direction) {
+        for (int direction = RMG_FIRST_NORTHERN_DIRECTION; direction < RMG_DIRECTION_COUNT; ++direction) {
             TRmgPoint nearby = g_rmgDirections[direction] + origin;
             if (m_map.getMapItem(nearby.m_x, nearby.m_y)->isObjectEntrance())
                 return 0;
         }
     }
     {
-        for (int direction = 0; direction < 5; ++direction) {
+        for (int direction = 0; direction < RMG_FIRST_NORTHERN_DIRECTION; ++direction) {
             TRmgPoint nearby = g_rmgDirections[direction] + origin;
             TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
             if (item->isObjectEntrance()) {
@@ -3071,7 +3079,7 @@ unsigned char TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* propertie
         }
     }
     if (objectType == MONSTER || objectType == BORDER_GUARD) {
-        if (m_map.isPlacementBlocked(properties, position, -1, 0))
+        if (m_map.isPlacementBlocked(properties, position, RMG_NO_ZONE, RMG_ALLOW_OBSTACLE_ENTRANCES))
             return 0;
         int direction;
         for (direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
@@ -3084,7 +3092,7 @@ unsigned char TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* propertie
         if (direction == RMG_DIRECTION_COUNT)
             return 0;
     } else {
-        if (m_map.isPlacementBlocked(properties, position, -1, 1)) {
+        if (m_map.isPlacementBlocked(properties, position, RMG_NO_ZONE, RMG_REJECT_OBSTACLE_ENTRANCES)) {
             return 0;
         }
     }
@@ -3093,7 +3101,7 @@ unsigned char TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* propertie
 
 // Collect positions next to existing object entrances. Objects whose land
 // traits permit full approach consider all eight directions; others use
-// directions 3..1. Candidate bounds leave a margin around the group map.
+// the three southern ones. Candidate bounds leave a margin around the group map.
 // A successful random choice transfers the object to the group and stamps
 // its footprint on surface level zero. Names describe Complete-only roles.
 // Mac retains addObject at 0x233cf0 and reuses the candidate position for
@@ -3130,11 +3138,11 @@ unsigned char TRmgTreasureGroup::tryAddObject(type_object* object)
         int direction;
         int first;
         if (akAdvObjectTypeTraits[existingPrototype->getType()].m_enterableFromNorth) {
-            direction = 8;
-            first = 0;
+            direction = RMG_DIRECTION_COUNT;
+            first = RMG_DIRECTION_EAST;
         } else {
-            direction = 4;
-            first = 1;
+            direction = RMG_DIRECTION_WEST;
+            first = RMG_DIRECTION_SOUTH_EAST;
         }
         while (direction-- > first) {
             position = entrance + g_rmgDirections[direction] + trigger;
@@ -3213,7 +3221,7 @@ void TRmgTreasureGroup::traceOutline()
         return;
     --position.m_y;
     TRmgPoint start = position;
-    int direction = 2;
+    int direction = RMG_DIRECTION_SOUTH;
     do {
         m_outline.push_back(position);
         int attempts = 0;
@@ -3242,7 +3250,7 @@ t_abstract_random_generator::t_abstract_random_generator(int width, int height, 
     m_progress = progress;
     m_mapVersion = version;
     if (progress)
-        progress->setTotal(progress->m_steps + additionalSteps + 0x3bc4);
+        progress->setTotal(progress->m_steps + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
     time(&m_randomSeed);
     srand(m_randomSeed);
     loadObjectPrototypes();
@@ -3292,12 +3300,12 @@ void t_abstract_random_generator::loadObjectPrototypes()
     unsigned int index = 0;
     for (; index < m_objectsTxt.m_objectTypes.size(); ++index) {
         int type = m_objectsTxt.m_objectTypes[index].getType();
-        if (m_mapVersion < 2 && type >= 222)
+        if (m_mapVersion < RMG_MAP_SHADOW_OF_DEATH && type >= CLOVER_FIELD_2)
             continue;
-        if (m_mapVersion < 1 && type >= 165)
+        if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE && type >= MAX_EVENT_TYPE)
             continue;
-        if (m_mapVersion < 2 && (type == LITH_TWOWAY || type == LITH_ONEWAY_ENTRANCE || type == LITH_ONEWAY_EXIT)
-            && m_objectsTxt.m_objectTypes[index].getExtra() >= 3)
+        if (m_mapVersion < RMG_MAP_SHADOW_OF_DEATH && (type == LITH_TWOWAY || type == LITH_ONEWAY_ENTRANCE || type == LITH_ONEWAY_EXIT)
+            && m_objectsTxt.m_objectTypes[index].getExtra() >= RMG_PRE_SOD_MONOLITH_SUBTYPE_COUNT)
             continue;
         if (type < 0 || type >= ADVENTURE_OBJECT_TRAIT_COUNT)
             continue;
@@ -3314,16 +3322,18 @@ void t_abstract_random_generator::loadObjectPrototypes()
     // Without monsters, generateToFile fails before generation.
     if (m_objectPrototypes[MONSTER].size())
 #endif
-    for (index = 0; index < m_objectPrototypes[54].size() - 1; ++index) {
-        for (unsigned int second = index + 1; second < m_objectPrototypes[54].size(); ++second) {
-            if (m_objectPrototypes[54][index]->m_prototype->getExtra() > m_objectPrototypes[54][second]->m_prototype->getExtra()) {
-                std::swap(m_objectPrototypes[54][index]->m_prototype, m_objectPrototypes[54][second]->m_prototype);
+    // Exchange sort of the monsters by subtype. Retail bug: an empty monster
+    // list wraps size() - 1.
+    for (index = 0; index < m_objectPrototypes[MONSTER].size() - 1; ++index) {
+        for (unsigned int second = index + 1; second < m_objectPrototypes[MONSTER].size(); ++second) {
+            if (m_objectPrototypes[MONSTER][index]->m_prototype->getExtra() > m_objectPrototypes[MONSTER][second]->m_prototype->getExtra()) {
+                std::swap(m_objectPrototypes[MONSTER][index]->m_prototype, m_objectPrototypes[MONSTER][second]->m_prototype);
             }
         }
     }
     readObjectPlacementRules();
     if (m_progress)
-        m_progress->advance(15300);
+        m_progress->advance(RMG_PROTOTYPE_LOAD_PROGRESS);
 }
 
 // The game loader inlines construction of each reference. Its owned outline
@@ -3335,7 +3345,7 @@ TRmgObjectPropertiesRef::TRmgObjectPropertiesRef(TObjectType* prototype)
     m_placementRule = NULL;
     m_refCount = 0;
     m_prototypeIndex = 0;
-    m_preferredTerrain = -1;
+    m_preferredTerrain = TERRAIN_NONE;
     m_prioritiesInitialized = 0;
 }
 
@@ -3721,11 +3731,10 @@ void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition
     m_objects.push_back(object);
 }
 
-// Map-decoration caller 0x537a59 passes a position value and progress share.
-// The body uses base fields and virtual object insertion; ownership/name provisional.
 // Pinned retail 0x6408ec..0x64099f: decoration type ordinals, excluding
-// terrain holes, rivers and roads. The final six Complete-only ids have
-// no admitted semantic names. Role-derived table name.
+// terrain holes, rivers and roads. The final six are the expansion
+// decorations, which the shared object type enum does not name. Role-derived
+// table name.
 DATA(0x006408EC)
 static const int g_rmgDecorationTypes[45] = {
     TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON,
@@ -3738,9 +3747,13 @@ static const int g_rmgDecorationTypes[45] = {
     TERRAIN_SAND_PIT, TERRAIN_SHRUB, TERRAIN_SKULL, TERRAIN_STALAGMITE,
     TERRAIN_STUMP, TERRAIN_TAR_PIT, TERRAIN_TREE, TERRAIN_VINE,
     TERRAIN_VOLCANIC_VENT, TERRAIN_VOLCANO, TERRAIN_WILLOW_TREE,
-    TERRAIN_YUCCA_TREE, TERRAIN_REEF, 206, 207, 208, 209, 210, 211
+    TERRAIN_YUCCA_TREE, TERRAIN_REEF, RMG_OBJECT_DESERT_HILLS,
+    RMG_OBJECT_DIRT_HILLS, RMG_OBJECT_GRASS_HILLS, RMG_OBJECT_ROUGH_HILLS,
+    RMG_OBJECT_SUBTERRANEAN_ROCKS, RMG_OBJECT_SWAMP_FOLIAGE
 };
 
+// Map-decoration caller 0x537a59 passes a position value and progress share.
+// The body uses base fields and virtual object insertion; ownership/name provisional.
 // Weighted decoration placement maintains a neighboring-cell worklist.
 // Mac 0x23603c..0x236084 expands the byte-valued land predicate before
 // clearing the obstacle-fill mark. Keep those shared cell operations.
