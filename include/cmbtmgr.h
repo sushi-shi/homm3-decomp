@@ -183,12 +183,16 @@ enum ECombatGrid {
     // (0x4769c0) is what pairs each with a side: 0xfc opens heroes[0]'s
     // panel and 0xfd heroes[1]'s, which is also the order the four
     // screen hit rectangles at 0x694ea8..0x694f08 are tested in.
-    COMBAT_HEX_ATTACKER_HERO = 0xfc,
-    COMBAT_HEX_DEFENDER_HERO = 0xfd,
-    COMBAT_HEX_KEEP = 0xfe,
-    COMBAT_HEX_UPPER_TOWER = 0xff
+    // The pseudo-hex names are Dreamcast CodeView's combatManager
+    // constants (LEFT/RIGHT_GENERAL_GRIDINDEX, MAIN_BUILDING_GRIDINDEX,
+    // UPPER_TOWER_GRIDINDEX, LOWER_TOWER_DRAW_GRIDINDEX), declared at
+    // namespace scope here.
+    LEFT_GENERAL_GRIDINDEX = 0xfc,
+    RIGHT_GENERAL_GRIDINDEX = 0xfd,
+    MAIN_BUILDING_GRIDINDEX = 0xfe,
+    UPPER_TOWER_GRIDINDEX = 0xff
     ,
-    COMBAT_HEX_LOWER_TOWER = 0xfb
+    LOWER_TOWER_DRAW_GRIDINDEX = 0xfb
 };
 
 // The combat command domain: what a click on a combat hex means, and
@@ -270,17 +274,18 @@ enum TFortificationLevel {
 // 0x5e gOuterMoatColumns[5]. HexIsBlocked admits the first two,
 // should_lower_door all three, and IsInMoat excludes 0x5f from the
 // moat proper (0x5e from the Fortress row) while the bridge is down.
-// Names are BOOTSTRAP INVENTIONS.
+// DRAWBRIDGE_HEX_Y and DOOR_GRIDINDEX are Dreamcast CodeView's
+// combatManager constants; the two moat names are bootstrap inventions.
 enum ECombatGateHex {
     // The ROW those three columns are the fifth entry of, which is what
     // SetupAndLoadObstacles compares against directly: it lays a mine in
     // every moat row of a Tower except this one, and it tests the row
     // INDEX before loading gMoatColumns rather than testing the column
     // against COMBAT_HEX_GATE_MOAT afterwards.
-    COMBAT_GATE_ROW = 5,
+    DRAWBRIDGE_HEX_Y = 5,
     COMBAT_HEX_OUTER_MOAT = 0x5e,
     COMBAT_HEX_GATE_MOAT = 0x5f,
-    COMBAT_HEX_GATE = 0x60
+    DOOR_GRIDINDEX = 0x60
 };
 
 // Two additional TTerrainType values needed only by combat terrain

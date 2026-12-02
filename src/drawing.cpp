@@ -1050,7 +1050,7 @@ void combatManager::drawFrame(bool update,
 
     for (row = 0; row < 11; row++) {
         if (fortificationLevel > eFortificationNone
-                && row == COMBAT_GATE_ROW
+                && row == DRAWBRIDGE_HEX_Y
                 && m_drawbridgeState != DOOR_UP) {
             const TWallTraits& traits =
                 s_wallTraits[m_defendingTown->townType][eWallSectionDoor];
@@ -1092,7 +1092,7 @@ void combatManager::drawFrame(bool update,
         }
 
         if (fortificationLevel > eFortificationNone
-                && row == COMBAT_GATE_ROW
+                && row == DRAWBRIDGE_HEX_Y
                 && m_drawbridgeState == DOOR_DOWN
                 && wallImages[eWallSectionDoorRope][1]) {
             const TWallTraits& traits =
@@ -1303,7 +1303,7 @@ void combatManager::drawOccupant(int index, int drawPriority,
     occupant->drawToBuffer(hex.refX, hex.refY, numBoxOnly);
     if (!m_moatOn)
         return;
-    if (row == COMBAT_GATE_ROW && m_drawbridgeState != DOOR_UP)
+    if (row == DRAWBRIDGE_HEX_Y && m_drawbridgeState != DOOR_UP)
         return;
     if (drawPriority == COMBAT_DRAW_PRIORITY_SINGLE_PASS)
         return;

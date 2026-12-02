@@ -953,7 +953,7 @@ int combatManager::processCombatMsg(message& msg)
                 m_combatWindow->m_creatureSubWindows[2]->unShow();
                 m_combatWindow->m_creatureSubWindows[3]->unShow();
 
-                if (gridIndex == COMBAT_HEX_DEFENDER_HERO) {
+                if (gridIndex == RIGHT_GENERAL_GRIDINDEX) {
                     if (Heroes[1] && gConfig.m_combatArmyInfoLevel) {
                         m_combatWindow->m_heroSubWindows[1]->update(
                             *Heroes[1], Heroes[0],
@@ -961,7 +961,7 @@ int combatManager::processCombatMsg(message& msg)
                                 == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
                         m_combatWindow->m_heroSubWindows[1]->show();
                     }
-                } else if (gridIndex == COMBAT_HEX_ATTACKER_HERO) {
+                } else if (gridIndex == LEFT_GENERAL_GRIDINDEX) {
                     if (Heroes[0] && gConfig.m_combatArmyInfoLevel) {
                         m_combatWindow->m_heroSubWindows[0]->update(
                             *Heroes[0], Heroes[1],
@@ -1334,14 +1334,14 @@ int combatManager::getCommand(int newIndex)
         return cell[newIndex].hasArmy() ? SELECT_ARMY_INFO
                                            : CBT_ARROW_POINTER;
 
-    if (newIndex == COMBAT_HEX_DEFENDER_HERO) {
+    if (newIndex == RIGHT_GENERAL_GRIDINDEX) {
         if (Heroes[1])
             return m_currentSide == 1 ? SELECT_TENT
                                      : SELECT_ENEMY_TENT;
         return SELECT_NULL;
     }
 
-    if (newIndex == COMBAT_HEX_ATTACKER_HERO) {
+    if (newIndex == LEFT_GENERAL_GRIDINDEX) {
         if (Heroes[0])
             return m_currentSide == 0 ? SELECT_TENT
                                      : SELECT_ENEMY_TENT;
@@ -1351,7 +1351,7 @@ int combatManager::getCommand(int newIndex)
     army* currentArmy = getCurrentArmy();
 
     if (fortificationLevel >= eFortificationCastle
-            && newIndex == COMBAT_HEX_UPPER_TOWER) {
+            && newIndex == UPPER_TOWER_GRIDINDEX) {
         if (currentArmy->is(creatureCatapult) && m_currentSide == 0
                 && !m_creaturePlacement
                 && validWallTarget(eTargetUpperTower)) {
@@ -1363,7 +1363,7 @@ int combatManager::getCommand(int newIndex)
     }
 
     if (fortificationLevel >= eFortificationCitadel
-            && newIndex == COMBAT_HEX_KEEP) {
+            && newIndex == MAIN_BUILDING_GRIDINDEX) {
         if (currentArmy->is(creatureCatapult) && m_currentSide == 0
                 && !m_creaturePlacement
                 && validWallTarget(eTargetMainBuilding)) {
@@ -1471,7 +1471,7 @@ DC_ADDRESS(0x06d988, 0x1f0)
 MAC_ADDRESS(0x084ad8, 0x200)
 int combatManager::rightClick(int newIndex)
 {
-    if (newIndex == COMBAT_HEX_DEFENDER_HERO) {
+    if (newIndex == RIGHT_GENERAL_GRIDINDEX) {
         if (Heroes[1]) {
             m_combatWindow->m_heroSubWindows[1]->update(*Heroes[1], Heroes[0],
                                                     m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
@@ -1484,7 +1484,7 @@ int combatManager::rightClick(int newIndex)
         return 0;
     }
 
-    if (newIndex == COMBAT_HEX_ATTACKER_HERO) {
+    if (newIndex == LEFT_GENERAL_GRIDINDEX) {
         if (Heroes[0]) {
             m_combatWindow->m_heroSubWindows[0]->update(*Heroes[0], Heroes[1],
                                                     m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
@@ -2024,13 +2024,13 @@ inline bool combatManager::automateTower()
 
     int wall;
     switch (currentArmy->gridIndex) {
-    case COMBAT_HEX_LOWER_TOWER:
+    case LOWER_TOWER_DRAW_GRIDINDEX:
         wall = 13;
         break;
-    case COMBAT_HEX_KEEP:
+    case MAIN_BUILDING_GRIDINDEX:
         wall = 14;
         break;
-    case COMBAT_HEX_UPPER_TOWER:
+    case UPPER_TOWER_GRIDINDEX:
         wall = 5;
         break;
     }

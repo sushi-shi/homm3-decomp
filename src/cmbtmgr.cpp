@@ -921,19 +921,19 @@ void combatManager::loadArmies(unsigned char isSurrounded)
             m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
             Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                    combatHero, side, placed,
-                                   COMBAT_HEX_KEEP, -1);
+                                   MAIN_BUILDING_GRIDINDEX, -1);
             Archers[eArcherMainBuilding].m_armySlot = placed;
             placed++;
             if (fortificationLevel == eFortificationCastle) {
                 numArchers = (numArchers + 1) / 2;
                 Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                        combatHero, side, placed,
-                                       COMBAT_HEX_UPPER_TOWER, -1);
+                                       UPPER_TOWER_GRIDINDEX, -1);
                 Archers[eArcherUpperTower].m_armySlot = placed;
                 placed++;
                 Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                        combatHero, side, placed,
-                                       COMBAT_HEX_LOWER_TOWER, -1);
+                                       LOWER_TOWER_DRAW_GRIDINDEX, -1);
                 Archers[eArcherLowerTower].m_armySlot = placed;
                 placed++;
             }
@@ -1945,13 +1945,13 @@ void combatManager::keepAttack(int towerPos)
     army* tower = getCurrentArmy();
     int archerIndex;
     switch (tower->gridIndex) {
-    case COMBAT_HEX_LOWER_TOWER:
+    case LOWER_TOWER_DRAW_GRIDINDEX:
         archerIndex = eArcherLowerTower;
         break;
-    case COMBAT_HEX_KEEP:
+    case MAIN_BUILDING_GRIDINDEX:
         archerIndex = eArcherMainBuilding;
         break;
-    case COMBAT_HEX_UPPER_TOWER:
+    case UPPER_TOWER_GRIDINDEX:
         archerIndex = eArcherUpperTower;
         break;
     }
@@ -2050,7 +2050,7 @@ void combatManager::chooseArrowTowerAction()
     int numArchers;
     int archerLevel;
     m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
-    if (getCurrentArmy()->gridIndex != COMBAT_HEX_KEEP)
+    if (getCurrentArmy()->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 
     int target = chooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
@@ -2140,7 +2140,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
         if (gpGame->m_gameVersion < 2 && fortificationLevel >= 2
                 && m_defendingTown->townType == TOWN_STRONGHOLD) {
             int wallColumn = g_castleWallColumns[row];
-            if (wallColumn == COMBAT_HEX_GATE)
+            if (wallColumn == DOOR_GRIDINDEX)
                 wallColumn = 0x5d;
             if (shape->m_width + hex >= wallColumn - 2)
                 continue;
@@ -2213,7 +2213,7 @@ void combatManager::setupAndLoadObstacles()
         if (fortificationLevel >= eFortificationCitadel
                 && m_defendingTown->townType == TOWN_TOWER) {
             for (int row = 0; row < 11; row++) {
-                if (row == COMBAT_GATE_ROW)
+                if (row == DRAWBRIDGE_HEX_Y)
                     continue;
                 int hex = g_moatHexes[row];
 
@@ -2539,13 +2539,13 @@ unsigned char combatManager::shouldLowerDoor(army* thisArmy, long hex) const
     int side = thisArmy->getControllingSide();
     if (side != 1 || fortificationLevel == 0 || m_drawbridgeState != DOOR_UP)
         return 0;
-    if (hex == COMBAT_HEX_GATE || hex == COMBAT_HEX_GATE_MOAT
+    if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
         return 1;
     if (!thisArmy->is(creatureDoubleWide))
         return 0;
     long second = hex + thisArmy->offsetToFront(-1);
-    if (second == COMBAT_HEX_GATE || second == COMBAT_HEX_GATE_MOAT
+    if (second == DOOR_GRIDINDEX || second == COMBAT_HEX_GATE_MOAT
             || second == COMBAT_HEX_OUTER_MOAT)
         return 1;
     return 0;
@@ -2601,8 +2601,8 @@ void combatManager::testRaiseDoor()
 {
     if (!m_defendingTown || m_drawbridgeState != DOOR_DOWN)
         return;
-    if (cell[COMBAT_HEX_GATE].hasArmy()
-            || cell[COMBAT_HEX_GATE].m_bodiesInHex)
+    if (cell[DOOR_GRIDINDEX].hasArmy()
+            || cell[DOOR_GRIDINDEX].m_bodiesInHex)
         return;
     if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].m_bodiesInHex)
@@ -2739,7 +2739,7 @@ bool combatManager::inLineOfSight(int sourceIndex, int destIndex) const
         x += stepX;
         y += stepY;
         int hex = getHexIndex(static_cast<int>(x), static_cast<int>(y));
-        if (hex == COMBAT_HEX_GATE) {
+        if (hex == DOOR_GRIDINDEX) {
             if (m_drawbridgeState == DOOR_UP)
                 return false;
         } else {
@@ -3569,7 +3569,7 @@ MAC_ADDRESS(0x07618c, 0x78)
 bool combatManager::hexIsBlocked(int index) const
 {
     if (fortificationLevel > 0
-            && (index == COMBAT_HEX_GATE || index == COMBAT_HEX_GATE_MOAT)) {
+            && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
         if (m_drawbridgeState == DOOR_UP && !doorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)
@@ -3799,13 +3799,13 @@ MAC_ADDRESS(0x076b70, 0x58)
 void combatManager::markTowerForEffect(const army* tower)
 {
     switch (tower->gridIndex) {
-    case COMBAT_HEX_LOWER_TOWER:
+    case LOWER_TOWER_DRAW_GRIDINDEX:
         m_archerEffect[eArcherLowerTower] = 1;
         break;
-    case COMBAT_HEX_KEEP:
+    case MAIN_BUILDING_GRIDINDEX:
         m_archerEffect[eArcherMainBuilding] = 1;
         break;
-    case COMBAT_HEX_UPPER_TOWER:
+    case UPPER_TOWER_GRIDINDEX:
         m_archerEffect[eArcherUpperTower] = 1;
         break;
     }
