@@ -78,6 +78,10 @@ enum EKeyCodes {
     KEYCODE_BACKSLASH = 0x2b,
     KEYCODE_COMMA = 0x33,
     KEYCODE_PERIOD = 0x34,
+    // The two SHIFT keys: hero::windowHandler re-evaluates its rollover
+    // when either is pressed or released.
+    KEYCODE_LEFT_SHIFT = 0x2a,
+    KEYCODE_RIGHT_SHIFT = 0x36,
     // CSaveGameEdit::ignoreKey's Mac table entry 0x2c selects its ignore arm.
     KEYCODE_SLASH = H3_NATIVE_KEY_CODE(0x35, 0x2c),
     // The numpad Del/decimal key, one past KP_0 - the caret editor's

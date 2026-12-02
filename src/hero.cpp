@@ -138,11 +138,6 @@ static const int g_startLevelCampaign = 8;
 static const int g_startLevelScenario = 3;
 static const int g_startLevelHeroId = 151;
 static const int g_startLevelBonus = 5;
-// windowHandler re-evaluates the rollover whenever either SHIFT changes.
-// These are PS/2 scan codes in message::m_codeX; inputmgr.h's own note
-// measures what adding ungated enumerators there costs, so they stay here.
-static const int g_keyCodeLeftShift = 0x2a;
-static const int g_keyCodeRightShift = 0x36;
 // hero::applyCreatureStatBonuses's source-private values. The Vial of
 // Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
 // NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
@@ -3318,14 +3313,14 @@ int THeroScreenWindow::windowHandler(message& msg)
     }
 
     if (msg.m_id == MESSAGE_KEY_UP
-        && (msg.m_codeX == g_keyCodeLeftShift
-            || msg.m_codeX == g_keyCodeRightShift)) {
+        && (msg.m_codeX == KEYCODE_LEFT_SHIFT
+            || msg.m_codeX == KEYCODE_RIGHT_SHIFT)) {
         g_windowManager->m_lastHover = -1;
         g_inputManager->forceMouseMove();
     }
     if (msg.m_id == MESSAGE_KEY_DOWN
-        && (msg.m_codeX == g_keyCodeLeftShift
-            || msg.m_codeX == g_keyCodeRightShift)) {
+        && (msg.m_codeX == KEYCODE_LEFT_SHIFT
+            || msg.m_codeX == KEYCODE_RIGHT_SHIFT)) {
         g_windowManager->m_lastHover = -1;
         g_inputManager->forceMouseMove();
     }
