@@ -59,22 +59,24 @@ enum EAttackCriteria {
 };
 
 // The eight rows of combatManager::wallTargets. Retail DamageWall dispatches
-// on all eight values; names remain ordinal because no local roster names
-// the individual segments.
+// on all eight values. The names are Dreamcast CodeView's TWallTargetId
+// enumerators (it also has const_no_wall_target = -1 and
+// const_first_wall_target = 0); the ballistics chances and DamageWall's
+// arms agree: 0 and 6 the towers, 3 the drawbridge, 7 the main building.
 
 // DECLARED HERE RATHER THAN IN cmbtmgr.h, WHICH IS WHERE IT READS: that
 // header INCLUDES this one, so a domain army's own members take by value
 // - attack_wall's `wall` - cannot be named there and seen here.
 enum TWallTargetId {
-    WALL_TARGET_0 = 0,
-    WALL_TARGET_1 = 1,
-    WALL_TARGET_2 = 2,
-    WALL_TARGET_3 = 3,
-    WALL_TARGET_4 = 4,
-    WALL_TARGET_5 = 5,
-    WALL_TARGET_6 = 6,
-    WALL_TARGET_7 = 7,
-    WALL_TARGET_COUNT = 8
+    eTargetUpperTower = 0,
+    eTargetUpperWall = 1,
+    eTargetMidUpperWall = 2,
+    eTargetGate = 3,
+    eTargetMidLowerWall = 4,
+    eTargetLowerWall = 5,
+    eTargetLowerTower = 6,
+    eTargetMainBuilding = 7,
+    kNumWallTargets = 8
 };
 
 enum EArmySpellCancelType {
@@ -93,8 +95,8 @@ enum EArmySpellCancelType {
 
 // The first four are per-target hit chances out of 100, and
 // attack_wall's own switch is what maps them: +0x1 answers the two
-// tower rows (WALL_TARGET_0 and _6), +0x0 the keep (WALL_TARGET_7),
-// +0x2 WALL_TARGET_3, and +0x3 every remaining segment. Names stay
+// tower rows (eTargetUpperTower and _6), +0x0 the keep (eTargetMainBuilding),
+// +0x2 eTargetGate, and +0x3 every remaining segment. Names stay
 // ordinal past that pairing - no roster reaches the row.
 
 // Dreamcast's field list names this type in army's unconditional private

@@ -109,7 +109,7 @@ MAC_ADDRESS(0x01f664, 0x210)
 bool combatManager::failedSiege()
 {
     DATA(0x0063abc0) static const TWallTargetId walls[4] = {
-        WALL_TARGET_1, WALL_TARGET_2, WALL_TARGET_4, WALL_TARGET_5
+        eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
 
     army* currentArmy = Armies[m_currentSide];
@@ -489,7 +489,7 @@ MAC_ADDRESS(0x0205c4, 0x3cc)
 bool combatManager::chooseCyclopsAction(long bestValue, long side, type_AI_combat_parameters& estimate)
 {
     DATA(0x0063abd0) static const TWallTargetId walls[4] = {
-        WALL_TARGET_1, WALL_TARGET_2, WALL_TARGET_4, WALL_TARGET_5
+        eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
 
     if (side == 1)

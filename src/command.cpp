@@ -54,7 +54,7 @@ static const int g_combatActionFirstAid = 11;
 // wall, while the remaining cases prefer surviving towers. Every successful
 // arm writes the catapult order and its target combat hex. Manual
 // positive-skill control is rejected first, then the keep is tested
-// independently through validWallTarget(WALL_TARGET_3); one index is reused
+// independently through validWallTarget(eTargetGate); one index is reused
 // across the wall-array scans. DC 179..181 stores the order directly
 // (action, grid index, then extra).
 VA(0x00473c00, 0x29F)
@@ -63,7 +63,7 @@ MAC_ADDRESS(0x081d04, 0x3f8)  // anchor-callee: Main's only automate callee w/ R
 bool combatManager::automateCatapult()
 {
     DATA(0x0063d54c) static const TWallTargetId walls[4] = {
-        WALL_TARGET_1, WALL_TARGET_2, WALL_TARGET_4, WALL_TARGET_5
+        eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
 
     army* currentArmy = getCurrentArmy();
@@ -76,12 +76,12 @@ bool combatManager::automateCatapult()
     }
 
     TWallTargetId target;
-    for (target = WALL_TARGET_0; target < WALL_TARGET_COUNT;
+    for (target = eTargetUpperTower; target < kNumWallTargets;
             target = TWallTargetId(target + 1)) {
         if (validWallTarget(target))
             break;
     }
-    if (target == WALL_TARGET_COUNT) {
+    if (target == kNumWallTargets) {
         m_nextAction = AI_ORDER_NONE;
         return true;
     }
@@ -94,8 +94,8 @@ bool combatManager::automateCatapult()
         if (skill > 0)
             return false;
     }
-    if (skill > 0 && validWallTarget(WALL_TARGET_3)) {
-        target = WALL_TARGET_3;
+    if (skill > 0 && validWallTarget(eTargetGate)) {
+        target = eTargetGate;
         goto issueCatapultOrder;
     }
 
@@ -133,7 +133,7 @@ bool combatManager::automateCatapult()
         target = walls[index];
     } else {
         DATA(0x00670198) static TWallTargetId towers[4] = {
-            WALL_TARGET_3, WALL_TARGET_7, WALL_TARGET_0, WALL_TARGET_6
+            eTargetGate, eTargetMainBuilding, eTargetUpperTower, eTargetLowerTower
         };
 
         for (index = 0; index < 4; index++) {
@@ -143,7 +143,7 @@ bool combatManager::automateCatapult()
         if (index < 4) {
             target = towers[index];
         } else {
-            for (target = WALL_TARGET_0; target < WALL_TARGET_COUNT;
+            for (target = eTargetUpperTower; target < kNumWallTargets;
                     target = TWallTargetId(target + 1)) {
                 if (validWallTarget(target))
                     break;
@@ -1282,11 +1282,11 @@ DC_ADDRESS(0x06d548, 0x42)
 MAC_ADDRESS(0x0844b0, 0x84)
 bool combatManager::validWallTarget(TWallTargetId wall)
 {
-    if (wall == WALL_TARGET_0 || wall == WALL_TARGET_6) {
+    if (wall == eTargetUpperTower || wall == eTargetLowerTower) {
         if (fortificationLevel < eFortificationCastle)
             return false;
     }
-    if (wall == WALL_TARGET_7
+    if (wall == eTargetMainBuilding
         && fortificationLevel < eFortificationCitadel)
         return false;
     return getWallStrength(wall) > 0;
@@ -1354,7 +1354,7 @@ int combatManager::getCommand(int newIndex)
             && newIndex == COMBAT_HEX_UPPER_TOWER) {
         if (currentArmy->is(creatureCatapult) && m_currentSide == 0
                 && !m_creaturePlacement
-                && validWallTarget(WALL_TARGET_0)) {
+                && validWallTarget(eTargetUpperTower)) {
             currentArmy->indexToAttack = newIndex;
             currentArmy->groupToAttack = -1;
             return SELECT_ATTACK_WALL;
@@ -1366,7 +1366,7 @@ int combatManager::getCommand(int newIndex)
             && newIndex == COMBAT_HEX_KEEP) {
         if (currentArmy->is(creatureCatapult) && m_currentSide == 0
                 && !m_creaturePlacement
-                && validWallTarget(WALL_TARGET_7)) {
+                && validWallTarget(eTargetMainBuilding)) {
             currentArmy->indexToAttack = newIndex;
             currentArmy->groupToAttack = -1;
             return SELECT_ATTACK_WALL;
@@ -1431,7 +1431,7 @@ int combatManager::getCommand(int newIndex)
             && !m_creaturePlacement) {
         // The counter is TWallTargetId-typed: it is a wall-target id
         // everywhere it is used.
-        for (TWallTargetId wall = WALL_TARGET_0; wall < WALL_TARGET_COUNT;
+        for (TWallTargetId wall = eTargetUpperTower; wall < kNumWallTargets;
                 wall = TWallTargetId(wall + 1)) {
             if (newIndex == s_wallTargets[wall].m_targetHex) {
                 if (validWallTarget(wall)) {
@@ -1458,7 +1458,7 @@ int combatManager::getCommand(int newIndex)
                                                          : SELECT_MOVE;
     }
 
-    if (newIndex == s_wallTargets[WALL_TARGET_6].m_targetHex
+    if (newIndex == s_wallTargets[eTargetLowerTower].m_targetHex
             && fortificationLevel == eFortificationCastle)
         return const_select_tower_info;
     return SELECT_NULL;
@@ -1497,7 +1497,7 @@ int combatManager::rightClick(int newIndex)
         return 0;
     }
 
-    if (newIndex == s_wallTargets[WALL_TARGET_7].m_targetHex) {
+    if (newIndex == s_wallTargets[eTargetMainBuilding].m_targetHex) {
         viewCastleBallista(1);
         return 0;
     }
@@ -1510,8 +1510,8 @@ int combatManager::rightClick(int newIndex)
         return 0;
     }
     if (fortificationLevel == eFortificationCastle
-        && (newIndex == s_wallTargets[WALL_TARGET_0].m_targetHex
-            || newIndex == s_wallTargets[WALL_TARGET_6].m_targetHex))
+        && (newIndex == s_wallTargets[eTargetUpperTower].m_targetHex
+            || newIndex == s_wallTargets[eTargetLowerTower].m_targetHex))
         viewCastleBallista(1);
     return 0;
 }

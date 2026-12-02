@@ -4400,7 +4400,7 @@ MAC_ADDRESS(0x1991d0, 0x688)  // order-map+arity
 void combatManager::earthquake(int level)
 {
     // DC records damage[8] at procedure scope; initialization follows the shake.
-    int counts[WALL_TARGET_COUNT];
+    int counts[kNumWallTargets];
     if (!isQuickCombat()) {
         gpMouseManager->hidePointer();
         SaveScreenPostGrid->Grab(gpWindowManager->m_screenBitmap, 0, 0);
@@ -4427,7 +4427,7 @@ void combatManager::earthquake(int level)
     memset(counts, 0, sizeof counts);
     while (remaining-- > 0) {
         int candidates = 0;
-        for (int i = 0; i < WALL_TARGET_COUNT; i++) {
+        for (int i = 0; i < kNumWallTargets; i++) {
             if (getWallStrength(static_cast<TWallTargetId>(i)) > counts[i])
                 candidates++;
         }
@@ -4436,7 +4436,7 @@ void combatManager::earthquake(int level)
         // DC calls Random here.
         int roll = random(1, candidates);
         int chosen;
-        for (chosen = 0; chosen < WALL_TARGET_COUNT; chosen++) {
+        for (chosen = 0; chosen < kNumWallTargets; chosen++) {
             if (getWallStrength(static_cast<TWallTargetId>(chosen)) != 0) {
                 roll--;
                 if (roll == 0)
@@ -4457,7 +4457,7 @@ void combatManager::earthquake(int level)
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
             unsigned long frameTil = GameTime::get() + frameDelay;
             drawFrame(false, false, true, 0, false, false);
-            for (int i = 0; i < WALL_TARGET_COUNT; i++) {
+            for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
                     continue;
                 long x = s_wallTargets[i].m_hitX;
@@ -4486,7 +4486,7 @@ void combatManager::earthquake(int level)
         ResourceManager::Dispose(blast);
         drawFrame(true, false, false, 0, true, false);
     } else {
-        for (int i = 0; i < WALL_TARGET_COUNT; i++) {
+        for (int i = 0; i < kNumWallTargets; i++) {
             damageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
         }
     }

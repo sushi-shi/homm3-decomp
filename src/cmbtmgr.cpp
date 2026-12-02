@@ -524,7 +524,7 @@ DATA(0x0066d848) combatManager::TWallTraits combatManager::s_wallTraits[kNumTown
         { 576, 28, 255, 0, { NULL, "SgElTw2C.pcx", NULL, NULL, NULL }, NULL, 0, 0 }
     }
 };
-DATA(0x0063be60) const combatManager::TWallTarget combatManager::s_wallTargets[WALL_TARGET_COUNT] = {
+DATA(0x0063be60) const combatManager::TWallTarget combatManager::s_wallTargets[kNumWallTargets] = {
     { 255, -1, 586, 48, TWallSection(5) },
     { 29, 1, 564, 128, TWallSection(6) },
     { 62, 4, 520, 212, TWallSection(8) },
@@ -1919,7 +1919,7 @@ DC_ADDRESS(0x05fcec, 0x24)
 MAC_ADDRESS(0x071778, 0xac)
 TWallTargetId combatManager::getTargetWallIndex(int gridIndex)
 {
-    for (int i = 0; i < WALL_TARGET_COUNT; i++) {
+    for (int i = 0; i < kNumWallTargets; i++) {
         if (combatManager::s_wallTargets[i].m_targetHex == gridIndex)
             return TWallTargetId(i);
     }
@@ -1941,32 +1941,32 @@ void combatManager::damageWall(TWallTargetId targetWall, int damage)
 
     if (strength == 0) {
         switch (targetWall) {
-        case WALL_TARGET_1:
-        case WALL_TARGET_2:
-        case WALL_TARGET_4:
-        case WALL_TARGET_5: {
+        case eTargetUpperWall:
+        case eTargetMidUpperWall:
+        case eTargetMidLowerWall:
+        case eTargetLowerWall: {
             int blockedHex = s_wallTargets[targetWall].getBlockedHex();
             cell[blockedHex].m_attributes &= ~hexcell::blocked;
             break;
         }
-        case WALL_TARGET_3:
+        case eTargetGate:
             m_drawbridgeState = 0;
             break;
-        case WALL_TARGET_0: {
+        case eTargetUpperTower: {
             int slot = Archers[eArcherUpperTower].m_armySlot;
             wallLevel[17] = 0;
             wall_frame[17] = 0;
             Armies[1][slot].m_monInfo.attributes |= creatureImmobilized;
             break;
         }
-        case WALL_TARGET_6: {
+        case eTargetLowerTower: {
             int slot = Archers[eArcherLowerTower].m_armySlot;
             wallLevel[16] = 0;
             wall_frame[16] = 0;
             Armies[1][slot].m_monInfo.attributes |= creatureImmobilized;
             break;
         }
-        case WALL_TARGET_7: {
+        case eTargetMainBuilding: {
             int slot = Archers[eArcherMainBuilding].m_armySlot;
             wallLevel[15] = 0;
             wall_frame[15] = 0;

@@ -3485,9 +3485,9 @@ bool army::moveTo(int hex, bool restore_facing)
 // own S_LDATA32 is `all_targets` (dc 0x4aa0c hands it to
 // choose_wall_target with the count 8).
 DATA(0x0063b820)
-static const TWallTargetId g_allTargets[WALL_TARGET_COUNT] = {
-    WALL_TARGET_0, WALL_TARGET_1, WALL_TARGET_2, WALL_TARGET_3,
-    WALL_TARGET_4, WALL_TARGET_5, WALL_TARGET_6, WALL_TARGET_7
+static const TWallTargetId g_allTargets[kNumWallTargets] = {
+    eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
+    eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
 };
 
 // The four segments a missed catapult shot may be re-aimed at, at
@@ -3498,7 +3498,7 @@ static const TWallTargetId g_allTargets[WALL_TARGET_COUNT] = {
 // (dc 0x4aaac, `walls` with the count 4).
 DATA(0x0063b840)
 static const TWallTargetId g_walls[4] = {
-    WALL_TARGET_1, WALL_TARGET_2, WALL_TARGET_5, WALL_TARGET_4
+    eTargetUpperWall, eTargetMidUpperWall, eTargetLowerWall, eTargetMidLowerWall
 };
 
 // E:\gamedcs\army.cpp:4436
@@ -3570,7 +3570,7 @@ void army::attackWall(int targetGridIndex)
     for (long i = 0; i < shots; i++) {
         attackWall(wall, ballistics);
         if (i + 1 < shots && !gpCombatManager->validWallTarget(wall)) {
-            wall = chooseWallTarget(wall, g_allTargets, WALL_TARGET_COUNT);
+            wall = chooseWallTarget(wall, g_allTargets, kNumWallTargets);
             if (!gpCombatManager->validWallTarget(wall))
                 break;
         }
@@ -3598,16 +3598,16 @@ void army::attackWall(TWallTargetId wall,
     }
     long chance;
     switch (wall) {
-    case WALL_TARGET_0:
-    case WALL_TARGET_6:
+    case eTargetUpperTower:
+    case eTargetLowerTower:
         chance = ballistics.m_chanceToHitTower;
         break;
 
-    case WALL_TARGET_7:
+    case eTargetMainBuilding:
         chance = ballistics.m_chanceToHitMainBuilding;
         break;
 
-    case WALL_TARGET_3:
+    case eTargetGate:
         chance = ballistics.m_chanceToHitDrawbridge;
         break;
 

@@ -2498,7 +2498,7 @@ void type_AI_spellcaster::considerEarthquake(type_spell_choice& choice) const
         return;
     long lowest = 0x7fff;
     long total = 0;
-    for (long i = 0; i < WALL_TARGET_COUNT; i++) {
+    for (long i = 0; i < kNumWallTargets; i++) {
         long strength = gpCombatManager->getWallStrength(
             static_cast<TWallTargetId>(i));
         total += strength;

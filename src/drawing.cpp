@@ -403,7 +403,7 @@ void combatManager::combatMessage(int command)
 
     case SELECT_ATTACK_WALL: {
         int wall;
-        for (wall = 0; wall < WALL_TARGET_COUNT; wall++) {
+        for (wall = 0; wall < kNumWallTargets; wall++) {
             if (currentArmy->indexToAttack == s_wallTargets[wall].m_targetHex) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
                         s_wallTraits[m_defendingTown->m_type]
