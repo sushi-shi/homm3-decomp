@@ -254,8 +254,8 @@ BlackBoxPropsContentsPage	?OnInitDialog@TMoraleBonusDlg@?%C:\Dev\Heroes 3 Exp 2\
 BlackBoxPropsContentsPage	?OnInitDialog@TPrimarySkillBonusesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0x867f	tokens1:b45e1fec58d7
 BlackBoxPropsContentsPage	?OnInitDialog@TResourcesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0x8486	tokens1:671b3872c76c
 BlackBoxPropsContentsPage	?OnInitDialog@TSecondarySkillsDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0x8e9d	tokens1:581096fb6065
-BlackBoxPropsContentsPage	?OnInitDialog@TSelectSpellDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0x9e06	tokens1:68f85252b80a
-BlackBoxPropsContentsPage	?OnInitDialog@TSpellsDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0xa179	tokens1:379813987852
+BlackBoxPropsContentsPage	?OnInitDialog@TSelectSpellDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0x9e06	tokens1:9d6b17787d5b
+BlackBoxPropsContentsPage	?OnInitDialog@TSpellsDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@MAEHXZ	100.0000	100.0000	100.0000	0xa179	tokens1:27dbd9e65c91
 BlackBoxPropsContentsPage	?OnOK@TArtifactsDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@UAEXXZ	100.0000	100.0000	100.0000	0x983c	tokens1:796bca2ec48c
 BlackBoxPropsContentsPage	?OnOK@TBlackBoxPropsContentsPage@@MAEXXZ	100.0000	100.0000	100.0000	0xb96e	tokens1:c43fd4754d73
 BlackBoxPropsContentsPage	?OnOK@TCreaturesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp544924908@@UAEXXZ	100.0000	100.0000	100.0000	0xac13	tokens1:23b33b80a2d6
@@ -589,7 +589,7 @@ EditRewardDlg	?OnInitDialog@TRewardMoraleDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\Edit
 EditRewardDlg	?OnInitDialog@TRewardPrimarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@MAEHXZ	100.0000	100.0000	100.0000	0x13b04	tokens1:bc4728d5f43a
 EditRewardDlg	?OnInitDialog@TRewardResourceDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@MAEHXZ	100.0000	100.0000	100.0000	0x13760	tokens1:b7e1035f7f11
 EditRewardDlg	?OnInitDialog@TRewardSecondarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@MAEHXZ	100.0000	100.0000	100.0000	0x13e73	tokens1:d3564832968a
-EditRewardDlg	?OnInitDialog@TRewardSpellDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@MAEHXZ	100.0000	100.0000	100.0000	0x1431c	tokens1:46ba54e238fe
+EditRewardDlg	?OnInitDialog@TRewardSpellDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@MAEHXZ	100.0000	100.0000	100.0000	0x1431c	tokens1:f16d7062f16e
 EditRewardDlg	?OnKillFocusBonusEdit@TRewardExperienceDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@IAEXXZ	100.0000	100.0000	100.0000	0x130c8	tokens1:bab510a70cfc
 EditRewardDlg	?OnKillFocusBonusEdit@TRewardManaDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@IAEXXZ	100.0000	100.0000	100.0000	0x1335d	tokens1:4b9a3474c9dd
 EditRewardDlg	?OnKillFocusBonusEdit@TRewardPrimarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp1654426747@@IAEXXZ	100.0000	100.0000	100.0000	0x13c88	tokens1:b31400e37bbd
@@ -3377,9 +3377,9 @@ MapSpecsSpellsPage	??1TMapSpecsSpellsPage@@UAE@XZ	100.0000	100.0000	100.0000	0x7
 MapSpecsSpellsPage	??_GCCheckListBox@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x7017e	-
 MapSpecsSpellsPage	??_GTMapSpecsSpellsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x7685e	-
 MapSpecsSpellsPage	?DoDataExchange@TMapSpecsSpellsPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x768b8	tokens1:0fe3bb9133ae
-MapSpecsSpellsPage	?GetMessageMap@TMapSpecsSpellsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x768d0	tokens1:8f4cafdb35de
+MapSpecsSpellsPage	?GetMessageMap@TMapSpecsSpellsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x768d0	tokens1:12eb41e5d9c5
 MapSpecsSpellsPage	?OnCheckChangeSpellsList@TMapSpecsSpellsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x76ac8	tokens1:e384e54250b2
-MapSpecsSpellsPage	?OnInitDialog@TMapSpecsSpellsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x768d6	tokens1:167e105a6c1b
+MapSpecsSpellsPage	?OnInitDialog@TMapSpecsSpellsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x768d6	tokens1:d21b50cab98c
 MapSpecsSpellsPage	?OnOK@TMapSpecsSpellsPage@@UAEXXZ	100.0000	100.0000	100.0000	0x76a74	tokens1:0a67fbdd9ddd
 MapSpecsTeamsPage	??0TMapSpecsTeamsPage@@QAE@ABVTGameMap@@AAV1@@Z	100.0000	100.0000	100.0000	0x76e8b	tokens1:3bb53c80522b
 MapSpecsTeamsPage	??0_TPlayerControls@TMapSpecsTeamsPage@@QAE@XZ	100.0000	100.0000	100.0000	0x76fe4	-
@@ -4850,9 +4850,9 @@ SpellsDlg	??0TSpellsDlg@@QAE@PAVCWnd@@W4EGameVersion@@@Z	100.0000	100.0000	100.0
 SpellsDlg	??1TSpellsDlg@@UAE@XZ	100.0000	100.0000	100.0000	0xba34d	-
 SpellsDlg	??_GTSpellsDlg@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xba331	-
 SpellsDlg	?DoDataExchange@TSpellsDlg@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0xba46f	tokens1:725e3332eb90
-SpellsDlg	?GetMessageMap@TSpellsDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xba484	tokens1:bf1c796e706a
+SpellsDlg	?GetMessageMap@TSpellsDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xba484	tokens1:bfc0edd5167b
 SpellsDlg	?OnCheckChangeSpellsList@TSpellsDlg@@IAEXXZ	100.0000	100.0000	100.0000	0xba54d	tokens1:7863f9a4fe01
-SpellsDlg	?OnInitDialog@TSpellsDlg@@MAEHXZ	100.0000	100.0000	100.0000	0xba48a	tokens1:ea03aaf1c395
+SpellsDlg	?OnInitDialog@TSpellsDlg@@MAEHXZ	100.0000	100.0000	100.0000	0xba48a	tokens1:f4da3d1c83af
 SpellsDlg	?enableSpells@TSpellsDlg@@QAEX_N@Z	100.0000	100.0000	100.0000	0xba3ee	tokens1:d86a5e595fc3
 SpellsDlg	?setSpells@TSpellsDlg@@QAEXABV?$bitset@$0EG@@std@@@Z	100.0000	100.0000	100.0000	0xba382	tokens1:4ecec0aae856
 T16bppPalette	?rgbToEntry@T16bppPalette@@SAGABUTRGB@@@Z	100.0000	100.0000	100.0000	0x657e	tokens1:72e9738f0af9
