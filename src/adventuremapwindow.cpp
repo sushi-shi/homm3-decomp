@@ -662,8 +662,8 @@ void TAdventureMapWindow::drawBottomView(unsigned char update)
     if (m_bottomView) {
         m_bottomView->draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         if (update)
-            gpWindowManager->updateScreen(m_bottomView->m_x, m_bottomView->m_y,
-                m_bottomView->m_width, m_bottomView->m_height);
+            gpWindowManager->updateScreen(m_bottomView->X, m_bottomView->Y,
+                m_bottomView->Width, m_bottomView->Height);
     }
 }
 

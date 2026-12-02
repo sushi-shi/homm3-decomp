@@ -44,7 +44,7 @@ type_combat_sub_window::type_combat_sub_window(
     : TSubWindow(0, 556, 800, 44, parent)
 {
     m_rolloverWidget = NULL;
-    m_widgets.reserve(10);
+    Widgets.reserve(10);
 
     bitmapBorder* background = new bitmapBorder(0, 0, 800, 44, 0x7d0,
         backgroundSpriteName, 0x800);
@@ -53,7 +53,7 @@ type_combat_sub_window::type_combat_sub_window(
         background->setPlayerPaletteColors(gamePos);
     else
         background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
-    m_widgets.push_back(background);
+    Widgets.push_back(background);
 
     // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
     button* b = new button(54, 5, 48, 36,
@@ -62,7 +62,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->setHelpText(g_combatWindowHelp[0].m_text,
         g_combatWindowHelp[0].m_rclick, true);
     b->setHotkey(KEYCODE_S);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     b = new button(105, 5, 48, 36,
 
@@ -70,7 +70,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->setHelpText(g_combatWindowHelp[1].m_text,
         g_combatWindowHelp[1].m_rclick, true);
     b->setHotkey(KEYCODE_R);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     b = new button(3, 5, 48, 36,
 
@@ -78,7 +78,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->setHelpText(g_combatWindowHelp[2].m_text,
         g_combatWindowHelp[2].m_rclick, true);
     b->setHotkey(KEYCODE_O);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     b = new button(156, 5, 48, 36,
 
@@ -86,7 +86,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->setHelpText(g_combatWindowHelp[3].m_text,
         g_combatWindowHelp[3].m_rclick, true);
     b->setHotkey(KEYCODE_A);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     b = new button(645, 5, 48, 36,
 
@@ -94,7 +94,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->setHelpText(g_combatWindowHelp[6].m_text,
         g_combatWindowHelp[6].m_rclick, true);
     b->setHotkey(KEYCODE_C);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     b = new button(696, 5, 48, 36,
 
@@ -102,7 +102,7 @@ type_combat_sub_window::type_combat_sub_window(
     b->setHelpText(g_combatWindowHelp[7].m_text,
         g_combatWindowHelp[7].m_rclick, true);
     b->setHotkey(KEYCODE_W);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
     b = new button(747, 5, 48, 36,
 
@@ -111,9 +111,9 @@ type_combat_sub_window::type_combat_sub_window(
         g_combatWindowHelp[8].m_rclick, true);
     b->setHotkey(KEYCODE_D);
     b->setHotkey(KEYCODE_SPACE);
-    m_widgets.push_back(b);
+    Widgets.push_back(b);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -130,11 +130,11 @@ DC_ADDRESS(0x064eec, 0x74)
 MAC_ADDRESS(0x077ef0, 0xcc)
 type_combat_sub_window::~type_combat_sub_window()
 {
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         widget* item = *it;
         if (item) {
-            m_parentWindow->removeWidget(item);
+            ParentWindow->removeWidget(item);
             delete item;
         }
     }
@@ -201,7 +201,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     newWidgets.push_back(m_logScrollDownButton);
 
     for (widget** it = newWidgets.begin(); it != newWidgets.end(); ++it) {
-        m_widgets.push_back(*it);
+        Widgets.push_back(*it);
         if (*it)
             addWidget(*it, -1);
     }
@@ -243,23 +243,23 @@ DC_ADDRESS(0x064f68, 0x64)
 MAC_ADDRESS(0x077fc4, 0xdc)
 void type_combat_sub_window::disableAllButtons()
 {
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_1_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_2_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_2_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
+    ParentWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
                              WINDOW_ALL_WIDGETS_HIGH);
-    gpWindowManager->updateScreen(m_x, m_y, m_width, m_height);
+    gpWindowManager->updateScreen(X, Y, Width, Height);
 }
 
 // DC271 calls the ordinary base implementation; the override and its
@@ -302,7 +302,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     for (widget** it = buttons.begin(); it != buttons.end(); ++it) {
         widget* w = *it;
         if (w) {
-            m_widgets.push_back(w);
+            Widgets.push_back(w);
             addWidget(w, -1);
         }
     }
@@ -322,9 +322,9 @@ DC_ADDRESS(0x065478, 0x28)
 MAC_ADDRESS(0x078934, 0x50)
 void TCombatPlacementSubWindow::disableAllButtons()
 {
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    m_parentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
+    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     type_combat_sub_window::disableAllButtons();
 }
@@ -336,75 +336,75 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     int x, int y, int w, int h, heroWindow* parent)
     : TSubWindow(x, y, w, h, parent)
 {
-    m_widgets.reserve(12);
+    Widgets.reserve(12);
 
     m_backgroundWidget = new bitmapBorder(
         0, 0, 78, 202, 0x834, "CHrPop.pcx", 0x800);
-    m_widgets.push_back(m_backgroundWidget);
+    Widgets.push_back(m_backgroundWidget);
     m_portrait = new bitmapBorder(10, 6, 58, 64, 0x835, NULL, 0x800);
-    m_widgets.push_back(m_portrait);
+    Widgets.push_back(m_portrait);
 
     sprintf(gText, "%s:", (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x836, font::LEFT_JUSTIFIED, 0, 8));
     m_attackText = new textWidget(
         9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x837, font::RIGHT_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_attackText);
+    Widgets.push_back(m_attackText);
 
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x838, font::LEFT_JUSTIFIED, 0, 8));
     m_defenseText = new textWidget(
         9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x839, font::RIGHT_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_defenseText);
+    Widgets.push_back(m_defenseText);
 
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_POWER_ABBREVIATION));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83a, font::LEFT_JUSTIFIED, 0, 8));
     m_powerText = new textWidget(
         9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x83b, font::RIGHT_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_powerText);
+    Widgets.push_back(m_powerText);
 
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_KNOWLEDGE_ABBREVIATION));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
         0x83c, font::LEFT_JUSTIFIED, 0, 8));
     m_knowledgeText = new textWidget(
         9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
         0x83d, font::RIGHT_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_knowledgeText);
+    Widgets.push_back(m_knowledgeText);
 
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_MORALE));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 131, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x83e, font::LEFT_JUSTIFIED, 0, 8));
     m_moraleIcon = new iconWidget(
         47, 131, 22, 12, 0x83f, "imrls.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
-    m_widgets.push_back(m_moraleIcon);
+    Widgets.push_back(m_moraleIcon);
 
     sprintf(gText, "%s:", g_generalText->GetText(GENERAL_TEXT_LUCK));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         9, 143, 60, 12, gText, "tiny.fnt", font::PRIMARY,
         0x840, font::LEFT_JUSTIFIED, 0, 8));
     m_luckIcon = new iconWidget(
         47, 143, 22, 12, 0x841, "ilcks.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
-    m_widgets.push_back(m_luckIcon);
+    Widgets.push_back(m_luckIcon);
 
     m_manaText = new textWidget(
         7, 165, 64, 30, NULL, "tiny.fnt", font::WHITE,
         0x842, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_manaText);
+    Widgets.push_back(m_manaText);
 
-    for (std::vector<widget*>::iterator current = m_widgets.begin();
-         current != m_widgets.end(); ++current) {
+    for (std::vector<widget*>::iterator current = Widgets.begin();
+         current != Widgets.end(); ++current) {
         widget* w = *current;
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -424,8 +424,8 @@ DC_ADDRESS(0x065ad8, 0x68)
 MAC_ADDRESS(0x079690, 0xb0)
 TCombatHeroSubWindow::~TCombatHeroSubWindow()
 {
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -469,8 +469,8 @@ void TCombatHeroSubWindow::show()
 {
     if (!m_shown) {
         saveBackground();
-        for (std::vector<widget*>::iterator current = m_widgets.begin();
-             current != m_widgets.end(); ++current) {
+        for (std::vector<widget*>::iterator current = Widgets.begin();
+             current != Widgets.end(); ++current) {
             if (*current)
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
@@ -479,7 +479,7 @@ void TCombatHeroSubWindow::show()
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width + 1, m_height);
+            X + ParentWindow->x, Y + ParentWindow->y, Width + 1, Height);
         m_shown = true;
     }
 }
@@ -490,8 +490,8 @@ MAC_ADDRESS(0x079aac, 0x80)
 void TCombatHeroSubWindow::unShow()
 {
     if (m_shown) {
-        for (std::vector<widget*>::iterator current = m_widgets.begin();
-             current != m_widgets.end(); ++current) {
+        for (std::vector<widget*>::iterator current = Widgets.begin();
+             current != Widgets.end(); ++current) {
             if (*current)
                 (*current)->status &= ~(widget::WIDGET_ACTIVE |
                                         widget::WIDGET_DRAWN);
@@ -521,88 +521,88 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     int x, int y, int w, int h, heroWindow* parent, int viewLevel)
     : TSubWindow(x, y, w, h, parent), m_viewLevel(viewLevel)
 {
-    m_widgets.reserve(11);
+    Widgets.reserve(11);
 
     if (viewLevel == 1) {
         m_backgroundWidget = new bitmapBorder(
             0, 0, 78, 288, 0x898, "CCrPop.pcx", 0x800);
-        m_widgets.push_back(m_backgroundWidget);
+        Widgets.push_back(m_backgroundWidget);
         m_creatureIcon = new iconWidget(
             10, 6, 58, 64, 0x899, "TwCrPort.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_widgets.push_back(m_creatureIcon);
+        Widgets.push_back(m_creatureIcon);
 
         const char* attackName = (*g_generalText)[GENERAL_TEXT_ATTACK_ABBREVIATION];
         sprintf(gText, "%s:", attackName);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89a, font::LEFT_JUSTIFIED, 0, 8));
         m_attackText = new textWidget(
             9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x89b, font::RIGHT_JUSTIFIED, 0, 8);
-        m_widgets.push_back(m_attackText);
+        Widgets.push_back(m_attackText);
 
         const char* defenseName = g_generalText->GetText(GENERAL_TEXT_DEFENSE_ABBREVIATION);
         sprintf(gText, "%s:", defenseName);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89c, font::LEFT_JUSTIFIED, 0, 8));
         m_defenseText = new textWidget(
             9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x89d, font::RIGHT_JUSTIFIED, 0, 8);
-        m_widgets.push_back(m_defenseText);
+        Widgets.push_back(m_defenseText);
 
         const char* damageName = g_generalText->GetText(GENERAL_TEXT_DAMAGE_ABBREVIATION);
         sprintf(gText, "%s:", damageName);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89e, font::LEFT_JUSTIFIED, 0, 8));
         m_damageText = new textWidget(
             9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x89f, font::RIGHT_JUSTIFIED, 0, 8);
-        m_widgets.push_back(m_damageText);
+        Widgets.push_back(m_damageText);
 
         const char* speedName = g_generalText->GetText(GENERAL_TEXT_HEALTH_LABEL);
         sprintf(gText, "%s:", speedName);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a0, font::LEFT_JUSTIFIED, 0, 8));
         m_speedText = new textWidget(
             9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
             0x8a1, font::RIGHT_JUSTIFIED, 0, 8);
-        m_widgets.push_back(m_speedText);
+        Widgets.push_back(m_speedText);
 
         const char* moraleName = g_generalText->GetText(GENERAL_TEXT_MORALE);
         sprintf(gText, "%s:", moraleName);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a2, font::LEFT_JUSTIFIED, 0, 8));
         m_moraleIcon = new iconWidget(
             47, 131, 22, 12, 0x8a3, "imrls.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_widgets.push_back(m_moraleIcon);
+        Widgets.push_back(m_moraleIcon);
 
         const char* luckName = g_generalText->GetText(GENERAL_TEXT_LUCK);
         sprintf(gText, "%s:", luckName);
-        m_widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a4, font::LEFT_JUSTIFIED, 0, 8));
         m_luckIcon = new iconWidget(
             47, 143, 22, 12, 0x8a5, "ilcks.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_widgets.push_back(m_luckIcon);
+        Widgets.push_back(m_luckIcon);
 
         m_countText = new textWidget(
             10, 8, 58, 64, NULL, "Verd10B.fnt", font::WHITE,
             0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, 8);
-        m_widgets.push_back(m_countText);
+        Widgets.push_back(m_countText);
 
         int spellY = 169;
         for (int i = 0; i < 3; ++i) {
             m_spellIcons[i] = new iconWidget(
                 15, spellY, 48, 36, 0x8a7 + i, "spellint.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-            m_widgets.push_back(m_spellIcons[i]);
+            Widgets.push_back(m_spellIcons[i]);
             spellY += 38;
         }
         m_spellText = new textWidget(
@@ -611,14 +611,14 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
     } else {
         m_backgroundWidget = new bitmapBorder(
             0, 0, 78, 126, 0x898, "SpellInf.pcx", 0x800);
-        m_widgets.push_back(m_backgroundWidget);
+        Widgets.push_back(m_backgroundWidget);
 
         int spellY = 7;
         for (int i = 0; i < 3; ++i) {
             m_spellIcons[i] = new iconWidget(
                 15, spellY, 48, 36, 0x8a7 + i, "spellint.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-            m_widgets.push_back(m_spellIcons[i]);
+            Widgets.push_back(m_spellIcons[i]);
             spellY += 38;
         }
         m_spellText = new textWidget(
@@ -626,9 +626,9 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8aa, font::CENTER_JUSTIFIED, 0, 8);
     }
 
-    m_widgets.push_back(m_spellText);
-    for (std::vector<widget*>::iterator current = m_widgets.begin();
-         current != m_widgets.end(); ++current) {
+    Widgets.push_back(m_spellText);
+    for (std::vector<widget*>::iterator current = Widgets.begin();
+         current != Widgets.end(); ++current) {
         widget* w = *current;
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -644,8 +644,8 @@ DC_ADDRESS(0x0665e0, 0x68)
 MAC_ADDRESS(0x07ac18, 0xb0)
 TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 {
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
@@ -723,8 +723,8 @@ void TCombatCreatureSubWindow::show()
 {
     if (!m_shown) {
         saveBackground();
-        for (std::vector<widget*>::iterator current = m_widgets.begin();
-             current != m_widgets.end(); ++current) {
+        for (std::vector<widget*>::iterator current = Widgets.begin();
+             current != Widgets.end(); ++current) {
             if (*current)
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
@@ -732,7 +732,7 @@ void TCombatCreatureSubWindow::show()
         draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         // DC 0x6695c retains the four-coordinate combat facade.
         gpCombatManager->updateCombatArea(
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+            X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
         m_shown = true;
     }
 }
@@ -743,8 +743,8 @@ MAC_ADDRESS(0x07b148, 0x80)
 void TCombatCreatureSubWindow::unShow()
 {
     if (m_shown) {
-        for (std::vector<widget*>::iterator current = m_widgets.begin();
-             current != m_widgets.end(); ++current) {
+        for (std::vector<widget*>::iterator current = Widgets.begin();
+             current != Widgets.end(); ++current) {
             if (*current)
                 (*current)->status &= ~(widget::WIDGET_ACTIVE |
                                         widget::WIDGET_DRAWN);

@@ -30,14 +30,14 @@ public:
 
     // DC field-list order: the data follows the methods.
 public:
-    int m_x;
-    int m_y;
-    int m_width;
-    int m_height;
+    int X;
+    int Y;
+    int Width;
+    int Height;
 
 protected:
-    std::vector<widget*> m_widgets;
-    heroWindow* m_parentWindow;
+    std::vector<widget*> Widgets;
+    heroWindow* ParentWindow;
 
 public:
     // DC TSubWindow 0x1ec6 / field list 0x6efa explicitly records private
@@ -48,7 +48,7 @@ public:
     int m_highId;
 
 private:
-    Bitmap16Bit* m_background;
+    Bitmap16Bit* Background;
 };
 SIZE(TSubWindow, 0x34);
 

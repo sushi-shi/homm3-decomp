@@ -44,11 +44,11 @@ DC_ADDRESS(0x055114, 0x74)
 MAC_ADDRESS(0x05f1f0, 0xcc)
 type_bottom_view_window::~type_bottom_view_window()
 {
-    for (std::vector<widget*>::iterator it = m_widgets.begin();
-         it != m_widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it) {
         widget* item = *it;
         if (item) {
-            m_parentWindow->removeWidget(item);
+            ParentWindow->removeWidget(item);
             delete item;
         }
     }
@@ -114,7 +114,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
 {
     int id = BOTTOM_VIEW_BACKGROUND_ID;
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatOt.pcx", 0x800));
 
     m_frame = 0;
@@ -141,14 +141,14 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     m_icon = new iconWidget(0, 0, 175, 166, id++, iconName, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     m_icon->setIconFrame(0);
-    m_widgets.push_back(m_icon);
+    Widgets.push_back(m_icon);
 
     m_frameDelay = 100;
     m_backdrop = new textWidget(10, 10, 148, 146, text.c_str(), "medfont.fnt",
         font::WHITE, id++, font::CENTER_JUSTIFIED, 0, 8);
-    m_widgets.push_back(m_backdrop);
+    Widgets.push_back(m_backdrop);
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -216,18 +216,18 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
     const std::string* message)
     : type_bottom_view_window(parent)
 {
-    m_widgets.reserve(5);
+    Widgets.reserve(5);
 
-    m_widgets.push_back(new bitmapBorder(0, 0, 176, 166,
+    Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", 0x800));
-    m_widgets.push_back(new textWidget(10, 10, 156, 146,
+    Widgets.push_back(new textWidget(10, 10, 156, 146,
         message->c_str(), "smalfont.fnt", font::WHITE, BOTTOM_VIEW_TEXT_ID,
         font::CENTER_JUSTIFIED, 0, 8));
 
     if (res >= 0) {
         CSprite* sprite = ResourceManager::GetSprite("resour82.def");
 
-        m_widgets.push_back(new iconWidget((m_width - sprite->GetWidth()) / 2, 50,
+        Widgets.push_back(new iconWidget((Width - sprite->GetWidth()) / 2, 50,
             sprite->GetWidth(), sprite->GetHeight(),
             BOTTOM_VIEW_RESOURCE_ICON_ID, "resour82.def", res,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -238,7 +238,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
         int textWidth = smallFont->LineWidth(quantityText.str());
         int fontHeight = smallFont->fs.height;
 
-        m_widgets.push_back(new textWidget((m_width - textWidth) / 2,
+        Widgets.push_back(new textWidget((Width - textWidth) / 2,
             sprite->GetHeight() + 55, textWidth, fontHeight,
             quantityText.str(), "smalfont.fnt", font::PRIMARY,
             BOTTOM_VIEW_RESOURCE_QUANTITY_ID, font::CENTER_JUSTIFIED, 0, 8));
@@ -248,7 +248,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
         ResourceManager::Dispose(sprite);
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -300,15 +300,15 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
                                        const std::string* message)
     : type_bottom_view_window(parent)
 {
-    m_widgets.reserve(2);
+    Widgets.reserve(2);
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", 0x800));
-    m_widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         10, 10, 148, 146, message->c_str(), "smalfont.fnt", font::WHITE,
         BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -391,39 +391,39 @@ MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomV
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    m_widgets.reserve(25);
+    Widgets.reserve(25);
 
-    m_widgets.push_back(new bitmapBorder(0, 0, 176, 166,
+    Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatHr.pcx", 0x800));
 
     hero* who = gpGame->getCurrHero();
 
-    m_widgets.push_back(new bitmapBorder(3, 2, 58, 64,
+    Widgets.push_back(new bitmapBorder(3, 2, 58, 64,
         BOTTOM_VIEW_HERO_PORTRAIT_ID,
         akHeroTraits[who->portrait].m_large_portrait_name, 0x800));
-    m_widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
+    Widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
         "smalfont.fnt", font::WHITE, BOTTOM_VIEW_HERO_NAME_ID,
         font::LEFT_JUSTIFIED, 0, 8));
 
     int id = BOTTOM_VIEW_HERO_ATTACK_ID;
     for (int i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", who->getPrimarySkill(i));
-        m_widgets.push_back(new textWidget(g_heroStatCoords[i][0],
+        Widgets.push_back(new textWidget(g_heroStatCoords[i][0],
             g_heroStatCoords[i][1], 23, 16, gText, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED, 0, 8));
         id++;
     }
 
     sprintf(gText, "%d", who->mana);
-    m_widgets.push_back(new textWidget(145, 93, 27, 14, gText, "tiny.fnt",
+    Widgets.push_back(new textWidget(145, 93, 27, 14, gText, "tiny.fnt",
         font::WHITE, BOTTOM_VIEW_HERO_SPELL_POINTS_ID, font::CENTER_JUSTIFIED,
         0, 8));
 
-    m_widgets.push_back(new iconWidget(5, 74, 22, 12,
+    Widgets.push_back(new iconWidget(5, 74, 22, 12,
         BOTTOM_VIEW_HERO_MORALE_ID, "imrl22.def",
         who->getMorale(NULL, false, true) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(5, 91, 22, 12,
+    Widgets.push_back(new iconWidget(5, 91, 22, 12,
         BOTTOM_VIEW_HERO_LUCK_ID, "ilck22.def",
         who->getLuck(NULL, false, true) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
@@ -439,7 +439,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
             TCreatureType type = who->heroArmy.m_armyTypes[j];
             if (type != eCreatureNone) {
-                m_widgets.push_back(new iconWidget(g_heroArmyCoords[j][0],
+                Widgets.push_back(new iconWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1], 32, 32, id++, "cprsmall.def",
                     type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
@@ -449,7 +449,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                 else
                     text = formatString("%dk", who->heroArmy.numTroops[j] / 1000);
 
-                m_widgets.push_back(new textWidget(g_heroArmyCoords[j][0],
+                Widgets.push_back(new textWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1] + 34, 32, 13, text.c_str(),
                     "tiny.fnt", font::WHITE, id++,
                     font::CENTER_JUSTIFIED, 0, 8));
@@ -457,7 +457,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         }
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -629,16 +629,16 @@ MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomV
 TBottomViewTown::TBottomViewTown(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    m_widgets.reserve(25);
+    Widgets.reserve(25);
 
-    m_widgets.push_back(new bitmapBorder(0, 0, 176, 166,
+    Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatCs.pcx", 0x800));
 
     town* which = gpGame->getCurrTown();
 
-    m_widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
+    Widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
         which->getPortraitFrame(false), 0, false, 0, 0x10));
-    m_widgets.push_back(new textWidget(66, 1, 107, 16, which->m_name.c_str(),
+    Widgets.push_back(new textWidget(66, 1, 107, 16, which->m_name.c_str(),
         "smalfont.fnt", font::WHITE, 0x7d2, 0, 0, 8));
 
     int hallLevel = 0;
@@ -651,7 +651,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     std::string townSizeName = g_townSizeNames[hallLevel];
 
-    m_widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
+    Widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
         hallLevel, 0, false, 0, 0x10));
 
     int fortLevel;
@@ -664,11 +664,11 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     else
         fortLevel = 3;
 
-    m_widgets.push_back(new iconWidget(105, 31, 34, 34, 0x7d4, "itmcls.def",
+    Widgets.push_back(new iconWidget(105, 31, 34, 34, 0x7d4, "itmcls.def",
         fortLevel, 0, false, 0, 0x10));
 
     if (which->garrisonHero != -1)
-        m_widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
+        Widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
             "townqkgh.pcx", 0x800));
 
     if (which->hasBuilding(MARKETPLACE_SILO_ID, true)) {
@@ -683,18 +683,18 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             }
         }
         if (found == BOTTOM_VIEW_SILO_TWO_RESOURCES) {
-            m_widgets.push_back(new iconWidget(6, 75, 20, 18, 0x7d7,
+            Widgets.push_back(new iconWidget(6, 75, 20, 18, 0x7d7,
                 "smalres.def", resource[1], 0, false, 0, 0x10));
-            m_widgets.push_back(new iconWidget(6, 87, 20, 18, 0x7d7,
+            Widgets.push_back(new iconWidget(6, 87, 20, 18, 0x7d7,
                 "smalres.def", resource[2], 0, false, 0, 0x10));
         } else if (found == BOTTOM_VIEW_SILO_ONE_RESOURCE) {
-            m_widgets.push_back(new iconWidget(6, 81, 20, 18, 0x7d7,
+            Widgets.push_back(new iconWidget(6, 81, 20, 18, 0x7d7,
                 "smalres.def", resource[1], 0, false, 0, 0x10));
         }
     }
 
     sprintf(gText, "%d", which->getGoldIncome(true));
-    m_widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
+    Widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
         font::WHITE, 0x7d6, 1, 0, 8));
 
     int numArmies = which->getArmy().getNumArmies();
@@ -708,7 +708,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             if (creature == -1)
                 continue;
 
-            m_widgets.push_back(new iconWidget(g_townArmyCoords[displaySlot][0],
+            Widgets.push_back(new iconWidget(g_townArmyCoords[displaySlot][0],
                 g_townArmyCoords[displaySlot][1],
                 32, 32, id++, "cprsmall.def", creature + 2, 0, false, 0, 0x10));
 
@@ -719,7 +719,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 quantityText << which->getArmy().numTroops[i] / 1000 << "k"
                               << std::ends;
 
-            m_widgets.push_back(new textWidget(g_townArmyCoords[displaySlot][0],
+            Widgets.push_back(new textWidget(g_townArmyCoords[displaySlot][0],
                 g_townArmyCoords[displaySlot][1] + 34, 32, 13,
                 quantityText.str(), "tiny.fnt",
                 font::WHITE, id++, 1, 0, 8));
@@ -729,7 +729,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         }
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -760,10 +760,10 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 {
     int i;
 
-    m_widgets.reserve(8);
+    Widgets.reserve(8);
 
     int id = BOTTOM_VIEW_BACKGROUND_ID;
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatin.pcx", 0x800));
 
     int townCount[4];
@@ -784,19 +784,19 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     std::string text;
 
     for (i = 0; i < 4; i++) {
-        m_widgets.push_back(new iconWidget(42 * i + 6, 11, 38, 38, id++,
+        Widgets.push_back(new iconWidget(42 * i + 6, 11, 38, 38, id++,
             "itmtl.def", i, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         if (townCount[i] > 0)
-            m_widgets.push_back(new textWidget(42 * i + 7, 56, 37, 17,
+            Widgets.push_back(new textWidget(42 * i + 7, 56, 37, 17,
                 formatString("%d", townCount[i]).c_str(), "smalfont.fnt",
                 font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
     text = formatString("%s:", (*g_generalText)[GENERAL_TEXT_ALLIES]);
-    m_widgets.push_back(new textWidget(10, 103, 57, 20, text.c_str(),
+    Widgets.push_back(new textWidget(10, 103, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     text = formatString("%s:", (*g_generalText)[GENERAL_TEXT_ENEMIES]);
-    m_widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
+    Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
 
     int allyX, enemyX;
@@ -804,12 +804,12 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     for (i = 0; i < NUM_PLAYERS; i++) {
         if (!gpGame->m_playerDisabled[i]) {
             if (gpGame->onSameTeam(i, giCurWatchPlayer)) {
-                m_widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
+                Widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
                     "itgflags.def", i, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN));
                 allyX += 15;
             } else {
-                m_widgets.push_back(new iconWidget(enemyX, 133, 15, 20, id++,
+                Widgets.push_back(new iconWidget(enemyX, 133, 15, 20, id++,
                     "itgflags.def", i, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN));
                 enemyX += 15;
@@ -817,7 +817,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
         }
     }
 
-    for (widget** it = m_widgets.begin(); it != m_widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
     }
@@ -852,24 +852,24 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
 {
     int id = BOTTOM_VIEW_ENEMY_TURN_ID;
 
-    m_widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatNx.pcx", 0x800));
 
     m_crest = new iconWidget(20, 51, 58, 64, id++, "crest58.def",
         g_netLocalGamePos, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    m_widgets.push_back(m_crest);
+    Widgets.push_back(m_crest);
 
     m_sand = new iconWidget(98, 51, 58, 64, id++, "HourSand.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     m_sand->setIconFrame(0);
-    m_widgets.push_back(m_sand);
+    Widgets.push_back(m_sand);
 
     m_frame = 0;
     m_frameDelay = 50;
 
     m_hourGlass = new iconWidget(98, 51, 58, 64, id++, "HourGlas.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    m_widgets.push_back(m_hourGlass);
+    Widgets.push_back(m_hourGlass);
 
     m_step = 0;
     m_lastPlayerPos = g_netLocalGamePos;
@@ -882,16 +882,16 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     }
 
     if (g_currentPlayer->IsHuman()) {
-        m_widgets.push_back(new textWidget(0, 20, 176, 31,
+        Widgets.push_back(new textWidget(0, 20, 176, 31,
             (*g_generalText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
-        m_widgets.push_back(new textWidget(0, 123, 176, 31,
+        Widgets.push_back(new textWidget(0, 123, 176, 31,
             g_currentPlayer->m_name, "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
-    for (unsigned int w = 0; w < m_widgets.size(); w++)
-        addWidget(m_widgets[w], -1);
+    for (unsigned int w = 0; w < Widgets.size(); w++)
+        addWidget(Widgets[w], -1);
 
     m_lastStepTime = GameTime::get();
 }

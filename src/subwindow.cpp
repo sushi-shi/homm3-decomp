@@ -15,8 +15,8 @@ VA(0x005aa340, 0x41)
 DC_ADDRESS(0x158d34, 0x78)
 MAC_ADDRESS(0x19b838, 0x90)
 TSubWindow::TSubWindow()
-    : m_x(0), m_y(0), m_width(0), m_height(0), m_parentWindow(NULL),
-      m_lowId(0xffff), m_highId(0xffff0001), m_background(NULL)
+    : X(0), Y(0), Width(0), Height(0), ParentWindow(NULL),
+      m_lowId(0xffff), m_highId(0xffff0001), Background(NULL)
 {
 }
 
@@ -26,8 +26,8 @@ VA(0x005aa3c0, 0x4F)
 DC_ADDRESS(0x158dac, 0x66)
 MAC_ADDRESS(0x19b8c8, 0x94)
 TSubWindow::TSubWindow(int inX, int inY, int w, int h, heroWindow* parentWindow)
-    : m_x(inX), m_y(inY), m_width(w), m_height(h), m_parentWindow(parentWindow),
-      m_lowId(0xffff), m_highId(0xffff0001), m_background(NULL)
+    : X(inX), Y(inY), Width(w), Height(h), ParentWindow(parentWindow),
+      m_lowId(0xffff), m_highId(0xffff0001), Background(NULL)
 {
 }
 
@@ -36,8 +36,8 @@ DC_ADDRESS(0x158e14, 0x4a)
 MAC_ADDRESS(0x19b95c, 0x94)
 TSubWindow::~TSubWindow()
 {
-    if (m_background)
-        delete m_background;
+    if (Background)
+        delete Background;
 }
 
 VA(0x005aa470, 0x25)
@@ -45,11 +45,11 @@ DC_ADDRESS(0x158e60, 0x1c)
 MAC_ADDRESS(0x19b9f0, 0x18)
 void TSubWindow::initialize(int inX, int inY, int w, int h, heroWindow* parentWindow)
 {
-    m_x = inX;
-    m_y = inY;
-    m_width = w;
-    m_height = h;
-    m_parentWindow = parentWindow;
+    X = inX;
+    Y = inY;
+    Width = w;
+    Height = h;
+    ParentWindow = parentWindow;
 }
 
 VA(0x005aa4a0, 0x45)
@@ -57,20 +57,20 @@ DC_ADDRESS(0x158e7c, 0x3e)
 MAC_ADDRESS(0x19ba08, 0x6c)
 void TSubWindow::addWidget(widget* newWidget, int newPriority)
 {
-    newWidget->x += static_cast<short>(m_x);
-    newWidget->y += static_cast<short>(m_y);
+    newWidget->x += static_cast<short>(X);
+    newWidget->y += static_cast<short>(Y);
     if (newWidget->id < m_lowId)
         m_lowId = newWidget->id;
     if (newWidget->id > m_highId)
         m_highId = newWidget->id;
-    m_parentWindow->addWidget(newWidget, newPriority);
+    ParentWindow->addWidget(newWidget, newPriority);
 }
 
 // Original: TSubWindow::RemoveWidget; subwindow.cpp:111
 DC_ADDRESS(0x158ebc, 0x12)
 void TSubWindow::removeWidget(widget* killWidget)
 {
-    m_parentWindow->removeWidget(killWidget);
+    ParentWindow->removeWidget(killWidget);
 }
 
 VA(0x005aa4f0, 0x63)
@@ -82,12 +82,12 @@ void TSubWindow::draw(unsigned char update, int lowID, int highID)
         lowID = m_lowId;
     if (highID == WINDOW_ALL_WIDGETS_HIGH)
         highID = m_highId;
-    m_parentWindow->drawWindow(false, lowID, highID);
+    ParentWindow->drawWindow(false, lowID, highID);
     if (update) {
         // DC selects a full combat refresh for its combat-mode branch;
         // Complete has only this ordinary parent-relative rectangle path.
         gpWindowManager->updateScreen(
-            m_x + m_parentWindow->x, m_y + m_parentWindow->y, m_width, m_height);
+            X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
     }
 }
 
@@ -96,10 +96,10 @@ DC_ADDRESS(0x158f4c, 0x58)
 MAC_ADDRESS(0x19bb18, 0x9c)
 void TSubWindow::saveBackground()
 {
-    m_background = new Bitmap16Bit(m_width, m_height);
+    Background = new Bitmap16Bit(Width, Height);
     pollSound();
-    m_background->Grab(gpWindowManager->screenBitmap,
-        m_x + m_parentWindow->x, m_y + m_parentWindow->y);
+    Background->Grab(gpWindowManager->screenBitmap,
+        X + ParentWindow->x, Y + ParentWindow->y);
     pollSound();
 }
 
@@ -108,15 +108,15 @@ DC_ADDRESS(0x158fa4, 0xf0)
 MAC_ADDRESS(0x19bbb4, 0xf8)
 void TSubWindow::restoreBackground()
 {
-    if (m_background) {
-        int drawX = m_x + m_parentWindow->x;
-        int drawY = m_y + m_parentWindow->y;
+    if (Background) {
+        int drawX = X + ParentWindow->x;
+        int drawY = Y + ParentWindow->y;
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
         // The Bitmap16Bit-destination Draw overload.
-        m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
+        Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
             screen, drawX, drawY, false);
-        gpWindowManager->updateScreen(drawX, drawY, m_width + 1, m_height);
-        delete m_background;
-        m_background = NULL;
+        gpWindowManager->updateScreen(drawX, drawY, Width + 1, Height);
+        delete Background;
+        Background = NULL;
     }
 }
