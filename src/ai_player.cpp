@@ -5265,8 +5265,8 @@ static long getFullValue(const hero* ourHero)
     value = static_cast<long>(
         value * ourHero->getCombatValueModifier());
     value += caster.getBestSpellValue(
-        SPELL_VALUE_CLASS_MASK ^ SPELL_VALUE_SPECIAL);
-    value += caster.getBestSpellValue(SPELL_VALUE_SPECIAL);
+        SPELL_FLAG_AI_CLASS_MASK ^ SPELL_FLAG_AI_SPECIAL);
+    value += caster.getBestSpellValue(SPELL_FLAG_AI_SPECIAL);
 
     // DC 0x37758 constructs this artifact with -1 before the slot loop; its
     // initial value is dead, but the source lifetime spans the loop.

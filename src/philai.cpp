@@ -916,7 +916,7 @@ long type_spellvalue::getValueOfIncrease(long baseValue,
     m_power += powerChange;
     m_duration += durationChange;
     m_mana += manaChange;
-    long increased = getBestSpellValue(SPELL_VALUE_CLASS_MASK);
+    long increased = getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
     m_power -= powerChange;
     m_duration -= durationChange;
     m_mana -= manaChange;
@@ -1571,7 +1571,7 @@ MAC_ADDRESS(0x13e09c, 0xbc)
 static long getSchoolValue(const hero* ourHero, TSecondarySkill skill)
 {
     type_spellvalue value(ourHero);
-    long baseValue = value.getBestSpellValue(SPELL_VALUE_CLASS_MASK);
+    long baseValue = value.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
 
     signed char level = ourHero->getSecondarySkill(skill);
     int oldLevel = level;
@@ -1581,7 +1581,7 @@ static long getSchoolValue(const hero* ourHero, TSecondarySkill skill)
         const_cast<hero*>(ourHero)->m_skillLevel[skill] = level + 1;
 
     long schoolValue =
-        value.getBestSpellValue(SPELL_VALUE_CLASS_MASK) - baseValue;
+        value.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK) - baseValue;
     const_cast<hero*>(ourHero)->m_skillLevel[skill] = oldLevel;
     return schoolValue;
 }
@@ -2429,24 +2429,24 @@ long type_spellvalue::getRawSpellValue(SpellID spell) const
         return 0;
 
     long timesCastable = cost > 0 ? m_mana / cost : 1000;
-    switch (traits->m_flags & SPELL_VALUE_CLASS_MASK) {
-    case SPELL_VALUE_DAMAGE:
+    switch (traits->m_flags & SPELL_FLAG_AI_CLASS_MASK) {
+    case SPELL_FLAG_AI_DAMAGE:
         return getDamageSpellValue(spell, TSkillMastery(mastery), timesCastable,
                                       m_stackValue);
-    case SPELL_VALUE_DAMAGE_ONCE:
+    case SPELL_FLAG_AI_DAMAGE_ONCE:
         return getDamageSpellValue(spell, TSkillMastery(mastery), 1,
                                    m_stackValue);
-    case SPELL_VALUE_MASS_DAMAGE:
+    case SPELL_FLAG_AI_MASS_DAMAGE:
         return getMassDamageSpellValue(spell, TSkillMastery(mastery),
                                        timesCastable);
-    case SPELL_VALUE_ENCHANTMENT:
+    case SPELL_FLAG_AI_ENCHANTMENT:
         return getEnchantmentValue(spell, TSkillMastery(mastery),
                                    timesCastable);
-    case SPELL_VALUE_SUMMONING: {
+    case SPELL_FLAG_AI_SUMMONING: {
         long damage = traits->m_AI_value[mastery] * (m_power + mastery);
         return getSummoningValue(damage, timesCastable);
     }
-    case SPELL_VALUE_SPECIAL:
+    case SPELL_FLAG_AI_SPECIAL:
         return static_cast<long>(
             (sqrt(static_cast<double>(timesCastable)) * 0.001 + 0.009)
             * static_cast<double>(traits->m_AI_value[mastery]
@@ -2491,7 +2491,7 @@ long aiGetSpellValue(const hero* ourHero, SpellID spell)
         return 0;
 
     long raw = value.getRawSpellValue(spell);
-    long damageClass = akSpellTraits[spell].m_flags & SPELL_VALUE_ANY_DAMAGE;
+    long damageClass = akSpellTraits[spell].m_flags & SPELL_FLAG_AI_ANY_DAMAGE;
     if (damageClass == 0)
         return raw;
 
@@ -2521,7 +2521,7 @@ void aiSetHeroBonuses(hero* ourHero)
     ourHero->m_turnExperienceToRvRatio =
         valueOfExperience(ourHero, ourHero->m_army);
 
-    long baseValue = caster.getBestSpellValue(SPELL_VALUE_CLASS_MASK);
+    long baseValue = caster.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
     long value =
         max(caster.getValueOfIncrease(baseValue, 1, 1, 0), 10);
     ourHero->setValueOfPower(value);
@@ -2533,7 +2533,7 @@ void aiSetHeroBonuses(hero* ourHero)
 
     long initialMana = caster.getMana();
     caster.setMana(ourHero->m_mana);
-    baseValue = caster.getBestSpellValue(SPELL_VALUE_CLASS_MASK);
+    baseValue = caster.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
 
     if (ourHero->m_mana >= initialMana)
         ourHero->setValueOfWell(0);

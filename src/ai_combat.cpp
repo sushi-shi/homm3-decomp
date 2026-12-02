@@ -19,19 +19,6 @@
 #include "terrain.h"
 #include "town.h"
 
-// The mutually exclusive AI-dispatch family encoded in TSpellTraits::m_flags.
-// cast_spell masks precisely these six bits twice and switches on the five
-// values below; the sixth bit has no quick-combat implementation. Names are
-// behavior-derived and local to this TU. Kept as constants rather than a new
-// enum because adding enumerators to armygrp.h measurably perturbs unrelated
-// VC6 units through their shared type environment.
-const unsigned int g_aiSpellDirectDamage = 0x8000;
-const unsigned int g_aiSpellOpeningDamage = 0x10000;
-const unsigned int g_aiSpellMassDamage = 0x20000;
-const unsigned int g_aiSpellEnchantment = 0x40000;
-const unsigned int g_aiSpellResurrection = 0x80000;
-const unsigned int g_aiSpellClassMask = 0x1f8000;
-
 // Retail uniquely proves artifact 0x53 (ARTIFACT_RECANTERS_CLOAK)
 // suppresses level-3+ magic on either side. Familiar's 0x2b identity is
 // shared through TCreatureType: CastSpell and this AI projection
@@ -843,21 +830,21 @@ void type_AI_combat_data::castSpell(
 
         type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                   mastery, spellPower, spellDuration);
-        switch (akSpellTraits[spell].m_flags & g_aiSpellClassMask) {
-        case g_aiSpellDirectDamage:
+        switch (akSpellTraits[spell].m_flags & SPELL_FLAG_AI_CLASS_MASK) {
+        case SPELL_FLAG_AI_DAMAGE:
             getDamageSpellValue(choice, defender);
             break;
-        case g_aiSpellOpeningDamage:
+        case SPELL_FLAG_AI_DAMAGE_ONCE:
             if (round == const_very_fast)
                 getDamageSpellValue(choice, defender);
             break;
-        case g_aiSpellMassDamage:
+        case SPELL_FLAG_AI_MASS_DAMAGE:
             getMassDamageValue(choice, defender);
             break;
-        case g_aiSpellEnchantment:
+        case SPELL_FLAG_AI_ENCHANTMENT:
             getEnchantmentValue(choice, defender);
             break;
-        case g_aiSpellResurrection:
+        case SPELL_FLAG_AI_SUMMONING:
             getSummoningValue(choice);
             break;
         }
@@ -876,20 +863,20 @@ void type_AI_combat_data::castSpell(
         defender.m_mana += bestManaCost / 5;
 
     switch (akSpellTraits[bestChoice.m_spell].m_flags
-            & g_aiSpellClassMask) {
-    case g_aiSpellDirectDamage:
-    case g_aiSpellOpeningDamage:
+            & SPELL_FLAG_AI_CLASS_MASK) {
+    case SPELL_FLAG_AI_DAMAGE:
+    case SPELL_FLAG_AI_DAMAGE_ONCE:
         castDamageSpell(bestChoice, defender);
         return;
-    case g_aiSpellMassDamage:
+    case SPELL_FLAG_AI_MASS_DAMAGE:
         castMassDamageSpell(bestChoice, m_currentHero);
         defender.castMassDamageSpell(
             bestChoice, m_currentHero);
         return;
-    case g_aiSpellEnchantment:
+    case SPELL_FLAG_AI_ENCHANTMENT:
         castEnchantment(bestChoice, defender);
         return;
-    case g_aiSpellResurrection:
+    case SPELL_FLAG_AI_SUMMONING:
         castSummoning(bestChoice);
         return;
     }

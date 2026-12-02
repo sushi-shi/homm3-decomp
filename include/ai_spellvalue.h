@@ -18,26 +18,9 @@
 
 class hero;
 
-// TSpellTraits::field_c carries an AI VALUE-CLASS field in bits 15..20:
-// get_raw_spell_value switches on `field_c & 0x1f8000` and dispatches one
-// appraisal per value.  The names are role-derived from the arm each
-// value selects (byte-proven at 0x5273d0); the values themselves are
-// retail immediates.  AI_get_spell_value's own 0x38000 mask is exactly
-// the three damage classes, which is why it gets its own name.
-// ai_combat.cpp carries TU-local twins of the same six bits
-// (AI_SPELL_DIRECT_DAMAGE .. AI_SPELL_CLASS_MASK) reached from
-// cast_spell; the values agree bit for bit and the two rosters stay
-// separate for the include-set reason its comment records.
-enum ESpellValueClass {
-    SPELL_VALUE_DAMAGE = 0x8000,
-    SPELL_VALUE_DAMAGE_ONCE = 0x10000,
-    SPELL_VALUE_MASS_DAMAGE = 0x20000,
-    SPELL_VALUE_ENCHANTMENT = 0x40000,
-    SPELL_VALUE_SUMMONING = 0x80000,
-    SPELL_VALUE_SPECIAL = 0x100000,
-    SPELL_VALUE_ANY_DAMAGE = 0x38000,
-    SPELL_VALUE_CLASS_MASK = 0x1f8000
-};
+// The AI's class of a spell (bits 15..20 of TSpellTraits::m_flags, which
+// getRawSpellValue switches on) is armygrp.h's SPELL_FLAG_AI_* in
+// ESpellTraitFlags, beside the record.
 
 // Retail layout (36 B): the five Dreamcast scalars in DC order, then the
 // creature-value vector.  DC reports 32 because its STLport vector is

@@ -13,10 +13,10 @@
 DC_ADDRESS(0x04fd34, 0x20)
 inline unsigned char isMindSpell(int spell)
 {
-    return (akSpellTraits[spell].m_flags & 0x400) != 0;
+    return (akSpellTraits[spell].m_flags & SPELL_FLAG_MIND) != 0;
 }
 
-// The TSpellTraits::m_flags bit names (ESpellTargetFlags, ESpellTraitFlags)
+// The TSpellTraits::m_flags bit names (ESpellTraitFlags)
 // and spellTargetsASingleArmy (spelldefs.cpp) are declared in armygrp.h,
 // beside the akSpellTraits view their AI and combat callers already include.
 unsigned char InitializeSpellTraitsTable();
