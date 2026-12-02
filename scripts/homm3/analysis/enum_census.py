@@ -723,7 +723,11 @@ def const_copies(entries, blocks) -> list:
 
 def native_matches(entries, blocks) -> tuple:
     """Per Dreamcast enum: the blocks carrying its members. Returns
-    (rows, block key -> native summary)."""
+    (rows, block key -> native summary).
+
+    A class-nested Dreamcast enum (`TQuickHeroWindow::EOtherWidgetIDs`)
+    matches only blocks nested in the class of that name: generic member
+    names such as BACKGROUND_ID or ROLLOVER_ID recur in every window."""
     native = defaultdict(dict)
     for entry in entries:
         if entry.origin == "dc" and entry.kind == "enumerator":
@@ -734,7 +738,10 @@ def native_matches(entries, blocks) -> tuple:
         for name, value in members.items():
             dc_values[value].add(name)
         best = []
+        dc_class = dc_name.split("::")[0] if "::" in dc_name else ""
         for block in blocks:
+            if dc_class and block.scope.split("::")[0] != dc_class:
+                continue
             same = sum(1 for name, value in block.members
                        if name in members and members[name] == value)
             if not same:

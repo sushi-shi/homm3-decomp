@@ -175,6 +175,19 @@ class LookAlikeTests(unittest.TestCase):
         self.assertEqual(summary, {"a.h:EEffect": "TEffect (1/2)"})
         self.assertEqual(rows[0][5], ["eAcid=81 (DC ePoof)"])
 
+    def test_class_nested_native_enum_matches_only_its_class(self):
+        blocks, entries, _ = _blocks({"a.h": """
+            class TQuickHero { enum { BACKGROUND_ID = 2000, NAME_ID = 2002 }; };
+            class TTownGate { enum { BACKGROUND_ID = 2000, TITLE_ID = 2002 }; };
+        """})
+        entries += [constants.Entry(2000, "BACKGROUND_ID", "enumerator", "dc", "NB11",
+                                    "TQuickHero::EWidgetIDs"),
+                    constants.Entry(2002, "NAME_ID", "enumerator", "dc", "NB11",
+                                    "TQuickHero::EWidgetIDs")]
+        _, summary = census.native_matches(entries, list(blocks.values()))
+        self.assertEqual(summary, {"a.h:TQuickHero::<BACKGROUND_ID>":
+                                   "TQuickHero::EWidgetIDs (2/2)"})
+
 
 class ImageTests(unittest.TestCase):
     def test_images_follow_quoted_includes(self):
