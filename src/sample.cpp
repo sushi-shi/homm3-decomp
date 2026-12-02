@@ -1,11 +1,10 @@
 // 3 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
+#include <bitset>
 #include <string.h>
 
 #include "sample.h"
-
-#include "terrain.h"
 
 // Mac embeds a native sound owner that decodes RIFF/WAVE or AIFF/AIFC
 // before playback; Windows Miles receives the copied file bytes directly.

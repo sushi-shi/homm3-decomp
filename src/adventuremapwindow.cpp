@@ -1454,6 +1454,11 @@ void TAdventureMapWindow::onSleepChange(unsigned char on)
     }
 }
 
+// COMDAT pairing: bitset<10>::_Xran, which terrain.h's masks (retail
+// 0x401000, this compiland's opening run) are the first in link order to
+// instantiate; retail keeps the one copy inside this object's range.
+VA_COMPGEN(0x00404410, 0xCB, BITSET_XRAN, Bitset10)
+
 // 0x404690 is NOT a basic_string destructor - it stores logic_error's vtable
 // 0x6455bc and tail-calls ~exception, so it is `??1logic_error`, claimed in
 // objecttype.cpp with the rest of that COMDAT group (0x404640 / 0x404660 /

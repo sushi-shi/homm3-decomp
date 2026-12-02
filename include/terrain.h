@@ -79,9 +79,15 @@
 // retail function; 51 of them carry the terrain.h initializers in the DC
 // corpus too, while 6 of the 7 units the preceding-TU reading had
 // selected (border, iconwdgt, mousemgr, resource, sample, smackmgr) have
-// none there. Those six still include this header: removing it loses the
-// bitset<10>::_Xran COMDAT border's claim pairs and sample's retail
-// destructor shape, which another standard header must supply first.
+// none there, and none of the six includes it (no other image runs masks in
+// them either). Each still ends with retail's 32-byte ctype<unsigned
+// short>::id guard (0x450930, 0x4eb340, 0x50da60, 0x5587b0, 0x566ea0,
+// 0x5990c0), so each reaches <string>'s locale state: iconwdgt (button.h)
+// and smackmgr directly, border, mousemgr, resource and sample through
+// <bitset>, the standard header this one used to supply them; nothing in
+// the retail bytes picks <bitset> over <string>. The bitset<10>::_Xran
+// COMDAT (0x404410) sits in adventuremapwindow's range, behind that
+// compiland's opening run, and is claimed there.
 // Runs that sit inside one of our units' retail ranges (advmgr, game,
 // town, kb, mapcell, ...) mark TU boundaries this tree does not draw yet.
 

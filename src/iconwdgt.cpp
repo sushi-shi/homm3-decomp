@@ -10,7 +10,6 @@
 #include "misc.h"
 #include "palette.h"
 #include "resourcemanager.h"
-#include "terrain.h"
 #include "window.h"
 #include "winmgr.h"
 

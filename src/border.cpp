@@ -1,5 +1,6 @@
 #include "va.h"
 
+#include <bitset>
 #include <string.h>
 
 #include "border.h"
@@ -7,7 +8,6 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "resourcemanager.h"
-#include "terrain.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -464,7 +464,3 @@ int bitmapBorder16::main(message& msg)
     }
     return border::main(msg);
 }
-
-// COMDAT pairing: bitset<10>::_Xran, the only bitset width this object
-// instantiates.
-VA_COMPGEN(0x00404410, 0xCB, BITSET_XRAN, Bitset10)

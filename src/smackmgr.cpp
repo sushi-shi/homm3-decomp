@@ -21,7 +21,6 @@
 #include "mousemgr.h"
 #include "prefs.h"
 #include "soundmgr.h"
-#include "terrain.h"
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"

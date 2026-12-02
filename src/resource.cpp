@@ -1,11 +1,10 @@
 // 2 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
+#include <bitset>
 #include <string.h>
 
 #include "resource.h"
-
-#include "terrain.h"
 
 VA(0x00558720, 0x4E)
 DC_ADDRESS(0x120934, 0x68)

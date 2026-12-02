@@ -3,6 +3,7 @@
 
 #include "platform.h"
 #include <ddraw.h>
+#include <bitset>
 #include <string.h>
 
 #include "mousemgr.h"
@@ -10,7 +11,6 @@
 #include "bitmap16.h"
 #include "kbwin.h"
 #include "resourcemanager.h"
-#include "terrain.h"
 #include "wingraph.h"
 
 // SetPointer's re-entrancy latch - the byte immediately after the
