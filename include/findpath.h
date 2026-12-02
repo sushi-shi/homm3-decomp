@@ -26,6 +26,14 @@ enum type_search_type {
     const_AI_alternate_search
 };
 
+// A movement allowance no path exhausts: buildPath's limit and
+// seedPosition's mobility when a route must not be cut short
+// (the route shown for a hero, the AI's treasure scan, a walking hero's
+// path in doAdvCommand). No native name survives.
+enum EPathMobilityLimit {
+    PATH_UNLIMITED_MOBILITY = 59999
+};
+
 // The path grid record. Field names and offsets are the Dreamcast
 // fieldlist, with the PC-only flag described below; the STRIDE is retail-proven at THIRTY bytes by
 // searchArray::get_travel_time (0x4b3f20 indexes cellData with

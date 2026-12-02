@@ -8397,14 +8397,16 @@ void advManager::seedTo(type_point target)
     type_point start = currentHero->getLocation();
 
     if (!m_seedingValid) {
-        g_searchArray->seedPosition(currentHero, start, target, 59999,
+        g_searchArray->seedPosition(currentHero, start, target,
+                                    PATH_UNLIMITED_MOBILITY,
                                     m_cursorType == BOAT,
                                     const_normal_search,
                                     currentHero->m_movePoints, 0);
     } else {
         if (m_fullySeeded)
             return;
-        g_searchArray->seedPosition(currentHero, start, target, 59999,
+        g_searchArray->seedPosition(currentHero, start, target,
+                                    PATH_UNLIMITED_MOBILITY,
                                     m_cursorType == BOAT,
                                     const_normal_search,
                                     currentHero->m_movePoints, 1);

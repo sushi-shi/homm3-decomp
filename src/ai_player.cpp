@@ -2971,7 +2971,7 @@ static void markStrategicMap(
         currentSearchArray.seedPosition(
             currentHero, point, type_point(-1, -1, -1), 500,
             cell->m_groundSet == eTerrainWater, const_AI_treasure_search,
-            59999, 0);
+            PATH_UNLIMITED_MOBILITY, 0);
 
         short nearbyCost;
         if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
