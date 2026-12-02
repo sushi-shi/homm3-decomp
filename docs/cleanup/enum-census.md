@@ -204,3 +204,30 @@ as patches by the seventh worker, not verified by all-units builds; see
   NH3API the rest).
 - `TOWN_BUILDING_SLOTS` is a second name of `MAX_BUILDING_TYPE` (two of
   its seven uses sit in `initializeGameData`, below its MAX).
+
+### Phase 2, batch 3 (2026-12-02)
+
+Each family was rewritten, then verified by one all-units fast build in
+every image that compiles the changed headers (no per-function MAX
+change, max-drops 0), and committed with its ledger rows.
+
+| Family | Decision | Evidence |
+| --- | --- | --- |
+| `ESpellTargetFlags`, `ESpellValueClass`, ai_combat's `g_aiSpell*` | merged into `ESpellTraitFlags` (armygrp.h) | all mask or switch `TSpellTraits::m_flags`; the AI class bits are `SPELL_FLAG_AI_*`, isMindSpell's 0x400 is `SPELL_FLAG_MIND`. Open: `SPELL_TARGET_MARK_AREA` (0x280) contains `SPELL_FLAG_DAMAGE` (0x200) |
+| `EAdvmgrRetailObjectType` | merged into `TAdventureObjectType` | 15 shared declarations (`NewmapCell::m_type`, the object records' type, `akAdvObjectTypeTraits[]`, the editor's tables); the two value ranges interleave. `retailobjecttype.h` is now only an include of `adventureobjecttype.h` |
+| `army::EArmyCreatureId` | merged into `TCreatureType` | `army::m_creatureType`, `akCreatureTypeTraits[]`, `getArmyName`; each value is the `TCreatureType` member of the same name |
+| `TOWN_TYPE_COUNT`, `TOWN_BUILDING_SLOTS` | second names of `kNumTownTypes` and `MAX_BUILDING_TYPE` | the extents and bounds of the same per-town-type and per-building arrays; `TOWN_TYPE_COUNT` stays as an alias for `tools/homm3-rmg-data`'s export; `THeroClassTraits::m_foundInTownType` takes `kNumTownTypes` |
+| hero.cpp's `g_keyCode*Shift` | merged into `EKeyCodes` | `message::m_codeX` of a key message |
+| game.cpp's general-text rows | merged into `EGeneralTextIndex` | `g_generalText->GetText`'s index; 431 was a copy, 10, 209, 213, 264, 265 new rows |
+| `TArtifact` | completed (43 ids), canonical | game.cpp's `g_productionArtifact*` and `g_artifactWizardsWellId` retire; artifact.cpp's combination and disabled tables spell names |
+| campaign ordinals | one `ECampaignOrdinal` in customcampaign.h | `SCampaign::m_currentCampaign` is the index of `g_campaignFileNames`; 20 is the custom campaign, 21 none. Five enums and the number-named constants retire; role-named constants take the enumerator; kb.cpp's three stay at their uses in `oldmain` (CUR below MAX) |
+
+Ledger after the batch: 783 pending, 17 retain, 23 canonical, 26 reuse. Not reached in this batch, in order: the hero-id family (hero
+45's three names and literal; `HeroId` against the Dreamcast `THeroID` the
+editors hold, a mangled-name change), lane B's remaining batch 12 to 14
+proposals (the condition-type sentinel, `NUM_CREATURE_MONTH_CREATURES`,
+`MonsterInfo::m_unused27`, the month-name roll bound, the
+`EKeyCodes` hotkey letters, the unnamed spell-trait bits, the
+`TBottomViewTown` widget ids, the viewport and path-limit constants, the
+RMG leftovers), the widget-id families and placeholders, the unused
+blocks, and the list of Dreamcast enums still spelled differently.
