@@ -114,11 +114,6 @@ TSpreadsheetResource* loadSpreadsheetData(const char* name,
 
 }
 
-DATA(0x0069e528)
-ResourceManager::TCacheMap g_resourceCache;
-VA_COMPGEN_AT(h3maped, 0x004dafe0, 0x17, STATIC_CTOR, g_resourceCache)
-VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCache)
-
 // ResourceManager's retail archive pool is eight interleaved 0x190-byte
 // slots. Open proves the leading dword is the archive pathname and every
 // resource lookup independently proves the LODFile subobject at +4.
@@ -143,6 +138,24 @@ int ResourceManager::t_lod_file_adapter::read(void* data, int size)
     return m_lodFile->read(data, size) ? 0 : size;
 }
 
+// Definition order from retail's initializer table: the LOD slots (0x559150),
+// the resource path (0x559230), the sound descriptors (0x5592b0), the archive
+// contexts (0x559320) and the cache (0x559400) follow the two adapter reads,
+// with TResourceLODSlot's constructor (0x5591e0) behind the slot table. Both
+// editors keep the same order (h3maped 0x4dacc0, 0x4dadb0, 0x4dae40, 0x4daec0,
+// 0x4dafe0).
+DATA(0x0069d870)
+TResourceLODSlot g_resourceLodSlots[8] = {
+    DATA_COMPGEN(0x00682ef8, resourceBitmapArchiveName, "h3bitmap.lod"),
+    DATA_COMPGEN(0x00682ee8, resourceSpriteArchiveName, "h3sprite.lod"),
+    DATA_COMPGEN(0x00682ed8, resourceAbBitmapArchiveName, "h3ab_bmp.lod"),
+    DATA_COMPGEN(0x00682ec8, resourceAbSpriteArchiveName, "h3ab_spr.lod"),
+    DATA_COMPGEN(0x00682eb8, resourcePBitmapArchiveName, "h3pbitma.lod"),
+    DATA_COMPGEN(0x00682ea8, resourcePSpriteArchiveName, "h3psprit.lod"),
+    DATA_COMPGEN(0x00682e98, resourceAbPBitmapArchiveName, "h3abp_bm.lod"),
+    DATA_COMPGEN(0x00682e88, resourceAbPSpriteArchiveName, "h3abp_sp.lod")
+};
+
 VA(0x005591e0, 0x1A)
 TResourceLODSlot::TResourceLODSlot(const char* name)
     : m_archiveName(name)
@@ -153,6 +166,83 @@ TResourceLODSlot::TResourceLODSlot(const char* name)
 VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 VA_COMPGEN_AT(h3maped, 0x004dad90, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
 VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
+
+// Only this TU uses the path. File-static linkage makes CodeWarrior address
+// the same-TU object directly through TOC 1+0x5494, as at Mac 0:0x15221c.
+DATA(0x0069e4f0) static std::string g_resourcePath;
+VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, g_resourcePath)
+VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, g_resourcePath)
+
+// The sound archive state is this object's: the game's handles sit in .data
+// just before its LOD-name literals (0x682e88), the header pointers in .bss
+// just before GreenBits (0x69d848..0x69d850) and the counts between BlueBits
+// and SaturatedGraphicsEasterEgg (0x69e5a4..0x69e5ac). Both editors, which
+// link no smackmgr.obj, keep the same neighbours in their Libraries copy.
+// Dreamcast proves the first two file/header pairs and their types in
+// DeleteSoundHeaders (dc 0x14acc8); Complete's loader at 0x5984a0 adds the
+// campaign archive. smackmgr's teardown proves the sentinel states: file
+// handles live in .data as INVALID_HANDLE_VALUE, header arrays in .bss as
+// null pointers.
+DATA(0x00682e80) HANDLE g_soundFile = INVALID_HANDLE_VALUE;
+DATA(0x0069d848) SoundHeaderStruct* g_soundHeader;
+DATA(0x00682e7c) HANDLE g_soundFileCd = INVALID_HANDLE_VALUE;
+DATA(0x0069d850) SoundHeaderStruct* g_soundHeaderCd;
+DATA(0x00682e84) HANDLE g_soundFileCampaign = INVALID_HANDLE_VALUE;
+DATA(0x0069d84c) SoundHeaderStruct* g_soundHeaderCampaign;
+DATA(0x0069e5a8) int g_soundCount;
+DATA(0x0069e5a4) int g_soundCountCd;
+DATA(0x0069e5ac) int g_soundCountCampaign;
+
+// Retail CRT 0x5592b0 binds campaign, installed, then CD sound archives.
+DATA(0x0069e500)
+TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
+    TSoundHeaderDescriptor(&g_soundHeaderCampaign, &g_soundCountCampaign,
+                           &g_soundFileCampaign),
+    TSoundHeaderDescriptor(&g_soundHeader, &g_soundCount, &g_soundFile),
+    TSoundHeaderDescriptor(&g_soundHeaderCd, &g_soundCountCd, &g_soundFileCd)
+};
+// The Libraries archive's CRT slot jumps over padding to this initializer.
+VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
+VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
+
+// Retail CRT 0x559320 supplies these twelve read-only lists and their
+// counts. LOD indices address g_resourceLodSlots; sound indices address
+// g_soundHeaderDescriptors. Context numbers follow g_videoGameState.
+DATA(0x00641028) static const int g_context0Sprites[2] = { 5, 1 };
+DATA(0x00641030) static const int g_context0Bitmaps[2] = { 4, 0 };
+DATA(0x00641038) static const int g_context0Sounds[2] = { 1, 0 };
+DATA(0x00641040) static const int g_context1Sprites[3] = { 7, 3, 1 };
+DATA(0x0064104c) static const int g_context1Bitmaps[3] = { 6, 2, 0 };
+DATA(0x00641058) static const int g_context1Sounds[3] = { 2, 1, 0 };
+DATA(0x00641064) static const int g_context2Sprites[1] = { 1 };
+DATA(0x00641068) static const int g_context2Bitmaps[1] = { 0 };
+DATA(0x0064106c) static const int g_context2Sounds[2] = { 1, 0 };
+DATA(0x00641074) static const int g_context3Sprites[2] = { 1, 3 };
+DATA(0x0064107c) static const int g_context3Bitmaps[2] = { 0, 2 };
+DATA(0x00641084) static const int g_context3Sounds[2] = { 1, 0 };
+
+DATA(0x0069e538)
+TResourceArchiveContext g_resourceArchiveContexts[4] = {
+    TResourceArchiveContext(2, g_context0Sprites, 2, g_context0Bitmaps,
+                           2, g_context0Sounds),
+    TResourceArchiveContext(3, g_context1Sprites, 3, g_context1Bitmaps,
+                           3, g_context1Sounds),
+    TResourceArchiveContext(1, g_context2Sprites, 1, g_context2Bitmaps,
+                           2, g_context2Sounds),
+    TResourceArchiveContext(2, g_context3Sprites, 2, g_context3Bitmaps,
+                           2, g_context3Sounds)
+};
+
+// The two tables' static initializers (h3maped InitLodFiles 0x4dacc0 and
+// InitLodDescriptors 0x4daec0 build the same tables).
+VA_COMPGEN(0x00559150, 0x84, STATIC_CTOR, g_resourceLodSlots)
+VA_COMPGEN(0x00559200, 0x17, STATIC_DTOR, g_resourceLodSlots)
+VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveContexts)
+
+DATA(0x0069e528)
+ResourceManager::TCacheMap g_resourceCache;
+VA_COMPGEN_AT(h3maped, 0x004dafe0, 0x17, STATIC_CTOR, g_resourceCache)
+VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCache)
 
 VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 
@@ -201,11 +291,6 @@ DATA(0x0069d854) int GreenBits;
 DATA(0x0069d85c) int BlueShift;
 DATA(0x0069e5a0) int BlueBits;
 }
-// Only this TU uses the path. File-static linkage makes CodeWarrior address
-// the same-TU object directly through TOC 1+0x5494, as at Mac 0:0x15221c.
-DATA(0x0069e4f0) static std::string g_resourcePath;
-VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, g_resourcePath)
-VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, g_resourcePath)
 
 // Complete-only common diagnostic, reconstructed from the identical seven-part
 // messages in 0x559510, 0x5599e0 and both 0x55c3c0 error paths. Retail evaluates
@@ -1304,38 +1389,6 @@ namespace ResourceManager {
 bool GetSoundFile(const char* localName, std::auto_ptr<char>& data, int* size);
 }
 
-// The sound archive state is this object's: the game's handles sit in .data
-// just before its LOD-name literals (0x682e88), the header pointers in .bss
-// just before GreenBits (0x69d848..0x69d850) and the counts between BlueBits
-// and SaturatedGraphicsEasterEgg (0x69e5a4..0x69e5ac). Both editors, which
-// link no smackmgr.obj, keep the same neighbours in their Libraries copy.
-// Dreamcast proves the first two file/header pairs and their types in
-// DeleteSoundHeaders (dc 0x14acc8); Complete's loader at 0x5984a0 adds the
-// campaign archive. smackmgr's teardown proves the sentinel states: file
-// handles live in .data as INVALID_HANDLE_VALUE, header arrays in .bss as
-// null pointers.
-DATA(0x00682e80) HANDLE g_soundFile = INVALID_HANDLE_VALUE;
-DATA(0x0069d848) SoundHeaderStruct* g_soundHeader;
-DATA(0x00682e7c) HANDLE g_soundFileCd = INVALID_HANDLE_VALUE;
-DATA(0x0069d850) SoundHeaderStruct* g_soundHeaderCd;
-DATA(0x00682e84) HANDLE g_soundFileCampaign = INVALID_HANDLE_VALUE;
-DATA(0x0069d84c) SoundHeaderStruct* g_soundHeaderCampaign;
-DATA(0x0069e5a8) int g_soundCount;
-DATA(0x0069e5a4) int g_soundCountCd;
-DATA(0x0069e5ac) int g_soundCountCampaign;
-
-// Retail CRT 0x5592b0 binds campaign, installed, then CD sound archives.
-DATA(0x0069e500)
-TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
-    TSoundHeaderDescriptor(&g_soundHeaderCampaign, &g_soundCountCampaign,
-                           &g_soundFileCampaign),
-    TSoundHeaderDescriptor(&g_soundHeader, &g_soundCount, &g_soundFile),
-    TSoundHeaderDescriptor(&g_soundHeaderCd, &g_soundCountCd, &g_soundFileCd)
-};
-// The Libraries archive's CRT slot jumps over padding to this initializer.
-VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
-VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
-
 // The direct Win32 file read replaces Dreamcast's separate data/header
 // outputs.
 VA(0x0055c130, 0x28F)
@@ -1684,52 +1737,6 @@ CSprite* ResourceManager::GetSprite(const char* name)
     AddToCache(sprite);
     return sprite;
 }
-
-DATA(0x0069d870)
-TResourceLODSlot g_resourceLodSlots[8] = {
-    DATA_COMPGEN(0x00682ef8, resourceBitmapArchiveName, "h3bitmap.lod"),
-    DATA_COMPGEN(0x00682ee8, resourceSpriteArchiveName, "h3sprite.lod"),
-    DATA_COMPGEN(0x00682ed8, resourceAbBitmapArchiveName, "h3ab_bmp.lod"),
-    DATA_COMPGEN(0x00682ec8, resourceAbSpriteArchiveName, "h3ab_spr.lod"),
-    DATA_COMPGEN(0x00682eb8, resourcePBitmapArchiveName, "h3pbitma.lod"),
-    DATA_COMPGEN(0x00682ea8, resourcePSpriteArchiveName, "h3psprit.lod"),
-    DATA_COMPGEN(0x00682e98, resourceAbPBitmapArchiveName, "h3abp_bm.lod"),
-    DATA_COMPGEN(0x00682e88, resourceAbPSpriteArchiveName, "h3abp_sp.lod")
-};
-
-// Retail CRT 0x559320 supplies these twelve read-only lists and their
-// counts. LOD indices address g_resourceLodSlots; sound indices address
-// g_soundHeaderDescriptors. Context numbers follow g_videoGameState.
-DATA(0x00641028) static const int g_context0Sprites[2] = { 5, 1 };
-DATA(0x00641030) static const int g_context0Bitmaps[2] = { 4, 0 };
-DATA(0x00641038) static const int g_context0Sounds[2] = { 1, 0 };
-DATA(0x00641040) static const int g_context1Sprites[3] = { 7, 3, 1 };
-DATA(0x0064104c) static const int g_context1Bitmaps[3] = { 6, 2, 0 };
-DATA(0x00641058) static const int g_context1Sounds[3] = { 2, 1, 0 };
-DATA(0x00641064) static const int g_context2Sprites[1] = { 1 };
-DATA(0x00641068) static const int g_context2Bitmaps[1] = { 0 };
-DATA(0x0064106c) static const int g_context2Sounds[2] = { 1, 0 };
-DATA(0x00641074) static const int g_context3Sprites[2] = { 1, 3 };
-DATA(0x0064107c) static const int g_context3Bitmaps[2] = { 0, 2 };
-DATA(0x00641084) static const int g_context3Sounds[2] = { 1, 0 };
-
-DATA(0x0069e538)
-TResourceArchiveContext g_resourceArchiveContexts[4] = {
-    TResourceArchiveContext(2, g_context0Sprites, 2, g_context0Bitmaps,
-                           2, g_context0Sounds),
-    TResourceArchiveContext(3, g_context1Sprites, 3, g_context1Bitmaps,
-                           3, g_context1Sounds),
-    TResourceArchiveContext(1, g_context2Sprites, 1, g_context2Bitmaps,
-                           2, g_context2Sounds),
-    TResourceArchiveContext(2, g_context3Sprites, 2, g_context3Bitmaps,
-                           2, g_context3Sounds)
-};
-
-// The two tables' static initializers (h3maped InitLodFiles 0x4dacc0 and
-// InitLodDescriptors 0x4daec0 build the same tables).
-VA_COMPGEN(0x00559150, 0x84, STATIC_CTOR, g_resourceLodSlots)
-VA_COMPGEN(0x00559200, 0x17, STATIC_DTOR, g_resourceLodSlots)
-VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveContexts)
 
 VA(0x0055cf00, 0x4B)
 DC_ADDRESS(0x122434, 0x4e)
