@@ -47,7 +47,10 @@ names most of them; four are units now:
 gametypewindow's and hero's contributions; Dreamcast's `global.obj`
 (segment contributions 3:0xca64+0x8a0 and 3:0x2c5b4+0x1530) owns the same
 objects in the same order. All 92 data claims in those ranges were moved
-there from the 23 units that referenced them.
+there from the 23 units that referenced them. `global.h` declares the seven
+that no visible header declared and a unit references (`g_gameCommand`,
+`g_pendingTownBuild`, `g_screenScroll`, `g_setupGameType`,
+`g_textEntryEscaped`, `g_palette`, `g_useWaveout`).
 
 - `.data` and the trailing `.bss` run 0x6989c8..0x698a3b (objects with an
   explicit zero initializer, see [data layout](../vc6/data-layout.md)) give

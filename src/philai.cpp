@@ -87,7 +87,7 @@ int calcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
 DATA(0x0069cca4) static unsigned char g_mainLoopInitFlags;
 DATA(0x0069ccac) static unsigned long g_lastFrameRateTimer;
 
-// Unrecovered, and not this compiland's: retail CRT root 0x52bda0
+// Not this compiland's (src/playvideo.cpp defines it): retail CRT root 0x52bda0
 // default-constructs a 16-byte object at 0x69ccd8 (allocator byte, then
 // three zeroed words) and registers cleanup 0x52bdd0, which deletes the
 // first word and zeroes all three. That cleanup is a vector's, not a
@@ -111,7 +111,8 @@ DATA(0x0069ccac) static unsigned long g_lastFrameRateTimer;
 // Dreamcast's only compiland in that link slot is playvideo.obj (a WinCE
 // video DLL loader with no vector), and Mac's bare-vector global
 // registrations belong to mapcell, drawing and the seer-hut text, so the
-// element type and compiland name are unknown and are not invented here.
+// element type is unknown. src/playvideo.cpp holds the object under a
+// placeholder element type and name, in Dreamcast's unit for that slot.
 
 #ifdef min
 #undef min

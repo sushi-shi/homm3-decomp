@@ -22,4 +22,10 @@
 
 #include "playvideo.h"
 
+// PLACEHOLDER in two respects: the element type (`int`) and the name are
+// unknown; only "an internal-linkage vector of a trivially destructible
+// element, defined in the object linked here" is proven. The guard this
+// unit runs behind it may instead be the contribution of the
+// precompiled-header stub Dreamcast links between playvideo and
+// puzzlewindow.
 DATA(0x0069ccd8) static std::vector<int> g_unnamed69ccd8;

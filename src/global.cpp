@@ -64,8 +64,10 @@ DATA(0x006985a8) CTimer g_globalTimer(0);
 // their Dreamcast positions, the objects of retail's 0x6989c8..0x698a3f.
 // Those carry an explicit zero initializer: VC6 keeps such an object in
 // .bss but places it behind the object's uninitialized ones in definition
-// order, which is retail's layout; Dreamcast holds each as a zero in .data.
-// The spelling of the zero (0, NULL, FALSE) is not recoverable.
+// order, which is retail's layout. That each had an initializer is
+// inferred from Dreamcast's .data, which holds every one of them as a
+// zero between the nonzero objects; how the source spelled the zero
+// (0, NULL, FALSE, an enumerator) is not recoverable.
 DATA(0x0067814c) int g_heroGoldCost = 2500;
 // Initial contents recovered from the pinned Complete image.
 DATA(0x00678150) tilePoint g_normalDirTable[MAP_DIRECTION_COUNT] = {
