@@ -49,8 +49,8 @@ namespace {
 class TTerrainTypeTraits {
 public:
     b8 m_blendsWithOtherTerrain; // +0x04
-    // isInvalid and repairTerrainPoint
-    // consult this byte before joining separated neighbour regions.
+    // isInvalid and repairTerrainPoint consult this byte before joining
+    // separated neighbour regions.
     b8 m_allowsSeparatedNeighbours; // +0x05
     char m_tailPadding[2];
 
@@ -77,10 +77,10 @@ public:
 // vtable 0x642c98.
 class TNormalTerrainTypeTraits : public TTerrainTypeTraits {
 public:
-    s32 m_specialFrameChance;                  // +0x08: percentage at strength 8
-    u32 m_entryCount;                  // +0x0c
-    const TRmgTerrainPatternEntry* m_entries;   // +0x10
-    TRmgTerrainPatternRange m_ranges[RMG_TERRAIN_SHAPE_COUNT][2];         // +0x14, [shape][special]
+    s32 m_specialFrameChance;                 // +0x08: percentage at full strength
+    u32 m_entryCount;                         // +0x0c
+    const TRmgTerrainPatternEntry* m_entries; // +0x10
+    TRmgTerrainPatternRange m_ranges[RMG_TERRAIN_SHAPE_COUNT][2]; // +0x14, [shape][special]
 
     TNormalTerrainTypeTraits(b8 blendsWithOtherTerrain,
         b8 allowsSeparatedNeighbours, s32 specialFrameChance,
@@ -186,18 +186,19 @@ s32 TNormalTerrainTypeTraits::getTileGroundShape(s32 frame)
     return m_entries[frame].m_transition;
 }
 
-// The base-frame selector keeps a zero-tagged old entry. Otherwise it picks
-// the secondary range with the rule's strength-scaled percentage, falling
-// back to the primary range, then chooses uniformly within that range.
+// The base-frame selector keeps an old frame that is already a full tile.
+// Otherwise it picks the special range with the rule's strength-scaled
+// percentage, falling back to the plain range, then chooses uniformly within
+// that range.
 VA(0x005b3890, 0x58)
 MAC_ADDRESS(0x254d08, 0xc8)
 s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
 {
-    if (oldFrame == -1 || _getGroundShape(oldFrame) != 0) {
+    if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != SHAPE_FILL) {
         TRmgTerrainPatternRange* range;
         if (m_ranges[SHAPE_FILL][1].m_frameCount > 0) {
             u32 chance =
-                static_cast<u32>(m_specialFrameChance * strength) / 8;
+                static_cast<u32>(m_specialFrameChance * strength) / RMG_FULL_BRUSH_STRENGTH;
             if (static_cast<u32>(rand() % 100) < chance)
                 range = &m_ranges[SHAPE_FILL][1];
             else
@@ -210,9 +211,10 @@ s32 TNormalTerrainTypeTraits::pickFullTile(s32 strength, s32 oldFrame)
     return oldFrame;
 }
 
-// Transition ranges are stored as two first/count pairs per transition.
-// This selector uses the first pair and preserves an old frame whose entry
-// already names the requested transition; the requested flip is copied out.
+// Transition ranges are stored as two first/count pairs per transition
+// (plain and special). This selector uses the plain pair and preserves an old
+// frame whose entry already names the requested transition; the requested
+// flip is copied out.
 VA(0x005b38f0, 0x41)
 MAC_ADDRESS(0x254dd0, 0x88)
 s32 TNormalTerrainTypeTraits::pickTransitionTile(
@@ -222,7 +224,7 @@ s32 TNormalTerrainTypeTraits::pickTransitionTile(
     s32 oldFrame)
 {
     s32 frame;
-    if (oldFrame == -1 || _getGroundShape(oldFrame) != transition) {
+    if (oldFrame == RMG_NO_TERRAIN_FRAME || _getGroundShape(oldFrame) != transition) {
         TRmgTerrainPatternRange& range = m_ranges[transition][0];
         frame = rand() % range.m_frameCount + range.m_firstFrame;
     } else
@@ -241,7 +243,7 @@ TRmgTerrainPatternTable::TRmgTerrainPatternTable()
     TRmgTerrainPatternRange* range =
         &m_ranges[transition][flipX][flipY];
     ++range->m_frameCount;
-    for (u32 index = 1; index < 48; ++index) {
+    for (u32 index = 1; index < RMG_FIXED_TRANSITION_FRAME_COUNT; ++index) {
         if (g_rmgTerrainPatterns[index].m_transition != transition || g_rmgTerrainPatterns[index].m_flipX != flipX
             || g_rmgTerrainPatterns[index].m_flipY != flipY) {
             transition = g_rmgTerrainPatterns[index].m_transition;
@@ -290,8 +292,8 @@ VA(0x005b3aa0, 0x31)
 MAC_ADDRESS(0x254f84, 0x94)  // vtable 0x642cb0 slot 4; Complete-only table rule
 s32 TRockTraits::pickFullTile(s32, s32 oldFrame)
 {
-    if (oldFrame == -1
-        || g_rmgTerrainPatterns[oldFrame].m_transition != 0) {
+    if (oldFrame == RMG_NO_TERRAIN_FRAME
+        || g_rmgTerrainPatterns[oldFrame].m_transition != SHAPE_FILL) {
         const TRmgTerrainPatternRange& range =
             g_rmgTerrainPatternRanges.getSubsetProps(SHAPE_FILL, TRmgTerrainFlip(false, false));
         oldFrame = rand() % range.m_frameCount + range.m_firstFrame;
@@ -305,7 +307,7 @@ s32 TRockTraits::pickTransitionTile(
     s32 transition, TRmgTerrainFlip requestedFlip,
     TRmgTerrainFlip& selectedFlip, s32 oldFrame)
 {
-    if (oldFrame == -1
+    if (oldFrame == RMG_NO_TERRAIN_FRAME
         || g_rmgTerrainPatterns[oldFrame].m_transition != transition
         || g_rmgTerrainPatterns[oldFrame].m_flipX != requestedFlip.m_flipX
         || g_rmgTerrainPatterns[oldFrame].m_flipY != requestedFlip.m_flipY) {
@@ -321,10 +323,10 @@ s32 TRockTraits::pickTransitionTile(
 // initializers at 0x5b3b60..0x5b3dc9, between TRockTraits::pickTransitionTile
 // (0x5b3ae0) and initializePackedCell (0x5b3dd0), and lays the tables out in
 // .rdata (0x6424a8..0x642bff) ahead of g_rmgReflectedNeighbours (0x642c00).
-// Complete terrain data, read from the pinned retail image. The initializer
-// calls at 0x5b3b60..0x5b3da0 prove entry counts, arguments and object order;
-// the table at 0x642bd8 proves terrain-index order. Names are role-derived.
-// Terrain frame tables and the per-terrain rules built from them.
+// The data is read from the pinned retail image: the initializer calls prove
+// entry counts, arguments and object order, and the table at 0x642bd8 proves
+// terrain-index order. Names are role-derived.
+//
 // Rock's fixed frames, as {shape, flipX, flipY}. The flips are drawn into the
 // art, so each reflection has its own frames and no sprite flip. A flip
 // mirrors the canonical shape; North is up and e is an edge, here for N_W:
@@ -336,7 +338,7 @@ s32 TRockTraits::pickTransitionTile(
 // flipX, flipY, both), W 16-19 (none, flipX), N 20-23 (none, flipY),
 // SE 24-31, N_W_DIAG 32-39 and SE_DIAG 40-47.
 DATA(0x006424a8)
-const TRmgTerrainTransitionEntry g_rmgTerrainPatterns[48] = {
+const TRmgTerrainTransitionEntry g_rmgTerrainPatterns[RMG_FIXED_TRANSITION_FRAME_COUNT] = {
     {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
     {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
     {SHAPE_FILL, false, false}, {SHAPE_FILL, false, false},
@@ -506,10 +508,6 @@ TTerrainTypeTraits* const g_rmgTerrainRules[10] = {
     &g_rmgLavaRule, &g_rmgWaterRule, &g_rmgRockRule
 };
 
-// paintTransitions calls this fastcall selector at 0x5b5f5b.
-s32 selectTerrainTransition(
-    const s32* neighbours, TRmgTerrainFlip* flip);
-
 // Four reflections of the eight neighbour slots. Read from the pinned
 // retail image; both flip bytes index this table independently.
 // Neighbour direction order for each (flipX, flipY) reflection. A canonical
@@ -575,7 +573,7 @@ void TRmgTerrainPainter::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 
         for (u32 x = 0; x < size.x(); ++x) {
             s32 terrain = map->getTerrain(TTilePoint(x, y));
             TTerrainTypeTraits* rule = g_rmgTerrainRules[terrain];
-            if (rule->hasSpecialTiles() && rule->getTileGroundShape(map->getFrame(TTilePoint(x, y))) == 0) {
+            if (rule->hasSpecialTiles() && rule->getTileGroundShape(map->getFrame(TTilePoint(x, y))) == SHAPE_FILL) {
                 u32 frequency = computeEffectiveFrequency(specialTileFrequency, map, TTilePoint(x, y), terrain);
                 s32 frame = rule->pickFullTile(frequency, RMG_NO_TERRAIN_FRAME);
                 map->setFrame(TTilePoint(x, y), frame);
@@ -640,7 +638,7 @@ s32 getRmgTerrainNeighbourKind(s32 terrain, s32 neighbourTerrain)
 // pointer across the loops does not change either image's selector score.
 VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
-MAC_ADDRESS(0x2552e8, 0x980)  // fastcall call at 0x5b5f5b; retail-only
+MAC_ADDRESS(0x2552e8, 0x980)  // paintTransitions calls it at 0x5b5f5b (fastcall)
 s32 selectTerrainTransition(
     const s32* neighbours, TRmgTerrainFlip* flip)
 {
@@ -838,12 +836,9 @@ s32 selectTerrainTransition(
 // The explicit output temporary uses VC6's non-const-reference binding
 // extension. The returned reference is copied before that temporary dies at
 // the full-expression boundary, matching retail's short output lifetime.
-// This preserves virtual slot 3's proven ABI and both exact adapter bodies.
-// All 621 bytes, 16 direct calls and virtual slot 3 reproduce; a default
-// output argument gives the same result. A separate value-query helper uses
-// inline budget and leaves the shrinking size() call retained.
-// No separate
-// convenience helper or artificial caller scope is needed.
+// This preserves virtual slot 3's proven ABI and both exact adapter bodies;
+// a default output argument gives the same result. A separate value-query
+// helper uses inline budget and leaves the shrinking size() call retained.
 VA(0x005b45f0, 0x26d)
 MAC_ADDRESS(0x255c68, 0xbc)
 TRmgTerrainPainter::TRmgTerrainPainter(
@@ -953,8 +948,8 @@ b8 TRmgTerrainPainter::isPaintTerrain(const TTilePoint& point)
 // Loki's TTerrainPlacementOp::operator() repaints a cell that already has
 // the paint terrain inline: pick the full tile, store it unflipped. Retail
 // Mac 0x255f9c/0x255fc4 calls selectBaseFrame and setTile directly here,
-// with no base-tile helper call, and h3maped 0x4bb681 is exact in this
-// form, and the game is too since getTerrain reads the cell field.
+// with no base-tile helper call. h3maped 0x4bb681 is exact in this form,
+// and the game is too since getTerrain reads the cell field.
 VA(0x005b4960, 0x1b2)
 MAC_ADDRESS(0x255ef0, 0x11c)
 void TRmgTerrainPainter::paintRectangle(
@@ -1349,7 +1344,7 @@ void TRmgTerrainPainter::paintTransitions()
     for (point.y(0); point.y() < getHeight(); point.y(point.y() + 1)) {
         for (point.x(0); point.x() < getWidth(); point.x(point.x() + 1)) {
             if (edgeCounts[point.y() * getWidth() + point.x()] > 0) {
-                s32 neighbours[8];
+                s32 neighbours[TILE_DIR_COUNT];
                 buildNeighbourKinds(point, neighbours);
 
                 s32 transition;
@@ -1357,16 +1352,16 @@ void TRmgTerrainPainter::paintTransitions()
                 transition = selectTerrainTransition(neighbours, &flip);
                 if (transition == SHAPE_N_W_BLEND) {
                     if (hasMatchingDiagonalNeighbour(point, flip))
-                        transition = 6;
+                        transition = SHAPE_N_W_DIAG_BLEND;
                 } else if (transition == SHAPE_N_W_HARD) {
                     if (hasMatchingDiagonalNeighbour(point, flip))
-                        transition = 12;
+                        transition = SHAPE_N_W_DIAG_HARD;
                 } else if (transition == SHAPE_SE_BLEND) {
                     if (hasDifferentOuterAxisNeighbour(point, flip))
-                        transition = 7;
+                        transition = SHAPE_SE_DIAG_BLEND;
                 } else if (transition == SHAPE_SE_HARD) {
                     if (hasDifferentOuterAxisNeighbour(point, flip))
-                        transition = 13;
+                        transition = SHAPE_SE_DIAG_HARD;
                 }
 
                 TRmgTerrainTile tile = getTile(point);
@@ -1862,8 +1857,6 @@ VA_COMPGEN(0x005b85f0, 0x7e, TREE_ERASE, TPoint_unsigned_int)
 // Both erase overloads and the admitted distance loop retain this successor
 // walk. Its 0x6a52c4 nil references prove the terrain point-set ownership;
 // the naturally emitted TTilePoint specialization matches all 163 bytes.
-// This replaces the provisional TPoint claim and its artificial emission
-// wrapper in rmg.cpp. The two specializations have distinct nil symbols.
 VA_COMPGEN(0x005b8bc0, 0xa3, TREE_CONST_ITERATOR_INC, TPoint_unsigned_int)
 
 // The canonical coordinate comparator uses its getX/getY interface. Its
