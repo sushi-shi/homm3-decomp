@@ -63,12 +63,12 @@ TCombatOptionsWindow::TCombatOptionsWindow()
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new button(
-        28, 225, 62, 32, COMBAT_SPEED_0_ID, "sysopb9.def", 0, 1, false, 0, 2));
+        28, 225, 62, 32, ANIMATION_SPEED_0_ID, "sysopb9.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        92, 225, 62, 32, COMBAT_SPEED_1_ID, "sysob10.def",
+        92, 225, 62, 32, ANIMATION_SPEED_1_ID, "sysob10.def",
         0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        156, 225, 62, 32, COMBAT_SPEED_2_ID, "sysob11.def", 0, 1, false, 0, 2));
+        156, 225, 62, 32, ANIMATION_SPEED_2_ID, "sysob11.def", 0, 1, false, 0, 2));
 
     Widgets.push_back(new iconWidget(
         246, 84, 32, 24, AUTO_CREATURES_ID, "sysopchk.def",
@@ -86,19 +86,19 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         246, 204, 32, 24, AUTO_FIRST_AID_TENT_ID, "sysopchk.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        246, 283, 32, 24, CREATURE_INFO_VERBOSE_ID, "sysopchk.def",
+        246, 283, 32, 24, CREATURE_INFO_STATS_ID, "sysopchk.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        246, 313, 32, 24, CREATURE_INFO_COMPACT_ID, "sysopchk.def",
+        246, 313, 32, 24, CREATURE_INFO_SPELLS_ID, "sysopchk.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        24, 55, 32, 24, SHOW_GRID_ID, "sysopchk.def", 0, 0, false, 0,
+        24, 55, 32, 24, VIEW_HEX_ID, "sysopchk.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
         24, 88, 32, 24, MOVEMENT_SHADOW_ID, "sysopchk.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        24, 122, 32, 24, MOUSE_SHADOW_ID, "sysopchk.def",
+        24, 122, 32, 24, SHADOW_CURSOR_ID, "sysopchk.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
         24, 154, 32, 24, ANIMATE_SPELLBOOK_ID, "sysopchk.def",
@@ -204,10 +204,10 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         gConfig.m_combatBallista);
     getWidget(AUTO_FIRST_AID_TENT_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME, gConfig.m_combatFirstAidTent);
-    getWidget(CREATURE_INFO_VERBOSE_ID)->sendMessage(
+    getWidget(CREATURE_INFO_STATS_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_combatArmyInfoLevel == CREATURE_INFO_LEVEL_VERBOSE);
-    getWidget(CREATURE_INFO_COMPACT_ID)->sendMessage(
+    getWidget(CREATURE_INFO_SPELLS_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_combatArmyInfoLevel == CREATURE_INFO_LEVEL_COMPACT);
     getWidget(ANIMATE_SPELLBOOK_ID)->sendMessage(
@@ -265,10 +265,10 @@ DC_ADDRESS(0x067a78, 0x52)
 MAC_ADDRESS(0x07d56c, 0x78)
 void TCombatOptionsWindow::highlightCombatSpeed()
 {
-    for (int speed = COMBAT_SPEED_0_ID; speed <= COMBAT_SPEED_2_ID; ++speed)
+    for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         getWidget(speed)->sendMessage(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.m_combatSpeed + COMBAT_SPEED_0_ID)->sendMessage(
+    getWidget(gConfig.m_combatSpeed + ANIMATION_SPEED_0_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 }
 
@@ -277,7 +277,7 @@ DC_ADDRESS(0x067acc, 0x22)
 MAC_ADDRESS(0x07d5e4, 0x34)
 void TCombatOptionsWindow::highlightGrid()
 {
-    getWidget(SHOW_GRID_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
+    getWidget(VIEW_HEX_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_showCombatGrid);
 }
 
@@ -295,7 +295,7 @@ DC_ADDRESS(0x067b14, 0x68)
 MAC_ADDRESS(0x07d64c, 0x34)
 void TCombatOptionsWindow::highlightMouseShadow()
 {
-    getWidget(MOUSE_SHADOW_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
+    getWidget(SHADOW_CURSOR_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_showCombatMouseHex);
 }
 
@@ -375,12 +375,12 @@ static int combatOptionsWindowHandler(message& msg)
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.m_combatFirstAidTent);
                     g_combatOptionsWindow->getWidget(
-                        TCombatOptionsWindow::CREATURE_INFO_VERBOSE_ID)->sendMessage(
+                        TCombatOptionsWindow::CREATURE_INFO_STATS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.m_combatArmyInfoLevel
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
                     g_combatOptionsWindow->getWidget(
-                        TCombatOptionsWindow::CREATURE_INFO_COMPACT_ID)->sendMessage(
+                        TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.m_combatArmyInfoLevel
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
@@ -523,30 +523,30 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
-                case TCombatOptionsWindow::COMBAT_SPEED_0_ID:
-                case TCombatOptionsWindow::COMBAT_SPEED_1_ID:
-                case TCombatOptionsWindow::COMBAT_SPEED_2_ID: {
+                case TCombatOptionsWindow::ANIMATION_SPEED_0_ID:
+                case TCombatOptionsWindow::ANIMATION_SPEED_1_ID:
+                case TCombatOptionsWindow::ANIMATION_SPEED_2_ID: {
                     gConfig.m_combatSpeed =
-                        id - TCombatOptionsWindow::COMBAT_SPEED_0_ID;
+                        id - TCombatOptionsWindow::ANIMATION_SPEED_0_ID;
                     g_combatOptionsWindow->highlightCombatSpeed();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
                 }
 
-                case TCombatOptionsWindow::CREATURE_INFO_VERBOSE_ID:
+                case TCombatOptionsWindow::CREATURE_INFO_STATS_ID:
                     if (gConfig.m_combatArmyInfoLevel
                             != TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE) {
                         gConfig.m_combatArmyInfoLevel =
                             TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
                         g_combatOptionsWindow->getWidget(
-                            TCombatOptionsWindow::CREATURE_INFO_COMPACT_ID)
+                            TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME, 0);
                     } else {
                         gConfig.m_combatArmyInfoLevel = 0;
                     }
                     g_combatOptionsWindow->getWidget(
-                        TCombatOptionsWindow::CREATURE_INFO_VERBOSE_ID)->sendMessage(
+                        TCombatOptionsWindow::CREATURE_INFO_STATS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.m_combatArmyInfoLevel
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
@@ -554,19 +554,19 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
-                case TCombatOptionsWindow::CREATURE_INFO_COMPACT_ID:
+                case TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID:
                     if (gConfig.m_combatArmyInfoLevel
                             != TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT) {
                         gConfig.m_combatArmyInfoLevel =
                             TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT;
                         g_combatOptionsWindow->getWidget(
-                            TCombatOptionsWindow::CREATURE_INFO_VERBOSE_ID)
+                            TCombatOptionsWindow::CREATURE_INFO_STATS_ID)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME, 0);
                     } else {
                         gConfig.m_combatArmyInfoLevel = 0;
                     }
                     g_combatOptionsWindow->getWidget(
-                        TCombatOptionsWindow::CREATURE_INFO_COMPACT_ID)->sendMessage(
+                        TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
                         gConfig.m_combatArmyInfoLevel
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
@@ -574,7 +574,7 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
-                case TCombatOptionsWindow::SHOW_GRID_ID:
+                case TCombatOptionsWindow::VIEW_HEX_ID:
                     gConfig.m_showCombatGrid ^= 1;
                     g_combatOptionsWindow->highlightGrid();
                     prefsChanged = 1;
@@ -588,7 +588,7 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
-                case TCombatOptionsWindow::MOUSE_SHADOW_ID:
+                case TCombatOptionsWindow::SHADOW_CURSOR_ID:
                     gConfig.m_showCombatMouseHex ^= 1;
                     g_combatOptionsWindow->highlightMouseShadow();
                     prefsChanged = 1;

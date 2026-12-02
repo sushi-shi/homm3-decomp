@@ -21,9 +21,9 @@ class TCombatOptionsWindow : public heroWindow {
 public:
     // Widget ids, byte-proven by the constructor's creation order and the
     // post-AddWidget preference sweep (every id below is either a literal
-    // in a widget constructor or a loop bound in that sweep). Names follow
-    // the preference field each id drives; the four Highlight* Dreamcast
-    // methods corroborate the grid/shadow/speed group.
+    // in a widget constructor or a loop bound in that sweep). Names are
+    // Dreamcast CodeView's TCombatOptionsWindow::EOtherWidgetIDs; the four
+    // Highlight* Dreamcast methods corroborate the grid/shadow/speed group.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 200,
         DEFAULT_ID = 201,
@@ -52,20 +52,20 @@ public:
         AUTO_CATAPULT_ID = 227,
         AUTO_BALLISTA_ID = 228,
         AUTO_FIRST_AID_TENT_ID = 229,
-        COMBAT_SPEED_0_ID = 230,
-        COMBAT_SPEED_1_ID = 231,
-        COMBAT_SPEED_2_ID = 232,
-        CREATURE_INFO_VERBOSE_ID = 233,
-        CREATURE_INFO_COMPACT_ID = 234,
-        SHOW_GRID_ID = 235,
+        ANIMATION_SPEED_0_ID = 230,
+        ANIMATION_SPEED_1_ID = 231,
+        ANIMATION_SPEED_2_ID = 232,
+        CREATURE_INFO_STATS_ID = 233,
+        CREATURE_INFO_SPELLS_ID = 234,
+        VIEW_HEX_ID = 235,
         MOVEMENT_SHADOW_ID = 236,
-        MOUSE_SHADOW_ID = 237,
+        SHADOW_CURSOR_ID = 237,
         ANIMATE_SPELLBOOK_ID = 238
     };
 
     // The domain of the prefs block's combatArmyInfoLevel, byte-proven by
-    // the constructor: it lights CREATURE_INFO_VERBOSE_ID when the field is
-    // 1 and CREATURE_INFO_COMPACT_ID when it is 2.
+    // the constructor: it lights CREATURE_INFO_STATS_ID when the field is
+    // 1 and CREATURE_INFO_SPELLS_ID when it is 2.
     enum ECreatureInfoLevel {
         // Native processCombatMsg's zero arm leaves creature info hidden.
         CREATURE_INFO_LEVEL_NONE = 0,
