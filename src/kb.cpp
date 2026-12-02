@@ -156,12 +156,6 @@ static const int g_dialogIconMaxTextWidth = 110;
 // The eight fixed player seats CheckEndGame and its callers walk.
 static const int g_gamePlayerCount = 8;
 
-// The dialog reply the close button answers with. winmgr.h's
-// EDialogReturnType has no enumerator for it yet (armygrp_split.h spells
-// the same value DIALOG_RETURN_SPLIT_CLOSE for its own window), so the
-// constant stays with this consumer.
-static const int g_dialogReturnClose = 0x7800;
-
 // CalculateNormalDialogSize lays out at most two rows of four icons.
 // Retail dispatches centring through four cases on each row's icon count.
 static const int g_dialogIconMaxRows = 2;
@@ -2201,7 +2195,7 @@ int eventWindowHandler(message& msg)
             g_dialogDeadline = 0;
             return MESSAGE_DISPATCH_FORWARD;
         }
-        case g_dialogReturnClose:
+        case DIALOG_RETURN_CLOSE:
         case DIALOG_RETURN_CANCEL:
         case DIALOG_RETURN_ACCEPT:
         case DIALOG_RETURN_DECLINE:
@@ -4376,13 +4370,13 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
     }
 
     int numIcons = 0;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         if (dialogInfo.m_icons[i].m_resource != -1)
             numIcons++;
     iconRows = (numIcons + 3) / 4;
     if (iconRows > 0)
         iconsPerLine = (numIcons + iconRows - 1) / iconRows;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
         if (dialogInfo.m_icons[i].m_resource != -1) {
             int row = i / iconsPerLine;
             widestIcon = max(dialogInfo.m_icons[i].m_spriteWidth, widestIcon);
@@ -4548,7 +4542,7 @@ void getQuickviewSize(const char* text, int* width, int* height)
     dialogInfo.m_mbType = NORMAL_DIALOG_POPUP;
     dialogInfo.m_x = -1;
     dialogInfo.m_y = -1;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialogInfo.m_icons[i].set(const_no_resource, 0);
     calculateNormalDialogSize(dialogInfo);
     *width = dialogInfo.m_width;
@@ -4613,7 +4607,7 @@ void normalDialog(const char* text, int mbType, int x, int y,
     dialogInfo.m_icons[0].set(static_cast<EGameResource>(resType1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra1);
     dialogInfo.m_icons[1].set(static_cast<EGameResource>(resType2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra2);
     dialogInfo.m_icons[2].set(static_cast<EGameResource>(resType3) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra3);
-    for (int i = 3; i < 8; i++)
+    for (int i = 3; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialogInfo.m_icons[i].set(const_no_resource, -1);
     calculateNormalDialogSize(dialogInfo);
     doNormalDialog(dialogInfo);
@@ -4934,7 +4928,7 @@ static int waitHandler(message& msg)
     pollSound();
     if (msg.m_id == MESSAGE_WIDGET
             && msg.m_codeX == widget::WIDGET_DESELECT
-            && msg.m_codeY >= g_dialogReturnClose
+            && msg.m_codeY >= DIALOG_RETURN_CLOSE
             && msg.m_codeY <= DIALOG_RETURN_OK) {
         g_waitDialogActive = 0;
         g_windowManager->m_dialogReturn = DIALOG_RETURN_CANCEL;
