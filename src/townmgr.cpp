@@ -3520,7 +3520,7 @@ void townManager::handleMageGuildClick()
 
     if (currentHero && !currentHero->hasArtifact(ARTIFACT_SPELLBOOK) && g_currentPlayer->isLocalHuman()) {
         if (g_inCampaign
-            && currentHero->m_id == hero::LEVEL_UP_OVERRIDE_HERO_ID
+            && currentHero->m_id == eHeroSolmyr
             && g_game->m_campaign.m_currentCampaign
                    == CAMPAIGN_YOG) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),

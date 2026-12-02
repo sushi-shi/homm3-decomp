@@ -203,9 +203,6 @@ DATA(0x00696d9c) const char* g_cannedRumours[256];
 
 const int g_allRandomArtifactClasses = ArtifactClassTreasure
     | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
-const int g_campaignArmyOverrideHero = 45;
-const int g_campaignArmyOverrideCampaign = CAMPAIGN_YOG;
-const int g_campaignArmyOverrideTraits = 96;
 // game::GetRandomMonster gates the Conflux strike-out on
 // `campaign.currentCampaign >= 13`. Thirteen is where TCampaignWindow's
 // page seeds put the Shadow of Death set - page 0 covers rows 0-6 (Restoration
@@ -3770,7 +3767,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     validateVictoryLossConditions(true);
 
     if (g_inCampaign && m_campaign.m_currentCampaign == CAMPAIGN_YOG) {
-        hero* campaignHero = getHero(45);
+        hero* campaignHero = getHero(eHeroSolmyr);
         if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).m_artifactId
             != ARTIFACT_NONE)
             campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
@@ -7944,10 +7941,10 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
     const THeroTraits* traits = &akHeroTraits[heroId];
 
     if (g_inCampaign
-        && heroId == g_campaignArmyOverrideHero
-        && m_campaign.m_currentCampaign == g_campaignArmyOverrideCampaign
+        && heroId == eHeroSolmyr
+        && m_campaign.m_currentCampaign == CAMPAIGN_YOG
         && m_campaign.m_currentMap) {
-        traits = &akHeroTraits[g_campaignArmyOverrideTraits];
+        traits = &akHeroTraits[eHeroYog];
     }
 
     long i;

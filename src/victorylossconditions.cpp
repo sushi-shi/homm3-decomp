@@ -486,9 +486,12 @@ unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
 
 // CheckForDefeatedHeroLoss's campaign table: the campaigns with a
 // special hero-death loss rule switch on ECampaignOrdinal; the map
-// ordinals each arm gates on and the protected hero ids each arm tests
-// stay value-ordinal (no game-side roster names them yet); the artifact
-// ids come from the artifact domain. All values are
+// ordinals each arm gates on stay value-ordinal; the protected heroes
+// (m_id, and in CAMPAIGN_GOOD3 Catherine's portrait m_portrait) and the
+// artifacts come from the hero-id and artifact domains. The Yog campaign's
+// eHeroSolmyr is its Yog (setRandomHeroArmies gives id 45 the army of
+// row eHeroYog there); the festival arm's 110 is eHeroWystan by the
+// Dreamcast roster, Complete's row 110 Oris (heroid.h). All values are
 // retail compares at 0x5f2a40, and the switch's case ORDER is the
 // retail jump-table arm layout (3,7,10,12,9,14,15,17,18,19 - source
 // order IS layout order for a jump-table switch).
@@ -502,24 +505,6 @@ static const int g_map8 = 8;
 static const int g_map9 = 9;
 static const int g_map10 = 10;
 static const int g_map11 = 11;
-static const int g_lossHero4 = 4;
-static const int g_lossHero22 = 0x16;
-static const int g_lossHero27 = 0x1b;
-static const int g_lossHero45 = 0x2d;
-static const int g_lossHero74 = 0x4a;
-static const int g_lossHero76 = 0x4c;
-static const int g_lossHero96 = 0x60;
-static const int g_lossHero97 = 0x61;
-static const int g_lossHero102 = 0x66;
-static const int g_lossHero104 = 0x68;
-static const int g_lossHero110 = 0x6e;
-static const int g_lossHero145 = 0x91;
-static const int g_lossHero146 = 0x92;
-static const int g_lossHero147 = 0x93;
-static const int g_lossHero148 = 0x94;
-static const int g_lossHero149 = 0x95;
-static const int g_lossHero152 = 0x98;
-static const int g_lossPortrait146 = 0x92;
 
 // Campaign rules protect specific heroes and carried quest artifacts; the
 // ordinary lose-hero condition applies after those rules. DC's older body
@@ -543,36 +528,36 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
         switch (campaign.m_currentCampaign) {
         case CAMPAIGN_GOOD3:
             if (campaign.m_currentMap == g_map2
-                && (loser->m_id == g_lossHero4
-                    || loser->m_portrait == g_lossPortrait146))
+                && (loser->m_id == eHeroLordHaart
+                    || loser->m_portrait == eHeroCatherine))
                 return true;
             break;
         case CAMPAIGN_AB:
             if ((campaign.m_currentMap == g_map6
                  || campaign.m_currentMap == g_map7)
-                && (loser->m_id == g_lossHero148 || loser->m_id == g_lossHero152
-                    || loser->m_id == g_lossHero146))
+                && (loser->m_id == eHeroGelu || loser->m_id == eHeroRoland
+                    || loser->m_id == eHeroCatherine))
                 return true;
             break;
         case CAMPAIGN_FESTIVAL:
-            if (loser->m_id == g_lossHero149)
+            if (loser->m_id == eHeroKilgor)
                 return true;
             if ((campaign.m_currentMap == 1
                  || campaign.m_currentMap == g_map2)
-                && (loser->m_id == g_lossHero104 || loser->m_id == g_lossHero97
-                    || loser->m_id == g_lossHero110))
+                && (loser->m_id == eHeroGird || loser->m_id == eHeroGurnisson
+                    || loser->m_id == eHeroWystan))
                 return true;
             break;
         case CAMPAIGN_FIRE:
-            if (loser->m_id == g_lossHero145)
+            if (loser->m_id == eHeroAdrienne)
                 return true;
             break;
         case CAMPAIGN_SLAYER:
-            if (loser->m_id == g_lossHero147)
+            if (loser->m_id == eHeroDracon)
                 return true;
             break;
         case CAMPAIGN_YOG: {
-            if (loser->m_id == g_lossHero45)
+            if (loser->m_id == eHeroSolmyr)
                 return true;
             map = campaign.m_currentMap;
             if (map == g_map2) {
@@ -599,48 +584,48 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
         }
         case CAMPAIGN_GEM:
             map = campaign.m_currentMap;
-            if (map == 1 && loser->m_id == g_lossHero22)
+            if (map == 1 && loser->m_id == eHeroClancy)
                 return true;
             if (map == g_map2
-                && (loser->m_id == g_lossHero22
+                && (loser->m_id == eHeroClancy
                     || loser->hasArtifact(ARTIFACT_VAMPIRES_COWL)))
                 return true;
             if (map == g_map3
-                && (loser->m_id == g_lossHero22
+                && (loser->m_id == eHeroClancy
                     || loser->hasArtifact(ARTIFACT_DEAD_MANS_BOOTS)))
                 return true;
             break;
         case CAMPAIGN_SANDRO:
             if ((campaign.m_currentMap == g_map2
                  || campaign.m_currentMap == g_map3)
-                && (loser->m_id == g_lossHero74 || loser->m_id == g_lossHero76))
+                && (loser->m_id == eHeroSandro || loser->m_id == eHeroThant))
                 return true;
             break;
         case CAMPAIGN_FINAL:
             map = campaign.m_currentMap;
             if (map == g_map4) {
-                if (loser->m_id == g_lossHero96)
+                if (loser->m_id == eHeroYog)
                     return true;
             } else if (map == g_map5) {
-                if (loser->m_id == g_lossHero148)
+                if (loser->m_id == eHeroGelu)
                     return true;
             } else if (map == g_map8) {
-                if (loser->m_id == g_lossHero27 || loser->m_id == g_lossHero148)
+                if (loser->m_id == eHeroGem || loser->m_id == eHeroGelu)
                     return true;
             } else if (map == g_map9) {
-                if (loser->m_id == g_lossHero96 || loser->m_id == g_lossHero102)
+                if (loser->m_id == eHeroYog || loser->m_id == eHeroCragHack)
                     return true;
             } else if (map == g_map10 || map == g_map11) {
-                if (loser->m_id == g_lossHero27 || loser->m_id == g_lossHero148
-                    || loser->m_id == g_lossHero102
-                    || loser->m_id == g_lossHero96)
+                if (loser->m_id == eHeroGem || loser->m_id == eHeroGelu
+                    || loser->m_id == eHeroCragHack
+                    || loser->m_id == eHeroYog)
                     return true;
             }
             break;
         case CAMPAIGN_SECRET:
             if ((campaign.m_currentMap == 0
                  || campaign.m_currentMap == g_map2)
-                && loser->m_id == g_lossHero74)
+                && loser->m_id == eHeroSandro)
                 return true;
             break;
         }

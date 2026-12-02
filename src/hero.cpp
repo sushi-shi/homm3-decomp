@@ -1685,8 +1685,8 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
                 g_game->m_heroAvailability[m_id] = HERO_AVAILABILITY_TAVERN_POOL;
             break;
         case CAMPAIGN_FIRE:
-            if (m_id == DEALLOCATE_KEPT_HERO_ID)
-                g_game->m_heroAvailability[DEALLOCATE_KEPT_HERO_ID] =
+            if (m_id == eHeroLordHaartLich)
+                g_game->m_heroAvailability[eHeroLordHaartLich] =
                     HERO_AVAILABILITY_TAVERN_POOL;
             break;
         }
@@ -1836,7 +1836,7 @@ bool hero::isLevelUpCampaignOverride() const
         return false;
     if (g_game->m_campaign.m_currentCampaign != CAMPAIGN_YOG)
         return false;
-    return m_id == LEVEL_UP_OVERRIDE_HERO_ID;
+    return m_id == eHeroSolmyr;
 }
 
 // E:\gamedcs\hero.cpp:2147
@@ -1994,7 +1994,7 @@ void hero::checkLevel()
 // table, then the general 28-skill draw. The per-scenario disabled-skill
 // row is g_game->m_ssDisabled, swapped for a private campaign row under
 // the SAME campaign/hero gate hero::checkLevel uses - which is what pins
-// CAMPAIGN_YOG / LEVEL_UP_OVERRIDE_HERO_ID as a shared pair rather
+// CAMPAIGN_YOG / eHeroSolmyr as a shared pair rather
 // than two coincidences. `minLevel` is assigned in the body, so it stays
 // a by-value parameter.
 

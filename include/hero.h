@@ -310,27 +310,26 @@ public:
     // availability byte's 0x40 rung is the "sits in a tavern recruit
     // pool" sentinel game::Load memsets the whole array with; two
     // campaigns (CAMPAIGN_BLOOD and CAMPAIGN_FIRE) keep one specific hero
-    // recruitable after death, addressed once by portrait and once by id
+    // recruitable after death, addressed once by portrait (one of the
+    // portrait rows past the 156 heroes) and once by id, eHeroLordHaartLich
     // (retail stores through a CONSTANT displacement for the second, so
     // the id really is written twice in the source).
     enum {
         HERO_AVAILABILITY_TAVERN_POOL = 0x40,
         HERO_AVAILABILITY_PRISON = 0x41,
-        DEALLOCATE_KEPT_PORTRAIT = 0x9e,
-        DEALLOCATE_KEPT_HERO_ID = 150
+        DEALLOCATE_KEPT_PORTRAIT = 0x9e
     };
     // hero::CheckLevel's domain. The
     // class-traits row carries TWO primary-skill chance columns and the
     // level-up takes the second from level 10 up (retail `cmp cx,9 / jg`,
     // a 16-bit signed test on the already-incremented level). The
-    // campaign/hero pair is the one scenario that swaps in the Barbarian
-    // class row instead of the hero's own, and re-rolls against that
-    // row's first two chances rather than a percentile; the campaign is
-    // CAMPAIGN_YOG, whose 14 collides in VALUE with
-    // eSecSkillSchoolOfAirMagic - different domains.
+    // campaign/hero pair (CAMPAIGN_YOG and its Yog, who has eHeroSolmyr's
+    // id there) is the one scenario that swaps in the Barbarian class row
+    // instead of the hero's own, and re-rolls against that row's first
+    // two chances rather than a percentile; CAMPAIGN_YOG's 14 collides in
+    // VALUE with eSecSkillSchoolOfAirMagic - different domains.
     enum {
         LEVEL_UP_LOW_LEVEL_LAST = 9,
-        LEVEL_UP_OVERRIDE_HERO_ID = 45,
         LEVEL_UP_SKILL_CHOICES = 2
     };
     // playerData::personality (+0x34) as hero::GetMobility reads it: an
