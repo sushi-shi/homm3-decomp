@@ -91,6 +91,29 @@ game_o2_mt_gr_windows = [
   "/FInew",
 ]
 
+# Bitmap16.cpp, Bitmap24.cpp and Bitmap816.cpp include no standard-library
+# header, yet each game object ends with the <string> guard
+# (std::ctype<wchar_t>::id; 0x44ed00, 0x44f790, 0x44fec0), as it shows
+# <new>. /FIstring stands for the header the game's build forced into them
+# (its precompiled header: docs/vc6/runtime-link.md). The editors compile
+# the same files without it. Not project-wide: forcing it into every unit
+# moves no MAX but shifts current scores in philai and cspriteframe.
+game_o2_mt_gr_windows_string = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Ob2",
+  "/Oy-",
+  "/Op",
+  "/MT",
+  "/Gr",
+  "/GX",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/FInew",
+  "/FIstring",
+]
+
 [[unit]]
 unit = "adler32"
 source = "vendor/zlib-1.1.3/adler32.c"
@@ -454,12 +477,12 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "bitmap16"
 source = "src/bitmap16.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "bitmap24"
 source = "src/bitmap24.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "mainmenu"
@@ -776,7 +799,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "bitmap816"
 source = "src/bitmap816.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "search"

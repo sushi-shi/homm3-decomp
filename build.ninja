@@ -494,14 +494,16 @@ build build/objdiff/base/bitmap16.obj: cl src/bitmap16.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = bitmap16
 build bitmap16: phony build/objdiff/base/bitmap16.obj
 build build/objdiff/base/bitmap24.obj: cl src/bitmap24.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = bitmap24
 build bitmap24: phony build/objdiff/base/bitmap24.obj
 build build/objdiff/base/mainmenu.obj: cl src/mainmenu.cpp | $
@@ -938,7 +940,8 @@ build build/objdiff/base/bitmap816.obj: cl src/bitmap816.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = bitmap816
 build bitmap816: phony build/objdiff/base/bitmap816.obj
 build build/objdiff/base/search.obj: cl src/search.cpp | $

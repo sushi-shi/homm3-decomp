@@ -137,12 +137,33 @@ per-file `<string>` includes; the direct includes in thirteen units stand
 in for it until that header is recovered.
 
 The guard says a unit reached `<string>`, not where. Including it at the
-top is wrong for cspriteframe and the three bitmap units: the editor images
-compile them without the game's forced `<new>`, and with `<string>` first
-their destructors call the array `operator delete` (47-97%), while the game's
-cspriteframe needs its local-static guards numbered as they are without the
-include (see the note in cspriteframe.cpp). Those four keep no `<string>`
-include; their retail guards stay unpaired.
+top of the source is wrong for cspriteframe and the three bitmap units: the
+editor images compile the same files, and with `<string>` first their
+destructors call the array `operator delete` (47-97%). For the bitmap
+units the header came from the game's build, as `<new>` did (see the
+`/FInew` note in `config/units.toml`): bitmap16, bitmap24 and bitmap816
+compile on the `game_o2_mt_gr_windows_string` profile, which forces
+`<string>` as well. Each then runs its guard where retail does and every
+function stays exact.
+
+That forced header stands for the project's precompiled header. The
+Dreamcast roster has a module `precompiledheaders.obj` with no
+contribution between `playvideo` and `puzzlewindow`, the stub source that
+creates such a header, and a project applies one to sources that do not
+name it by forcing the include. Forcing `<string>` into EVERY game unit
+was measured (2026-12-02, 161 units): no function's MAX moves, and the
+link comparison improves (code-exact 7401 to 7328, code-absent 13026 to
+12898), but current scores shift in both directions: `philai`'s
+`aiEnterTown` and three `cspriteframe` functions leave 100%, while
+`combatManager::getCommand`, rmg's `type_quest_creature_def::generate` and
+two `CEnterNameEdit` members reach it. The whole-project form is not
+applied: the real header held more than `<string>`, and where it sat
+decides entity numbering. cspriteframe is the sharp case: its local-static
+guards need the numbering of a source that saw nothing before it (`$S12`,
+see the note in cspriteframe.cpp), with `<string>` forced or precompiled
+(`/YX`) first they are `$S25`, and yet its retail object runs the guard.
+`gzfile`, `tiles` and `log` have no guard in retail, so they did not see
+the header at all.
 
 `homm3 verify link-diff` pairs these functions between the two images and
 `--detail initializers` lists, per unit, those only one image runs. A
