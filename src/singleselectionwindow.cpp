@@ -1912,7 +1912,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     m_randomMapMode = 0;
     g_scenarioListVisibleRows = 18;
 
-    m_commonGameVersion = g_videoGameState;
+    m_commonGameContext = g_videoGameState;
     m_townHeadingId = 341;
     if (g_videoGameState == GAME_CONTEXT_AB
         || g_videoGameState == GAME_CONTEXT_COMPLETE)
@@ -3189,11 +3189,11 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     header.m_hasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
     header.m_difficulty = 1;
     header.m_isPlayable = 1;
-    if (m_commonGameVersion == GAME_CONTEXT_SOD
-            || m_commonGameVersion == GAME_CONTEXT_COMPLETE)
+    if (m_commonGameContext == GAME_CONTEXT_SOD
+            || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         header.m_version = 28;
     else
-        header.m_version = m_commonGameVersion == GAME_CONTEXT_AB ? 21 : 14;
+        header.m_version = m_commonGameContext == GAME_CONTEXT_AB ? 21 : 14;
     header.m_minNumHumanPlayers = 1;
     if (m_randomMapOptions.m_humanPlayerCount == -1)
         header.m_maxNumHumanPlayers = 8;
@@ -3381,7 +3381,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
                     m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_AB;
 
             if (!static_cast<const std::bitset<4>&>(
-                    g_gameContextFeatures[m_commonGameVersion])[gameVersionClass]) {
+                    g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
                 if (!isHost())
                     return;
                 const char* gameType;
@@ -3405,7 +3405,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
             else
                 mapVersionClass = g_game->m_mapHeader.m_version > 14;
 
-            if (m_commonGameVersion < mapVersionClass) {
+            if (m_commonGameContext < mapVersionClass) {
                 if (!isHost())
                     return;
                 const char* gameType;
@@ -5249,11 +5249,11 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
         monsterStrength = rand() % 3 - 1;
 
     ERmgMapVersion mapVersion;
-    if (m_commonGameVersion == GAME_CONTEXT_SOD
-            || m_commonGameVersion == GAME_CONTEXT_COMPLETE)
+    if (m_commonGameContext == GAME_CONTEXT_SOD
+            || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         mapVersion = RMG_MAP_SHADOW_OF_DEATH;
     else
-        mapVersion = m_commonGameVersion == GAME_CONTEXT_AB
+        mapVersion = m_commonGameContext == GAME_CONTEXT_AB
             ? RMG_MAP_ARMAGEDDONS_BLADE
             : RMG_MAP_RESTORATION_OF_ERATHIA;
 
@@ -5502,7 +5502,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             TTownType townType = getDisplayTown(i);
             unsigned short legal = static_cast<unsigned short>(
                 g_game->m_mapHeader.m_playerSlotAttributes[i].m_legalAlignments);
-            if (!m_commonGameVersion)
+            if (!m_commonGameContext)
                 legal &= ~0x100;
             townType = pickPrevAlignment(legal, townType);
             thisPlayer->m_townIndex = townType;
@@ -5531,7 +5531,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             TTownType townType = getDisplayTown(i);
             unsigned short legal = static_cast<unsigned short>(
                 g_game->m_mapHeader.m_playerSlotAttributes[i].m_legalAlignments);
-            if (!m_commonGameVersion)
+            if (!m_commonGameContext)
                 legal &= ~0x100;
             townType = pickNextAlignment(legal, townType);
             thisPlayer->m_townIndex = townType;
@@ -6723,7 +6723,7 @@ bool TSingleSelectionWindow::onPlayerDroppedMsg(CNetMsg* netMsg)
 {
     CNetPlayerInfo* player = m_players.getPlayer(netMsg->m_dpidFrom);
     m_players.deletePlayer(netMsg->m_dpidFrom);
-    m_commonGameVersion = getCommonGameVersion();
+    m_commonGameContext = getCommonGameVersion();
     m_newPlayerUpdateMan->playerDropped(netMsg->m_dpidFrom);
     if (player)
         g_chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->m_name);
@@ -7568,7 +7568,7 @@ bool TSingleSelectionWindow::onBeginGame()
                 m_currentHeader->m_saved.m_gameVersion == GAME_VERSION_AB;
 
         if (!static_cast<const std::bitset<4>&>(
-                g_gameContextFeatures[m_commonGameVersion])[gameVersionClass]) {
+                g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
             const char* gameType;
             if (g_videoGameState == GAME_CONTEXT_AB) {
                 gameType = (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
@@ -7589,7 +7589,7 @@ bool TSingleSelectionWindow::onBeginGame()
             mapVersionClass = g_game->m_mapHeader.m_version
                 > MAP_FORMAT_RESTORATION_OF_ERATHIA;
 
-        if (m_commonGameVersion < mapVersionClass) {
+        if (m_commonGameContext < mapVersionClass) {
             const char* gameType;
             if (g_videoGameState == GAME_CONTEXT_AB) {
                 gameType = (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
@@ -7718,11 +7718,11 @@ MAC_ADDRESS(0x183d5c, 0x33c)
 bool TSingleSelectionWindow::beginNewGame()
 {
     int gameVersionClass;
-    if (m_commonGameVersion == GAME_CONTEXT_SOD
-            || m_commonGameVersion == GAME_CONTEXT_COMPLETE)
+    if (m_commonGameContext == GAME_CONTEXT_SOD
+            || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         gameVersionClass = GAME_VERSION_SOD;
     else
-        gameVersionClass = m_commonGameVersion == GAME_CONTEXT_AB;
+        gameVersionClass = m_commonGameContext == GAME_CONTEXT_AB;
 
     g_game->setMapSize(g_game->m_mapHeader.m_size, g_game->m_mapHeader.m_size);
     updateTurnDuration();
@@ -8615,10 +8615,10 @@ void TSingleSelectionWindow::setNewPlayerSlot(CNetPlayerInfo* playerInfo)
     m_players.addNewPlayer(playerInfo);
 
     int level = getCommonGameVersion();
-    if (level == m_commonGameVersion)
+    if (level == m_commonGameContext)
         return;
 
-    m_commonGameVersion = level;
+    m_commonGameContext = level;
     if (m_randomMapSelected)
         rebuildRandomMapPlayerSetup();
     if (!m_inAdvancedOptions)
@@ -8626,7 +8626,7 @@ void TSingleSelectionWindow::setNewPlayerSlot(CNetPlayerInfo* playerInfo)
 
     if (m_loadMode) {
         int gameVersion = m_currentHeader->m_saved.m_gameVersion;
-        if (!g_gameContextFeatures[m_commonGameVersion][
+        if (!g_gameContextFeatures[m_commonGameContext][
                 gameVersion == GAME_VERSION_SOD ? 2 :
                 gameVersion == GAME_VERSION_AB])
             turnOffAdvancedOptions();
@@ -8635,14 +8635,14 @@ void TSingleSelectionWindow::setNewPlayerSlot(CNetPlayerInfo* playerInfo)
 
     if (!m_randomMapSelected) {
         int mapVersion = g_game->m_mapHeader.m_version;
-        if (!g_gameContextFeatures[m_commonGameVersion][
+        if (!g_gameContextFeatures[m_commonGameContext][
                 mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE ? 2 :
                 mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA])
             turnOffAdvancedOptions();
     }
     if (!m_inAdvancedOptions)
         return;
-    if (m_commonGameVersion != 0)
+    if (m_commonGameContext != 0)
         return;
 
     { for (int pos = 0; pos < NUM_PLAYERS; pos++) {
@@ -8665,7 +8665,7 @@ MAC_ADDRESS(0x18640c, 0x3c)
 void TSingleSelectionWindow::removePlayer(unsigned long dpid)
 {
     m_players.deletePlayer(dpid);
-    m_commonGameVersion = getCommonGameVersion();
+    m_commonGameContext = getCommonGameVersion();
 }
 
 VA(0x0058ea00, 0x6E)

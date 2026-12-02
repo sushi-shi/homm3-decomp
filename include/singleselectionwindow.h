@@ -626,11 +626,12 @@ private:
     CSingleSelectionNetMsgHandler m_netMsgHandler;  // 0x1888
 
 public:
-    // Retail 0x58ea00 intersects the seated humans'
-    // version feature sets and returns their highest common version.
-    // Construction seeds this from the local version; join/drop refresh it.
-    // PC-only role-derived name; not a player count or the product string.
-    int m_commonGameVersion;  // +0x1898
+    // The highest EGameContext all seated humans share: retail 0x58ea00
+    // intersects their contexts' feature sets (g_gameContextFeatures).
+    // Construction seeds it from the local g_videoGameState; join/drop
+    // refresh it. PC-only role-derived name; not a player count or the
+    // product string.
+    int m_commonGameContext;  // +0x1898
     // Role-derived: the constructor creates the general-text 519 heading
     // above the town controls (x=163, width=75), with ID 341 or 342 by
     // game context. Advanced-options open/close shows/hides this same ID;
