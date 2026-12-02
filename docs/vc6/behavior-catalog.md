@@ -959,6 +959,25 @@ isolated compiles through `source_families` machinery scores ~4 variants per
 - status: explained-lever (class reached; original spelling unproven)
 - probe: none (needs this function's pseudo population)
 
+### C15. Which header first declares an extern is TU state
+`events` (2026-12-02): `include/cmbtmgr.h` and `include/hero.h` both declared
+`extern unsigned char gbRetreatWin; extern unsigned char gbSurrenderWin;`
+(identical declarations; `events.cpp` reaches `cmbtmgr.h` first). Removing
+only the `cmbtmgr.h` pair, so that `events.cpp` first meets the two names
+later through `hero.h`, changes no token of any function, yet the exact
+`advManager::doCombat` (0x4ad470, events) falls to 99.62% and its
+unwind funclets lose their retail placement (link-diff code-absent +63).
+Restoring the pair restores 100%. Removing the other duplicates of that batch
+(MAP_WIDTH/MAP_HEIGHT, g_resourceNames, gbInCampaign, smallFont, ...) moved
+nothing. So the order of first declaration of a global, not only its
+spelling (C12) or its definition's place, is compiler state: a duplicate
+extern can be the original's declaration, and deleting it needs an all-units
+check of every image that includes the header (to find the culprit,
+restore the removed declarations one header group at a time and fast-build
+the affected unit). The same
+first-declaration order decides ties in VC6's name-ordered `.bss`
+([data layout](data-layout.md)).
+
 ### C9. Measurement hygiene the corpus depends on (model-training caveats)
 objdiff fuzzy gives partial credit for a differing displacement (a 97%
 function can have every local mis-slotted); masked diffs hide immediates (the
