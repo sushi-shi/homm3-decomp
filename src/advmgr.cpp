@@ -66,6 +66,26 @@
 // remaining three could be buffer storage or alignment padding.
 DATA(0x00691268) char g_saveGameSuffix[8];
 
+// The adventure manager's resource-name tables, retail .data local to
+// this TU, with the values read from the verified image (2026-08-20). In
+// the 38-entry cached-graphics list, entry 26 repeats entry 8's pskill.def.
+DATA(0x0065f4c4) const char* g_advCachedGraphicNames[38] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
+DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
+// River and road tilesets are indexed by type; type 0 (none) names "".
+// Retail stores the empty-string pointer at 0x65f584 and 0x65f598 and the
+// loaders walk from entry 1 (0x65f588..0x65f598, 0x65f59c..0x65f5a8).
+DATA(0x0065f584) const char* g_riverTilesetNames[5] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
+DATA(0x0065f598) const char* g_roadTilesetNames[4] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
+DATA(0x0065f5a8) const char* g_cursorIconNames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
+DATA(0x0065f5f0) const char* g_flagIconNames[NUM_PLAYERS] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
+DATA(0x0065f610) const char* g_boatFlagIconNames[3][NUM_PLAYERS] = {
+    { "abf01l.def", "abf01g.def", "abf01r.def", "abf01d.def", "abf01b.def", "abf01p.def", "abf01w.def", "abf01k.def" },
+    { "abf02l.def", "abf02g.def", "abf02r.def", "abf02d.def", "abf02b.def", "abf02p.def", "abf02w.def", "abf02k.def" },
+    { "abf03l.def", "abf03g.def", "abf03r.def", "abf03d.def", "abf03b.def", "abf03p.def", "abf03w.def", "abf03k.def" }
+};
+DATA(0x0065f670) const char* g_boatIconNames[3] = { "ab01_.def", "ab02_.def", "ab03_.def" };
+DATA(0x0065f67c) const char* g_boatFrothIconNames[3] = { "abm01_.def", "abm02_.def", "abm03_.def" };
+DATA(0x0065f690) int g_completeDrawFpsFrame = -1;
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x0065f694) unsigned char g_cloudType[256] = {
     11, 7, 8, 129, 9, 10, 128, 33,
@@ -102,10 +122,6 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
     108, 15, 30, 5, 14, 3, 1, 0
 };
 
-DATA(0x00660388) char g_completeDrawFpsFormat[] = "FPS: %10.2f";
-// Original DC name: giViewWorldScaleFloat; ViewWorld selects the floating tile scale.
-DATA(0x0068c6b8) float g_viewWorldScaleFloat = 11.84f;
-
 // The 28 xtrainfo.txt entries include the Witch Hut and Tree of Knowledge
 // known-state strings (slots 12 and 18); all views share this storage.
 DATA(0x0069127c) const char* g_globalInfoFlagNames[28];
@@ -125,7 +141,6 @@ DATA(0x006aac3c) int g_inViewWorld;
 // Mac stores this file-local scalar in its TOC; every Windows reference is
 // in ScreenScroll or CheckScreenScroll.
 DATA(0x00691674) static unsigned long g_lastMapScrollTime;
-DATA(0x0065f690) int g_completeDrawFpsFrame = -1;
 DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
 // Original DC name: gbGoSoloTest; the GoSolo combat-display gate.
 // Original DC public ?gbGoSoloTest@@3_NA proves this replay flag bool.
@@ -572,26 +587,6 @@ advManager::advManager()
     cursorTurning = 0;
     m_netMsgHandler = NULL;
 }
-
-// The adventure manager's resource-name tables, retail .data local to
-// this TU, with the values read from the verified image (2026-08-20). In
-// the 38-entry cached-graphics list, entry 26 repeats entry 8's pskill.def.
-DATA(0x0065f4c4) const char* g_advCachedGraphicNames[38] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
-DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
-// River and road tilesets are indexed by type; type 0 (none) names "".
-// Retail stores the empty-string pointer at 0x65f584 and 0x65f598 and the
-// loaders walk from entry 1 (0x65f588..0x65f598, 0x65f59c..0x65f5a8).
-DATA(0x0065f584) const char* g_riverTilesetNames[5] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
-DATA(0x0065f598) const char* g_roadTilesetNames[4] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
-DATA(0x0065f5a8) const char* g_cursorIconNames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
-DATA(0x0065f5f0) const char* g_flagIconNames[NUM_PLAYERS] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
-DATA(0x0065f610) const char* g_boatFlagIconNames[3][NUM_PLAYERS] = {
-    { "abf01l.def", "abf01g.def", "abf01r.def", "abf01d.def", "abf01b.def", "abf01p.def", "abf01w.def", "abf01k.def" },
-    { "abf02l.def", "abf02g.def", "abf02r.def", "abf02d.def", "abf02b.def", "abf02p.def", "abf02w.def", "abf02k.def" },
-    { "abf03l.def", "abf03g.def", "abf03r.def", "abf03d.def", "abf03b.def", "abf03p.def", "abf03w.def", "abf03k.def" }
-};
-DATA(0x0065f670) const char* g_boatIconNames[3] = { "ab01_.def", "ab02_.def", "ab03_.def" };
-DATA(0x0065f67c) const char* g_boatFrothIconNames[3] = { "abm01_.def", "abm02_.def", "abm03_.def" };
 
 // E:\gamedcs\advmgr.cpp:837
 // Source facts this body keeps: the GetNumMapLevels, GetCursorSampleSet,
@@ -4158,7 +4153,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             for (int frame = 0; frame < COMPLETE_DRAW_FPS_FRAME_COUNT;
                  ++frame)
                 elapsedTime += g_completeDrawFpsTimes[frame];
-            sprintf(g_completeDrawFpsText, g_completeDrawFpsFormat,
+            sprintf(g_completeDrawFpsText, "FPS: %10.2f",
                     100.0 / (elapsedTime * 0.001));
             g_completeDrawFpsLastTime = currentTime;
         } else {

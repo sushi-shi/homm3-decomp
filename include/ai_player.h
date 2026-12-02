@@ -257,8 +257,6 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
                           bool allowSpells,
                           bool exploreMode);
 
-extern char g_aiResourceWarningFormat[];
-
 // Retail .bss 0x693718, one byte per TAdventureObjectType.
 // find_all_destinations tests it for each trigger destination and, when
 // set, requires the friendly-distance map to cover the cell at least as

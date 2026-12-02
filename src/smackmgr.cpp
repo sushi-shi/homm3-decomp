@@ -25,6 +25,8 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
+// Retail scalar state; startup initial values come from the pinned image.
+DATA(0x006839b8) char g_archiveDriveLetter = 'd';
 // Initial contents recovered from the pinned Complete image.
 // Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
 // and H3x2_HSc, as the image has them.
@@ -171,10 +173,6 @@ DATA(0x006839c0) SVideoDescriptor g_videoDescriptors[141] = {
     { "H3x2_SPd", "", 0, 0, 0, 0, { 0 } },
     { "H3x2_SPe", "", 0, 0, 0, 0, { 0 } }
 };
-
-// Retail scalar state; startup initial values come from the pinned image.
-DATA(0x006839b8) char g_archiveDriveLetter = 'd';
-
 // The drive letter the misc.obj install scan settled on. It is WRITTEN at
 // 0x50c278 inside that scan (still unclaimed) and READ only there and by
 // GetDriveArchivePath below. This definition currently lives with the

@@ -222,7 +222,7 @@ enum EOverviewExit {
     OVERVIEW_EXIT_TOWN = 2
 };
 
-// Retail .data 0x68c6b8, the view-world tile scale, defined in advmgr.cpp.
+// Retail .data 0x68c6b8, the view-world tile scale, defined in viewwrld.cpp.
 // viewwrld.obj's writers, plus the fsub at 0x5f73b0 and the fdiv at
 // 0x5fc274, prove the slot is a FLOAT and not the int at 0x68c6bc it is
 // paired with. The only

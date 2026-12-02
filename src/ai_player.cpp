@@ -35,8 +35,8 @@
 #include "town.h"
 #include "tradpost.h"
 
-// Initial contents recovered from the pinned Complete image.
-DATA(0x00660838) char g_aiResourceWarningFormat[] = "Warning!  AI player has %i %s.\n";
+DATA(0x006604f8) float type_AI_player::s_attackComputerBonus = 0.5f;
+DATA(0x006604fc) float type_AI_player::s_attackHumanBonus = 0.5f;
 DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
     2, 16, 5000, 6, 17, 0, 5, 17, 1, 4, 17, 2, 3, 17, 3, 2, 17, 4, 1, 17, 5, 1, 17, 6, 1, -1,
     7, 0, 1, -1,
@@ -178,12 +178,6 @@ DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
 
 // AIInitialize's eight 0x98-byte records and GetAttackBonus's two floats.
 DATA(0x00692950) type_AI_player g_aiPlayers[NUM_PLAYERS];
-DATA(0x006604f8) float type_AI_player::s_attackComputerBonus = 0.5f;
-DATA(0x006604fc) float type_AI_player::s_attackHumanBonus = 0.5f;
-
-// Retail table initializers, in the layouts used by their named consumers.
-DATA(0x00660518) int g_heroLimits[5] = { 2, 3, 4, 5, 6 };
-DATA(0x0066052c) int g_globalLimits[5] = { 8, 11, 14, 17, 20 };
 
 #ifdef min
 #undef min
@@ -634,7 +628,7 @@ void type_AI_player::endTurn()
     for (short warningResource = 0; warningResource < NUM_RESOURCES; ++warningResource) {
         if (player->resources[warningResource] < 0) {
             msg += formatString(
-                g_aiResourceWarningFormat,
+                "Warning!  AI player has %i %s.\n",
                 player->resources[warningResource],
                 g_resourceNames[warningResource]);
         }
@@ -3764,6 +3758,10 @@ static unsigned char checkMoveSpell(hero* currentHero,
 DATA(0x00660500) static long g_constThresholds[6] = {
     1000, 150, 100, 75, 50, 25
 };
+// The hero and global limits follow g_constThresholds in retail .data
+// (0x660518 / 0x66052c), so they are defined after it.
+DATA(0x00660518) int g_heroLimits[5] = { 2, 3, 4, 5, 6 };
+DATA(0x0066052c) int g_globalLimits[5] = { 8, 11, 14, 17, 20 };
 
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.

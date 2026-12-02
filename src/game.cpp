@@ -67,25 +67,16 @@ DATA(0x00677938) TCreatureType g_creatureGenerator4Types[2][4] = {
     { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
     { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
 };
-DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
-// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
-// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
-// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
-// game.obj holds gbGameOver as a zero in .data at this place, between
-// gArtifactSpritePrefix and saveBuffer.
-DATA(0x006972b8) int gbGameOver = 0;
-
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
-
-DATA(0x0069ccb0) playerData* g_currentPlayer;
-DATA(0x0069cca8) int g_netLocalGamePos;
-// Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
-DATA(0x00691680) int g_sandAnim;
-
-
 // Retail table initializers, in the layouts used by their named consumers.
 DATA(0x00677958) const char* g_resourceObjectDefs[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
+DATA(0x00677974) const char* g_artifactObjectDefFormat = "ava%04d.def";
+DATA(0x00677978) int g_mineProduction[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
+// Retail initial data; dimensions follow the typed table consumers.
+DATA(0x00677998) double g_productionHandicap[3] = { 0.0, 0.15, 0.3 };
+DATA(0x006779b0) int g_neutralTownLevelWeights[6] = { 2, 3, 4, 5, 4, 3 };
+// Retail newMap copies this independent seven-resource tutorial row.
+DATA(0x006779c8) int g_tutorialStartingResources[NUM_RESOURCES] =
+    { 50, 50, 50, 50, 50, 50, 50000 };
 // Original DC name: HoleSpriteFilenames. Terrain order is dirt through rock;
 // water and rock have no digging sprite. The retained retail table is unused.
 DATA(0x006779e4) const char* g_holeSpriteFilenames[kNumTerrainTypes] = {
@@ -95,11 +86,19 @@ DATA(0x006779e4) const char* g_holeSpriteFilenames[kNumTerrainTypes] = {
 DATA(0x00677a0c) const char* g_townVillageObjectDefs[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
 DATA(0x00677a30) const char* g_townFortObjectDefs[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
 DATA(0x00677a54) const char* g_townCapitolObjectDefs[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
-DATA(0x00677978) int g_mineProduction[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
-DATA(0x006779b0) int g_neutralTownLevelWeights[6] = { 2, 3, 4, 5, 4, 3 };
-// Retail newMap copies this independent seven-resource tutorial row.
-DATA(0x006779c8) int g_tutorialStartingResources[NUM_RESOURCES] =
-    { 50, 50, 50, 50, 50, 50, 50000 };
+// Moved from kb.cpp: retail has it as the last object of game.obj's .bss
+// (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
+// run, where VC6 puts an object defined with an explicit zero. Dreamcast's
+// game.obj holds gbGameOver as a zero in .data at this place, between
+// gArtifactSpritePrefix and saveBuffer.
+DATA(0x006972b8) int gbGameOver = 0;
+
+DATA(0x0069ccb0) playerData* g_currentPlayer;
+DATA(0x0069cca8) int g_netLocalGamePos;
+// Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
+DATA(0x00691680) int g_sandAnim;
+
+
 DATA(0x0069fbf8) int g_newMapStartingBonus[8];
 DATA(0x0069fb24) THeroID g_startingHeroOverrides[8];
 

@@ -42,7 +42,6 @@ extern unsigned long g_completeDrawFpsLastTime;
 extern int
     g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
 extern char g_completeDrawFpsText[];
-extern char g_completeDrawFpsFormat[];
 
 // GARRISON's two object subtypes (getSoundId's garrison and anti-magic
 // garrison sounds). Project names; no native enumerator survives.
