@@ -24,15 +24,42 @@ void getUpgradeCost(enum TCreatureType creature, enum TCreatureType upgrade,
 void quickViewRecruit(town* newTown, int newDwellingIndex);
 void quickViewRecruit(enum TCreatureType monType, short* numMon);
 
-// Recruit-window message ids, fixed by the constructor's widget ids and by
-// recruitUnit::Main's retail switch tables.
+// Recruit-window widget ids, fixed by the constructor's widget ids and by
+// recruitUnit::Main's retail switch tables. The quick-view window reuses
+// the cost, availability and creature-card ids for its own widgets. Names
+// are invented from each widget's role; no native enumerator survives.
 enum ERecruitWidgetId {
+    RECRUIT_COST_LABEL_ID = 0x1f4,
+    RECRUIT_COST_GOLD_ICON_ID = 0x1f8,
+    RECRUIT_COST_RESOURCE_ICON_ID = 0x1fc,
+    RECRUIT_COST_GOLD_ID = 0x200,
+    RECRUIT_COST_RESOURCE_ID = 0x204,
+    RECRUIT_AVAILABLE_LABEL_ID = 0x208,
+    RECRUIT_AVAILABLE_ID = 0x209,
+    RECRUIT_QUANTITY_LABEL_ID = 0x20d,
     RECRUIT_QUANTITY_ID = 0x20e,
+    RECRUIT_TOTAL_LABEL_ID = 0x20f,
+    RECRUIT_TOTAL_GOLD_ICON_ID = 0x210,
+    RECRUIT_TOTAL_RESOURCE_ICON_ID = 0x211,
+    RECRUIT_TOTAL_GOLD_ID = 0x212,
+    RECRUIT_TOTAL_RESOURCE_ID = 0x213,
     RECRUIT_MAXIMUM_ID = 0x214,
+    // Per creature card (slot 0..3): the sprite, the selection frame and
+    // the alignment background beneath them.
+    RECRUIT_CREATURE_ICON_0_ID = 0x216,
     RECRUIT_CREATURE_0_ID = 0x21a,
     RECRUIT_CREATURE_1_ID = 0x21b,
     RECRUIT_CREATURE_2_ID = 0x21c,
     RECRUIT_CREATURE_3_ID = 0x21d,
+    RECRUIT_CREATURE_BACKGROUND_0_ID = 0x21e,
+    RECRUIT_CREATURE_NAME_ID = 0x222,
+    RECRUIT_TITLE_ID = 0x226,
+    RECRUIT_COST_FRAME_ID = 0x227,
+    RECRUIT_TOTAL_FRAME_ID = 0x228,
+    RECRUIT_AVAILABLE_FRAME_ID = 0x229,
+    RECRUIT_QUANTITY_FRAME_ID = 0x22a,
+    RECRUIT_SLIDER_ID = 0x22f,
+    RECRUIT_STATUS_BAR_ID = 0x230,
     RECRUIT_STATUS_ID = 0x231,
     RECRUIT_CANCEL_ID = 0x7801,
     RECRUIT_ACCEPT_ID = 0x7802

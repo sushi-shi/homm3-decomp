@@ -125,57 +125,58 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         0x800));
 
     m_widgets.push_back(new coloredBorderFrame(0x40, 0xde, 0x63, 0x4c,
-        0x227, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_COST_FRAME_ID, g_systemPalette->Palette[31], 0x400));
     m_widgets.push_back(new coloredBorderFrame(0x142, 0xde, 0x63, 0x4c,
-        0x228, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_TOTAL_FRAME_ID, g_systemPalette->Palette[31], 0x400));
     m_widgets.push_back(new coloredBorderFrame(0xac, 0xde, 0x43, 0x2a,
-        0x229, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_AVAILABLE_FRAME_ID, g_systemPalette->Palette[31], 0x400));
     m_widgets.push_back(new coloredBorderFrame(0xf6, 0xde, 0x43, 0x2a,
-        0x22a, g_systemPalette->Palette[31], 0x400));
+        RECRUIT_QUANTITY_FRAME_ID, g_systemPalette->Palette[31], 0x400));
 
     m_widgets.push_back(new textWidget(0xf, 0x14, 0x1c8, 0x1a,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x00660b24, recruitBigFont, "bigfont.fnt"),
-        font::HEADING, 0x226, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, RECRUIT_TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(0x42, 0xe0, 0x5f, 0x11,
         (*g_generalText)[GENERAL_TEXT_COST_PER_TROOP],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x1f4,
+        font::PRIMARY, RECRUIT_COST_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new iconWidget(xShift + 0x4a, 0xf3,
-        0x20, 0x20, 0x1f8,
+        0x20, 0x20, RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(0x7a, 0xf3, 0x20, 0x20, 0x1fc,
+    m_widgets.push_back(new iconWidget(0x7a, 0xf3, 0x20, 0x20,
+        RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(xShift + 0x42, 0x117,
         0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x200,
+        font::PRIMARY, RECRUIT_COST_GOLD_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(0x72, 0x117, 0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x204,
+        font::PRIMARY, RECRUIT_COST_RESOURCE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_widgets.push_back(new textWidget(0xad, 0xdf, 0x41, 0x15,
         (*g_generalText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x208,
+        font::PRIMARY, RECRUIT_AVAILABLE_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(0xae, 0xf5, 0x3f, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x209,
+        font::PRIMARY, RECRUIT_AVAILABLE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(0xf7, 0xdf, 0x41, 0x15,
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x20d,
+        font::PRIMARY, RECRUIT_QUANTITY_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textEntryWidget(0xf8, 0xf5, 0x3f, 0x11,
         0xa, DATA_COMPGEN(0x00682a08, recruitZeroText, "0"),
@@ -185,35 +186,37 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         NULL, 0, RECRUIT_QUANTITY_ID, 0,
         textEntryWidget::READ_TYPE_INSET, 0, 0));
 
-    m_quantitySlider = new slider(0xb0, 0x117, 0x87, 0x10, 0x22f, 0xa,
-        recruitSliderCallback, slider::BROWN, 0, false);
+    m_quantitySlider = new slider(0xb0, 0x117, 0x87, 0x10, RECRUIT_SLIDER_ID,
+        0xa, recruitSliderCallback, slider::BROWN, 0, false);
     m_widgets.push_back(m_quantitySlider);
 
     m_widgets.push_back(new textWidget(0x144, 0xe0, 0x5f, 0x11,
         (*g_generalText)[GENERAL_TEXT_TOTAL_COST],
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x20f,
+        font::PRIMARY, RECRUIT_TOTAL_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new iconWidget(xShift + 0x14c, 0xf3,
-        0x20, 0x20, 0x210,
+        0x20, 0x20, RECRUIT_TOTAL_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    m_widgets.push_back(new iconWidget(0x17c, 0xf3, 0x20, 0x20, 0x211,
+    m_widgets.push_back(new iconWidget(0x17c, 0xf3, 0x20, 0x20,
+        RECRUIT_TOTAL_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     m_widgets.push_back(new textWidget(xShift + 0x144, 0x117,
         0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x212,
+        font::PRIMARY, RECRUIT_TOTAL_GOLD_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     m_widgets.push_back(new textWidget(0x174, 0x117, 0x30, 0x11,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x213,
+        font::PRIMARY, RECRUIT_TOTAL_RESOURCE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_widgets.push_back(new bitmapBorder(8, 0x172, 0x1d4, 0x12, 0x230,
+    m_widgets.push_back(new bitmapBorder(8, 0x172, 0x1d4, 0x12,
+        RECRUIT_STATUS_BAR_ID,
         DATA_COMPGEN(0x00660b10, recruitStatusBar, "StatBar.pcx"),
         0x800));
     m_widgets.push_back(new textWidget(8, 0x172, 0x1d4, 0x12, NULL,
@@ -308,12 +311,13 @@ MAC_ADDRESS(0x14ec28, 0x2a0)  // anchor-callee + anchor-global
 void TRecruitWindow::addCreatureWidgets(long startX, long startY, long nameY, TCreatureType creature, long slot)
 {
     m_widgets.push_back(new bitmapBorder(startX, startY, 100, 130,
-        slot + 0x21e,
+        slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
         g_creatureBackgroundNames[g_game->getAlignment(creature) + 1],
         0x800));
 
     m_creatureWidgets[slot] = new iconWidget(startX, startY, 100, 130,
-        slot + 0x216, akCreatureTypeTraits[creature].m_sprite_name,
+        slot + RECRUIT_CREATURE_ICON_0_ID,
+        akCreatureTypeTraits[creature].m_sprite_name,
         0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE);
     m_widgets.push_back(m_creatureWidgets[slot]);
 
@@ -349,14 +353,14 @@ int recruitUnit::open(int newPriority)
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x226;
+    msg.m_codeY = RECRUIT_TITLE_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
     sprintf(g_text, "%d", m_goldPerTroop);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x200;
+    msg.m_codeY = RECRUIT_COST_GOLD_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
@@ -364,43 +368,43 @@ int recruitUnit::open(int newPriority)
         sprintf(g_text, "%d", m_resourcesPerTroop);
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_TEXT;
-        msg.m_codeY = 0x204;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ID;
         msg.m_extraText = g_text;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_codeY = 0x1fc;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ICON_ID;
         msg.m_extra = m_altResource;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_codeY = 0x211;
+        msg.m_codeY = RECRUIT_TOTAL_RESOURCE_ICON_ID;
         msg.m_extra = m_altResource;
         g_recruitWindow->broadcastMessage(msg);
     } else {
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x1fc;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ICON_ID;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x211;
+        msg.m_codeY = RECRUIT_TOTAL_RESOURCE_ICON_ID;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x204;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ID;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x213;
+        msg.m_codeY = RECRUIT_TOTAL_RESOURCE_ID;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
     }
@@ -413,7 +417,7 @@ int recruitUnit::open(int newPriority)
     }
 
     g_windowManager->broadcastMessage(MESSAGE_WIDGET,
-        widget::WIDGET_SET_STATUS, 0x7800,
+        widget::WIDGET_SET_STATUS, DIALOG_RETURN_CLOSE,
         widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     g_windowManager->addWindow(g_recruitWindow, -1, true);
 
@@ -453,10 +457,10 @@ void recruitUnit::close()
 {
     g_windowManager->removeWindow(g_recruitWindow);
     delete g_recruitWindow;
-    // 0x7800 is the dialog-exit widget id the whole window family uses
-    // (townmgr.h spells it EXIT_BUTTON_ID on every CAdvPopup here).
+    // DIALOG_RETURN_CLOSE is the exit-button id the whole window family
+    // uses (townmgr.h spells it EXIT_BUTTON_ID in its own windows).
     g_windowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-        0x7800, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
+        DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (m_type == RECRUIT_SOURCE_TOWN && m_updateNeeded && m_inTownMainScreen) {
         g_townManager->resetStrips();
         g_townManager->m_resourceDisplay->update(true, false);
@@ -551,7 +555,7 @@ void recruitUnit::update(bool newMonster, long slot)
         getArmyName(m_monsterType, 2));
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x226;
+    msg.m_codeY = RECRUIT_TITLE_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
@@ -567,7 +571,7 @@ void recruitUnit::update(bool newMonster, long slot)
     }
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x209;
+    msg.m_codeY = RECRUIT_AVAILABLE_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
@@ -608,14 +612,14 @@ void recruitUnit::update(bool newMonster, long slot)
     sprintf(g_text, "%d", m_totalGold);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x212;
+    msg.m_codeY = RECRUIT_TOTAL_GOLD_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
     sprintf(g_text, "%d", m_goldPerTroop);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x200;
+    msg.m_codeY = RECRUIT_COST_GOLD_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
@@ -625,14 +629,14 @@ void recruitUnit::update(bool newMonster, long slot)
     sprintf(g_text, "%d", m_totalResources);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x213;
+    msg.m_codeY = RECRUIT_TOTAL_RESOURCE_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
     sprintf(g_text, "%d", m_resourcesPerTroop);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x204;
+    msg.m_codeY = RECRUIT_COST_RESOURCE_ID;
     msg.m_extraText = g_text;
     g_recruitWindow->broadcastMessage(msg);
 
@@ -697,7 +701,8 @@ inline void recruitUnit::setRolloverText(int codeY)
     // also calls that overload, with no recorded caller message operation.
     g_recruitWindow->broadcastMessage(MESSAGE_WIDGET,
         widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(g_text));
-    g_recruitWindow->drawWindow(false, 0x230, 0x231);
+    g_recruitWindow->drawWindow(false, RECRUIT_STATUS_BAR_ID,
+        RECRUIT_STATUS_ID);
     g_windowManager->updateScreen(g_recruitWindow->m_x + 8,
         g_recruitWindow->m_y + 0x172, 0x1d4, 0x12);
 }
@@ -708,7 +713,7 @@ DC_ADDRESS(0x11a2f4, 0x18)
 MAC_ADDRESS(0x14fb24, 0x30)
 int exitRecruitUnit(message& msg)
 {
-    g_windowManager->m_dialogReturn = 0x7800;
+    g_windowManager->m_dialogReturn = DIALOG_RETURN_CLOSE;
     msg.m_id = MESSAGE_EXECUTIVE;
     msg.m_codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
     msg.m_codeY = widget::WIDGET_END_DIALOG;
@@ -1200,13 +1205,15 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
     recruitWindow->addWidget(new textWidget(0, 20, 161, 20,
         getArmyName(monType, 2),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x222,
+        font::PRIMARY, RECRUIT_CREATURE_NAME_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
 
-    recruitWindow->addWidget(new bitmapBorder(30, 44, 100, 130, 0x21e,
+    recruitWindow->addWidget(new bitmapBorder(30, 44, 100, 130,
+        RECRUIT_CREATURE_BACKGROUND_0_ID,
         g_creatureBackgroundNames[g_game->getAlignment(monType) + 1],
         0x800), -1);
-    recruitWindow->addWidget(new iconWidget(30, 44, 100, 130, 0x216,
+    recruitWindow->addWidget(new iconWidget(30, 44, 100, 130,
+        RECRUIT_CREATURE_ICON_0_ID,
         akCreatureTypeTraits[monType].m_sprite_name,
         0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE), -1);
 
@@ -1215,33 +1222,34 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
         (*g_generalText)[GENERAL_TEXT_CREATURES_AVAILABLE_LABEL], *numMon);
     recruitWindow->addWidget(new textWidget(30, 182, 100, 17, g_text,
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x209,
+        font::PRIMARY, RECRUIT_AVAILABLE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
     recruitWindow->addWidget(new textWidget(32, 218, 96, 19,
         (*g_generalText)[GENERAL_TEXT_COST_PER_TROOP],
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x1f4,
+        font::PRIMARY, RECRUIT_COST_LABEL_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
 
     recruitWindow->addWidget(new iconWidget(resourceX + 40, 238, 32, 32,
-        0x1f8,
+        RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, quickRecruitResourceSprite,
             "resource.def"),
         6, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN), -1);
-    recruitWindow->addWidget(new iconWidget(90, 238, 32, 32, 0x1fc,
+    recruitWindow->addWidget(new iconWidget(90, 238, 32, 32,
+        RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, quickRecruitResourceSprite,
             "resource.def"),
         6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN), -1);
     recruitWindow->addWidget(new textWidget(resourceX + 40, 273, 32, 17,
         DATA_COMPGEN(0x00691210, quickRecruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x200,
+        font::PRIMARY, RECRUIT_COST_GOLD_ID,
         font::CENTER_JUSTIFIED, 0, 8), -1);
     recruitWindow->addWidget(new textWidget(90, 273, 32, 17,
         DATA_COMPGEN(0x00691210, quickRecruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
-        font::PRIMARY, 0x204,
+        font::PRIMARY, RECRUIT_COST_RESOURCE_ID,
         font::CENTER_JUSTIFIED, 0, 8), -1);
 
     sprintf(g_text,
@@ -1249,7 +1257,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
         cost[GOLD]);
     msg.m_id = MESSAGE_WIDGET;
     msg.m_codeX = widget::WIDGET_SET_TEXT;
-    msg.m_codeY = 0x200;
+    msg.m_codeY = RECRUIT_COST_GOLD_ID;
     msg.m_extraText = g_text;
     recruitWindow->broadcastMessage(msg);
 
@@ -1259,25 +1267,25 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
             resourcesPerTroop);
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_TEXT;
-        msg.m_codeY = 0x204;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ID;
         msg.m_extraText = g_text;
         recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_codeY = 0x1fc;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ICON_ID;
         msg.m_extra = altResource;
         recruitWindow->broadcastMessage(msg);
     } else {
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x1fc;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ICON_ID;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         recruitWindow->broadcastMessage(msg);
 
         msg.m_id = MESSAGE_WIDGET;
         msg.m_codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_codeY = 0x204;
+        msg.m_codeY = RECRUIT_COST_RESOURCE_ID;
         msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         recruitWindow->broadcastMessage(msg);
     }
