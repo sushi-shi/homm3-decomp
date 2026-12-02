@@ -231,3 +231,64 @@ proposals (the condition-type sentinel, `NUM_CREATURE_MONTH_CREATURES`,
 `TBottomViewTown` widget ids, the viewport and path-limit constants, the
 RMG leftovers), the widget-id families and placeholders, the unused
 blocks, and the list of Dreamcast enums still spelled differently.
+
+### Phase 2, batch 4 (2026-12-02)
+
+| Family | Decision | Evidence |
+| --- | --- | --- |
+| `HeroId` (hero.h) / editor `THeroID` | one `THeroID` in a new `heroid.h`, included by `hero.h` and `editor/Hero.h` | both type `hero::m_id`, the `akHeroTraits` index and the per-hero tables. Dreamcast CodeView enum 0x1d96 and Loki h3maped's `7THeroID` prove the type name. Complete's 128..155 take NH3API's names in the roster's style; `heroid.h` lists the 21 ids at which the Dreamcast roster order is not Complete's. Mangled names change `W4HeroId@@` -> `W4THeroID@@` (seven game functions, `g_startingHeroOverrides`): six game units delinked |
+| hero 45 and the campaign heroes | named by `THeroID` | `g_campaignArmyOverrideHero`, `hero::LEVEL_UP_OVERRIDE_HERO_ID`, `g_lossHero45` and `getHero(45)` all gate on `CAMPAIGN_YOG`, whose Yog has id 45 (`eHeroSolmyr`) and the army of row 96 (`eHeroYog`). victorylossconditions' seventeen `g_lossHeroN` and `g_lossPortrait146` (`m_portrait` indexes `akHeroTraits`), `hero::DEALLOCATE_KEPT_HERO_ID` (150) |
+| `game::HERO_COUNT`, `g_mapHeaderHeroCount`, herodefs' 156 | `kNumHeroes` | the extent of every per-hero array and the bound of the per-hero loops. `RMG_HERO_COUNT` stays (Rust import) |
+| kb.cpp's `g_campaignOrdinal03/18/Last` | `ECampaignOrdinal` | batch 3 left them in `oldmain` (CUR below MAX); a pure rename is no longer blocked |
+| victory and loss condition types | moved to `victorylossconditions.h`; `LOSS_CONDITION_NONE` and `g_savedConditionNone` new | the records' `m_type`; `g_savedHeroNone` had served the condition-type bytes |
+| perMonth | `NUM_CREATURE_MONTH_CREATURES` (Dreamcast local), `g_monthNameLast` | the month-name roll indexes `g_monthNames[10]`, not the creature-month roll |
+| `MonsterInfo::m_unused27`, `TSingleSelectionWindow::m_commonGameVersion` | `m_growthRemainder`, `m_commonGameContext` | perWeek's sixteenths; an `EGameContext` |
+
+## Dreamcast enumerator respellings (not applied)
+
+Enumerators whose Dreamcast CodeView spelling differs from the tree's.
+Respelling them does not change the executable's layout and is not
+decided; this is the list to decide from. "Uses" counts code tokens of the
+tree's spellings in `src/` and `include/` (declarations excluded), "files"
+the files holding them. Since 2026-12-02 a pure rename is never blocked by
+a function whose CUR is below its MAX (such a MAX falls to CUR; HIST keeps
+the peak), so "blockers" lists only real obstacles. Counted with
+`build/cleanup-game/w9/respell.py` from `homm3 constants` and the census.
+
+| Family (Dreamcast enum) | Tree spelling | Dreamcast spelling | Pairs | Uses | Files | Blockers and notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `TArtifact` | `ARTIFACT_*` | `eArtifact*` | 122 by name (0..126) | 594 | 52 | 7 Dreamcast names have no tree counterpart by name (Centaur's Axe, Helm of the Chaos, Hips of Legion, two Inexhaustable carts, Pendant of Agitation: NH3API spellings differ) and `kNumArtifacts` = 127 (RoE). Complete's 127..143 have no Dreamcast names. The editors already spell some ids by their own constants |
+| `TCreatureType` | `CREATURE_*` | `eCreature*` | 98 by name | 1,462 | 45 | 26 Dreamcast names have no counterpart by name (beta names: `eCreatureApprenticeGremlin`, `eCreatureBlackLord`, `eCreatureCaliph` ...); 5 name-matched members have different values (the RoE war machines 118..). Values above 117 are not Dreamcast's |
+| `THeroClass` | `classKnight` | `eClassKnight` | 16 | 220 | 7 | none; `kNumHeroClasses` already native |
+| `TWallTargetId` | `WALL_TARGET_0..7`, `WALL_TARGET_COUNT` | `eTargetUpperTower` .. `eTargetMainBuilding`, `kNumWallTargets`; `const_first_wall_target`, `const_no_wall_target` = -1 | 10 | 80 | 9 | number-named placeholders today: the Dreamcast names carry the roles |
+| `type_creature_bank_type` | `CREATURE_BANK_*` | `const_*_bank`, `const_first_creature_bank`, `const_creature_bank_types` | 13 | 24 | 4 | none |
+| `type_event_record_type` | `RECORD_*` | `const_record_*` (+ `const_record_none` = 0) | 11 | 12 | 2 | none |
+| `TCarryOverPoolNumber` | `ePool1/2/Choice/Both` | `e_pool_1/2/choice/both` | 4 | 0 | 1 | declared, no user |
+| `EResourceType` | `RESOURCE_TYPE_*` | `RType_*` | 27 | 218 | 13 | none |
+| `hexcell::TAttributes` | `obstacleOrigin`, `blocked`, ... | `IS_OBSTACLE_ORIGIN`, `IS_BLOCKED`, ..., `IS_MAGIC_OBSTACLE`, `IS_OBSTACLIZED` | 8 | 72 | 10 | `blocked` is also a common local name: rename by resolved reference |
+| `advManager::EBottomViewType` | `BOTTOM_VIEW_DEFAULT`, `BOTTOM_VIEW_1..8` | `BVTYPE_NONE`, `BVTYPE_NEW_TURN`, `BVTYPE_KINGDOM`, `BVTYPE_HERO`, `BVTYPE_TOWN`, `BVTYPE_ENEMY_TURN`, `BVTYPE_RESOURCE_MESSAGE`, `BVTYPE_MESSAGE`, `BVTYPE_HOLD` | 9 | 66 | 5 | number-named placeholders today |
+| `heroWindow::TAttribute` (type name too) | `EWindowFlags`: `WINDOW_FLAG_FIXED_LAYER` 1, `SAVE_BACKGROUND` 2, `SHADOWED` 16 | `BACKDROP`, `SAVEBACK`, `DROP_SHADOW` (+ `NORMAL` 0, `DIALOG` 4, `NOSAVEBACK` 8) | 3 | 98 | 32 | the Dreamcast enum is nested in `heroWindow` (the type of `heroWindow::m_type`); unqualified uses outside the class need `heroWindow::` |
+| `heroWindow::TStatus` | none (`heroWindow::m_status` literals) | `NO_STATUS`, `VISIBLE`, `CORRUPT` | - | - | - | would be a new enum; literal sites not counted |
+| `hero::Formation` | `THeroScreenWindow`'s `HERO_FORMATION_TIGHT` 1, `HERO_FORMATION_TACTICS` 2 | `hero::GroupedFormation` 1, `PlacementFormation` 2 | 2 | (hero screen) | - | moves the bits of `hero::m_formation` into `hero`; the Dreamcast pairing (grouped = tight, placement = tactics) is by value only |
+| `button::TButtonStates`, `combatManager::TDoorStatus`, `widget::ETypes`, `widget::EQualifiers` | none | `eButtonNormal/Selected/Disabled/Highlighted`; `DOOR_BROKEN/DOWN/DOWN_1/UP`; the widget type bits; `WIDGET_SINGLE/DOUBLE_CLICK` | - | - | - | no tree enum; Complete's widget has no type field. New enums if the literal sites are found |
+| `combatManager::__unnamed` (33), `game::__unnamed`, `mouseManager::__unnamed`, `army::__unnamed`, `TSpellbookWindow::__unnamed` | various | `DP_*` draw passes, grid indices, `MAX_POINTERS`, `OFFSET_X/Y`, `NWIDGETS` ... | - | - | - | anonymous Dreamcast constants; to be matched one by one |
+| `TCombatResultsWindow::EOtherWidgetIDs` | `ATTACKER_NAME`, `ATTACKER_LOSS_1..7` ... | `ATTACKER_NAME_ID`, `ATTACKER_LOSSES_0_ID..6_ID` ... | 21 | 11 | 2 | ids agree by value |
+| `TCombatOptionsWindow::EOtherWidgetIDs` | `COMBAT_SPEED_0..2_ID`, `SHOW_GRID_ID`, `MOUSE_SHADOW_ID`, `CREATURE_INFO_VERBOSE/COMPACT_ID` | `ANIMATION_SPEED_0..2_ID`, `VIEW_HEX_ID`, `SHADOW_CURSOR_ID`, `CREATURE_INFO_STATS/SPELLS_ID` | 7 | 28 | 2 | ids agree by value |
+| `TResourceDisplay::EWidgetIDs` | `RESOURCE_TEXT_0..7_ID`, `RESOURCE_BORDER_0..6_ID` | `WOOD_ID` .. `GOLD_ID`, `DAY_ID`, `WOOD_ICON_ID` .. `GOLD_ICON_ID` (+ `BACKGROUND_ID` 1000) | 15 | 38 | 3 | number-named placeholders today |
+| `TCampaignWindow::EOtherWidgetIDs` | `PREVIEW_FIRST/LAST_ID`, `CAMPAIGN_FIRST_ID` ranges | `CAMP1..6_TEXT_ID`, `SECRET_TEXT_ID`, `CAMPAIGN1..6_ID`, `CAMPAIGN_SECRET_ID`, `FIRST..LAST_CHECK_ID` | 3 (+18 Dreamcast-only) | 29 | 2 | Complete has 20 campaigns where Dreamcast had 7: only the range ends carry over |
+| `TQuickHeroWindow::EOtherWidgetIDs` (type name too: tree `EWidgetIDs`) | `PRIMARY_SKILL_1_ID`, `MANA_ID` | `ATTACK_ID`, `SPELL_POINTS_ID` (+17 Dreamcast-only army slots) | 2 | 5 | 4 | |
+| `TAdventureOptionsWindow::EOtherWidgetIDs` (tree members in `EWidgetIDs`) | `ADVENTURE_OPTION_BACKGROUND_ID`, `ADVENTURE_OPTION_ROLLOVER_ID` | `BACKGROUND_ID`, `ROLLOVER_ID` | 2 | 2 | 2 | |
+| `TSingleSelectionWindow::EOtherWidgetIDs` (246) | `ESingleSelectionWidgetId` (`SSW_*`) | `BACKGROUND_ID`, `EASY_ID`, `ALLY_FLAG1_ID` ... | not by value | - | - | Complete re-laid the window out (random-map page): only a role-by-role reading can pair them |
+| `TAdvMenu::EWidgetIDs`, `TTownMenu::EWidgetIDs` | `TAdventureMapWindow::EWidgetIDs`, `TTownScreenWindow::EWidgetIDs` | - | 0 | - | - | the tree's adventure-map ids already match Dreamcast's own `TAdventureMapWindow::EWidgetIDs` (41 of 41; `TAdvMenu` is an older Dreamcast menu with other values); the town screen's carry `TTownMenu`'s spellings (64 of 65; Dreamcast's `BACKGROUND_ID` 0 has no tree member) |
+| `CHotSeatDlg`, `CMPInputDlg`, `CHSInputDlg`, `TCastleWindow`, `type_garrison_base_window`, `TGameTypeWindow`, `THighScoreWindow`, `TQuickTownWindow` | mostly Dreamcast spellings already | per-slot ids (`CHECK_0..7`, `EDIT_1..7`, army slot ids, `ROLLOVER_BACK_ID` ...) | 0..2 | - | - | the Dreamcast-only members are per-slot ids the tree spells as a first id plus an offset |
+| `CombatHeroSequence` | `combatHeroStand` .. `combatHeroCast` | none (Dreamcast has no such enum; the strings are `chs_*`) | - | - | - | not a respelling |
+
+Enum TYPE names that differ from a proven Dreamcast type name, after
+`THeroID`: `heroWindow::TAttribute` (tree `EWindowFlags`, global),
+`TQuickHeroWindow::EOtherWidgetIDs` (tree `EWidgetIDs`),
+`TSeerReward::TPrimarySkillType` (a nested copy of `TPrimarySkill`),
+`type_week_type` (tree `WeekType`: lane C's, it types `g_weekType`), and
+the map editor's `TRewardType` (game `TSeerRewardType`, same h3m field;
+whether the editor's spelling is Loki-native is not checked). Dreamcast
+`TRace` and `TSex` have no tree enum (`THeroTraits::m_race`, `m_sex` are
+int).
