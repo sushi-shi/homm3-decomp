@@ -129,7 +129,7 @@ int Bitmap24Bit::importPCXFile(const char* filename)
 
     for (int y = 0; y < m_height; ++y) {
         memcpy(m_data + y * GetPitch(),
-               pcxfile.m_ibuff + y * pcxfile.m_buffwidth,
+               pcxfile.ibuff + y * pcxfile.buffwidth,
                GetPitch());
     }
 

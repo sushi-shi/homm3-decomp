@@ -308,8 +308,8 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
         return victorUnsupportedBitDepth;
     if (!width || !height)
         return -1;
-    image->m_colors = bitsPerPixel == victorTrueColor ? 0 : 1 << bitsPerPixel;
-    unsigned int paletteBytes = image->m_colors * sizeof(RGBQUAD);
+    image->colors = bitsPerPixel == victorTrueColor ? 0 : 1 << bitsPerPixel;
+    unsigned int paletteBytes = image->colors * sizeof(RGBQUAD);
     int stride = ((bitsPerPixel * width + 31) >> 3) & ~3;
     int imageBytes = stride * height;
     unsigned int bytes = sizeof(BITMAPINFOHEADER) + paletteBytes;
@@ -319,31 +319,31 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
         GlobalLock(GlobalAlloc(GMEM_MOVEABLE, bytes)));
     if (!header)
         return -14;
-    image->m_bmh = header;
+    image->bmh = header;
     memset(header, 0, sizeof(*header));
-    image->m_bmh->biSize = sizeof(BITMAPINFOHEADER);
-    image->m_bmh->biWidth = width;
-    image->m_bmh->biHeight = height;
-    image->m_bmh->biBitCount = bitsPerPixel;
-    image->m_bmh->biPlanes = 1;
-    image->m_bmh->biCompression = BI_RGB;
-    image->m_bmh->biSizeImage = imageBytes;
-    image->m_bmh->biClrImportant = image->m_colors;
-    image->m_bmh->biClrUsed = image->m_bmh->biClrImportant;
-    image->m_palette = static_cast<RGBQUAD*>(static_cast<void*>(header + 1));
+    image->bmh->biSize = sizeof(BITMAPINFOHEADER);
+    image->bmh->biWidth = width;
+    image->bmh->biHeight = height;
+    image->bmh->biBitCount = bitsPerPixel;
+    image->bmh->biPlanes = 1;
+    image->bmh->biCompression = BI_RGB;
+    image->bmh->biSizeImage = imageBytes;
+    image->bmh->biClrImportant = image->colors;
+    image->bmh->biClrUsed = image->bmh->biClrImportant;
+    image->palette = static_cast<RGBQUAD*>(static_cast<void*>(header + 1));
     victorInitializeGrayscalePalette(image);
     if (!useDibSection) {
-        image->m_ibuff = static_cast<unsigned char*>(static_cast<void*>(header + 1))
+        image->ibuff = static_cast<unsigned char*>(static_cast<void*>(header + 1))
             + paletteBytes;
     } else {
         HWND desktop = GetDesktopWindow();
         HDC dc = GetDC(desktop);
         image->m_bitmap = g_victorCreateDibSection(dc,
             static_cast<const BITMAPINFO*>(static_cast<const void*>(header)),
-            DIB_RGB_COLORS, static_cast<void**>(static_cast<void*>(&image->m_ibuff)),
+            DIB_RGB_COLORS, static_cast<void**>(static_cast<void*>(&image->ibuff)),
             NULL, 0);
         ReleaseDC(desktop, dc);
-        if (!image->m_bitmap || !image->m_ibuff) {
+        if (!image->m_bitmap || !image->ibuff) {
             if (image->m_bitmap)
                 DeleteObject(image->m_bitmap);
             GlobalUnlock(GlobalHandle(header));
@@ -351,9 +351,9 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
             return -14;
         }
     }
-    image->m_buffwidth = stride;
-    image->m_endx = image->m_bmh->biWidth - 1;
-    image->m_endy = image->m_bmh->biHeight - 1;
+    image->buffwidth = stride;
+    image->endx = image->bmh->biWidth - 1;
+    image->endy = image->bmh->biHeight - 1;
     return 0;
 }
 
@@ -367,13 +367,13 @@ void __stdcall freeimage(imgdes* image)
 {
     unsigned int bytes;
     if (image->m_bitmap)
-        bytes = image->m_colors * sizeof(RGBQUAD) + sizeof(BITMAPINFOHEADER);
+        bytes = image->colors * sizeof(RGBQUAD) + sizeof(BITMAPINFOHEADER);
     else
-        bytes = image->m_bmh->biSizeImage;
-    if (!IsBadReadPtr(image->m_bmh, bytes)) {
-        if (image->m_bmh) {
-            GlobalUnlock(GlobalHandle(image->m_bmh));
-            GlobalFree(GlobalHandle(image->m_bmh));
+        bytes = image->bmh->biSizeImage;
+    if (!IsBadReadPtr(image->bmh, bytes)) {
+        if (image->bmh) {
+            GlobalUnlock(GlobalHandle(image->bmh));
+            GlobalFree(GlobalHandle(image->bmh));
         }
         if (image->m_bitmap)
             DeleteObject(image->m_bitmap);
@@ -389,13 +389,13 @@ VA(0x00603810, 0x9a)  // anchor-caller loadpcx + GDI selection/cleanup + imgdes 
 int __stdcall victorUploadPalette(imgdes* image)
 {
     int status = 0;
-    if (image->m_bitmap && image->m_colors) {
+    if (image->m_bitmap && image->colors) {
         HWND desktop = GetDesktopWindow();
         HDC desktopDc = GetDC(desktop);
         HDC memoryDc = CreateCompatibleDC(desktopDc);
         if (memoryDc) {
             HGDIOBJ previous = SelectObject(memoryDc, image->m_bitmap);
-            g_victorSetDibColorTable(memoryDc, 0, image->m_colors, image->m_palette);
+            g_victorSetDibColorTable(memoryDc, 0, image->colors, image->palette);
             SelectObject(memoryDc, previous);
             DeleteDC(memoryDc);
         } else {
@@ -410,29 +410,29 @@ VA(0x006038b0, 0xea)  // anchor-caller victorValidateBitmap + imgdes offsets / I
 int __stdcall victorValidateImage(imgdes* image)
 {
     int status = -42;
-    if (!IsBadReadPtr(image->m_ibuff, 1)) {
+    if (!IsBadReadPtr(image->ibuff, 1)) {
         status = 0;
-        BITMAPINFOHEADER* header = image->m_bmh;
+        BITMAPINFOHEADER* header = image->bmh;
         unsigned int maxWidth = header->biBitCount == victorMonochrome ? 65535 : 32768;
-        if (!image->m_ibuff || !header)
+        if (!image->ibuff || !header)
             return -1;
-        if (image->m_stx > image->m_endx) {
-            unsigned int value = image->m_endx;
-            image->m_endx = image->m_stx;
-            image->m_stx = value;
+        if (image->stx > image->endx) {
+            unsigned int value = image->endx;
+            image->endx = image->stx;
+            image->stx = value;
         }
-        if (image->m_sty > image->m_endy) {
-            unsigned int value = image->m_endy;
-            image->m_endy = image->m_sty;
-            image->m_sty = value;
+        if (image->sty > image->endy) {
+            unsigned int value = image->endy;
+            image->endy = image->sty;
+            image->sty = value;
         }
-        if (image->m_endx >= static_cast<unsigned int>(header->biWidth)
-            || image->m_endx >= maxWidth
-            || image->m_endy >= static_cast<unsigned int>(header->biHeight)
-            || image->m_endy >= 32768)
+        if (image->endx >= static_cast<unsigned int>(header->biWidth)
+            || image->endx >= maxWidth
+            || image->endy >= static_cast<unsigned int>(header->biHeight)
+            || image->endy >= 32768)
             return -1;
         if (static_cast<unsigned int>(header->biBitCount * header->biWidth / 8)
-            > image->m_buffwidth)
+            > image->buffwidth)
             return -1;
         if (header->biBitCount != victorIndexedColor
             && header->biBitCount != victorTrueColor)
@@ -447,7 +447,7 @@ VA(0x006039a0, 0x20)  // anchor-caller + bitmap-header semantics; external Victo
 int __stdcall victorValidateBitmap(imgdes* image)
 {
     int status = victorValidateImage(image);
-    if (status == victorUnsupportedBitDepth && image->m_bmh->biBitCount == 1)
+    if (status == victorUnsupportedBitDepth && image->bmh->biBitCount == 1)
         status = 0;
     return status;
 }
@@ -460,22 +460,22 @@ VA(0x006039c0, 0xfc)  // anchor-callers alloc/loadpcx + RGBQUAD stores / GDI cle
 void __stdcall victorInitializeGrayscalePalette(imgdes* image)
 {
     int step = 255;
-    if (image->m_palette && image->m_bmh->biBitCount != victorTrueColor) {
-        BITMAPINFOHEADER* header = image->m_bmh;
+    if (image->palette && image->bmh->biBitCount != victorTrueColor) {
+        BITMAPINFOHEADER* header = image->bmh;
         int colors = header->biClrUsed;
         if (!colors && header->biBitCount != victorTrueColor)
             colors = 1 << header->biBitCount;
-        image->m_colors = colors;
+        image->colors = colors;
         if (colors > 2) {
-            image->m_imgtype = 1;
+            image->imgtype = 1;
             step = 256 / colors;
         }
         int i, shade;
-        for (i = 0, shade = 0; i < image->m_colors; ++i, shade += step) {
-            image->m_palette[i].rgbRed = shade;
-            image->m_palette[i].rgbGreen = shade;
-            image->m_palette[i].rgbBlue = shade;
-            image->m_palette[i].rgbReserved = 0;
+        for (i = 0, shade = 0; i < image->colors; ++i, shade += step) {
+            image->palette[i].rgbRed = shade;
+            image->palette[i].rgbGreen = shade;
+            image->palette[i].rgbBlue = shade;
+            image->palette[i].rgbReserved = 0;
         }
         victorUploadPalette(image);
     }
@@ -488,10 +488,10 @@ VA(0x00603ac0, 0x4d)  // anchor-caller flipimage + unsigned extent semantics; ex
 void __cdecl victorMinimumDimensions(imgdes* first, imgdes* second,
                                       unsigned int* height, unsigned int* width)
 {
-    unsigned int secondWidth = second->m_endx - second->m_stx + 1;
-    unsigned int secondHeight = second->m_endy - second->m_sty + 1;
-    *width = first->m_endx - first->m_stx + 1;
-    *height = first->m_endy - first->m_sty + 1;
+    unsigned int secondWidth = second->endx - second->stx + 1;
+    unsigned int secondHeight = second->endy - second->sty + 1;
+    *width = first->endx - first->stx + 1;
+    *height = first->endy - first->sty + 1;
     if (*width > secondWidth)
         *width = secondWidth;
     if (*height > secondHeight)

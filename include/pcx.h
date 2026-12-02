@@ -61,16 +61,16 @@ struct PcxData {
 };
 
 struct imgdes {
-    unsigned char* m_ibuff;
-    unsigned int m_stx;
-    unsigned int m_sty;
-    unsigned int m_endx;
-    unsigned int m_endy;
-    unsigned int m_buffwidth;
-    RGBQUAD* m_palette;
-    int m_colors;
-    int m_imgtype;
-    BITMAPINFOHEADER* m_bmh;
+    unsigned char* ibuff;
+    unsigned int stx;
+    unsigned int sty;
+    unsigned int endx;
+    unsigned int endy;
+    unsigned int buffwidth;
+    RGBQUAD* palette;
+    int colors;
+    int imgtype;
+    BITMAPINFOHEADER* bmh;
     HBITMAP m_bitmap;
 };
 

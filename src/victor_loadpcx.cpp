@@ -70,10 +70,10 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
         file = OpenFile(filename, &fileInfo, OF_SHARE_DENY_WRITE);
         if (file < 0)
             return -4;
-        height = image->m_endy - image->m_sty + 1;
+        height = image->endy - image->sty + 1;
         if (height > data.m_length)
             height = data.m_length;
-        width = image->m_endx - image->m_stx + 1;
+        width = image->endx - image->stx + 1;
         if (width > data.m_width)
             width = data.m_width;
         mode = victorPcxInvalidMode;
@@ -107,10 +107,10 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                 planeStart = input + victorPcxInputCapacity + encodedRowBytes;
                 plane = planeStart;
                 decodeBytes = mode == victorPcxRgbMode ? data.m_bytesPerLine : encodedRowBytes;
-                offset = (image->m_bmh->biHeight - image->m_sty - 1)
-                    * image->m_buffwidth + (image->m_bmh->biBitCount * image->m_stx >> 3);
-                destination = image->m_ibuff + offset;
-                copyBytes = (image->m_bmh->biBitCount >> 3) * width;
+                offset = (image->bmh->biHeight - image->sty - 1)
+                    * image->buffwidth + (image->bmh->biBitCount * image->stx >> 3);
+                destination = image->ibuff + offset;
+                copyBytes = (image->bmh->biBitCount >> 3) * width;
                 while (rowsRemaining) {
                     if (consumed >= refillAt) {
                         remaining = buffered - consumed >= 0 ? buffered - consumed : 0;
@@ -142,7 +142,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                         victorUnpackFourPlanes(destination, decoded, data.m_bytesPerLine, width);
                         break;
                     case victorPcxMonochromeMode:
-                        victorInsertBits(destination, decoded, image->m_stx, width);
+                        victorInsertBits(destination, decoded, image->stx, width);
                         break;
                     case victorPcxRgbMode:
                         memcpy(plane, decoded, width);
@@ -158,7 +158,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                         memcpy(destination, decoded, copyBytes);
                         break;
                     }
-                    destination -= image->m_buffwidth;
+                    destination -= image->buffwidth;
                     --rowsRemaining;
                 }
                 free(input);
@@ -167,20 +167,20 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
         }
         _lclose(file);
         if (!status) {
-            image->m_colors = image->m_palette ? victorReadPcxPalette(filename, image->m_palette) : 0;
-            if (image->m_colors == victorPcxMonochromeColors
-                && image->m_palette[0].rgbRed == image->m_palette[1].rgbRed
-                && image->m_palette[0].rgbGreen == image->m_palette[1].rgbGreen
-                && image->m_palette[0].rgbBlue == image->m_palette[1].rgbBlue)
-                image->m_colors = 0;
-            image->m_imgtype &= ~victorImageGrayscale;
-            if (!image->m_colors) {
-                if (image->m_palette && (mode == victorPcxFourPlaneMode || mode == victorPcxNibbleMode)) {
-                    image->m_colors = victorPcxHeaderColors;
-                    for (i = 0; i < image->m_colors; ++i) {
-                        image->m_palette[i].rgbRed = g_victorPcxDefaultPalette[i * 3];
-                        image->m_palette[i].rgbGreen = g_victorPcxDefaultPalette[i * 3 + 1];
-                        image->m_palette[i].rgbBlue = g_victorPcxDefaultPalette[i * 3 + 2];
+            image->colors = image->palette ? victorReadPcxPalette(filename, image->palette) : 0;
+            if (image->colors == victorPcxMonochromeColors
+                && image->palette[0].rgbRed == image->palette[1].rgbRed
+                && image->palette[0].rgbGreen == image->palette[1].rgbGreen
+                && image->palette[0].rgbBlue == image->palette[1].rgbBlue)
+                image->colors = 0;
+            image->imgtype &= ~victorImageGrayscale;
+            if (!image->colors) {
+                if (image->palette && (mode == victorPcxFourPlaneMode || mode == victorPcxNibbleMode)) {
+                    image->colors = victorPcxHeaderColors;
+                    for (i = 0; i < image->colors; ++i) {
+                        image->palette[i].rgbRed = g_victorPcxDefaultPalette[i * 3];
+                        image->palette[i].rgbGreen = g_victorPcxDefaultPalette[i * 3 + 1];
+                        image->palette[i].rgbBlue = g_victorPcxDefaultPalette[i * 3 + 2];
                     }
                 } else {
                     victorInitializeGrayscalePalette(image);

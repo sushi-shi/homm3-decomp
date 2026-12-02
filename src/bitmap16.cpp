@@ -246,7 +246,7 @@ int Bitmap16Bit::importPCXFile(const char* filename)
         Bitmap16MapPointer row;
         row.m_pixels = map;
         memcpy(row.m_bytes + y * Width,
-               pcxfile.m_ibuff + y * pcxfile.m_buffwidth,
+               pcxfile.ibuff + y * pcxfile.buffwidth,
                Width * sizeof(unsigned short));
     }
     freeimage(&pcxfile);

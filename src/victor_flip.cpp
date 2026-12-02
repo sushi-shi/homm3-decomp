@@ -25,18 +25,18 @@ int __stdcall flipimage(imgdes* source, imgdes* destination)
     if (!status) {
         status = victorValidateBitmap(destination);
         if (!status) {
-            BITMAPINFOHEADER* destinationHeader = destination->m_bmh;
-            BITMAPINFOHEADER* sourceHeader = source->m_bmh;
+            BITMAPINFOHEADER* destinationHeader = destination->bmh;
+            BITMAPINFOHEADER* sourceHeader = source->bmh;
             if (sourceHeader->biBitCount != destinationHeader->biBitCount)
                 return victorUnsupportedBitDepth;
             unsigned int width, height;
             victorMinimumDimensions(source, destination, &height, &width);
             unsigned int rowBytes, allocationBytes;
-            if (source->m_bmh->biBitCount == victorMonochrome) {
+            if (source->bmh->biBitCount == victorMonochrome) {
                 rowBytes = (width + 7) >> 3;
                 allocationBytes = rowBytes * 2 + 8;
             } else {
-                rowBytes = (source->m_bmh->biBitCount >> 3) * width;
+                rowBytes = (source->bmh->biBitCount >> 3) * width;
                 allocationBytes = rowBytes;
             }
             unsigned char* temporary = static_cast<unsigned char*>(calloc(allocationBytes, 1));
@@ -44,41 +44,41 @@ int __stdcall flipimage(imgdes* source, imgdes* destination)
                 status = -14;
             } else {
                 unsigned int rows = (height + 1) >> 1;
-                unsigned short depth = source->m_bmh->biBitCount;
-                int sourceBitOffset = depth * source->m_stx;
-                unsigned int sourceOffset = (source->m_bmh->biHeight - source->m_sty - 1)
-                * source->m_buffwidth + sourceBitOffset / 8;
-                unsigned char* sourceTop = source->m_ibuff + sourceOffset;
-                unsigned char* sourceBottom = source->m_ibuff + sourceOffset
-                - (height - 1) * source->m_buffwidth;
-                unsigned int destinationStride = destination->m_buffwidth;
-                int destinationBitOffset = destination->m_bmh->biBitCount * destination->m_stx;
-                unsigned int destinationOffset = (destination->m_bmh->biHeight - destination->m_sty - 1)
+                unsigned short depth = source->bmh->biBitCount;
+                int sourceBitOffset = depth * source->stx;
+                unsigned int sourceOffset = (source->bmh->biHeight - source->sty - 1)
+                * source->buffwidth + sourceBitOffset / 8;
+                unsigned char* sourceTop = source->ibuff + sourceOffset;
+                unsigned char* sourceBottom = source->ibuff + sourceOffset
+                - (height - 1) * source->buffwidth;
+                unsigned int destinationStride = destination->buffwidth;
+                int destinationBitOffset = destination->bmh->biBitCount * destination->stx;
+                unsigned int destinationOffset = (destination->bmh->biHeight - destination->sty - 1)
                 * destinationStride + destinationBitOffset / 8;
-                unsigned char* destinationTop = destination->m_ibuff + destinationOffset;
-                unsigned char* destinationBottom = destination->m_ibuff + destinationOffset
+                unsigned char* destinationTop = destination->ibuff + destinationOffset;
+                unsigned char* destinationBottom = destination->ibuff + destinationOffset
                 - (height - 1) * destinationStride;
                 if (depth >= victorIndexedColor) {
                     while (rows--) {
                         memcpy(temporary, sourceTop, rowBytes);
                         memcpy(destinationTop, sourceBottom, rowBytes);
                         memcpy(destinationBottom, temporary, rowBytes);
-                        sourceTop -= source->m_buffwidth;
-                        destinationTop -= destination->m_buffwidth;
-                        sourceBottom += source->m_buffwidth;
-                        destinationBottom += destination->m_buffwidth;
+                        sourceTop -= source->buffwidth;
+                        destinationTop -= destination->buffwidth;
+                        sourceBottom += source->buffwidth;
+                        destinationBottom += destination->buffwidth;
                     }
                 } else {
                     unsigned char* secondTemporary = temporary + rowBytes + 4;
                     while (rows--) {
-                        victorExtractBits(temporary, sourceBottom, source->m_stx, width);
-                        victorExtractBits(secondTemporary, sourceTop, source->m_stx, width);
-                        victorInsertBits(destinationTop, temporary, destination->m_stx, width);
-                        victorInsertBits(destinationBottom, secondTemporary, destination->m_stx, width);
-                        sourceTop -= source->m_buffwidth;
-                        destinationTop -= destination->m_buffwidth;
-                        sourceBottom += source->m_buffwidth;
-                        destinationBottom += destination->m_buffwidth;
+                        victorExtractBits(temporary, sourceBottom, source->stx, width);
+                        victorExtractBits(secondTemporary, sourceTop, source->stx, width);
+                        victorInsertBits(destinationTop, temporary, destination->stx, width);
+                        victorInsertBits(destinationBottom, secondTemporary, destination->stx, width);
+                        sourceTop -= source->buffwidth;
+                        destinationTop -= destination->buffwidth;
+                        sourceBottom += source->buffwidth;
+                        destinationBottom += destination->buffwidth;
                     }
                 }
                 free(temporary);

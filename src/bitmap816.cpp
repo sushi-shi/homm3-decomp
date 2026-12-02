@@ -152,16 +152,16 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
 
     for (int y = 0; y < Height; ++y) {
         memcpy(map + y * Pitch,
-               pcxfile.m_ibuff + y * pcxfile.m_buffwidth,
+               pcxfile.ibuff + y * pcxfile.buffwidth,
                Width);
     }
 
     for (int i = 0; i < 256; ++i) {
         m_p16.Palette[i] =
             static_cast<unsigned short>(
-                ((pcxfile.m_palette[i].rgbRed >> (8 - rbits)) << rshift) |
-                ((pcxfile.m_palette[i].rgbGreen >> (8 - gbits)) << gshift) |
-                ((pcxfile.m_palette[i].rgbBlue >> (8 - bbits)) << bshift));
+                ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |
+                ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
+                ((pcxfile.palette[i].rgbBlue >> (8 - bbits)) << bshift));
     }
 
     freeimage(&pcxfile);

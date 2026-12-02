@@ -203,7 +203,7 @@ int CSpriteFrame::importPCXFile(const char* filename)
     flipimage(&pcxfile, &pcxfile);
     for (int y = 0; y < Height; ++y)
         memcpy(map + y * Width,
-               pcxfile.m_ibuff + y * pcxfile.m_buffwidth, Width);
+               pcxfile.ibuff + y * pcxfile.buffwidth, Width);
     freeimage(&pcxfile);
     return 0;
 }
@@ -235,7 +235,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     int bottomoff = -1;
     for (x = 0; x < Width; ++x) {
         for (y = 0; y < Height; ++y) {
-            if (pcxfile.m_ibuff[y * pcxfile.m_buffwidth + x]) {
+            if (pcxfile.ibuff[y * pcxfile.buffwidth + x]) {
                 leftoff = x;
                 break;
             }
@@ -245,7 +245,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     }
     for (x = 0; x < Width; ++x) {
         for (y = 0; y < Height; ++y) {
-            if (pcxfile.m_ibuff[y * pcxfile.m_buffwidth + Width - x - 1]) {
+            if (pcxfile.ibuff[y * pcxfile.buffwidth + Width - x - 1]) {
                 rightoff = x;
                 break;
             }
@@ -255,7 +255,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     }
     for (y = 0; y < Height; ++y) {
         for (x = 0; x < Width; ++x) {
-            if (pcxfile.m_ibuff[y * pcxfile.m_buffwidth + x]) {
+            if (pcxfile.ibuff[y * pcxfile.buffwidth + x]) {
                 topoff = y;
                 break;
             }
@@ -265,7 +265,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     }
     for (y = 0; y < Height; ++y) {
         for (x = 0; x < Width; ++x) {
-            if (pcxfile.m_ibuff[(Height - y - 1) * pcxfile.m_buffwidth + x]) {
+            if (pcxfile.ibuff[(Height - y - 1) * pcxfile.buffwidth + x]) {
                 bottomoff = y;
                 break;
             }
@@ -291,11 +291,11 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
         return 2;
 
     unsigned char* dest = map;
-    unsigned char* source = pcxfile.m_ibuff + topoff * pcxfile.m_buffwidth + leftoff;
+    unsigned char* source = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
     for (y = 0; y < CroppedHeight; ++y) {
         memcpy(dest, source, CroppedWidth);
         dest += CroppedWidth;
-        source += pcxfile.m_buffwidth;
+        source += pcxfile.buffwidth;
     }
     // DC retains the original PCX width as Pitch even after packing the crop.
     Pitch = pdat.m_width;
