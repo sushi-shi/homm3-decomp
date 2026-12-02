@@ -2835,8 +2835,8 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = ((currHero->m_flags
-                    & 0x02000000UL) + (currHero->m_flags & 0x10UL));
+                visited = (currHero->m_flags & hero::HERO_FLAG_IDOL_MORALE)
+                    + (currHero->m_flags & hero::HERO_FLAG_IDOL_LUCK);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3206,8 +3206,8 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(g_text, tempText);
             }
             if (currHero) {
-                visited = ((currHero->m_flags
-                    & 0x04000000UL) + (currHero->m_flags & 0x100UL));
+                visited = (currHero->m_flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
+                    + (currHero->m_flags & hero::HERO_FLAG_VISITED_TEMPLE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -6304,10 +6304,14 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                     }
                     if (currHero) {
                         visited =
-                            (currHero->m_flags & 0x20UL)
-                            + (currHero->m_flags & 0x08000000UL)
-                            + (currHero->m_flags & 0x10000000UL)
-                            + (currHero->m_flags & 0x20000000UL);
+                            (currHero->m_flags
+                             & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+                            + (currHero->m_flags
+                               & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+                            + (currHero->m_flags
+                               & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+                            + (currHero->m_flags
+                               & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6402,8 +6406,9 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = ((currHero->m_flags
-                            & 0x02000000UL) + (currHero->m_flags & 0x10UL));
+                        visited = (currHero->m_flags
+                                   & hero::HERO_FLAG_IDOL_MORALE)
+                            + (currHero->m_flags & hero::HERO_FLAG_IDOL_LUCK);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -6806,8 +6811,10 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                         strcat(g_text, tempText);
                     }
                     if (currHero) {
-                        visited = ((currHero->m_flags
-                            & 0x100UL) + (currHero->m_flags & 0x04000000UL));
+                        visited = (currHero->m_flags
+                                   & hero::HERO_FLAG_VISITED_TEMPLE)
+                            + (currHero->m_flags
+                               & hero::HERO_FLAG_TEMPLE_SUNDAY);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
