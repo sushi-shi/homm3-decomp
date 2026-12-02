@@ -959,24 +959,23 @@ isolated compiles through `source_families` machinery scores ~4 variants per
 - status: explained-lever (class reached; original spelling unproven)
 - probe: none (needs this function's pseudo population)
 
-### C15. Which header first declares an extern is TU state
+### C15. Deleting duplicate extern declarations moves unchanged functions
 `events` (2026-12-02): `include/cmbtmgr.h` and `include/hero.h` both declared
-`extern unsigned char gbRetreatWin; extern unsigned char gbSurrenderWin;`
-(identical declarations; `events.cpp` reaches `cmbtmgr.h` first). Removing
-only the `cmbtmgr.h` pair, so that `events.cpp` first meets the two names
-later through `hero.h`, changes no token of any function, yet the exact
-`advManager::doCombat` (0x4ad470, events) falls to 99.62% and its
-unwind funclets lose their retail placement (link-diff code-absent +63).
-Restoring the pair restores 100%. Removing the other duplicates of that batch
-(MAP_WIDTH/MAP_HEIGHT, g_resourceNames, gbInCampaign, smallFont, ...) moved
-nothing. So the order of first declaration of a global, not only its
-spelling (C12) or its definition's place, is compiler state: a duplicate
-extern can be the original's declaration, and deleting it needs an all-units
-check of every image that includes the header (to find the culprit,
-restore the removed declarations one header group at a time and fast-build
-the affected unit). The same
-first-declaration order decides ties in VC6's name-ordered `.bss`
-([data layout](data-layout.md)).
+`extern unsigned char gbRetreatWin; extern unsigned char gbSurrenderWin;`.
+Removing only the `cmbtmgr.h` pair changes no token of any function, yet the
+exact `advManager::doCombat` (0x4ad470) falls to 99.62% and its unwind
+funclets lose their retail placement (link-diff code-absent +63); restoring
+the pair restores 100%. In a second batch (drops from `advmgr.h`, `events.h`,
+`hero.h`, `kb.h`, `philai.h`, `text.h`, `town.h`, `townmgr.h`),
+`type_sacrifice_window::createArtifactWidgets` falls to 99.57% (code-absent
++165, its fifteen funclets) only when both halves of the batch are applied;
+either half alone keeps 100%. That is a count, not a particular declaration:
+the [period-64 handle effect](handle-period.md), reached by deleting
+handle-consuming declarations above the function. It is CUR noise for an
+unchanged function (its MAX holds), but it combines with any token change in
+the same build: doCombat's first measurement coincided with a rename inside
+it, so its MAX reset to the dipped CUR. Build header-declaration cleanups
+separately from renames, and check them with all-units builds of every image.
 
 ### C9. Measurement hygiene the corpus depends on (model-training caveats)
 objdiff fuzzy gives partial credit for a differing displacement (a 97%
