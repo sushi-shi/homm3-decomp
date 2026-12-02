@@ -695,23 +695,50 @@ SIZE(TSpellTraits, 136);
 // sees it. Names are behavior-derived; the three target values and their
 // mastery thresholds are byte-proven by spellTargetsASingleArmy.
 enum ESpellTraitFlags {
+    // A spell with a duration (every enchantment and curse, and the
+    // creature effects that last): combatManager::castSpell adds the
+    // caster's duration bonus to the power for it alone. Spells without
+    // one (damage, Dispel, Cure, Disrupting Ray, Bind) lack the bit.
+    SPELL_FLAG_DURATION = 0x4,
+    // Exactly the eleven creature-effect rows past the 70 spells
+    // (Paralyze .. Acid Breath): Anti-Magic neither cancels them
+    // (army::setSpellInfluence) nor blocks them (spellCastWorkChance).
+    SPELL_FLAG_CREATURE_EFFECT = 0x8,
     SPELL_TARGET_ALWAYS_SINGLE = 0x10,
     SPELL_TARGET_MASS_AT_ADVANCED = 0x20,
     SPELL_TARGET_MASS_AT_EXPERT = 0x40,
-    // mark_area_highlights owns the rollover preview for the two area
-    // traits carried together by this mask. Retail tests the pair as one
-    // value before also admitting Berserk explicitly. The mask's upper bit
-    // is SPELL_FLAG_DAMAGE.
-    SPELL_TARGET_MARK_AREA = 0x280,
+    // Cast on a hex rather than at a stack: the four battlefield spells
+    // (Quicksand, Land Mine, Force Field, Fire Wall) and the four area
+    // damage spells (Frost Ring .. Meteor Shower), and Berserk.
+    SPELL_TARGET_AREA = 0x80,
+    // Cast on an obstacle (Remove Obstacle): validSpellTarget wants an
+    // obstacle in the target hex.
+    SPELL_TARGET_OBSTACLE = 0x100,
     // A damage spell: the spell book prints its damage for the caster's
     // power, and the AI's damage-spell scans admit only these.
     SPELL_FLAG_DAMAGE = 0x200,
+    // mark_area_highlights owns the rollover preview: retail tests the
+    // two bits as one value before also admitting Berserk explicitly.
+    SPELL_TARGET_MARK_AREA = SPELL_TARGET_AREA | SPELL_FLAG_DAMAGE,
     // A mind spell (Dreamcast IsMindSpell, spelldefs.h's isMindSpell).
     SPELL_FLAG_MIND = 0x400,
+    // A beneficial spell a Caliph (Master Genie) may cast on an ally
+    // (isValidCaliphSpell): the shields, protections, Anti-Magic, Magic
+    // Mirror, Cure, Bless .. Fortune, Slayer, Frenzy and Counterstrike.
+    SPELL_FLAG_CALIPH_SPELL = 0x800,
+    // No effect on a siege weapon: getSpellWorkChance returns 0 for a
+    // war machine target (Bloodlust, Berserk, Blind, the resurrections,
+    // Paralyze ...).
+    SPELL_FLAG_NOT_ON_SIEGE_WEAPON = 0x1000,
     // The map loader turns this bit into a disabled spell on every map
     // (game::loadMap's default m_spellDisabledInfo), and the random-map
     // generator and the editors never offer such a spell.
     SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000,
+    // An enchantment the AI casts on its own side at once, not only on the
+    // stack about to act (considerSingleEnchantment): Shield, Air Shield,
+    // Fire Shield, the protections, Anti-Magic, Magic Mirror, Stone Skin,
+    // Counterstrike.
+    SPELL_FLAG_AI_CAST_AT_ONCE = 0x4000,
     // The AI's class of the spell, one bit of 15..20 per spell. Both
     // appraisers switch on `m_flags & SPELL_FLAG_AI_CLASS_MASK`:
     // type_spellvalue::getRawSpellValue (0x5273d0) picks one valuation per

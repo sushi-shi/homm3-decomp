@@ -3104,7 +3104,7 @@ void army::setSpellInfluence(int spell, int power, int mastery,
         for (int j = 0; j < kNumSpellsAndCreatureEffects; j++) {
             if (akSpellTraits[j].m_level < m_antiMagicSpellLevel
                 && akSpellTraits[j].m_karma < 0
-                && !(akSpellTraits[j].m_flags & 8))
+                && !(akSpellTraits[j].m_flags & SPELL_FLAG_CREATURE_EFFECT))
                 cancelIndividualSpell(j);
         }
         break;
@@ -4488,7 +4488,7 @@ DC_ADDRESS(0x04c210, 0x164)
 MAC_ADDRESS(0x054518, 0x44)
 bool isValidCaliphSpell(SpellID spell, const army* target)
 {
-    if (!(akSpellTraits[spell].m_flags & 0x800))
+    if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_CALIPH_SPELL))
         return false;
     return isCreatureSpellUsefulOnTarget(spell, target);
 }

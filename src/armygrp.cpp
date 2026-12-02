@@ -405,7 +405,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         return 1.0f;
     }
     if (attrs & creatureSiegeWeapon) {
-        if (spellRec->m_flags & 0x1000)
+        if (spellRec->m_flags & SPELL_FLAG_NOT_ON_SIEGE_WEAPON)
             return 0.0f;
     }
     if (targetArmyType == CREATURE_ARROW_TOWER)

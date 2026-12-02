@@ -764,7 +764,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     long power;
     if (!isMonsterSpell) {
         power = m_spellPower[m_currentSide];
-        if (traits->m_flags & 4)
+        if (traits->m_flags & SPELL_FLAG_DURATION)
             power += castingHero->getSpellDurationBonus();
     } else {
         power = monsterPower;
@@ -2330,7 +2330,7 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
         return target && validSpellTargetArmy(spellId, castingSide, target,
                                               firstTarget, creatureSpell);
     }
-    if (akSpellTraits[spellId].m_flags & 0x100) {
+    if (akSpellTraits[spellId].m_flags & SPELL_TARGET_OBSTACLE) {
         if (m_cells[targetIndex].m_obstacleIndex >= 0) {
             switch (mastery) {
             case eMasteryNone:
@@ -4544,7 +4544,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
     }
     if (target->getSpellTime(SPELL_ANTI_MAGIC)
         && traits->m_level < target->m_antiMagicSpellLevel
-        && !(traits->m_flags & 0x8))
+        && !(traits->m_flags & SPELL_FLAG_CREATURE_EFFECT))
         return 0.0f;
     if (target->is(creatureImmobilized) && spell != SPELL_RESURRECTION
         && spell != SPELL_ANIMATE_DEAD && spell != SPELL_SACRIFICE)

@@ -2025,7 +2025,7 @@ void type_AI_spellcaster::considerSingleEnchantment(type_spell_choice& choice, l
     if (group == m_side) {
         choice.m_castNow = best == g_combatManager->getCurrentArmy()
                 || isLastAction()
-                || (akSpellTraits[choice.m_spell].m_flags & 0x4000);
+                || (akSpellTraits[choice.m_spell].m_flags & SPELL_FLAG_AI_CAST_AT_ONCE);
     } else {
         choice.m_castNow = shouldAttackNow(*best);
     }
