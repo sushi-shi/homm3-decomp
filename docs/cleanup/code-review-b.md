@@ -1264,4 +1264,13 @@ screen and key names.
 Original bugs and quirks are marked at their sites; the tables of batches
 1-13 list them. None was fixed.
 
-Validation: below, after the last edit.
+Validation (rebased onto `14b810c9f`, after the last source edit): each
+commit was checked with a single-unit game fast build of the units it
+touches (none is compiled by h3maped or h3ccmped). Then all-units fast
+builds ran one image at a time: game 4757/4830, h3maped 6212/6271 and
+h3ccmped 1596/1606 exact, no per-function MAX change. max-drops printed
+0/0/0. Every row below 100 in the three images has the same CUR and MAX
+to the last digit as before batch 14's edits. The game board's counts
+equal a clean `14b810c9f` (casts to enum types 31: the four
+`static_cast<font::TColor>` removed in campaignbrief were not among the
+counted casts).
