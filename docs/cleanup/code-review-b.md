@@ -1,5 +1,37 @@
 # Game source code review (round 2, second lane)
 
+## Coverage (as of batch 13)
+
+Every file below was read by this lane; "line by line" means a worker read
+every line of the stated range, "audited" that a worker reviewed another
+worker's diff against its base without rereading the file.
+
+| Files | How |
+| --- | --- |
+| creature_bank, castle, slider, mousemgr, puzzlewindow, victorylossconditions, window, search, spellbookwindow, misc, soundmgr, combatresultswindow, winmgr, recruit, cursor, hiscore | line by line (first worker) |
+| adventuremapwindow, bottomviewsubwindow, smackmgr, findpath, text, drawing | line by line (batches 6 and 7) |
+| army, armygrp, event_record, ai_combat, dxplay, wingraph, viewarmywindow, viewwrld, seerhut | line by line (batch 7) |
+| overview, spells, philai | line by line (batches 7 and 8 together) |
+| ai, campaignbrief, customcampaign | line by line (batch 8) |
+| ai_player, kb | line by line (batch 9) |
+| advmgr | line by line: the first worker's ranges were audited in batch 10 and reread in batch 11 |
+| bitmap16, bitmap24, bitmap816, csprite, lodfile, palette, font, gzinflatebuf (shared with the editors) | line by line (batch 10) |
+| cspriteframe (shared) | line by line (batch 11) |
+| game | line by line (batches 11 and 12) |
+| resourcemanager, artifact, objecttype, herodefs (shared) | line by line (batch 12; herodefs' two tables in batch 13) |
+| rmg_support, rmg_river, rmg_road, rmg_voronoi; the seven victor units | line by line (batch 12) |
+| rmg_terrain, rmg | line by line (batch 13) |
+
+Read by the first game lane, not this one: sample, csequence, textresource,
+spelldefs, creaturetype, and every game source not listed here.
+
+Not covered:
+- The consistency pass is partly done (batch 13 lists what was applied and
+  what is left).
+- Headers are lane A's; this lane read them only as far as a use site needed.
+- The `HOMM3_RMG_HOTFIX` blocks of rmg.cpp were read but are not compiled by
+  any image, so no build checked them.
+
 The second game lane of round 2 (2026-11-29) reviews a second set of game
 sources in the manner of [the first lane's review](code-review.md). Its
 files are `.cpp` only; headers belong to the header pass, so header changes
@@ -973,3 +1005,149 @@ data sections of the game's four shared objects and of the map editor's
 herodefs are byte-identical before and after. The cleanliness board is
 unchanged (casts to enum types 32, reinterpret_casts 24, .cpp-local enums
 48, C-style casts 0).
+
+## Batch 13 (rmg_terrain, rmg, the herodefs tables, part of the consistency pass)
+
+rmg_terrain.cpp, read whole (1-1902). paintPoint and repairTerrainPoint
+(game), hasMatchingDiagonalNeighbour and setTile (h3maped, the latter with
+CUR below MAX) keep their tokens.
+- Names in exact functions: `RMG_NO_TERRAIN_FRAME`, `SHAPE_FILL`, the four
+  diagonal shapes, `RMG_FIXED_TRANSITION_FRAME_COUNT` (it had no user),
+  `RMG_FULL_BRUSH_STRENGTH`, `TILE_DIR_COUNT`.
+- `selectTerrainTransition`'s forward declaration sat before its own
+  definition and is removed.
+- Comments: a concatenated data heading, the constructor note's byte counts
+  and dangling fragment, one chronology sentence.
+
+rmg.cpp, read whole (1-11845).
+
+The main finding: about 145 `ERmg*` enumerators (and several in rmg.h) had
+no C++ user. The matching rewrite of 2026-10-05 (`29ae0418d`) replaced the
+named bodies with literals and kept the enums, which `tools/homm3-rmg`
+reads. The file before that commit shows where each name applied; the
+names are back at those sites. No enumerator was added, removed or renamed.
+
+- Exact functions, five commits by range (1-2306, 2306-3780, 3780-6200,
+  6200-8815, 8815-11845): sentinels (`RMG_NO_ZONE`, `RMG_NO_POSITION`,
+  `RMG_NO_CATEGORY`, `RMG_TREASURE_NOT_OFFERED`,
+  `RMG_BORDER_GUARD_NOT_PLACED`, `eTownNeutral`, `CREATURE_NONE`,
+  `ARTIFACT_NONE`, `heroIdNone`), levels, directions, the path costs, the
+  placement policies, the rmg.txt and rand_trn.txt columns, town placement
+  slots, zone monster strengths, brush strength, noise corners, density
+  areas, road and river types, quest scores, player, hero, creature and
+  resource counts, map-version tests, object types (`BLACK_BOX`, `SEER`,
+  `MONSTER`, `RANDOM_MONSTER`, `TERRAIN_HOLE`, ...).
+- Tables: both object-limit tables name their 54 object types,
+  `g_rmgTerrainTownChoices` its towns, `g_rmgDecorationTypes` its six
+  expansion types; five tables take their extent by name. The initialised
+  data of rmg.obj is byte-identical before and after in both images.
+- 22 non-exact bodies whose CUR equals MAX in every image, one commit:
+  value-preserving enumerator uses only. All 24 game and 31 h3maped low
+  rows keep their scores to the last digit.
+- Redundant forward declaration removed: `generateRmgIslandMask`.
+- Comments: residual sentences of seven functions that are exact in both
+  images (floodConnectionCosts, canConnect, floodWaterZoneDistances,
+  traceBranchEnd, connectJunctionEntrance, tryPlaceMine,
+  selectObjectPrototype); canConnect's note sat above initializeDistances;
+  the decoration note said the six expansion types have no names;
+  selectObjectPrototype's note named the wrong third argument.
+
+Original bugs marked (all already recorded in
+`docs/reference/rmg-undefined-behavior.md`; the sites had no comment):
+
+| Site | Bug |
+| --- | --- |
+| `loadObjectPrototypes` | the monster sort wraps `size() - 1` on an empty list |
+| `readRmgTemplateZones` | a row ending before the zone index is still read; RoE maps clear `m_allowedMonsters[TOWN_CONFLUX]`, which is Fortress's slot |
+| `readRmgTemplateConnections` | the second zone's blank test reads the first zone's column again |
+| `loadTemplates` | the short-row guard admits a row that ends at the minimum size |
+| `placeBorderGuard` | a missing guard prototype returns 0, which is a colour |
+| `createSubterraneanGate` | one guard value serves both entrances |
+| `createRoads` | `size() - 1` wraps with no road target |
+| `filterZonePositions` | quirk: the `> 0` test leaves a lone unused-level candidate at index zero in place |
+| `initializeZones` | quirk: `m_mapVersion >= 0` is always true |
+
+Rejected probe: `createGroundConnection`'s crossing count spelled
+`(n + RMG_BORDER_CELLS_PER_CROSSING - 1) / RMG_BORDER_CELLS_PER_CROSSING`
+lowers the game 99.03 -> 95.87 (one more tuple moves the early return's
+destructor expansion); the 39 and 40 stay literals, noted at the function.
+
+Not applied in rmg.cpp:
+- Frozen: `fillTreasureGroup` (lever); `type_quest_creature_def::generate`
+  (its `0x41` is `RANDOM_ARTIFACT`), `writeMapHeader` (version tests 1/2,
+  eight-player extents, 128, 129, `bitset<70>`) with CUR below MAX in the
+  game; `createMonolithConnection`, `createRiverToOutlet`,
+  `filterZonePositions` with CUR below MAX in h3maped.
+- No name: the 32000/-32000 empty bounds and "unlimited" object limits,
+  the progress step counts, `/ 1296`, the six land terrains and three water
+  kinds of two `rand()` draws, island margins, mine guard values, the step
+  costs of the three distance floods, player `-1` (no owner) in the town
+  placers, `m_townChoices != -1` (a random town, not `eTownNeutral`).
+- Cartographer and creature-bank subtypes in `initializeObjectGenerators`:
+  `advmgr.h` and `creature_bank.h` are not included.
+
+herodefs.cpp: both initial tables read row by row (lines 16-202). Nothing
+to change. Two rows carry `eSecSkillNone` with `eMasteryBasic` (lines 86
+and 137, retail data).
+
+Consistency pass, the part that is done (each in its own commit):
+- `updBottomView`'s three `bool` arguments are `true`/`false` at the 21
+  sites in this lane's six files.
+- `CREATURE_NONE` for the empty army slot at four exact sites
+  (adventuremapwindow twice, creature_bank, game).
+- `hero::HERO_FLAG_*` for the 38 visit-bit tests in setRolloverText,
+  quickInfo (advmgr) and aiValueOfEvent, valueOfIdol (philai); non-exact,
+  scores unchanged.
+- `SPELL_BERSERK` in army's doAttack; `TOWN_DWELLING_SLOTS` in ai_player's
+  calculateDemand and valueOfHiring; non-exact, scores unchanged.
+- ai_combat.cpp and spells.cpp initialize their TU-local
+  `g_artifactRecantersCloak` from `ARTIFACT_RECANTERS_CLOAK`.
+- campaignbrief's constructor passes `DIALOG_RETURN_OK`/`CANCEL` as its two
+  button ids; non-exact, score unchanged.
+
+Consistency pass, not done:
+- The other "not applied: non-exact" items of batches 1-12 whose functions
+  now have CUR equal to MAX: combatresultswindow's constructor (justify,
+  window and icon flags, `CREATURE_NONE`), viewarmywindow's battle
+  constructor, `castSpell` in spells, overview's `windowHandler`,
+  campaignbrief's handler, philai's `getPrimarySkill` arguments, advmgr's
+  `doAdvCommand` (`0xea5f`) and `quickInfo` (`normalDialog` type 4), kb's
+  `earlySetup`, the non-exact game.cpp and customcampaign bodies beyond
+  batch 12's four.
+- A site-by-site check of lane A's other names (`SPELL_FLAG_DAMAGE`,
+  `VIDEO_ID_PAGE_TURN_*`, creature flags, recruit, hiscore and bottom-view
+  ids, `NORMAL_DIALOG_ICON_COUNT`, `EGameContext`, `EMapDirection`,
+  `KEYCODE_*`): only a scan for literal `0x7800..0x7802` was made (it found
+  campaignbrief's two and one in command.cpp, the other lane's file).
+- The last comment sweep over the files of batches 1-12.
+- misc.cpp `readPrefsFromRegistry`'s 800/600 would be `WINDOW_SCREEN_*`,
+  but `window.h` is not included there (tried: does not compile).
+
+Proposals for lane A:
+1. rmg.cpp and rmg.h enumerators that still have no C++ user because their
+   helpers are gone: `RMG_PLAYER_LIMIT_*` (three),
+   `RMG_PROTOTYPE_PASSABLE_CELLS`/`TRIGGER_CELLS`,
+   `RMG_NEIGHBORHOOD_3X3`/`5X5`, `RMG_FULL_`/`HALF_LENGTH_DISPLACEMENT`,
+   `RMG_GUARD_ROE_CREATURE_LIMIT`, `RMG_MAP_LEVEL_COUNT` (hotfix only),
+   `RMG_BORDER_CELLS_PER_CROSSING` (rejected probe above),
+   `RMG_AB_ARTIFACT_COUNT` (its site is the frozen `writeMapHeader`). The
+   Rust crate may use them as `raw::NAME`; check there before retiring any.
+2. rmg_terrain.cpp `ERmgNeighbourStep` (`RMG_STEP_*`) and rmg_terrain.h
+   `ERmgTerrainGapAxis` have no user: their helpers were replaced by the
+   Loki-form bodies in `29ae0418d`.
+3. rmg_terrain.h `RMG_BRUSH_STRENGTH` and `RMG_FULL_BRUSH_STRENGTH`: the
+   first is used only by rmg.cpp, the second only by rmg_terrain.cpp.
+4. `m_townChoices` uses -1 for "random town" (rmg_request.h says so);
+   `eTownNeutral` has the value and another meaning. `initializeZones` and
+   `writeMapHeader` test the literal.
+5. The town placers pass player `-1` for a neutral town
+   (`tryPlacePrimaryTown(zone, alignment, -1, 1)`): no name.
+6. `g_rmgArtifactVialOfDragonBlood` and `g_rmgQuestArtifactClass` are
+   TU-local constants that copy `ARTIFACT_VIAL_OF_DRAGON_BLOOD` and
+   `ArtifactClassTreasure`.
+7. ai_combat.cpp and spells.cpp each keep a TU-local
+   `g_artifactRecantersCloak` beside ai_spellvalue.h's.
+8. herodefs.cpp `akHeroClassTraits`'s extent is 18 where the table it binds
+   is declared `[kNumHeroClasses]`.
+
+Validation: see the hand-back of this batch.
