@@ -55,66 +55,66 @@ AI	m_resourceValue	resource_value	normalized	candidate	DC CodeView member list o
 AI	m_turnAttentionValue	turnAttentionValue	normalized	candidate	DC CodeView member list of AI	include/game.h:831	0	0	
 AI	m_turnProductionResource	turnProductionResource	normalized	candidate	DC CodeView member list of AI	include/game.h:832	17	3	
 AI	m_turnValueOfAvgArtifact	turnValueOfAvgArtifact	normalized	candidate	DC CodeView member list of AI	include/game.h:835	8	1	
-army	m_antiMagicSpellLevel	antiMagicSpellLevel	normalized	candidate	DC CodeView member list of army	include/army.h:593	4	2	
-army	m_armySample	armySample	normalized	candidate	DC CodeView member list of army	include/army.h:508	21	2	
-army	m_auraClients	aura_clients	normalized	candidate	DC CodeView member list of army	include/army.h:972	7	1	
-army	m_auraSources	aura_sources	normalized	candidate	DC CodeView member list of army	include/army.h:973	8	2	
-army	m_backlashChance	backlash_chance	normalized	candidate	DC CodeView member list of army	include/army.h:719	2	1	
-army	m_binders	binders	normalized	candidate	DC CodeView member list of army	include/army.h:971	9	1	
-army	m_blindFactor	blindFactor	normalized	candidate	DC CodeView member list of army	include/army.h:645	4	1	
-army	m_boundArmies	bound_armies	normalized	candidate	DC CodeView member list of army	include/army.h:970	8	1	
-army	m_counterstrokeBonus	counterstrokeBonus	normalized	candidate	DC CodeView member list of army	include/army.h:630	2	1	
-army	m_creatureType	armyType	documented	candidate	"Before normalization (Dreamcast)" note include/army.h:282	include/army.h:283	235	13	
-army	m_currFrameIndex	currFrameIndex	normalized	candidate	DC CodeView member list of army	include/army.h:294	65	6	
-army	m_currFrameType	currFrameType	normalized	candidate	DC CodeView member list of army	include/army.h:293	80	6	
-army	m_defendBonus	DefendBonus	normalized	candidate	DC CodeView member list of army	include/army.h:711	6	2	
-army	m_diseaseAttackPenalty	diseaseAttackPenalty	normalized	candidate	DC CodeView member list of army	include/army.h:698	3	1	
-army	m_diseaseDefensePenalty	diseaseDefensePenalty	normalized	candidate	DC CodeView member list of army	include/army.h:697	3	1	
-army	m_disruptiverayPenalty	disruptiverayPenalty	normalized	candidate	DC CodeView member list of army	include/army.h:608	0	0	
-army	m_expectedMoveOrder	expected_move_order	normalized	candidate	DC CodeView member list of army	include/army.h:513	12	2	
-army	m_facing	facing	normalized	candidate	DC CodeView member list of army	include/army.h:297	70	10	
-army	m_fireShieldStrength	fire_shield_strength	normalized	candidate	DC CodeView member list of army	include/army.h:649	2	1	
-army	m_forgetfulnessLevel	forgetfulness_level	normalized	candidate	DC CodeView member list of army	include/army.h:686	2	1	
-army	m_gridIndex	gridIndex	normalized	candidate	DC CodeView member list of army	include/army.h:287	193	10	local/param gridIndex in army::init; references other gridIndex in army::init
-army	m_hitByCreature	hitByCreature	normalized	candidate	DC CodeView member list of army	include/army.h:400	6	2	
-army	m_imageHeight	image_height	normalized	candidate	DC CodeView member list of army	include/army.h:505	5	1	
-army	m_isAreaEffectTarget	is_area_effect_target	normalized	candidate	DC CodeView member list of army	include/army.h:969	6	2	
-army	m_isMoving	IsMoving	normalized	candidate	DC CodeView member list of army	include/army.h:268	7	2	
-army	m_joustBonus	joustBonus	normalized	candidate	DC CodeView member list of army	include/army.h:629	7	2	
-army	m_letsPretendImNotHere	LetsPretendImNotHere	normalized	candidate	DC CodeView member list of army	include/army.h:274	4	2	
-army	m_missileIcon	missileIcon	normalized	candidate	DC CodeView member list of army	include/army.h:504	6	1	
-army	m_numSpellInfluences	numSpellInfluences	normalized	candidate	DC CodeView member list of army	include/army.h:521	5	1	
-army	m_numTroops	numTroops	normalized	candidate	DC CodeView member list of army	include/army.h:306	164	11	
-army	m_numTroopsBattleResurrected	numTroopsBattleResurrected	normalized	candidate	DC CodeView member list of army	include/army.h:311	8	3	
-army	m_numTroopsToShowOverride	numTroopsToShowOverride	normalized	candidate	DC CodeView member list of army	include/army.h:310	7	4	
-army	m_onNativeTerrain	OnNativeTerrain	normalized	candidate	DC CodeView member list of army	include/army.h:705	4	2	
-army	m_origHitPoints	origHitPoints	normalized	candidate	DC CodeView member list of army	include/army.h:344	4	2	
-army	m_origNumTroops	origNumTroops	normalized	candidate	DC CodeView member list of army	include/army.h:330	22	7	
-army	m_origWalkCycleTime	origWalkCycleTime	normalized	candidate	DC CodeView member list of army	include/army.h:339	5	1	
-army	m_paletteEffect	PaletteEffect	normalized	candidate	DC CodeView member list of army	include/army.h:568	6	2	
-army	m_poisonPenalty	poison_penalty	normalized	candidate	DC CodeView member list of army	include/army.h:655	9	2	
-army	m_prayerBonus	prayerBonus	normalized	candidate	DC CodeView member list of army	include/army.h:609	8	1	
-army	m_protectionFromAirFactor	protectionFromAirFactor	normalized	candidate	DC CodeView member list of army	include/army.h:664	2	2	
-army	m_protectionFromEarthFactor	protectionFromEarthFactor	normalized	candidate	DC CodeView member list of army	include/army.h:667	2	2	
-army	m_protectionFromFireFactor	protectionFromFireFactor	normalized	candidate	DC CodeView member list of army	include/army.h:665	2	2	
-army	m_protectionFromWaterFactor	protectionFromWaterFactor	normalized	candidate	DC CodeView member list of army	include/army.h:666	2	2	
-army	m_resetThisRound	reset_this_round	normalized	candidate	DC CodeView member list of army	include/army.h:968	5	2	
-army	m_residualBlindness	residualBlindness	normalized	candidate	DC CodeView member list of army	include/army.h:678	6	1	
-army	m_residualParalyze	residualParalyze	normalized	candidate	DC CodeView member list of army	include/army.h:679	5	1	
-army	m_retaliationCount	retaliationCount	normalized	candidate	DC CodeView member list of army	include/army.h:572	12	3	
-army	m_showFireShield	show_fire_shield	normalized	candidate	DC CodeView member list of army	include/army.h:384	5	1	
-army	m_slayerLevel	slayerLevel	normalized	candidate	DC CodeView member list of army	include/army.h:616	4	1	
-army	m_spellInfluence	spellInfluence	normalized	candidate	DC CodeView member list of army	include/army.h:522	56	2	
-army	m_spellInfluenceQueue	SpellInfluenceQueue	normalized	candidate	DC CodeView member list of army	include/army.h:567	13	3	
-army	m_spellLevel	spell_level	normalized	candidate	DC CodeView member list of army	include/army.h:566	4	2	
-army	m_stdIcon	stdIcon	normalized	candidate	DC CodeView member list of army	include/army.h:495	61	6	
-army	m_tailwindBonus	tailwindBonus	normalized	candidate	DC CodeView member list of army	include/army.h:696	4	1	
-army	m_toughskinBonus	toughskinBonus	normalized	candidate	DC CodeView member list of army	include/army.h:607	4	1	
-army	m_walkDirection	walkDirection	normalized	candidate	DC CodeView member list of army	include/army.h:303	2	1	
-army	m_weaknessPenalty	weaknessPenalty	normalized	candidate	DC CodeView member list of army	include/army.h:606	6	1	
-army	m_xSpecialMod	xSpecialMod	normalized	candidate	DC CodeView member list of army	include/army.h:434	4	2	
-army	m_yModify	yModify	normalized	candidate	DC CodeView member list of army	include/army.h:452	2	1	
-army	m_ySpecialMod	ySpecialMod	normalized	candidate	DC CodeView member list of army	include/army.h:433	4	2	
+army	m_antiMagicSpellLevel	antiMagicSpellLevel	normalized	renamed	DC CodeView member list of army	include/army.h:593	4	2	
+army	m_armySample	armySample	normalized	renamed	DC CodeView member list of army	include/army.h:508	21	2	
+army	m_auraClients	aura_clients	normalized	renamed	DC CodeView member list of army	include/army.h:972	7	1	
+army	m_auraSources	aura_sources	normalized	renamed	DC CodeView member list of army	include/army.h:973	8	2	
+army	m_backlashChance	backlash_chance	normalized	renamed	DC CodeView member list of army	include/army.h:719	2	1	
+army	m_binders	binders	normalized	renamed	DC CodeView member list of army	include/army.h:971	9	1	
+army	m_blindFactor	blindFactor	normalized	renamed	DC CodeView member list of army	include/army.h:645	4	1	
+army	m_boundArmies	bound_armies	normalized	renamed	DC CodeView member list of army	include/army.h:970	8	1	
+army	m_counterstrokeBonus	counterstrokeBonus	normalized	renamed	DC CodeView member list of army	include/army.h:630	2	1	
+army	m_creatureType	armyType	documented	renamed	"Before normalization (Dreamcast)" note include/army.h:282	include/army.h:283	235	13	
+army	m_currFrameIndex	currFrameIndex	normalized	renamed	DC CodeView member list of army	include/army.h:294	65	6	
+army	m_currFrameType	currFrameType	normalized	renamed	DC CodeView member list of army	include/army.h:293	80	6	
+army	m_defendBonus	DefendBonus	normalized	renamed	DC CodeView member list of army	include/army.h:711	6	2	
+army	m_diseaseAttackPenalty	diseaseAttackPenalty	normalized	renamed	DC CodeView member list of army	include/army.h:698	3	1	
+army	m_diseaseDefensePenalty	diseaseDefensePenalty	normalized	renamed	DC CodeView member list of army	include/army.h:697	3	1	
+army	m_disruptiverayPenalty	disruptiverayPenalty	normalized	renamed	DC CodeView member list of army	include/army.h:608	0	0	
+army	m_expectedMoveOrder	expected_move_order	normalized	renamed	DC CodeView member list of army	include/army.h:513	12	2	
+army	m_facing	facing	normalized	renamed	DC CodeView member list of army	include/army.h:297	70	10	
+army	m_fireShieldStrength	fire_shield_strength	normalized	renamed	DC CodeView member list of army	include/army.h:649	2	1	
+army	m_forgetfulnessLevel	forgetfulness_level	normalized	renamed	DC CodeView member list of army	include/army.h:686	2	1	
+army	m_gridIndex	gridIndex	normalized	renamed	DC CodeView member list of army	include/army.h:287	193	10	local/param gridIndex in army::init; references other gridIndex in army::init
+army	m_hitByCreature	hitByCreature	normalized	renamed	DC CodeView member list of army	include/army.h:400	6	2	
+army	m_imageHeight	image_height	normalized	renamed	DC CodeView member list of army	include/army.h:505	5	1	
+army	m_isAreaEffectTarget	is_area_effect_target	normalized	renamed	DC CodeView member list of army	include/army.h:969	6	2	
+army	m_isMoving	IsMoving	normalized	renamed	DC CodeView member list of army	include/army.h:268	7	2	
+army	m_joustBonus	joustBonus	normalized	renamed	DC CodeView member list of army	include/army.h:629	7	2	
+army	m_letsPretendImNotHere	LetsPretendImNotHere	normalized	renamed	DC CodeView member list of army	include/army.h:274	4	2	
+army	m_missileIcon	missileIcon	normalized	renamed	DC CodeView member list of army	include/army.h:504	6	1	
+army	m_numSpellInfluences	numSpellInfluences	normalized	renamed	DC CodeView member list of army	include/army.h:521	5	1	
+army	m_numTroops	numTroops	normalized	renamed	DC CodeView member list of army	include/army.h:306	164	11	
+army	m_numTroopsBattleResurrected	numTroopsBattleResurrected	normalized	renamed	DC CodeView member list of army	include/army.h:311	8	3	
+army	m_numTroopsToShowOverride	numTroopsToShowOverride	normalized	renamed	DC CodeView member list of army	include/army.h:310	7	4	
+army	m_onNativeTerrain	OnNativeTerrain	normalized	renamed	DC CodeView member list of army	include/army.h:705	4	2	
+army	m_origHitPoints	origHitPoints	normalized	renamed	DC CodeView member list of army	include/army.h:344	4	2	
+army	m_origNumTroops	origNumTroops	normalized	renamed	DC CodeView member list of army	include/army.h:330	22	7	
+army	m_origWalkCycleTime	origWalkCycleTime	normalized	renamed	DC CodeView member list of army	include/army.h:339	5	1	
+army	m_paletteEffect	PaletteEffect	normalized	renamed	DC CodeView member list of army	include/army.h:568	6	2	
+army	m_poisonPenalty	poison_penalty	normalized	renamed	DC CodeView member list of army	include/army.h:655	9	2	
+army	m_prayerBonus	prayerBonus	normalized	renamed	DC CodeView member list of army	include/army.h:609	8	1	
+army	m_protectionFromAirFactor	protectionFromAirFactor	normalized	renamed	DC CodeView member list of army	include/army.h:664	2	2	
+army	m_protectionFromEarthFactor	protectionFromEarthFactor	normalized	renamed	DC CodeView member list of army	include/army.h:667	2	2	
+army	m_protectionFromFireFactor	protectionFromFireFactor	normalized	renamed	DC CodeView member list of army	include/army.h:665	2	2	
+army	m_protectionFromWaterFactor	protectionFromWaterFactor	normalized	renamed	DC CodeView member list of army	include/army.h:666	2	2	
+army	m_resetThisRound	reset_this_round	normalized	renamed	DC CodeView member list of army	include/army.h:968	5	2	
+army	m_residualBlindness	residualBlindness	normalized	renamed	DC CodeView member list of army	include/army.h:678	6	1	
+army	m_residualParalyze	residualParalyze	normalized	renamed	DC CodeView member list of army	include/army.h:679	5	1	
+army	m_retaliationCount	retaliationCount	normalized	renamed	DC CodeView member list of army	include/army.h:572	12	3	
+army	m_showFireShield	show_fire_shield	normalized	renamed	DC CodeView member list of army	include/army.h:384	5	1	
+army	m_slayerLevel	slayerLevel	normalized	renamed	DC CodeView member list of army	include/army.h:616	4	1	
+army	m_spellInfluence	spellInfluence	normalized	renamed	DC CodeView member list of army	include/army.h:522	56	2	
+army	m_spellInfluenceQueue	SpellInfluenceQueue	normalized	renamed	DC CodeView member list of army	include/army.h:567	13	3	
+army	m_spellLevel	spell_level	normalized	renamed	DC CodeView member list of army	include/army.h:566	4	2	
+army	m_stdIcon	stdIcon	normalized	renamed	DC CodeView member list of army	include/army.h:495	61	6	
+army	m_tailwindBonus	tailwindBonus	normalized	renamed	DC CodeView member list of army	include/army.h:696	4	1	
+army	m_toughskinBonus	toughskinBonus	normalized	renamed	DC CodeView member list of army	include/army.h:607	4	1	
+army	m_walkDirection	walkDirection	normalized	renamed	DC CodeView member list of army	include/army.h:303	2	1	
+army	m_weaknessPenalty	weaknessPenalty	normalized	renamed	DC CodeView member list of army	include/army.h:606	6	1	
+army	m_xSpecialMod	xSpecialMod	normalized	renamed	DC CodeView member list of army	include/army.h:434	4	2	
+army	m_yModify	yModify	normalized	renamed	DC CodeView member list of army	include/army.h:452	2	1	
+army	m_ySpecialMod	ySpecialMod	normalized	renamed	DC CodeView member list of army	include/army.h:433	4	2	
 armyGroup	m_numTroops	numTroops	normalized	candidate	DC CodeView member list of armyGroup	include/armygrp.h:854	222	26	
 baseManager	m_id	id	normalized	candidate	DC CodeView member list of baseManager	include/basemgr.h:26	10	10	local/param id in advManager::doEventCreatureGenerator; local/param id in advManager::doEventLeanTo; local/param id in advManager::doEventMagicSpring; local/param id in advManager::doEventMysticalGarden; local/param id in advManager::garrisonQuickView; local/param id in advManager::generatorEvent (+23 more)
 baseManager	m_nextManager	nextManager	normalized	candidate	DC CodeView member list of baseManager	include/basemgr.h:24	21	2	
@@ -316,32 +316,32 @@ executive	m_headManager	headManager	normalized	candidate	DC CodeView member list
 executive	m_tailManager	tailManager	normalized	candidate	DC CodeView member list of executive	include/exec.h:14	12	1	
 File	m_file	m_hFile	documented	candidate	"Before normalization (Dreamcast)" note include/winfile.h:50	include/winfile.h:51	28	2	
 File	m_open	open	normalized	candidate	DC CodeView member list of File	include/winfile.h:83	1	1	
-game	m_armyWindow	armyWindow	normalized	candidate	DC CodeView member list of game	include/game.h:1183	0	0	
-game	m_blackMarkets	BlackMarkets	normalized	candidate	DC CodeView member list of game	include/game.h:1085	11	4	
-game	m_boats	boatPool	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1159	include/game.h:1160	35	4	
-game	m_cartographerFlags	cartographerFlags	normalized	candidate	DC CodeView member list of game	include/game.h:1140	11	2	
-game	m_cartographerMask	cartographerMask	normalized	candidate	DC CodeView member list of game	include/game.h:1139	10	2	
-game	m_creatureBanks	creature_banks	normalized	candidate	DC CodeView member list of game	include/game.h:1162	15	3	
-game	m_day	day	normalized	candidate	DC CodeView member list of game	include/game.h:1077	34	9	local/param day in game::checkForTimeEvent; local/param day in game::checkForTownEvent; references other day in game::checkForTimeEvent; references other day in game::checkForTownEvent
-game	m_difficultyRating	difficultyRating	normalized	candidate	DC CodeView member list of game	include/game.h:1048	6	2	
-game	m_garrisons	garrisonPool	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1157	include/game.h:1158	41	6	
-game	m_globalInfoFlags	InfoFlags	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1136	include/game.h:1137	10	2	
-game	m_heroes	heroPool	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1124	include/game.h:1125	60	9	
-game	m_isTutorial	is_tutorial	normalized	candidate	DC CodeView member list of game	include/game.h:1104	20	9	
-game	m_marketArtifacts	marketArtifacts	normalized	candidate	DC CodeView member list of game	include/game.h:1082	20	3	
-game	m_mines	minePool	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1154	include/game.h:1155	64	8	
-game	m_month	month	normalized	candidate	DC CodeView member list of game	include/game.h:1079	13	6	local/param month in game::getLossConditionText; references other month in game::getLossConditionText
-game	m_newGameWin	newGameWin	normalized	candidate	DC CodeView member list of game	include/game.h:1023	0	0	
-game	m_numDeadPlayers	numDeadPlayers	normalized	candidate	DC CodeView member list of game	include/game.h:1070	5	2	
-game	m_numObelisks	numObelisks	normalized	candidate	DC CodeView member list of game	include/game.h:1170	14	3	
-game	m_numPlayers	numPlayers	normalized	candidate	DC CodeView member list of game	include/game.h:1069	8	2	
-game	m_players	player	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1111	include/game.h:1112	369	26	local/param player in game::getBaseMapScore; local/param player in game::heroIdToHeroPos; local/param player in game::isHumanTeam; local/param player in game::recordShowHero; local/param player in game::replaceRecruit; local/param player in game::setSummoningGenerators (+10 more)
-game	m_spellAllocInfo	spellAllocInfo	normalized	candidate	DC CodeView member list of game	include/game.h:1028	6	1	
-game	m_towns	townPool	documented	candidate	"Before normalization (Dreamcast)" note include/game.h:1122	include/game.h:1123	91	11	
-game	m_ultimateRadius	ultimateRadius	normalized	candidate	DC CodeView member list of game	include/game.h:1089	11	2	
-game	m_viewFrame	viewFrame	normalized	candidate	DC CodeView member list of game	include/game.h:1189	1	1	
-game	m_week	week	normalized	candidate	DC CodeView member list of game	include/game.h:1078	23	6	local/param week in game::getLossConditionText; references other week in game::getLossConditionText
-game	m_worldMap	worldMap	normalized	candidate	DC CodeView member list of game	include/game.h:1110	92	17	
+game	m_armyWindow	armyWindow	normalized	renamed	DC CodeView member list of game	include/game.h:1183	0	0	
+game	m_blackMarkets	BlackMarkets	normalized	renamed	DC CodeView member list of game	include/game.h:1085	11	4	
+game	m_boats	boatPool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1159	include/game.h:1160	35	4	
+game	m_cartographerFlags	cartographerFlags	normalized	renamed	DC CodeView member list of game	include/game.h:1140	11	2	
+game	m_cartographerMask	cartographerMask	normalized	renamed	DC CodeView member list of game	include/game.h:1139	10	2	
+game	m_creatureBanks	creature_banks	normalized	renamed	DC CodeView member list of game	include/game.h:1162	15	3	
+game	m_day	day	normalized	renamed	DC CodeView member list of game	include/game.h:1077	34	9	local/param day in game::checkForTimeEvent; local/param day in game::checkForTownEvent; references other day in game::checkForTimeEvent; references other day in game::checkForTownEvent
+game	m_difficultyRating	difficultyRating	normalized	renamed	DC CodeView member list of game	include/game.h:1048	6	2	
+game	m_garrisons	garrisonPool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1157	include/game.h:1158	41	6	
+game	m_globalInfoFlags	InfoFlags	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1136	include/game.h:1137	10	2	
+game	m_heroes	heroPool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1124	include/game.h:1125	60	9	
+game	m_isTutorial	is_tutorial	normalized	renamed	DC CodeView member list of game	include/game.h:1104	20	9	
+game	m_marketArtifacts	marketArtifacts	normalized	renamed	DC CodeView member list of game	include/game.h:1082	20	3	
+game	m_mines	minePool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1154	include/game.h:1155	64	8	
+game	m_month	month	normalized	renamed	DC CodeView member list of game	include/game.h:1079	13	6	local/param month in game::getLossConditionText; references other month in game::getLossConditionText
+game	m_newGameWin	newGameWin	normalized	renamed	DC CodeView member list of game	include/game.h:1023	0	0	
+game	m_numDeadPlayers	numDeadPlayers	normalized	renamed	DC CodeView member list of game	include/game.h:1070	5	2	
+game	m_numObelisks	numObelisks	normalized	renamed	DC CodeView member list of game	include/game.h:1170	14	3	
+game	m_numPlayers	numPlayers	normalized	renamed	DC CodeView member list of game	include/game.h:1069	8	2	
+game	m_players	player	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1111	include/game.h:1112	369	26	local/param player in game::getBaseMapScore; local/param player in game::heroIdToHeroPos; local/param player in game::isHumanTeam; local/param player in game::recordShowHero; local/param player in game::replaceRecruit; local/param player in game::setSummoningGenerators (+10 more)
+game	m_spellAllocInfo	spellAllocInfo	normalized	renamed	DC CodeView member list of game	include/game.h:1028	6	1	
+game	m_towns	townPool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1122	include/game.h:1123	91	11	
+game	m_ultimateRadius	ultimateRadius	normalized	renamed	DC CodeView member list of game	include/game.h:1089	11	2	
+game	m_viewFrame	viewFrame	normalized	renamed	DC CodeView member list of game	include/game.h:1189	1	1	
+game	m_week	week	normalized	renamed	DC CodeView member list of game	include/game.h:1078	23	6	local/param week in game::getLossConditionText; references other week in game::getLossConditionText
+game	m_worldMap	worldMap	normalized	renamed	DC CodeView member list of game	include/game.h:1110	92	17	
 garrison	m_garrisonArmy	garrisonArmy	normalized	candidate	DC CodeView member list of garrison	include/game.h:809	12	7	
 garrison	m_mapX	mapX	normalized	candidate	DC CodeView member list of garrison	include/game.h:816	8	4	
 garrison	m_mapY	mapY	normalized	candidate	DC CodeView member list of garrison	include/game.h:817	8	4	
@@ -455,16 +455,16 @@ heroWindow	m_widgets	Widgets	normalized	renamed	DC CodeView member list of heroW
 heroWindow	m_width	width	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:153	109	21	local/param width in CAnimatedDlg::calcSpriteDimensions; local/param width in TAdventureMapWindow::processRightSelect; local/param width in TCombatWindow::processRightSelect; references other width in CAnimatedDlg::calcSpriteDimensions; references other width in TAdventureMapWindow::processRightSelect; references other width in TCombatWindow::processRightSelect
 heroWindow	m_x	x	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:151	161	33	local/param x in TCampaignBrief::TCampaignBrief; local/param x in TCombatResultsWindow::TCombatResultsWindow; local/param x in THillFortWindow::THillFortWindow; local/param x in TSingleSelectionWindow::getHeaders; local/param x in TSingleSelectionWindow::setHumanSlot; local/param x in TSingleSelectionWindow::sortMaps (+12 more)
 heroWindow	m_y	y	normalized	renamed	DC CodeView member list of heroWindow	include/window.h:152	163	33	local/param y in CScenarioInfoDlg::CScenarioInfoDlg; local/param y in CTeamAlignmentDlg::createWin; local/param y in TAdventureMapWindow::TAdventureMapWindow; local/param y in TCampaignBrief::TCampaignBrief; local/param y in THighScoreWindow::update; local/param y in TSingleSelectionWindow::update (+10 more)
-heroWindowManager	m_activeWindow	activeWindow	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:170	6	1	
-heroWindowManager	m_bmpFizzleSource	bmpFizzleSource	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:82	20	1	
-heroWindowManager	m_colorCyclingOn	colorCyclingOn	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:71	19	3	
-heroWindowManager	m_dialogReturn	dialogReturn	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:59	225	43	
-heroWindowManager	m_headWindow	headWindow	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:165	9	1	
-heroWindowManager	m_isWaitingForFadeIn	isWaitingForFadeIn	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:72	10	5	
-heroWindowManager	m_lastActive	lastActive	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:169	4	1	
-heroWindowManager	m_lastHover	lastHover	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:66	25	7	
-heroWindowManager	m_screenBitmap	screenBitmap	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:67	401	36	
-heroWindowManager	m_tailWindow	tailWindow	normalized	candidate	DC CodeView member list of heroWindowManager	include/winmgr.h:166	17	1	
+heroWindowManager	m_activeWindow	activeWindow	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:170	6	1	
+heroWindowManager	m_bmpFizzleSource	bmpFizzleSource	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:82	20	1	
+heroWindowManager	m_colorCyclingOn	colorCyclingOn	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:71	19	3	
+heroWindowManager	m_dialogReturn	dialogReturn	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:59	225	43	
+heroWindowManager	m_headWindow	headWindow	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:165	9	1	
+heroWindowManager	m_isWaitingForFadeIn	isWaitingForFadeIn	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:72	10	5	
+heroWindowManager	m_lastActive	lastActive	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:169	4	1	
+heroWindowManager	m_lastHover	lastHover	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:66	25	7	
+heroWindowManager	m_screenBitmap	screenBitmap	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:67	401	36	
+heroWindowManager	m_tailWindow	tailWindow	normalized	renamed	DC CodeView member list of heroWindowManager	include/winmgr.h:166	17	1	
 hexcell	m_armySide	armyGroup	documented	candidate	"Before normalization (Dreamcast)" note include/hexcell.h:51	include/hexcell.h:52	29	8	
 hexcell	m_armySlot	armyIndex	documented	candidate	"Before normalization (Dreamcast)" note include/hexcell.h:53	include/hexcell.h:54	29	7	
 hexcell	m_attributes	attributes	normalized	candidate	DC CodeView member list of hexcell	include/hexcell.h:46	42	8	
@@ -607,27 +607,27 @@ PcxData	m_palInt	PalInt	normalized	candidate	DC CodeView member list of PcxData	
 PcxData	m_pcXvers	PCXvers	normalized	candidate	DC CodeView member list of PcxData	include/pcx.h:53	6	1	
 PcxData	m_vbitcount	vbitcount	normalized	candidate	DC CodeView member list of PcxData	include/pcx.h:60	4	1	
 PcxData	m_width	width	normalized	candidate	DC CodeView member list of PcxData	include/pcx.h:54	34	6	
-playerData	m_ai	ai	normalized	candidate	DC CodeView member list of playerData	include/game.h:964	74	5	
-playerData	m_color	color	normalized	candidate	DC CodeView member list of playerData	include/game.h:880	4	1	
-playerData	m_deadGuyFlags	DeadGuyFlags	normalized	candidate	DC CodeView member list of playerData	include/game.h:943	7	4	
-playerData	m_dpid	dpid	normalized	candidate	DC CodeView member list of playerData	include/game.h:948	20	2	
-playerData	m_extraPuzzlePieces	extraPuzzlePieces	normalized	candidate	DC CodeView member list of playerData	include/game.h:902	5	2	
-playerData	m_heroes	heroes	normalized	candidate	DC CodeView member list of playerData	include/game.h:891	79	15	
-playerData	m_isHuman	isHuman	normalized	candidate	DC CodeView member list of playerData	include/game.h:951	25	8	
-playerData	m_isLocal	isLocal	normalized	candidate	DC CodeView member list of playerData	include/game.h:950	27	7	
-playerData	m_leanToFlags	LeanToFlags	normalized	candidate	DC CodeView member list of playerData	include/game.h:944	8	4	
-playerData	m_magicSpringFlags	MagicSpringFlags	normalized	candidate	DC CodeView member list of playerData	include/game.h:942	6	3	
-playerData	m_mysticalGardenFlags	MysticalGardenFlags	normalized	candidate	DC CodeView member list of playerData	include/game.h:941	6	3	
-playerData	m_numHeroes	numHeroes	normalized	candidate	DC CodeView member list of playerData	include/game.h:883	93	15	
-playerData	m_numTowns	numTowns	normalized	candidate	DC CodeView member list of playerData	include/game.h:912	103	17	
-playerData	m_personality	personality	normalized	candidate	DC CodeView member list of playerData	include/game.h:898	7	3	
-playerData	m_placementHelpEnabled	placement_help_enabled	normalized	candidate	DC CodeView member list of playerData	include/game.h:922	5	2	
-playerData	m_puzzleGuess	puzzle_guess	normalized	candidate	DC CodeView member list of playerData	include/game.h:910	21	4	
-playerData	m_quickCombat	quickCombat	normalized	candidate	DC CodeView member list of playerData	include/game.h:952	6	5	
-playerData	m_recruits	recruits	normalized	candidate	DC CodeView member list of playerData	include/game.h:896	36	6	
-playerData	m_resources	resources	normalized	candidate	DC CodeView member list of playerData	include/game.h:940	204	23	
-playerData	m_shipyards	shipyards	normalized	candidate	DC CodeView member list of playerData	include/game.h:932	19	4	
-playerData	m_startingNumHeroes	startingNumHeroes	normalized	candidate	DC CodeView member list of playerData	include/game.h:897	3	1	
+playerData	m_ai	ai	normalized	renamed	DC CodeView member list of playerData	include/game.h:964	74	5	
+playerData	m_color	color	normalized	renamed	DC CodeView member list of playerData	include/game.h:880	4	1	
+playerData	m_deadGuyFlags	DeadGuyFlags	normalized	renamed	DC CodeView member list of playerData	include/game.h:943	7	4	
+playerData	m_dpid	dpid	normalized	renamed	DC CodeView member list of playerData	include/game.h:948	20	2	
+playerData	m_extraPuzzlePieces	extraPuzzlePieces	normalized	renamed	DC CodeView member list of playerData	include/game.h:902	5	2	
+playerData	m_heroes	heroes	normalized	renamed	DC CodeView member list of playerData	include/game.h:891	79	15	
+playerData	m_isHuman	isHuman	normalized	renamed	DC CodeView member list of playerData	include/game.h:951	25	8	
+playerData	m_isLocal	isLocal	normalized	renamed	DC CodeView member list of playerData	include/game.h:950	27	7	
+playerData	m_leanToFlags	LeanToFlags	normalized	renamed	DC CodeView member list of playerData	include/game.h:944	8	4	
+playerData	m_magicSpringFlags	MagicSpringFlags	normalized	renamed	DC CodeView member list of playerData	include/game.h:942	6	3	
+playerData	m_mysticalGardenFlags	MysticalGardenFlags	normalized	renamed	DC CodeView member list of playerData	include/game.h:941	6	3	
+playerData	m_numHeroes	numHeroes	normalized	renamed	DC CodeView member list of playerData	include/game.h:883	93	15	
+playerData	m_numTowns	numTowns	normalized	renamed	DC CodeView member list of playerData	include/game.h:912	103	17	
+playerData	m_personality	personality	normalized	renamed	DC CodeView member list of playerData	include/game.h:898	7	3	
+playerData	m_placementHelpEnabled	placement_help_enabled	normalized	renamed	DC CodeView member list of playerData	include/game.h:922	5	2	
+playerData	m_puzzleGuess	puzzle_guess	normalized	renamed	DC CodeView member list of playerData	include/game.h:910	21	4	
+playerData	m_quickCombat	quickCombat	normalized	renamed	DC CodeView member list of playerData	include/game.h:952	6	5	
+playerData	m_recruits	recruits	normalized	renamed	DC CodeView member list of playerData	include/game.h:896	36	6	
+playerData	m_resources	resources	normalized	renamed	DC CodeView member list of playerData	include/game.h:940	204	23	
+playerData	m_shipyards	shipyards	normalized	renamed	DC CodeView member list of playerData	include/game.h:932	19	4	
+playerData	m_startingNumHeroes	startingNumHeroes	normalized	renamed	DC CodeView member list of playerData	include/game.h:897	3	1	
 recruitUnit	m_addIndex	addIndex	normalized	candidate	DC CodeView member list of recruitUnit	include/recruit.h:187	0	0	
 recruitUnit	m_altResource	altResource	normalized	candidate	DC CodeView member list of recruitUnit	include/recruit.h:179	11	1	
 recruitUnit	m_availSource	availSource	normalized	candidate	DC CodeView member list of recruitUnit	include/recruit.h:177	0	0	
@@ -826,56 +826,56 @@ TNormalDialogInfo	m_timeout	timeout	normalized	candidate	DC CodeView member list
 TNormalDialogInfo	m_width	width	normalized	candidate	DC CodeView member list of TNormalDialogInfo	include/kb.h:69	30	1	
 TNormalDialogInfo	m_x	x	normalized	candidate	DC CodeView member list of TNormalDialogInfo	include/kb.h:67	7	1	
 TNormalDialogInfo	m_y	y	normalized	candidate	DC CodeView member list of TNormalDialogInfo	include/kb.h:68	7	1	
-town	m_builtThisTurn	builtThisTurn	normalized	candidate	DC CodeView member list of town	include/town.h:414	12	4	
-town	m_fullBuildingMask	full_building_mask	normalized	candidate	DC CodeView member list of town	include/town.h:506	17	2	
-town	m_garrisonHeroId	garrisonHero	documented	candidate	"Before normalization (Dreamcast)" note include/town.h:439	include/town.h:440	98	13	local/param garrisonHero in town::buildBuilding; local/param garrisonHero in town::getLegionBonus; local/param garrisonHero in town::removeGarrisonHero; local/param garrisonHero in town::swapHeroes; references other garrisonHero in town::buildBuilding; references other garrisonHero in town::getLegionBonus (+2 more)
-town	m_generatorBonus	generator_bonus	normalized	candidate	DC CodeView member list of town	include/town.h:499	10	2	
-town	m_id	id	normalized	candidate	DC CodeView member list of town	include/town.h:409	32	10	local/param id in town::upgradedDwellingID; references other id in town::upgradedDwellingID
-town	m_legalBuildings	legal_buildings	normalized	candidate	DC CodeView member list of town	include/town.h:507	10	1	
-town	m_mageLevel	mageLevel	normalized	candidate	DC CodeView member list of town	include/town.h:448	12	4	
-town	m_manaVortexFull	ManaVortexFull	normalized	candidate	DC CodeView member list of town	include/town.h:451	6	2	
-town	m_mapX	mapX	normalized	candidate	DC CodeView member list of town	include/town.h:427	30	8	
-town	m_mapY	mapY	normalized	candidate	DC CodeView member list of town	include/town.h:428	30	8	
-town	m_mapZ	mapZ	normalized	candidate	DC CodeView member list of town	include/town.h:429	34	9	
-town	m_pondAmount	pond_amount	normalized	candidate	DC CodeView member list of town	include/town.h:456	9	3	
-town	m_pondResource	pond_resource	normalized	candidate	DC CodeView member list of town	include/town.h:458	7	3	
-town	m_population	population	normalized	candidate	DC CodeView member list of town	include/town.h:449	43	7	
-town	m_populationMask	populationMask	normalized	candidate	DC CodeView member list of town	include/town.h:505	26	2	
-town	m_summoningPopulation	summoningPopulation	normalized	candidate	DC CodeView member list of town	include/town.h:471	14	3	
-town	m_summoningType	summoningType	normalized	candidate	DC CodeView member list of town	include/town.h:465	33	3	
-town	m_threateningHeroes	threatening_heroes	normalized	candidate	DC CodeView member list of town	include/town.h:417	16	3	
-town	m_type	townType	documented	candidate	"Before normalization (Dreamcast)" note include/town.h:420	include/town.h:421	262	19	local/param townType in town::canBuild; local/param townType in town::initializeHordes; references other townType in town::canBuild; references other townType in town::initializeHordes
-town	m_visitingHeroId	occupyingHero	documented	candidate	"Before normalization (Dreamcast)" note include/town.h:443	include/town.h:444	85	12	
+town	m_builtThisTurn	builtThisTurn	normalized	renamed	DC CodeView member list of town	include/town.h:414	12	4	
+town	m_fullBuildingMask	full_building_mask	normalized	renamed	DC CodeView member list of town	include/town.h:506	17	2	
+town	m_garrisonHeroId	garrisonHero	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:439	include/town.h:440	98	13	local/param garrisonHero in town::buildBuilding; local/param garrisonHero in town::getLegionBonus; local/param garrisonHero in town::removeGarrisonHero; local/param garrisonHero in town::swapHeroes; references other garrisonHero in town::buildBuilding; references other garrisonHero in town::getLegionBonus (+2 more)
+town	m_generatorBonus	generator_bonus	normalized	renamed	DC CodeView member list of town	include/town.h:499	10	2	
+town	m_id	id	normalized	renamed	DC CodeView member list of town	include/town.h:409	32	10	local/param id in town::upgradedDwellingID; references other id in town::upgradedDwellingID
+town	m_legalBuildings	legal_buildings	normalized	renamed	DC CodeView member list of town	include/town.h:507	10	1	
+town	m_mageLevel	mageLevel	normalized	renamed	DC CodeView member list of town	include/town.h:448	12	4	
+town	m_manaVortexFull	ManaVortexFull	normalized	renamed	DC CodeView member list of town	include/town.h:451	6	2	
+town	m_mapX	mapX	normalized	renamed	DC CodeView member list of town	include/town.h:427	30	8	
+town	m_mapY	mapY	normalized	renamed	DC CodeView member list of town	include/town.h:428	30	8	
+town	m_mapZ	mapZ	normalized	renamed	DC CodeView member list of town	include/town.h:429	34	9	
+town	m_pondAmount	pond_amount	normalized	renamed	DC CodeView member list of town	include/town.h:456	9	3	
+town	m_pondResource	pond_resource	normalized	renamed	DC CodeView member list of town	include/town.h:458	7	3	
+town	m_population	population	normalized	renamed	DC CodeView member list of town	include/town.h:449	43	7	
+town	m_populationMask	populationMask	normalized	renamed	DC CodeView member list of town	include/town.h:505	26	2	
+town	m_summoningPopulation	summoningPopulation	normalized	renamed	DC CodeView member list of town	include/town.h:471	14	3	
+town	m_summoningType	summoningType	normalized	renamed	DC CodeView member list of town	include/town.h:465	33	3	
+town	m_threateningHeroes	threatening_heroes	normalized	renamed	DC CodeView member list of town	include/town.h:417	16	3	
+town	m_type	townType	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:420	include/town.h:421	262	19	local/param townType in town::canBuild; local/param townType in town::initializeHordes; references other townType in town::canBuild; references other townType in town::initializeHordes
+town	m_visitingHeroId	occupyingHero	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:443	include/town.h:444	85	12	
 TownExtra	m_buildingBuiltMask	BuildingBuiltMask	normalized	candidate	DC CodeView member list of TownExtra	include/game.h:570	2	2	
 TownExtra	m_buildingDisabledMask	BuildingDisabledMask	normalized	candidate	DC CodeView member list of TownExtra	include/game.h:571	2	2	
 TownExtra	m_hasFort	HasFort	normalized	candidate	DC CodeView member list of TownExtra	include/game.h:572	2	2	
 TownExtra	m_playerOwner	playerOwner	normalized	candidate	DC CodeView member list of TownExtra	include/game.h:567	4	2	
 TownExtra	m_townArmy	townArmy	normalized	candidate	DC CodeView member list of TownExtra	include/game.h:574	4	2	
 TownExtra	m_townType	townType	normalized	candidate	DC CodeView member list of TownExtra	include/game.h:579	8	3	
-townManager	m_canBuildMask	canBuildMask	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:837	6	2	
-townManager	m_canBuyMask	canBuyMask	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:836	6	2	
-townManager	m_command	command	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:829	25	1	
-townManager	m_currIndex	currIndex	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:799	19	1	
-townManager	m_currStrip	currStrip	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:798	20	1	
-townManager	m_currentDwellingIdOff	currentDwellingIDOff	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:892	26	1	
-townManager	m_destIndex	destIndex	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:803	21	1	
-townManager	m_destStrip	destStrip	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:802	39	1	
-townManager	m_divideStatus	divideStatus	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:872	9	1	
-townManager	m_garrisonStrip	garrisonStrip	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:793	35	1	
-townManager	m_heroStrip	heroStrip	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:794	40	1	
-townManager	m_lastHover	lastHover	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:825	9	2	
-townManager	m_lastQualifier	lastQualifier	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:826	6	1	
-townManager	m_loadedTownType	loadedTownType	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:783	5	1	
-townManager	m_monPix	MonPix	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:776	5	1	
-townManager	m_multiWin	multiWin	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:871	2	1	
-townManager	m_objToBuild	objToBuild	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:862	7	1	
-townManager	m_panorama	panorama	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:766	7	1	
-townManager	m_recruitSelected	recruitSelected	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:873	0	0	
-townManager	m_saveWin	saveWin	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:785	2	1	
-townManager	m_srcIndex	srcIndex	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:801	28	1	
-townManager	m_srcStrip	srcStrip	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:800	44	1	
-townManager	m_townToView	currTown	documented	candidate	"Before normalization (Dreamcast)" note include/townmgr.h:758	include/townmgr.h:759	318	5	
-townManager	m_townWindow	townWindow	normalized	candidate	DC CodeView member list of townManager	include/townmgr.h:786	49	1	
+townManager	m_canBuildMask	canBuildMask	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:837	6	2	
+townManager	m_canBuyMask	canBuyMask	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:836	6	2	
+townManager	m_command	command	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:829	25	1	
+townManager	m_currIndex	currIndex	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:799	19	1	
+townManager	m_currStrip	currStrip	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:798	20	1	
+townManager	m_currentDwellingIdOff	currentDwellingIDOff	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:892	26	1	
+townManager	m_destIndex	destIndex	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:803	21	1	
+townManager	m_destStrip	destStrip	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:802	39	1	
+townManager	m_divideStatus	divideStatus	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:872	9	1	
+townManager	m_garrisonStrip	garrisonStrip	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:793	35	1	
+townManager	m_heroStrip	heroStrip	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:794	40	1	
+townManager	m_lastHover	lastHover	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:825	9	2	
+townManager	m_lastQualifier	lastQualifier	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:826	6	1	
+townManager	m_loadedTownType	loadedTownType	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:783	5	1	
+townManager	m_monPix	MonPix	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:776	5	1	
+townManager	m_multiWin	multiWin	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:871	2	1	
+townManager	m_objToBuild	objToBuild	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:862	7	1	
+townManager	m_panorama	panorama	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:766	7	1	
+townManager	m_recruitSelected	recruitSelected	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:873	0	0	
+townManager	m_saveWin	saveWin	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:785	2	1	
+townManager	m_srcIndex	srcIndex	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:801	28	1	
+townManager	m_srcStrip	srcStrip	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:800	44	1	
+townManager	m_townToView	currTown	documented	renamed	"Before normalization (Dreamcast)" note include/townmgr.h:758	include/townmgr.h:759	318	5	
+townManager	m_townWindow	townWindow	normalized	renamed	DC CodeView member list of townManager	include/townmgr.h:786	49	1	
 townObject	m_currFrame	currFrame	normalized	candidate	DC CodeView member list of townObject	include/townmgr.h:105	21	1	
 townObject	m_h	h	normalized	candidate	DC CodeView member list of townObject	include/townmgr.h:109	9	1	
 townObject	m_numFrames	numFrames	normalized	candidate	DC CodeView member list of townObject	include/townmgr.h:104	4	1	
@@ -1122,9 +1122,9 @@ type_obscuring_object	m_wasTrigger	was_trigger	normalized	candidate	DC CodeView 
 type_obscuring_object	m_x	mapX	documented	candidate	"Before normalization (Dreamcast)" note include/hero.h:80	include/hero.h:81	86	12	
 type_obscuring_object	m_y	mapY	documented	candidate	"Before normalization (Dreamcast)" note include/hero.h:82	include/hero.h:83	83	12	
 type_obscuring_object	m_z	mapZ	documented	candidate	"Before normalization (Dreamcast)" note include/hero.h:84	include/hero.h:85	78	12	
-type_point	m_x	x	normalized	candidate	DC CodeView member list of type_point	include/struct.h:31	335	24	
-type_point	m_y	y	normalized	candidate	DC CodeView member list of type_point	include/struct.h:32	298	22	
-type_point	m_z	z	normalized	candidate	DC CodeView member list of type_point	include/struct.h:33	226	23	
+type_point	m_x	x	normalized	renamed	DC CodeView member list of type_point	include/struct.h:31	335	24	
+type_point	m_y	y	normalized	renamed	DC CodeView member list of type_point	include/struct.h:32	298	22	
+type_point	m_z	z	normalized	renamed	DC CodeView member list of type_point	include/struct.h:33	226	23	
 type_pyramid_info	m_guarded	guarded	normalized	candidate	DC CodeView member list of type_pyramid_info	include/mapcell.h:362	5	2	
 type_pyramid_info	m_spell	spell	normalized	candidate	DC CodeView member list of type_pyramid_info	include/mapcell.h:364	5	2	
 type_pyramid_info	m_unused	unused	normalized	candidate	DC CodeView member list of type_pyramid_info	include/mapcell.h:363	0	0	
