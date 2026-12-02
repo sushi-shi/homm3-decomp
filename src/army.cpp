@@ -1681,7 +1681,8 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
                     akSpellTraits[SPELL_ACID_BREATH_DEFENSE].m_name, 1,
                     damage, target, killed);
                 if (!g_combatManager->isQuickCombat()) {
-                    g_combatManager->spellEffect(81, target, 100, false);
+                    g_combatManager->spellEffect(eSpellEffectAcidBreath, target,
+                                                 100, false);
                     waitEndSample(sample, -1);
                 }
                 g_combatManager->powEffect(eSpellEffectNone, 1);

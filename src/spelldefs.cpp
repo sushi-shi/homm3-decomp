@@ -95,7 +95,7 @@ TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
     { -1, "LightBlt.wav", eSpellEffectLightningDust, 0x218, NULL, NULL, 0, { TSpellSchool(0) }, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
     { -1, "Dispell.wav", eSpellEffectDispel, 0x18, NULL, NULL, 0, { TSpellSchool(0) }, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
     { -1, "Deathstr.wav", eSpellEffectDeathStare, 0x18, NULL, NULL, 0, { TSpellSchool(0) }, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
-    { -1, "Acid.wav", eSpellEffectPoof, 0x18, NULL, NULL, 0, { TSpellSchool(0) }, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
+    { -1, "Acid.wav", eSpellEffectAcidBreath, 0x18, NULL, NULL, 0, { TSpellSchool(0) }, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
 };
 
 DATA(0x00687f58) const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects] = g_spellTraitsImp;

@@ -111,10 +111,10 @@ enum TSpellEffectID {
     // Original eSpellEffectRegenerate.
     eSpellEffectRegeneration = 79,
     eSpellEffectDeathStare = 80,
-    // Complete row 81 is "AcidBreath" and Poof moves to row 82 (see above).
-    // Renaming or adding an enumerator here reorders VC6's .bss layout and
-    // reschedules advManager::doCombat, so the Dreamcast spellings remain.
-    eSpellEffectPoof = 81,
+    // Complete inserts row 81, "AcidBreath" (the name is the table's; no
+    // native enumerator survives), and Poof moves to row 82 (see above).
+    eSpellEffectAcidBreath = 81,
+    eSpellEffectPoof = 82,
     kNumSpellEffects = 83,
 };
 
