@@ -19,7 +19,6 @@
 #include "lineplacement.h"
 #include "tiles.h"
 
-
 VA(0x004f9be0, 0xb7)
 MAC_ADDRESS(0x22210c, 0x1ec)
 TRmgLinePatternTable::TRmgLinePatternTable(u32 frameCount, const s32* framePatterns)
@@ -330,6 +329,9 @@ void clearRmgLineRectangle(TMapLineFilter* painter, const TRmgGridRectangle& rec
     if (rectangle.m_origin.m_x + rectangle.m_size.m_x < painter->m_size.m_x) {
         point.m_x = rectangle.m_origin.m_x + rectangle.m_size.m_x;
         u32 first = rectangle.m_origin.m_y > 0 ? rectangle.m_origin.m_y - 1 : 0;
+        // Quirk: this side tests against the height less one where the left
+        // side tests against the height, so the cell below the right column
+        // is not refreshed when the rectangle ends one row above the bottom.
         u32 end = rectangle.m_origin.m_y + rectangle.m_size.m_y < painter->m_size.m_y - 1
             ? rectangle.m_origin.m_y + rectangle.m_size.m_y + 1
             : rectangle.m_origin.m_y + rectangle.m_size.m_y;
