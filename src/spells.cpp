@@ -713,7 +713,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     if (!isMonsterSpell) {
         if (!canCastSpells(m_currentSide, true)) {
             sprintf(g_text, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->m_name);
-            normalDialog(g_text, 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            normalDialog(g_text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                         -1, 0, -1, 0);
             return;
         }
 
@@ -735,7 +736,9 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         m_spellsCast[m_currentSide] = 1;
         if (g_game->isHuman(m_playerIds[m_currentSide]) && !m_debugNoSpellLimit
             && !isQuickCombat())
-            m_combatWindow->widgetSetStatus(0x7d8, 0x4008);
+            m_combatWindow->widgetSetStatus(
+                TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
+                widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     }
 
     turnOffSelector(true);
@@ -1054,7 +1057,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // Mac's table at data1+0x5311c maps both to code0+0x191420.
     case SPELL_TITANS_LIGHTNING_BOLT:
     case SPELL_LIGHTNING_BOLT: {
-        spellEffect(1, target, 10, false);
+        spellEffect(eSpellEffectLightningBolt, target, 10, false);
         int damage = computeSpellDamage(spellId, power,
                                         mastery, castingHero, otherHero,
                                         target, 1);
@@ -1415,7 +1418,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 // DC this_army is army& in the lexical scope at
                 // 0x15126e..0x1512da, spells.cpp:1517.
                 army& thisArmy = m_armies[m_currentSide][index];
-                if (!thisArmy.getSpellTime(60)
+                if (!thisArmy.getSpellTime(SPELL_HYPNOTIZE)
                     && validSpellTargetArmy(SPELL_CURE, m_currentSide,
                                              &thisArmy, true,
                                              isMonsterSpell)) {
