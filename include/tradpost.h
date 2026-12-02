@@ -191,9 +191,9 @@ public:
     // +0x60. The 0x46..0x4c recipient buttons index gPlayerColorNames by this
     // per-slot player-colour array; SetRolloverText's byte-proven
     // `[this + 4*id - 0xb4]` read fixes the array at +0x64, hence the leading
-    // dword. DoMarket fills field_60 (recipient count) and slotPlayerColor;
+    // dword. DoMarket fills m_recipientCount and slotPlayerColor;
     // the ctor stores resourceSlider at +0x84 and WindowHandler's hover uses
-    // lastHoverId at +0x88. field_80 is proven only by the 0x8c object size.
+    // lastHoverId at +0x88. +0x80 is proven only by the 0x8c object size.
     // DoMarket counts eligible other players into slotPlayerColor;
     // the handler bounds recipient-button selection with this count.
     int m_recipientCount;

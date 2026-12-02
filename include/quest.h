@@ -71,7 +71,7 @@ public:
     // keeps its original vptr-first layout and all current byte matches.
     virtual ~type_quest();
 
-    // SLICED 2026-08-21 out of the family's slot-13 serializer, which
+    // Proven by the family's slot-13 serializer, which
     // writes every one of these in this order and is the only body in
     // the image that touches all of them: a byte at +0x04, a byte
     // NARROWED from the dword at +0x38, the dword at +0x3c, and then
@@ -140,7 +140,7 @@ public:
     // and the resource leaf debits the player's treasury. Provisional name.
     virtual void takePayment(hero* currentHero) {}
     unsigned char hasExpired() const;
-    // Slots 4 and 5, IDENTIFIED 2026-08-21: the family's two dialog
+    // Slots 4 and 5: the family's two dialog
     // entry points. Every leaf body is the same shape - take a string
     // off one of the two base getters below, hand it to NormalDialog
     // with iMBType 1 and whatever picture that quest type shows - and
@@ -156,7 +156,6 @@ public:
     // when the quest is known but unsatisfied; slot 5 shows the first h3m
     // string (m_proposalText, via getProposalDialogText 0x56d310) and slot 4
     // the second (m_progressText, via getProgressDialogText 0x56d240).
-    // The earlier project names had both pairs inverted (noted 2026-09-05);
     // Complete moved the hero argument to the progress dialog because it
     // lists the requirements this hero still lacks.
     virtual void doProgressDialog(hero* currentHero) = 0;
@@ -203,7 +202,7 @@ public:
         return file->write(text.c_str(), text.length());
     }
     virtual void save(TAbstractFile* file);
-    // Slot 14, IDENTIFIED 2026-08-21: every leaf back-fills the three
+    // Slot 14: every leaf back-fills the three
     // strings above from columns 0/1/2 of its own text group, and only
     // where the string is still empty. NAME provisional.
     virtual void setDefaultText() = 0;
@@ -397,7 +396,7 @@ public:
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual void takePayment(hero* currentHero);
     // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
-    // `field_3c >= 0 && field_3c < today`, today being the game date's
+    // `limit >= 0 && limit < today`, today being the game date's
     // (month * 4 + week - 5) * 7 + day. searchArray::enter_trigger asks it
     // before pricing a quest guard. Provisional name - no DC row carries
     // it; the deadline comparison seerhut.cpp spells inline is its body.
@@ -431,7 +430,7 @@ public:
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual void takePayment(hero* currentHero);
     // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
-    // `field_3c >= 0 && field_3c < today`, today being the game date's
+    // `limit >= 0 && limit < today`, today being the game date's
     // (month * 4 + week - 5) * 7 + day. searchArray::enter_trigger asks it
     // before pricing a quest guard. Provisional name - no DC row carries
     // it; the deadline comparison seerhut.cpp spells inline is its body.
@@ -461,7 +460,7 @@ public:
     virtual unsigned char isSatisfied(hero* currentHero);
     virtual void takePayment(hero* currentHero);
     // Retail-only 0x56ccb0 (seerhut.obj, 68 B, the row after ~type_quest):
-    // `field_3c >= 0 && field_3c < today`, today being the game date's
+    // `limit >= 0 && limit < today`, today being the game date's
     // (month * 4 + week - 5) * 7 + day. searchArray::enter_trigger asks it
     // before pricing a quest guard. Provisional name - no DC row carries
     // it; the deadline comparison seerhut.cpp spells inline is its body.

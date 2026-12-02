@@ -37,13 +37,12 @@ class armyGroup;
 class town;
 class NewmapCell;
 
-// The domain of combatManager::field_13d48 (+0x13d48), the post-combat
+// The domain of combatManager::m_winner (+0x13d48), the post-combat
 // verdict DoCombat returns and switches its finish-heroes teardown on:
 // 0 = the left (attacking) side won, 1 = the right (defending) side won,
 // -1 = nobody did (retreat / surrender / mutual destruction). Declared
 // HERE rather than in cmbtmgr.h because three enumerators in that header's
-// closure change command's GetCommand (an include-set input); move them
-// beside field_13d48 when the field's cmbtmgr writers reconstruct.
+// closure change command's GetCommand (an include-set input).
 enum ECombatWinner {
     COMBAT_WINNER_NONE = -1,
     COMBAT_WINNER_LEFT = 0,
@@ -418,8 +417,7 @@ enum EAdventureEventText {
     ADV_EVENT_TEXT_TRAINING_GROUNDS_VISITED = 144,
     // DoEventTreasure (0x4a6520), the treasure chest: 145 is the sprintf
     // format taking the artifact name. Its twin 146 belongs to
-    // DoTreasureDialog (0x4a6440), which is not reconstructed here, so
-    // only the row this body proves is named. 145 sits directly after the
+    // DoTreasureDialog (0x4a6440). 145 sits directly after the
     // training grounds' pair at 143/144, which is where the alphabet puts
     // "treasure chest".
     ADV_EVENT_TEXT_TREASURE_ARTIFACT_FORMAT = 145,
@@ -573,9 +571,7 @@ extern int g_stablesMovementBonus;
 // Retail .bss 0x699540. DoCombat raises it across the whole interactive
 // battle (set to 1 right after the mouse pointer swap, cleared just
 // before the final ShowPointer) - an "a combat is on screen" latch by
-// role. Name ordinal; DoCombat is the first consumer, so events.h holds
-// the claim until the band's producer is decoded (the gUnnamed691208
-// rationale above).
+// role. The name is role-derived; advmgr.cpp owns the definition.
 extern int g_adventureCombatActive;
 
 // advManager::FizzleCenter's (0x4acbb0) sound selector, also the second

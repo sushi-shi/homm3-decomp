@@ -75,7 +75,8 @@ enum EAilStreamStatus {
 
 // The sample channel domain. PROVEN extent: the range table at
 // 0x684ab8 holds exactly four rows, and MemorySample's "no free slot"
-// path compares sample::field_28 against 4 - one past the last channel.
+// path compares sample::memSample.memCindex against 4 - one past the last
+// channel.
 enum ESoundChannel {
     SOUND_CHANNEL_COUNT = 4
 };
@@ -89,7 +90,8 @@ enum ESoundBitsPerSample {
 };
 
 // The soundManager::ConvertVolume iVolumeType domain. Byte-proven:
-// 101 selects gUnk698760 and every other value selects gUnk698764;
+// 101 selects g_config.m_musicVolume and every other value the sound
+// volume;
 // SetMusicVolume passes 101, MemorySample and ModifySample pass 100.
 // NAMES are unattested ordinal placeholders.
 enum EVolumeType {
@@ -209,7 +211,7 @@ extern HSTREAM g_mp3Stream;
 extern int g_sampleWasPlaying[14];
 
 // The per-channel slot ranges MemorySample allocates out of. PROVEN:
-// MemorySample indexes this table with sample::field_28 through `lea
+// MemorySample indexes this table with sample::memSample.memCindex through `lea
 // eax,[ch+2*ch]; lea edi,[4*eax + 0x684ab8]`, i.e. a
 // 12-byte stride, and reads three ints from it. The retail image holds
 // exactly four rows - {0,1,0} {1,2,1} {2,6,2} {6,14,6} - after which
@@ -257,7 +259,7 @@ extern const char* g_terrainMusic[9];
 
 // Retail .data 0x678330: terrain -> music id, the nine bytes
 // {8,7,3,4,5,9,10,6,2} read straight from the image. SetMusicVolume
-// indexes it with advManager::field_58 and hands the result to the same
+// indexes it with advManager::m_lastTerrain and hands the result to the same
 // [id - 2] terrain-name lookup SwitchAmbientMusic uses, which is what
 // bounds the id domain to 2..10. Name provisional.
 DATA(0x00678330) extern unsigned char g_terrainMusicIds[9];

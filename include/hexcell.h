@@ -69,8 +69,7 @@ public:
     signed char m_deadArmySide[14]; // +0x20
     // Before normalization (Dreamcast): deadArmyIndex.
     signed char m_deadArmySlot[14]; // +0x2e
-    // A THIRD parallel dead-army row, retyped in place from pad_3c on
-    // 2026-08-20: remove_corpse shifts +0x20, +0x2e and +0x3c together,
+    // A THIRD parallel dead-army row: remove_corpse shifts +0x20, +0x2e and +0x3c together,
     // one byte per slot per iteration, so the third one is 14 bytes wide
     // and indexed by the same i. The DC dump names it - members.csv
     // hexcell@60 deadPartOfDouble, right after deadArmyGroup@32 and
@@ -84,10 +83,10 @@ public:
     // "This cell is reachable / interesting for the combat search":
     // ai_tactical's get_hypnotize_value (0x43a500) skips any stack
     // whose gridIndex cell has it clear, right after seeding the
-    // search. Name pending a writer.
+    // search. DC name bValidMove (hexcell@74).
     unsigned char m_validMove;       // +0x4a
     // Set for the TAIL hex of a two-hex stack while its anchor hex gets
-    // field_4a: searchArray::SeedCombatPosition (0x4b2da0) marks the two
+    // m_validMove: searchArray::SeedCombatPosition (0x4b2da0) marks the two
     // halves through the two different bytes. Name pending a writer.
     unsigned char m_frontMove;       // +0x4b
     unsigned char m_mouseShaded;
@@ -97,7 +96,7 @@ public:
     signed char m_backgroundOffset;
     // Object stride is 0x70, byte-proven by ValidAttack's cell access
     // (0x523bb0: index*112 + 0x1c4 into combatManager).
-    // Replaces synthetic pad_4e. Dreamcast hexcell type 0x6665 names
+    // Dreamcast hexcell type 0x6665 names
     // obstacleLimitData/cloudLimitData as SLimitData at +0x50/+0x60;
     // NH3API independently gives the same PC offsets. Retail confirms the
     // preceding background_offset byte at +0x4d and the 0x70 cell stride.

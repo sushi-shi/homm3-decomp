@@ -14,25 +14,23 @@ struct IDirectDrawSurface;
 // static before mouseManager befriends it so the friend names that function.
 static unsigned char ddSetFullScreenStatus(int newStatus);
 
-// Bootstrap VIEW: button::Main pumps messages through the inherited
-// baseManager::Main slot.
-// Byte-proven by the retail ctor 0x50cb50: the baseManager base ends
+// button::Main pumps messages through the inherited baseManager::Main
+// slot. Byte-proven by the retail ctor 0x50cb50: the baseManager base ends
 // at 0x38 but the ctor strcpy's "mouseManager" into cMgrName at 0x14
-// (baseManager's own field) and then fills its own tail - field_34@0x34,
-// field_4c/0x50 = -1, field_54/0x60 = 0, field_68 = 1, field_74 = 0,
+// (baseManager's own field) and then fills its own tail - +0x34,
+// +0x4c/+0x50 = -1, +0x54/+0x60 = 0, +0x68 = 1, +0x74 = 0,
 // and a CRITICAL_SECTION at 0x78.
 // The animated-pointer sprite is a plain CSprite: the three fields
 // CheckUpdate walks (+0x1c, +0x28, +0x2c) are csprite.h's s,
 // numSequences and validSeqMask at exactly those offsets, and
 // SetPointer (0x50cca0) both releases the old one through virtual
 // slot 1 (CSprite::Dispose) and refills the field from
-// ResourceManager::GetSprite - which returns CSprite*. The
-// SPointerSprite bootstrap view is retired.
+// ResourceManager::GetSprite - which returns CSprite*.
 
 class mouseManager : public baseManager {
 public:
     // DC CodeView enum mouseManager::EPointerSet, verbatim (the kb.cpp
-    // roster attests GetSet() returning it). field_4c holds the
+    // roster attests GetSet() returning it). m_set holds the
     // current set - the ctor's -1 store is INVALID_SET/SAME_SET, and
     // CheckUpdate's frame-cycling gate fires on SPELL_SET, the one
     // animated pointer family.
@@ -123,9 +121,9 @@ public:
     }
 
     // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
-    // helper (the field_68 test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
-DC_ADDRESS(0x038064, 0xa)
-bool isVis() const { return m_hideCount == 0; }
+    // helper (the m_hideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
+    DC_ADDRESS(0x038064, 0xa)
+    bool isVis() const { return m_hideCount == 0; }
 
 private:
     void saveAndDraw(IDirectDrawSurface* dstSurface,

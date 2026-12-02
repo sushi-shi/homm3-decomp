@@ -28,11 +28,9 @@ public:
     struct TFontSpec {
         // DC font::TFontSpec::myABC (LF_FIELDLIST 0x2372, size 12): the
         // Win32 ABC widths - `int abcA` (left side bearing, SIGNED: it is
-        // the `field_0 < 0` leading-bearing test in DrawStringExecute),
+        // the `abcA < 0` leading-bearing test in DrawStringExecute),
         // `unsigned abcB` (the inked width DrawCharacter loops over), and
-        // `int abcC` (right side bearing). The names are left as field_N
-        // because other sources already spell them that way; the
-        // identity is recorded rather than renamed.
+        // `int abcC` (right side bearing).
         struct myABC {
             int abcA;
             unsigned int abcB;
@@ -165,9 +163,8 @@ private:
 // through this pointer's LineWidth and sizes the widget with its
 // `height` byte, then renders that same string with 'smalfont.fnt' - so
 // the object is the small font, but NO roster attests a name for it
-// (the Dreamcast dump carries only `medFont`), which is why this keeps
-// the house ordinal placeholder. Owner TU unlocated - extern only, no
-// DATA claim (the gpWindowManager / gTownSizeNames pattern).
+// (the Dreamcast dump carries only `medFont`; kb.h's note cites a DC
+// ?smallFont@@3PAVfont@@A). Defined in kb.cpp.
 extern font* g_smallFont;
 
 #endif  /* HOMM3_FONT_H */

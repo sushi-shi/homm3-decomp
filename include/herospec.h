@@ -79,8 +79,6 @@ enum THeroAbilityKind {
     // own dragon attribute bit. NH3API spells them
     // SPECIALITY_CREATURE_UNIVERSAL and SPECIALITY_DRAGONS; only the
     // SPELLINGS are borrowed - the values and the behaviour are retail's.
-    // Gated with the creature view because hero.obj is the only
-    // compiland that names either.
     eHeroAbilityCreatureUniversal = 4,
     // Byte-proven by game::ViewArmy (0x4c6c50), which is the only body
     // in this tree that reaches kind 6: it requires the record's type to
@@ -108,13 +106,11 @@ struct THeroSpecificAbility {
     // +0x08/+0x0c/+0x10, the FLAT creature bonuses kinds 4 and 7 add.
     // Byte-proven by hero::applyCreatureStatBonuses, which reads them at exactly
     // these displacements off the stride-40 row and adds the third to
-    // BOTH damage bounds. Sliced out of the pad only in this view, so
-    // findpath.cpp and game.cpp keep their declarator count unchanged;
-    // SIZE below is unaffected. NH3API supplies the spellings.
+    // BOTH damage bounds. NH3API supplies the spellings.
     int m_creatureAttackBonus;    // +0x08
     int m_creatureDefenseBonus;   // +0x0c
     int m_creatureDamageBonus;    // +0x10
-    // +0x14 / +0x18, sliced out of the pad 2026-08-20 by game::ViewArmy
+    // +0x14 / +0x18, proven by game::ViewArmy
     // (0x4c6c50) - the only reader of either. For kind 6 the record
     // names TWO creatures it will upgrade, the one at +0x04 and this
     // second one, and +0x18 is what both become. Elaborated enum for the
@@ -126,8 +122,7 @@ struct THeroSpecificAbility {
     // and THeroScreenWindow::SetupHeroView sprintf's it into widget 0x8b,
     // a 90x18 smalfont one-liner. The LONG description is a second char*
     // at +0x24 (read by THeroScreenWindow::WindowHandler at 0x4dd7af and
-    // by 0x51f41e / 0x5b038f / 0x5b050a); it stays inside the trailing pad
-    // until a body needs it. WHICH of the DC pair (GetSpecificAbilityText
+    // by 0x51f41e / 0x5b038f / 0x5b050a). WHICH of the DC pair (GetSpecificAbilityText
     // / GetSpecificAbilityTextShort) owns which offset is an INFERENCE -
     // only "the 17-byte retail getter returns +0x1c" is proof, so the
     // name here is role-derived.
@@ -137,13 +132,11 @@ struct THeroSpecificAbility {
     // it writes +0x1c, +0x20 and +0x24 from cells 0, 1 and 2 of the row's
     // spreadsheet line. Nothing in the admitted surface reads it, so the name
     // is role-derived from its position between the short label and the long
-    // description; the pad it replaces was the same four bytes.
+    // description.
     const char* m_mediumText;     // +0x20
-    // +0x24, the LONG description the note above predicted, proven by the
-    // consumer it names: THeroScreenWindow:: WindowHandler's specialty arm
-    // strcpy's exactly this displacement into gText before the describe
-    // dialog. Sliced only in hero.obj's
-    // view so no other compiland's declarator count moves.
+    // +0x24, the LONG description, proven by the consumer the note above
+    // names: THeroScreenWindow::WindowHandler's specialty arm strcpy's
+    // exactly this displacement into gText before the describe dialog.
     const char* m_longText;       // +0x24
 };
 SIZE(THeroSpecificAbility, 40);

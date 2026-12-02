@@ -90,9 +90,7 @@ extern CLogFile g_logFile;
 
 // DC proves the CDPlayLobby base and names m_pNetMsgHandler. Retail proves the
 // pointer at +0xf0: its Dinkumware deque widens the derived state by eight
-// bytes relative to DC's +0xe8 layout.
-// Replaces SUnnamed69d808 at the same global 0x69d808: its pad_00
-// covered this canonical base/state, and field_f0 was m_pNetMsgHandler.
+// bytes relative to DC's +0xe8 layout. The singleton lives at 0x69d808.
 class CDPlayHeroes : public CDPlayLobby {
 public:
     CDPlayHeroes();
@@ -526,7 +524,7 @@ SIZE(CNetMsgHandler, 0x0c);
 // CNetMsgHandlerPause - the scoped handler that parks whatever handler the
 // network singleton is carrying, installs itself for the life of a modal
 // dialog (remotedlg.h's three dialogs embed one) or a combat
-// (combatManager::field_38 owns one), and puts the old one back. Sixteen
+// (combatManager::m_netMsgHandlerPause owns one), and puts the old one back. Sixteen
 // bytes: CNetMsgHandler's twelve plus the saved handler pointer.
 
 // The vtable is CNetMsgHandler's four slots, so the class introduces

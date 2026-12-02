@@ -18,8 +18,7 @@ const char* getResourceBonusDescription(int townType);
 
 // Devil / Arch Devil, ids fixed by army.h's Inferno-run arithmetic
 // (Demon 0x30 opens it, 0x35..0x37 close it); the wait dialog rerolls
-// its random flavor creature past both. TU-private for the same
-// include-set reason army.h scopes its own creature ids.
+// its random flavor creature past both.
 enum EWaitDialogCreatures {
     WAIT_CREATURE_DEVIL = 0x36,
     WAIT_CREATURE_ARCH_DEVIL = 0x37
@@ -504,8 +503,7 @@ public:
     // (0x57ef70) on it.
     unsigned char m_inFilterOptions;  // 0x37e
     // 0x37f: a setup byte the duration slider snapshots into
-    // CNewSetupInfoMsg and OnNewSetupInfoMsg writes back. Role
-    // unattested - ordinal placeholder.
+    // CNewSetupInfoMsg and OnNewSetupInfoMsg writes back.
     // Role-derived: entering random-map options sets this flag;
     // updateGameVars uses the synthesized localHeader when it is set.
     unsigned char m_randomMapSelected;
@@ -519,7 +517,7 @@ public:
     // The window's own scratch header row - 0x38c..0x1030 is exactly one
     // 0xCA4 element. The 11.6KB ctor constructs it in place (the
     // SavedGameHeader member ctor at this+0x38c+0x700 on its claim), and
-    // SetCurrentMap points pCurrentHeader at it when field_37F selects
+    // SetCurrentMap points pCurrentHeader at it when m_randomMapSelected selects
     // the setup-local row.
     GameSelectionHeadersStruct m_localHeader;  // 0x38c
     // The three header lists are real Dinkumware vectors, 0x1030/0x1040/
@@ -528,9 +526,7 @@ public:
     // SortMaps' erase/insert calling the out-of-line element operator=
     // 0x578440 and the _Destroy loop 0x58f080, and the out-of-line
     // size() COMDAT 0x58eab0 seventeen callers reach with ecx =
-    // this+0x1050). The full vector view needs the element type
-    // complete, so it is gated to this TU; other includers keep the
-    // byte-proven _First/_Last pointer pairs.
+    // this+0x1050).
     // HeadersA: scanned by CheckMissingHeaders with request-flag 0.
     // TransferHeaders: counted by CNewPlayerUpdateProc::Go's init msg;
     // the transfer path walks it. SortMaps sorts one of the two by
@@ -818,8 +814,8 @@ public:
     void toggleRandomMapOptions();
     void createRandomMapOptionWidgets();
     // Complete-only member at 0x580430. Its body rebuilds the map header and
-    // player slots from field_18A0, redraws, and broadcasts the resulting
-    // setup. The role name remains provisional until its body is claimed.
+    // player slots from m_randomMapOptions, redraws, and broadcasts the
+    // resulting setup. The role name is provisional.
     void rebuildRandomMapPlayerSetup();
     // Native ?SendPlayerPositions@TSingleSelectionWindow@@QAA_NK@Z.
     bool sendPlayerPositions(unsigned long dpidTo);

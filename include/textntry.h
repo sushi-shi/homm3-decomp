@@ -18,11 +18,10 @@ class CTextEntrySave;
 // 0x5bbac0 onto textntry.cpp's DC roster lines 213..666.
 
 // The 0x58..0x6e tail is read out of those ten bodies. Every field is
-// a 16-bit slot except the three trailing flags; 0x64/0x66/0x68 keep
-// house ordinal placeholders because no source we may read names them.
+// a 16-bit slot except the three trailing flags.
 class textEntryWidget : public textWidget {
 public:
-    // The domain of field_68 below. Only the one value the retail
+    // The domain of m_type below. Only the one value the retail
     // bodies branch on is recoverable: at 3, Draw renders a
     // horizontally scrolled window of the string (substr from
     // displayStart, truncated to boxWidth) and SetupDisplayString
@@ -37,7 +36,7 @@ public:
     // recoverable - the one both retail call sites (armygrp.obj's two
     // split-count entries) pass and the only one the constructor
     // branches on: at 4 the text box is inset by (insetX, insetY) on
-    // every side and field_66 latches 1. Placeholder spelling, same
+    // every side and m_attributes latches 1. Placeholder spelling, same
     // rule as above.
     enum EReadType {
         READ_TYPE_INSET = 4
@@ -57,10 +56,9 @@ public:
                                  // Font->LineLength(Text, boxWidth) and
                                  // rolls the edit back when the typed
                                  // character pushes the string past it,
-                                 // i.e. a line-count ceiling. Still an
-                                 // ordinal placeholder: 1 is the only
-                                 // value attested and only the ctor
-                                 // writes it.
+                                 // i.e. a line-count ceiling. 1 is the
+                                 // only value attested and only the
+                                 // ctor writes it.
     short m_attributes;  // 0x66, ctor stores the inset flag
     short m_type;  // 0x68, compared against 3 by Draw /
                                  // SetupDisplayString / OnKeyPress. NO
@@ -71,7 +69,7 @@ public:
     signed char m_cursorFlashOn;  // 0x6c, Dreamcast signed char, the caret blink phase: OnKeyPress
                                  // forces it to 1 on every keystroke and
                                  // SetupDisplayString toggles it
-                                 // (`1 - field_6C`) every 360 ticks off
+                                 // (`1 - m_cursorFlashOn`) every 360 ticks off
                                  // glTimers[0]. Nothing in the image
                                  // READS it in this class; Dreamcast
                                  // independently supplies its name.

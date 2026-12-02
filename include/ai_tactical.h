@@ -16,7 +16,7 @@ class searchArray;
 // this header does not need the definition.
 struct pathCell;
 
-// PROVEN (2026-08-07) by set_melee_enemies (0x43bf20): a 16-byte record
+// PROVEN by set_melee_enemies (0x43bf20): a 16-byte record
 // written as {army*, damage, 1, damage} at this+0x50 + i*0x10, with the
 // whole 0x140-byte block cleared by one rep stosd of 0x50 dwords.
 struct type_AI_enemy_data {
@@ -33,11 +33,10 @@ public:
 // rewrite on `mastery == 2`, and by cast_enchantment (0x425b35),
 // which splits at `mastery >= 3`. These are uses of the canonical
 // TSkillMastery ladder from herospec.h, not a second AI-only domain.
-// TSpellSchool - get_protection_value (0x4396e0) takes it. The
-// definition MOVED to spellschool.h (2026-08-08) so every consumer sees the
-// same enum; the mastery domain likewise comes from herospec.h above.
+// TSpellSchool - get_protection_value (0x4396e0) takes it - is defined in
+// spellschool.h; the mastery domain likewise comes from herospec.h above.
 
-// PROVEN layout (2026-08-07): get_mastery_value (0x436930) reads spell
+// PROVEN layout: get_mastery_value (0x436930) reads spell
 // at +0, mastery at +4; get_damage_spell_value (0x436f60) reads power
 // at +8; get_haste_value (0x4396b0) reads duration at +0xc. The
 // by-value stack footprint is 20 bytes (ret 0x18 with one pointer
@@ -63,14 +62,14 @@ public:
 };
 SIZE(type_enchant_data, 0x14);
 
-// PROVEN layout (2026-08-07): both ctors (0x436950 default,
+// PROVEN layout: both ctors (0x436950 default,
 // 0x436980 four-argument) write -1/-1/0 into +0x14/+0x18/+0x1c and a
 // zero byte at +0x20 after the type_enchant_data prefix.
 struct type_spell_choice : public type_enchant_data {
 public:
     // Names from ai_combat.obj's consumers: target indexes the
-    // defender's monster vector in get_area_value (0x424c00), field_18
-    // is cast_enchantment's fallback slot (0x425b2e), value is
+    // defender's monster vector in get_area_value (0x424c00),
+    // secondTargetHex is cast_enchantment's fallback slot (0x425b2e), value is
     // get_area_value's accumulator (0x424ce7). The ctors seed
     // -1/-1/0/0.
     long m_target;  // +0x14 (-1)
@@ -84,7 +83,7 @@ public:
 };
 SIZE(type_spell_choice, 0x24);
 
-// PROVEN layout (2026-08-07): the ctor (0x435ec0) writes every field
+// PROVEN layout: the ctor (0x435ec0) writes every field
 // below in order; get_simple_attack_effect (0x435b90) forwards +0/+4/+8
 // into army::get_loss_combat_value as (lowest_attack, lowest_defense,
 // kills_only) and branches on the byte at +9. The record ends at 0x28
@@ -150,7 +149,7 @@ public:
 };
 SIZE(type_AI_combat_parameters, 0x28);
 
-// PROVEN layout (2026-08-07): the ctor (0x4360c0) writes +0/4/8/c/10/
+// PROVEN layout: the ctor (0x4360c0) writes +0/4/8/c/10/
 // 14/18/1c/20/24/28 and find_attack_hex (0x436840) reads +8 (enemy),
 // +0 (attacker) and +0x20 (the chosen hex).
 // Member and constructor-parameter names are the Dreamcast originals; the
@@ -206,11 +205,11 @@ protected:
     long getHexAttackValue(long hex, long& checked);
 };
 
-// PROVEN offsets (2026-08-07) from the ctor 0x4369c0 (vptr, +4/+8 the
+// PROVEN offsets from the ctor 0x4369c0 (vptr, +4/+8 the
 // two sides' heroes, +0xc side, +0x10 enemy side, +0x1c/+0x1d flags,
 // the embedded parameters at +0x20, the deputy caster at +0x48 with
 // its owning flag at +0x4c) and the 0x410 operator-new size in the
-// same body. Interior fields past +0x4c stay padded.
+// same body.
 struct type_AI_spellcaster {
 public:
     // CodeWarrior places the vptr at the first virtual declaration. Mac's
@@ -277,7 +276,7 @@ public:
 protected:
     void initialize(combatManager* combat, long side);
     // dc 0x425a8. "Is anything left on the other side that can still
-    // fight?" - the answer lands in field_1c and it is what the two
+    // fight?" - the answer lands in m_winLikely and it is what the two
     // constructors both end on. Inlined into both in retail.
     void checkSimulation();
     // dc 0x3d7b0. "Is this the last stack on our side that can still
@@ -413,18 +412,13 @@ SIZE(type_AI_spellcaster, 0x410);
 // --- globals ---
 // Retail 0x660858, four dwords {1, 1, 2, 3} read as [mastery]: how many
 // turns a hypnotize at that mastery is worth. get_hypnotize_value
-// (0x43a500) is its only located consumer, and the slot sits in the
-// literal pool right behind a string, so the owning TU is unproven -
-// no DATA claim until it is.
+// (0x43a500) is its only located consumer. Defined in ai_tactical.cpp.
 extern long g_hypnotizeTurns[kNumMasteries];
 // Retail 0x63b7c8, four dwords {4, 4, 5, 5} read as [mastery]: how
 // many stacks a chain lightning at that mastery bounces through.
 // get_chain_lightning_value (0x437190) is its only consumer and the
 // slot sits in this TU's own .rdata, immediately before the class
-// vftable at 0x63b7d8 - but it is left DECLARED, not defined, for the
-// same reason akHypnotizeTurns above is: emitting it here would put a
-// fresh .rdata allocation in our object whose placement retail's
-// section layout does not have to agree with.
+// vftable at 0x63b7d8. Defined in ai_tactical.cpp.
 extern const long g_chainLightningTargets[kNumMasteries];
 
 double aiValueOfMorale(long morale, long change);
