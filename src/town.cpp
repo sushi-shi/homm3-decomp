@@ -689,7 +689,7 @@ void town::view(int alreadyFaded)
     gpTownManager->setTown(this);
     gpExec->callManager(gpTownManager);
 
-    town* viewedTown = gpTownManager->m_townToView;
+    town* viewedTown = gpTownManager->currTown;
     int heroId = viewedTown->occupyingHero;
     if (heroId != -1) {
         hero* visitingHero = gpGame->getHero(heroId);

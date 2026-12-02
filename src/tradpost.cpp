@@ -1360,9 +1360,9 @@ DC_ADDRESS(0x188454, 0xc4)
 MAC_ADDRESS(0x1f4ba0, 0x138)
 void doArtifactMerchants()
 {
-    if (gpTownManager->m_townToView->occupyingHero == -1) {
+    if (gpTownManager->currTown->occupyingHero == -1) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
-                g_specialBuildingNames[gpTownManager->m_townToView->townType][0]);
+                g_specialBuildingNames[gpTownManager->currTown->townType][0]);
         normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
@@ -1371,7 +1371,7 @@ void doArtifactMerchants()
     g_marketArtifacts = gpGame->marketArtifacts;
     countMarkets();
     g_marketHero = gpGame->getHero(
-        gpTownManager->m_townToView->occupyingHero);
+        gpTownManager->currTown->occupyingHero);
     g_marketWindow = MARKET_WINDOW_BUY;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     doMarket();
@@ -1420,7 +1420,7 @@ void doMarketplace()
     g_marketArtifacts = gpGame->marketArtifacts;
     countMarkets();
     g_marketHero = gpGame->getHero(
-        gpTownManager->m_townToView->occupyingHero);
+        gpTownManager->currTown->occupyingHero);
     g_marketWindow = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     doMarket();
@@ -1907,9 +1907,9 @@ void TTradeResourceWindow::update(bool update)
 
     if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_marketHero == NULL ||
         g_marketSource == MARKET_SOURCE_FREELANCER ||
-        (gpTownManager->m_townToView->townType != TOWN_TOWER &&
-         gpTownManager->m_townToView->townType != TOWN_DUNGEON) ||
-        !gpTownManager->m_townToView->hasBuilding(17, false)) {
+        (gpTownManager->currTown->townType != TOWN_TOWER &&
+         gpTownManager->currTown->townType != TOWN_DUNGEON) ||
+        !gpTownManager->currTown->hasBuilding(17, false)) {
         setWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         setWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
@@ -1917,8 +1917,8 @@ void TTradeResourceWindow::update(bool update)
 
     if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_marketHero == NULL ||
         g_marketSource == MARKET_SOURCE_FREELANCER ||
-        gpTownManager->m_townToView->townType != TOWN_STRONGHOLD ||
-        !gpTownManager->m_townToView->hasBuilding(21, false)) {
+        gpTownManager->currTown->townType != TOWN_STRONGHOLD ||
+        !gpTownManager->currTown->hasBuilding(21, false)) {
         setWidgetOff(MARKET_TAB_SELL_CREATURE_ID);
     } else {
         setWidgetOn(MARKET_TAB_SELL_CREATURE_ID);
@@ -2100,9 +2100,9 @@ void TGiveResourceWindow::update(bool update)
 
     if (g_marketSource != MARKET_SOURCE_TRADING_POST && g_marketHero
         && g_marketSource != MARKET_SOURCE_FREELANCER
-        && (gpTownManager->m_townToView->townType == TOWN_TOWER
-            || gpTownManager->m_townToView->townType == TOWN_DUNGEON)
-        && gpTownManager->m_townToView->hasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
+        && (gpTownManager->currTown->townType == TOWN_TOWER
+            || gpTownManager->currTown->townType == TOWN_DUNGEON)
+        && gpTownManager->currTown->hasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
         setWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         setWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);

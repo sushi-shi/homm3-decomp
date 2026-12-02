@@ -733,7 +733,7 @@ public:
     // Original: townManager::SetTown; TownMgr.h:686
     // Inlined in town::view (Complete's +0x38 field).
     DC_ADDRESS(0x168e24, 0x6)
-    void setTown(town* townToView) { m_townToView = townToView; }
+    void setTown(town* townToView) { currTown = townToView; }
 
     // Original: townManager::TownNativeTerrains; ten entries including
     // the neutral town type -1. Complete retains the table at 0x643694.
@@ -754,14 +754,14 @@ public:
     }
 
     // Before normalization (Dreamcast): currTown.
-    town* m_townToView;  // +0x38
+    town* currTown;  // +0x38
     // +0x3c: the panorama background, a bitmapBorder16 -
     // UpdateTownInfo builds it with `new bitmapBorder16(0, 0, 800,
     // 374, 147, gText, 0x800)` and Main paces its animation with the
     // non-virtual Draw2.
     // Dreamcast panorama at +0x44; retail background construction and
     // animation corroborate the corresponding PC pointer at +0x3c.
-    bitmapBorder16* m_panorama;  // +0x3c
+    bitmapBorder16* panorama;  // +0x3c
     // +0x40. The Dreamcast fieldlist's `MonPix` is an LF_ARRAY of seven
     // CSprite* at its own 72, which is this offset under the same -8
     // shift that puts currTown/panorama/objects/numObjects at
@@ -771,34 +771,34 @@ public:
     // currentDwellingIDOff), and UnloadTown 0x5c70b0 drives each
     // non-null one through vtable slot 1 - CSprite::Dispose - without
     // freeing it, which is exactly how a shared resource is released.
-    CSprite* m_monPix[7];
+    CSprite* MonPix[7];
     // +0x5c: the town's building objects, count at +0x10c. UnloadTown
     // walks exactly this many, unhooks each one's widget at +0x2c from
     // the town window and frees the object - which is ~townObject
     // inlined, so the array is townObject* and the count is its own.
     townObject* m_townObjects[44];
     int m_townObjectCount;  // +0x10c
-    int m_loadedTownType;  // +0x110  ctor -1
+    int loadedTownType;  // +0x110  ctor -1
     // Dreamcast saveWin/townWindow: heroWindow* and TTownScreenWindow*.
-    heroWindow* m_saveWin;  // +0x114
-    TTownScreenWindow* m_townWindow;  // +0x118
+    heroWindow* saveWin;  // +0x114
+    TTownScreenWindow* townWindow;  // +0x118
     // Dreamcast garrisonStrip/heroStrip/currStrip/currIndex/srcStrip/
     // srcIndex/destStrip/destIndex are the consecutive +0x128..+0x144
     // slots; retail retains this sequence at +0x11c..+0x138. newStrips
     // (0x5c6e10) binds garrison and visiting armies. selectArmy (0x5c8080)
     // records the current pair; doCommand (0x5d4c10) latches the source
     // and merges/splits/swaps it into the destination pair.
-    strip* m_garrisonStrip;  // +0x11c
-    strip* m_heroStrip;  // +0x120
+    strip* garrisonStrip;  // +0x11c
+    strip* heroStrip;  // +0x120
     // +0x124 / +0x128, named and typed by select_army
     // 0x5c8080: it stores the strip that was clicked and the slot
     // inside it, in that order, before anything else it does.
-    strip* m_currStrip;  // +0x124
-    int m_currIndex;  // +0x128  ctor -1
-    strip* m_srcStrip;  // +0x12c
-    int m_srcIndex;  // +0x130  ctor -1
-    strip* m_destStrip;  // +0x134
-    int m_destIndex;  // +0x138  ctor -1
+    strip* currStrip;  // +0x124
+    int currIndex;  // +0x128  ctor -1
+    strip* srcStrip;  // +0x12c
+    int srcIndex;  // +0x130  ctor -1
+    strip* destStrip;  // +0x134
+    int destIndex;  // +0x138  ctor -1
     // +0x13c: the town page's resource bar. Typed by recruitUnit::Close
     // (0x550344), which calls ?Update@TResourceDisplay@@QAEXEE@Z through
     // it; the manager constructs it, owns it and deletes it in ::Close.
@@ -820,19 +820,19 @@ public:
     // fort page's WindowHandler 0x5dcf80 is the reader: it refreshes
     // the rollover line only when the pair actually changes.
     // Native field list 0x719f proves both cache fields public.
-    int m_lastHover;  // +0x194  ctor -1
-    int m_lastQualifier;  // +0x198  ctor -1
+    int lastHover;  // +0x194  ctor -1
+    int lastQualifier;  // +0x198  ctor -1
     // Dreamcast command at +0x1a8 maps to PC +0x19c; Main and the
     // garrison handler pass this action code directly to doCommand.
-    int m_command;  // +0x19c  ctor -1
+    int command;  // +0x19c  ctor -1
     // +0x1a0/+0x1a8: Dreamcast townManager fields `canBuyMask` and
     // `canBuildMask`, both T_QUAD. SetupCastle independently proves the
     // Complete layout: it clears each pair of dwords, ORs affordable
     // buildings into the first, and stores town::get_buildable_mask in the
     // second. The -0x10 retail shift is the same one already established by
     // lastHover/lastQualifier and currentDwellingIDOff.
-    __int64 m_canBuyMask;  // +0x1a0
-    __int64 m_canBuildMask;  // +0x1a8
+    __int64 canBuyMask;  // +0x1a0
+    __int64 canBuildMask;  // +0x1a8
     // +0x1b0, named and typed by DoHall 0x5d27b0, which
     // writes the page's resource bar into +0xc of this object twice -
     // once on the way in and once on the way out. That is
@@ -857,7 +857,7 @@ public:
     // through GetNetMsgHandler (0x5537a0) and restored by Close through
     // SetNetMsgHandler (0x553770).
     CNetMsgHandler* m_netMsgHandlerSave;
-    int m_objToBuild;  // +0x1b8  ctor -1
+    int objToBuild;  // +0x1b8  ctor -1
     // +0x1bc: the town's current modal page. DoHall 0x5d27b0 stores its
     // `new THallWindow(townToView->type)` here and handleMageGuildClick
     // its TMageGuildWindow, each driving the whole modal run - DrawWindow,
@@ -866,9 +866,9 @@ public:
     // derive from CAdvPopup, whose definition this header already includes.
     CAdvPopup* dialogWindow;  // +0x1bc
     // Dreamcast multiWin: heroWindow*.
-    heroWindow* m_multiWin;  // +0x1c0
-    int m_divideStatus;  // +0x1c4  ResetStrips
-    char m_recruitSelected[0x4];  // +0x1c8  untouched by the retail bodies
+    heroWindow* multiWin;  // +0x1c0
+    int divideStatus;  // +0x1c4  ResetStrips
+    char recruitSelected[0x4];  // +0x1c8  untouched by the retail bodies
     // Retail 0x5d8480 (dc 0x17b318). Inferno's Castle Gate.
     void doTownGate();
     void moveHero(town* fromTown, town* toTown);
@@ -887,7 +887,7 @@ public:
     // `currentDwellingIDOff` at its own 476, which is this offset
     // under the same 0x10 shift that puts divideStatus/recruitSelected
     // at +0x1c4/+0x1c8.
-    unsigned char m_currentDwellingIdOff[7];
+    unsigned char currentDwellingIDOff[7];
     void resetStrips();
     void setCommandAndText(message& msg);
     void showText();
