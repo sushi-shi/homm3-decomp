@@ -69,115 +69,6 @@ DATA(0x00698a44) int g_heroScreenArmyStripLive;
 DATA(0x00698a98) type_movement_constants g_moveConstants;
 
 DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraits[4];
-DATA(0x00679c84)
-const type_ballistics_traits (&g_constBallisticsTraits)[4] =
-    g_ballisticsTraits;
-
-// The per-mastery specialty factor rows, one four-float .rdata run per
-// skill (retail 0x63e9f8 / 0x63ea08 / 0x63ea58 / 0x63ea88 / 0x63ea98,
-// read from the pinned image; they sit in one contiguous band of
-// four-float rows starting at 0x63e9e8, one row per factor getter in
-// this TU). File-static const, the kTown0Buildings precedent: retail
-// emits them into .rdata with no external name, and each is read only
-// by its own getter.
-// The two INT rows of the same band (0x63e9c8 and 0x63e9d8): mana per
-// day by Mysticism mastery and scouting radius in tiles.
-// Leadership's morale bonus by mastery (retail 0x63e9a8, the same
-// four-int band as the two rows below).
-// Luck's own mastery row (retail 0x63e998) and Leadership's (0x63e9a8),
-// the two four-int rows below the float band.
-DATA(0x0063e998) static const int g_luckBonuses[kNumMasteries] = { 0, 1, 2, 3 };
-DATA(0x0063e9a8) static const int g_leadershipBonuses[kNumMasteries] = { 0, 1, 2, 3 };
-DATA(0x0063e9c8) static const int g_mysticismBonuses[kNumMasteries] = { 1, 2, 3, 4 };
-DATA(0x0063e9d8) static const int g_scoutingVisibility[kNumMasteries] = { 5, 6, 7, 8 };
-// Estates gold per day by mastery (retail 0x63ea18, the same band).
-DATA(0x0063ea18) static const int g_estatesGold[kNumMasteries] = { 0, 125, 250, 500 };
-DATA(0x0063e9e8) static const float g_archeryFactors[kNumMasteries] =
-    { 0.0f, 0.1f, 0.25f, 0.5f };
-DATA(0x0063ea28) static const float g_eagleEyeFactors[kNumMasteries] =
-    { 0.0f, 0.4f, 0.5f, 0.6f };
-DATA(0x0063ea38) static const float g_diplomacyFactors[kNumMasteries] =
-    { 0.0f, 0.2f, 0.4f, 0.6f };
-DATA(0x0063ea48) static const float g_magicResistanceFactors[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.2f };
-DATA(0x0063e9f8) static const float g_offenseFactors[kNumMasteries] =
-    { 0.0f, 0.1f, 0.2f, 0.3f };
-DATA(0x0063ea08) static const float g_defenseFactors[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.15f };
-DATA(0x0063ea58) static const float g_learningFactors[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.15f };
-DATA(0x0063ea88) static const float g_intelligenceFactors[kNumMasteries] =
-    { 0.0f, 0.25f, 0.5f, 1.0f };
-DATA(0x0063ea98) static const float g_firstAidFactors[kNumMasteries] =
-    { 0.0f, 1.0f, 2.0f, 3.0f };
-// Sorcery's spell-damage bonus by mastery (retail 0x63ea78).
-// Necromancy's raise-rate by mastery (retail 0x63e9b8, same band).
-DATA(0x0063e9b8) static const float g_necromancyFactors[kNumMasteries] =
-    { 0.0f, 0.1f, 0.2f, 0.3f };
-DATA(0x0063ea78) static const float g_sorceryFactors[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.15f };
-// The two SPELL-specialty ladders GetHeroSpellBonus (0x4e5ff0) indexes
-// by the target creature's level, seven entries each: retail 0x63eaa8
-// (shared by the six buff spells) and 0x63eac4 (Slayer's own).
-DATA(0x0063eaa8) static const int g_buffSpecialtyBonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
-DATA(0x0063eac4) static const int g_slayerSpecialtyBonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
-// markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
-// 5; no shared name carries the level.
-static const int g_fifthLevelSpell = 5;
-// HeroView's two remaining bare numbers. The hero screen's "dismiss"
-// result is the dismiss button's id, which windowHandler stores as the
-// dialogReturn; it is the only one that reaches hero::deallocate. 6 is the
-// text bank setWinText loads for this window.
-static const int g_dialogReturnDismissHero = THeroScreenWindow::DISMISS_ID;
-static const int g_heroScreenWinText = 6;
-// hero::initialize's start-level override: one campaign/scenario pair
-// whose hero starts at another scenario hero's level plus five. The
-// displacements are exact (gpGame + 0x4c893 IS m_heroes[151].Level), but
-// the campaign's identity is inference, so the names stay role-based.
-static const int g_startLevelCampaign = CAMPAIGN_BLOOD;
-static const int g_startLevelScenario = 3;
-static const int g_startLevelHeroId = 151;
-static const int g_startLevelBonus = 5;
-// hero::applyCreatureStatBonuses's source-private values. The Vial of
-// Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
-// NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
-// specialty also grants +1 speed - NH3API names him Xeron, and only that
-// spelling is borrowed.
-static const int g_vialOfDragonBloodBonus = 5;
-
-void setWinText(heroWindow* win, int winId);
-
-// Experience needed to REACH each level, levels 1..12. Retail keeps it
-// in .DATA at 0x679c88 (not .rdata - hence no `const`), immediately
-// after the two reference cells at 0x679c80 / 0x679c84, and addresses
-// it as `&table[-1]` (base 0x679c86) because the index is the 1-based
-// level. Values read from the pinned image; they are HoMM3's own
-// ladder, and the 1.2 extrapolation past level 12 reproduces the
-// published level-13 threshold of 24320 exactly.
-DATA(0x00679c88)
-static short g_experienceForLevel[12] = {
-    0, 1000, 2000, 3200, 4600, 6200,
-    8000, 10000, 12200, 14700, 17500, 20600
-};
-
-// Per-campaign disabled secondary skills, one byte per TSecondarySkill.
-// Retail .DATA at 0x679ca0, directly after g_experienceForLevel's 24 bytes
-// - hence NOT const, the same reason that table is not. Read only through
-// getSkillAward's campaign arm, where it REPLACES the scenario's own
-// gpGame->m_ssDisabled row. Values read from the pinned image.
-DATA(0x00679ca0) static char g_campaignDisabledSkills[kNumSecSkills] = {
-    0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0,
-    1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0
-};
-
-// The four magic schools as a table, retail .DATA 0x679cbc. NOT const:
-// get_skill_award walks it with a live `mov eax,[esi]` each iteration,
-// which a const array would let VC6 fold away.
-DATA(0x00679cbc) static TSecondarySkill g_magicSchools[kNumSpellSchools] = {
-    eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
-    eSecSkillSchoolOfWaterMagic, eSecSkillSchoolOfEarthMagic
-};
-
 // The specialty table itself and the const reference every reader goes
 // through, the campaignmap.obj pattern: retail's writable array is at
 // 0x678420 and the reference cell immediately after it at 0x679c80, which is
@@ -341,10 +232,118 @@ THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityCreature, { 90 } },
     { eHeroAbilityCreatureUniversal, { eCreatureDevil }, 4, 2, 0 }
 };
-
 DATA(0x00679c80)
 const THeroSpecificAbility (&g_heroSpecificAbilities)[kNumHeroes] =
     g_heroSpecificAbilitiesImp;
+DATA(0x00679c84)
+const type_ballistics_traits (&g_constBallisticsTraits)[4] =
+    g_ballisticsTraits;
+// Experience needed to REACH each level, levels 1..12. Retail keeps it
+// in .DATA at 0x679c88 (not .rdata - hence no `const`), immediately
+// after the two reference cells at 0x679c80 / 0x679c84, and addresses
+// it as `&table[-1]` (base 0x679c86) because the index is the 1-based
+// level. Values read from the pinned image; they are HoMM3's own
+// ladder, and the 1.2 extrapolation past level 12 reproduces the
+// published level-13 threshold of 24320 exactly.
+DATA(0x00679c88)
+static short g_experienceForLevel[12] = {
+    0, 1000, 2000, 3200, 4600, 6200,
+    8000, 10000, 12200, 14700, 17500, 20600
+};
+// Per-campaign disabled secondary skills, one byte per TSecondarySkill.
+// Retail .DATA at 0x679ca0, directly after g_experienceForLevel's 24 bytes
+// - hence NOT const, the same reason that table is not. Read only through
+// getSkillAward's campaign arm, where it REPLACES the scenario's own
+// gpGame->m_ssDisabled row. Values read from the pinned image.
+DATA(0x00679ca0) static char g_campaignDisabledSkills[kNumSecSkills] = {
+    0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0,
+    1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0
+};
+// The four magic schools as a table, retail .DATA 0x679cbc. NOT const:
+// get_skill_award walks it with a live `mov eax,[esi]` each iteration,
+// which a const array would let VC6 fold away.
+DATA(0x00679cbc) static TSecondarySkill g_magicSchools[kNumSpellSchools] = {
+    eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
+    eSecSkillSchoolOfWaterMagic, eSecSkillSchoolOfEarthMagic
+};
+
+// The per-mastery specialty factor rows, one four-float .rdata run per
+// skill (retail 0x63e9f8 / 0x63ea08 / 0x63ea58 / 0x63ea88 / 0x63ea98,
+// read from the pinned image; they sit in one contiguous band of
+// four-float rows starting at 0x63e9e8, one row per factor getter in
+// this TU). File-static const, the kTown0Buildings precedent: retail
+// emits them into .rdata with no external name, and each is read only
+// by its own getter.
+// The two INT rows of the same band (0x63e9c8 and 0x63e9d8): mana per
+// day by Mysticism mastery and scouting radius in tiles.
+// Leadership's morale bonus by mastery (retail 0x63e9a8, the same
+// four-int band as the two rows below).
+// Luck's own mastery row (retail 0x63e998) and Leadership's (0x63e9a8),
+// the two four-int rows below the float band.
+DATA(0x0063e998) static const int g_luckBonuses[kNumMasteries] = { 0, 1, 2, 3 };
+DATA(0x0063e9a8) static const int g_leadershipBonuses[kNumMasteries] = { 0, 1, 2, 3 };
+// Sorcery's spell-damage bonus by mastery (retail 0x63ea78).
+// Necromancy's raise-rate by mastery (retail 0x63e9b8, same band).
+DATA(0x0063e9b8) static const float g_necromancyFactors[kNumMasteries] =
+    { 0.0f, 0.1f, 0.2f, 0.3f };
+DATA(0x0063e9c8) static const int g_mysticismBonuses[kNumMasteries] = { 1, 2, 3, 4 };
+DATA(0x0063e9d8) static const int g_scoutingVisibility[kNumMasteries] = { 5, 6, 7, 8 };
+DATA(0x0063e9e8) static const float g_archeryFactors[kNumMasteries] =
+    { 0.0f, 0.1f, 0.25f, 0.5f };
+DATA(0x0063e9f8) static const float g_offenseFactors[kNumMasteries] =
+    { 0.0f, 0.1f, 0.2f, 0.3f };
+DATA(0x0063ea08) static const float g_defenseFactors[kNumMasteries] =
+    { 0.0f, 0.05f, 0.1f, 0.15f };
+// Estates gold per day by mastery (retail 0x63ea18, the same band).
+DATA(0x0063ea18) static const int g_estatesGold[kNumMasteries] = { 0, 125, 250, 500 };
+DATA(0x0063ea28) static const float g_eagleEyeFactors[kNumMasteries] =
+    { 0.0f, 0.4f, 0.5f, 0.6f };
+DATA(0x0063ea38) static const float g_diplomacyFactors[kNumMasteries] =
+    { 0.0f, 0.2f, 0.4f, 0.6f };
+DATA(0x0063ea48) static const float g_magicResistanceFactors[kNumMasteries] =
+    { 0.0f, 0.05f, 0.1f, 0.2f };
+DATA(0x0063ea58) static const float g_learningFactors[kNumMasteries] =
+    { 0.0f, 0.05f, 0.1f, 0.15f };
+// Logistics' land-movement factor by mastery (retail .rdata 0x63ea68,
+// the same four-float band as the specialty rows above).
+DATA(0x0063ea68) static const float g_logisticsFactors[kNumMasteries] =
+    { 0.0f, 0.1f, 0.2f, 0.3f };
+DATA(0x0063ea78) static const float g_sorceryFactors[kNumMasteries] =
+    { 0.0f, 0.05f, 0.1f, 0.15f };
+DATA(0x0063ea88) static const float g_intelligenceFactors[kNumMasteries] =
+    { 0.0f, 0.25f, 0.5f, 1.0f };
+DATA(0x0063ea98) static const float g_firstAidFactors[kNumMasteries] =
+    { 0.0f, 1.0f, 2.0f, 3.0f };
+// The two SPELL-specialty ladders GetHeroSpellBonus (0x4e5ff0) indexes
+// by the target creature's level, seven entries each: retail 0x63eaa8
+// (shared by the six buff spells) and 0x63eac4 (Slayer's own).
+DATA(0x0063eaa8) static const int g_buffSpecialtyBonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
+DATA(0x0063eac4) static const int g_slayerSpecialtyBonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
+// markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
+// 5; no shared name carries the level.
+static const int g_fifthLevelSpell = 5;
+// HeroView's two remaining bare numbers. The hero screen's "dismiss"
+// result is the dismiss button's id, which windowHandler stores as the
+// dialogReturn; it is the only one that reaches hero::deallocate. 6 is the
+// text bank setWinText loads for this window.
+static const int g_dialogReturnDismissHero = THeroScreenWindow::DISMISS_ID;
+static const int g_heroScreenWinText = 6;
+// hero::initialize's start-level override: one campaign/scenario pair
+// whose hero starts at another scenario hero's level plus five. The
+// displacements are exact (gpGame + 0x4c893 IS m_heroes[151].Level), but
+// the campaign's identity is inference, so the names stay role-based.
+static const int g_startLevelCampaign = CAMPAIGN_BLOOD;
+static const int g_startLevelScenario = 3;
+static const int g_startLevelHeroId = 151;
+static const int g_startLevelBonus = 5;
+// hero::applyCreatureStatBonuses's source-private values. The Vial of
+// Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
+// NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
+// specialty also grants +1 speed - NH3API names him Xeron, and only that
+// spelling is borrowed.
+static const int g_vialOfDragonBloodBonus = 5;
+
+void setWinText(heroWindow* win, int winId);
 
 VA(0x004d71a0, 0x71)
 DC_ADDRESS(0x0ca728, 0x96)
@@ -5501,11 +5500,6 @@ float hero::getExperienceBonusFactor() const
     }
     return factor + 1.0f;
 }
-
-// Logistics' land-movement factor by mastery (retail .rdata 0x63ea68,
-// the same four-float band as the specialty rows above).
-DATA(0x0063ea68) static const float g_logisticsFactors[kNumMasteries] =
-    { 0.0f, 0.1f, 0.2f, 0.3f };
 
 // E:\gamedcs\hero.cpp:5709.
 DC_ADDRESS(0x0d49a8, 0x48)

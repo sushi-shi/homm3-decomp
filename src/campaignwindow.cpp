@@ -18,12 +18,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x0066cadc) const char* g_campaignFileNames[20] = {
-    "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
-    "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
-    "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"
-};
 DATA(0x0066c498) SCampaignPreview g_campaignPreviews[20] = {
     { 7, 90, 72, 58, 192, 270, "campgd1s.pcx", 108, { NULL } },
     { 8, 42, 244, 8, 364, 270, "campgd2s.pcx", 109, { NULL } },
@@ -46,7 +40,16 @@ DATA(0x0066c498) SCampaignPreview g_campaignPreviews[20] = {
     { 25, 33, 414, 0, 532, 270, "campua1.pcx", 126, { NULL } },
     { 26, 404, 414, 368, 532, 270, "campsp1.pcx", 127, { NULL } }
 };
-
+// File-static hover latch: the handler is its only image-wide reader and
+// writer, and it sits in the four bytes between the last gCampaignPreviews
+// row and the campaign-filename table.
+DATA(0x0066cad8) static int g_lastCampaignHoverId = -1;
+// Retail initial data; dimensions follow the typed table consumers.
+DATA(0x0066cadc) const char* g_campaignFileNames[20] = {
+    "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
+    "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
+    "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"
+};
 // Source-private in the Dreamcast compiland. Retail's constructor stores the
 // active dialog here and its destructor clears it before destroying the base.
 DATA(0x00694e2c) static TCampaignWindow* g_campaignWindow;
@@ -310,11 +313,6 @@ void TCampaignWindow::doModal()
     gpSoundManager->startMP3("MainMenu", 0, 1);
     gpWindowManager->doDialog(this, campaignWindowHandler, 0);
 }
-
-// File-static hover latch: the handler is its only image-wide reader and
-// writer, and it sits in the four bytes between the last gCampaignPreviews
-// row and the campaign-filename table.
-DATA(0x0066cad8) static int g_lastCampaignHoverId = -1;
 
 // Selecting a campaign and cancelling keep separate exit assignments; the
 // two switch breaks stay, and neither arm falls through.
