@@ -3,8 +3,7 @@
 
 #include <bitset>
 
-// Active game/resource context; bound to the Complete default at startup.
-extern int& g_videoGameState;
+#include "videogamestate.h"
 
 // One installed-game context's feature mask. The table cinit at 0x4ecd00
 // proves an entry type built from each mask by a one-argument constructor,

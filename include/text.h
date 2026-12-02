@@ -41,6 +41,9 @@ extern const char* g_quickViewText[232];
 extern char* g_highScoreStandardDefault[11][4];
 extern const char* g_heroScreen[33];
 extern const char* g_overviewText[16];
+// adventuremapwindow.obj's rollover/right-click rows: Dreamcast supplies the
+// name and THelpText row type; overview and town-screen readers of both
+// columns fix the 0x6a56e0 base.
 extern THelpText g_adventureWindowHelp[27];
 extern THelpText g_combatWindowHelp[11];
 extern THelpText g_recruitHelp[3];
@@ -88,6 +91,8 @@ extern const char* g_handiText[3];
 extern const char* g_humanCpu[3];
 extern const char* g_newLoadSaveText[3];
 extern const char* g_colors[8];
+// The resource pile (0x4a4be0) strcpy's a resource's own name out of this
+// table and lower-cases its first letter before formatting the pickup line.
 extern const char* g_resourceNames[8];
 extern const char* g_buildingInfoSpecial[10][11];
 extern const char* g_buildingInfoNeutral[28];

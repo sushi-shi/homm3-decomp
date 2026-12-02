@@ -13,8 +13,5 @@ inline void TAdventureMapWindow::setBackgroundAnimation(unsigned char enable)
 }
 
 class message;
-// Retail .bss 0x69954c, the network-session latch (remote.h owns the
-// canonical declaration).
-extern int gbRemoteOn;
 
 #endif  /* HOMM3_ADVENTUREMAPWINDOW_H */

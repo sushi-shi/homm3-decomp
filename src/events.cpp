@@ -17,6 +17,7 @@
 #include "cursor.h"
 #include "exec.h"
 #include "game.h"
+#include "global.h"
 #include "hillfortwindow.h"
 #include "kb.h"
 #include "kbwin.h"

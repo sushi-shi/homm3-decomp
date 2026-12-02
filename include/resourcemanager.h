@@ -24,7 +24,6 @@ class TPalette16;
 class TSpreadsheetResource;
 class TTextResource;
 
-extern int& g_videoGameState;
 namespace ResourceManager {
 // Claimed by resourcemanager.obj; the adventure-map phisher-price command
 // toggles it before selecting the palette transform. Loki h3maped exports

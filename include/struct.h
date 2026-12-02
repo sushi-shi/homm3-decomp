@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "message_record.h"
+#include "videogamestate.h"
 
 // A packed map coordinate. The DC layout (classes.csv: 4 B, three
 // members) puts x at offset 0 and BOTH y and z at offset 2 - the
@@ -178,8 +179,6 @@ SIZE(SLimitData, 0x10);
 // CodeView struct.h:340/346 owns this network player record. Complete
 // extends DC's 28-byte dpid/name pair with the version dword at +0x1c;
 // retail's seat-record constructor proves the same base initialization.
-extern int& g_videoGameState;
-
 class CNetPlayerInfo {
 public:
     unsigned long m_dpid;  // +0x00

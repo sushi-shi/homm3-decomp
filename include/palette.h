@@ -142,9 +142,11 @@ private:
                        int gbits, int gshift, int bbits, int bshift);
 };
 
-// The system palette pointer, re-declared here beside its type for
-// consumers that need no townmgr surface (army::DrawToBuffer reads the
-// highlight color out of it). kb.cpp owns the definition.
+// The game's 16-bit system palette (retail .bss 0x6aacb0), declared beside
+// its type; kb.cpp owns the definition. army::DrawToBuffer reads the
+// highlight color out of it; the game uses indices 31 and 36 for normal and
+// selected recruit borders, 45 for level-up selection and 64 onwards for
+// players; townmgr.h records the band CycleOutline walks.
 extern TPalette16* g_systemPalette;
 // Dreamcast publishes these as gPlayerPalette/gPlayerPalette24. Retail
 // oldmain stores the consecutive Players.pal results at 0x6aaca8/0x6aacac.

@@ -45,6 +45,9 @@ extern unsigned char g_inMessageLoop;    // 0x6995b8
 extern HMENU g_currMenu;                  // 0x6995bc
 extern HMENU g_activeMenu;                // 0x699604
 extern int g_menusSuppressed;            // 0x699618
+// The network-session latch: network initialization sets it and shutdown
+// clears it; it gates message transmission and keeps the game from pausing
+// when its window is deactivated.
 extern int gbRemoteOn;                // 0x69954c
 extern HMENU gDefaultMenu;                  // 0x6989e4 (CallManager's resume
                                         // arm restores it; name provisional)

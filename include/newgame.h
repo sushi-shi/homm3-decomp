@@ -5,12 +5,9 @@
 
 // ShowScenInfo consumes the campaign brief's 111 reply
 // (TCampaignBrief::RESTART_ID) and latches the main loop's restart command
-// (TMainMenu::RESTART_ID, 107) into gGameCommand at 0x6976d8. The storage is
-// defined in global.cpp; this is the owning new-game consumer declaration.
-// The tree used to call these EXIT and QUIT: our naming error. A copy of
-// those two domains, kept while showScenInfo is below its MAX.
-extern int gGameCommand;
-
+// (TMainMenu::RESTART_ID, 107) into gGameCommand (global.h). The tree used
+// to call these EXIT and QUIT: our naming error. A copy of those two
+// domains, kept while showScenInfo is below its MAX.
 enum ENewGameDialogCommand {
     NEWGAME_CAMPAIGN_BRIEF_RESTART = 111,
     NEWGAME_COMMAND_RESTART = 107

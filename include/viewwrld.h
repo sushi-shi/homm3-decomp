@@ -81,10 +81,5 @@ int viewWorldUndergroundHandler(message& msg);
 // drops it just before the closing UpdateRadar; 0x6aac3c sits inside
 // viewwrld.obj's own .bss run (0x6aab68 .. 0x6aac3c).
 extern int g_inViewWorld;
-// cmbtmgr.h's modal-screen latch (retail .bss 0x698a18). ViewWorld parks
-// it at 2 for the life of the view-world dialog, which is what kb.cpp's
-// fast-cycle guard tests. Declared here rather than by pulling cmbtmgr.h
-// into a TU that has no other use for it.
-extern int giCycleType;
 
 #endif  /* HOMM3_VIEWWRLD_H */

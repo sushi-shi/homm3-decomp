@@ -65,9 +65,8 @@ class TResourceDisplay;
 // 2 to 0x12a, `mov cx,[eax+edx]` with the pointer RELOADED every
 // iteration - is exactly TPalette16's resource head (0x1c) plus 2*i,
 // which places that struct's backColors[31] at data[0..30]. (palette.h
-// and recruit.h declare it too.)
+// declares it.)
 class TPalette16;
-extern TPalette16* g_systemPalette;  // retail .bss 0x6aacb0
 
 // The "Town Outlines" preference cell (retail .bss 0x698784). misc.obj's
 // registry pair binds it to szPrefTownOutlines at 0x63ff9c - the reader

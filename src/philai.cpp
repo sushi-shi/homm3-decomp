@@ -15,6 +15,7 @@
 #include "creaturetype.h"
 #include "findpath.h"
 #include "game.h"
+#include "global.h"
 #include "hero.h"
 #include "hillfortwindow.h"
 #include "kb.h"

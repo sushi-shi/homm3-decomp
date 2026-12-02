@@ -9,6 +9,7 @@
 #include "advmgr.h"
 #include "cursor.h"
 #include "game.h"
+#include "global.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"

@@ -757,8 +757,9 @@ enum ETownConstants {
 // map-format event building index to this faction's engine
 // type_building_id (row 0 opens 11,12,13,7,8,9,5,16,... - town hall,
 // city hall, capitol, fort, citadel, castle, tavern, blacksmith).
-// give_event_reward translates TTownEvent::BuildBuildings through it.
-// Name INVENTED (no DC symbol); town.cpp owns it.
+// give_event_reward translates TTownEvent::BuildBuildings through it, and
+// the campaign building bonus remaps its building index through it when
+// the town is set. Name INVENTED (no DC symbol); town.cpp owns it.
 extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
 // Per-town-type legal-building rollup create_requirement_masks

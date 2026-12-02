@@ -12,6 +12,7 @@
 #include "button.h"
 #include "csprite.h"
 #include "game.h"
+#include "global.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"

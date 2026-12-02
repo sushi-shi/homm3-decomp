@@ -96,9 +96,6 @@ struct SVideoDescriptor {
 };
 extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0
 
-// A foreign global the video wrappers read (gamecontext.h declares it too):
-extern int& g_videoGameState;    // .bss 0x69923c - the installed-game context (EGameContext)
-
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids
 // below FIRST_TABLED always take the bink arm; the STATE_GATED id is

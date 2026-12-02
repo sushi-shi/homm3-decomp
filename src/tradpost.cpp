@@ -12,6 +12,7 @@
 #include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "kbwin.h"
 #include "message.h"
 #include "mousemgr.h"
 #include "netmsg.h"

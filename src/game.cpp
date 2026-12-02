@@ -31,6 +31,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "gamecontext.h"
+#include "global.h"
 #include "herospec.h"
 #include "imm_mouse.h"
 #include "initialize.h"

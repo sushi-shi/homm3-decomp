@@ -1898,8 +1898,6 @@ extern combatManager* gpCombatManager;
 // CheckGetAIMove caches the displayed surrender price here. No surviving
 // retail or Dreamcast symbol supplies a public spelling.
 extern long g_surrenderCost;
-extern unsigned char gbRetreatWin;
-extern unsigned char gbSurrenderWin;
 // Set while the combat action pump is active; process_move_then_attack clears
 // it on a win before the ResetMouse path. Definition belongs to drawing.cpp.
 DATA(0x006989ec) extern int gbProcessingCombatAction;
@@ -1985,8 +1983,11 @@ extern const TSpellEffectTraits g_spellEffectTraits[kNumSpellEffects];
 // The moat's per-town base damage, at .rdata 0x63bd18 and indexed by
 // town type: SetupAndLoadObstacles folds [0x63bd20] for the Tower,
 // which is 0x63bd18 + 4*TOWN_TOWER. searchArray::set_moat (0x4b3290)
-// and mark_firewalls (0x4215e0) read the same table with a live index.
-// Name is a BOOTSTRAP INVENTION - no roster attests it.
+// and mark_firewalls (0x4215e0) read the same table with a live index;
+// FindCombatPath (0x4b3400) uses the row twice - at x4 as the "this stack
+// is weak enough to be pushed into the moat" floor and at x40 as the
+// ceiling above which the pressure is dropped again. Name is a BOOTSTRAP
+// INVENTION - no roster attests it.
 extern const int g_moatDamage[];
 
 extern const char* g_moatDamageMessages[9];
@@ -1999,11 +2000,6 @@ extern const char* g_moatDamageMessages[9];
 // BOOTSTRAP INVENTION.
 extern const int g_boatBlockedHexes[];
 DATA(0x0063c7ca) extern const unsigned short g_obstacleMagicTerrainMasks[];
-
-// LowerDoor's quick-combat bypass and the four redraw-bound sources.
-// Names are address ordinals because no surviving public symbol names
-// them; widths and uses are byte-proven by the retail body.
-extern int giCycleType;
 
 // Rectangles built by the retail static initializers at 0x4626a0..0x462759.
 

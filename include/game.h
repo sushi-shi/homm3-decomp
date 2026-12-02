@@ -1819,8 +1819,6 @@ extern int g_sandAnim;
 // `1 << gNetLocalGamePos` (this machine's own seat). The name is project-assigned:
 // no Dreamcast or NH3API symbol covers this byte.
 extern unsigned char g_curPlayerBit;
-// Network-session latch; canonical storage is owned by kbwin.cpp.
-extern int gbRemoteOn;
 // E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
 // philai.cpp, called by game::newMap and game::load.
 void __cdecl aiExamineMap();

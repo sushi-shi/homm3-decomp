@@ -603,9 +603,6 @@ bool testIfLobbyLaunched();
 // setup copies its selected filename here before loading the map header.
 extern char gMapName[256];
 
-// Retail 0x69954c: enabled by network initialization, cleared on shutdown;
-// gates message transmission and prevents pausing for window deactivation.
-extern int gbRemoteOn;
 extern int iMPBaseType;
 
 #endif  /* HOMM3_REMOTE_H */

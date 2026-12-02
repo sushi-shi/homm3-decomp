@@ -266,9 +266,7 @@ SIZE(GameSelectionHeadersStruct, 0xCA4);
 // dwords are the complete 0x7d0-byte Windows layout.  Defined ahead of
 // TSingleSelectionWindow because that window embeds one at +0x1064.
 // The ctor below seeds version from the game-context cell
-// (resourcemanager.cpp owns the claim).
-extern int& g_videoGameState;
-
+// (videogamestate.h).
 class CNetPlayerHandlerPlayer : public CNetPlayerInfo {
 public:
     int m_heroIndex;  // +0x20
@@ -838,11 +836,11 @@ SIZE(TSingleSelectionWindow, 0x1970);
 // provisional address-based names.
 //   0x69fc2c  the chosen save filename (empty = the dialog was cancelled)
 //   0x691268  the extension scratch SaveGame sprintf's (.GM%d / .CGM)
-//   0x69774c  campaign-game byte: picks the .CGM extension
+//   0x69774c  campaign-game byte: picks the .CGM extension (gbInCampaign,
+//             game.h)
 //   0x697774  set to 1 the moment a save filename is committed
 extern char g_saveGameName[];
 extern char g_saveGameSuffix[];
-extern bool gbInCampaign;
 extern int bFreshSave;
 
 #endif  /* HOMM3_SINGLESELECTIONWINDOW_H */

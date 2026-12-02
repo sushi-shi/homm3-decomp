@@ -13,6 +13,7 @@
 #include "exec.h"
 #include "findpath.h"
 #include "game.h"
+#include "global.h"
 #include "kb.h"
 #include "misc.h"
 #include "mousemgr.h"

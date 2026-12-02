@@ -25,4 +25,8 @@ enum EGameContext {
     GAME_CONTEXT_COMPLETE = 3
 };
 
+// The installed-game context cell (.bss 0x69923c), bound to the Complete
+// default at startup; gamecontext.cpp owns the definition.
+extern int& g_videoGameState;
+
 #endif  // HOMM3_VIDEOGAMESTATE_H

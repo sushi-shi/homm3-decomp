@@ -3,6 +3,7 @@
 #include "singleselectionwindow.h"
 
 #include <algorithm>
+#include "global.h"
 #include "homm3_minmax.h"
 #include <bitset>
 #include <direct.h>

@@ -564,11 +564,10 @@ SIZE(TCampaignStartHeroOption, 0x14);
 
 // The building bonus's two per-town tables, both indexed with the town
 // as the outer row: 0x6755b8 gives the icon .def name for each of a
-// town's 44 building slots and 0x6888c0 remaps a bonus's building index
-// when the town is set (41 rows a town). Their definitions
-// (customcampaign.cpp, town.cpp) carry the town-type outer bound.
+// town's 44 building slots and 0x6888c0 (g_eventBuildingIds, town.h)
+// remaps a bonus's building index when the town is set. This one's
+// definition (customcampaign.cpp) carries the town-type outer bound.
 extern const char* g_campaignBuildingIconNames[][MAX_BUILDING_TYPE];
-extern int g_eventBuildingIds[][41];
 
 // The two mixed resource selectors a resource bonus can carry beside the
 // seven EGameResource rows, byte-read off the ten-entry jump tables the

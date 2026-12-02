@@ -8,6 +8,7 @@
 
 #include "campaignbrief.h"
 #include "game.h"
+#include "global.h"
 #include "misc.h"
 #include "savegame.h"
 #include "scenarioinfo.h"

@@ -7,6 +7,7 @@
 #include "csprite.h"
 #include "findpath.h"
 #include "game.h"
+#include "global.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"

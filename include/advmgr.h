@@ -27,11 +27,6 @@ struct type_university;
 class armyGroup;
 class playerData;
 
-// adventuremapwindow.obj's shared rollover/right-click text table. Dreamcast
-// supplies the name and THelpText row type; Complete fixes its 0x6a56e0 base
-// through overview and town-screen readers of both columns.
-extern THelpText g_adventureWindowHelp[];
-
 struct type_creature_bank;
 struct type_university;
 
@@ -130,9 +125,6 @@ extern const char* g_creatureGenerator4RolloverNames[];
 // help-text helper indexes 0..6 by mine type and uses row 7 for an abandoned
 // mine, independently fixing both the extent and the table's consumer role.
 extern const char* g_mineDescriptions[8];
-// The resource pile (0x4a4be0) strcpy's the resource's own name out of this
-// table and lower-cases its first letter before formatting the pickup line.
-extern const char* g_resourceNames[8];
 // The two mine tables advManager::DoEventMine (0x4a39a0) reads, both
 // text.obj/game-side globals declared here because this is where the
 // adventure-object tables of the events TU already live.
@@ -467,10 +459,6 @@ extern int gbDrawingPuzzle;
 // visibility tests. No public retail spelling survives.
 extern int gbAllBlack;
 
-// Retail-only CompleteDraw gates (this and g_completeDrawMessageBypass
-// below). Their roles and widths are proved by the entry predicate at
-// 0x40f3f0; spellings remain provisional.
-extern int bShowIt;
 // Dreamcast names this shared cursor-suppression gate. DrawCursorAlpha's
 // second entry predicate and philai's sole writer prove the retail cell.
 DATA(0x006983f8) extern int bSpecialHideCursor;
@@ -480,6 +468,8 @@ DATA(0x006983f8) extern int bSpecialHideCursor;
 // the same save/clear/restore bracket it puts around animCtrPaused. 86 of
 // its 87 image-wide references sit inside events.obj's link bracket.
 extern unsigned char ColorCyclingEnabled;
+// CompleteDraw's retail-only gate beside bShowIt (global.h): the entry
+// predicate at 0x40f3f0 proves its role and width; spelling provisional.
 extern unsigned char g_completeDrawMessageBypass;
 
 // Six of these records are filled by ScanForHeroOrBoat. Retail writes the
