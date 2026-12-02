@@ -145,11 +145,12 @@ include (see the note in cspriteframe.cpp). Those four keep no `<string>`
 include; their retail guards stay unpaired.
 
 `homm3 verify link-diff` pairs these functions between the two images and
-`--detail initializers` lists, per unit, those only one image runs. A mask
-run or a guard inside one of our units' retail ranges marks a boundary
-between two original sources that this tree compiles as one (`rmg`,
-`objecttype`, `rmg_terrain`, `singleselectionpopups`,
-`singleselectionwindow` on that date).
+`--detail initializers` lists, per unit, those only one image runs. A
+guard inside one of our units' retail ranges marks a boundary between two
+original sources that this tree compiles as one; a mask run inside a range
+does so only when the table also runs it there, and otherwise comes from a
+precompiled header (next but one section). The per-object findings are in
+[link layout](../reference/link-layout.md).
 
 ### Automatic precompiled headers are not the cause
 
@@ -161,6 +162,54 @@ each object's section order with retail addresses gives 30, 58, 63, 26 and
 0 order breaks against 24, 55, 60, 26 and 0 without it: retail keeps a
 header-inline function next to its first caller, as the build without the
 flag does.
+
+### A precompiled header defers its initializers into the unit's code
+
+Six retail objects run the `terrain.h` masks FIRST in the initializer table
+but hold their code late: `rmg` between `TRmgTreasureGroup::canFitObject`
+and `updateBounds` (0x5357e0..0x535def, four masks, `tryAddObject`, six
+masks), `objecttype` at 0x516190 (followed by `<iostream>`'s
+`ios_base::Init` and `_Winit` initializers at 0x516590/0x5165c0, which the
+table also runs before the unit's own), `rmg_terrain` at 0x5b7900,
+`rmg_river` and `rmg_road` after their trailing guard, `rmg_voronoi` before
+it. That is not a second source inside the unit: it is how VC6 emits
+initializers that came out of a precompiled header.
+
+Measured with the pinned compiler and the game flags plus `/YX` (the
+object is the same when the `.pch` is created and when it is reused):
+
+- A header's dynamic initializers keep their `.CRT$XCU` position (first),
+  but their code is merged into the unit's functions further down. On a
+  header of six `static const int aN = f(N);` and a source of forty
+  one-call functions the order is `g0..g10, $E, g11, g12, $E, g13, $E, ...`;
+  with twelve twenty-call functions `g0, g1, $E, $E, $E, g2, $E, $E, $E, g3`;
+  with three functions all six follow the last one.
+- The merge point grows with the amount of header content precompiled
+  BEFORE the initializers: 200 small classes ahead of them push all six
+  past the fortieth function, the same classes after them change nothing,
+  and `<string>` ahead of them gives `g0..g39, guard, $E...`, the
+  `rmg_river`/`rmg_road` order.
+- Function bytes do not change: `rmg` compiled with and without `/YX` has
+  the same 514 code sections with identical bytes outside relocated fields.
+- `rmg` with `terrain.h` as the last precompiled header and
+  `#pragma hdrstop` before `rmg.h` puts two masks after `markCoastalTiles`,
+  then `floodConnectionCosts`, then eight (retail: four, `tryAddObject`,
+  six, about 0x4400 bytes later), and keeps the unit's 20 order breaks.
+  With the whole leading include block precompiled (`/YX` alone) three
+  header-inline functions of `rmg.h` and `terrainplacement.h`
+  (`type_random_map::getMapItem`, `TTerrainPlacementOp::TAbstractMap`'s
+  destructor, `type_random_map`'s deleting destructor) move as well and the
+  breaks rise to 22: retail's precompiled part ended before those headers.
+
+So these six objects, all sources the game shares with the map editor,
+were compiled against a precompiled header that held `terrain.h` (and, for
+`objecttype`, `<iostream>` after it) but not `rmg.h`; every other object
+that includes `terrain.h` parsed it outside any precompiled part, since its
+masks open its code. The Dreamcast roster has a module
+`DC_precompiledheaders` and `includes.h` includes that header there, so a
+project-wide precompiled header existed; whether the other game objects
+used one (with `terrain.h` after it) is open. The build profile for the
+six units has not been changed.
 
 ## Execution status
 
