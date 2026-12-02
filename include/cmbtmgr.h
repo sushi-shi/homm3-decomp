@@ -118,18 +118,20 @@ SIZE(SBolt, 0x78);
 // SBolt::iColor's SPECIAL values. DrawBolt (0x5a5440) proves both the
 // domain and its extent: it lowers `iColor - 0x12c` against 6 into a
 // jump table and for anything outside that window writes the value
-// straight into the framebuffer as a raw 16-bit pixel. Only one member
-// can be named from a caller - ChainLightning (0x5a6360) pushes the
-// literal 0x131 into DoBolt - so the other five stay ORDINAL, exactly
-// as army.h's wallTargets rows do where no roster names the individual
-// segments.
+// straight into the framebuffer as a raw 16-bit pixel. No roster names
+// the members; each is named for the colour table its DrawBolt arm reads
+// (g_boltSpectrumColors forwards and backwards, g_boltGreenSpanColors,
+// g_boltWhiteSpanColors) and its producers: army::animateMissile's ray
+// shooters pick GREEN for the Arch Mage and WHITE for the beholders and
+// the psychic and magic elementals, and ChainLightning (0x5a6360) pushes
+// 0x131. 0x12d has no arm and no producer, so it stays ordinal.
 
 enum EBoltColor {
-    BOLT_COLOR_0 = 0x12c,
+    BOLT_COLOR_SPECTRUM = 0x12c,
     BOLT_COLOR_1 = 0x12d,
-    BOLT_COLOR_2 = 0x12e,
-    BOLT_COLOR_3 = 0x12f,
-    BOLT_COLOR_4 = 0x130,
+    BOLT_COLOR_GREEN = 0x12e,
+    BOLT_COLOR_SPECTRUM_REVERSED = 0x12f,
+    BOLT_COLOR_WHITE = 0x130,
     BOLT_COLOR_CHAIN_LIGHTNING = 0x131
 };
 

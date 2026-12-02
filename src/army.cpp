@@ -1034,13 +1034,13 @@ void army::animateMissile(army* armyToAttack)
         long color;
         switch (armyType) {
         case eCreatureArchMage:
-            color = BOLT_COLOR_2;
+            color = BOLT_COLOR_GREEN;
             break;
         case eCreatureBeholder:
         case eCreatureEvilEye:
         case eCreaturePsychicElemental:
         case eCreatureMagicElemental:
-            color = BOLT_COLOR_4;
+            color = BOLT_COLOR_WHITE;
             break;
         default:
             color = 0;

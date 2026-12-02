@@ -3149,8 +3149,8 @@ void combatManager::resetBoltAngle(SBolt* bolt)
 // The two FIVE-row tables are indexed by the DISTANCE FROM THE NEARER
 // EDGE of the drawn span, so row 0 paints both rims and the last row
 // the middle. The FIFTEEN-row one is indexed by the span position
-// itself, forwards for BOLT_COLOR_0 and backwards from row 14 for
-// BOLT_COLOR_3 - the same ramp read in both directions, which is what
+// itself, forwards for BOLT_COLOR_SPECTRUM and backwards from row 14 for
+// BOLT_COLOR_SPECTRUM_REVERSED - the same ramp read in both directions, which is what
 // the two colours are FOR.
 // The bolt RASTERISER: step the pen one pixel along the bolt's current
 // heading drawLength times and, at every position it actually moved
@@ -3236,28 +3236,28 @@ void combatManager::drawBolt(SBolt* bolt, int drawLength)
                 fromEdge = spanLast - k;
 
             switch (bolt->m_color) {
-            case BOLT_COLOR_4: {
+            case BOLT_COLOR_WHITE: {
                 unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(
                         rgBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
-            case BOLT_COLOR_2: {
+            case BOLT_COLOR_GREEN: {
                 unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(
                         rgBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
-            case BOLT_COLOR_0: {
+            case BOLT_COLOR_SPECTRUM: {
                 unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(rgBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
-            case BOLT_COLOR_3: {
+            case BOLT_COLOR_SPECTRUM_REVERSED: {
                 unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(rgBto16(
@@ -3334,7 +3334,7 @@ unsigned char g_boltSpectrumColors[15][3] = {
 
 // THE TWO SPECIAL COLOURS DECIDE THE ORIENTATION DIFFERENTLY. An
 // ordinary bolt is drawn along whichever axis it runs further on
-// (`abs(dx) > abs(dy)`); BOLT_COLOR_0 and BOLT_COLOR_3 instead ask
+// (`abs(dx) > abs(dy)`); BOLT_COLOR_SPECTRUM and BOLT_COLOR_SPECTRUM_REVERSED instead ask
 // whether the source x is strictly inside the screen, i.e. they are the
 // two that are drawn as screen-edge flashes.
 VA(0x005a5a90, 0x183)
@@ -3387,7 +3387,7 @@ void combatManager::addBolt(SBolt* bolt, int sourceX, int sourceY,
     bolt->m_progress = 0;
     bolt->m_distortAlways = distortAlways;
 
-    if (color == BOLT_COLOR_0 || color == BOLT_COLOR_3) {
+    if (color == BOLT_COLOR_SPECTRUM || color == BOLT_COLOR_SPECTRUM_REVERSED) {
         if (sourceX > 0 && sourceX < 799)
             bolt->m_shallow = 0;
         else
