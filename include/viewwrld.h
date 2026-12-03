@@ -41,12 +41,12 @@ private:
     // CodeView type 0x1A89 is pointer-to-const-widget, not a button pointer.
     // Like the dimension-door twin, this inherited source member is not
     // initialized by the constructor.
-    const widget* m_rolloverWidget;
+    const widget* RolloverWidget;
     type_func_button* m_surfaceButton;
     type_func_button* m_undergroundButton;
-    type_point m_origin;
-    int m_viewableWidth;
-    int m_viewableHeight;
+    type_point origin;
+    int viewable_width;
+    int viewable_height;
     // Complete's two level callbacks (0x5fbdf0 / 0x5fbec0) are free
     // functions the constructor hands to the level buttons; they read
     // and write origin and the extents directly.
