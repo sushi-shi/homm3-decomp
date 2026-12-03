@@ -501,6 +501,13 @@ unit = "GameMap"
 source = "src/editor/GameMap.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
+# The map header's reader and writer: retail's object between GameMap.cpp and
+# GameMapMask.cpp (0x43acf0..0x43c117, closed by a guard of its own).
+[[unit]]
+unit = "GameMapHeader"
+source = "src/editor/GameMapHeader.cpp"
+flags = "editor_o1_ob2_gr_windows"
+
 [[unit]]
 unit = "GameMapMask"
 source = "src/editor/GameMapMask.cpp"

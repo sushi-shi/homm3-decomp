@@ -2,10 +2,11 @@
 // the map reads before its cells and objects (the map reads one, h3maped
 // 0x41f350, and writes one, 0x423b20).
 //
-// Each editor defines the reader itself. The map editor's are inline in
-// GameMap.cpp (its reader 0x43b0ff and writer 0x43b6c8 follow that object's
-// template instances; Loki keeps them in GameMap.cpp too); the campaign
-// editor's are its own object (src/campaign_editor/GameMapHeader.cpp).
+// Each editor defines the reader itself, in an object of its own: the map
+// editor's GameMapHeader.cpp (reader 0x43b0ff and writer 0x43b6c8, behind
+// GameMap.cpp's object and closed by a guard of its own, 0x43c117; Loki's
+// older editor keeps them in GameMap.cpp) and the campaign editor's
+// src/campaign_editor/GameMapHeader.cpp.
 //
 // The layout follows the reader and the implicit constructors and
 // destructors the map emits (0x424750, 0x41fe38; a player slot's 0x4247f1
