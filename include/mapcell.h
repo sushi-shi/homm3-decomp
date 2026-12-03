@@ -164,7 +164,7 @@ SIZE(CampfireInfo, 4);
 // (`shr eax,0xb / and eax,0xf`) in units of 500.
 struct TreasureInfo {
 public:
-    signed long m_artifact : 10;
+    signed long artifact : 10;
     unsigned long m_hasArtifact : 1;
     unsigned long m_gold : 4;
     unsigned long m_tail : 17;
@@ -1584,7 +1584,7 @@ inline ESpellId ExtraInfoUnion::getShrineSpell() const
 DC_ADDRESS(0x09c930, 0x4)
 inline TArtifact ExtraInfoUnion::getTreasureArtifact() const
 {
-    return TArtifact(m_treasureInfo.m_artifact);
+    return TArtifact(m_treasureInfo.artifact);
 }
 
 DC_ADDRESS(0x09c934, 0x14)

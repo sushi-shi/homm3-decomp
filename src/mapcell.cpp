@@ -1067,7 +1067,7 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     case TREASURE_CHEST:
         legacy.m_value = cell->m_extraInfo;
-        cell->m_treasureInfo.m_artifact = legacy.m_treasureInfo.m_artifact;
+        cell->m_treasureInfo.artifact = legacy.m_treasureInfo.m_artifact;
         cell->m_treasureInfo.m_hasArtifact =
             legacy.m_treasureInfo.m_isArtifact;
         cell->m_treasureInfo.m_gold = legacy.m_treasureInfo.m_goldAmount;

@@ -4073,7 +4073,7 @@ static void randomizeTreasure(NewmapCell* cell)
     else if (i < 95)
         cell->m_treasureInfo.m_gold = 4;
     else {
-        cell->m_treasureInfo.m_artifact =
+        cell->m_treasureInfo.artifact =
             gpGame->getRandomArtifactId(ArtifactClassTreasure);
         cell->m_treasureInfo.m_hasArtifact = 1;
     }
