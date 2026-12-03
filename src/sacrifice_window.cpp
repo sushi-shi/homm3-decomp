@@ -127,7 +127,7 @@ inline type_doll_slot_widget::type_doll_slot_widget(
     : iconWidget(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
                  0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
-    m_slot = def.m_slot;
+    m_slot = def.slot;
 }
 
 // E:\gamedcs\sacrifice_window.cpp:204
@@ -347,7 +347,7 @@ void type_sacrifice_window::createArtifactWidgets(
     for (i = 0; i < count; ++i) {
         def.m_x = g_slotDefinitions[i][0];
         def.m_y = g_slotDefinitions[i][1];
-        def.m_slot = i;
+        def.slot = i;
 
         currentIconWidget = new iconWidget(
             def.m_x, def.m_y, def.m_width, def.m_height, widgetId++, def.m_image,

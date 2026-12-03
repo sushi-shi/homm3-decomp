@@ -88,7 +88,7 @@ SIZE(type_icon_definition, 0x14);
 
 // DC field list 0x2712: a type_icon_definition base and slot at +0x14.
 struct type_doll_slot_definition : public type_icon_definition {
-    long m_slot;
+    long slot;
 };
 SIZE(type_doll_slot_definition, 0x18);
 
