@@ -600,7 +600,7 @@ TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
 {
     delete _m_pOp.release();
     if (_m_bottomRight.x() > _m_topLeft.x())
-        _m_pDoc->_onTerrainUpdated(_m_bSecondLayer, _m_topLeft.x(), _m_topLeft.y(),
+        _m_pDoc->onTerrainUpdated(_m_bSecondLayer, _m_topLeft.x(), _m_topLeft.y(),
                                    _m_bottomRight.x() - _m_topLeft.x(),
                                    _m_bottomRight.y() - _m_topLeft.y());
 }
@@ -611,7 +611,7 @@ void TMapDoc::_TTerrainPlacementOp::operator()(unsigned int left, unsigned int t
 {
     _m_pOp->paintRectangle(left, top, width, height);
     if (_m_bottomRight.x() > _m_topLeft.x()) {
-        _m_pDoc->_onTerrainUpdated(_m_bSecondLayer, _m_topLeft.x(), _m_topLeft.y(),
+        _m_pDoc->onTerrainUpdated(_m_bSecondLayer, _m_topLeft.x(), _m_topLeft.y(),
                                    _m_bottomRight.x() - _m_topLeft.x(),
                                    _m_bottomRight.y() - _m_topLeft.y());
         _reset();
@@ -630,7 +630,7 @@ void TMapDoc::_TTerrainPlacementOp::setTile(const TTilePoint& loc, const TRmgTer
     pCell->setBHFlipped(tile.m_flipX);
     pCell->setBVFlipped(tile.m_flipY);
     if (tile.m_terrain != oldType)
-        _m_pDoc->_onTerrainTypeChanged(_m_bSecondLayer, loc.x(), loc.y(), oldType);
+        _m_pDoc->onTerrainTypeChanged(_m_bSecondLayer, loc.x(), loc.y(), oldType);
 }
 
 VA(0x0045e5e3, 0x33)
@@ -715,7 +715,7 @@ TMapDoc::_TRiverPlacementOp::_TRiverPlacementOp(TMapDoc* pDoc, bool bSecondLayer
         throw TAllocationFailure();
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
-        _m_pDoc->_onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
+        _m_pDoc->onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
                                   extent.height());
         reset();
     }
@@ -727,7 +727,7 @@ void TMapDoc::_TRiverPlacementOp::operator()(const TTilePoint& loc)
     _m_pOp->m_walker.drawTo(loc);
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
-        _m_pDoc->_onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
+        _m_pDoc->onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
                                   extent.height());
         reset();
     }
@@ -763,7 +763,7 @@ void TMapDoc::_TRiverEraseOp::operator()(unsigned int left, unsigned int top, un
     (*_m_pOp)(left, top, width, height);
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
-        _m_pDoc->_onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
+        _m_pDoc->onRiversUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
                                   extent.height());
         reset();
     }
@@ -793,7 +793,7 @@ TMapDoc::_TRoadPlacementOp::_TRoadPlacementOp(TMapDoc* pDoc, bool bSecondLayer, 
         throw TAllocationFailure();
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
-        _m_pDoc->_onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
+        _m_pDoc->onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
                                  extent.height());
         reset();
     }
@@ -805,7 +805,7 @@ void TMapDoc::_TRoadPlacementOp::operator()(const TTilePoint& loc)
     _m_pOp->m_walker.drawTo(loc);
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
-        _m_pDoc->_onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
+        _m_pDoc->onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
                                  extent.height());
         reset();
     }
@@ -841,7 +841,7 @@ void TMapDoc::_TRoadEraseOp::operator()(unsigned int left, unsigned int top, uns
     (*_m_pOp)(left, top, width, height);
     TTileExtent extent;
     if (getUpdateExtent(&extent)) {
-        _m_pDoc->_onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
+        _m_pDoc->onRoadsUpdated(_m_bSecondLayer, extent.left(), extent.top(), extent.width(),
                                  extent.height());
         reset();
     }
@@ -1548,7 +1548,7 @@ bool TMapDoc::_generateRandomMap()
 // A cell turned to water or rock loses its river and road; the map then
 // reworks the terrain transitions around it.
 VA(0x00460594, 0x121)
-void TMapDoc::_onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y,
+void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y,
                                     TTerrainType oldType)
 {
     TTileExtent extent;
