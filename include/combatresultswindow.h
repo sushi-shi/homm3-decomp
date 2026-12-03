@@ -15,8 +15,8 @@ public:
         int my_side, int winning_side, bool is_siege,
         int experience);
     virtual ~TCombatResultsWindow();
-    virtual int open(int newPriority, bool update);
-    virtual void close(unsigned char update);
+    virtual int Open(int newPriority, bool update);
+    virtual void Close(unsigned char update);
     void DoModal();
 
     // Dreamcast TCombatResultsWindow::EOtherWidgetIDs.

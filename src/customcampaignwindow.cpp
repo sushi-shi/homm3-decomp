@@ -233,7 +233,7 @@ void TCustomCampaignWindow::updateList()
 
 VA(0x004835c0, 0xA4)
 MAC_ADDRESS(0x21faa0, 0xe8)
-int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
+int TCustomCampaignWindow::OnWidgetDeselect(int id, bool& exitFlag)
 {
     if (id < 100 || id > 135)
         return 0;
@@ -254,7 +254,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
     }
     m_lastClickTime = GameTime::Get();
     updateList();
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return 1;
 }
 
@@ -320,7 +320,7 @@ static void customCampaignSliderHandler(int state, heroWindow* window)
         static_cast<TCustomCampaignWindow*>(window);
     campaignWindow->m_firstVisible = state;
     campaignWindow->updateList();
-    campaignWindow->drawWindow(true,
+    campaignWindow->DrawWindow(true,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 

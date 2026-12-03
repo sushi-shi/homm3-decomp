@@ -80,7 +80,7 @@ void TSplitWindow::UpdateSplitArmy(unsigned char bUpdate)
     BroadcastMessage(msg);
 
     if (bUpdate)
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x004496c0, 0xC3)
@@ -226,7 +226,7 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
 
     g_splitWindow->m_destinationEntry->SetFocus(true);
     g_splitWindow->UpdateSplitArmy(0);
-    g_splitWindow->doModal(false);
+    g_splitWindow->DoModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
         int maximumTransfer = g_splitWindow->m_totalTroops
@@ -272,7 +272,7 @@ void TSplitWindow::SetRolloverText(int codeY)
     }
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
-    drawWindow(false, 7, 8);
+    DrawWindow(false, 7, 8);
     gpWindowManager->UpdateScreen(x + 8, y + 0x138, 0x11a, 0x11);
 }
 
@@ -280,10 +280,10 @@ void TSplitWindow::SetRolloverText(int codeY)
 VA(0x0044a180, 0x2DF)
 DC_ADDRESS(0x04e428, 0x21a)
 MAC_ADDRESS(0x057634, 0x280)  //  (+ 0x4e388 inlined)
-int TSplitWindow::windowHandler(message& msg)
+int TSplitWindow::WindowHandler(message& msg)
 {
     unsigned char closeDialog = false, updateArmy = false;
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 

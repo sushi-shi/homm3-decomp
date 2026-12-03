@@ -171,7 +171,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     }
 
     puzzleResourceBar = new TResourceDisplay(this, false);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA_COMPGEN(0x0052c570, 0x21, SCALAR_DELETING_DTOR, TPuzzleWindow)
@@ -213,9 +213,9 @@ int TPuzzleWindow::convertID2HelpID(int id) const
 VA(0x0052c640, 0x78)
 DC_ADDRESS(0x115328, 0x7e)
 MAC_ADDRESS(0x1478d0, 0xfc)  // vtable slot 9 + CAdvPopup delegation
-int TPuzzleWindow::windowHandler(message& msg)
+int TPuzzleWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 

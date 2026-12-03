@@ -1578,7 +1578,7 @@ void THeroScreenWindow::HeroMessageUpdate(char* cText)
     msg.codeY = STATUS_BAR_ID;
     msg.m_extraText = cText;
     BroadcastMessage(msg);
-    drawWindow(true, STATUS_BAR_BORDER_ID, STATUS_BAR_ID);
+    DrawWindow(true, STATUS_BAR_BORDER_ID, STATUS_BAR_ID);
 }
 
 // Original: hero::HeroScreenUpdate; hero.cpp:1606
@@ -1602,7 +1602,7 @@ void hero::HeroScreenUpdate()
             THeroScreenWindow::SPLIT_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     }
-    g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+    g_heroScreenWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                   heroWindow::MAX_WIDGET_ID);
 }
 
@@ -2078,7 +2078,7 @@ void hero::CheckLevel()
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
-                    window.doModal(false);
+                    window.DoModal(false);
                 } else if (skills[1] == eSecSkillNone) {
                     TLevelUpWindow window(
                         this, stat,
@@ -2086,7 +2086,7 @@ void hero::CheckLevel()
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
-                    window.doModal(false);
+                    window.DoModal(false);
                     GiveSS(skills[0], 1);
                 } else {
                     sprintf(text,
@@ -2104,7 +2104,7 @@ void hero::CheckLevel()
                         if (gpGame->IsMultiplayer() &&
                             g_turnDuration.IsExpired())
                             giDialogTimeout = 15000;
-                        window.doModal(false);
+                        window.DoModal(false);
                     }
                     if (gpWindowManager->dialogReturn ==
                         DIALOG_RETURN_TIMEOUT) {
@@ -2674,7 +2674,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                             g_currentHero->disassembleCombinationArtifact(slot);
                             g_currentHero->UpdateStats();
                             g_heroScreenWindow->update_all_slots();
-                            g_heroScreenWindow->drawWindow(
+                            g_heroScreenWindow->DrawWindow(
                                 true, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
                         }
@@ -2691,7 +2691,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                                                                slot);
                                 g_currentHero->UpdateStats();
                                 g_heroScreenWindow->update_all_slots();
-                                g_heroScreenWindow->drawWindow(
+                                g_heroScreenWindow->DrawWindow(
                                     true, heroWindow::MIN_WIDGET_ID,
                                     heroWindow::MAX_WIDGET_ID);
                             }
@@ -2706,7 +2706,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                 TSpellbookWindow spellBookWindow(
                     *g_currentHero, NULL, TSpellbookWindow::eContextNeither,
                     g_currentHero->get_special_terrain());
-                spellBookWindow.doModal(false);
+                spellBookWindow.DoModal(false);
             } else if (slot == eArtifactSlotWarMachine4) {
                 NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
@@ -2717,7 +2717,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                 g_currentHero->remove_artifact(slot);
                 g_currentHero->UpdateStats();
                 g_heroScreenWindow->update_all_slots();
-                g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                g_heroScreenWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                                heroWindow::MAX_WIDGET_ID);
                 gpMouseManager->SetPointer(
                     g_heroScreenDraggedArtifact.type,
@@ -2734,7 +2734,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             g_currentHero->UpdateStats();
             g_heroScreenDraggedArtifact.type = eArtifactNone;
             g_heroScreenWindow->update_all_slots();
-            g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+            g_heroScreenWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                            heroWindow::MAX_WIDGET_ID);
             gpMouseManager->SetPointer(0,
                                        mouseManager::DEFAULT_SET);
@@ -2747,7 +2747,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             g_currentHero->UpdateStats();
             g_heroScreenDraggedArtifact = oldArtifact;
             g_heroScreenWindow->update_all_slots();
-            g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+            g_heroScreenWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                            heroWindow::MAX_WIDGET_ID);
             gpMouseManager->SetPointer(
                 g_heroScreenDraggedArtifact.type,
@@ -3199,7 +3199,7 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
         g_currentHero->remove_backpack_artifact(static_cast<short>(index));
         UpdateBackpack();
         g_heroScreenWindow->update_all_slots();
-        g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_heroScreenWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
         gpMouseManager->SetPointer(
             g_heroScreenDraggedArtifact.type,
@@ -3218,7 +3218,7 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
         UpdateBackpack();
         g_heroScreenDraggedArtifact.type = eArtifactNone;
         g_heroScreenWindow->update_all_slots();
-        g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_heroScreenWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         return;
@@ -3231,7 +3231,7 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
 VA(0x004dd2a0, 0x2C)
 DC_ADDRESS(0x0cebe0, 0x3c)
 MAC_ADDRESS(0x0f9684, 0x2c)  // anchor-vtable (slot 14 of 0x63eae8)
-int THeroScreenWindow::exitDialog(message& msg)
+int THeroScreenWindow::ExitDialog(message& msg)
 {
     gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
     msg.id = MESSAGE_WIDGET;
@@ -3438,10 +3438,10 @@ int THeroScreenWindow::exitDialog(message& msg)
 VA(0x004dd2d0, 0x143E)
 DC_ADDRESS(0x0cf54c, 0xc38)
 MAC_ADDRESS(0x0f96b0, 0xf40)  // anchor-bracket + absent-callees
-int THeroScreenWindow::windowHandler(message& msg)
+int THeroScreenWindow::WindowHandler(message& msg)
 {
     int exitFlag = 0;
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -3493,32 +3493,32 @@ int THeroScreenWindow::windowHandler(message& msg)
         case BACKPACK_SCROLL_LEFT_ID:
             g_currentHero->rotate_backpack_left();
             UpdateBackpack();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
         case BACKPACK_SCROLL_RIGHT_ID:
             g_currentHero->rotate_backpack_right();
             UpdateBackpack();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
         case SPLIT_ID:
             g_heroScreenArmyStripLive = 1;
             g_currentHero->UpdateArmies();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
         case FORMATION_LOOSE_ID:
             g_currentHero->formation &= ~hero::GroupedFormation;
             SetupHeroView();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
         case FORMATION_TIGHT_ID:
             g_currentHero->formation |= hero::GroupedFormation;
             SetupHeroView();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
         case TACTICS_ID:
             g_currentHero->formation ^= hero::PlacementFormation;
             SetupHeroView();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
         case QUEST_LOG_ID:
             DoQuestLog(g_currentHero->playerOwner);
@@ -3635,7 +3635,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     SetupHeroView();
-                    drawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, 0xffff0001, 0xffff);
                 } else if (!rightMouse && castleOpen) {
                     if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
@@ -3717,7 +3717,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             g_currentHero =
                 gpGame->GetHero(localPlayer->heroes[g_heroScreenHeroPosition]);
             SetupHeroView();
-            drawWindow(true, 0xffff0001, 0xffff);
+            DrawWindow(true, 0xffff0001, 0xffff);
             break;
 
         case QUEST_LOG_ID:
@@ -4359,7 +4359,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     if (bQuickView) {
         gpWindowManager->DoQuickView(g_heroScreenWindow);
     } else {
-        g_heroScreenWindow->doModal(false);
+        g_heroScreenWindow->DoModal(false);
         gpAdvManager->Reseed(0, 0);
     }
     delete g_heroScreenWindow;

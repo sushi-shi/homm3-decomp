@@ -2374,7 +2374,7 @@ void advManager::DrawRolloverText(char* text)
     advWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   TAdventureMapWindow::ROLLOVER_ID,
                                   extra.m_value);
-    advWindow->drawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
+    advWindow->DrawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 
     widget* rollover = advWindow->RolloverWidget;
@@ -7517,7 +7517,7 @@ void advManager::RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSave
     advWindow->UpdateQuestLogButton(false);
     UpdBottomView(true, false, false);
     advWindow->UpdateResourceDisplay(true, false);
-    advWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+    advWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                             heroWindow::MAX_WIDGET_ID);
     advWindow->HighlightLocators(false);
     CompleteDraw(false);
@@ -7760,7 +7760,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         advWindow->SetSleepImage(curr->IsSleeping);
         advWindow->UpdateSleepButton(curr);
         advWindow->UpdateResourceDisplay(true, false);
-        advWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+        advWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
     }
 
@@ -7828,7 +7828,7 @@ bool SaveGame(bool bCampaignWinMode)
 
     {
         TSingleSelectionWindow selection(SINGLE_SELECTION_SAVE_GAME);
-        selection.doModal(false);
+        selection.DoModal(false);
     }
 
     if (!bCampaignWinMode)
@@ -9032,7 +9032,7 @@ void advManager::ViewPuzzle()
             gpWindowManager->ReleaseFizzleSource();
     }
 
-    puzzle.doModal(false);
+    puzzle.DoModal(false);
     ClearMemSample(sample2);
 
     if (!g_inViewWorld) {
@@ -9071,7 +9071,7 @@ void advManager::DoAdventureOptions()
 
     {
         TAdventureOptionsWindow adventure_options_window;
-        adventure_options_window.doModal(false);
+        adventure_options_window.DoModal(false);
     }
 
     switch (gpWindowManager->dialogReturn) {
@@ -9274,7 +9274,7 @@ CAdvPopup::~CAdvPopup()
 VA(0x0041b190, 0x2D)
 DC_ADDRESS(0x01ec80, 0x32)
 MAC_ADDRESS(0x01befc, 0x30)  // CAdvPopup vtable 0x63a6a8 slot 14
-int CAdvPopup::exitDialog(message& msg)
+int CAdvPopup::ExitDialog(message& msg)
 {
     gpWindowManager->dialogReturn = exitCommand;
     msg.id = exitId;
@@ -9290,14 +9290,14 @@ int CAdvPopup::exitDialog(message& msg)
 VA(0x0041b1c0, 0x87)
 DC_ADDRESS(0x01ecb4, 0xf4)
 MAC_ADDRESS(0x01bf2c, 0x108)  // CAdvPopup vtable 0x63a6a8 slot 9
-int CAdvPopup::windowHandler(message& msg)
+int CAdvPopup::WindowHandler(message& msg)
 {
-    int ret = CHeroWindowEx::windowHandler(msg);
+    int ret = CHeroWindowEx::WindowHandler(msg);
     if (ret)
         return ret;
 
     if (g_turnDuration.IsExpired())
-        return exitDialog(msg);
+        return ExitDialog(msg);
 
     if (gbRemoteOn) {
         bool msgReceived = false;
@@ -9306,7 +9306,7 @@ int CAdvPopup::windowHandler(message& msg)
             pNetMsgHandler->CheckHandleNet(1, &msgReceived);
         if (msgReceived) {
             if (pNetMsgHandler->GetAbortPopupMsg()) {
-                return exitDialog(msg);
+                return ExitDialog(msg);
             }
         }
     }

@@ -80,7 +80,7 @@ public:
     VA(0x00575430, 0x8f)
     DC_ADDRESS(0x12ef28, 0x98)
     MAC_ADDRESS(0x160ca4, 0x68)
-    virtual int handleMessage(message& msg)
+    virtual int handle_message(message& msg)
     {
         if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
             if (gbRemoteOn && g_dPlay) {
@@ -92,7 +92,7 @@ public:
                     }
                 }
             }
-            return heroWindow::handleMessage(msg);
+            return heroWindow::handle_message(msg);
         }
         return ExitDialog(msg);
     }

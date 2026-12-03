@@ -33,7 +33,7 @@ static void QuestSliderCallback(int state, heroWindow* parent_window)
 {
     g_questLogWindow->m_firstVisibleQuest = state;
     g_questLogWindow->UpdateQuestLocators();
-    g_questLogWindow->drawWindow(
+    g_questLogWindow->DrawWindow(
         true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -171,9 +171,9 @@ void TQuestLogWindow::UpdateQuestLocators()
 VA(0x0052e410, 0x1d)
 DC_ADDRESS(0x116ca4, 0x26)
 MAC_ADDRESS(0x14a240, 0x40)  // source-order map + both retail call edges
-int TQuestLogWindow::windowHandler(message& msg)
+int TQuestLogWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (!result)
         result = TrueFalseDialogHandler(&msg);
     return result;
@@ -215,6 +215,6 @@ void DoQuestLog(int player)
     g_questLogWindow->BroadcastMessage(msg);
 
     g_questLogWindow->UpdateQuestLocators();
-    g_questLogWindow->doModal(false);
+    g_questLogWindow->DoModal(false);
     delete g_questLogWindow;
 }

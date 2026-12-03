@@ -177,7 +177,7 @@ static int MainMenuHandler(message& msg)
     if (mainMenu->bShowCDMessage && !done) {
         const char* fill = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
-        mainMenu->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        mainMenu->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
@@ -275,7 +275,7 @@ static int MainMenuHandler(message& msg)
     }
 
     if (VideoNeedsUpdate() || updatePlease) {
-        mainMenu->drawWindow(false, TMainMenu::NEW_GAME_ID,
+        mainMenu->DrawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
         gpWindowManager->UpdateScreen(520, 4, 250, 567);
         VideoDrawRects();

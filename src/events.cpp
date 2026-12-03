@@ -4420,7 +4420,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 type_sacrifice_window sacrificeWindow(
                     current_hero, gpGame->GetLocalPlayerGamePos());
                 sacrificeWindow.CenterWindow(-1, -1);
-                sacrificeWindow.doModal(0);
+                sacrificeWindow.DoModal(0);
                 Reseed(0, 0);
             }
             gpGame->SetInfoFlag(const_sacrifice_info, g_netLocalGamePos);
@@ -4896,7 +4896,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             new TThievesGuildWindow(99);
         if (!guildWindow)
             MemError();
-        guildWindow->doModal(0);
+        guildWindow->DoModal(0);
         if (guildWindow)
             delete guildWindow;
         RedrawAdvScreen(1, 0);
@@ -4957,7 +4957,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 type_university_window universityWindow(
                     current_hero, cell->get_university(), 0);
                 universityWindow.CenterWindow(-1, -1);
-                universityWindow.doModal(0);
+                universityWindow.DoModal(0);
             }
             gpGame->SetInfoFlag(UniversityInfo, g_netLocalGamePos);
         }

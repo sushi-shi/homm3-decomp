@@ -662,9 +662,9 @@ public:
 
     TSingleSelectionWindow(int gameMode);
     virtual ~TSingleSelectionWindow();
-    virtual void doModal(bool fade);
+    virtual void DoModal(bool fade);
     void UpdatePlayerPositions(bool updateCurPlayer);
-    virtual int windowHandler(message& msg);  // slot 9
+    virtual int WindowHandler(message& msg);  // slot 9
     void OnNameSlider(int newIndex);
     void OnChatWindowSlider(int newIndex);
     void OnDurationSlider(int newIndex);
@@ -673,10 +673,10 @@ public:
     void UpdateAllyEnemyFlags(bool update);
 
 private:
-    virtual unsigned char processRightSelect(int id);  // slot 11
+    virtual unsigned char ProcessRightSelect(int id);  // slot 11
 
 public:
-    virtual int exitDialog(message& msg);   // slot 14
+    virtual int ExitDialog(message& msg);   // slot 14
     int Update();
     const char* GetMapName(int which);
     const char* GetFileName(int which);

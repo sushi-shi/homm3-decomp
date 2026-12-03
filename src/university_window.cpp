@@ -332,10 +332,10 @@ VA(0x005f0a20, 0x92)
 DC_ADDRESS(0x18f508, 0x22)
 MAC_ADDRESS(0x1fc914, 0x44)
 
-void type_university_window::doModal(bool bFade)
+void type_university_window::DoModal(bool bFade)
 {
     set_selection_mode();
-    heroWindow::doModal(bFade);
+    heroWindow::DoModal(bFade);
 }
 
 VA(0x005f0ac0, 0x2F2)
@@ -382,19 +382,19 @@ void type_university_window::skill_click(TSecondarySkill skill)
     update_skill_button(selected_skill);
     purchase_button->enable(
         current_hero->get_player()->resources[GOLD] >= TUITION);
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\university_window.cpp:404
 // DC 405/407/408/411 proves the base-handler result guard followed by
 // ConvertToHover for mouse movement. It shares
-// type_skeleton_window::windowHandler's body; inheriting CAdvPopup's handler
+// type_skeleton_window::WindowHandler's body; inheriting CAdvPopup's handler
 // would lose this derived hover step.
 DC_ADDRESS(0x18f7e4, 0x84)
 MAC_ADDRESS(0x1fccf4, 0x5c)
-int type_university_window::windowHandler(message& msg)
+int type_university_window::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     if (msg.id == MESSAGE_MOUSE_MOVE)
@@ -407,7 +407,7 @@ int type_university_window::windowHandler(message& msg)
 VA(0x005f0dc0, 0x38)
 DC_ADDRESS(0x18f868, 0x48)
 MAC_ADDRESS(0x1fcd50, 0x8c)
-void type_university_window::handleWidgetHover(widget* current_widget)
+void type_university_window::handle_widget_hover(widget* current_widget)
 {
     // DC 420 obtains the help pointer once before the 422..425 arms.
     const char* helpText = current_widget->get_help_text();
@@ -415,7 +415,7 @@ void type_university_window::handleWidgetHover(widget* current_widget)
         rollover_widget->SetText("");
     else
         rollover_widget->SetText(helpText);
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005f0e00, 0xE4)
@@ -434,7 +434,7 @@ int type_university_window::cancel_click(message& msg)
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
         window->set_selection_mode();
-        window->drawWindow(
+        window->DrawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
     }
@@ -498,7 +498,7 @@ int type_university_window::purchase_click(message& msg)
         player->resources[GOLD] -= TUITION;
         window->current_hero->GiveSS(window->selected_skill.m_skill, 1);
         window->set_selection_mode();
-        window->drawWindow(
+        window->DrawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
     }
@@ -509,7 +509,7 @@ int type_university_window::purchase_click(message& msg)
 VA(0x005f1180, 0x2D)
 DC_ADDRESS(0x18faa4, 0x34)
 MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14
-int type_university_window::exitDialog(message& msg)
+int type_university_window::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = 0;

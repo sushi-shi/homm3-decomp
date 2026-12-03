@@ -41,7 +41,7 @@ void advManager::CheckCastSpell()
         TSpellbookWindow spellBookWindow(*currentHero, NULL,
                                    TSpellbookWindow::eContextAdventure,
                                    currentHero->get_special_terrain());
-        spellBookWindow.doModal(false);
+        spellBookWindow.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
@@ -255,7 +255,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     {
         TSkuttleBoatWindow skuttleWindow;
-        skuttleWindow.doModal(false);
+        skuttleWindow.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn == 0) {
@@ -344,7 +344,7 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     {
         TDimensionDoorWindow doorWin;
-        doorWin.doModal(false);
+        doorWin.DoModal(false);
     }
 
     type_point destination = get_mouse_map_point();

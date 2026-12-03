@@ -40,7 +40,7 @@ public:
 
     TCustomCampaignWindow();
     virtual ~TCustomCampaignWindow();
-    virtual int onWidgetDeselect(int id, bool& exitFlag);
+    virtual int OnWidgetDeselect(int id, bool& exitFlag);
     void loadCampaignList();
     void updateList();
     bool acceptSelection();

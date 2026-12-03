@@ -233,8 +233,8 @@ public:
     // artificial caller pins.
     inline CMPInputDlg(int maxChars1, int maxChars2);
     virtual ~CMPInputDlg();
-    virtual int onWidgetDeselect(int id, bool& bExitFlag);
-    virtual textWidget* getRolloverWidget();
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual textWidget* GetRolloverWidget();
     unsigned char OnOK();
     virtual void UpdateOK();  // slot 14, retail 0x510980
     inline void DisableOK();
@@ -314,7 +314,7 @@ DC_ADDRESS(0x102cc8, 0x30)
 void CHotSeatDlg::OnKillFocus(int id)
 {
     UpdateOK();
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 DC_ADDRESS(0x102cf8, 0x54)
@@ -391,7 +391,7 @@ int CHotSeatEdit::OnKeyPress(message* msg)
     int handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(parentWindow)->UpdateOK();
-    static_cast<CHotSeatDlg*>(parentWindow)->drawWindow(
+    static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(
         true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return handled;
 }
@@ -539,7 +539,7 @@ MAC_ADDRESS(0x21ab24, 0x54)
 static void SliderGames(int state, heroWindow* parent_window)
 {
     g_multiPlayerWindow->currentIndex = state;
-    g_multiPlayerWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    g_multiPlayerWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     g_multiPlayerWindow->Update();
 }
 
@@ -630,7 +630,7 @@ void TMultiPlayerWindow::Update()
 
     if (!showSplash) {
         if (count > 0) {
-            drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             if (count >= 12)
                 count = 12;
             for (int row = 0; row < count; ++row) {
@@ -686,7 +686,7 @@ void TMultiPlayerWindow::Update()
                 join->enable(0);
             if (host)
                 host->enable(haveName);
-            drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         }
     } else {
         if (hostJoinScreen) {
@@ -701,7 +701,7 @@ void TMultiPlayerWindow::Update()
             modem->enable(haveName);
             direct->enable(haveName);
         }
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 
     gpWindowManager->UpdateScreen(x, y, width, height);
@@ -812,14 +812,14 @@ inline bool TMultiPlayerWindow::OnModem()
 VA(0x0050f4e0, 0x458)
 DC_ADDRESS(0x1009a4, 0x276)
 MAC_ADDRESS(0x21ae68, 0x2e0)  // anchor-vtable 0x6400a0 slot 12 (OnWidgetDeselect)
-int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
+int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
     case BACK_ID:
         if (inSessionList) {
             RemoteCleanup();
             GoMainMenu();
-            drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             Update();
         } else {
             bExitFlag = true;
@@ -880,7 +880,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
                 if (hostJoinScreen) {
                     RemoteCleanup();
                     GoMainMenu();
-                    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     Update();
                 }
             }
@@ -896,7 +896,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
             if (hostJoinScreen) {
                 RemoteCleanup();
                 GoMainMenu();
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 Update();
             }
         }
@@ -947,12 +947,12 @@ DC_ADDRESS(0x100c1c, 0x28)
 MAC_ADDRESS(0x21b148, 0x44)  // anchor-vtable 0x6400a0 slot 9 (WindowHandler); ret 4 = (this,message*)->int.
                       // Inlines the timer-gated session refresh (PollSound +
                       // GameTime::Get) DC keeps in RefreshSessions/CheckSessions.
-int TMultiPlayerWindow::windowHandler(message& msg)
+int TMultiPlayerWindow::WindowHandler(message& msg)
 {
     PollSound();
     CheckSessions();
 
-    return CHeroWindowEx::windowHandler(msg);
+    return CHeroWindowEx::WindowHandler(msg);
 }
 
 VA(0x0050fa10, 0x9F)
@@ -1098,7 +1098,7 @@ bool TMultiPlayerWindow::OnHost()
     sessDlg.header2->SetText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
     sessDlg.field1->set_help_text(gMPHelp[4].Rollover, NULL, false);
     sessDlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
-    sessDlg.doModal(false);
+    sessDlg.DoModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
@@ -1185,7 +1185,7 @@ CMPInputDlg::~CMPInputDlg()
 VA(0x005108f0, 0x72)
 DC_ADDRESS(0x10275c, 0x58)
 MAC_ADDRESS(0x21ce04, 0xc0)
-int CMPInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
+int CMPInputDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
     case OKAY_ID:
@@ -1208,7 +1208,7 @@ int CMPInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
 VA(0x00510970, 0x4)
 DC_ADDRESS(0x1027ec, 0x6)
 MAC_ADDRESS(0x21cec4, 0x8)
-textWidget* CMPInputDlg::getRolloverWidget()
+textWidget* CMPInputDlg::GetRolloverWidget()
 {
     return rollover;
 }
@@ -1223,7 +1223,7 @@ void CMPInputDlg::UpdateOK()
             GetWidget(OKAY_ID)->enable(0);
         else
             GetWidget(OKAY_ID)->enable(1);
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
 
@@ -1365,11 +1365,11 @@ bool TMultiPlayerWindow::OnJoin()
         dlg.header2->SetText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
         dlg.field1->enable(0);
         dlg.field1->SetText(sessName);
-        dlg.drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        dlg.DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         dlg.SetFocus(dlg.field2->id);
         dlg.field1->set_help_text(gMPHelp[6].Rollover, NULL, false);
         dlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
-        dlg.doModal(false);
+        dlg.DoModal(false);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return false;
         password = dlg.field2->GetText();
@@ -1494,7 +1494,7 @@ bool TMultiPlayerWindow::OnSearch()
     searchDlg.field1->set_help_text(gMPHelp[7].Rollover, NULL, false);
     searchDlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
     searchDlg.DisableOK();
-    searchDlg.doModal(false);
+    searchDlg.DoModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
@@ -1550,7 +1550,7 @@ MAC_ADDRESS(0x21c710, 0x55c)
 bool TMultiPlayerWindow::OnHotSeat()
 {
     CHotSeatDlg dlg;
-    dlg.doModal(false);
+    dlg.DoModal(false);
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
     iMPNetProtocol = MP_HOTSEAT;
@@ -1572,7 +1572,7 @@ unsigned char TMultiPlayerWindow::IsNT()
 }
 
 // DC CHotSeatDlg::WindowHandler (786) invokes VRKeyboard for player-name
-// edits; Complete inherits CHeroWindowEx::windowHandler and CHotSeatEdit
+// edits; Complete inherits CHeroWindowEx::WindowHandler and CHotSeatEdit
 // handles native keys.
 
 // Mac inlines this constructor inside OnHotSeat.
@@ -1643,7 +1643,7 @@ CHotSeatDlg::~CHotSeatDlg()
 VA(0x00512420, 0x4D)
 DC_ADDRESS(0x102c6c, 0x5c)
 MAC_ADDRESS(0x21cce4, 0x10c)
-int CHotSeatDlg::onWidgetDeselect(int id, bool& bExitFlag)
+int CHotSeatDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
     case OKAY_ID:
@@ -1679,7 +1679,7 @@ unsigned char CHotSeatDlg::OnOK()
 VA(0x00512530, 0x4)
 DC_ADDRESS(0x102e1c, 0x6)
 MAC_ADDRESS(0x21cdfc, 0x8)
-textWidget* CHotSeatDlg::getRolloverWidget()
+textWidget* CHotSeatDlg::GetRolloverWidget()
 {
     return m_rollover;
 }

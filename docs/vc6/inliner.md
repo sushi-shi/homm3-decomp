@@ -1834,7 +1834,7 @@ their bodies call the reference-returning `_cpp_max`/`_cpp_min` selectors.
 Using the existing `homm3_minmax.h` wrappers restores both the operand stack
 homes and value-returning boundary, reaching 100% with all 17 CFG blocks exact.
 The earlier cast/type-width probes targeted the consequence of the wrong
-wrapper signature. Restoring the DC-proven `drawWindow()` call is byte-neutral;
+wrapper signature. Restoring the DC-proven `DrawWindow()` call is byte-neutral;
 its ordinary body expands while `VWCompleteDraw` remains a call.
 
 
@@ -3263,7 +3263,7 @@ Across the 54 game units with non-exact rows, the scan settled two cases:
 
 Most remaining divergences want a caller-cost increase of 10..80 units.
 Blanket bracing supplies that and lifts readTownData, LoadMap,
-TViewArmyWindow::windowHandler and type_monster_quest::setDefaultText by
+TViewArmyWindow::WindowHandler and type_monster_quest::setDefaultText by
 5..9 points, but Dreamcast lists single scopes (unbraced bodies) at those
 statements, so the braces are not evidence (see dc-line-tables.md, "Braced
 bodies"); the leads are recorded beside each function.

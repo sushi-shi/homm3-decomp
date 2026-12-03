@@ -826,7 +826,7 @@ DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
 int swapManager::DrawSwapWin()
 {
-    m_parent->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+    m_parent->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                          heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
@@ -2213,7 +2213,7 @@ void swapManager::SetRolloverText(int codeY)
     converted.m_pointer = gText;
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              0x7b, converted.m_payload);
-    m_parent->drawWindow(false, 0x7a, 0x7b);
+    m_parent->DrawWindow(false, 0x7a, 0x7b);
     gpWindowManager->UpdateScreen(4, 0x242, 0x2d4, 0x12);
 }
 

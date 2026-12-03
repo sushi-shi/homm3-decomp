@@ -676,7 +676,7 @@ generation or an unavoidable layout decision.
 
 ## An early return can select the shared epilogue's position
 
-`THeroScreenWindow::windowHandler` (0x4dd2d0) kept its shared consume-return
+`THeroScreenWindow::WindowHandler` (0x4dd2d0) kept its shared consume-return
 at the end of the dispatcher, although retail places it immediately after
 mouse movement at +0x79. Restoring Dreamcast's deferred `exitFlag` alone did
 not fix this. The decisive additional source fact is the unchanged-hover
@@ -1040,7 +1040,7 @@ establish which accessor this function originally used.
 
 `TBuyBuildWindow::SetRolloverText` (DC `0x179900`, line 7504) sends
 `gText` through the integer fourth argument of `BroadcastMessage`; retail
-`windowHandler` (`0x5d6810`) expands that operation and pushes the same text
+`WindowHandler` (`0x5d6810`) expands that operation and pushes the same text
 address. Constructing a `message` merely to read back its integer union member
 adds a source-false lifetime and its initialization changes VC6's inline
 decision. With that temporary, the caller scored 29.185184%; the recovered

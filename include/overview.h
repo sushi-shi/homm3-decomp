@@ -109,7 +109,7 @@ class TOverviewWindow : public CAdvPopup {
 public:
     TOverviewWindow();
     virtual ~TOverviewWindow();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
     void UpdateFlaggableIcons();
 

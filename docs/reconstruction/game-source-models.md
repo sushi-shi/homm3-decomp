@@ -108,7 +108,7 @@ conditional on a higher fuzzy score.
 
 The selected `c55c83a118bd50486be2a0a8` keeps one ordinary `SetupNewTrade`,
 uses it at all four sites, and removes tradpost's final depth fence. Of 67
-raw emitted functions, only `windowHandler` changes bytes; all other tracked
+raw emitted functions, only `WindowHandler` changes bytes; all other tracked
 scores stay fixed, including the retained ratio helper at 100%. Production
 reproduces the selected object's entire 150 sections and 4061 relocation
 destinations. The handler falls from 90.6792% to 81.9322%, with the old peak

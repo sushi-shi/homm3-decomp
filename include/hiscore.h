@@ -112,8 +112,8 @@ public:
     // DC301 forwards maxChars1 to CHighScoreEdit; retail passes 40.
     CHSInputDlg(int maxChars1);
     virtual ~CHSInputDlg();
-    virtual int onWidgetDeselect(int id, bool& bExitFlag);
-    virtual textWidget* getRolloverWidget();
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual textWidget* GetRolloverWidget();
     bool OnOK();
 };
 SIZE(CHSInputDlg, 0x5c);

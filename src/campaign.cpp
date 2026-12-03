@@ -243,7 +243,7 @@ void TCampaignSetWindow::doModal()
 
 VA(0x004574d0, 0xC4)
 MAC_ADDRESS(0x21ea28, 0x144)
-int TCampaignSetWindow::handleMessage(message& msg)
+int TCampaignSetWindow::handle_message(message& msg)
 {
     unsigned char hoverChanged = 0;
 
@@ -268,7 +268,7 @@ int TCampaignSetWindow::handleMessage(message& msg)
         int lastPlate = LAST_PLATE_ID;
         if (g_videoGameState == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
-        drawWindow(false, SOD_PLATE_ID, lastPlate);
+        DrawWindow(false, SOD_PLATE_ID, lastPlate);
         gpWindowManager->UpdateScreen(482, 9, 308, 562);
         VideoDrawRects();
     }

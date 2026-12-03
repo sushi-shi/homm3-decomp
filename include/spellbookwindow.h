@@ -109,8 +109,8 @@ public:
     TSpellbookWindow(const hero& h, const armyGroup* g,
                      TSpellContext context, int magicTerrain);
     virtual ~TSpellbookWindow();
-    virtual int open(int newPriority, bool update);
-    virtual void close(unsigned char update);
+    virtual int Open(int newPriority, bool update);
+    virtual void Close(unsigned char update);
 
     // E:\gamedcs\SpellbookWindow.h:222
     DC_ADDRESS(0x14d32c, 0x10)
@@ -161,7 +161,7 @@ public:
         GotoPage(Page + 1);
     }
     static void Reset();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
 private:
     const TSpellContext AllowedContext;       // +0x60

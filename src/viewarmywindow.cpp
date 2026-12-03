@@ -480,7 +480,7 @@ void TViewArmyWindow::DoModal()
         if (action)
             action->enable(0);
     }
-    heroWindow::doModal(false);
+    heroWindow::DoModal(false);
 }
 
 // The widget id the rollover strip was last built for, so a mouse move
@@ -506,12 +506,12 @@ DATA(0x0068c660) static int g_lastViewArmyHoverId = -1;
 VA(0x005f4850, 0x7D7)
 DC_ADDRESS(0x191804, 0x604)
 MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
-int TViewArmyWindow::windowHandler(message& msg)
+int TViewArmyWindow::WindowHandler(message& msg)
 {
     unsigned char exitFlag;
     PollSound();
 
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -643,7 +643,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             }
             RolloverWidget->SetText(rollover);
-            drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
+            DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(x + RolloverWidget->x,
                                           y + RolloverWidget->y,
                                           RolloverWidget->width,
@@ -665,7 +665,7 @@ int TViewArmyWindow::windowHandler(message& msg)
         } else {
             SpriteWidget->NextRandomFrame();
         }
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
             GameTime::NextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT],

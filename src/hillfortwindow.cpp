@@ -655,7 +655,7 @@ static int HillFortWindowHandler(message& msg)
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = THillFortWindow::ROLLOVER_ID;
         g_hillFortWindow->BroadcastMessage(msg);
-        g_hillFortWindow->drawWindow(true, THillFortWindow::ROLLOVER_ID,
+        g_hillFortWindow->DrawWindow(true, THillFortWindow::ROLLOVER_ID,
                                      THillFortWindow::ROLLOVER_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -687,7 +687,7 @@ static void UpdateHillFort(unsigned char bFirstUpdate)
         g_hillFortWindow->BroadcastMessage(msg);
     } else {
         g_hillFortWindow->Recalculate(1);
-        g_hillFortWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_hillFortWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                      heroWindow::MAX_WIDGET_ID);
     }
 }

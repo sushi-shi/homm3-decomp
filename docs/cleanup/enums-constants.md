@@ -185,7 +185,7 @@ image that compiles them, no MAX change.
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| Hero-screen widget ids | Canonical (renamed) | `THeroScreenWindow::EHeroScreenWidgetId` placeholders and two wrong names now carry their roles (see the code review); `g_dialogReturnDismissHero` is initialised from `DISMISS_ID`, the id windowHandler stores as the dialogReturn. |
+| Hero-screen widget ids | Canonical (renamed) | `THeroScreenWindow::EHeroScreenWidgetId` placeholders and two wrong names now carry their roles (see the code review); `g_dialogReturnDismissHero` is initialised from `DISMISS_ID`, the id WindowHandler stores as the dialogReturn. |
 | `m_formation` bits | Canonical (renamed) | bit 0 `HERO_FORMATION_TIGHT`, bit 1 `HERO_FORMATION_TACTICS` (was `_GROUPED`; the tactics toggle). |
 | hero.cpp spell and creature-flag constants | Retire | `g_spellFireWall/MagicArrow/Haste/ScuttleBoat` and `g_creatureAttrDragon` duplicated `SPELL_*` (armygrp.h) and `creatureDragon`; the file uses the header names. `g_ctaSiegeWeapon` (armygrp.h) is replaced by `creatureSiegeWeapon` in hero.cpp; the armygrp.h copy stays for the second lane's users. |
 | `eSpellFirstCombatSpell` | Reuse | ai_tactical's cancel and caliph loops start at the first combat spell (DC SpellID range enumerator). |

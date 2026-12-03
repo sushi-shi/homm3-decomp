@@ -81,7 +81,7 @@ VA(0x005feae0, 0x17A)
 DC_ADDRESS(0x19721c, 0xc4)
 MAC_ADDRESS(0x20af50, 0x208)
 // The native public records update as bool, forwarded as is to drawWindow.
-int heroWindow::open(int newPriority, bool update)
+int heroWindow::Open(int newPriority, bool update)
 {
     if (status & VISIBLE)
         return 3;
@@ -97,7 +97,7 @@ int heroWindow::open(int newPriority, bool update)
         gpWindowManager->screenBitmap->Darken(x + 8, y + height, width, 8);
     }
     if (VideoPlaying()) {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         VideoDrawCurrentFrame();
         if (update && !(type & BACKDROP)) {
             if (type & DROP_SHADOW)
@@ -106,7 +106,7 @@ int heroWindow::open(int newPriority, bool update)
                 gpWindowManager->UpdateScreen(x, y, width, height);
         }
     } else {
-        drawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     status = VISIBLE;
     return 0;
@@ -115,7 +115,7 @@ int heroWindow::open(int newPriority, bool update)
 VA(0x005fec60, 0x49)
 DC_ADDRESS(0x1972e0, 0x3c)
 MAC_ADDRESS(0x20b158, 0x78)
-void heroWindow::close(unsigned char update)
+void heroWindow::Close(unsigned char update)
 {
     if ((type & SAVEBACK) && (status & VISIBLE))
         RestoreBackground(update);
@@ -130,10 +130,10 @@ void heroWindow::close(unsigned char update)
 
 // Original: heroWindow::handle_message; window.cpp:194
 // Shares the return-zero body. Mac retains this body;
-// CSingleSelPopup::handleMessage calls it.
+// CSingleSelPopup::handle_message calls it.
 DC_ADDRESS(0x19731c, 0x4)
 MAC_ADDRESS(0x20b1d0, 0x8)
-int heroWindow::handleMessage(message& msg)
+int heroWindow::handle_message(message& msg)
 {
     return 0;
 }
@@ -141,7 +141,7 @@ int heroWindow::handleMessage(message& msg)
 // Original: heroWindow::handle_widget_hover; window.cpp:202
 // Shares the empty one-argument body.
 DC_ADDRESS(0x197320, 0x4)
-void heroWindow::handleWidgetHover(widget* current)
+void heroWindow::handle_widget_hover(widget* current)
 {
 }
 
@@ -307,7 +307,7 @@ widget* heroWindow::GetWidget(int id)
 VA(0x005ff020, 0xDE)
 DC_ADDRESS(0x1975d8, 0xb8)
 MAC_ADDRESS(0x20b58c, 0x144)
-void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
+void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -387,7 +387,7 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
     x = newX;
     y = newY;
     background->Grab(gpWindowManager->screenBitmap, x, y);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     startW += abs(x - startX);
     startH += abs(y - startY);
     if (x < startX)
@@ -439,7 +439,7 @@ void heroWindow::CenterWindow(int centerX, int centerY)
         x = newX;
         y = newY;
         background->Grab(gpWindowManager->screenBitmap, x, y);
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         startW += abs(x - startX);
         startH += abs(y - startY);
         if (x < startX)
@@ -495,7 +495,7 @@ void heroWindow::EnableAllWidgets(unsigned char enable)
 VA(0x005ff460, 0x21)
 DC_ADDRESS(0x197c08, 0x1a)
 MAC_ADDRESS(0x20bb48, 0x3c)
-void heroWindow::doModal(bool fadeIn)
+void heroWindow::DoModal(bool fadeIn)
 {
     gpWindowManager->DoDialog(this, HeroWindowHandler, fadeIn);
 }
@@ -528,7 +528,7 @@ DC_ADDRESS(0x197c74, 0x18)
 MAC_ADDRESS(0x20bc1c, 0x34)
 int heroWindow::HeroWindowHandler(message& msg)
 {
-    return msg.window->handleMessage(msg);
+    return msg.window->handle_message(msg);
 }
 
 VA(0x005ff510, 0x60)
@@ -595,7 +595,7 @@ DC_ADDRESS(0x197d9c, 0xba)
 MAC_ADDRESS(0x20beb0, 0x130)
 unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
 {
-    textWidget* rollover = getRolloverWidget();
+    textWidget* rollover = GetRolloverWidget();
     if (!rollover)
         return 0;
     widget* hit = findWidgetPtr(mouseX, mouseY);
@@ -614,7 +614,7 @@ unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         }
         rollover->SetText(text);
-        drawWindow(false, rollover->id, rollover->id);
+        DrawWindow(false, rollover->id, rollover->id);
         gpWindowManager->UpdateScreen(rollover->x + x, rollover->y + y,
                                       rollover->width, rollover->height);
     }
@@ -624,7 +624,7 @@ unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
 VA(0x005ff790, 0x82)
 DC_ADDRESS(0x197e58, 0x5a)
 MAC_ADDRESS(0x20bfe0, 0xb4)
-unsigned char CHeroWindowEx::processRightSelect(int id)
+unsigned char CHeroWindowEx::ProcessRightSelect(int id)
 {
     widget* current = GetWidget(id);
     if (!current)
@@ -644,21 +644,21 @@ unsigned char CHeroWindowEx::processRightSelect(int id)
 VA(0x005ff820, 0xA5)
 DC_ADDRESS(0x197eb4, 0x92)
 MAC_ADDRESS(0x20c094, 0x104)  // anchor-vtable (slot 9 of 0x243ce8)
-int CHeroWindowEx::windowHandler(message& msg)
+int CHeroWindowEx::WindowHandler(message& msg)
 {
     bool bExitFlag = false;
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
-        if (processRightSelect(msg.codeY))
+        if (ProcessRightSelect(msg.codeY))
             return 1;
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         if (ProcessHover(msg.mouseX, msg.mouseY))
             return 1;
     } else if (msg.id == MESSAGE_WIDGET
                && msg.codeX == widget::WIDGET_DESELECT) {
-        onWidgetDeselect(msg.codeY, bExitFlag);
+        OnWidgetDeselect(msg.codeY, bExitFlag);
     } else {
         return 0;
     }
@@ -676,7 +676,7 @@ int CHeroWindowEx::windowHandler(message& msg)
 // the claim.
 DC_ADDRESS(0x197f48, 0x4)
 MAC_ADDRESS(0x20c198, 0x8)
-int CHeroWindowEx::onWidgetDeselect(int id, bool& bExitFlag)
+int CHeroWindowEx::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     return 0;
 }
@@ -684,7 +684,7 @@ int CHeroWindowEx::onWidgetDeselect(int id, bool& bExitFlag)
 VA(0x005ff8d0, 0x3)
 DC_ADDRESS(0x197f4c, 0x4)
 MAC_ADDRESS(0x20c1a0, 0x8)
-textWidget* CHeroWindowEx::getRolloverWidget()
+textWidget* CHeroWindowEx::GetRolloverWidget()
 {
     return NULL;
 }

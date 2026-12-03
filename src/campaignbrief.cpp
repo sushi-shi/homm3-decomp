@@ -120,7 +120,7 @@ void TCampaignBrief::Select(int which)
         UpdateBonusIcons();
         updateDifficultyButtons();
         UpdateAllyEnemyFlags();
-        drawWindow(true, 0xffff0001, 0xffff);
+        DrawWindow(true, 0xffff0001, 0xffff);
     }
 }
 
@@ -134,7 +134,7 @@ int decreaseCampaignDifficulty(message& msg)
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         --gpGame->sSetup.difficulty;
         window->updateDifficultyButtons();
-        window->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        window->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -151,7 +151,7 @@ int increaseCampaignDifficulty(message& msg)
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         ++gpGame->sSetup.difficulty;
         window->updateDifficultyButtons();
-        window->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        window->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1058,7 +1058,7 @@ static int CampaignBriefHandler(message& msg)
             if (!g_campaignBriefFlashLeft)
                 brief->Select(brief->m_selectedScenario);
             else
-                brief->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                   heroWindow::MAX_WIDGET_ID);
         }
         return 0;
@@ -1118,7 +1118,7 @@ static int CampaignBriefHandler(message& msg)
     case TCampaignBrief::VIDEO_ID:
         gpSoundManager->StopAllSamples(1);
         gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
-        brief->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                           heroWindow::MAX_WIDGET_ID);
         gpSoundManager->StopAllSamples(1);
         break;
@@ -1214,7 +1214,7 @@ static int CampaignBriefHandler(message& msg)
             if (ok)
                 ok->enable(1);
             brief->UpdateAllyEnemyFlags();
-            brief->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+            brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                               heroWindow::MAX_WIDGET_ID);
         }
         break;

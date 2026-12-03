@@ -874,7 +874,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
     }
 
     if (bUpdate) {
-        g_overWin->drawWindow(false, 110, 999);
+        g_overWin->DrawWindow(false, 110, 999);
         gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
     }
@@ -966,7 +966,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 
     SetupDynamicStuff(0, 0);
     if (bUpdate)
-        g_overWin->drawWindow(bUpdate, 100, 999);
+        g_overWin->DrawWindow(bUpdate, 100, 999);
 }
 
 // Original: UpdateFlaggableIcon; overview.cpp:1254
@@ -1016,7 +1016,7 @@ void TOverviewWindow::UpdateFlaggableIcons()
 {
     for (int i = 0; i < 7; ++i)
         UpdateFlaggableIcon(i);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // Original: DoFlaggableButtons; overview.cpp:1287
@@ -1163,7 +1163,7 @@ void game::Overview()
     g_overWin->BroadcastMessage(msg);
 
     SetupNewOverviewType(g_overviewType, 0);
-    g_overWin->doModal(1);
+    g_overWin->DoModal(1);
     gpWindowManager->FadeScreen(1, 4, 1);
 
     for (row = 0; row < 4; row++) {
@@ -1231,8 +1231,8 @@ static void UpdateArtifacts(int iSlot)
         msg.extra = widget::WIDGET_DRAWN;
         g_overWin->BroadcastMessage(msg);
     }
-    g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
+    g_overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    g_overWin->DrawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
                           slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
     gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
@@ -1272,9 +1272,9 @@ static void UpdateBackpack(int iSlot)
                 widget::WIDGET_DRAWN);
     }
 
-    g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+    g_overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                           heroWindow::MAX_WIDGET_ID);
-    g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
+    g_overWin->DrawWindow(false, slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                           slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID + 7);
     gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
@@ -1295,7 +1295,7 @@ static long get_last_backpack_index(long hero_number)
 
 // Dreamcast proves these as two ordinary static source helpers, each with the
 // selected hero index, one backpack-bound query and one conditional refresh.
-// TOverviewWindow::windowHandler's residual is in these expansions: where
+// TOverviewWindow::WindowHandler's residual is in these expansions: where
 // the backpack-bound query is expanded, retail zero-extends the start byte
 // into eax for the three decrement rows and ours into edx; where retail
 // keeps the query as a call (row 3) both use edx. The page arms' scratch
@@ -1347,7 +1347,7 @@ static void show_artifact(hero* currHero,
         TSpellbookWindow spell_book_window(
             *currHero, NULL, TSpellbookWindow::eContextNeither,
             currHero->get_special_terrain());
-        spell_book_window.doModal(false);
+        spell_book_window.DoModal(false);
     } else if (artifact.type != eArtifactNone) {
         NormalDialog(
             artifact.get_description().c_str(),
@@ -1412,7 +1412,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 HeroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
                 SetupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                g_overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
@@ -1593,7 +1593,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                                   ->GetOccupiedTown()),
                     1, 0);
                 SetupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                g_overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
@@ -1610,7 +1610,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                                   ->GetOccupiedTown()),
                     1, 0);
                 SetupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                g_overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
@@ -2114,7 +2114,7 @@ void TOverviewWindow::UpdateRollover(char* cText)
     msg.m_extraText = cText;
     g_overWin->BroadcastMessage(msg);
 
-    g_overWin->drawWindow(true, 36, 37);
+    g_overWin->DrawWindow(true, 36, 37);
 }
 
 // Dreamcast supplies the original helper boundary, signature, sole named
@@ -2638,9 +2638,9 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
 VA(0x00521960, 0xB03)
 DC_ADDRESS(0x10997c, 0x87c)
 MAC_ADDRESS(0x13aca4, 0x690)  // vtable slot 9 + exhaustive call/CFG identity
-int TOverviewWindow::windowHandler(message& msg)
+int TOverviewWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 

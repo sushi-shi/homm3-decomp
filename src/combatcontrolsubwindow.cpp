@@ -257,7 +257,7 @@ void type_combat_sub_window::DisableAllButtons()
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+    ParentWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                              heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen(X, Y, Width, Height);
 }

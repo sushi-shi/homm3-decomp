@@ -1739,7 +1739,7 @@ static unsigned char doCampaignWindow()
         case TCampaignSetWindow::CUSTOM_CAMPAIGN_ID: {
             VideoPause();
             TCustomCampaignWindow customCampaignWindow;
-            customCampaignWindow.doModal(false);
+            customCampaignWindow.DoModal(false);
             if (gpWindowManager->dialogReturn) {
                 gbInCampaign = true;
                 TCampaignBrief campaignBrief(true, false);
@@ -1786,7 +1786,7 @@ static int DoSinglePlayerWindow()
     gpGame->is_tutorial = false;
     {
         TSingleSelectionWindow singleSelectionWindow(0);
-        singleSelectionWindow.doModal(false);
+        singleSelectionWindow.DoModal(false);
     }
 
     // The empty CANCEL arm is kept as a goto to the shared return (100%).
@@ -1819,7 +1819,7 @@ static int DoMultiPlayerWindow()
 {
     {
         TMultiPlayerWindow multi_player_window;
-        multi_player_window.doModal(false);
+        multi_player_window.DoModal(false);
     }
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
@@ -1915,7 +1915,7 @@ static int PickLoadGame()
 {
     {
         TSingleSelectionWindow single_selection_window(1);
-        single_selection_window.doModal(false);
+        single_selection_window.DoModal(false);
     }
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
         return 1;
@@ -2211,7 +2211,7 @@ int EventWindowHandler(message& msg)
                 second->set_visible(false);
                 GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
-                GetCurrentNormalDialog()->drawWindow(
+                GetCurrentNormalDialog()->DrawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
@@ -2227,7 +2227,7 @@ int EventWindowHandler(message& msg)
                 second->set_visible(true);
                 GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
-                GetCurrentNormalDialog()->drawWindow(
+                GetCurrentNormalDialog()->DrawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;

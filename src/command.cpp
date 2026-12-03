@@ -2240,7 +2240,7 @@ void combatManager::GetControl()
                         0x7da, 0x1000);
             }
 
-            mainWindow->drawWindow(
+            mainWindow->DrawWindow(
                 zero, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             gpWindowManager->UpdateScreen(zero, 556, 800, 44);
         } else {

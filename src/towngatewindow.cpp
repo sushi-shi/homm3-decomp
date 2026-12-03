@@ -207,7 +207,7 @@ void TTownGateWindow::UpdateTownLocators()
     for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
         UpdateTownLocator(i);
 
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005c2770, 0xC8)
@@ -225,7 +225,7 @@ void TTownGateWindow::DoModal()
     UpdateTownLocators();
 
     GetWidget(DIALOG_RETURN_OK)->enable(0);
-    heroWindow::doModal(false);
+    heroWindow::DoModal(false);
 }
 
 // E:\gamedcs\towngatewindow.cpp:208
@@ -238,9 +238,9 @@ void TTownGateWindow::DoModal()
 VA(0x005c2840, 0x13B)
 DC_ADDRESS(0x169ae0, 0xc6)
 MAC_ADDRESS(0x1b8a28, 0x154)  // anchor-vtable (slot 9) + CAdvPopup::WindowHandler
-int TTownGateWindow::windowHandler(message& msg)
+int TTownGateWindow::WindowHandler(message& msg)
 {
-    int handled = CAdvPopup::windowHandler(msg);
+    int handled = CAdvPopup::WindowHandler(msg);
     if (handled != 0)
         return handled;
 
@@ -282,6 +282,6 @@ static void TownGateSliderCallback(int state, heroWindow* parent_window)
 {
     g_townGateWindow->topTown = state;
     g_townGateWindow->UpdateTownLocators();
-    g_townGateWindow->drawWindow(true,
+    g_townGateWindow->DrawWindow(true,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

@@ -27,7 +27,7 @@ domain and the enclosing function is exact:
 | `new iconWidget(...)` | `style` | `iconWidget::EIconStyle` |
 | `NormalDialog`, `NormalDialogTimeOut` | `mbType` | `EMBType` (the five DC names only; the `ORDINAL_n` placeholders are not used) |
 | `new button(...)` | `id` `0x7801`/`0x7802` | `DIALOG_RETURN_CANCEL`/`DIALOG_RETURN_OK` |
-| `drawWindow`/`draw(update, low, high)` | `0xffff0001, 0xffff` | `WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH` |
+| `DrawWindow`/`draw(update, low, high)` | `0xffff0001, 0xffff` | `WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH` |
 | `TransmitRemoteData` | recipient `0x7f` | `NET_MESSAGE_RECIPIENT_ALL` |
 
 Other reuses were made by hand where the field or callee proves the domain:
@@ -294,7 +294,7 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | `cmbtmgr.cpp` `KeepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
 | `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
 | `remote.cpp` `CChatManager` | 20 hard-coded beside the configurable `m_maxLines` (AddChat, ResumeTimeOuts, ClearChat, lineCounts) | retail |
-| `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::drawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::Wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
+| `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::DrawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::Wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
 | `command.cpp` `automate_first_aid_tent` | the wight/wraith arm and the else arm are identical | retail shape |
 | `command.cpp` `GetControl`, `AddArmy`, `SetCombatDirections`, `checkSetMouseDirection` | `int zero` spelling with raw widget ids and status masks; bare loop blocks; FLAGGED volatile | lever code, untouched |
 | `command.cpp` | `m_winner = -1` is `COMBAT_WINNER_NONE` | the enum lives in events.h, not visible here |
@@ -320,7 +320,7 @@ image; none of these files or headers reaches the editor images.
 
 | Header | Was | Now | Evidence |
 | --- | --- | --- | --- |
-| `swapmgr.h` | `kSwapRefreshLeft/Right` (0x67/0x68), "a second full-refresh id" | `kSwapSplitLeft/Right` | tsbtns.def split buttons; onWidgetDeselect sets split mode |
+| `swapmgr.h` | `kSwapRefreshLeft/Right` (0x67/0x68), "a second full-refresh id" | `kSwapSplitLeft/Right` | tsbtns.def split buttons; OnWidgetDeselect sets split mode |
 | `swapmgr.h` | rollover ordinals `Text0/9/22/27`, `ArmyMove`, `Stat115..118` | `QuestLog`, `Experience`, `SpellPoints`, `Specialty`, `Split`, `PrimaryIcon0..3` | the TSwapWindow constructor's widget at each id |
 | `swapmgr.h` | unused `kSwapRolloverCreatureLast = 0x96` | `kSwapLeftArtifactUnderlay0` | update_slot fills the icons created beneath the paper-doll slots |
 | `tradpost.h` | `MARKET_LEFT_PANEL_ID` (5), `MARKET_RIGHT_PANEL_ID` (7), `MARKET_LEFT_COUNT/LEFT_LABEL/RIGHT_LABEL/BUY_RIGHT_LABEL/TITLE_ID` (16..20) | `MARKET_DEAL_ID`, `MARKET_MAX_ID`, `MARKET_TAB_TRADE/GIVE/BUY_ARTIFACT/SELL_ARTIFACT/SELL_CREATURE_ID` | constructors (TPMrkB/TPMrkBu6/TPMrkBu1..5); handlers return id - 16 as the EMarketWindow |
@@ -396,7 +396,7 @@ images (all-units fast builds).
 | `hero.h` | `WIDGET_80_ID`, `MIXED_ARMY_ID`, `WIDGET_7800_ID` | `QUEST_LOG_ID`, `SPLIT_ID`, `EXIT_ID` | DoQuestLog (hotkey Q); the split latch; the exit button |
 | `hero.h` | `WIDGET_6B/76/8B`, `6C/70/77`, `6D/71/78` | `SPECIALTY_LABEL/ICON/TEXT_ID`, `EXPERIENCE_LABEL/TEXT/ICON_ID`, `MANA_LABEL/TEXT/ICON_ID` | what SetupHeroView writes into each and the WindowHandler arm each triplet shares |
 
-`THeroScreenWindow::windowHandler` (non-exact, CUR = MAX 98.3244) changed
+`THeroScreenWindow::WindowHandler` (non-exact, CUR = MAX 98.3244) changed
 only by these enumerator renames; its CUR held.
 
 ### Other adopted changes
@@ -441,7 +441,7 @@ only by these enumerator renames; its CUR held.
 | `hero.cpp` (many) | `m_flags` bits: 0x20000 retreat/tavern hold, 0x400000/0x800000 luck/morale cheats, 0x1000000 infinite movement, 2 stables, and the visit bits ApplyBattleWinTemps clears | EHeroFlags header batch (item 2) |
 | `hero.cpp` | `fill_n(m_backpack, 64, ...)` keeps 64 | `fill_n` deduces the enum type of `HERO_BACKPACK_CAPACITY` and VC6 rejects `--` on it |
 | `hero.cpp` `GiveArtifact` | raw NormalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
-| `hero.cpp` handle_artifact_click/handle_backpack_click | `getGameVersion() >= 2` | inlined into the non-exact windowHandler |
+| `hero.cpp` handle_artifact_click/handle_backpack_click | `getGameVersion() >= 2` | inlined into the non-exact WindowHandler |
 | `hero.cpp` | `GiveResource`'s `gpGame->isHuman(m_owner);` and CheckLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
 | `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |
 | `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `get_special_terrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
@@ -453,7 +453,7 @@ only by these enumerator renames; its CUR held.
 ### Coverage after batch 5
 
 - Read in full: ai_tactical, mapcell (VA_COMPGEN tail skimmed), hero
-  (constructor widget table skimmed; windowHandler comments only).
+  (constructor widget table skimmed; WindowHandler comments only).
 - townmgr read through `do_monster_join_dialog` (line ~4110 of 8468);
   widget-table constructors skimmed; the rest (blacksmith onwards,
   including the non-exact main, BuyBuild, SetupThievesGuild and the
@@ -483,7 +483,7 @@ only by these enumerator renames; its CUR held.
   and spells.cpp keep their file constants (second lane).
 - overview.h: four truncated member comments completed. The
   `*_SECOND_ROW_FIRST_ID` -> `*_COUNT_FIRST_ID` rename needs 74 overview.cpp
-  case labels (second lane; its windowHandler is non-exact) and is left to
+  case labels (second lane; its WindowHandler is non-exact) and is left to
   that lane.
 - Not done: the EHeroFlags batch, the item 2 list (recruit, winmgr,
   smackmgr, spelldefs, hiscore, bottomviewsubwindow, armygrp, dxplay,

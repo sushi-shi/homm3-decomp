@@ -222,7 +222,7 @@ hero::initialize	src/hero.cpp:1153	0xb6c84	count	hero *current_hero, const HeroE
 hero::load	src/hero.cpp:812	0xcaf98	count	void *infile	TAbstractFile * infile, int saveVersion
 hero::LuckIncreaseValue	src/philai.cpp:2727	0x111c78	count	const hero *current_hero, int value	int value
 hero::MoraleIncreaseValue	src/philai.cpp:2710	0x111b7c	count	const hero *current_hero, int value	int value
-heroWindow::handleWidgetHover	src/window.cpp:144	0x197320	count		widget * current
+heroWindow::handle_widget_hover	src/window.cpp:144	0x197320	count		widget * current
 heroWindowManager::DoDialog	src/winmgr.cpp:235	0x19ad18	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, int fadeIn
 heroWindowManager::DoDialogDraw	src/winmgr.cpp:326	0x19aef4	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int (__shcall *dialogDrawFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, TDialogHandler dialogDrawFunction, int fadeIn
 hexcell::limits	include/hexcell.h:118	0x87300	count	<no type> __$ReturnUdt	

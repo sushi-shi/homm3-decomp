@@ -57,7 +57,7 @@ public:
     THelpText gHotSeatHelp[20];
     CHotSeatDlg();
     virtual ~CHotSeatDlg();
-    virtual int onWidgetDeselect(int id, bool& bExitFlag);
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
     void OnKillFocus(int id);
     // Non-virtual, and the vtable proves it: 0x6401d8 stops after slot 13
     // (0x240210, CHotSeatEdit's table, starts at +0x38). Retail emits no
@@ -67,7 +67,7 @@ public:
     int GetPlayerCount();
     void UpdateOK();
     unsigned char OnOK();
-    virtual textWidget* getRolloverWidget();
+    virtual textWidget* GetRolloverWidget();
 };
 SIZE(CHotSeatDlg, 0x114);
 
@@ -140,14 +140,14 @@ public:
     void Update();
     void GoSessionList();
     void GoMainMenu();
-    virtual int windowHandler(message& msg);
-    virtual int onWidgetDeselect(int id, bool& bExitFlag);
+    virtual int WindowHandler(message& msg);
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
 
     // E:\gamedcs\MultiPlayerWindow.h:91
     VA(0x0050ed50, 0x7)
     DC_ADDRESS(0x101da0, 0x8)
     MAC_ADDRESS(0x21cfdc, 0x8)
-    virtual textWidget* getRolloverWidget()
+    virtual textWidget* GetRolloverWidget()
     {
         return RolloverWidget;
     }

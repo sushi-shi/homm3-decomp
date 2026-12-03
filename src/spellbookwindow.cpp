@@ -382,17 +382,17 @@ TSpellbookWindow::~TSpellbookWindow()
 VA(0x0059c970, 0x1B)
 DC_ADDRESS(0x14c8d4, 0x1a)
 MAC_ADDRESS(0x18c584, 0x34)
-int TSpellbookWindow::open(int newPriority, bool update)
+int TSpellbookWindow::Open(int newPriority, bool update)
 {
-    return heroWindow::open(newPriority, update) ? 3 : 0;
+    return heroWindow::Open(newPriority, update) ? 3 : 0;
 }
 
 VA(0x0059c990, 0x10)
 DC_ADDRESS(0x14c8f0, 0x12)
 MAC_ADDRESS(0x18c5b8, 0x20)
-void TSpellbookWindow::close(unsigned char update)
+void TSpellbookWindow::Close(unsigned char update)
 {
-    heroWindow::close(update);
+    heroWindow::Close(update);
 }
 
 // DC uses push_back for the available-spell entry. Complete uses
@@ -542,7 +542,7 @@ void TSpellbookWindow::DisplayNewSchool(int position)
     SetSchool(GetSchoolFromPosition(position));
     GotoPage(0);
     SchoolTabsWidget->SetIconFrame(position);
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\spellbookwindow.cpp:702
@@ -581,10 +581,10 @@ DATA(0x00641db8) static const int g_tabToSchool[] = {0, 3, 1, 2, 4};
 VA(0x0059d040, 0xBA0)
 DC_ADDRESS(0x14cecc, 0x3c2)
 MAC_ADDRESS(0x18cdb8, 0xaa0)  // anchor-callee: calls GotoPage/get_spell_description/GetManaCost/SetIconFrame, msg jump-table, ret 4; absorbs inlined DisplayNewSchool+convertID2HelpID;
-int TSpellbookWindow::windowHandler(message& msg)
+int TSpellbookWindow::WindowHandler(message& msg)
 {
     int exitFlag = 0;
-    int handled = CAdvPopup::windowHandler(msg);
+    int handled = CAdvPopup::WindowHandler(msg);
     if (handled)
         return handled;
 
@@ -615,7 +615,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 PreviousPage();
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -625,7 +625,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 NextPage();
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -654,7 +654,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                               -1, -1);
                 SetContext(eContextAdventure);
                 GotoPage(0);
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -665,7 +665,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                               -1, -1);
                 SetContext(eContextCombat);
                 GotoPage(0);
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -730,7 +730,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                                   -1, -1);
                     SetContext(eContextCombat);
                     GotoPage(0);
-                    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 }
                 break;
 
@@ -741,7 +741,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                                   -1, -1);
                     SetContext(eContextAdventure);
                     GotoPage(0);
-                    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 }
                 break;
 
@@ -750,7 +750,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 PreviousPage();
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 break;
 
             case NEXT_PAGE_ID:
@@ -758,7 +758,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 NextPage();
-                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 break;
 
             case DIALOG_RETURN_CANCEL:
@@ -790,7 +790,7 @@ int TSpellbookWindow::windowHandler(message& msg)
 
             textWidget* rolloverWidget = RolloverWidget;
             rolloverWidget->SetText(rollover.c_str());
-            drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
+            DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(
                 x + rolloverWidget->x, y + rolloverWidget->y,
                 rolloverWidget->width, rolloverWidget->height);

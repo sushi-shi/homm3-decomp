@@ -325,7 +325,7 @@ static int CampaignWindowHandler(message& msg)
     int exitFlag = 0;
 
     if (BinkManager::g_needsUpdate) {
-        g_campaignWindow->drawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
+        g_campaignWindow->DrawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
                                      TCampaignWindow::CHECK_FIRST_ID + 6);
         gpWindowManager->UpdateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
             BinkManager::g_playingBink.m_w, BinkManager::g_playingBink.m_h);
@@ -409,7 +409,7 @@ static int CampaignWindowHandler(message& msg)
             else
                 g_campaignWindow->GetWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-            g_campaignWindow->drawWindow(false,
+            g_campaignWindow->DrawWindow(false,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             gpWindowManager->UpdateScreen();
         }

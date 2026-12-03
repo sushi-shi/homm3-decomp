@@ -34,7 +34,7 @@ public:
     int m_firstVisibleQuest;  // +0x70
 
     virtual ~TQuestLogWindow();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
     void UpdateQuestLocator(int i);
     void UpdateQuestLocators();

@@ -368,7 +368,7 @@ PYTHONPATH=scripts python -m unittest homm3.analysis.test_source_facts \
 ## Check lookup destinations as well as instructions
 
 A matching visible CFG can still hide wrong switch results.
-`TSpellbookWindow::windowHandler` initially scored 99.9011%, with every
+`TSpellbookWindow::WindowHandler` initially scored 99.9011%, with every
 instruction in the displayed CFG aligned. Both inlined `convertID2HelpID`
 pools nevertheless selected the wrong help rows: the reconstruction numbered
 rows by widget ID instead of the retail display order. Decoding the actual

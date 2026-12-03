@@ -82,17 +82,17 @@ public:
     // gates one extra 0x48-byte widget on it.
     type_university_window(hero* newHero, const type_university* university,
                            unsigned char townUniversity);
-    virtual void doModal(bool bFade);  // slot 6
+    virtual void DoModal(bool bFade);  // slot 6
 
     // DC message-reference override; retail slot 9 folds at 0x5666f0.
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
     void skill_click(TSecondarySkill skill);
 
 protected:
-    virtual void handleWidgetHover(widget* current_widget);  // slot 4
+    virtual void handle_widget_hover(widget* current_widget);  // slot 4
 
 public:
-    virtual int exitDialog(message& msg);  // slot 14
+    virtual int ExitDialog(message& msg);  // slot 14
 
 protected:
     void set_selection_mode();

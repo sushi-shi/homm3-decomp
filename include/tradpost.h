@@ -174,7 +174,7 @@ public:
     TTradeResourceWindow(int x2, int y2);
     void Update(bool bUpdate);
     void SetRolloverText(int codeY);
-    virtual int windowHandler(message& msg);   // slot 9
+    virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TTradeResourceWindow();
 };
 SIZE(TTradeResourceWindow, 0x68);
@@ -205,7 +205,7 @@ public:
     TGiveResourceWindow(int x2, int y2);
     void Update(bool bUpdate);
     void SetRolloverText(int codeY);
-    virtual int windowHandler(message& msg);   // slot 9
+    virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TGiveResourceWindow();
 };
 SIZE(TGiveResourceWindow, 0x8c);
@@ -224,7 +224,7 @@ public:
     TBuyArtifactWindow(int x2, int y2);
     void Update(bool bUpdate);
     void SetRolloverText(int codeY);
-    virtual int windowHandler(message& msg);   // slot 9
+    virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TBuyArtifactWindow();
 };
 SIZE(TBuyArtifactWindow, 0x64);
@@ -252,7 +252,7 @@ public:
     TSellArtifactWindow(int x2, int y2);
     void Update(bool bUpdate);
     void SetRolloverText(int codeY);
-    virtual int windowHandler(message& msg);   // slot 9
+    virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TSellArtifactWindow();
 };
 SIZE(TSellArtifactWindow, 0x64);
@@ -275,7 +275,7 @@ public:
     TSellCreatureWindow(int x2, int y2);
     void Update(bool bUpdate);
     void SetRolloverText(int codeY);
-    virtual int windowHandler(message& msg);   // slot 9
+    virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TSellCreatureWindow();
 };
 SIZE(TSellCreatureWindow, 0x68);

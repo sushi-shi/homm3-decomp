@@ -18,7 +18,7 @@ TDialogBox::TDialogBox(int winX, int winY, int winWidth,
                        int winHeight, unsigned winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
-    setup(winX, winY, winWidth, winHeight);
+    Setup(winX, winY, winWidth, winHeight);
 }
 
 VA_COMPGEN(0x0048fe30, 0x21, SCALAR_DELETING_DTOR, TDialogBox)
@@ -45,7 +45,7 @@ TDialogBox::~TDialogBox()
 VA(0x0048ff00, 0x833)
 DC_ADDRESS(0x08185c, 0x52e)
 MAC_ADDRESS(0x0a166c, 0xa48)
-unsigned char TDialogBox::setup(int winX, int winY,
+unsigned char TDialogBox::Setup(int winX, int winY,
                                 int winWidth, int winHeight)
 {
     x = winX;
@@ -155,7 +155,7 @@ DC_ADDRESS(0x081d8c, 0x74)
 CTextDialog::CTextDialog(const char* cText, font* pFont, unsigned winType)
     : TDialogBox(winType), pTextWidget(NULL)
 {
-    setup(cText, pFont);
+    Setup(cText, pFont);
 }
 
 VA(0x004907e0, 0x31)
@@ -170,19 +170,19 @@ CTextDialog::CTextDialog(unsigned winType)
 VA(0x00490820, 0x26B)
 DC_ADDRESS(0x081e38, 0xc8)
 MAC_ADDRESS(0x0a20f4, 0x17c)
-unsigned char CTextDialog::setup(const char* cText, font* pFont)
+unsigned char CTextDialog::Setup(const char* cText, font* pFont)
 {
     int winX;
     int winY;
     int winWidth;
     int winHeight;
 
-    calcDimensions(cText, pFont, winX, winY, winWidth, winHeight);
+    CalcDimensions(cText, pFont, winX, winY, winWidth, winHeight);
     x = winX;
     y = winY;
     width = winWidth;
     height = winHeight;
-    TDialogBox::setup(winX, winY, winWidth, winHeight);
+    TDialogBox::Setup(winX, winY, winWidth, winHeight);
 
     pTextWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
@@ -196,7 +196,7 @@ unsigned char CTextDialog::setup(const char* cText, font* pFont)
 VA(0x00490a90, 0x8C)
 DC_ADDRESS(0x081f00, 0x98)
 MAC_ADDRESS(0x0a2270, 0xd4)
-void CTextDialog::calcDimensions(const char* cText, font* pFont,
+void CTextDialog::CalcDimensions(const char* cText, font* pFont,
                                  int& winX, int& winY,
                                  int& winWidth, int& winHeight)
 {

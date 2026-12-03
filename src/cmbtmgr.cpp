@@ -663,7 +663,7 @@ int combatManager::Open(int newPriority)
 
     if (!IsQuickCombat()) {
         DrawFrame(true, false, false, 0, true, false);
-        mainWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        mainWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
         glTimers[0] = GameTime::Get();
         KBChangeMenu(gCombatMenu);

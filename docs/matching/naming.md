@@ -46,7 +46,7 @@ become `m_x/m_y`; the documented rounded pixel coordinates `iX/iY` become
 Normalization also merges some formerly case-distinct operation names.
 Explicit `this->` or global qualification preserves lookup where local values
 share an operation's spelling. `TViewWorldWindow` exposes the inherited
-`drawWindow` overload with a using-declaration, preserving virtual dispatch.
+`DrawWindow` overload with a using-declaration, preserving virtual dispatch.
 `Delete` becomes `deleteElement` or `deleteFile` because `delete` is a keyword.
 Required SDK imports, COM methods, and standard-library member spellings remain
 unchanged at their boundaries. The compiler-function key recognizer accepts

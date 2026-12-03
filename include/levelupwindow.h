@@ -36,7 +36,7 @@ public:
     TLevelUpWindow(hero* thisHero, int gained_skill,
                    int first_choice, int second_choice);
     virtual ~TLevelUpWindow();
-    virtual int windowHandler(message& msg); // slot 9
+    virtual int WindowHandler(message& msg); // slot 9
 
     int left_skill;   // +0x60 retail (+0x58 DC)
     int right_skill;  // +0x64 retail (+0x5c DC)

@@ -1494,7 +1494,7 @@ static void DoMarket()
             g_leftResource = -1;
             g_rightAmount = 0;
             g_tradeWindow->Update(false);
-            g_tradeWindow->doModal(false);
+            g_tradeWindow->DoModal(false);
             delete g_tradeWindow;
             g_marketWindow = gpWindowManager->dialogReturn;
             break;
@@ -1521,7 +1521,7 @@ static void DoMarket()
                 }
             }
             g_giveWindow->Update(false);
-            g_giveWindow->doModal(false);
+            g_giveWindow->DoModal(false);
             delete g_giveWindow;
             g_marketWindow = gpWindowManager->dialogReturn;
             break;
@@ -1542,7 +1542,7 @@ static void DoMarket()
             g_leftResource = -1;
             g_rightAmount = 0;
             g_buyWindow->Update(false);
-            g_buyWindow->doModal(false);
+            g_buyWindow->DoModal(false);
             delete g_buyWindow;
             g_marketWindow = gpWindowManager->dialogReturn;
             break;
@@ -1562,7 +1562,7 @@ static void DoMarket()
             g_leftResource = -1;
             g_rightAmount = 0;
             g_sellArtWindow->Update(false);
-            g_sellArtWindow->doModal(false);
+            g_sellArtWindow->DoModal(false);
             delete g_sellArtWindow;
             g_marketWindow = gpWindowManager->dialogReturn;
             break;
@@ -1582,7 +1582,7 @@ static void DoMarket()
             g_leftResource = -1;
             g_rightAmount = 0;
             g_sellCreatureWindow->Update(false);
-            g_sellCreatureWindow->doModal(false);
+            g_sellCreatureWindow->DoModal(false);
             delete g_sellCreatureWindow;
             g_marketWindow = gpWindowManager->dialogReturn;
             break;
@@ -2026,7 +2026,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     }
 
     if (bUpdate)
-        drawWindow(true, 0xffff0001, 0xffff);
+        DrawWindow(true, 0xffff0001, 0xffff);
 }
 
 VA(0x005eaf50, 0x744)
@@ -2219,7 +2219,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
     }
 
     if (bUpdate)
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\tradpost.cpp:1466
@@ -2417,7 +2417,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     }
 
     if (bUpdate)
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005ebe80, 0x6cb)
@@ -2577,7 +2577,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     }
 
     if (bUpdate)
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\tradpost.cpp:1920
@@ -2810,7 +2810,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     }
 
     if (bUpdate)
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // Every DC tradpost.obj caller indexes the ushort table itself; the trade
@@ -3091,9 +3091,9 @@ void TSellArtifactWindow::decrement_backpack_start()
 VA(0x005ecfe0, 0x3ba)
 DC_ADDRESS(0x18b540, 0x284)
 MAC_ADDRESS(0x1f8ae4, 0x2c8)  // anchor-vtable 0x6439f8 slot 9
-int TTradeResourceWindow::windowHandler(message& msg)
+int TTradeResourceWindow::WindowHandler(message& msg)
 {
-    int r = CAdvPopup::windowHandler(msg);
+    int r = CAdvPopup::WindowHandler(msg);
     if (r != 0)
         return r;
 
@@ -3223,7 +3223,7 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     update.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
-    drawWindow(false, 0x92, 0x93);
+    DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
@@ -3238,9 +3238,9 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
 VA(0x005ed550, 0x2f1)
 DC_ADDRESS(0x18b8d4, 0x26c)
 MAC_ADDRESS(0x1f8f50, 0x314)  // anchor-vtable 0x643a34 slot 9
-int TGiveResourceWindow::windowHandler(message& msg)
+int TGiveResourceWindow::WindowHandler(message& msg)
 {
-    int r = CAdvPopup::windowHandler(msg);
+    int r = CAdvPopup::WindowHandler(msg);
     if (r != 0)
         return r;
 
@@ -3380,7 +3380,7 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     update.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
-    drawWindow(false, 0x92, 0x93);
+    DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
@@ -3393,9 +3393,9 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
 VA(0x005ed9e0, 0x3e2)
 DC_ADDRESS(0x18bc64, 0x284)
 MAC_ADDRESS(0x1f941c, 0x30c)  // anchor-vtable 0x643a70 slot 9
-int TBuyArtifactWindow::windowHandler(message& msg)
+int TBuyArtifactWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -3544,7 +3544,7 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
     update.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
-    drawWindow(false, 0x92, 0x93);
+    DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
@@ -3570,9 +3570,9 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
 VA(0x005edf60, 0x75f)
 DC_ADDRESS(0x18c00c, 0x36c)
 MAC_ADDRESS(0x1f98dc, 0x40c)  // anchor-vtable 0x643aac slot 9
-int TSellArtifactWindow::windowHandler(message& msg)
+int TSellArtifactWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -3776,7 +3776,7 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     update.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
-    drawWindow(false, 0x92, 0x93);
+    DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
@@ -3788,9 +3788,9 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
 VA(0x005ee890, 0x33f)
 DC_ADDRESS(0x18c4bc, 0x2f4)
 MAC_ADDRESS(0x1f9ef8, 0x368)  // anchor-vtable 0x643ae8 slot 9
-int TSellCreatureWindow::windowHandler(message& msg)
+int TSellCreatureWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -3955,6 +3955,6 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     update.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
-    drawWindow(false, 0x92, 0x93);
+    DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }

@@ -460,7 +460,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     {
         CHSInputDlg hsDlg(40);
         hsDlg.field1->SetText(gpGame->GetLocalPlayer()->GetName());
-        hsDlg.doModal(false);
+        hsDlg.DoModal(false);
 
         memset(&scores[rank], 0, sizeof(scores[rank]));
         strcpy(scores[rank].m_playerName, hsDlg.field1->GetText());
@@ -507,7 +507,7 @@ int CHighScoreEdit::OnKeyPress(message* msg)
 
 // DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,
 // copies its result to the edit, then synthesizes dialog close. Complete
-// uses native text entry through the inherited CHeroWindowEx::windowHandler.
+// uses native text entry through the inherited CHeroWindowEx::WindowHandler.
 VA(0x004e9740, 0x4E)
 DC_ADDRESS(0x0d914c, 0x44)
 MAC_ADDRESS(0x10af38, 0x78)
@@ -519,7 +519,7 @@ CHSInputDlg::~CHSInputDlg()
 VA(0x004e9790, 0x53)
 DC_ADDRESS(0x0d9190, 0x3c)
 MAC_ADDRESS(0x10c190, 0x90)
-int CHSInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
+int CHSInputDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     if (id == OKAY_ID) {
         if (OnOK()) {
@@ -534,7 +534,7 @@ int CHSInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
 VA(0x004e97f0, 0x04)
 DC_ADDRESS(0x0d9204, 0x6)
 MAC_ADDRESS(0x10c228, 0x8)
-textWidget* CHSInputDlg::getRolloverWidget()
+textWidget* CHSInputDlg::GetRolloverWidget()
 {
     return rollover;
 }
@@ -792,7 +792,7 @@ static void UpdateCreatures()
             ->show();
     }
     g_highScoreWindow->Update();
-    g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+    g_highScoreWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                  heroWindow::MAX_WIDGET_ID);
 }
 
@@ -880,7 +880,7 @@ static int HighScoreWindowHandler(message& msg)
             creature->send_message(widget::WIDGET_SET_ICON_FRAME, frameNumber);
         }
         g_highScoreWindow->Update();
-        g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_highScoreWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
     }
 

@@ -1517,7 +1517,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
         viewWorldWindow.init(mapCenter, false);
         viewWorldWindow.draw_window();
         gpWindowManager->colorCyclingOn = 1;
-        viewWorldWindow.doModal(false);
+        viewWorldWindow.DoModal(false);
     }
     g_inViewWorld = 0;
     UpdateRadar(false, true, g_viewMines, g_viewHeroes, g_viewTowns);
@@ -1676,7 +1676,7 @@ void TViewWorldWindow::update_view_world(message& msg)
 
     init(center, true);
     draw_window();
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
 }
 
@@ -1726,7 +1726,7 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 VA(0x005fcb10, 0x37F)
 DC_ADDRESS(0x1964dc, 0x3f4)
 MAC_ADDRESS(0x209ee0, 0x464)  // vtable slot 9 + anchor-callee update_view_world/update_radar
-int TViewWorldWindow::windowHandler(message& msg)
+int TViewWorldWindow::WindowHandler(message& msg)
 {
     message rMsg;
     message rSaveMsg;
@@ -1734,7 +1734,7 @@ int TViewWorldWindow::windowHandler(message& msg)
     float radarDivisor;
     int handled;
 
-    handled = CAdvPopup::windowHandler(msg);
+    handled = CAdvPopup::WindowHandler(msg);
     if (handled)
         return handled;
 
@@ -1809,7 +1809,7 @@ int TViewWorldWindow::windowHandler(message& msg)
                 gpAdvManager->ViewPuzzle();
                 gpWindowManager->FadeScreen(1, 4, 0);
                 gpAdvManager->RedrawAdvScreen(0, 0);
-                drawWindow(false,
+                DrawWindow(false,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 center = type_point(origin.x + g_viewHalfWidth,
                                     origin.y + g_viewHalfHeight, origin.z);

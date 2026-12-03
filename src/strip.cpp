@@ -85,7 +85,7 @@ void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
     if (divide_creature == eCreatureNone && m_current > -2)
         DrawSelector(m_current + 1);
     if (update)
-        m_win->drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        m_win->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\strip.cpp:124

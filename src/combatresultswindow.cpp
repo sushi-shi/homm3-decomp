@@ -421,10 +421,10 @@ TCombatResultsWindow::~TCombatResultsWindow()
 VA(0x00471af0, 0x54)
 DC_ADDRESS(0x069200, 0x44)
 MAC_ADDRESS(0x07fb20, 0x98)  // MAC_ABSTRACTION_FROM(tokens1:331cdd680fdd,100.0000): DC-proven bool update and the full-screen updateScreen facade; same instructions, but the canonical call grows the CW frame by 16 bytes.
-int TCombatResultsWindow::open(int newPriority, bool update)
+int TCombatResultsWindow::Open(int newPriority, bool update)
 {
-    int result = heroWindow::open(newPriority, false);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    int result = heroWindow::Open(newPriority, false);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     VideoDrawCurrentFrame();
     if (update)
         gpWindowManager->UpdateScreen();
@@ -434,10 +434,10 @@ int TCombatResultsWindow::open(int newPriority, bool update)
 VA(0x00471b50, 0x1B)
 DC_ADDRESS(0x069244, 0x24)
 MAC_ADDRESS(0x07fbb8, 0x44)
-void TCombatResultsWindow::close(unsigned char update)
+void TCombatResultsWindow::Close(unsigned char update)
 {
     VideoClose();
-    heroWindow::close(update);
+    heroWindow::Close(update);
 }
 
 // DC CombatResultsWindowHandler is a (static) procedure of this file.

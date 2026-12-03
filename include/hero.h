@@ -1379,7 +1379,7 @@ public:
     widget* m_field64;
     THeroScreenWindow();
     virtual ~THeroScreenWindow();
-    virtual int windowHandler(class message& msg);
+    virtual int WindowHandler(class message& msg);
     void update_slot(TArtifactSlot slot);
     void update_all_slots();
     void HeroMessageUpdate(char* cText);
@@ -1391,7 +1391,7 @@ public:
     // all - `this` only ever feeds member calls - so the layout above
     // needs nothing for it.
     void SetupHeroView();
-    virtual int exitDialog(class message& msg);
+    virtual int ExitDialog(class message& msg);
 };
 SIZE(THeroScreenWindow, 0x68);
 

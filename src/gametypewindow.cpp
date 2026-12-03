@@ -194,7 +194,7 @@ static int GameTypeWindowHandler(message& msg)
     }
 
     if (VideoNeedsUpdate() || redraw) {
-        g_gameTypeWindow->drawWindow(
+        g_gameTypeWindow->DrawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
         gpWindowManager->UpdateScreen(526, 7, 250, 560);

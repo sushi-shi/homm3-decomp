@@ -150,9 +150,9 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
 VA(0x00405730, 0x1FC)
 DC_ADDRESS(0x005204, 0x1dc)
 MAC_ADDRESS(0x0059ac, 0x220)  // derived vtable slot 9
-int TAdventureOptionsWindow::windowHandler(message& msg)
+int TAdventureOptionsWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -187,7 +187,7 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
                 gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             }
             RolloverWidget->SetText(rollover);
-            drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         }
     }
 

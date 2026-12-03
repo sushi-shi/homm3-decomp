@@ -521,11 +521,11 @@ CScenarioInfoDlg::~CScenarioInfoDlg()
 VA(0x005698a0, 0x1E)
 DC_ADDRESS(0x12ab00, 0x20)
 MAC_ADDRESS(0x160514, 0x34)
-int CScenarioInfoDlg::onWidgetDeselect(int id, bool& bExitFlag)
+int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     if (id == SCENARIO_INFO_ACCEPT_ID)
         bExitFlag = true;
-    return CHeroWindowEx::onWidgetDeselect(id, bExitFlag);
+    return CHeroWindowEx::OnWidgetDeselect(id, bExitFlag);
 }
 
 VA(0x005698c0, 0xF2)
@@ -585,13 +585,13 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
 VA(0x005699C0, 0x320)
 DC_ADDRESS(0x12ac28, 0x368)
 MAC_ADDRESS(0x1606a0, 0x390)
-unsigned char CScenarioInfoDlg::processRightSelect(int id)
+unsigned char CScenarioInfoDlg::ProcessRightSelect(int id)
 {
     switch (id) {
     case SCENARIO_INFO_TEAM_ID: {
         CTeamAlignmentDlg dlg(false);
         dlg.CreateWin();
-        dlg.doModal(false);
+        dlg.DoModal(false);
         return 1;
     }
 
@@ -610,7 +610,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             dlg.CreateWin(
                 TownPix, townType * 2 + 2,
                 static_cast<TTownType>(townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-            dlg.doModal(false);
+            dlg.DoModal(false);
         }
         return 1;
     }
@@ -635,7 +635,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
                           heroSpecificAbility, heroId,
                           startingHero->GetSpecificAbilityTextShort(),
                           startingHero->getClassName());
-            dlg.doModal(false);
+            dlg.DoModal(false);
         }
         return 1;
     }
@@ -690,10 +690,10 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
         }
 
         dlg.CreateWin(title, bonusSprite, frame, botTitle, description);
-        dlg.doModal(false);
+        dlg.DoModal(false);
         return 1;
     }
     }
 
-    return CHeroWindowEx::processRightSelect(id);
+    return CHeroWindowEx::ProcessRightSelect(id);
 }

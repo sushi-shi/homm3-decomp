@@ -1906,7 +1906,7 @@ documented in widget.h; function exactness does not close that missing body.
 
 ### Shared exit state and explicit dialog branches in the hall handler
 
-THallWindow::windowHandler at 0x461ab0 reached an apparent register-allocation
+THallWindow::WindowHandler at 0x461ab0 reached an apparent register-allocation
 plateau at 93.6672%. DC castle.cpp supplies two missing source structures:
 line 581 initializes the exit flag, line 829 assigns BuyBuild's result, and
 877/880 test the flag and finish the message; lines 843..846 and 858..861

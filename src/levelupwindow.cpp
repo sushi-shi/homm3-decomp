@@ -186,10 +186,10 @@ TLevelUpWindow::~TLevelUpWindow()
 VA(0x004f9780, 0x440)
 DC_ADDRESS(0x0e8c64, 0x3f4)
 MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder
-int TLevelUpWindow::windowHandler(message& msg)
+int TLevelUpWindow::WindowHandler(message& msg)
 {
     if (!giDialogTimeout) {
-        int result = CAdvPopup::windowHandler(msg);
+        int result = CAdvPopup::WindowHandler(msg);
         if (result) {
             if (g_turnDuration.IsExpired())
                 gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
@@ -221,7 +221,7 @@ int TLevelUpWindow::windowHandler(message& msg)
             g_levelUpWindow->Selected = SKILLICON_2_ID;
             widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
             accept->enable(1);
-            g_levelUpWindow->drawWindow(true,
+            g_levelUpWindow->DrawWindow(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -239,7 +239,7 @@ int TLevelUpWindow::windowHandler(message& msg)
             g_levelUpWindow->Selected = SKILLICON_1_ID;
             widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
             accept->enable(1);
-            g_levelUpWindow->drawWindow(true,
+            g_levelUpWindow->DrawWindow(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -289,7 +289,7 @@ int TLevelUpWindow::windowHandler(message& msg)
                 widget* accept =
                     g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
                 accept->enable(1);
-                g_levelUpWindow->drawWindow(true,
+                g_levelUpWindow->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
             }
@@ -306,7 +306,7 @@ int TLevelUpWindow::windowHandler(message& msg)
                 widget* accept =
                     g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
                 accept->enable(1);
-                g_levelUpWindow->drawWindow(true,
+                g_levelUpWindow->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
             }

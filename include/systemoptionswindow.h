@@ -41,7 +41,7 @@ public:
     TSystemOptionsWindow();
     virtual ~TSystemOptionsWindow();
     void DoModal();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
     unsigned char bPrefsChanged;   // +0x60
 

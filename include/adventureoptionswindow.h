@@ -41,7 +41,7 @@ public:
 
     TAdventureOptionsWindow();
     virtual ~TAdventureOptionsWindow();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
 private:
     textWidget* RolloverWidget;

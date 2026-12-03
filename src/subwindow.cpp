@@ -82,7 +82,7 @@ void TSubWindow::Draw(unsigned char update, int iLowID, int iHighID)
         iLowID = FirstWidgetID;
     if (iHighID == heroWindow::MAX_WIDGET_ID)
         iHighID = LastWidgetID;
-    ParentWindow->drawWindow(false, iLowID, iHighID);
+    ParentWindow->DrawWindow(false, iLowID, iHighID);
     if (update) {
         // DC selects a full combat refresh for its combat-mode branch;
         // Complete has only this ordinary parent-relative rectangle path.

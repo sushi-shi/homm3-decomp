@@ -167,10 +167,10 @@ public:
                         unsigned char left_pane);
     void offering_click(long slot, unsigned char right_click);
 
-    virtual void handleWidgetHover(widget* current_widget);  // slot 4
-    virtual void doModal(bool fadeIn);                        // slot 6
-    virtual int windowHandler(message& msg);                   // slot 9
-    virtual int exitDialog(message& msg);                      // slot 14
+    virtual void handle_widget_hover(widget* current_widget);  // slot 4
+    virtual void DoModal(bool fadeIn);                        // slot 6
+    virtual int WindowHandler(message& msg);                   // slot 9
+    virtual int ExitDialog(message& msg);                      // slot 14
 
 private:
     bool add_artifact(type_artifact artifact, TArtifactSlot source);
@@ -306,9 +306,9 @@ public:
 
     virtual ~type_skeleton_window();
     void creature_click(long side, long slot, unsigned char right_click);
-    virtual void handleWidgetHover(widget* current_widget);  // slot 4
-    virtual int windowHandler(message& msg);                   // slot 9
-    virtual int exitDialog(message& msg);                      // slot 14
+    virtual void handle_widget_hover(widget* current_widget);  // slot 4
+    virtual int WindowHandler(message& msg);                   // slot 9
+    virtual int ExitDialog(message& msg);                      // slot 14
 
 private:
     void create_creature_icons(

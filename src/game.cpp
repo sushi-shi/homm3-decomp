@@ -8416,7 +8416,7 @@ void game::ShowComputerScreen()
         gpAdvManager->advWindow->UpdateQuestLogButton(true);
         gpAdvManager->UpdBottomView(true, true, true);
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        gpAdvManager->advWindow->drawWindow(
+        gpAdvManager->advWindow->DrawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         gpWindowManager->UpdateScreen(
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
@@ -8835,10 +8835,10 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
         smack.SaveScreen();
         transferSmack = &smack;
     } else {
-        dlg.setup(DATA_COMPGEN(0x00691210,
+        dlg.Setup(DATA_COMPGEN(0x00691210,
                               adventureRolloverEmptyText, ""),
                   medFont);
-        dlg.open(0, true);
+        dlg.Open(0, true);
         transferSmack = &dlg.smack;
     }
 
@@ -9029,7 +9029,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     if (inGame)
         transferSmack->RestoreScreen();
     else
-        dlg.close(1);
+        dlg.Close(1);
     delete[] data;
     return 1;
 }
@@ -9084,10 +9084,10 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         smack.SaveScreen();
         transferSmack = &smack;
     } else {
-        dlg.setup(DATA_COMPGEN(0x00691210,
+        dlg.Setup(DATA_COMPGEN(0x00691210,
                               adventureRolloverEmptyText, ""),
                   medFont);
-        dlg.open(0, true);
+        dlg.Open(0, true);
         transferSmack = &dlg.smack;
     }
     transferSmack->Start();
@@ -9278,7 +9278,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     transferSmack->Stop();
     if (!inGame)
-        dlg.close(1);
+        dlg.Close(1);
 
     if (isDiff) {
         File file;

@@ -314,7 +314,7 @@ MAC_ADDRESS(0x1ac964, 0xcc)
 void TSystemOptionsWindow::DoModal()
 {
     bPrefsChanged = 0;
-    heroWindow::doModal(false);
+    heroWindow::DoModal(false);
 
     if (bPrefsChanged) {
         if (gbRemoteOn
@@ -339,11 +339,11 @@ void TSystemOptionsWindow::DoModal()
 VA(0x005b3140, 0x61E)
 DC_ADDRESS(0x160770, 0x578)
 MAC_ADDRESS(0x1aca30, 0x6a4)  // vtable slot 9 + inlined help switch
-int TSystemOptionsWindow::windowHandler(message& msg)
+int TSystemOptionsWindow::WindowHandler(message& msg)
 {
     // DC records one procedure-local save, used in both slider arms.
     int save;
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -646,7 +646,7 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
         BroadcastMessage(msg);
     }
     if (!bFirstUpdate)
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\systemoptionswindow.cpp:194

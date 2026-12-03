@@ -475,7 +475,7 @@ void TRandomMapProgress::updateProgressBar()
         return;
     m_drawnPosition = position;
     int partialRow = position % 16;
-    m_window->drawWindow(false,
+    m_window->DrawWindow(false,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
     for (int i = 0; i < fullRow; i++) {
@@ -804,9 +804,9 @@ public:
             creature = SRandom(0, 111);
         } while (creature == eCreatureArchDevil
                  || creature == eCreatureDevil);
-        setup(text, medFont,
+        Setup(text, medFont,
               akCreatureTypeTraits[creature].m_sprite_name, 0);
-        doModal(false);
+        DoModal(false);
     }
 
     // Defined in the class, as Dreamcast's line table has it (ctor 429, Wait
@@ -817,9 +817,9 @@ public:
     VA(0x005891b0, 0x45)
     DC_ADDRESS(0x1477b0, 0x78)
     MAC_ADDRESS(0x186528, 0x88)
-    virtual int handleMessage(message& msg)  // slot 3
+    virtual int handle_message(message& msg)  // slot 3
     {
-        int ret = CAnimatedDlg::handleMessage(msg);
+        int ret = CAnimatedDlg::handle_message(msg);
         m_pNetMsg = GetRemoteData(true, NULL);
         if (m_pNetMsg && m_pNetMsg->m_dpidFrom == m_waitForDPID)
             return ExitDialog(msg);
@@ -3363,7 +3363,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
         w->enable(1);
         w->Draw();
     }
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
 
     if (gbRemoteOn && IsHost())
@@ -3430,7 +3430,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
 
     if (!scenarioOptionsStarted) {
         StartMouseThread();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         smallFont->DrawBoundedString(
             (*g_generalText)[GENERAL_TEXT_SCENARIO_READING_MAP_FILES], gpWindowManager->screenBitmap,
             123, 122, 184, 25, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -3808,7 +3808,7 @@ void TSingleSelectionWindow::hideRandomMapOptions()
 VA(0x005822d0, 0x868)
 DC_ADDRESS(0x1371fc, 0xb2c)
 MAC_ADDRESS(0x17a05c, 0x844)  // anchor-vtable TSingleSelectionWindow vtbl 0x241cac slot11 (ProcessRightSelect override; cf sibling THeroScreenWindow slot11 ProcessRightSelect@CHeroWindowEx)
-unsigned char TSingleSelectionWindow::processRightSelect(int id)
+unsigned char TSingleSelectionWindow::ProcessRightSelect(int id)
 {
     // File rows consume right clicks without opening a popup. Dreamcast's
     // first two source rows prove this guard precedes the detail dispatch.
@@ -3836,7 +3836,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
                               heroSpecificAbility, heroId,
                               theHero->GetSpecificAbilityTextShort(),
                               theHero->getClassName());
-                dlg.doModal(false);
+                dlg.DoModal(false);
             }
         } else {
             CNetPlayerHandlerPlayer* player =
@@ -3860,7 +3860,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
                 dlg.CreateWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
                               (*g_generalText)[GENERAL_TEXT_RANDOM_HERO],
                               (*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_DESCRIPTION]);
-                dlg.doModal(false);
+                dlg.DoModal(false);
             } else {
                 int heroNbr = GetHeroInPos(id - SSW_HERO_DETAIL_FIRST);
                 if (heroNbr != -1) {
@@ -3871,12 +3871,12 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
                                   heroSpecificAbility, heroNbr,
                                   theHero->GetSpecificAbilityTextShort(),
                                   theHero->getClassName());
-                    dlg.doModal(false);
+                    dlg.DoModal(false);
                 }
             }
         }
         DisplayChat();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     }
@@ -3902,14 +3902,14 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
             dlg.CreateWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], randomTown,
                           (*g_generalText)[GENERAL_TEXT_RANDOM_HERO],
                           (*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_DESCRIPTION]);
-            dlg.doModal(false);
+            dlg.DoModal(false);
         } else {
             CTownDlg dlg(!saveGameMode && !loadMode);
             dlg.CreateWin(TownPix, townType * 2 + 2, townType);
-            dlg.doModal(false);
+            dlg.DoModal(false);
         }
         DisplayChat();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     }
@@ -3977,9 +3977,9 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
         }
 
         dlg.CreateWin(header, Resource, sprite, bonusEx, desc);
-        dlg.doModal(false);
+        dlg.DoModal(false);
         DisplayChat();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     }
@@ -3987,18 +3987,18 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
     case SSW_TEAM_ALIGNMENT: {
         CTeamAlignmentDlg dlg(!saveGameMode && !loadMode);
         dlg.CreateWin();
-        dlg.doModal(false);
+        dlg.DoModal(false);
         DisplayChat();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     }
 
     default:
-        if (!CHeroWindowEx::processRightSelect(id))
+        if (!CHeroWindowEx::ProcessRightSelect(id))
             break;
         DisplayChat();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     }
@@ -4732,7 +4732,7 @@ int TSingleSelectionWindow::Update()
 VA(0x00584bf0, 0x50)
 DC_ADDRESS(0x13b104, 0x74)
 MAC_ADDRESS(0x17c860, 0x90)
-void TSingleSelectionWindow::doModal(bool fade)
+void TSingleSelectionWindow::DoModal(bool fade)
 {
     // DC4425 calls the ordinary IsMultiPlayer helper.
     if ((loadMode == 0 && saveGameMode == 0)
@@ -4970,7 +4970,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
         UpdateGameVars();
     fileSlider->SetState(currentIndex);
     if (bUpdate) {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
 }
@@ -5032,8 +5032,8 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     }
 
     if (update) {
-        drawWindow(false, 112, 127);
-        drawWindow(false, 386, 386);
+        DrawWindow(false, 112, 127);
+        DrawWindow(false, 386, 386);
         gpWindowManager->UpdateScreen(456, 402, 290, 25);
     }
 }
@@ -5172,15 +5172,15 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
     }
     if (bUpdate) {
         if (mapChanged) {
-            drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         } else {
             widget* temp = GetWidget(101);
             if (temp->status & widget::WIDGET_ACTIVE) {
                 temp->Draw();
                 GetWidget(361)->Draw();
-                drawWindow(false, 137, 141);
-                drawWindow(false, 190, 195);
-                drawWindow(false, fileSlider->id, fileSlider->id);
+                DrawWindow(false, 137, 141);
+                DrawWindow(false, 190, 195);
+                DrawWindow(false, fileSlider->id, fileSlider->id);
             }
             if (saveGameMode) {
                 GetWidget(388)->Draw();
@@ -5265,7 +5265,7 @@ void TSingleSelectionWindow::SetFilter(int size)
     BroadcastMessage(msg);
     fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
     if (gbRemoteOn != 0 && IsHost()) {
         CSetFilterMsg filterMsg(size);
@@ -5450,7 +5450,7 @@ MAC_ADDRESS(0x17e308, 0x5c)
 void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 {
     updateRandomMapOptionWidgets();
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     this->Update();
 }
 
@@ -5489,7 +5489,7 @@ MAC_ADDRESS(0x17e3c4, 0x60)
 void TSingleSelectionWindow::toggleGeneratedMapList()
 {
     SetupScenarioOptions(1);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     this->Update();
 }
 
@@ -5719,24 +5719,24 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         lastDiff = gpGame->sSetup.difficulty;
         SetDifficultyHiLite();
         SendSetupInfo(0);
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
 
     case SSW_SCENARIO_OPTIONS:
         SetupScenarioOptions(0);
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     case SSW_ADVANCED_OPTIONS:
         SetupAdvancedOptions();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
     case SSW_RANDOM_MAP_OPTIONS:
         toggleRandomMapOptions();
         updateRandomMapOptionWidgets();
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
 
@@ -6120,7 +6120,7 @@ std::string getRandomMapName()
 VA(0x00587bc0, 0x138)
 DC_ADDRESS(0x13ea70, 0x150)
 MAC_ADDRESS(0x17f3a0, 0x130)  // anchor-vtable vtbl 0x241cac slot14 (ExitDialog override; cf sibling THeroScreenWindow slot14 ExitDialog); label "starting_multiplayer_game"
-int TSingleSelectionWindow::exitDialog(message& msg)
+int TSingleSelectionWindow::ExitDialog(message& msg)
 {
     if (!loadMode && !saveGameMode) {
         if (gbRemoteOn)
@@ -6164,7 +6164,7 @@ int TSingleSelectionWindow::exitDialog(message& msg)
 VA(0x00587d00, 0x624)
 DC_ADDRESS(0x13ebc0, 0xb86)
 MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandler override; cf sibling THeroScreenWindow slot9 WindowHandler) + fingerprint w2.43
-int TSingleSelectionWindow::windowHandler(message& msg)
+int TSingleSelectionWindow::WindowHandler(message& msg)
 {
     unsigned char redraw = 0;
     PollSound();
@@ -6174,16 +6174,16 @@ int TSingleSelectionWindow::windowHandler(message& msg)
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         GetWidget(186)->enable(0);
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
 
     if (saveGameMode) {
-        int ret = CAdvPopup::windowHandler(msg);
+        int ret = CAdvPopup::WindowHandler(msg);
         if (ret)
             return ret;
     } else {
-        int ret = CHeroWindowEx::windowHandler(msg);
+        int ret = CHeroWindowEx::WindowHandler(msg);
         if (ret)
             return ret;
 
@@ -6212,7 +6212,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                         currentIndex = newMap;
                         fileSlider->SetState(newMap);
                     }
-                    drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                    DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
                     SetCurrentMap(newMap, true);
                 }
@@ -6230,7 +6230,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                                 SelectionHeaders.size() - g_scenarioListVisibleRows;
                         fileSlider->SetState(currentIndex);
                     }
-                    drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                    DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
                     SetCurrentMap(newMap, true);
                 }
@@ -6243,7 +6243,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                         newTop = 0;
                     currentIndex = newTop;
                     fileSlider->SetState(newTop);
-                    drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                    DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
                     SetCurrentMap(currentIndex + offset, true);
                 }
@@ -6257,7 +6257,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                             newTop = SelectionHeaders.size() - g_scenarioListVisibleRows;
                         currentIndex = newTop;
                         fileSlider->SetState(newTop);
-                        drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                        DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
                         SetCurrentMap(currentIndex + offset, true);
                     }
@@ -6301,7 +6301,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
     }
 
     if (redraw)
-        return exitDialog(msg);
+        return ExitDialog(msg);
     msg.id = 0;
     return 1;
 }
@@ -6831,7 +6831,7 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
         chatMan.PlayerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
     UpdateNameLists();
     DisplayChat();
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     this->Update();
     return true;
 }
@@ -6899,7 +6899,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
     fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     if (SelectionHeaders.size() > 0)
         UpdateGameVars();
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     this->Update();
     return true;
 }
@@ -6943,7 +6943,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
         0, msg->m_isDiff);
     if (!returnValue) {
         UnloadProgressBar();
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         return false;
     }
@@ -6990,7 +6990,7 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     m_randomMapOptions.m_monsterStrength = msg->m_monsterStrength;
     durationIndex = gpGame->sSetup.turnDuration;
     durationSlider->SetState(durationIndex);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
     return true;
 }
@@ -7089,7 +7089,7 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
         pNewPlayerUpdateMan->NewPlayer(pNetMsg->m_dpidFrom);
         if (inAdvancedOptions) {
             if (assignPlayerToOpenHumanSlot(pNetMsg->m_dpidFrom)) {
-                drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
                 this->Update();
             }
@@ -7247,7 +7247,7 @@ inline void TSingleSelectionWindow::OnDurationSlider(int newIndex)
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     if (gbRemoteOn && IsHost())
         SendSetupInfo(0);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
 }
 
@@ -7303,8 +7303,8 @@ void TSingleSelectionWindow::DisplayChat()
         if (chatShowing) {
             chatWidget->Draw();
             chatSlider->Draw();
-            drawWindow(true, chatWidget->id, chatWidget->id);
-            drawWindow(true, chatSlider->id, chatSlider->id);
+            DrawWindow(true, chatWidget->id, chatWidget->id);
+            DrawWindow(true, chatSlider->id, chatSlider->id);
         }
     }
 }
@@ -7392,7 +7392,7 @@ void TSingleSelectionWindow::OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg, bool in
     if (p) {
         p->m_heroIndex = msg->m_heroFace;
         if (!inPopup) {
-            drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             this->Update();
         }
     }
@@ -7441,7 +7441,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     }
     // DC line 7408 names this helper; inlined here.
     UpdateMainWindow();
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
     return true;
 }
@@ -7473,7 +7473,7 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
         sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT),
                 DATA_COMPGEN(0x00683958, unknownHostName, "????????????"));
     chatMan.SystemMsg(text);
-    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
 }
 
@@ -7592,7 +7592,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
     if (!receivingMaps) {
         MakeHeroFilter();
         UpdateAllyEnemyFlags(false);
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
 }
@@ -7929,7 +7929,7 @@ void TSingleSelectionWindow::TurnChatOn(bool update)
     chatShowing = 1;
     SetFocus(chatEdit->id);
     if (update) {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
 }
@@ -7952,7 +7952,7 @@ void TSingleSelectionWindow::TurnChatOff(unsigned char update)
     SetFocus(-1);
     chatShowing = 0;
     if (update) {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
     }
 }
@@ -8524,7 +8524,7 @@ void TSingleSelectionWindow::OnDeleteFile()
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
         SetCurrentMap(0, true);
     } else {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         SetCurrentMap(-1, true);
     }
 }

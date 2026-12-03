@@ -83,7 +83,7 @@ void RecruitSliderCallback(int state, heroWindow* parent_window)
     g_recruitWindow->m_recruitInfo->numberToBuy = state;
     g_recruitWindow->m_acceptButton->enable(state != 0);
     g_recruitWindow->m_recruitInfo->Update(false, -1);
-    g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+    g_recruitWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
 }
 
@@ -701,7 +701,7 @@ inline void recruitUnit::SetRolloverText(int codeY)
     // also calls that overload, with no recorded caller message operation.
     g_recruitWindow->BroadcastMessage(MESSAGE_WIDGET,
         widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(gText));
-    g_recruitWindow->drawWindow(false, RECRUIT_STATUS_BAR_ID,
+    g_recruitWindow->DrawWindow(false, RECRUIT_STATUS_BAR_ID,
         RECRUIT_STATUS_ID);
     gpWindowManager->UpdateScreen(g_recruitWindow->x + 8,
         g_recruitWindow->y + 0x172, 0x1d4, 0x12);
@@ -781,7 +781,7 @@ int recruitUnit::Main(message& msg)
                         ->NextRandomFrame();
             }
         }
-        g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        g_recruitWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                     heroWindow::MAX_WIDGET_ID);
     }
 
@@ -885,7 +885,7 @@ int recruitUnit::Main(message& msg)
                 }
                 break;
             }
-            g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+            g_recruitWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                         heroWindow::MAX_WIDGET_ID);
             break;
 
@@ -898,7 +898,7 @@ int recruitUnit::Main(message& msg)
                 g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 Update(false, -1);
-                g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                g_recruitWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                             heroWindow::MAX_WIDGET_ID);
                 break;
 
@@ -961,7 +961,7 @@ int recruitUnit::Main(message& msg)
                 } else {
                     Update(true, selectedPosition);
                     gpAdvManager->UpdBottomView(true, true, true);
-                    g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                    g_recruitWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                                 heroWindow::MAX_WIDGET_ID);
                 }
                 break;

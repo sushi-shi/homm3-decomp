@@ -151,7 +151,7 @@ DC_ADDRESS(0x12dff0, 0x1dc)
 MAC_ADDRESS(0x16bcb0, 0x2a4)
 bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description)
 {
-    if (!setup(300, 225, 200, 150))
+    if (!Setup(300, 225, 200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
@@ -205,7 +205,7 @@ DC_ADDRESS(0x12e1cc, 0x1d4)
 MAC_ADDRESS(0x16bf54, 0x25c)
 bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description)
 {
-    if (!setup(300, 225, 200, 150))
+    if (!Setup(300, 225, 200, 150))
         return false;
     Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
@@ -287,7 +287,7 @@ bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* spe
 {
     char sTemp[256];
 
-    if (!setup(250, 172, 300, 256))
+    if (!Setup(250, 172, 300, 256))
         return false;
 
     Add(new textWidget(30, 26, width - 60, 36,
@@ -342,7 +342,7 @@ DC_ADDRESS(0x12e708, 0x3be)
 MAC_ADDRESS(0x16c63c, 0x52c)  // anchor-vtable CTownDlg::CreateWin inlines CSpriteWidget ctor (stores vtbl 0x641a00), ret 0xc (3 args)
 bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 {
-    if (!setup(272, 140, 256, 320))
+    if (!Setup(272, 140, 256, 320))
         return false;
 
     Add(new textWidget(10, 26, width - 20, 36,
@@ -419,7 +419,7 @@ bool CTeamAlignmentDlg::CreateWin()
     int xStart;
     char tempText[256];
     int dialogHeight = ((teamCount * 50 + 56) / 64 + 1) * 64;
-    if (!setup(272, (WINDOW_SCREEN_HEIGHT - dialogHeight) / 2, 256,
+    if (!Setup(272, (WINDOW_SCREEN_HEIGHT - dialogHeight) / 2, 256,
                dialogHeight))
         return false;
 

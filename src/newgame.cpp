@@ -154,7 +154,7 @@ void game::ShowScenInfo()
             gGameCommand = NEWGAME_COMMAND_RESTART;
     } else {
         CScenarioInfoDlg scenarioInfo;
-        scenarioInfo.doModal(false);
+        scenarioInfo.DoModal(false);
     }
 }
 

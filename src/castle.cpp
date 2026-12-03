@@ -314,9 +314,9 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 VA(0x00461AB0, 0x767)
 DC_ADDRESS(0x05c884, 0x77c)
 MAC_ADDRESS(0x06d53c, 0x74c)  // THallWindow vtable 0x6437a0 slot 9
-int THallWindow::windowHandler(message& msg)
+int THallWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -459,7 +459,7 @@ int THallWindow::windowHandler(message& msg)
             msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
             msg.m_extraText = gText;
             gpTownManager->dialogWindow->BroadcastMessage(msg);
-            gpTownManager->dialogWindow->drawWindow(
+            gpTownManager->dialogWindow->DrawWindow(
                 false, CASTLE_ROLLOVER_DRAW_FIRST_ID, CASTLE_ROLLOVER_TEXT_ID);
             gpWindowManager->UpdateScreen(8, 0x22c, 0x2de, 0x12);
             return MESSAGE_DISPATCH_CONSUME;

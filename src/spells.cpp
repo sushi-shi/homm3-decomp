@@ -227,7 +227,7 @@ int combatManager::ViewSpells() const
                                    ArmyGroups[1 - currControl],
                                    TSpellbookWindow::eContextCombat,
                                    m_magicTerrain);
-        spellbook.doModal(false);
+        spellbook.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)

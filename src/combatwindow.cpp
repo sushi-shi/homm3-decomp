@@ -224,13 +224,13 @@ VA_COMPGEN(0x004728a0, 0x21, SCALAR_DELETING_DTOR, TCombatWindow)
 VA(0x004728d0, 0x2A)
 DC_ADDRESS(0x069b2c, 0x40)
 MAC_ADDRESS(0x08063c, 0x6c)
-void TCombatWindow::close(unsigned char update)
+void TCombatWindow::Close(unsigned char update)
 {
     if (m_controlSubWindow) {
         delete m_controlSubWindow;
         m_controlSubWindow = NULL;
     }
-    heroWindow::close(update);
+    heroWindow::Close(update);
 }
 
 VA(0x00472900, 0x14E)
@@ -318,7 +318,7 @@ inline void TCombatWindow::set_rollover(const char* new_text)
 VA(0x00472b80, 0x67)
 DC_ADDRESS(0x069da8, 0x56)
 MAC_ADDRESS(0x080a74, 0x68)
-void TCombatWindow::handleWidgetHover(widget* current_widget)
+void TCombatWindow::handle_widget_hover(widget* current_widget)
 {
     const char* newText = current_widget->get_help_text();
     if (m_combatMessageCount > 0
@@ -471,7 +471,7 @@ void TCombatWindow::EndPlacementPhase()
         m_controlSubWindow = NULL;
     }
     m_controlSubWindow = new TCombatControlSubWindow(this);
-    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
 }
 
@@ -509,9 +509,9 @@ void TCombatWindow::DrawChatEdit(unsigned char update)
 VA(0x004732f0, 0x59)
 DC_ADDRESS(0x06a3c0, 0x28)
 MAC_ADDRESS(0x0813b0, 0x44)
-void TCombatWindow::drawWindow(bool update, int low, int high)
+void TCombatWindow::DrawWindow(bool update, int low, int high)
 {
-    heroWindow::drawWindow(update, low, high);
+    heroWindow::DrawWindow(update, low, high);
     DrawChatEdit(update);
 }
 

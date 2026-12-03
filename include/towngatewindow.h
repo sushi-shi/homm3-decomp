@@ -48,7 +48,7 @@ public:
     // DC callback 0x169ba8 calls this private method; retail 0x5c2980 agrees.
     friend void TownGateSliderCallback(int state, heroWindow* parentWindow);
     void DoModal();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
 private:
     void UpdateTownLocators();

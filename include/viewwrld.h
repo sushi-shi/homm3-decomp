@@ -62,9 +62,9 @@ public:
     TViewWorldWindow();
     virtual ~TViewWorldWindow();
     void init(type_point new_center, bool updateFlag);
-    using CAdvPopup::drawWindow;
+    using CAdvPopup::DrawWindow;
     void draw_window();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
 private:
     int convertID2HelpID(int id) const;

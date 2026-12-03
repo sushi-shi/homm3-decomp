@@ -63,7 +63,7 @@ hand-applied names:
 | Site | Name |
 | --- | --- |
 | 800x600 desktop extents (window constructors, `heroWindowManager::Open`, the fizzle clamps, `TPuzzleWindow`, `TAdventureMapWindow`) | `WINDOW_SCREEN_WIDTH/HEIGHT` |
-| `drawWindow(..., -65535, 65535)` (decimal spelling) | `WINDOW_ALL_WIDGETS_LOW/HIGH` |
+| `DrawWindow(..., -65535, 65535)` (decimal spelling) | `WINDOW_ALL_WIDGETS_LOW/HIGH` |
 | `mouseManager` status stores and tests | `STATUS_ACTIVE` |
 | `GetBuildingName` index bases | `BUILDING_ID_TOWN_FIRST`, `BUILDING_ID_UPGRADE_FIRST` (the guards above them test those names) |
 | `getPrimarySkill(2)` | `ePriSkillPower` |
@@ -377,7 +377,7 @@ where a file was read.
 Read whole: overview (from the town arm of `SetupDynamicStuff` to the
 end), spells (whole body) and philai (from line 400 to the end). With
 batches 6 and 7, all three files are now read in full. Non-exact bodies
-(`TOverviewWindow::windowHandler`, `combatManager::CastSpell`,
+(`TOverviewWindow::WindowHandler`, `combatManager::CastSpell`,
 `AI_value_of_event`, `get_skill_value`) and `game::Overview` (CUR 99.98)
 received comments only; the `GetTurnAIVars` lever is untouched.
 
@@ -418,7 +418,7 @@ Original bugs marked:
 | Site | Bug |
 | --- | --- |
 | `overview.cpp` `SetupDynamicStuff` | the backpack arrows are stored at `row * 3 + n` but cleared (here and in `game::Overview`) at `row * 2 + n`: row 3's two arrows are never removed or deleted |
-| `overview.cpp` `TOverviewWindow::windowHandler` | page-down and end clamp the top row to `count - 4` with no lower bound, so with fewer than four heroes or towns it goes negative (checked against retail 0x5221a2..0x52220c) |
+| `overview.cpp` `TOverviewWindow::WindowHandler` | page-down and end clamp the top row to `count - 4` with no lower bound, so with fewer than four heroes or towns it goes negative (checked against retail 0x5221a2..0x52220c) |
 | `overview.cpp` `ProcessIconSelect`, `DoRollover` | quirk: the row guard uses `>` and admits one row past the last item (harmless, no widget there) |
 | `spells.cpp` `DoBolt` | quirk: `drawsPerSegment` is never read; `drawsPerSeg` is always 1 |
 
@@ -427,7 +427,7 @@ Not applied:
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `overview.cpp` `SetupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
-| `overview.cpp` `game::Overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
+| `overview.cpp` `game::Overview`, `WindowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
 | `spells.cpp` `cast_spell` | `NormalDialog(..., 1, ...)`, `get_spell_time(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
 | `spells.cpp` `ShowSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `cast_spell` |
 | `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
@@ -662,7 +662,7 @@ Adopted (exact functions only):
   arms stay direct (they call the helpers); orphaned notes moved onto
   `gGameCommand`, `g_inViewWorld` and removed above `ScreenScroll`;
   stale claims fixed (`SetTownContext` caches the player; `SetHeroContext`
-  has more than three callers; `CAdvPopup::windowHandler` gates on
+  has more than three callers; `CAdvPopup::WindowHandler` gates on
   `gbRemoteOn`; `ViewPuzzle`).
 
 Original bugs and quirks marked:
@@ -1119,7 +1119,7 @@ Consistency pass, not done:
 - The other "not applied: non-exact" items of batches 1-12 whose functions
   now have CUR equal to MAX: combatresultswindow's constructor (justify,
   window and icon flags, `CREATURE_NONE`), viewarmywindow's battle
-  constructor, `cast_spell` in spells, overview's `windowHandler`,
+  constructor, `cast_spell` in spells, overview's `WindowHandler`,
   campaignbrief's handler, philai's `getPrimarySkill` arguments, advmgr's
   `DoAdvCommand` (`0xea5f`) and `QuickInfo` (`NormalDialog` type 4), kb's
   `EarlySetup`, the non-exact game.cpp and customcampaign bodies beyond
@@ -1190,7 +1190,7 @@ kept CUR = MAX to the last digit):
 | combatresultswindow constructor | `font::*_JUSTIFIED` (14), `WINDOW_FLAG_SHADOWED`, `iconWidget::ICON_STYLE_PLAIN` (3), `CREATURE_NONE` (3) | 99.860664 |
 | viewarmywindow battle constructor | `WINDOW_FLAG_SAVE_BACKGROUND \| WINDOW_FLAG_SHADOWED` (as its siblings), `font::LEFT_JUSTIFIED`; its 97.20% note dated | 99.01849 |
 | spells `cast_spell` | `NORMAL_DIALOG_DEFAULT`, `TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID` with `WIDGET_DIMMED \| WIDGET_UPDATE`, `eSpellEffectLightningBolt`, `get_spell_time(SPELL_HYPNOTIZE)` | 99.98393 |
-| overview `windowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
+| overview `WindowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
 | campaignbrief constructor, `CampaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
 | philai `get_skill_value` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
 | advmgr `QuickInfo` | `NORMAL_DIALOG_POPUP` | 98.95628 |

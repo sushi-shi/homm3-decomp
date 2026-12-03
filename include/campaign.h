@@ -37,7 +37,7 @@ public:
     };
     TCampaignSetWindow();
     virtual ~TCampaignSetWindow();
-    virtual int handleMessage(message& msg);
+    virtual int handle_message(message& msg);
     void doModal();
 
     // doCampaignWindow's only instance occupies 0x50 bytes of its frame

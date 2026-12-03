@@ -168,7 +168,7 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
             return;
     }
 
-    if (newWindow->open(newPriority, update))
+    if (newWindow->Open(newPriority, update))
         return;
 
     while (at && at->priority > newPriority)
@@ -202,7 +202,7 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
         return;
-    killWindow->close(1);
+    killWindow->Close(1);
     if (killWindow == headWindow) {
         headWindow = killWindow->nextWindow;
         if (!headWindow)

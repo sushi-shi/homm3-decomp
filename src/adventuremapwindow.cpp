@@ -213,11 +213,11 @@ CAdventurMapChatEdit::CAdventurMapChatEdit(
 
 VA(0x00401400, 0xC5)
 MAC_ADDRESS(0x00026c, 0x20)
-int TAdventureMapWindow::open(int zOrder, bool update)
+int TAdventureMapWindow::Open(int zOrder, bool update)
 {
-    // Mac's override at 0:0x26c only forwards to heroWindow::open;
+    // Mac's override at 0:0x26c only forwards to heroWindow::Open;
     // the immersion mouse-effect lifetime belongs to Windows.
-    int result = heroWindow::open(zOrder, update);
+    int result = heroWindow::Open(zOrder, update);
     if (result == 0) {
         RECT area;
         area.left = 0;
@@ -238,12 +238,12 @@ int TAdventureMapWindow::open(int zOrder, bool update)
 
 VA(0x004014d0, 0x3C)
 MAC_ADDRESS(0x00028c, 0x20)
-void TAdventureMapWindow::close(unsigned char update)
+void TAdventureMapWindow::Close(unsigned char update)
 {
     // Mac 0:0x28c has only the base close call, without immersion teardown.
     delete static_cast<TImmMouseEffect*>(m_immersion);
     m_immersion = NULL;
-    heroWindow::close(update);
+    heroWindow::Close(update);
 }
 
 VA(0x00401510, 0xCB5)
@@ -939,7 +939,7 @@ generic_help:
         // the actual message object.
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
-        drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
+        DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
         gpWindowManager->UpdateScreen(x + RolloverWidget->x,
             y + RolloverWidget->y, RolloverWidget->width,
             RolloverWidget->height);
@@ -1012,7 +1012,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
         WidgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
         for (i = 0; i < NUM_HERO_BUTTONS; i++) {
             int heroId = player->heroes[topHero + i];
@@ -1063,7 +1063,7 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
         WidgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
         for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
             int townId = player->towns[topTown + i];
@@ -1071,7 +1071,7 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
                 && townId == player->currTown) {
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                                  TOWN_0_ID + i, 1);
-                drawWindow(false, TOWN_0_ID + i, TOWN_0_ID + i);
+                DrawWindow(false, TOWN_0_ID + i, TOWN_0_ID + i);
                 break;
             }
         }
@@ -1131,9 +1131,9 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
         && heroId == player->m_currHeroId);
 
     if (drawWinSect) {
-        drawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
-        drawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
-        drawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
+        DrawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
+        DrawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
+        DrawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
         if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
@@ -1165,12 +1165,12 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
     }
 
     if (drawWinSect) {
-        drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
+        DrawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         if (which < player->numTowns && !gbAllBlack
             && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + which, 1);
-            drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
+            DrawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         }
         if (update)
             gpWindowManager->UpdateScreen(0x2eb, 32 * which + 0xd4, 0x30, 0x20);
@@ -1191,7 +1191,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
             && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + i, 1);
-            drawWindow(update, TOWN_0_ID + i, TOWN_0_ID + i);
+            DrawWindow(update, TOWN_0_ID + i, TOWN_0_ID + i);
             break;
         }
     }
@@ -1377,7 +1377,7 @@ DC_ADDRESS(0x0011f4, 0x44)
 MAC_ADDRESS(0x003c1c, 0x78)
 void TAdventureMapWindow::DrawChatText(bool update)
 {
-    drawWindow(false, CHAT_TEXT_ID, CHAT_TEXT_ID);
+    DrawWindow(false, CHAT_TEXT_ID, CHAT_TEXT_ID);
     if (update)
         gpWindowManager->UpdateScreen(ChatTextWidget->x, ChatTextWidget->y,
             ChatTextWidget->width, ChatTextWidget->height);
@@ -1416,7 +1416,7 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
     setAdvWinButtonPalette(END_TURN_ID, player);
 
     if (draw)
-        drawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);
+        DrawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);
 }
 
 #if 0  // @carcass

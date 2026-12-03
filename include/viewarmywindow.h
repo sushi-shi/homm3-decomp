@@ -44,7 +44,7 @@ public:
     virtual ~TViewArmyWindow();
     void DoModal();
     void QuickView();
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
 private:
     enum EOtherWidgetIDs {

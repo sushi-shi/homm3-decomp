@@ -1319,12 +1319,12 @@ CAnimatedDlg::~CAnimatedDlg()
 VA(0x00554b10, 0x20)
 DC_ADDRESS(0x11d290, 0x20)
 MAC_ADDRESS(0x2130b4, 0x28)
-unsigned char CAnimatedDlg::setup(
+unsigned char CAnimatedDlg::Setup(
     const char* cText, font* pFont, const char* sSprite, int seq)
 {
     m_sSprite = sSprite;
     m_seq = seq;
-    return CTextDialog::setup(cText, pFont);
+    return CTextDialog::Setup(cText, pFont);
 }
 
 VA(0x00554b30, 0xF5)
@@ -1366,11 +1366,11 @@ void CAnimatedDlg::CalcSpriteDimensions(
 VA(0x00554c30, 0xB8)
 DC_ADDRESS(0x11d394, 0xfc)
 MAC_ADDRESS(0x2131e8, 0xfc)
-void CAnimatedDlg::calcDimensions(
+void CAnimatedDlg::CalcDimensions(
     const char* cText, font* pFont, int& winX, int& winY,
     int& winWidth, int& winHeight)
 {
-    CTextDialog::calcDimensions(
+    CTextDialog::CalcDimensions(
         cText, pFont, winX, winY, winWidth, winHeight);
 
     m_pSprite = ResourceManager::GetSprite(m_sSprite);
@@ -1410,7 +1410,7 @@ void CAnimatedDlg::DrawSprite()
 VA(0x00554d90, 0x80)
 DC_ADDRESS(0x11d558, 0x12)
 MAC_ADDRESS(0x2133bc, 0x24)
-int CAnimatedDlg::handleMessage(message& msg)
+int CAnimatedDlg::handle_message(message& msg)
 {
     TickAnimation();
     return 0;
@@ -1427,7 +1427,7 @@ void CAnimatedDlg::TickAnimation()
         m_spriteFrame = (m_spriteFrame + 1)
                       % m_pSprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
-        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         gpWindowManager->UpdateScreen(x, y, width, height);
     }
 }
@@ -1435,7 +1435,7 @@ void CAnimatedDlg::TickAnimation()
 VA(0x00554e90, 0x7D)
 DC_ADDRESS(0x11d5dc, 0xec)
 MAC_ADDRESS(0x2134d0, 0xc4)
-void CAnimatedDlg::drawWindow(bool update, int iLowID, int iHighIDtrue)
+void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
 {
     if (!m_palUpdated) {
         if (gpGame->GetLocalPlayer()) {
@@ -1447,8 +1447,8 @@ void CAnimatedDlg::drawWindow(bool update, int iLowID, int iHighIDtrue)
         m_palUpdated = 1;
     }
 
-    heroWindow::drawWindow(update, iLowID, iHighIDtrue);
-    heroWindow::drawWindow(update, iLowID, iHighIDtrue);
+    heroWindow::DrawWindow(update, iLowID, iHighIDtrue);
+    heroWindow::DrawWindow(update, iLowID, iHighIDtrue);
     DrawSprite();
 }
 
@@ -1475,9 +1475,9 @@ void CWaitForReadyPlayersDlg::Wait()
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
         creature = SRandom(0, 111);
 
-    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
+    Setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
-    doModal(false);
+    DoModal(false);
 
     if (g_dPlay->IsHost()) {
         CAllReadyToPlayMsg msg;
@@ -1531,9 +1531,9 @@ void WaitForReadyToPlayMsg()
 VA(0x00555190, 0x319)
 DC_ADDRESS(0x11f9f0, 0x200)
 MAC_ADDRESS(0x215e2c, 0x2e4)
-int CWaitForReadyPlayersDlg::handleMessage(message& msg)
+int CWaitForReadyPlayersDlg::handle_message(message& msg)
 {
-    CAnimatedDlg::handleMessage(msg);
+    CAnimatedDlg::handle_message(msg);
     PollSound();
 
     if (GameTime::ElapsedSince(lastMsg) > 1000) {
@@ -2038,9 +2038,9 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     CTextDialog dlg(0x12);
-    dlg.setup((*g_generalText)[GENERAL_TEXT_PLAYER_DROP_RELOAD],
+    dlg.Setup((*g_generalText)[GENERAL_TEXT_PLAYER_DROP_RELOAD],
               medFont);
-    dlg.open(0, true);
+    dlg.Open(0, true);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     CHourGlass hourGlass(true);
@@ -2048,7 +2048,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
         gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 0);
     }
 
-    dlg.close(1);
+    dlg.Close(1);
     hourGlass.Stop();
     UpdateCurrentPlayers();
 
@@ -2190,9 +2190,9 @@ void CLevelPickWaitDlg::WaitForLevels(int fromWho)
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
         creature = SRandom(0, 111);
 
-    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), medFont,
+    Setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
-    doModal(false);
+    DoModal(false);
 }
 
 VA_COMPGEN(0x00556b70, 0x21, SCALAR_DELETING_DTOR, CLevelPickWaitDlg)
@@ -2200,9 +2200,9 @@ VA_COMPGEN(0x00556b70, 0x21, SCALAR_DELETING_DTOR, CLevelPickWaitDlg)
 VA(0x00556c20, 0x2F5)
 DC_ADDRESS(0x11e718, 0x130)
 MAC_ADDRESS(0x214874, 0x178)
-int CLevelPickWaitDlg::handleMessage(message& msg)
+int CLevelPickWaitDlg::handle_message(message& msg)
 {
-    CAnimatedDlg::handleMessage(msg);
+    CAnimatedDlg::handle_message(msg);
     PollSound();
 
     CNetMsg* netMsg = GetRemoteData(true, NULL);
@@ -2300,17 +2300,17 @@ void CWaitForRemoteBattleDlg::Wait(int playerPos)
 {
     m_playerPos = playerPos;
     int creature = SRandom(0, 111);
-    setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE), medFont,
+    Setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 12);
-    doModal(false);
+    DoModal(false);
 }
 
 VA(0x005570f0, 0x1E9)
 DC_ADDRESS(0x11e9a0, 0x158)
 MAC_ADDRESS(0x214cb0, 0x1b8)
-int CWaitForRemoteBattleDlg::handleMessage(message& msg)
+int CWaitForRemoteBattleDlg::handle_message(message& msg)
 {
-    CAnimatedDlg::handleMessage(msg);
+    CAnimatedDlg::handle_message(msg);
     PollSound();
 
     CNetMsg* netMsg = GetRemoteData(true, NULL);
@@ -2542,7 +2542,7 @@ VA_COMPGEN(0x00557760, 0x21, SCALAR_DELETING_DTOR, CGameTransferDlg)
 VA(0x00557790, 0x51)
 DC_ADDRESS(0x11eed8, 0x5c)
 MAC_ADDRESS(0x215410, 0x74)
-void CGameTransferDlg::calcDimensions(const char* cText, font* pFont,
+void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
                                       int& winX, int& winY,
                                       int& winWidth, int& winHeight)
 {

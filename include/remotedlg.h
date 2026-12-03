@@ -54,14 +54,14 @@ class CAnimatedDlg : public CTextDialog {
 public:
     CAnimatedDlg();
     virtual ~CAnimatedDlg();
-    virtual unsigned char setup(const char* cText, font* pFont,
+    virtual unsigned char Setup(const char* cText, font* pFont,
                                 const char* sSprite, int seq);  // slot 13
-    virtual void calcDimensions(const char* cText, font* currentFont,
+    virtual void CalcDimensions(const char* cText, font* currentFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);  // slot 12
-    virtual int handleMessage(message& msg);  // slot 3
+    virtual int handle_message(message& msg);  // slot 3
     // Original DC DrawWindow@CAnimatedDlg@@UAAX_NHH@Z proves bool.
-    virtual void drawWindow(bool update, int iLowID,
+    virtual void DrawWindow(bool update, int iLowID,
                             int iHighIDtrue);  // slot 5
     void TickAnimation();
     void DrawSprite();
@@ -94,7 +94,7 @@ public:
     CNetMsgHandlerPause m_netMsgHandler;  // +0x80
     CWaitForReadyPlayersDlg();
     void Wait();
-    virtual int handleMessage(message& msg);  // slot 3
+    virtual int handle_message(message& msg);  // slot 3
     bool AllPlayersReady();
 
 protected:
@@ -127,7 +127,7 @@ public:
     unsigned char m_playerDropped;  // +0x8c
     CLevelPickWaitDlg();
     void WaitForLevels(int fromWho);
-    virtual int handleMessage(message& msg);  // slot 3
+    virtual int handle_message(message& msg);  // slot 3
 
 protected:
     int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
@@ -149,7 +149,7 @@ public:
     CCombatInitMsg* m_pCombatInitMsg;
     CWaitForRemoteBattleDlg();
     void Wait(int playerPos);
-    virtual int handleMessage(message& msg);  // slot 3
+    virtual int handle_message(message& msg);  // slot 3
 
 protected:
     int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
@@ -247,7 +247,7 @@ public:
     // when the progress window, rather than the adventure view, owns it.
     CGameTransferSmack smack;  // +0x58
     CGameTransferDlg(unsigned char sending);
-    virtual void calcDimensions(const char* cText, font* pFont,
+    virtual void CalcDimensions(const char* cText, font* pFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);  // slot 12
 

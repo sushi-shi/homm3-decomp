@@ -43,7 +43,7 @@ public:
     virtual ~TSplitWindow();
     void UpdateSplitArmy(unsigned char bUpdate);
     void SetRolloverText(int codeY);
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 };
 SIZE(TSplitWindow, 0x80);
 

@@ -247,7 +247,7 @@ DC_ADDRESS(0x1970a8, 0x18)
 MAC_ADDRESS(0x20abe4, 0x34)
 void widget::process_hover()
 {
-    parentWindow->handleWidgetHover(this);
+    parentWindow->handle_widget_hover(this);
 }
 
 // Dreamcast calls send_message in both enable branches; the helper is

@@ -622,7 +622,7 @@ MAC_ADDRESS(0x07dd74, 0x4c)
 static void UpdateCombatOptions(int bFirstUpdate)
 {
     if (!bFirstUpdate) {
-        g_combatOptionsWindow->drawWindow(true,
+        g_combatOptionsWindow->DrawWindow(true,
             heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }

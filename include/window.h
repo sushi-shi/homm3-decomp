@@ -123,16 +123,16 @@ public:
 
     virtual ~heroWindow();
     // Original DC public ?Open@heroWindow@@UAAHH_N@Z proves bool update.
-    virtual int open(int newPriority, bool update);
-    virtual void close(unsigned char update);         // slot 2, retail 0x5fec60
-    virtual int handleMessage(message& msg);         // slot 3, folded onto 0x4ec560
-    virtual void handleWidgetHover(widget* current);      // slot 4, folded onto 0x485d80
+    virtual int Open(int newPriority, bool update);
+    virtual void Close(unsigned char update);         // slot 2, retail 0x5fec60
+    virtual int handle_message(message& msg);         // slot 3, folded onto 0x4ec560
+    virtual void handle_widget_hover(widget* current);      // slot 4, folded onto 0x485d80
     // Original DC DrawWindow@@UAAX_NHH@Z proves bool despite lowered 0x20.
-    virtual void drawWindow(bool update, int iLowID, int iHighID);
+    virtual void DrawWindow(bool update, int iLowID, int iHighID);
     // DC DoModal's UAAX_N public and all three overrides prove void(bool).
     // Retail callers discard EAX; the dispatcher's residual value is not
     // a returned dialog result. The virtual slot remains unchanged.
-    virtual void doModal(bool fadeIn);
+    virtual void DoModal(bool fadeIn);
 
 protected:
     void delete_widgets();
@@ -198,19 +198,19 @@ public:
     VA(0x00405680, 0x10)
     DC_ADDRESS(0x002dcc, 0x16)
     MAC_ADDRESS(0x005c18, 0x2c)  // shared slot-3 header forwarder
-    virtual int handleMessage(message& msg)
+    virtual int handle_message(message& msg)
     {
-        return windowHandler(msg);
+        return WindowHandler(msg);
     }
-    virtual int windowHandler(message& msg);                            // slot 9
+    virtual int WindowHandler(message& msg);                            // slot 9
     virtual unsigned char ProcessHover(int mouseX, int mouseY);         // slot 10
-    virtual unsigned char processRightSelect(int id);                   // slot 11
+    virtual unsigned char ProcessRightSelect(int id);                   // slot 11
     // Original SetHelpText@@QAAXPAUTHelpText@@HH_N forwards a bool.
     void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
 
 protected:
-    virtual int onWidgetDeselect(int id, bool& bExitFlag);  // slot 12
-    virtual textWidget* getRolloverWidget();                            // slot 13
+    virtual int OnWidgetDeselect(int id, bool& bExitFlag);  // slot 12
+    virtual textWidget* GetRolloverWidget();                            // slot 13
 };
 
 unsigned char InitializeWinSetupText();

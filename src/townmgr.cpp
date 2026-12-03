@@ -1435,7 +1435,7 @@ void TTownScreenWindow::UpdateTownLocators()
     else
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x99,
                          widget::WIDGET_DIMMED_NODRAW);
-    drawWindow(false, 0x9b, 0xa3);
+    DrawWindow(false, 0x9b, 0xa3);
 }
 
 // The bonus-display formatter: one growth-bonus slot per built dwelling
@@ -1887,7 +1887,7 @@ void townManager::SetupTown(bool fade)
     townWindow->BroadcastMessage(msg);
 
     if (!fade)
-        townWindow->drawWindow(false, 148, 150);
+        townWindow->DrawWindow(false, 148, 150);
 
     if (loadedTownType != currTown->townType) {
         if (loadedTownType != -1)
@@ -2587,7 +2587,7 @@ void townManager::ShowText()
     msg.codeY = 0x97;
     msg.m_extraText = townText;
     townWindow->BroadcastMessage(msg);
-    townWindow->drawWindow(false, 0x97, 0x97);
+    townWindow->DrawWindow(false, 0x97, 0x97);
     gpWindowManager->UpdateScreen(7, 0x22b, 0x2de, 0x13);
 }
 
@@ -2789,7 +2789,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     textMessage.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x29,
                      textMessage.extra);
-    drawWindow(false, 0x28, 0x29);
+    DrawWindow(false, 0x28, 0x29);
     gpWindowManager->UpdateScreen(x + 8, y + 0x22c, 0x2e0, 0x12);
 }
 
@@ -2805,9 +2805,9 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
 VA(0x005c9930, 0x2AC)
 DC_ADDRESS(0x16e43c, 0x28e)
 MAC_ADDRESS(0x1c2d50, 0x300)  // anchor-vtable 0x643764 slot 9 + anchor-callee(SetRolloverText 0x5c9710 + ViewArmy/HeroView/ConvertToHover) + arity(ret 4)
-int TThievesGuildWindow::windowHandler(message& msg)
+int TThievesGuildWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -3365,7 +3365,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
     textMessage.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 3,
                      textMessage.extra);
-    drawWindow(false, 2, 3);
+    DrawWindow(false, 2, 3);
     gpWindowManager->UpdateScreen(8, 0x22c, 0x2e0, 0x12);
 }
 
@@ -3401,9 +3401,9 @@ void TMageGuildWindow::SetRolloverText(int codeY)
 VA(0x005ce370, 0x1F0)
 DC_ADDRESS(0x171118, 0x1ac)
 MAC_ADDRESS(0x1c90ec, 0x2f0)  // anchor-vtable 0x6437dc slot 9 + anchor-callee(SetRolloverText 0x5ce1c0, whose sole caller this is) + arity(ret 4)
-int TMageGuildWindow::windowHandler(message& msg)
+int TMageGuildWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -3531,9 +3531,9 @@ void townManager::handle_mage_guild_click()
 
     create_popup_bank(dialogWindow);
 
-    dialogWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    dialogWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
-    dialogWindow->doModal(false);
+    dialogWindow->DoModal(false);
 
     if (pNetMsgHandler)
         pNetMsgHandler->SetResourceDisplay(townBank);
@@ -3861,7 +3861,7 @@ void type_garrison_base_window::ShowText()
     msg.codeY = 0xc9;
     msg.m_extraText = gpTownManager->townText;
     BroadcastMessage(msg);
-    drawWindow(false, 0xc8, 0xc9);
+    DrawWindow(false, 0xc8, 0xc9);
     gpWindowManager->UpdateScreen(x + 7, y + 0x171, 0x217, 0x13);
 }
 
@@ -3894,9 +3894,9 @@ void type_garrison_base_window::ViewArmy()
 VA(0x005d0910, 0x228)
 DC_ADDRESS(0x172cf4, 0x240)
 MAC_ADDRESS(0x1cc924, 0x25c)  // anchor-vtable 0x643818 slot 9 + anchor-callee(SetCommandAndText 0x5d05f0 + DoCommand) + arity(ret 4)
-int type_garrison_base_window::windowHandler(message& msg)
+int type_garrison_base_window::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -4072,7 +4072,7 @@ void DoEventGarrison(hero* inHero, garrison* thisGarrison)
     if (!thisGarrison->m_removableTroops)
         owner = -1;
     TGarrisonWindow garrisonWindow(inHero, owner, thisGarrison->garrisonArmy);
-    garrisonWindow.doModal(false);
+    garrisonWindow.DoModal(false);
 }
 
 VA(0x005d11d0, 0xDA)
@@ -4087,7 +4087,7 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount)
     type_monster_join_window joinWindow(inHero, &monsters, 0);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
-    joinWindow.doModal(false);
+    joinWindow.DoModal(false);
 }
 
 VA(0x005d12b0, 0xA5)
@@ -4098,7 +4098,7 @@ void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flags)
     type_monster_join_window monster_window(inHero, monsters, flags);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
-    monster_window.doModal(false);
+    monster_window.DoModal(false);
 }
 
 VA(0x005d1360, 0x69A)
@@ -4239,7 +4239,7 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
     textMessage.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
                      textMessage.extra);
-    drawWindow(false, 7, 8);
+    DrawWindow(false, 7, 8);
     gpWindowManager->UpdateScreen(x + 8, y + 0x16b, 0x138, 0x11);
 }
 
@@ -4253,9 +4253,9 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
 VA(0x005d1c60, 0xC2)
 DC_ADDRESS(0x173bc8, 0x116)
 MAC_ADDRESS(0x1ce180, 0x158)  // anchor-vtable 0x6438cc slot 9 + arity + the two text call edges
-int TBlacksmithWindow::windowHandler(message& msg)
+int TBlacksmithWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -4280,7 +4280,7 @@ int TBlacksmithWindow::windowHandler(message& msg)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_machineIcon->SetIconFrame(m_machineIcon->Frame + 1);
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
 }
@@ -4318,7 +4318,7 @@ void DoBlacksmith(int heroID, int type)
     g_blacksmithWindow = new TBlacksmithWindow(heroID, type);
     if (!g_blacksmithWindow)
         MemError();
-    g_blacksmithWindow->doModal(false);
+    g_blacksmithWindow->DoModal(false);
     delete g_blacksmithWindow;
 
     if (g_currentPlayer->IsLocalHuman()
@@ -4470,7 +4470,7 @@ void TShipWindow::SetRolloverText(int codeY)
     textMessage.m_extraText = gText;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
                      textMessage.extra);
-    drawWindow(false, 7, 8);
+    DrawWindow(false, 7, 8);
     gpWindowManager->UpdateScreen(x + 8, y + 0x16b, 0x138, 0x11);
 }
 
@@ -4482,9 +4482,9 @@ void TShipWindow::SetRolloverText(int codeY)
 VA(0x005d25a0, 0x17A)
 DC_ADDRESS(0x1746dc, 0x11e)
 MAC_ADDRESS(0x1cf3dc, 0x1c8)  // anchor-vtable 0x643908 slot 9 + arity + boatIcon/boatFrame edges
-int TShipWindow::windowHandler(message& msg)
+int TShipWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -4512,7 +4512,7 @@ int TShipWindow::windowHandler(message& msg)
         if (m_boatFrame >= m_boatIcon->Sprite->GetNumFrames(7))
             m_boatFrame = 0;
         m_boatIcon->SetIconFrame(m_boatFrame);
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
 }
@@ -4528,7 +4528,7 @@ void DoShipyard(int type)
     g_shipWindow = new TShipWindow(type);
     if (!g_shipWindow)
         MemError();
-    g_shipWindow->doModal(false);
+    g_shipWindow->DoModal(false);
     delete g_shipWindow;
 }
 
@@ -4544,9 +4544,9 @@ void townManager::DoHall()
 
     create_popup_bank(dialogWindow);
 
-    dialogWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    dialogWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
-    dialogWindow->doModal(false);
+    dialogWindow->DoModal(false);
 
     delete dialogWindow;
     delete townPopupBank;
@@ -4684,7 +4684,7 @@ void townManager::doUniversity()
         type_university townUniversity;
         townUniversity.initializeMagicSkills();
         type_university_window universityWin(townHero, &townUniversity, 1);
-        universityWin.doModal(false);
+        universityWin.DoModal(false);
     }
 }
 
@@ -4721,7 +4721,7 @@ void townManager::DoSkeletonTransformer()
 
     {
         type_skeleton_window skeletonWin(transformGroup);
-        skeletonWin.doModal(false);
+        skeletonWin.DoModal(false);
     }
 
     ResetStrips();
@@ -5017,13 +5017,13 @@ int townManager::Main(message& msg)
                     castleWin->CastleBank =
                         new TResourceDisplay(castleWin, true);
                     castleWin->CastleBank->Update(true, false);
-                    castleWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                    castleWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                           heroWindow::MAX_WIDGET_ID);
                     glTimers[0] = GameTime::Get() + 100;
                     if (pNetMsgHandler)
                         pNetMsgHandler->SetResourceDisplay(
                             castleWin->CastleBank);
-                    castleWin->doModal(false);
+                    castleWin->DoModal(false);
                     if (pNetMsgHandler)
                         pNetMsgHandler->SetResourceDisplay(townBank);
                     castleOpen = 0;
@@ -5643,7 +5643,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         if (isGarrison) {
             HeroView(destStrip->m_thisHero->id, 1, 0, 0);
             gpAdvManager->RedrawAdvScreen(0, 0);
-            garrisonWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+            garrisonWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
             gpWindowManager->UpdateScreen();
         } else if (!srcStrip->m_pos) {
@@ -5797,7 +5797,7 @@ void townManager::RedrawTownScreen()
     garrisonStrip->DrawIcons(0, creature);
     heroStrip->DrawIcons(0, creature);
     UpdateTownInfo();
-    townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+    townWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
 }
@@ -6157,7 +6157,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
             msg.extra = widget::WIDGET_DIMMED_NODRAW;
             window->BroadcastMessage(msg);
         }
-        window->doModal(false);
+        window->DoModal(false);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
             objToBuild = buildingId;
             for (i = 0; i < numResources; i++)
@@ -6197,7 +6197,7 @@ void TBuyBuildWindow::SetRolloverText(int codeY)
     // temporary message in this helper.
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 7,
                      reinterpret_cast<int>(gText));
-    drawWindow(true, 6, 7);
+    DrawWindow(true, 6, 7);
 }
 
 // Original: TBuyBuildWindow::SetRightClickText; townmgr.cpp:7509
@@ -6218,9 +6218,9 @@ void TBuyBuildWindow::SetRightClickText(int)
 VA(0x005d6810, 0xFB)
 DC_ADDRESS(0x1799bc, 0xa8)
 MAC_ADDRESS(0x1d3c04, 0xcc)  // anchor-vtable 0x643944 slot 9 + arity
-int TBuyBuildWindow::windowHandler(message& msg)
+int TBuyBuildWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -6600,7 +6600,7 @@ void TTavernWindow::SetRolloverText(int codeY)
     }
 
     m_rolloverText->SetText(gText);
-    drawWindow(false, 13, 14);
+    DrawWindow(false, 13, 14);
 }
 
 // The tavern's handler. Three jobs, in the compiland's usual order:
@@ -6642,9 +6642,9 @@ void TTavernWindow::SetRolloverText(int codeY)
 VA(0x005d7b30, 0x2E1)
 DC_ADDRESS(0x17aa28, 0x314)
 MAC_ADDRESS(0x1d5870, 0x3a4)  // anchor-vtable 0x643980 slot 9 + anchor-callee(SetRolloverText 0x5d7920 + TThievesGuildWindow ctor) + arity(ret 4)
-int TTavernWindow::windowHandler(message& msg)
+int TTavernWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -6660,7 +6660,7 @@ int TTavernWindow::windowHandler(message& msg)
                 if (!g_thievesGuildWindow)
                     MemError();
                 VideoPause();
-                g_thievesGuildWindow->doModal(false);
+                g_thievesGuildWindow->DoModal(false);
                 VideoResume();
                 delete g_thievesGuildWindow;
                 break;
@@ -6716,7 +6716,7 @@ int TTavernWindow::windowHandler(message& msg)
                 // Windows 0x5d7dac calls VideoOpen then draws directly.
                 if (!VideoPlaying())
                     VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
-                drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
             }
             break;
@@ -6738,11 +6738,11 @@ int TTavernWindow::windowHandler(message& msg)
 VA(0x005d7e20, 0x42)
 DC_ADDRESS(0x17ad3c, 0x3a)
 MAC_ADDRESS(0x1d5c14, 0x84)
-int TTavernWindow::open(int newPriority, bool update)
+int TTavernWindow::Open(int newPriority, bool update)
 {
     ResourceManager::del_Spr_from_Cache();
     VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
-    int result = heroWindow::open(newPriority, update);
+    int result = heroWindow::Open(newPriority, update);
     if (result)
         VideoClose();
     return result;
@@ -6751,10 +6751,10 @@ int TTavernWindow::open(int newPriority, bool update)
 VA(0x005d7e70, 0x1B)
 DC_ADDRESS(0x17ad78, 0x12)
 MAC_ADDRESS(0x1d5c98, 0x44)
-void TTavernWindow::close(unsigned char update)
+void TTavernWindow::Close(unsigned char update)
 {
     VideoClose();
-    heroWindow::close(update);
+    heroWindow::Close(update);
 }
 
 VA(0x005d7e90, 0x30)
@@ -6869,7 +6869,7 @@ static unsigned char DoTavern()
     // Both retail builds disable recruitment for nonlocal players.
     if (!g_currentPlayer->IsLocalHuman())
         g_tavernWindow->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(0);
-    g_tavernWindow->doModal(false);
+    g_tavernWindow->DoModal(false);
     delete g_tavernWindow;
     castleOpen = 0;
     return gpWindowManager->dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
@@ -6911,7 +6911,7 @@ void townManager::DoTownTavern()
 
     SAMPLE2 sample = LoadPlaySample("buildtwn.82M");
     divideStatus = 0;
-    townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+    townWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
     garrisonStrip->DrawIcons(0, eCreatureNone);
     heroStrip->DrawIcons(0, eCreatureNone);
@@ -7537,7 +7537,7 @@ void TCastleWindow::ShowText()
     msg.codeY = 0x8a;
     msg.m_extraText = gText;
     BroadcastMessage(msg);
-    drawWindow(false, 0x89, 0x8a);
+    DrawWindow(false, 0x89, 0x8a);
     gpWindowManager->UpdateScreen(10, 0x22c, 0x2d6, 0x13);
 }
 
@@ -7652,9 +7652,9 @@ void TCastleWindow::Recruit(int i)
 VA(0x005dcf80, 0x401)
 DC_ADDRESS(0x17f818, 0x4f0)
 MAC_ADDRESS(0x1e1048, 0x538)  // anchor-vtable 0x6439bc slot 9 + arity
-int TCastleWindow::windowHandler(message& msg)
+int TCastleWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::windowHandler(msg);
+    int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -7816,7 +7816,7 @@ int TCastleWindow::windowHandler(message& msg)
             SpriteWidget[i]->NextRandomFrame();
         if (use8)
             SpriteWidget[TOWN_DWELLING_COUNT]->NextRandomFrame();
-        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
 }

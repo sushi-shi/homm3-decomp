@@ -39,7 +39,7 @@ public:
     TPuzzleWindow(int puzzlenum);
     virtual ~TPuzzleWindow();
     int UpdatePuzzle(int full);
-    virtual int windowHandler(message& msg);
+    virtual int WindowHandler(message& msg);
 
 private:
     TResourceDisplay* puzzleResourceBar;
