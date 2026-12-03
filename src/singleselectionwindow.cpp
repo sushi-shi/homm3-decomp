@@ -3056,7 +3056,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
-        for (int i = 0; i < g_hotSeatMan->m_playerCount; ++i) {
+        for (int i = 0; i < g_hotSeatMan->playerCount; ++i) {
             CNetPlayerInfo player(g_hotSeatMan->getName(i), i + 1);
             setNewPlayerSlot(&player);
         }
@@ -3118,7 +3118,7 @@ void TSingleSelectionWindow::setupNewGameMode()
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
-        for (int i = 0; i < g_hotSeatMan->m_playerCount; ++i) {
+        for (int i = 0; i < g_hotSeatMan->playerCount; ++i) {
             CNetPlayerInfo player(g_hotSeatMan->getName(i), i + 1);
             setNewPlayerSlot(&player);
         }

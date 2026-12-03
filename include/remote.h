@@ -25,21 +25,21 @@ public:
         MAX_PLAYERS = 8,
         PLAYER_NAME_SIZE = 21
     };
-    int m_playerCount;
-    char m_names[MAX_PLAYERS][PLAYER_NAME_SIZE];
+    int playerCount;
+    char names[MAX_PLAYERS][PLAYER_NAME_SIZE];
 
     DC_ADDRESS(0x101da8, 0x1c)
     CHotSeatMan() { clear(); }
 
     DC_ADDRESS(0x101dc4, 0x6)
-    void clear() { m_playerCount = 0; }
+    void clear() { playerCount = 0; }
 
     DC_ADDRESS(0x101dcc, 0x34)
     void addPlayer(const char* name)
     {
-        if (m_playerCount < MAX_PLAYERS) {
-            strcpy(m_names[m_playerCount], name);
-            ++m_playerCount;
+        if (playerCount < MAX_PLAYERS) {
+            strcpy(names[playerCount], name);
+            ++playerCount;
         }
     }
 
@@ -48,9 +48,9 @@ public:
     DC_ADDRESS(0x147478, 0x28)
     char* getName(int player)
     {
-        if (player >= m_playerCount)
+        if (player >= playerCount)
             return NULL;
-        return m_names[player];
+        return names[player];
     }
 };
 SIZE(CHotSeatMan, 0xac);
