@@ -316,7 +316,7 @@ public:
     virtual int onEscape(message msg);
     virtual void sendChatCleanup();
     virtual void activate();
-    unsigned char m_activated;
+    unsigned char activated;
     char m_paddingAfterActivated[3];
 };
 
@@ -331,7 +331,7 @@ inline CGameChatEdit::CGameChatEdit(
                 backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
                 insetX, insetY)
 {
-    m_activated = 0;
+    activated = 0;
 }
 
 // E:\gamedcs\remote.h:446
@@ -340,7 +340,7 @@ DC_ADDRESS(0x0030c8, 0x48)
 MAC_ADDRESS(0x003f8c, 0x74)
 inline int CGameChatEdit::onKeyPress(message* msg)
 {
-    if (m_activated)
+    if (activated)
         return CChatEdit::onKeyPress(msg);
 
     if (getCharPressed(msg) == KEYCODE_TAB) {
@@ -356,7 +356,7 @@ DC_ADDRESS(0x003110, 0x68)
 MAC_ADDRESS(0x004000, 0xd4)
 inline int CGameChatEdit::onEscape(message msg)
 {
-    m_activated = 0;
+    activated = 0;
     parentWindow->setFocus(-1);
     setFocus(false);
     return CChatEdit::onEscape(msg);
@@ -370,7 +370,7 @@ inline void CGameChatEdit::sendChatCleanup()
 {
     parentWindow->setFocus(-1);
     setFocus(false);
-    m_activated = 0;
+    activated = 0;
     draw();
 }
 
@@ -380,7 +380,7 @@ DC_ADDRESS(0x0031ac, 0x40)
 MAC_ADDRESS(0x00413c, 0x78)
 inline void CGameChatEdit::activate()
 {
-    m_activated = 1;
+    activated = 1;
     setFocus(true);
     parentWindow->setFocus(id);
     draw();

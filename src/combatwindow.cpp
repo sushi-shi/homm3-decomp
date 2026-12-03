@@ -155,12 +155,12 @@ DC_ADDRESS(0x06a484, 0x4)
 MAC_ADDRESS(0x08146c, 0x118)
 int CCombatChatEdit::onKeyPress(message* msg)
 {
-    if (m_activated)
+    if (activated)
         return CChatEdit::onKeyPress(msg);
 
     if (getCharPressed(msg) == KEYCODE_TAB) {
         g_combatWindow->onChatActivate(1);
-        m_activated = 1;
+        activated = 1;
         setFocus(true);
         parentWindow->setFocus(id);
         draw();
@@ -182,7 +182,7 @@ void CCombatChatEdit::sendChat(const char* chat, int toWho)
         checkCombatCheatCode(chatString);
     }
 
-    m_activated = 0;
+    activated = 0;
     ::sendChat(chatString.c_str(), toWho);
     parentWindow->setFocus(-1);
     setFocus(false);
@@ -195,7 +195,7 @@ DC_ADDRESS(0x06a540, 0x50)
 MAC_ADDRESS(0x081634, 0x78)
 int CCombatChatEdit::onEscape(message msg)
 {
-    m_activated = 0;
+    activated = 0;
     parentWindow->setFocus(-1);
     setFocus(false);
     draw();
@@ -209,7 +209,7 @@ DC_ADDRESS(0x06a590, 0x4c)
 MAC_ADDRESS(0x0816ac, 0x78)
 void CCombatChatEdit::updateScreen()
 {
-    if (m_activated) {
+    if (activated) {
         draw();
         gpWindowManager->updateScreen(
             x + parentWindow->x, y + parentWindow->y, width, height);
