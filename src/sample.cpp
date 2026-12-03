@@ -1,7 +1,6 @@
 // 3 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
-#include <bitset>
 #include <string.h>
 
 #include "sample.h"

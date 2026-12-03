@@ -1,7 +1,6 @@
 #ifndef HOMM3_FONT_H
 #define HOMM3_FONT_H
 
-#include <string>
 #include <vector>
 
 #include "palette.h"

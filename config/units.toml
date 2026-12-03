@@ -114,6 +114,11 @@ game_o2_mt_gr_windows_yx = [
 # (its precompiled header: docs/vc6/runtime-link.md). The editors compile
 # the same files without it. Not project-wide: forcing it into every unit
 # moves no MAX but shifts current scores in philai and cspriteframe.
+# font, csprite, palette, sample, resource and csequence take it too
+# (2026-12-03): the editors link those six from the Libraries archive and
+# neither retail editor runs a <string> guard for them, while the game's six
+# objects do, so the sources reach no <istream> themselves
+# (docs/vc6/runtime-link.md, "Static initializers name each unit's headers").
 game_o2_mt_gr_windows_string = [
   "/nologo",
   "/c",
@@ -261,7 +266,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "resource"
 source = "src/resource.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "border"
@@ -301,12 +306,12 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "sample"
 source = "src/sample.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "font"
 source = "src/font.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "exec"
@@ -566,7 +571,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "csprite"
 source = "src/csprite.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "text"
@@ -576,7 +581,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "palette"
 source = "src/palette.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "army"
@@ -802,7 +807,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "csequence"
 source = "src/csequence.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "cursor"

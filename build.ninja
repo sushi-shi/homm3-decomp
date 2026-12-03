@@ -171,7 +171,8 @@ build build/objdiff/base/resource.obj: cl src/resource.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = resource
 build resource: phony build/objdiff/base/resource.obj
 build build/objdiff/base/border.obj: cl src/border.cpp | $
@@ -227,14 +228,16 @@ build build/objdiff/base/sample.obj: cl src/sample.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = sample
 build sample: phony build/objdiff/base/sample.obj
 build build/objdiff/base/font.obj: cl src/font.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = font
 build font: phony build/objdiff/base/font.obj
 build build/objdiff/base/exec.obj: cl src/exec.cpp | $
@@ -595,7 +598,8 @@ build build/objdiff/base/csprite.obj: cl src/csprite.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = csprite
 build csprite: phony build/objdiff/base/csprite.obj
 build build/objdiff/base/text.obj: cl src/text.cpp | $
@@ -609,7 +613,8 @@ build build/objdiff/base/palette.obj: cl src/palette.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = palette
 build palette: phony build/objdiff/base/palette.obj
 build build/objdiff/base/army.obj: cl src/army.cpp | $
@@ -918,7 +923,8 @@ build build/objdiff/base/csequence.obj: cl src/csequence.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /FIstring
   unit = csequence
 build csequence: phony build/objdiff/base/csequence.obj
 build build/objdiff/base/cursor.obj: cl src/cursor.cpp | $
