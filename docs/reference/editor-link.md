@@ -114,70 +114,127 @@ kept from the game's line.
 
 `homm3 --image KEY verify link-diff --detail initializers --detail
 initializer-list` lists the entries of each image's initializer table that
-have no counterpart in the other image; a retail entry is located between
-the functions around it. What the lists said on that date, after the
-toolchain libraries' own initializers were placed
-(`build/editor-link/initializers-<image>.txt` holds the full lists of that
-measurement):
+have no counterpart in the other image; a retail entry is located between the
+functions around it. Three compiler facts read the table
+(`build/editor-link/exp/` holds the probes):
 
-Campaign editor, 24 entries, 9 of retail's 346 and 15 of the candidate's 352:
+- `<istream>` is what brings the `std::ctype<wchar_t>::id` guard: its
+  non-template inline `ws(basic_istream<wchar_t>&)` instantiates the class.
+  `<string>`, `<bitset>`, `<iostream>`, `<fstream>` and `<sstream>` include
+  it; `<vector>`, `<memory>`, `<stdexcept>` and `<ostream>` do not. An object
+  that reaches several such templates runs ONE function with a block per
+  guard (GameMap.cpp's 105 bytes at h3maped 0x4390f0 are four).
+- `<iostream>` adds two more initializers at the include point, each a
+  constructor call and an `atexit` registration: `ios_base::Init _Ios_init`
+  and `_Winit _Wios_init`, two adjacent one-byte objects. Under `/O2` each is
+  a 10-byte `call`/`jmp` thunk, under `/O1` 22 bytes.
+- One declaration is one initializer function, however many declarators it
+  has: `T* A::a = x, * A::b = y;` is a single 21-byte function, two
+  declarations are two of 11 bytes.
 
-- A functionless object with nothing but the guard (0x403280) links between
-  `artifact` (guard 0x403250) and `CampaignEditor` (0x4032b0): the
-  candidate has no such object, and its `NewCampaignDlg` runs a guard that
-  retail's does not.
-- `Campaign`: retail runs two `call`/`jmp` initializers (static objects
-  with a destructor) at the END of the object, 0x410810 and 0x410850,
-  behind its template members; the candidate's two (`_$E216`, `_$E222`)
-  open the object.
+What the lists said, and what was done:
+
+Campaign editor:
+
+- The functionless object at 0x403280, between `artifact` (guard 0x403250)
+  and `Campaign Editor.cpp` (0x4032b0), is the 16-bit palette source
+  (`src/editor/T16bppPalette.cpp`). The objects are in alphabetical order of
+  their sources; the map editor's object of `T16bppPalette::rgbToEntry`
+  (0x40657e) sits in the same slot, between `ArtifactsDlg` and `BlackBox`,
+  and runs a guard (0x4065a0) that the candidate lacked. The source includes
+  `stdafx.h`; the campaign editor compiles it too, where nothing calls its one
+  function and `/OPT:REF` leaves the guard
+  (`config/retail/h3ccmped/link-order.tsv`).
+- The two `call`/`jmp` initializers at 0x410810 and 0x410850 are
+  `<iostream>`'s pair, and they OPEN `CampaignDoc`: they follow `Campaign`'s
+  guard (0x4107e0, the last entry of an object) in the table and in the code
+  and precede `CampaignDoc`'s first function (0x410890). `CampaignDoc.cpp`
+  includes `<iostream>`, `Campaign.cpp` does not. With that the LIBCPMT
+  members load in retail's order as well (`string`, `locale0`, `locale`,
+  `iostream`, `wiostrea`, `strstrea`, `wlocale`, `xlocale`): the first
+  reference to `iostream.obj` comes from the later object.
+- `NewCampaignDlg` ran a guard that retail's object lacks (its last function
+  ends at 0x42988e and `Player`'s first starts at 0x429890). Every object that
+  reads `stdafx.h` runs one: an all-units build of the map editor with
+  `<string>` and `<bitset>` taken out of `stdafx.h` took the guard from 17
+  objects that have it in retail (`ToolkitBase`, `GameMapMask`, `DIBSection`,
+  `MemoryDC`, the toolkits, ..., whose sources read nothing else that reaches
+  `<istream>`). So `NewCampaignDlg.cpp` does not read `stdafx.h`, nor
+  `Campaign.h`, which needs `<string>`: it includes `<afxwin.h>` and takes the
+  campaign version enumerations from `campaign_editor/CampaignVersion.h` (a
+  name of this tree; the original header is unknown).
 - `artifact` (shared with the game): retail's two table thunks sit behind
   `makeArtifactSlotMask` and `makeArtifactComponentMask` (0x402490,
-  0x402770); the candidate emits each thunk and body before the helper.
+  0x402770). Open.
 - The Libraries archive: `font`, `csprite`, `palette`, `sample`, `resource`
-  and `csequence` run a guard that retail's members do not; retail runs it
-  in `lodfile` (0x44a620), `gamecontext` (0x44a8c0) and `textresource`
-  (0x44c750). Retail links `gamecontext` right behind `lodfile`
-  (0x44a650..0x44a8c0); the candidate's archive has it behind `palette`.
-- LIBCPMT's members load in another order: retail's table runs `string`,
-  `locale0`, `locale`, `iostream`, `wiostrea`, `strstrea`, `wlocale`,
-  `xlocale`; the candidate's `string`, `iostream`, `wiostrea`, `locale0`,
-  `locale`, `strstrea`, `wlocale`, `xlocale`. This goes with the first
-  object's default-library order above.
-- Left by the tooling: `locale`'s, `wlocale`'s and `xlocale`'s single
-  initializers (retail 0x44d1c6, 0x44f33f, 0x44f360) and NAFXCW `app3d`'s
-  second one (0x47d508). Those members have no placed section beside the
-  initializer, so nothing computes its address; a reviewed
-  `runtime-contributions.tsv` row would.
+  and `csequence` run a guard that retail's members do not, and the game's
+  objects of the same six sources do run one (0x4b6190, 0x47c240, 0x5235e0,
+  0x566ea0, 0x5587b0, 0x47b8d0). So the six sources do not reach `<istream>`
+  themselves; the game's build supplies it, as for the three bitmap units
+  (`game_o2_mt_gr_windows_string`). Open, with the game's profiles.
+- Retail loads `gamecontext` right behind `lodfile` (0x44a660) and ahead of
+  `font` and `palette`. Archive members load in the order of the undefined
+  symbols of the object that needs them, and an object's undefined symbols
+  are in the order its EMITTED code first names them. Retail's
+  `resourcemanager` keeps four helpers out of line in definition order right
+  behind `AddToCache` (the Libraries build is `/O2` without `/Ob2`, so only
+  `inline` functions expand): `openArchiveResource`, `findSpriteResource`,
+  `findBitmapResource` (the first to name `g_videoGameState`) and
+  `reportMissingResource`, at h3maped 0x4db160, 0x4db220, 0x4db2a0, 0x4db320
+  and h3ccmped 0x444670, 0x444730, 0x4447b0 (it never calls the second).
+  A `static` function that is called is emitted behind its first caller
+  instead, so the four are ordinary external functions; Mac keeps the first
+  three in the same place. `src/resourcemanager.cpp` defines them so.
+- Left by the tooling: `wlocale`'s and `xlocale`'s single initializers
+  (0x44f33f, 0x44f360; h3maped 0x4f8422, 0x4f8443) and NAFXCW `app3d`'s second
+  one (0x47d508; 0x51ac85). Those members have no placed section beside the
+  initializer. Rows for them verify byte for byte
+  (`build/editor-link/mkrow.py`), but `homm3 verify library-code` then calls
+  them unresolved: their 12-byte `atexit` registrations are identical in every
+  LIBCPMT member, and `runtime-contributions.tsv` assigns those bodies to the
+  wrong members (0x44d1f0 and 0x44d1fc, directly behind `locale.obj`'s
+  initializer, are listed as `iostream.obj` and `iomanip.obj`). The rows need
+  that chain corrected first.
 
-Map editor, 210 entries, 109 of retail's and 101 of the candidate's:
+Map editor:
 
+- `<iostream>`'s pair opens `TimedEvent` (0x4c0188, 0x4c01a8) and follows the
+  ten masks in `Hero` (0x449fdd, 0x449ffd) and `Town` (0x4c18c4, 0x4c18e4);
+  the callees are `ios_base::Init::Init` (0x4f67e9) and `_Winit::_Winit`
+  (0x4f722c). The three sources include `<iostream>` behind `terrain.h`.
+- `HeroPropsSecSkillsPage` opens with the masks (0x4531d0).
+  `HeroPrototypePropsGeneralPage` holds them between `OnPlayer8Check` and
+  `_isspace` (0x455b4a..0x455d02): the header that brought them was read at
+  that place in the source. Which header of the original that was is unknown;
+  the source includes `terrain.h` there.
+- `Hero`: `s_akPrimarySkillTraits` and `s_akSkillMasteryTraits` are defined
+  by one declaration behind `initialize()` (one initializer, 0x44af3c), so
+  the two row types are one type.
+- `MapDoc`: `theObjectFactory` is defined ahead of its class's constructor
+  (initializer 0x45da96, constructor 0x45dae4). `MiniMapWnd`:
+  `s_kClientSize` is defined between the destructor and `clearMap`
+  (0x487a9e).
+- `T16bppPalette`: as in the campaign editor.
+- The guard at 0x43c117, "between `GameMap` and `GameMapMask`", closes a
+  separate object: `GameMap.cpp`'s own guards are the four-block function at
+  0x4390f0, followed by its deferred template instances up to 0x43acf0; then
+  come the map location operators and `TGameMapHeader`'s members in source
+  order (0x43acf0..0x43bab6), their template instances and that guard. The
+  map editor has a `GameMapHeader.cpp` of its own (alphabetically between
+  `GameMap.cpp` and `GameMapMask.cpp`), as the campaign editor has
+  (`src/campaign_editor/GameMapHeader.cpp`): `src/editor/GameMapHeader.cpp`,
+  a unit of its own. The tree had compiled those members inside `GameMap.cpp`
+  as `inline` functions to land them behind its guard.
+- `MapViewingWnd`, `ResourceQuantitiesDlg` and `VictoryCondition` ran a guard
+  that retail's objects lack. As with `NewCampaignDlg`, these three sources do
+  not read `stdafx.h` (see there for the all-units measurement):
+  `MapViewingWnd.h` brings `<afxwin.h>` itself, `ResourceQuantitiesDlg.cpp`
+  includes `<afxwin.h>` and `<afxcmn.h>`, `VictoryCondition.cpp` needs no MFC.
 - Retail runs the ten `terrain.h` masks directly before the first function
-  of `objecttype` (thunks from 0x48fde5), `rmg` (0x499bf6), `rmg_river`
-  (0x4b39d6), `rmg_road` (0x4b403c), `rmg_terrain` (0x4ba6b0) and
-  `rmg_voronoi` (0x4cc3f5): the six sources whose game objects hold the
-  same initializers deferred into their code
-  ([runtime-link](../vc6/runtime-link.md)). The candidate's six run none.
-  Two more runs have no candidate: before `HeroPropsSecSkillsPage`
-  (0x4531d0) and inside `HeroPrototypePropsGeneralPage`'s range (0x455b4a).
-- The candidate runs masks retail does not in `ArmyDlg`, `MapEditorText`,
-  `MapViewingWnd`, `ResourceQuantitiesDlg`, `RoadToolkit`, `TimedEvent` and
-  `VictoryCondition` (each includes `terrain.h` directly, or reaches it).
-  `MapViewingWnd`, `ResourceQuantitiesDlg` and `VictoryCondition` also run a
-  guard, and retail's objects end without one (`ResourceQuantitiesDlg`'s
-  last function is followed by `rmg_river`'s masks).
-- `TimedEvent`: retail runs two 22-byte initializers of static objects
-  with a destructor (0x4c0188, 0x4c01a8) before its first function; the
-  candidate has none.
-- `Hero`: retail initializes `akHeroPrimarySkillTraits` and
-  `akHeroSkillMasteryTraits` in ONE 21-byte function (0x44af3c: two
-  load/store pairs and a `ret`); the candidate emits two 11-byte
-  functions. A 22-byte constructor initializer (0x449fdd) precedes `Hero`.
-- `objecttype`: retail's ten slot-traits initializers (0x4900fd..0x49025e)
-  and the candidate's (`g_dirtSlotTraits` ..) have the same size and do not
-  pair.
-- `MapDoc` (`theObjectFactory`, retail 0x45da96) and `MiniMapWnd`
-  (`s_kClientSize`, retail 0x487a9e): one initializer each whose bytes
-  differ. `artifact`, the Libraries' guards and the four library
+  of `objecttype` (0x48fde5), `rmg` (0x499bf6) and `rmg_terrain` (0x4ba6b0),
+  which the candidate's objects do not
+  ([runtime-link](../vc6/runtime-link.md)).
+- `artifact`, the Libraries' guards and member order and the library
   initializers are as in the campaign editor.
 
 ## Compile paths and seconds
@@ -228,6 +285,31 @@ compiler holds (source, include directories, the number's digits), so
 `code-order` and `bss-layout` differ between checkouts at paths of different
 length. [Anonymous-namespace names](../vc6/anonymous-namespace-names.md#order-follows-the-length-of-path-strings)
 has the measurements.
+
+## Data in definition order
+
+A plain (non-COMDAT) `.rdata` section holds an object's constants in the
+order the source defines them, and `link-diff` reports a section whose retail
+layout differs under its first symbol. Read that way
+(`build/editor-link/secorder.py` finds each piece in retail):
+
+- `EditStartingBonusDlg` (campaign editor): `g_aakSkillControlIDs` (0x488df8)
+  follows the primary skill dialog's message map.
+- `HeroPropsGeneralPage` and `HeroPrototypePropsGeneralPage`: the level
+  experience table follows the page's message map (0x5372d8, 0x538370).
+- `MapSpecsTeamsPage`: the four ID tables (0x53b450..0x53b588) follow
+  `TFocusRectStatic`'s message map (0x53b418).
+- `Tile`: `akZoomTraits` (0x543a30) follows the tile traits tables.
+- The mage guild level table `5 4 3 2 1` (0x54404c), which only the town
+  spells page reads, is `Town.cpp`'s: it lies in front of `TTown`'s vtables
+  (0x544064), 0x61c bytes from the page's own message map (0x544668).
+- `GameMap`: retail holds a 4-byte zero ahead of `_s_akDimension` (0x535210)
+  and another behind it (0x535224) before `TLayer::s_kInvalidObjID`
+  (0x535228); the tree defines two zeros behind the table. Open.
+- `resourcemanager` (both editors and the game): retail holds a second,
+  unreferenced `"dfault24.pcx"` between `"default.pcx"` and the referenced
+  one (game 0x641098, h3ccmped 0x4913a0): a loader with its own fallback name
+  that no image calls. Open.
 
 ## Resources
 
