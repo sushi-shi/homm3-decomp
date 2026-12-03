@@ -48,12 +48,12 @@ public:
     // AI_get_spell_value applies before appraising anything.
     // Original ?can_cast_spells@type_spellvalue@@QBA_NXZ proves bool.
     DC_ADDRESS(0x037e40, 0x8)
-    bool canCastSpells() const { return m_power > 0; }
+    bool canCastSpells() const { return power > 0; }
 
     // DC ai_spellvalue.h:99 (philai.obj). AI_set_hero_bonuses reads this
     // initial pool for the well/spring valuations.
     DC_ADDRESS(0x114bdc, 0x4)
-    long getMana() const { return m_mana; }
+    long getMana() const { return mana; }
     long getBestSpellValue(long bits) const;
     // E:\gamedcs\philai.cpp:1699 () - the what-if probe:
     // bump power/duration/mana, re-ask get_best_spell_value, restore,
@@ -67,19 +67,19 @@ public:
     // DC ai_spellvalue.h:114 - the one-store setter, inlined at both
     // type_school_artifact::get_value call sites.
     DC_ADDRESS(0x037e48, 0x4)
-    void setPower(long arg) { m_power = arg; }
+    void setPower(long arg) { power = arg; }
 
     // DC ai_spellvalue.h:119 (philai.obj). The same consumer
     // reseeds the valuer from hero::mana through this setter.
     DC_ADDRESS(0x114be0, 0x4)
-    void setMana(long arg) { m_mana = arg; }
+    void setMana(long arg) { mana = arg; }
 
     // DC ai_spellvalue.h:124 - the one-store setter, inlined at every call
     // site (DC retains an out-of-line copy).
     // combatManager::do_combat_ai writes the side's whole combat value
     // here before asking for a spell value.
     DC_ADDRESS(0x027c74, 0x4)
-    void setStackValue(long arg) { m_stackValue = arg; }
+    void setStackValue(long arg) { stack_value = arg; }
 
 protected:
     // E:\\gamedcs\\philai.cpp:1610. Complete expands this one-call helper
@@ -93,12 +93,12 @@ protected:
     long getSummoningValue(long damage, long timesCastable) const;
     long getMassDamageSpellValue(SpellID spell, TSkillMastery mastery,
                                      long timesCastable) const;
-    const hero* m_ourHero;  // +0x00
-    long m_stackValue;  // +0x04
-    long m_power;  // +0x08
-    long m_duration;  // +0x0c
-    long m_mana;  // +0x10
-    std::vector<type_creature_value> m_list;  // +0x14
+    const hero* our_hero;  // +0x00
+    long stack_value;  // +0x04
+    long power;  // +0x08
+    long duration;  // +0x0c
+    long mana;  // +0x10
+    std::vector<type_creature_value> list;  // +0x14
 };
 SIZE(type_spellvalue, 0x24);
 
