@@ -7,7 +7,10 @@
 #ifndef HOMM3_EDITOR_MAPVIEWINGWND_H
 #define HOMM3_EDITOR_MAPVIEWINGWND_H
 
-#include "editor/stdafx.h"
+// The header brings the MFC window classes itself: MapViewingWnd.cpp reads
+// nothing else, and its object runs no initializer at all (no guard, so no
+// stdafx.h).
+#include <afxwin.h>
 
 class TMapViewingWnd : public CWnd {
 public:

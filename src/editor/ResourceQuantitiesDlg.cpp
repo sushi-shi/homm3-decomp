@@ -1,9 +1,19 @@
 // ResourceQuantitiesDlg.cpp - the resource quantities dialog (h3maped
 // 0x4b3442..0x4b39d6; Loki h3maped object 26). A taken quantity shows as
 // its magnitude with the take radio set.
-#include "editor/stdafx.h"
+// No stdafx.h: retail's object runs no std::ctype<wchar_t>::id guard, and every
+// object that reads stdafx.h runs one (its <string> and <bitset> include
+// <istream>; an all-units build without them took the guard from 17 objects
+// that have it in retail). The MFC classes come from the headers named here.
+#include <afxwin.h>
+#include <afxcmn.h>
 
 #include <stdio.h>
+#include <algorithm>
+
+// Array.h copies with the library's unqualified names, which stdafx.h opens
+// for every other source.
+using namespace std;
 
 #include "va.h"
 #include "editor/Digits.h"

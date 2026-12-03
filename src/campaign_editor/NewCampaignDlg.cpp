@@ -1,10 +1,14 @@
 // NewCampaignDlg.cpp - the new campaign dialog (h3ccmped 0x429470..0x42988c).
-#include "campaign_editor/stdafx.h"
+// No stdafx.h and no Campaign.h: retail's object runs no
+// std::ctype<wchar_t>::id guard (its last function ends at 0x42988e and
+// Player.cpp's first starts at 0x429890), and both headers reach <istream>
+// through <string>. The MFC classes come from the headers named here.
+#include <afxwin.h>
 
 #include "va.h"
 #include "campaignmap.h"
-#include "campaign_editor/Campaign.h"
 #include "campaign_editor/CampaignEditorText.h"
+#include "campaign_editor/CampaignVersion.h"
 #include "campaign_editor/NewCampaignDlg.h"
 
 VA(0x00429470, 0x7e)

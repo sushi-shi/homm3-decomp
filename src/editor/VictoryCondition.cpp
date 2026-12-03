@@ -4,8 +4,9 @@
 // compares two conditions of the same kind with their operator==. The
 // Windows release has no cloners here, and its testers keep Loki's
 // dispatchers' members under the names RTTI records.
-#include "editor/stdafx.h"
-
+// No stdafx.h: retail's object runs no std::ctype<wchar_t>::id guard, and every
+// object that reads stdafx.h runs one (its <string> and <bitset> include
+// <istream>).
 #include "va.h"
 #include "editor/VictoryCondition.h"
 
