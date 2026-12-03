@@ -489,7 +489,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     setFocus(playerName->id);
     gameSlider->setResolution(0);
 
-    m_sessions = new CHeroSessions;
+    pSessions = new CHeroSessions;
     sessTimer = 0;
     localIPAddress[0] = 0;
     sessionRefreshTimeout = 0;
@@ -551,8 +551,8 @@ TMultiPlayerWindow::~TMultiPlayerWindow()
     g_multiPlayerWindow = NULL;
     GameState->dispose();
     deleteWidgets();
-    m_sessions->destroy();
-    delete m_sessions;
+    pSessions->destroy();
+    delete pSessions;
 }
 
 VA(0x0050eef0, 0xC9)
@@ -603,7 +603,7 @@ void TMultiPlayerWindow::goMainMenu()
     widget* w = getWidget(IP_ADDRESS);
     if (w)
         w->hide();
-    m_sessions->destroy();
+    pSessions->destroy();
 }
 
 VA(0x0050f0f0, 0x3E6)
@@ -619,7 +619,7 @@ void TMultiPlayerWindow::update()
     int wy = y;
     int numPlayers;
     CHeroSessions::eSessionStatus status;
-    unsigned long count = m_sessions->getCount();
+    unsigned long count = pSessions->getCount();
     int shown = 0;
     unsigned char haveName = 0;
 
@@ -634,7 +634,7 @@ void TMultiPlayerWindow::update()
             if (count >= 12)
                 count = 12;
             for (int row = 0; row < count; ++row) {
-                if (!m_sessions->getSessionInfo(
+                if (!pSessions->getSessionInfo(
                         row + currentIndex, nameBuf, userBuf, numPlayers,
                         status))
                     return;
@@ -712,14 +712,14 @@ void TMultiPlayerWindow::update()
 DC_ADDRESS(0x100c44, 0x5a)
 void TMultiPlayerWindow::RefreshSessions()
 {
-    m_sessions->destroy();
+    pSessions->destroy();
     g_dPlay->EnumSessions(
-        m_sessions, sessionRefreshTimeout,
+        pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
     sessTimer = GameTime::get();
     gameSlider->updateResolution(
-        m_sessions->getCount() - 12);
+        pSessions->getCount() - 12);
     update();
 }
 
@@ -927,7 +927,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
     case GAMENAME_11_ID:
     case GAMENAME_12_ID: {
         int game = currentIndex + id - GAMENAME_1_ID;
-        if (game < m_sessions->getCount()) {
+        if (game < pSessions->getCount()) {
             currentGame = game;
             update();
         }
@@ -1242,21 +1242,21 @@ bool TMultiPlayerWindow::onModemJoin()
     }
 
     ShowCursor(1);
-    m_sessions->destroy();
+    pSessions->destroy();
     for (int retry = 0; retry < 3; ++retry) {
         g_dPlay->EnumSessions(
-            m_sessions, 0,
+            pSessions, 0,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (g_dPlay->getLastError() == g_dplayErrorUserCancel)
             break;
         if (!retry)
             gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                           WINDOW_SCREEN_HEIGHT);
-        if (m_sessions->getCount() > 0)
+        if (pSessions->getCount() > 0)
             break;
     }
 
-    if (!m_sessions->getCount()) {
+    if (!pSessions->getCount()) {
         ShowCursor(0);
         if (g_dPlay->getLastError() != g_dplayErrorUserCancel)
             normalDialog(
@@ -1266,7 +1266,7 @@ bool TMultiPlayerWindow::onModemJoin()
     }
 
     ShowCursor(0);
-    CDPlaySession* session = m_sessions->get(0);
+    CDPlaySession* session = pSessions->get(0);
     Sleep(1000);
     if (!joinSession(session, NULL)) {
         if (g_dPlay->getLastError() != g_dplayErrorUserCancel)
@@ -1289,11 +1289,11 @@ bool TMultiPlayerWindow::onDirectJoin()
         return false;
     }
 
-    m_sessions->destroy();
+    pSessions->destroy();
     ShowCursor(1);
     for (int retry = 0; retry < 2; ++retry) {
         unsigned char enumFailed = !g_dPlay->EnumSessions(
-            m_sessions, sessionRefreshTimeout,
+            pSessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (g_dPlay->getLastError() == g_dplayErrorUserCancel)
             break;
@@ -1302,13 +1302,13 @@ bool TMultiPlayerWindow::onDirectJoin()
         if (!retry)
             gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                           WINDOW_SCREEN_HEIGHT);
-        if (m_sessions->getCount() > 0)
+        if (pSessions->getCount() > 0)
             break;
         if (!retry)
             Sleep(500);
     }
 
-    if (!m_sessions->getCount()) {
+    if (!pSessions->getCount()) {
         ShowCursor(0);
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_NETWORK_GAME_NOT_FOUND),
@@ -1319,7 +1319,7 @@ bool TMultiPlayerWindow::onDirectJoin()
     }
 
     ShowCursor(0);
-    CDPlaySession* session = m_sessions->get(0);
+    CDPlaySession* session = pSessions->get(0);
     if (!joinSession(session, NULL)) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
@@ -1349,12 +1349,12 @@ bool TMultiPlayerWindow::onJoin()
     char sessName[256];
     int numPlayers;
     CHeroSessions::eSessionStatus status;
-    if (!m_sessions->getSessionInfo(static_cast<unsigned long>(currentGame),
+    if (!pSessions->getSessionInfo(static_cast<unsigned long>(currentGame),
                                    sessName, userName,
                                    numPlayers, status))
         return false;
 
-    CDPlaySession* session = m_sessions->get(currentGame);
+    CDPlaySession* session = pSessions->get(currentGame);
     if (!session)
         return false;
 
@@ -1458,14 +1458,14 @@ bool TMultiPlayerWindow::onTCP()
         }
     }
 
-    m_sessions->destroy();
+    pSessions->destroy();
     g_dPlay->EnumSessions(
-        m_sessions, sessionRefreshTimeout,
+        pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
     sessTimer = GameTime::get();
     gameSlider->updateResolution(
-        m_sessions->getCount() - 12);
+        pSessions->getCount() - 12);
     update();
     return true;
 }
@@ -1508,12 +1508,12 @@ bool TMultiPlayerWindow::OnSearch()
     }
 
     CHourGlass hourGlass(true);
-    m_sessions->destroy();
+    pSessions->destroy();
     g_dPlay->EnumSessions(
-        m_sessions, 5000,
+        pSessions, 5000,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
 
-    if (!m_sessions->getCount()) {
+    if (!pSessions->getCount()) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1526,7 +1526,7 @@ bool TMultiPlayerWindow::OnSearch()
     // The named session (also used by the sibling join flows) restores that
     // order and all four cleanup exits: nested Get scored 89.8072%, this 100%.
     // Keep the negative guard and the error snapshot before the first dialog.
-    CDPlaySession* session = m_sessions->get(0);
+    CDPlaySession* session = pSessions->get(0);
     if (!joinSession(session, NULL)) {
         long lastError = g_dPlay->getLastError();
         normalDialog(

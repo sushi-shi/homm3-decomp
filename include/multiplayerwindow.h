@@ -108,7 +108,7 @@ public:
     unsigned char showSplash;  // +0x55
     int currentGame;  // +0x58
     int currentIndex;  // +0x5c
-    CHeroSessions* m_sessions;  // +0x60
+    CHeroSessions* pSessions;  // +0x60
     unsigned long sessTimer;  // +0x64
     unsigned long sessionRefreshTimeout;  // +0x68
     char localIPAddress[80];  // +0x6c
