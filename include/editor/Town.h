@@ -245,7 +245,7 @@ public:
     void setTimedEvents(const std::vector<TTimedEvent>& newTimedEvents);
     THero* getPVisitingHero() { return _m_pVisitingHero; }
     // Keeps a clone of the hero, or none (0x4c242d).
-    void setVisitingHero(const THero* pHero);
+    void setVisitingHero(const THero* pNewVisitingHero);
     const THero* getPVisitingHero() const { return _m_pVisitingHero; }
 
 private:

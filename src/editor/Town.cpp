@@ -280,12 +280,12 @@ void TTown::setTimedEvents(const std::vector<TTimedEvent>& newTimedEvents)
 }
 
 VA(0x004c242d, 0xb5)
-void TTown::setVisitingHero(const THero* pHero)
+void TTown::setVisitingHero(const THero* pNewVisitingHero)
 {
     delete _m_pVisitingHero;
-    if (pHero != NULL) {
-        assert(dynamic_cast<const TNonRandomHero*>(pHero) != NULL || dynamic_cast<const TRandomHero*>(pHero) != NULL);
-        std::auto_ptr<TGameObject> pClone = pHero->clone();
+    if (pNewVisitingHero != NULL) {
+        assert(dynamic_cast<const TNonRandomHero*>(pNewVisitingHero) != NULL || dynamic_cast<const TRandomHero*>(pNewVisitingHero) != NULL);
+        std::auto_ptr<TGameObject> pClone = pNewVisitingHero->clone();
         if (pClone.get() == NULL)
             throw TAllocationFailure();
         _m_pVisitingHero = dynamic_cast<THero*>(pClone.release());
