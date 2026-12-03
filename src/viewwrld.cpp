@@ -1676,7 +1676,7 @@ void TViewWorldWindow::updateViewWorld(message& msg)
 
     init(center, true);
     drawWindow();
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->updateScreen();
 }
 
@@ -1810,7 +1810,7 @@ int TViewWorldWindow::windowHandler(message& msg)
                 gpWindowManager->fadeScreen(1, 4, 0);
                 gpAdvManager->redrawAdvScreen(0, 0);
                 drawWindow(false,
-                    WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 center = type_point(origin.x + g_viewHalfWidth,
                                     origin.y + g_viewHalfHeight, origin.z);
                 init(center, false);

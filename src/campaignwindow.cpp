@@ -410,7 +410,7 @@ static int campaignWindowHandler(message& msg)
                 g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->sendMessage(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
             g_campaignWindow->drawWindow(false,
-                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             gpWindowManager->updateScreen();
         }
     }

@@ -83,8 +83,8 @@ void recruitSliderCallback(int state, heroWindow* parentWindow)
     g_recruitWindow->m_recruitInfo->numberToBuy = state;
     g_recruitWindow->m_acceptButton->enable(state != 0);
     g_recruitWindow->m_recruitInfo->update(false, -1);
-    g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                WINDOW_ALL_WIDGETS_HIGH);
+    g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\recruit.cpp:192
@@ -781,8 +781,8 @@ int recruitUnit::main(message& msg)
                         ->nextRandomFrame();
             }
         }
-        g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                    WINDOW_ALL_WIDGETS_HIGH);
+        g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                    heroWindow::MAX_WIDGET_ID);
     }
 
     int exitFlag = 0;
@@ -885,8 +885,8 @@ int recruitUnit::main(message& msg)
                 }
                 break;
             }
-            g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                        WINDOW_ALL_WIDGETS_HIGH);
+            g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                        heroWindow::MAX_WIDGET_ID);
             break;
 
         case widget::WIDGET_DESELECT:
@@ -898,8 +898,8 @@ int recruitUnit::main(message& msg)
                 g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 update(false, -1);
-                g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                            WINDOW_ALL_WIDGETS_HIGH);
+                g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                            heroWindow::MAX_WIDGET_ID);
                 break;
 
             case RECRUIT_ACCEPT_ID:
@@ -961,8 +961,8 @@ int recruitUnit::main(message& msg)
                 } else {
                     update(true, selectedPosition);
                     gpAdvManager->updBottomView(true, true, true);
-                    g_recruitWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                                WINDOW_ALL_WIDGETS_HIGH);
+                    g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                                heroWindow::MAX_WIDGET_ID);
                 }
                 break;
 

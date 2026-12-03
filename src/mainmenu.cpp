@@ -177,8 +177,8 @@ static int mainMenuHandler(message& msg)
     if (g_mainMenu->bShowCDMessage && !done) {
         const char* fill = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
-        g_mainMenu->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                               WINDOW_ALL_WIDGETS_HIGH);
+        g_mainMenu->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                               heroWindow::MAX_WIDGET_ID);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
             const char* drive = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC

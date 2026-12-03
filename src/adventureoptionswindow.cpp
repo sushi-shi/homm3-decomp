@@ -187,7 +187,7 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
                 gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             }
             RolloverWidget->setText(rollover);
-            drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         }
     }
 

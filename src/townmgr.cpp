@@ -3531,7 +3531,7 @@ void townManager::handleMageGuildClick()
 
     createPopupBank(dialogWindow);
 
-    dialogWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    dialogWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->updateScreen();
     dialogWindow->doModal(false);
 
@@ -4280,7 +4280,7 @@ int TBlacksmithWindow::windowHandler(message& msg)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_machineIcon->setIconFrame(m_machineIcon->Frame + 1);
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
 }
@@ -4512,7 +4512,7 @@ int TShipWindow::windowHandler(message& msg)
         if (m_boatFrame >= m_boatIcon->Sprite->GetNumFrames(7))
             m_boatFrame = 0;
         m_boatIcon->setIconFrame(m_boatFrame);
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
 }
@@ -4544,7 +4544,7 @@ void townManager::doHall()
 
     createPopupBank(dialogWindow);
 
-    dialogWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    dialogWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->updateScreen();
     dialogWindow->doModal(false);
 
@@ -5017,8 +5017,8 @@ int townManager::main(message& msg)
                     castleWin->CastleBank =
                         new TResourceDisplay(castleWin, true);
                     castleWin->CastleBank->update(true, false);
-                    castleWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                          WINDOW_ALL_WIDGETS_HIGH);
+                    castleWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                          heroWindow::MAX_WIDGET_ID);
                     glTimers[0] = GameTime::get() + 100;
                     if (pNetMsgHandler)
                         pNetMsgHandler->setResourceDisplay(
@@ -5643,8 +5643,8 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
         if (isGarrison) {
             heroView(destStrip->m_thisHero->id, 1, 0, 0);
             gpAdvManager->redrawAdvScreen(0, 0);
-            garrisonWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                                       WINDOW_ALL_WIDGETS_HIGH);
+            garrisonWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                                       heroWindow::MAX_WIDGET_ID);
             gpWindowManager->updateScreen();
         } else if (!srcStrip->m_pos) {
             heroView(currTown->garrisonHero, 1, 0, 0);
@@ -5797,8 +5797,8 @@ void townManager::redrawTownScreen()
     garrisonStrip->drawIcons(0, creature);
     heroStrip->drawIcons(0, creature);
     updateTownInfo();
-    townWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                           WINDOW_ALL_WIDGETS_HIGH);
+    townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                           heroWindow::MAX_WIDGET_ID);
     gpWindowManager->updateScreen();
 }
 
@@ -6716,8 +6716,8 @@ int TTavernWindow::windowHandler(message& msg)
                 // Windows 0x5d7dac calls videoOpen then draws directly.
                 if (!videoPlaying())
                     videoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                           WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                           heroWindow::MAX_WIDGET_ID);
             }
             break;
         }
@@ -6911,8 +6911,8 @@ void townManager::doTownTavern()
 
     SAMPLE2 sample = loadPlaySample("buildtwn.82M");
     divideStatus = 0;
-    townWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                           WINDOW_ALL_WIDGETS_HIGH);
+    townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                           heroWindow::MAX_WIDGET_ID);
     garrisonStrip->drawIcons(0, eCreatureNone);
     heroStrip->drawIcons(0, eCreatureNone);
     gpWindowManager->fizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
@@ -7816,7 +7816,7 @@ int TCastleWindow::windowHandler(message& msg)
             SpriteWidget[i]->nextRandomFrame();
         if (use8)
             SpriteWidget[TOWN_DWELLING_COUNT]->nextRandomFrame();
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
 }

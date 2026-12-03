@@ -662,7 +662,7 @@ MAC_ADDRESS(0x002240, 0x80)
 void TAdventureMapWindow::drawBottomView(unsigned char update)
 {
     if (bottom_view) {
-        bottom_view->draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        bottom_view->draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         if (update)
             gpWindowManager->updateScreen(bottom_view->X, bottom_view->Y,
                 bottom_view->Width, bottom_view->Height);
@@ -1012,7 +1012,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
         widgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
-        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
         for (i = 0; i < NUM_HERO_BUTTONS; i++) {
             int heroId = player->heroes[topHero + i];
@@ -1063,7 +1063,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
         widgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
-        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
         for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
             int townId = player->towns[topTown + i];

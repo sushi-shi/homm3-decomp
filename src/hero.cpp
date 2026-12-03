@@ -1602,8 +1602,8 @@ void hero::heroScreenUpdate()
             THeroScreenWindow::SPLIT_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     }
-    g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                  WINDOW_ALL_WIDGETS_HIGH);
+    g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                  heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\hero.cpp:1632
@@ -2675,8 +2675,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                             g_currentHero->updateStats();
                             g_heroScreenWindow->updateAllSlots();
                             g_heroScreenWindow->drawWindow(
-                                true, WINDOW_ALL_WIDGETS_LOW,
-                                WINDOW_ALL_WIDGETS_HIGH);
+                                true, heroWindow::MIN_WIDGET_ID,
+                                heroWindow::MAX_WIDGET_ID);
                         }
                         return;
                     }
@@ -2692,8 +2692,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                                 g_currentHero->updateStats();
                                 g_heroScreenWindow->updateAllSlots();
                                 g_heroScreenWindow->drawWindow(
-                                    true, WINDOW_ALL_WIDGETS_LOW,
-                                    WINDOW_ALL_WIDGETS_HIGH);
+                                    true, heroWindow::MIN_WIDGET_ID,
+                                    heroWindow::MAX_WIDGET_ID);
                             }
                             return;
                         }
@@ -2717,8 +2717,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                 g_currentHero->removeArtifact(slot);
                 g_currentHero->updateStats();
                 g_heroScreenWindow->updateAllSlots();
-                g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                               WINDOW_ALL_WIDGETS_HIGH);
+                g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                               heroWindow::MAX_WIDGET_ID);
                 gpMouseManager->setPointer(
                     g_heroScreenDraggedArtifact.type,
                     mouseManager::ARTIFACT_SET);
@@ -2734,8 +2734,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
             g_currentHero->updateStats();
             g_heroScreenDraggedArtifact.type = eArtifactNone;
             g_heroScreenWindow->updateAllSlots();
-            g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                           WINDOW_ALL_WIDGETS_HIGH);
+            g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                           heroWindow::MAX_WIDGET_ID);
             gpMouseManager->setPointer(0,
                                        mouseManager::DEFAULT_SET);
         } else {
@@ -2747,8 +2747,8 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
             g_currentHero->updateStats();
             g_heroScreenDraggedArtifact = oldArtifact;
             g_heroScreenWindow->updateAllSlots();
-            g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                           WINDOW_ALL_WIDGETS_HIGH);
+            g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                           heroWindow::MAX_WIDGET_ID);
             gpMouseManager->setPointer(
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
@@ -3199,8 +3199,8 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
         g_currentHero->removeBackpackArtifact(static_cast<short>(index));
         updateBackpack();
         g_heroScreenWindow->updateAllSlots();
-        g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                       WINDOW_ALL_WIDGETS_HIGH);
+        g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                       heroWindow::MAX_WIDGET_ID);
         gpMouseManager->setPointer(
             g_heroScreenDraggedArtifact.type,
             mouseManager::ARTIFACT_SET);
@@ -3218,8 +3218,8 @@ static void handleBackpackClick(long code, unsigned char rightMouse)
         updateBackpack();
         g_heroScreenDraggedArtifact.type = eArtifactNone;
         g_heroScreenWindow->updateAllSlots();
-        g_heroScreenWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                       WINDOW_ALL_WIDGETS_HIGH);
+        g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                       heroWindow::MAX_WIDGET_ID);
         gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
         return;
     }

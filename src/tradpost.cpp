@@ -2218,7 +2218,7 @@ void TGiveResourceWindow::update(bool update)
     }
 
     if (update)
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\tradpost.cpp:1466
@@ -2416,7 +2416,7 @@ void TBuyArtifactWindow::update(bool update)
     }
 
     if (update)
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005ebe80, 0x6cb)
@@ -2576,7 +2576,7 @@ void TSellArtifactWindow::update(bool update)
     }
 
     if (update)
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\tradpost.cpp:1920
@@ -2809,7 +2809,7 @@ void TSellCreatureWindow::update(bool update)
     }
 
     if (update)
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // Every DC tradpost.obj caller indexes the ushort table itself; the trade

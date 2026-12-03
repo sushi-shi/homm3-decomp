@@ -207,7 +207,7 @@ void TTownGateWindow::updateTownLocators()
     for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
         updateTownLocator(i);
 
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005c2770, 0xC8)
@@ -283,5 +283,5 @@ static void townGateSliderCallback(int state, heroWindow* parentWindow)
     g_townGateWindow->topTown = state;
     g_townGateWindow->updateTownLocators();
     g_townGateWindow->drawWindow(true,
-        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

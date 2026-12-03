@@ -97,7 +97,7 @@ int heroWindow::open(int newPriority, bool update)
         gpWindowManager->screenBitmap->Darken(x + 8, y + height, width, 8);
     }
     if (videoPlaying()) {
-        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         videoDrawCurrentFrame();
         if (update && !(type & WINDOW_FLAG_FIXED_LAYER)) {
             if (type & WINDOW_FLAG_SHADOWED)
@@ -106,7 +106,7 @@ int heroWindow::open(int newPriority, bool update)
                 gpWindowManager->updateScreen(x, y, width, height);
         }
     } else {
-        drawWindow(update, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     status = WINDOW_STATE_OPEN;
     return 0;
@@ -315,7 +315,7 @@ void heroWindow::drawWindow(bool update, int lowID, int highID)
     widget* current = headWidget;
     while (current) {
         pollSound();
-        if (lowID == WINDOW_ALL_WIDGETS_LOW && highID == WINDOW_ALL_WIDGETS_HIGH)
+        if (lowID == heroWindow::MIN_WIDGET_ID && highID == heroWindow::MAX_WIDGET_ID)
             current->main(msg);
         else if (lowID <= current->id && current->id <= highID)
             current->main(msg);
@@ -387,7 +387,7 @@ void heroWindow::moveWindow(int deltaX, int deltaY)
     x = newX;
     y = newY;
     background->Grab(gpWindowManager->screenBitmap, x, y);
-    drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     startW += abs(x - startX);
     startH += abs(y - startY);
     if (x < startX)
@@ -439,7 +439,7 @@ void heroWindow::centerWindow(int centerX, int centerY)
         x = newX;
         y = newY;
         background->Grab(gpWindowManager->screenBitmap, x, y);
-        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         startW += abs(x - startX);
         startH += abs(y - startY);
         if (x < startX)

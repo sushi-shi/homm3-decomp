@@ -7502,8 +7502,8 @@ void advManager::redrawAdvScreen(unsigned char update, unsigned char forceSaveBo
     advWindow->updateQuestLogButton(false);
     updBottomView(true, false, false);
     advWindow->updateResourceDisplay(true, false);
-    advWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                            WINDOW_ALL_WIDGETS_HIGH);
+    advWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                            heroWindow::MAX_WIDGET_ID);
     advWindow->highlightLocators(false);
     completeDraw(false);
     updateRadar(false, true, false, false, false);
@@ -7745,8 +7745,8 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         advWindow->setSleepImage(curr->IsSleeping);
         advWindow->updateSleepButton(curr);
         advWindow->updateResourceDisplay(true, false);
-        advWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                                WINDOW_ALL_WIDGETS_HIGH);
+        advWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                                heroWindow::MAX_WIDGET_ID);
     }
 
     if (drawChanges && !inMove

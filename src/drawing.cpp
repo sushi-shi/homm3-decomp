@@ -1514,24 +1514,24 @@ int combatManager::drawCreatureAndHeroSubwindows()
 {
     if (mainWindow->m_heroSubWindows[0]->isShown())
         mainWindow->m_heroSubWindows[0]->draw(
-            0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     if (mainWindow->m_heroSubWindows[1]->isShown())
         mainWindow->m_heroSubWindows[1]->draw(
-            0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     // Complete adds four creature-panel tests (Mac checks the shown byte
     // for all six panels); the creature accessor is our name.
     if (mainWindow->m_creatureSubWindows[0]->isShown())
         mainWindow->m_creatureSubWindows[0]->draw(
-            0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     if (mainWindow->m_creatureSubWindows[1]->isShown())
         mainWindow->m_creatureSubWindows[1]->draw(
-            0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     if (mainWindow->m_creatureSubWindows[2]->isShown())
         mainWindow->m_creatureSubWindows[2]->draw(
-            0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     if (mainWindow->m_creatureSubWindows[3]->isShown())
         mainWindow->m_creatureSubWindows[3]->draw(
-            0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return 1;
 }
 

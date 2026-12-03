@@ -78,9 +78,9 @@ DC_ADDRESS(0x158ed0, 0x7c)
 MAC_ADDRESS(0x19ba74, 0xa4)
 void TSubWindow::draw(unsigned char update, int lowID, int highID)
 {
-    if (lowID == WINDOW_ALL_WIDGETS_LOW)
+    if (lowID == heroWindow::MIN_WIDGET_ID)
         lowID = FirstWidgetID;
-    if (highID == WINDOW_ALL_WIDGETS_HIGH)
+    if (highID == heroWindow::MAX_WIDGET_ID)
         highID = LastWidgetID;
     ParentWindow->drawWindow(false, lowID, highID);
     if (update) {

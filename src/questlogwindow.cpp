@@ -108,7 +108,7 @@ static void questSliderCallback(int state, heroWindow* parentWindow)
     g_questLogWindow->m_firstVisibleQuest = state;
     g_questLogWindow->updateQuestLocators();
     g_questLogWindow->drawWindow(
-        true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA_COMPGEN(0x0052e1b0, 0x21, SCALAR_DELETING_DTOR, TQuestLogWindow)

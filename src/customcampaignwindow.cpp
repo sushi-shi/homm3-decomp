@@ -254,7 +254,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
     }
     m_lastClickTime = GameTime::get();
     updateList();
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return 1;
 }
 
@@ -321,7 +321,7 @@ static void customCampaignSliderHandler(int state, heroWindow* window)
     campaignWindow->m_firstVisible = state;
     campaignWindow->updateList();
     campaignWindow->drawWindow(true,
-        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // Dinkumware's _Insertion_sort_1 for the Complete-only custom-campaign list

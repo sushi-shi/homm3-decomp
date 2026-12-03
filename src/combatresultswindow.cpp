@@ -424,7 +424,7 @@ MAC_ADDRESS(0x07fb20, 0x98)  // MAC_ABSTRACTION_FROM(tokens1:331cdd680fdd,100.00
 int TCombatResultsWindow::open(int newPriority, bool update)
 {
     int result = heroWindow::open(newPriority, false);
-    drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     videoDrawCurrentFrame();
     if (update)
         gpWindowManager->updateScreen();

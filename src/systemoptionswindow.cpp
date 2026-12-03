@@ -646,7 +646,7 @@ void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
         broadcastMessage(msg);
     }
     if (!firstUpdate)
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\systemoptionswindow.cpp:194

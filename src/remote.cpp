@@ -1432,7 +1432,7 @@ void CAnimatedDlg::tickAnimation()
         m_spriteFrame = (m_spriteFrame + 1)
                       % m_pSprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
-        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         gpWindowManager->updateScreen(x, y, width, height);
     }
 }

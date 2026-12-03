@@ -222,7 +222,7 @@ int TLevelUpWindow::windowHandler(message& msg)
             widget* accept = g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
             accept->enable(1);
             g_levelUpWindow->drawWindow(true,
-                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             return MESSAGE_DISPATCH_CONSUME;
         }
 
@@ -240,7 +240,7 @@ int TLevelUpWindow::windowHandler(message& msg)
             widget* accept = g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
             accept->enable(1);
             g_levelUpWindow->drawWindow(true,
-                WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             return MESSAGE_DISPATCH_CONSUME;
         }
         }
@@ -290,7 +290,7 @@ int TLevelUpWindow::windowHandler(message& msg)
                     g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
                 accept->enable(1);
                 g_levelUpWindow->drawWindow(true,
-                    WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
             }
 
@@ -307,7 +307,7 @@ int TLevelUpWindow::windowHandler(message& msg)
                     g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
                 accept->enable(1);
                 g_levelUpWindow->drawWindow(true,
-                    WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
             }
 

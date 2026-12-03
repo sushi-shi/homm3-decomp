@@ -542,7 +542,7 @@ void TSpellbookWindow::displayNewSchool(int position)
     setSchool(getSchoolFromPosition(position));
     gotoPage(0);
     SchoolTabsWidget->setIconFrame(position);
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\spellbookwindow.cpp:702
@@ -615,7 +615,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 previousPage();
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -625,7 +625,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 nextPage();
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -654,7 +654,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                               -1, -1);
                 setContext(eContextAdventure);
                 gotoPage(0);
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -665,7 +665,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                               -1, -1);
                 setContext(eContextCombat);
                 gotoPage(0);
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -730,7 +730,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                                   -1, -1);
                     setContext(eContextCombat);
                     gotoPage(0);
-                    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 }
                 break;
 
@@ -741,7 +741,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                                   -1, -1);
                     setContext(eContextAdventure);
                     gotoPage(0);
-                    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 }
                 break;
 
@@ -750,7 +750,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 previousPage();
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 break;
 
             case NEXT_PAGE_ID:
@@ -758,7 +758,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 nextPage();
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 break;
 
             case DIALOG_RETURN_CANCEL:

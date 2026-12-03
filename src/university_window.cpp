@@ -382,7 +382,7 @@ void type_university_window::skillClick(TSecondarySkill skill)
     updateSkillButton(selected_skill);
     purchase_button->enable(
         current_hero->getPlayer()->resources[GOLD] >= TUITION);
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\university_window.cpp:404
@@ -415,7 +415,7 @@ void type_university_window::handleWidgetHover(widget* currentWidget)
         rollover_widget->setText("");
     else
         rollover_widget->setText(helpText);
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005f0e00, 0xE4)
@@ -435,7 +435,7 @@ int type_university_window::cancelClick(message& msg)
             static_cast<type_university_window*>(msg.window);
         window->setSelectionMode();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
     }
     return 0;
@@ -499,7 +499,7 @@ int type_university_window::purchaseClick(message& msg)
         window->current_hero->giveSS(window->selected_skill.m_skill, 1);
         window->setSelectionMode();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
     }
     return 0;

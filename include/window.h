@@ -44,12 +44,6 @@ enum EWindowFlags {
     WINDOW_FLAG_SHADOWED = 0x10
 };
 
-// homm2's WindowDrawId lineage, verbatim values.
-enum EWindowDrawIds {
-    WINDOW_ALL_WIDGETS_LOW = -0xffff,
-    WINDOW_ALL_WIDGETS_HIGH = 0xffff
-};
-
 // homm2's WindowState lineage; Open/Close test and assign bit 1.
 enum EWindowStates {
     WINDOW_STATE_OPEN = 1
@@ -89,6 +83,13 @@ enum EWindowMetrics {
 //      of SleepAllWidgets; reached only through SleepAllWidgets.
 class heroWindow {
 public:
+    // The widget-id range a whole-window draw or broadcast covers:
+    // Dreamcast CodeView heroWindow::__unnamed (0x1a55) MIN_WIDGET_ID and
+    // MAX_WIDGET_ID (homm2's WindowDrawId lineage, same values).
+    enum {
+        MIN_WIDGET_ID = -0xffff,
+        MAX_WIDGET_ID = 0xffff
+    };
     heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
     void centerWindow(int centerX, int centerY);
     void moveWindow(int deltaX, int deltaY);

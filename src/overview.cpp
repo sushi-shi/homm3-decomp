@@ -1016,7 +1016,7 @@ void TOverviewWindow::updateFlaggableIcons()
 {
     for (int i = 0; i < 7; ++i)
         updateFlaggableIcon(i);
-    drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // Original: DoFlaggableButtons; overview.cpp:1287
@@ -1231,7 +1231,7 @@ static void updateArtifacts(int slot)
         msg.extra = widget::WIDGET_DRAWN;
         g_overWin->broadcastMessage(msg);
     }
-    g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
                           slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
     gpWindowManager->updateScreen(293, slot * 116 + 91, 428, 46);
@@ -1272,8 +1272,8 @@ static void updateBackpack(int slot)
                 widget::WIDGET_DRAWN);
     }
 
-    g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                          WINDOW_ALL_WIDGETS_HIGH);
+    g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                          heroWindow::MAX_WIDGET_ID);
     g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                           slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID + 7);
     gpWindowManager->updateScreen(293, slot * 116 + 91, 428, 46);
@@ -1412,8 +1412,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 heroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
                 setupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                      WINDOW_ALL_WIDGETS_HIGH);
+                g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                      heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
@@ -1593,8 +1593,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                                   ->getOccupiedTown()),
                     1, 0);
                 setupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                      WINDOW_ALL_WIDGETS_HIGH);
+                g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                      heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
@@ -1610,8 +1610,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                                   ->getOccupiedTown()),
                     1, 0);
                 setupDynamicStuff(0, 1);
-                g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                      WINDOW_ALL_WIDGETS_HIGH);
+                g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                      heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;

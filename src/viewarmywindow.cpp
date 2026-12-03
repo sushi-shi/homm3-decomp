@@ -665,7 +665,7 @@ int TViewArmyWindow::windowHandler(message& msg)
         } else {
             SpriteWidget->nextRandomFrame();
         }
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
             GameTime::nextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT],

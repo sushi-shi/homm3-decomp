@@ -8424,7 +8424,7 @@ void game::showComputerScreen()
         gpAdvManager->updBottomView(true, true, true);
         gpAdvManager->advWindow->updateResourceDisplay(true, true);
         gpAdvManager->advWindow->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         gpWindowManager->updateScreen(
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     }

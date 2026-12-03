@@ -171,7 +171,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     }
 
     puzzleResourceBar = new TResourceDisplay(this, false);
-    drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA_COMPGEN(0x0052c570, 0x21, SCALAR_DELETING_DTOR, TPuzzleWindow)

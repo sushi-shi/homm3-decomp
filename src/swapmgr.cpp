@@ -826,8 +826,8 @@ DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
 int swapManager::drawSwapWin()
 {
-    m_parent->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                         WINDOW_ALL_WIDGETS_HIGH);
+    m_parent->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                         heroWindow::MAX_WIDGET_ID);
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     return 0;

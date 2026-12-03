@@ -792,8 +792,8 @@ static void updateCreatures()
             ->show();
     }
     g_highScoreWindow->update();
-    g_highScoreWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                 WINDOW_ALL_WIDGETS_HIGH);
+    g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                 heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x004ea1d0, 0x458)
@@ -880,8 +880,8 @@ static int highScoreWindowHandler(message& msg)
             creature->sendMessage(widget::WIDGET_SET_ICON_FRAME, frameNumber);
         }
         g_highScoreWindow->update();
-        g_highScoreWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
-                                      WINDOW_ALL_WIDGETS_HIGH);
+        g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                      heroWindow::MAX_WIDGET_ID);
     }
 
     if (endDialog) {

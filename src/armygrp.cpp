@@ -80,7 +80,7 @@ void TSplitWindow::updateSplitArmy(unsigned char update)
     broadcastMessage(msg);
 
     if (update)
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x004496c0, 0xC3)

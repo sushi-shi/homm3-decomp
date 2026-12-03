@@ -257,8 +257,8 @@ void type_combat_sub_window::disableAllButtons()
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
-                             WINDOW_ALL_WIDGETS_HIGH);
+    ParentWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
+                             heroWindow::MAX_WIDGET_ID);
     gpWindowManager->updateScreen(X, Y, Width, Height);
 }
 
@@ -475,7 +475,7 @@ void TCombatHeroSubWindow::show()
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
-        draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
         gpWindowManager->updateScreen(
@@ -729,7 +729,7 @@ void TCombatCreatureSubWindow::show()
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
-        draw(0, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC 0x6695c retains the four-coordinate combat facade.
         gpCombatManager->updateCombatArea(
             X + ParentWindow->x, Y + ParentWindow->y, Width, Height);

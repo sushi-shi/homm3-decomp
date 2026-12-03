@@ -2210,7 +2210,7 @@ int eventWindowHandler(message& msg)
                 getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
                 getCurrentNormalDialog()->drawWindow(
-                    true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
@@ -2226,7 +2226,7 @@ int eventWindowHandler(message& msg)
                 getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
                 getCurrentNormalDialog()->drawWindow(
-                    true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 

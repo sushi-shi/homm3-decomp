@@ -623,7 +623,7 @@ static void updateCombatOptions(int firstUpdate)
 {
     if (!firstUpdate) {
         g_combatOptionsWindow->drawWindow(true,
-            WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
 

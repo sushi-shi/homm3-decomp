@@ -139,7 +139,7 @@ void TResourceDisplay::update(bool drawRequested, bool update)
         static_cast<unsigned short>(gpGame->day));
     DayWidget->setText(gText);
     if (drawRequested)
-        draw(update, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x00559020, 0xA4)
@@ -160,5 +160,5 @@ void TResourceDisplay::clear()
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
     DayWidget->setText(gText);
-    draw(1, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    draw(1, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

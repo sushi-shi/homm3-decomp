@@ -314,7 +314,7 @@ DC_ADDRESS(0x102cc8, 0x30)
 void CHotSeatDlg::onKillFocus(int id)
 {
     updateOK();
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 DC_ADDRESS(0x102cf8, 0x54)
@@ -392,7 +392,7 @@ int CHotSeatEdit::onKeyPress(message* msg)
 
     static_cast<CHotSeatDlg*>(parentWindow)->updateOK();
     static_cast<CHotSeatDlg*>(parentWindow)->drawWindow(
-        true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return handled;
 }
 
@@ -539,7 +539,7 @@ MAC_ADDRESS(0x21ab24, 0x54)
 static void sliderGames(int state, heroWindow* parentWindow)
 {
     g_multiPlayerWindow->currentIndex = state;
-    g_multiPlayerWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    g_multiPlayerWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     g_multiPlayerWindow->update();
 }
 
@@ -630,7 +630,7 @@ void TMultiPlayerWindow::update()
 
     if (!showSplash) {
         if (count > 0) {
-            drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             if (count >= 12)
                 count = 12;
             for (int row = 0; row < count; ++row) {
@@ -686,7 +686,7 @@ void TMultiPlayerWindow::update()
                 join->enable(0);
             if (host)
                 host->enable(haveName);
-            drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         }
     } else {
         if (hostJoinScreen) {
@@ -701,7 +701,7 @@ void TMultiPlayerWindow::update()
             modem->enable(haveName);
             direct->enable(haveName);
         }
-        drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 
     gpWindowManager->updateScreen(x, y, width, height);
@@ -819,7 +819,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         if (inSessionList) {
             remoteCleanup();
             goMainMenu();
-            drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             update();
         } else {
             exitFlag = true;
@@ -880,7 +880,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
                 if (hostJoinScreen) {
                     remoteCleanup();
                     goMainMenu();
-                    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     update();
                 }
             }
@@ -896,7 +896,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
             if (hostJoinScreen) {
                 remoteCleanup();
                 goMainMenu();
-                drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+                drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 update();
             }
         }
@@ -1223,7 +1223,7 @@ void CMPInputDlg::updateOK()
             getWidget(OKAY_ID)->enable(0);
         else
             getWidget(OKAY_ID)->enable(1);
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
 
@@ -1365,7 +1365,7 @@ bool TMultiPlayerWindow::onJoin()
         dlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
         dlg.field1->enable(0);
         dlg.field1->setText(sessName);
-        dlg.drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        dlg.drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         dlg.setFocus(dlg.field2->id);
         dlg.field1->setHelpText(g_mpHelp[6].Rollover, NULL, false);
         dlg.field2->setHelpText(g_mpHelp[5].Rollover, NULL, false);

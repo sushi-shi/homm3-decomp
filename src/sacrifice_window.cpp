@@ -989,7 +989,7 @@ void type_sacrifice_window::pickUpArtifact(
     gpMouseManager->setPointer(holding_artifact.type,
                                mouseManager::ARTIFACT_SET);
     updateAllSlots();
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // E:\gamedcs\sacrifice_window.cpp:1053
@@ -1010,7 +1010,7 @@ void type_sacrifice_window::putDownArtifact(
                     holding_artifact);
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     updateAllSlots();
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005632a0, 0x417)
@@ -1184,7 +1184,7 @@ int type_sacrifice_window::scrollBackpackLeft(message& msg)
         window->current_hero->rotateBackpackLeft();
         window->updateBackpack();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1210,7 +1210,7 @@ int type_sacrifice_window::scrollBackpackRight(message& msg)
         window->current_hero->rotateBackpackRight();
         window->updateBackpack();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1283,7 +1283,7 @@ int type_sacrifice_window::emptyBackpack(message& msg)
         window->emptyBackpack();
         window->updateExperience();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1325,7 +1325,7 @@ int type_sacrifice_window::allArtifacts(message& msg)
         window->emptyBackpack();
         window->updateExperience();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1383,13 +1383,13 @@ int type_sacrifice_window::sacrifice(message& msg)
         }
 
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         window->current_hero->giveExperience(
             window->total_experience, 1, true);
         window->total_experience = 0;
         window->updateExperience();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1415,7 +1415,7 @@ int type_sacrifice_window::sacrificeCreatures(message& msg)
         window->clear();
         window->setCreatureMode();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1558,7 +1558,7 @@ int type_sacrifice_window::allCreatures(message& msg)
             window->creature_slider->getMaximum() - 1);
         window->updateExperience();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1608,7 +1608,7 @@ int type_sacrifice_window::sacrificeArtifacts(message& msg)
         window->clear();
         window->setArtifactMode();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -1675,7 +1675,7 @@ void type_sacrifice_window::creatureClick(
         creature_slider->setState(current_creature.m_amount);
         creature_slider->enable(maximum > 0);
         max_creatures_button->enable(maximum > 0);
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
 
@@ -1690,7 +1690,7 @@ void type_sacrifice_window::creatureSliderChange(
     window->setCreatureSacrifice(window->current_creature.m_group, state);
     window->updateExperience();
     window->drawWindow(
-        true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005653b0, 0x37)
@@ -1714,7 +1714,7 @@ void type_sacrifice_window::handleWidgetHover(widget* currentWidget)
         rollover_widget->setText("");
     else
         rollover_widget->setText(currentWidget->getHelpText());
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 // Original: type_sacrifice_window::WindowHandler; DC source line 1846.
@@ -2001,7 +2001,7 @@ void type_skeleton_window::creatureClick(
         selected_group = side;
         select_border[side][slot]->setVisible(true);
         select_border[side][slot]->draw();
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     } else {
         if (creatureType
             == armies[selected_group]->armies[selected_index]) {
@@ -2027,7 +2027,7 @@ void type_skeleton_window::creatureClick(
         selected_index = -1;
 
         updateButtons();
-        drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+        drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
 
@@ -2068,7 +2068,7 @@ void type_skeleton_window::handleWidgetHover(widget* currentWidget)
         rollover_widget->setText("");
     else
         rollover_widget->setText(currentWidget->getHelpText());
-    drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+    drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x00566760, 0x28f)
@@ -2160,7 +2160,7 @@ int type_skeleton_window::allCreatures(message& msg)
         }
         window->updateButtons();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
@@ -2229,7 +2229,7 @@ int type_skeleton_window::sacrifice(message& msg)
         }
         window->updateButtons();
         window->drawWindow(
-            true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
