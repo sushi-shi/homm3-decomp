@@ -262,6 +262,75 @@ void ResourceManager::AddToCache(resource* r)
     r->AddRef();
 }
 
+// The three archive helpers stand here, behind AddToCache and ahead of the
+// missing-resource report, and none of the four is static. Mac keeps the three
+// bodies at 0x152210, 0x1522ec and 0x152374, from AddToCache's end (0x152210)
+// to RemapGraphics (0x1523fc). The editors' Libraries build (/O2 without
+// /Ob2, so only `inline` functions expand) keeps all four out of line in
+// definition order: h3maped 0x4db160 openArchiveResource, 0x4db220
+// findSpriteResource, 0x4db2a0 findBitmapResource, 0x4db320
+// reportMissingResource; h3ccmped 0x444670, 0x444730 and 0x4447b0 (it never
+// calls findSpriteResource), each behind AddToCache. A static function that is
+// called is emitted behind its first caller instead (reportMissingResource
+// behind reportMissingTypedResource), which is not retail's order. The game
+// expands all four and drops their bodies.
+// So retail's resourcemanager.obj names g_videoGameState (findBitmapResource)
+// before any palette member, and its archive loads the game-context member
+// right behind lodfile and ahead of font and palette (h3ccmped 0x44a660).
+//
+// Mac retains this ordinary per-archive opener, called for both sprite and
+// bitmap archive lists: build the archive pathname, open its LODFile,
+// destroy the pathname, and return whether the open succeeded.
+MAC_ADDRESS(0x152210, 0x70)
+bool openArchiveResource(int archiveIndex)
+{
+    const char* archiveName = g_resourceLodSlots[archiveIndex].m_archiveName;
+    LODFile* file = &g_resourceLodSlots[archiveIndex].m_file;
+    bool opened = file->open((g_resourcePath + archiveName).c_str(), 0) == 0;
+    return opened;
+}
+
+// Mac retains the archive searches; resource loaders reuse them, and the
+// public pointTo* wrappers near the end of this file stay separate. Both
+// bind the selected context row.
+MAC_ADDRESS(0x1522ec, 0x88)
+LODFile* findSpriteResource(const char* name)
+{
+    TResourceArchiveContext& context =
+        g_resourceArchiveContexts[g_videoGameState];
+    int remaining = context.m_sprites.m_count;
+    const int* archive = context.m_sprites.m_indices;
+    LODFile* file = &g_resourceLodSlots[*archive].m_file;
+
+    while (!file->pointAt(name)) {
+        ++archive;
+        if (!--remaining)
+            return NULL;
+        file = &g_resourceLodSlots[*archive].m_file;
+    }
+
+    return file;
+}
+
+MAC_ADDRESS(0x152374, 0x88)
+LODFile* findBitmapResource(const char* name)
+{
+    TResourceArchiveContext& context =
+        g_resourceArchiveContexts[g_videoGameState];
+    int remaining = context.m_bitmaps.m_count;
+    const int* archive = context.m_bitmaps.m_indices;
+    LODFile* file = &g_resourceLodSlots[*archive].m_file;
+
+    while (!file->pointAt(name)) {
+        ++archive;
+        if (!--remaining)
+            return NULL;
+        file = &g_resourceLodSlots[*archive].m_file;
+    }
+
+    return file;
+}
+
 // The ostringstream used by both missing-resource reporters makes VC6 retain
 // this Dinkumware vbase-destructor closure. The base object's ??_D public and
 // both retail calls independently identify it.
@@ -304,8 +373,8 @@ DATA(0x0069e5a0) int BlueBits;
 // Both typed reporters use ordinary string assignments; pasting this body
 // into those callers gives the wrong stream expansion.
 // The original helper name and exact source location are not available.
-static void reportMissingResource(const char* caller, const char* typeName,
-                                  const char* resourceName)
+void reportMissingResource(const char* caller, const char* typeName,
+                           const char* resourceName)
 {
     std::ostringstream message;
     message
@@ -559,59 +628,6 @@ void ResourceManager::SaturateGraphics()
         }
 
     }
-}
-
-// Mac retains this ordinary per-archive opener, called for both sprite and
-// bitmap archive lists: build the archive pathname, open its LODFile,
-// destroy the pathname, and return whether the open succeeded.
-MAC_ADDRESS(0x152210, 0x70)
-static bool openArchiveResource(int archiveIndex)
-{
-    const char* archiveName = g_resourceLodSlots[archiveIndex].m_archiveName;
-    LODFile* file = &g_resourceLodSlots[archiveIndex].m_file;
-    bool opened = file->open((g_resourcePath + archiveName).c_str(), 0) == 0;
-    return opened;
-}
-
-// Mac retains the archive searches; resource loaders reuse them, and the
-// public pointTo* wrappers near the end of this file stay separate. Both
-// bind the selected context row.
-MAC_ADDRESS(0x1522ec, 0x88)
-static LODFile* findSpriteResource(const char* name)
-{
-    TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_videoGameState];
-    int remaining = context.m_sprites.m_count;
-    const int* archive = context.m_sprites.m_indices;
-    LODFile* file = &g_resourceLodSlots[*archive].m_file;
-
-    while (!file->pointAt(name)) {
-        ++archive;
-        if (!--remaining)
-            return NULL;
-        file = &g_resourceLodSlots[*archive].m_file;
-    }
-
-    return file;
-}
-
-MAC_ADDRESS(0x152374, 0x88)
-static LODFile* findBitmapResource(const char* name)
-{
-    TResourceArchiveContext& context =
-        g_resourceArchiveContexts[g_videoGameState];
-    int remaining = context.m_bitmaps.m_count;
-    const int* archive = context.m_bitmaps.m_indices;
-    LODFile* file = &g_resourceLodSlots[*archive].m_file;
-
-    while (!file->pointAt(name)) {
-        ++archive;
-        if (!--remaining)
-            return NULL;
-        file = &g_resourceLodSlots[*archive].m_file;
-    }
-
-    return file;
 }
 
 // Complete's loader adds an error-code output and two nested handlers around
