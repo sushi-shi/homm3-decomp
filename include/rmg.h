@@ -73,11 +73,6 @@ enum ERmgTownPlacementCategory {
     RMG_TOWN_CATEGORY_COUNT
 };
 
-// The eight neighbour directions, clockwise.
-enum ERmgDirectionLimits {
-    RMG_DIRECTION_COUNT = 8
-};
-
 enum ERmgShipyardConstants {
     RMG_SHIPYARD_WATER_OFFSET_COUNT = 4
 };

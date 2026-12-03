@@ -81,6 +81,8 @@ enum ERmgDirection {
     RMG_DIRECTION_NORTH_WEST = 5,
     RMG_DIRECTION_NORTH = 6,
     RMG_DIRECTION_NORTH_EAST = 7,
+    // The extent of g_rmgDirections.
+    RMG_DIRECTION_COUNT = 8,
     // From here on (NW, N, NE) the directions step north.
     RMG_FIRST_NORTHERN_DIRECTION = RMG_DIRECTION_NORTH_WEST,
     // Cardinal c is direction c * 2; stepping by this visits E, S, W, N.
