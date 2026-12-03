@@ -251,7 +251,7 @@ DC_ADDRESS(0x0058bc, 0x34)
 MAC_ADDRESS(0x005fe4, 0x20)
 type_university* ExtraInfoUnion::getUniversity() const
 {
-    return &gpGame->m_universities[m_universityInfo.m_index];
+    return &gpGame->m_universities[m_universityInfo.index];
 }
 
 VA(0x00405e30, 0x64B)

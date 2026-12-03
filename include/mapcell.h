@@ -481,8 +481,8 @@ SIZE(CustomResourceInfo, 4);
 // Retail's university getter extracts bits 13..24 as a pool index.
 struct type_university_info {
 public:
-    unsigned long m_unused : 13;
-    unsigned long m_index : 12;
+    unsigned long unused : 13;
+    unsigned long index : 12;
     unsigned long m_tail : 7;
 };
 SIZE(type_university_info, 4);
