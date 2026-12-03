@@ -4871,12 +4871,12 @@ void game::randomizeEvents()
                     case WOOD:
                     case ORE:
                     case GOLD:
-                        if (tempCell->m_customResourceInfo.m_qty == 0)
-                            tempCell->m_customResourceInfo.m_qty = random(5, 10);
+                        if (tempCell->m_customResourceInfo.qty == 0)
+                            tempCell->m_customResourceInfo.qty = random(5, 10);
                         break;
                     default:
-                        if (tempCell->m_customResourceInfo.m_qty == 0)
-                            tempCell->m_customResourceInfo.m_qty = random(3, 6);
+                        if (tempCell->m_customResourceInfo.qty == 0)
+                            tempCell->m_customResourceInfo.qty = random(3, 6);
                         break;
                     }
                     break;

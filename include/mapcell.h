@@ -469,9 +469,9 @@ SIZE(type_creature_bank_info, 4);
 // Mac 0xd7e44..0xd7e4c uses the same numeric low-19-bit lane.
 struct CustomResourceInfo {
 public:
-    unsigned int m_qty : 19;
-    unsigned int m_index : 12;
-    unsigned int m_custom : 1;
+    unsigned int qty : 19;
+    unsigned int index : 12;
+    unsigned int custom : 1;
 };
 SIZE(CustomResourceInfo, 4);
 #if defined(__MWERKS__)
