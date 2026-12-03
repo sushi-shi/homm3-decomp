@@ -156,7 +156,7 @@ byte-flat. A direct field store or flattened template can preserve behavior
 while losing the compiler state of the original source boundary.
 
 A single emitted call can also come from two source calls merged after their
-arguments are prepared. `TCombatCreatureSubWindow::update` proves this at
+arguments are prepared. `TCombatCreatureSubWindow::Update` proves this at
 `0x46dc30`: DC lines 751 and 753 compute the icon receiver in separate arms,
 then SH4 shares `SetIconFrame`. Retail pushes the nonzero frame and literal
 zero in separate arms before one receiver load and call. A shared frame local

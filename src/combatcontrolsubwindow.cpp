@@ -434,7 +434,7 @@ TCombatHeroSubWindow::~TCombatHeroSubWindow()
 VA(0x0046cc10, 0x1D7)
 DC_ADDRESS(0x065b40, 0x144)
 MAC_ADDRESS(0x079740, 0x29c)
-void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
+void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
                                   bool on_cursed_ground)
 {
     char buffer[64];
@@ -465,7 +465,7 @@ void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
 VA(0x0046cdf0, 0x74)
 DC_ADDRESS(0x065c84, 0x74)
 MAC_ADDRESS(0x0799dc, 0xd0)
-void TCombatHeroSubWindow::show()
+void TCombatHeroSubWindow::Show()
 {
     if (!m_shown) {
         SaveBackground();
@@ -487,7 +487,7 @@ void TCombatHeroSubWindow::show()
 VA(0x0046ce70, 0x3A)
 DC_ADDRESS(0x065cf8, 0xc4)
 MAC_ADDRESS(0x079aac, 0x80)
-void TCombatHeroSubWindow::unShow()
+void TCombatHeroSubWindow::UnShow()
 {
     if (m_shown) {
         for (std::vector<widget*>::iterator current = Widgets.begin();
@@ -655,7 +655,7 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 VA(0x0046dc30, 0x2C2)
 DC_ADDRESS(0x066648, 0x2a0)
 MAC_ADDRESS(0x07acc8, 0x3b4)  // roster order + "%d(%d)" pair + the three spell icons
-void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
+void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 {
     char buffer[64];
 
@@ -719,7 +719,7 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
 VA(0x0046df00, 0x73)
 DC_ADDRESS(0x0668e8, 0x88)
 MAC_ADDRESS(0x07b07c, 0xcc)  // MAC_ABSTRACTION_FROM(tokens1:c25970ff8440,100.0000): restore DC 0x6695c's combat update facade; Mac expands the same rectangle, but the extra source boundary grows the candidate frame by 16 bytes.
-void TCombatCreatureSubWindow::show()
+void TCombatCreatureSubWindow::Show()
 {
     if (!m_shown) {
         SaveBackground();
@@ -740,7 +740,7 @@ void TCombatCreatureSubWindow::show()
 VA(0x0046df80, 0x3A)
 DC_ADDRESS(0x066970, 0x84)
 MAC_ADDRESS(0x07b148, 0x80)
-void TCombatCreatureSubWindow::unShow()
+void TCombatCreatureSubWindow::UnShow()
 {
     if (m_shown) {
         for (std::vector<widget*>::iterator current = Widgets.begin();

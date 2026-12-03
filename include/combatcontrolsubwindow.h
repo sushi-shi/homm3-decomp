@@ -113,13 +113,13 @@ public:
 public:
     TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent);
     virtual ~TCombatHeroSubWindow();
-    void update(const hero& info, const hero* otherHero,
+    void Update(const hero& info, const hero* otherHero,
                 bool on_cursed_ground);
-    void show();
-    void unShow();
+    void Show();
+    void UnShow();
 
     DC_ADDRESS(0x087344, 0x8)
-    bool isShown() const { return m_shown; }
+    bool IsShown() const { return m_shown; }
 };
 SIZE(TCombatHeroSubWindow, 0x5c);
 
@@ -164,10 +164,10 @@ public:
     // ProcessCombatMsg's retail call sites independently prove their
     // pointer ABI.  They remain out of line just like the sibling hero
     // panel methods.
-    void update(const army& info, const hero* owner);
-    void show();
+    void Update(const army& info, const hero* owner);
+    void Show();
 
-    void unShow();
+    void UnShow();
     bool isShown() const { return m_shown; }
 };
 SIZE(TCombatCreatureSubWindow, 0x70);

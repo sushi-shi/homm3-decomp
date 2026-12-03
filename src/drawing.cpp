@@ -1512,10 +1512,10 @@ DC_ADDRESS(0x085f1c, 0x54)
 MAC_ADDRESS(0x0a75d8, 0x14c)
 int combatManager::drawCreatureAndHeroSubwindows()
 {
-    if (mainWindow->m_heroSubWindows[0]->isShown())
+    if (mainWindow->m_heroSubWindows[0]->IsShown())
         mainWindow->m_heroSubWindows[0]->Draw(
             0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    if (mainWindow->m_heroSubWindows[1]->isShown())
+    if (mainWindow->m_heroSubWindows[1]->IsShown())
         mainWindow->m_heroSubWindows[1]->Draw(
             0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     // Complete adds four creature-panel tests (Mac checks the shown byte
