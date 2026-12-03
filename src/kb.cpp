@@ -3231,7 +3231,7 @@ static void initVars()
     gpGame->viewFrame = 0;
     strcpy(gpGame->m_setup.m_filename,
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
-    gpGame->m_setup.m_fileInitialized = 0;
+    gpGame->m_setup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;
     memset(glTimers, 0, sizeof(glTimers));
     if (gbCheatMenus) {

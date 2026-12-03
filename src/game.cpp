@@ -2959,7 +2959,7 @@ int SGameSetupOptions::save(TAbstractFile* outfile)
     outfile->write(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
     writeValue<char>(outfile, curSelectedPlayer);
-    writeValue<char>(outfile, m_fileInitialized);
+    writeValue<char>(outfile, bThisFileInitialized);
     writeValue<char>(outfile, initializationNumHumans);
     writeValue<char>(outfile, turnDuration);
 
@@ -2993,7 +2993,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     input->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
     curSelectedPlayer = readValue<char>(input);
-    m_fileInitialized = readValue<char>(input) != 0;
+    bThisFileInitialized = readValue<char>(input) != 0;
     initializationNumHumans = readValue<char>(input);
     turnDuration = readValue<char>(input);
 
@@ -10228,7 +10228,7 @@ void game::resetGame(int difficulty, int campaignMap,
     for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex)
         gpGame->player[playerIndex].init();
 
-    m_setup.m_fileInitialized = 0;
+    m_setup.bThisFileInitialized = 0;
     gbGameOver = 0;
     g_buildAllBuildings = 0;
     setupOrigData();

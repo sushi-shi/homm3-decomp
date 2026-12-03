@@ -635,7 +635,7 @@ public:
     // char; newgame stores -1 into an unflippable slot.
     signed char canFlipFromToComputer[NUM_PLAYERS];
     signed char curSelectedPlayer;
-    signed char m_fileInitialized;
+    signed char bThisFileInitialized;
     signed char initializationNumHumans;
     signed char turnDuration;
     int startingHero[NUM_PLAYERS];
@@ -661,7 +661,7 @@ public:
         memset(m_filename, 0, sizeof(m_filename));
         memset(m_path, 0, sizeof(m_path));
         curSelectedPlayer = 0;
-        m_fileInitialized = 0;
+        bThisFileInitialized = 0;
         initializationNumHumans = 0;
     }
     int load(TAbstractFile* infile, int saveVersion);

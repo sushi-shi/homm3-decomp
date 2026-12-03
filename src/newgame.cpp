@@ -71,7 +71,7 @@ void game::initNewGame(int difficulty, int campaignMap,
 {
     int humanCount = 0;
 
-    m_setup.m_fileInitialized = 0;
+    m_setup.bThisFileInitialized = 0;
     m_setup.curSelectedPlayer = -1;
     m_setup.initializationNumHumans =
         static_cast<signed char>(giNumHumanPlayers);
@@ -138,7 +138,7 @@ void game::initNewGame(int difficulty, int campaignMap,
         }
     }
 
-    m_setup.m_fileInitialized = 1;
+    m_setup.bThisFileInitialized = 1;
     m_setup.difficulty = static_cast<signed char>(difficulty);
 }
 

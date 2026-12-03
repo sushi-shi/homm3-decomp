@@ -617,7 +617,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
              i < m_campaign->getScenarioCount(); ++i) {
             CampaignScenarioPreview preview;
             ScenarioStruct* scenario = m_campaign->getScenario(i);
-            gpGame->m_setup.m_fileInitialized = 0;
+            gpGame->m_setup.bThisFileInitialized = 0;
             if (scenario->hasMap()) {
                 m_campaign->loadScenario(i, &mapHeader);
                 gpGame->setupOrigData();

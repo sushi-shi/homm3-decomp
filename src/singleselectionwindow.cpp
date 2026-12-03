@@ -4098,7 +4098,7 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
 
     strcpy(gpGame->m_setup.m_path, dir);
     strcpy(gpGame->m_setup.m_filename, filename);
-    gpGame->m_setup.m_fileInitialized = 0;
+    gpGame->m_setup.bThisFileInitialized = 0;
 
     if (!saveGameMode)
         gpGame->setupOrigData();
@@ -4106,7 +4106,7 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
     const SGameSetupOptions* setup;
     if (!loadMode && !saveGameMode) {
         gpGame->initNewGame(1, 0, NULL, NULL);
-        if (!gpGame->m_setup.m_fileInitialized)
+        if (!gpGame->m_setup.bThisFileInitialized)
             return 1;
         header->m_header = gpGame->m_mapHeader;
         setup = &gpGame->m_setup;
@@ -6656,7 +6656,7 @@ bool TSingleSelectionWindow::checkMissingHeaders(unsigned long dpidHost)
     bool missing = false;
     unsigned int i;
     for (i = 0; i < m_headersA.size(); ++i) {
-        if (m_headersA[i].m_setup.m_fileInitialized == 0) {
+        if (m_headersA[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(0, i);
             transmitRemoteDataDPID(&msg, dpidHost, false, true);
             g_logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
@@ -6666,7 +6666,7 @@ bool TSingleSelectionWindow::checkMissingHeaders(unsigned long dpidHost)
         }
     }
     for (i = 0; i < m_transferHeaders.size(); ++i) {
-        if (m_transferHeaders[i].m_setup.m_fileInitialized == 0) {
+        if (m_transferHeaders[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(1, i);
             transmitRemoteDataDPID(&msg, dpidHost, false, true);
             g_logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
@@ -7156,7 +7156,7 @@ bool TSingleSelectionWindow::onGameHeaderInfoInitMsg(CNetMsg* netMsg)
     SelectionHeaders.clear();
     SelectionHeaders.resize(count);
     for (int i = 0; i < count; ++i)
-        m_headersA[i].m_setup.m_fileInitialized = 0;
+        m_headersA[i].m_setup.bThisFileInitialized = 0;
     return true;
 }
 
@@ -7174,7 +7174,7 @@ void TSingleSelectionWindow::onGameHeaderInfoInitMsgEx(CNetMsg* netMsg)
     SelectionHeaders.clear();
     SelectionHeaders.resize(count);
     for (int i = 0; i < count; ++i)
-        m_transferHeaders[i].m_setup.m_fileInitialized = 0;
+        m_transferHeaders[i].m_setup.bThisFileInitialized = 0;
 }
 
 VA(0x0058AA40, 0x3AE)
