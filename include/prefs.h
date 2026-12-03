@@ -27,7 +27,7 @@ SIZE(windowConfig, 16);
 
 struct configStruct {
     // Original DC member: int walkSpeed[2]. Index 0 is "Computer Walk
-    // Speed" and 1 is "Walk Speed"; animateMove indexes it with the local
+    // Speed" and 1 is "Walk Speed"; animate_move indexes it with the local
     // human flag (`[eax*4+0x698758]`).
     int walkSpeed[2];             // +0x00
     int musicOn;              // +0x08  "Music Volume"

@@ -596,7 +596,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (!bIsRemoteMove && !is_replay) {
         CMCTeleportHero mapChange(who->id, destination);
-        sendMapChange(&mapChange);
+        SendMapChange(&mapChange);
         gpGame->record_teleport(who, destination);
     }
 

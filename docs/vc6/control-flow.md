@@ -1026,7 +1026,7 @@ checkpoint by RVA; do not treat that intermediate report as a code regression.
 
 ## Check accessor identity before attributing branch order to C2
 
-`advManager::checkAdjacentMon` at `0x481900` previously differed only in the
+`advManager::CheckAdjacentMon` at `0x481900` previously differed only in the
 initial hero lookup's null-arm placement. Dreamcast positively attributes
 `game::GetCurrHero` at `game.h:991/992`; the source called `GetHero(id)`.
 Restoring the canonical current-hero accessor recovers all 449 bytes,

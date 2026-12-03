@@ -124,7 +124,7 @@ under that rule.
 | `ECampaignStartOptionType` / editor `TScenarioOptionsType` | one declaration in `campaignmap.h`, editor spelling | one h3c byte, read by both programs; neither spelling is native (no Loki campaign code, no RTTI for an enum); the editor's follows its RTTI-proven option classes |
 | `TMagicTerrain` | merged into `EMagicTerrain` | `type_AI_combat_data::m_magicTerrain` was stored from both; `hero::getSpecialTerrain` returned either |
 | `type_cell_adjuster`'s `MOBILE_HERO_CELL_X/Y` | merged into `advManager::EHeroViewTile` | both test a view cell against the hero's centre tile (9, 8) |
-| `hero::kFacing*` | merged into `EMapDirection`, which moved to `struct.h` | `hero::m_facing` is stored from `m_cursorDirection` and from `startCursor`'s direction, which is switched over `MAP_DIRECTION_*` |
+| `hero::kFacing*` | merged into `EMapDirection`, which moved to `struct.h` | `hero::m_facing` is stored from `m_cursorDirection` and from `StartCursor`'s direction, which is switched over `MAP_DIRECTION_*` |
 | `ETileDirection` / `EMapDirection` | retain apart | same compass order, two tables (`akAdjOffset`, `normalDirTable`), no value passes between the Tile.cpp family and the path finder |
 | `DIALOG_CLOSE_KEY`, `DIALOG_ACCEPT_KEY` (three windows) | merged into `EKeyCodes` | cases on `m_codeX` of `MESSAGE_KEY_DOWN`; the three window headers include `inputmgr.h` |
 | `advManager::ECursorTypeState` | merged into `TAdventureObjectType` | `m_cursorType` is `BOAT` or `HERO` by `HERO_FLAG_IN_BOAT` (lane B's finding) |

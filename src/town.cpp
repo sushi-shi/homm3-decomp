@@ -757,7 +757,7 @@ void town::swapHeroes()
 
     {
         CMCHideHero hideHero(visitingHero->id);
-        sendMapChange(&hideHero);
+        SendMapChange(&hideHero);
     }
 
     for (int i = rosterIndex; i < g_currentPlayer->numHeroes - 1; ++i)

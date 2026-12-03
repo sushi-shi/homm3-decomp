@@ -655,21 +655,21 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 && destY == CURSOR_DEST_Y0
                 && this->cursorVisible && !::gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
-                    this->drawCursor(0, 0);
+                    this->DrawCursor(0, 0);
                 if (destX == CURSOR_DEST_X1)
-                    this->drawCursor(1, 0);
+                    this->DrawCursor(1, 0);
                 if (destX == CURSOR_DEST_X2)
-                    this->drawCursor(2, 0);
+                    this->DrawCursor(2, 0);
             }
             if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                 && destY == CURSOR_DEST_Y1
                 && this->cursorVisible && !::gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
-                    this->drawCursor(0, 1);
+                    this->DrawCursor(0, 1);
                 if (destX == CURSOR_DEST_X1)
-                    this->drawCursor(1, 1);
+                    this->DrawCursor(1, 1);
                 if (destX == CURSOR_DEST_X2)
-                    this->drawCursor(2, 1);
+                    this->DrawCursor(2, 1);
             }
         }
     } else {
@@ -701,19 +701,19 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
         if (destY == CURSOR_DEST_Y0 && this->cursorVisible && explored) {
             if (destX == CURSOR_DEST_X0)
-                this->drawCursor(0, 0);
+                this->DrawCursor(0, 0);
             if (destX == CURSOR_DEST_X1)
-                this->drawCursor(1, 0);
+                this->DrawCursor(1, 0);
             if (destX == CURSOR_DEST_X2)
-                this->drawCursor(2, 0);
+                this->DrawCursor(2, 0);
         }
         if (destY == CURSOR_DEST_Y1 && this->cursorVisible && explored) {
             if (destX == CURSOR_DEST_X0)
-                this->drawCursor(0, 1);
+                this->DrawCursor(0, 1);
             if (destX == CURSOR_DEST_X1)
-                this->drawCursor(1, 1);
+                this->DrawCursor(1, 1);
             if (destX == CURSOR_DEST_X2)
-                this->drawCursor(2, 1);
+                this->DrawCursor(2, 1);
         }
     }
 
@@ -838,19 +838,19 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     // column independently, not as else-if chains.
     if (destY == CURSOR_DEST_Y0 && cursorVisible && explored) {
         if (destX == CURSOR_DEST_X0)
-            drawCursorShadow(0, 0);
+            DrawCursorShadow(0, 0);
         if (destX == CURSOR_DEST_X1)
-            drawCursorShadow(1, 0);
+            DrawCursorShadow(1, 0);
         if (destX == CURSOR_DEST_X2)
-            drawCursorShadow(2, 0);
+            DrawCursorShadow(2, 0);
     }
     if (destY == CURSOR_DEST_Y1 && cursorVisible && explored) {
         if (destX == CURSOR_DEST_X0)
-            drawCursorShadow(0, 1);
+            DrawCursorShadow(0, 1);
         if (destX == CURSOR_DEST_X1)
-            drawCursorShadow(1, 1);
+            DrawCursorShadow(1, 1);
         if (destX == CURSOR_DEST_X2)
-            drawCursorShadow(2, 1);
+            DrawCursorShadow(2, 1);
     }
 
     if (foundHero && explored) {

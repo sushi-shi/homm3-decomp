@@ -1125,7 +1125,7 @@ bool playerData::addGarrisonHero(town* our_town)
 
     if (gbRemoteOn) {
         CMCHideHero hideHero(ourHero->id);
-        sendMapChange(&hideHero);
+        SendMapChange(&hideHero);
     }
 
     found = findHero(ourHero->id);
@@ -1906,7 +1906,7 @@ int game::createBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     if (!bIsRemoteMove) {
         type_point location(x, y, z);
         CMCBuildBoat change(location, g_netLocalGamePos);
-        sendMapChange(&change);
+        SendMapChange(&change);
         record_show_boat(&thisBoat, location);
     }
 
@@ -6684,7 +6684,7 @@ MAC_ADDRESS(0x0dce74, 0x11c)
 void game::claimGenerator(int generatorId, int newPlayerOwner)
 {
     generator& current_generator = generatorPool[generatorId];
-    sendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
+    SendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
 
     current_generator.setOwner(newPlayerOwner);
     if (newPlayerOwner != -1) {
@@ -6706,7 +6706,7 @@ void game::claimGarrison(int garrisonId, int newPlayerOwner)
     garrison& current_garrison = garrisonPool[garrisonId];
     type_point location(current_garrison.mapX, current_garrison.mapY,
                         current_garrison.mapZ);
-    sendMapChange(&CMCClaimGarrison(garrisonId, newPlayerOwner));
+    SendMapChange(&CMCClaimGarrison(garrisonId, newPlayerOwner));
 
     current_garrison.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
@@ -6752,7 +6752,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
         }
 
         cell->m_shipyardInfo.owner = newPlayerOwner;
-        sendMapChange(&CMCClaimShipYard(location, newPlayerOwner));
+        SendMapChange(&CMCClaimShipYard(location, newPlayerOwner));
     }
 
     if (thisHero) {

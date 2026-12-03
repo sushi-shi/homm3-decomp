@@ -700,7 +700,7 @@ void advManager::doEventAnchor(hero* current_hero, bool human_player)
         fizzleCenter(FIZZLE_SOUND_KILL_FADE);
 
         int foughtBattle;
-        checkAdjacentMon(&foughtBattle);
+        CheckAdjacentMon(&foughtBattle);
     }
 }
 
@@ -2753,7 +2753,7 @@ void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
     ColorCyclingEnabled = oldColorCycling;
 
     CMCRecruitHero change(heroID, point, g_netLocalGamePos);
-    sendMapChange(&change);
+    SendMapChange(&change);
     advWindow->UpdateHeroLocators(-1, true, true);
 }
 
@@ -4290,7 +4290,7 @@ void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell,
             return;
     }
 
-    stopCursor(true);
+    StopCursor(true);
     TeleportTo(current_hero, point,
                DATA_COMPGEN(0x0067775c, teleportOutSampleName,
                             "telptout.wav"),
@@ -4321,7 +4321,7 @@ void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell,
             return;
     }
 
-    stopCursor(true);
+    StopCursor(true);
     gpAdvManager->TeleportTo(current_hero, point, "telptout.wav", false, true, false);
 }
 
@@ -4373,7 +4373,7 @@ inline void advManager::doEventWhirlpool(hero* current_hero,
 {
     type_point exit_point;
     if (gpGame->getRandomWhirlpool(cell->m_extraInfo, exit_point)) {
-        stopCursor(true);
+        StopCursor(true);
         gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
     }
 }
@@ -5090,7 +5090,7 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
     gpGame->setupAdjacentMons();
 
     CMCEraseObject message(point);
-    sendMapChange(&message);
+    SendMapChange(&message);
 
     setEnvironmentOrigin(getMapCenter(), 1);
 }

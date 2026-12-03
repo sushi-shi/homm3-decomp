@@ -3608,7 +3608,7 @@ MAC_ADDRESS(0x033a78, 0x80)
 static void considerHidingMouse(hero* current_hero, int direction)
 {
     if (gpMouseManager->IsVis()
-        && gpAdvManager->getMoveShowIt(current_hero, direction)) {
+        && gpAdvManager->GetMoveShowIt(current_hero, direction)) {
         int saveDraw = bShowIt;
         bShowIt = 1;
         gpMouseManager->HidePointer();
@@ -3634,7 +3634,7 @@ bool attemptStep(hero* current_hero, pathCell& path_cell,
 
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
-            gpAdvManager->stopCursor(true);
+            gpAdvManager->StopCursor(true);
             if (current_hero->canSummonBoat()) {
                 if (first_step)
                     gpAdvManager->CastSpell(eSpellSummonBoat);
@@ -3660,7 +3660,7 @@ bool attemptStep(hero* current_hero, pathCell& path_cell,
 
     int noMove;
     int foughtBattle;
-    NewmapCell* eventCell = gpAdvManager->moveHero(
+    NewmapCell* eventCell = gpAdvManager->MoveHero(
         path_cell.direction, bStandEnd, triggerPoint, &noMove, true,
         &foughtBattle, false);
     if (retargeted) {
@@ -3748,7 +3748,7 @@ static unsigned char checkMoveSpell(hero* current_hero,
     }
 
     if (!already_active) {
-        gpAdvManager->stopCursor(true);
+        gpAdvManager->StopCursor(true);
         gpAdvManager->CastSpell(spell);
     }
     return 1;

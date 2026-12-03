@@ -127,7 +127,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `soundmgr.cpp` `ThreadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
 | `misc.cpp` `ReadPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
 | `misc.cpp` `get_available_disk_space` | the 32-bit product wraps once 4 GiB or more is free |
-| `cursor.cpp` `validMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |
+| `cursor.cpp` `ValidMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |
 | `puzzlewindow.cpp` `match_puzzle` | the Y bound uses `MAP_WIDTH` (already documented there) |
 | `winmgr.cpp` `FadeBlit` | clamps the height with `GetWidth` (already documented, DC line 1582) |
 
@@ -139,7 +139,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `misc.cpp` `ReadPrefsFromRegistry` | the 800/600 desktop clamp would read `WINDOW_SCREEN_*` | non-exact (95.93%) |
 | `mousemgr.cpp` `update`, `CheckUpdate` | 800/600 clipping is the screen extent | `window.h` is not included; adding an include changes the TU |
 | `cursor.cpp`, `hero.h` | `m_flags & 0x40000` is the aboard-a-boat bit | no name; header proposal |
-| `cursor.cpp` `validMove` | direction masks 0x83/0x38 (north and south rows) | no name exists |
+| `cursor.cpp` `ValidMove` | direction masks 0x83/0x38 (north and south rows) | no name exists |
 | `recruit.cpp` | widget ids 0x1f4..0x230 without enumerators; dialog-exit 0x7800 | header proposals (`EXIT_BUTTON_ID` is class-scoped three times in `townmgr.h`) |
 | `recruit.cpp` `UpdateCost`, `QuickViewRecruit` | `i < 6` walks the non-gold resources | no name for that bound |
 | `spellbookwindow.cpp` | `m_flags & 0x200` (damage spell), `VideoPlay(0x24/0x25)`, help indices 0..10 | no names (header proposals) |
@@ -154,9 +154,9 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 
 Built and neutral here, then withdrawn so the coordinator's rebase stays
 clean. Reapply them on top of main:
-- cursor: `endMoveHero` `& 0x100` becomes `MAP_EXTRA_MONSTER`. `moveHero`'s
+- cursor: `end_move_hero` `& 0x100` becomes `MAP_EXTRA_MONSTER`. `moveHero`'s
   stale "Residual 89.83%" paragraph shrinks to the `oldBoat` scope note.
-  `validMove` gets a bug comment. The `hs_stand_e` change is already the
+  `ValidMove` gets a bug comment. The `hs_stand_e` change is already the
   other lane's.
 - hiscore: `ResetHighScores` `strncpy(..., 41)` becomes `sizeof(field)`.
   `THighScoreWindow` gets the `WINDOW_SCREEN_*` extent and button ids

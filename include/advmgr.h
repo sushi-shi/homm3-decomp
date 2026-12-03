@@ -179,7 +179,7 @@ enum EAdvCommand {
 // the owning definitions; configuration fields are accessed through gConfig.
 extern ds_memsample* g_walkSample;
 extern sample* newWalkSample;
-// Retail-only byte cleared after animateMove; original name and role unknown.
+// Retail-only byte cleared after animate_move; original name and role unknown.
 extern unsigned char g_unnamed6968e8;
 extern int gbHitEvent;
 extern int gbLowMemory;
@@ -1006,7 +1006,7 @@ public:
     // cursor.obj's adjacent-monster sweep (0x481900), an advManager member
     // the Dreamcast defines in cursor.cpp. DoEventAnchor passes a local it
     // never reads back.
-    void checkAdjacentMon(int* bFoughtBattle);
+    void CheckAdjacentMon(int* bFoughtBattle);
     void setInitialMapOrigin();
     // 0x4ad470. `ret 0x28` against the Dreamcast's TEN parameters is the arity
     // screen, the 5425/2540 size ratio sits in
@@ -1318,15 +1318,15 @@ public:
                           map_origin.y + HERO_VIEW_TILE_Y,
                           map_origin.z);
     }
-    void turnTo(int newDirection);
+    void TurnTo(int newDirection);
     // cursor.cpp:52 (dc 0x79a48). Complete has no retained body, but
     // animate_move contains this ordinary helper's complete expansion.
     // Keep the source call and let VC6 make that per-build inline decision.
-    void startCursor(int direction);
-    void stopCursor(bool standEnd);
-    void drawCursor(int CellX, int CellY);
-    void drawCursorShadow(int CellX, int CellY);
-    void drawCursorAlpha();
+    void StartCursor(int direction);
+    void StopCursor(bool standEnd);
+    void DrawCursor(int CellX, int CellY);
+    void DrawCursorShadow(int CellX, int CellY);
+    void DrawCursorAlpha();
     void drawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY,
                       int tilex, int tiley, int tilew, int tileh);
     void drawHeroPartShadow(int part, TDrawParts& heroParts, int baseX,
@@ -1421,7 +1421,7 @@ public:
     void disableButtons();
     void enableButtons();
     int mouseInScrollZone();
-    void processMapChangeNew(class CMapChange* change);
+    void ProcessMapChangeNew(class CMapChange* change);
     void ViewWorld(int iWhatToDraw, TSkillMastery level);
     int inMapArea(int x, int y);
     type_point get_mouse_map_point() const;
@@ -1437,34 +1437,34 @@ private:
                                  enum TCreatureType creature);
 
 public:
-    void animateMove(class hero* curr, int direction, int xInc, int yInc);
-    int validMove(const class hero* currHero, int direction, int bWithEvent,
+    void animate_move(class hero* curr, int direction, int xInc, int yInc);
+    int ValidMove(const class hero* currHero, int direction, int bWithEvent,
                   bool normal_move_only);
-    int validMoveWithEvent(class hero* thisHero, int direction);
+    int ValidMoveWithEvent(class hero* thisHero, int direction);
     // cursor.obj's 0x4805e0 (cursor.cpp:570, dc 0x7aa54). `ret 0x1c` =
     // seven stack arguments over the thiscall `this`, which is the DC
     // parameter count exactly, and the retail call site pushes them in
     // that order: the direction is the cell's own high nibble, standEnd
     // is `i == 0`, and both `int*` slots are read back immediately
     // after the call as the no-move / fought-battle verdicts.
-    NewmapCell* moveHero(int direction, bool standEnd,
+    NewmapCell* MoveHero(int direction, bool standEnd,
                          type_point& trigger_point, int* bNoMove,
                          bool bComputerMove, int* bFoughtBattle,
                          bool bIsRemoteMove);
-    int getMoveShowIt(class hero* currHero, int direction);
-    void onMoveHero(class CMapChange* change);
-    void onTeleportHero(class CMapChange* change);
-    void onClaimMine(class CMapChange* change);
-    void onClaimTown(class CMapChange* change);
-    void onBuildBoat(class CMapChange* change);
-    void onEraseObject(class CMapChange* change);
-    void onDeadHero(class CMapChange* change);
-    void onRecruitHero(class CMapChange* change);
-    void onDeadPlayer(class CMapChange* change);
-    void onClaimGenerator(class CMapChange* change);
-    void onClaimGarrison(class CMapChange* change);
-    void onClaimShipYard(class CMapChange* change);
-    void onHideHero(class CMapChange* change);
+    int GetMoveShowIt(class hero* currHero, int direction);
+    void OnMoveHero(class CMapChange* change);
+    void OnTeleportHero(class CMapChange* change);
+    void OnClaimMine(class CMapChange* change);
+    void OnClaimTown(class CMapChange* change);
+    void OnBuildBoat(class CMapChange* change);
+    void OnEraseObject(class CMapChange* change);
+    void OnDeadHero(class CMapChange* change);
+    void OnRecruitHero(class CMapChange* change);
+    void OnDeadPlayer(class CMapChange* change);
+    void OnClaimGenerator(class CMapChange* change);
+    void OnClaimGarrison(class CMapChange* change);
+    void OnClaimShipYard(class CMapChange* change);
+    void OnHideHero(class CMapChange* change);
 
 private:
     // events.obj's 0x49e2e0 (events.cpp:317, dc 0x903b4). `ret 0xc` =
@@ -1475,11 +1475,11 @@ private:
                          unsigned char human_player);
     void doEventPrison(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
-    NewmapCell* endMoveHero(class hero* curr, NewmapCell* returnCell,
+    NewmapCell* end_move_hero(class hero* curr, NewmapCell* returnCell,
                               bool bIsRemoteMove, long iOrigX,
                               long iOrigY, bool standEnd,
                               int* bFoughtBattle);
-    NewmapCell* handleStopOnTrigger(class hero* curr,
+    NewmapCell* handle_stop_on_trigger(class hero* curr,
                                        NewmapCell* destCell,
                                        bool bIsRemoteMove,
                                        bool standEnd,

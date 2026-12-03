@@ -94,7 +94,7 @@ also removed address suffixes from named globals. Original names come from
 positive Dreamcast references where available, including `gConfig`, `InitWin`,
 `gbRemoteOn`, `currentLoop` and `waitingLoop`; other names describe proven
 retail roles. The sole remaining placeholder, `g_unnamed6968e8`, is a
-retail-only byte cleared by `animateMove`. No reader or original name has been
+retail-only byte cleared by `animate_move`. No reader or original name has been
 established, so its role remains unknown.
 
 Four former screen-geometry globals were fields of `InitWin`, and fourteen

@@ -324,7 +324,7 @@ char gcRegCDRomPath[350];
 // gTimers: ten shared deadlines; button::Select writes slot 2 at 0x6989a0.
 DATA(0x00698998) unsigned long glTimers[10];
 // Original DC name: bShowIt (its .bss name order confirms it); MoveHero saves
-// it as saveShowIt and sets it from getMoveShowIt.
+// it as saveShowIt and sets it from GetMoveShowIt.
 DATA(0x006989c0) int bShowIt;
 
 // Dreamcast global.cpp:971; retail's second initializer.

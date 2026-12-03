@@ -792,7 +792,7 @@ void hero::placeInMap(int iPlayer, type_point point, bool reset_flags)
     obscureCell();
 
     CMCRecruitHero change(id, point, g_netLocalGamePos);
-    sendMapChange(&change);
+    SendMapChange(&change);
 }
 
 // E:\gamedcs\hero.cpp:577
@@ -1771,7 +1771,7 @@ void hero::deallocate(bool bGameLoaded, bool remote_move)
 
     if (bGameLoaded && !remote_move) {
         CMCDeadHero change(id, getLocation());
-        sendMapChange(&change);
+        SendMapChange(&change);
         gpGame->record_hide_hero(this, -1, freedTownVisitor);
     }
 

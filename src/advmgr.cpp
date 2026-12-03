@@ -276,7 +276,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
 {
     if (pNetMsg->m_subType >= RS_MAP_CHANGE_START
         && pNetMsg->m_subType <= RS_MAP_CHANGE_END) {
-        gpAdvManager->processMapChangeNew(
+        gpAdvManager->ProcessMapChangeNew(
             static_cast<CMapChange*>(pNetMsg));
         destroyMsg(pNetMsg);
         return NULL;
@@ -1069,7 +1069,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
             int foughtBattle;
             int i;
             for (i = gpSearchArray->getPathSteps() - 1; i >= 0; i--) {
-                eventCell = moveHero(gpSearchArray->getStep(i),
+                eventCell = MoveHero(gpSearchArray->getStep(i),
                                      i == 0, trigger_point, &noMove, false,
                                      &foughtBattle, false);
                 advWindow->UpdateHeroLocator(-1, true, true);
@@ -1087,7 +1087,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                             || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
                             || msg.id == MESSAGE_WIDGET) {
                             interrupted = 1;
-                            stopCursor(true);
+                            StopCursor(true);
                             break;
                         }
                         Process1WindowsMessage();
@@ -1106,7 +1106,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                 showRoute(0, 1, 1);
             }
 
-            stopCursor(true);
+            StopCursor(true);
 
             if (eventCell) {
                 doEvent(eventCell, trigger_point);
@@ -1559,7 +1559,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         // DC1892 records a const pointer in this movement scope. Complete
         // also writes the path target, so its pointee must remain mutable.
         hero* const walker = gpGame->getCurrHero();
-        if (validMove(gpGame->getCurrHero(), moveDir, 0, true)) {
+        if (ValidMove(gpGame->getCurrHero(), moveDir, 0, true)) {
             type_point walkTrigger;
             int noMove;
             int foughtBattle;
@@ -1571,14 +1571,14 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             walker->targetY = walker->mapY + normalDirTable[moveDir].m_y;
             walker->targetZ = walker->mapZ;
 
-            peventCell = moveHero(moveDir, true, walkTrigger, &noMove, false,
+            peventCell = MoveHero(moveDir, true, walkTrigger, &noMove, false,
                                    &foughtBattle, false);
             advWindow->UpdateHeroLocator(-1, true, true);
             gpMouseManager->ShowPointer(true);
             gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             if (peventCell) {
-                stopCursor(true);
+                StopCursor(true);
                 doEvent(peventCell, walkTrigger);
                 peventCell = NULL;
             }
@@ -4148,7 +4148,7 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
     if (gpGame->getCurrHeroId() == -1)
         cursorVisible = false;
     if (cursorVisible)
-        drawCursorAlpha();
+        DrawCursorAlpha();
 
     if (!gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
@@ -4744,20 +4744,20 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
                 && destY == CURSOR_DEST_Y0 && cursorVisible && !gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
-                    drawCursor(0, 0);
+                    DrawCursor(0, 0);
                 else if (destX == CURSOR_DEST_X1)
-                    drawCursor(1, 0);
+                    DrawCursor(1, 0);
                 else if (destX == CURSOR_DEST_X2)
-                    drawCursor(2, 0);
+                    DrawCursor(2, 0);
             } else if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                        && destY == CURSOR_DEST_Y1
                        && cursorVisible && !gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
-                    drawCursor(0, 1);
+                    DrawCursor(0, 1);
                 else if (destX == CURSOR_DEST_X1)
-                    drawCursor(1, 1);
+                    DrawCursor(1, 1);
                 else if (destX == CURSOR_DEST_X2)
-                    drawCursor(2, 1);
+                    DrawCursor(2, 1);
             }
         }
         return;
@@ -4783,20 +4783,20 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     if (destY == CURSOR_DEST_Y0) {
         if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
-                drawCursor(0, 0);
+                DrawCursor(0, 0);
             else if (destX == CURSOR_DEST_X1)
-                drawCursor(1, 0);
+                DrawCursor(1, 0);
             else if (destX == CURSOR_DEST_X2)
-                drawCursor(2, 0);
+                DrawCursor(2, 0);
         }
     } else if (destY == CURSOR_DEST_Y1) {
         if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
-                drawCursor(0, 1);
+                DrawCursor(0, 1);
             else if (destX == CURSOR_DEST_X1)
-                drawCursor(1, 1);
+                DrawCursor(1, 1);
             else if (destX == CURSOR_DEST_X2)
-                drawCursor(2, 1);
+                DrawCursor(2, 1);
         }
     }
 }
@@ -4939,20 +4939,20 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
     if (destY == CURSOR_DEST_Y0) {
         if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
-                drawCursorShadow(0, 0);
+                DrawCursorShadow(0, 0);
             else if (destX == CURSOR_DEST_X1)
-                drawCursorShadow(1, 0);
+                DrawCursorShadow(1, 0);
             else if (destX == CURSOR_DEST_X2)
-                drawCursorShadow(2, 0);
+                DrawCursorShadow(2, 0);
         }
     } else if (destY == CURSOR_DEST_Y1) {
         if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
-                drawCursorShadow(0, 1);
+                DrawCursorShadow(0, 1);
             else if (destX == CURSOR_DEST_X1)
-                drawCursorShadow(1, 1);
+                DrawCursorShadow(1, 1);
             else if (destX == CURSOR_DEST_X2)
-                drawCursorShadow(2, 1);
+                DrawCursorShadow(2, 1);
         }
     }
 
@@ -7600,7 +7600,7 @@ void advManager::demobilizeCurrHero(bool waitingPlayer,
 
     bCurHeroMobile = 0;
     hero* curr = gpGame->getCurrHero();
-    stopCursor(true);
+    StopCursor(true);
     curr->obscureCell();
 
     type_point point = curr->getLocation();

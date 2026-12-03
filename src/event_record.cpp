@@ -171,13 +171,13 @@ void type_record_move_hero::replay(bool draw)
     }
 
     m_currentHero->facing = m_direction;
-    bShowIt = draw && gpAdvManager->getMoveShowIt(m_currentHero, m_direction);
+    bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, m_direction);
     if (bShowIt)
         gpAdvManager->cursorVisible = 1;
 
     if (gpAdvManager->cursorDirection != m_direction)
-        gpAdvManager->turnTo(m_direction);
-    gpAdvManager->animateMove(m_currentHero, m_direction,
+        gpAdvManager->TurnTo(m_direction);
+    gpAdvManager->animate_move(m_currentHero, m_direction,
                                m_destination.x - m_source.x,
                                m_destination.y - m_source.y);
 }
@@ -1072,7 +1072,7 @@ void game::record_claim_mine(long id, long new_owner)
     type_point location(currentMine.mapX, currentMine.mapY,
                         currentMine.mapZ);
     CMCClaimMine msg(id, new_owner);
-    sendMapChange(&msg);
+    SendMapChange(&msg);
     recorded_events.push_back(new type_record_claim_mine(id, new_owner));
 }
 
@@ -1083,7 +1083,7 @@ void game::record_claim_town(long id, long new_owner)
 {
     getTown(id);
     CMCClaimTown msg(id, new_owner);
-    sendMapChange(&msg);
+    SendMapChange(&msg);
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
 }
 

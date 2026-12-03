@@ -2024,7 +2024,7 @@ updates before interpreting scratch homes as parameter-type evidence.
 
 ## Separate an index from the value it selects
 
-`advManager::animateMove` at `0x480380` reaches 100% by preserving the
+`advManager::animate_move` at `0x480380` reaches 100% by preserving the
 preference index separately from `walkSpeed`, then assigning the pixel step
 before the delay. Dreamcast lines 520/521 attribute those two table loads;
 522 divides 32 by the step. The pinned table contents confirm which load

@@ -2328,7 +2328,7 @@ void playerDead(int iWhichPlayer)
             handleRemoteDeadPlayerExit(iWhichPlayer, 0);
         } else {
             CMCDeadPlayer deadMsg(iWhichPlayer);
-            sendMapChange(&deadMsg);
+            SendMapChange(&deadMsg);
         }
     }
 }

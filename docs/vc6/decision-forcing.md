@@ -175,7 +175,7 @@ veto can only decline a merge C2 found; it cannot create one.
 `merge-reach` greedily vetoes merges while strict similarity improves.
 First results:
 
-* `advManager::moveHero` (0x4805e0): one veto, 0.7779 -> 0.7924
+* `advManager::MoveHero` (0x4805e0): one veto, 0.7779 -> 0.7924
   (partial).
 * `TMultiPlayerWindow::onWidgetDeselect` (0x50f4e0, 24 merges) and
   `combatManager::processCombatMsg` (0x474d80, 62 merges): no veto helps.
