@@ -4,10 +4,7 @@
 # Retail object order is the original source names' alphabetical order
 # (adventuremapwindow 0x401400 .. winmgr 0x602170), so a unit without
 # placed code takes its alphabetical position.
-# log: initLogFile's only body is a bare `ret` that ICF folds into
-# textWidget::Dim at 0x5bc690; Mac keeps it out of kb's code region.
 unit	after	evidence
-log	lodfile	initLogFile folds into textWidget::Dim (0x5bc690); alphabetical position
 campaignmovie	campaignmap	its loader is stripped (/OPT:REF); its .CRT$XCU initializer 0x45e210 sits between campaignmap's (0x45dec0) and campaignmusic's (0x45e230), its table at .data 0x66b7d0 between theirs
 genericresource	gametypewindow	no function survives (/OPT:REF); its guard 0x4d5b80 follows gametypewindow's 0x4d5b60 and precedes global's masks 0x4d5ba0; Dreamcast module order gametypewindow, genericresource, global
 global	genericresource	no function survives; its initializers 0x4d5ba0..0x4d5fcf (masks, GlobalTimer, puzzlePiecesRemoved, guard) follow gametypewindow's guard-only neighbour 0x4d5b80 and precede gzinflatebuf, its data lies between gametypewindow's and hero's

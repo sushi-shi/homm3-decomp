@@ -7,6 +7,7 @@
 #include "va.h"
 
 #include "gamecontext.h"
+#include "log.h"
 
 // The context reference is bound once by the retail startup body at 0x4eccf0.
 // Its backing int at 0x67f554 starts at Complete's context ordinal, 3.
@@ -35,5 +36,22 @@ TGameContextFeatures g_gameContextFeatures[4] = {
     TGameContextFeatures(std::bitset<4>(5ul)),
     TGameContextFeatures(std::bitset<4>(15ul))
 };
+
+// The release log hook is this unit's one function. In h3maped its body
+// (0x4e3ca0, a lone ret on a 16-byte boundary) lies inside this object's
+// run of COMDATs: behind the feature table's initializer (0x4e3ba0, ending
+// at 0x4e3ca0) and before bitset<4>::set (0x4e3cb0), _Xran and the object's
+// <string> guard (0x4e3df0); it is the image's only call target there
+// (InitInstance, 0x45c9d1). Mac keeps the body outside kb's code region,
+// between the gzfile initializer and a separate initialization block. In
+// the game the body is folded into the shared empty function (0x5bc690),
+// which EarlySetup calls with the current-directory string. The logging
+// name is inferred; Dreamcast kb.cpp:648 calls the older
+// CLogFile::InitLogFile(). The map editor passes its established directory.
+MAC_ADDRESS(0x221ee0, 0x4)
+VA_AT(h3maped, 0x004e3ca0, 0x1)
+void initLogFile(const char* path)
+{
+}
 
 VA_COMPGEN(0x004ecde0, 0x60, BITSET_SET, bitset4)

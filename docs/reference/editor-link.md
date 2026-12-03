@@ -236,6 +236,46 @@ Map editor:
   ([runtime-link](../vc6/runtime-link.md)).
 - `artifact`, the Libraries' guards and member order and the library
   initializers are as in the campaign editor.
+- The Libraries' `gamecontext`: retail runs its two table initializers at
+  0x4e3b70 and 0x4e3b90 (a `jmp` thunk and a body each, 0x4e3b70..0x4e3ca0),
+  then holds a lone `ret` on a 16-byte boundary at 0x4e3ca0, then
+  `bitset<4>::set` (0x4e3cb0), `_Xran` and the object's guard (0x4e3df0).
+  That is one `/O2` object's run of COMDATs in emission order, and the `ret`
+  is `initLogFile`, the image's only caller being `InitInstance`
+  (0x45c9d1): the function is defined in the game-context source behind the
+  two tables. The tree had it in a `log.cpp` of its own, linked among the map
+  editor's objects, which also kept the two thunks from pairing (an object
+  with code at 0x4e3ca0 stood between them and `gamecontext`'s other code).
+  `src/gamecontext.cpp` defines it now; the compiled object has retail's
+  order. In the game the body is folded into `textWidget::Dim` (0x5bc690),
+  so the game's object only gains the COMDAT.
+- `random_object_placer.cpp`: the game links it too, as a compile-only,
+  functionless object. The label step had then read it as a shared source
+  (whose `VA()` claims are the game's), so the map editor lost its eight
+  claims. A source in an image's own tree stays that image's
+  (`homm3.retail_labels.source._game_sources`).
+
+### The library's own initializers
+
+Every LIBCPMT member that reaches `<string>` ends with the same initializer
+(42 bytes: the `ctype<wchar_t>::id` and `collate<char>::id` guards; 21 bytes
+with one guard in `wlocale.obj` and `xlocale.obj`) and one 12-byte `atexit`
+registration per guard directly behind it. The bodies are alike in every
+member, so only the place says whose a copy is: the initializer follows the
+member's last function, the registrations follow the initializer, `ctype`'s
+first. Read that way the members are, in both editors, `string`, `locale0`,
+`locale`, `iostream`, `wiostrea`, `strstrea`, `wlocale`, `xlocale`
+(h3ccmped 0x44c9d2, 0x44d036, 0x44d1c6, 0x44df89, 0x44ed97, 0x44f2fd,
+0x44f33f, 0x44f360; h3maped 0x4f5ade .. 0x4f8443); `fiopen.obj` and
+`iomanip.obj`, which the reviewed rows had named for some of the
+registrations, are not linked. In the campaign editor the two registrations
+also differ in what they push (`ctype`'s target folded to 0x401ed0,
+`collate`'s to 0x436f44), which agrees with the positions. NAFXCW's
+`app3d.obj` runs two initializers (`_afxCtl3dThread`, `_afxCtl3dState`:
+thunk, a one-byte constructor call, registration, destructor call, 33 bytes
+each). `config/retail/<image>/runtime-contributions.tsv` holds a row for
+every one of these sections, and `homm3 --image KEY verify library-code`
+proves each (h3ccmped 2,477 of 2,477 contributions, h3maped 2,861 of 2,861).
 
 ## Compile paths and seconds
 
@@ -311,6 +351,43 @@ layout differs under its first symbol. Read that way
   unreferenced `"dfault24.pcx"` between `"default.pcx"` and the referenced
   one (game 0x641098, h3ccmped 0x4913a0): a loader with its own fallback name
   that no image calls. Open.
+
+## Data that nothing names
+
+Some initialized data has no identity from a name or a reference, and
+`link-diff` places it by the layout around it (`place_between`: the
+candidate's chain of contributions between two placed ones, replayed from the
+first one's retail address, has to arrive at the second one's, and retail has
+to hold the bytes there):
+
+- six `uuid.lib` GUIDs (176 B per editor): the MFC functions that read them
+  are unreferenced COMDATs LINK dropped, the GUID members stay;
+- LIBCMT `fpexcept.obj`'s 26 function-name strings, `___dnames`, `__HUGE`,
+  `__amblksiz`, the exception filter pointer of `throw.obj` (211 B in the
+  campaign editor, 199 in the map editor), and LIBCPMT's `nothrow`;
+- `artifact`'s `g_artifactSlotColumnBits` (124 B, read only by a function
+  whose bytes differ) and, in the campaign editor,
+  `g_creatureGenerator1Types` (320 B, no reader in that image).
+
+What is left has a layout of its own:
+
+- `src/victor.cpp`'s data (2,331 B per editor: its `.rdata` of 19 JPEG, TIFF
+  and dither tables, 1,544 B; its `.data` of 769 B; the two literals
+  `"Victor Image"` and `"JFIF"`). Retail holds every table, in the game's
+  relative layout, but not as this object's two sections: `victor_bits`'
+  sixteen bytes lie between `g_victorTiffTagDefaults` and
+  `g_victorRgbToVgaIndex` (game 0x644120, h3ccmped 0x493050, h3maped
+  0x54d490), and in `.data` `victor_loadpcx`'s palette and scratch rows
+  follow the cleanup table, then come 120 bytes nothing defines, the JFIF
+  block to the TIFF header (the IFD template is 312 bytes in retail, 240 in
+  the source), 232 undefined bytes before the TGA signature and 8 before
+  `g_victorLowBitMasks`; the two literals lie inside that section, not in
+  COMDATs. The real Victor objects are split differently and four stretches
+  have no definition. The game shows the same (`data` 623 B and 681 B for
+  the two sections, the literals unplaced): a Victor reconstruction fact for
+  all three images, not an editor placement.
+- the map editor's copy of `throw.obj`'s filter pointer (4 B): retail holds
+  eight more zero bytes around it (0x596038..0x596050) than the candidate.
 
 ## Resources
 
