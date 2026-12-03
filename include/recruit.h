@@ -18,11 +18,11 @@ class iconWidget;
 class recruitUnit;
 class town;
 
-void getMonsterCost(int monId, int* resCost);
-void getUpgradeCost(enum TCreatureType creature, enum TCreatureType upgrade,
+void GetMonsterCost(int monId, int* resCost);
+void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
     long amount, long* cost);
-void quickViewRecruit(town* newTown, int newDwellingIndex);
-void quickViewRecruit(enum TCreatureType monType, short* numMon);
+void QuickViewRecruit(town* newTown, int newDwellingIndex);
+void QuickViewRecruit(enum TCreatureType monType, short* numMon);
 
 // Recruit-window widget ids, fixed by the constructor's widget ids and by
 // recruitUnit::Main's retail switch tables. The quick-view window reuses
@@ -108,7 +108,7 @@ public:
     TRecruitWindow(int x2, int y2, int altResource,
                    recruitUnit* recruit_info);
     virtual ~TRecruitWindow();
-    void addCreatureWidgets(long start_x, long start_y, long name_y,
+    void add_creature_widgets(long start_x, long start_y, long name_y,
                               TCreatureType creature, long slot);
 };
 SIZE(TRecruitWindow, 0x6c);
@@ -213,7 +213,7 @@ public:
     // The definition follows GetMonsterCost in recruit.cpp, as Dreamcast's
     // recruit.cpp line table attests. VC6 auto-inlines this ordinary helper
     // at the recruitUnit call sites; Mac retains calls to its own body.
-    void updateCost();
+    void UpdateCost();
     // The three baseManager slots of vtable 0x640c70. Only Close is
     // reconstructed; the other two are declared so the class is
     // concrete, which is what `new recruitUnit(...)` at the fort page's
@@ -223,8 +223,8 @@ public:
     virtual void close() OVERRIDE;                   // slot 1, 0x5502d0
     virtual int main(message& msg) OVERRIDE;         // slot 2, 0x550940
 
-    void update(bool new_monster, long slot);
-    void setRolloverText(int codeY);
+    void Update(bool new_monster, long slot);
+    void SetRolloverText(int codeY);
 };
 SIZE(recruitUnit, 188);
 

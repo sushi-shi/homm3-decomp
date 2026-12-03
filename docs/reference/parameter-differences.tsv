@@ -210,7 +210,7 @@ get_alignment_count	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignm
 getArtifactPurchasePrice	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifact, long market_count, EGameResource &best_resource	TArtifact artifact, long marketCount, EGameResource * bestResource
 getCampaignName	src/campaignbrief.cpp:1279	0x5ab48	count	<no type> __$ReturnUdt	
 getEstimatedDamage	src/drawing.cpp:149	0x833b4	count	<no type> __$ReturnUdt, const army *currArmy, army *target, unsigned char ranged, long distance	const army * currentArmy, army * targetArmy, bool ranged, long distance
-getUpgradeCost	src/recruit.cpp:52	0x118adc	count	TCreatureType creature, long amount, long (&cost)[7]	TCreatureType creature, TCreatureType upgrade, long amount, long * cost
+get_upgrade_cost	src/recruit.cpp:52	0x118adc	count	TCreatureType creature, long amount, long (&cost)[7]	TCreatureType creature, TCreatureType upgrade, long amount, long * cost
 hero::getBackpackError	src/hero.cpp:5073	0xd3c64	count	<no type> __$ReturnUdt, TArtifact artifact	TArtifact artifact
 hero::getHitPointBonus	src/hero.cpp:6160	0xd5508	count		int creatureType
 hero::getLuckDescription	src/hero.cpp:3058	0xce648	count	<no type> __$ReturnUdt	
@@ -250,7 +250,7 @@ pickNextAlignment	src/singleselectionwindow.cpp:5461	0x10380c	types	unsigned cha
 pickPrevAlignment	src/singleselectionwindow.cpp:5446	0x1037f8	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
 playerData::load	src/game.cpp:1246	0xa51b0	count	void *infile	TAbstractFile * infile, int saveVersion
 processStopAndPlayMP3	src/soundmgr.cpp:701	0x14b7f4	count		void * arglist
-quickViewRecruit	src/recruit.cpp:1164	0x11b028	types	char MonType, short *numMon	TCreatureType monType, short * numMon
+QuickViewRecruit	src/recruit.cpp:1164	0x11b028	types	char MonType, short *numMon	TCreatureType monType, short * numMon
 resizeWindow	src/wingraph.cpp:1341	0x19a20c	count		int windowX, int windowY
 sample::sample	src/sample.cpp:14	0x129b3c	count	long channel, long volume, long loop	const char * newName, const void * src, long len, long channel, long volume, long loop
 saveObjectVector	src/game.cpp:2624	0xc1d38	types	void *outfile, std::vector<generator,std::allocator<generator> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector

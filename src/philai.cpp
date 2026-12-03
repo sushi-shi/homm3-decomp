@@ -49,7 +49,7 @@ static void moveHero(hero* current_hero, long* danger_zones,
 static hero* determineHeroToMove(int player_id, unsigned char* is_last_hero);
 static long getArtifactPurchasePrice(TArtifact artifact, long marketCount,
                                  EGameResource* bestResource);
-TCreatureType siegeArtifactToCreature(TArtifact engine);
+TCreatureType siege_artifact_to_creature(TArtifact engine);
 TCreatureType UpgradedCreatureType(TCreatureType type);
 
 // DC local-procedure records prove this appraisal chain belongs to philai.cpp.
@@ -487,7 +487,7 @@ MAC_ADDRESS(0x13f254, 0x118)
 static void visitWarFactory(hero* current_hero, TArtifact engine)
 {
     if (valueOfWarFactory(current_hero, engine, 0) > 0) {
-        TCreatureType creature = siegeArtifactToCreature(engine);
+        TCreatureType creature = siege_artifact_to_creature(engine);
         const int* costs = akCreatureTypeTraits[creature].cost;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
             g_currentPlayer->resources[resource] -= costs[resource];
@@ -1275,7 +1275,7 @@ static long valueOfHillFort(const hero* current_hero,
         if (upgrade == eCreatureNone)
             continue;
 
-        getUpgradeCost(creature, upgrade,
+        get_upgrade_cost(creature, upgrade,
                          current_hero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
@@ -1800,7 +1800,7 @@ static long valueOfWarFactory(const hero* current_hero,
 
     long artifactValue = aiGetValueOfArtifact(
         type_artifact(engine), current_hero, false, true);
-    TCreatureType creature = siegeArtifactToCreature(engine);
+    TCreatureType creature = siege_artifact_to_creature(engine);
     const int* costs = akCreatureTypeTraits[creature].cost;
     long resourceCost = 0;
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
@@ -2032,7 +2032,7 @@ static void buySiegeEngine(hero* current_hero, town* current_town,
 
     long value = aiGetValueOfArtifact(
         type_artifact(engine), current_hero, false, true);
-    TCreatureType creature = siegeArtifactToCreature(engine);
+    TCreatureType creature = siege_artifact_to_creature(engine);
     const int* costs = akCreatureTypeTraits[creature].cost;
     if (!value)
         return;
@@ -2677,7 +2677,7 @@ void aiVisitHillFort(hero* current_hero)
         if (upgrade == eCreatureNone)
             continue;
 
-        getUpgradeCost(creature, upgrade,
+        get_upgrade_cost(creature, upgrade,
                          current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
             * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
@@ -2988,7 +2988,7 @@ static long valueOfEnemyTown(const hero* current_hero, const town* enemy_town, s
 
         if (population > 0) {
             creature = gDwellingType[enemy_town->townType][dwelling];
-            getMonsterCost(creature, creatureCost);
+            GetMonsterCost(creature, creatureCost);
             long profit = akCreatureTypeTraits[creature].AI_value
                 - aiResourceCost(player, creatureCost);
             if (profit > 0)

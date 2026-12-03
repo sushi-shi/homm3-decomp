@@ -285,7 +285,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
                 upgraded = gpGame->upgradedCreatureType(baseType);
                 {
                     TCreatureType baseType = s.m_type;
-                    getUpgradeCost(baseType, upgraded, s.m_count, s.m_cost);
+                    get_upgrade_cost(baseType, upgraded, s.m_count, s.m_cost);
                 }
                 s.m_cost[GOLD] = static_cast<int>(
                     s.m_cost[GOLD] * g_afUpgradeCostFactor[s.m_level]);

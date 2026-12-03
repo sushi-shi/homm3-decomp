@@ -376,7 +376,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `game::load` | 60.5547% | **76.9004%** |
 | `game::save` | 76.9208% | **96.5761%** |
 | `army::doAttack` | 98.8868% | **99.9424%** |
-| `recruitUnit::update` | 94.1574% | **99.9898%** |
+| `recruitUnit::Update` | 94.1574% | **99.9898%** |
 | Combat options handler | 83.3598% | **85.9186%** |
 | Sell-creature rollover | 90.2612% | **100%** |
 | Artifact-purchase update | 88.6580% | **89.2899%** |

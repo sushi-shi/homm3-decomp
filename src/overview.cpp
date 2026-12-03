@@ -1701,7 +1701,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13: {
                 int dwelling = codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID;
                 if (bRightMouse) {
-                    quickViewRecruit(currTown, dwelling);
+                    QuickViewRecruit(currTown, dwelling);
                 } else {
                     recruitUnit* recruit =
                         new recruitUnit(currTown, dwelling, 0);
@@ -1718,7 +1718,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID:
                 if (bRightMouse) {
-                    quickViewRecruit(currTown->summoningType,
+                    QuickViewRecruit(currTown->summoningType,
                                      &currTown->summoningPopulation);
                 } else {
                     recruitUnit* recruit = new recruitUnit(

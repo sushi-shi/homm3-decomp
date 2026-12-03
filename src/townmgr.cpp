@@ -4930,7 +4930,7 @@ int townManager::main(message& msg)
             case DWELLING_5_UPG_ID:
             case DWELLING_6_UPG_ID:
                 if (rclick) {
-                    quickViewRecruit(currTown, code - DWELLING_0_ID);
+                    QuickViewRecruit(currTown, code - DWELLING_0_ID);
                 } else {
                     g_recruitUnit = new recruitUnit(
                         currTown, code - DWELLING_0_ID, 1);
@@ -4944,7 +4944,7 @@ int townManager::main(message& msg)
             case HORDE_ID:
             case HORDE_UPG_ID:
                 if (rclick) {
-                    quickViewRecruit(
+                    QuickViewRecruit(
                         currTown,
                         g_hordeDwellingSlot[currTown->townType]
                                           [code - HORDE_ID]);
@@ -4964,7 +4964,7 @@ int townManager::main(message& msg)
             case HORDE_2_ID:
             case HORDE_2_UPG_ID:
                 if (rclick) {
-                    quickViewRecruit(
+                    QuickViewRecruit(
                         currTown,
                         g_horde2DwellingSlot[currTown->townType]
                                            [code - HORDE_2_ID]);

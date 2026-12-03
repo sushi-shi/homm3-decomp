@@ -890,7 +890,7 @@ void type_AI_player::calculateReserve()
         for (short creature = static_cast<short>(creatures.size() - 1);
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
-            getMonsterCost(creatures[creature].type, cost);
+            GetMonsterCost(creatures[creature].type, cost);
             for (short resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
                     * creatures[creature].amount;
@@ -944,7 +944,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
             short growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
                 TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
-                getMonsterCost(creature, resources);
+                GetMonsterCost(creature, resources);
                 for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
                     income[resource] -= resources[resource] * growth;
                 }
@@ -969,7 +969,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
 
     for (int creature = 0; creature < kNumCreatureTypes; ++creature) {
         prohibited[creature] = false;
-        getMonsterCost(creature, resources);
+        GetMonsterCost(creature, resources);
         for (short resource = 0; resource < 6; ++resource) {
             if (resources[resource] > 0 && income[resource] <= 0)
                 prohibited[creature] = true;
@@ -1740,7 +1740,7 @@ static long valueOfHall(town* current_town, type_building_id building)
 // E:\gamedcs\ai_player.cpp:1808 (DC 0x31030..0x31092): the static
 // MaxBuyableCreatures(const long*, TCreatureType, int). Classic Mac retains
 // the same helper at code 0:0x2f178..0x2f20c (0x94 bytes): it calls
-// getMonsterCost at 0:0x2f1a0, loops exactly seven costs, divides positive
+// GetMonsterCost at 0:0x2f1a0, loops exactly seven costs, divides positive
 // funds by positive costs, and lowers the limit. Both Mac doBestPurchase
 // call sites branch to 0:0x2f178. No Windows retail VA is established.
 DC_ADDRESS(0x031030, 0x62)
@@ -1749,7 +1749,7 @@ static int __cdecl maxBuyableCreatures(
     const long* funds, TCreatureType type, int limit)
 {
     int resources[NUM_RESOURCES];
-    getMonsterCost(type, resources);
+    GetMonsterCost(type, resources);
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (resources[resource] > 0) {
             int affordable;
@@ -2472,7 +2472,7 @@ long type_AI_creature_purchaser::doBestPurchase(
             if (creatures[sourceIndex].is_free) {
                 number = available;
             } else {
-                getMonsterCost(type, resourceCost);
+                GetMonsterCost(type, resourceCost);
                 if (trade_allowed)
                     g_aiPlayers[player_id].tradeResources(
                         resourceCost, creatures[sourceIndex].number);
@@ -2508,7 +2508,7 @@ long type_AI_creature_purchaser::doBestPurchase(
         TCreatureType type = creatures[bestSource].type;
         addCreatures(type, bestNumber, bestSlot);
         if (!creatures[bestSource].is_free) {
-            getMonsterCost(type, resourceCost);
+            GetMonsterCost(type, resourceCost);
             bestNumber = maxBuyableCreatures(
                 funds, type, creatures[bestSource].number);
             for (short resource = 0; resource < NUM_RESOURCES; ++resource)

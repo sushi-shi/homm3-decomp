@@ -6824,7 +6824,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             break;
         case TViewArmyWindow::UPGRADE_ID: {
             long upgradeCost[NUM_RESOURCES];
-            getUpgradeCost(armyType, upgradeToType, numTroops, upgradeCost);
+            get_upgrade_cost(armyType, upgradeToType, numTroops, upgradeCost);
             for (int i = 0; i < NUM_RESOURCES; i++)
                 g_currentPlayer->resources[i] -= upgradeCost[i];
             group.m_armies[iarmy] = upgradeToType;

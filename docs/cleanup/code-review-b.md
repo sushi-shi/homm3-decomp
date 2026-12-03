@@ -141,7 +141,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `cursor.cpp`, `hero.h` | `m_flags & 0x40000` is the aboard-a-boat bit | no name; header proposal |
 | `cursor.cpp` `validMove` | direction masks 0x83/0x38 (north and south rows) | no name exists |
 | `recruit.cpp` | widget ids 0x1f4..0x230 without enumerators; dialog-exit 0x7800 | header proposals (`EXIT_BUTTON_ID` is class-scoped three times in `townmgr.h`) |
-| `recruit.cpp` `updateCost`, `quickViewRecruit` | `i < 6` walks the non-gold resources | no name for that bound |
+| `recruit.cpp` `UpdateCost`, `QuickViewRecruit` | `i < 6` walks the non-gold resources | no name for that bound |
 | `spellbookwindow.cpp` | `m_flags & 0x200` (damage spell), `videoPlay(0x24/0x25)`, help indices 0..10 | no names (header proposals) |
 | `hiscore.cpp` | icon ids `1004 + i`/`1015 + i`, background id 500, rows 11, families 2 | no enumerators |
 | `slider.cpp` `select` | the horizontal knob is a literal 16 wide, the vertical one `m_knobStart` | retail behaviour |

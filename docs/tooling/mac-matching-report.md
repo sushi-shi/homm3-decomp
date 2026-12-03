@@ -540,7 +540,7 @@ compiler-generated MSL symbol binds the same pinned runtime body; the Mac
 candidate is 972 versus 988 retail bytes. Windows's remaining 47-versus-48
 CFG-block difference is classified as an inliner wall.
 
-`recruitUnit::update` now has a verified Mac pair at 0:0x14f46c..0x14fa38.
+`recruitUnit::Update` now has a verified Mac pair at 0:0x14f46c..0x14fa38.
 Source-owned palette storage and the retained MSL vector accessor resolve its
 Mac references. Both sides have 33 calls: 25 direct calls agree in order,
 while eight indirect destinations remain unknown. A per-unit CodeWarrior O2
@@ -555,7 +555,7 @@ This was byte-flat on Windows at 99.01016% but closed its Dreamcast audit
 findings without moving the exact `recruitUnit` constructors. Its Mac body
 is independently bounded at 0:0x14d310..0x14eb7c; the window declaration
 view cannot yet compile that 6252-byte body, so its pairing remains a
-proposal. The adjacent `addCreatureWidgets` body is also bounded at
+proposal. The adjacent `add_creature_widgets` body is also bounded at
 0:0x14ec28..0x14eec8.
 
 The RECRUIT hero constructor is exact on both targets after ordering its member

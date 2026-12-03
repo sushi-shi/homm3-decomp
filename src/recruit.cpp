@@ -49,7 +49,7 @@ DATA(0x0069d5f4) HMENU__* g_recruitSavedMenu;
 VA(0x0054e750, 0x64)
 DC_ADDRESS(0x118adc, 0x5a)
 MAC_ADDRESS(0x14d19c, 0x70)
-void getUpgradeCost(TCreatureType creature, TCreatureType upgrade, long amount, long* cost)
+void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount, long* cost)
 {
     const int* toCost = akCreatureTypeTraits[upgrade].cost;
     const int* fromCost = akCreatureTypeTraits[creature].cost;
@@ -65,7 +65,7 @@ void getUpgradeCost(TCreatureType creature, TCreatureType upgrade, long amount, 
 VA(0x0054e7c0, 0x31)
 DC_ADDRESS(0x118b38, 0x30)
 MAC_ADDRESS(0x14d20c, 0x7c)
-void getMonsterCost(int monId, int* resCost)
+void GetMonsterCost(int monId, int* resCost)
 {
     int resource;
     MEMCPY(resCost, akCreatureTypeTraits[monId].cost,
@@ -78,11 +78,11 @@ void getMonsterCost(int monId, int* resCost)
 VA(0x0054e800, 0x4F)
 DC_ADDRESS(0x118b68, 0x4a)
 MAC_ADDRESS(0x14d288, 0x88)
-void recruitSliderCallback(int state, heroWindow* parent_window)
+void RecruitSliderCallback(int state, heroWindow* parent_window)
 {
     g_recruitWindow->m_recruitInfo->numberToBuy = state;
     g_recruitWindow->m_acceptButton->enable(state != 0);
-    g_recruitWindow->m_recruitInfo->update(false, -1);
+    g_recruitWindow->m_recruitInfo->Update(false, -1);
     g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
 }
@@ -187,7 +187,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         textEntryWidget::READ_TYPE_INSET, 0, 0));
 
     m_quantitySlider = new slider(0xb0, 0x117, 0x87, 0x10, RECRUIT_SLIDER_ID,
-        0xa, recruitSliderCallback, slider::BROWN, 0, false);
+        0xa, RecruitSliderCallback, slider::BROWN, 0, false);
     Widgets.push_back(m_quantitySlider);
 
     Widgets.push_back(new textWidget(0x144, 0xe0, 0x5f, 0x11,
@@ -253,28 +253,28 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         m_creatureWidgets[i] = NULL;
 
     if (recruit_info->MonType4 != eCreatureNone) {
-        addCreatureWidgets(0x1c, 0x41, 0xb4,
+        add_creature_widgets(0x1c, 0x41, 0xb4,
                              recruit_info->MonType1, 0);
-        addCreatureWidgets(0x8a, 0x41, 0xb4,
+        add_creature_widgets(0x8a, 0x41, 0xb4,
                              recruit_info->MonType2, 1);
-        addCreatureWidgets(0xf8, 0x41, 0xb4,
+        add_creature_widgets(0xf8, 0x41, 0xb4,
                              recruit_info->MonType3, 2);
-        addCreatureWidgets(0x166, 0x41, 0xb4,
+        add_creature_widgets(0x166, 0x41, 0xb4,
                              recruit_info->MonType4, 3);
     } else if (recruit_info->MonType3 != eCreatureNone) {
-        addCreatureWidgets(0x1e, 0x41, 0xb4,
+        add_creature_widgets(0x1e, 0x41, 0xb4,
                              recruit_info->MonType1, 0);
-        addCreatureWidgets(0xc1, 0x41, 0xb4,
+        add_creature_widgets(0xc1, 0x41, 0xb4,
                              recruit_info->MonType2, 1);
-        addCreatureWidgets(0x164, 0x41, 0xb4,
+        add_creature_widgets(0x164, 0x41, 0xb4,
                              recruit_info->MonType3, 2);
     } else if (recruit_info->MonType2 != eCreatureNone) {
-        addCreatureWidgets(0x85, 0x41, 0xb4,
+        add_creature_widgets(0x85, 0x41, 0xb4,
                              recruit_info->MonType1, 0);
-        addCreatureWidgets(0xfd, 0x41, 0xb4,
+        add_creature_widgets(0xfd, 0x41, 0xb4,
                              recruit_info->MonType2, 1);
     } else {
-        addCreatureWidgets(0xc1, 0x41, 0xb4,
+        add_creature_widgets(0xc1, 0x41, 0xb4,
                              recruit_info->MonType1, 0);
     }
 
@@ -308,7 +308,7 @@ TRecruitWindow::~TRecruitWindow()
 VA(0x0054fb90, 0x30D)
 DC_ADDRESS(0x119820, 0x12c)
 MAC_ADDRESS(0x14ec28, 0x2a0)  // anchor-callee + anchor-global
-void TRecruitWindow::addCreatureWidgets(long start_x, long start_y, long name_y, TCreatureType creature, long slot)
+void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_y, TCreatureType creature, long slot)
 {
     Widgets.push_back(new bitmapBorder(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
@@ -413,7 +413,7 @@ int recruitUnit::open(int newPriority)
 
     for (int slot = 3; slot >= 0; slot--) {
         if (g_recruitWindow->m_creatureWidgets[slot])
-            update(true, slot);
+            Update(true, slot);
     }
 
     gpWindowManager->broadcastMessage(MESSAGE_WIDGET,
@@ -426,7 +426,7 @@ int recruitUnit::open(int newPriority)
     errorExit = 0;
     g_recruitWindow->m_acceptButton->enable(0);
 
-    getMonsterCost(monsterType, resCost);
+    GetMonsterCost(monsterType, resCost);
     if (*numAvail == 0 || g_currentPlayer->resources[GOLD] < resCost[GOLD]) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
@@ -484,7 +484,7 @@ void recruitUnit::close()
 // (S_GPROC32) recruit.obj procedure.
 DC_ADDRESS(0x119d64, 0x32)
 MAC_ADDRESS(0x14f3cc, 0x50)
-TArtifact siegeMonsterToSiegeArtifact(TCreatureType siegeMon)
+TArtifact SiegeMonsterToSiegeArtifact(TCreatureType siegeMon)
 {
     switch (siegeMon) {
     case eCreatureCatapult:
@@ -502,7 +502,7 @@ TArtifact siegeMonsterToSiegeArtifact(TCreatureType siegeMon)
 VA(0x00550360, 0x3C)
 DC_ADDRESS(0x119d98, 0x32)
 MAC_ADDRESS(0x14f41c, 0x50)
-TCreatureType siegeArtifactToCreature(TArtifact engine)
+TCreatureType siege_artifact_to_creature(TArtifact engine)
 {
     switch (engine) {
     case eArtifactCatapult:
@@ -523,7 +523,7 @@ TCreatureType siegeArtifactToCreature(TArtifact engine)
 // Windows Update matches all 55 CFG blocks and 29 calls. The remaining
 // products at +0x390/+0x41c needed each per-troop cost's address expression
 // created before numberToBuy's. Reversing the multiplication is byte-flat;
-// operand references after updateCost restore the retail cost-first imul.
+// operand references after UpdateCost restore the retail cost-first imul.
 // Mac code0+0x14f85c loads numberToBuy before goldPerTroop too; this does
 // not decide VC6's load order. Reviewed retail ABI aliases for gpCurrentPlayer
 // and gSystemPalette make the named relocations agree but do not change the
@@ -538,14 +538,14 @@ TCreatureType siegeArtifactToCreature(TArtifact engine)
 VA(0x005503a0, 0x594)
 DC_ADDRESS(0x119dcc, 0x4b4)
 MAC_ADDRESS(0x14f46c, 0x5cc)  // anchor-global
-void recruitUnit::update(bool new_monster, long slot)
+void recruitUnit::Update(bool new_monster, long slot)
 {
     message msg;
 
     if (slot == -1)
         slot = selectedPosition;
 
-    updateCost();
+    UpdateCost();
     int& resourceCost = resourcesPerTroop;
     long& goldCost = goldPerTroop;
     int& quantity = numberToBuy;
@@ -562,7 +562,7 @@ void recruitUnit::update(bool new_monster, long slot)
     numAvail = available[slot];
     if (akCreatureTypeTraits[monsterType].attributes & creatureSiegeWeapon) {
         *numAvail = 1 - thisHero->hasArtifact(
-            siegeMonsterToSiegeArtifact(monsterType));
+            SiegeMonsterToSiegeArtifact(monsterType));
         if (*numAvail < 0)
             *numAvail = 0;
         sprintf(gText, "%d", *numAvail - numberToBuy);
@@ -679,7 +679,7 @@ void recruitUnit::update(bool new_monster, long slot)
 // VC6 auto-inlines it while Mac retains its call.
 DC_ADDRESS(0x11a280, 0x74)
 MAC_ADDRESS(0x14fa38, 0xec)
-inline void recruitUnit::setRolloverText(int codeY)
+inline void recruitUnit::SetRolloverText(int codeY)
 {
     switch (codeY) {
     case RECRUIT_MAXIMUM_ID:
@@ -711,7 +711,7 @@ inline void recruitUnit::setRolloverText(int codeY)
 // (0x14fb94 and 0x14fc10).
 DC_ADDRESS(0x11a2f4, 0x18)
 MAC_ADDRESS(0x14fb24, 0x30)
-int exitRecruitUnit(message& msg)
+int ExitRecruitUnit(message& msg)
 {
     gpWindowManager->dialogReturn = DIALOG_RETURN_CLOSE;
     msg.id = MESSAGE_EXECUTIVE;
@@ -725,7 +725,7 @@ int exitRecruitUnit(message& msg)
 // typed quantity, 0x214 the maximum button, 0x21a..0x21d the four creature
 // borders, and 0x7801/0x7802 the cancel/accept controls. Right-select is
 // carried independently in qualifier bit 9 and opens a quick army view.
-// DC 705..723 and Mac 0x14fb94/0x14fc10 return through exitRecruitUnit at
+// DC 705..723 and Mac 0x14fb94/0x14fc10 return through ExitRecruitUnit at
 // the timeout and at the remote abort; VC6 merges the two expansions into
 // the tail after the network check.
 // DC local `exitFlag` (int, stack-homed; DC 752, 1045, 1058) and Mac r23
@@ -747,7 +747,7 @@ MAC_ADDRESS(0x14fb54, 0xb8c)  // anchor-callee + switch-table bracket
 int recruitUnit::main(message& msg)
 {
     if (g_turnDuration.isExpired()) {
-        return exitRecruitUnit(msg);
+        return ExitRecruitUnit(msg);
     }
 
     if (gbRemoteOn) {
@@ -757,7 +757,7 @@ int recruitUnit::main(message& msg)
             handler->checkHandleNet(1, &msgReceived);
             if (msgReceived) {
                 if (handler->getAbortPopupMsg())
-                    return exitRecruitUnit(msg);
+                    return ExitRecruitUnit(msg);
             }
         }
     }
@@ -810,7 +810,7 @@ int recruitUnit::main(message& msg)
                     numberToBuy = maxAvail;
                 g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                update(false, -1);
+                Update(false, -1);
                 break;
 
             case RECRUIT_CREATURE_0_ID:
@@ -820,7 +820,7 @@ int recruitUnit::main(message& msg)
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                    update(true, 0);
+                    Update(true, 0);
                 } else {
                     TViewArmyWindow view_army_window(
                         MonType1, 0x77, 0x20, !rightClick);
@@ -838,7 +838,7 @@ int recruitUnit::main(message& msg)
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                    update(true, 1);
+                    Update(true, 1);
                 } else {
                     TViewArmyWindow view_army_window(
                         MonType2, 0x77, 0x20, !rightClick);
@@ -856,7 +856,7 @@ int recruitUnit::main(message& msg)
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                    update(true, 2);
+                    Update(true, 2);
                 } else {
                     TViewArmyWindow view_army_window(
                         MonType3, 0x77, 0x20, !rightClick);
@@ -874,7 +874,7 @@ int recruitUnit::main(message& msg)
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                    update(true, 3);
+                    Update(true, 3);
                 } else {
                     TViewArmyWindow view_army_window(
                         MonType4, 0x77, 0x20, !rightClick);
@@ -897,7 +897,7 @@ int recruitUnit::main(message& msg)
                 numberToBuy = maxAvail;
                 g_recruitWindow->m_quantitySlider->setState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                update(false, -1);
+                Update(false, -1);
                 g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                             heroWindow::MAX_WIDGET_ID);
                 break;
@@ -959,7 +959,7 @@ int recruitUnit::main(message& msg)
                     || type == RECRUIT_SOURCE_TOWN) {
                     exitFlag = 1;
                 } else {
-                    update(true, selectedPosition);
+                    Update(true, selectedPosition);
                     gpAdvManager->updBottomView(true, true, true);
                     g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                                 heroWindow::MAX_WIDGET_ID);
@@ -989,7 +989,7 @@ int recruitUnit::main(message& msg)
         if (msg.codeY == gpWindowManager->lastHover)
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->lastHover = msg.codeY;
-        setRolloverText(msg.codeY);
+        SetRolloverText(msg.codeY);
         break;
     }
 
@@ -1003,10 +1003,10 @@ int recruitUnit::main(message& msg)
 // exact GetMonsterCost helper before deriving the two costs.
 DC_ADDRESS(0x11ac7c, 0x88)
 MAC_ADDRESS(0x1506e0, 0xd8)
-void recruitUnit::updateCost()
+void recruitUnit::UpdateCost()
 {
     int resCost[NUM_RESOURCES];
-    getMonsterCost(monsterType, resCost);
+    GetMonsterCost(monsterType, resCost);
     goldPerTroop = resCost[GOLD];
 
     int i;
@@ -1054,7 +1054,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison
     available[2] = _numMon3;
     available[3] = _numMon4;
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
-    updateCost();
+    UpdateCost();
 }
 
 // E:\gamedcs\recruit.cpp:1158
@@ -1090,7 +1090,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     available[2] = _numMon3;
     available[3] = _numMon4;
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
-    updateCost();
+    UpdateCost();
 }
 
 VA(0x00551560, 0x14B)
@@ -1120,7 +1120,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
         available[1] = numAvail;
     }
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
-    updateCost();
+    UpdateCost();
 }
 
 // E:\gamedcs\recruit.cpp:1219. Dreamcast and Mac retain this constructor;
@@ -1150,9 +1150,9 @@ TRecruitQuickWindow::~TRecruitQuickWindow()
 VA(0x00551750, 0x24)
 DC_ADDRESS(0x11affc, 0x2c)
 MAC_ADDRESS(0x150b70, 0x48)
-void quickViewRecruit(town* newTown, int newDwellingIndex)
+void QuickViewRecruit(town* newTown, int newDwellingIndex)
 {
-    quickViewRecruit(
+    QuickViewRecruit(
         gDwellingType[newTown->townType][newDwellingIndex],
         &newTown->population[newDwellingIndex]);
 }
@@ -1161,11 +1161,11 @@ void quickViewRecruit(town* newTown, int newDwellingIndex)
 VA(0x00551780, 0x641)
 DC_ADDRESS(0x11b028, 0x514)
 MAC_ADDRESS(0x150bb8, 0x688)
-void quickViewRecruit(TCreatureType monType, short* numMon)
+void QuickViewRecruit(TCreatureType monType, short* numMon)
 {
     message msg;
     int cost[NUM_RESOURCES];
-    getMonsterCost(monType, cost);
+    GetMonsterCost(monType, cost);
 
     int i;
     for (i = 0; i < 6; i++) {

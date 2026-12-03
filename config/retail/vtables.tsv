@@ -402,7 +402,7 @@ rva	function_count	class
 0x240c4c	9	TRecruitWindow
 # ??_7 site paired in order: 0x551350 ??0recruitUnit@@QAE@PAVarmyGroup@@EW4TCreatureType@@PAF121212@Z; 0x551460 ??0recruitUnit@@QAE@PAVhero@@W4TCreatureType@@PAF121212@Z (+1 more)
 0x240c70	3	recruitUnit
-# ??_7 site paired in order: 0x5516e0 ??1TRecruitQuickWindow@@UAE@XZ; 0x551780 ?quickViewRecruit@@YIXW4TCreatureType@@PAF@Z
+# ??_7 site paired in order: 0x5516e0 ??1TRecruitQuickWindow@@UAE@XZ; 0x551780 ?QuickViewRecruit@@YIXW4TCreatureType@@PAF@Z
 0x240c7c	9	TRecruitQuickWindow
 0x240d04	73	CDPlayHeroes
 # ??_7 site paired in order: 0x5541a0 ??0CChatEdit@@QAE@HHHHHPAD0W4TColor@font@@W4EJustify@2@0HHHHHH@Z

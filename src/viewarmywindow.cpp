@@ -342,7 +342,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     // The upgrade button greys itself out when the player cannot pay.
     if (upgrade != -1) {
         long cost[NUM_RESOURCES];
-        getUpgradeCost(ArmyType,
+        get_upgrade_cost(ArmyType,
                          TCreatureType(upgrade), ArmySize, cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
             if (g_currentPlayer->resources[i] < cost[i]) {
@@ -573,7 +573,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 amount = 0;
                 int upgradeType;
                 upgradeType = Upgrade;
-                getUpgradeCost(ArmyType, TCreatureType(upgradeType),
+                get_upgrade_cost(ArmyType, TCreatureType(upgradeType),
                                  ArmySize, cost);
                 int resource;
                 for (resource = 5; resource >= 0; resource--) {

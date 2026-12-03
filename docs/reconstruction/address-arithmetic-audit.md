@@ -85,7 +85,7 @@ collateral. The relevant source comments retain the specific evidence.
 | --- | --- | --- |
 | `combatManager::resetLimitCreature`, `0x493710` | Seven raw offset accesses become the existing effect members and `m_extent`; remove the five-offset enum. DC drawing.cpp:468–478 and retail member offsets agree. | 100 → 100 |
 | `checkShipyardSquare`, `0x5c0c90` | Remove `cellFlagsWord` and its fabricated `unsigned short*` index 6; use the existing `m_cellFlags` union member at +0xc. No new union or layout. | 100 → 100 |
-| `getUpgradeCost`, `0x54e750`; `getMonsterCost`, `0x54e7c0` | Use `g_creatureTypeTraits[creature].m_cost`. The canonical 116-byte record owns the seven costs at +0x20. | 100 → 100, both |
+| `get_upgrade_cost`, `0x54e750`; `GetMonsterCost`, `0x54e7c0` | Use `g_creatureTypeTraits[creature].m_cost`. The canonical 116-byte record owns the seven costs at +0x20. | 100 → 100, both |
 | AI war-factory, town-entry and siege purchase, `0x524fc0`, `0x5253d0`, `0x525ca0` | Use the same canonical cost member in the original helpers/callers. Together with recruitment, remove seven raw record accesses, `g_creatureRecords`, and the two dword-stride constants. | 100 → 100, all three |
 | `town::initializeBuildingCostsTables`, `0x5c14c0` | Index all dimensions of the special, neutral and dwelling tables. DC `0x168c3c` supplies signed indexed loops; retail has nine towns rather than DC's eight. | 91.0465 → **100** |
 | `town::initializeHordes`, `0x5bdf60` | Select `s_constHordeEffects[townType][entry]` within its four-entry row. Restore DC's short town/even-entry indices, creature snapshot and upgraded-entry pointer; retain the proven creature/dwelling/bonus store order. | 100 → 78 → **100**, CUR/MAX/HIST 100 |
