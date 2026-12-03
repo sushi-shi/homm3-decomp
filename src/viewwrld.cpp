@@ -583,7 +583,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         sprPtr->DrawAdvObjWithFlag(
                             (animCtr
                              + map->Objects[objCell->m_objectIndex]
-                                   .m_animationOffset)
+                                   .frameOffset)
                                 % sprPtr->GetNumFrames(0),
                             (objType->Width - objCell->m_cellX - 1) * 32,
                             (objType->Height - objCell->m_cellY - 1) * 32,
@@ -593,7 +593,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         sprPtr->DrawAdvObj(
                             (animCtr
                              + map->Objects[objCell->m_objectIndex]
-                                   .m_animationOffset)
+                                   .frameOffset)
                                 % sprPtr->GetNumFrames(0),
                             (objType->Width - objCell->m_cellX - 1) * 32,
                             (objType->Height - objCell->m_cellY - 1) * 32,
@@ -827,7 +827,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         drewSomething = 1;
         sprPtr->DrawAdvObjShadow(
             (animCtr
-             + map->Objects[objCell->m_objectIndex].m_animationOffset)
+             + map->Objects[objCell->m_objectIndex].frameOffset)
                 % sprPtr->GetNumFrames(0),
             (objType->Width - objCell->m_cellX - 1) * 32,
             (objType->Height - objCell->m_cellY - 1) * 32,
@@ -1111,7 +1111,7 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 sprPtr->DrawAdvObj(
                     (animCtr
                      + map->Objects[objCell->m_objectIndex]
-                           .m_animationOffset)
+                           .frameOffset)
                         % sprPtr->GetNumFrames(0),
                     (objType->Width - objCell->m_cellX - 1) * 32,
                     (objType->Height - objCell->m_cellY - 1) * 32,

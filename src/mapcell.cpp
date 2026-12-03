@@ -3985,7 +3985,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
             }
         }
 
-        Objects[x].m_animationOffset = static_cast<unsigned char>(random(0, 255));
+        Objects[x].frameOffset = static_cast<unsigned char>(random(0, 255));
     }
 
     incProgressBar(true);
@@ -4083,7 +4083,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
         count = loadObject(infile, &Objects[x]);
         if (count < 0)
             return -1;
-        Objects[x].m_animationOffset = static_cast<unsigned char>(random(0, 255));
+        Objects[x].frameOffset = static_cast<unsigned char>(random(0, 255));
     }
 
     incProgressBar(true);

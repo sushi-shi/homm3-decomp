@@ -4655,7 +4655,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             case TERRAIN_YUCCA_TREE:
                             case TERRAIN_REEF:
                                 sprite->DrawAdvObj(
-                                    (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
+                                    (animCtr + map->Objects[objCell->m_objectIndex].frameOffset)
                                         % sprite->GetNumFrames(0),
                                     tilex + (objType->Width - objCell->m_cellX - 1) * 32,
                                     tiley + (objType->Height - objCell->m_cellY - 1) * 32,
@@ -4675,7 +4675,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             int owner = getFlaggedObjectOwner(triggerCell);
 
                             sprite->DrawAdvObjWithFlag(
-                                (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
+                                (animCtr + map->Objects[objCell->m_objectIndex].frameOffset)
                                     % sprite->GetNumFrames(0),
                                 tilex + (objType->Width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->Height - objCell->m_cellY - 1) * 32,
@@ -4692,7 +4692,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 baseX, baseY + 8, false);
                         } else {
                             sprite->DrawAdvObj(
-                                (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
+                                (animCtr + map->Objects[objCell->m_objectIndex].frameOffset)
                                     % sprite->GetNumFrames(0),
                                 tilex + (objType->Width - objCell->m_cellX - 1) * 32,
                                 tiley + (objType->Height - objCell->m_cellY - 1) * 32,
@@ -4890,7 +4890,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
             }
             int frame = (animCtr
                          + map->Objects[objCell->m_objectIndex]
-                               .m_animationOffset)
+                               .frameOffset)
                         % sprite->GetNumFrames(0);
             sprite->DrawAdvObjShadow(
                 frame,
@@ -4909,7 +4909,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
             } else {
                 int frame = (animCtr
                              + map->Objects[objCell->m_objectIndex]
-                                   .m_animationOffset)
+                                   .frameOffset)
                             % sprite->GetNumFrames(0);
                 sprite->DrawAdvObjShadow(
                     frame,
@@ -5291,7 +5291,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 owner = getFlaggedObjectOwner(triggerCell);
                 int frame = (animCtr
                              + map->Objects[objCell->m_objectIndex]
-                                   .m_animationOffset)
+                                   .frameOffset)
                             % sprite->GetNumFrames(0);
 
                 sprite->DrawAdvObjWithFlag(
@@ -5304,7 +5304,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
             } else {
                 int frame = (animCtr
                              + map->Objects[objCell->m_objectIndex]
-                                   .m_animationOffset)
+                                   .frameOffset)
                             % sprite->GetNumFrames(0);
 
                 sprite->DrawAdvObj(

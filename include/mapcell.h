@@ -802,7 +802,7 @@ public:
     unsigned char m_paddingBeforeTypeId;
     // Before normalization (Dreamcast): TypeID.
     unsigned short TypeID;
-    unsigned char m_animationOffset;
+    unsigned char frameOffset;
     unsigned char m_paddingAfterFrameOffset;
     void findTrigger(int& resultX, int& resultY) const;
     // MapCell.cpp:1119/1131. Dreamcast publishes both members as const;
@@ -819,7 +819,7 @@ public:
     CObject() : x(0xff), y(0xff), z(0xff), TypeID(0xffff)
     {
         m_extraInfo = 0xffffffff;
-        m_animationOffset = static_cast<unsigned char>(random(0, 255));
+        frameOffset = static_cast<unsigned char>(random(0, 255));
     }
 
     // Original: CObject::CObject; MapCell.h:595
@@ -833,7 +833,7 @@ public:
         z = newZ;
         TypeID = newType;
         m_extraInfo = newExtraInfo;
-        m_animationOffset = static_cast<unsigned char>(random(0, 255));
+        frameOffset = static_cast<unsigned char>(random(0, 255));
     }
 };
 SIZE(CObject, 0xc);
