@@ -936,7 +936,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
         cell->x = static_cast<short>(hex);
         if (!gpCombatManager->inInvisibleColumn(hex)
                 && current_army->canFit(hex, 0, NULL)
-                && gpCombatManager->isValidTeleport(current_army, hex)) {
+                && gpCombatManager->is_valid_teleport(current_army, hex)) {
             gpCombatManager->cell[hex].bValidMove = 1;
             cell->flight_cost = 0;
             cell->cost = 1;
@@ -1170,7 +1170,7 @@ bool searchArray::FindCombatPath(const army* current_army,
 
         if (combatManager::validHex(destination)
                 && pc.flight_cost == 0) {
-            long distance = combatManager::getDistance(pc.x, destination);
+            long distance = combatManager::get_distance(pc.x, destination);
             if (distance < bestDistance) {
                 bestHex = pc.x;
                 bestDistance = distance;

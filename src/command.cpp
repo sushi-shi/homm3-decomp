@@ -855,7 +855,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                 } else {
-                    initiateSpell(static_cast<ESpellId>(viewSpells()), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                    InitiateSpell(static_cast<ESpellId>(ViewSpells()), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                     ResetMouse();
                 }
                 return MESSAGE_DISPATCH_CONSUME;
@@ -1088,7 +1088,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 army* currentArmy = getCurrentArmy();
                 if (currentArmy->armyType == eCreatureFaerieDragon
                         && currentArmy->sMonInfo.m_hasSpell) {
-                    initiateSpell(
+                    InitiateSpell(
                         static_cast<ESpellId>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                     if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                         giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
@@ -1564,7 +1564,7 @@ void combatManager::DoCommand(int command)
         if (InPlacementPhase)
             break;
         {
-            int spell = viewSpells();
+            int spell = ViewSpells();
             if (spell == -1)
                 break;
             if (bSpellsCast[currControl] && !DebugNoSpellLimit) {
@@ -1580,7 +1580,7 @@ void combatManager::DoCommand(int command)
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-            initiateSpell(static_cast<ESpellId>(spell), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            InitiateSpell(static_cast<ESpellId>(spell), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
             ResetMouse();
         }
         break;
@@ -2425,7 +2425,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         // The pending-action payload is an int slot (DC CCombatMainMsg
         // giNextActionExtra) crossing into CastSpell's DC-proven SpellID.
-        castSpell(static_cast<SpellID>(giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+        CastSpell(static_cast<SpellID>(giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                   giNextActionGridIndex, 0, giNextActionGridIndex2, eMasteryNone, 3);
         if (currentArmy->numTroops <= 0)
             returnValue = 1;

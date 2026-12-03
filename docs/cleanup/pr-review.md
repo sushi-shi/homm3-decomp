@@ -249,7 +249,7 @@ six original PR hunks applied; no semantic hunk was omitted or rewritten.
 ### Corrected #191 and local integration
 
 The nine-state run also tested #191 with `needToTurn` restored and the GAME
-alias removed. `initNonVisualVars` reached 100 from 99.9631 and `showMassSpell`
+alias removed. `initNonVisualVars` reached 100 from 99.9631 and `ShowMassSpell`
 reached 100 from 96.3708, but the remaining `SetCombatDirections` restructuring
 fell from 91.3686 to 91.0034. This was an edited-function loss, not unexplained
 unchanged-source CUR noise. It is recorded rather than hidden behind the two

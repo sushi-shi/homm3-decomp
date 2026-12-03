@@ -2612,7 +2612,7 @@ void philAI::getTurnAIVars(int whichPlayer)
     }
     // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the embedded assignment pins the numerator's
     // reload ahead of the divisor's conversion, as in combatMonsterEvent,
-    // resetBoltAngle and getFrenzyValue. It is not a developer spelling.
+    // ResetBoltAngle and getFrenzyValue. It is not a developer spelling.
     double numerator;
     g_currentPlayer->ai.turnValueOfAvgArtifact =
         static_cast<float>((numerator = static_cast<double>(totalArtifactValue))

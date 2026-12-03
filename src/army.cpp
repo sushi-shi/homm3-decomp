@@ -1046,7 +1046,7 @@ void army::animateMissile(army* armyToAttack)
             color = 0;
             break;
         }
-        gpCombatManager->doBolt(1, startX, startY, targetX, targetY, 0, 0,
+        gpCombatManager->DoBolt(1, startX, startY, targetX, targetY, 0, 0,
                                 5, 4, color, 0, 0,
                                 arrowtraveldist / 15 + 15, 1, 0, 10,
                                 0);
@@ -1142,7 +1142,7 @@ void army::rangeAttack(army* armyToAttack)
             gpCombatManager->DrawFrame(true, false, false, 0, true, false);
             ResourceManager::Dispose(spr);
         }
-        gpCombatManager->clearEffects();
+        gpCombatManager->ClearEffects();
         int killed = 0;
         long damage = 0;
         army* first = NULL;
@@ -1200,7 +1200,7 @@ void army::rangeAttack(army* armyToAttack)
             gpCombatManager->DrawFrame(true, false, false, 0, true, false);
             ResourceManager::Dispose(spr);
         }
-        gpCombatManager->clearEffects();
+        gpCombatManager->ClearEffects();
         int killed = 0;
         int damage = 0;
         army* first = NULL;
@@ -1386,7 +1386,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureGhostDragon:
         if (target->is(creatureAlive) && SRandom(1, 100) <= 20
             && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellAge,
+            && gpCombatManager->SpellCastWorks(eSpellAge,
                                                getControllingSide(),
                                                target, true, 1))
             target->iPostPowSpellToCast = eSpellAge;
@@ -1394,7 +1394,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureZombie:
         if (target->is(creatureAlive) && SRandom(1, 100) <= 20
             && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellDisease,
+            && gpCombatManager->SpellCastWorks(eSpellDisease,
                                                getControllingSide(),
                                                target, true, 1))
             target->iPostPowSpellToCast = eSpellDisease;
@@ -1402,7 +1402,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureUnicorn:
     case eCreatureWarUnicorn:
         if (SRandom(1, 100) <= 20 && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellBlind,
+            && gpCombatManager->SpellCastWorks(eSpellBlind,
                                                getControllingSide(),
                                                target, true, 1)) {
             target->iPostPowSpellToCast = eSpellBlind;
@@ -1420,7 +1420,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureDreadKnight:
     case eCreatureMummy:
         if (SRandom(1, 100) <= 25 && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellCurse,
+            && gpCombatManager->SpellCastWorks(eSpellCurse,
                                                getControllingSide(),
                                                target, true, 1))
             target->iPostPowSpellToCast = eSpellCurse;
@@ -1430,7 +1430,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureBasilisk:
     case eCreatureGreaterBasilisk:
         if (SRandom(1, 100) <= 20 && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellStone,
+            && gpCombatManager->SpellCastWorks(eSpellStone,
                                                getControllingSide(),
                                                target, true, 1)) {
             target->iPostPowSpellToCast = eSpellStone;
@@ -1444,14 +1444,14 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureWyvernMonarch:
         if (target->is(creatureAlive) && SRandom(1, 100) <= 30
             && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellPoison,
+            && gpCombatManager->SpellCastWorks(eSpellPoison,
                                                getControllingSide(),
                                                target, true, 1))
             target->iPostPowSpellToCast = eSpellPoison;
         return false;
     case eCreatureScorpicore:
         if (SRandom(1, 100) <= 20 && target->numTroops > 0
-            && gpCombatManager->spellCastWorks(eSpellParalyze,
+            && gpCombatManager->SpellCastWorks(eSpellParalyze,
                                                getControllingSide(),
                                                target, true, 1)) {
             target->iPostPowSpellToCast = eSpellParalyze;
@@ -1610,11 +1610,11 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
 
     case eCreatureThunderbird:
         if (target->numTroops > 0 && SRandom(1, 100) <= 20) {
-            if (gpCombatManager->spellCastWorks(eSpellLightningBolt,
+            if (gpCombatManager->SpellCastWorks(eSpellLightningBolt,
                                                 getControllingSide(),
                                                 target, true, 1)) {
                 long damage = numTroops * 10;
-                damage = gpCombatManager->modifySpellDamage(
+                damage = gpCombatManager->ModifySpellDamage(
                     damage, eSpellLightningBolt, NULL, NULL, target, 0);
                 if (damage > 0) {
                     std::string text;
@@ -1647,18 +1647,18 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
     case eCreatureSerpentFly:
     case eCreatureDragonFly:
         if (target->numTroops > 0) {
-            if (gpCombatManager->spellCastWorks(eSpellDispelHelpful,
+            if (gpCombatManager->SpellCastWorks(eSpellDispelHelpful,
                                                 getControllingSide(),
                                                 target, true, 1))
-                gpCombatManager->castSpell(eSpellDispelHelpful,
+                gpCombatManager->CastSpell(eSpellDispelHelpful,
                                            target->gridIndex, 1, -1, eMasteryNone,
                                            3);
             if (armyType == eCreatureDragonFly
                 && target->spellInfluence[eSpellWeakness] == 0) {
-                if (gpCombatManager->spellCastWorks(
+                if (gpCombatManager->SpellCastWorks(
                         eSpellWeakness, getControllingSide(), target,
                         true, 1))
-                    gpCombatManager->castSpell(eSpellWeakness,
+                    gpCombatManager->CastSpell(eSpellWeakness,
                                                target->gridIndex, 1, -1,
                                                eMasteryAdvanced, 3);
             }
@@ -3289,7 +3289,7 @@ void army::getBerserkTargets(std::vector<army*>& armies) const
                 continue;
             long value;
             if (canShootTarget) {
-                value = combatManager::getDistance(gridIndex, target->gridIndex);
+                value = combatManager::get_distance(gridIndex, target->gridIndex);
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].bValidMove)
                     continue;
@@ -4195,7 +4195,7 @@ void army::resetRound()
             if (!gpCombatManager->isQuickCombat()) {
                 sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660aa0, poisonWaveName, "Poison.wav"));
-                gpCombatManager->showSpellMessage(1, eSpellPoison, this);
+                gpCombatManager->ShowSpellMessage(1, eSpellPoison, this);
             }
             gpCombatManager->powEffect(eSpellEffectPoison, 1);
             if (!gpCombatManager->isQuickCombat())
@@ -4235,9 +4235,9 @@ bool army::canCastResurrect(long hex) const
         return false;
     army* target;
     if (armyType == eCreaturePitLord)
-        target = gpCombatManager->findDemonicResurrectionTarget(side, hex);
+        target = gpCombatManager->find_demonic_resurrection_target(side, hex);
     else
-        target = gpCombatManager->findResurrectionTarget(side, hex, 1);
+        target = gpCombatManager->find_resurrection_target(side, hex, 1);
     if (!target)
         return false;
     return getResurrectionSize(target) > 0;
@@ -4319,27 +4319,27 @@ bool army::canCastSpell(long hex) const
         return target && getValidCaliphSpells(target) > 0;
     case eCreatureFaerieDragon:
         return target != NULL
-            && gpCombatManager->validSpellTargetArmy(
+            && gpCombatManager->ValidSpellTargetArmy(
                 m_faerieDragonSpell, getControllingSide(), target, true, 1);
     case eCreatureStormElemental:
         return target != NULL
-            && gpCombatManager->validSpellTargetArmy(
+            && gpCombatManager->ValidSpellTargetArmy(
                 eSpellProtectionFromAir, getControllingSide(), target, true, 1);
     case eCreatureIceElemental:
         return target != NULL
-            && gpCombatManager->validSpellTargetArmy(
+            && gpCombatManager->ValidSpellTargetArmy(
                 eSpellProtectionFromWater, getControllingSide(), target, true, 1);
     case eCreatureEnergyElemental:
         return target != NULL
-            && gpCombatManager->validSpellTargetArmy(
+            && gpCombatManager->ValidSpellTargetArmy(
                 eSpellProtectionFromFire, getControllingSide(), target, true, 1);
     case eCreatureMagmaElemental:
         return target != NULL
-            && gpCombatManager->validSpellTargetArmy(
+            && gpCombatManager->ValidSpellTargetArmy(
                 eSpellProtectionFromEarth, getControllingSide(), target, true, 1);
     case eCreatureOgreMage:
         return target != NULL
-            && gpCombatManager->validSpellTargetArmy(
+            && gpCombatManager->ValidSpellTargetArmy(
                 eSpellBloodLust, getControllingSide(), target, true, 1);
     }
     return false;
@@ -4351,7 +4351,7 @@ DC_ADDRESS(0x04c004, 0x80)
 MAC_ADDRESS(0x053f00, 0xc4)
 void army::castResurrect(long hex)
 {
-    army* target = gpCombatManager->findResurrectionTarget(
+    army* target = gpCombatManager->find_resurrection_target(
         getControllingSide(), hex, 1);
     if (!target)
         return;
@@ -4359,7 +4359,7 @@ void army::castResurrect(long hex)
     if (!gpCombatManager->isQuickCombat())
         sound = LoadPlaySample(DATA_COMPGEN(
             0x00660af4, resurrectSampleName, "Resurect.wav"));
-    gpCombatManager->resurrect(target, numTroops * 100, false);
+    gpCombatManager->Resurrect(target, numTroops * 100, false);
     if (!gpCombatManager->isQuickCombat())
         WaitEndSample(sound, -1);
 }
@@ -4369,11 +4369,11 @@ DC_ADDRESS(0x04c084, 0x6c)
 MAC_ADDRESS(0x053fc4, 0x70)
 void army::castDemonicResurrect(long hex)
 {
-    army* target = gpCombatManager->findDemonicResurrectionTarget(
+    army* target = gpCombatManager->find_demonic_resurrection_target(
         getControllingSide(), hex);
     if (!target)
         return;
-    gpCombatManager->demonicResurrection(this, target);
+    gpCombatManager->demonic_resurrection(this, target);
 }
 
 // Original: group_has_melee; army.cpp:5433
@@ -4431,7 +4431,7 @@ bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     if (target->getSpellTime(spell))
         return false;
     long side = gpCombatManager->currControl;
-    if (!gpCombatManager->validSpellTargetArmy(spell, side, target, true, 1))
+    if (!gpCombatManager->ValidSpellTargetArmy(spell, side, target, true, 1))
         return false;
     switch (spell) {
     case eSpellProtectionFromAir:
@@ -4525,7 +4525,7 @@ void army::castCaliphSpell(long hex)
         if (isValidCaliphSpell(spell, target)) {
             if (--pick == 0) {
                 // This creature cast uses advanced mastery (2).
-                gpCombatManager->castSpell(spell, hex, 1, -1, eMasteryAdvanced, 6);
+                gpCombatManager->CastSpell(spell, hex, 1, -1, eMasteryAdvanced, 6);
                 return;
             }
         }
@@ -4538,7 +4538,7 @@ MAC_ADDRESS(0x05469c, 0x64)
 void army::castFaerieDragonSpell(long hex)
 {
     if (combatManager::validHex(hex))
-        gpCombatManager->castSpell(m_faerieDragonSpell, hex, 1, -1, eMasteryAdvanced,
+        gpCombatManager->CastSpell(m_faerieDragonSpell, hex, 1, -1, eMasteryAdvanced,
                                    numTroops * 5);
 }
 
@@ -4607,7 +4607,7 @@ unsigned char army::castEnchanterSpell()
         playSample(SHOOT_SAMPLE);
         gpCombatManager->powEffect(eSpellEffectNone, 1);
     }
-    gpCombatManager->castSpell(spell, -1, 1, -1, eMasteryExpert, 3);
+    gpCombatManager->CastSpell(spell, -1, 1, -1, eMasteryExpert, 3);
     return 1;
 }
 
@@ -4684,23 +4684,23 @@ void army::castSpell(long hex)
         castFaerieDragonSpell(hex);
         break;
     case eCreatureStormElemental:
-        gpCombatManager->castSpell(eSpellProtectionFromAir, hex, 1, -1,
+        gpCombatManager->CastSpell(eSpellProtectionFromAir, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
     case eCreatureIceElemental:
-        gpCombatManager->castSpell(eSpellProtectionFromWater, hex, 1, -1,
+        gpCombatManager->CastSpell(eSpellProtectionFromWater, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
     case eCreatureEnergyElemental:
-        gpCombatManager->castSpell(eSpellProtectionFromFire, hex, 1, -1,
+        gpCombatManager->CastSpell(eSpellProtectionFromFire, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
     case eCreatureMagmaElemental:
-        gpCombatManager->castSpell(eSpellProtectionFromEarth, hex, 1, -1,
+        gpCombatManager->CastSpell(eSpellProtectionFromEarth, hex, 1, -1,
                                    eMasteryAdvanced, 6);
         break;
     case eCreatureOgreMage:
-        gpCombatManager->castSpell(eSpellBloodLust, hex, 1, -1, eMasteryAdvanced, 6);
+        gpCombatManager->CastSpell(eSpellBloodLust, hex, 1, -1, eMasteryAdvanced, 6);
         break;
     }
     waitSample(SHOOT_SAMPLE);

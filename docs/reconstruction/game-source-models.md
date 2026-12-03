@@ -1389,7 +1389,7 @@ Sound variants accept either reviewed body as the unchanged control.
 | Sound service locals and guards, 51 dependent TUs | 30 | 14 | 10 |
 
 `generate-spell-obstacle-append-family.py` tested the four source-proven
-`push_back` sites in `combatManager::castSpell`. DC spells.cpp lines
+`push_back` sites in `combatManager::CastSpell`. DC spells.cpp lines
 849/925/962/996 supply positive call evidence. Three SH4 sites load the named
 callee before the line block containing the indirect `jsr`: inspect
 0x14feaa, 0x1500be and 0x1502c0 as well as Force Field's direct attribution

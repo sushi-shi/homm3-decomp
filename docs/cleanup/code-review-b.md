@@ -377,7 +377,7 @@ where a file was read.
 Read whole: overview (from the town arm of `SetupDynamicStuff` to the
 end), spells (whole body) and philai (from line 400 to the end). With
 batches 6 and 7, all three files are now read in full. Non-exact bodies
-(`TOverviewWindow::windowHandler`, `combatManager::castSpell`,
+(`TOverviewWindow::windowHandler`, `combatManager::CastSpell`,
 `aiValueOfEvent`, `getSkillValue`) and `game::Overview` (CUR 99.98)
 received comments only; the `getTurnAIVars` lever is untouched.
 
@@ -392,18 +392,18 @@ Adopted (exact functions only):
   `SetupNewOverviewType`'s dim flag is `widget::WIDGET_DIMMED`; the
   constructor's dated census note is condensed.
 - spells: the six two-click handlers end with `widget::WIDGET_END_DIALOG`
-  and test `KEYCODE_ESCAPE`; `initiateSpell`'s plain cast order is
-  `AI_ORDER_CAST_SPELL`; `getFailureReason`'s 0x70 is the three
-  `ESpellTargetFlags` stack bits; `isValidTeleport` reads
+  and test `KEYCODE_ESCAPE`; `InitiateSpell`'s plain cast order is
+  `AI_ORDER_CAST_SPELL`; `get_failure_reason`'s 0x70 is the three
+  `ESpellTargetFlags` stack bits; `is_valid_teleport` reads
   `SPELL_TELEPORT` and the mastery names and returns bool literals (as
-  `ableToSummonElemental` does); `eSpellEffectChainLightningBolt`,
+  `AbleToSummonElemental` does); `eSpellEffectChainLightningBolt`,
   `SPELL_HYPNOTIZE`, `creatureClone`/`creatureSummoned` for `AddArmy`'s
-  attribute flags. `showMassSpell` asked the pow sprite for creature
+  attribute flags. `ShowMassSpell` asked the pow sprite for creature
   sequence `cs_walk`; it is sequence 0, as `armageddon` and `resurrect`
   spell it. Stale narration removed or condensed above
-  `updateSpellTargetFromMouse`, `initiateSpell`, `validSpellTarget`,
-  `showMassSpell` (its "three levers" contradicted the current body) and
-  `showSpellMessage`; `field_NN` and Hungarian spellings in comments
+  `updateSpellTargetFromMouse`, `InitiateSpell`, `ValidSpellTarget`,
+  `ShowMassSpell` (its "three levers" contradicted the current body) and
+  `ShowSpellMessage`; `field_NN` and Hungarian spellings in comments
   replaced.
 - philai: `wantsSkill` uses `kNumSecSkillsPerHero`/`kNumSecSkills`; the
   `type_spellvalue` constructor reads `ePriSkillPower`;
@@ -420,7 +420,7 @@ Original bugs marked:
 | `overview.cpp` `SetupDynamicStuff` | the backpack arrows are stored at `row * 3 + n` but cleared (here and in `game::Overview`) at `row * 2 + n`: row 3's two arrows are never removed or deleted |
 | `overview.cpp` `TOverviewWindow::windowHandler` | page-down and end clamp the top row to `count - 4` with no lower bound, so with fewer than four heroes or towns it goes negative (checked against retail 0x5221a2..0x52220c) |
 | `overview.cpp` `ProcessIconSelect`, `DoRollover` | quirk: the row guard uses `>` and admits one row past the last item (harmless, no widget there) |
-| `spells.cpp` `doBolt` | quirk: `drawsPerSegment` is never read; `drawsPerSeg` is always 1 |
+| `spells.cpp` `DoBolt` | quirk: `drawsPerSegment` is never read; `drawsPerSeg` is always 1 |
 
 Not applied:
 
@@ -429,10 +429,10 @@ Not applied:
 | `overview.cpp` `SetupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
 | `overview.cpp` `game::Overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
 | `spells.cpp` `castSpell` | `NormalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
-| `spells.cpp` `showSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
+| `spells.cpp` `ShowSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
 | `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
-| `spells.cpp` `ableToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |
-| `spells.cpp` `mirrorImage` | `m_facing == 0/1` | `EFacing`'s names (`FACING_ATTACKER = 0`) read the other way round from `summonElemental`'s `m_facing = 1 - side`; left numeric |
+| `spells.cpp` `AbleToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |
+| `spells.cpp` `MirrorImage` | `m_facing == 0/1` | `EFacing`'s names (`FACING_ATTACKER = 0`) read the other way round from `SummonElemental`'s `m_facing = 1 - side`; left numeric |
 | `philai.cpp` | hero visit bits `m_flags & 1/2/4/8/0x10/...`, bank bit `0x2000000`, the `-500000000` combat sentinel | no names (header proposal below) |
 | `philai.cpp` `getSkillValue`, `aiValueOfEvent` | `getPrimarySkill(0/2/3)`, the 2000/1000 gold prices | non-exact |
 
@@ -1224,7 +1224,7 @@ Not applied (this batch):
   reachable from those TUs (C2065; includes are lane C's).
 - `castSpell`'s `traits->m_flags & 4` and the 0x20070/0x100/0x8 spell
   flags (no `ESpellTraitFlags` names); `GetText(145/144)` in the inlined
-  `showSpellCastFailure` (no `GENERAL_TEXT_*` names).
+  `ShowSpellCastFailure` (no `GENERAL_TEXT_*` names).
 - campaignbrief's 235..239 and 243 widget bounds; `doAdvCommand`'s
   `buildPath` limit 0xea5f (59999 elsewhere); `quickInfo`'s 600/552
   viewport clamps; philai's 2000/1000 gold prices: no names.

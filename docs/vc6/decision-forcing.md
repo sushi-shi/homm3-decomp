@@ -191,7 +191,7 @@ wall's saved inline rules first. No veto reached retail. Four improved
 partially:
 
 * `DisplayVCWinLoss` 0x4f15e0: 0.9868 -> 0.9927
-* `initiateSpell` 0x59ec50: 0.9532 -> 0.9699
+* `InitiateSpell` 0x59ec50: 0.9532 -> 0.9699
 * `onSearch` 0x511660: 0.8618 -> 0.8815
 * `SeedPosition` 0x56b440: 0.9611 -> 0.9652
 

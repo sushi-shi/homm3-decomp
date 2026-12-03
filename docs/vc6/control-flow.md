@@ -832,7 +832,7 @@ already correct.
 
 ## A decreasing counter can represent a different direction
 
-`combatManager::mirrorImage` (0x5a6c70) reached 100% from 82.3404% after
+`combatManager::MirrorImage` (0x5a6c70) reached 100% from 82.3404% after
 restoring two expressions visible in the Dreamcast source mapping. Its search
 selects `dirCount` when the source army faces 1, and `5 - dirCount` otherwise
 (spells.cpp:4604..4607). Retail carries both induction values and chooses one
@@ -978,10 +978,10 @@ the same bytes independently. Canonical `Is`/`IsIncapacitated` calls preserve
 the ordinary `isLastAction` helper's natural expansion in all three callers;
 partial restoration can de-inline two callers, as the 64-state controls show.
 
-`combatManager::getNextChainLightningTarget` (0x5a61f0) closes 91.1017% to
+`combatManager::GetNextChainLightningTarget` (0x5a61f0) closes 91.1017% to
 100% by computing the first coordinate's absolute distance at DC4234 before
 calling MidY at4235. Deferring abs into sqrt was the source of the register
-rotation. The real ordinary `spellCastWorks` call also expands exactly with
+rotation. The real ordinary `SpellCastWorks` call also expands exactly with
 its retained body later in the TU. Eight states produce four reproduced
 objects, with no other spells score changes.
 

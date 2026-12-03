@@ -819,7 +819,7 @@ void combatManager::freeIcons()
             ResourceManager::Dispose(cmbtHeroFlag[side]);
     }
 
-    loadSpellEffect(-1);
+    LoadSpellEffect(-1);
     ResourceManager::Dispose(NumberWindow);
     ResourceManager::Dispose(CombatCellGrid);
     ResourceManager::Dispose(CombatCellShaded);
@@ -1719,19 +1719,19 @@ void combatManager::setNextArmy(int group, int index)
             if (castingHero) {
                 if (castingHero->isWieldingArtifact(
                         eArtifactAngelicAlliance)) {
-                    if (hasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, 2))
-                        castSpell(eSpellPrayer, -1, 2, -1, eMasteryExpert, 10);
+                    if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, 2))
+                        CastSpell(eSpellPrayer, -1, 2, -1, eMasteryExpert, 10);
                 }
                 if (castingHero->isWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
-                    if (hasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, 2))
-                        castSpell(eSpellSlow, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, 2))
-                        castSpell(eSpellCurse, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, 2))
-                        castSpell(eSpellWeakness, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, 2))
-                        castSpell(eSpellMisfortune, -1, 2, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, 2))
+                        CastSpell(eSpellSlow, -1, 2, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, 2))
+                        CastSpell(eSpellCurse, -1, 2, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, 2))
+                        CastSpell(eSpellWeakness, -1, 2, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, 2))
+                        CastSpell(eSpellMisfortune, -1, 2, -1, eMasteryExpert, 50);
                 }
             }
             m_artifactCast[currControl] = 0;
@@ -2227,7 +2227,7 @@ void combatManager::setupAndLoadObstacles()
                 if (gpGame->m_gameVersion >= 2) {
                     damage = g_moatDamage[TOWN_TOWER];
                     if (Heroes[1]) {
-                        long cast = computeSpellDamage(
+                        long cast = ComputeSpellDamage(
                             eSpellLandMine, iSideSpellPower[1],
                             Heroes[1]->getSpellLevel(eSpellLandMine,
                                                        m_magicTerrain),
@@ -2236,13 +2236,13 @@ void combatManager::setupAndLoadObstacles()
                             damage = cast;
                     }
                 } else if (Heroes[1]) {
-                    damage = computeSpellDamage(
+                    damage = ComputeSpellDamage(
                         eSpellLandMine, iSideSpellPower[1],
                         Heroes[1]->getSpellLevel(eSpellLandMine,
                                                    m_magicTerrain),
                         NULL, NULL, NULL, 0);
                 } else {
-                    damage = computeSpellDamage(eSpellLandMine, 3, 0,
+                    damage = ComputeSpellDamage(eSpellLandMine, 3, 0,
                                                 NULL, NULL, NULL, 0);
                 }
 
@@ -2696,12 +2696,12 @@ bool combatManager::shotIsNotOptimal(const army* attacker, const army* defender)
     int dest = defender->gridIndex;
     if (attacker->is(creatureDoubleWide))
         source = attacker->getSecondGridIndex();
-    if (getDistance(source, dest) <= 10)
+    if (get_distance(source, dest) <= 10)
         return false;
     if (!defender->is(creatureDoubleWide))
         return true;
     dest = defender->getSecondGridIndex();
-    return getDistance(source, dest) > 10;
+    return get_distance(source, dest) > 10;
 }
 
 // Original ?InLineOfSight@combatManager@@QBA_NHH@Z proves the bool result.
@@ -3131,7 +3131,7 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
         } else {
             view->DoModal();
             if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
-                initiateSpell(
+                InitiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                 if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                     giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
@@ -3201,7 +3201,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             }
         }
         if (showSomePowEffect) {
-            if (!loadSpellEffect(spellEffect))
+            if (!LoadSpellEffect(spellEffect))
                 showSomePowEffect = 0;
         }
 
@@ -3316,7 +3316,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             army& stack = Armies[side][slot];
             if (stack.iPostPowSpellToCast != -1) {
                 if (stack.numTroops > 0)
-                    castSpell(stack.iPostPowSpellToCast, stack.gridIndex,
+                    CastSpell(stack.iPostPowSpellToCast, stack.gridIndex,
                               1, -1, eMasteryNone, 3);
                 stack.iPostPowSpellToCast = -1;
             }
@@ -3426,7 +3426,7 @@ void combatManager::checkRebirth()
             if (!isQuickCombat())
                 launch_sample(akSpellTraits[eSpellResurrection].m_sample,
                               -1, 3);
-            resurrect(stack, stack->sMonInfo.hitPoints * resurrected, false);
+            Resurrect(stack, stack->sMonInfo.hitPoints * resurrected, false);
         }
     }
 }
@@ -3452,7 +3452,7 @@ bool combatManager::enemyIsAdjacent(const army* current_army, int grid_index,
 VA(0x00469670, 0xD2)
 DC_ADDRESS(0x062e4c, 0xb4)
 MAC_ADDRESS(0x075cd8, 0x138)
-long combatManager::getDistance(long start, long stop)
+long combatManager::get_distance(long start, long stop)
 {
     int sx = gridX(start);
     int sy = gridY(start);
@@ -3858,9 +3858,9 @@ bool combatManager::checkObstacleAttacks(army* thisArmy, bool isWalking)
 
     if (!m_obstacleAttackVisited[hex]) {
         m_obstacleAttackVisited[hex] = 1;
-        if (checkFireWall(hex, thisArmy, isWalking))
+        if (check_fire_wall(hex, thisArmy, isWalking))
             attacked = true;
-        if (checkLandmine(hex, thisArmy, isWalking))
+        if (check_landmine(hex, thisArmy, isWalking))
             attacked = true;
         if (applyMoatDamage(hex, thisArmy, isWalking)) {
             attacked = true;
@@ -3872,9 +3872,9 @@ bool combatManager::checkObstacleAttacks(army* thisArmy, bool isWalking)
         hex = thisArmy->getSecondGridIndex();
         if (!m_obstacleAttackVisited[hex]) {
             m_obstacleAttackVisited[hex] = 1;
-            if (checkFireWall(hex, thisArmy, isWalking))
+            if (check_fire_wall(hex, thisArmy, isWalking))
                 attacked = true;
-            if (checkLandmine(hex, thisArmy, isWalking))
+            if (check_landmine(hex, thisArmy, isWalking))
                 attacked = true;
             if (!moatAttacked
                     && applyMoatDamage(hex, thisArmy, isWalking))

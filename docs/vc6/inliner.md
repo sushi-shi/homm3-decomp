@@ -2349,10 +2349,10 @@ scope pair (see docs/matching/dc-line-tables.md, "Braced bodies").
   176..177. Campfire's first dialog has one scope (unbraced); its missing
   cost was the Dreamcast return type of `ExtraInfoUnion::getCampfireResource`
   (`EGameResource`, not `int`). With that, all five retain calls (100%).
-- `combatManager::findSpellTarget` keeps the Dreamcast named result (173,
+- `combatManager::find_spell_target` keeps the Dreamcast named result (173,
   still saved). The braced Sacrifice arms that took it to 177 have no
   Dreamcast scope pair and were reverted in the round-6 audit;
-  `validSpellTarget`, `initiateSpell` and `castSpell` returned to 73.65%,
+  `ValidSpellTarget`, `InitiateSpell` and `castSpell` returned to 73.65%,
   90.79% and their pre-cliff values.
 - The sell-artifact `ComputeTradeRatios` keeps its Dreamcast market-value
   row; its braces were unsupported and reverted, so the sell handler's first

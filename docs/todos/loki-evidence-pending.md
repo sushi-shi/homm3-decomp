@@ -348,12 +348,12 @@ values. Normal-form similarity, compiled against Loki:
   Windows wall (77.17) is the Dinkumware string site, outside Loki's reach.
 - **`game::setupPuzzlePieces`, 96.47; `type_dialog_icon::set`, 95.90;
   `TRecruitWindow::TRecruitWindow`, 94.09; `TSystemOptionsWindow`, 90.34;
-  `combatManager::validSpellTarget`, 90.54:** control flow and call sets
-  equal; layout, constants and (validSpellTarget) RoE's `bool` final
+  `combatManager::ValidSpellTarget`, 90.54:** control flow and call sets
+  equal; layout, constants and (ValidSpellTarget) RoE's `bool` final
   parameter where Complete's mangled name has `long`.
 - **`advManager::updateRadar`:** Loki calls `NewfullMap::zCell` where retail
   calls `getMapExtra`; otherwise the flag bytes differ (+0xd/+0xe).
-- **`combatManager::initiateSpell`:** RoE has no mouse-target update before
+- **`combatManager::InitiateSpell`:** RoE has no mouse-target update before
   the dialog and tests the mirror as `duration && value >= random(1, 100)`
   (fields +0x214/+0x4a0), so it does not settle Complete's
   `getMagicMirrorChance`-before-`random` order (94.49).
@@ -367,7 +367,7 @@ values. Normal-form similarity, compiled against Loki:
 
 Four pairs the call graph had given to a neighbour were settled against
 the compiled bodies (`config/loki/game.toml [[pairs.reviewed]]`):
-`validSpellTarget` is 0x081a71c8 (0x081a797c is `hasValidSpellTarget`) and
+`ValidSpellTarget` is 0x081a71c8 (0x081a797c is `HasValidSpellTarget`) and
 `updateRadar(type_point, ...)` is 0x0806511c (0x08065d04 is the `bool`
 overload). `combatManager::nextArmy`'s pair (0x08174190, a net-handler
 setup) is wrong and has no candidate yet.

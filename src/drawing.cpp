@@ -56,7 +56,7 @@ static void get_creature_spell_message(char* buffer,
     army* targetArmy;
     switch (current_army->armyType) {
     case eCreatureArchangel:
-        targetArmy = gpCombatManager->findResurrectionTarget(
+        targetArmy = gpCombatManager->find_resurrection_target(
             currentSide, current_hex, 1);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->getName());
         break;
@@ -65,7 +65,7 @@ static void get_creature_spell_message(char* buffer,
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->getName());
         break;
     case eCreaturePitLord:
-        targetArmy = gpCombatManager->findDemonicResurrectionTarget(
+        targetArmy = gpCombatManager->find_demonic_resurrection_target(
             currentSide, current_hex);
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT), targetArmy->getName());
         break;
@@ -344,7 +344,7 @@ void combatManager::CombatMessage(int command)
         break;
 
     case SELECT_ATTACK:
-        distance = getDistance(currentArmy->gridIndex, lastMoveToIndex);
+        distance = get_distance(currentArmy->gridIndex, lastMoveToIndex);
         if (gConfig.iCombatViewArmy) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->getName(),
                     get_estimated_damage(currentArmy, targetArmy, false,
@@ -357,7 +357,7 @@ void combatManager::CombatMessage(int command)
 
     case SELECT_SPECIAL_ATTACK:
     case SELECT_SPECIAL_ATTACK_BROKEN: {
-        distance = getDistance(currentArmy->gridIndex,
+        distance = get_distance(currentArmy->gridIndex,
                                 targetArmy->gridIndex);
         long targetHits = targetArmy->getTotalHitPoints(false);
         long currentHits = currentArmy->getTotalHitPoints(false);
@@ -1967,7 +1967,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
     if (target_army->currFrameType == cs_wince)
         bDoWince = false;
 
-    if (loadSpellEffect(effect))
+    if (LoadSpellEffect(effect))
         target_army->bShowPowEffect = 1;
 
     int frame = 0;
@@ -2017,7 +2017,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     if (!traits.m_name)
         return;
 
-    loadSpellEffect(effect);
+    LoadSpellEffect(effect);
 
     int x;
     int y;

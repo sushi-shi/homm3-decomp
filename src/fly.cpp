@@ -50,7 +50,7 @@ bool army::find_flyer_attack_cell(int start, int target) const
         long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
         long hex = adjacent - start + gridIndex;
         if (adjacent >= 0 && combatManager::validHex(hex)
-                && combatManager::getDistance(start, adjacent) <= getSpeed()
+                && combatManager::get_distance(start, adjacent) <= getSpeed()
                 && canFit(hex, 0, NULL))
             return true;
     }
@@ -79,7 +79,7 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
         return false;
 
     if (bLiteralTest || groupToAttack == -1 || indexToAttack == -1) {
-        if (combatManager::getDistance(gridIndex, destIndex) > getSpeed()
+        if (combatManager::get_distance(gridIndex, destIndex) > getSpeed()
                 && !gpCombatManager->InPlacementPhase)
             return false;
         if (!canFit(destIndex, 0, NULL))

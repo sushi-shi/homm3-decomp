@@ -153,7 +153,7 @@ The final search adds these 25 removals:
 | `damageMessage`, combat-results handler | 2 | Wiped-out result and existing dialog exit flag |
 | Dragon City event | 1 | Guard the AI appraisal before the shared creature-bank event |
 | `LODFile::pointAt` | 2 | Restored ordinary `getDataPtr` helper |
-| `summonElemental` | 4 | Nested picker loops with explicit exhaustion and chosen-hex propagation; canonical `getHexIndex` |
+| `SummonElemental` | 4 | Nested picker loops with explicit exhaustion and chosen-hex propagation; canonical `getHexIndex` |
 | `SummonBoat` | 1 | Water-search result flag |
 | Multiplayer widget handler | 2 | Original modem/direct failure cleanup and exit stores |
 | Monster quick view | 1 | Detail-view result flag preserving construction scopes |
@@ -339,7 +339,7 @@ revisit when new source, lifetime or compiler-state evidence appears.
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `return_to_main_menu` (Join from host/join screen) | An owned menu action scores 88.8147% vs 98.1199%; menu/host/result combinations also lose. Selective menu results reach 89.3733% (Cancel) or 87.9836% (Join/both); combined success/menu scopes also lose. |
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `exit_dialog` (Successful Search) | An owned successful exit scores 94.0872% vs 98.1199%; preserve OnSearch and the existing result tail. Shared success flags reach 97.6022% for Host alone and 97.9836% for Search/both; width, lifetime and actual-helper-result controls stay lower. |
 | [`CSaveGameEdit::ignoreKey`](../../src/singleselectionwindow.cpp) | `ignore` (Shift-period rejection) | Direct return 97.5397%, do/continue 97.8413%, period fallthrough 97.8571%, against 100%. Rejection-default flags reach 93.6905%/94.1667%. Every form retains the live GetKeyState call. |
-| [`combatManager::doBolt`](../../src/spells.cpp) | `done` (All bolts completed) | DC bComplete governs the draw pass. Inner break plus outer break/guard/continue scores 96.4526%; completed-arm ownership of the sole cleanup/reset/return reaches 97.6170%, against 100%. Reproduced after mirrorImage changed. |
+| [`combatManager::DoBolt`](../../src/spells.cpp) | `done` (All bolts completed) | DC bComplete governs the draw pass. Inner break plus outer break/guard/continue scores 96.4526%; completed-arm ownership of the sole cleanup/reset/return reaches 97.6170%, against 100%. Reproduced after MirrorImage changed. |
 | [`swapManager::main`](../../src/swapmgr.cpp) | `show_secondary_skill` (Left secondary-skill popup) | Separate left/right assignments plus a shared skill-requested flag score 71.6782%. Combined selector 80.3929%, conditional left/right 83.6259%/83.4984%, against 84.0502%; preserve DC constructor/helper order. |
 | [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Hall popup) | An independently owned popup scores 86.6755% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
 | [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Mage Guild popup) | An independently owned popup scores 86.6195% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
@@ -387,7 +387,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `DisplayVCWinLoss` | 94.9521% | **97.3784%** |
 | `splitArmies` | 97.7143% | **98.8238%** |
 | `SummonBoat` | 91.1018% | **91.5769%** |
-| `summonElemental` | 93.4375% | **99.0144%** |
+| `SummonElemental` | 93.4375% | **99.0144%** |
 | Multiplayer widget handler | 97.4932% | **98.1199%** |
 | `stampObject` | 90.4313% | **100%** |
 | `hero::equipArtifact` | 93.2051% | **100%** |
@@ -573,7 +573,7 @@ jumps, with three labels syntactically beginning a terminal return.
 | `iconWidget::main` | 5 | Positive mouse-hit and selected scopes, direct zero exits and ordinary `setPalette` |
 | `searchArray::FindCombatPath` | 3 | Direction index propagates the successful scan through ordinary breaks |
 | `downgradedCreatureType` | 3 | One breakable lookup failure scope |
-| `combatManager::castSpell` | 2 | Guarded redraw loops and separate exhaustion checks for Quicksand/Land Mine |
+| `combatManager::CastSpell` | 2 | Guarded redraw loops and separate exhaustion checks for Quicksand/Land Mine |
 | Multiplayer widget handler | 2 | Connection-failure result with original cleanup order |
 | System-options handler | 2 | Preference-change result and positive accepted-command scope |
 | Main-menu handler | 1 | Confirmation result preserving the existing update assignments |
@@ -746,7 +746,7 @@ and terrain repair expands one coordinate constructor retained by retail.
 These are function-matching work beyond the bounded goto investigation.
 Self-relative switch-table offsets are data references, not missing helpers.
 The logging calls reach retail's folded empty `ret` body at `0x5bc690`;
-`doBolt`'s sine/cosine references still have unclaimed CRT labels. Unchanged
+`DoBolt`'s sine/cosine references still have unclaimed CRT labels. Unchanged
 score or aggregate call count alone is not used to declare these functions
 closed.
 
@@ -878,7 +878,7 @@ inlining control, dummy operation or release-budget adjustment.
 | `playFramedVideo` | 1 | Event-local done result checked after the switch | 248 / 17 | 100% |
 | `CongratsWait` | 2 | Normal frame in switch default; key/mouse breaks leave playback | 884 / 52 | 100% |
 | `TRmgZone::TRmgZone` | 1 | Chosen result gates the existing selected-town fallback | 208 / 1 | 100% |
-| `combatManager::mirrorImage` | 1 | Valid fit arm owns the single placement/animation action and return | 1032 / 15 | 100% |
+| `combatManager::MirrorImage` | 1 | Valid fit arm owns the single placement/animation action and return | 1032 / 15 | 100% |
 | `TSystemOptionsWindow::windowHandler` | 2 | Do scope shares confirmation and command translation | 1526 / 96 | 94.3957% |
 
 The byte counts are complete compiled COFF function contributions, including

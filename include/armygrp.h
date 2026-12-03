@@ -726,13 +726,13 @@ SIZE(TSpellTraits, 136);
 // mastery thresholds are byte-proven by SpellTargetsASingleArmy.
 enum ESpellTraitFlags {
     // A spell with a duration (every enchantment and curse, and the
-    // creature effects that last): combatManager::castSpell adds the
+    // creature effects that last): combatManager::CastSpell adds the
     // caster's duration bonus to the power for it alone. Spells without
     // one (damage, Dispel, Cure, Disrupting Ray, Bind) lack the bit.
     SPELL_FLAG_DURATION = 0x4,
     // Exactly the eleven creature-effect rows past the 70 spells
     // (Paralyze .. Acid Breath): Anti-Magic neither cancels them
-    // (army::setSpellInfluence) nor blocks them (spellCastWorkChance).
+    // (army::setSpellInfluence) nor blocks them (SpellCastWorkChance).
     SPELL_FLAG_CREATURE_EFFECT = 0x8,
     SPELL_TARGET_ALWAYS_SINGLE = 0x10,
     SPELL_TARGET_MASS_AT_ADVANCED = 0x20,
@@ -741,7 +741,7 @@ enum ESpellTraitFlags {
     // (Quicksand, Land Mine, Force Field, Fire Wall) and the four area
     // damage spells (Frost Ring .. Meteor Shower), and Berserk.
     SPELL_TARGET_AREA = 0x80,
-    // Cast on an obstacle (Remove Obstacle): validSpellTarget wants an
+    // Cast on an obstacle (Remove Obstacle): ValidSpellTarget wants an
     // obstacle in the target hex.
     SPELL_TARGET_OBSTACLE = 0x100,
     // A damage spell: the spell book prints its damage for the caster's

@@ -2134,7 +2134,7 @@ Under `/Op`, `float(a) / float(b)` rounds each integer conversion through a
 stack slot. A census of the retail image finds the
 `fild/fstp X; fld X; fild/fstp X; fdiv X` order at only three sites (0x474ae4
 `checkSetMouseDirection`, 0x4baf71 `setupPuzzlePieces`, 0x5a52d7
-`resetBoltAngle`); `combatMonsterEvent` (0x4ac580) has the double-precision
+`ResetBoltAngle`); `combatMonsterEvent` (0x4ac580) has the double-precision
 form. Thirty other conversion pairs use VC6's ordinary order, where both
 conversions precede the load. In each interleaved site the divisor's
 rounding temporary shares the dividend's bin, so the dividend must be loaded
@@ -2155,7 +2155,7 @@ all five bodies exactly, because the assignment's value is loaded before the
 divisor is converted. Like the `volatile` dividend it pins the load from the
 source and is no developer spelling, so neither is kept: the three functions
 that used the assignment expression carry the ordinary division again
-(`combatMonsterEvent` 99.2966%, `resetBoltAngle` 98.7602%, `getFrenzyValue`
+(`combatMonsterEvent` 99.2966%, `ResetBoltAngle` 98.7602%, `getFrenzyValue`
 98.9849%). In `combatMonsterEvent` eighteen ordinary spellings all score
 that same 99.2966%: explicit and implicit casts, split and compound division,
 named numerator and denominator locals, an int first statement, and ten

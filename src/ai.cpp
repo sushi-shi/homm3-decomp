@@ -407,7 +407,7 @@ static long get_area_attack_value(const army& current_army, long hex, long our_g
 {
     std::vector<army*> targets;
     long total = 0;
-    gpCombatManager->markAreaEffect(hex, 1, 1, targets);
+    gpCombatManager->mark_area_effect(hex, 1, 1, targets);
     for (unsigned i = targets.size(); i-- != 0; ) {
         army* target = targets[i];
         if (current_army.is(creatureUndead) && target->is(creatureUndead)
@@ -861,12 +861,12 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
                                               m_magicTerrain)
                         > castingHero->mana)
                     continue;
-                long damage = computeSpellDamage(spell, iSideSpellPower[side],
+                long damage = ComputeSpellDamage(spell, iSideSpellPower[side],
                                                  mastery, castingHero,
                                                  Heroes[1 - side], our_army,
                                                  0);
                 long value = static_cast<long>(
-                        spellCastWorkChance(spell, side, our_army, false, true, 0)
+                        SpellCastWorkChance(spell, side, our_army, false, true, 0)
                         * damage);
                 if (value > best)
                     best = value;
@@ -1494,7 +1494,7 @@ bool combatManager::chooseFaerieDragonSpellTarget(
 // value and the odds have not turned.
 
 // DC's can_cast_resurrect/get_group helpers stay, and Complete calls
-// findDemonicResurrectionTarget for both Pit Lord probes; separate per-arm
+// find_demonic_resurrection_target for both Pit Lord probes; separate per-arm
 // assignments follow DC's branch shape.
 // E:\gamedcs\ai.cpp:1694
 VA(0x00421000, 0x275)
@@ -1520,24 +1520,24 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
             continue;
         long hex = target->gridIndex;
         if (current_army->armyType == eCreaturePitLord) {
-            if (findDemonicResurrectionTarget(
+            if (find_demonic_resurrection_target(
                     estimate.getGroup(), hex) != target) {
                 if (!target->is(creatureDoubleWide))
                     continue;
                 hex = target->getSecondGridIndex();
-                if (findDemonicResurrectionTarget(
+                if (find_demonic_resurrection_target(
                         estimate.getGroup(), hex) != target)
                     continue;
             }
             if (!target->is(creatureImmobilized))
                 continue;
         } else {
-            if (findResurrectionTarget(
+            if (find_resurrection_target(
                     estimate.getGroup(), hex, 1) != target) {
                 if (!target->is(creatureDoubleWide))
                     continue;
                 hex = target->getSecondGridIndex();
-                if (findResurrectionTarget(
+                if (find_resurrection_target(
                         estimate.getGroup(), hex, 1) != target)
                     continue;
             }
@@ -1653,7 +1653,7 @@ void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, 
             continue;
         TObstacle* obstacle = &getObstacle(cell[i].obstacleIndex);
         long base = obstacle->m_damage;
-        long damage = modifySpellDamage(base, eSpellFireWall,
+        long damage = ModifySpellDamage(base, eSpellFireWall,
                                         Heroes[obstacle->m_owner],
                                         Heroes[estimate->getGroup()],
                                         currentArmy, 0);
@@ -2128,7 +2128,7 @@ long combatManager::compute_fire_shield_damage(long damage, const army* attacker
     damage = static_cast<long>(target->getFireShieldStrength() * damage);
     hero* targetHero = attacker->getController();
     hero* castingHero = target->getController();
-    return modifySpellDamage(damage, eSpellFireShield, castingHero,
+    return ModifySpellDamage(damage, eSpellFireShield, castingHero,
                              targetHero, attacker, 0);
 }
 
