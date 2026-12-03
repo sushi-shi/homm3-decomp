@@ -1584,13 +1584,13 @@ CSprite* ResourceManager::GetSprite(const char* name)
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
     // Mac 154068..154098 decodes the copied DEF scalar header in place.
-    Sdef.m_type = EResourceType(LITTLE_ENDIAN_LONG(Sdef.m_type));
-    Sdef.m_width = LITTLE_ENDIAN_LONG(Sdef.m_width);
-    Sdef.m_height = LITTLE_ENDIAN_LONG(Sdef.m_height);
+    Sdef.type = EResourceType(LITTLE_ENDIAN_LONG(Sdef.type));
+    Sdef.width = LITTLE_ENDIAN_LONG(Sdef.width);
+    Sdef.height = LITTLE_ENDIAN_LONG(Sdef.height);
     Sdef.m_numSequences = LITTLE_ENDIAN_LONG(Sdef.m_numSequences);
 
     sprite = new CSprite(
-        name, Sdef.m_type, Sdef.m_width, Sdef.m_height);
+        name, Sdef.type, Sdef.width, Sdef.height);
     if (!sprite)
         return NULL;
 
@@ -1638,14 +1638,14 @@ CSprite* ResourceManager::GetSprite(const char* name)
             TCroppedSpriteFrameHeader croppedHeader;
             unsigned char* frameData;
 
-            if (Sdef.m_type == RType_sprite ||
-                Sdef.m_type == RType_creature ||
-                Sdef.m_type == RType_advobj ||
-                Sdef.m_type == RType_hero ||
-                Sdef.m_type == RType_interface ||
-                Sdef.m_type == RType_tileset ||
-                Sdef.m_type == RType_pointer ||
-                Sdef.m_type == RType_combat_hero) {
+            if (Sdef.type == RType_sprite ||
+                Sdef.type == RType_creature ||
+                Sdef.type == RType_advobj ||
+                Sdef.type == RType_hero ||
+                Sdef.type == RType_interface ||
+                Sdef.type == RType_tileset ||
+                Sdef.type == RType_pointer ||
+                Sdef.type == RType_combat_hero) {
                 memcpy(&croppedHeader,
                        fileData + sequences[sequenceIndex].m_frameOffsets[frameIndex], sizeof(croppedHeader));
                 croppedHeader.m_dataSize = LITTLE_ENDIAN_LONG(croppedHeader.m_dataSize);
@@ -1677,14 +1677,14 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 sequences[sequenceIndex].m_frameNames[frameIndex]));
 
             if (!frame) {
-                if (Sdef.m_type == RType_sprite ||
-                    Sdef.m_type == RType_creature ||
-                    Sdef.m_type == RType_advobj ||
-                    Sdef.m_type == RType_hero ||
-                    Sdef.m_type == RType_interface ||
-                    Sdef.m_type == RType_tileset ||
-                    Sdef.m_type == RType_pointer ||
-                    Sdef.m_type == RType_combat_hero) {
+                if (Sdef.type == RType_sprite ||
+                    Sdef.type == RType_creature ||
+                    Sdef.type == RType_advobj ||
+                    Sdef.type == RType_hero ||
+                    Sdef.type == RType_interface ||
+                    Sdef.type == RType_tileset ||
+                    Sdef.type == RType_pointer ||
+                    Sdef.type == RType_combat_hero) {
                     frame = new CSpriteFrame(
                         sequences[sequenceIndex].m_frameNames[frameIndex],
                         croppedHeader.m_width, croppedHeader.m_height,
