@@ -348,7 +348,7 @@ void advManager::DimensionDoor(TSkillMastery level)
     }
 
     type_point destination = get_mouse_map_point();
-    if (destination.isValid() && gpWindowManager->dialogReturn == 1) {
+    if (destination.is_valid() && gpWindowManager->dialogReturn == 1) {
         NewmapCell* cell = getCell(destination);
         if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
              && cell->GroundSet != eTerrainWater)

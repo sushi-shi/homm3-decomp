@@ -571,7 +571,7 @@ jumps, with three labels syntactically beginning a terminal return.
 | `get_spell_work_chance` | 7 | Separate canonical artifact calls, corrected switch routing and shared hero resistance; header `IsMindSpell` |
 | `border::main` | 3 | Negative inactive-widget arm with dispatch in `else`, positive mouse-hit and selected scopes |
 | `iconWidget::main` | 5 | Positive mouse-hit and selected scopes, direct zero exits and ordinary `setPalette` |
-| `searchArray::findCombatPath` | 3 | Direction index propagates the successful scan through ordinary breaks |
+| `searchArray::FindCombatPath` | 3 | Direction index propagates the successful scan through ordinary breaks |
 | `downgradedCreatureType` | 3 | One breakable lookup failure scope |
 | `combatManager::castSpell` | 2 | Guarded redraw loops and separate exhaustion checks for Quicksand/Land Mine |
 | Multiplayer widget handler | 2 | Connection-failure result with original cleanup order |
@@ -645,7 +645,7 @@ The full build preserves all 4,752 identities, historical peaks and
 | --- | ---: | ---: |
 | `get_spell_work_chance` | 88.5071% | **96.6018%** |
 | `border::main` | 94.9505% | **100%** |
-| `searchArray::findCombatPath` | 90.2669% | **92.2920%** |
+| `searchArray::FindCombatPath` | 90.2669% | **92.2920%** |
 | `iconWidget::main` | 95.7040% | **99.9639%** |
 
 Exact functions increase from 4,063 to 4,064. The full build passes at 96.40%

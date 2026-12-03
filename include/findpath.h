@@ -101,8 +101,8 @@ extern int MAP_HEIGHT;
 class searchArray {
 private:
     void board_boat(const hero* current_hero, pathCell& cell);
-    unsigned char validMoveAdjacent(const army* current_army, int hex);
-    unsigned char validMoveAdjacent(const army* current_army, const army& enemy);
+    unsigned char valid_move_adjacent(const army* current_army, int hex);
+    unsigned char valid_move_adjacent(const army* current_army, const army& enemy);
     unsigned int maxQueueCount;
     unsigned char pay_transition_costs;
     long this_turns_movement;
@@ -120,20 +120,20 @@ private:
 public:
     // Dreamcast fieldlist: valid_rectangle at +0x28. Init fills the bounds;
     // the constructor leaves them uninitialized. Preserve the aggregate so
-    // setRectangle keeps its original one-statement assignment.
+    // set_rectangle keeps its original one-statement assignment.
     tagRECT valid_rectangle;
 
 public:
     searchArray();
     ~searchArray();
-    void close();
+    void Close();
 
     // Null-checks the pathCell array, then indexes it. FindCombatPath's four
     // calls are the four expansions of DC mark_enemy's get_hex call.
     // E:\gamedcs\FindPath.h:194
     VA(0x004b3b90, 0x20)  // caller/get_hex correlation
     DC_ADDRESS(0x027fe8, 0x16)
-    pathCell* getHex(long x) const
+    pathCell* get_hex(long x) const
     {
         if (cellData == NULL)
             return NULL;
@@ -142,14 +142,14 @@ public:
 
     VA(0x0042ecc0, 0x62)  // hd-crossbuild + exact body/callers x2
     DC_ADDRESS(0x020064, 0x84)
-    pathCell* getCell(type_point point, bool flying) const
+    pathCell* get_cell(type_point point, bool flying) const
     {
         if (!cellData)
             return cellData;
         return &cellData[((point.z * 2 + flying) * MAP_HEIGHT + point.y)
                          * MAP_WIDTH + point.x];
     }
-    long getDangerValue(type_point point) const;  // 0x42ed30 (ai_player.obj)
+    long get_danger_value(type_point point) const;  // 0x42ed30 (ai_player.obj)
     void SeedPosition(hero* current_hero, type_point start,
                       type_point target, int maxMobility,
                       bool is_boat,
@@ -160,7 +160,7 @@ public:
 
     // E:\gamedcs\FindPath.h:211-213: vector::clear.
     DC_ADDRESS(0x0200e8, 0x20)
-    void clearPath()
+    void clear_path()
     {
         result.clear();
     }
@@ -168,7 +168,7 @@ public:
     // Dreamcast FindPath.h:216/226. Both const header helpers retain public
     // SH4 copies; inlined in build_path.
     DC_ADDRESS(0x020108, 0x24)
-    long getPathSteps() const
+    long get_path_steps() const
     {
         return result.size();
     }
@@ -176,13 +176,13 @@ public:
     // DC FindPath.h:221-223, get_step: the route direction is a byte result
     // read from the indexed pathCell, distinct from get_step_cell's pointer.
     DC_ADDRESS(0x02012c, 0x38)
-    unsigned char getStep(long i) const
+    unsigned char get_step(long i) const
     {
         return result[i]->direction;
     }
 
     DC_ADDRESS(0x028000, 0x18)
-    const pathCell* getStepCell(long i) const
+    const pathCell* get_step_cell(long i) const
     {
         return result[i];
     }
@@ -190,57 +190,57 @@ public:
     // Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
     // into ai_player.obj's destination chooser.
     DC_ADDRESS(0x037e4c, 0x18)
-    long getVisitedCount() const { return visited_points.size(); }
+    long get_visited_count() const { return visited_points.size(); }
 
     DC_ADDRESS(0x037e64, 0x18)
-    pathCell* getVisitedCell(long index) { return visited_points[index]; }
-    long getTravelTime(const army* current_army, long hex) const;
+    pathCell* get_visited_cell(long index) { return visited_points[index]; }
+    long get_travel_time(const army* current_army, long hex) const;
 
     // findpath.h:242 in the DC roster (ai.obj carries the only out-of-line
     // copy). Original is_moat@@QBA_NF proves bool and a SHORT parameter;
     // FindCombatPath does the neighbour's `+/- 1` in 16-bit arithmetic. Its
     // raw-byte return and the 0/1 setters identify a bool map.
     DC_ADDRESS(0x028018, 0xa)
-    bool isMoat(short index) const { return bIsMoatSlowed[index]; }
+    bool is_moat(short index) const { return bIsMoatSlowed[index]; }
 
     // E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
     // AI_choose_destination. ?limit_was_reached@searchArray@@QBA_NXZ proves
     // bool; the flag it returns is typed to match (byte-flat).
     DC_ADDRESS(0x037e7c, 0x8)
-    bool limitWasReached() const { return limit_reached; }
+    bool limit_was_reached() const { return limit_reached; }
     // 0x4b3f10. Clears the two drawbridge hexes in the moat map.
-    void lowerDoor();
-    bool findCombatPath(const army* current_army, long current_group,
+    void lower_door();
+    bool FindCombatPath(const army* current_army, long current_group,
                                  long destination, bool in_placement_phase,
                                  long limit, long base_speed);  // 0x4b3400
     // 0x4b2ff0. Rebuilds the teleport-reachable combat cells, then keeps
     // enemy occupied cells marked when they border that reachable set.
-    void markTeleport(const army* current_army, long current_group);
-    void seedCombatPosition(const army* thisArmy, long current_group,
+    void mark_teleport(const army* current_army, long current_group);
+    void SeedCombatPosition(const army* thisArmy, long current_group,
                             long limit, bool in_placement_phase,
                             long base_speed);
 
     // Dreamcast FindPath.h:252. MoveHero brackets its move_hero call with
     // this setter; both calls inlined.
     DC_ADDRESS(0x114be4, 0x6)
-    void setDangerZones(long* danger_zone_map)
+    void set_danger_zones(long* danger_zone_map)
     {
         danger_zones = danger_zone_map;
     }
 
     // E:\gamedcs\FindPath.h:257
     DC_ADDRESS(0x037e84, 0x12)
-    void setRectangle(tagRECT& rect)
+    void set_rectangle(tagRECT& rect)
     {
         valid_rectangle = rect;
     }
 
 private:
-    bool buildCombatPath(const army* current_army, int start_hex,
+    bool build_combat_path(const army* current_army, int start_hex,
                          int end_hex, int destination);
     // DC findpath.cpp:1187. ValidHex belongs to the ordinary helper;
     // retail eliminates it at the first, already-checked caller site.
-    bool checkEnemyArmies(long hex, long cost, long current_group,
+    bool check_enemy_armies(long hex, long cost, long current_group,
                           long destination);
     void check_town_portal(const hero* current_hero,
                            const pathCell& start_cell, long maxMobility);
@@ -249,7 +249,7 @@ private:
                            type_search_type searchType);
     // 0x4b1530. Empties the three vectors, then zeroes the cellData rows
     // inside the valid rectangle for every (z, fly-plane) combination.
-    void clear(long fly_level, long start_z, long stop_z);
+    void Clear(long fly_level, long start_z, long stop_z);
     void enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                     long limit);
     bool enter_hostile_trigger(const hero* current_hero,
@@ -269,18 +269,18 @@ private:
     // 0x4b1460 / 0x4b1500. Init frees whatever Close would have freed
     // and then re-allocates both maps; SeedCombatPosition calls it
     // whenever cellData is still null.
-    void init();
-    void markEnemy(long hex, long cost);
-    void pushCombatPoint(int index, int direction, int cost,
+    void Init();
+    void mark_enemy(long hex, long cost);
+    void PushCombatPoint(int index, int direction, int cost,
                          int flight_cost, int limit);  // 0x4b3bb0
     // DC findpath.cpp:271 proves both pathCell reference parameters.
-    void pushPoint(const pathCell& old_cell, pathCell& point, int direction,
+    void PushPoint(const pathCell& old_cell, pathCell& point, int direction,
                    int move_cost, int limit, long barrier_value,
                    type_point monster, int isTrigger);
     // 0x4b3290. Rebuilds bIsMoatSlowed for one acting stack.
-    void setMoat(const army* current_army);
+    void set_moat(const army* current_army);
     // DC findpath.cpp:461 proves these cv/ref and enum parameter layers.
-    void testPossibleDirections(const hero* current_hero, pathCell& source,
+    void TestPossibleDirections(const hero* current_hero, pathCell& source,
                                 long turn_mobility, long maxMobility,
                                 bool adjacent_monster,
                                 type_point monster_location, TSkillMastery iPathfinding,
@@ -320,7 +320,7 @@ private:
 // Original: get_danger_cell; E:\gamedcs\FindPath.h:265
 // CodeView proves a long& result referring to the existing map element.
 DC_ADDRESS(0x037e98, 0x54)
-inline long& getDangerCell(long* danger_zones, type_point point)
+inline long& get_danger_cell(long* danger_zones, type_point point)
 {
     return danger_zones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
 }
@@ -328,11 +328,11 @@ inline long& getDangerCell(long* danger_zones, type_point point)
 // E:\gamedcs\FindPath.h:270
 VA(0x0042ed30, 0x4E)
 DC_ADDRESS(0x037eec, 0x64)
-inline long searchArray::getDangerValue(type_point point) const
+inline long searchArray::get_danger_value(type_point point) const
 {
     if (!danger_zones)
         return 0;
-    return getDangerCell(danger_zones, point);
+    return get_danger_cell(danger_zones, point);
 }
 
 // Retail .bss 0x699284. The Mac AI view binds its zero-filled pointer
@@ -365,10 +365,10 @@ extern tilePoint normalDirTable[MAP_DIRECTION_COUNT];
 bool check_adjacent_monster(const hero* current_hero,
                             pathCell& entry_point,
                             type_search_type search_type);
-int minimumTerrainCost(const NewmapCell* cell, int pointsLeft,
+int MinimumTerrainCost(const NewmapCell* cell, int pointsLeft,
                        long pathfinding, long flying, long waterWalking,
                        unsigned char hasNomad);
-int getTerrainCost(hero* current_hero, type_point start, int direction,
+int GetTerrainCost(hero* current_hero, type_point start, int direction,
                    int move_left);
 
 #endif  /* HOMM3_FINDPATH_H */

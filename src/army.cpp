@@ -1951,18 +1951,18 @@ bool army::walkTo(int destIndex, bool restore_facing)
     bool succeeded = true;
     long stop;
     if (!gpCombatManager->InPlacementPhase) {
-        stop = gpSearchArray->getPathSteps() - getSpeed();
+        stop = gpSearchArray->get_path_steps() - getSpeed();
         if (stop < 0)
             stop = 0;
     } else {
         stop = 0;
     }
-    long last = gpSearchArray->getPathSteps() - 1;
+    long last = gpSearchArray->get_path_steps() - 1;
     bool initialWalk = true;
     IsMoving = 1;
     joustBonus = last - stop + 1;
     for (long i = last; i >= stop; i--) {
-        const int direction = gpSearchArray->getStep(i);
+        const int direction = gpSearchArray->get_step(i);
         const int nextCell = GetAdjacentCellIndex(gridIndex, direction);
         if (gpCombatManager->shouldLowerDoor(this, nextCell)) {
             if (!initialWalk) {
@@ -1975,7 +1975,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
             gpCombatManager->Extent = heroWindowManager::NullLimits;
             initialWalk = true;
         }
-        if (gpSearchArray->isMoat(static_cast<short>(nextCell))) {
+        if (gpSearchArray->is_moat(static_cast<short>(nextCell))) {
             stop = i;
             succeeded = false;
         } else if (gpCombatManager->cell[nextCell].attributes & hexcell::IS_QUICKSAND) {
@@ -1989,7 +1989,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
             const int nextCell = GetAdjacentCellIndex(gridIndex, direction)
                                  + offsetToFront(-1);
             if (gpSearchArray
-                    ->isMoat(static_cast<short>(nextCell))) {
+                    ->is_moat(static_cast<short>(nextCell))) {
                 stop = i;
                 succeeded = false;
             } else if (gpCombatManager->cell[nextCell].attributes & hexcell::IS_QUICKSAND) {
@@ -2000,7 +2000,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
                     .m_isVisible = 1;
             }
         }
-        walk(gpSearchArray->getStep(i), i == stop, initialWalk);
+        walk(gpSearchArray->get_step(i), i == stop, initialWalk);
         initialWalk = false;
         checkObstacleAttacks(i != stop);
         if (numTroops <= 0) {
@@ -3275,7 +3275,7 @@ void army::getBerserkTargets(std::vector<army*>& armies) const
         canShootTarget = 1;
     } else {
         canShootTarget = 0;
-        gpSearchArray->seedCombatPosition(this, -1, 127, false, -1);
+        gpSearchArray->SeedCombatPosition(this, -1, 127, false, -1);
     }
     for (int side = 0; side < 2; side++) {
         target = gpCombatManager->Armies[side];
@@ -3293,7 +3293,7 @@ void army::getBerserkTargets(std::vector<army*>& armies) const
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].bValidMove)
                     continue;
-                value = gpSearchArray->getHex(target->gridIndex)->cost;
+                value = gpSearchArray->get_hex(target->gridIndex)->cost;
             }
             if (armies.size() > 0 && value > closest)
                 continue;

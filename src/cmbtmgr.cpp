@@ -56,7 +56,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The two eleven-entry moat hex tables searchArray::setMoat (findpath.cpp)
+// The two eleven-entry moat hex tables searchArray::set_moat (findpath.cpp)
 // stamps. Both are read element by element in one 0..10 loop and then
 // indexed by the literal 5 (the gate hex) after it, which is why retail addresses
 // gMoatHexes[5] and gInnerMoatHexes[5] as folded absolute slots.
@@ -2574,7 +2574,7 @@ void combatManager::lowerDoor()
         iDoorStatus = state;
         DrawFrame(true, false, true, 100, true, true);
     }
-    gpSearchArray->lowerDoor();
+    gpSearchArray->lower_door();
     WaitEndSample(sample, -1);
 }
 

@@ -483,7 +483,7 @@ calls aligned, and 95.45% byte agreement, up from 73.11%. Windows remains
 98.13%, with 15/15 CFG blocks and 8/8 calls. A focused PHILAI build passed.
 
 The AI_PLAYER lane admitted `valueOfHiring` at Mac code 0:0x35070..0x357e0.
-Its Mac view now uses the canonical searchArray::getCell body and CodeWarrior
+Its Mac view now uses the canonical searchArray::get_cell body and CodeWarrior
 MSL pointer-vector push_back expansion. Reviewed retained library constructors,
 accessors, reserve and destructor spans were added to `runtime.toml`; their
 whole-span hashes were checked against the pinned PEF. Windows remains 99.95%

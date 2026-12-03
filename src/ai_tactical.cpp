@@ -413,7 +413,7 @@ long type_AI_attack_hex_chooser::getAttackTime(const pathCell* cell) const
     if (speed == 0)
         return 0 < cell->cost ? 100 : 1;
     long turns = (cell->cost + speed - 1) / speed;
-    if (search_array->isMoat(cell->x))
+    if (search_array->is_moat(cell->x))
         turns++;
     if (turns < 1)
         turns = 1;
@@ -447,7 +447,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemy_hex, long start_d
         long hex = gpCombatManager->gAdjacentIndex[enemy_hex][direction];
         if (!gpCombatManager->validHex(hex))
             continue;
-        const pathCell* cell = search_array->getHex(hex);
+        const pathCell* cell = search_array->get_hex(hex);
         if (!cell->visited)
             continue;
         if (cell->flight_cost > 0)
@@ -497,7 +497,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemy_hex, long start_d
             if (value < getHexValue())
                 continue;
             if (value == getHexValue()) {
-                const pathCell* bestCell = search_array->getHex(getBestHex());
+                const pathCell* bestCell = search_array->get_hex(getBestHex());
                 long difference = cell->cost - bestCell->cost;
                 if ((attacker->armyType == eCreatureCavalier
                             || attacker->armyType == eCreatureChampion)
@@ -1976,7 +1976,7 @@ long type_AI_spellcaster::getHypnotizeValue(const army* enemy, type_enchant_data
         turns--;
     if (turns == 0)
         return 0;
-    gpSearchArray->seedCombatPosition(enemy, our_group, enemy->sMonInfo.speed * turns, false, -1);
+    gpSearchArray->SeedCombatPosition(enemy, our_group, enemy->sMonInfo.speed * turns, false, -1);
     long count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; enemyRow++) {
         if (enemyRow == enemy)

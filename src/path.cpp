@@ -22,7 +22,7 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlim
     if (getSpellTime(eSpellBind))
         moves = 0;
     int group = getControllingSide();
-    return gpSearchArray->findCombatPath(this, group, fpTargetCellIndex,
+    return gpSearchArray->FindCombatPath(this, group, fpTargetCellIndex,
         gpCombatManager->InPlacementPhase, moves, -1);
 }
 

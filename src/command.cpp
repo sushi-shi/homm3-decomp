@@ -406,7 +406,7 @@ void combatManager::setCombatDirections(int hex)
     currentArmy->groupToAttack = -1;
     currentArmy->indexToAttack = -1;
 
-    gpSearchArray->seedCombatPosition(currentArmy, currControl,
+    gpSearchArray->SeedCombatPosition(currentArmy, currControl,
                                      currentArmy->getSpeed(), false, -1);
 
     { for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
@@ -423,9 +423,9 @@ void combatManager::setCombatDirections(int hex)
             continue;
         firstIsValid = cell[firstHex].bValidMove
                 && currentArmy->canFit(firstHex, 0, NULL)
-                && !gpSearchArray->isMoat(firstHex);
+                && !gpSearchArray->is_moat(firstHex);
         if (firstIsValid && currentArmy->is(creatureDoubleWide)
-                && gpSearchArray->isMoat(
+                && gpSearchArray->is_moat(
                     firstHex + currentArmy->offsetToFront(-1)))
             firstIsValid = false;
 
@@ -441,9 +441,9 @@ void combatManager::setCombatDirections(int hex)
         secondHex = firstHex - currentArmy->offsetToFront(-1);
         secondIsValid = cell[secondHex].bValidMove
                 && currentArmy->canFit(secondHex, 0, NULL)
-                && !gpSearchArray->isMoat(secondHex);
+                && !gpSearchArray->is_moat(secondHex);
         if (secondIsValid && currentArmy->is(creatureDoubleWide)
-                && gpSearchArray->isMoat(
+                && gpSearchArray->is_moat(
                     secondHex + currentArmy->offsetToFront(-1)))
             secondIsValid = false;
 
@@ -1451,7 +1451,7 @@ int combatManager::getCommand(int newIndex)
     if (!InPlacementPhase
             || !isOutsidePlacementBoundry(currentArmy->getOwningSide(),
                                              newIndex)) {
-        gpSearchArray->seedCombatPosition(currentArmy, currControl,
+        gpSearchArray->SeedCombatPosition(currentArmy, currControl,
                                           currentArmy->sMonInfo.speed,
                                           InPlacementPhase, -1);
         if (cell[newIndex].bValidMove || cell[newIndex].front_move)

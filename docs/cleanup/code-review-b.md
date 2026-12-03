@@ -221,14 +221,14 @@ Adopted:
   - A data note on the descriptor table's repeated rows: rows 43/44 are
     both NeutralC, and row 98 is Evil2C where H3x2_HSb would fall.
 - findpath:
-  - `getTerrainCost`'s mastery stores use `eMasteryExpert`/`eMasteryInvalid`.
+  - `GetTerrainCost`'s mastery stores use `eMasteryExpert`/`eMasteryInvalid`.
   - `getSpellLevel(8)` becomes `SPELL_DIMENSION_DOOR` (3 sites), and the
     comment explaining the literal is dropped (it is stale).
   - Two data comments that sat on the wrong definitions are moved back,
-    and the truncated `calcTerrainCost` note is repaired.
-  - The `testPossibleDirections` residual paragraph is condensed (that
+    and the truncated `CalcTerrainCost` note is repaired.
+  - The `TestPossibleDirections` residual paragraph is condensed (that
     function is exact now).
-  - A bug note in `markTeleport`.
+  - A bug note in `mark_teleport`.
 - bottomviewsubwindow: the new-turn note moves from above the base
   `animate()` to its constructor and is corrected (a four-slot table, and
   named captions instead of text rows 64/65). The enemy-turn note gets back
@@ -237,7 +237,7 @@ Adopted:
 - drawing: a stale "Text row 297" comment is removed.
 
 Original bugs marked:
-- `findpath.cpp` `markTeleport`: a two-hex enemy's front hex is marked
+- `findpath.cpp` `mark_teleport`: a two-hex enemy's front hex is marked
   twice, and its second hex never.
 - `smackmgr.cpp` `openSmackerVideo`: the empty-stem test compares pointers.
 

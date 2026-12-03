@@ -79,7 +79,7 @@ long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
 static long valueOfReinforcing(hero* current_hero, town* current_town,
                                  short move_cost);
 long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
-int calcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
+int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
     long pathfinding, long endRoad, long flying, long waterWalking,
     long nativeTerrain, unsigned char param9);
 
@@ -682,7 +682,7 @@ static void moveHero(hero* current_hero, unsigned char is_last_hero,
                                    rawValue, true, explore_mode);
         if (!((destination.x < 0
                || (rv < 0 && !destination.is_critical))
-              && gpSearchArray->limitWasReached()
+              && gpSearchArray->limit_was_reached()
               && maxDistance < maximumDistance))
             break;
         maxDistance = min(maxDistance * 2, maximumDistance);
@@ -2159,9 +2159,9 @@ static void moveHero(hero* current_hero, long* danger_zones,
         }
 
         markShipyards(player);
-        gpSearchArray->setDangerZones(danger_zones);
+        gpSearchArray->set_danger_zones(danger_zones);
         moveHero(current_hero, is_last_hero, explore_mode);
-        gpSearchArray->setDangerZones(NULL);
+        gpSearchArray->set_danger_zones(NULL);
         clearShipyards(player);
     }
 
@@ -3180,7 +3180,7 @@ static long getValueOfWell(const hero* current_hero, unsigned short move_cost)
 
     // DC records one target local; use the returned point directly.
     type_point target = current_hero->getTarget();
-    if (target.isValid() && move_cost > 300) {
+    if (target.is_valid() && move_cost > 300) {
         NewmapCell* cell = gpGame->getCell(target);
         if (cell->type != MAGIC_WELL && cell->type != MAGIC_SPRING)
             return 0;
@@ -3687,7 +3687,7 @@ static long getValueOfSpring(const hero* current_hero, const NewmapCell* cell,
     // aiValueOfEvent.
     type_point target;
     target = current_hero->getTarget();
-    if (target.isValid() && move_cost > 300) {
+    if (target.is_valid() && move_cost > 300) {
         NewmapCell* destination = gpGame->getCell(target);
         if (destination->type != MAGIC_WELL
             && destination->type != MAGIC_SPRING)
@@ -4029,7 +4029,7 @@ void __cdecl aiExamineMap()
                         waterCells++;
                     } else {
                         for (int skill = 0; skill < 3; skill++) {
-                            if (calcTerrainCost(cell, 0, 9999, skill, 0,
+                            if (CalcTerrainCost(cell, 0, 9999, skill, 0,
                                     -1, -1, -1, 0) <= 100)
                                 break;
                             extraMovement[skill]++;

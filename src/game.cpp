@@ -9537,7 +9537,7 @@ void game::setMapSize(int width, int height)
 {
     MAP_WIDTH = width;
     MAP_HEIGHT = height;
-    gpSearchArray->close();
+    gpSearchArray->Close();
 }
 
 // Original: game::HeroIDToHeroPos; game.cpp:11221

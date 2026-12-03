@@ -38,12 +38,12 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
     result.clear();
 
     while (dest != source) {
-        if (!dest.isValid()) {
+        if (!dest.is_valid()) {
             result.clear();
             break;
         }
 
-        currentPathCell = getCell(dest, flying);
+        currentPathCell = get_cell(dest, flying);
         if (currentPathCell->adjusted_cost > previousCost) {
             result.clear();
             break;
@@ -192,7 +192,7 @@ void searchArray::enter_lith(const hero* current_hero,
             exitCell.adjusted_cost =
                 entry_point.adjusted_cost + (count - 1) * 100;
         }
-        pushPoint(entry_point, exitCell, entry_point.direction, 0, limit,
+        PushPoint(entry_point, exitCell, entry_point.direction, 0, limit,
                   entry_point.barrier_value + barrierValue, monster,
                   cell->type == HERO);
     }
@@ -214,7 +214,7 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
         exitCell.x = exitPoint.x;
         exitCell.y = exitPoint.y;
         exitCell.z = exitPoint.z;
-        pushPoint(cell, exitCell, cell.direction, 0, limit,
+        PushPoint(cell, exitCell, cell.direction, 0, limit,
                   cell.barrier_value, cell.monster,
                   exitMapCell->type == HERO);
     }
@@ -233,7 +233,7 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
         cell.water_walking = 0;
     }
     cell.in_boat = 1;
-    getCell(cell, !cell.can_stop)->in_boat = 1;
+    get_cell(cell, !cell.can_stop)->in_boat = 1;
 }
 
 // E:\gamedcs\search.cpp:283
@@ -300,7 +300,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         newCell.y = otherTown->mapY;
         newCell.z = otherTown->mapZ;
         newCell.castle_gate = 1;
-        pushPoint(path_cell, newCell, 0, 0, limit,
+        PushPoint(path_cell, newCell, 0, 0, limit,
                   newCell.barrier_value + barrierValue, newCell.monster,
                   0);
     }
@@ -471,7 +471,7 @@ static unsigned char check_summon_boat(const hero* current_hero)
         newPoint.x = point.x + normalDirTable[i].m_x;
         newPoint.y = point.y + normalDirTable[i].m_y;
         newPoint.z = point.z;
-        if (newPoint.isValid()
+        if (newPoint.is_valid()
             && gpGame->getCell(newPoint)->type == BOAT
             && gpGame->getCell(newPoint)->is_trigger)
             return 0;
@@ -539,7 +539,7 @@ void searchArray::check_town_portal(const hero* current_hero,
             + abs(newCell.x - start_cell.x)
             + abs(newCell.y - start_cell.y);
         newCell.adjusted_cost += (distance + 4) * 50;
-        pushPoint(start_cell, newCell, 0, cost, maxMobility, 0,
+        PushPoint(start_cell, newCell, 0, cost, maxMobility, 0,
                   start_cell.monster, 0);
     }
 }
@@ -645,16 +645,16 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     }
 
     if (cellData == NULL)
-        init();
+        Init();
 
     if (!bSeedContinuation) {
         gpAdvManager->fullySeeded = 0;
         if (search_type == const_normal_search) {
-            clear(water_walk_level > eMasteryInvalid
+            Clear(water_walk_level > eMasteryInvalid
                       || flight_level > eMasteryInvalid,
                   0, gpGame->getNumMapLevels());
         } else {
-            clear(water_walk_level > eMasteryInvalid
+            Clear(water_walk_level > eMasteryInvalid
                       || flight_level > eMasteryInvalid
                       || can_cast_teleport || can_cast_flight
                       || can_cast_water_walk,
@@ -698,7 +698,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.last_point = type_point(-1, -1, -1);
         cell.adjusted_cost = 0;
 
-        pushPoint(cell, cell, 2, 0, maxMobility, 0, monster, 0);
+        PushPoint(cell, cell, 2, 0, maxMobility, 0, monster, 0);
 
         if (search_type >= const_AI_enemy_search) {
             int startTown = gpGame->getTownId(
@@ -720,7 +720,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     while (queue.size()) {
         cell = queue.back();
         queue.pop_back();
-        cell = *getCell(cell, !cell.can_stop);
+        cell = *get_cell(cell, !cell.can_stop);
 
         if (queue.size()) {
             nextCell = queue.back();
@@ -759,19 +759,19 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                 cell, monster, cell.monster))
             adjacentMonster = true;
 
-        testPossibleDirections(current_hero, cell, turnMobility,
+        TestPossibleDirections(current_hero, cell, turnMobility,
                                maxMobility, adjacentMonster, monster,
                                pathfinding, search_type, nativeTerrain);
 
         // Retail retains separate obscureCell expansions for this exit and
         // the exhausted queue because its loop keeps searchType in EDI (from
-        // enter_trigger's argument through testPossibleDirections) and loads
-        // currentHero into ESI for testPossibleDirections; this exit then
+        // enter_trigger's argument through TestPossibleDirections) and loads
+        // currentHero into ESI for TestPossibleDirections; this exit then
         // passes ESI while the final call reloads [ebp+8]. Ours reads
         // searchType from its home and passes currentHero in ECX, so both
         // calls reload the parameter and VC6 merges them. Six natural guard
         // forms leave VC6 sharing them.
-        if (target.isValid() && getCell(target, false)->visited) {
+        if (target.is_valid() && get_cell(target, false)->visited) {
             if (wasOnMap)
                 current_hero->obscureCell();
             return;

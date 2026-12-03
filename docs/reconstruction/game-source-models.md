@@ -1512,7 +1512,7 @@ null quests and optional data registration across empty/reserved vectors.
 Every explored arm passes; five wrong controls fail. The generator accepts
 an adopted member only after an exact round trip through its finite family.
 
-The active `searchArray::markEnemy` body was a more direct failure: an
+The active `searchArray::mark_enemy` body was a more direct failure: an
 integrated carcass stub replaced the existing implementation. The earlier
 source still contains the real body after its inactive reference stub, and
 DC 0xa0a44 independently proves get_hex, the nested minimum-cost guard,
@@ -1521,9 +1521,9 @@ expansions in both callers. Restoring that one ordinary body in place gives:
 
 | Function | Before CUR | Recovered CUR |
 | --- | ---: | ---: |
-| `findCombatPath` | 50.9545% | 92.2920% |
-| `markTeleport` | 71.6135% | 100% |
-| Retained `getHex` | 0% | 100% |
+| `FindCombatPath` | 50.9545% | 92.2920% |
+| `mark_teleport` | 71.6135% | 100% |
+| Retained `get_hex` | 0% | 100% |
 
 `generate-mark-enemy-restoration-family.py` exhausted the two-state control
 in `8a71980a4ee16edd6844`; both objects reproduce. The adopted implementation
@@ -1531,8 +1531,8 @@ is candidate `10a61ce51f0271cdda248e93`. The native oracle imports its actual
 body and covers existing flags, cheaper/equal/dearer costs, negative and
 32-bit boundary costs, unsigned-short narrowing, neighboring-cell preservation
 and accessor ordering. The empty-body control and four incorrect controls
-fail. Retail comparison verifies the four retained getHex calls inside
-findCombatPath's mark expansions; teleport marking and the retained accessor
+fail. Retail comparison verifies the four retained get_hex calls inside
+FindCombatPath's mark expansions; teleport marking and the retained accessor
 are exact again. The previous combat-path peak is fully recovered.
 
 An audit of all 4,784 active definitions at the original checkpoint found
@@ -1541,7 +1541,7 @@ only this explicit active stub. The source-ownership gate now rejects
 active definitions through the AST, then checks placeholder comments while
 ignoring string/character literals. Tests cover inactive stubs, unannotated
 source/header bodies, actual empty constructors and literal marker text. The
-new gate also rejects the real pre-fix markEnemy snapshot as a negative control.
+new gate also rejects the real pre-fix mark_enemy snapshot as a negative control.
 
 ### Crossover lifetime recovery bound
 

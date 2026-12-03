@@ -450,7 +450,7 @@ static void create_AI_puzzle_map(long player, unsigned char* visible,
         point.y = puzzleY + row;
         for (int col = 0; col < 19; ++col) {
             point.x = puzzleX + col;
-            if (point.isValid() && visible[row * 19 + col]) {
+            if (point.is_valid() && visible[row * 19 + col]) {
                 NewmapCell* mapCell = gpGame->getCell(point);
                 puzzleMap[col][row] =
                     type_AI_puzzle_tile(mapCell, point);
@@ -491,7 +491,7 @@ type_point AI_attempt_puzzle_guess(long player)
                  ++current.x) {
                 for (current.y = guess.y - 2; current.y <= guess.y + 2;
                      ++current.y) {
-                    if (!current.isValid())
+                    if (!current.is_valid())
                         continue;
                     if (!gpGame->getCell(current)->isDiggable())
                         continue;
@@ -544,7 +544,7 @@ static long check_match(long player, long firstX, long firstY,
         point.y = origin.y + firstY;
         for (firstX = 0; firstX < 19; ++firstX) {
             point.x = origin.x + firstX;
-            if (!point.isValid())
+            if (!point.is_valid())
                 continue;
             if (!puzzleMap[firstX][firstY].visible)
                 continue;

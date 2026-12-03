@@ -6246,11 +6246,11 @@ bool hero::isMobile() const
     NewmapCell* cell = gpAdvManager->getCell(getLocation());
     int cost;
     if (flags & HERO_FLAG_IN_BOAT) {
-        cost = minimumTerrainCost(
+        cost = MinimumTerrainCost(
             cell, currMobility, getSecondarySkill(eSecSkillPathfinding), -1, -1,
             heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
-        cost = minimumTerrainCost(
+        cost = MinimumTerrainCost(
             cell, currMobility, getSecondarySkill(eSecSkillPathfinding),
             flightLevel, waterWalkLevel,
             heroArmy.get_creature_total(eCreatureNomad) > 0);

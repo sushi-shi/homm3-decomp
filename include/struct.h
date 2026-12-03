@@ -45,7 +45,7 @@ public:
         z = new_z;
     }
     // DC S_PUB32 ?is_valid@type_point@@QBA_NXZ proves a const bool member.
-    bool isValid() const;
+    bool is_valid() const;
 
     // Dreamcast S_PUB32 is ??8type_point@@QBA_NABU0@@Z: bool return,
     // const member, const-reference operand.

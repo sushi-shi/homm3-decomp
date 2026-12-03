@@ -1049,7 +1049,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
         currHero->IsSleeping = 0;
         advWindow->SetSleepImage(0);
 
-        if (gpSearchArray->getPathSteps() > 0) {
+        if (gpSearchArray->get_path_steps() > 0) {
             savedShowRoute = bShowRoute;
             mobilizeCurrHero(1, false, false);
             if (gConfig.ShowRoute || savedShowRoute) {
@@ -1068,8 +1068,8 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
             // Before normalization: bFoughtBattle.
             int foughtBattle;
             int i;
-            for (i = gpSearchArray->getPathSteps() - 1; i >= 0; i--) {
-                eventCell = MoveHero(gpSearchArray->getStep(i),
+            for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
+                eventCell = MoveHero(gpSearchArray->get_step(i),
                                      i == 0, trigger_point, &noMove, false,
                                      &foughtBattle, false);
                 advWindow->UpdateHeroLocator(-1, true, true);
@@ -1942,7 +1942,7 @@ void advManager::processMapSelect(const message& msg, type_point& trigger_point,
     playerData* player = gpGame->getLocalPlayer();
 
     type_point point = last_map_hover;
-    if (!point.isValid())
+    if (!point.is_valid())
         return;
 
     lastHoverX = last_map_hover.x - map_origin.x;
@@ -2010,7 +2010,7 @@ void advManager::processMapSelect(const message& msg, type_point& trigger_point,
             doAdvCommand(trigger_point);
         } else {
             const pathCell* const pathAt =
-                gpSearchArray->getCell(last_map_hover, false);
+                gpSearchArray->get_cell(last_map_hover, false);
             if (g_currentPlayer->isLocalHuman() && pathAt && pathAt->visited) {
                 if (!heroMobile
                     || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
@@ -2077,7 +2077,7 @@ void advManager::processMapSelect2(const message& msg, type_point& trigger_point
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
     playerData* player = gpGame->getLocalPlayer();
     type_point point = last_map_hover;
-    if (!point.isValid())
+    if (!point.is_valid())
         return;
     lastHoverX = last_map_hover.x - map_origin.x;
     lastHoverY = last_map_hover.y - map_origin.y;
@@ -3536,7 +3536,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
 
         int thisPlayerBit = 1 << gpGame->getLocalPlayerGamePos();
         playerData* thisPlayer = gpGame->getLocalPlayer();
-        if (last_map_hover.isValid()
+        if (last_map_hover.is_valid()
             && (getMapExtra(last_map_hover) & thisPlayerBit)
             && (thisPlayer->m_currHeroId == -1
                 || gpGame->getHero(thisPlayer->m_currHeroId)->mapZ
@@ -3686,7 +3686,7 @@ int advManager::processHover(int mouseX, int mouseY)
             last_map_hover.y = map_origin.y + ry;
             last_map_hover.z = map_origin.z;
 
-            if (!last_map_hover.isValid()
+            if (!last_map_hover.is_valid()
                 || !(getMapExtra(last_map_hover) & g_curPlayerBit)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
@@ -3768,7 +3768,7 @@ int advManager::processHover(int mouseX, int mouseY)
                         }
                     }
 
-                    gpSearchArray->clearPath();
+                    gpSearchArray->clear_path();
                     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
@@ -3778,7 +3778,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     && (currCell->type != HERO || !currCell->is_trigger)
                     && (currCell->type != BOAT || !currCell->is_trigger)
                     && (currCell->type != SHIPWRECK || !currCell->is_trigger)) {
-                    gpSearchArray->clearPath();
+                    gpSearchArray->clear_path();
                     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
@@ -3786,7 +3786,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 if ((currHero->flags & hero::HERO_FLAG_IN_BOAT)
                     && currCell->GroundSet != eTerrainWater
                     && currCell->type != ANCHOR_POINT) {
-                    gpSearchArray->clearPath();
+                    gpSearchArray->clear_path();
                     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
@@ -3794,7 +3794,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 seedTo(last_map_hover);
                 // DC locals path_cell/new_cursor retain const cell access and the
                 // cursor enum. Apply turn offsets only when selecting the frame.
-                const pathCell* path_cell = gpSearchArray->getCell(last_map_hover, false);
+                const pathCell* path_cell = gpSearchArray->get_cell(last_map_hover, false);
                 int turns;
                 int mouseOffset = 0;
                 type_adventure_cursor new_cursor;
@@ -5424,7 +5424,7 @@ MAC_ADDRESS(0x013770, 0xbc)
 NewmapCell* advManager::getCell(type_point point)
 {
     // DC advmgr.cpp:7028/7029 preserve both NewfullMap overloads.
-    if (!point.isValid())
+    if (!point.is_valid())
         return map->cell(0, 0, 0);
     return map->cell(point);
 }
@@ -6005,7 +6005,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
     type_point mapPoint(map_origin.x + cellX,
                         map_origin.y + cellY, z);
 
-    if (!mapPoint.isValid()) {
+    if (!mapPoint.is_valid()) {
         strcpy(gText, g_generalText->GetText(GENERAL_TEXT_MAP_BORDER));
     } else {
         // DC names GetCell here; its ordinary retained body owns the
@@ -8268,7 +8268,7 @@ void advManager::showRoute(int bUpdateScreen, int bReseed, int bChangeButton)
 
     seedTo(curr->getTarget());
     steps = gpSearchArray->BuildPath(curr, 59999);
-    if (gpSearchArray->getPathSteps() > 0 && steps > 0) {
+    if (gpSearchArray->get_path_steps() > 0 && steps > 0) {
         memset(pRouteArray, 0,
                gpGame->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT
                    * sizeof(unsigned short));
@@ -8277,16 +8277,16 @@ void advManager::showRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         point = curr->getLocation();
         native_terrain = curr->heroArmy.GetNativeTerrain();
 
-        for (i = gpSearchArray->getPathSteps() - 1; i >= 0; i--) {
-            dir = gpSearchArray->getStep(i);
-            testMobility -= getTerrainCost(curr, point, dir, testMobility);
+        for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
+            dir = gpSearchArray->get_step(i);
+            testMobility -= GetTerrainCost(curr, point, dir, testMobility);
             point.x += normalDirTable[dir].m_x;
             point.y += normalDirTable[dir].m_y;
             if (i == 0) {
                 RouteArrayPtr = getRouteArrayPtr(point.x, point.y, point.z);
                 *RouteArrayPtr = 1;
             } else {
-                nextDir = gpSearchArray->getStep(i - 1);
+                nextDir = gpSearchArray->get_step(i - 1);
                 RouteArrayPtr = getRouteArrayPtr(point.x, point.y, point.z);
                 *RouteArrayPtr = gbArrow[nextDir][dir] + 2;
             }

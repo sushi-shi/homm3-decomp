@@ -611,7 +611,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
     memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
 
     int side = thisArmy->getControllingSide();
-    gpSearchArray->seedCombatPosition(thisArmy, side, thisArmy->getSpeed(),
+    gpSearchArray->SeedCombatPosition(thisArmy, side, thisArmy->getSpeed(),
                                       InPlacementPhase, -1);
 
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {

@@ -439,16 +439,16 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     getCell(curr->getLocation());
     NewmapCell* destCell = getCell(trigger_point);
 
-    curMoveCost = getTerrainCost(curr, curr->getLocation(), direction,
+    curMoveCost = GetTerrainCost(curr, curr->getLocation(), direction,
                                  curr->currMobility);
     // DC 617/623 independently expands get_secondary_skill in these arms.
     if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-        nextMoveMinCost = minimumTerrainCost(
+        nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->getSecondarySkill(eSecSkillPathfinding),
             -1, -1,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
-        nextMoveMinCost = minimumTerrainCost(
+        nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->getSecondarySkill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);

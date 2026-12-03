@@ -2250,7 +2250,7 @@ void NewfullMap::initializeShipyardBoatPositions()
                 for (int count = 0; count < 12; ++count) {
                     newPoint.x = x + g_shipyardOffsets[count][0];
                     newPoint.y = y + g_shipyardOffsets[count][1];
-                    if (!newPoint.isValid())
+                    if (!newPoint.is_valid())
                         continue;
 
                     NewmapCell* boatCell = this->cell(newPoint);

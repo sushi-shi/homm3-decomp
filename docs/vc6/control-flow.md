@@ -859,7 +859,7 @@ counter. The source returns let VC6 allocate `this` in EBX, reuse that register
 for the count, and save ESI only when entering the search.
 
 The combined condition alone scores 82.2093%; the returns are needed with it.
-Canonical `getHex`/`Is` calls, occupied-neighbor-first source order, and the
+Canonical `get_hex`/`Is` calls, occupied-neighbor-first source order, and the
 Dreamcast best-hex assignment order are retained; each is byte-flat in the
 corresponding controls. Matching aggregate branch counts had not established
 that the source control-flow form was already correct.

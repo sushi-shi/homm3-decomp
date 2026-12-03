@@ -303,7 +303,7 @@ void type_town_threat_checker::markTowns(hero* enemy_hero,
         town* ourTown = gpGame->getTown(player.towns[townIndex]);
         if (!isMarked(ourTown)) {
             type_point location = ourTown->getLocation();
-            if (search_array->getCell(location, false)->visited
+            if (search_array->get_cell(location, false)->visited
                 && canTakeTown(enemy_hero, ourTown)) {
                 enemy_hero->bounty = 5000000 / player.numTowns;
                 markTown(ourTown);
@@ -2827,13 +2827,13 @@ static void markDangerZones(const hero* our_hero, hero* enemy_hero,
             const_AI_enemy_search, mobility, 0);
 
         for (long visitedIndex =
-                 gpSearchArray->getVisitedCount();
+                 gpSearchArray->get_visited_count();
              visitedIndex--;) {
-            const type_point& point = *gpSearchArray->getVisitedCell(visitedIndex);
+            const type_point& point = *gpSearchArray->get_visited_cell(visitedIndex);
             if (value >= -500000000) {
-                getDangerCell(danger_zones, point) += value;
+                get_danger_cell(danger_zones, point) += value;
             } else {
-                getDangerCell(danger_zones, point) =
+                get_danger_cell(danger_zones, point) =
                     -1000000000;
             }
         }
@@ -2893,7 +2893,7 @@ static void checkHolyGrail(
     point.y = player->puzzle_guess.y;
     point.z = player->puzzle_guess.z;
     point.is_critical = 0;
-    pathCell* guessCell = search_array->getCell(point, false);
+    pathCell* guessCell = search_array->get_cell(point, false);
     if (!guessCell->visited)
         return;
     NewmapCell* mapCell = gpGame->getCell(point);
@@ -2961,7 +2961,7 @@ static void markStrategicMap(
         rect.top = max(0L, static_cast<long>(point.y) - 5);
         rect.right = min(static_cast<long>(point.x) + 6, MAP_WIDTH);
         rect.bottom = min(static_cast<long>(point.y) + 6, MAP_HEIGHT);
-        currentSearchArray.setRectangle(rect);
+        currentSearchArray.set_rectangle(rect);
         gpAdvManager->advWindow->animate_bottom_view(0);
         currentSearchArray.SeedPosition(
             current_hero, point, type_point(-1, -1, -1), 500,
@@ -2983,15 +2983,15 @@ static void markStrategicMap(
             nearbyCost = 0;
             for (pt.x = topX; pt.x < stopX; ++pt.x) {
                 for (pt.y = topY; pt.y < stopY; ++pt.y) {
-                    pathCell* nearby = currentSearchArray.getCell(pt, false);
+                    pathCell* nearby = currentSearchArray.get_cell(pt, false);
                     if (nearby->cost > nearbyCost)
                         nearbyCost = nearby->cost;
                 }
             }
         }
 
-        for (long j = currentSearchArray.getVisitedCount(); j-- != 0;) {
-            pathCell* visited = currentSearchArray.getVisitedCell(j);
+        for (long j = currentSearchArray.get_visited_count(); j-- != 0;) {
+            pathCell* visited = currentSearchArray.get_visited_cell(j);
             long value;
             if (visited->cost <= nearbyCost) {
                 value = point.value;
@@ -3047,19 +3047,19 @@ static void unblockLith(hero* current_hero,
     for (long direction = 0; direction < MAP_DIRECTION_COUNT; ++direction) {
         point.x = current_hero->mapX + normalDirTable[direction].m_x;
         point.y = current_hero->mapY + normalDirTable[direction].m_y;
-        if (!point.isValid())
+        if (!point.is_valid())
             continue;
         if (gpGame->worldMap.cell(point.x, point.y, point.z)->is_trigger)
             continue;
         if (getMapExtra(point.x, point.y, point.z) & MAP_EXTRA_MONSTER)
             continue;
         pathCell* currentPathCell =
-            gpSearchArray->getCell(point, false);
+            gpSearchArray->get_cell(point, false);
         if (!currentPathCell->visited)
             continue;
         if (destination.x >= 0 && closest <= currentPathCell->cost)
             continue;
-        if (gpSearchArray->getDangerValue(point) < 0)
+        if (gpSearchArray->get_danger_value(point) < 0)
             continue;
         closest = currentPathCell->cost;
         static_cast<type_point&>(destination) = point;
@@ -3156,7 +3156,7 @@ int aiChooseDestination(hero* current_hero, long max_distance,
             best_point.value = 0;
         } else {
             best_point.value = 1;
-            if (!gpSearchArray->limitWasReached())
+            if (!gpSearchArray->limit_was_reached())
                 unblockLith(current_hero, best_point, bestDistance);
         }
     } else {
@@ -3164,7 +3164,7 @@ int aiChooseDestination(hero* current_hero, long max_distance,
         rawValue = best_raw_value;
         if (bestDistance > 100)
             rawValue = rawValue * 100 / bestDistance;
-        pathCell* bestCell = gpSearchArray->getCell(best_point,
+        pathCell* bestCell = gpSearchArray->get_cell(best_point,
                                                       false);
         best_point.is_nearby =
             bestCell->last_point == start
@@ -3181,7 +3181,7 @@ int aiChooseDestination(hero* current_hero, long max_distance,
         if (best_point.value > 0 && point.value == 0)
             continue;
 
-        pathCell* currentPathCell = gpSearchArray->getCell(point, false);
+        pathCell* currentPathCell = gpSearchArray->get_cell(point, false);
         unsigned char isNearby = 0;
         if (currentPathCell->last_point == start
             && gpGame->getCell(currentPathCell->last_point)->is_trigger) {
@@ -3334,8 +3334,8 @@ static long findAllDestinations(hero* current_hero, searchArray* search_array,
         }
     }
 
-    for (long j = search_array->getVisitedCount(); j-- != 0;) {
-        pathCell* cell = search_array->getVisitedCell(j);
+    for (long j = search_array->get_visited_count(); j-- != 0;) {
+        pathCell* cell = search_array->get_visited_cell(j);
         if (!allow_spells && cell->cost < cell->adjusted_cost)
             continue;
         NewmapCell* mapCell = gpAdvManager->getCell(*cell);
@@ -3443,7 +3443,7 @@ static long markDestinations(hero* current_hero, long max_distance,
     long heroDanger;
     type_point point;
     NewmapCell* targetCell;
-    heroDanger = search_array->getDangerValue(
+    heroDanger = search_array->get_danger_value(
         current_hero->getLocation());
     gpAdvManager->advWindow->animate_bottom_view(0);
     search_array->SeedPosition(current_hero, current_hero->getLocation(),
@@ -3453,7 +3453,7 @@ static long markDestinations(hero* current_hero, long max_distance,
                                movePoints, 0);
     // DC 3090 looks up the hero's own search cell and drops the result;
     // the inline lookup leaves no retail code (byte-flat).
-    search_array->getCell(
+    search_array->get_cell(
         type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
 
     for (int i = 0; i < g_currentPlayer->numHeroes; ++i) {
@@ -3461,7 +3461,7 @@ static long markDestinations(hero* current_hero, long max_distance,
         hero* friendly = gpGame->getHero(heroId);
         if (friendly == current_hero)
             continue;
-        pathCell* friendCell = search_array->getCell(
+        pathCell* friendCell = search_array->get_cell(
             type_point(friendly->mapX, friendly->mapY, friendly->mapZ), false);
         if (!friendCell->visited)
             continue;
@@ -3470,7 +3470,7 @@ static long markDestinations(hero* current_hero, long max_distance,
         point.y = friendly->targetY;
         point.z = friendly->targetZ;
         unsigned short extraCost;
-        if (!point.isValid()) {
+        if (!point.is_valid()) {
             point.x = friendly->mapX;
             point.y = friendly->mapY;
             point.z = friendly->mapZ;
@@ -3494,9 +3494,9 @@ static long markDestinations(hero* current_hero, long max_distance,
             targetCell->GroundSet == eTerrainWater, const_AI_allied_search,
             friendly->maxMobility, 0);
 
-        for (int j = static_cast<int>(friendlySearch.getVisitedCount());
+        for (int j = static_cast<int>(friendlySearch.get_visited_count());
              j-- != 0;) {
-            pathCell* visited = friendlySearch.getVisitedCell(j);
+            pathCell* visited = friendlySearch.get_visited_cell(j);
             if (friendly->isInPatrolRadius(*visited)) {
                 unsigned short* distance = &friendly_distances[
                     visited->z * levelSize
@@ -3537,11 +3537,11 @@ int netValueOfLocation(hero* current_hero, HeroDestination& destination,
         point = path_cell->last_point;
         destination.move_cost -= path_cell->cost;
         // The refund changes the active path cell, not just its cost.
-        path_cell = search_array->getCell(point, false);
+        path_cell = search_array->get_cell(point, false);
         destination.move_cost += path_cell->cost;
     }
 
-    long value = getDangerCell(strategic_map, point)
+    long value = get_danger_cell(strategic_map, point)
         + path_cell->barrier_value;
     if (path_cell->danger_value <= -500000000 && value >= 5000000)
         path_cell->danger_value = -2500000;
@@ -3695,14 +3695,14 @@ static void buildPath(hero* current_hero, searchArray* search_array,
 {
     path.clear();
     gpSearchArray->BuildPath(current_hero, 99999);
-    long i = gpSearchArray->getPathSteps();
+    long i = gpSearchArray->get_path_steps();
     if (i == 0) {
         current_hero->currMobility = 0;
         return;
     }
 
     while (i-- > 0) {
-        const pathCell* currentPathCell = gpSearchArray->getStepCell(i);
+        const pathCell* currentPathCell = gpSearchArray->get_step_cell(i);
         if (currentPathCell->flying
             && (abs(currentPathCell->x - currentPathCell->last_point.x) > 1
                 || abs(currentPathCell->y - currentPathCell->last_point.y) > 1
@@ -4401,14 +4401,14 @@ static long valueOfHiring(town* current_town, hero* candidate,
     unsigned int i;
     for (i = 0; i < destinations.size(); ++i) {
         destination = destinations[i];
-        pathCell* cell = search_array.getCell(destination, false);
+        pathCell* cell = search_array.get_cell(destination, false);
         NewmapCell* mapCell = gpAdvManager->getCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
             && gpGame->getHero(mapCell->m_extraInfo)->playerOwner == playerId) {
             cell->barrier_value = destination.value;
         } else if (cell->barrier_value < 0
                    && cell->monster.x < 255) {
-            monsterCell = search_array.getCell(cell->monster, false);
+            monsterCell = search_array.get_cell(cell->monster, false);
             if (monsterCell->visited) {
                 monsters.push_back(monsterCell);
                 monsterCell->visited = 0;
@@ -4429,14 +4429,14 @@ static long valueOfHiring(town* current_town, hero* candidate,
     for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         hero* other = gpGame->getHero(player->heroes[heroIndex]);
         if (other->mapZ == candidate->mapZ) {
-            pathCell* cell = search_array.getCell(
+            pathCell* cell = search_array.get_cell(
                 type_point(other->mapX, other->mapY, other->mapZ), false);
 
             if (cell->visited) {
                 ++heroesTouched;
                 long value = cell->barrier_value;
                 if (cell->monster.x < 255) {
-                    monsterCell = search_array.getCell(cell->monster, false);
+                    monsterCell = search_array.get_cell(cell->monster, false);
                     if (monsterCell->barrier_value < 0)
                         value += monsterCell->barrier_value;
                 }

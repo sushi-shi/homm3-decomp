@@ -453,7 +453,7 @@ whose source comments explicitly described them as inline-budget experiments.
 DC publics establish ordinary private `build_combat_path`, `mark_enemy`, and
 `check_enemy_armies` methods; their bodies retain the original source order.
 The mark helper has the nested early-return scope at lines 1176-1179.
-`checkEnemyArmies` owns its `ValidHex` guard and uses the real owning-side,
+`check_enemy_armies` owns its `ValidHex` guard and uses the real owning-side,
 creature-flag and second-hex accessors. Its two callers share one mark body.
 
 The 48-state helper family alone initially lowers the fully reconstructed
@@ -461,7 +461,7 @@ The 48-state helper family alone initially lowers the fully reconstructed
 named `Is`, `get_owning_side`, `OffsetToFront(-1)`, `get_spell_time`, `ValidHex`
 and const `get_hex` boundaries. Together these raise the old 87.9780% to
 90.2669%, with every other tracked findpath score unchanged, including
-`markTeleport` at 100%. The compound mark guard gives 88.6656%; omitting the
+`mark_teleport` at 100%. The compound mark guard gives 88.6656%; omitting the
 geometry accessors gives 84.7692%, and omitting the validity boundary gives
 74.6845%. A temporary score dip did not refute the recovered helpers.
 The final production object matches the selected family object in all 55
@@ -478,7 +478,7 @@ That remaining `drawHeroCell` copy is explicit recovery debt, not evidence
 against DC's ordinary helper or its callers. The selected production object
 matches all 308 family-object sections and 4,097 relocation destinations.
 
-`type_point::isValid` is now `bool ... const`, as established by DC's public
+`type_point::is_valid` is now `bool ... const`, as established by DC's public
 `?is_valid@type_point@@QBA_NXZ`; the dossier's unsigned-char rendering does
 not override the public's bool encoding. Its ordinary body stays in
 findpath.cpp:36, not in a header. The renamed 59-byte body and the complete
