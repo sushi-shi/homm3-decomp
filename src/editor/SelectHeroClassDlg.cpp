@@ -27,7 +27,7 @@ VA(0x004b831a, 0x2b)
 void TSelectHeroClassDlg::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Control(pDX, IDOK, _m_okButton);
-    DDX_Control(pDX, IDC_HERO_CLASS_LIST, _m_heroClassList);
+    DDX_Control(pDX, IDC_HERO_CLASS_LIST, _m_heroClassListBox);
 }
 
 VA(0x004b8345, 0x6)
@@ -57,15 +57,15 @@ BOOL TSelectHeroClassDlg::OnInitDialog()
     unsigned int numHeroClasses = _m_mapVersion >= GAME_VERSION_AB ? kNumHeroClasses : eClassPlanesWalker;
     for (unsigned int heroClass = 0; heroClass < numHeroClasses; heroClass++) {
         if (_m_mask[heroClass]) {
-            int index = _m_heroClassList.AddString(THero::s_akClassTraits[heroClass].m_name);
-            _m_heroClassList.SetItemData(index, heroClass);
+            int index = _m_heroClassListBox.AddString(THero::s_akClassTraits[heroClass].m_name);
+            _m_heroClassListBox.SetItemData(index, heroClass);
         }
     }
     if (_m_mask[kNumHeroClasses]) {
-        int index = _m_heroClassList.AddString(THero::s_akClassTraits[kNumHeroClasses].m_name);
-        _m_heroClassList.SetItemData(index, kNumHeroClasses);
+        int index = _m_heroClassListBox.AddString(THero::s_akClassTraits[kNumHeroClasses].m_name);
+        _m_heroClassListBox.SetItemData(index, kNumHeroClasses);
     }
-    _m_heroClassList.SetCurSel(-1);
+    _m_heroClassListBox.SetCurSel(-1);
     _m_okButton.EnableWindow(FALSE);
     return TRUE;
 }
@@ -75,13 +75,13 @@ void TSelectHeroClassDlg::OnOK()
 {
     assert(getCurrentSelection(_m_heroClassListBox) != -1);
     CDialog::OnOK();
-    _m_heroClass = THeroClass(_m_heroClassList.GetItemData(_m_heroClassList.GetCurSel()));
+    _m_heroClass = THeroClass(_m_heroClassListBox.GetItemData(_m_heroClassListBox.GetCurSel()));
 }
 
 VA(0x004b84ef, 0x2b)
 void TSelectHeroClassDlg::OnSelChangeHeroClassList()
 {
-    _m_okButton.EnableWindow(_m_heroClassList.GetCurSel() != LB_ERR);
+    _m_okButton.EnableWindow(_m_heroClassListBox.GetCurSel() != LB_ERR);
 }
 
 VA(0x004b851a, 0xb)
@@ -93,6 +93,6 @@ void TSelectHeroClassDlg::OnSelCancelHeroClassList()
 VA(0x004b8525, 0x29)
 void TSelectHeroClassDlg::OnDblClkHeroClassList()
 {
-    if (_m_heroClassList.GetCurSel() != LB_ERR)
+    if (_m_heroClassListBox.GetCurSel() != LB_ERR)
         OnOK();
 }

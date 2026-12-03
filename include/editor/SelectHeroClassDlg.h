@@ -23,7 +23,7 @@ public:
 
     enum { IDD = IDD_SELECT_HERO_CLASS };
     CButton _m_okButton;
-    CListBox _m_heroClassList;
+    CListBox _m_heroClassListBox;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
