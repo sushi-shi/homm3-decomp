@@ -718,7 +718,7 @@ void TMultiPlayerWindow::RefreshSessions()
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
     sessTimer = GameTime::get();
-    gameSlider->updateResolution(
+    gameSlider->UpdateResolution(
         pSessions->getCount() - 12);
     update();
 }
@@ -1464,7 +1464,7 @@ bool TMultiPlayerWindow::onTCP()
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
     sessTimer = GameTime::get();
-    gameSlider->updateResolution(
+    gameSlider->UpdateResolution(
         pSessions->getCount() - 12);
     update();
     return true;

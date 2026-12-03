@@ -73,7 +73,7 @@ public:
     virtual void onKillFocus();                     // slot 11
     virtual void setResolution(int num);            // slot 13
     virtual void setState(int state);               // slot 14
-    virtual void updateResolution(int num);         // slot 15
+    virtual void UpdateResolution(int num);         // slot 15
 
 protected:
     int lastFocus;                  // +0x60
@@ -85,14 +85,14 @@ public:
     virtual void onValueChanged();
 
     DC_ADDRESS(0x1285a8, 0x8)
-    int getMaximum() const { return numStates; }
-    int select(message* msg, unsigned char dragging);
-    int deselect(message* msg);
-    void keyAccel(int x1, int x2, int x3, int x4, int key);
+    int get_maximum() const { return numStates; }
+    int Select(message* msg, unsigned char dragging);
+    int Deselect(message* msg);
+    void KeyAccel(int x1, int x2, int x3, int x4, int key);
 
 protected:
     void initialize(const char* resource_name);
-    void setKnob(int inX);
+    void SetKnob(int inX);
 
 };
 SIZE(slider, 0x68);

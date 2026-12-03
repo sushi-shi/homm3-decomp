@@ -1555,7 +1555,7 @@ int type_sacrifice_window::allCreatures(message& msg)
         while (slot--)
             window->setCreatureSacrifice(slot, window->getMaxAmount(slot));
         window->creature_slider->setState(
-            window->creature_slider->getMaximum() - 1);
+            window->creature_slider->get_maximum() - 1);
         window->updateExperience();
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1580,7 +1580,7 @@ int type_sacrifice_window::maxCreatures(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        int maximum = window->creature_slider->getMaximum() - 1;
+        int maximum = window->creature_slider->get_maximum() - 1;
         window->creature_slider->setState(maximum);
         creatureSliderChange(maximum, window);
         return MESSAGE_DISPATCH_CONSUME;

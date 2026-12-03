@@ -120,7 +120,7 @@ void slider::setState(int state)
 VA(0x00596230, 0x2A2)
 DC_ADDRESS(0x149c90, 0x272)
 MAC_ADDRESS(0x18951c, 0x3e8)
-void slider::keyAccel(int x1, int x2, int x3, int x4, int key)
+void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 {
     status |= WIDGET_SELECTED;
     sliderSprite->DrawInterface(
@@ -201,7 +201,7 @@ int slider::main(message& msg)
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
         if (GameTime::elapsedSince(repeatTime) > 0)
-            return deselect(&msg);
+            return Deselect(&msg);
     }
 
     if (!(status & WIDGET_ACTIVE)) {
@@ -224,20 +224,20 @@ int slider::main(message& msg)
             return 0;
         switch (msg.codeX) {
         case KEYCODE_KP_9:
-            keyAccel(1, 2, 0, 4, KEYCODE_KP_9);
+            KeyAccel(1, 2, 0, 4, KEYCODE_KP_9);
             break;
         case KEYCODE_KP_3:
-            keyAccel(0, 3, 0, 4, KEYCODE_KP_3);
+            KeyAccel(0, 3, 0, 4, KEYCODE_KP_3);
             break;
         case KEYCODE_KP_4:
         case KEYCODE_KP_8:
             if (currentState > 0)
-                keyAccel(1, 2, 0, 4, KEYCODE_KP_8);
+                KeyAccel(1, 2, 0, 4, KEYCODE_KP_8);
             break;
         case KEYCODE_KP_6:
         case KEYCODE_KP_2:
             if (currentState < numStates - 1)
-                keyAccel(0, 3, 0, 4, KEYCODE_KP_2);
+                KeyAccel(0, 3, 0, 4, KEYCODE_KP_2);
             break;
         }
         return 0;
@@ -255,7 +255,7 @@ int slider::main(message& msg)
             || clickY >= y + height)
             return 0;
 
-        select(&msg, 0);
+        Select(&msg, 0);
         for (;;) {
             if (msg.id == MESSAGE_LEFT_BUTTON_UP
                 || msg.id == MESSAGE_RIGHT_BUTTON_UP)
@@ -275,7 +275,7 @@ int slider::main(message& msg)
                     if (clickX >= x + knob_start
                         && clickX < x + width - knob_start
                         && clickY >= y && clickY < y + height)
-                        select(&msg, 1);
+                        Select(&msg, 1);
                 } else {
                     int distance = x - clickX;
                     if (distance < 40 && distance > 0)
@@ -286,7 +286,7 @@ int slider::main(message& msg)
                     if (clickX >= x && clickY >= y + knob_start
                         && clickX < x + width
                         && clickY < y + height - knob_start)
-                        select(&msg, 1);
+                        Select(&msg, 1);
                 }
             }
             process1WindowsMessage();
@@ -295,7 +295,7 @@ int slider::main(message& msg)
                 break;
         }
         if (status & WIDGET_SELECTED) {
-            deselect(&msg);
+            Deselect(&msg);
             return 2;
         }
         return 1;
@@ -305,7 +305,7 @@ int slider::main(message& msg)
             return 0;
         if (!(status & WIDGET_DRAWN) || !(status & WIDGET_SELECTED))
             break;
-        return deselect(&msg);
+        return Deselect(&msg);
 
     case MESSAGE_RIGHT_BUTTON_DOWN:
         if (!(status & WIDGET_DRAWN))
@@ -350,7 +350,7 @@ int slider::main(message& msg)
 VA(0x00596980, 0x167)
 DC_ADDRESS(0x14a380, 0x188)
 MAC_ADDRESS(0x189f24, 0x264)
-int slider::select(message* msg, unsigned char dragging)
+int slider::Select(message* msg, unsigned char dragging)
 {
     status |= WIDGET_SELECTED;
 
@@ -361,11 +361,11 @@ int slider::select(message* msg, unsigned char dragging)
                 if (click < knobPos)
                     setState(currentState - pageSize);
                 else if (click < knobPos + 16)
-                    setKnob(clickX);
+                    SetKnob(clickX);
                 else
                     setState(currentState + pageSize);
             } else {
-                setKnob(clickX);
+                SetKnob(clickX);
             }
         }
     } else {
@@ -377,9 +377,9 @@ int slider::select(message* msg, unsigned char dragging)
                 else if (click >= knobPos + knob_start)
                     setState(currentState + pageSize);
                 else
-                    setKnob(clickY);
+                    SetKnob(clickY);
             } else {
-                setKnob(clickY);
+                SetKnob(clickY);
             }
         }
     }
@@ -405,7 +405,7 @@ int slider::select(message* msg, unsigned char dragging)
 VA(0x00596AF0, 0x143)
 DC_ADDRESS(0x14a508, 0x174)
 MAC_ADDRESS(0x18a188, 0x260)
-int slider::deselect(message* msg)
+int slider::Deselect(message* msg)
 {
     if (!(status & WIDGET_SELECTED))
         return 0;
@@ -553,7 +553,7 @@ void slider::draw() const
 VA(0x00597020, 0x84)
 DC_ADDRESS(0x14aaa0, 0xaa)
 MAC_ADDRESS(0x18a9e4, 0xc4)
-void slider::setKnob(int inX)
+void slider::SetKnob(int inX)
 {
     if (width > height)
         inX -= knob_start / 2 + x + knob_start;
@@ -575,7 +575,7 @@ void slider::setKnob(int inX)
 VA(0x005970B0, 0x35)
 DC_ADDRESS(0x14ab4c, 0x2e)
 MAC_ADDRESS(0x18aaa8, 0x54)
-void slider::updateResolution(int num)
+void slider::UpdateResolution(int num)
 {
     if (num != numStates) {
         if (num > 0)
