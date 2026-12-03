@@ -90,6 +90,41 @@ what each of the six objects requires is in runtime-link, "The back end
 merges two streams by offset". `objecttype`, `rmg_river`, `rmg_road` and
 `rmg_voronoi` compile that way; `rmg` and `rmg_terrain` do not yet.
 
+### Inferred choices in those include blocks
+
+Retail fixes how many bytes of function bodies stood ahead of `terrain.h`
+in each precompiled block (the window), not which headers supplied them.
+Where this tree fills a window with something the evidence does not name,
+the choice is listed here, to be revisited together.
+
+| source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
+| --- | --- | --- | --- |
+| `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
+| `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream) | `terrain.h` as the last include of the block | the include that carried `terrain.h` in `rmg.h`'s tree (see below); every position behind 59,400 gives the same object |
+| `rmg_voronoi.cpp` | 61,000 to 68,000, and `rmg.h` outside the precompiled part | not satisfied: `terrain.h` is last and `rmg.h` precompiled, so the guard precedes the masks and `TRmgVector`'s operators are deferred | a block that ends ahead of `rmg.h` |
+
+Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
+would explain the three objects whose masks stand directly ahead of that
+header's bodies (`objecttype`, `rmg`, `rmg_terrain`), but then the objects
+that run the masks would be exactly the sources that reach `objecttype.h`.
+In this tree: game, 19 units run the masks without reaching it (misc, exec,
+inputmgr, path, initialize, strip, winmgr, quickinfowindow, soundmgr,
+mainmenu, dimensiondoorwindow, text, hexcell, fly, multiplayerwindow, diff,
+combatoptionswindow, netmsg and the unnamed object), and kbwin and
+rmg_support reach it and run none; h3maped, 9 run them without it and 11
+reach it through `Hero.h`, `GameMap.h` or `GameObject.h` and run none;
+h3ccmped runs no masks at all and 8 of its sources reach it through `Hero.h`
+and `GameObject.h`. Too many exceptions, with original-looking chains.
+What does fit all three images: `rmg.h` reads `terrain.h` directly ahead of
+`objecttype.h`. Every source that reaches `rmg.h` runs the masks in retail
+(game: rmg, rmg_terrain, rmg_river, rmg_road, rmg_voronoi,
+random_object_placer, singleselectionwindow, singleselectionpopups,
+scenarioinfo; h3maped: the same rmg sources; h3ccmped: none reaches it),
+with one exception, rmg_support, whose include of `rmg.h` is this tree's
+(retail's object there is the line-placement source). Not applied yet: it
+gives `rmg_terrain` its masks (K 96.5 KB, window 88.4 to 113.5), and `rmg`
+needs its window of 160 bytes met besides.
+
 ## Seer hut: two objects
 
 - Object A, 0x56bd90..0x56c58f, no mask run: the `g_seerHutTextB`
