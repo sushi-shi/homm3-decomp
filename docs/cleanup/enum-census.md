@@ -324,3 +324,39 @@ commit lists those functions.
 | `TAdventureOptionsWindow::EOtherWidgetIDs` | `BACKGROUND_ID`, `ROLLOVER_ID` split out of `EWidgetIDs` | as Dreamcast declares them; no reset |
 | `ESystemOptionsCommand`, `ENewGameDialogCommand` | `SYSOPT_COMMAND_n`, `SYSOPT_QUIT` (107), `NEWGAME_COMMAND_QUIT`, `NEWGAME_CAMPAIGN_BRIEF_EXIT` -> `SYSOPT_NEW_GAME` .. `SYSOPT_MAIN_MENU`, `SYSOPT_RESTART`, `SYSOPT_CAMPAIGN_BRIEF_RESTART`, `NEWGAME_COMMAND_RESTART`, `NEWGAME_CAMPAIGN_BRIEF_RESTART` | copies of Dreamcast's `TMainMenu::EGameCommandIDs` (`gGameCommand`) and `TCampaignBrief::RESTART_ID`; 107 is Restart (our misnaming). Ledger `reuse`; the qualified merge waits for processKeyPress, processDeSelect, doSystemOptions and showScenInfo (CUR below MAX). 3 new game resets |
 | `TAdventureMapWindow` ids | `ROLLOVER_TEXT_ID` -> `EOtherWidgetIDs::ROLLOVER_ID`; `HELP_WIDGET_1001..1015_ID` -> `TResourceDisplay::WOOD_ID` .. `GOLD_ICON_ID` in convertID2HelpID | processHover keeps `HELP_WIDGET_1001_ID`/`_1015_ID` (CUR below MAX). 1 new game reset |
+
+### Phase 2, batch 5 (2026-12-03)
+
+Ledger after the batch: 429 pending, 266 retain, 118 canonical, 48 reuse
+(751 pending before it).
+
+Ledger-only decisions:
+
+| Rows | Decision | Evidence |
+| --- | --- | --- |
+| 143 MFC `enum { IDD = IDD_... }` blocks | retain | ClassWizard's per-class template id, initialised from resource.h's define |
+| 90 editor.txt `kNumStrings` | retain | one section's string count, the extent of its `akStringImp` |
+| 11 `NWIDGETS` blocks | retain | Dreamcast-proven per-window reserve counts (`TViewWorldWindow`'s is 40 in Complete, 2 in Dreamcast) |
+| 67 blocks carrying a Dreamcast CodeView enum's spellings and values | canonical | `homm3 enums`' native report; partial matches and respelling candidates written in each row |
+
+Merges and respellings (each one commit; resets listed there):
+
+| Family | Decision | Evidence |
+| --- | --- | --- |
+| `TSpellEffectID` | twenty members take Dreamcast's spellings (`eSpellEffectLightning_Bolt`, `..._Firewall_2`, `eSpellEffectRegenerate` ...) | CodeView enum 0x1f15; the tree had dropped the underscores |
+| `TTerrainType` | `TERRAIN_NONE` -> `eTerrainNone` | CodeView |
+| `eRS_Messages` | `RS_PING_REPLY` -> `RS_PING_RESPONSE`; the alias `RS_END_PLACEMENT_PHASE` retires into `RS_COMBAT_END_PLACEMENT` | CodeView; both name 1008 |
+| `type_speed_catagory` | the alias `SPEED_CATAGORY_SHOOTER` retires into `const_ranged` | both 0, the same band |
+| editor `TRewardType` / game `TSeerRewardType` | one `TSeerRewardType` in `seerrewardtype.h`, included by `seerhut.h` and `editor/SeersHut.h` | the h3m seer reward type byte (the editor's reader and writer, the game's `TSeerReward::m_rewardType`); the members were already Dreamcast's; the editor's type name was not proven (Loki's copy is file-local; its asserts prove `eRewardNone` and `kNumRewardTypes`, which stays editor-side) |
+| `TQuickHeroWindow::EDisguiseLevel` | merged into `TSkillMastery` | compared with `hero::disguiseLevel`, already typed `TSkillMastery` |
+| castle.h `EBuildingId` | merged into `type_building_id` (`MARKETPLACE_SILO_ID`, `SPECIAL_BUILDING_ID`, `DWELLING_0_ID`) | `getBuildingName`'s building id; the same band boundaries `get_build_cost_array` compares |
+| `ESacrificeGeneralText` | merged into `EGeneralTextIndex` (`GENERAL_TEXT_SACRIFICE_*`; 273 is `GENERAL_TEXT_HERO_CREATURES_FORMAT`) | every member indexes `g_generalText` |
+| game `ECampaignBonusType` / campaign editor `TScenarioBonusType` | one `TScenarioBonusType` in `campaignmap.h`, editor spelling | one h3c byte: the editor's writer and reader, the game's list reader at 0x485190; the batch 2 rule for `TScenarioOptionsType` |
+| tradpost's six id sets | retain apart | per-window id spaces (the buy-artifact window reuses the trade pane's 0x3f..0x45) |
+
+Leads not taken: Dreamcast `SpellID` (`eSpellSummonBoat` ...) against the
+tree's `ESpellId` (`SPELL_*`: 1,089 references in 35 files; the type name
+appears in 106 places, some in compared signatures; 13 ids carry Dreamcast
+beta names, as `TCreatureType`'s did); the campaign bonus hero and resource
+sentinels (game `ECampaignBonusHero` -2 "first" against the editor's
+`kGeneratedHero`: which reading is right is not settled).
