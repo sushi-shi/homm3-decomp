@@ -1080,7 +1080,7 @@ MAC_ADDRESS(0x2127e4, 0x7c)
 int CChatEdit::onFunctionKey(message msg, int toWho)
 {
     if (Text.size() > 0)
-        sendChat(getText(), toWho);
+        sendChat(GetText(), toWho);
     setupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
     updateScreen();
@@ -1093,7 +1093,7 @@ MAC_ADDRESS(0x212860, 0x7c)
 int CChatEdit::onEnter(message msg)
 {
     if (Text.size() > 0)
-        sendChat(getText(), NET_MESSAGE_RECIPIENT_ALL);
+        sendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
     setupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
     updateScreen();

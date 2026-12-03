@@ -75,7 +75,7 @@ a function to 46%.
 ### Tiny setter calls can change allocation after expansion
 
 `TCustomCampaignWindow::updateList` (`0x483330`) remained at 93.8038% with
-four direct color-field assignments. Calling the canonical `textWidget::setColor`
+four direct color-field assignments. Calling the canonical `textWidget::SetColor`
 inside the same two highlight arms restores 100%, including EDI for `this`,
 EBX for the loop index, and the name-widget load before the branch. Both
 source forms ultimately expand to the same four member stores; their compiler

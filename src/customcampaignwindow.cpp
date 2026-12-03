@@ -206,12 +206,12 @@ void TCustomCampaignWindow::updateList()
                                        "%i"),
                           header->getNumMaps()).c_str());
         if (i == m_selected) {
-            m_nameWidgets[i]->setColor(font::WHITE_HIGHLIGHT);
-            m_countWidgets[i]->setColor(font::WHITE_HIGHLIGHT);
+            m_nameWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
+            m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
         } else {
             // Both arms give the map count the highlight colour.
-            m_nameWidgets[i]->setColor(font::WHITE);
-            m_countWidgets[i]->setColor(font::WHITE_HIGHLIGHT);
+            m_nameWidgets[i]->SetColor(font::WHITE);
+            m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
         }
         m_nameWidgets[i]->show();
         m_countWidgets[i]->show();

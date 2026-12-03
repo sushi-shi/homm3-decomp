@@ -109,7 +109,7 @@ int textWidget::main(message& msg)
             break;
         case WIDGET_SET_COLOR:
             if (msg.codeY == id) {
-                setColor(font::TColor(msg.extra));
+                SetColor(font::TColor(msg.extra));
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;

@@ -47,11 +47,11 @@ public:
     // out of line, while Complete inlines the c_str() access into its
     // callers.
     DC_ADDRESS(0x0d8d14, 0x18)
-    const char* getText() { return Text.c_str(); }
+    const char* GetText() { return Text.c_str(); }
 
     // E:\gamedcs\TextWdgt.h:78
     DC_ADDRESS(0x1652f4, 0x6)
-    void setColor(font::TColor new_color) { Color = new_color; }
+    void SetColor(font::TColor new_color) { Color = new_color; }
 };
 
 class CSprite;

@@ -311,7 +311,7 @@ DC_ADDRESS(0x0d91cc, 0x38)
 bool CHSInputDlg::onOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(field1->getText()))
+        if (!strlen(field1->GetText()))
             return false;
     }
     return true;
@@ -463,7 +463,7 @@ int highScoreManager::addScoreToHighScore(int iScore, int iDays,
         hsDlg.doModal(false);
 
         memset(&scores[rank], 0, sizeof(scores[rank]));
-        strcpy(scores[rank].m_playerName, hsDlg.field1->getText());
+        strcpy(scores[rank].m_playerName, hsDlg.field1->GetText());
     }
 
     strcpy(scores[rank].m_land,

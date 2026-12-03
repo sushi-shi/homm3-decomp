@@ -1939,7 +1939,7 @@ int CEnterNameEdit::onEnter()
     int pos;
     pos = id - 353;
     hide();
-    g_singleSelectionWindow->onNameChange(pos, getText());
+    g_singleSelectionWindow->onNameChange(pos, GetText());
     return 1;
 }
 
@@ -5589,7 +5589,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
 
     case SSW_BEGIN:
         if (saveGameMode) {
-            *exitFlag = saveValid(saveGameEdit->getText());
+            *exitFlag = saveValid(saveGameEdit->GetText());
             if (*exitFlag)
                 gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         } else {

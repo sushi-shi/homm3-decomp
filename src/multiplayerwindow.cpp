@@ -292,7 +292,7 @@ DC_ADDRESS(0x1027b4, 0x38)
 inline unsigned char CMPInputDlg::onOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(field1->getText()))
+        if (!strlen(field1->GetText()))
             return 0;
     }
     return 1;
@@ -323,7 +323,7 @@ int CHotSeatDlg::getPlayerCount()
 {
     int players = 0;
     for (int i = 0; i < 8; ++i) {
-        if (strlen(edit[i]->getText()))
+        if (strlen(edit[i]->GetText()))
             ++players;
     }
     return players;
@@ -623,7 +623,7 @@ void TMultiPlayerWindow::update()
     int shown = 0;
     unsigned char haveName = 0;
 
-    const char* pn = playerName->getText();
+    const char* pn = playerName->GetText();
     unsigned char anySelected = 0;
     if (pn && strlen(pn))
         haveName = 1;
@@ -768,7 +768,7 @@ DC_ADDRESS(0x1018ec, 0x7e)
 inline bool TMultiPlayerWindow::onIPX()
 {
     iMPNetProtocol = MP_IPX;
-    if (::initRemote(MP_IPX, playerName->getText()) &&
+    if (::initRemote(MP_IPX, playerName->GetText()) &&
         initConnection(NULL, NULL)) {
         DPCAPS caps;
         g_dPlay->GetCaps(&caps, true);
@@ -1020,7 +1020,7 @@ bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* sExtra
     DPCAPS dpCaps;
 
     iMPNetProtocol = netGameType;
-    if (!::initRemote(netGameType, playerName->getText()))
+    if (!::initRemote(netGameType, playerName->GetText()))
         return false;
     if (!initConnection(const_cast<char*>(sExtra), comportInfo))
         return false;
@@ -1090,7 +1090,7 @@ bool TMultiPlayerWindow::onHost()
 
     iMPExtendedType = 1;
     iMPBaseType = 1;
-    strcpy(gConfig.cNetName, playerName->getText());
+    strcpy(gConfig.cNetName, playerName->GetText());
 
     CMPInputDlg sessDlg(20, 20);
     sessDlg.field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
@@ -1103,10 +1103,10 @@ bool TMultiPlayerWindow::onHost()
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
-    const char* password = sessDlg.field2->getText();
+    const char* password = sessDlg.field2->GetText();
     if (!strlen(password))
         password = NULL;
-    if (!hostSession(sessDlg.field1->getText(), password))
+    if (!hostSession(sessDlg.field1->GetText(), password))
         return false;
     return true;
 }
@@ -1219,7 +1219,7 @@ MAC_ADDRESS(0x219ae0, 0xb8)
 void CMPInputDlg::updateOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(field1->getText()))
+        if (!strlen(field1->GetText()))
             getWidget(OKAY_ID)->enable(0);
         else
             getWidget(OKAY_ID)->enable(1);
@@ -1343,7 +1343,7 @@ bool TMultiPlayerWindow::onJoin()
     iMPExtendedType = 2;
     iMPBaseType = 1;
     gbWaitForRemoteReceive = 1;
-    strcpy(gConfig.cNetName, playerName->getText());
+    strcpy(gConfig.cNetName, playerName->GetText());
 
     char userName[256];
     char sessName[256];
@@ -1372,7 +1372,7 @@ bool TMultiPlayerWindow::onJoin()
         dlg.doModal(false);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return false;
-        password = dlg.field2->getText();
+        password = dlg.field2->GetText();
     }
 
     if (joinSession(session, password))
@@ -1500,7 +1500,7 @@ bool TMultiPlayerWindow::OnSearch()
         return false;
 
     remoteCleanup();
-    if (!initRemote(MP_TCP, searchDlg.field1->getText(), NULL)) {
+    if (!initRemote(MP_TCP, searchDlg.field1->GetText(), NULL)) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1621,7 +1621,7 @@ CHotSeatDlg::CHotSeatDlg()
     Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
-    edit[0]->setText(g_multiPlayerWindow->playerName->getText());
+    edit[0]->setText(g_multiPlayerWindow->playerName->GetText());
     setFocus(edit[0]->id);
     for (j = 0; j < 8; j++)
         edit[j]->setAutoDraw(1);
@@ -1669,8 +1669,8 @@ unsigned char CHotSeatDlg::onOK()
     g_hotSeatMan = new CHotSeatMan;
 
     for (int i = 0; i < 8; ++i) {
-        if (strlen(edit[i]->getText()))
-            g_hotSeatMan->addPlayer(edit[i]->getText());
+        if (strlen(edit[i]->GetText()))
+            g_hotSeatMan->addPlayer(edit[i]->GetText());
     }
 
     return 1;
