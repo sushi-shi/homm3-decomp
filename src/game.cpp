@@ -4001,14 +4001,14 @@ static void randomizeSeaChest(NewmapCell* cell)
 {
     int i = random(0, 99);
     if (i < 20) {
-        cell->m_seaChestInfo.m_reward = 0;
+        cell->m_seaChestInfo.reward = 0;
     }
     else if (i < 90) {
-        cell->m_seaChestInfo.m_reward = 1;
+        cell->m_seaChestInfo.reward = 1;
     }
     else {
-        cell->m_seaChestInfo.m_reward = 2;
-        cell->m_seaChestInfo.m_artifact =
+        cell->m_seaChestInfo.reward = 2;
+        cell->m_seaChestInfo.artifact =
             gpGame->getRandomArtifactId(ArtifactClassTreasure);
     }
 }

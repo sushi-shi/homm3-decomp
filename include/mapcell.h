@@ -494,8 +494,8 @@ SIZE(type_university_info, 4);
 // where the scholar's payload lanes start six and thirteen bits up.
 struct SeaChestInfo {
 public:
-    signed long m_reward : 3;
-    signed long m_artifact : 10;
+    signed long reward : 3;
+    signed long artifact : 10;
     unsigned long m_tail : 19;
 };
 SIZE(SeaChestInfo, 4);
@@ -1563,12 +1563,12 @@ inline void ExtraInfoUnion::setSkeleton(int id, bool hasTreasure, short artifact
 // DC MapCell.h:1111/1116. The original return domains
 // are SeaChestRewardTypes / TArtifact; retain the existing int-wide reads.
 DC_ADDRESS(0x09c918, 0xc)
-inline int ExtraInfoUnion::getSeaChestReward() const { return m_seaChestInfo.m_reward; }
+inline int ExtraInfoUnion::getSeaChestReward() const { return m_seaChestInfo.reward; }
 
 DC_ADDRESS(0x09c924, 0xa)
 inline TArtifact ExtraInfoUnion::getSeaChestArtifact() const
 {
-    return TArtifact(m_seaChestInfo.m_artifact);
+    return TArtifact(m_seaChestInfo.artifact);
 }
 
 // Original public GetShrineSpell returns the SpellID enum (W4SpellID),
