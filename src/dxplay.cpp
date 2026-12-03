@@ -91,7 +91,7 @@ bool CDPlay::InitConnection(CDPlayConnection* connection)
 {
     if (!m_lpDP)
         return false;
-    m_hRes = m_lpDP->InitializeConnection(connection->m_connection, 0);
+    m_hRes = m_lpDP->InitializeConnection(connection->pConnection, 0);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -1175,7 +1175,7 @@ CDPlayConnection* CDPlayLobby::createTCPIPConnection(
     CAutoArray<CDPlayAddressElement> addresses;
     unsigned long count = 0;
     if (append) {
-        if (!EnumAddress(append->m_connection, append->size, &addresses))
+        if (!EnumAddress(append->pConnection, append->size, &addresses))
             return NULL;
         while (count < addresses.getCount()) {
             CDPlayAddressElement* element = addresses.get(count);
@@ -1221,7 +1221,7 @@ CDPlayConnection* CDPlayLobby::createIPXConnection(char* name, CDPlayConnection*
     unsigned long count = 0;
     CAutoArray<CDPlayAddressElement> addresses;
     if (connAppend) {
-        if (!EnumAddress(connAppend->m_connection, connAppend->size, &addresses))
+        if (!EnumAddress(connAppend->pConnection, connAppend->size, &addresses))
             return NULL;
         while (count < addresses.getCount()) {
             CDPlayAddressElement* elem = addresses.get(count);

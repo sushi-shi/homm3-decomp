@@ -123,8 +123,8 @@ SIZE(CDPlaySession, 0x10c);
 class CDPlayConnection {
 public:
     GUID guidSP;  // +0x00
-    unsigned char* m_connection;  // +0x10
-    char m_name[128];  // +0x14
+    unsigned char* pConnection;  // +0x10
+    char sName[128];  // +0x14
     unsigned long size;  // +0x94
 
     DC_ADDRESS(0x08bd2c, 0x64)
@@ -133,15 +133,15 @@ public:
     {
         guidSP = *guid;
         size = connSize;
-        m_connection = new unsigned char[connSize];
-        memcpy(m_connection, conn, size);
-        strcpy(m_name, name);
+        pConnection = new unsigned char[connSize];
+        memcpy(pConnection, conn, size);
+        strcpy(sName, name);
     }
 
     DC_ADDRESS(0x08bd90, 0x18)
     ~CDPlayConnection()
     {
-        delete [] m_connection;
+        delete [] pConnection;
     }
 };
 SIZE(CDPlayConnection, 0x98);
