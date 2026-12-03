@@ -42,6 +42,7 @@
 #include "scenarioinfo.h"
 #include "singleselectionpopups.h"
 #include "slider.h"
+#include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
 #include "soundmgr.h"
@@ -402,6 +403,105 @@ const char* getResourceBonusDescription(int townType)
     default:
         return g_generalText->GetText(GENERAL_TEXT_RESOURCE_BONUS_DEFAULT_DESCRIPTION);
     }
+}
+
+// ============================================================================
+// TRandomMapProgress - the modal progress bar around the generator run.
+// ============================================================================
+
+// Complete adds this random-map generation window. Retail (0x576f00..
+// 0x577311) and Mac (0x16d654..0x16dba7) both place its bodies right behind
+// getResourceBonusDescription and before savedGameExists, so this unit owns
+// them; singleselectionpopups.h declares the class. The Dreamcast popup
+// procedure inventory ends with the team-alignment dialog, and its full
+// CodeView class field lists contain no RMG/progress class. The five
+// Windows-only method identities are reviewed in config/source/win_only.tsv.
+// The base's own constructor sits in the quicktownwindow..recruit span and
+// is left unclaimed.
+VA(0x00576F00, 0x190)
+MAC_ADDRESS(0x16d654, 0x21c)
+TRandomMapProgress::TRandomMapProgress(int totalSteps)
+    : type_progress_bar(totalSteps)
+{
+    m_barSprite = ResourceManager::GetSprite(
+        DATA_COMPGEN(0x0067F5AC, progressBarSpriteName, "loadprog.def"));
+    m_drawnPosition = 0;
+    m_window = new TDialogBox(240, 236, 320, 128,
+        WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED);
+
+    const char* caption = g_generalText->GetText(GENERAL_TEXT_CREATING_MAP);
+    int captionWidth = medFont->get_string_width(caption);
+    int captionX = (m_window->width - captionWidth) / 2;
+    textWidget* captionWidget = new textWidget(
+        captionX, 30, captionWidth, 20, caption,
+        DATA_COMPGEN(0x0065F2EC, progressBarFontName, "medfont.fnt"),
+        font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+    m_widgets.push_back(captionWidget);
+
+    for (unsigned int i = 0; i < m_widgets.size(); i++)
+        m_window->addWidget(m_widgets[i], -1);
+    gpWindowManager->addWindow(m_window, -1, true);
+    updateProgressBar();
+    gpWindowManager->updateScreen();
+}
+
+// Slot 0 of the progress vtable.
+VA_COMPGEN(0x00577090, 0x21, SCALAR_DELETING_DTOR, TRandomMapProgress)
+
+VA(0x005770C0, 0xBE)
+MAC_ADDRESS(0x16d870, 0x118)
+TRandomMapProgress::~TRandomMapProgress()
+{
+    gpWindowManager->removeWindow(m_window);
+    delete m_window;
+    if (m_barSprite)
+        ResourceManager::Dispose(m_barSprite);
+    for (unsigned int i = 0; i < m_widgets.size(); i++)
+        delete m_widgets[i];
+}
+
+VA(0x00577180, 0x17F)
+MAC_ADDRESS(0x16d988, 0x1fc) // MAC_ABSTRACTION_FROM(tokens1:adf3e602a908,33.7891): restore both CSprite bitmap-overload calls; native 0x16da90/0x16db18 expands the same map/width/height/pitch forwarding.
+void TRandomMapProgress::updateProgressBar()
+{
+    if (!m_barSprite)
+        return;
+    if (m_steps <= 0)
+        return;
+
+    int position = m_done * 256 / m_steps;
+    int fullRow = position / 16;
+    if (position == m_drawnPosition)
+        return;
+    m_drawnPosition = position;
+    int partialRow = position % 16;
+    m_window->drawWindow(false,
+        WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
+
+    for (int i = 0; i < fullRow; i++) {
+        m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
+                        gpWindowManager->screenBitmap,
+                        m_window->x + i * 18 + 16, m_window->y + 0x3c,
+                        false, false);
+    }
+    for (int j = 0; j < partialRow; j++) {
+        m_barSprite->Draw(0, j, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
+                        gpWindowManager->screenBitmap,
+                        m_window->x + j * 18 + 16, m_window->y + 0x50,
+                        false, false);
+    }
+
+    gpWindowManager->updateScreen(m_window->x + 16, m_window->y + 0x3c, 0x120, 16);
+    gpWindowManager->updateScreen(m_window->x + 16, m_window->y + 0x50, 0x120, 16);
+}
+
+// The base's SetTotal override.
+VA(0x00577300, 0x12)
+MAC_ADDRESS(0x16db84, 0x24)
+void TRandomMapProgress::setTotal(int totalSteps)
+{
+    m_steps = totalSteps;
+    updateProgressBar();
 }
 
 // Original: SavedGameExists; singleselectionwindow.cpp:209

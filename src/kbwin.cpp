@@ -16,7 +16,6 @@
 #include "mousemgr.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
-#include "terrain.h"
 #include "wingraph.h"
 #include "winmgr.h"
 
