@@ -21,6 +21,7 @@
 #include "const_bitset_iterator.h"
 #include "editor/GameMapHeader.h"
 #include "editor/RawStream.h"
+#include "editor/RawStreamWriteValue.h"
 
 // The custom heroes' map's implicit destructor, a tail jump to its tree's
 // destructor that only the reader's unwind funclets call.
@@ -148,55 +149,48 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 }
 
 // Retail reuses the version argument slot for both quantity temporaries.
-// Named/cast scalar forms and a shared quantity still use the data slot.
+// Named/cast scalar forms and a shared quantity put the creature quantity in
+// the data slot (99.97%); writing the creature quantity and both resource
+// values through writeValue gives retail's slot (no smaller subset does),
+// and the other writes and the case braces are byte-inert either way.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-03): writeValue<T> has no
+// native evidence in h3maped (it was recovered from h3ccmped's writers; the
+// map editor's QuestLocation.cpp also uses it). Every scalar write here goes
+// through it for consistency; the alternative is the cast/named-local
+// spelling (99.97%), whose only residue is that one slot.
 VA(0x0043af11, 0x15f)
 void TGameMapHeader::_writeVictoryCondition(const TVictoryConditionData& data, TRawOStream& stream,
                                                    EGameVersion version)
 {
-    stream << static_cast<signed char>(data.m_type);
+    writeValue<signed char>(stream, data.m_type);
     if (data.m_type == eVCNone)
         return;
-    stream << static_cast<signed char>(data.m_bAllowNormalVictory);
-    stream << static_cast<signed char>(data.m_bAppliesToComputer);
+    writeValue<signed char>(stream, data.m_bAllowNormalVictory);
+    writeValue<signed char>(stream, data.m_bAppliesToComputer);
     switch (data.m_type) {
     case eVCAquireArtifact:
         if (version >= GAME_VERSION_AB) {
-            short artifact = data.m_aquireArtifact.m_artifact;
-            stream << artifact;
+            writeValue<short>(stream, data.m_aquireArtifact.m_artifact);
         } else {
-            signed char artifact = data.m_aquireArtifact.m_artifact;
-            stream << artifact;
+            writeValue<signed char>(stream, data.m_aquireArtifact.m_artifact);
         }
         break;
     case eVCAccumulateCreature:
-        {
-            if (version >= GAME_VERSION_AB) {
-                short creatureType = data.m_accumulateCreature.m_creatureType;
-                stream << creatureType;
-            } else {
-                unsigned char creatureType = data.m_accumulateCreature.m_creatureType;
-                stream << creatureType;
-            }
-            long quantity = data.m_accumulateCreature.m_quantity;
-            stream << quantity;
+        if (version >= GAME_VERSION_AB) {
+            writeValue<short>(stream, data.m_accumulateCreature.m_creatureType);
+        } else {
+            writeValue<unsigned char>(stream, data.m_accumulateCreature.m_creatureType);
         }
+        writeValue<long>(stream, data.m_accumulateCreature.m_quantity);
         break;
     case eVCAccumulateResource:
-        {
-            signed char resourceType = data.m_accumulateResource.m_resourceType;
-            stream << resourceType;
-            long quantity = data.m_accumulateResource.m_quantity;
-            stream << quantity;
-        }
+        writeValue<signed char>(stream, data.m_accumulateResource.m_resourceType);
+        writeValue<long>(stream, data.m_accumulateResource.m_quantity);
         break;
     case eVCUpgradeTown:
-        {
-            stream << data.m_upgradeTown.m_townLoc;
-            signed char level = data.m_upgradeTown.m_hallLevel;
-            stream << level;
-            level = data.m_upgradeTown.m_castleLevel;
-            stream << level;
-        }
+        stream << data.m_upgradeTown.m_townLoc;
+        writeValue<signed char>(stream, data.m_upgradeTown.m_hallLevel);
+        writeValue<signed char>(stream, data.m_upgradeTown.m_castleLevel);
         break;
     case eVCBuildHolyGrailStruct:
         stream << data.m_buildHolyGrailStruct.m_townLoc;
@@ -211,11 +205,8 @@ void TGameMapHeader::_writeVictoryCondition(const TVictoryConditionData& data, T
         stream << data.m_defeatMonster.m_monsterLoc;
         break;
     case eVCTransportArtifact:
-        {
-            unsigned char artifact = data.m_transportArtifact.m_artifact;
-            stream << artifact;
-            stream << data.m_transportArtifact.m_townLoc;
-        }
+        writeValue<unsigned char>(stream, data.m_transportArtifact.m_artifact);
+        stream << data.m_transportArtifact.m_townLoc;
         break;
     }
 }
