@@ -1768,11 +1768,11 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
         }
     }
 
-    if (gpGame->m_mapHeader.m_lossCondition.m_type
+    if (gpGame->m_mapHeader.m_lossCondition.Type
             == LOSS_CONDITION_LOSE_HERO) {
-        type_point lossHero(gpGame->m_mapHeader.m_lossCondition.m_heroX,
-                            gpGame->m_mapHeader.m_lossCondition.m_heroY,
-                            gpGame->m_mapHeader.m_lossCondition.m_heroZ);
+        type_point lossHero(gpGame->m_mapHeader.m_lossCondition.HeroX,
+                            gpGame->m_mapHeader.m_lossCondition.HeroY,
+                            gpGame->m_mapHeader.m_lossCondition.HeroZ);
         NewmapCell* cell = gpGame->getCell(lossHero);
         if (!cell->m_isTrigger || cell->m_type != HERO) {
             for (placeholderIndex = 0; placeholderIndex < placeholders.size();

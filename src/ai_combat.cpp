@@ -1419,8 +1419,8 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
                 && static_cast<unsigned char>(gpGame->m_mapHeader.m_victoryCondition
                     .appliesToPlayer(g_netLocalGamePos)))
                 value += 5000000;
-            if (gpGame->m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO
-                && gpGame->m_mapHeader.m_lossCondition.m_heroId == defendingHero->id)
+            if (gpGame->m_mapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO
+                && gpGame->m_mapHeader.m_lossCondition.HeroID == defendingHero->id)
                 value += 5000000;
         }
     }

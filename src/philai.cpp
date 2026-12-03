@@ -3001,10 +3001,10 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
         townValue += 5000000 / gpGame->townPool.size();
 
     LossConditionStruct& loss = gpGame->m_mapHeader.m_lossCondition;
-    if (loss.m_type == LOSS_CONDITION_LOSE_TOWN
-        && loss.m_townX == enemyTown->mapX
-        && loss.m_townY == enemyTown->mapY
-        && loss.m_townZ == enemyTown->mapZ)
+    if (loss.Type == LOSS_CONDITION_LOSE_TOWN
+        && loss.TownX == enemyTown->mapX
+        && loss.TownY == enemyTown->mapY
+        && loss.TownZ == enemyTown->mapZ)
         townValue += 5000000;
 
     return combatValue + townValue;

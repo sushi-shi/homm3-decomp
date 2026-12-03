@@ -3650,9 +3650,9 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     }
 
-    if (m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_HERO) {
-        type_point lcheroLoc(m_mapHeader.m_lossCondition.m_heroX, m_mapHeader.m_lossCondition.m_heroY, m_mapHeader.m_lossCondition.m_heroZ);
-        m_mapHeader.m_lossCondition.m_heroId = -1;
+    if (m_mapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO) {
+        type_point lcheroLoc(m_mapHeader.m_lossCondition.HeroX, m_mapHeader.m_lossCondition.HeroY, m_mapHeader.m_lossCondition.HeroZ);
+        m_mapHeader.m_lossCondition.HeroID = -1;
         for (i = 0; i < kNumHeroes; ++i) {
             type_point poolheroLoc(heroPool[i].mapX, heroPool[i].mapY,
                                    heroPool[i].mapZ);
@@ -3664,20 +3664,20 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 }
                 if (numHumanTeams > 1
                     || isComputerTeam(getTeam(heroPool[i].playerOwner))) {
-                    m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+                    m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
                 } else {
-                    m_mapHeader.m_lossCondition.m_heroId = i;
+                    m_mapHeader.m_lossCondition.HeroID = i;
                 }
                 break;
             }
         }
-        if (m_mapHeader.m_lossCondition.m_heroId == -1)
-            m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+        if (m_mapHeader.m_lossCondition.HeroID == -1)
+            m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
     }
 
-    if (m_mapHeader.m_lossCondition.m_type == LOSS_CONDITION_LOSE_TOWN) {
+    if (m_mapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_TOWN) {
         town* thisTown = getTown(getTownId(
-            m_mapHeader.m_lossCondition.m_townX, m_mapHeader.m_lossCondition.m_townY, m_mapHeader.m_lossCondition.m_townZ));
+            m_mapHeader.m_lossCondition.TownX, m_mapHeader.m_lossCondition.TownY, m_mapHeader.m_lossCondition.TownZ));
         int numHumanTeams = 0;
         for (int team = 0; team < NUM_PLAYERS; ++team) {
             if (isHumanTeam(team))
@@ -3686,7 +3686,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         if (numHumanTeams > 1
             || isComputerTeam(getTeam(thisTown->m_owner))
             || thisTown->m_owner == -1)
-            m_mapHeader.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+            m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
     }
 }
 
@@ -5732,27 +5732,27 @@ int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
     switch (type) {
     case LOSS_CONDITION_LOSE_TOWN:
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_townX = value & 0xff;
+        m_lossCondition.TownX = value & 0xff;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_townY = value & 0xff;
+        m_lossCondition.TownY = value & 0xff;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_townZ = value & 0xff;
+        m_lossCondition.TownZ = value & 0xff;
         return 0;
 
     case LOSS_CONDITION_LOSE_HERO:
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_heroX = value & 0xff;
+        m_lossCondition.HeroX = value & 0xff;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_heroY = value & 0xff;
+        m_lossCondition.HeroY = value & 0xff;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_heroZ = value & 0xff;
+        m_lossCondition.HeroZ = value & 0xff;
         return 0;
 
     case LOSS_CONDITION_TIME_LIMIT:
         if (infile->read(&shortValue, sizeof(shortValue))
             < sizeof(shortValue))
             return -1;
-        m_lossCondition.m_numDays = shortValue;
+        m_lossCondition.NumDays = shortValue;
         return 0;
     }
     return 0;
@@ -5771,17 +5771,17 @@ int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
     short shortBuffer;
     switch (type) {
     case LOSS_CONDITION_LOSE_TOWN:
-        writeValue<char>(outfile, m_lossCondition.m_townX);
-        writeValue<char>(outfile, m_lossCondition.m_townY);
-        writeValue<char>(outfile, m_lossCondition.m_townZ);
+        writeValue<char>(outfile, m_lossCondition.TownX);
+        writeValue<char>(outfile, m_lossCondition.TownY);
+        writeValue<char>(outfile, m_lossCondition.TownZ);
         break;
 
     case LOSS_CONDITION_LOSE_HERO:
-        writeValue<short>(outfile, m_lossCondition.m_heroId);
+        writeValue<short>(outfile, m_lossCondition.HeroID);
         break;
 
     case LOSS_CONDITION_TIME_LIMIT:
-        shortBuffer = m_lossCondition.m_numDays;
+        shortBuffer = m_lossCondition.NumDays;
         DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
         if (outfile->write(&shortBuffer, sizeof(shortBuffer))
             < sizeof(shortBuffer))
@@ -5803,11 +5803,11 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
     case LOSS_CONDITION_LOSE_TOWN: {
         int value;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_townX = value & 0xff;
+        m_lossCondition.TownX = value & 0xff;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_townY = value & 0xff;
+        m_lossCondition.TownY = value & 0xff;
         infile->read(&value, sizeof(char));
-        m_lossCondition.m_townZ = value & 0xff;
+        m_lossCondition.TownZ = value & 0xff;
         return 0;
     }
 
@@ -5815,21 +5815,21 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
         if (saveVersion == g_saveVersionLossHeroCoordinates) {
             int value;
             infile->read(&value, sizeof(char));
-            m_lossCondition.m_heroX = value & 0xff;
+            m_lossCondition.HeroX = value & 0xff;
             infile->read(&value, sizeof(char));
-            m_lossCondition.m_heroY = value & 0xff;
+            m_lossCondition.HeroY = value & 0xff;
             infile->read(&value, sizeof(char));
-            m_lossCondition.m_heroZ = value & 0xff;
+            m_lossCondition.HeroZ = value & 0xff;
             return 0;
         } else {
-            m_lossCondition.m_heroId = loadHeroIdShort(infile, saveVersion);
+            m_lossCondition.HeroID = loadHeroIdShort(infile, saveVersion);
             return 0;
         }
 
     case LOSS_CONDITION_TIME_LIMIT:
         if (infile->read(&timeLimit, sizeof(timeLimit)) < sizeof(timeLimit))
             return -1;
-        m_lossCondition.m_numDays = timeLimit;
+        m_lossCondition.NumDays = timeLimit;
         return 0;
     }
     return 0;
@@ -6057,9 +6057,9 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
-    m_lossCondition.m_type = x;
-    m_lossCondition.m_gameLost = false;
-    m_lossCondition.m_playerLoser = -1;
+    m_lossCondition.Type = x;
+    m_lossCondition.GameLost = false;
+    m_lossCondition.playerLoser = -1;
     if (static_cast<unsigned char>(x) != g_savedConditionNone)
         readLossCondition(x, infile);
 
@@ -6310,12 +6310,12 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     if (m_victoryCondition.Type != VICTORY_CONDITION_NONE)
         saveVictoryCondition(charBuffer, outfile);
 
-    charBuffer = m_lossCondition.m_type;
+    charBuffer = m_lossCondition.Type;
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
 
-    if (m_lossCondition.m_type != LOSS_CONDITION_NONE)
+    if (m_lossCondition.Type != LOSS_CONDITION_NONE)
         saveLossCondition(charBuffer, outfile);
 
     charBuffer = numTeams;
@@ -6492,9 +6492,9 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 
     if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
         return -1;
-    m_lossCondition.m_type = x;
-    m_lossCondition.m_gameLost = false;
-    m_lossCondition.m_playerLoser = -1;
+    m_lossCondition.Type = x;
+    m_lossCondition.GameLost = false;
+    m_lossCondition.playerLoser = -1;
     if (static_cast<unsigned char>(x) != g_savedConditionNone)
         loadLossCondition(x, infile, saveVersion);
 

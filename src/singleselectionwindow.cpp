@@ -3282,7 +3282,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     gpGame->setupOrigData();
 
     NewSMapHeader header;
-    header.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+    header.m_lossCondition.Type = LOSS_CONDITION_NONE;
     header.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     header.HasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
     header.m_difficulty = 1;
@@ -4156,7 +4156,7 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
                 return gameFileProblem;
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_NOT_PLAYABLE));
         } else {
-            header->m_header.m_lossCondition.m_type = LOSS_CONDITION_NONE;
+            header->m_header.m_lossCondition.Type = LOSS_CONDITION_NONE;
             header->m_header.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
             header->m_header.m_difficulty = 0;
             strcpy(header->m_title, g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
@@ -4462,7 +4462,7 @@ DC_ADDRESS(0x139ca4, 0x28)
 MAC_ADDRESS(0x17bc24, 0x3c)
 void getLCText(LossConditionStruct* lc, char* text)
 {
-    strcpy(text, g_lossConditionDesc[lc->m_type + 1]);
+    strcpy(text, g_lossConditionDesc[lc->Type + 1]);
 }
 
 VA(0x005840f0, 0x45C)
@@ -4531,8 +4531,8 @@ void TSingleSelectionWindow::drawBasicMapInfo()
         VictoryIcon->Draw(0, 11, 0, 0,
             VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
             gpWindowManager->screenBitmap, 420, 308, false, true);
-    if (lc->m_type >= 0)
-        LossIcon->Draw(0, lc->m_type, 0, 0,
+    if (lc->Type >= 0)
+        LossIcon->Draw(0, lc->Type, 0, 0,
             LossIcon->GetWidth(), LossIcon->GetHeight(),
             gpWindowManager->screenBitmap, 420, 365, false, true);
     else
@@ -4660,9 +4660,9 @@ int TSingleSelectionWindow::update()
                                 VictoryIcon->GetWidth(),
                                 VictoryIcon->GetHeight(),
                                 gpWindowManager->screenBitmap, 309, rowY, false, true);
-                        if (hdr->m_header.m_lossCondition.m_type >= 0)
+                        if (hdr->m_header.m_lossCondition.Type >= 0)
                             LossIcon->Draw(0,
-                                hdr->m_header.m_lossCondition.m_type, 0, 0,
+                                hdr->m_header.m_lossCondition.Type, 0, 0,
                                 LossIcon->GetWidth(),
                                 LossIcon->GetHeight(),
                                 gpWindowManager->screenBitmap, 342, rowY, false, true);
@@ -8901,8 +8901,8 @@ VA(0x00592030, 0x33)
 bool TSortMapsByLoss::operator()(const GameSelectionHeadersStruct& a,
                                  const GameSelectionHeadersStruct& b) const
 {
-    int typeA = a.m_header.m_lossCondition.m_type;
-    int typeB = b.m_header.m_lossCondition.m_type;
+    int typeA = a.m_header.m_lossCondition.Type;
+    int typeB = b.m_header.m_lossCondition.Type;
 
     if (m_direction)
         return typeB < typeA;

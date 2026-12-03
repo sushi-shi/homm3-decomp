@@ -346,8 +346,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     iconWidget* loss = new iconWidget(
         417, 359, 32, 24, -1, "scnrloss.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
-    if (lc->m_type >= 0)
-        loss->setIconFrame(lc->m_type);
+    if (lc->Type >= 0)
+        loss->setIconFrame(lc->Type);
     else
         loss->setIconFrame(3);
     Widgets.push_back(loss);

@@ -9,8 +9,8 @@
 
 inline void LossConditionStruct::recordLoss(signed char player)
 {
-    m_playerLoser = player;
-    m_gameLost = true;
+    playerLoser = player;
+    GameLost = true;
 }
 
 // The canonical team helper, with its nested isHuman call; the caller
@@ -630,9 +630,9 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
             break;
         }
     }
-    if (m_type != LOSS_CONDITION_LOSE_HERO)
+    if (Type != LOSS_CONDITION_LOSE_HERO)
         return false;
-    if (loser->id == m_heroId)
+    if (loser->id == HeroID)
         return true;
     return false;
 }
@@ -642,9 +642,9 @@ MAC_ADDRESS(0x1ff2a4, 0x60)
 unsigned char LossConditionStruct::heroKilled(const hero* loser)
 {
     if (checkForDefeatedHeroLoss(loser)) {
-        m_type = LOSS_CONDITION_LOSE_HERO;
-        m_heroId = loser->id;
-        m_gameLost = true;
+        Type = LOSS_CONDITION_LOSE_HERO;
+        HeroID = loser->id;
+        GameLost = true;
         return 1;
     }
     return 0;
@@ -660,13 +660,13 @@ MAC_ADDRESS(0x1ff304, 0x140)
 bool LossConditionStruct::checkForDefeatedTownLoss(
     const int oldOwner, const town* lostTown)
 {
-    if (m_type != LOSS_CONDITION_LOSE_TOWN)
+    if (Type != LOSS_CONDITION_LOSE_TOWN)
         return false;
 
-    type_point target(m_townX, m_townY, m_townZ);
+    type_point target(TownX, TownY, TownZ);
     if (target == lostTown->getLocation()) {
         recordLoss(static_cast<signed char>(oldOwner));
-        return m_gameLost;
+        return GameLost;
     }
     return false;
 }
@@ -678,13 +678,13 @@ MAC_ADDRESS(0x1ff444, 0x78)
 // proves bool despite the lowered byte debug primitive.
 bool LossConditionStruct::checkForTimeLimitExpired()
 {
-    if (m_type == LOSS_CONDITION_TIME_LIMIT) {
+    if (Type == LOSS_CONDITION_TIME_LIMIT) {
         // The full unsigned calendar expression; getCurrentTurn() returns a
         // short and would narrow it.
         int days = (static_cast<unsigned short>(gpGame->month) * 4
             + static_cast<unsigned short>(gpGame->week) - 5) * 7
           + gpGame->day;
-        if (days > m_numDays) {
+        if (days > NumDays) {
             recordLoss(static_cast<signed char>(g_netLocalGamePos));
             return true;
         }

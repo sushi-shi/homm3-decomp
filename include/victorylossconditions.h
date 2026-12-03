@@ -11,7 +11,7 @@ class hero;
 class town;
 
 // The condition types of VictoryConditionStruct::Type and
-// LossConditionStruct::m_type: the map format's victory and loss ordinals.
+// LossConditionStruct::Type: the map format's victory and loss ordinals.
 enum EVictoryConditionType {
     // VictoryConditionStruct initializes m_type to -1; DC and Mac
     // displayVCWinLoss both dispatch this empty condition separately. A
@@ -172,25 +172,25 @@ SIZE(VictoryConditionStruct, 0x4C);
 // Original DisplayLCWinLoss and CPlayerLostMsg publics use AAU: source struct.
 struct LossConditionStruct {
 public:
-    signed char m_type;
+    signed char Type;
     char m_paddingBeforeTownPosition[3];
-    int m_townX;
-    int m_townY;
-    int m_townZ;
-    int m_heroX;
-    int m_heroY;
-    int m_heroZ;
-    int m_heroId;
-    short m_numDays;
+    int TownX;
+    int TownY;
+    int TownZ;
+    int HeroX;
+    int HeroY;
+    int HeroZ;
+    int HeroID;
+    short NumDays;
     // Bool inferred from the native direct return through the proven bool
     // town-loss interface; all writers assign zero or one. DC 0x20 is lowered.
-    bool m_gameLost;
-    signed char m_playerLoser;
+    bool GameLost;
+    signed char playerLoser;
 
     VA(0x0045bac0, 0xE)  // retained retail body
     DC_ADDRESS(0x0bccfc, 0x22)
     LossConditionStruct()
-      : m_type(LOSS_CONDITION_NONE), m_gameLost(false), m_playerLoser(-1) {}
+      : Type(LOSS_CONDITION_NONE), GameLost(false), playerLoser(-1) {}
     bool checkForDefeatedHeroLoss(const hero* loser);
     unsigned char heroKilled(const hero* loser);
     bool checkForDefeatedTownLoss(int oldOwner,

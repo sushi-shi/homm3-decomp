@@ -2479,7 +2479,7 @@ MAC_ADDRESS(0x11312c, 0xdc)
 void sendPlayerLost()
 {
     if (gbRemoteOn) {
-        CPlayerLostMsg msg(gpGame->m_mapHeader.m_lossCondition.m_playerLoser,
+        CPlayerLostMsg msg(gpGame->m_mapHeader.m_lossCondition.playerLoser,
                            gpGame->m_mapHeader.m_lossCondition);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
@@ -2985,15 +2985,15 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
     int localPos = gpGame->getLocalPlayerGamePos();
     unsigned char showedEndMessage = 0;
 
-    switch (lossCondition.m_type) {
+    switch (lossCondition.Type) {
     case LOSS_CONDITION_LOSE_TOWN:
-        if (lossCondition.m_gameLost) {
-            if (gpGame->onSameTeam(localPos, lossCondition.m_playerLoser)) {
+        if (lossCondition.GameLost) {
+            if (gpGame->onSameTeam(localPos, lossCondition.playerLoser)) {
                 gameLost = 1;
                 town* lostTown = gpGame->getTown(
-                    gpGame->getTownId(lossCondition.m_townX,
-                                      lossCondition.m_townY,
-                                      lossCondition.m_townZ));
+                    gpGame->getTownId(lossCondition.TownX,
+                                      lossCondition.TownY,
+                                      lossCondition.TownZ));
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT), lostTown->m_name.c_str());
                 if (remoteCheck) {
                     gbGameOver = 1;
@@ -3004,24 +3004,24 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
                              -1, 0, -1, 0);
                 showedEndMessage = 1;
             } else {
-                HOMM3_RELEASE_VERIFY(localPos != lossCondition.m_playerLoser);
+                HOMM3_RELEASE_VERIFY(localPos != lossCondition.playerLoser);
             }
         }
         break;
 
     case LOSS_CONDITION_LOSE_HERO:
-        if (lossCondition.m_gameLost) {
-            if (gpGame->onSameTeam(localPos, lossCondition.m_playerLoser)) {
+        if (lossCondition.GameLost) {
+            if (gpGame->onSameTeam(localPos, lossCondition.playerLoser)) {
                 gameLost = 1;
-                if (localPos == lossCondition.m_playerLoser) {
+                if (localPos == lossCondition.playerLoser) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT),
-                            gpGame->getHero(lossCondition.m_heroId)->name);
+                            gpGame->getHero(lossCondition.HeroID)->name);
                 } else {
                     char* loserName =
-                        gpGame->getPlayerName(lossCondition.m_playerLoser);
+                        gpGame->getPlayerName(lossCondition.playerLoser);
                     if (loserName)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT), loserName,
-                                gpGame->getHero(lossCondition.m_heroId)->name);
+                                gpGame->getHero(lossCondition.HeroID)->name);
                 }
                 if (remoteCheck) {
                     gbGameOver = 1;
@@ -3032,13 +3032,13 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
                              -1, 0, -1, 0);
                 showedEndMessage = 1;
             } else {
-                HOMM3_RELEASE_VERIFY(localPos != lossCondition.m_playerLoser);
+                HOMM3_RELEASE_VERIFY(localPos != lossCondition.playerLoser);
             }
         }
         break;
 
     case LOSS_CONDITION_TIME_LIMIT:
-        if (lossCondition.m_gameLost) {
+        if (lossCondition.GameLost) {
             if (remoteCheck)
                 gbGameOver = 1;
             else

@@ -5820,7 +5820,7 @@ void advManager::heroLoses(hero* who, int vanishSound)
     updateRadar(true, true, false, false, false);
     advWindow->updateHeroLocators(-1, true, true);
     if (gpGame->m_mapHeader.m_lossCondition.heroKilled(who)) {
-        gpGame->m_mapHeader.m_lossCondition.m_playerLoser = owner;
+        gpGame->m_mapHeader.m_lossCondition.playerLoser = owner;
         checkEndGame(0);
     }
 }

@@ -166,11 +166,11 @@ void game::getLossConditionText(char* text)
     // Dreamcast lines 646, 655 and 662 retain TTextResource::operator[]
     // for the hero, time-limit and standard-loss text lookups.
     LossConditionStruct& loss = m_mapHeader.m_lossCondition;
-    if (loss.m_type != -1) {
-        switch (loss.m_type) {
+    if (loss.Type != -1) {
+        switch (loss.Type) {
         case LOSS_CONDITION_LOSE_TOWN: {
             town* targetTown = getTown(getTownId(
-                loss.m_townX, loss.m_townY, loss.m_townZ));
+                loss.TownX, loss.TownY, loss.TownZ));
             const char* targetType;
             if (targetTown->isCastle())
                 targetType = g_generalText->GetText(GENERAL_TEXT_CASTLE_LOWERCASE);
@@ -181,14 +181,14 @@ void game::getLossConditionText(char* text)
             break;
         }
         case LOSS_CONDITION_LOSE_HERO: {
-            hero* targetHero = getHero(loss.m_heroId);
+            hero* targetHero = getHero(loss.HeroID);
             sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
             break;
         }
         case LOSS_CONDITION_TIME_LIMIT: {
-            int lossMonth = (loss.m_numDays - 1) / 28 + 1;
-            int lossWeek = (loss.m_numDays - (lossMonth - 1) * 28 - 1) / 7 + 1;
-            int dayOfWeek = (loss.m_numDays - 1) % 7 + 1;
+            int lossMonth = (loss.NumDays - 1) / 28 + 1;
+            int lossWeek = (loss.NumDays - (lossMonth - 1) * 28 - 1) / 7 + 1;
+            int dayOfWeek = (loss.NumDays - 1) % 7 + 1;
             sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_TIME_LIMIT_FORMAT], lossMonth, lossWeek, dayOfWeek);
             break;
         }
