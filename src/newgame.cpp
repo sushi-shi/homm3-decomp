@@ -149,7 +149,7 @@ void game::ShowScenInfo()
 {
     if (gbInCampaign) {
         TCampaignBrief campaignBrief(false, true);
-        campaignBrief.doModal();
+        campaignBrief.DoModal();
         if (gpWindowManager->dialogReturn == NEWGAME_CAMPAIGN_BRIEF_RESTART)
             gGameCommand = NEWGAME_COMMAND_RESTART;
     } else {

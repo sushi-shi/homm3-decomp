@@ -1495,7 +1495,7 @@ int oldmain()
                     }
                 } else {
                     TCampaignBrief campaignBriefWindow(false, false);
-                    campaignBriefWindow.doModal();
+                    campaignBriefWindow.DoModal();
                 }
 
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
@@ -1680,7 +1680,7 @@ static int doCampaignWindow(bool newGame, int campaignSet)
             return 0;
         {
             TCampaignBrief campaignBrief(newGame, false);
-            campaignBrief.doModal();
+            campaignBrief.DoModal();
         }
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
             return 1;
@@ -1743,7 +1743,7 @@ static unsigned char doCampaignWindow()
             if (gpWindowManager->dialogReturn) {
                 gbInCampaign = true;
                 TCampaignBrief campaignBrief(true, false);
-                campaignBrief.doModal();
+                campaignBrief.DoModal();
                 if (gpWindowManager->dialogReturn
                     != DIALOG_RETURN_CANCEL)
                     return 1;
@@ -3684,7 +3684,7 @@ short game::getMapScore() const
                               * g_mapScoreDifficultyFactor[sSetup.difficulty]);
 }
 
-std::string getCampaignName();
+std::string get_campaign_name();
 
 // E:\gamedcs\kb.cpp:4102
 // The victory screen.  The four numbers the high-score table wants are
@@ -3724,7 +3724,7 @@ static void showCongrats(int hsType)
         baseScore = score;
         dayz = gpGame->sCampaign.get_total_time();
         rating = 100;
-        landName = getCampaignName();
+        landName = get_campaign_name();
     }
 
     int monType = highScoreManager::getMonType(score, hsType);

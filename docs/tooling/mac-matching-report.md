@@ -835,7 +835,7 @@ combined high-score image helper with no identified source owner. The
 button/icon constructors, addWidget and data TOC identities also need
 review. No Mac byte score is claimed for this unadmitted body.
 
-`TCampaignBrief::updateAllyEnemyFlags` is admitted at Mac code
+`TCampaignBrief::UpdateAllyEnemyFlags` is admitted at Mac code
 0:0x64584..0x64720. The official comparison scores 66.99% (276/412 bytes):
 all 13 direct calls and both TOC data references resolve, with one expected
 virtual dispatch whose target remains indirect. The Mac selected-body view
@@ -846,7 +846,7 @@ The focused CAMPAIGNBRIEF build passed, and Windows remains 99.8958% with
 9/9 exact CFG blocks and agreeing calls. No C++ body edit was made for this
 pair.
 
-`TCampaignBrief::select` has an independently bounded Mac proposal at
+`TCampaignBrief::Select` has an independently bounded Mac proposal at
 0:0x63db4..0x64044 (656 bytes), supported by Dreamcast's recorded source
 layout and helper calls. Its selected-body view compiles, but retail reads a
 same-unit uninitialized byte through a direct TOC entry that the current

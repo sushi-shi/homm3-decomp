@@ -477,8 +477,8 @@ and the defence floor. Not applied: the `? 8 : 6` direction counts (8 has
 no name, as in path.cpp), `m_wallLevel[5/13/14]`.
 
 campaignbrief (read whole; constructor, `select`, `updateAllyEnemyFlags`
-and `campaignBriefHandler` non-exact): the call-table domains in the two
-difficulty callbacks and `addBonusIcons`; a leak note on `getCampaignName`
+and `CampaignBriefHandler` non-exact): the call-table domains in the two
+difficulty callbacks and `AddBonusIcons`; a leak note on `getCampaignName`
 (the loaded header is never deleted); the constructor comment's stale
 "Current residual (85.29%)" sentence removed. ai_player `endTurn`: one
 `NORMAL_DIALOG_DEFAULT` from the same helper pass.
@@ -486,7 +486,7 @@ Not applied in campaignbrief: the bonus widget ids 226..241 have DC
 names (`CHOICE_n_ID`, `CHOICE_n_HIGHLIGHT_ID`, `BONUS_TEXT_ID`,
 `ROLLOVER_ID`, ...) whose roles do not fit Complete's layout (226..228
 bitmaps, 229..231 sprites, 232..234 borders, 235..239 difficulty
-buttons); `addBonusIcons`' `static_cast<void>(sizeof(...))` statements
+buttons); `AddBonusIcons`' `static_cast<void>(sizeof(...))` statements
 look like compiler steering (left; flagged for the coordinator); a
 duplicated `VA(...)VA(...)` text inside the second `@carcass` block
 (line ~1312; the label tooling parses those blocks); the handler's
@@ -1191,7 +1191,7 @@ kept CUR = MAX to the last digit):
 | viewarmywindow battle constructor | `WINDOW_FLAG_SAVE_BACKGROUND \| WINDOW_FLAG_SHADOWED` (as its siblings), `font::LEFT_JUSTIFIED`; its 97.20% note dated | 99.01849 |
 | spells `castSpell` | `NORMAL_DIALOG_DEFAULT`, `TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID` with `WIDGET_DIMMED \| WIDGET_UPDATE`, `eSpellEffectLightningBolt`, `getSpellTime(SPELL_HYPNOTIZE)` | 99.98393 |
 | overview `windowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
-| campaignbrief constructor, `campaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
+| campaignbrief constructor, `CampaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
 | philai `getSkillValue` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
 | advmgr `quickInfo` | `NORMAL_DIALOG_POPUP` | 98.95628 |
 | advmgr `setRolloverText`, `quickInfo` | the six idol, temple and fountain visit sums: `hero::HERO_FLAG_*` for twelve `0x...UL` terms | 98.86061, 98.95628 |

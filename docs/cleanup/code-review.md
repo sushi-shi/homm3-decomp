@@ -509,7 +509,7 @@ functions is not a gate, per the brief).
 | `armygrp.h` | `g_ctaUndead/SiegeWeapon/NoMorale/Alive` removed | duplicates of `creature_flags.h`, which armygrp.h includes; the TU-local `g_ctaShooter/Flying/NoMeleePenalty/DoubleRangedValue` copies go too |
 | `hiscore.h` | `CHSInputDlg::BACKGROUND_ID`, `STANDARD_CREATURE_1_ID`, `CAMPAIGN_CREATURE_1_ID` | Dreamcast enumerators for 500, 1004 and 1015 |
 | `bottomviewsubwindow.h` | hero-banner ids and the resource message's two ids | the hero banner copies `TQuickHeroWindow`'s Dreamcast roster (2001..2011) |
-| `campaignbrief.h` | note: Complete renumbers the bonus row after `CHOICE_3_ID`; `addBonusIcons` uses `CHOICE_1..3_ID` | ids 229..242 hold other widgets than the Dreamcast names say, so they stay numeric |
+| `campaignbrief.h` | note: Complete renumbers the bonus row after `CHOICE_3_ID`; `AddBonusIcons` uses `CHOICE_1..3_ID` | ids 229..242 hold other widgets than the Dreamcast names say, so they stay numeric |
 | `dxplay.h` | `EDPlayConnectionFlags` removed | duplicate of dplobby.h's `DPLCONNECTION_CREATESESSION` |
 | `armygrp.h` | `getArmyMorale`'s `arg5` is `groupAlignments` | forwarded to `getMorale`'s parameter of that name |
 | `kb.h` | `TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT` | array bound and kb.cpp's four loops |

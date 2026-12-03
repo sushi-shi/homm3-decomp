@@ -297,7 +297,7 @@ public:
     // environment instead of steering /Ob2 from a stripped-down surrogate.
     //
     // Complete's bonus row diverges from the Dreamcast roster after
-    // CHOICE_3_ID. addBonusIcons still gives 226..228 to the three bitmap
+    // CHOICE_3_ID. AddBonusIcons still gives 226..228 to the three bitmap
     // pictures, but 229..231 are the sprite form of the same pictures,
     // 232..234 the selection frames, 235..239 the difficulty buttons,
     // 240 and 241 the difficulty arrows and 242 the caption. The Dreamcast
@@ -459,15 +459,15 @@ public:
 
     TCampaignBrief(bool newCampaign, bool bViewFromGame);
     virtual ~TCampaignBrief();
-    void addBonusIcons();
-    void updateBonusIcons();
-    void doModal();
-    void select(int which);
-    void clearSelected();
-    void resetMapAndDescription(int which);
+    void AddBonusIcons();
+    void UpdateBonusIcons();
+    void DoModal();
+    void Select(int which);
+    void ClearSelected();
+    void ResetMapAndDescription(int which);
     void setHumanSlot();
-    void setupCurrentTerritory();
-    void updateAllyEnemyFlags();
+    void SetupCurrentTerritory();
+    void UpdateAllyEnemyFlags();
     void updateDifficultyButtons();
 
 private:
@@ -475,7 +475,7 @@ private:
     // private helper, proving the owning header grants it friendship;
     // campaignbrief.cpp declares the static ahead of this header so the
     // friend binds to it.
-    friend int campaignBriefHandler(message& msg);
+    friend int CampaignBriefHandler(message& msg);
     // The DC class type contains this private member in addition to the
     // same-named file-scope helper emitted by campaignbrief.obj.
     void showTerritorySmacker(unsigned char evilPost);

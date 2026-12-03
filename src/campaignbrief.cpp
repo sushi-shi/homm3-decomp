@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 class message;
-static int campaignBriefHandler(message& msg);
+static int CampaignBriefHandler(message& msg);
 #include "campaignbrief.h"
 #include "game.h"
 
@@ -76,13 +76,13 @@ int increaseCampaignDifficulty(message& msg);
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor); MAC_ABSTRACTION_FROM(tokens1:a3b0da7ff4ad,16.5939): scenario count query now preserves nested getStartOptions and private option ownership; native count dispatch remains expanded.
-void TCampaignBrief::select(int which)
+void TCampaignBrief::Select(int which)
 {
     if (m_scenarios[which].m_available) {
-        clearSelected();
+        ClearSelected();
         getWidget(MAP_SELECTED_1_ID + which)->show();
         m_selectedScenario = which;
-        resetMapAndDescription(which);
+        ResetMapAndDescription(which);
 
         if (!g_campaignBriefViewFromGame) {
             gpGame->sSetup = m_scenarios[which].m_gameSetup;
@@ -117,9 +117,9 @@ void TCampaignBrief::select(int which)
             if (ok)
                 ok->enable(1);
         }
-        updateBonusIcons();
+        UpdateBonusIcons();
         updateDifficultyButtons();
-        updateAllyEnemyFlags();
+        UpdateAllyEnemyFlags();
         drawWindow(true, 0xffff0001, 0xffff);
     }
 }
@@ -170,7 +170,7 @@ VA_COMPGEN(0x0054DEB0, 0x13, VECTOR_CAPACITY, THeroID)
 // scroller (type_text_scroller::SetText) instead.
 DC_ADDRESS(0x058938, 0x6a)
 MAC_ADDRESS(0x06439c, 0xb0)
-void TCampaignBrief::resetMapAndDescription(int which)
+void TCampaignBrief::ResetMapAndDescription(int which)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -185,7 +185,7 @@ void TCampaignBrief::resetMapAndDescription(int which)
 // ResetMapAndDescription.
 DC_ADDRESS(0x0589a4, 0x84)
 MAC_ADDRESS(0x06444c, 0x88)
-void TCampaignBrief::clearSelected()
+void TCampaignBrief::ClearSelected()
 {
     for (int i = 0; i < m_campaign->getScenarioCount(); i++) {
         if (m_scenarios[i].m_available)
@@ -200,7 +200,7 @@ void TCampaignBrief::clearSelected()
 // line 913).
 DC_ADDRESS(0x058a28, 0x74)
 MAC_ADDRESS(0x0644d4, 0xb0)
-void TCampaignBrief::setupCurrentTerritory()
+void TCampaignBrief::SetupCurrentTerritory()
 {
     if (g_campaignBriefViewFromGame) {
         m_selectedScenario = gpGame->sCampaign.iCurMap;
@@ -250,7 +250,7 @@ int g_campaignBriefPlayerSlot;
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
-void TCampaignBrief::updateAllyEnemyFlags()
+void TCampaignBrief::UpdateAllyEnemyFlags()
 {
     g_campaignBriefPlayerSlot =
         m_campaign->getScenario(m_selectedScenario)->getStartOptionPlayer(
@@ -280,7 +280,7 @@ void TCampaignBrief::updateAllyEnemyFlags()
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)
-void TCampaignBrief::addBonusIcons()
+void TCampaignBrief::AddBonusIcons()
 {
     int i;
 
@@ -406,7 +406,7 @@ void TCampaignBrief::addBonusIcons()
 VA(0x00458d40, 0x297)
 DC_ADDRESS(0x058c00, 0x1ac)
 MAC_ADDRESS(0x0650a4, 0x2f0)  // Select callee, dc-order-map after AddBonusIcons
-void TCampaignBrief::updateBonusIcons()
+void TCampaignBrief::UpdateBonusIcons()
 {
     int selectedScenario = m_selectedScenario;
     ScenarioStruct* scenario = m_campaign->m_scenarios[selectedScenario];
@@ -501,8 +501,8 @@ void TCampaignBrief::updateDifficultyButtons()
 // Loop-counter signedness follows each retail compare: the preview append,
 // territory scan, flag and button loops test with jge/jl, and only the
 // availability copy against m_scenarios.size() is unsigned. Mac's expanded
-// setupCurrentTerritory bounds its scan by the campaign's signed scenario
-// count, as clearSelected does. Retail copies the availability byte without
+// SetupCurrentTerritory bounds its scan by the campaign's signed scenario
+// count, as ClearSelected does. Retail copies the availability byte without
 // a bool normalization and sign-extends the region colour. Together these
 // raise the constructor from 90.39% to 92.71%.
 // Region loop: retail (0x459f20..) and Mac (0x65cb0..) both read the
@@ -543,7 +543,7 @@ void TCampaignBrief::updateDifficultyButtons()
 // availability tests through CampaignScenarioPreview::isAvailable(), the
 // two free sites the replay asks for (each alone: 99.57%). The other
 // availability reads stay direct: the accessor is byte-neutral in select,
-// clearSelected and the handler on Windows, but lowers Mac select
+// ClearSelected and the handler on Windows, but lowers Mac select
 // (16.45 -> 14.94%), so CodeWarrior's body reads the field there.
 // Measured and rejected: offsets/colour with a scenario local (94.28),
 // offsets only (93.85), colour only (93.55), no colour local (87.85),
@@ -730,7 +730,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         font::LEFT_JUSTIFIED, 0, 8));
     }
 
-    setupCurrentTerritory();
+    SetupCurrentTerritory();
 
     Widgets.push_back(new textWidget(
                     481, 213, 281 - (bViewFromGame ? 64 : 0), 32,
@@ -795,7 +795,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         Widgets.push_back(flag);
     }
 
-    addBonusIcons();
+    AddBonusIcons();
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
@@ -853,7 +853,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         }
     }
 
-    select(m_selectedScenario);
+    Select(m_selectedScenario);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     g_campaignBriefReady = 1;
 }
@@ -984,13 +984,13 @@ int TCampaignBrief::convertID2HelpID(int id) const
 VA(0x0045b1b0, 0x28)
 DC_ADDRESS(0x05a308, 0x1a)
 MAC_ADDRESS(0x0679a0, 0x50)
-void TCampaignBrief::doModal()
+void TCampaignBrief::DoModal()
 {
     if (!m_campaign) {
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return;
     }
-    gpWindowManager->doDialog(this, campaignBriefHandler, 0);
+    gpWindowManager->doDialog(this, CampaignBriefHandler, 0);
 }
 
 // Dreamcast supplies the original statement groups, helper boundaries and
@@ -1019,7 +1019,7 @@ void TCampaignBrief::doModal()
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
-static int campaignBriefHandler(message& msg)
+static int CampaignBriefHandler(message& msg)
 {
     TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
     int exitFlag = 0;
@@ -1056,7 +1056,7 @@ static int campaignBriefHandler(message& msg)
             }
 
             if (!g_campaignBriefFlashLeft)
-                brief->select(brief->m_selectedScenario);
+                brief->Select(brief->m_selectedScenario);
             else
                 brief->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                   heroWindow::MAX_WIDGET_ID);
@@ -1156,7 +1156,7 @@ static int campaignBriefHandler(message& msg)
     case TCampaignBrief::MAP_ENABLED_1_ID + 30:
     case TCampaignBrief::MAP_ENABLED_1_ID + 31:
         if (!g_campaignBriefViewFromGame)
-            brief->select(msg.codeY - TCampaignBrief::MAP_ENABLED_1_ID);
+            brief->Select(msg.codeY - TCampaignBrief::MAP_ENABLED_1_ID);
         break;
 
     case TCampaignBrief::MAP_SELECTED_1_ID + 0:
@@ -1192,7 +1192,7 @@ static int campaignBriefHandler(message& msg)
     case TCampaignBrief::MAP_SELECTED_1_ID + 30:
     case TCampaignBrief::MAP_SELECTED_1_ID + 31:
         if (!g_campaignBriefViewFromGame)
-            brief->select(msg.codeY - TCampaignBrief::MAP_SELECTED_1_ID);
+            brief->Select(msg.codeY - TCampaignBrief::MAP_SELECTED_1_ID);
         break;
 
     case TCampaignBrief::CHOICE_1_ID:
@@ -1213,7 +1213,7 @@ static int campaignBriefHandler(message& msg)
             widget* ok = brief->getWidget(DIALOG_RETURN_OK);
             if (ok)
                 ok->enable(1);
-            brief->updateAllyEnemyFlags();
+            brief->UpdateAllyEnemyFlags();
             brief->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                               heroWindow::MAX_WIDGET_ID);
         }
@@ -1279,7 +1279,7 @@ DC_ADDRESS(0x05ab48, 0x3a)
 MAC_ADDRESS(0x06824c, 0x94)
 // Original bug: the header is never deleted, so each call leaks one
 // CampaignHeaderStruct.
-std::string getCampaignName()
+std::string get_campaign_name()
 {
     const char* fileName = gpGame->sCampaign.getCampaignFileName().c_str();
     TCampaignBrief::CampaignHeaderStruct* header =
