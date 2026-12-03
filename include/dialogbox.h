@@ -40,7 +40,7 @@ public:
     virtual void updateText(const char* newText);
 
 protected:
-    textWidget* m_textWidget;
+    textWidget* pTextWidget;
     virtual void calcDimensions(const char* text, font* currentFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);

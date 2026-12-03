@@ -153,7 +153,7 @@ MAC_COMPGEN_ADDRESS(0x0a23a8, 0x60, IMPLICIT_DTOR, CTextDialog)
 // Original: CTextDialog::CTextDialog; dialogbox.cpp:139
 DC_ADDRESS(0x081d8c, 0x74)
 CTextDialog::CTextDialog(const char* text, font* currentFont, unsigned winType)
-    : TDialogBox(winType), m_textWidget(NULL)
+    : TDialogBox(winType), pTextWidget(NULL)
 {
     setup(text, currentFont);
 }
@@ -164,7 +164,7 @@ MAC_ADDRESS(0x0a20b4, 0x40)
 CTextDialog::CTextDialog(unsigned winType)
     : TDialogBox(winType)
 {
-    m_textWidget = NULL;
+    pTextWidget = NULL;
 }
 
 VA(0x00490820, 0x26B)
@@ -184,12 +184,12 @@ unsigned char CTextDialog::setup(const char* text, font* currentFont)
     height = winHeight;
     TDialogBox::setup(winX, winY, winWidth, winHeight);
 
-    m_textWidget = new textWidget(
+    pTextWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
         text, currentFont->get_Name(), font::PRIMARY, -1,
         font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_textWidget);
-    addWidget(m_textWidget, -1);
+    Widgets.push_back(pTextWidget);
+    addWidget(pTextWidget, -1);
     return 1;
 }
 
@@ -230,6 +230,6 @@ DC_ADDRESS(0x081fb0, 0x50)
 MAC_ADDRESS(0x0a2370, 0x38)
 void CTextDialog::updateText(const char* newText)
 {
-    if (m_textWidget)
-        m_textWidget->setText(newText);
+    if (pTextWidget)
+        pTextWidget->setText(newText);
 }
