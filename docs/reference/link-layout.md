@@ -90,6 +90,42 @@ what each of the six objects requires is in runtime-link, "The back end
 merges two streams by offset". All six compile that way; `rmg_voronoi`'s
 precompiled part is not retail's yet (see the table).
 
+### The game's project setting (2026-12-03)
+
+The other 139 game objects compile without a precompiled header, and that
+fits retail object by object. Measured on a fresh whole-image link
+(`s8/placed.py`), all 145 units (initializers more than two named functions
+away from where `link-diff` pairs retail's; claimed functions exact):
+
+| model | misplaced initializers | exact functions |
+| --- | --- | --- |
+| tree: none, the six above on `/YX` | 11 (`rmg_voronoi`'s open masks) | 4,597 of 4,676 |
+| `/YX` on every source's whole leading block | 805 (masks deferred in all 80 mask objects) | 4,594 |
+| `/YX`, one `.pch` in retail (alphabetical) build order | 805 | 4,493 of 137 that compile |
+| `platform.h` and C headers precompiled, `hdrstop` behind them | 88 (the six lose their deferral) | 4,528 of 141 (`bitmap16`, `bitmap24`, `palette`, `cspriteframe` fail on `windows.h`'s `min`/`max`) |
+| `<string>` precompiled, `hdrstop` behind it | 91 (the six; `gzfile` and `tiles` gain a guard) | 4,590 (`cspriteframe` x3, `OnKeyPress` lost; `OnKillFocus`, rmg's `generate` gained) |
+
+- No `/Yc` stub was linked. The C++ compiler's Rich entry (11/8447)
+  counts 145 objects in retail and in the candidate, the game's 145
+  units. A stub that precompiles `<string>` also runs the
+  `ctype<unsigned short>::id` guard itself (measured), and retail runs
+  nothing between `playvideo`'s guard (0x52bdf0) and `puzzlewindow`'s
+  masks (0x52be10), where Dreamcast's `precompiledheaders` sorts.
+- `terrain.h` opens with `<bitset>`, about 41 KB of `<string>` and
+  `<istream>` bodies, so a precompiled `terrain.h` puts its masks behind
+  every function of a source whose headers are all precompiled. The 84
+  objects that run their masks first did not precompile it.
+- `/YX"header"` on a source that does not include the header precompiles
+  its whole leading block, as `/YX` does; a reused `.pch` that is not a
+  prefix of the source's includes is written again; and `cspriteframe`
+  numbers its guards `$S25` with `<string>` ahead of it whether that is
+  read, precompiled, or reused through `/Yu` or `/YX` (the counter travels
+  in the `.pch`), so nothing ahead of its code reached `<string>`.
+- What retail cannot distinguish from the tree: a project-wide `/YX`
+  with `#pragma hdrstop` behind a prefix that has no function bodies and
+  no `windows.h` in the 139, and none in the six. Its objects are the
+  tree's.
+
 ### Inferred choices in those include blocks
 
 Retail fixes how many bytes of function bodies stood ahead of `terrain.h`
