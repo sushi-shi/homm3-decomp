@@ -1259,8 +1259,19 @@ assignment or inside the if does not block it. `old + 1 != 0` is not folded
 either (`lea eax,[ebp+1] / test eax,eax`), so this is a rewrite of the
 compare over the ternary's arms, not constant propagation.
 `homm3 vc6 compile-m` gave M=1 for the function: source, not TU state.
-- evidence: `src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp` note
-- status: explained-lever (which member retail's source bound is unknown)
+The same family closed `TMainFrame::OnCreate` (h3ccmped 0x427290, 99.18 ->
+100): `LONG x = textMetric.tmAveCharWidth;` after a call, used by the next
+statement and again after a further call, compiles as `mov ecx,[m] / mov
+esi,ecx` (the load is substituted into the first use and copied for the
+second), and that changed pseudo order also lets VC6 park zero in EBX for
+the rest of the function. Reading the member through a reference or pointer
+to the structure (`const TEXTMETRIC& metric = textMetric; LONG x =
+metric.tmAveCharWidth;`) gives retail's single `mov esi,[m]` with no zero
+register, wherever the view is bound, as long as it is not also the earlier
+call's argument. A reference to the member itself reloads after the call.
+- evidence: `src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp` and
+  `src/campaign_editor/MainFrame.cpp` notes
+- status: explained-lever (which member or view retail's source bound is unknown)
 - probe: none
 
 ### D13. Bool materialization

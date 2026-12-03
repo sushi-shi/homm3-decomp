@@ -193,9 +193,17 @@ CSize TMainFrame::_getMaxSize()
     return size;
 }
 
-// Retail retains the metric for both pane updates. A LONG snapshot before the
-// pane query recovers its register and stack layout; after-query snapshots and
-// a split declaration/assignment do not. Retail's later metric load remains.
+// Retail reads tmAveCharWidth after the pane query, straight into ESI, and
+// keeps it for both pane updates. A snapshot of textMetric's member taken
+// there loads into ECX, copies to ESI and parks zero in EBX for the rest of
+// the function (92.62%, whatever its type, declaration place or a split
+// declaration); a snapshot before the query has retail's registers but loads
+// before the call (99.18%); member or member-reference reads reload after
+// SetPaneInfo (97.54%). Reading the member through a view of the structure
+// bound after GetTextMetrics is exact. FLAGGED FOR CLEANUP (accepted for
+// 100%, 2026-12-03): the view's spelling is not recoverable; a pointer bound
+// before or after the query gives the same bytes, a pointer that is also
+// GetTextMetrics' argument does not (92.62%). See behavior-catalog D12b.
 VA(0x00427290, 0x30d)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
@@ -232,11 +240,12 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     TGDIObjectSelector<CFont> selector(&dc, _m_statusBar.GetFont());
     TEXTMETRIC textMetric;
     dc.GetTextMetrics(&textMetric);
-    const LONG averageCharWidth = textMetric.tmAveCharWidth;
     UINT id;
     UINT style;
     int width;
     _m_statusBar.GetPaneInfo(0, id, style, width);
+    const TEXTMETRIC& metric = textMetric;
+    const LONG averageCharWidth = metric.tmAveCharWidth;
     _m_statusBar.SetPaneInfo(0, id, style, min(width, 35 * averageCharWidth));
     _m_statusBar.SetPaneInfo(1, 0, 0, 30 * averageCharWidth);
     return 0;

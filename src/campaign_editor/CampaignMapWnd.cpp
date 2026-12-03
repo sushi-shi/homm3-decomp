@@ -51,6 +51,12 @@ VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 // body. The VC6 allocator model classifies the remaining receiver/value
 // permutation as translation-unit handle state, not a local declaration knob.
 // Spelling the colour loop's bound kNumPlayers lowers it (90.41 -> 89.00).
+// Those are the function's two declaration-count assemblies: `vc6 compile-m
+// CampaignMapWnd --function 0x4198c0 --score` (2026-12-03) gives 89.0023 at
+// 48 of the 64 offsets and 90.4103 at 16 (offsets 8.. from the current one),
+// and five lower ones under other callee orders; none is above 90.41. A
+// header declaration count change ahead of this unit moves between the two
+// without any edit here.
 VA(0x004198c0, 0x5e0)
 void TCampaignMapWnd::initialUpdate()
 {
