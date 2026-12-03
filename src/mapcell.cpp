@@ -464,17 +464,17 @@ TAdventureObjectType NewmapCell::getSpecialTerrain() const
     for (int i = m_objects.size(); i-- > 0;) {
         CObject* object = m_objects[i].getObject();
         CObjectType* objectType = object->getObjectTypePtr();
-        if (objectType->m_objectType == CURSED_GROUND
-                || objectType->m_objectType == MAGIC_PLAINS
-                || objectType->m_objectType == HOLY_GROUND
-                || objectType->m_objectType == EVIL_FOG
-                || objectType->m_objectType == CLOVER_FIELD_2
-                || objectType->m_objectType == FAVORABLE_WINDS
-                || objectType->m_objectType == LUCID_POOLS
-                || objectType->m_objectType == FIERY_FIELDS
-                || objectType->m_objectType == ROCKLANDS
-                || objectType->m_objectType == MAGIC_CLOUDS)
-            return objectType->m_objectType;
+        if (objectType->Type == CURSED_GROUND
+                || objectType->Type == MAGIC_PLAINS
+                || objectType->Type == HOLY_GROUND
+                || objectType->Type == EVIL_FOG
+                || objectType->Type == CLOVER_FIELD_2
+                || objectType->Type == FAVORABLE_WINDS
+                || objectType->Type == LUCID_POOLS
+                || objectType->Type == FIERY_FIELDS
+                || objectType->Type == ROCKLANDS
+                || objectType->Type == MAGIC_CLOUDS)
+            return objectType->Type;
     }
     return NOTHING;
 }
@@ -1224,7 +1224,7 @@ void CObject::findTrigger(int& resultX, int& resultY) const
             if (x - horiz < 0 || x - horiz >= MAP_WIDTH)
                 continue;
 
-            if (objType->m_triggerCells[
+            if (objType->TriggerMask[
                     CObjectType::_getBitPos(horiz, vert)]) {
                 resultX = x - horiz;
                 resultY = y - vert;
@@ -1251,7 +1251,7 @@ int NewfullMap::readGeneratorData(
 
     CObjectType& objectType = ObjectTypes[generatorObject->TypeID];
     tempGenerator.genType = static_cast<char>(objectType.Extra);
-    tempGenerator.genClass = static_cast<char>(objectType.m_objectType);
+    tempGenerator.genClass = static_cast<char>(objectType.Type);
 
     int x;
     int y;
@@ -2294,7 +2294,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
         return -1;
 
     CObjectType& objectType = ObjectTypes[mineObject->TypeID];
-    if (objectType.m_objectType != LIGHTHOUSE)
+    if (objectType.Type != LIGHTHOUSE)
         tempMine.type = static_cast<char>(objectType.Extra);
     else
         tempMine.type = 100;
@@ -2741,7 +2741,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         alignmentPlayer = value;
     }
 
-    if (ObjectTypes[townObject->TypeID].m_objectType == RANDOM_TOWN) {
+    if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
         if (alignmentPlayer != -1
             && (gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer].m_canBeHuman
                 || gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer]
@@ -3049,7 +3049,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         return -1;
 
     // A prison hero is not owned and not in any tavern pool.
-    if (ObjectTypes[heroObject->TypeID].m_objectType == PRISON)
+    if (ObjectTypes[heroObject->TypeID].Type == PRISON)
         gpGame->m_heroAvailability[heroID] = 0x41;
     else
         gpGame->m_heroAvailability[heroID] = owner;
@@ -3153,8 +3153,8 @@ void NewfullMap::resolveRandomDwellings()
         CObjectType* objectType = dwelling.m_object->getObjectTypePtr();
         int x;
         for (x = 0; x < objectType->Width; ++x) {
-            if (!objectType->m_passableCells[CObjectType::_getBitPos(x, 0)]
-                || objectType->m_triggerCells[CObjectType::_getBitPos(x, 0)])
+            if (!objectType->PassableMask[CObjectType::_getBitPos(x, 0)]
+                || objectType->TriggerMask[CObjectType::_getBitPos(x, 0)])
                 break;
         }
         dwelling.m_object->x += x;
@@ -3354,7 +3354,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
     if (count < sizeof(padding))
         return -1;
 
-    switch (ObjectTypes[tempObject->TypeID].m_objectType) {
+    switch (ObjectTypes[tempObject->TypeID].Type) {
     case ARTIFACT:
     case RANDOM_ARTIFACT:
     case RANDOM_ARTIFACT_1:
@@ -3623,7 +3623,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
 
     ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.m_drawCells[i] =
+        tempObjectType.PlacementMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
@@ -3631,13 +3631,13 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(packed))
         return -1;
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.m_passableCells[i] =
+        tempObjectType.PassableMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
     ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.m_shadowCells[i] =
+        tempObjectType.ShadowMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
@@ -3645,7 +3645,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(packed))
         return -1;
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType.m_triggerCells[i] =
+        tempObjectType.TriggerMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
@@ -3662,20 +3662,20 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     count = readLittleEndianValue(infile, value);
     if (count < sizeof(value))
         return -1;
-    memcpy(&tempObjectType.m_objectType, &value,
-           sizeof(tempObjectType.m_objectType));
+    memcpy(&tempObjectType.Type, &value,
+           sizeof(tempObjectType.Type));
     if (usedDefaultMask) {
         sprintf(gText,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
                              "Could not load mask file for %s! - Type: %s"),
                 tempObjectType.ImageName.c_str(),
-                g_quickViewText[tempObjectType.m_objectType]);
+                g_quickViewText[tempObjectType.Type]);
         MessageBoxA(g_hwndApp, gText, "Error!", 0);
     }
 
-    memcpy(&tempObjectType.m_objectType,
-           &akAdvObjectTypeTraits[tempObjectType.m_objectType].m_nameRow,
-           sizeof(tempObjectType.m_objectType));
+    memcpy(&tempObjectType.Type,
+           &akAdvObjectTypeTraits[tempObjectType.Type].m_nameRow,
+           sizeof(tempObjectType.Type));
 
     count = readLittleEndianValue(infile, value);
     if (count < sizeof(value))
@@ -3718,7 +3718,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 
     memset(packed, 0, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->m_drawCells[i])
+        if (tempObjectType->PlacementMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
     if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
@@ -3727,7 +3727,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 
     memset(packed, 0, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->m_passableCells[i])
+        if (tempObjectType->PassableMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
     if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
@@ -3736,7 +3736,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 
     memset(packed, 0, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->m_shadowCells[i])
+        if (tempObjectType->ShadowMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
     if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
@@ -3745,14 +3745,14 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
 
     memset(packed, 0, sizeof(packed));
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        if (tempObjectType->m_triggerCells[i])
+        if (tempObjectType->TriggerMask[i])
             packed[i / 8] |= 1 << (i % 8);
     }
     if (static_cast<unsigned>(outfile->write(packed, sizeof(packed)))
         < sizeof(packed))
         return -1;
 
-    short typeValue = tempObjectType->m_objectType;
+    short typeValue = tempObjectType->Type;
     if (static_cast<unsigned>(writeScalar(outfile, typeValue)) < 2)
         return -1;
 
@@ -3788,35 +3788,35 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->m_drawCells[i] =
+        tempObjectType->PlacementMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->m_passableCells[i] =
+        tempObjectType->PassableMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->m_shadowCells[i] =
+        tempObjectType->ShadowMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
     if (infile->read(packed, sizeof(packed)) < sizeof(packed))
         return -1;
     for (i = 0; i < sizeof(packed) * 8; ++i) {
-        tempObjectType->m_triggerCells[i] =
+        tempObjectType->TriggerMask[i] =
             (packed[i / 8] & (1 << (i % 8))) != 0;
     }
 
     unsigned short typeValue;
     if (readValue(infile, typeValue) < sizeof(typeValue))
         return -1;
-    tempObjectType->m_objectType = TAdventureObjectType(typeValue);
+    tempObjectType->Type = TAdventureObjectType(typeValue);
 
     int extra;
     if (readValue(infile, extra) < sizeof(extra))
@@ -3880,7 +3880,7 @@ void NewfullMap::rebuildObjectTypeIndex()
     }
 
     for (int i = 0; i < ObjectTypes.size(); ++i) {
-        int objectClass = ObjectTypes[i].m_objectType;
+        int objectClass = ObjectTypes[i].Type;
         int extra = ObjectTypes[i].Extra;
         const std::string& imageName = ObjectTypes[i].ImageName;
         int typeIndex = m_objectTypeIndex[objectClass].size();
@@ -3977,7 +3977,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
                                      "x: %d y: %d z: %d - Type: %s"),
                         Objects[x].x, Objects[x].y, Objects[x].z,
                         g_quickViewText[
-                            ObjectTypes[Objects[x].TypeID].m_objectType]);
+                            ObjectTypes[Objects[x].TypeID].Type]);
                 MessageBoxA(g_hwndApp, gText,
                             DATA_COMPGEN(0x0067fb08,
                                          readMapObjectsErrorCaption, "Error!"),
@@ -4112,13 +4112,13 @@ void NewfullMap::generateHeightMap(const CObject* object,
         int depth = 1;
         for (int row = 0; row < ObjectTypes[typeIndex].Height; ++row) {
             if (row > 0) {
-                if (!ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row)]
-                    && ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row - 1)])
+                if (!ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col, row)]
+                    && ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col, row - 1)])
                     depth = 1;
             }
             if (col > 0) {
-                if (ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col, row)]
-                    && !ObjectTypes[typeIndex].m_passableCells[CObjectType::_getBitPos(col - 1, row)])
+                if (ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col, row)]
+                    && !ObjectTypes[typeIndex].PassableMask[CObjectType::_getBitPos(col - 1, row)])
                     depth = heightMap[col - 1][row];
             }
             heightMap[col][row] = static_cast<signed char>(depth);
@@ -4246,10 +4246,10 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
         CObjectType* objectType = &ObjectTypes[object->TypeID];
         int row = it->m_cellY;
         int col = it->m_cellX;
-        if (objectType->m_triggerCells.test(
+        if (objectType->TriggerMask.test(
                 CObjectType::_getBitPos(col, row))) {
             thisCell->object_type_index = it->m_objectIndex;
-            thisCell->m_typeValue = objectType->m_objectType;
+            thisCell->m_typeValue = objectType->Type;
             thisCell->m_isTrigger = 1;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
@@ -4262,13 +4262,13 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
-        if (hasFlag(objectType->m_objectType)) {
+        if (hasFlag(objectType->Type)) {
             int row = it->m_cellY;
             int col = it->m_cellX;
-            if (!objectType->m_passableCells.test(
+            if (!objectType->PassableMask.test(
                     CObjectType::_getBitPos(col, row))) {
                 thisCell->object_type_index = it->m_objectIndex;
-                thisCell->m_typeValue = objectType->m_objectType;
+                thisCell->m_typeValue = objectType->Type;
                 thisCell->objectIndex = static_cast<short>(objectType->Extra);
                 if (setExtraInfo)
                     thisCell->m_extraInfo = object->m_extraInfo;
@@ -4285,10 +4285,10 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
         CObjectType* objectType = &ObjectTypes[object->TypeID];
         int row = it->m_cellY;
         int col = it->m_cellX;
-        if (!objectType->m_passableCells.test(
+        if (!objectType->PassableMask.test(
                 CObjectType::_getBitPos(col, row))) {
             thisCell->object_type_index = it->m_objectIndex;
-            thisCell->m_typeValue = objectType->m_objectType;
+            thisCell->m_typeValue = objectType->Type;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
@@ -4302,9 +4302,9 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
-        if (objectType->m_objectType == TERRAIN_HOLE) {
+        if (objectType->Type == TERRAIN_HOLE) {
             thisCell->object_type_index = it->m_objectIndex;
-            thisCell->m_typeValue = objectType->m_objectType;
+            thisCell->m_typeValue = objectType->Type;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
@@ -4388,7 +4388,7 @@ int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
                 continue;
 
             if (objectClass == EVENT) {
-                if (objectType->m_triggerCells.test(
+                if (objectType->TriggerMask.test(
                         CObjectType::_getBitPos(col, row))) {
                     cell->m_isBlocked = 0;
                     cell->m_isTrigger = 0;
@@ -4546,10 +4546,10 @@ CObjectType::CObjectType(const TObjectType& source)
     for (unsigned y = 0; y < 6; y++) {
         for (unsigned x = 0; x < 8; x++) {
             int pos = _getBitPos(x, y);
-            m_drawCells[pos] = source.getBCellPlaced(x, y);
-            m_passableCells[pos] = source.getBCellPassable(x, y);
-            m_shadowCells[pos] = source.getBCellShadow(x, y);
-            m_triggerCells[pos] = source.getBCellTrigger(x, y);
+            PlacementMask[pos] = source.getBCellPlaced(x, y);
+            PassableMask[pos] = source.getBCellPassable(x, y);
+            ShadowMask[pos] = source.getBCellShadow(x, y);
+            TriggerMask[pos] = source.getBCellTrigger(x, y);
         }
     }
 
@@ -4558,7 +4558,7 @@ CObjectType::CObjectType(const TObjectType& source)
     for (int terrain = 0; terrain < kNumTerrainTypes; terrain++)
         m_recommendedTerrainMask[terrain] = source.getRecommendedTerrainMask()[terrain];
 
-    m_objectType = source.getType();
+    Type = source.getType();
     Extra = source.getExtra();
     IsUnderlay = source.getBUnderlay();
 }

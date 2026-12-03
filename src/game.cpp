@@ -8099,10 +8099,10 @@ void game::convertObject(NewmapCell* tempCell)
         }
     }
 
-    int oldType = objectType->m_objectType;
+    int oldType = objectType->Type;
     std::string& imageName = objectType->ImageName;
     imageName = tempText;
-    objectType->m_objectType = type;
+    objectType->Type = type;
     objectType->Extra = tempCell->objectIndex;
     CSprite* tempSprite =
         ResourceManager::GetSprite(objectType->ImageName.c_str());

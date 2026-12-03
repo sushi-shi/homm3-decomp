@@ -755,12 +755,12 @@ public:
     char Height;
     // +0x12..+0x13 is alignment before the first bitset.  Keep it implicit:
     // retail's generated assignment skips these bytes.
-    std::bitset<OBJECT_MASK_CELLS> m_drawCells;
-    std::bitset<OBJECT_MASK_CELLS> m_passableCells;
-    std::bitset<OBJECT_MASK_CELLS> m_shadowCells;
+    std::bitset<OBJECT_MASK_CELLS> PlacementMask;
+    std::bitset<OBJECT_MASK_CELLS> PassableMask;
+    std::bitset<OBJECT_MASK_CELLS> ShadowMask;
     // Fourth 48-cell mask, byte-proven at +0x2c by FindTrigger. The prior
     // padding spelling incorrectly conflated it with shadowCells at +0x24.
-    std::bitset<OBJECT_MASK_CELLS> m_triggerCells;
+    std::bitset<OBJECT_MASK_CELLS> TriggerMask;
     // +0x34, FOUR bytes and unchanged in layout, but not padding: the
     // default constructor CObjectType's `resize` temporary runs calls SIX
     // sub-constructors, and the sixth targets this slot through
@@ -779,7 +779,7 @@ public:
     std::bitset<kNumTerrainTypes> m_recommendedTerrainMask;
     // loadObjectType stores one full dword at +0x38. A scalar preserves
     // that field and its single generated copy; no alternative view exists.
-    TAdventureObjectType m_objectType;
+    TAdventureObjectType Type;
     int Extra;
     // Dreamcast IsUnderlay: the constructor copies TObjectType's
     // getBUnderlay() and drawUnderlay draws exactly these objects.
@@ -1735,7 +1735,7 @@ inline TArtifact NewmapCell::getArtifactIndex() const
 DC_ADDRESS(0x0f4a78, 0x24)
 inline TAdventureObjectType CObject::getType() const
 {
-    return getObjectTypePtr()->m_objectType;
+    return getObjectTypePtr()->Type;
 }
 
 #endif  /* HOMM3_MAPCELL_H */

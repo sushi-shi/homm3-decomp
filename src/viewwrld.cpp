@@ -562,17 +562,17 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
                     if (!explored
                         && (!g_vwTerrains
-                            || !akAdvObjectTypeTraits[objType->m_objectType].m_isDecoration))
+                            || !akAdvObjectTypeTraits[objType->Type].m_isDecoration))
                         continue;
 
-                    if (!objType->m_drawCells[
+                    if (!objType->PlacementMask[
                             CObjectType::_getBitPos(objCell->m_cellX,
                                                     objCell->m_cellY)]
                         || objType->IsUnderlay)
                         continue;
 
                     drewSomething = 1;
-                    if (hasFlag(objType->m_objectType)) {
+                    if (hasFlag(objType->Type)) {
                         int triggerX;
                         int triggerY;
                         map->Objects[objCell->m_objectIndex].findTrigger(
@@ -816,10 +816,10 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
         if (!explored
             && (!g_vwTerrains
-                || !akAdvObjectTypeTraits[objType->m_objectType].m_isDecoration))
+                || !akAdvObjectTypeTraits[objType->Type].m_isDecoration))
             continue;
 
-        if (!objType->m_shadowCells[
+        if (!objType->ShadowMask[
                 CObjectType::_getBitPos(objCell->m_cellX, objCell->m_cellY)]
             || objType->IsUnderlay)
             continue;

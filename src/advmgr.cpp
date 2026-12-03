@@ -4610,11 +4610,11 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         map->Objects[objCell->m_objectIndex].TypeID];
                     CSprite* sprite = map->Sprites[
                         map->Objects[objCell->m_objectIndex].TypeID];
-                    if (objType->m_drawCells[CObjectType::_getBitPos(
+                    if (objType->PlacementMask[CObjectType::_getBitPos(
                             objCell->m_cellX, objCell->m_cellY)]
                         && !objType->IsUnderlay) {
                         if (gbDrawingPuzzle) {
-                            switch (objType->m_objectType) {
+                            switch (objType->Type) {
                             case TERRAIN_BRUSH:
                             case TERRAIN_BUSH:
                             case TERRAIN_CACTUS:
@@ -4663,7 +4663,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                     baseX, baseY + 8, false);
                                 break;
                             }
-                        } else if (hasFlag(objType->m_objectType)) {
+                        } else if (hasFlag(objType->Type)) {
                             // DC line 6067 and Mac's call to 0+0x103cc retain
                             // hasFlag here; VC6 expands it without changing bytes.
                             CObject* obj = &map->Objects[objCell->m_objectIndex];
@@ -4839,12 +4839,12 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
         CSprite* sprite = map->Sprites[
             map->Objects[objCell->m_objectIndex].TypeID];
 
-        if (!objType->m_shadowCells[CObjectType::_getBitPos(
+        if (!objType->ShadowMask[CObjectType::_getBitPos(
                 objCell->m_cellX, objCell->m_cellY)] || objType->IsUnderlay)
             continue;
 
         if (gbDrawingPuzzle) {
-            switch (objType->m_objectType) {
+            switch (objType->Type) {
             case TERRAIN_BRUSH:
             case TERRAIN_BUSH:
             case TERRAIN_CACTUS:
@@ -5276,7 +5276,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 continue;
 
             // DC line 6862 retains the canonical hasFlag boundary.
-            if (hasFlag(objType->m_objectType)) {
+            if (hasFlag(objType->Type)) {
                 NewmapCell* triggerCell;
                 int triggerY;
                 int triggerX;
