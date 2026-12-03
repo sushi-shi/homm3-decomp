@@ -1022,7 +1022,7 @@ MAC_ADDRESS(0x2121e0, 0x68)
 void CChatEdit::updateScreen()
 {
     draw();
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
 }
 
@@ -1428,7 +1428,7 @@ void CAnimatedDlg::tickAnimation()
                       % m_pSprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        gpWindowManager->updateScreen(x, y, width, height);
+        gpWindowManager->UpdateScreen(x, y, width, height);
     }
 }
 
@@ -2397,7 +2397,7 @@ void CSaveScreen::restore(unsigned char updateScreen)
         Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->screenBitmap,
              m_x, m_y, false);
         if (updateScreen)
-            gpWindowManager->updateScreen(m_x, m_y, GetWidth(), GetHeight());
+            gpWindowManager->UpdateScreen(m_x, m_y, GetWidth(), GetHeight());
     }
 }
 
@@ -2484,7 +2484,7 @@ void CGameTransferSmack::setPercentage(float pct)
             font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
-    gpWindowManager->updateScreen(m_x, m_y, 160, 160);
+    gpWindowManager->UpdateScreen(m_x, m_y, 160, 160);
 }
 
 // DC retains an empty body on the console; the Windows helper draws the

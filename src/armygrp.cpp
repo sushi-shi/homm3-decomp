@@ -273,7 +273,7 @@ void TSplitWindow::setRolloverText(int codeY)
 
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
     drawWindow(false, 7, 8);
-    gpWindowManager->updateScreen(x + 8, y + 0x138, 0x11a, 0x11);
+    gpWindowManager->UpdateScreen(x + 8, y + 0x138, 0x11a, 0x11);
 }
 
 // E:\gamedcs\armygrp.cpp:229
@@ -333,7 +333,7 @@ int TSplitWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != gpWindowManager->lastHover) {
             gpWindowManager->lastHover = msg.codeY;
             setRolloverText(msg.codeY);

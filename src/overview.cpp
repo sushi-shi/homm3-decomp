@@ -875,7 +875,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
     if (bUpdate) {
         g_overWin->drawWindow(false, 110, 999);
-        gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
     }
 
@@ -1046,7 +1046,7 @@ void TOverviewWindow::DoFlaggableButtons(int which)
     }
 
     UpdateFlaggableIcons();
-    gpWindowManager->updateScreen(731, 45, 66, 398);
+    gpWindowManager->UpdateScreen(731, 45, 66, 398);
 }
 
 // The five allocations are ten times the size the clear and teardown loops
@@ -1070,7 +1070,7 @@ void game::Overview()
 
     gpAdvManager->trimLoopingSounds(4);
     gpAdvManager->demobilizeCurrHero(0, 1);
-    gpWindowManager->fadeScreen(1, 4, 1);
+    gpWindowManager->FadeScreen(1, 4, 1);
 
     int titleSlot;
     MEMSET(textWidgetTitle, 0, sizeof(textWidgetTitle), titleSlot);
@@ -1164,7 +1164,7 @@ void game::Overview()
 
     SetupNewOverviewType(g_overviewType, 0);
     g_overWin->doModal(1);
-    gpWindowManager->fadeScreen(1, 4, 1);
+    gpWindowManager->FadeScreen(1, 4, 1);
 
     for (row = 0; row < 4; row++) {
         for (item = 0; item < 70; item++) {
@@ -1234,7 +1234,7 @@ static void UpdateArtifacts(int iSlot)
     g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
                           slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
-    gpWindowManager->updateScreen(293, iSlot * 116 + 91, 428, 46);
+    gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 
 // Mac and older DC place these retained helpers before backpack scrolling.
@@ -1276,7 +1276,7 @@ static void UpdateBackpack(int iSlot)
                           heroWindow::MAX_WIDGET_ID);
     g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                           slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID + 7);
-    gpWindowManager->updateScreen(293, iSlot * 116 + 91, 428, 46);
+    gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 
 // Complete retains this body even though its same-TU callers inline it;
@@ -1414,7 +1414,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
 
@@ -1595,7 +1595,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
             }
@@ -1612,7 +1612,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
             }
@@ -2663,13 +2663,13 @@ int TOverviewWindow::windowHandler(message& msg)
             case OVERVIEW_SELECT_HEROES_ID:
                 if (g_overviewType != 0)
                     gpGame->SetupNewOverviewType(0, true);
-                gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
             case OVERVIEW_SELECT_TOWNS_ID:
                 if (g_overviewType != 1)
                     gpGame->SetupNewOverviewType(1, true);
-                gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+                gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
 
@@ -2826,7 +2826,7 @@ int TOverviewWindow::windowHandler(message& msg)
     }
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->lastHover = msg.codeY;

@@ -704,7 +704,7 @@ void TMultiPlayerWindow::update()
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 
-    gpWindowManager->updateScreen(x, y, width, height);
+    gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
 // Original: TMultiPlayerWindow::RefreshSessions; multiplayerwindow.cpp:1344,
@@ -1250,7 +1250,7 @@ bool TMultiPlayerWindow::onModemJoin()
         if (g_dPlay->GetLastError() == g_dplayErrorUserCancel)
             break;
         if (!retry)
-            gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+            gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                           WINDOW_SCREEN_HEIGHT);
         if (pSessions->GetCount() > 0)
             break;
@@ -1300,7 +1300,7 @@ bool TMultiPlayerWindow::onDirectJoin()
         if (enumFailed)
             break;
         if (!retry)
-            gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+            gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                           WINDOW_SCREEN_HEIGHT);
         if (pSessions->GetCount() > 0)
             break;

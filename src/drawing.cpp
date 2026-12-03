@@ -475,7 +475,7 @@ void combatManager::updateCombatArea()
 {
     if (!isQuickCombat()
             && bCombatShowIt) {
-        gpWindowManager->updateScreen(
+        gpWindowManager->UpdateScreen(
             combatManager::CombatAreaLimits.iMinX,
             combatManager::CombatAreaLimits.iMinY,
             combatManager::CombatAreaLimits.Width(),

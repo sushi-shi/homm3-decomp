@@ -4024,7 +4024,7 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);
-        gpWindowManager->updateScreen(
+        gpWindowManager->UpdateScreen(
             frame.iMinX, frame.iMinY,
             frame.Width(),
             frame.Height());

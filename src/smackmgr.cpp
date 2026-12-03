@@ -521,7 +521,7 @@ void VideoDrawRects()
             if (smk->LastRecth + smk->LastRecty > h + y)
                 h = smk->LastRecth + smk->LastRecty - y;
         }
-        gpWindowManager->updateScreen(x, y, w, h);
+        gpWindowManager->UpdateScreen(x, y, w, h);
     } else if ((BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) && !BinkManager::g_playingBink.m_paused) {
         HBINK bnk;
 
@@ -546,7 +546,7 @@ void VideoDrawRects()
                 if (bnk->FrameRects[i].Height + bnk->FrameRects[i].Top > h + y)
                     h = bnk->FrameRects[i].Height + bnk->FrameRects[i].Top - y;
             }
-            gpWindowManager->updateScreen(BinkManager::g_playingBink.m_x + x, BinkManager::g_playingBink.m_y + y, w, h);
+            gpWindowManager->UpdateScreen(BinkManager::g_playingBink.m_x + x, BinkManager::g_playingBink.m_y + y, w, h);
         } else {
             RECT dst;
 
@@ -1012,13 +1012,13 @@ void NextSmackerFrame()
     } else if (SmackManager::g_playingSmack.m_loop) {
         if (SmackManager::g_playingSmack.m_smack && SmackManager::g_playingSmack.m_smack2) {
             if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
-                gpWindowManager->fadeScreen(1, 4, 0);
+                gpWindowManager->FadeScreen(1, 4, 0);
             gpSoundManager->serviceSounds();
             SmackClose(SmackManager::g_playingSmack.m_smack);
             SmackManager::g_playingSmack.m_smack = NULL;
             if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeInSecondTrack) {
                 SmackDoFrame(SmackManager::g_playingSmack.m_smack2);
-                gpWindowManager->fadeScreen(0, 4, 0);
+                gpWindowManager->FadeScreen(0, 4, 0);
             }
         } else {
             SmackNextFrame(smk);
@@ -1026,9 +1026,9 @@ void NextSmackerFrame()
     } else {
         CloseSmacker();
         if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
-            gpWindowManager->fadeScreen(1, 4, 0);
+            gpWindowManager->FadeScreen(1, 4, 0);
         else
-            gpWindowManager->updateScreen(0, 0, 0x320, 0x258);
+            gpWindowManager->UpdateScreen(0, 0, 0x320, 0x258);
         return;
     }
     if (SmackManager::g_updateScreen)
@@ -1129,9 +1129,9 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
         }
         SmackManager::CloseSmacker();
         if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
-            gpWindowManager->fadeScreen(1, 4, 0);
+            gpWindowManager->FadeScreen(1, 4, 0);
         else
-            gpWindowManager->updateScreen(videoPosition.x, videoPosition.y, viewWidth, viewHeight);
+            gpWindowManager->UpdateScreen(videoPosition.x, videoPosition.y, viewWidth, viewHeight);
         gpMouseManager->ShowPointer(false);
         result = !aborted;
     }

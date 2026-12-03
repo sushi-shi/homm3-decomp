@@ -238,7 +238,7 @@ void TCampaignSetWindow::doModal()
 {
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, 1);
-    gpWindowManager->doDialog(this, HeroWindowHandler, 0);
+    gpWindowManager->DoDialog(this, HeroWindowHandler, 0);
 }
 
 VA(0x004574d0, 0xC4)
@@ -269,7 +269,7 @@ int TCampaignSetWindow::handleMessage(message& msg)
         if (g_videoGameState == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         drawWindow(false, SOD_PLATE_ID, lastPlate);
-        gpWindowManager->updateScreen(482, 9, 308, 562);
+        gpWindowManager->UpdateScreen(482, 9, 308, 562);
         VideoDrawRects();
     }
 

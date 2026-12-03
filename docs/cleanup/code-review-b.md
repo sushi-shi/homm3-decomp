@@ -111,8 +111,8 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
       removed (the sites use `GENERAL_TEXT_*`).
     - recruit's "NAME CONTRADICTED bVideoPaused" note removed (kbwin.h now
       names `gbRemoteOn`).
-    - winmgr's fadeToBlack comment (winmgr.cpp:1707) moved from above
-      `nextFlashFrame` to `fadeToBlack`.
+    - winmgr's FadeToBlack comment (winmgr.cpp:1707) moved from above
+      `NextFlashFrame` to `FadeToBlack`.
     - A truncated fragment in SeedPosition merged.
     - misc's over-long comment line reflowed.
   - Two intentional fall-throughs in `enter_trigger` marked.
@@ -129,7 +129,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `misc.cpp` `get_available_disk_space` | the 32-bit product wraps once 4 GiB or more is free |
 | `cursor.cpp` `validMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |
 | `puzzlewindow.cpp` `match_puzzle` | the Y bound uses `MAP_WIDTH` (already documented there) |
-| `winmgr.cpp` `fadeBlit` | clamps the height with `GetWidth` (already documented, DC line 1582) |
+| `winmgr.cpp` `FadeBlit` | clamps the height with `GetWidth` (already documented, DC line 1582) |
 
 ## Findings not applied
 

@@ -216,7 +216,7 @@ DC_ADDRESS(0x117818, 0x30)
 MAC_ADDRESS(0x14b4d0, 0x2c)
 void TQuickHeroWindow::QuickWindowWait()
 {
-    gpWindowManager->doQuickView(this);
+    gpWindowManager->DoQuickView(this);
 }
 
 // E:\gamedcs\quickherowindow.cpp:209

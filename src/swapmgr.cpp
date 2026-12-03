@@ -828,7 +828,7 @@ int swapManager::drawSwapWin()
 {
     m_parent->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                          heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     return 0;
 }
@@ -921,12 +921,12 @@ int swapManager::open(int newPriority)
     gpAdvManager->disableButtons();
     update();
 
-    gpWindowManager->addWindow(m_parent, -1, true);
+    gpWindowManager->AddWindow(m_parent, -1, true);
     KBChangeMenu(gDefaultMenu);
     m_border = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00688524, swapTradeSelectorBitmapName,
                      "TradeSel.pcx"));
-    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
@@ -1008,7 +1008,7 @@ void swapManager::close()
         g_heroScreenDraggedArtifact.type = eArtifactNone;
     }
     m_border->dispose();
-    gpWindowManager->removeWindow(m_parent);
+    gpWindowManager->RemoveWindow(m_parent);
     delete m_parent;
     status = 0;
     if (g_dPlay)
@@ -1048,7 +1048,7 @@ void swapManager::drawSelector()
                         m_border->Draw(0, 0, 0x24, 0x24,
                                      gpWindowManager->screenBitmap,
                                      x - 2, 0x81, true);
-                        gpWindowManager->updateScreen(x - 2, 0x81,
+                        gpWindowManager->UpdateScreen(x - 2, 0x81,
                                                       0x24, 0x24);
                     }
                 }
@@ -1077,7 +1077,7 @@ void swapManager::drawSelector()
         }
         m_border->Draw(0, 0, 0x24, 0x24, gpWindowManager->screenBitmap,
                      x, y, true);
-        gpWindowManager->updateScreen(x, y, 0x24, 0x24);
+        gpWindowManager->UpdateScreen(x, y, 0x24, 0x24);
     }
 }
 
@@ -1263,11 +1263,11 @@ void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool b
 
             if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
             {
-                gpWindowManager->broadcastMessage(
+                gpWindowManager->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                     kSwapSplitLeft,
                     widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-                gpWindowManager->broadcastMessage(
+                gpWindowManager->BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                     kSwapSplitRight,
                     widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
@@ -2004,7 +2004,7 @@ int swapManager::main(message& msg)
             break;
 
         case MESSAGE_MOUSE_MOVE:
-            gpWindowManager->convertToHover(msg);
+            gpWindowManager->ConvertToHover(msg);
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
             gpWindowManager->lastHover = msg.codeY;
@@ -2214,7 +2214,7 @@ void swapManager::setRolloverText(int codeY)
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              0x7b, converted.m_payload);
     m_parent->drawWindow(false, 0x7a, 0x7b);
-    gpWindowManager->updateScreen(4, 0x242, 0x2d4, 0x12);
+    gpWindowManager->UpdateScreen(4, 0x242, 0x2d4, 0x12);
 }
 
 // E:\gamedcs\swapmgr.cpp:2024

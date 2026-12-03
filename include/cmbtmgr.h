@@ -2040,12 +2040,12 @@ extern const long g_castleWallGateTargets[5];   // 0x63abe0
 // the stub in the class body instead perturbs events.cpp's doCombat.
 inline void combatManager::updateCombatArea(int x, int y, int width, int height)
 {
-    gpWindowManager->updateScreen(x, y, width, height);
+    gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
 inline void combatManager::updateCombatArea(const SLimitData& area)
 {
-    gpWindowManager->updateScreen(area.iMinX, area.iMinY, area.Width(), area.Height());
+    gpWindowManager->UpdateScreen(area.iMinX, area.iMinY, area.Width(), area.Height());
 }
 
 inline bool combatManager::scrollTo(SLimitData, bool, bool, bool)

@@ -461,7 +461,7 @@ DC_ADDRESS(0x191764, 0x40)
 MAC_ADDRESS(0x200790, 0x2c)
 void TViewArmyWindow::QuickView()
 {
-    gpWindowManager->doQuickView(this);
+    gpWindowManager->DoQuickView(this);
 }
 
 VA(0x005f47f0, 0x5C)
@@ -644,7 +644,7 @@ int TViewArmyWindow::windowHandler(message& msg)
             }
             RolloverWidget->setText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            gpWindowManager->updateScreen(x + RolloverWidget->x,
+            gpWindowManager->UpdateScreen(x + RolloverWidget->x,
                                           y + RolloverWidget->y,
                                           RolloverWidget->width,
                                           RolloverWidget->height);

@@ -416,10 +416,10 @@ int recruitUnit::open(int newPriority)
             Update(true, slot);
     }
 
-    gpWindowManager->broadcastMessage(MESSAGE_WIDGET,
+    gpWindowManager->BroadcastMessage(MESSAGE_WIDGET,
         widget::WIDGET_SET_STATUS, DIALOG_RETURN_CLOSE,
         widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-    gpWindowManager->addWindow(g_recruitWindow, -1, true);
+    gpWindowManager->AddWindow(g_recruitWindow, -1, true);
 
     g_recruitWindow->m_quantitySlider->setResolution(maxAvail + 1);
     updateNeeded = 0;
@@ -455,11 +455,11 @@ DC_ADDRESS(0x119ce4, 0x80)
 MAC_ADDRESS(0x14f300, 0xcc)
 void recruitUnit::close()
 {
-    gpWindowManager->removeWindow(g_recruitWindow);
+    gpWindowManager->RemoveWindow(g_recruitWindow);
     delete g_recruitWindow;
     // DIALOG_RETURN_CLOSE is the exit-button id the whole window family
     // uses.
-    gpWindowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
+    gpWindowManager->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (type == RECRUIT_SOURCE_TOWN && updateNeeded && bInTownMainScreen) {
         gpTownManager->resetStrips();
@@ -703,7 +703,7 @@ inline void recruitUnit::SetRolloverText(int codeY)
         widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(gText));
     g_recruitWindow->drawWindow(false, RECRUIT_STATUS_BAR_ID,
         RECRUIT_STATUS_ID);
-    gpWindowManager->updateScreen(g_recruitWindow->x + 8,
+    gpWindowManager->UpdateScreen(g_recruitWindow->x + 8,
         g_recruitWindow->y + 0x172, 0x1d4, 0x12);
 }
 
@@ -985,7 +985,7 @@ int recruitUnit::main(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (msg.codeY == gpWindowManager->lastHover)
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->lastHover = msg.codeY;
@@ -1290,7 +1290,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
         recruitWindow->BroadcastMessage(msg);
     }
 
-    gpWindowManager->doQuickView(recruitWindow);
+    gpWindowManager->DoQuickView(recruitWindow);
 }
 
 // COMDAT pairing: vector<widget*>::insert, the single shared COMDAT window

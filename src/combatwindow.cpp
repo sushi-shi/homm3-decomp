@@ -164,7 +164,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
         setFocus(true);
         parentWindow->SetFocus(id);
         draw();
-        gpWindowManager->updateScreen(
+        gpWindowManager->UpdateScreen(
             x + parentWindow->x, y + parentWindow->y, width, height);
         return 1;
     }
@@ -211,7 +211,7 @@ void CCombatChatEdit::updateScreen()
 {
     if (activated) {
         draw();
-        gpWindowManager->updateScreen(
+        gpWindowManager->UpdateScreen(
             x + parentWindow->x, y + parentWindow->y, width, height);
     }
 }
@@ -472,7 +472,7 @@ void TCombatWindow::EndPlacementPhase()
     }
     m_controlSubWindow = new TCombatControlSubWindow(this);
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->updateScreen();
+    gpWindowManager->UpdateScreen();
 }
 
 VA(0x00473290, 0x52)
@@ -484,7 +484,7 @@ void TCombatWindow::DrawChatText(unsigned char update)
         chatMan.updateWidget(m_chatWidget, true, 20);
         m_chatWidget->draw();
         if (update) {
-            gpWindowManager->updateScreen(
+            gpWindowManager->UpdateScreen(
                 m_chatWidget->x, m_chatWidget->y,
                 m_chatWidget->width, m_chatWidget->height);
         }
@@ -499,7 +499,7 @@ void TCombatWindow::DrawChatEdit(unsigned char update)
     if (m_chatEdit && m_chatEdit->focus) {
         m_chatEdit->draw();
         if (update) {
-            gpWindowManager->updateScreen(
+            gpWindowManager->UpdateScreen(
                 m_chatEdit->x, m_chatEdit->y,
                 m_chatEdit->width, m_chatEdit->height);
         }

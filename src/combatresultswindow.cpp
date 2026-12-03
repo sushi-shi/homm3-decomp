@@ -427,7 +427,7 @@ int TCombatResultsWindow::open(int newPriority, bool update)
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     VideoDrawCurrentFrame();
     if (update)
-        gpWindowManager->updateScreen();
+        gpWindowManager->UpdateScreen();
     return result;
 }
 
@@ -448,7 +448,7 @@ DC_ADDRESS(0x069268, 0x64)
 MAC_ADDRESS(0x07fbfc, 0x34)
 void TCombatResultsWindow::DoModal()
 {
-    gpWindowManager->doDialog(this, CombatResultsWindowHandler, 0);
+    gpWindowManager->DoDialog(this, CombatResultsWindowHandler, 0);
 }
 
 VA(0x00471b90, 0x84)

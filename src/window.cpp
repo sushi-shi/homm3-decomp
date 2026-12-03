@@ -101,9 +101,9 @@ int heroWindow::open(int newPriority, bool update)
         VideoDrawCurrentFrame();
         if (update && !(type & BACKDROP)) {
             if (type & DROP_SHADOW)
-                gpWindowManager->updateScreen(x, y, width + 8, height + 8);
+                gpWindowManager->UpdateScreen(x, y, width + 8, height + 8);
             else
-                gpWindowManager->updateScreen(x, y, width, height);
+                gpWindowManager->UpdateScreen(x, y, width, height);
         }
     } else {
         drawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -324,9 +324,9 @@ void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
     if (update && !(type & BACKDROP)) {
         VideoDrawCurrentFrame();
         if (type & DROP_SHADOW)
-            gpWindowManager->updateScreen(x, y, width + 8, height + 8);
+            gpWindowManager->UpdateScreen(x, y, width + 8, height + 8);
         else
-            gpWindowManager->updateScreen(x, y, width, height);
+            gpWindowManager->UpdateScreen(x, y, width, height);
     }
 }
 
@@ -356,7 +356,7 @@ void heroWindow::RestoreBackground(unsigned char update)
                      gpWindowManager->screenBitmap->GetHeight(),
                      gpWindowManager->screenBitmap->GetPitch(), false);
     if (update)
-        gpWindowManager->updateScreen(x, y, background->GetWidth(), background->GetHeight());
+        gpWindowManager->UpdateScreen(x, y, background->GetWidth(), background->GetHeight());
     delete background;
     background = NULL;
 }
@@ -394,7 +394,7 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
         startX = x;
     if (y < startY)
         startY = y;
-    gpWindowManager->updateScreen(startX, startY, startW, startH);
+    gpWindowManager->UpdateScreen(startX, startY, startW, startH);
 }
 
 // E:\gamedcs\window.cpp:778
@@ -446,7 +446,7 @@ void heroWindow::CenterWindow(int centerX, int centerY)
             startX = x;
         if (y < startY)
             startY = y;
-        gpWindowManager->updateScreen(startX, startY, startW, startH);
+        gpWindowManager->UpdateScreen(startX, startY, startW, startH);
     }
 }
 
@@ -497,7 +497,7 @@ DC_ADDRESS(0x197c08, 0x1a)
 MAC_ADDRESS(0x20bb48, 0x3c)
 void heroWindow::doModal(bool fadeIn)
 {
-    gpWindowManager->doDialog(this, HeroWindowHandler, fadeIn);
+    gpWindowManager->DoDialog(this, HeroWindowHandler, fadeIn);
 }
 
 VA(0x005ff490, 0x6C)
@@ -615,7 +615,7 @@ unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
         }
         rollover->setText(text);
         drawWindow(false, rollover->id, rollover->id);
-        gpWindowManager->updateScreen(rollover->x + x, rollover->y + y,
+        gpWindowManager->UpdateScreen(rollover->x + x, rollover->y + y,
                                       rollover->width, rollover->height);
     }
     return 1;

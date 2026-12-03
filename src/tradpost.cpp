@@ -3185,7 +3185,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
     return 1;
     }
 
-    gpWindowManager->convertToHover(msg);
+    gpWindowManager->ConvertToHover(msg);
     if (msg.codeY != m_lastHoverId) {
         m_lastHoverId = msg.codeY;
         setRolloverText(msg.codeY);
@@ -3224,7 +3224,7 @@ void TTradeResourceWindow::setRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     drawWindow(false, 0x92, 0x93);
-    gpWindowManager->updateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:2566
@@ -3330,7 +3330,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != m_lastHoverId) {
             m_lastHoverId = msg.codeY;
             setRolloverText(msg.codeY);
@@ -3381,7 +3381,7 @@ void TGiveResourceWindow::setRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     drawWindow(false, 0x92, 0x93);
-    gpWindowManager->updateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:2743
@@ -3499,7 +3499,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != m_lastHoverId) {
             m_lastHoverId = msg.codeY;
             setRolloverText(msg.codeY);
@@ -3545,7 +3545,7 @@ void TBuyArtifactWindow::setRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     drawWindow(false, 0x92, 0x93);
-    gpWindowManager->updateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:2932
@@ -3712,7 +3712,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != m_lastHoverId) {
             m_lastHoverId = msg.codeY;
             setRolloverText(msg.codeY);
@@ -3777,7 +3777,7 @@ void TSellArtifactWindow::setRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     drawWindow(false, 0x92, 0x93);
-    gpWindowManager->updateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }
 
 // E:\gamedcs\tradpost.cpp:3189
@@ -3901,7 +3901,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != m_lastHoverId) {
             m_lastHoverId = msg.codeY;
             setRolloverText(msg.codeY);
@@ -3956,5 +3956,5 @@ void TSellCreatureWindow::setRolloverText(int codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
                      update.extra);
     drawWindow(false, 0x92, 0x93);
-    gpWindowManager->updateScreen(x + 8, y + 0x238, 0x249, 0x12);
+    gpWindowManager->UpdateScreen(x + 8, y + 0x238, 0x249, 0x12);
 }

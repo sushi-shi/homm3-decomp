@@ -215,7 +215,7 @@ MAC_ADDRESS(0x109310, 0x48)
 void THillFortWindow::DoModal()
 {
     Recalculate(0);
-    gpWindowManager->doDialog(this, HillFortWindowHandler, 0);
+    gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
 }
 
 // E:\gamedcs\hillfortwindow.cpp:192

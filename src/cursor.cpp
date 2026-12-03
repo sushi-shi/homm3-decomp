@@ -347,7 +347,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
 
         if (speedIndex == CURSOR_INSTANT_WALK_SPEED) {
             completeDraw(false);
-            gpWindowManager->updateScreen(0, 8, 608, 544);
+            gpWindowManager->UpdateScreen(0, 8, 608, 544);
         } else {
             int walkSpeed;
             int iterations;
@@ -375,7 +375,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
                 }
 
                 completeDraw(false);
-                gpWindowManager->updateScreen(0, 8, 608, 544);
+                gpWindowManager->UpdateScreen(0, 8, 608, 544);
                 GameTime::DelayTil(nextFrameTime);
             }
         }

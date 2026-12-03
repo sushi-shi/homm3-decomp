@@ -252,7 +252,7 @@ void TCombatOptionsWindow::DoModal()
 {
     bPrefsChanged = 0;
     UpdateCombatOptions(1);
-    gpWindowManager->doDialog(this, CombatOptionsWindowHandler, 0);
+    gpWindowManager->DoDialog(this, CombatOptionsWindowHandler, 0);
     if (bPrefsChanged)
         WritePrefs();
 }

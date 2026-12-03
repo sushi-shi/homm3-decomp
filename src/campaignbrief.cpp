@@ -990,7 +990,7 @@ void TCampaignBrief::DoModal()
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return;
     }
-    gpWindowManager->doDialog(this, CampaignBriefHandler, 0);
+    gpWindowManager->DoDialog(this, CampaignBriefHandler, 0);
 }
 
 // Dreamcast supplies the original statement groups, helper boundaries and

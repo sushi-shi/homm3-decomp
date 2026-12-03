@@ -1325,7 +1325,7 @@ unsigned char SetFullScreenStatus(int bFullScreenOn)
         return 1;
 
     unsigned char changed = DDSetFullScreenStatus(bFullScreenOn);
-    gpWindowManager->updateScreen();
+    gpWindowManager->UpdateScreen();
     if (bFullScreenOn)
         gpMouseManager->Update(true);
     WritePrefs();

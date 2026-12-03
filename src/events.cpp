@@ -5882,9 +5882,9 @@ void advManager::fizzleCenter(int whichSound)
     // Mac uses channel 2 here; Windows retail passes 3.
     launch_sample(gText, -1, 3);
     gpMouseManager->HidePointer();
-    gpWindowManager->saveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
+    gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
     completeDraw(false);
-    gpWindowManager->fizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
+    gpWindowManager->FizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
     gpMouseManager->ShowPointer(false);
 }
 

@@ -664,7 +664,7 @@ void TAdventureMapWindow::draw_bottom_view(unsigned char update)
     if (bottom_view) {
         bottom_view->Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         if (update)
-            gpWindowManager->updateScreen(bottom_view->X, bottom_view->Y,
+            gpWindowManager->UpdateScreen(bottom_view->X, bottom_view->Y,
                 bottom_view->Width, bottom_view->Height);
     }
 }
@@ -940,7 +940,7 @@ generic_help:
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
         drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-        gpWindowManager->updateScreen(x + RolloverWidget->x,
+        gpWindowManager->UpdateScreen(x + RolloverWidget->x,
             y + RolloverWidget->y, RolloverWidget->width,
             RolloverWidget->height);
     }
@@ -1027,7 +1027,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
     }
 
     if (update)
-        gpWindowManager->updateScreen();
+        gpWindowManager->UpdateScreen();
 }
 
 VA(0x00403420, 0x131)
@@ -1078,7 +1078,7 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
     }
 
     if (update)
-        gpWindowManager->updateScreen();
+        gpWindowManager->UpdateScreen();
 }
 
 // The visibility predicate goes directly to set_visible.
@@ -1141,7 +1141,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
             m_heroLocators[which]->draw();
         }
         if (update)
-            gpWindowManager->updateScreen(0x261, 32 * which + 0xd4, 0x30, 0x20);
+            gpWindowManager->UpdateScreen(0x261, 32 * which + 0xd4, 0x30, 0x20);
     }
 }
 
@@ -1173,7 +1173,7 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
             drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         }
         if (update)
-            gpWindowManager->updateScreen(0x2eb, 32 * which + 0xd4, 0x30, 0x20);
+            gpWindowManager->UpdateScreen(0x2eb, 32 * which + 0xd4, 0x30, 0x20);
     }
 }
 
@@ -1243,7 +1243,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
         questButton->enable(enabled);
         questButton->draw();
         if (update)
-            gpWindowManager->updateScreen(questButton->x, questButton->y,
+            gpWindowManager->UpdateScreen(questButton->x, questButton->y,
                 questButton->width, questButton->height);
     }
 }
@@ -1379,7 +1379,7 @@ void TAdventureMapWindow::DrawChatText(bool update)
 {
     drawWindow(false, CHAT_TEXT_ID, CHAT_TEXT_ID);
     if (update)
-        gpWindowManager->updateScreen(ChatTextWidget->x, ChatTextWidget->y,
+        gpWindowManager->UpdateScreen(ChatTextWidget->x, ChatTextWidget->y,
             ChatTextWidget->width, ChatTextWidget->height);
 }
 

@@ -225,8 +225,8 @@ hero::load	src/hero.cpp:812	0xcaf98	count	void *infile	TAbstractFile * infile, i
 hero::luckIncreaseValue	src/philai.cpp:2727	0x111c78	count	const hero *current_hero, int value	int value
 hero::moraleIncreaseValue	src/philai.cpp:2710	0x111b7c	count	const hero *current_hero, int value	int value
 heroWindow::handleWidgetHover	src/window.cpp:144	0x197320	count		widget * current
-heroWindowManager::doDialog	src/winmgr.cpp:235	0x19ad18	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, int fadeIn
-heroWindowManager::doDialogDraw	src/winmgr.cpp:326	0x19aef4	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int (__shcall *dialogDrawFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, TDialogHandler dialogDrawFunction, int fadeIn
+heroWindowManager::DoDialog	src/winmgr.cpp:235	0x19ad18	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, int fadeIn
+heroWindowManager::DoDialogDraw	src/winmgr.cpp:326	0x19aef4	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int (__shcall *dialogDrawFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, TDialogHandler dialogDrawFunction, int fadeIn
 hexcell::limits	include/hexcell.h:118	0x87300	count	<no type> __$ReturnUdt	
 iconBackedTextWidget::zBufferDraw	src/textwdgt.cpp:228	0x165110	count		unsigned short * zBuffer, int id
 iconWidget::iconWidget	src/iconwdgt.cpp:33	0xd9350	count	int x, int y, int w, int h, int id, const char *image, int frame, int sequence, unsigned char flipped, unsigned int back_color, int style, unsigned char focusable	int x, int y, int w, int h, int id, const char * image, int frame, int sequence, bool flipped, unsigned int backColor, int style

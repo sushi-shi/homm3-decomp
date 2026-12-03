@@ -85,7 +85,7 @@ struct SVideoDescriptor {
     char* m_smkAudioStem;         // +4   audio-only track ("" = none)
     unsigned char m_useBink;      // +8
     // Role-derived: both frame pumps decode the second track and call
-    // fadeScreen(0, 4, 0) when this byte is set at the track transition.
+    // FadeScreen(0, 4, 0) when this byte is set at the track transition.
     unsigned char m_fadeInSecondTrack;      // +9
     unsigned char m_fadeOnAbort;  // +0x0a
     // Role-derived: the Bink opener maps this byte to BINKNOSKIP

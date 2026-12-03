@@ -2490,7 +2490,7 @@ void TCampaignBrief::MapTextStruct::play()
         speech = ResourceManager::GetSample(speechName);
 
     gpInputManager->Flush();
-    gpWindowManager->updateScreen(0, 0, 800, 600);
+    gpWindowManager->UpdateScreen(0, 0, 800, 600);
 
     unsigned char textDone;
     long textEnd;
@@ -2566,7 +2566,7 @@ void TCampaignBrief::MapTextStruct::play()
                     }
                 }
                 if (redraw) {
-                    gpWindowManager->updateScreen(g_campaignSubtitleX,
+                    gpWindowManager->UpdateScreen(g_campaignSubtitleX,
                                                   g_campaignSubtitleY,
                                                   g_campaignSubtitleWidth,
                                                   g_campaignSubtitleHeight);

@@ -652,7 +652,7 @@ MAC_ADDRESS(0x10b708, 0x44)
 void THighScoreWindow::DoModal()
 {
     Update();
-    gpWindowManager->doDialog(this, HighScoreWindowHandler, 0);
+    gpWindowManager->DoDialog(this, HighScoreWindowHandler, 0);
 }
 
 // DC 0xd92c8 proves destructor -> conditional operator-delete.

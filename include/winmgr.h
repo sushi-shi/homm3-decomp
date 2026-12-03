@@ -84,15 +84,15 @@ public:
     virtual int open(int newPriority);
     virtual void close();
     virtual int main(message& msg);
-    void addWindow(heroWindow* newWindow, int newPriority,
+    void AddWindow(heroWindow* newWindow, int newPriority,
                    bool update);
-    void removeWindow(heroWindow* killWindow);
-    int broadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
-    int doDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
+    void RemoveWindow(heroWindow* killWindow);
+    int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
+    int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
                  int fadeIn);
-    int doDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
+    int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
                      TDialogHandler dialogDrawFunction, int fadeIn);
-    void doQuickView(heroWindow* window);
+    void DoQuickView(heroWindow* window);
     void sleepAllWindows(unsigned char sleep);
     // Original: heroWindowManager::UpdateScreen; DC winmgr.cpp:844.
     // Complete uses one 800x600 client surface instead of DC's translated
@@ -100,36 +100,36 @@ public:
     // in-class definition is inferred from that visibility; the older DC
     // source defined the helper out of line.
     DC_ADDRESS(0x19b1f0, 0x3e)
-    void updateScreen()
+    void UpdateScreen()
     {
-        updateScreen(0, 0, 800, 600);
+        UpdateScreen(0, 0, 800, 600);
     }
-    void updateScreen(int x, int y, int width, int height);
-    void screenShot();
-    void saveFizzleSource(int startX, int startY, int width, int height);
-    void fizzleForward(int startX, int startY, int width, int height, int iFadeTime);
-    void nextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
-    void flash(int startX, int startY, int width, int height, int iFadeTime);
-    void fadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
+    void UpdateScreen(int x, int y, int width, int height);
+    void ScreenShot();
+    void SaveFizzleSource(int startX, int startY, int width, int height);
+    void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);
+    void NextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
+    void Flash(int startX, int startY, int width, int height, int iFadeTime);
+    void FadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
                   int dx, int dy, unsigned char tblit, int nframes, int period);
-    void fadeScreen(int inOut, int speed, unsigned char expect_fadein);
-    void saveFizzleSourceX(int startX, int startY, int width, int height);
-    void fizzleForwardX(int startX, int startY, int width, int height,
+    void FadeScreen(int inOut, int speed, unsigned char expect_fadein);
+    void SaveFizzleSourceX(int startX, int startY, int width, int height);
+    void FizzleForwardX(int startX, int startY, int width, int height,
                         int iFadeTime);
 
     // Original: heroWindowManager::SaveFizzleSource; WinMgr.h:181
     DC_ADDRESS(0x0230bc, 0x48)
-    void saveFizzleSource(const SLimitData& limits)
+    void SaveFizzleSource(const SLimitData& limits)
     {
-        saveFizzleSource(limits.iMinX, limits.iMinY,
+        SaveFizzleSource(limits.iMinX, limits.iMinY,
                          limits.Width(), limits.Height());
     }
 
     // Original: heroWindowManager::FizzleForward; WinMgr.h:187
     DC_ADDRESS(0x023104, 0x50)
-    void fizzleForward(const SLimitData& limits, int fadeTime)
+    void FizzleForward(const SLimitData& limits, int fadeTime)
     {
-        fizzleForward(limits.iMinX, limits.iMinY,
+        FizzleForward(limits.iMinX, limits.iMinY,
                       limits.Width(), limits.Height(), fadeTime);
     }
 
@@ -137,28 +137,28 @@ public:
     // rectangle overloads and their Width/Height calls. Complete uses the X
     // pixel path at the adventure-spell sites as well as in combat drawing.
     DC_ADDRESS(0x070af0, 0x50)
-    void fizzleForwardX(const SLimitData& limits, int fadeTime)
+    void FizzleForwardX(const SLimitData& limits, int fadeTime)
     {
-        fizzleForwardX(limits.iMinX, limits.iMinY,
+        FizzleForwardX(limits.iMinX, limits.iMinY,
                        limits.Width(), limits.Height(), fadeTime);
     }
 
     DC_ADDRESS(0x070b40, 0x48)
-    void saveFizzleSourceX(const SLimitData& limits)
+    void SaveFizzleSourceX(const SLimitData& limits)
     {
-        saveFizzleSourceX(limits.iMinX, limits.iMinY,
+        SaveFizzleSourceX(limits.iMinX, limits.iMinY,
                           limits.Width(), limits.Height());
     }
     // 0x6030c0, the fizzle buffer's release. Order-mapped between
     // FizzleForwardX and FadeToBlack and byte-shaped: it deletes
     // bmpFizzleSource through the virtual slot-0 tail and nulls it.
-    void releaseFizzleSource();
-    int convertToHover(message& msg);
-    void fadeToBlack(int speed, unsigned char expect_fadein);
-    void fadeFromBlack(int speed);
+    void ReleaseFizzleSource();
+    int ConvertToHover(message& msg);
+    void FadeToBlack(int speed, unsigned char expect_fadein);
+    void FadeFromBlack(int speed);
 
 private:
-    void blitToScreenWithPointer(int x, int y, int w, int h);
+    void BlitToScreenWithPointer(int x, int y, int w, int h);
 
     // The window list, byte-proven by RemoveWindow: headWindow@0x50,
     // tailWindow@0x54, lastActive@0x58, activeWindow@0x5c.

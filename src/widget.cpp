@@ -145,7 +145,7 @@ int widget::main(message& msg)
                 dim();
             }
             if (status & WIDGET_UPDATE) {
-                gpWindowManager->updateScreen(
+                gpWindowManager->UpdateScreen(
                     x + parentWindow->x, y + parentWindow->y, width, height);
                 status &= ~WIDGET_UPDATE;
             }
@@ -162,7 +162,7 @@ int widget::main(message& msg)
             if (flags & WIDGET_DIMMED)
                 draw();
             if (flags & WIDGET_UPDATE)
-                gpWindowManager->updateScreen(
+                gpWindowManager->UpdateScreen(
                     x + parentWindow->x, y + parentWindow->y, width, height);
             return 1;
         }

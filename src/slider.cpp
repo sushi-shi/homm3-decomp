@@ -146,7 +146,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
         gpWindowManager->screenBitmap,
         x + parentWindow->x, y + parentWindow->y + knobPos,
         false);
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + 60;
 
@@ -182,7 +182,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
         Process1WindowsMessage();
         repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     }
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
 
     if (oldState != currentState) {
@@ -385,7 +385,7 @@ int slider::Select(message* msg, unsigned char dragging)
     }
 
     draw();
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
     msg->id = MESSAGE_WIDGET;
     msg->codeX = WIDGET_SELECT;
@@ -436,7 +436,7 @@ int slider::Deselect(message* msg)
     }
 
     draw();
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
     msg->id = MESSAGE_WIDGET;
     msg->codeY = id;

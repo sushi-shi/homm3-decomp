@@ -312,7 +312,7 @@ void incProgressBar(bool bUpdate)
         progressCount = 20;
     drawProgressCount();
     if (bUpdate)
-        gpWindowManager->updateScreen(395, 548, 358, 16);
+        gpWindowManager->UpdateScreen(395, 548, 358, 16);
 }
 
 VA(0x004ed350, 0xF3)
@@ -332,7 +332,7 @@ void showProgressBar()
                         loadBar->GetHeight(),
                         gpWindowManager->screenBitmap, 0, 0, false);
         drawProgressCount();
-        gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
     }
 }
@@ -671,7 +671,7 @@ void creditsWait()
                 } else {
                     done = 1;
                 }
-                gpWindowManager->updateScreen(460, 10, 328, 580);
+                gpWindowManager->UpdateScreen(460, 10, 328, 580);
                 VideoDrawRects();
                 if (done)
                     break;
@@ -838,7 +838,7 @@ void playFramedVideo(int videoId, const char* frameName)
                 gpWindowManager->screenBitmap, 0, 0, false);
     VideoNextFrame();
     gpInputManager->Flush();
-    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
 
     while (1) {
@@ -912,7 +912,7 @@ void lostGame()
     }
 
     VideoClose();
-    gpWindowManager->fadeScreen(1, 4, 0);
+    gpWindowManager->FadeScreen(1, 4, 0);
     int status;
     do {
         gpSoundManager->serviceSounds();
@@ -1158,7 +1158,7 @@ int oldmain()
     }
 
     gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
-    gpWindowManager->updateScreen(0, 0, 800, 600);
+    gpWindowManager->UpdateScreen(0, 0, 800, 600);
 
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
@@ -1205,7 +1205,7 @@ int oldmain()
 
         if (g_lobbyLaunched) {
             g_runStartEventsOnEntry = 1;
-            gpWindowManager->updateScreen(0, 0, 800, 600);
+            gpWindowManager->UpdateScreen(0, 0, 800, 600);
             VideoPause();
             if (!lobbyLaunchConnect()) {
                 remoteCleanup();
@@ -1415,7 +1415,7 @@ int oldmain()
                 g_goSolo = false;
                 gpSoundManager->StopAllSamples(1);
                 gpExec->RemoveManager(gpAdvManager);
-                gpWindowManager->fadeScreen(1, 4, false);
+                gpWindowManager->FadeScreen(1, 4, false);
 
                 if (gGameCommand != TMainMenu::RESTART_ID)
                     remoteCleanup();
@@ -3592,7 +3592,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                                            | font::VERT_CENTER_JUSTIFIED,
                                        -1);
     }
-    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     while (!smk && VideoPlaying()) {
         pollSound();
@@ -3741,7 +3741,7 @@ static void showCongrats(int hsType)
                                            landName.c_str());
     gpMouseManager->ShowPointer(false);
     gpWindowManager->colorCyclingOn = 1;
-    gpWindowManager->fadeScreen(1, 4, 0);
+    gpWindowManager->FadeScreen(1, 4, 0);
 }
 
 VA(0x004f42c0, 0x43)
@@ -4936,11 +4936,11 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
 
     if (dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_6
             || dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_5) {
-        gpWindowManager->doDialog(g_normalDialogWindow, waitHandler, 0);
+        gpWindowManager->DoDialog(g_normalDialogWindow, waitHandler, 0);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
-        gpWindowManager->doQuickView(g_normalDialogWindow);
+        gpWindowManager->DoQuickView(g_normalDialogWindow);
     } else {
-        gpWindowManager->doDialog(
+        gpWindowManager->DoDialog(
             g_normalDialogWindow, normalDialogHandler, 0);
     }
     VideoResume();

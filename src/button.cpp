@@ -290,7 +290,7 @@ int button::Select(message& msg)
         gpSoundManager->m_playSounds = saved;
     }
     draw();
-    gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
+    gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
     msg.codeY = id;
@@ -309,7 +309,7 @@ int button::Deselect(message& msg)
         return 0;
     status &= ~WIDGET_SELECTED;
     draw();
-    gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
+    gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
     if (endDialog == 1)

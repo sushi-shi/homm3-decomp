@@ -440,9 +440,9 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
 
     for (unsigned int i = 0; i < m_widgets.size(); i++)
         m_window->AddWidget(m_widgets[i], -1);
-    gpWindowManager->addWindow(m_window, -1, true);
+    gpWindowManager->AddWindow(m_window, -1, true);
     updateProgressBar();
-    gpWindowManager->updateScreen();
+    gpWindowManager->UpdateScreen();
 }
 
 // Slot 0 of the progress vtable.
@@ -452,7 +452,7 @@ VA(0x005770C0, 0xBE)
 MAC_ADDRESS(0x16d870, 0x118)
 TRandomMapProgress::~TRandomMapProgress()
 {
-    gpWindowManager->removeWindow(m_window);
+    gpWindowManager->RemoveWindow(m_window);
     delete m_window;
     if (m_barSprite)
         ResourceManager::Dispose(m_barSprite);
@@ -491,8 +491,8 @@ void TRandomMapProgress::updateProgressBar()
                         false, false);
     }
 
-    gpWindowManager->updateScreen(m_window->x + 16, m_window->y + 0x3c, 0x120, 16);
-    gpWindowManager->updateScreen(m_window->x + 16, m_window->y + 0x50, 0x120, 16);
+    gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 0x3c, 0x120, 16);
+    gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 0x50, 0x120, 16);
 }
 
 // The base's SetTotal override.
@@ -4569,7 +4569,7 @@ int TSingleSelectionWindow::update()
         smallFont->DrawBoundedString(
             g_generalText->GetText(GENERAL_TEXT_RECEIVING_MAP_HEADERS), gpWindowManager->screenBitmap,
             433, 46, 210, 23, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-        gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
         return 1;
     } else {
@@ -4724,7 +4724,7 @@ int TSingleSelectionWindow::update()
             updateRandomMapOptionWidgets();
         }
     }
-    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     return 1;
 }
@@ -4738,7 +4738,7 @@ void TSingleSelectionWindow::doModal(bool fade)
     if ((loadMode == 0 && saveGameMode == 0)
             || (loadMode != 0 && isMultiPlayer()))
         durationSlider->setState(11);
-    gpWindowManager->doDialogDraw(this,
+    gpWindowManager->DoDialogDraw(this,
         heroWindow::HeroWindowHandler, ::update, 0);
 }
 
@@ -5034,7 +5034,7 @@ void TSingleSelectionWindow::updateAllyEnemyFlags(bool update)
     if (update) {
         drawWindow(false, 112, 127);
         drawWindow(false, 386, 386);
-        gpWindowManager->updateScreen(456, 402, 290, 25);
+        gpWindowManager->UpdateScreen(456, 402, 290, 25);
     }
 }
 
@@ -8455,7 +8455,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
     if (!isMultiPlayer())
         GetWidget(playerPos + 353)->draw();
     if (update)
-        gpWindowManager->updateScreen(13, position * 50 + 127, 382, 54);
+        gpWindowManager->UpdateScreen(13, position * 50 + 127, 382, 54);
 }
 
 // DC keeps this source helper separate (i/nextColor locals and the two

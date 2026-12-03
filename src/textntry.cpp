@@ -126,7 +126,7 @@ void textEntryWidget::setFocus(bool state)
     focus = state;
     if (autoDraw) {
         draw();
-        gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y,
+        gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
             width, height);
     }
 }
@@ -297,7 +297,7 @@ int textEntryWidget::onKeyPress(message* msg)
     SetupDisplayString(core, cursorIndex);
     if (autoDraw) {
         draw();
-        gpWindowManager->updateScreen(xLoc, yLoc, width, height);
+        gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);
     }
     gbTextEntryEscaped = 0;
     msg->id = MESSAGE_WIDGET;

@@ -259,7 +259,7 @@ void type_combat_sub_window::disableAllButtons()
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                              heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->updateScreen(X, Y, Width, Height);
+    gpWindowManager->UpdateScreen(X, Y, Width, Height);
 }
 
 // DC271 calls the ordinary base implementation; the override and its
@@ -478,7 +478,7 @@ void TCombatHeroSubWindow::Show()
         Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
-        gpWindowManager->updateScreen(
+        gpWindowManager->UpdateScreen(
             X + ParentWindow->x, Y + ParentWindow->y, Width + 1, Height);
         m_shown = true;
     }

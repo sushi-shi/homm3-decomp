@@ -250,7 +250,7 @@ DC_ADDRESS(0x1187f8, 0x50)
 MAC_ADDRESS(0x14cfb0, 0x2c)
 void TQuickTownWindow::QuickWindowWait()
 {
-    gpWindowManager->doQuickView(this);
+    gpWindowManager->DoQuickView(this);
 }
 
 // E:\gamedcs\quicktownwindow.cpp:139

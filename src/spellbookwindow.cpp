@@ -791,7 +791,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             textWidget* rolloverWidget = RolloverWidget;
             rolloverWidget->setText(rollover.c_str());
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            gpWindowManager->updateScreen(
+            gpWindowManager->UpdateScreen(
                 x + rolloverWidget->x, y + rolloverWidget->y,
                 rolloverWidget->width, rolloverWidget->height);
         }

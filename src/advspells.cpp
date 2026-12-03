@@ -202,9 +202,9 @@ void advManager::SummonBoat(TSkillMastery level)
                 SLimitData boatLimits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
                                       32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
                 boatLimits.Clip(g_advMapViewLimits);
-                gpWindowManager->saveFizzleSourceX(boatLimits);
+                gpWindowManager->SaveFizzleSourceX(boatLimits);
                 completeDraw(false);
-                gpWindowManager->fizzleForwardX(boatLimits, -1);
+                gpWindowManager->FizzleForwardX(boatLimits, -1);
             }
             theBoat->mapX = x;
             theBoat->mapY = y;
@@ -228,9 +228,9 @@ void advManager::SummonBoat(TSkillMastery level)
         boatLimits.Clip(g_advMapViewLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
-        gpWindowManager->saveFizzleSourceX(boatLimits);
+        gpWindowManager->SaveFizzleSourceX(boatLimits);
         completeDraw(false);
-        gpWindowManager->fizzleForwardX(boatLimits, -1);
+        gpWindowManager->FizzleForwardX(boatLimits, -1);
         updateScreen(0, 0);
         reseed(0, 0);
         WaitEndSample(sample, -1);
@@ -287,9 +287,9 @@ void advManager::SkuttleBoat(TSkillMastery level)
         boatLimits.Clip(g_advMapViewLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
-        gpWindowManager->saveFizzleSourceX(boatLimits);
+        gpWindowManager->SaveFizzleSourceX(boatLimits);
         completeDraw(false);
-        gpWindowManager->fizzleForwardX(boatLimits, -1);
+        gpWindowManager->FizzleForwardX(boatLimits, -1);
         theBoat.allocated = 0;
         reseed(0, 0);
         WaitEndSample(sample, -1);
@@ -650,9 +650,9 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || g_currentPlayer->isLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            gpWindowManager->saveFizzleSourceX(8, 8, 0x250, 0x220);
+            gpWindowManager->SaveFizzleSourceX(8, 8, 0x250, 0x220);
             gpAdvManager->redrawAdvScreen(0, 0);
-            gpWindowManager->fizzleForwardX(8, 8, 0x250, 0x220, -1);
+            gpWindowManager->FizzleForwardX(8, 8, 0x250, 0x220, -1);
             if (teleportSample.playSample != NULL)
                 WaitEndSample(teleportSample, -1);
         }

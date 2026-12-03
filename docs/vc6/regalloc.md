@@ -2324,8 +2324,8 @@ separated two causes; treating all six as VC6 scheduling noise was incorrect.
 The committed MAX/HIST columns remained 100% for all six throughout.
 
 Five rows (`basic_string::_Copy` in adventuremapwindow,
-`advManager::receiveHeroTownData`, and the window manager's `doDialog`,
-`doDialogDraw` and `doQuickView`) had matching instructions and one unresolved
+`advManager::receiveHeroTownData`, and the window manager's `DoDialog`,
+`DoDialogDraw` and `DoQuickView`) had matching instructions and one unresolved
 exception-handler reference each. Their consumers had been recompiled after
 retail target generation. Refreshing those targets from the current objects
 restored all five to 100% without a source edit. A header-recovery validation

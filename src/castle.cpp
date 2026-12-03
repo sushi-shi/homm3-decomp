@@ -326,7 +326,7 @@ int THallWindow::windowHandler(message& msg)
 
     if (msg.id == MESSAGE_MOUSE_MOVE || msg.id == MESSAGE_WIDGET) {
         if (msg.id == MESSAGE_MOUSE_MOVE) {
-            gpWindowManager->convertToHover(msg);
+            gpWindowManager->ConvertToHover(msg);
             hover = 1;
         }
 
@@ -461,7 +461,7 @@ int THallWindow::windowHandler(message& msg)
             gpTownManager->dialogWindow->BroadcastMessage(msg);
             gpTownManager->dialogWindow->drawWindow(
                 false, CASTLE_ROLLOVER_DRAW_FIRST_ID, CASTLE_ROLLOVER_TEXT_ID);
-            gpWindowManager->updateScreen(8, 0x22c, 0x2de, 0x12);
+            gpWindowManager->UpdateScreen(8, 0x22c, 0x2de, 0x12);
             return MESSAGE_DISPATCH_CONSUME;
         }
     }

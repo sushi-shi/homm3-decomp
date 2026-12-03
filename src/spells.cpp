@@ -461,7 +461,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         giNextActionExtra = spellToCast;
         if (SpellTargetsASingleArmy(spellToCast, mastery)) {
             updateSpellTargetFromMouse();
-            gpWindowManager->doDialog(NULL, handleCastSpell, 0);
+            gpWindowManager->DoDialog(NULL, handleCastSpell, 0);
             if (!giNextAction)
                 break;
 
@@ -500,7 +500,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
         updateSpellTargetFromMouse();
-        gpWindowManager->doDialog(NULL, handleCastSpell, 0);
+        gpWindowManager->DoDialog(NULL, handleCastSpell, 0);
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           giNextAction == 0);
@@ -514,7 +514,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
-        gpWindowManager->doDialog(NULL, handleCastWallSpell, 0);
+        gpWindowManager->DoDialog(NULL, handleCastWallSpell, 0);
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           giNextAction == 0);
@@ -531,11 +531,11 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->doDialog(NULL, handleCastTeleport, 0);
+        gpWindowManager->DoDialog(NULL, handleCastTeleport, 0);
         if (!giNextAction)
             break;
         g_teleportSourcePicked = 1;
-        gpWindowManager->doDialog(NULL, handleGetTeleportDestination, 0);
+        gpWindowManager->DoDialog(NULL, handleGetTeleportDestination, 0);
         break;
 
     case eSpellSacrifice:
@@ -553,10 +553,10 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->doDialog(NULL, handleSacrificeBeneficiary, 0);
+        gpWindowManager->DoDialog(NULL, handleSacrificeBeneficiary, 0);
         if (!giNextAction)
             break;
-        gpWindowManager->doDialog(NULL, handleCastSacrifice, 0);
+        gpWindowManager->DoDialog(NULL, handleCastSacrifice, 0);
         break;
 
     case eSpellRemoveObstacle:
@@ -568,7 +568,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->doDialog(NULL, handleCastSpell, 0);
+        gpWindowManager->DoDialog(NULL, handleCastSpell, 0);
         break;
 
     case eSpellClone:
@@ -587,7 +587,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        gpWindowManager->doDialog(NULL, handleCastSpell, 0);
+        gpWindowManager->DoDialog(NULL, handleCastSpell, 0);
         break;
 
     case eSpellSummonFireElemental:
@@ -1635,7 +1635,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     case eSpellTeleport:
         targetIndex = secondaryIndex;
         drawFrame(true, false, false, 0, true, false);
-        gpWindowManager->saveFizzleSourceX(0, 0, 0x320, 0x22c);
+        gpWindowManager->SaveFizzleSourceX(0, 0, 0x320, 0x22c);
         target->removeAura();
         target->removeBinding();
         target->cancelIndividualSpell(eSpellBind);
@@ -1646,7 +1646,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         target->gridIndex = targetIndex;
         target->addAura();
         drawFrame(false, false, false, 0, true, false);
-        gpWindowManager->fizzleForwardX(0, 0, 0x320, 0x22c, -1);
+        gpWindowManager->FizzleForwardX(0, 0, 0x320, 0x22c, -1);
         break;
 
     // Dreamcast spells.cpp:1632..1660 preserves the obstacle lookup,
@@ -1665,10 +1665,10 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             drawObstacle(cell[targetIndex]);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
-            gpWindowManager->saveFizzleSourceX(Extent);
+            gpWindowManager->SaveFizzleSourceX(Extent);
             removeObstacle(obstacleIndex);
             drawFrame(false, false, false, 0, true, false);
-            gpWindowManager->fizzleForwardX(Extent, replacementEffect);
+            gpWindowManager->FizzleForwardX(Extent, replacementEffect);
         } else {
             removeObstacle(obstacleIndex);
             spellEffect(replacementEffect, targetIndex, 100, false);

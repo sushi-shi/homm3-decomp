@@ -8418,7 +8418,7 @@ void game::showComputerScreen()
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         gpAdvManager->advWindow->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        gpWindowManager->updateScreen(
+        gpWindowManager->UpdateScreen(
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     }
 
@@ -8455,7 +8455,7 @@ void game::showHeroesLogo()
     w = gpAdvManager->advWindow->RadarWidget->width;
     h = gpAdvManager->advWindow->RadarWidget->height;
     heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
-    gpWindowManager->updateScreen(x, y, w, h);
+    gpWindowManager->UpdateScreen(x, y, w, h);
     heroLogo->dispose();
 }
 
@@ -8486,7 +8486,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
     gpAdvManager->advWindow->UpdateButtons(true, false);
     gpAdvManager->advWindow->ResourceDisplay->Clear();
     showHeroesLogo();
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     gbAllBlack = 0;
@@ -9411,7 +9411,7 @@ void game::doNewTurn()
     gpAdvManager->redrawAdvScreen(0, 0);
     gpAdvManager->overrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
     gpAdvManager->updBottomView(true, true, false);
-    gpWindowManager->updateScreen(
+    gpWindowManager->UpdateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     if (g_currentPlayer->iDeathCountDown >= 0) {

@@ -600,7 +600,7 @@ int combatManager::open(int newPriority)
                              "battle%02d.wav"),
                 Random(1, 8) - 1);
         sample = LoadPlaySample(name);
-        gpWindowManager->fadeScreen(1, 4, 1);
+        gpWindowManager->FadeScreen(1, 4, 1);
     }
 
     SaveScreenPreGrid = new Bitmap16Bit(683, 472);
@@ -644,7 +644,7 @@ int combatManager::open(int newPriority)
         mainWindow = new TCombatWindow(InPlacementPhase);
         if (!mainWindow)
             memError();
-        gpWindowManager->addWindow(mainWindow, -1, true);
+        gpWindowManager->AddWindow(mainWindow, -1, true);
     }
 
     updateArmyLuckAndMorale();
@@ -670,12 +670,12 @@ int combatManager::open(int newPriority)
         CheckMenuItem(g_activeMenu, 0xb798, 0);
         CheckMenuItem(g_activeMenu, 0xb79c, 0);
         CheckMenuItem(g_activeMenu, 0xb79b, 0);
-        gpWindowManager->updateScreen();
+        gpWindowManager->UpdateScreen();
         gConfig.bCombatShowMouseHex = savedShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
-        gpWindowManager->fadeScreen(0, 4, 0);
+        gpWindowManager->FadeScreen(0, 4, 0);
         WaitEndSample(sample, 10000);
 
         char music[100];
@@ -720,14 +720,14 @@ MAC_ADDRESS(0x06e7e4, 0x154)
 void combatManager::close()
 {
     if (!isQuickCombat())
-        gpWindowManager->fadeScreen(1, 4, 1);
+        gpWindowManager->FadeScreen(1, 4, 1);
 
     giCycleType = 0;
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     delete combatMouseBackground;
     if (mainWindow)
-        gpWindowManager->removeWindow(mainWindow);
+        gpWindowManager->RemoveWindow(mainWindow);
     freeArmies();
     freeIcons();
     if (mainWindow) {
@@ -2528,9 +2528,9 @@ void combatManager::makeCreaturesVanish()
     }
 
     if (!isQuickCombat()) {
-        gpWindowManager->saveFizzleSourceX(x, y, width, height);
+        gpWindowManager->SaveFizzleSourceX(x, y, width, height);
         drawFrame(false, false, true, 0, true, false);
-        gpWindowManager->fizzleForwardX(
+        gpWindowManager->FizzleForwardX(
             x, y, width, height,
             static_cast<int>(
                 combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));

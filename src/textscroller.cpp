@@ -189,7 +189,7 @@ void type_text_scroller::refresh(int firstLine)
         lineWidget->draw();
     }
 
-    gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y,
+    gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
                                   width, height);
 }
 

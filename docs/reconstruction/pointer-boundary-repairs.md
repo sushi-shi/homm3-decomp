@@ -88,7 +88,7 @@ hide an invalid cursor, and no production pointer is converted to an integer.
 | Sprite `drawTileShadow` | Relative displacement in either direction | 99.9308 → 92.0317 |
 | Sprite `drawSpellEffect` | Relative byte displacement; visited-row pointer only | 100 → 98.0214 |
 | Bitmap816 `markPuzzle` | Guard final sample and final grid/source row steps | 100 → 60.6300 |
-| `fizzleForwardX` | Guard only the nonzero-origin screen row step | 84.1098 → 84.7843 |
+| `FizzleForwardX` | Guard only the nonzero-origin screen row step | 84.1098 → 84.7843 |
 | Victor `flipimage` | Stop after the last paired copy in both depth branches | 77.8629 → 73.8105 |
 | Victor `loadpcx` | Guard the last completed bottom-up row step | 78.4456 → 80.2679 |
 | Map lookup `0x505ea0` | Throw before indexing a missing definition | 100 → 84.0566 |
@@ -142,13 +142,13 @@ publishes the same map, dimensions and positive pitch to the screen bitmap.
 constructor allocates exactly `width * height` 16-bit pixels at pitch
 `width * 2`.
 
-`saveFizzleSourceX` clips and allocates the rectangle saved for the matching
+`SaveFizzleSourceX` clips and allocates the rectangle saved for the matching
 fizzle call. That source and the locally grabbed destination both start at
 `getMap(0, 0)`: their final pitch steps end exactly one-past their respective
 allocations. Only the screen's nonzero `startX` needed a guard. This proof
 assumes the existing save/forward pairing, not mismatched arbitrary rectangles.
 
-`fadeToBlack` and `fadeFromBlack` use zero-column, zero-row starts and visit
+`FadeToBlack` and `FadeFromBlack` use zero-column, zero-row starts and visit
 600 rows in both their 800×600 temporary and the screen. Their final byte
 cursor is `base + 600 * pitch`, exactly one-past the corresponding complete
 buffer. Pixel visits fit each row. They need no row-boundary production edit;

@@ -311,7 +311,7 @@ MAC_ADDRESS(0x06ad48, 0x58)
 void TCampaignWindow::DoModal()
 {
     gpSoundManager->StartMP3("MainMenu", 0, 1);
-    gpWindowManager->doDialog(this, CampaignWindowHandler, 0);
+    gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
 }
 
 // Selecting a campaign and cancelling keep separate exit assignments; the
@@ -327,7 +327,7 @@ static int CampaignWindowHandler(message& msg)
     if (BinkManager::g_needsUpdate) {
         g_campaignWindow->drawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
                                      TCampaignWindow::CHECK_FIRST_ID + 6);
-        gpWindowManager->updateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
+        gpWindowManager->UpdateScreen(BinkManager::g_playingBink.m_x, BinkManager::g_playingBink.m_y,
             BinkManager::g_playingBink.m_w, BinkManager::g_playingBink.m_h);
     }
     if (msg.id == MESSAGE_WIDGET) {
@@ -411,7 +411,7 @@ static int CampaignWindowHandler(message& msg)
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
             g_campaignWindow->drawWindow(false,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            gpWindowManager->updateScreen();
+            gpWindowManager->UpdateScreen();
         }
     }
     if (!exitFlag)

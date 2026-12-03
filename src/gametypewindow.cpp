@@ -114,7 +114,7 @@ void TGameTypeWindow::DoModal()
 {
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, gameTypeMainMenuMusic, "MainMenu"), 0, 1);
-    gpWindowManager->doDialog(this, GameTypeWindowHandler, 0);
+    gpWindowManager->DoDialog(this, GameTypeWindowHandler, 0);
 }
 
 VA(0x004d5940, 0x220)
@@ -197,8 +197,8 @@ static int GameTypeWindowHandler(message& msg)
         g_gameTypeWindow->drawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
-        gpWindowManager->updateScreen(526, 7, 250, 560);
-        gpWindowManager->updateScreen(114, 312, 300, 48);
+        gpWindowManager->UpdateScreen(526, 7, 250, 560);
+        gpWindowManager->UpdateScreen(114, 312, 300, 48);
         VideoDrawRects();
     }
 

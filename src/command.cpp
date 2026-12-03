@@ -930,7 +930,7 @@ int combatManager::processCombatMsg(message& msg)
             mainWindow->m_creatureSubWindows[1]->UnShow();
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
-            gpWindowManager->convertToHover(msg);
+            gpWindowManager->ConvertToHover(msg);
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
             lastCellIndex = -1;
             lastCommand = -99;
@@ -1477,7 +1477,7 @@ int combatManager::rightClick(int newIndex)
             mainWindow->m_heroSubWindows[1]->Update(*Heroes[1], Heroes[0],
                                                     m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
             mainWindow->m_heroSubWindows[1]->Show();
-            gpWindowManager->doQuickView(NULL);
+            gpWindowManager->DoQuickView(NULL);
             if (gConfig.iCombatViewArmy)
                 return 0;
             mainWindow->m_heroSubWindows[1]->UnShow();
@@ -1490,7 +1490,7 @@ int combatManager::rightClick(int newIndex)
             mainWindow->m_heroSubWindows[0]->Update(*Heroes[0], Heroes[1],
                                                     m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
             mainWindow->m_heroSubWindows[0]->Show();
-            gpWindowManager->doQuickView(NULL);
+            gpWindowManager->DoQuickView(NULL);
             if (gConfig.iCombatViewArmy)
                 return 0;
             mainWindow->m_heroSubWindows[0]->UnShow();
@@ -1819,7 +1819,7 @@ void combatManager::doVictory(int winningGroup)
     if (!isQuickCombat()) {
         gpWindowManager->screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
                                                 WINDOW_SCREEN_HEIGHT);
-        gpWindowManager->updateScreen();
+        gpWindowManager->UpdateScreen();
     }
 
     int dialogtimeout = 15000;
@@ -2242,7 +2242,7 @@ void combatManager::getControl()
 
             mainWindow->drawWindow(
                 zero, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            gpWindowManager->updateScreen(zero, 556, 800, 44);
+            gpWindowManager->UpdateScreen(zero, 556, 800, 44);
         } else {
             static_cast<type_combat_sub_window*>(
                 mainWindow->m_controlSubWindow)->disableAllButtons();
@@ -2740,9 +2740,9 @@ army* combatManager::addArmy(int iSide, int iMonType, int iMonQty,
         resetLimitCreature();
         markCreatureEffect(iSide, slot);
         computeMaxExtent();
-        gpWindowManager->saveFizzleSourceX(Extent);
+        gpWindowManager->SaveFizzleSourceX(Extent);
         drawFrame(false, false, false, 0, true, false);
-        gpWindowManager->fizzleForwardX(Extent, 75);
+        gpWindowManager->FizzleForwardX(Extent, 75);
     }
     return newArmy;
 }

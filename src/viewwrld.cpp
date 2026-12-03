@@ -1430,7 +1430,7 @@ int viewWorldSurfaceHandler(message& msg)
     window->draw_window();
     gpAdvManager->updateRadar(window->origin, true, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
-    gpWindowManager->updateScreen();
+    gpWindowManager->UpdateScreen();
     return 1;
 }
 
@@ -1451,7 +1451,7 @@ int viewWorldUndergroundHandler(message& msg)
     window->draw_window();
     gpAdvManager->updateRadar(window->origin, true, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
-    gpWindowManager->updateScreen();
+    gpWindowManager->UpdateScreen();
     return 1;
 }
 
@@ -1677,7 +1677,7 @@ void TViewWorldWindow::update_view_world(message& msg)
     init(center, true);
     draw_window();
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    gpWindowManager->updateScreen();
+    gpWindowManager->UpdateScreen();
 }
 
 VA(0x005fc8f0, 0x213)
@@ -1714,7 +1714,7 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     gpAdvManager->updateRadar(origin, true, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
     draw_window();
-    gpWindowManager->updateScreen(8, 8, 592, 544);
+    gpWindowManager->UpdateScreen(8, 8, 592, 544);
 }
 
 // E:\gamedcs\viewwrld.cpp:1710
@@ -1805,9 +1805,9 @@ int TViewWorldWindow::windowHandler(message& msg)
                 update_view_world(msg);
                 return MESSAGE_DISPATCH_CONSUME;
             case PUZZLE_ID:
-                gpWindowManager->fadeScreen(1, 4, 0);
+                gpWindowManager->FadeScreen(1, 4, 0);
                 gpAdvManager->viewPuzzle();
-                gpWindowManager->fadeScreen(1, 4, 0);
+                gpWindowManager->FadeScreen(1, 4, 0);
                 gpAdvManager->redrawAdvScreen(0, 0);
                 drawWindow(false,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1815,7 +1815,7 @@ int TViewWorldWindow::windowHandler(message& msg)
                                     origin.y + g_viewHalfHeight, origin.z);
                 init(center, false);
                 draw_window();
-                gpWindowManager->updateScreen();
+                gpWindowManager->UpdateScreen();
                 return MESSAGE_DISPATCH_CONSUME;
             case ACCEPT_ID:
                 gpWindowManager->dialogReturn = msg.codeY;

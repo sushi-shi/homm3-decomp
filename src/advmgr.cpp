@@ -658,7 +658,7 @@ int advManager::open(int newPriority)
         if (advWindow == NULL)
             memError();
     }
-    gpWindowManager->addWindow(advWindow, 0, true);
+    gpWindowManager->AddWindow(advWindow, 0, true);
     if (gpGame->getNumMapLevels() < 2)
         advWindow->WidgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
                                      widget::WIDGET_DIMMED);
@@ -754,7 +754,7 @@ int advManager::open(int newPriority)
     bShowIt = g_currentPlayer->isLocalHuman();
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     showProgressBar();
-    gpWindowManager->fadeScreen(1, 4, 1);
+    gpWindowManager->FadeScreen(1, 4, 1);
 
     forceNewHover();
     if (!g_currentPlayer->isLocalHuman())
@@ -791,7 +791,7 @@ int advManager::open(int newPriority)
         overrideBottomView(BVTYPE_NEW_TURN, -1);
     }
     if (iMPNetProtocol != MP_HOTSEAT)
-        gpWindowManager->fadeScreen(0, 4, 0);
+        gpWindowManager->FadeScreen(0, 4, 0);
 
     advWindow->UpdateResourceDisplay(true, true);
     status = STATUS_ACTIVE;
@@ -907,7 +907,7 @@ void advManager::close()
         cursorSamples[i] = NULL;
     }
 
-    gpWindowManager->removeWindow(advWindow);
+    gpWindowManager->RemoveWindow(advWindow);
     delete advWindow;
     advWindow = NULL;
     if (pRouteArray)
@@ -1787,7 +1787,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         }
         redrawAdvScreen(1, 0);
         if (fadeOut)
-            gpWindowManager->fadeScreen(0, 4, 0);
+            gpWindowManager->FadeScreen(0, 4, 0);
         break;
     }
 
@@ -2378,7 +2378,7 @@ void advManager::drawRolloverText(char* text)
                             TAdventureMapWindow::ROLLOVER_ID);
 
     widget* rollover = advWindow->RolloverWidget;
-    gpWindowManager->updateScreen(advWindow->x + rollover->x,
+    gpWindowManager->UpdateScreen(advWindow->x + rollover->x,
                                   advWindow->y + rollover->y,
                                   rollover->width, rollover->height);
 }
@@ -4036,7 +4036,7 @@ DC_ADDRESS(0x010520, 0x120)
 MAC_ADDRESS(0x00f6f0, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:e97a1d8db3b7,94.0217): GameTime::Elapsed restores the signed predicate and delta Mac expands at 0xf72c/0xf758; the inline boundary grows the CW frame by 16 bytes.
 void advManager::updateScreen(int bAllowIntermediateMouse, int bForceDraw)
 {
-    gpWindowManager->updateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
+    gpWindowManager->UpdateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
                                   ADVENTURE_SCREEN_WIDTH,
                                   ADVENTURE_SCREEN_HEIGHT);
 
@@ -5849,7 +5849,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                              false);
 
     if (updateFlag)
-        gpWindowManager->updateScreen(radar_x, radar_y, radar_w, radar_h);
+        gpWindowManager->UpdateScreen(radar_x, radar_y, radar_w, radar_h);
 }
 
 VA(0x00413790, 0x27)
@@ -7524,7 +7524,7 @@ void advManager::redrawAdvScreen(unsigned char bUpdate, unsigned char bForceSave
     updateRadar(false, true, false, false, false);
 
     if (bUpdate)
-        gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
 }
 
@@ -7783,7 +7783,7 @@ void advManager::setHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     if (draw_changes && bShowIt) {
         updateRadar(false, true, false, false, false);
         completeDraw(false);
-        gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
     }
 
@@ -8300,7 +8300,7 @@ void advManager::showRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         if (bChangeButton) {
             wStat = bMoveAvail ? widget::WIDGET_CLEAR_STATUS
                                      : widget::WIDGET_SET_STATUS;
-            gpWindowManager->broadcastMessage(
+            gpWindowManager->BroadcastMessage(
                 MESSAGE_WIDGET, wStat, TAdventureMapWindow::MOVE_ID,
                 widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
         }
@@ -8324,7 +8324,7 @@ void advManager::hideRoute(int bUpdateScreen, int bRemoveTarget,
         return;
 
     if (bChangeButton) {
-        gpWindowManager->broadcastMessage(
+        gpWindowManager->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
             TAdventureMapWindow::MOVE_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
@@ -9014,11 +9014,11 @@ void advManager::viewPuzzle()
     SAMPLE2 sample2 = LoadPlaySample("Obelisk.wav");
     puzzle.UpdatePuzzle(1);
     drawAdventureMapGems();
-    gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
+    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
 
     if (gpGame->numObelisks > 0) {
-        gpWindowManager->saveFizzleSourceX(8, 8, 592, 544);
+        gpWindowManager->SaveFizzleSourceX(8, 8, 592, 544);
         type_point centre = gpGame->getPuzzleOrigin();
         puzzleDraw(centre.x, centre.y, centre.z,
                    gpGame->ultimateX, gpGame->ultimateY);
@@ -9027,9 +9027,9 @@ void advManager::viewPuzzle()
         int revealed = puzzle.UpdatePuzzle(0);
         drawAdventureMapGems();
         if (revealed != TPuzzleWindow::PUZZLE_PIECE_COUNT)
-            gpWindowManager->fizzleForwardX(8, 8, 592, 544, 220);
+            gpWindowManager->FizzleForwardX(8, 8, 592, 544, 220);
         else
-            gpWindowManager->releaseFizzleSource();
+            gpWindowManager->ReleaseFizzleSource();
     }
 
     puzzle.doModal(false);

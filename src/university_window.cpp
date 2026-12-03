@@ -398,7 +398,7 @@ int type_university_window::windowHandler(message& msg)
     if (result)
         return result;
     if (msg.id == MESSAGE_MOUSE_MOVE)
-        return gpWindowManager->convertToHover(msg);
+        return gpWindowManager->ConvertToHover(msg);
     return 0;
 }
 

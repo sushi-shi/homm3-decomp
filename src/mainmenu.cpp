@@ -115,7 +115,7 @@ MAC_ADDRESS(0x11cc78, 0x58)
 void TMainMenu::DoModal()
 {
     gpSoundManager->StartMP3("MainMenu", 0, 1);
-    gpWindowManager->doDialog(this, MainMenuHandler, 0);
+    gpWindowManager->DoDialog(this, MainMenuHandler, 0);
 }
 
 // E:\gamedcs\mainmenu.cpp:135
@@ -207,7 +207,7 @@ static int MainMenuHandler(message& msg)
 
     pollSound();
     if (gpWindowManager->isWaitingForFadeIn)
-        gpWindowManager->fadeScreen(0, 4, 0);
+        gpWindowManager->FadeScreen(0, 4, 0);
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if ((msg.codeX == widget::WIDGET_SELECT ||
@@ -277,7 +277,7 @@ static int MainMenuHandler(message& msg)
     if (VideoNeedsUpdate() || updatePlease) {
         mainMenu->drawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
-        gpWindowManager->updateScreen(520, 4, 250, 567);
+        gpWindowManager->UpdateScreen(520, 4, 250, 567);
         VideoDrawRects();
     }
 

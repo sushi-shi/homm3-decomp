@@ -96,7 +96,7 @@ void heroWindowManager::close()
     heroWindow* w = tailWindow;
     while (w) {
         heroWindow* prev = w->prevWindow;
-        removeWindow(w);
+        RemoveWindow(w);
         w = prev;
     }
     if (screenBitmap)
@@ -126,7 +126,7 @@ int heroWindowManager::main(message& msg)
 VA(0x00602360, 0x10)
 DC_ADDRESS(0x19aa08, 0x16)
 MAC_ADDRESS(0x20d3d8, 0x2c)
-int heroWindowManager::convertToHover(message& msg)
+int heroWindowManager::ConvertToHover(message& msg)
 {
     return main(msg);
 }
@@ -134,7 +134,7 @@ int heroWindowManager::convertToHover(message& msg)
 VA(0x00602370, 0x3B)
 DC_ADDRESS(0x19aa20, 0x44)
 MAC_ADDRESS(0x20d404, 0x64)
-int heroWindowManager::broadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra)
+int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra)
 {
     message msg;
 
@@ -150,7 +150,7 @@ int heroWindowManager::broadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
 VA(0x006023b0, 0xE7)
 DC_ADDRESS(0x19aa64, 0x1b0)
 MAC_ADDRESS(0x20d468, 0x154)
-void heroWindowManager::addWindow(heroWindow* newWindow, int newPriority,
+void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
                                   bool update)
 {
     heroWindow* at = tailWindow;
@@ -198,7 +198,7 @@ void heroWindowManager::addWindow(heroWindow* newWindow, int newPriority,
 VA(0x006024a0, 0x78)
 DC_ADDRESS(0x19ac14, 0x104)
 MAC_ADDRESS(0x20d5bc, 0x104)
-void heroWindowManager::removeWindow(heroWindow* killWindow)
+void heroWindowManager::RemoveWindow(heroWindow* killWindow)
 {
     if (!killWindow)
         return;
@@ -232,7 +232,7 @@ void heroWindowManager::removeWindow(heroWindow* killWindow)
 VA(0x00602520, 0x280)
 DC_ADDRESS(0x19ad18, 0x1dc)
 MAC_ADDRESS(0x20d6c0, 0x308)  // anchor-global
-int heroWindowManager::doDialog(heroWindow* dialogWindow,
+int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                                 TDialogHandler dialogFunction, int fadeIn)
 {
     int endFlag;
@@ -246,10 +246,10 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
             try {
                 lastHover = -1;
                 if (dialogWindow)
-                    addWindow(dialogWindow, -1, true);
+                    AddWindow(dialogWindow, -1, true);
                 try {
                     if (fadeIn)
-                        gpWindowManager->fadeScreen(0, 4, 0);
+                        gpWindowManager->FadeScreen(0, 4, 0);
                     gpInputManager->Flush();
                     message msg;
                     dialogReturn = -1;
@@ -289,11 +289,11 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     }
                 } catch (...) {
                     if (dialogWindow)
-                        removeWindow(dialogWindow);
+                        RemoveWindow(dialogWindow);
                     throw;
                 }
                 if (dialogWindow)
-                    removeWindow(dialogWindow);
+                    RemoveWindow(dialogWindow);
             } catch (...) {
                 sleepAllWindows(0);
                 throw;
@@ -323,7 +323,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
 VA(0x006027a0, 0x29A)
 DC_ADDRESS(0x19aef4, 0x208)
 MAC_ADDRESS(0x20d9c8, 0x340)  // anchor-global
-int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
+int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                                     TDialogHandler dialogFunction,
                                     TDialogHandler dialogDrawFunction,
                                     int fadeIn)
@@ -339,7 +339,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
             try {
                 lastHover = -1;
                 if (dialogWindow)
-                    addWindow(dialogWindow, -1, true);
+                    AddWindow(dialogWindow, -1, true);
                 try {
                     message msg;
                     endFlag = 0;
@@ -353,7 +353,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                     msg.window = NULL;
                     dialogDrawFunction(msg);
                     if (fadeIn)
-                        gpWindowManager->fadeScreen(0, 4, 0);
+                        gpWindowManager->FadeScreen(0, 4, 0);
                     gpInputManager->Flush();
                     dialogReturn = -1;
                     while (!endFlag) {
@@ -388,11 +388,11 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                     }
                 } catch (...) {
                     if (dialogWindow)
-                        removeWindow(dialogWindow);
+                        RemoveWindow(dialogWindow);
                     throw;
                 }
                 if (dialogWindow)
-                    removeWindow(dialogWindow);
+                    RemoveWindow(dialogWindow);
                 gpInputManager->Flush();
             } catch (...) {
                 sleepAllWindows(0);
@@ -417,14 +417,14 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
 VA(0x00602a40, 0x188)
 DC_ADDRESS(0x19b0fc, 0xf2)
 MAC_ADDRESS(0x20dd08, 0x224)
-void heroWindowManager::doQuickView(heroWindow* window)
+void heroWindowManager::DoQuickView(heroWindow* window)
 {
     gpMouseManager->HidePointer();
     try {
         sleepAllWindows(1);
         try {
             if (window)
-                addWindow(window, -1, true);
+                AddWindow(window, -1, true);
             try {
                 for (;;) {
                     message msg;
@@ -449,11 +449,11 @@ void heroWindowManager::doQuickView(heroWindow* window)
                 }
             } catch (...) {
                 if (window)
-                    removeWindow(window);
+                    RemoveWindow(window);
                 throw;
             }
             if (window)
-                removeWindow(window);
+                RemoveWindow(window);
         } catch (...) {
             sleepAllWindows(0);
             throw;
@@ -469,7 +469,7 @@ void heroWindowManager::doQuickView(heroWindow* window)
 VA(0x00602bd0, 0x7C)
 DC_ADDRESS(0x19b230, 0xf8)
 MAC_ADDRESS(0x20df2c, 0x9c)
-void heroWindowManager::updateScreen(int x, int y, int width, int height)
+void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
 {
     if (isWaitingForFadeIn)
         return;
@@ -483,7 +483,7 @@ void heroWindowManager::updateScreen(int x, int y, int width, int height)
         width = WINDOW_SCREEN_WIDTH - x;
     if (y + height > WINDOW_SCREEN_HEIGHT)
         height = WINDOW_SCREEN_HEIGHT - y;
-    blitToScreenWithPointer(x, y, width, height);
+    BlitToScreenWithPointer(x, y, width, height);
     gpMouseManager->Enable();  // DC winmgr.cpp:899.
     pollSound();
 }
@@ -494,7 +494,7 @@ void heroWindowManager::updateScreen(int x, int y, int width, int height)
 // console-only.
 DC_ADDRESS(0x19b3c4, 0x2a)
 MAC_ADDRESS(0x20dfc8, 0x74)
-void heroWindowManager::blitToScreenWithPointer(int x, int y, int w, int h)
+void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
 {
     RECT tempRect;
     if (w > 0 && h > 0) {
@@ -509,16 +509,16 @@ void heroWindowManager::blitToScreenWithPointer(int x, int y, int w, int h)
 VA(0x00602c50, 0x63)
 DC_ADDRESS(0x19b428, 0x66)
 MAC_ADDRESS(0x20e03c, 0xb4)
-void heroWindowManager::fadeScreen(int inOut, int speed, unsigned char expect_fadein)
+void heroWindowManager::FadeScreen(int inOut, int speed, unsigned char expect_fadein)
 {
     if (inOut == 1) {
         if (expect_fadein)
             gpMouseManager->HidePointer();
-        fadeToBlack(speed, expect_fadein);
+        FadeToBlack(speed, expect_fadein);
         if (expect_fadein)
             isWaitingForFadeIn = 1;
     } else {
-        fadeFromBlack(speed);
+        FadeFromBlack(speed);
         if (isWaitingForFadeIn)
             gpMouseManager->ShowPointer(false);
         isWaitingForFadeIn = 0;
@@ -530,7 +530,7 @@ void heroWindowManager::fadeScreen(int inOut, int speed, unsigned char expect_fa
 // export call. Preserve that observed operation without inventing an exporter
 // or assigning an unproven Complete address to the counter.
 DC_ADDRESS(0x19b490, 0x2c)
-void heroWindowManager::screenShot()
+void heroWindowManager::ScreenShot()
 {
     char name[16];
     sprintf(name, "SHOT%04d.PCX", g_currScreenShot);
@@ -542,7 +542,7 @@ void heroWindowManager::screenShot()
 // The ordinary non-X interface shares the saved bitmap with the X family;
 // no distinct Complete body is claimed.
 DC_ADDRESS(0x19b4bc, 0x104)
-void heroWindowManager::saveFizzleSource(int startX, int startY, int width, int height)
+void heroWindowManager::SaveFizzleSource(int startX, int startY, int width, int height)
 {
     if (!bShowIt)
         return;
@@ -569,7 +569,7 @@ void heroWindowManager::saveFizzleSource(int startX, int startY, int width, int 
 VA(0x00602cc0, 0xF2)
 DC_ADDRESS(0x19b5c0, 0xaa)
 MAC_ADDRESS(0x20e0f0, 0x110) // MAC_ABSTRACTION_FROM(tokens1:bede0a020786,56.9853): restore the DC-proven bitmap Grab overload; Mac 0x20e1e8 expands its map/width/height/pitch forwarding.
-void heroWindowManager::saveFizzleSourceX(int startX, int startY, int width,
+void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
                                           int height)
 {
     if (bShowIt) {
@@ -599,7 +599,7 @@ void heroWindowManager::saveFizzleSourceX(int startX, int startY, int width,
 // DC proves four frames and a 10ms default for this non-X operation. The
 // retained X interface independently has eight frames and a 33ms default.
 DC_ADDRESS(0x19b66c, 0x28e)
-void heroWindowManager::fizzleForward(int startX, int startY, int width,
+void heroWindowManager::FizzleForward(int startX, int startY, int width,
                                      int height, int iFadeTime)
 {
     const int defaultFadeTime = 10;
@@ -658,13 +658,13 @@ void heroWindowManager::fizzleForward(int startX, int startY, int width,
             oldDestination.m_bytes += bmpFizzleSource->GetPitch();
         }
         pollSound();
-        blitToScreenWithPointer(startX, startY, width, height);
+        BlitToScreenWithPointer(startX, startY, width, height);
         GameTime::DelayTil(nextFrameTime);
     }
     target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    blitToScreenWithPointer(startX, startY, width, height);
+    BlitToScreenWithPointer(startX, startY, width, height);
     colorCyclingOn = savedColorCycling;
-    releaseFizzleSource();
+    ReleaseFizzleSource();
 }
 
 // E:\gamedcs\winmgr.cpp:1314. Cross-fade the saved fizzle source forward
@@ -685,7 +685,7 @@ void heroWindowManager::fizzleForward(int startX, int startY, int width,
 VA(0x00602dc0, 0x2F7)
 DC_ADDRESS(0x19b8fc, 0x2aa)
 MAC_ADDRESS(0x20e200, 0x3e0)  // anchor-import + exhaustive tail order
-void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
+void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                                        int height, int iFadeTime)
 {
     // DC locals: DEFAULT_FADE_TIME and factor are const int; src/odst
@@ -760,17 +760,17 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
                 }
 
                 pollSound();
-                blitToScreenWithPointer(startX, startY, width, height);
+                BlitToScreenWithPointer(startX, startY, width, height);
                 GameTime::DelayTil(deadline);
             }
 
             destination.Draw(0, 0, width, height, screenBitmap,
                              startX, startY, false);
-            blitToScreenWithPointer(startX, startY, width, height);
+            BlitToScreenWithPointer(startX, startY, width, height);
 
             colorCyclingOn = savedColorCycling;
             // DC line 1434 calls the ordinary helper; inlined.
-            releaseFizzleSource();
+            ReleaseFizzleSource();
         }
     }
 }
@@ -778,7 +778,7 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
 VA(0x006030c0, 0x19)
 DC_ADDRESS(0x19bba8, 0x2c)
 MAC_ADDRESS(0x20e5e0, 0x54)
-void heroWindowManager::releaseFizzleSource()
+void heroWindowManager::ReleaseFizzleSource()
 {
     if (bmpFizzleSource)
         delete bmpFizzleSource;
@@ -787,18 +787,18 @@ void heroWindowManager::releaseFizzleSource()
 
 // Original: heroWindowManager::NextFlashFrame; winmgr.cpp:1455
 DC_ADDRESS(0x19bbd4, 0x80)
-void heroWindowManager::nextFlashFrame(int startX, int startY, int width,
+void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
                                       int height, int iFadeTime)
 {
     unsigned long next_frame_time = GameTime::Get() + iFadeTime;
     pollSound();
-    blitToScreenWithPointer(startX, startY, width, height);
+    BlitToScreenWithPointer(startX, startY, width, height);
     GameTime::DelayTil(next_frame_time);
 }
 
 // Original: heroWindowManager::Flash; winmgr.cpp:1463
 DC_ADDRESS(0x19bc54, 0x1d2)
-void heroWindowManager::flash(int startX, int startY, int width, int height,
+void heroWindowManager::Flash(int startX, int startY, int width, int height,
                              int iFadeTime)
 {
     const int defaultFadeTime = 10;
@@ -824,19 +824,19 @@ void heroWindowManager::flash(int startX, int startY, int width, int height,
         iFadeTime = defaultFadeTime;
     Bitmap16Bit target(width, height);
     target.Grab(screenBitmap, startX, startY);
-    nextFlashFrame(startX, startY, width, height, iFadeTime);
+    NextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, iFadeTime);
+    NextFlashFrame(startX, startY, width, height, iFadeTime);
     target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, iFadeTime);
+    NextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, iFadeTime);
+    NextFlashFrame(startX, startY, width, height, iFadeTime);
     target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, iFadeTime);
+    NextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    blitToScreenWithPointer(startX, startY, width, height);
+    BlitToScreenWithPointer(startX, startY, width, height);
     colorCyclingOn = savedColorCycling;
-    releaseFizzleSource();
+    ReleaseFizzleSource();
 }
 
 // Original: heroWindowManager::FadeBlit; winmgr.cpp:1545
@@ -844,7 +844,7 @@ void heroWindowManager::flash(int startX, int startY, int width, int height,
 // component interpolation; no standalone address is claimed for this older
 // entry point.
 DC_ADDRESS(0x19be28, 0x394)
-void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
+void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                                  const Bitmap816* src_bmp, int dx, int dy,
                                  unsigned char tblit, int nframes, int period)
 {
@@ -930,7 +930,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
                 oldDestination.m_bytes += savedDest.GetPitch();
             }
         }
-        updateScreen(dx, dy, sw, sh);
+        UpdateScreen(dx, dy, sw, sh);
         GameTime::DelayTil(nextFrameTime);
     }
 }
@@ -953,7 +953,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
 VA(0x006030e0, 0x1F9)
 DC_ADDRESS(0x19c1bc, 0x1fa)
 MAC_ADDRESS(0x20e634, 0x444) // MAC_ABSTRACTION_FROM(tokens1:a24615a82ad2,6.7766): restore bitmap Grab/Draw wrappers; Mac 0x20e6a8/0x20e7b8 and 0x20e8c8/0x20ea54 expand them in its separate fade paths.
-void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
+void heroWindowManager::FadeToBlack(int speed, unsigned char expect_fadein)
 {
     const unsigned int redMask2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
     const unsigned int greenMask2 = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
@@ -989,7 +989,7 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
             dst.m_bytes += screenBitmap->GetPitch();
             src.m_bytes += bmpFadeSource.GetPitch();
         }
-        blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
+        BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
         if (GameTime::Get() - time1 > fadePeriod)
             break;
@@ -997,7 +997,7 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
     }
 
     screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
-    blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
+    BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                             WINDOW_SCREEN_HEIGHT);
     if (expect_fadein) {
         bmpFadeSource.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
@@ -1023,7 +1023,7 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
 VA(0x006032e0, 0x1E5)
 DC_ADDRESS(0x19c3b8, 0x230)
 MAC_ADDRESS(0x20ea78, 0x26c)  // anchor-caller
-void heroWindowManager::fadeFromBlack(int speed)
+void heroWindowManager::FadeFromBlack(int speed)
 {
     const unsigned int maskRed = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
     const unsigned int maskGreen = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
@@ -1055,7 +1055,7 @@ void heroWindowManager::fadeFromBlack(int speed)
             dst.m_bytes += screenBitmap->GetPitch();
             src.m_bytes += fadeFrom.GetPitch();
         }
-        blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
+        BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
         if (GameTime::Get() - started > fadePeriod)
             break;
@@ -1064,7 +1064,7 @@ void heroWindowManager::fadeFromBlack(int speed)
 
     fadeFrom.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                   screenBitmap, 0, 0, false);
-    blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
+    BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                             WINDOW_SCREEN_HEIGHT);
 }
 

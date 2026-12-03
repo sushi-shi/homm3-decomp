@@ -1592,12 +1592,12 @@ void hero::heroScreenUpdate()
     msg.id = MESSAGE_WIDGET;
     updateArmies();
     if (giHeroScreenSrcIndex == THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT) {
-        gpWindowManager->broadcastMessage(
+        gpWindowManager->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
             THeroScreenWindow::SPLIT_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     } else {
-        gpWindowManager->broadcastMessage(
+        gpWindowManager->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
             THeroScreenWindow::SPLIT_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
@@ -3453,7 +3453,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         rightMouse = false;
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
-        gpWindowManager->convertToHover(msg);
+        gpWindowManager->ConvertToHover(msg);
         if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->lastHover = msg.codeY;
@@ -4357,7 +4357,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     g_heroScreenWindow->setupHeroView();
 
     if (bQuickView) {
-        gpWindowManager->doQuickView(g_heroScreenWindow);
+        gpWindowManager->DoQuickView(g_heroScreenWindow);
     } else {
         g_heroScreenWindow->doModal(false);
         gpAdvManager->reseed(0, 0);

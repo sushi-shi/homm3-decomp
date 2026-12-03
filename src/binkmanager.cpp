@@ -226,7 +226,7 @@ void BinkManager::NextBinkFrame()
         if (g_playingBink.m_loop) {
             if (g_playingBink.m_bink && g_playingBink.m_bink2) {
                 if (g_videoDescriptors[g_playingBink.m_id].m_fadeOnAbort)
-                    gpWindowManager->fadeScreen(1, 4, 0);
+                    gpWindowManager->FadeScreen(1, 4, 0);
                 gpSoundManager->serviceSounds();
                 BinkClose(g_playingBink.m_bink);
                 g_playingBink.m_bink = NULL;
@@ -236,7 +236,7 @@ void BinkManager::NextBinkFrame()
                     BinkCopyToBuffer(video, g_playingBink.m_screen,
                         g_playingBink.m_pitch, g_playingBink.m_height, 0, 0,
                         g_surfaceType);
-                    gpWindowManager->fadeScreen(0, 4, 0);
+                    gpWindowManager->FadeScreen(0, 4, 0);
                 }
             } else {
                 BinkNextFrame(video);
@@ -245,9 +245,9 @@ void BinkManager::NextBinkFrame()
             BinkGetSummary(video, &BinkSummary);
             BinkManager::CloseBink();
             if (g_videoDescriptors[g_playingBink.m_id].m_fadeOnAbort)
-                gpWindowManager->fadeScreen(1, 4, 0);
+                gpWindowManager->FadeScreen(1, 4, 0);
             else
-                gpWindowManager->updateScreen();
+                gpWindowManager->UpdateScreen();
             return;
         }
     } else {
@@ -363,9 +363,9 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
         }
         BinkManager::CloseBink();
         if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
-            gpWindowManager->fadeScreen(1, 4, 0);
+            gpWindowManager->FadeScreen(1, 4, 0);
         else
-            gpWindowManager->updateScreen(updateX, updateY, vw, vh);
+            gpWindowManager->UpdateScreen(updateX, updateY, vw, vh);
         gpMouseManager->ShowPointer(false);
         result = !aborted;
     }
