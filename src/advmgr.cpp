@@ -7265,7 +7265,7 @@ void advManager::heroQuickView(int heroId, int x, int y,
                - window.height / 2;
     if (!display_drop_shadow)
         window.type &= ~heroWindow::DROP_SHADOW;
-    window.quickWindowWait();
+    window.QuickWindowWait();
 }
 
 // castle.obj's building-name reader, declared file locally (the

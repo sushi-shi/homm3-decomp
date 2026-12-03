@@ -34,7 +34,7 @@ public:
 
     TQuickHeroWindow(hero* thisHero, TViewLevel view_level);
     virtual ~TQuickHeroWindow();
-    void quickWindowWait();
+    void QuickWindowWait();
 };
 SIZE(TQuickHeroWindow, 0x4c);
 

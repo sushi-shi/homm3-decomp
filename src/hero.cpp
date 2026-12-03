@@ -3705,7 +3705,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                     TQuickHeroWindow::ViewAll);
                 infoWin.x = 0x1a4;
                 infoWin.y = 0x172;
-                infoWin.quickWindowWait();
+                infoWin.QuickWindowWait();
                 break;
             }
             if (giHeroScreenSrcIndex != HERO_SCREEN_NO_ARMY_SLOT)

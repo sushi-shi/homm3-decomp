@@ -214,7 +214,7 @@ VA_COMPGEN(0x0052f440, 0x47, BASIC_IOS_INIT, char)
 // ordinary wrapper; hero and townmgr call it.
 DC_ADDRESS(0x117818, 0x30)
 MAC_ADDRESS(0x14b4d0, 0x2c)
-void TQuickHeroWindow::quickWindowWait()
+void TQuickHeroWindow::QuickWindowWait()
 {
     gpWindowManager->doQuickView(this);
 }

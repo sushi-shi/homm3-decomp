@@ -5398,7 +5398,7 @@ building_popup:
                             h, TQuickHeroWindow::ViewAll);
                         infowin.x = 0x140;
                         infowin.y = 0x172;
-                        infowin.quickWindowWait();
+                        infowin.QuickWindowWait();
                     } else if (msg.codeY
                                    == TTownScreenWindow::
                                           GARRISON_PORTRAIT_SELECTOR_ID
@@ -5409,7 +5409,7 @@ building_popup:
                             h, TQuickHeroWindow::ViewAll);
                         infowin.x = 0x140;
                         infowin.y = 0x172;
-                        infowin.quickWindowWait();
+                        infowin.QuickWindowWait();
                     } else {
                         int found = 0;
                         if (msg.codeY >= TTownScreenWindow::
