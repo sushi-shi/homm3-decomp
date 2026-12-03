@@ -3552,8 +3552,8 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:4810
-    m_thisHero = inHero;
-    m_isJoinDialog = 0;
+    thisHero = inHero;
+    is_join_dialog = 0;
     Widgets.reserve(51);
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 148,
@@ -3803,7 +3803,7 @@ void type_garrison_base_window::setCommandAndText(message& msg)
     case TOP_SLOT_FIRST_ID + 6: {
         gpTownManager->armyCommand(gpTownManager->garrisonStrip,
             code - TOP_SLOT_FIRST_ID,
-            msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, m_isJoinDialog);
+            msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, is_join_dialog);
         break;
     }
 
@@ -3822,7 +3822,7 @@ void type_garrison_base_window::setCommandAndText(message& msg)
     case BOTTOM_SLOT_FIRST_ID + 6: {
         gpTownManager->armyCommand(gpTownManager->heroStrip,
             code - BOTTOM_SLOT_FIRST_ID,
-            msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, m_isJoinDialog);
+            msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, is_join_dialog);
         break;
     }
 
@@ -3982,10 +3982,10 @@ int type_garrison_base_window::windowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->convertToHover(msg);
-        if (msg.codeY != win->m_lastHover
-            || msg.qualifier != win->m_lastQualifier) {
-            win->m_lastHover = msg.codeY;
-            win->m_lastQualifier = msg.qualifier;
+        if (msg.codeY != win->lastHover
+            || msg.qualifier != win->lastQualifier) {
+            win->lastHover = msg.codeY;
+            win->lastQualifier = msg.qualifier;
             win->setCommandAndText(msg);
         }
         return 1;
@@ -4008,7 +4008,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     : type_garrison_base_window(inHero, inHero->playerOwner, *monsters)
 {
     std::string title;
-    m_isJoinDialog = 1;
+    is_join_dialog = 1;
     if (flags) {
         title = g_generalText->GetText(GENERAL_TEXT_LEAVE_GUARDS);
     } else {

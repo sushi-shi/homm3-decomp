@@ -459,19 +459,19 @@ public:
     // the vptr and read by no reconstructed body.
     // Dreamcast names thisHero at +0x58; retail constructor 0x5ce830
     // stores its inHero parameter at the corresponding PC +0x60.
-    hero* m_thisHero;
+    hero* thisHero;
     // +0x64 / +0x68, named by the page's own handler 0x5d0910: the hover pair
     // the whole compiland's dialog family
     // carries, tested together and refreshed together before the status
     // line is rewritten - the same shape TTavernWindow's pair has. The
     // handler reaches them through msg->window, not through `this`.
-    int m_lastHover;  // +0x64
-    int m_lastQualifier;  // +0x68
+    int lastHover;  // +0x64
+    int lastQualifier;  // +0x68
     // +0x6c: a byte the base constructor clears and
     // type_monster_join_window's sets to 1; SetCommandAndText 0x5d05f0
     // rides it through both troop runs as select_army's third argument
     // and SetArmyCommand's second.
-    unsigned char m_isJoinDialog;
+    unsigned char is_join_dialog;
     // Dreamcast is_join_dialog is a byte at +0x64; retail places it
     // at +0x6c. These three bytes align the 0x70-byte base extent.
     char m_tailPadding[3];
