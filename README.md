@@ -53,13 +53,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
 
 - Functions exact: 6,101 / 6,161 (99.0%)
-- Linked executable: code 97.5%, data 95.7% of retail bytes in place
+- Linked executable: code 97.7%, data 98.6% of retail bytes in place
 
 <details><summary>Details</summary>
 
 Weighted by size over 821,520 bytes of code. CUR 6,053 exact (99.77%), HIST 6,102 exact (99.87%).
 
-**Linked executable vs retail:** code 97.5% (30,313 of 1,236,494 bytes differ or are misplaced; 99.4% leaving aside the inside of non-exact functions), data 95.7% (18,635 of 431,022 initialized bytes), resources exact; 527 code-order breaks, 408 import differences, 116 unpaired static initializers, 871 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 97.7% (29,049 of 1,236,494 bytes differ or are misplaced; 99.5% leaving aside the inside of non-exact functions), data 98.6% (6,239 of 431,022 initialized bytes), resources exact; 540 code-order breaks, 408 import differences, 88 unpaired static initializers, 868 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -89,13 +89,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)**
 
 - Functions exact: 1,599 / 1,609 (99.4%)
-- Linked executable: code 98.0%, data 97.5% of retail bytes in place
+- Linked executable: code 98.0%, data 98.6% of retail bytes in place
 
 <details><summary>Details</summary>
 
 Weighted by size over 265,949 bytes of code. CUR 1,593 exact (99.37%), HIST 1,599 exact (99.65%).
 
-**Linked executable vs retail:** code 98.0% (11,133 of 547,530 bytes differ or are misplaced; 99.5% leaving aside the inside of non-exact functions), data 97.5% (6,459 of 254,904 initialized bytes), resources exact; 157 code-order breaks, 388 import differences, 20 unpaired static initializers, 13 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 98.0% (11,145 of 547,530 bytes differ or are misplaced; 99.5% leaving aside the inside of non-exact functions), data 98.6% (3,607 of 254,904 initialized bytes), resources exact; 157 code-order breaks, 388 import differences, 20 unpaired static initializers, 13 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
