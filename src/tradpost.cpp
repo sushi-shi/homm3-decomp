@@ -1601,13 +1601,13 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
 {
     type_artifact art;
     if (i < kNumArtifactSlots) {
-        art = g_marketHero->getArtifact(TArtifactSlot(i));
+        art = g_marketHero->get_artifact(TArtifactSlot(i));
     } else {
-        long numInBackpack = g_marketHero->getNumberInBackpack(true);
+        long numInBackpack = g_marketHero->get_number_in_backpack(true);
         if (numInBackpack < 6)
-            art = g_marketHero->getBackpack(i - 18);
+            art = g_marketHero->get_backpack(i - 18);
         else
-            art = g_marketHero->getBackpack(
+            art = g_marketHero->get_backpack(
                 ((g_backpackStart & 0xff) + i - 18) % numInBackpack);
     }
 
@@ -2439,11 +2439,11 @@ void TSellArtifactWindow::Update(bool bUpdate)
         else
             rightQty = 1;
         if (g_selectedArtifact < kNumArtifactSlots) {
-            art = g_marketHero->getArtifact(TArtifactSlot(g_selectedArtifact)).type;
+            art = g_marketHero->get_artifact(TArtifactSlot(g_selectedArtifact)).type;
         } else {
-            art = g_marketHero->getBackpack(
+            art = g_marketHero->get_backpack(
                 (g_backpackStart + g_selectedArtifact - kNumArtifactSlots)
-                % g_marketHero->getNumberInBackpack(true)).type;
+                % g_marketHero->get_number_in_backpack(true)).type;
         }
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_TRADE_RESOURCE_FOR_ARTIFACT_FORMAT),
                 rightQty,
@@ -2489,7 +2489,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
         SetWidgetOff(9);
     }
 
-    if (g_marketHero->getNumberInBackpack(true) < 6) {
+    if (g_marketHero->get_number_in_backpack(true) < 6) {
         SetWidgetDisabled(MARKET_ARTIFACT_LEFT_ARROW_ID);
         SetWidgetDisabled(MARKET_ARTIFACT_RIGHT_ARROW_ID);
     }
@@ -2500,12 +2500,12 @@ void TSellArtifactWindow::Update(bool bUpdate)
             if (i2 == 0) {
                 msg.codeY = 9;
                 if (g_selectedArtifact < kNumArtifactSlots) {
-                    msg.extra = g_marketHero->getArtifact(TArtifactSlot(
+                    msg.extra = g_marketHero->get_artifact(TArtifactSlot(
                         g_selectedArtifact)).type;
                 } else {
-                    msg.extra = g_marketHero->getBackpack(
+                    msg.extra = g_marketHero->get_backpack(
                         (g_backpackStart + g_selectedArtifact - kNumArtifactSlots)
-                        % g_marketHero->getNumberInBackpack(true)).type;
+                        % g_marketHero->get_number_in_backpack(true)).type;
                 }
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
@@ -2908,12 +2908,12 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
 {
     type_artifact artifact;
     if (inLeftResource < kNumArtifactSlots)
-        artifact = g_marketHero->getArtifact(TArtifactSlot(inLeftResource));
+        artifact = g_marketHero->get_artifact(TArtifactSlot(inLeftResource));
     else
         // Original bug: the backpack index ignores g_backpackStart, which
         // update, windowHandler's sale and update_sell_artifact_widget apply,
         // so a scrolled backpack is priced from the unscrolled row.
-        artifact = g_marketHero->getBackpack(inLeftResource - kNumArtifactSlots);
+        artifact = g_marketHero->get_backpack(inLeftResource - kNumArtifactSlots);
 
     float leftValue =
         static_cast<float>(akArtifactTraits[artifact.type].m_cost)
@@ -3042,13 +3042,13 @@ MAC_ADDRESS(0x1f892c, 0xf4)
 void TSellArtifactWindow::UpdateMarketBackpack()
 {
     int k = 0;
-    long numInBackpack = g_marketHero->getNumberInBackpack(true);
+    long numInBackpack = g_marketHero->get_number_in_backpack(true);
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     while (k < 5 && k < numInBackpack) {
         msg.codeY = k + 0x66;
-        msg.extra = g_marketHero->getBackpack(
+        msg.extra = g_marketHero->get_backpack(
             ((g_backpackStart & 0xff) + k) % numInBackpack).type;
         BroadcastMessage(msg);
         k++;
@@ -3060,7 +3060,7 @@ DC_ADDRESS(0x18b48c, 0x3a)
 MAC_ADDRESS(0x1f8a20, 0x60)
 void TSellArtifactWindow::increment_backpack_start()
 {
-    long numInBackpack = g_marketHero->getNumberInBackpack(true);
+    long numInBackpack = g_marketHero->get_number_in_backpack(true);
     if (numInBackpack > 5) {
         g_backpackStart = static_cast<unsigned char>(
             ((g_backpackStart & 0xff) + 1) % numInBackpack);
@@ -3073,7 +3073,7 @@ DC_ADDRESS(0x18b4c8, 0x78)
 MAC_ADDRESS(0x1f8a80, 0x64)
 void TSellArtifactWindow::decrement_backpack_start()
 {
-    long numInBackpack = g_marketHero->getNumberInBackpack(true);
+    long numInBackpack = g_marketHero->get_number_in_backpack(true);
     if (numInBackpack > 5) {
         g_backpackStart = static_cast<unsigned char>(
             ((g_backpackStart & 0xff) + numInBackpack - 1) % numInBackpack);
@@ -3416,7 +3416,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
                         g_giveQuantity * g_rightAmount;
                     type_artifact artifact(
                         g_marketArtifacts[g_leftResource]);
-                    g_marketHero->giveArtifact(artifact, 1, 1);
+                    g_marketHero->GiveArtifact(artifact, 1, 1);
                     g_marketArtifacts[g_leftResource] =
                         eArtifactNone;
                 }
@@ -3483,7 +3483,7 @@ int TBuyArtifactWindow::windowHandler(message& msg)
             type_artifact artifact(
                 g_marketArtifacts[
                     msg.codeY - BUY_ARTIFACT_SLOT_0_ID]);
-            g_marketHero->viewArtifact(artifact, 1);
+            g_marketHero->ViewArtifact(artifact, 1);
             return MESSAGE_DISPATCH_CONSUME;
         }
 
@@ -3559,11 +3559,11 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
 
 // Mac 0x1f99a4/0x1f99d8 and widget defaults reach the common flag phase;
 // mouse movement returns separately at 0x1f9c98. Arrow arms set update before
-// setupNewTrade. Two separate viewArtifact source calls remain separate on Mac;
+// setupNewTrade. Two separate ViewArtifact source calls remain separate on Mac;
 // keep its shared call. Widget-local flags lower both compiler comparisons.
 // As in DC 3029..3036, the quick view works inside its slot case (its default
 // reaches the flag phase) and each backpack slot is one expression around
-// getNumberInBackpack (DC 3034 has no slot/count locals). That caller cb (826)
+// get_number_in_backpack (DC 3034 has no slot/count locals). That caller cb (826)
 // leaves the first setupNewTrade's nested budget below computeTradeRatios'
 // cb 162, so retail's resource arm calls it while the artifact arm expands it.
 // DC 2957..2961 and 2985..2990 nest both select arms under the changed test.
@@ -3645,12 +3645,12 @@ int TSellArtifactWindow::windowHandler(message& msg)
                 int artifactSlot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
                 type_artifact artifact;
                 if (artifactSlot < kNumArtifactSlots)
-                    artifact = g_marketHero->getArtifact(TArtifactSlot(artifactSlot));
+                    artifact = g_marketHero->get_artifact(TArtifactSlot(artifactSlot));
                 else
-                    artifact = g_marketHero->getBackpack(
+                    artifact = g_marketHero->get_backpack(
                         ((g_backpackStart & 0xff) + artifactSlot - kNumArtifactSlots)
-                        % g_marketHero->getNumberInBackpack(true));
-                g_marketHero->viewArtifact(artifact, 1);
+                        % g_marketHero->get_number_in_backpack(true));
+                g_marketHero->ViewArtifact(artifact, 1);
                 break;
             }
             }
@@ -3665,11 +3665,11 @@ int TSellArtifactWindow::windowHandler(message& msg)
                     g_currentPlayer->resources[g_leftResource] +=
                         g_giveQuantity * g_rightAmount;
                     if (g_selectedArtifact < kNumArtifactSlots)
-                        g_marketHero->removeArtifact(g_selectedArtifact);
+                        g_marketHero->remove_artifact(g_selectedArtifact);
                     else
-                        g_marketHero->removeBackpackArtifact(
+                        g_marketHero->remove_backpack_artifact(
                             ((g_backpackStart & 0xff) + g_selectedArtifact - kNumArtifactSlots)
-                            % g_marketHero->getNumberInBackpack(true));
+                            % g_marketHero->get_number_in_backpack(true));
                 }
                 g_leftDenominated = 1;
                 g_leftResource = -1;
@@ -3761,11 +3761,11 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
         long slot = codeY - MARKET_ARTIFACT_SLOT_00_ID;
         type_artifact artifact;
         if (slot < kNumArtifactSlots) {
-            artifact = g_marketHero->getArtifact(TArtifactSlot(slot));
+            artifact = g_marketHero->get_artifact(TArtifactSlot(slot));
         } else {
             long backpackIndex = ((g_backpackStart & 0xff) + slot - kNumArtifactSlots)
-                                 % g_marketHero->getNumberInBackpack(true);
-            artifact = g_marketHero->getBackpack(backpackIndex);
+                                 % g_marketHero->get_number_in_backpack(true);
+            artifact = g_marketHero->get_backpack(backpackIndex);
         }
         strcpy(gText, akArtifactTraits[artifact.type].m_name);
         break;

@@ -57,12 +57,12 @@ void CheckCombatCheatCode(std::string& chatString)
                && currentHero) {
         recognized = true;
         currentHero->mana = 999;
-        if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             // DC line82 constructs the artifact in the GiveArtifact call.
-            currentHero->giveArtifact(type_artifact(eArtifactSpellbook), 1, 1);
+            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), 1, 1);
         }
         for (int spell = 0; spell < kNumSpells; spell++) {
-            currentHero->addSpell(spell);
+            currentHero->AddSpell(spell);
         }
     }
 

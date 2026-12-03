@@ -537,23 +537,23 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(lotsOfGunsCode)
                && currentHero) {
         cheatUsed = true;
-        if (!currentHero->hasArtifact(eArtifactAmmoCart)) {
+        if (!currentHero->HasArtifact(eArtifactAmmoCart)) {
             type_artifact artifact(eArtifactAmmoCart);
-            currentHero->giveArtifact(artifact, 0, 0);
+            currentHero->GiveArtifact(artifact, 0, 0);
         }
-        if (!currentHero->hasArtifact(eArtifactBallista)) {
+        if (!currentHero->HasArtifact(eArtifactBallista)) {
             type_artifact artifact(eArtifactBallista);
-            currentHero->giveArtifact(artifact, 0, 0);
+            currentHero->GiveArtifact(artifact, 0, 0);
         }
-        if (!currentHero->hasArtifact(eArtifactFirstAidTent)) {
+        if (!currentHero->HasArtifact(eArtifactFirstAidTent)) {
             type_artifact artifact(eArtifactFirstAidTent);
-            currentHero->giveArtifact(artifact, 0, 0);
+            currentHero->GiveArtifact(artifact, 0, 0);
         }
     } else if (code.compare(neoCode)
                && currentHero) {
         cheatUsed = true;
-        int increment = currentHero->getExperienceIncrement();
-        currentHero->giveExperience(increment, 1, true);
+        int increment = currentHero->GetExperienceIncrement();
+        currentHero->GiveExperience(increment, 1, true);
     } else if (code.compare(followTheWhiteRabbitCode)
                && currentHero) {
         cheatUsed = true;
@@ -563,7 +563,7 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->flags |= hero::HERO_FLAG_CHEAT_MOVEMENT;
-        int mobility = currentHero->getMobility();
+        int mobility = currentHero->GetMobility();
         currentHero->currMobility = mobility;
         currentHero->maxMobility = mobility;
     } else if (code.compare(morpheusCode)
@@ -606,12 +606,12 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->mana = 999;
-        if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             type_artifact spellbook(eArtifactSpellbook);
-            currentHero->giveArtifact(spellbook, 1, 1);
+            currentHero->GiveArtifact(spellbook, 1, 1);
         }
         for (int spell = 0; spell < kNumSpells; spell++)
-            currentHero->addSpell(spell);
+            currentHero->AddSpell(spell);
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
@@ -1111,10 +1111,10 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
             akHeroTraits[thisHero->portrait].m_small_portrait_name);
         WidgetSetStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MOVEMENT_0_ID + which, thisHero->getMobilityFrame());
+            HERO_MOVEMENT_0_ID + which, thisHero->GetMobilityFrame());
         WidgetSetStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MANA_0_ID + which, thisHero->getManaFrame());
+            HERO_MANA_0_ID + which, thisHero->GetManaFrame());
     } else {
         m_heroPortraits[which]->SetImage("hpsxxx.pcx");
         WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);

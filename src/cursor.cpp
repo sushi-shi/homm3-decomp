@@ -65,7 +65,7 @@ void advManager::StopCursor(bool standEnd)
     if (standEnd) {
         hero* curr = gpGame->getCurrHero();
         if (curr)
-            cursorSequence = curr->getStandSequence();
+            cursorSequence = curr->GetStandSequence();
         else
             cursorSequence = hs_stand_e;
 
@@ -96,12 +96,12 @@ void advManager::DrawCursor(int CellX, int CellY)
         if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
             boat* currBoat = gpGame->getHeroBoat(curr->id, true);
 
-            if (!GetCell(curr->getLocation())->IsBeachBorder) {
+            if (!GetCell(curr->get_location())->IsBeachBorder) {
                 boatFrothIcons[currBoat->type]->DrawHero(
                     cursorSequence, cursorFrameCount,
                     CellX * 32, CellY * 32, 32, 32,
                     gpWindowManager->screenBitmap,
-                    refX, refY, curr->getHflip());
+                    refX, refY, curr->GetHflip());
             }
             boatFlagIcons[currBoat->type][currBoat->playerOwner]
                 ->DrawHero(
@@ -109,23 +109,23 @@ void advManager::DrawCursor(int CellX, int CellY)
                     (animCtr + cursorFrameCount) % 8,
                     CellX * 32, CellY * 32, 32, 32,
                     gpWindowManager->screenBitmap,
-                    refX, refY, curr->getHflip());
+                    refX, refY, curr->GetHflip());
             boatIcons[currBoat->type]->DrawHero(
                 cursorSequence, cursorFrameCount,
                 CellX * 32, CellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
-                refX, refY, curr->getHflip());
+                refX, refY, curr->GetHflip());
         } else {
             flagIcons[curr->playerOwner]->DrawHero(
                 cursorSequence, (animCtr + cursorFrameCount) % 8,
                 CellX * 32, CellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
-                refX, refY, curr->getHflip());
+                refX, refY, curr->GetHflip());
             cursorIcons[curr->hero_class]->DrawHero(
                 cursorSequence, cursorFrameCount,
                 CellX * 32, CellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
-                refX, refY, curr->getHflip());
+                refX, refY, curr->GetHflip());
         }
     }
 }
@@ -151,13 +151,13 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
                 cursorSequence, cursorFrameCount,
                 CellX * 32, CellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
-                refX, refY, curr->getHflip());
+                refX, refY, curr->GetHflip());
         } else {
             cursorIcons[curr->hero_class]->DrawHeroShadow(
                 cursorSequence, cursorFrameCount,
                 CellX * 32, CellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
-                refX, refY, curr->getHflip());
+                refX, refY, curr->GetHflip());
         }
     }
 }
@@ -199,24 +199,24 @@ void advManager::DrawCursorAlpha()
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
                     gpWindowManager->screenBitmap, refX, refY,
-                    curr->getHflip());
+                    curr->GetHflip());
                 boatIcons[currBoat->type]->DrawHeroAlpha(
                     cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
                     gpWindowManager->screenBitmap, refX, refY,
-                    curr->getHflip());
+                    curr->GetHflip());
             } else {
                 flagIcons[curr->playerOwner]->DrawHeroAlpha(
                     cursorSequence, (animCtr + cursorFrameCount) % 8,
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
                     gpWindowManager->screenBitmap, refX, refY,
-                    curr->getHflip());
+                    curr->GetHflip());
                 cursorIcons[curr->hero_class]->DrawHeroAlpha(
                     cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
                     gpWindowManager->screenBitmap, refX, refY,
-                    curr->getHflip());
+                    curr->GetHflip());
             }
 
             if (bHeroMoving) {
@@ -278,8 +278,8 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
               && returnCell && returnCell->type == ANCHOR_POINT)
             && (GetMapExtra(curr->mapX, curr->mapY, curr->mapZ) & MAP_EXTRA_MONSTER)
             && (!returnCell || returnCell->type != BOAT)) {
-            if (!curr->isFlying(false) || standEnd
-                || curr->getTarget() == curr->getLocation())
+            if (!curr->IsFlying(false) || standEnd
+                || curr->get_target() == curr->get_location())
                 CheckAdjacentMon(bFoughtBattle);
 
             if (curr->playerOwner != g_netLocalGamePos)
@@ -390,7 +390,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 // E:\gamedcs\cursor.cpp:570
 // Access recovery: DC cursor.cpp:731/750/905 switches to hero.h:641/645
 // for IsFlying, including its can_land call. Complete expands that same
-// checkTerrain=1 wrapper; canLand is private, not a direct cursor API.
+// checkTerrain=1 wrapper; can_land is private, not a direct cursor API.
 // Original DC MoveHero public encodes H_NAAUtype_point@@PAH020:
 // standEnd, computerMove and isRemoteMove are bool, not byte integers.
 // Mac 90374..903d0 and 904fc..9055c construct the fixed viewport center
@@ -436,20 +436,20 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
     // Dreamcast's two line groups preserve this source lookup separately
     // from the destination lookup even though its result is unused.
-    GetCell(curr->getLocation());
+    GetCell(curr->get_location());
     NewmapCell* destCell = GetCell(trigger_point);
 
-    curMoveCost = GetTerrainCost(curr, curr->getLocation(), direction,
+    curMoveCost = GetTerrainCost(curr, curr->get_location(), direction,
                                  curr->currMobility);
     // DC 617/623 independently expands get_secondary_skill in these arms.
     if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
         nextMoveMinCost = MinimumTerrainCost(
-            destCell, curr->currMobility - curMoveCost, curr->getSecondarySkill(eSecSkillPathfinding),
+            destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             -1, -1,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
         nextMoveMinCost = MinimumTerrainCost(
-            destCell, curr->currMobility - curMoveCost, curr->getSecondarySkill(eSecSkillPathfinding),
+            destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
             curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     }
@@ -472,21 +472,21 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if ((curr->flags & hero::HERO_FLAG_IN_BOAT)
         && destCell->type == ANCHOR_POINT) {
         oldBoat = gpGame->getHeroBoat(curr->id, true);
-        GetCell(curr->getLocation());
+        GetCell(curr->get_location());
 
         if (gbRemoteOn && bIsRemoteMove) {
-            curr->restoreCell();
+            curr->restore_cell();
             curr->flags &= ~hero::HERO_FLAG_IN_BOAT;
         }
 
         gpGame->record_hide_hero(curr, curr->playerOwner, 0);
-        gpGame->record_show_boat(oldBoat, curr->getLocation());
+        gpGame->record_show_boat(oldBoat, curr->get_location());
         gpGame->record_show_hero(curr, curr->playerOwner, trigger_point, 0);
 
         oldBoat->mapX = curr->mapX;
         oldBoat->mapY = curr->mapY;
         oldBoat->mapZ = curr->mapZ;
-        oldBoat->obscureCell();
+        oldBoat->obscure_cell();
         oldBoat->facing = curr->facing;
         oldBoat->occupied = 0;
         cursorVisible = 0;
@@ -500,7 +500,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         *GetRouteArrayPtr(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ) = 0;
 
     enteredBoat = 0;
-    if ((!curr->isFlying(false) || curr->getTarget() == trigger_point)
+    if ((!curr->IsFlying(false) || curr->get_target() == trigger_point)
         && destCell->is_trigger
         && gpAdvManager->ValidMoveWithEvent(curr, direction)) {
         switch (destCell->type) {
@@ -519,7 +519,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                                        trigger_point, 1);
                 becameBoat = 1;
                 if (gbRemoteOn && bIsRemoteMove) {
-                    curr->restoreCell();
+                    curr->restore_cell();
                     enteredBoat = 1;
                 } else {
                     StopCursor(true);
@@ -537,7 +537,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                                        origX, origY, standEnd,
                                        bFoughtBattle);
             }
-            if (!curr->isFlying(true))
+            if (!curr->IsFlying(true))
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
                     bFoughtBattle, curMoveCost, nextMoveMinCost);
@@ -565,7 +565,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         default:
             if (akAdvObjectTypeTraits[destCell->type].m_blocksLanding
-                && (!curr->isFlying(true)))
+                && (!curr->IsFlying(true)))
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
                     bFoughtBattle, curMoveCost, nextMoveMinCost);
@@ -581,17 +581,17 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     }
 
     if (!bIsRemoteMove) {
-        CMCMoveHero msg(curr->id, direction, standEnd, curr->getLocation());
+        CMCMoveHero msg(curr->id, direction, standEnd, curr->get_location());
         SendMapChange(&msg);
     }
     if (bIsRemoteMove && !g_followPlayerMode)
-        curr->restoreCell();
+        curr->restore_cell();
 
     if (!becameBoat)
         gpGame->record_move(curr, direction, trigger_point);
 
     gpGame->SetVisibility(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ,
-                          curr->playerOwner, curr->getVisibility(),
+                          curr->playerOwner, curr->GetVisibility(),
                           bIsRemoteMove);
 
     if (gbRemoteOn && bIsRemoteMove
@@ -634,8 +634,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
         sample* walkSample = cursorSamples[
-            GetCell(curr->getLocation())->GroundSet];
-        if (curr->isFlying(false))
+            GetCell(curr->get_location())->GroundSet];
+        if (curr->IsFlying(false))
             walkSample = cursorSamples[10];
         walkSample->memSample.memLooping = 0;
         if (cursorFrameCount) {
@@ -655,16 +655,16 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (eventCell->is_trigger
         || ((curr->flags & hero::HERO_FLAG_IN_BOAT)
             && eventCell->type == ANCHOR_POINT)) {
-        if ((!curr->isFlying(false)
-             || curr->getTarget() == trigger_point)
+        if ((!curr->IsFlying(false)
+             || curr->get_target() == trigger_point)
             && (!akAdvObjectTypeTraits[eventCell->type].m_blocksLanding
-                || !curr->isFlying(true)
+                || !curr->IsFlying(true)
                 || eventCell->type == BOAT))
             returnCell = eventCell;
 
         switch (eventCell->type) {
         case GARRISON:
-            if (curr->getTarget() != trigger_point
+            if (curr->get_target() != trigger_point
                 && g_currentPlayer->IsHuman()
                 && gpGame->onSameTeam(
                     g_netLocalGamePos,
@@ -673,7 +673,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             break;
 
         case BORDER_GATE:
-            if (curr->getTarget() != trigger_point
+            if (curr->get_target() != trigger_point
                 && g_currentPlayer->IsHuman())
                 returnCell = NULL;
             break;
@@ -729,7 +729,7 @@ MAC_ADDRESS(0x090b18, 0x1a4)  // exhaustive cursor-tail order/call set
 void advManager::CheckAdjacentMon(int* bFoughtBattle)
 {
     hero* curr = gpGame->getCurrHero();
-    type_point location = curr->getLocation();
+    type_point location = curr->get_location();
     type_point monster(0xff, 0xff, 0xff);
 
     if (FindAdjacentMonster(location, monster, monster)) {
@@ -740,7 +740,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
         UpdateScreen(0, 0);
 
         NewmapCell* monsterCell = GetCell(monster);
-        GetCell(curr->getLocation());
+        GetCell(curr->get_location());
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 g_currentPlayer->isLocalHuman()
                                     && !g_goSolo);
@@ -793,7 +793,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
     if (destX < 0 || destX >= MAP_WIDTH || destY < 0 || destY >= MAP_WIDTH)
         return 0;
 
-    if (currHero->isFlying(false) && !normal_move_only)
+    if (currHero->IsFlying(false) && !normal_move_only)
         return 1;
 
     NewmapCell* destCell = map->cell(destX, destY, currHero->mapZ);
@@ -804,7 +804,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
 
     if (destCell->GroundSet == eTerrainWater) {
         if (!(currHero->flags & hero::HERO_FLAG_IN_BOAT)
-                && !(currHero->canWalkOnWater(false) && !normal_move_only)) {
+                && !(currHero->CanWalkOnWater(false) && !normal_move_only)) {
             if (!(destCell->type == BOAT && destCell->is_trigger)
                     && !(destCell->type == SHIPWRECK
                          && destCell->is_trigger))
@@ -812,7 +812,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
         }
 
         if (srcCell->GroundSet == eTerrainWater && stepX && stepY
-                && !(currHero->canWalkOnWater(false) && !normal_move_only)) {
+                && !(currHero->CanWalkOnWater(false) && !normal_move_only)) {
             if (map->cell(srcX + stepX, srcY, currHero->mapZ)->GroundSet
                     != eTerrainWater)
                 return 0;
@@ -861,7 +861,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
     int dummy1;
     int dummy2;
     hero* currentHero = gpGame->getHero(change->m_heroId);
-    if (currentHero->getLocation() != change->m_point)
+    if (currentHero->get_location() != change->m_point)
         return;
 
     gpAdvManager->SetHeroContext(change->m_heroId, 0, false, true);
@@ -938,9 +938,9 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
 {
     CMCDeadHero* change = static_cast<CMCDeadHero*>(pMapChange);
     hero* currentHero = gpGame->getHero(change->m_heroId);
-    if (currentHero->getLocation() != change->m_point)
+    if (currentHero->get_location() != change->m_point)
         return;
-    currentHero->deallocate(true, true);
+    currentHero->Deallocate(true, true);
     CompleteDraw(false);
     UpdateScreen(0, 0);
 }
@@ -959,7 +959,7 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
     currentHero->flags = 0;
     currentHero->facing = MAP_DIRECTION_EAST;
     currentHero->playerOwner = static_cast<signed char>(change->m_playerPos);
-    currentHero->obscureCell();
+    currentHero->obscure_cell();
 }
 
 // E:\gamedcs\cursor.cpp:1245
@@ -1013,7 +1013,7 @@ void advManager::OnHideHero(CMapChange* pMapChange)
     CMCHideHero* change = static_cast<CMCHideHero*>(pMapChange);
     hero* currentHero = gpGame->getHero(change->m_heroId);
     if (currentHero)
-        currentHero->restoreCell();
+        currentHero->restore_cell();
 }
 
 VA(0x00482010, 0x328)

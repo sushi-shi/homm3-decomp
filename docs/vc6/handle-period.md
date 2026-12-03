@@ -233,7 +233,7 @@ includes `rmg`.
 
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
-  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `do_attack`, `transmitSaveGame`, `giveArtifact` |
+  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `do_attack`, `transmitSaveGame`, `GiveArtifact` |
   | different order and different registers, same length | 10 | `AI_enter_town`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `DoCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 

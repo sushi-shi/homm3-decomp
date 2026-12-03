@@ -40,7 +40,7 @@ void advManager::CheckCastSpell()
     {
         TSpellbookWindow spellBookWindow(*currentHero, NULL,
                                    TSpellbookWindow::eContextAdventure,
-                                   currentHero->getSpecialTerrain());
+                                   currentHero->get_special_terrain());
         spellBookWindow.doModal(false);
     }
 
@@ -82,7 +82,7 @@ void advManager::CastSpell(SpellID whichSpell)
     if (who == NULL)
         return;
 
-    TSkillMastery level = who->getSpellLevel(whichSpell);
+    TSkillMastery level = who->get_spell_level(whichSpell);
 
     switch (whichSpell) {
     case eSpellSummonBoat:
@@ -99,7 +99,7 @@ void advManager::CastSpell(SpellID whichSpell)
                                    "view.wav"),
                       -1, 3);
         ViewWorld(eSpellViewEarth, level);
-        who->useSpell(who->getManaCost(eSpellViewEarth));
+        who->UseSpell(who->GetManaCost(eSpellViewEarth));
         break;
     case eSpellDisguise:
         Disguise(level);
@@ -109,7 +109,7 @@ void advManager::CastSpell(SpellID whichSpell)
                                    "view.wav"),
                       -1, 3);
         ViewWorld(eSpellViewAir, level);
-        who->useSpell(who->getManaCost(eSpellViewAir));
+        who->UseSpell(who->GetManaCost(eSpellViewAir));
         break;
     case eSpellFly:
         Flight(level);
@@ -151,7 +151,7 @@ void advManager::SummonBoat(TSkillMastery level)
     if (who == NULL)
         return;
 
-    type_point point = who->getLocation();
+    type_point point = who->get_location();
     if (GetCell(point)->GroundSet == eTerrainWater) {
         if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
@@ -189,9 +189,9 @@ void advManager::SummonBoat(TSkillMastery level)
 
     }
     if (SRandom(1, 100) <= traits.m_mastery_bonus[level]) {
-        boat* theBoat = who->findSummonableBoat();
+        boat* theBoat = who->find_summonable_boat();
         if (theBoat != NULL) {
-            theBoat->restoreCell();
+            theBoat->restore_cell();
             // Only fizzle the boat's OLD square while it is on the radar
             // window - 19 cells across and 17 down from radarOrigin.
             if (theBoat->mapZ == map_origin.z
@@ -209,7 +209,7 @@ void advManager::SummonBoat(TSkillMastery level)
             theBoat->mapX = x;
             theBoat->mapY = y;
             theBoat->mapZ = who->mapZ;
-            theBoat->obscureCell();
+            theBoat->obscure_cell();
         } else {
             if (level < eMasteryAdvanced
                 || gpGame->createBoat(x, y, who->mapZ, who->playerOwner, false, 0)
@@ -242,7 +242,7 @@ void advManager::SummonBoat(TSkillMastery level)
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 
-    who->useSpell(who->getManaCost(eSpellSummonBoat));
+    who->UseSpell(who->GetManaCost(eSpellSummonBoat));
 }
 
 // E:\gamedcs\advspells.cpp:328
@@ -274,7 +274,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         boat& theBoat = *gpGame->getBoat(
             GetCell(get_mouse_map_point())
                 ->m_extraInfo);
-        theBoat.restoreCell();
+        theBoat.restore_cell();
 
         // The fizzle covers the boat's sprite footprint: one cell of slack
         // left and above, three cells wide and two deep, in 32-pixel map
@@ -303,7 +303,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         }
     }
 
-    who->useSpell(who->getManaCost(eSpellScuttleBoat));
+    who->UseSpell(who->GetManaCost(eSpellScuttleBoat));
 }
 
 // E:\gamedcs\advspells.cpp:397
@@ -330,7 +330,7 @@ void advManager::DimensionDoor(TSkillMastery level)
         return;
     }
 
-    TSkillMastery mastery = who->getSpellLevel(eSpellDimensionDoor);
+    TSkillMastery mastery = who->get_spell_level(eSpellDimensionDoor);
     if (who->dWalkSpellsCast >= traits.m_mastery_bonus[mastery]) {
         if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
@@ -366,7 +366,7 @@ void advManager::DimensionDoor(TSkillMastery level)
         who->currMobility -= level == eMasteryExpert ? 200 : 300;
         if (who->currMobility < 0)
             who->currMobility = 0;
-        who->useSpell(who->getManaCost(eSpellDimensionDoor));
+        who->UseSpell(who->GetManaCost(eSpellDimensionDoor));
         advWindow->UpdateHeroLocator(-1, true, true);
         Reseed(0, 0);
         ++who->dWalkSpellsCast;
@@ -458,7 +458,7 @@ void advManager::TownGate(TSkillMastery level)
     } else {
         int closestTown = -1;
         int closestDistance2 = (std::numeric_limits<int>::max)();
-        type_point heroLoc = who->getLocation();
+        type_point heroLoc = who->get_location();
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 type_point townLoc = gpGame->getTown(i)->get_location();
@@ -490,7 +490,7 @@ void advManager::TownGate(TSkillMastery level)
     destination->GiveSpells(NULL);
     who->currMobility -= cost;
     who->currMobility = ::max(who->currMobility, 0);
-    who->useSpell(who->getManaCost(eSpellTownPortal));
+    who->UseSpell(who->GetManaCost(eSpellTownPortal));
     advWindow->UpdateHeroLocator(-1, true, true);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
             who, destination->get_location())) {
@@ -512,7 +512,7 @@ void advManager::Identify(TSkillMastery level)
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_VISIONS_CAST),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
-    who->useSpell(who->getManaCost(eSpellVisions));
+    who->UseSpell(who->GetManaCost(eSpellVisions));
     WaitEndSample(sample, -1);
 }
 
@@ -526,13 +526,13 @@ void advManager::WaterWalk(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
     hero* who = gpGame->getCurrHero();
-    if (who->canWalkOnWater(false))
+    if (who->CanWalkOnWater(false))
         return;
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
-    who->walkOnWater(level);
+    who->WalkOnWater(level);
     Reseed(0, 0);
-    who->useSpell(who->getManaCost(eSpellWaterWalk));
+    who->UseSpell(who->GetManaCost(eSpellWaterWalk));
     WaitEndSample(sample, -1);
 }
 
@@ -545,7 +545,7 @@ void advManager::Disguise(TSkillMastery level)
     hero* who = gpGame->getCurrHero();
     SAMPLE2 sample = LoadPlaySample(akSpellTraits[eSpellDisguise].m_sample);
     who->disguiseLevel = level;
-    who->useSpell(who->getManaCost(eSpellDisguise));
+    who->UseSpell(who->GetManaCost(eSpellDisguise));
     WaitEndSample(sample, -1);
 }
 
@@ -560,7 +560,7 @@ void advManager::Flight(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellFly];
     hero* who = gpGame->getCurrHero();
-    if (who->isFlying(false))
+    if (who->IsFlying(false))
         return;
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
@@ -571,7 +571,7 @@ void advManager::Flight(TSkillMastery level)
     }
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
-    who->fly(level);
+    who->Fly(level);
     Reseed(0, 0);
     WaitEndSample(sample, -1);
 }
@@ -601,7 +601,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     }
 
     NewmapCell* newCell = GetCell(destination);
-    GetCell(who->getLocation());
+    GetCell(who->get_location());
 
     unsigned char wasMobilized = bCurHeroMobile;
     SetHeroContext(who->id, 0, false, draw_changes);
@@ -637,14 +637,14 @@ void advManager::TeleportTo(hero* who, type_point destination,
             advWindow->SetElevationToggleImage(map_origin.z);
         }
     } else {
-        who->restoreCell();
+        who->restore_cell();
     }
 
     who->mapX = destination.x;
     who->mapY = destination.y;
     who->mapZ = destination.z;
     gpGame->SetVisibility(destination.x, destination.y, destination.z,
-                          g_netLocalGamePos, who->getVisibility(),
+                          g_netLocalGamePos, who->GetVisibility(),
                           bIsRemoteMove);
 
     if ((bShowIt || g_currentPlayer->isLocalHuman())
@@ -659,7 +659,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     } else {
         cursorVisible = 0;
         if (bIsRemoteMove)
-            who->obscureCell();
+            who->obscure_cell();
     }
 
     if (!wasMobilized)

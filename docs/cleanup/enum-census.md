@@ -122,14 +122,14 @@ under that rule.
 | townmgr `EXIT/CANCEL/BUY/OK_BUTTON_ID` (seven blocks, three members of larger sets) | merged into `EDialogReturnType` | `m_dialogReturn` is stored from and tested against them; 45 references. The garrison's and tavern's cancel was 0x7800 (`DIALOG_RETURN_CLOSE`), the blacksmith's, shipyard's and build dialog's 0x7801 (`DIALOG_RETURN_CANCEL`) |
 | `EMapSize` | merged into `EMapDimension` | both switch `NewSMapHeader::m_size` for the size icon's frame |
 | `ECampaignStartOptionType` / editor `TScenarioOptionsType` | one declaration in `campaignmap.h`, editor spelling | one h3c byte, read by both programs; neither spelling is native (no Loki campaign code, no RTTI for an enum); the editor's follows its RTTI-proven option classes |
-| `TMagicTerrain` | merged into `EMagicTerrain` | `type_AI_combat_data::m_magicTerrain` was stored from both; `hero::getSpecialTerrain` returned either |
+| `TMagicTerrain` | merged into `EMagicTerrain` | `type_AI_combat_data::m_magicTerrain` was stored from both; `hero::get_special_terrain` returned either |
 | `type_cell_adjuster`'s `MOBILE_HERO_CELL_X/Y` | merged into `advManager::EHeroViewTile` | both test a view cell against the hero's centre tile (9, 8) |
 | `hero::kFacing*` | merged into `EMapDirection`, which moved to `struct.h` | `hero::m_facing` is stored from `m_cursorDirection` and from `StartCursor`'s direction, which is switched over `MAP_DIRECTION_*` |
 | `ETileDirection` / `EMapDirection` | retain apart | same compass order, two tables (`akAdjOffset`, `normalDirTable`), no value passes between the Tile.cpp family and the path finder |
 | `DIALOG_CLOSE_KEY`, `DIALOG_ACCEPT_KEY` (three windows) | merged into `EKeyCodes` | cases on `m_codeX` of `MESSAGE_KEY_DOWN`; the three window headers include `inputmgr.h` |
 | `advManager::ECursorTypeState` | merged into `TAdventureObjectType` | `m_cursorType` is `BOAT` or `HERO` by `HERO_FLAG_IN_BOAT` (lane B's finding) |
 | `EVideoGameState`, `ESingleSelectionGameContext` | one `EGameContext` in `videogamestate.h` | one global, `g_videoGameState`, compared against both; rows named from the feature masks (lane B's finding) |
-| `g_artifactRecantersCloak` (three file constants) | merged into `ARTIFACT_RECANTERS_CLOAK` | all four are the argument of `isWieldingArtifact` for the level-3 spell ban |
+| `g_artifactRecantersCloak` (three file constants) | merged into `ARTIFACT_RECANTERS_CLOAK` | all four are the argument of `IsWieldingArtifact` for the level-3 spell ban |
 | file constants `g_mapFormatSod/Roe/Ab` (newgame), `g_aiDayOfWeekSunday` (ai_player), `g_heroXeron` (hero), `g_mapHeaderPlayerCount` (game), `g_gamePlayerCount` (kb) | merged into `EMapFormatVersion`, `DAY_OF_WEEK_SUNDAY`, `heroIdXeron`, `NUM_PLAYERS` | each compared the field its enum owns: `m_mapHeader.m_version`, `game::m_day`, `hero::m_id`, the per-seat loops |
 | `ERmgMapVersion` / `EGameVersion` | retain apart | the map editor converts with an identity switch in two places; the lobby's request version now spells `RMG_MAP_*` without a cast |
 | `ECampaignSets` / `EGameVersion` | retain apart | a page index passed as a literal; the set window's own ids run the other way |
@@ -412,7 +412,7 @@ Job 2 of round 18 (native respellings; each one commit):
 | drawing.h `ECombatDrawPriority`, army `iDrawPriority` literals | Dreamcast `DP_*` | `combatManager::__unnamed`; namespace scope in drawing.h (nested or in cmbtmgr.h it moves `GetCommand`) |
 | war-machine hexes, fidget time | Dreamcast `*_GRIDINDEX`, `COMBAT_HERO_FIDGET_TIME` | the same enum; in drawing.h for the same reason |
 | `EWindowFlags`/`EWindowStates` | `heroWindow::TAttribute` (`BACKDROP`, `SAVEBACK`, `DROP_SHADOW`) / `heroWindow::TStatus` (`VISIBLE`) | Dreamcast CodeView; pure rename plus five `heroWindow::` qualifications |
-| literal extents | `kNumCreatureTypes` (`g_deathCreature`), `kNumHeroes` (herospec.h), `kNumPlayers` (`giveArtifact` guard, `playerReady`) | arrays indexed by that id |
+| literal extents | `kNumCreatureTypes` (`g_deathCreature`), `kNumHeroes` (herospec.h), `kNumPlayers` (`GiveArtifact` guard, `playerReady`) | arrays indexed by that id |
 
 Left: Dreamcast `INVALID_HEX_INDEX`, `NUM_SIDES`, `MAX_COMBAT_ARMIES`,
 `MAX_WALL_LEVELS`, `LOWER_WALL_RIGHT_GRIDINDEX`,

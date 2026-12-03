@@ -405,7 +405,7 @@ MAC_ADDRESS(0x164d74, 0xd0)  // anchor-vtable 0x6417c4 slot 2, retail-only
 unsigned char type_skill_quest::isSatisfied(hero* currentHero)
 {
     for (int i = 0; i < kNumPrimarySkills; ++i) {
-        int have = currentHero->getPrimarySkill(i);
+        int have = currentHero->GetPrimarySkill(i);
         if (have < m_requiredSkills[i])
             return 0;
     }
@@ -489,7 +489,7 @@ void type_skill_quest::doProgressDialog(hero* currentHero)
 {
     signed char missing[kNumPrimarySkills];
     for (int i = 0; i < kNumPrimarySkills; ++i) {
-        int have = currentHero->getPrimarySkill(i);
+        int have = currentHero->GetPrimarySkill(i);
         if (m_requiredSkills[i] > have)
             missing[i] = m_requiredSkills[i];
         else
@@ -996,7 +996,7 @@ unsigned char type_artifact_quest::isSatisfied(hero* currentHero)
     if (m_artifacts.size() == 0)
         return 0;
     for (unsigned i = 0; i < m_artifacts.size(); ++i)
-        if (!currentHero->hasArtifact(m_artifacts[i]))
+        if (!currentHero->HasArtifact(m_artifacts[i]))
             return 0;
     return 1;
 }
@@ -1006,7 +1006,7 @@ MAC_ADDRESS(0x166888, 0x74)
 void type_artifact_quest::takePayment(hero* currentHero)
 {
     for (unsigned i = 0; i < m_artifacts.size(); ++i)
-        currentHero->removeArtifact(m_artifacts[i]);
+        currentHero->remove_artifact(m_artifacts[i]);
 }
 
 // Slot 4 filters the payload to missing artifacts and keeps both the id and
@@ -1023,7 +1023,7 @@ void type_artifact_quest::doProgressDialog(hero* currentHero)
     const char* textPointer;
     unsigned i;
     for (i = 0; i < m_artifacts.size(); ++i) {
-        if (!currentHero->hasArtifact(m_artifacts[i])) {
+        if (!currentHero->HasArtifact(m_artifacts[i])) {
             missingArtifacts.push_back(m_artifacts[i]);
             requirements.push_back(akArtifactTraits[m_artifacts[i]].m_name);
         }
@@ -2159,7 +2159,7 @@ int TSeerReward::getValue(const hero* currentHero)
             * currentHero->turnExperienceToRVRatio);
 
     case eRewardMana:
-        return currentHero->getValueOfKnowledge() * m_value.m_dwords[0] / 20;
+        return currentHero->get_value_of_knowledge() * m_value.m_dwords[0] / 20;
 
     case eRewardMorale:
         return const_cast<hero*>(currentHero)->MoraleIncreaseValue(
@@ -2174,7 +2174,7 @@ int TSeerReward::getValue(const hero* currentHero)
     case eRewardResource:
     {
         double quantity;
-        playerData* player = currentHero->getPlayer();
+        playerData* player = currentHero->get_player();
         quantity = m_value.m_resource.m_quantity;
         return static_cast<int>(
             quantity * player->ai.resource_value[m_value.m_resource.m_resourceType]);
@@ -2184,14 +2184,14 @@ int TSeerReward::getValue(const hero* currentHero)
         switch (m_value.m_primarySkill.m_skillType) {
         case ePriSkillAttack:
         case ePriSkillDefense: {
-            int experience = currentHero->getExperienceIncrement();
+            int experience = currentHero->GetExperienceIncrement();
             return static_cast<int>(m_value.m_primarySkill.m_bonus
                 * currentHero->turnExperienceToRVRatio * experience);
         }
         case ePriSkillPower:
-            return m_value.m_primarySkill.m_bonus * currentHero->getValueOfPower();
+            return m_value.m_primarySkill.m_bonus * currentHero->get_value_of_power();
         case ePriSkillKnowledge:
-            return m_value.m_primarySkill.m_bonus * currentHero->getValueOfKnowledge();
+            return m_value.m_primarySkill.m_bonus * currentHero->get_value_of_knowledge();
         default:
             return 0;
         }
@@ -2201,7 +2201,7 @@ int TSeerReward::getValue(const hero* currentHero)
             m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_bonus);
 
     case eRewardArtifact: {
-        if (const_cast<hero*>(currentHero)->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
+        if (const_cast<hero*>(currentHero)->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
         return AI_get_value_of_artifact(
             type_artifact(static_cast<TArtifact>(m_value.m_dwords[0]) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
@@ -2229,8 +2229,8 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
 {
     switch (m_rewardType) {
     case eRewardExperience:
-        currentHero->giveExperience(static_cast<int>(
-            currentHero->getExperienceBonusFactor() * m_value.m_dwords[0]),
+        currentHero->GiveExperience(static_cast<int>(
+            currentHero->GetExperienceBonusFactor() * m_value.m_dwords[0]),
             1, true);
         break;
 
@@ -2256,12 +2256,12 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         break;
 
     case eRewardResource:
-        currentHero->giveResource(m_value.m_resource.m_resourceType,
+        currentHero->GiveResource(m_value.m_resource.m_resourceType,
                                   m_value.m_resource.m_quantity);
         break;
 
     case eRewardPrimarySkill:
-        currentHero->adjustPrimarySkill(m_value.m_primarySkill.m_skillType,
+        currentHero->AdjustPrimarySkill(m_value.m_primarySkill.m_skillType,
                                         m_value.m_primarySkill.m_bonus);
         break;
 
@@ -2269,36 +2269,36 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
     {
         int skill = m_value.m_secondarySkill.m_skillType;
         int bonus = m_value.m_secondarySkill.m_bonus;
-        if (currentHero->getSecondarySkill(TSecondarySkill(skill)) == 0) {
+        if (currentHero->get_secondary_skill(TSecondarySkill(skill)) == 0) {
             if (currentHero->numSSs < kNumSecSkillsPerHero) {
-                currentHero->giveSS(skill, bonus);
+                currentHero->GiveSS(skill, bonus);
                 break;
             }
         }
-        if (currentHero->getSecondarySkill(TSecondarySkill(skill)) > 0
-            && currentHero->getSecondarySkill(TSecondarySkill(skill)) < bonus)
-            currentHero->giveSS(skill,
-                bonus - currentHero->getSecondarySkill(TSecondarySkill(skill)));
+        if (currentHero->get_secondary_skill(TSecondarySkill(skill)) > 0
+            && currentHero->get_secondary_skill(TSecondarySkill(skill)) < bonus)
+            currentHero->GiveSS(skill,
+                bonus - currentHero->get_secondary_skill(TSecondarySkill(skill)));
         break;
     }
 
     case eRewardArtifact:
-        if (currentHero->getNumberInBackpack(true) < HERO_BACKPACK_CAPACITY) {
+        if (currentHero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
             // Mac 0x16a2cc initializes both fields to -1, then replaces the ID.
             type_artifact artifact;
             artifact.type = TArtifact(m_value.m_dwords[0]);
-            currentHero->giveArtifact(artifact, 1, 1);
+            currentHero->GiveArtifact(artifact, 1, 1);
             if (!humanPlayer)
                 AI_equip_artifacts(currentHero);
         }
         break;
 
     case eRewardSpell:
-        if (currentHero->isWieldingArtifact(eArtifactSpellbook)
+        if (currentHero->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[m_value.m_dwords[0]].m_level
-                <= currentHero->getSecondarySkill(eSecSkillWisdom) + 2
-            && !currentHero->isInSpellbook(m_value.m_dwords[0]))
-            currentHero->addSpell(m_value.m_dwords[0]);
+                <= currentHero->get_secondary_skill(eSecSkillWisdom) + 2
+            && !currentHero->is_in_spellbook(m_value.m_dwords[0]))
+            currentHero->AddSpell(m_value.m_dwords[0]);
         break;
 
     case eRewardCreature:
@@ -2329,7 +2329,7 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
     switch (m_rewardType) {
     case eRewardExperience:
         return static_cast<int>(
-            const_cast<hero*>(thisHero)->getExperienceBonusFactor()
+            const_cast<hero*>(thisHero)->GetExperienceBonusFactor()
             * m_value.m_dwords[0]);
     case eRewardMana:
         return m_value.m_dwords[0];

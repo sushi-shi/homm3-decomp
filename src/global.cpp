@@ -288,8 +288,8 @@ DATA(0x006983fc) int giWeekTypeExtra;
 // Retail .bss 0x698400. 0x4bfe70 sets it for the whole of its
 // scenario-setup pass and clears it at the end; every reader treats
 // nonzero as "suppress the interactive path" - game::claimTown skips its
-// notify call, checkLevel skips the level-up window entirely. Eight
-// references image-wide, three in hero::checkLevel. Dreamcast's
+// notify call, CheckLevel skips the level-up window entirely. Eight
+// references image-wide, three in hero::CheckLevel. Dreamcast's
 // gbInNewGameSetup at this position.
 DATA(0x00698400) int gbInNewGameSetup;
 // Original DC name: bMusicIsLooping.

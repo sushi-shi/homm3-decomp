@@ -29,7 +29,7 @@ body, and mapcell at `-O4` on its unrolled 58-iteration class loop, before
 db6df82dc set one shared `-O3` as a working assumption.
 
 Source decisions that a Mac comparison supports hold only under the unit's
-own level. Under the old `-O3`, hero::getMobility looked better with the
+own level. Under the old `-O3`, hero::GetMobility looked better with the
 masked flag (50 against 16); at hero's `-O1` the original
 `(m_flags & 0x40000) != 0` source is exact.
 

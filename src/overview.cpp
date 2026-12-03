@@ -125,7 +125,7 @@ static void UpdateBackpack(int iSlot);
 // - The hero name widget id is rowWidgetId + 186 and the hero army row
 //   advances a running offsetToMon index (offsetToMon * 36 + 28 / + 39),
 //   like the dwelling loops' * 37. The backpack loop's item = 0 precedes
-//   the getLastBackpackIndex call (Mac 0x135528 li, call at 0x135530);
+//   the get_last_backpack_index call (Mac 0x135528 li, call at 0x135530);
 //   the artifact slot and the secondary-skill id share the function-scope
 //   lookup. Measured against the final source: the slot as an inline
 //   expression is 98.73, a loop-local lookup in the skill loop 99.996, and
@@ -591,7 +591,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curIcon++;
 
             for (item = 0; item < 4; item++) {
-                sprintf(gText, "%d", currHero->getPrimarySkill(item));
+                sprintf(gText, "%d", currHero->GetPrimarySkill(item));
                 textWidgetDynamic[row * 70 + curText] = new textWidget(
                     item * 36 + 102, row * 116 + 82,
                     30, 20, gText, "smalfont.fnt", font::PRIMARY,
@@ -614,7 +614,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curIcon++;
             }
 
-            const int luck = limit(-3, currHero->getLuck(NULL, false, true), 3);
+            const int luck = limit(-3, currHero->GetLuck(NULL, false, true), 3);
             iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                 246, row * 116 + 52, 30, 20,
                 rowWidgetId + OVERVIEW_HERO_LUCK_ID,
@@ -625,7 +625,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            int morale = limit(-3, currHero->getMorale(NULL, false, true), 3);
+            int morale = limit(-3, currHero->GetMorale(NULL, false, true), 3);
             iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                 246, row * 116 + 77, 30, 20,
                 rowWidgetId + OVERVIEW_HERO_MORALE_ID,
@@ -707,7 +707,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curIcon++;
 
             sprintf(gText, "%d/%d", currHero->mana,
-                    currHero->getMaxMana());
+                    currHero->GetMaxMana());
             textWidgetDynamic[row * 70 + curText] = new textWidget(
                 294, row * 116 + 49, 48, 20, gText, "tiny.fnt",
                 font::PRIMARY, rowWidgetId + 192,
@@ -716,7 +716,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curText++;
 
             for (item = 0; item < 8; item++) {
-                lookup = currHero->getNthSS(item);
+                lookup = currHero->GetNthSS(item);
                 if (lookup != -1) {
                     offsetToSS = item * 36 + 433;
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
@@ -725,7 +725,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
                         "secsk32.def",
                         lookup * 3
-                            + currHero->getSecondarySkill(TSecondarySkill(lookup)) + 2,
+                            + currHero->get_secondary_skill(TSecondarySkill(lookup)) + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
                         MemError();
@@ -747,11 +747,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     == OVERVIEW_HERO_BACKPACK_PAGE) {
                 item = 0;
                 int lastBackpackIndex =
-                    currHero->getLastBackpackIndex() + 1;
+                    currHero->get_last_backpack_index() + 1;
                 // Mac 0x135634 tests the eight-slot limit before the
                 // backpack extent. Keep the native order.
                 while (item < 8 && item < lastBackpackIndex) {
-                    artifact = currHero->getBackpack(
+                    artifact = currHero->get_backpack(
                         (g_overviewBackpackStart[heroNumber] + item)
                             % lastBackpackIndex);
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
@@ -795,7 +795,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     lookup = (item + (kNumArtifactSlots / 2)
                             * g_overviewHeroArtifactPage[heroNumber])
                             % kNumArtifactSlots;
-                    artifact = currHero->getArtifact(TArtifactSlot(lookup));
+                    artifact = currHero->get_artifact(TArtifactSlot(lookup));
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         item * 48 + 292, row * 116 + 90,
                         44, 44,
@@ -1221,7 +1221,7 @@ static void UpdateArtifacts(int iSlot)
     for (int i = 0; i < kNumArtifactSlots / 2; ++i) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
-        artifact = currHero->getArtifact(TArtifactSlot(
+        artifact = currHero->get_artifact(TArtifactSlot(
             (g_overviewHeroArtifactPage[heroNumber] * (kNumArtifactSlots / 2)
                 + i) % kNumArtifactSlots));
         msg.extra = artifact.type;
@@ -1247,7 +1247,7 @@ static void UpdateBackpack(int iSlot)
     int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
     int heroNumber = g_overviewTop[g_overviewType] + iSlot;
     hero* currHero = gpGame->getHero(g_overviewHeroIds[heroNumber]);
-    int lastBackpackIndex = currHero->getLastBackpackIndex() + 1;
+    int lastBackpackIndex = currHero->get_last_backpack_index() + 1;
     type_artifact artifact;
     // DC 0x1076c4 calls the default message constructor.
     message msg;
@@ -1257,7 +1257,7 @@ static void UpdateBackpack(int iSlot)
 
     for (; i < 8 && i < lastBackpackIndex; ++i) {
         msg.codeY = i + slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
-        artifact = currHero->getBackpack(
+        artifact = currHero->get_backpack(
             (g_overviewBackpackStart[heroNumber] + i) % lastBackpackIndex);
         msg.extra = artifact.type;
         g_overWin->BroadcastMessage(msg);
@@ -1290,7 +1290,7 @@ static long get_last_backpack_index(long hero_number)
         return 0;
     hero* currHero = gpGame->getHero(
         gpGame->getLocalPlayer()->heroes[hero_number]);
-    return currHero->getLastBackpackIndex();
+    return currHero->get_last_backpack_index();
 }
 
 // Dreamcast proves these as two ordinary static source helpers, each with the
@@ -1346,11 +1346,11 @@ static void show_artifact(hero* currHero,
     if (artifact.type == eArtifactSpellbook) {
         TSpellbookWindow spell_book_window(
             *currHero, NULL, TSpellbookWindow::eContextNeither,
-            currHero->getSpecialTerrain());
+            currHero->get_special_terrain());
         spell_book_window.doModal(false);
     } else if (artifact.type != eArtifactNone) {
         NormalDialog(
-            artifact.getDescription().c_str(),
+            artifact.get_description().c_str(),
             right_mouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                         : hero::PRIMARY_STAT_DIALOG_TYPE,
             -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1410,7 +1410,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
-                heroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
+                HeroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
                 SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
@@ -1451,13 +1451,13 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 5:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 6:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
-                int skill = currHero->getNthSS(
+                int skill = currHero->GetNthSS(
                     codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID);
                 int frame = skill * 3
-                    + currHero->getSecondarySkill(TSecondarySkill(skill)) + 2;
+                    + currHero->get_secondary_skill(TSecondarySkill(skill)) + 2;
                 NormalDialog(
                     akSSkillTraits[skill].m_levelNames[
-                        currHero->getSecondarySkill(TSecondarySkill(skill)) - 1],
+                        currHero->get_secondary_skill(TSecondarySkill(skill)) - 1],
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
                     -1, -1, RES_SECONDARY_SKILL, frame,
@@ -1479,7 +1479,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                         * g_overviewHeroArtifactPage[selectedIndex];
                 int artifactSlot = pagedSlot % kNumArtifactSlots;
                 show_artifact(currHero,
-                             currHero->getArtifact(TArtifactSlot(artifactSlot)),
+                             currHero->get_artifact(TArtifactSlot(artifactSlot)),
                              bRightMouse);
                 break;
             }
@@ -1498,7 +1498,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     break;
                 show_artifact(
                     currHero,
-                    currHero->getBackpack(
+                    currHero->get_backpack(
                         (g_overviewBackpackStart[selectedIndex]
                          + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
                         % lastBackpackIndex),
@@ -1534,7 +1534,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 int level = currHero->Level;
                 // DC overview.cpp:1801 calls the text resource indexer here.
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
-                        hero::getExperience(level + 1),
+                        hero::GetExperience(level + 1),
                         currHero->experience);
                 NormalDialog(
                     gText,
@@ -1546,7 +1546,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_MANA_ID:
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->name,
-                        currHero->mana, currHero->getMaxMana());
+                        currHero->mana, currHero->GetMaxMana());
                 NormalDialog(
                     gText,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1587,10 +1587,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 // HeroView's full-width no-dismiss slot. Keeping PtrToLong
                 // inside the argument is load-bearing: VC6 pushes the two
                 // trailing arguments before expanding GetOccupiedTown.
-                heroView(
+                HeroView(
                     giOverviewReturnActionExtra,
                     PtrToLong(gpGame->getHero(giOverviewReturnActionExtra)
-                                  ->getOccupiedTown()),
+                                  ->GetOccupiedTown()),
                     1, 0);
                 SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
@@ -1604,10 +1604,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 if (currTown->garrisonHero == -1)
                     break;
                 giOverviewReturnActionExtra = currTown->garrisonHero;
-                heroView(
+                HeroView(
                     giOverviewReturnActionExtra,
                     PtrToLong(gpGame->getHero(giOverviewReturnActionExtra)
-                                  ->getOccupiedTown()),
+                                  ->GetOccupiedTown()),
                     1, 0);
                 SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
@@ -2205,18 +2205,18 @@ void TOverviewWindow::DoRollover(int codeY)
                 break;
 
             case OVERVIEW_HERO_MORALE_ID:
-                if (currHero->getMorale(NULL, false, true) > 0)
+                if (currHero->GetMorale(NULL, false, true) > 0)
                     sprintf(gText, g_heroScreen[3]);
-                else if (currHero->getMorale(NULL, false, true) == 0)
+                else if (currHero->GetMorale(NULL, false, true) == 0)
                     sprintf(gText, g_heroScreen[4]);
                 else
                     sprintf(gText, g_heroScreen[5]);
                 break;
 
             case OVERVIEW_HERO_LUCK_ID:
-                if (currHero->getLuck(NULL, false, true) > 0)
+                if (currHero->GetLuck(NULL, false, true) > 0)
                     sprintf(gText, g_heroScreen[6]);
-                else if (currHero->getLuck(NULL, false, true) == 0)
+                else if (currHero->GetLuck(NULL, false, true) == 0)
                     sprintf(gText, g_heroScreen[7]);
                 else
                     sprintf(gText, g_heroScreen[8]);
@@ -2244,10 +2244,10 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
                 int nth = codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID;
                 if (nth < currHero->numSSs) {
-                    int skill = currHero->getNthSS(nth);
+                    int skill = currHero->GetNthSS(nth);
                     sprintf(gText, g_heroScreen[21],
                             gSecondarySkillLevels[
-                                currHero->getSecondarySkill(TSecondarySkill(skill)) - 1],
+                                currHero->get_secondary_skill(TSecondarySkill(skill)) - 1],
                             akSSkillTraits[skill].m_name);
                 }
                 break;
@@ -2262,11 +2262,11 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 6:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 7:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8:
-                currHero->getArtifact(TArtifactSlot(
+                currHero->get_artifact(TArtifactSlot(
                     (codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID
                      + kNumArtifactSlots / 2 * g_overviewHeroArtifactPage[
                          top]) % kNumArtifactSlots))
-                    .getRolloverText(gText);
+                    .get_rollover_text(gText);
                 break;
 
             case OVERVIEW_HERO_BACKPACK_FIRST_ID:
@@ -2284,11 +2284,11 @@ void TOverviewWindow::DoRollover(int codeY)
                     strcpy(gText, "");
                     break;
                 }
-                currHero->getBackpack(
+                currHero->get_backpack(
                     (g_overviewBackpackStart[
                          top] + codeY
                      - OVERVIEW_HERO_BACKPACK_FIRST_ID)
-                    % lastBackpackIndex).getRolloverText(gText);
+                    % lastBackpackIndex).get_rollover_text(gText);
                 break;
             }
 

@@ -134,7 +134,7 @@ std::string TSpellbookWindow::get_spell_description(
     std::string result;
     int mastery = 0;
     if (currentHero)
-        mastery = currentHero->getSpellLevel(
+        mastery = currentHero->get_spell_level(
             spell, m_magicTerrain);
     result = traits->m_description[mastery];
 
@@ -149,8 +149,8 @@ std::string TSpellbookWindow::get_spell_description(
         result += get_level_string(spell);
         result += ")";
     } else if (currentHero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
-        int power = currentHero->getPrimarySkill(ePriSkillPower);
-        int damage = const_cast<hero*>(currentHero)->modifySpellDamage(
+        int power = currentHero->GetPrimarySkill(ePriSkillPower);
+        int damage = const_cast<hero*>(currentHero)->modify_spell_damage(
             spell,
             traits->m_power_factor * power + traits->m_mastery_bonus[mastery],
             NULL);
@@ -411,15 +411,15 @@ void TSpellbookWindow::GotoPage(int page)
     availableSpells.reserve(kNumSpells);
 
     for (int spell = 0; spell < kNumSpells; ++spell) {
-        if (Hero.spellIsAvailable(spell)
+        if (Hero.SpellIsAvailable(spell)
             && (School & akSpellTraits[spell].m_school)
             && (ContextMask & akSpellTraits[spell].m_flags)) {
             TSpellSchool highestSchool =
-                Hero.getHighestSchool(akSpellTraits[spell].m_school);
+                Hero.GetHighestSchool(akSpellTraits[spell].m_school);
             TSpellSchool school = School;
             if (school == eSchoolAll)
                 school = highestSchool;
-            TSkillMastery mastery = Hero.getSpellLevel(
+            TSkillMastery mastery = Hero.get_spell_level(
                 spell, m_magicTerrain);
             availableSpells.push_back(TSpellbookEntry(spell, school, mastery));
         }
@@ -480,7 +480,7 @@ void TSpellbookWindow::GotoPage(int page)
                     get_level_string(displaySpell),
                     gAbbSecondarySkillLevels[entry.m_mastery - 1],
                     (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
-                    Hero.getManaCost(
+                    Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         } else {
             sprintf(gText,
@@ -488,12 +488,12 @@ void TSpellbookWindow::GotoPage(int page)
                                  "{%s}\n%s\n%s: %d"),
                     akSpellTraits[displaySpell].m_name,
                     get_level_string(displaySpell), (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
-                    Hero.getManaCost(
+                    Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         }
         SpellNameWidgets[widgetIndex]->setText(gText);
 
-        if (Hero.getManaCost(
+        if (Hero.GetManaCost(
                 displaySpell, EnemyGroup, m_magicTerrain) <= Hero.mana)
             SpellNameWidgets[widgetIndex]->status &= ~widget::WIDGET_DIMMED;
         else
@@ -695,7 +695,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                      && GetContextMask() == eCombatContextMask)
                     || (AllowedContext == eContextAdventure
                         && GetContextMask() == eAdventureContextMask)) {
-                    int manaCost = Hero.getManaCost(
+                    int manaCost = Hero.GetManaCost(
                         spell, EnemyGroup, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
                         exitFlag = 1;

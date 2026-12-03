@@ -126,7 +126,7 @@ Where each of the 18 functions' address constants are created:
 | `do_attack`, `monsters_sell_out`, `recruitUnit::Update` | `gText` (`kb.h`) plus string literals |
 | `transmitSaveGame`, `oldmain`, `loadTemplates`, `writeMapHeader`, `create_artifact_widgets` | mostly string literals (created at first use, often in the function itself) |
 | `DoCombat` | five globals from `remote.h`, `events.h`, `cmbtmgr.h`, `advmgr.h` |
-| `giveArtifact`, `TRmgQuestCreatureDef::generate` | template statics, vtables, exception-info symbols (end of TU / unit) |
+| `GiveArtifact`, `TRmgQuestCreatureDef::generate` | template statics, vtables, exception-info symbols (end of TU / unit) |
 
 An edit shifts these symbols uniformly or not at all. A uniform shift by Δ
 selects the table's offset class Δ mod 64. A mixed shift (some move, others

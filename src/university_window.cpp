@@ -303,7 +303,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
 {
     std::string text;
 
-    if (current_hero->getSecondarySkill(skill.m_skill) > 0) {
+    if (current_hero->get_secondary_skill(skill.m_skill) > 0) {
         text = g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
         skill.m_topBar->SetIconFrame(0);
         skill.m_bottomBar->SetIconFrame(0);
@@ -346,7 +346,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     std::string helpText;
     unsigned int i;
 
-    if (current_hero->getSecondarySkill(skill) > 0) {
+    if (current_hero->get_secondary_skill(skill) > 0) {
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -381,7 +381,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     purchase_button->set_help_text(newText.c_str(), NULL, true);
     update_skill_button(selected_skill);
     purchase_button->enable(
-        current_hero->getPlayer()->resources[GOLD] >= TUITION);
+        current_hero->get_player()->resources[GOLD] >= TUITION);
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -494,9 +494,9 @@ int type_university_window::purchase_click(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
-        playerData* player = window->current_hero->getPlayer();
+        playerData* player = window->current_hero->get_player();
         player->resources[GOLD] -= TUITION;
-        window->current_hero->giveSS(window->selected_skill.m_skill, 1);
+        window->current_hero->GiveSS(window->selected_skill.m_skill, 1);
         window->set_selection_mode();
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

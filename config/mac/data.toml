@@ -75,7 +75,7 @@ mac_section=1
 mac_offset=0x527d3c
 mac_size=0x4
 sha256="df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence="TOC 1+0xc68, updateArmies slot reader at code 0xf56e0; external address binding only, initializer not compared."
+evidence="TOC 1+0xc68, UpdateArmies slot reader at code 0xf56e0; external address binding only, initializer not compared."
 
 [[data]]
 retail_va=0x00698a78
@@ -85,7 +85,7 @@ mac_section=1
 mac_offset=0x5281b8
 mac_size=0x4
 sha256="df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence="TOC 1+0xc6c, updateArmies window reader at code 0xf56e8; external address binding only, initializer not compared."
+evidence="TOC 1+0xc6c, UpdateArmies window reader at code 0xf56e8; external address binding only, initializer not compared."
 
 [[data]]
 retail_va=0x00698a44
@@ -95,7 +95,7 @@ mac_section=1
 mac_offset=0x5281bc
 mac_size=0x4
 sha256="df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence="TOC 1+0xc60, updateArmies live-strip reader at code 0xf56d8; external address binding only, initializer not compared."
+evidence="TOC 1+0xc60, UpdateArmies live-strip reader at code 0xf56d8; external address binding only, initializer not compared."
 
 [[data]]
 retail_va=0x006747b0
@@ -113,7 +113,7 @@ mac_section=1
 mac_offset=0x4c88
 mac_size=3
 sha256="0b782fc3030dbdf3756f17e7adf2ce5808dfc513ca7589adeb679c7d25eaef6f"
-evidence="Percent-d null-terminated format string; updateArmies loads its address with addi r4,r2,-0x3378 at code 0xf5800."
+evidence="Percent-d null-terminated format string; UpdateArmies loads its address with addi r4,r2,-0x3378 at code 0xf5800."
 
 [[constants]]
 units = ["ai"]
@@ -132,7 +132,7 @@ mac_section=1
 mac_offset=0x527e6c
 mac_size = 768
 sha256 = "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8"
-evidence="Mac updateArmies/DisplayVCWinLoss load TOC1+0x5ec -> BSS1+0x527e6c; next loader-addressed storage starts1+0x52816c,768bytes later. Full ordinary KB object confirms source-owned gText RW768 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
+evidence="Mac UpdateArmies/DisplayVCWinLoss load TOC1+0x5ec -> BSS1+0x527e6c; next loader-addressed storage starts1+0x52816c,768bytes later. Full ordinary KB object confirms source-owned gText RW768 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
 
 [[data]]
 retail_va=0x0069ccb0

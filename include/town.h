@@ -544,7 +544,7 @@ public:
     // return. DC HasBuilding (Town.h:324-328) reads the active mask itself,
     // with no GetBuildingMask call. Its scope depths (1 at the if, 2 at
     // line 326) are those of an unbraced arm, but Complete needs this body
-    // at inline cost 62 or more: unbraced (60) turns hero::getLuck's retained
+    // at inline cost 62 or more: unbraced (60) turns hero::GetLuck's retained
     // call into an expansion (100 -> 94.23) and moves nothing else in the
     // 21 units that use it. One conditional return (54) lowers five exact
     // callers there. In the seven units built for the rest (townmgr, castle,

@@ -319,7 +319,7 @@ int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
 }
 
 // E:\gamedcs\mapcell.cpp:354
-// Dreamcast retains an out-of-line copy; is_diggable and getSpecialTerrain
+// Dreamcast retains an out-of-line copy; is_diggable and get_special_terrain
 // inline this ordinary lookup.
 DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
@@ -361,11 +361,11 @@ TAdventureObjectType NewmapCell::get_map_object() const
 {
     if (type == HERO) {
         const hero* current_hero = gpGame->getHero(m_extraInfo);
-        return current_hero->getObscuredObject();
+        return current_hero->get_obscured_object();
     }
     if (type == BOAT) {
         const boat* current_boat = gpGame->getBoat(m_extraInfo);
-        return current_boat->getObscuredObject();
+        return current_boat->get_obscured_object();
     }
     return type;
 }
@@ -376,9 +376,9 @@ MAC_ADDRESS(0x11e3e4, 0x70)
 unsigned long NewmapCell::get_map_extraInfo() const
 {
     if (type == HERO)
-        return gpGame->getHero(m_extraInfo)->getObscuredExtraInfo();
+        return gpGame->getHero(m_extraInfo)->get_obscured_extra_info();
     if (type == BOAT)
-        return gpGame->getBoat(m_extraInfo)->getObscuredExtraInfo();
+        return gpGame->getBoat(m_extraInfo)->get_obscured_extra_info();
     return m_extraInfo;
 }
 
@@ -390,11 +390,11 @@ bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
         hero* current_hero = gpGame->getHero(m_extraInfo);
-        return current_hero->getObscuredTrigger();
+        return current_hero->get_obscured_trigger();
     }
     if (type == BOAT) {
         boat* current_boat = gpGame->getBoat(m_extraInfo);
-        return current_boat->getObscuredTrigger();
+        return current_boat->get_obscured_trigger();
     }
     return is_trigger;
 }
@@ -450,8 +450,8 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && (cellFlags & 0x1000)) {
         const hero* ourHero = gpGame->getHero(m_extraInfo);
-        if (ourHero->getObscuredObject() == GARRISON
-                && ourHero->obscuredIsTrigger()
+        if (ourHero->get_obscured_object() == GARRISON
+                && ourHero->obscured_is_trigger()
                 && objectIndex == 1)
             return GARRISON;
     }
@@ -4330,21 +4330,21 @@ void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
     if (thisCell->type == HERO) {
         obscuringHero = gpGame->getHero(thisCell->m_extraInfo);
         restoreHero = 1;
-        obscuringHero->restoreCell();
+        obscuringHero->restore_cell();
     }
 
     if (thisCell->type == BOAT) {
         obscuringBoat = gpGame->getBoat(thisCell->m_extraInfo);
         restoreBoat = 1;
-        obscuringBoat->restoreCell();
+        obscuringBoat->restore_cell();
     }
 
     calc_cell_extra(thisCell, setExtraInfo);
 
     if (restoreHero)
-        obscuringHero->obscureCell();
+        obscuringHero->obscure_cell();
     if (restoreBoat)
-        obscuringBoat->obscureCell();
+        obscuringBoat->obscure_cell();
 }
 
 // Five object classes are filed by something other than this pass and are

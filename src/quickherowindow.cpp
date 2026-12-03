@@ -46,7 +46,7 @@ DATA(0x00682378) static int g_armyPos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
 
 // The expert owner belongs inside the scan (Mac 0x14b010). The primary-stat
 // loop's floor test rides the coordinate cursor through
-// hero::getPrimarySkill's branch-form floor.
+// hero::GetPrimarySkill's branch-form floor.
 VA(0x0052ead0, 0x8C8)
 DC_ADDRESS(0x1170bc, 0x6f8)
 MAC_ADDRESS(0x14a820, 0xc04)  // heroqvbk.pcx + vtable/allocation block
@@ -77,7 +77,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     if (view_level >= ViewAll) {
         int widgetId = ATTACK_ID;
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
-            sprintf(gText, "%d", thisHero->getPrimarySkill(stat));
+            sprintf(gText, "%d", thisHero->GetPrimarySkill(stat));
             widgets.push_back(new textWidget(
                 g_skillLoc[stat].x,
                 g_skillLoc[stat].y,
@@ -92,13 +92,13 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
             font::WHITE, SPELL_POINTS_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         int morale = limit(
-            -3, thisHero->getMorale(NULL, false, true), 3);
+            -3, thisHero->GetMorale(NULL, false, true), 3);
         widgets.push_back(new iconWidget(
             14, 86, 22, 12, MORALE_ID, "imrl22.def", morale + 3,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         int luck = limit(
-            -3, thisHero->getLuck(NULL, false, true), 3);
+            -3, thisHero->GetLuck(NULL, false, true), 3);
         widgets.push_back(new iconWidget(
             14, 103, 22, 12, LUCK_ID, "ilck22.def", luck + 3,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));

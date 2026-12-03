@@ -249,7 +249,7 @@ DC_ADDRESS(0x0a8ba0, 0xcc)
 MAC_ADDRESS(0x091c5c, 0xdc)
 int hero_power(hero* this_hero)
 {
-    int primary = this_hero->getPrimarySkillTotal();
+    int primary = this_hero->get_primary_skill_total();
     int skills = 0;
     // DC game.cpp:3281 reads the array in place.
     for (int skill = 0; skill < g_crossoverSecondarySkills; ++skill)
@@ -320,7 +320,7 @@ void TCampaignSpellBonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL)
-        target->addSpell(m_spell);
+        target->AddSpell(m_spell);
 }
 
 // The shared hero picker. numHeroes is re-read from the record on every
@@ -380,7 +380,7 @@ void TCampaignSpellScrollBonus::apply(int whichPlayer) const
     if (target != NULL) {
         // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
         type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->giveArtifact(scroll, 0, 0);
+        target->GiveArtifact(scroll, 0, 0);
     }
 }
 
@@ -575,7 +575,7 @@ void TCampaignArtifactBonus::apply(int whichPlayer) const
     if (target != NULL) {
         // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
         type_artifact granted(static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->giveArtifact(granted, 0, 0);
+        target->GiveArtifact(granted, 0, 0);
     }
 }
 
@@ -658,8 +658,8 @@ void TCampaignPrimarySkillBonus::apply(int whichPlayer) const
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL) {
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
-            int current = target->getPrimarySkill(stat);
-            target->setPrimarySkill(stat, current + m_skills[stat]);
+            int current = target->GetPrimarySkill(stat);
+            target->SetPrimarySkill(stat, current + m_skills[stat]);
         }
     }
 }
@@ -712,9 +712,9 @@ void TCampaignSecondarySkillBonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target != NULL
-        && target->getSecondarySkill(TSecondarySkill(m_skill)) <= m_level) {
-        if (target->getSecondarySkill(TSecondarySkill(m_skill)) == 0)
-            target->giveSS(m_skill, m_level);
+        && target->get_secondary_skill(TSecondarySkill(m_skill)) <= m_level) {
+        if (target->get_secondary_skill(TSecondarySkill(m_skill)) == 0)
+            target->GiveSS(m_skill, m_level);
         else
             target->SSLevel[m_skill] = m_level;
     }
@@ -1419,33 +1419,33 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                   eArtifactNone);
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
-            type_artifact artifact = currentHero->getArtifact(TArtifactSlot(slot));
+            type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
                 savedArtifacts[slot] = artifact;
-                currentHero->removeArtifact(slot);
+                currentHero->remove_artifact(slot);
             }
         }
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
-            type_artifact artifact = sourceHero->getArtifact(TArtifactSlot(slot));
+            type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
-                currentHero->equipArtifact(artifact, slot);
+                currentHero->equip_artifact(artifact, slot);
         }
 
         for (int skill = 0; skill < g_crossoverPrimarySkills; ++skill) {
-            currentHero->setPrimarySkill(
-                skill, sourceHero->getPrimarySkill(skill));
+            currentHero->SetPrimarySkill(
+                skill, sourceHero->GetPrimarySkill(skill));
         }
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
-            type_artifact artifact = currentHero->getArtifact(TArtifactSlot(slot));
+            type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
-                currentHero->removeArtifact(slot);
+                currentHero->remove_artifact(slot);
         }
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
             if (savedArtifacts[slot].type != eArtifactNone)
-                currentHero->equipArtifact(savedArtifacts[slot], slot);
+                currentHero->equip_artifact(savedArtifacts[slot], slot);
         }
     }
 
@@ -1475,11 +1475,11 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                                                g_crossoverBonusScenario)
             && sourceHero->id == g_crossoverBonusHero) {
             currentHero->portrait = g_crossoverBonusPortrait;
-            currentHero->setPrimarySkill(
-                0, currentHero->getPrimarySkill(0)
+            currentHero->SetPrimarySkill(
+                0, currentHero->GetPrimarySkill(0)
                     + g_crossoverBonusAmount);
-            currentHero->setPrimarySkill(
-                1, currentHero->getPrimarySkill(1)
+            currentHero->SetPrimarySkill(
+                1, currentHero->GetPrimarySkill(1)
                     + g_crossoverBonusAmount);
         }
         if (currentCampaign->iCurrentCampaign == g_crossoverPatrolCampaign
@@ -1508,54 +1508,54 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     if (m_retainSpellbook) {
         currentHero->clearSpells();
         for (int spell = 0; spell < kNumSpells; ++spell) {
-            if (sourceHero->isInSpellbook(spell))
-                currentHero->addSpell(spell);
+            if (sourceHero->is_in_spellbook(spell))
+                currentHero->AddSpell(spell);
         }
         if (!m_retainArtifacts
-            && sourceHero->getArtifact(eArtifactSlotSpellbook).type
+            && sourceHero->get_artifact(eArtifactSlotSpellbook).type
                 == eArtifactSpellbook
-            && currentHero->getArtifact(eArtifactSlotSpellbook).type
+            && currentHero->get_artifact(eArtifactSlotSpellbook).type
                 == eArtifactNone) {
             type_artifact spellbook(eArtifactSpellbook);
-            currentHero->equipArtifact(spellbook, -1);
+            currentHero->equip_artifact(spellbook, -1);
         }
     }
 
     if (m_retainArtifacts) {
         for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
-            type_artifact artifact = currentHero->getArtifact(TArtifactSlot(slot));
+            type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
-                currentHero->removeArtifact(slot);
+                currentHero->remove_artifact(slot);
         }
         for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
-            type_artifact artifact = sourceHero->getArtifact(TArtifactSlot(slot));
+            type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
-                currentHero->equipArtifact(artifact, slot);
+                currentHero->equip_artifact(artifact, slot);
         }
-        while (currentHero->getNumberInBackpack(1) > 0) {
-            currentHero->removeBackpackArtifact(
-                static_cast<short>(currentHero->getLastBackpackIndex()));
+        while (currentHero->get_number_in_backpack(1) > 0) {
+            currentHero->remove_backpack_artifact(
+                static_cast<short>(currentHero->get_last_backpack_index()));
         }
         for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            if (sourceHero->getBackpack(slot).type != eArtifactNone)
-                currentHero->addToBackpack(sourceHero->getBackpack(slot), -1);
+            if (sourceHero->get_backpack(slot).type != eArtifactNone)
+                currentHero->add_to_backpack(sourceHero->get_backpack(slot), -1);
         }
     } else {
         for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
-            type_artifact artifact = sourceHero->getArtifact(TArtifactSlot(slot));
+            type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
-                type_artifact displaced = currentHero->getArtifact(TArtifactSlot(slot));
+                type_artifact displaced = currentHero->get_artifact(TArtifactSlot(slot));
                 if (displaced.type != eArtifactNone)
-                    currentHero->removeArtifact(slot);
-                currentHero->equipArtifact(artifact, slot);
+                    currentHero->remove_artifact(slot);
+                currentHero->equip_artifact(artifact, slot);
             }
         }
         for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            type_artifact artifact = sourceHero->getBackpack(slot);
+            type_artifact artifact = sourceHero->get_backpack(slot);
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
-                currentHero->addToBackpack(artifact, -1);
+                currentHero->add_to_backpack(artifact, -1);
             }
         }
     }
@@ -1567,11 +1567,11 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         currentHero->m_biography = customName;
     }
 
-    currentHero->mana = static_cast<short>(currentHero->getMaxMana());
+    currentHero->mana = static_cast<short>(currentHero->GetMaxMana());
     currentHero->maxMobility = currentHero->currMobility
-        = currentHero->getMobility();
+        = currentHero->GetMobility();
 
-    type_point heroLocation = currentHero->getLocation();
+    type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
     if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
@@ -1582,11 +1582,11 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     gpGame->player[currentHero->playerOwner].heroes[
         gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
-    currentHero->obscureCell();
+    currentHero->obscure_cell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
-                          currentHero->playerOwner, currentHero->getVisibility(), 1);
+                          currentHero->playerOwner, currentHero->GetVisibility(), 1);
     gpGame->sCampaign.assigned_carryover.push_back(currentHero->id);
 }
 
@@ -1600,7 +1600,7 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
     playerData& recipient = gpGame->player[player];
     for (int playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
         hero* target = gpGame->getHero(recipient.heroes[playerHero]);
-        if (target->giveArtifact(artifact, 0, 0))
+        if (target->GiveArtifact(artifact, 0, 0))
             break;
     }
 }
@@ -1643,9 +1643,9 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     gpGame->setRandomHeroArmies(currentHero->id, 0, false);
     currentHero->maxMobility = currentHero->currMobility
-        = currentHero->getMobility();
+        = currentHero->GetMobility();
 
-    type_point heroLocation = currentHero->getLocation();
+    type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
     if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
@@ -1656,11 +1656,11 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     gpGame->player[currentHero->playerOwner].heroes[
         gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
-    currentHero->obscureCell();
+    currentHero->obscure_cell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
-                          currentHero->playerOwner, currentHero->getVisibility(), 1);
+                          currentHero->playerOwner, currentHero->GetVisibility(), 1);
 }
 
 // The map placeholders are handed the campaign's carried heroes strongest
@@ -1804,12 +1804,12 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
     type_artifact artifact;
     int slot;
     for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
-        artifact = sourceHero.getArtifact(TArtifactSlot(slot));
+        artifact = sourceHero.get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
     for (slot = 0; slot < g_crossoverBackpackSlots; ++slot) {
-        artifact = sourceHero.getBackpack(slot);
+        artifact = sourceHero.get_backpack(slot);
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
@@ -1824,7 +1824,7 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
 // start option's own Apply runs last, on every path.
 
 // The selected hero pool is snapshotted before allocating the artifact
-// vector, and the recipient player across giveArtifact calls. The two outer
+// vector, and the recipient player across GiveArtifact calls. The two outer
 // loops reuse one index. The local artifact is built with the TArtifact
 // constructor.
 VA(0x00487900, 0x2CD)
@@ -3018,19 +3018,19 @@ static void convertLegacyCampaignHero(hero& newHero,
     for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1; ++equippedSlot) {
         type_artifact artifact = oldHero.m_equipped[equippedSlot];
         if (artifact.type != eArtifactNone)
-            newHero.equipArtifact(artifact, equippedSlot);
+            newHero.equip_artifact(artifact, equippedSlot);
     }
     for (int backpackSlot = 0; backpackSlot < HERO_BACKPACK_CAPACITY; ++backpackSlot) {
         type_artifact artifact = oldHero.m_backpack[backpackSlot];
         if (artifact.type != eArtifactNone)
-            newHero.addToBackpack(artifact, backpackSlot);
+            newHero.add_to_backpack(artifact, backpackSlot);
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (oldHero.m_inSpellbook[spell])
-            newHero.addSpell(spell);
+            newHero.AddSpell(spell);
     }
     for (int stat = 0; stat < kNumPrimarySkills; ++stat)
-        newHero.setPrimarySkill(stat, oldHero.m_stats[stat]);
+        newHero.SetPrimarySkill(stat, oldHero.m_stats[stat]);
 }
 
 // Inferred serialized-record operations: the assigned-hero signed ID stream

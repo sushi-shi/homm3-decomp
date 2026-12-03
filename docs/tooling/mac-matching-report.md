@@ -39,7 +39,7 @@ was introduced:
 | --- | --- | --- |
 | `game::processOnMapTowns` | 100%, 57/57 CFG blocks | Bounded proposal; GAME view incomplete |
 | `game::perDay` | 100%, 80/80 CFG blocks | Admitted; 98.98%, 15/15 calls |
-| `hero::getLuckDescription` | 100%, 110/110 CFG blocks | Admitted; 90.15%, 64/64 calls |
+| `hero::get_luck_description` | 100%, 110/110 CFG blocks | Admitted; 90.15%, 64/64 calls |
 | `NewfullMap::loadMapObjects` | 100%, 61/61 CFG blocks | Bounded proposal; MAPCELL view incomplete |
 | `town::can_build` | 100%, 15/15 CFG blocks | Admitted; 27.18% with current shared source |
 | `recruitUnit::recruitUnit(hero*,...)` | 100%, 6/6 CFG blocks | **Exact, 192/192 bytes** |
@@ -149,7 +149,7 @@ The calibrated controls use CodeWarrior Pro 6, compiler 2.4 build 0131,
 `-O1 -proc 750 -nolink`. Profiles remain per-unit: the controls do not establish
 one optimization policy for every function in the game.
 
-The initial source-shape calibration was `hero::getHighestSchool`. The Mac
+The initial source-shape calibration was `hero::GetHighestSchool`. The Mac
 body matched all 36 instructions after removing a fabricated `else` and
 placing `bestLevel` before `bestSchool`; the same recovered source made the
 Windows body exact. CodeWarrior retained separate member loads and short
@@ -237,7 +237,7 @@ homm3 mac calls 0x004d97f0
 homm3 mac calls
 ```
 
-For example, the integrated report records `hero::updateArmies` with 12 retail
+For example, the integrated report records `hero::UpdateArmies` with 12 retail
 calls, 12 candidate calls and agreeing ordered targets, while its Mac byte score
 is 97.7431%. That directs investigation toward the remaining instructions.
 `buy_creatures` has 22 retail calls and 25 candidate calls, directing attention
@@ -367,9 +367,9 @@ the source-proven `vector<type_point>::size` at identical sites; changing
 that source type would contradict the shipyard field evidence. The Mac pair
 remains 98.08% with 21/21 calls.
 
-`hero::giveExperience` needed an evidenced Mac signature difference: its Mac
+`hero::GiveExperience` needed an evidenced Mac signature difference: its Mac
 symbol takes a third `int`, while Windows and Dreamcast take an unsigned byte.
-The Mac target also retains `hero::getLevel` as a call, while Windows expands
+The Mac target also retains `hero::GetLevel` as a call, while Windows expands
 its canonical body. A narrow conditional declaration and a low-byte test
 raised Mac from 11.41% to 95.71% (379/396 bytes), with all 11 calls aligned
 and six other exact Hero Mac controls preserved. Windows remains 97.66% with
@@ -640,7 +640,7 @@ the artifact fill loop at +0x80. Both uses of that literal are separately
 pinned to retail TOC instructions. The six other admitted HERO Mac controls
 remain exact in the focused build.
 
-`hero::getMoraleDescription` now uses the Dreamcast-named `town::HasBuilding`
+`hero::get_morale_description` now uses the Dreamcast-named `town::HasBuilding`
 and `TTextResource::operator[]` source calls. The focused Windows result is
 92.03%, with 118 versus 109 CFG blocks and 47 versus 45 calls; the text
 wrapper change was byte-flat. The Dreamcast audit now has no review findings
@@ -662,7 +662,7 @@ that wrapper call. An isolated -O3 diagnostic also retained it while changing
 four of six exact HERO control objects, so the admitted -O1 profile and its
 declaration view were restored.
 
-The adjacent `hero::getLuckDescription` rose from Windows 83.81% to 100%
+The adjacent `hero::get_luck_description` rose from Windows 83.81% to 100%
 after restoring the Dreamcast-named `TTextResource::operator[]` and
 `town::HasBuilding` calls and spelling the Mac-confirmed format newline as
 an explicit LF byte. Its focused VC6 result has 110/110 exact CFG blocks,
@@ -714,7 +714,7 @@ text lookups agree. The helper is a callee reference, outside the byte-target
 denominator.
 
 `aiPlayer::aiGetValueOfArtifact` improved from Windows 92.05% to 92.76% by
-restoring Dreamcast's `hero::getSecondarySkill` and by-value `max(int,int)`
+restoring Dreamcast's `hero::get_secondary_skill` and by-value `max(int,int)`
 calls in the two first-aid arms. The audit findings for those calls are now
 closed. Its Mac body is bounded at 0:0x3879c..0x38bc4 and shows the same
 skill-byte and by-value maximum operations, but the current Mac declaration
@@ -740,7 +740,7 @@ counterpart is not admitted because the current AI_PLAYER declaration view
 lacks six canonical dependencies used by that body.
 
 `aiPlayer::markDestinations` now uses the two Dreamcast-proven nested
-`getLocation()` calls. A focused VC6 compile raised Windows from 91.17% to
+`get_location()` calls. A focused VC6 compile raised Windows from 91.17% to
 92.19%; all 30 CFG blocks, 14 branches and nine ordered calls remain aligned.
 The remaining difference is register allocation and three size-only blocks.
 Its Mac view lacks the search-array methods needed for a scored pair.

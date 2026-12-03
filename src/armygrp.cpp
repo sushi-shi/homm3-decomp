@@ -357,7 +357,7 @@ MAC_ADDRESS(0x0578b4, 0x108)
 const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
 {
     // A function-local static, also inlined in getMorale and
-    // getMoraleDescription.
+    // get_morale_description.
     DATA_COMPGEN_GUARD(0x0069385c, groupedAlignmentsGuard, groupedAlignments)
     DATA(0x00693884)
     static std::bitset<kNumTownTypes> groupedAlignments;
@@ -396,11 +396,11 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     unsigned int attrs = creatureRec->attributes;
     const TSpellTraits* spellRec = &akSpellTraits[spell];
     if (target_hero && spellRec->m_level <= 4
-        && target_hero->isWieldingArtifact(eArtifactPowerOfTheDragonFather))
+        && target_hero->IsWieldingArtifact(eArtifactPowerOfTheDragonFather))
         return 0.0f;  // Power of the Dragon Father
     if (spell == eSpellDispel) {
         if (target_hero
-            && target_hero->isWieldingArtifact(eArtifactSphereOfPermanence))
+            && target_hero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         return 1.0f;
     }
@@ -413,7 +413,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     switch (spell) {
     case eSpellBlind:
         if ((target_hero
-                && target_hero->isWieldingArtifact(eArtifactPendantOfSecondSight))
+                && target_hero->IsWieldingArtifact(eArtifactPendantOfSecondSight))
             || target_army_type == eCreatureTroglodyte
             || target_army_type == eCreatureInfernalTroglodyte
             || (attrs & creatureUndead))
@@ -421,23 +421,23 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         break;
     case eSpellBerserk:
         if (target_hero
-            && target_hero->isWieldingArtifact(eArtifactPendantOfDispassion))
+            && target_hero->IsWieldingArtifact(eArtifactPendantOfDispassion))
             return 0.0f;
         break;
     case eSpellLightningBolt:
     case eSpellChainLightning:
         if (target_hero
-            && target_hero->isWieldingArtifact(eArtifactPendantOfAgitation))
+            && target_hero->IsWieldingArtifact(eArtifactPendantOfAgitation))
             return 0.0f;
         break;
     case eSpellHypnotize:
         if (target_hero
-            && target_hero->isWieldingArtifact(eArtifactPendantOfFreeWill))
+            && target_hero->IsWieldingArtifact(eArtifactPendantOfFreeWill))
             return 0.0f;
         break;
     case eSpellForgetfulness:
         if (target_hero
-            && target_hero->isWieldingArtifact(eArtifactPendantOfTotalRecall))
+            && target_hero->IsWieldingArtifact(eArtifactPendantOfTotalRecall))
             return 0.0f;
         // fall through
     case eSpellPrecision:
@@ -450,7 +450,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         if (creatureRec->damageHighBound == 0)
             return 0.0f;
         if (target_hero
-            && target_hero->isWieldingArtifact(eArtifactPendantOfHoliness))
+            && target_hero->IsWieldingArtifact(eArtifactPendantOfHoliness))
             return 0.0f;
         break;
     case eSpellResurrection:
@@ -474,13 +474,13 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     case eSpellDeathRipple:
         if ((attrs & creatureUndead)
             || (target_hero
-                && target_hero->isWieldingArtifact(eArtifactPendantOfLife)))
+                && target_hero->IsWieldingArtifact(eArtifactPendantOfLife)))
             return 0.0f;
         break;
     case eSpellDestroyUndead:
         if ((!(attrs & creatureUndead))
             || (target_hero
-                && target_hero->isWieldingArtifact(eArtifactPendantOfDeath)))
+                && target_hero->IsWieldingArtifact(eArtifactPendantOfDeath)))
             return 0.0f;
         break;
     case eSpellMirth:
@@ -501,13 +501,13 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     }
     chance = 1.0f;
     if (!(casting_hero
-            && casting_hero->isWieldingArtifact(eArtifactOrbOfVulnerability))
+            && casting_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))
         && !(target_hero
-            && target_hero->isWieldingArtifact(eArtifactOrbOfVulnerability))) {
+            && target_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))) {
         if (IsMindSpell(spell)) {
             if ((attrs & creatureImmuneToMindSpells)
                 || (target_hero
-                    && target_hero->isWieldingArtifact(eArtifactBadgeOfCourage)))
+                    && target_hero->IsWieldingArtifact(eArtifactBadgeOfCourage)))
                 return 0.0f;
         }
         if ((attrs & creatureImmuneToFireSpells)
@@ -553,7 +553,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             return 0.0f;
         }
         if (target_hero)
-            chance -= 1.0f - target_hero->getMagicResistanceFactor();
+            chance -= 1.0f - target_hero->GetMagicResistanceFactor();
     }
     if (spellRec->m_karma > 0) {
         return 1.0f;
@@ -882,7 +882,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         return 0;
     int morale = 0;
     if (ownerHero)
-        morale = ownerHero->getMorale(otherHero, false, false);
+        morale = ownerHero->GetMorale(otherHero, false, false);
     unsigned char alignments[kNumTownTypes + 1];
     int numAlignments = GetAlignments(alignments);
     if (groupAlignments) {
@@ -953,7 +953,7 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
         && morale < 1)
         morale = 1;
     if (ownerHero
-        && ownerHero->isWieldingArtifact(eArtifactSpiritOfOppression)
+        && ownerHero->IsWieldingArtifact(eArtifactSpiritOfOppression)
         && morale > 0)
         morale = 0;
     return applyLimits ? limit(-3, morale, 3) : morale;
@@ -967,13 +967,13 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (on_cursed_ground)
         return 0;
     if ((ownerHero && const_cast<hero*>(ownerHero)
-                          ->isWieldingArtifact(eArtifactHourglassOfTheEvilHour))
+                          ->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
         || (otherHero && const_cast<hero*>(otherHero)
-                             ->isWieldingArtifact(eArtifactHourglassOfTheEvilHour)))
+                             ->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour)))
         return 0;
     int luck = 0;
     if (ownerHero)
-        luck = ownerHero->getLuck(otherHero, false, false);
+        luck = ownerHero->GetLuck(otherHero, false, false);
     if (otherGroup
         && (otherGroup->IsMember(eCreatureDevil)
             || otherGroup->IsMember(eCreatureArchDevil)))
@@ -1203,7 +1203,7 @@ std::string armyGroup::get_morale_description(
     std::string result;
 
     if (ownerHero)
-        result = ownerHero->getMoraleDescription();
+        result = ownerHero->get_morale_description();
 
     // Complete terrain adjustments use the original incoming morale value.
     if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
@@ -1295,9 +1295,9 @@ std::string armyGroup::get_morale_description(
         }
     }
 
-    if ((ownerHero && ownerHero->isWieldingArtifact(
+    if ((ownerHero && ownerHero->IsWieldingArtifact(
                          eArtifactSpiritOfOppression))
-        || (other_hero && other_hero->isWieldingArtifact(
+        || (other_hero && other_hero->IsWieldingArtifact(
                             eArtifactSpiritOfOppression))) {
         if (currentMorale > 0) {
             result = format_string(
@@ -1331,9 +1331,9 @@ std::string armyGroup::get_luck_description(
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return g_luckInfo[22];
 
-    if ((ourHero && ourHero->isWieldingArtifact(
+    if ((ourHero && ourHero->IsWieldingArtifact(
                         eArtifactHourglassOfTheEvilHour))
-        || (enemyHero && enemyHero->isWieldingArtifact(
+        || (enemyHero && enemyHero->IsWieldingArtifact(
                            eArtifactHourglassOfTheEvilHour))) {
         return format_string(g_luckInfo[23],
                              akArtifactTraits[
@@ -1344,7 +1344,7 @@ std::string armyGroup::get_luck_description(
         ourHero, ourTown, enemyHero, enemyGroup, false, false);
     std::string result;
     if (ourHero)
-        result = ourHero->getLuckDescription();
+        result = ourHero->get_luck_description();
 
     // Complete adds the clover-field luck bonus before applying enemy-group
     // modifiers. Dreamcast has only the cursed-ground terrain parameter.

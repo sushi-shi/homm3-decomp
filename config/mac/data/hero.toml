@@ -1,4 +1,4 @@
-# Source-owned HERO data used by the Mac getSkillAward body.
+# Source-owned HERO data used by the Mac get_skill_award body.
 
 [[constants]]
 units = ["hero"]
@@ -16,7 +16,7 @@ mac_section = 1
 mac_offset = 0x49ed4
 mac_size = 4
 sha256 = "77e2ef61ee388e0bf8f70927caca401b496da42cd869ecaca6c0442867e16ae7"
-evidence = "Mac getSkillAward at 0xf6700 reads TOC 1+0x9bc -> pointer cell 1+0x49ed4, whose payload addresses 18 class rows at 1+0x49a50. The body indexes rows at 0x40 stride and skill chances at +0x18. Source has the reference-to-array DATA claim; this binds storage, not initializer bytes."
+evidence = "Mac get_skill_award at 0xf6700 reads TOC 1+0x9bc -> pointer cell 1+0x49ed4, whose payload addresses 18 class rows at 1+0x49a50. The body indexes rows at 0x40 stride and skill chances at +0x18. Source has the reference-to-array DATA claim; this binds storage, not initializer bytes."
 
 [[data]]
 retail_va = 0x0067dce8
@@ -47,7 +47,7 @@ mac_section = 1
 mac_offset = 0x44bec
 mac_size = 28
 sha256 = "a11fa07a108de88944021019df4456866dd90c6733e58f62717d481526d4f092"
-evidence = "Mac getSkillAward at 0xf6748 substitutes TOC 1+0x264c -> 28-byte disabled-skill table 1+0x44bec when campaign predicate succeeds. Mac and Windows versions differ in table entries, so this binds the source-owned table address without asserting identical initializers."
+evidence = "Mac get_skill_award at 0xf6748 substitutes TOC 1+0x264c -> 28-byte disabled-skill table 1+0x44bec when campaign predicate succeeds. Mac and Windows versions differ in table entries, so this binds the source-owned table address without asserting identical initializers."
 
 [[data]]
 retail_va = 0x00679cbc
@@ -56,7 +56,7 @@ mac_section = 1
 mac_offset = 0x44c08
 mac_size = 16
 sha256 = "9765073a388a5c1a4b1c678adde5d165f584c549f6dcf69dd0aa971f9475c916"
-evidence = "Mac getSkillAward loads TOC 1+0x2648 -> four live 32-bit school IDs 14,15,16,17 at 1+0x44c08, matching the source-owned initialized g_magicSchools table in order."
+evidence = "Mac get_skill_award loads TOC 1+0x2648 -> four live 32-bit school IDs 14,15,16,17 at 1+0x44c08, matching the source-owned initialized g_magicSchools table in order."
 
 [[data]]
 retail_va = 0x00660b6c
@@ -66,7 +66,7 @@ mac_section = 1
 mac_offset = 0x2ac2c
 mac_size = 4
 sha256 = "cb55fe4cbdb63b255072a6cc60c524fb0ff27d91453a4b63c0f70ba97bc0d779"
-evidence = "Mac removeArtifact at 0x1038c4 loads TOC 1+0x7c8 -> pointer cell 1+0x2ac2c, payload 1+0x645c8. A combination index selects 0x18-byte rows and the bitset<144> member at +4; this binds the source-owned g_combinationArtifacts pointer storage only."
+evidence = "Mac remove_artifact at 0x1038c4 loads TOC 1+0x7c8 -> pointer cell 1+0x2ac2c, payload 1+0x645c8. A combination index selects 0x18-byte rows and the bitset<144> member at +4; this binds the source-owned g_combinationArtifacts pointer storage only."
 
 [[data]]
 retail_va = 0x0063e758
@@ -76,7 +76,7 @@ mac_section = 0
 mac_offset = 0x2a4d90
 mac_size = 0x240
 sha256 = "c3c1ecfbac0db4eb40802f5350d41819a0dcf700dc1ae1f16285ac3a285ad7fc"
-evidence = "Mac removeArtifact at 0x103864 loads TOC 1+0x25d0 -> 0+0x2a4d90 and indexes four signed primary-skill deltas for each of 144 artifact IDs. Source declares this table at 0x63e758 and its adjacent end at 0x63e998, exactly 0x240 bytes later; address-only binding because Mac table lives in the code section."
+evidence = "Mac remove_artifact at 0x103864 loads TOC 1+0x25d0 -> 0+0x2a4d90 and indexes four signed primary-skill deltas for each of 144 artifact IDs. Source declares this table at 0x63e758 and its adjacent end at 0x63e998, exactly 0x240 bytes later; address-only binding because Mac table lives in the code section."
 
 [[data]]
 retail_va = 0x006a57bc
@@ -86,7 +86,7 @@ mac_section = 1
 mac_offset = 0x54dec0
 mac_size = 0xa8
 sha256 = "e3c2af35d1dfc500e16f826a071cc311bf55003a3de77de7ea3376c6b6fa2857"
-evidence = "Mac getMoraleDescription at 0xf88e4 loads TOC 1+0x8a8 -> 1+0x54dec0, then indexes 42 morale text pointers in the same order as the source-owned DATA 0x6a57bc declaration in viewarmywindow.cpp. The 0xa8-byte storage is zero-initialized in the pinned PEF and is populated later; this binds storage identity, not text contents. KB and other view callers use the same TOC pointer."
+evidence = "Mac get_morale_description at 0xf88e4 loads TOC 1+0x8a8 -> 1+0x54dec0, then indexes 42 morale text pointers in the same order as the source-owned DATA 0x6a57bc declaration in viewarmywindow.cpp. The 0xa8-byte storage is zero-initialized in the pinned PEF and is populated later; this binds storage identity, not text contents. KB and other view callers use the same TOC pointer."
 
 [[data]]
 retail_va = 0x006a532c
@@ -96,7 +96,7 @@ mac_section = 1
 mac_offset = 0x54df68
 mac_size = 0x64
 sha256 = "cd00e292c5970d3c5e2f0ffa5171e555bc46bfc4faddfb4a418b6840b86e79a3"
-evidence = "Mac getLuckDescription at 0xf8eb0 loads TOC 1+0x8a4 -> 1+0x54df68 and indexes the 25 luck text pointers at offsets +0x54, +0x10, and later entries. The source-owned DATA 0x6a532c declaration in viewarmywindow.cpp names the same array. Its 0x64-byte pinned PEF storage is zero-initialized and populated later; this binds storage identity, not text contents."
+evidence = "Mac get_luck_description at 0xf8eb0 loads TOC 1+0x8a4 -> 1+0x54df68 and indexes the 25 luck text pointers at offsets +0x54, +0x10, and later entries. The source-owned DATA 0x6a532c declaration in viewarmywindow.cpp names the same array. Its 0x64-byte pinned PEF storage is zero-initialized and populated later; this binds storage identity, not text contents."
 
 # initialize(short) uses five separate zero-byte TOC literals. Their payloads
 # are identical, so each binding pins both its candidate use and target load.
@@ -188,7 +188,7 @@ mac_section = 1
 mac_offset = 0x44c2c
 mac_size = 7
 sha256 = "82686ba26da75d2b5310b3dcceaa6c277b4c8c4424097e07c6414e1b4c98e357"
-evidence = "Candidate getMoraleDescription emits @646 bytes 0a2573202b3200 after spelling the Grail format with an explicit LF; this body's TOC use is function +0x8. Pinned retail code at 0xf88d4 also loads TOC 1+0x263c -> data 1+0x44c2c, the identical seven-byte Grail format literal. The immediately following getLuckDescription body has a separate use of the same target literal."
+evidence = "Candidate get_morale_description emits @646 bytes 0a2573202b3200 after spelling the Grail format with an explicit LF; this body's TOC use is function +0x8. Pinned retail code at 0xf88d4 also loads TOC 1+0x263c -> data 1+0x44c2c, the identical seven-byte Grail format literal. The immediately following get_luck_description body has a separate use of the same target literal."
 
 [[constants]]
 units = ["hero"]
@@ -199,7 +199,7 @@ mac_section = 1
 mac_offset = 0x44c2c
 mac_size = 7
 sha256 = "82686ba26da75d2b5310b3dcceaa6c277b4c8c4424097e07c6414e1b4c98e357"
-evidence = "The candidate getLuckDescription reuses @646, the seven-byte explicit-LF Grail format, with a second IL TOC use at body +0x10. Pinned target body at 0xf8eb8 loads the same TOC 1+0x263c -> data 1+0x44c2c at target +0x10. Both body uses of this shared candidate symbol are reviewed separately."
+evidence = "The candidate get_luck_description reuses @646, the seven-byte explicit-LF Grail format, with a second IL TOC use at body +0x10. Pinned target body at 0xf8eb8 loads the same TOC 1+0x263c -> data 1+0x44c2c at target +0x10. Both body uses of this shared candidate symbol are reviewed separately."
 
 # The four sign arguments are distinct source literals with direct TOC addi
 # uses in the bounded Mac luck body. Each candidate/target site is checked.
@@ -212,7 +212,7 @@ mac_section = 1
 mac_offset = 0x4c8e
 mac_size = 3
 sha256 = "fece4135c13c215cc29820614f9148c10ba37a255e9dd9e2b9f70fffa4d227f0"
-evidence = "Candidate @782 is the three-byte source literal '-1\\0' at a direct TOC addi xref +0x244 with the pinned MSL allocator constructor visible. Target getLuckDescription at 0xf9090 (+0x1e8) directly forms TOC 1+0x4c8e, whose pinned bytes are 2d3100, for the first signed format_string argument."
+evidence = "Candidate @782 is the three-byte source literal '-1\\0' at a direct TOC addi xref +0x244 with the pinned MSL allocator constructor visible. Target get_luck_description at 0xf9090 (+0x1e8) directly forms TOC 1+0x4c8e, whose pinned bytes are 2d3100, for the first signed format_string argument."
 
 [[constants]]
 units = ["hero"]

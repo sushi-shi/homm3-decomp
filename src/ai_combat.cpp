@@ -86,7 +86,7 @@ long type_monster_data::get_resurrection_value(type_spell_choice& choice, const 
     long hitPoints = choice.get_mastery_value()
                  + akSpellTraits[choice.spell].m_power_factor * choice.power;
     if (casting_hero)
-        hitPoints += const_cast<hero*>(casting_hero)->getHeroSpellBonus(
+        hitPoints += const_cast<hero*>(casting_hero)->GetHeroSpellBonus(
             choice.spell, akCreatureTypeTraits[type].level, hitPoints);
     long resurrected = min(static_cast<long>(hitPoints * combat_value_per_hit) / value,
                            original_number - number);
@@ -121,7 +121,7 @@ long type_monster_data::get_spell_damage(SpellID spell, const hero* casting_hero
     damage = modify_spell_damage(damage, spell, type);
     if (damage == 0)
         return 0;
-    damage = const_cast<hero*>(casting_hero)->modifySpellDamage(spell, damage, NULL);
+    damage = const_cast<hero*>(casting_hero)->modify_spell_damage(spell, damage, NULL);
     if (damage == 0)
         return 0;
     damage *= combat_value_per_hit;
@@ -161,10 +161,10 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
 
     can_cast_spells = 1;
     if (current_hero == NULL
-        || !current_hero->isWieldingArtifact(eArtifactSpellbook))
+        || !current_hero->IsWieldingArtifact(eArtifactSpellbook))
         can_cast_spells = 0;
     if (current_hero != NULL
-        && current_hero->isWieldingArtifact(eArtifactOrbOfInhibition))
+        && current_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
         can_cast_spells = 0;
 
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
@@ -197,7 +197,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
     }
 
     if (enemy_hero != NULL
-        && enemy_hero->isWieldingArtifact(eArtifactOrbOfInhibition))
+        && enemy_hero->IsWieldingArtifact(eArtifactOrbOfInhibition))
         can_cast_spells = 0;
     initialize_creatures(base_modifier, enemy_hero);
 }
@@ -220,20 +220,20 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
 
     tactics_advantage = 0;
     if (current_hero)
-        tactics_advantage = current_hero->getSecondarySkill(eSecSkillBattleTactics);
+        tactics_advantage = current_hero->get_secondary_skill(eSecSkillBattleTactics);
     if (enemy_hero) {
-        tactics_advantage -= enemy_hero->getSecondarySkill(eSecSkillBattleTactics);
+        tactics_advantage -= enemy_hero->get_secondary_skill(eSecSkillBattleTactics);
         if (tactics_advantage < 0)
             tactics_advantage = 0;
     }
 
     if (current_hero) {
-        long attack = current_hero->getPrimarySkill(ePriSkillAttack);
-        long defense = current_hero->getPrimarySkill(ePriSkillDefense);
+        long attack = current_hero->GetPrimarySkill(ePriSkillAttack);
+        long defense = current_hero->GetPrimarySkill(ePriSkillDefense);
         if (enemy_hero) {
-            long enemyDefense = enemy_hero->getPrimarySkill(ePriSkillDefense);
+            long enemyDefense = enemy_hero->GetPrimarySkill(ePriSkillDefense);
             attack -= min(attack, enemyDefense);
-            long enemyAttack = enemy_hero->getPrimarySkill(ePriSkillAttack);
+            long enemyAttack = enemy_hero->GetPrimarySkill(ePriSkillAttack);
             defense -= min(defense, enemyAttack);
         }
         forceModifier = sqrt(attack * 0.05 + 1.0)
@@ -242,13 +242,13 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
     }
 
     if (current_hero)
-        archeryModifier = current_hero->getArcheryFactor() / 5.0;
+        archeryModifier = current_hero->GetArcheryFactor() / 5.0;
     else
         archeryModifier = 0.2;
 
     speedBonus = 0;
     if (current_hero)
-        speedBonus = current_hero->getCombatSpeedBonus();
+        speedBonus = current_hero->get_combat_speed_bonus();
 
     // DC263's nullary hit-point bonus precedes DC264's speed bonus; Complete
     // calls GetCombatSpeedBonus before this loop and the newer
@@ -263,7 +263,7 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[creatureId];
         hitPoints = traits.hitPoints;
         if (current_hero) {
-            hitBonus = current_hero->getHitPointBonus(creatureId);
+            hitBonus = current_hero->get_hit_point_bonus(creatureId);
             hitPoints += hitBonus;
         }
 
@@ -327,14 +327,14 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
         wall_speed_limit = 6;
     }
     if (current_hero) {
-        if (current_hero->spellIsAvailable(eSpellEarthquake)) {
+        if (current_hero->SpellIsAvailable(eSpellEarthquake)) {
             wall_archery_penalty = 0;
             wall_speed_limit = 0;
         }
         if (wall_speed_limit > 0) {
             wall_speed_limit = static_cast<short>(
                 wall_speed_limit
-                - current_hero->getSecondarySkill(eSecSkillSiegeBallistics));
+                - current_hero->get_secondary_skill(eSecSkillSiegeBallistics));
             if (wall_speed_limit < 2)
                 wall_speed_limit = 2;
         }
@@ -802,19 +802,19 @@ void type_AI_combat_data::cast_spell(
 
     type_spell_choice bestChoice;
     unsigned char recantersCloak = 0;
-    if (current_hero->isWieldingArtifact(eArtifactRecantersCloak))
+    if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
         recantersCloak = 1;
     if (enemy_hero
-        && enemy_hero->isWieldingArtifact(eArtifactRecantersCloak))
+        && enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
         recantersCloak = 1;
 
-    register long spellPower = current_hero->getPrimarySkill(ePriSkillPower);
-    long spellDuration = spellPower + current_hero->getSpellDurationBonus();
+    register long spellPower = current_hero->GetPrimarySkill(ePriSkillPower);
+    long spellDuration = spellPower + current_hero->GetSpellDurationBonus();
     long bestManaCost;
     TSkillMastery mastery;
 
     for (SpellID spell = 10; spell < kNumSpells; spell++) {
-        if (!current_hero->spellIsAvailable(spell))
+        if (!current_hero->SpellIsAvailable(spell))
             continue;
 
         if (akSpellTraits[spell].m_level > 1
@@ -823,8 +823,8 @@ void type_AI_combat_data::cast_spell(
         if (akSpellTraits[spell].m_level > 2 && recantersCloak)
             continue;
 
-        mastery = current_hero->getSpellLevel(spell, m_magicTerrain);
-        long manaCost = current_hero->getManaCost(spell, defender.current_army, m_magicTerrain);
+        mastery = current_hero->get_spell_level(spell, m_magicTerrain);
+        long manaCost = current_hero->GetManaCost(spell, defender.current_army, m_magicTerrain);
         if (manaCost > mana)
             continue;
 
@@ -1185,21 +1185,21 @@ DC_ADDRESS(0x02bcd8, 0x92)
 MAC_ADDRESS(0x028bf0, 0xdc)
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->getSecondarySkill(eSecSkillEagleEye) > 0
-        && winner->isWieldingArtifact(eArtifactSpellbook)) {
+    if (winner->get_secondary_skill(eSecSkillEagleEye) > 0
+        && winner->IsWieldingArtifact(eArtifactSpellbook)) {
         for (short spell = 0; spell < kNumSpells; ++spell) {
-            if (!loser->spellIsAvailable(spell)
-                || winner->spellIsAvailable(spell))
+            if (!loser->SpellIsAvailable(spell)
+                || winner->SpellIsAvailable(spell))
                 continue;
             const TSpellTraits& traits = akSpellTraits[spell];
-            if (winner->getSecondarySkill(eSecSkillEagleEye) + 1
+            if (winner->get_secondary_skill(eSecSkillEagleEye) + 1
                 < traits.m_level)
                 continue;
             if (!(traits.m_flags & 1))
                 continue;
             if (traits.m_level
-                <= winner->getSecondarySkill(eSecSkillWisdom) + 2) {
-                winner->addSpell(spell);
+                <= winner->get_secondary_skill(eSecSkillWisdom) + 2) {
+                winner->AddSpell(spell);
                 return;
             }
         }
@@ -1214,7 +1214,7 @@ DC_ADDRESS(0x02bd6c, 0xe8)
 MAC_ADDRESS(0x028ccc, 0x130)  // corroborates (hd-crossbuild + ida)
 void create_skeletons(const hero* currentHero, const armyGroup* deadArmy, armyGroup& destination)
 {
-    float factor = currentHero->getNecromancyFactor(1);
+    float factor = currentHero->GetNecromancyFactor(1);
     if (factor <= 0.0f)
         return;
     factor += 0.02f;
@@ -1267,19 +1267,19 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                     defeatedArmy, defeatedHero);
             }
             experience = static_cast<int>(
-                current_hero->getExperienceBonusFactor() * experience);
-            current_hero->giveExperience(experience, 1, true);
+                current_hero->GetExperienceBonusFactor() * experience);
+            current_hero->GiveExperience(experience, 1, true);
 
             if (defeatedHero)
-                defeatedHero->removeArtifact(eArtifactHolyGrail);
+                defeatedHero->remove_artifact(eArtifactHolyGrail);
             if (!retreated && defeatedHero)
-                defeatedHero->transferArtifacts(current_hero);
+                defeatedHero->TransferArtifacts(current_hero);
 
             if (enemy_town)
                 gpGame->claimTown(enemy_town->id, current_hero->playerOwner, false, true);
         }
     } else if (current_hero) {
-        current_hero->removeArtifact(eArtifactHolyGrail);
+        current_hero->remove_artifact(eArtifactHolyGrail);
     }
 
     adjust_army(1);
@@ -1293,9 +1293,9 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     }
 
     if (current_hero)
-        current_hero->applyBattleWinTemps();
+        current_hero->ApplyBattleWinTemps();
     if (defeatedHero)
-        defeatedHero->applyBattleLossTemps();
+        defeatedHero->ApplyBattleLossTemps();
 }
 
 // E:\gamedcs\ai_combat.cpp:1511
@@ -1354,7 +1354,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
                         const town* defending_town, NewmapCell* cell)
 {
     armyGroup localArmy = attacking_hero->heroArmy;
-    double aggression = attacking_hero->getAggression();
+    double aggression = attacking_hero->get_aggression();
     armyGroup localDefender = defending_army;
     double defenderLuck = 1.25;
     unsigned char humanCombat = 0;
@@ -1364,10 +1364,10 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         aggression *= 0.5;
 
     if (attacking_hero
-        && attacking_hero->belongsToHuman())
+        && attacking_hero->belongs_to_human())
         humanCombat = 1;
     if (defending_hero
-        && defending_hero->belongsToHuman())
+        && defending_hero->belongs_to_human())
         humanCombat = 1;
     if ((defending_town && defending_town->playerOwner >= 0
          && gpGame->isHuman(defending_town->playerOwner))
@@ -1387,7 +1387,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     float experienceValue = static_cast<float>(experience);
     experience = static_cast<long>(
         experienceValue
-        * const_cast<hero*>(attacking_hero)->getExperienceBonusFactor());
+        * const_cast<hero*>(attacking_hero)->GetExperienceBonusFactor());
     long value = static_cast<long>(
         value_of_experience(attacking_hero, localArmy)
         * experience);
@@ -1457,7 +1457,7 @@ long AI_approximate_strength(const hero* current_hero, const armyGroup& current_
     long value = current_army.get_AI_value();
     if (current_hero == NULL)
         return value;
-    return static_cast<long>(current_hero->getCombatValueModifier() * value);
+    return static_cast<long>(current_hero->get_combat_value_modifier() * value);
 }
 
 VA_COMPGEN(0x004276c0, 0x87, VECTOR_COPY_CTOR, type_monster_data)

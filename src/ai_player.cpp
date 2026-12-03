@@ -268,8 +268,8 @@ void type_town_threat_checker::check_towns()
             for (int heroIndex = 0; heroIndex < player.numHeroes;
                  ++heroIndex) {
                 hero* enemyHero = gpGame->getHero(player.heroes[heroIndex]);
-                long mobility = enemyHero->getMobility() + 800;
-                type_point start = enemyHero->getLocation();
+                long mobility = enemyHero->GetMobility() + 800;
+                type_point start = enemyHero->get_location();
                 type_point target(-1, -1, -1);
                 enemyHero->bounty = 0;
                 gpSearchArray->SeedPosition(
@@ -1802,7 +1802,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 
     purchaser.set_subtract_mode(false);
     purchaser.do_purchase(&current_hero->heroArmy,
-                          current_hero->getMorale(NULL, false, true),
+                          current_hero->GetMorale(NULL, false, true),
                           &current_town->get_army(), player->resources,
                           true, alliance);
 
@@ -1837,7 +1837,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     long bestValue = 0;
     type_building_id bestBuilding;
     __int64 buildMask = current_town->get_buildable_mask();
-    short morale = current_hero->getMorale(NULL, false, true);
+    short morale = current_hero->GetMorale(NULL, false, true);
     __int64* maskPtr = &buildMask;
     for (int building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
@@ -1894,11 +1894,11 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
         || !current_town->can_build(building))
         return;
 
-    if ((current_hero->getPrimarySkill(ePriSkillPower) < 3
-         || current_hero->getPrimarySkill(ePriSkillKnowledge) < 3)
+    if ((current_hero->GetPrimarySkill(ePriSkillPower) < 3
+         || current_hero->GetPrimarySkill(ePriSkillKnowledge) < 3)
         && (building > 0
-            || current_hero->spellIsAvailable(eSpellCure)
-            || current_hero->spellIsAvailable(eSpellDispel)))
+            || current_hero->SpellIsAvailable(eSpellCure)
+            || current_hero->SpellIsAvailable(eSpellDispel)))
         return;
 
     if (building > 0
@@ -2091,10 +2091,10 @@ static short calculate_improvement(
     const hero* current_hero, const hero* second_hero)
 {
     short improvement =
-        current_hero->getPrimarySkillTotal();
+        current_hero->get_primary_skill_total();
     if (second_hero)
         improvement -=
-            second_hero->getPrimarySkillTotal();
+            second_hero->get_primary_skill_total();
     if (improvement < 0)
         improvement = 0;
     return improvement;
@@ -2111,7 +2111,7 @@ void type_AI_creature_swapper::do_swap(hero* currentHero,
     m_hasAngelicAlliance = newHasAngelicAlliance;
     army = &currentHero->heroArmy;
     adjacent_army = sourceArmy;
-    morale = currentHero->getMorale(NULL, false, true);
+    morale = currentHero->GetMorale(NULL, false, true);
     improvement = calculate_improvement(currentHero, secondHero);
     AI_consolidate_army(*army);
     dump_extra_creature();
@@ -2139,7 +2139,7 @@ long type_AI_creature_swapper::get_swap_value(
     m_hasAngelicAlliance = newHasAngelicAlliance;
     army = &localArmy;
     adjacent_army = &localSource;
-    morale = currentHero->getMorale(NULL, false, true);
+    morale = currentHero->GetMorale(NULL, false, true);
     improvement = calculate_improvement(currentHero, secondHero);
 
     AI_consolidate_army(localArmy);
@@ -2685,8 +2685,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
         ratio = 1.0f;
     else
         ratio = const_cast<hero*>(enemy_hero)
-                    ->getCombatValueModifier();
-    ratio /= current_hero->getCombatValueModifier();
+                    ->get_combat_value_modifier();
+    ratio /= current_hero->get_combat_value_modifier();
 
     int k;
     for (k = 0; k < armyGroup::ARMY_GROUP_SLOT_COUNT; ++k) {
@@ -2817,9 +2817,9 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
     long value = AI_value_of_combat(
         our_hero, enemy_hero, enemy_hero->heroArmy, NULL, NULL);
     if (value < 0) {
-        int mobility = enemy_hero->getMobility() + 300;
+        int mobility = enemy_hero->GetMobility() + 300;
         CheckDoMain(0, 0);
-        type_point start = enemy_hero->getLocation();
+        type_point start = enemy_hero->get_location();
         type_point target(-1, -1, -1);
         gpSearchArray->SeedPosition(
             enemy_hero, start, target, mobility,
@@ -2901,7 +2901,7 @@ static void check_holy_grail(
         && mapCell->m_extraInfo
             != static_cast<unsigned long>(current_hero->id))
         return;
-    if (!current_hero->isInPatrolRadius(point))
+    if (!current_hero->is_in_patrol_radius(point))
         return;
     point.move_cost = guessCell->cost;
     if (point.move_cost > friendly_distances[
@@ -2920,7 +2920,7 @@ static void check_holy_grail(
     }
     point.move_cost = max(
         point.move_cost,
-        current_hero->getMobility() + current_hero->currMobility);
+        current_hero->GetMobility() + current_hero->currMobility);
     if (point.value > 0)
         destinations.push_back(point);
 }
@@ -3017,27 +3017,27 @@ static void unblock_lith(hero* current_hero,
     // mov [ebp+0x17],cl` at 0x42e3f0); `is_on_map()`'s bool facade
     // normalizes it through `setne` and cannot produce that pair. Same
     // later-revision spelling search.cpp:581 already carries.
-    unsigned char wasOnMap = current_hero->isOnMap();
-    current_hero->restoreCell();
+    unsigned char wasOnMap = current_hero->is_on_map();
+    current_hero->restore_cell();
     NewmapCell* cell =
-        gpGame->getCell(current_hero->getLocation());
+        gpGame->getCell(current_hero->get_location());
 
     if (!cell->is_trigger) {
         if (wasOnMap)
-            current_hero->obscureCell();
+            current_hero->obscure_cell();
         return;
     }
     if (cell->type == TOWN) {
         town* currentTown = gpGame->getTown(cell->m_extraInfo);
         if (currentTown->playerOwner == current_hero->playerOwner) {
             if (wasOnMap)
-                current_hero->obscureCell();
+                current_hero->obscure_cell();
             return;
         }
     }
     if (cell->type == SANCTUARY) {
         if (wasOnMap)
-            current_hero->obscureCell();
+            current_hero->obscure_cell();
         return;
     }
 
@@ -3067,7 +3067,7 @@ static void unblock_lith(hero* current_hero,
         best_distance = 0;
     }
     if (wasOnMap)
-        current_hero->obscureCell();
+        current_hero->obscure_cell();
 }
 
 // E:\gamedcs\ai_player.cpp:3645. The DC decorated signature
@@ -3138,7 +3138,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     memset(strategicMap, 0, mapCells * sizeof(long));
     mark_strategic_map(current_hero, strategicMap, destinations);
 
-    start = current_hero->getLocation();
+    start = current_hero->get_location();
     nearbyCost = current_hero->maxMobility * 21 / 100;
     bestDistance = 0x7fff;
     noTowns = 0;
@@ -3343,7 +3343,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
             && ((GetMapExtra(*cell) & g_curPlayerBit)
                 || g_currentPlayer->numTowns == 0))
             continue;
-        if (!current_hero->isInPatrolRadius(*cell))
+        if (!current_hero->is_in_patrol_radius(*cell))
             continue;
         gpAdvManager->advWindow->animate_bottom_view(0);
         CheckDoMain(0, 0);
@@ -3364,7 +3364,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         point.y = cell->y;
         point.z = cell->z;
         point.move_cost = cell->cost;
-        if (point == current_hero->getLocation())
+        if (point == current_hero->get_location())
             continue;
 
         if (g_oneUseEvents[mapCell->type]
@@ -3420,7 +3420,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
 // keeps its single-level stride). DC 3102 builds the friend's cell point as
 // an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
 // function-scope point field by field from the path target, then the
-// position; getTarget()/getLocation() accessors for the friend are lower.
+// position; get_target()/get_location() accessors for the friend are lower.
 // DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
 // current hero's; DC 3095/3096 are separate rows for the hero id and
 // GetHero; DC 3144 forms the distance-slot address before 3146's cost.
@@ -3444,9 +3444,9 @@ static long mark_destinations(hero* current_hero, long max_distance,
     type_point point;
     NewmapCell* targetCell;
     heroDanger = search_array->get_danger_value(
-        current_hero->getLocation());
+        current_hero->get_location());
     gpAdvManager->advWindow->animate_bottom_view(0);
-    search_array->SeedPosition(current_hero, current_hero->getLocation(),
+    search_array->SeedPosition(current_hero, current_hero->get_location(),
                                type_point(-1, -1, -1),
                                max_distance,
                                (current_hero->flags >> 18) & 1, search_type,
@@ -3497,7 +3497,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
         for (int j = static_cast<int>(friendlySearch.get_visited_count());
              j-- != 0;) {
             pathCell* visited = friendlySearch.get_visited_cell(j);
-            if (friendly->isInPatrolRadius(*visited)) {
+            if (friendly->is_in_patrol_radius(*visited)) {
                 unsigned short* distance = &friendly_distances[
                     visited->z * levelSize
                     + visited->y * MAP_WIDTH + visited->x];
@@ -3635,7 +3635,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     if (path_cell.in_boat && !(current_hero->flags & hero::HERO_FLAG_IN_BOAT)) {
         if (!(cell->type == BOAT && cell->is_trigger)) {
             gpAdvManager->StopCursor(true);
-            if (current_hero->canSummonBoat()) {
+            if (current_hero->can_summon_boat()) {
                 if (first_step)
                     gpAdvManager->CastSpell(eSpellSummonBoat);
                 return false;
@@ -3786,16 +3786,16 @@ static unsigned char attempt_teleport(hero* current_hero,
 
     if (!path[step].last_can_stop)
         return 0;
-    if (!current_hero->spellIsAvailable(eSpellDimensionDoor))
+    if (!current_hero->SpellIsAvailable(eSpellDimensionDoor))
         return 0;
     if (current_hero->getSpecialTerrainObjectType() == CURSED_GROUND)
         return 0;
 
-    mana_cost = current_hero->getManaCost(eSpellDimensionDoor);
+    mana_cost = current_hero->GetManaCost(eSpellDimensionDoor);
     if (mana_cost + 20 > current_hero->mana)
         return 0;
 
-    long mastery = current_hero->getSpellLevel(eSpellDimensionDoor);
+    long mastery = current_hero->get_spell_level(eSpellDimensionDoor);
     if (current_hero->dWalkSpellsCast
         >= akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery]) {
         if (path[step].dimension_door) {
@@ -3808,7 +3808,7 @@ static unsigned char attempt_teleport(hero* current_hero,
 
     long castsRemaining = (current_hero->mana - 20) / mana_cost;
     TAdventureObjectType targetType =
-        gpGame->getCell(current_hero->getTarget())->type;
+        gpGame->getCell(current_hero->get_target())->type;
     atManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
@@ -3823,7 +3823,7 @@ static unsigned char attempt_teleport(hero* current_hero,
     // interleaved lifetime; moving it after the call falls to 96.3350%.
     long pathIndex = step - 1;
     destination_index = -1;
-    start_point = current_hero->getLocation();
+    start_point = current_hero->get_location();
     best_savings = 0;
 
     do {
@@ -3884,7 +3884,7 @@ static unsigned char attempt_teleport(hero* current_hero,
 
     type_point destination = path[destination_index];
     gpAdvManager->TeleportTo(current_hero, destination, NULL, false, true, false);
-    current_hero->useSpell(mana_cost);
+    current_hero->UseSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
     return 1;
 }
@@ -3950,8 +3950,8 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     // Dreamcast line 4188 groups both comparisons and all four accessors in
     // one short-circuit statement; retail likewise constructs get_target's
     // temporary before the second get_location temporary.
-    if (g_currentPlayer->puzzle_guess == current_hero->getLocation()
-        && current_hero->getLocation() == current_hero->getTarget()) {
+    if (g_currentPlayer->puzzle_guess == current_hero->get_location()
+        && current_hero->get_location() == current_hero->get_target()) {
         if (current_hero->currMobility == current_hero->maxMobility)
             gpAdvManager->ProcessSearch(current_hero->mapX, current_hero->mapY,
                                         current_hero->mapZ);
@@ -3968,10 +3968,10 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
     if (path[0].m_startAtTrigger) {
         gpAdvManager->MobilizeCurrHero(0, false, true);
-        type_point point = current_hero->getLocation();
+        type_point point = current_hero->get_location();
         NewmapCell* cell = gpGame->getCell(point);
         gpAdvManager->DoAIEvent(cell, current_hero,
-                                current_hero->getLocation());
+                                current_hero->get_location());
         return;
     }
 
@@ -3986,7 +3986,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
 
     for (long step = 0; step < path.size(); ++step) {
         if (path[step].castle_gate) {
-            type_point gatePoint = current_hero->getLocation();
+            type_point gatePoint = current_hero->get_location();
             check_gate_purchase(gatePoint);
             check_gate_purchase(path[step]);
             current_hero->currMobility = max(current_hero->currMobility - 100, 0);
@@ -3998,10 +3998,10 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         if (path[step].town_portal && step == 0) {
             gpAdvManager->TeleportTo(current_hero, path[step], NULL,
                                      false, true, false);
-            current_hero->useSpell(
-                current_hero->getManaCost(eSpellTownPortal));
+            current_hero->UseSpell(
+                current_hero->GetManaCost(eSpellTownPortal));
             current_hero->currMobility -=
-                current_hero->getSpellLevel(eSpellTownPortal)
+                current_hero->get_spell_level(eSpellTownPortal)
                         == eMasteryExpert
                     ? 200
                     : 300;
@@ -4021,15 +4021,15 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         // needs a root cb of 1165..1188 against 1111 here (1097 before).
         if (path[step].flying) {
             if (!check_move_spell(current_hero, path, step, eSpellFly,
-                                  current_hero->isFlying(false)))
+                                  current_hero->IsFlying(false)))
                 return;
         }
 
         if (path[step].water_walking) {
             if (!check_move_spell(
                     current_hero, path, step, eSpellWaterWalk,
-                    current_hero->isFlying(false)
-                        || current_hero->canWalkOnWater(false)))
+                    current_hero->IsFlying(false)
+                        || current_hero->CanWalkOnWater(false)))
                 return;
         }
 
@@ -4104,12 +4104,12 @@ static long total_artifact_value(hero* candidate, long player_id)
     long slot;
     for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
         type_artifact backpackArtifact(
-            candidate->getBackpack(slot).type);
+            candidate->get_backpack(slot).type);
         total += AI_get_value_of_artifact(backpackArtifact, player_id);
     }
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact equippedArtifact(
-            candidate->getArtifact(TArtifactSlot(slot)).type);
+            candidate->get_artifact(TArtifactSlot(slot)).type);
         total += AI_get_value_of_artifact(equippedArtifact, player_id);
     }
     return total;
@@ -4157,7 +4157,7 @@ DC_ADDRESS(0x035910, 0xfe)
 MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void AI_build_ship(const hero* our_hero, long x, long y, long z)
 {
-    if (our_hero->belongsToHuman() && !g_goSolo)
+    if (our_hero->belongs_to_human() && !g_goSolo)
         return;
 
     playerData* player = &gpGame->player[our_hero->playerOwner];
@@ -4246,8 +4246,8 @@ bool type_AI_player::hire_heroes()
     if (first && secondValue <= firstValue) {
         if (!second || secondValue < firstValue)
             return consider_hiring(team, first);
-        if (second->getPrimarySkillTotal()
-            > first->getPrimarySkillTotal()) {
+        if (second->get_primary_skill_total()
+            > first->get_primary_skill_total()) {
             return consider_hiring(team, second);
         }
         return consider_hiring(team, first);
@@ -4381,10 +4381,10 @@ static long value_of_hiring(town* current_town, hero* candidate,
     player->resources[GOLD] -= gHeroGoldCost;
 
     unsigned char hasAlliance =
-        candidate->isWieldingArtifact(eArtifactAngelicAlliance)
+        candidate->IsWieldingArtifact(eArtifactAngelicAlliance)
         || player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.do_swap(candidate, &townArmy, NULL, hasAlliance);
-    purchaser.do_purchase(&candidate->heroArmy, candidate->getMorale(NULL, false, true),
+    purchaser.do_purchase(&candidate->heroArmy, candidate->GetMorale(NULL, false, true),
                           &townArmy, player->resources, false, hasAlliance);
 
     std::vector<HeroDestination> destinations;
@@ -4560,7 +4560,7 @@ long type_power_artifact::getValue(const hero* owner, unsigned char, unsigned ch
 {
     if (exact)
         return 0;
-    return owner->getValueOfPower() * m_bonus;
+    return owner->get_value_of_power() * m_bonus;
 }
 
 VA(0x00432610, 0x21)
@@ -4570,7 +4570,7 @@ long type_knowledge_artifact::getValue(const hero* owner, unsigned char, unsigne
 {
     if (exact)
         return 0;
-    return owner->getValueOfKnowledge() * m_bonus;
+    return owner->get_value_of_knowledge() * m_bonus;
 }
 
 // Mac retains this evaluator as a base-class call from both necromancy
@@ -4580,7 +4580,7 @@ long type_base_necromancy_artifact::getValue(
     const hero* owner, unsigned char equipped, unsigned char) const
 {
     long effect = static_cast<long>(
-        (1.0f - owner->getNecromancyFactor(0)) * 100.0f);
+        (1.0f - owner->GetNecromancyFactor(0)) * 100.0f);
     if (equipped) {
         if (effect > 0)
             effect = 0;
@@ -4619,7 +4619,7 @@ DC_ADDRESS(0x03659c, 0x46)
 MAC_ADDRESS(0x0371d0, 0x78)
 long type_spellcaster_artifact::getValue(const hero* owner, unsigned char, unsigned char) const
 {
-    if (owner->getValueOfPower() == 0)
+    if (owner->get_value_of_power() == 0)
         return 0;
     if (owner->SSLevel[eSecSkillWisdom] == 0)
         return 0;
@@ -4640,7 +4640,7 @@ long type_morale_artifact::getValue(const hero* owner, unsigned char equipped, u
 {
     if (exact)
         return 0;
-    int morale = owner->getMorale(NULL, false, false);
+    int morale = owner->GetMorale(NULL, false, false);
     if (equipped)
         morale -= m_bonus;
     return static_cast<long>(AI_value_of_morale(morale, m_bonus)
@@ -4654,7 +4654,7 @@ long type_luck_artifact::getValue(const hero* owner, unsigned char equipped, uns
 {
     if (exact)
         return 0;
-    int luck = owner->getLuck(NULL, false, false);
+    int luck = owner->GetLuck(NULL, false, false);
     if (equipped)
         luck -= m_bonus;
     return static_cast<long>(AI_value_of_luck(luck, m_bonus)
@@ -4668,7 +4668,7 @@ long type_duration_artifact::getValue(const hero* owner, unsigned char, unsigned
 {
     if (exact)
         return 0;
-    return owner->getValueOfDuration() * m_bonus;
+    return owner->get_value_of_duration() * m_bonus;
 }
 
 VA(0x00432890, 0x1b2)
@@ -4684,7 +4684,7 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
     if (!caster.can_cast_spells())
         return 0;
 
-    long power = owner->getPrimarySkill(ePriSkillPower);
+    long power = owner->GetPrimarySkill(ePriSkillPower);
 
     long bestValue = 0;
     long baseValue;
@@ -4696,7 +4696,7 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
     }
 
     for (SpellID spell = 0; spell < kNumSpells; spell++) {
-        if (!owner->spellIsAvailable(spell))
+        if (!owner->SpellIsAvailable(spell))
             continue;
         if (!(akSpellTraits[spell].m_schoolBits & m_school))
             continue;
@@ -4730,10 +4730,10 @@ long type_antimagic_artifact::getValue(const hero* owner, unsigned char equipped
     if (!equipped)
         return value;
     if (m_bonus == 0) {
-        int m = owner->getPrimarySkill(ePriSkillPower);
+        int m = owner->GetPrimarySkill(ePriSkillPower);
         return value - m * 50;
     }
-    int m = owner->getPrimarySkill(ePriSkillPower);
+    int m = owner->GetPrimarySkill(ePriSkillPower);
     return value - m * 25;
 }
 
@@ -4746,7 +4746,7 @@ long type_antimorale_artifact::getValue(const hero* owner, unsigned char, unsign
     long result = static_cast<long>(AI_value_of_morale(0, 2) * army);
     if (exact)
         return result;
-    int morale = owner->getMorale(NULL, false, true);
+    int morale = owner->GetMorale(NULL, false, true);
     if (morale > 0)
         result = static_cast<long>(AI_value_of_morale(morale, -morale) * army + result);
     return result;
@@ -4761,7 +4761,7 @@ long type_antiluck_artifact::getValue(const hero* owner, unsigned char equipped,
     long result = static_cast<long>(AI_value_of_luck(0, 2) * army);
     if (exact)
         return result;
-    int luck = owner->getLuck(NULL, false, true);
+    int luck = owner->GetLuck(NULL, false, true);
     if (luck > 0)
         result = static_cast<long>(AI_value_of_luck(luck, -luck) * army + result);
     return result;
@@ -4782,9 +4782,9 @@ long type_tome_artifact::getValue(const hero* owner, unsigned char equipped,
 
     long bestValue = 0;
     for (SpellID spell = 0; spell < kNumSpells; spell++) {
-        if (owner->isInSpellbook(spell))
+        if (owner->is_in_spellbook(spell))
             continue;
-        if (!equipped && owner->spellIsAvailable(spell))
+        if (!equipped && owner->SpellIsAvailable(spell))
             continue;
         if (!(akSpellTraits[spell].m_schoolBits & m_school))
             continue;
@@ -4858,9 +4858,9 @@ long type_spell_artifact::getValue(const hero* owner, unsigned char equipped,
 {
     if (exact)
         return 0;
-    if (owner->isInSpellbook(SpellID(m_spell)))
+    if (owner->is_in_spellbook(SpellID(m_spell)))
         return 0;
-    if (!equipped && owner->spellIsAvailable(m_spell))
+    if (!equipped && owner->SpellIsAvailable(m_spell))
         return 0;
 
     type_spellvalue caster(owner);
@@ -4941,12 +4941,12 @@ long type_undead_king_cloak_artifact::getValue(const hero* owner,
                                                unsigned char equipped,
                                                unsigned char exact) const
 {
-    if (owner->getSecondarySkill(eSecSkillNecromancy) == 0)
+    if (owner->get_secondary_skill(eSecSkillNecromancy) == 0)
         return type_base_necromancy_artifact::getValue(
             owner, equipped, exact);
 
     TCreatureType creature;
-    switch (owner->getSecondarySkill(eSecSkillNecromancy)) {
+    switch (owner->get_secondary_skill(eSecSkillNecromancy)) {
     case eMasteryBasic:
         creature = eCreatureWalkingDead;
         break;
@@ -5028,9 +5028,9 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigne
     long value = 0;
     switch (artifact.type) {
     case eArtifactSpellScroll: {
-        if (owner->isInSpellbook(SpellID(artifact.spell)))
+        if (owner->is_in_spellbook(SpellID(artifact.spell)))
             return 0;
-        if (!equipped && owner->spellIsAvailable(artifact.spell))
+        if (!equipped && owner->SpellIsAvailable(artifact.spell))
             return 0;
         return AI_get_spell_value(
             owner, H3_ENUM_DECODE(SpellID, artifact.spell));
@@ -5042,13 +5042,13 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigne
 
     case eArtifactBallista: {
         value = static_cast<long>(
-            sqrt(static_cast<double>(owner->getPrimarySkill(ePriSkillAttack) + 1))
+            sqrt(static_cast<double>(owner->GetPrimarySkill(ePriSkillAttack) + 1))
             * 500.0);
-        value += value * owner->getSecondarySkill(
+        value += value * owner->get_secondary_skill(
             eSecSkillBattlefieldBallistics) / 2;
         long armyValue =
             owner->heroArmy.get_AI_value()
-            * (const_cast<hero*>(owner)->getPrimarySkillTotal() + 40)
+            * (const_cast<hero*>(owner)->get_primary_skill_total() + 40)
             / 40;
         return armyValue * value / (armyValue + value);
     }
@@ -5068,7 +5068,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigne
 
     case eArtifactFirstAidTent: {
         int firstAid = static_cast<int>(
-            owner->getFirstAidFactor() * 25.0f);
+            owner->GetFirstAidFactor() * 25.0f);
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creature = owner->heroArmy.armies[i];
             if (creature != eCreatureNone) {
@@ -5145,7 +5145,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
             if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
                     artifact.type, equippedSlot)) {
                 replacedValue = AI_get_value_of_artifact(
-                    our_hero->getArtifact(TArtifactSlot(equippedSlot)), our_hero, 1, exact);
+                    our_hero->get_artifact(TArtifactSlot(equippedSlot)), our_hero, 1, exact);
             }
         }
         value = cppMax(0L, value - replacedValue);
@@ -5185,12 +5185,12 @@ void AI_equip_artifacts(hero* our_hero)
 {
     long baseValue = remove_negative_artifacts(our_hero);
     type_artifact artifact;
-    int backpackSlot = our_hero->getLastBackpackIndex() + 1;
+    int backpackSlot = our_hero->get_last_backpack_index() + 1;
     while (backpackSlot-- > 0) {
-        artifact = our_hero->getBackpack(backpackSlot);
+        artifact = our_hero->get_backpack(backpackSlot);
         if (artifact.type != eArtifactNone
             && add_artifact(our_hero, artifact, &baseValue, NULL, 19, NULL, 0)) {
-            our_hero->removeBackpackArtifact(backpackSlot);
+            our_hero->remove_backpack_artifact(backpackSlot);
         }
     }
 }
@@ -5204,22 +5204,22 @@ static long remove_negative_artifacts(hero* our_hero)
 {
     type_artifact artifact(eArtifactNone);
     long bestValue = get_full_value(our_hero);
-    if (our_hero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
+    if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
 
     // Quirk: this scan, add_artifact's and AI_swap_artifacts' stop at the
     // spellbook, so Complete's fifth misc slot (after it) is never considered.
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
-        artifact = our_hero->getArtifact(TArtifactSlot(slot));
+        artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone) {
-            our_hero->removeArtifact(slot);
+            our_hero->remove_artifact(slot);
             long value = get_full_value(our_hero);
             if (value <= bestValue) {
-                our_hero->equipArtifact(artifact, slot);
+                our_hero->equip_artifact(artifact, slot);
             } else {
-                our_hero->addToBackpack(artifact, -1);
+                our_hero->add_to_backpack(artifact, -1);
                 bestValue = value;
-                if (our_hero->getNumberInBackpack(true)
+                if (our_hero->get_number_in_backpack(true)
                     >= HERO_BACKPACK_CAPACITY) {
                     return bestValue;
                 }
@@ -5245,7 +5245,7 @@ static long get_full_value(const hero* our_hero)
                 hasAlliance = gpGame->player[our_hero->playerOwner]
                                   .hasGivenArtifact(eArtifactAngelicAlliance);
             else
-                hasAlliance = our_hero->isWieldingArtifact(
+                hasAlliance = our_hero->IsWieldingArtifact(
                     eArtifactAngelicAlliance);
 
             long morale = our_hero->heroArmy.GetArmyMorale(
@@ -5262,7 +5262,7 @@ static long get_full_value(const hero* our_hero)
     }
 
     value = static_cast<long>(
-        value * our_hero->getCombatValueModifier());
+        value * our_hero->get_combat_value_modifier());
     value += caster.get_best_spell_value(
         SPELL_FLAG_AI_CLASS_MASK ^ SPELL_FLAG_AI_SPECIAL);
     value += caster.get_best_spell_value(SPELL_FLAG_AI_SPECIAL);
@@ -5271,7 +5271,7 @@ static long get_full_value(const hero* our_hero)
     // initial value is dead, but the source lifetime spans the loop.
     type_artifact artifact(eArtifactNone);
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-        artifact = our_hero->getArtifact(TArtifactSlot(slot));
+        artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             value += AI_get_value_of_artifact(artifact, our_hero, 1, 1);
     }
@@ -5286,7 +5286,7 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
                                  long sourceSlot, long* sourceValue,
                                  long bestChange)
 {
-    if (ourHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
+    if (ourHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return 0;
 
     type_artifact oldArtifact(eArtifactNone);
@@ -5300,33 +5300,33 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
         if (!ourHero->canReplaceArtifactInSlot(artifact.type, slot))
             continue;
 
-        oldArtifact = ourHero->getArtifact(TArtifactSlot(slot));
+        oldArtifact = ourHero->get_artifact(TArtifactSlot(slot));
         long value = 0;
         unsigned char isSwap = 0;
         if (sourceValue)
             newSourceValue = *sourceValue;
 
         if (oldArtifact.type != eArtifactNone) {
-            ourHero->removeArtifact(slot);
+            ourHero->remove_artifact(slot);
             if (sourceHero &&
                 sourceHero->canReplaceArtifactInSlot(oldArtifact.type,
                                              sourceSlot)) {
-                sourceHero->equipArtifact(oldArtifact, sourceSlot);
+                sourceHero->equip_artifact(oldArtifact, sourceSlot);
                 newSourceValue = get_full_value(sourceHero);
                 if (newSourceValue > *sourceValue) {
                     value = newSourceValue - *sourceValue;
                     isSwap = 1;
                 }
-                sourceHero->removeArtifact(sourceSlot);
+                sourceHero->remove_artifact(sourceSlot);
             }
         }
 
-        ourHero->equipArtifact(artifact, slot);
+        ourHero->equip_artifact(artifact, slot);
         long newValue = get_full_value(ourHero);
         value += newValue - *baseValue;
-        ourHero->removeArtifact(slot);
+        ourHero->remove_artifact(slot);
         if (oldArtifact.type != eArtifactNone)
-            ourHero->equipArtifact(oldArtifact, slot);
+            ourHero->equip_artifact(oldArtifact, slot);
 
         if (value > bestChange) {
             bestValue = newValue;
@@ -5342,17 +5342,17 @@ static unsigned char add_artifact(hero* ourHero, type_artifact artifact,
     if (bestSlot == THeroScreenWindow::ARTIFACT_SLOT_COUNT)
         return 0;
 
-    oldArtifact = ourHero->getArtifact(TArtifactSlot(bestSlot));
+    oldArtifact = ourHero->get_artifact(TArtifactSlot(bestSlot));
     if (oldArtifact.type != eArtifactNone) {
-        ourHero->removeArtifact(bestSlot);
+        ourHero->remove_artifact(bestSlot);
         if (bestIsSwap) {
-            sourceHero->equipArtifact(oldArtifact, sourceSlot);
+            sourceHero->equip_artifact(oldArtifact, sourceSlot);
             *sourceValue = bestSourceValue;
         } else {
-            ourHero->addToBackpack(oldArtifact, -1);
+            ourHero->add_to_backpack(oldArtifact, -1);
         }
     }
-    ourHero->equipArtifact(artifact, bestSlot);
+    ourHero->equip_artifact(artifact, bestSlot);
     *baseValue = bestValue;
     return 1;
 }
@@ -5367,26 +5367,26 @@ void AI_swap_artifacts(hero* source, hero* dest)
     long destValue = remove_negative_artifacts(dest);
 
     for (int slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
-        artifact = source->getArtifact(TArtifactSlot(slot));
+        artifact = source->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone) {
-            source->removeArtifact(slot);
+            source->remove_artifact(slot);
             long newSourceValue = get_full_value(source);
             if (add_artifact(dest, artifact, &destValue, source, slot,
                              &newSourceValue,
                              sourceValue - newSourceValue)) {
                 sourceValue = newSourceValue;
             } else {
-                source->equipArtifact(artifact, -1);
+                source->equip_artifact(artifact, -1);
             }
         }
     }
 
-    int backpackSlot = source->getLastBackpackIndex() + 1;
+    int backpackSlot = source->get_last_backpack_index() + 1;
     while (backpackSlot-- > 0) {
-        artifact = source->getBackpack(backpackSlot);
+        artifact = source->get_backpack(backpackSlot);
         if (artifact.type != eArtifactNone
             && add_artifact(dest, artifact, &destValue, NULL, 19, NULL, 0)) {
-            source->removeBackpackArtifact(backpackSlot);
+            source->remove_backpack_artifact(backpackSlot);
         }
     }
 }

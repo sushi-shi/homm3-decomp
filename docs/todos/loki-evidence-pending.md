@@ -292,7 +292,7 @@ are image VAs; scores are CUR from full builds.
 ### Tried and dropped
 
 - **DoCombat, Loki only:** a discarded `g_currentPlayer->isLocalHuman()` call
-  after the right hero's `checkLevel` (0x080f9c3a). DC has none; adding it
+  after the right hero's `CheckLevel` (0x080f9c3a). DC has none; adding it
   gives 92.59.
 - **`CAdventurMapChatEdit::sendChat` (0x4022e0), 77.17.** Loki's body
   (0x082153c0) lies in the kept linkonce band, so RoE defined it inline.
@@ -301,7 +301,7 @@ are image VAs; scores are CUR from full builds.
 
 ### Era differences (RoE versus Complete)
 
-- **`hero::giveArtifact` (0x4e3070), 96.54.** Loki 0x081294c8 (99 bytes):
+- **`hero::GiveArtifact` (0x4e3070), 96.54.** Loki 0x081294c8 (99 bytes):
   equip or backpack, then `CheckForArtifactWin` and `CheckEndGame(0)`. No
   combination-artifact path.
 - **`advManager::QuickInfo` (0x4137c0), 93.13.** Loki 0x08065d68 builds its
@@ -321,8 +321,8 @@ are image VAs; scores are CUR from full builds.
   Its `CheckEndGame` (0x0813745c) keeps `check_player_loss` and `GetEnemyCount`
   as calls (0x08135c80, 0x08137090).
 - **`hero::initialize(short)` (0x4d8720):** probable Loki body 0x0811e464
-  calls `type_obscuring_object::initialize`, the fills, `strncpy`, `giveSS`
-  twice, `addSpell`, `random` twice and a mana helper; the source has each.
+  calls `type_obscuring_object::initialize`, the fills, `strncpy`, `GiveSS`
+  twice, `AddSpell`, `random` twice and a mana helper; the source has each.
 - **`combatManager::ProcessCombatMsg` (0x474d80), 94.97:** Loki 0x080c1a70
   calls `ResetMouse`, `TurnOffHighlighter` and `SetCombatGrid`, which the
   source already calls.

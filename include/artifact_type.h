@@ -257,7 +257,7 @@ enum TArtifact {
     eArtifactPowerOfTheDragonFather = 0x86,
     eArtifactBowOfTheSharpshooter = 0x89,
     // The rest of the ids the game passes to its artifact predicates
-    // (hero::isWieldingArtifact, playerData::hasGivenArtifact): the luck
+    // (hero::IsWieldingArtifact, playerData::hasGivenArtifact): the luck
     // and morale charms, the necromancy and movement artifacts, the
     // no-retreat shackles and the two Shadow of Death combinations.
     // Dreamcast TArtifact names every RoE/AB id at the same value

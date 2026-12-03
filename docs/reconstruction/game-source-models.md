@@ -381,7 +381,7 @@ Context `f394ad344803747dcb3d` exhausts six successfully scored states and
 reproduces all six search-identity objects: direct-field/accessor snapshot
 crossed with pasted-fenced, pasted-unfenced and canonical-unfenced first update.
 All 55 scores are unchanged for the canonical call. The pasted-unfenced
-negative controls lower only updateSlot from 100% to 99.1368%, whether or not
+negative controls lower only update_slot from 100% to 99.1368%, whether or not
 the artifact accessor is restored. Production adopts both positive boundaries,
 candidate `b20261b99b0d0a9b31069e1f`, against unchanged
 `646bd196a8d8203b4e71d54c`.
@@ -401,7 +401,7 @@ at `+0x119`. The three remaining display-name relocation differences are
 already claimed artifact/slot data, not new helper-boundary mismatches.
 One depth-zero override is retired at unchanged object code and matching score.
 The full delink/build passes all gates at **4074/4764 exact and 96.38%
-linked/whole-image**. Only updateSlot's source hash changes in the matching
+linked/whole-image**. Only update_slot's source hash changes in the matching
 ledger; no score, MAX or HIST changes. The cleanliness bound drops to 216
 depth-zero overrides.
 

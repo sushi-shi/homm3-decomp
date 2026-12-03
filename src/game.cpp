@@ -1129,7 +1129,7 @@ bool playerData::addGarrisonHero(town* our_town)
     }
 
     found = findHero(ourHero->id);
-    ourHero->restoreCell();
+    ourHero->restore_cell();
 
     for (i = found; i < numHeroes - 1; ++i)
         heroes[i] = heroes[i + 1];
@@ -1588,12 +1588,12 @@ int playerData::nextHero()
 
     for (int i = cur + 1; i < numHeroes; i++) {
         hero* h = gpGame->getHero(heroes[i]);
-        if (h->isMobile() && !h->IsSleeping)
+        if (h->IsMobile() && !h->IsSleeping)
             return heroes[i];
     }
     for (int j = 0; j <= cur; j++) {
         hero* h = gpGame->getHero(heroes[j]);
-        if (h->isMobile() && !h->IsSleeping)
+        if (h->IsMobile() && !h->IsSleeping)
             return heroes[j];
     }
     return -1;
@@ -1669,7 +1669,7 @@ int playerData::numOfGivenArtifact(int iWhichArtifact) const
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
         hero* currentHero = gpGame->getHero(heroes[heroIndex]);
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            if (currentHero->getArtifact(TArtifactSlot(slot)).type == iWhichArtifact)
+            if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
                 count++;
         }
     }
@@ -1679,7 +1679,7 @@ int playerData::numOfGivenArtifact(int iWhichArtifact) const
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-                if (currentHero->getArtifact(TArtifactSlot(slot)).type == iWhichArtifact)
+                if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
                     count++;
             }
         }
@@ -1694,7 +1694,7 @@ bool playerData::hasGivenArtifact(int artifact)
 {
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
         hero* currentHero = gpGame->getHero(heroes[heroIndex]);
-        if (currentHero->isWieldingArtifact(artifact))
+        if (currentHero->IsWieldingArtifact(artifact))
             return true;
     }
 
@@ -1702,7 +1702,7 @@ bool playerData::hasGivenArtifact(int artifact)
         town* currentTown = gpGame->getTown(towns[townIndex]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
-            if (currentHero->isWieldingArtifact(artifact))
+            if (currentHero->IsWieldingArtifact(artifact))
                 return true;
         }
     }
@@ -1921,7 +1921,7 @@ int game::createBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     thisBoat.playerOwner = owner;
     thisBoat.occupying_hero = -1;
     thisBoat.occupied = 0;
-    thisBoat.obscureCell();
+    thisBoat.obscure_cell();
     return id;
 }
 
@@ -2163,7 +2163,7 @@ DC_ADDRESS(0x0a707c, 0x90)
 int game::getHeroId(type_point hero_location)
 {
     for (int i = 0; i < kNumHeroes; ++i) {
-        if (heroPool[i].getLocation() == hero_location)
+        if (heroPool[i].get_location() == hero_location)
             return i;
     }
     return -1;
@@ -2476,11 +2476,11 @@ void game::setupShipyards()
 
                 if (mapCell->type == HERO) {
                     obscuringHero = gpGame->getHero(mapCell->m_extraInfo);
-                    obscuringHero->restoreCell();
+                    obscuringHero->restore_cell();
                 }
                 if (mapCell->type == BOAT) {
                     obscuringBoat = gpGame->getBoat(mapCell->m_extraInfo);
-                    obscuringBoat->restoreCell();
+                    obscuringBoat->restore_cell();
                 }
 
                 ShipyardInfo* shipyardInfo =
@@ -2493,11 +2493,11 @@ void game::setupShipyards()
                 }
 
                 if (obscuringHero) {
-                    obscuringHero->obscureCell();
+                    obscuringHero->obscure_cell();
                     obscuringHero = NULL;
                 }
                 if (obscuringBoat) {
-                    obscuringBoat->obscureCell();
+                    obscuringBoat->obscure_cell();
                     obscuringBoat = NULL;
                 }
             }
@@ -3767,12 +3767,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     if (gbInCampaign && sCampaign.iCurrentCampaign == CAMPAIGN_YOG) {
         hero* campaignHero = getHero(eHeroSolmyr);
-        if (campaignHero->getArtifact(eArtifactSlotSpellbook).type
+        if (campaignHero->get_artifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
-            campaignHero->removeArtifact(eArtifactSlotSpellbook);
+            campaignHero->remove_artifact(eArtifactSlotSpellbook);
         if (sCampaign.iCurMap == GAME_SCENARIO_2) {
             type_artifact alliance(eArtifactAngelicAlliance);
-            campaignHero->giveArtifact(alliance, 0, 0);
+            campaignHero->GiveArtifact(alliance, 0, 0);
         }
     }
 
@@ -3821,7 +3821,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 if (bonusHero != NULL) {
                     type_artifact artifact(
                         getRandomArtifactId(ArtifactClassTreasure));
-                    bonusHero->giveArtifact(artifact, 1, 1);
+                    bonusHero->GiveArtifact(artifact, 1, 1);
                 }
                 break;
             }
@@ -6728,7 +6728,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
     hero* thisHero = NULL;
     if (cell->type == HERO) {
         thisHero = gpGame->getHero(cell->m_extraInfo);
-        thisHero->restoreCell();
+        thisHero->restore_cell();
     }
 
     if (cell->m_shipyardInfo.owner != newPlayerOwner) {
@@ -6756,7 +6756,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
     }
 
     if (thisHero) {
-        thisHero->obscureCell();
+        thisHero->obscure_cell();
     }
 }
 
@@ -6807,7 +6807,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                                      .hasGivenArtifact(eArtifactAngelicAlliance);
         else
             hasAngelicAlliance =
-                this_hero->isWieldingArtifact(
+                this_hero->IsWieldingArtifact(
                     eArtifactAngelicAlliance);
     }
 
@@ -6992,19 +6992,19 @@ void game::nextPlayer()
 
     for (i = 0; i < player[g_netLocalGamePos].numHeroes; ++i) {
         hero* temp = &heroPool[player[g_netLocalGamePos].heroes[i]];
-        temp->maxMobility = temp->currMobility = temp->getMobility();
+        temp->maxMobility = temp->currMobility = temp->GetMobility();
     }
     for (i = 0; i < 2; ++i) {
         if (player[g_netLocalGamePos].recruits[i] == eHeroNone)
             continue;
         hero* temp = getHero(player[g_netLocalGamePos].recruits[i]);
-        temp->maxMobility = temp->currMobility = temp->getMobility();
+        temp->maxMobility = temp->currMobility = temp->GetMobility();
     }
     for (i = 0; i < player[g_netLocalGamePos].numTowns; ++i) {
         town* currentTown = getTown(player[g_netLocalGamePos].towns[i]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = getHero(currentTown->garrisonHero);
-            currentHero->maxMobility = currentHero->currMobility = currentHero->getMobility();
+            currentHero->maxMobility = currentHero->currMobility = currentHero->GetMobility();
             currentHero->IsSleeping = 0;
         }
     }
@@ -7091,7 +7091,7 @@ int game::computeDailyGold(int iWhichPlayer, bool include_silo)
         if (townPool[i].playerOwner == iWhichPlayer) {
             iGold += townPool[i].get_gold_income(include_silo);
             if (townPool[i].garrisonHero >= 0)
-                iGold += getHero(townPool[i].garrisonHero)->getEstatesBonus();
+                iGold += getHero(townPool[i].garrisonHero)->GetEstatesBonus();
         }
     }
 
@@ -7103,7 +7103,7 @@ int game::computeDailyGold(int iWhichPlayer, bool include_silo)
                  eArtifactEndlessPurseOfGold) * 500;
 
     for (i = 0; i < p.numHeroes; ++i)
-        iGold += getHero(p.heroes[i])->getEstatesBonus();
+        iGold += getHero(p.heroes[i])->GetEstatesBonus();
 
     if (!isHuman(iWhichPlayer)) {
         if (sSetup.difficulty == g_gameDifficultyEasy)
@@ -7150,7 +7150,7 @@ void game::resetAllPlayerVisibility()
     for (i = 0; i < kNumHeroes; ++i) {
         if (heroPool[i].playerOwner != -1) {
             SetVisibility(heroPool[i].mapX, heroPool[i].mapY, heroPool[i].mapZ,
-                          heroPool[i].playerOwner, heroPool[i].getVisibility(), 0);
+                          heroPool[i].playerOwner, heroPool[i].GetVisibility(), 0);
         }
     }
 
@@ -7289,13 +7289,13 @@ void game::perDay()
 
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = heroPool[i];
-        int maxMana = currHero.getMaxMana();
-        if (currHero.isWieldingArtifact(eArtifactWizardsWell)) {
+        int maxMana = currHero.GetMaxMana();
+        if (currHero.IsWieldingArtifact(eArtifactWizardsWell)) {
             if (maxMana > currHero.mana)
                 currHero.mana = maxMana;
         } else {
             int tempMana = currHero.mana;
-            tempMana += currHero.getMysticismBonus();
+            tempMana += currHero.GetMysticismBonus();
             if (tempMana > maxMana)
                 tempMana = maxMana;
             if (tempMana > currHero.mana)
@@ -7308,13 +7308,13 @@ void game::perDay()
         if (currTown->HasBuilding(MAGE_GUILD_ID, true)) {
             if (currTown->occupyingHero != -1) {
                 hero* currHero = getHero(currTown->occupyingHero);
-                int maxMana = currHero->getMaxMana();
+                int maxMana = currHero->GetMaxMana();
                 if (maxMana > currHero->mana)
                     currHero->mana = static_cast<short>(maxMana);
             }
             if (currTown->garrisonHero != -1) {
                 hero* currHero = getHero(currTown->garrisonHero);
-                int maxMana = currHero->getMaxMana();
+                int maxMana = currHero->GetMaxMana();
                 if (maxMana > currHero->mana)
                     currHero->mana = static_cast<short>(maxMana);
             }
@@ -7414,13 +7414,13 @@ void game::setWeeklyRecruits(int playerPos)
         newHero = getHero(heroId);
         backpackSlot = HERO_BACKPACK_CAPACITY;
         while (backpackSlot--) {
-            artifact = newHero->getBackpack(backpackSlot);
+            artifact = newHero->get_backpack(backpackSlot);
             if (artifact.type != eArtifactNone
-                && newHero->equipArtifact(artifact, -1))
-                newHero->removeBackpackArtifact(backpackSlot);
+                && newHero->equip_artifact(artifact, -1))
+                newHero->remove_backpack_artifact(backpackSlot);
         }
 
-        newHero->mana = static_cast<short>(newHero->getMaxMana());
+        newHero->mana = static_cast<short>(newHero->GetMaxMana());
         setRandomHeroArmies(heroId, 0, false);
     }
 }
@@ -7440,7 +7440,7 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
     pPlayer->recruits[recruitSlot] = heroId;
     if (heroId != eHeroNone) {
         heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
-        heroPool[heroId].mana = static_cast<short>(heroPool[heroId].getMaxMana());
+        heroPool[heroId].mana = static_cast<short>(heroPool[heroId].GetMaxMana());
         setRandomHeroArmies(heroId, 0, true);
     }
 }
@@ -7568,7 +7568,7 @@ void game::perWeek()
                 } else {
                     // DC game.cpp:8476 names GetHero here.
                     obscuringHero = getHero(mapCell->m_extraInfo);
-                    obscuringHero->restoreCell();
+                    obscuringHero->restore_cell();
                 }
 
                 switch (mapCell->type) {
@@ -7621,7 +7621,7 @@ void game::perWeek()
                 }
 
                 if (obscuringHero)
-                    obscuringHero->obscureCell();
+                    obscuringHero->obscure_cell();
             }
         }
     }
@@ -7917,7 +7917,7 @@ void game::randomizeHeroPool()
     for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
         heroPool[heroIndex].experience = Random(0, 50) + 40;
         setRandomHeroArmies(heroIndex, 0, false);
-        int mobility = heroPool[heroIndex].getMobility();
+        int mobility = heroPool[heroIndex].GetMobility();
         heroPool[heroIndex].currMobility = mobility;
         heroPool[heroIndex].maxMobility = mobility;
         heroPool[heroIndex].iLevelSeed =
@@ -7964,10 +7964,10 @@ void game::setRandomHeroArmies(int iHero, int bCheat, bool minimal)
     if (Random(1, 100) <= 88 && traits->m_2ndStack != -1) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
-            heroPool[iHero].giveArtifact(artifact, 0, 0);
+            heroPool[iHero].GiveArtifact(artifact, 0, 0);
         } else if (traits->m_2ndStack == eCreatureFirstAidTent) {
             type_artifact artifact(eArtifactFirstAidTent);
-            heroPool[iHero].giveArtifact(artifact, 0, 0);
+            heroPool[iHero].GiveArtifact(artifact, 0, 0);
         } else {
             currentArmy->m_armies[i] = traits->m_2ndStack;
             currentArmy->numTroops[i] = Random(traits->m_2ndStackLow,
@@ -8271,8 +8271,8 @@ void game::createTownHeroes(THeroID* startingHeroIds)
         if (gbInCampaign
             && gpGame->sCampaign.iCurrentCampaign == g_startLevelCampaign
             && gpGame->sCampaign.iCurMap == g_startLevelScenario)
-            heroPool[heroId].giveExperience(
-                hero::getExperience(gpGame->getHero(g_startLevelHeroId)->Level
+            heroPool[heroId].GiveExperience(
+                hero::GetExperience(gpGame->getHero(g_startLevelHeroId)->Level
                                     + g_startLevelBonus),
                 1, false);
     }
@@ -8640,9 +8640,9 @@ void game::processOnMapHeroes()
                 player[currHero->playerOwner].heroes[
                     player[currHero->playerOwner].numHeroes] = currHero->id;
                 ++player[currHero->playerOwner].numHeroes;
-                currHero->obscureCell();
+                currHero->obscure_cell();
                 SetVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
-                              currHero->playerOwner, currHero->getVisibility(), 1);
+                              currHero->playerOwner, currHero->GetVisibility(), 1);
             }
         } else {
             currHero = getHero(heroExtra->id);

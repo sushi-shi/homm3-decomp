@@ -100,7 +100,7 @@ type_record_move_hero::type_record_move_hero(hero* _hero,
     m_currentHero = _hero;
     m_restoreFlag = _hero->facing;
     m_direction = _direction;
-    m_source = _hero->getLocation();
+    m_source = _hero->get_location();
     m_destination = _destination;
 }
 
@@ -191,14 +191,14 @@ DC_ADDRESS(0x08c9ec, 0x66)
 MAC_ADDRESS(0x0bf580, 0x9c)  // anchor-vtable
 void type_record_move_hero::undo()
 {
-    unsigned char wasOnMap = m_currentHero->isOnMap();
-    m_currentHero->restoreCell();
+    unsigned char wasOnMap = m_currentHero->is_on_map();
+    m_currentHero->restore_cell();
     m_currentHero->facing = m_restoreFlag;
     m_currentHero->mapX = m_source.x;
     m_currentHero->mapY = m_source.y;
     m_currentHero->mapZ = m_source.z;
     if (wasOnMap)
-        m_currentHero->obscureCell();
+        m_currentHero->obscure_cell();
 }
 
 // E:\gamedcs\event_record.cpp:204
@@ -467,14 +467,14 @@ void type_record_hide_boat::replay(bool draw)
 {
     m_currentBoat->occupied = m_occupied;
     m_currentBoat->occupying_hero = m_occupyingHero;
-    m_currentBoat->restoreCell();
+    m_currentBoat->restore_cell();
     if (draw) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
-// boat::obscureCell, the inline wrapper Dreamcast places at Hero.h:196,
+// boat::obscure_cell, the inline wrapper Dreamcast places at Hero.h:196,
 // zero-extends the byte boat id into its long parameter: the
 // `xor eax,eax / mov al,[boat+0x19]` pair this body emits.
 VA(0x0049aed0, 0x23)
@@ -484,7 +484,7 @@ void type_record_hide_boat::undo()
 {
     m_currentBoat->occupied = m_previousOccupied;
     m_currentBoat->occupying_hero = m_previousOccupyingHero;
-    m_currentBoat->obscureCell();
+    m_currentBoat->obscure_cell();
 }
 
 // E:\gamedcs\event_record.cpp:449
@@ -496,7 +496,7 @@ inline type_record_show_boat::type_record_show_boat(boat* _current_boat,
     : type_record_hide_boat(_current_boat, 0,
                             _current_boat->occupying_hero)
 {
-    m_previousLocation = _current_boat->getLocation();
+    m_previousLocation = _current_boat->get_location();
     m_location = _location;
 }
 
@@ -551,7 +551,7 @@ void type_record_show_boat::replay(bool draw)
     m_currentBoat->mapX = m_location.x;
     m_currentBoat->mapY = m_location.y;
     m_currentBoat->mapZ = m_location.z;
-    m_currentBoat->obscureCell();
+    m_currentBoat->obscure_cell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         gpAdvManager->CompleteDraw(false);
@@ -565,7 +565,7 @@ MAC_ADDRESS(0x0c04bc, 0x78)
 void type_record_show_boat::undo()
 {
     m_currentBoat->occupied = m_previousOccupied;
-    m_currentBoat->restoreCell();
+    m_currentBoat->restore_cell();
     m_currentBoat->mapX = m_previousLocation.x;
     m_currentBoat->mapY = m_previousLocation.y;
     m_currentBoat->mapZ = m_previousLocation.z;
@@ -741,9 +741,9 @@ void type_record_hide_hero::replay(bool draw)
                 gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
             }
         }
-        m_currentHero->restoreCell();
+        m_currentHero->restore_cell();
     }
-    m_currentHero->restoreCell();
+    m_currentHero->restore_cell();
 
     m_currentHero->playerOwner = m_newOwner;
     if (g_netLocalGamePos == m_prevOwner && !m_townGarrison) {
@@ -763,7 +763,7 @@ void type_record_hide_hero::undo()
 {
     m_currentHero->playerOwner = m_prevOwner;
     if (!m_townGarrison)
-        m_currentHero->obscureCell();
+        m_currentHero->obscure_cell();
 }
 
 DC_ADDRESS(0x08d708, 0xb6)
@@ -775,7 +775,7 @@ inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
 {
     m_previousBoat = (_hero->flags >> 18) & 1;
     m_onBoat = _is_boat;
-    m_previousLocation = _hero->getLocation();
+    m_previousLocation = _hero->get_location();
     m_location = _location;
 }
 
@@ -836,7 +836,7 @@ void type_record_show_hero::replay(bool draw)
     m_currentHero->mapX = m_location.x;
     m_currentHero->mapY = m_location.y;
     m_currentHero->mapZ = m_location.z;
-    m_currentHero->obscureCell();
+    m_currentHero->obscure_cell();
     m_currentHero->playerOwner = m_newOwner;
     if (m_onBoat)
         m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
@@ -859,7 +859,7 @@ DC_ADDRESS(0x08d9f4, 0x8c)
 MAC_ADDRESS(0x0c12f4, 0xe0)
 void type_record_show_hero::undo()
 {
-    m_currentHero->restoreCell();
+    m_currentHero->restore_cell();
     if (g_netLocalGamePos == m_newOwner) {
         gpAdvManager->cursorVisible = 0;
         gpAdvManager->bCurHeroMobile = 0;

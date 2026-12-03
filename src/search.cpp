@@ -21,7 +21,7 @@
 // DC's separate 71/79 source groups. Flying is Boolean state passed to the
 // Boolean getCell parameter. DC lines 32/36 construct both points with
 // type_point(short,short,short) from the hero's coordinates, not through
-// getLocation/getTarget, and lines 42/96 call vector::clear directly
+// get_location/get_target, and lines 42/96 call vector::clear directly
 // (search.cpp rows, not FindPath.h's ClearPath). flying is initialized
 // before the previous-cost local.
 VA(0x0056a0d0, 0x282)
@@ -259,7 +259,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
     long barrierValue = 0;
     int gates = 0;
     int* cost = ourTown->get_build_cost_array(EXTRA_1_ID);
-    playerData* player = current_hero->getPlayer();
+    playerData* player = current_hero->get_player();
     if (search_type == const_AI_search) {
         gates = 2;
         for (int i = 0; i < NUM_RESOURCES; i++) {
@@ -458,10 +458,10 @@ DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
 static unsigned char check_summon_boat(const hero* current_hero)
 {
-    if (!current_hero->canSummonBoat())
+    if (!current_hero->can_summon_boat())
         return 0;
 
-    type_point point = current_hero->getLocation();
+    type_point point = current_hero->get_location();
     type_point newPoint;
     // DC has no breakpoint row for source line 502 between new_point (501)
     // and the loop (503). The original VC6-era spelling declares the
@@ -488,16 +488,16 @@ void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
                                     long maxMobility)
 {
-    if (!current_hero->spellIsAvailable(eSpellTownPortal))
+    if (!current_hero->SpellIsAvailable(eSpellTownPortal))
         return;
-    if (current_hero->mana < current_hero->getManaCost(eSpellTownPortal) + 20)
+    if (current_hero->mana < current_hero->GetManaCost(eSpellTownPortal) + 20)
         return;
     if (start_cell.in_boat)
         return;
     std::vector<type_point> destinations;
-    playerData* player = current_hero->getPlayer();
+    playerData* player = current_hero->get_player();
     int i;
-    if (current_hero->getSpellLevel(eSpellTownPortal) >= eMasteryAdvanced) {
+    if (current_hero->get_spell_level(eSpellTownPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
             town* currentTown = gpGame->getTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
@@ -525,7 +525,7 @@ void searchArray::check_town_portal(const hero* current_hero,
         destinations.push_back(closestTown->get_location());
     }
     pathCell newCell;
-    int cost = current_hero->getSpellLevel(eSpellTownPortal) == eMasteryExpert
+    int cost = current_hero->get_spell_level(eSpellTownPortal) == eMasteryExpert
         ? 200 : 300;
     for (unsigned int destinationIndex = 0;
          destinationIndex < destinations.size(); destinationIndex++) {
@@ -577,12 +577,12 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                bool bSeedContinuation)
 {
     TSkillMastery pathfinding =
-        current_hero->getSecondarySkill(eSecSkillPathfinding);
+        current_hero->get_secondary_skill(eSecSkillPathfinding);
     this_turns_movement = iCurTempMobility;
     // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
     // The native bool accessor returns its bool field without normalization.
-    unsigned char wasOnMap = current_hero->isOnMap();
-    current_hero->restoreCell();
+    unsigned char wasOnMap = current_hero->is_on_map();
+    current_hero->restore_cell();
 
     limit_reached = 0;
     pay_transition_costs = 0;
@@ -590,14 +590,14 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     can_cast_teleport = 0;
     can_cast_flight = 0;
     can_cast_water_walk = 0;
-    land_movement = current_hero->getMobility(false);
-    sea_movement = current_hero->getMobility(true);
+    land_movement = current_hero->GetMobility(false);
+    sea_movement = current_hero->GetMobility(true);
     flight_level = current_hero->flightLevel;
     water_walk_level = current_hero->waterWalkLevel;
 
-    if (current_hero->isWieldingArtifact(eArtifactAngelWings))
+    if (current_hero->IsWieldingArtifact(eArtifactAngelWings))
         flight_level = eMasteryExpert;
-    if (current_hero->isWieldingArtifact(eArtifactBootsOfLevitation))
+    if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
         water_walk_level = eMasteryExpert;
 
     unsigned char flying = flight_level > eMasteryInvalid && !is_boat;
@@ -607,32 +607,32 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     if (search_type >= const_AI_search) {
         pay_transition_costs = 1;
         if (search_type == const_AI_search) {
-            if (current_hero->spellIsAvailable(eSpellDimensionDoor)
-                && current_hero->getManaCost(eSpellDimensionDoor) + 20
+            if (current_hero->SpellIsAvailable(eSpellDimensionDoor)
+                && current_hero->GetManaCost(eSpellDimensionDoor) + 20
                        <= current_hero->mana)
                 can_cast_teleport = 1;
 
             can_summon_boat = check_summon_boat(current_hero);
 
-            if (current_hero->isWieldingArtifact(eArtifactAngelWings)) {
+            if (current_hero->IsWieldingArtifact(eArtifactAngelWings)) {
                 can_cast_flight = 1;
             } else {
                 can_cast_flight =
-                    current_hero->spellIsAvailable(eSpellFly)
-                    && current_hero->getManaCost(eSpellFly) + 20
+                    current_hero->SpellIsAvailable(eSpellFly)
+                    && current_hero->GetManaCost(eSpellFly) + 20
                            <= current_hero->mana;
-                flight_level = current_hero->getSpellLevel(eSpellFly);
+                flight_level = current_hero->get_spell_level(eSpellFly);
             }
 
-            if (current_hero->isWieldingArtifact(eArtifactBootsOfLevitation)) {
+            if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation)) {
                 can_cast_water_walk = 1;
             } else {
                 can_cast_water_walk =
-                    current_hero->spellIsAvailable(eSpellWaterWalk)
-                    && current_hero->getManaCost(eSpellWaterWalk) + 20
+                    current_hero->SpellIsAvailable(eSpellWaterWalk)
+                    && current_hero->GetManaCost(eSpellWaterWalk) + 20
                            <= current_hero->mana;
                 water_walk_level =
-                    current_hero->getSpellLevel(eSpellWaterWalk);
+                    current_hero->get_spell_level(eSpellWaterWalk);
             }
 
             if (current_hero->flightLevel > eMasteryInvalid
@@ -689,8 +689,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.can_stop = 1;
 
         // Complete adds terrain-aware stopping here. Use the canonical
-        // Hero.h helpers (checkTerrain=1), which own the private canLand call.
-        if (current_hero->isFlying(true) || current_hero->canWalkOnWater(true))
+        // Hero.h helpers (checkTerrain=1), which own the private can_land call.
+        if (current_hero->IsFlying(true) || current_hero->CanWalkOnWater(true))
             cell.can_stop = 0;
 
         // Complete inserts the can-land rule before materializing this value;
@@ -773,14 +773,14 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         // forms leave VC6 sharing them.
         if (target.is_valid() && get_cell(target, false)->visited) {
             if (wasOnMap)
-                current_hero->obscureCell();
+                current_hero->obscure_cell();
             return;
         }
     }
 
     gpAdvManager->fullySeeded = 1;
     if (wasOnMap)
-        current_hero->obscureCell();
+        current_hero->obscure_cell();
 }
 
 VA_COMPGEN(0x0056bd30, 0x33, VECTOR_ERASE, pathCell)

@@ -621,9 +621,9 @@ int combatManager::open(int newPriority)
     gCurLoadedSpellEffect = -1;
 
     int leftTactics = Heroes[0]
-        ? Heroes[0]->getSecondarySkill(eSecSkillBattleTactics) : 0;
+        ? Heroes[0]->get_secondary_skill(eSecSkillBattleTactics) : 0;
     int rightTactics = Heroes[1]
-        ? Heroes[1]->getSecondarySkill(eSecSkillBattleTactics) : 0;
+        ? Heroes[1]->get_secondary_skill(eSecSkillBattleTactics) : 0;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
@@ -891,7 +891,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
                 Armies[0][placed].LoadResources();
                 placed++;
             }
-            if (combatHero->isWieldingArtifact(eArtifactBallista)) {
+            if (combatHero->IsWieldingArtifact(eArtifactBallista)) {
                 if (!fortificationLevel || side != 1) {
                     Armies[side][placed].Init(eCreatureBallista, 1,
                                               combatHero, side, placed,
@@ -902,7 +902,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
                     placed++;
                 }
             }
-            if (combatHero->isWieldingArtifact(eArtifactFirstAidTent)) {
+            if (combatHero->IsWieldingArtifact(eArtifactFirstAidTent)) {
                 Armies[side][placed].Init(eCreatureFirstAidTent, 1,
                                           combatHero, side, placed,
                                           side ? RIGHT_FIRSTAID_GRIDINDEX
@@ -911,7 +911,7 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
                 Armies[side][placed].LoadResources();
                 placed++;
             }
-            if (combatHero->isWieldingArtifact(eArtifactAmmoCart)) {
+            if (combatHero->IsWieldingArtifact(eArtifactAmmoCart)) {
                 Armies[side][placed].Init(eCreatureAmmoCart, 1, combatHero,
                                           side, placed,
                                           side ? RIGHT_AMMOCART_GRIDINDEX
@@ -1084,9 +1084,9 @@ void combatManager::InitNonVisualVars()
     CastleAttackDone = 0;
 
     if (Heroes[1]) {
-        OriginalAttackSkill = Heroes[1]->getPrimarySkill(ePriSkillAttack);
-        OriginalDefenseSkill = Heroes[1]->getPrimarySkill(ePriSkillDefense);
-        OriginalPowerSkill = Heroes[1]->getPrimarySkill(ePriSkillPower);
+        OriginalAttackSkill = Heroes[1]->GetPrimarySkill(ePriSkillAttack);
+        OriginalDefenseSkill = Heroes[1]->GetPrimarySkill(ePriSkillDefense);
+        OriginalPowerSkill = Heroes[1]->GetPrimarySkill(ePriSkillPower);
         original_mana = Heroes[1]->mana;
 
         if (combatTown) {
@@ -1098,24 +1098,24 @@ void combatManager::InitNonVisualVars()
                 break;
             case TOWN_INFERNO:
                 if (combatTown->HasBuilding(EXTRA_0_ID, true))
-                    Heroes[1]->adjustPrimarySkill(ePriSkillPower, 2);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillPower, 2);
                 break;
             case TOWN_DUNGEON:
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
-                    Heroes[1]->adjustPrimarySkill(ePriSkillPower, 12);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillPower, 12);
                 break;
             case TOWN_STRONGHOLD:
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
-                    Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 20);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case TOWN_FORTRESS:
                 if (combatTown->HasBuilding(EXTRA_0_ID, true))
-                    Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 2);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 2);
                 if (combatTown->HasBuilding(EXTRA_1_ID, true))
-                    Heroes[1]->adjustPrimarySkill(ePriSkillDefense, 2);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillDefense, 2);
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, true)) {
-                    Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 10);
-                    Heroes[1]->adjustPrimarySkill(ePriSkillDefense, 10);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillAttack, 10);
+                    Heroes[1]->AdjustPrimarySkill(ePriSkillDefense, 10);
                 }
                 break;
             }
@@ -1128,9 +1128,9 @@ void combatManager::InitNonVisualVars()
     }
 
     iSideSpellPower[0] =
-        Heroes[0] ? Heroes[0]->getPrimarySkill(ePriSkillPower) : 0;
+        Heroes[0] ? Heroes[0]->GetPrimarySkill(ePriSkillPower) : 0;
     iSideSpellPower[1] =
-        Heroes[1] ? Heroes[1]->getPrimarySkill(ePriSkillPower) : 0;
+        Heroes[1] ? Heroes[1]->GetPrimarySkill(ePriSkillPower) : 0;
 
     cmbtHeroFlagFrame[0] = 0;
     cmbtHeroFlagFrame[1] = 3;
@@ -1717,12 +1717,12 @@ void combatManager::SetNextArmy(int group, int index)
         if (m_artifactCast[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {
-                if (castingHero->isWieldingArtifact(
+                if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
                     if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, 2))
                         CastSpell(eSpellPrayer, -1, 2, -1, eMasteryExpert, 10);
                 }
-                if (castingHero->isWieldingArtifact(
+                if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
                     if (HasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, 2))
                         CastSpell(eSpellSlow, -1, 2, -1, eMasteryExpert, 50);
@@ -2229,7 +2229,7 @@ void combatManager::SetupAndLoadObstacles()
                     if (Heroes[1]) {
                         long cast = ComputeSpellDamage(
                             eSpellLandMine, iSideSpellPower[1],
-                            Heroes[1]->getSpellLevel(eSpellLandMine,
+                            Heroes[1]->get_spell_level(eSpellLandMine,
                                                        m_magicTerrain),
                             NULL, NULL, NULL, 0);
                         if (cast > damage)
@@ -2238,7 +2238,7 @@ void combatManager::SetupAndLoadObstacles()
                 } else if (Heroes[1]) {
                     damage = ComputeSpellDamage(
                         eSpellLandMine, iSideSpellPower[1],
-                        Heroes[1]->getSpellLevel(eSpellLandMine,
+                        Heroes[1]->get_spell_level(eSpellLandMine,
                                                    m_magicTerrain),
                         NULL, NULL, NULL, 0);
                 } else {
@@ -2670,8 +2670,8 @@ unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIn
     if (InCastle(sourceIndex) || !InCastle(destIndex))
         return 0;
     if (Heroes[side] != NULL
-            && (Heroes[side]->isWieldingArtifact(eArtifactGoldenBow)
-                || Heroes[side]->isWieldingArtifact(eArtifactBowOfTheSharpshooter)))
+            && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
+                || Heroes[side]->IsWieldingArtifact(eArtifactBowOfTheSharpshooter)))
         return 0;
     return InLineOfSight(sourceIndex, destIndex) == 0;
 }
@@ -2684,8 +2684,8 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
 {
     int side = attacker->get_controlling_side();
     if (Heroes[side]
-            && (Heroes[side]->isWieldingArtifact(eArtifactGoldenBow)
-                || Heroes[side]->isWieldingArtifact(
+            && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
+                || Heroes[side]->IsWieldingArtifact(
                     eArtifactBowOfTheSharpshooter)))
         return false;
     if (attacker->armyType == eCreatureArrowTower
@@ -3359,7 +3359,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             if (stack.bAllUnitsKilled) {
                 stack.ProcessDeath(0);
                 if (stack.Is(creatureSiegeWeapon))
-                    Heroes[side]->destroySiegeWeaponArtifact(
+                    Heroes[side]->DestroySiegeWeaponArtifact(
                         stack.armyType);
             }
         }
@@ -3724,10 +3724,10 @@ void combatManager::LearnSpellFromEagleEye(int side)
     for (std::set<SpellID>::iterator it = EagleEyeSpellLearned[side].begin();
          it != EagleEyeSpellLearned[side].end(); it++) {
         SpellID spell = *it;
-        if (Heroes[side]->isWieldingArtifact(eArtifactSpellbook)
+        if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
-                <= Heroes[side]->getSecondarySkill(eSecSkillWisdom) + 2)
-            Heroes[side]->addSpell(spell);
+                <= Heroes[side]->get_secondary_skill(eSecSkillWisdom) + 2)
+            Heroes[side]->AddSpell(spell);
     }
 }
 
@@ -3752,7 +3752,7 @@ void combatManager::LootDeadHero(int side,
     hero* winningHero = Heroes[side];
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         // Complete walks 19 equipped ordinals; getArtifact retains DC's TArtifactSlot argument (Hero.h:18 positions).
-        type_artifact artifact = dead->getArtifact(static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+        type_artifact artifact = dead->get_artifact(static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
         if (artifact.type == eArtifactNone
             || artifact.type == eArtifactHolyGrail
             || artifact.type == eArtifactSpellbook
@@ -3761,13 +3761,13 @@ void combatManager::LootDeadHero(int side,
             || artifact.type == eArtifactAmmoCart
             || artifact.type == eArtifactFirstAidTent)
             continue;
-        if (!winningHero->giveArtifact(artifact, 1, 0))
+        if (!winningHero->GiveArtifact(artifact, 1, 0))
             return;
-        dead->removeArtifact(slot);
+        dead->remove_artifact(slot);
         looted_artifacts.push_back(artifact);
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
-        type_artifact artifact = dead->getBackpack(index);
+        type_artifact artifact = dead->get_backpack(index);
         if (artifact.type == eArtifactNone
             || artifact.type == eArtifactHolyGrail
             || artifact.type == eArtifactSpellbook
@@ -3776,9 +3776,9 @@ void combatManager::LootDeadHero(int side,
             || artifact.type == eArtifactAmmoCart
             || artifact.type == eArtifactFirstAidTent)
             continue;
-        if (!winningHero->giveArtifact(artifact, 1, 0))
+        if (!winningHero->GiveArtifact(artifact, 1, 0))
             return;
-        dead->removeBackpackArtifact(index);
+        dead->remove_backpack_artifact(index);
         looted_artifacts.push_back(artifact);
     }
 }
@@ -3795,7 +3795,7 @@ void combatManager::CalculateGainedExperience(int side, int* experience_gained)
         total += 500;
     if (Heroes[side])
         total = static_cast<int>(
-            Heroes[side]->getExperienceBonusFactor()
+            Heroes[side]->GetExperienceBonusFactor()
             * static_cast<float>(total));
     *experience_gained = total;
 }

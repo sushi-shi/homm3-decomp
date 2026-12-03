@@ -244,11 +244,11 @@ preconditions, and compile to no runtime assertion branch or call.
 
 | Helper | DC gap | Retained precondition | Deletion-only negative control |
 |---|---|---|---|
-| `hero::giveSS` (0x4e22d0) | hero.cpp:4628..4631 | Skill index within `m_skillLevel` | `setSS` 100 → 3.8; `checkLevel` 87.1338 → 49.8180; two other callers lose |
+| `hero::GiveSS` (0x4e22d0) | hero.cpp:4628..4631 | Skill index within `m_skillLevel` | `SetSS` 100 → 3.8; `CheckLevel` 87.1338 → 49.8180; two other callers lose |
 | `advManager::get_normal_cursor` (0x40e280) | advmgr.cpp:4531..4532 | Historical non-null-cell hypothesis; subsequently removed | Historical `ProcessHover` 91.6263 → 63.9466 |
 | `type_AI_creature_purchaser::do_purchase` (0x42d690) | ai_player.cpp:2627..2628 | Non-null army and funds; adjacent army remains optional | `markTown` 100 → 0; `buy_creatures` 97.7723 → 52.4409; `value_of_hiring` 99.9522 → 79.2183 |
 | `CDPlayHeroes::CompressMsg` (0x5532b0) | remote.cpp:426 | Non-null message, size at least its wire header | Four member/free transmit rows 100 → 0 |
-| `hero::getHeroSpellBonus` (0x4e5ff0) | hero.cpp:6429..6430 | Hero ID within the ability array | `modifySpellDamage` 100 → 32.6226 |
+| `hero::GetHeroSpellBonus` (0x4e5ff0) | hero.cpp:6429..6430 | Hero ID within the ability array | `modify_spell_damage` 100 → 32.6226 |
 
 For this first five-function stage, the retained bodies, callers, and **all
 other raw COFF section bytes** agree
@@ -262,11 +262,11 @@ on the deletion-only controls and never changes the normal scoring rules.
 
 The five finite families scored 7/3/5/5/4 source states respectively, with
 4/3/5/5/4 distinct named-object identities. All distinct retained elites were
-reproduced. Combined versus separate checks matter: `giveSS` needs the combined
-range predicate for TU-wide byte identity, while `getHeroSpellBonus` uses two
+reproduced. Combined versus separate checks matter: `GiveSS` needs the combined
+range predicate for TU-wide byte identity, while `GetHeroSpellBonus` uses two
 separate bounds. The other spelling retains the intended call but perturbs
-`giveArtifact` from 79.8138 to 79.7247. DC also proves an outer else and an
-inner capacity test in `giveSS`; that scope was restored. Flattening it is
+`GiveArtifact` from 79.8138 to 79.7247. DC also proves an outer else and an
+inner capacity test in `GiveSS`; that scope was restored. Flattening it is
 byte-neutral, unlike removing the verification.
 
 The one-off source-family generators are retired; [Git history](https://github.com/sushi-shi/homm3-decomp/commits/a9e013a71/scripts/experiments)
@@ -345,7 +345,7 @@ by the canonical emitted mutable `zCell`: all 49 bytes agree, with no
 relocations. Identical folded bodies do not prove a unique original retail
 symbol spelling; both source helpers remain present.
 
-The coupled boat recovery keeps native `bool boat::getHflip()` (public
+The coupled boat recovery keeps native `bool boat::GetHflip()` (public
 `?GetHflip@boat@@QAA_NXZ`) and all four calls recorded by DC. Removing the
 inferred scalar-wrapper VERIFY restores both 591-byte boat routines and the
 108-byte retained `advManager::GetCell` to 100%. Each boat's map-call relocation
@@ -469,7 +469,7 @@ sections, 237 relocation destinations and function locations.
 
 The drawing pass restores `advManager::GetCell`'s scalar-invalid/point-valid
 helper calls and retires `drawBoatCell` and `drawGroundCell`. Both boat
-callers use `game::getBoat` and `getLocation` and improve 98.2619% to 100%;
+callers use `game::getBoat` and `get_location` and improve 98.2619% to 100%;
 ground drawing and every other tracked advmgr score are unchanged. Omitting
 the location accessor while restoring the cell helper gives 90.8714% in the
 boat twins. Restoring all hero/underlay calls as well gives

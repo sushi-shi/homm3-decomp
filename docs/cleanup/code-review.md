@@ -229,7 +229,7 @@ adopted after all, together with one home per duplicated declaration:
 
 | Header | Change |
 | --- | --- |
-| `hero.h` | `hero::EHeroFlags::HERO_FLAG_IN_BOAT = 0x40000` (the documented boat bit of `m_flags`); `isFlying`/`canWalkOnWater` and the exact sites in advspells, cmbtmgr, events and hero use it. cursor, findpath, event_record and viewwrld (second lane) and advmgr/ai_player (non-exact or not yet reviewed sites) still spell 0x40000. |
+| `hero.h` | `hero::EHeroFlags::HERO_FLAG_IN_BOAT = 0x40000` (the documented boat bit of `m_flags`); `IsFlying`/`CanWalkOnWater` and the exact sites in advspells, cmbtmgr, events and hero use it. cursor, findpath, event_record and viewwrld (second lane) and advmgr/ai_player (non-exact or not yet reviewed sites) still spell 0x40000. |
 | `artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (NH3API); hero.cpp's and rmg.cpp's file constants take it as initializer. |
 | `creaturetype.h`, `campaignmovie.h` | owner declarations of `InitializeCreatureTypeTraitsTable` and `initializeCampaignMovieTraitsTable`; kb.cpp's copy of the first goes. |
 | `campaignmovie.h`, `campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` for the campaign editor. |
@@ -322,7 +322,7 @@ image; none of these files or headers reaches the editor images.
 | --- | --- | --- | --- |
 | `swapmgr.h` | `kSwapRefreshLeft/Right` (0x67/0x68), "a second full-refresh id" | `kSwapSplitLeft/Right` | tsbtns.def split buttons; onWidgetDeselect sets split mode |
 | `swapmgr.h` | rollover ordinals `Text0/9/22/27`, `ArmyMove`, `Stat115..118` | `QuestLog`, `Experience`, `SpellPoints`, `Specialty`, `Split`, `PrimaryIcon0..3` | the TSwapWindow constructor's widget at each id |
-| `swapmgr.h` | unused `kSwapRolloverCreatureLast = 0x96` | `kSwapLeftArtifactUnderlay0` | updateSlot fills the icons created beneath the paper-doll slots |
+| `swapmgr.h` | unused `kSwapRolloverCreatureLast = 0x96` | `kSwapLeftArtifactUnderlay0` | update_slot fills the icons created beneath the paper-doll slots |
 | `tradpost.h` | `MARKET_LEFT_PANEL_ID` (5), `MARKET_RIGHT_PANEL_ID` (7), `MARKET_LEFT_COUNT/LEFT_LABEL/RIGHT_LABEL/BUY_RIGHT_LABEL/TITLE_ID` (16..20) | `MARKET_DEAL_ID`, `MARKET_MAX_ID`, `MARKET_TAB_TRADE/GIVE/BUY_ARTIFACT/SELL_ARTIFACT/SELL_CREATURE_ID` | constructors (TPMrkB/TPMrkBu6/TPMrkBu1..5); handlers return id - 16 as the EMarketWindow |
 | `tradpost.h` | `EMarketWidgetCommand` 12/13/14 (13 called "activate") | removed; `widget::WIDGET_SELECT/DESELECT/RIGHT_SELECT` | duplicate domain of widget.h |
 | `singleselectionwindow.h` | `SSW_FILTER_PLAYERS/HUMANS/TEAMS/VERSION/CATEGORY/DURATION_*`, `SSW_FILTER_MAP_*`, `SSW_FILTER_OPTIONS`, `SSW_RANDOM_MAPS` | `SSW_RANDOM_MAP_HUMANS/HUMAN_TEAMS/COMPUTERS/COMPUTER_TEAMS/WATER/MONSTERS_*`, `SSW_RANDOM_MAP_SIZE_*`, `SSW_RANDOM_MAP_UNDERGROUND`, `SSW_RANDOM_MAP_OPTIONS`, `SSW_SHOW_RANDOM_MAPS` | the m_randomMapOptions field each arm writes; createRandomMapOptionWidgets |
@@ -361,7 +361,7 @@ by the renamed enumerators; its CUR held.
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `swapmgr` | `int hero` loop/parameters shadow the class `hero`; status-bar ids 0x7a/0x7b; manager id 0x100 | header formals; no names |
-| `sacrifice_window` `updateAllSlots` | `>= 2 ? 19 : 18` | its `MAC_ABSTRACTION_FROM` line pins the current token hash |
+| `sacrifice_window` `update_all_slots` | `>= 2 ? 19 : 18` | its `MAC_ABSTRACTION_FROM` line pins the current token hash |
 | `sacrifice_window` `g_deathCreature[145]` | Complete creature count has no game-wide name | rmg.h's `RMG_CREATURE_TYPE_COUNT` became Dreamcast `kNumCreatureTypes` (armygrp.h) in round 18: a lead for this extent |
 | `tradpost` give/sell-creature `update` | one `int widgetOff = 6` serves as the WIDGET_CLEAR_STATUS command and as the ACTIVE\|DRAWN mask | a single local in exact code; renaming or splitting is codegen-relevant |
 | `tradpost` `TSellCreatureWindow::Update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
@@ -429,7 +429,7 @@ only by these enumerator renames; its CUR held.
 
 | Site | Bug |
 | --- | --- |
-| `hero.cpp` `hero::getMobility` | the AI hard-difficulty movement bonus tests `m_owner < 6`, so players 6 and 7 never get it (marked "likely") |
+| `hero.cpp` `hero::GetMobility` | the AI hard-difficulty movement bonus tests `m_owner < 6`, so players 6 and 7 never get it (marked "likely") |
 | `townmgr.cpp` THallWindow constructor | only Castle's hall labels sit at slotX; the other eight towns place them one pixel left (cosmetic) |
 | `townmgr.cpp` `type_monster_join_window` | with no occupied slot the title reads one past both army arrays (comment extended) |
 
@@ -438,13 +438,13 @@ only by these enumerator renames; its CUR held.
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `hero.h`/`game.h` | `hero::m_hasCustomName`/`m_customName` and `HeroExtra::m_customName`/`m_name` are the custom BIOGRAPHY flag and text (getBiography returns them; readHeroData reads them from the h3m biography slot); `HeroExtra::m_hasCustomName`/`m_nameBuffer` are the name | rename touches customcampaign.cpp (second lane); proposal |
-| `hero.cpp` (many) | `m_flags` bits: 0x20000 retreat/tavern hold, 0x400000/0x800000 luck/morale cheats, 0x1000000 infinite movement, 2 stables, and the visit bits applyBattleWinTemps clears | EHeroFlags header batch (item 2) |
+| `hero.cpp` (many) | `m_flags` bits: 0x20000 retreat/tavern hold, 0x400000/0x800000 luck/morale cheats, 0x1000000 infinite movement, 2 stables, and the visit bits ApplyBattleWinTemps clears | EHeroFlags header batch (item 2) |
 | `hero.cpp` | `fill_n(m_backpack, 64, ...)` keeps 64 | `fill_n` deduces the enum type of `HERO_BACKPACK_CAPACITY` and VC6 rejects `--` on it |
-| `hero.cpp` `giveArtifact` | raw NormalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
-| `hero.cpp` handleArtifactClick/handleBackpackClick | `getGameVersion() >= 2` | inlined into the non-exact windowHandler |
-| `hero.cpp` | `giveResource`'s `gpGame->isHuman(m_owner);` and checkLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
+| `hero.cpp` `GiveArtifact` | raw NormalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
+| `hero.cpp` handle_artifact_click/handle_backpack_click | `getGameVersion() >= 2` | inlined into the non-exact windowHandler |
+| `hero.cpp` | `GiveResource`'s `gpGame->isHuman(m_owner);` and CheckLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
 | `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |
-| `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `getSpecialTerrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
+| `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `get_special_terrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
 | `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `mineTypesOwned(owner, 100)`) | no named view or constant |
 | `ai_tactical.cpp` | `m_flags & 0x200` (damage spells), `& 1`, `& 0x4000`, `& 0x70` (= the three spelldefs.h target flags) | spelldefs.h is not included; see the header proposal for `SPELL_FLAG_DAMAGE` |
 | `ai_tactical.cpp` `get_disease_value` | prices resistance with `SPELL_WEAKNESS`; `get_backlash_value` copies an army it never uses | retail |
@@ -501,7 +501,7 @@ functions is not a gate, per the brief).
 
 | Header | Change | Evidence |
 | --- | --- | --- |
-| `hero.h` | `hero::EHeroFlags` covers the whole flag word: the visit marks (`HERO_FLAG_VISITED_*`, `_EMPTY_*`, the idol, temple and fountain variants), `HERO_FLAG_FLED_TO_TAVERN`, the three cheats | the event handler that sets each bit, `applyBattleWinTemps`, the morale and luck descriptions, the cheat handler, `deallocate`, `perDay`/`perWeek`/`nextPlayer`; no native enumerator exists |
+| `hero.h` | `hero::EHeroFlags` covers the whole flag word: the visit marks (`HERO_FLAG_VISITED_*`, `_EMPTY_*`, the idol, temple and fountain variants), `HERO_FLAG_FLED_TO_TAVERN`, the three cheats | the event handler that sets each bit, `ApplyBattleWinTemps`, the morale and luck descriptions, the cheat handler, `deallocate`, `perDay`/`perWeek`/`nextPlayer`; no native enumerator exists |
 | `winmgr.h` | `DIALOG_RETURN_CLOSE = 0x7800`; `DIALOG_RETURN_SPLIT_ACCEPT` and armygrp_split.h's `TSplitDialogReturn` retire into `DIALOG_RETURN_CLOSE/CANCEL/OK` | the split dialog's names had spread as the generic OK id of four other windows |
 | `recruit.h` | `ERecruitWidgetId` names every constructor id | constructor, `open`, `update`, quick view |
 | `smackmgr.h` | `VIDEO_ID_PAGE_TURN_LEFT/RIGHT`, `VIDEO_ID_PROGRESS_BAR` | rows 36, 37 and 63 of `g_videoDescriptors` |

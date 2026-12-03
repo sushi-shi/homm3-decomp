@@ -32,7 +32,7 @@ The ordinary-header migration and its current limitations are tracked in
 - `../macos/Heroes_III_raw.pef` is a PowerPC PEF, 3,418,835 bytes, SHA-256
   `650be8880cfda81ffa7704ce3bcdb9c5a6528f67afdf77c0c0c63e8259250d86`.
 - Its first code section begins at file offset `0x6c00`. The paired
-  `hero::getHighestSchool` starts at **section offset** `0x106188`, hence file
+  `hero::GetHighestSchool` starts at **section offset** `0x106188`, hence file
   offset `0x10cd88`. The observed 37 words occupy `0x94` bytes and end in
   `blr`. Confirm the function boundary independently before admitting it.
 - The local CodeWarrior compiler is `../macos/cw/tools/MWCPPC.exe`, SHA-256
@@ -62,25 +62,25 @@ separate documented disposition until it can be tied to an authored source
 claim. This avoids pretending that section offsets are Windows VAs.
 `homm3 mac labels` prints the scored section-offset/name mapping as TSV.
 
-The current admitted control is `hero::getHighestSchool` at Windows VA
+The current admitted control is `hero::GetHighestSchool` at Windows VA
 `0x004e51c0` and Mac section `0` offset `0x106188`. The target toolchain
 originally compiled the admitted bodies in `src/hero.cpp` through temporary
 declaration views. Those duplicate headers have now been removed: candidates
 reuse the source include prefix and ordinary project headers. The following
-scores describe the historical declaration-view controls, in authored source order. All `0x94` target bytes match. The adjacent `hero::getSpellSchoolLevel` is
+scores describe the historical declaration-view controls, in authored source order. All `0x94` target bytes match. The adjacent `hero::GetSpellSchoolLevel` is
 paired at Windows VA `0x004e5100` and Mac section `0` offset `0x106090`;
 its unique switch prefix, skill offsets and boundary at the next paired
 function support the label. A natural `if/else` with one shared return resolved
 the two differing instructions and now matches all 248 Mac bytes and the
 Windows VC6 target from the authored source.
-`hero::isInPatrolRadius` is paired at Windows VA `0x004e56e0` and Mac section
+`hero::is_in_patrol_radius` is paired at Windows VA `0x004e56e0` and Mac section
 `0` offset `0x10671c`. Its full 208 bytes match, including two direct calls to
 the reviewed four-instruction `abs` body at `0x288778`. The same authored
 function expands `abs` in Windows VC6.
 
-Two further tooling controls are paired: `hero::getExperience` at Windows
+Two further tooling controls are paired: `hero::GetExperience` at Windows
 `0x004da3a0` / Mac `0:0xf6290` (184 bytes), and
-`hero::getExperienceIncrement` at `0x004da420` / `0:0xf6348` (72 bytes).
+`hero::GetExperienceIncrement` at `0x004da420` / `0:0xf6348` (72 bytes).
 The first exposes named table and floating-constant references; the second
 exposes two calls between game functions. The existing shared source is
 retained while tooling is developed. Five admitted pairs are not a Mac census.
@@ -139,7 +139,7 @@ resolved call/data reference and removed/restored reload slot.
    keyed by the function's existing Windows `VA(addr, size)` claim. Each row
    records Mac section, start, end, and concrete pairing/boundary evidence.
    Generate names from the existing source claim; do not maintain a second
-   symbol-name ledger. Begin with `hero::getHighestSchool`, then pair a few
+   symbol-name ledger. Begin with `hero::GetHighestSchool`, then pair a few
    functions with ordinary helper calls and relocations before scaling up.
    Unpaired functions have no Mac score.
 
@@ -154,7 +154,7 @@ resolved call/data reference and removed/restored reload slot.
 
 4. **Compare exact bytes.** Parse the emitted MWOB function section and its
    relocations, and compare it with the admitted PEF span. First close the
-   no-relocation `getHighestSchool` control, including all 37 words. Then
+   no-relocation `GetHighestSchool` control, including all 37 words. Then
    resolve branch, glue, data and import references before declaring matches
    for functions containing relocations. Report raw mismatching words and
    relocations separately. Never mask a disputed call target into an exact
@@ -181,7 +181,7 @@ resolved call/data reference and removed/restored reload slot.
    Mac-only, Windows-only, folded, inlined, or platform-rewritten, with evidence
    for each exception. Use constants, strings, vtable slots, field accesses,
    neighboring functions and the paired call graph to grow the address map.
-   The `getHighestSchool` pilot is infrastructure proof, not a reduced coverage
+   The `GetHighestSchool` pilot is infrastructure proof, not a reduced coverage
    goal. A module is closed only when its shared functions match both targets
    exactly and its unpaired code has an explained disposition.
 
@@ -189,7 +189,7 @@ resolved call/data reference and removed/restored reload slot.
 
 - A clean setup stages all three verified executables and a verified
   CodeWarrior toolchain without reading a sibling checkout implicitly.
-- The admitted `getHighestSchool` pair reproduces the `0x94`-byte Mac span
+- The admitted `GetHighestSchool` pair reproduces the `0x94`-byte Mac span
   exactly from the current project function body, while the Windows target
   remains exact. A one-statement source perturbation must be detected by
   both comparisons and restored cleanly.

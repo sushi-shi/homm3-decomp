@@ -633,7 +633,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             CHeroDlg dlg(false);
             dlg.CreateWin(row->m_heroPortrait, startingHero->name,
                           heroSpecificAbility, heroId,
-                          startingHero->getSpecificAbilityTextShort(),
+                          startingHero->GetSpecificAbilityTextShort(),
                           startingHero->getClassName());
             dlg.doModal(false);
         }

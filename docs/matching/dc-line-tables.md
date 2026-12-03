@@ -309,7 +309,7 @@ broad pass shows Dreamcast keeping small accessors as calls that Mac
 expands (`army::Is`, `town::HasBuilding`, `game::GetHero`, `GetWidth`/
 `GetHeight`, `GetNumFrames`, `game::GetTown`), and Mac calling some that
 Dreamcast does not (`widget::send_message`, the `textWidget`/`iconWidget`
-constructors, `hero::isWieldingArtifact` at some sites). Either side is
+constructors, `hero::IsWieldingArtifact` at some sites). Either side is
 helper-boundary evidence for the Windows source, not retail evidence.
 
 ### Generated source structure

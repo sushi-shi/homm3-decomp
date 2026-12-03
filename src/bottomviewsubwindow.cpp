@@ -358,7 +358,7 @@ static int g_heroArmyCoords[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
 //     `i >= 2`, i.e. attack and defense floor at 0 while spell power and
 //     knowledge floor at 1. Retail strength-reduces that comparison onto
 //     the coordinate cursor (`cmp esi, &gHeroStatCoords[2]` / `setge`);
-//     that needs both the separate id counter and hero::getPrimarySkill's
+//     that needs both the separate id counter and hero::GetPrimarySkill's
 //     branch-form floor (either alone leaves `i` live);
 //   * mana is a SHORT (`movsx eax, word [hero+0x18]`), morale and luck
 //     are icon frames at GetMorale/GetLuck + 3, and both accessors take
@@ -407,7 +407,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     int id = BOTTOM_VIEW_HERO_ATTACK_ID;
     for (int i = 0; i < kNumPrimarySkills; i++) {
-        sprintf(gText, "%d", who->getPrimarySkill(i));
+        sprintf(gText, "%d", who->GetPrimarySkill(i));
         Widgets.push_back(new textWidget(g_heroStatCoords[i][0],
             g_heroStatCoords[i][1], 23, 16, gText, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED, 0, 8));
@@ -421,11 +421,11 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     Widgets.push_back(new iconWidget(5, 74, 22, 12,
         BOTTOM_VIEW_HERO_MORALE_ID, "imrl22.def",
-        who->getMorale(NULL, false, true) + 3, 0, false, 0,
+        who->GetMorale(NULL, false, true) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(5, 91, 22, 12,
         BOTTOM_VIEW_HERO_LUCK_ID, "ilck22.def",
-        who->getLuck(NULL, false, true) + 3, 0, false, 0,
+        who->GetLuck(NULL, false, true) + 3, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
 
     int numStacks = 0;
@@ -918,7 +918,7 @@ long TBottomViewEnemyTurn::sum_mobility(long player_id)
     playerData* player = &gpGame->player[player_id];
     long total = 1000;
     for (int i = 0; i < player->numHeroes; i++)
-        total += gpGame->getHero(player->heroes[i])->getMobility();
+        total += gpGame->getHero(player->heroes[i])->GetMobility();
     return total;
 }
 

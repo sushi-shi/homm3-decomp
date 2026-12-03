@@ -468,7 +468,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
 {
     if (townType == TOWN_DUNGEON && ManaVortexFull
         && HasBuilding(EXTRA_0_ID, false)) {
-        int maxMana = townHero->getMaxMana() * 2;
+        int maxMana = townHero->GetMaxMana() * 2;
         if (townHero->mana < maxMana) {
             if (gpGame->isLocalHuman(playerOwner))
                 NormalDialog((*g_generalText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
@@ -493,7 +493,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
     if (townType == TOWN_TOWER && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
-        townHero->adjustPrimarySkill(ePriSkillKnowledge, 1);
+        townHero->AdjustPrimarySkill(ePriSkillKnowledge, 1);
         if (gpGame->isLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_WALL_OF_KNOWLEDGE_VISIT], // Wall of Knowledge
@@ -504,7 +504,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
     if (townType == TOWN_INFERNO && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
-        townHero->adjustPrimarySkill(ePriSkillPower, 1);
+        townHero->AdjustPrimarySkill(ePriSkillPower, 1);
         if (gpGame->isLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
@@ -515,14 +515,14 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
     if (townType == TOWN_DUNGEON && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         int experience = static_cast<int>(
-            townHero->getExperienceBonusFactor() * 1000.0f);
+            townHero->GetExperienceBonusFactor() * 1000.0f);
         if (gpGame->isLocalHuman(townHero->playerOwner))
             NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_BATTLE_SCHOLAR_ACADEMY_VISIT], // Battle Scholar Academy
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE, experience,
                 -1, 0, -1, 0, -1, 0);
         townHero->TownSpecialGrantedMask[id] = true;
-        townHero->giveExperience(experience, 1, true);
+        townHero->GiveExperience(experience, 1, true);
     }
 
     if (townType == TOWN_STRONGHOLD && HasBuilding(EXTRA_2_ID, false)
@@ -533,7 +533,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK, 1,
                 -1, 0, -1, 0, -1, 0);
         townHero->TownSpecialGrantedMask[id] = true;
-        townHero->adjustPrimarySkill(ePriSkillAttack, 1);
+        townHero->AdjustPrimarySkill(ePriSkillAttack, 1);
     }
 
     if (townType == TOWN_FORTRESS && HasBuilding(SPECIAL_BUILDING_ID, false)
@@ -544,7 +544,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_DEFENSE, 1,
                 -1, 0, -1, 0, -1, 0);
         townHero->TownSpecialGrantedMask[id] = true;
-        townHero->adjustPrimarySkill(ePriSkillDefense, 1);
+        townHero->AdjustPrimarySkill(ePriSkillDefense, 1);
     }
 }
 
@@ -633,27 +633,27 @@ void town::GiveSpells(hero* forceHero) const
         }
 
         if (currentHero) {
-            if (currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+            if (currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                 if (HasBuilding(MAGE_GUILD_ID, true)) {
                     if (townType == TOWN_CONFLUX
                         && (HasBuilding(HOLY_GRAIL_ID, true))) {
                         for (int spell = 0; spell < kNumSpells; ++spell) {
                             if (!SpellDisabledMask.test(spell)
                                 && akSpellTraits[spell].m_level
-                                    < currentHero->getSecondarySkill(
+                                    < currentHero->get_secondary_skill(
                                         eSecSkillWisdom) + 3
                                 && spell != eSpellTitansLightningBolt)
-                                currentHero->addSpell(spell);
+                                currentHero->AddSpell(spell);
                         }
                     } else {
                         for (int level = 0;
-                             level < currentHero->getSecondarySkill(
+                             level < currentHero->get_secondary_skill(
                                          eSecSkillWisdom) + 2
                                  && level <= mageLevel;
                              ++level) {
                             for (int slot = 0;
                                  slot < maxTownSpellAvailable[level]; ++slot)
-                                currentHero->addSpell(
+                                currentHero->AddSpell(
                                     townSpells[level][slot]);
                         }
                     }
@@ -753,7 +753,7 @@ void town::SwapHeroes()
 
     int rosterIndex = g_currentPlayer->findHero(visitingHero->id);
     gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, 0);
-    visitingHero->restoreCell();
+    visitingHero->restore_cell();
 
     {
         CMCHideHero hideHero(visitingHero->id);
@@ -1232,33 +1232,33 @@ long town::get_legion_bonus(long dwelling) const
     switch (tier) {
     case TOWN_DWELLING_TIER_2:
         if (visitingHero)
-            bonus = 5 * visitingHero->isWieldingArtifact(eArtifactLegsOfLegion);
+            bonus = 5 * visitingHero->IsWieldingArtifact(eArtifactLegsOfLegion);
         if (pGarrisonHero)
-            bonus += 5 * pGarrisonHero->isWieldingArtifact(eArtifactLegsOfLegion);
+            bonus += 5 * pGarrisonHero->IsWieldingArtifact(eArtifactLegsOfLegion);
         break;
     case TOWN_DWELLING_TIER_3:
         if (visitingHero)
-            bonus = 4 * visitingHero->isWieldingArtifact(eArtifactHipsOfLegion);
+            bonus = 4 * visitingHero->IsWieldingArtifact(eArtifactHipsOfLegion);
         if (pGarrisonHero)
-            bonus += 4 * pGarrisonHero->isWieldingArtifact(eArtifactHipsOfLegion);
+            bonus += 4 * pGarrisonHero->IsWieldingArtifact(eArtifactHipsOfLegion);
         break;
     case TOWN_DWELLING_TIER_4:
         if (visitingHero)
-            bonus = 3 * visitingHero->isWieldingArtifact(eArtifactTorsoOfLegion);
+            bonus = 3 * visitingHero->IsWieldingArtifact(eArtifactTorsoOfLegion);
         if (pGarrisonHero)
-            bonus += 3 * pGarrisonHero->isWieldingArtifact(eArtifactTorsoOfLegion);
+            bonus += 3 * pGarrisonHero->IsWieldingArtifact(eArtifactTorsoOfLegion);
         break;
     case TOWN_DWELLING_TIER_5:
         if (visitingHero)
-            bonus = 2 * visitingHero->isWieldingArtifact(eArtifactArmsOfLegion);
+            bonus = 2 * visitingHero->IsWieldingArtifact(eArtifactArmsOfLegion);
         if (pGarrisonHero)
-            bonus += 2 * pGarrisonHero->isWieldingArtifact(eArtifactArmsOfLegion);
+            bonus += 2 * pGarrisonHero->IsWieldingArtifact(eArtifactArmsOfLegion);
         break;
     case TOWN_DWELLING_TIER_6:
         if (visitingHero)
-            bonus = visitingHero->isWieldingArtifact(eArtifactHeadOfLegion);
+            bonus = visitingHero->IsWieldingArtifact(eArtifactHeadOfLegion);
         if (pGarrisonHero)
-            bonus += pGarrisonHero->isWieldingArtifact(eArtifactHeadOfLegion);
+            bonus += pGarrisonHero->IsWieldingArtifact(eArtifactHeadOfLegion);
         break;
     }
     return bonus;
@@ -1864,7 +1864,7 @@ MAC_ADDRESS(0x1b6f1c, 0x88)
 void town::PlaceInMap(int heroId, long playerId, bool resetFlags)
 {
     hero* newHero = gpGame->getHero(heroId);
-    newHero->placeInMap(playerId, get_location(), resetFlags);
+    newHero->PlaceInMap(playerId, get_location(), resetFlags);
 }
 
 VA(0x005c1440, 0xC)

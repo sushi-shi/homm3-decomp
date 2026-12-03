@@ -271,7 +271,7 @@ domain pass finds nothing in its exact functions).
 
 Adopted (exact functions only; the skip list is CUR or MAX below 100):
 - army: spell ids for `m_spellInfluence[...]`, `CancelIndividualSpell`
-  and `getHeroSpellBonus`; `creature_seqid` for `PlayAnimation` (walk and
+  and `GetHeroSpellBonus`; `creature_seqid` for `PlayAnimation` (walk and
   turn sequences); `TSpellEffectID` for `spellEffect` 74/80/1 (81 is
   enumerated `eSpellEffectPoof` although Complete's row 81 is AcidBreath,
   so it stays a number); `AI_ORDER_NONE/SHOOT` in `GoBerserk` (the
@@ -299,7 +299,7 @@ Adopted (exact functions only; the skip list is CUR or MAX below 100):
   artifacts" no longer match the `hasArmy` guard; `simple_move`/`attack_hex`
   clear the attack target, not a grid identity; `GetArmyMorale`;
   `DDSetFullScreenStatus`), `field_0`/`field_c`/`field_38` spellings
-  replaced, an orphaned obscureCell note moved to
+  replaced, an orphaned obscure_cell note moved to
   `type_record_hide_boat::undo`, four overview data notes moved back onto
   their globals, score chronology dropped where the function is exact,
   detached paragraphs joined.
@@ -319,7 +319,7 @@ Original bugs marked:
 Retail quirks seen, not marked: `event_record` `type_record_hide_hero::replay`
 calls `restoreCell` twice for a non-garrison hero; `dxplay`
 `CDPlay::Receive` re-tests `m_hRes` after `AllocSize` (dead test);
-`armygrp` `getLuckDescription` formats the devil penalty and the residual
+`armygrp` `get_luck_description` formats the devil penalty and the residual
 with `g_moraleInfo[33]`/`[36]` (morale rows); `drawing`
 `spellEffect(int, int hex, ...)` leaves x/y unset for an unknown
 placement nibble; `DrawFrame` repeats its fortification test.
@@ -385,7 +385,7 @@ Adopted (exact functions only):
 - overview: the row widget ids use the existing `EOverviewIconId` names
   (`row * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID`, the per-row
   bands in `SetupDynamicStuff`, `ProcessIconSelect`, `DoRollover` and
-  `updateBackpack`, the flaggable, mine, select and income-border
+  `UpdateBackpack`, the flaggable, mine, select and income-border
   controls in the constructor); `WINDOW_SCREEN_*` for the 800x600
   extent; `kNumArtifactSlots` (/ 2) for the equipped pages; two
   `static_cast<font::TColor>(7)` become `font::HEADING`;

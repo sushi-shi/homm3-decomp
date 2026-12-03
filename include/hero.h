@@ -88,17 +88,17 @@ public:
     char m_paddingBeforeExtraInfo[3];
 
     type_obscuring_object();
-    class mine* getObscuredMine() const;
-    class town* getObscuredTown() const;
+    class mine* get_obscured_mine() const;
+    class town* get_obscured_town() const;
 
     // Original: type_obscuring_object::get_obscured_type; Hero.h:116
     DC_ADDRESS(0x01fb04, 0xc)
-    TAdventureObjectType getObscuredType() const { return type; }
+    TAdventureObjectType get_obscured_type() const { return type; }
 
     // E:\gamedcs\hero.h:117. The Dreamcast tiny helper is the direct byte
     // accessor; inlined at its callers.
     DC_ADDRESS(0x0a113c, 0x8)
-    bool obscuredIsTrigger() const
+    bool obscured_is_trigger() const
     {
         return was_trigger;
     }
@@ -106,19 +106,19 @@ public:
     // DC records the public const accessor; inlined in
     // NewmapCell::getExtraInfo for obscuring heroes and boats.
     DC_ADDRESS(0x01fb10, 0xc)
-    unsigned long getObscuredExtraInfo() const { return extra_info; }
+    unsigned long get_obscured_extra_info() const { return extra_info; }
     void initialize();
 
     // E:\\gamedcs\\Hero.h:145. The DC tiny helper is the validity byte;
     // inlined in unblock_lith.
     DC_ADDRESS(0x01fb1c, 0x10)
     // Original public: is_on_map@type_obscuring_object@@QBA_NXZ.
-    bool isOnMap() const { return valid; }
+    bool is_on_map() const { return valid; }
 
     // E:\gamedcs\Hero.h:150. Dreamcast retains an out-of-line copy; inlined
     // at every Windows caller.
     DC_ADDRESS(0x0f4a9c, 0x1e)
-    TAdventureObjectType getObscuredObject() const
+    TAdventureObjectType get_obscured_object() const
     {
         if (valid)
             return type;
@@ -128,7 +128,7 @@ public:
     // E:\gamedcs\Hero.h:157
     VA(0x0042ec70, 0x4f)  // exact body/callers x2
     DC_ADDRESS(0x01fb2c, 0x60)
-    type_point getLocation() const
+    type_point get_location() const
     {
         return type_point(mapX, mapY, mapZ);
     }
@@ -137,7 +137,7 @@ public:
     // Dreamcast proves this Hero.h helper boundary; inlined in SetupHeroView.
     DC_ADDRESS(0x0d58cc, 0x2a)
     // Original public: obscures_town@type_obscuring_object@@QBA_NXZ.
-    bool obscuresTown() const
+    bool obscures_town() const
     {
         return valid && was_trigger && type == TOWN;
     }
@@ -145,12 +145,12 @@ public:
     // Original: type_obscuring_object::get_obscured_trigger; Hero.h:167
     DC_ADDRESS(0x0f4abc, 0x32)
     // Original public: get_obscured_trigger@type_obscuring_object@@QBA_NXZ.
-    bool getObscuredTrigger() const { return valid && was_trigger; }
-    void restoreCell();
+    bool get_obscured_trigger() const { return valid && was_trigger; }
+    void restore_cell();
     bool save(void* outfile);
 
 protected:
-    void obscureCell(TAdventureObjectType new_type, long id);
+    void obscure_cell(TAdventureObjectType new_type, long id);
 
 private:
     unsigned long extra_info;  // +0x14
@@ -197,15 +197,15 @@ public:
     // Public ?GetHflip@boat@@QAA_NXZ proves bool despite the lowered T_UCHAR
     // debug record.
     DC_ADDRESS(0x01fb8c, 0x12)
-    bool getHflip() { return facing > MAP_DIRECTION_SOUTH; }
-    hero_seqid getStandSequence();
+    bool GetHflip() { return facing > MAP_DIRECTION_SOUTH; }
+    hero_seqid GetStandSequence();
 
     // Hero.h:196 in Dreamcast; inlined in MoveHero, CreateBoat and the
     // event-record undo path (zero-extending the byte id).
     DC_ADDRESS(0x01fba0, 0x28)
-    void obscureCell()
+    void obscure_cell()
     {
-        type_obscuring_object::obscureCell(BOAT, id);
+        type_obscuring_object::obscure_cell(BOAT, id);
     }
 };
 SIZE(boat, 0x28);
@@ -236,7 +236,7 @@ public:
         type = eArtifactSpellScroll;
         spell = new_spell;
     }
-    void getRolloverText(char* buffer) const;
+    void get_rollover_text(char* buffer) const;
     // Ordinary artifacts use the TArtifact constructor; scrolls use SpellID.
     // A separately decoded payload is assigned explicitly by its owning
     // caller.
@@ -246,7 +246,7 @@ public:
     // DEFINITION (0x4db3e0). Dreamcast LF_MFUNCTION 0x4d51 carries a const
     // type_artifact this pointer.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        getDescription() const;
+        get_description() const;
 };
 
 class boat;
@@ -519,7 +519,7 @@ public:
     //
     // Most bits mark an adventure object visited since the hero's last
     // battle, usually with a morale or luck change carried in
-    // moraleBonus/luckBonus: applyBattleWinTemps clears every one
+    // moraleBonus/luckBonus: ApplyBattleWinTemps clears every one
     // of them together with the two bonuses, and the morale and luck
     // descriptions print a line per set bit. The well mark lasts the
     // day and the stables mark the week (game::perDay, game::perWeek).
@@ -677,7 +677,7 @@ private:
 public:
     // +0x47a. AI_value_of_combat (0x42730f) reads this as a float,
     // widens it to double and uses it as the attacking side's combat
-    // modifier. DC-attested accessor name: getAggression.
+    // modifier. DC-attested accessor name: get_aggression.
     float aggression;
 
 public:
@@ -709,8 +709,8 @@ public:
     // including values outside GetPrimarySkill's clamped gameplay range.
     // Bulk-copy boundary name provisional; its body precedes its caller.
     void setPrimarySkills(const signed char* newStats);
-    unsigned char hasArtifact(int whichArtifact) const;
-    bool hasSecondarySkill(int iWhich);
+    unsigned char HasArtifact(int whichArtifact) const;
+    bool HasSecondarySkill(int iWhich);
     // Complete-only custom-spell setup and campaign carry-over share these
     // clears (name provisional); DC hero::initialize fills them directly.
     void clearSpells()
@@ -721,36 +721,36 @@ public:
                     static_cast<unsigned char>(0));
     }
     // 0x4d9070 / 0x4d90c0, the two artifact tallies.
-    long getEquippedArtifacts(bool countWarMachines) const;
-    long getNumberInBackpack(bool countWarMachines) const;
+    long get_equipped_artifacts(bool countWarMachines) const;
+    long get_number_in_backpack(bool countWarMachines) const;
     // 0x4d9330 - sets both per-spell byte tables for one spell.
-    void addSpell(int whichSpell);
+    void AddSpell(int whichSpell);
 
 private:
     // 0x4d95d0 - rebuilds available_spells after artifact changes.
-    void updateSpellList();
+    void update_spell_list();
 
 public:
     // Original ?Deallocate@hero@@QAAX_N0@Z proves both bool parameters.
-    void deallocate(bool bGameLoaded, bool remote_move);
-    void heroScreenUpdate();
+    void Deallocate(bool bGameLoaded, bool remote_move);
+    void HeroScreenUpdate();
     // 0x4d97f0, `ret 0` with no arguments and `this` a HERO. Its message
     // construction, seven-slot loop and widget branches are the retail
     // lowering of Dreamcast hero::UpdateArmies (dc 0xcc540).
-    void updateArmies();
+    void UpdateArmies();
     // GiveExperience calls CheckLevel on both of its arms, and GetLevel
     // (dc 0xccc8c) is a DC row with NO retail body - GiveExperience
     // carries it expanded.
     // DC hero.cpp:1862 has only the experience parameter, no receiver;
     // retail GiveExperience expands the same receiver-independent helper.
-    static int getLevel(int iExperience);
+    static int GetLevel(int iExperience);
     // Mac retains one predicate body at 0xf66a0, called by both level-up paths.
     // Its original source spelling is unknown.
     bool isLevelUpCampaignOverride() const;
     // 0x4da720, hero.cpp:2147 in the Dreamcast roster (dc 0xcd17c) - the
     // no-argument level-up check advManager::TownEvent runs after each
     // combat it starts.
-    void checkLevel();
+    void CheckLevel();
     // Map/scenario setup application. Complete moved DC initialize_hero
     // (game.cpp:9912, dc 0xb6c84) to this member, retail 0x4d8b30, ret 4.
     void initialize(const class HeroExtra* setup);
@@ -770,10 +770,10 @@ public:
     // Original ?ViewArtifact@hero@@QAAXABUtype_artifact@@H@Z proves
     // const reference. The Windows body passes the same one-word address
     // and never treats the artifact as optional.
-    void viewArtifact(const type_artifact& artifact, int isQuickView);
+    void ViewArtifact(const type_artifact& artifact, int isQuickView);
     // 0x4e16d0 - repaints the hero screen's four primary-stat texts and
     // its luck and morale icon frames.
-    void updateStats();
+    void UpdateStats();
 
     // 0x4e2550, RETAIL-ONLY (no DC row), `ret 8`: the actual equip
     // attempt hero::canReplaceArtifactInSlot wraps. Name provisional.
@@ -786,32 +786,32 @@ public:
     // primitive and adds occupancy/combination checks and displaced-slot
     // restoration. Name provisional.
     unsigned char canReplaceArtifactInSlot(long artifact, long slot);
-    void upgradeCreatures(int sourceCreatureType, int destCreatureType);
+    void UpgradeCreatures(int sourceCreatureType, int destCreatureType);
     // Dreamcast hero.cpp:5709/5734; ordinary movement helpers expanded here.
-    float getLogisticsFactor() const;
-    float getSorceryFactor() const;
+    float GetLogisticsFactor() const;
+    float GetSorceryFactor() const;
     // 0x4e5550 - checks spell access, mana, boat reachability and pool space.
-    bool canSummonBoat() const;
-    long getNavigationFactor() const;
+    bool can_summon_boat() const;
+    long GetNavigationFactor() const;
     // The mobility pair at 0x4e4990 / 0x4e4d90: the no-arg form reads
     // the boat bit out of `flags` and forwards to the other.
-    int getMobility(bool sea_movement) const;
-    int getMobility() const;
+    int GetMobility(bool sea_movement) const;
+    int GetMobility() const;
     // 0x4e5960 - the four primary skills, each clamped to 0..99, with
     // slots 2 and 3 floored at 1.
-    short getPrimarySkillTotal() const;
+    short get_primary_skill_total() const;
     // 0x4e59a0 - enables overland flight and charges its terrain-adjusted
     // per-mastery mana cost.
-    void fly(int level);
+    void Fly(int level);
     // 0x4e5dd0 - one-argument setter for waterWalkLevel.
-    void walkOnWater(int level);
+    void WalkOnWater(int level);
     // 0x4e5e10 - tests whether a packed map point is inside Visions range.
-    bool isInIdentifyRange(const type_point& location) const;
+    bool IsInIdentifyRange(const type_point& location) const;
 
 private:
     // 0x4e5ce0 - checks terrain, passability and blocking trigger objects.
     // Original private can_land@hero@@ABA_NXZ returns bool.
-    bool canLand() const;
+    bool can_land() const;
 
 public:
     TSkillMastery getIdentifyLevel() const;
@@ -819,32 +819,32 @@ public:
                          TCreatureTypeTraits* traits) const;
     // 0x4d9050 / 0x4e56b0, the two owner-record accessors; both open
     // with the same `owner < 0` guard.
-    bool belongsToHuman() const;
-    class playerData* getPlayer() const;
+    bool belongs_to_human() const;
+    class playerData* get_player() const;
     // 0x4e5330 / 0x4e5380, the two status-bar gauge frames.
-    int getMobilityFrame() const;
-    int getManaFrame() const;
-    static int getExperience(int iLevel);
+    int GetMobilityFrame() const;
+    int GetManaFrame() const;
+    static int GetExperience(int iLevel);
     // 0x4da420 - static like GetExperience, and its whole body is
     // GetExperience inlined twice.
-    static int getExperienceIncrement(int level);
+    static int GetExperienceIncrement(int level);
     // 0x4e4390 - Estates gold per day, the int twin of the five
     // specialty-factor getters.
-    int getEstatesBonus() const;
-    long getHitPointBonus(int creatureType) const;
+    int GetEstatesBonus() const;
+    long get_hit_point_bonus(int creatureType) const;
     // The three backpack primitives at 0x004dbd90 / 0x004dbdb0 /
     // 0x004dbe10; all three walk `backpack` above.
-    long getLastBackpackIndex() const;
+    long get_last_backpack_index() const;
     // 0x004e56e0 - the patrol test: Manhattan distance from the patrol
     // anchor, same level, against patrolRadius.
-    bool isInPatrolRadius(struct type_point point) const;
+    bool is_in_patrol_radius(struct type_point point) const;
     // 0x004e2d50 - the fourth backpack primitive; closes the hole a
     // removed slot leaves and drops `backpackCount`.
-    void removeBackpackArtifact(short slot);
-    void rotateBackpackLeft();
-    void rotateBackpackRight();
-    void applyBattleWinTemps();
-    void applyBattleLossTemps();
+    void remove_backpack_artifact(short slot);
+    void rotate_backpack_left();
+    void rotate_backpack_right();
+    void ApplyBattleWinTemps();
+    void ApplyBattleLossTemps();
     // 0x004e2bd0 - unequips ONE equipped slot, by slot INDEX. The
     // Dreamcast spells the parameter `TArtifactSlot`, but on that build
     // TArtifactSlot is an ENUM of the wearable positions
@@ -854,19 +854,19 @@ public:
     // counter, so the index spelling is what compiles; the DC enum is
     // recorded here rather than modelled, because retail scans NINETEEN
     // slots, one more than the DC roster's eighteen.
-    void removeArtifact(long slot);
+    void remove_artifact(long slot);
     // 0x004e2a00 - equips an artifact record into an ordinal slot;
     // negative slot selects the first legal position.
-    bool equipArtifact(const type_artifact& artifact, long slot);
+    bool equip_artifact(const type_artifact& artifact, long slot);
     // 0x004dc070 - disassembles the combination artifact in one equipped
     // slot, then equips each component into its first legal position.
     void disassembleCombinationArtifact(long slot);
     // 0x004d9260 - drops the artifact backing a war machine when the
     // machine dies.
-    void destroySiegeWeaponArtifact(int creature_type);
+    void DestroySiegeWeaponArtifact(int creature_type);
     // 0x004d92d0 - spends mana and refreshes the local adventure hero
     // locators while that manager is active.
-    void useSpell(int cost);
+    void UseSpell(int cost);
     // 0x004d7890 - consumes this hero from one player's tavern offers,
     // charges the standard gold cost and places the hero on the map.
     void hire(int iPlayer, type_point point);
@@ -874,80 +874,80 @@ public:
     // E:\gamedcs\Hero.h:334. DrawHeroPart and its shadow twin call this header
     // helper at each sprite draw; inlined.
     DC_ADDRESS(0x01fbc8, 0x14)
-    bool getHflip()
+    bool GetHflip()
     {
         return facing > MAP_DIRECTION_SOUTH;
     }
     // 0x004d9110 - the idle frame for the hero's current facing.
-    hero_seqid getStandSequence();
+    hero_seqid GetStandSequence();
     // 0x004e2f90 - inserts an artifact into the backpack, shifting the
     // tail up when the requested slot is occupied. `slot` < 0 means
     // "first free".
-    bool addToBackpack(const type_artifact& artifact, long slot);
-    std::string getBackpackError(TArtifact artifact) const;
-    unsigned char giveArtifact(const type_artifact& artifact,
+    bool add_to_backpack(const type_artifact& artifact, long slot);
+    std::string get_backpack_error(TArtifact artifact) const;
+    unsigned char GiveArtifact(const type_artifact& artifact,
                                unsigned char announce,
                                unsigned char checkEnd);
     const char* getClassName();
     // The DC public ?VisitedArena@hero@@QBA_NPBVNewmapCell@@@Z gives the
     // const and the bool.
-    bool visitedArena(const NewmapCell* cell) const;
-    void setVisitedArena(const NewmapCell* cell);
-    unsigned char isWieldingArtifact(int whichArtifact) const;
+    bool VisitedArena(const NewmapCell* cell) const;
+    void SetVisitedArena(const NewmapCell* cell);
+    unsigned char IsWieldingArtifact(int whichArtifact) const;
     // 0x004e2dd0 - the by-id overload: finds the artifact in the
     // backpack first, then in the equipped slots, and unequips it.
-    bool removeArtifact(TArtifact artifact);
+    bool remove_artifact(TArtifact artifact);
     // 0x004e23d0 - drains another hero's equipped slots and backpack
     // into this hero's backpack.
-    void transferArtifacts(hero* src);
+    void TransferArtifacts(hero* src);
     // 0x4e5f30 - "this hero can still be given an order this turn".
     // Declared for playerData::NextHero, which inlines nothing of it -
     // it is a real call from game.obj.
-    bool isMobile() const;
-    const char* getSpecificAbilityText();
-    const char* getSpecificAbilityTextShort();
+    bool IsMobile() const;
+    const char* GetSpecificAbilityText();
+    const char* GetSpecificAbilityTextShort();
     int valueOfSpell(SpellID spell) const;
     // hero.obj OWNS both definitions (0x4dcac0 / 0x4dc320).
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        getLuckDescription() const;
+        get_luck_description() const;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        getMoraleDescription() const;
-    int getLuck(const hero* otherHero, bool on_cursed_ground,
+        get_morale_description() const;
+    int GetLuck(const hero* otherHero, bool on_cursed_ground,
                 bool apply_limits) const;
-    int getMorale(const hero* otherHero, bool on_cursed_ground,
+    int GetMorale(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const;
     int MoraleIncreaseValue(int value);
     int LuckIncreaseValue(int value);
     int getSeerSkillRewardValue(int skill, int level);
-    int getSpellDurationBonus() const;
-    int giveExperience(int howMuch, int bCheckLevel,
+    int GetSpellDurationBonus() const;
+    int GiveExperience(int howMuch, int bCheckLevel,
                        bool show_cap_window);
-    int giveRandomArtifact();
-    void resetArtifacts();
-    void giveResource(int whichRes, int howMuch);
-    int getVisibility() const;
-    float getMagicResistanceFactor() const;
+    int GiveRandomArtifact();
+    void reset_artifacts();
+    void GiveResource(int whichRes, int howMuch);
+    int GetVisibility() const;
+    float GetMagicResistanceFactor() const;
     // The rest of the specialty factor family, all one shape (see the
     // note over GetOffenseFactor in src/hero.cpp): 0x4e42b0 / 0x4e4310 /
     // 0x4e48b0 / 0x4e4920.
-    float getArcheryFactor() const;
-    float getEagleEyeChance() const;
+    float GetArcheryFactor() const;
+    float GetEagleEyeChance() const;
     // 0x4e4840, claimed in hero.cpp - cmbtmgr's
     // CalculateGainedExperience (0x46a350) scales the whole award by it
     // with a single-precision fmul.
-    float getExperienceBonusFactor() const;
-    int getMysticismBonus() const;
+    float GetExperienceBonusFactor() const;
+    int GetMysticismBonus() const;
     TAdventureObjectType getSpecialTerrainObjectType();
-    long getCombatSpeedBonus() const;
+    long get_combat_speed_bonus() const;
 
     // Header inline at E:\gamedcs\Hero.h:634; Dreamcast calls it from both
     // hero-screen functions and the combat sub-window update, and Complete
     // inlines those sites.
     DC_ADDRESS(0x0669fc, 0x3c)
-    int getMaxMana() const
+    int GetMaxMana() const
     {
         return static_cast<int>(
-            getPrimarySkill(3) * 10 * getIntelligenceFactor());
+            GetPrimarySkill(3) * 10 * GetIntelligenceFactor());
     }
 
     // Hero.h source helpers called by Dreamcast and inlined in Complete's
@@ -955,29 +955,29 @@ public:
     // the Hero.h:645/654 can_land call. Original IsFlying@hero@@QBA_N_N@Z:
     // Boolean result and terrain flag.
     DC_ADDRESS(0x01fbdc, 0x98)
-    bool isFlying(bool check_terrain) const
+    bool IsFlying(bool check_terrain) const
     {
         return !(flags & HERO_FLAG_IN_BOAT)
-            && (flightLevel != eMasteryInvalid || isWieldingArtifact(eArtifactAngelWings))
-            && (!check_terrain || !canLand());
+            && (flightLevel != eMasteryInvalid || IsWieldingArtifact(eArtifactAngelWings))
+            && (!check_terrain || !can_land());
     }
 
     // Original CanWalkOnWater@hero@@QBA_N_N@Z has the same Boolean interface.
     DC_ADDRESS(0x01fc74, 0x98)
-    bool canWalkOnWater(bool check_terrain) const
+    bool CanWalkOnWater(bool check_terrain) const
     {
         return !(flags & HERO_FLAG_IN_BOAT)
-            && (waterWalkLevel != eMasteryInvalid || isWieldingArtifact(eArtifactBootsOfLevitation))
-            && (!check_terrain || !canLand());
+            && (waterWalkLevel != eMasteryInvalid || IsWieldingArtifact(eArtifactBootsOfLevitation))
+            && (!check_terrain || !can_land());
     }
 
     // E:\gamedcs\Hero.h:664. Dreamcast emits this header helper from
     // overview.obj; ProcessIconSelect inlines it and keeps the
     // get_obscured_town call.
     DC_ADDRESS(0x10a1f8, 0x18)
-    inline town* getOccupiedTown()
+    inline town* GetOccupiedTown()
     {
-        return getObscuredTown();
+        return get_obscured_town();
     }
 
     // The floor is an if/return pair (DC hero.h:677 opens it). VC6 emits
@@ -986,7 +986,7 @@ public:
     // `skill >= 2` test with its own induction cursor.
     VA(0x005bde40, 0x31)  // exact body + sole caller above
     DC_ADDRESS(0x02c668, 0x28)
-    int getPrimarySkill(int skill) const
+    int GetPrimarySkill(int skill) const
     {
         if (stats[skill] > 99)
             return 99;
@@ -998,9 +998,9 @@ public:
     }
 
     DC_ADDRESS(0x01fd0c, 0x24)
-    void obscureCell()
+    void obscure_cell()
     {
-        type_obscuring_object::obscureCell(HERO, id);
+        type_obscuring_object::obscure_cell(HERO, id);
     }
 
     // DC-attested header inline (E:\gamedcs\hero.h:687, params `skill` and
@@ -1008,7 +1008,7 @@ public:
     // combatManager ints; the int parameter is why each is loaded as a dword
     // before the byte store.
     DC_ADDRESS(0x070a1c, 0x10)
-    void setPrimarySkill(int skill, int amount) { stats[skill] = amount; }
+    void SetPrimarySkill(int skill, int amount) { stats[skill] = amount; }
 
     // `?AdjustPrimarySkill@hero@@QAAXHH@Z`, a Hero.h inline the Dreamcast
     // build calls out of line. The DC line table for
@@ -1018,76 +1018,76 @@ public:
     // `stats[i] += 2` expressions. No clamp - the byte read-modify-write is
     // all there is.
     DC_ADDRESS(0x063a30, 0x12)
-    void adjustPrimarySkill(int skill, int amount) { stats[skill] += amount; }
+    void AdjustPrimarySkill(int skill, int amount) { stats[skill] += amount; }
     // Original ViewStat is the ordinary hero.cpp:1709 body at 0x4d9990.
-    void viewStat(int whichStat, int isQuickView);
-    int giveSS(int iWhichSS, int iNumLevelsToGive);
+    void ViewStat(int whichStat, int isQuickView);
+    int GiveSS(int iWhichSS, int iNumLevelsToGive);
     // The secondary-skill trio at 0x4e2210 / 0x4e2250 / 0x4e22d0; SetSS
     // dispatches to the other two, so all three need the declaration.
-    void setSS(int iWhichSS, int iLevelToSet);
-    int takeSS(int iWhichSS, int iNumLevelsToTake);
-    int creatureTypeCount(int creatureType);
-    int getNthSS(int iWhich);
-    float getSurrenderCostFactor() const;
-    float getOffenseFactor() const;
-    float getDefenseFactor() const;
-    float getIntelligenceFactor() const;
-    float getFirstAidFactor() const;
-    int getSpecialTerrain() const;
+    void SetSS(int iWhichSS, int iLevelToSet);
+    int TakeSS(int iWhichSS, int iNumLevelsToTake);
+    int CreatureTypeCount(int creatureType);
+    int GetNthSS(int iWhich);
+    float GetSurrenderCostFactor() const;
+    float GetOffenseFactor() const;
+    float GetDefenseFactor() const;
+    float GetIntelligenceFactor() const;
+    float GetFirstAidFactor() const;
+    int get_special_terrain() const;
     // Claimed in src/hero.cpp (0x4e5760 / 0x4e5ff0); declared here so
     // ai_combat's inlined get_spell_damage / get_resurrection_value can
     // call them.
-    long modifySpellDamage(int spell, int damage, const class army* target_army) const;
-    TSkillMastery getSpellLevel(SpellID spell, int magicTerrain) const;
-    TSkillMastery getSpellSchoolLevel(TSpellSchool schoolMask,
+    long modify_spell_damage(int spell, int damage, const class army* target_army) const;
+    TSkillMastery get_spell_level(SpellID spell, int magicTerrain) const;
+    TSkillMastery GetSpellSchoolLevel(TSpellSchool schoolMask,
                                       int magicTerrain) const;
-    TSpellSchool getHighestSchool(TSpellSchool school_mask) const;
-    int getManaCost(int whichSpell, const class armyGroup* enemy,
+    TSpellSchool GetHighestSchool(TSpellSchool school_mask) const;
+    int GetManaCost(int whichSpell, const class armyGroup* enemy,
                     int magicTerrain) const;
-    float getCombatValueModifier() const;
+    float get_combat_value_modifier() const;
 
     // The header helper used by GetManaCost's own-stack discount
     // (armyGroup::IsMember).
     // E:\gamedcs\Hero.h:702
     DC_ADDRESS(0x0d58f8, 0x1c)
-    bool hasArmy(TCreatureType type) const
+    bool HasArmy(TCreatureType type) const
     {
         return heroArmy.IsMember(type);
     }
 
     // E:\gamedcs\Hero.h:707
     DC_ADDRESS(0x023058, 0x34)
-    int getManaCost(int iWhichSpell) const
+    int GetManaCost(int iWhichSpell) const
     {
-        return getManaCost(
+        return GetManaCost(
             iWhichSpell, NULL,
-            getSpecialTerrain());
+            get_special_terrain());
     }
 
     // Original: hero::GetSpellSchoolLevel; Hero.h:712
     // Complete's two-argument member accepts the terrain id so the four
     // expansion magic terrains remain distinct from Magic Plains.
     DC_ADDRESS(0x0d5914, 0x30)
-    TSkillMastery getSpellSchoolLevel(TSpellSchool school_mask) const
+    TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask) const
     {
-        return getSpellSchoolLevel(school_mask, getSpecialTerrain());
+        return GetSpellSchoolLevel(school_mask, get_special_terrain());
     }
 
     // E:\gamedcs\Hero.h:718
     DC_ADDRESS(0x02308c, 0x30)
-    TSkillMastery getSpellLevel(SpellID spell) const
+    TSkillMastery get_spell_level(SpellID spell) const
     {
-        return getSpellLevel(spell, getSpecialTerrain());
+        return get_spell_level(spell, get_special_terrain());
     }
-    float getNecromancyFactor(unsigned char apply_limit) const;
-    int getHeroSpellBonus(int spell_id, int target_level, int value) const;
+    float GetNecromancyFactor(unsigned char apply_limit) const;
+    int GetHeroSpellBonus(int spell_id, int target_level, int value) const;
 
     // E:\gamedcs\Hero.h:724. Dreamcast retains this header helper as a
     // standalone inline body; Complete stores the resolved sex on the live
     // hero and inlines this test at its spells.cpp caller.
     // ?IsMale@hero@@QBA_NXZ proves bool.
     DC_ADDRESS(0x1581a0, 0x18)
-    bool isMale() const
+    bool IsMale() const
     {
         return m_sex == 0;
     }
@@ -1095,20 +1095,20 @@ public:
     // DC-attested inline accessor (ai_combat.h roster); inlined in
     // AI_value_of_combat.
     DC_ADDRESS(0x02c690, 0x8)
-    float getAggression() const { return aggression; }
+    float get_aggression() const { return aggression; }
 
     // LF_MFUNCTION returns const type_artifact&, with TArtifactSlot as the
     // equipped-slot domain. UI-decoded indices convert to that domain at use.
     // E:\gamedcs\Hero.h:965
     DC_ADDRESS(0x027e8c, 0x10)
-    const type_artifact& getArtifact(TArtifactSlot slot) const
+    const type_artifact& get_artifact(TArtifactSlot slot) const
     {
         return equipped[slot];
     }
 
     // E:\gamedcs\Hero.h:970
     DC_ADDRESS(0x027e9c, 0x10)
-    const type_artifact& getBackpack(long slot) const
+    const type_artifact& get_backpack(long slot) const
     {
         return backpack[slot];
     }
@@ -1116,15 +1116,15 @@ public:
     // E:\gamedcs\Hero.h:976. Dreamcast keeps this const header wrapper as a
     // separate public; Complete inlines it at each use.
     DC_ADDRESS(0x002e60, 0x1c)
-    int getExperienceIncrement() const
+    int GetExperienceIncrement() const
     {
-        return getExperienceIncrement(Level);
+        return GetExperienceIncrement(Level);
     }
 
     // E:\gamedcs\Hero.h:981. Dreamcast records this exact typed boundary;
     // the byte-backed skillLevel array is widened by the inline return.
     DC_ADDRESS(0x037db4, 0x10)
-    TSkillMastery getSecondarySkill(TSecondarySkill skill) const
+    TSkillMastery get_secondary_skill(TSecondarySkill skill) const
     {
         // skillLevel is the packed byte-backed persistence array.  The
         // original typed facade necessarily widens that stored ordinal back
@@ -1135,7 +1135,7 @@ public:
     // E:\gamedcs\Hero.h:986. SetHeroContext preserves this header-inline
     // helper in source; inlined in SetHeroContext and move_hero.
     DC_ADDRESS(0x01fd30, 0x60)
-    type_point getTarget() const
+    type_point get_target() const
     {
         return type_point(targetX, targetY, targetZ);
     }
@@ -1143,10 +1143,10 @@ public:
     // DC hero.h:991 and the class signature record the const
     // long-returning duration accessor used by AI reward valuation.
     DC_ADDRESS(0x037dc4, 0x8)
-    long getValueOfDuration() const { return value_of_duration; }
+    long get_value_of_duration() const { return value_of_duration; }
 
     DC_ADDRESS(0x037dcc, 0x8)
-    __forceinline long getValueOfKnowledge() const
+    __forceinline long get_value_of_knowledge() const
     {
         return value_of_knowledge;
     }
@@ -1154,7 +1154,7 @@ public:
     // Dreamcast hero.h:1001/1006; both one-field accessors are inlined in
     // get_skill_value.
     DC_ADDRESS(0x037dd4, 0x8)
-    __forceinline long getValueOfPower() const
+    __forceinline long get_value_of_power() const
     {
         return value_of_power;
     }
@@ -1162,16 +1162,16 @@ public:
     // DC hero.h:1006/1011; each is one cached-value load, inlined in the
     // philai callers.
     DC_ADDRESS(0x114b88, 0x8)
-    long getValueOfSpring() const { return value_of_spring; }
+    long get_value_of_spring() const { return value_of_spring; }
 
     DC_ADDRESS(0x114b90, 0x8)
-    long getValueOfWell() const { return value_of_well; }
+    long get_value_of_well() const { return value_of_well; }
 
     // DC hero.h:1016. The const-bool mangling
     // (?is_in_spellbook@hero@@QBA_NW4SpellID@@@Z) proves this source-visible
     // header inline.
     DC_ADDRESS(0x037ddc, 0x10)
-    bool isInSpellbook(SpellID spell) const
+    bool is_in_spellbook(SpellID spell) const
     {
         return in_spellbook[spell];
     }
@@ -1180,35 +1180,35 @@ public:
     // AI_set_hero_bonuses.
     // E:\gamedcs\Hero.h:1021
     DC_ADDRESS(0x114b98, 0x8)
-    void setValueOfDuration(long arg)
+    void set_value_of_duration(long arg)
     {
         value_of_duration = arg;
     }
 
     // E:\gamedcs\Hero.h:1026
     DC_ADDRESS(0x114ba0, 0x8)
-    void setValueOfKnowledge(long arg)
+    void set_value_of_knowledge(long arg)
     {
         value_of_knowledge = arg;
     }
 
     // E:\gamedcs\Hero.h:1031
     DC_ADDRESS(0x114ba8, 0x8)
-    void setValueOfPower(long arg)
+    void set_value_of_power(long arg)
     {
         value_of_power = arg;
     }
 
     // E:\gamedcs\Hero.h:1036
     DC_ADDRESS(0x114bb0, 0x8)
-    void setValueOfSpring(long arg)
+    void set_value_of_spring(long arg)
     {
         value_of_spring = arg;
     }
 
     // E:\gamedcs\Hero.h:1041
     DC_ADDRESS(0x114bb8, 0x8)
-    void setValueOfWell(long arg)
+    void set_value_of_well(long arg)
     {
         value_of_well = arg;
     }
@@ -1216,7 +1216,7 @@ public:
     // DC-attested inline helper; inlined in SetShrineHelpText. The original
     // public ?SpellIsAvailable@hero@@QBA_NH@Z proves the bool return.
     DC_ADDRESS(0x01fd90, 0x1a)
-    bool spellIsAvailable(int spell) const
+    bool SpellIsAvailable(int spell) const
     {
         return available_spells[spell];
     }
@@ -1233,8 +1233,8 @@ public:
     // assembly through a NormalDialog and calls hero::assembleCombinationArtifact on yes.
     // Name provisional.
     void offerCombinationArtifactAssembly(long slot);
-    boat* findSummonableBoat() const;
-    void placeInMap(int iPlayer, type_point point, bool reset_flags);
+    boat* find_summonable_boat() const;
+    void PlaceInMap(int iPlayer, type_point point, bool reset_flags);
     int load(TAbstractFile* infile, int saveVersion);
     int save(TAbstractFile* outfile);
 
@@ -1272,7 +1272,7 @@ extern type_movement_constants move_constants;
 
 // E:\gamedcs\hero.cpp:267
 std::bitset<kNumSpells> markArtifactSpells(int artifactId);
-int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
+int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
              unsigned char bQuickView);
 
 // Retail hero-screen state. The first datum is an actual type_artifact:
@@ -1380,17 +1380,17 @@ public:
     THeroScreenWindow();
     virtual ~THeroScreenWindow();
     virtual int windowHandler(class message& msg);
-    void updateSlot(TArtifactSlot slot);
-    void updateAllSlots();
-    void heroMessageUpdate(char* cText);
-    void updateHeroScreenStatusBar(class message* msg);
-    void updateHeroLocator(int iWhich);
-    void updateHeroLocators();
+    void update_slot(TArtifactSlot slot);
+    void update_all_slots();
+    void HeroMessageUpdate(char* cText);
+    void UpdateHeroScreenStatusBar(class message* msg);
+    void UpdateHeroLocator(int iWhich);
+    void UpdateHeroLocators();
     // 0x4e1a50, thiscall with no arguments and NOT virtual (absent from
     // vtable 0x63eae8). It dereferences no THeroScreenWindow member at
     // all - `this` only ever feeds member calls - so the layout above
     // needs nothing for it.
-    void setupHeroView();
+    void SetupHeroView();
     virtual int exitDialog(class message& msg);
 };
 SIZE(THeroScreenWindow, 0x68);

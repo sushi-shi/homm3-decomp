@@ -244,8 +244,8 @@ bool combatManager::AICheckRetreat()
         if (gpGame->sSetup.difficulty == 1 && Random(1, 100) <= 50)
             return false;
     }
-    if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
-        || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar)))
+    if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
+        || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar)))
         return false;
     if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatHero
         && gpGame->sMapHeader.m_victoryCondition.HeroID
@@ -278,7 +278,7 @@ bool combatManager::AICheckRetreat()
     long artifactsValue = 0;
     type_artifact artifact;
     { for (long i = 0; i < kNumArtifactSlots + 1; i++) {
-            artifact = Heroes[currControl]->getArtifact(TArtifactSlot(i));
+            artifact = Heroes[currControl]->get_artifact(TArtifactSlot(i));
             if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = AI_get_value_of_artifact(
@@ -290,7 +290,7 @@ bool combatManager::AICheckRetreat()
         }
     }
     { for (long i = 0; i < 64; i++) {
-            artifact = Heroes[currControl]->getBackpack(i);
+            artifact = Heroes[currControl]->get_backpack(i);
             if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = AI_get_value_of_artifact(
@@ -819,12 +819,12 @@ bool combatManager::can_cast_spells(long side, bool hero_spell) const
         return false;
     if (hero_spell) {
         if (Heroes[side] == NULL
-                || !Heroes[side]->isWieldingArtifact(eArtifactSpellbook))
+                || !Heroes[side]->IsWieldingArtifact(eArtifactSpellbook))
             return false;
     }
-    if (Heroes[0] != NULL && Heroes[0]->isWieldingArtifact(eArtifactOrbOfInhibition))
+    if (Heroes[0] != NULL && Heroes[0]->IsWieldingArtifact(eArtifactOrbOfInhibition))
         return false;
-    if (Heroes[1] != NULL && Heroes[1]->isWieldingArtifact(eArtifactOrbOfInhibition))
+    if (Heroes[1] != NULL && Heroes[1]->IsWieldingArtifact(eArtifactOrbOfInhibition))
         return false;
     return true;
 }
@@ -850,14 +850,14 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
         hero* castingHero = Heroes[side];
         long best = 0;
         for (SpellID spell = 10; spell < kNumSpells; spell++) {
-            if (!castingHero->spellIsAvailable(spell))
+            if (!castingHero->SpellIsAvailable(spell))
                 continue;
             if (spell == eSpellFrostRing || spell == eSpellFireball
                     || spell == eSpellInferno
                     || spell == eSpellMeteorShower) {
                 TSkillMastery mastery =
-                    castingHero->getSpellLevel(spell, m_magicTerrain);
-                if (castingHero->getManaCost(spell, ArmyGroups[1 - side],
+                    castingHero->get_spell_level(spell, m_magicTerrain);
+                if (castingHero->GetManaCost(spell, ArmyGroups[1 - side],
                                               m_magicTerrain)
                         > castingHero->mana)
                     continue;

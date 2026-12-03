@@ -136,7 +136,7 @@ Five method-property findings remain visible after review:
 | Declaration | Evidence for the authored property |
 | --- | --- |
 | `widget::open` | Complete widget vtable 0x643c90 slot 1 is 0x5fe4d0; DC's method is ordinary. |
-| `hero::getExperienceIncrement() const` | DC's LF_METHOD marks both overloads static, but the nullary LF_MFUNCTION and dc 0x2e60 have a const receiver and read its level. The one-argument overload is static. |
+| `hero::GetExperienceIncrement() const` | DC's LF_METHOD marks both overloads static, but the nullary LF_MFUNCTION and dc 0x2e60 have a const receiver and read its level. The one-argument overload is static. |
 | `sample::~sample` | Complete vtable 0x6416d0 has the deleting destructor in slot 0. |
 | `Bitmap816::zBufferDraw` with eleven arguments | Complete's four-slot vtable 0x63ba14 contains only the eight-argument screen wrapper at 0x44fdf0; the raw-buffer body 0x44fba0 has no slot. |
 | `CNetMsgHandlerPause::~CNetMsgHandlerPause` | Complete adds the virtual base destructor and the derived deleting wrapper 0x557eb0 in vtable 0x640f04 slot 0. |

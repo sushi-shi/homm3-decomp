@@ -249,7 +249,7 @@ explicit text/border counters retain DC75/76 and86/87/88; their spellings and
 layout-declaration placement are independently score-flat. A merged retail
 CFG therefore does not justify collapsing positively evidenced source tests.
 
-The canonical `hero::getPrimarySkill` (0x5bde40) demonstrates that identical
+The canonical `hero::GetPrimarySkill` (0x5bde40) demonstrates that identical
 retained helper bytes do not imply identical expanded callers. Its signed-byte
 temporary and direct `m_stats[skill]` expressions both emit the exact 49-byte
 body. The latter closes `type_spellvalue::type_spellvalue` (64.3242% to exact)

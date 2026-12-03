@@ -984,11 +984,11 @@ type_point advManager::get_mouse_map_point() const
 // views with one braced condition each (byte-neutral). DC 1262..1265 and
 // Mac 0x82cc..0x82fc test the player's hero id ahead of GetCurrHero, and DC
 // 1420 stores the town cell in eventCell (97.87 -> 97.98). Residual: the
-// first getLocation construction's y/z bitfield inserts fold into one mask
-// here (retail keeps the out-of-line xor/`and dh` form), getTarget's load
+// first get_location construction's y/z bitfield inserts fold into one mask
+// here (retail keeps the out-of-line xor/`and dh` form), get_target's load
 // order, and the shipyard pair's scheduling. That last one is TU state: the
 // former `while (1)` walk scored 99.22 with every other byte unchanged, and
-// there a direct getObscuredTown (DC 1398) in place of the getOccupiedTown
+// there a direct get_obscured_town (DC 1398) in place of the GetOccupiedTown
 // wrapper flipped it back to 97.98.
 // DC original public ?DoAdvCommand@advManager@@QAAPAVNewmapCell@@AAUtype_point@@@Z
 // proves a type_point reference. Retail immediately accesses the supplied
@@ -1029,20 +1029,20 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             break;
 
         {
-            // DC 1286 nests getLocation and GetCell in the terrain sample lookup.
+            // DC 1286 nests get_location and GetCell in the terrain sample lookup.
             sample* sampleToPlay =
-                cursorSamples[GetCell(currHero->getLocation())->GroundSet];
-            if (currHero->isFlying(false))
+                cursorSamples[GetCell(currHero->get_location())->GroundSet];
+            if (currHero->IsFlying(false))
                 sampleToPlay = cursorSamples[10];
             sampleToPlay->memSample.memLooping = 0;
             g_walkSample = gpSoundManager->MemorySample(sampleToPlay);
         }
 
-        SeedTo(currHero->getTarget());
+        SeedTo(currHero->get_target());
 
         gpSearchArray->BuildPath(
             currHero,
-            (currHero->isFlying(false) || currHero->canWalkOnWater(false))
+            (currHero->IsFlying(false) || currHero->CanWalkOnWater(false))
                 ? currHero->currMobility
                 : 0xea5f);
 
@@ -1078,7 +1078,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 if (noMove || foughtBattle || gbHitEvent)
                     break;
 
-                if (!currHero->isFlying(true) && !currHero->canWalkOnWater(true)) {
+                if (!currHero->IsFlying(true) && !currHero->CanWalkOnWater(true)) {
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
@@ -1126,7 +1126,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_VIEW_OBSCURED_TOWN:
         DemobilizeCurrHero(false, true);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        newTown = currHero->getObscuredTown();  // DC 1398, Mac 0x8920 call it directly
+        newTown = currHero->get_obscured_town();  // DC 1398, Mac 0x8920 call it directly
         newTown->View(0);
         eventCell = NULL;
         break;
@@ -1159,7 +1159,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             if (gbLowMemory)
                 SetEnvironmentOrigin(type_point(-1, -1, 0), 1);
             TrimLoopingSounds(0);
-            heroView(viewingPlayer->m_currHeroId, 0, 0, 0);
+            HeroView(viewingPlayer->m_currHeroId, 0, 0, 0);
             if (gbLowMemory)
                 SetEnvironmentOrigin(get_map_center(), 1);
             if (gbRemoteOn && g_dPlay) {
@@ -1375,7 +1375,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             SetHeroContext(localPlayer->m_currHeroId, 0, false, true);
         }
 
-        type_point heroPoint = currHero->getLocation();
+        type_point heroPoint = currHero->get_location();
 
         NewmapCell* standingOn = GetCell(heroPoint);
         if (!standingOn->is_trigger)
@@ -1383,7 +1383,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (standingOn->type == ANCHOR_POINT)
             break;
 
-        DoEvent(standingOn, currHero->getLocation());
+        DoEvent(standingOn, currHero->get_location());
         break;
     }
 
@@ -2002,7 +2002,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     playerData* thisPlayer = gpGame->getLocalPlayer();
     if (thisPlayer->m_currHeroId != -1) {
         currHero = gpGame->getHero(thisPlayer->m_currHeroId);
-        heroMobile = currHero->isMobile();
+        heroMobile = currHero->IsMobile();
     }
     if (currHero && currHero->mapZ == last_map_hover.z) {
         if (currHero->mapX == last_map_hover.x && currHero->mapY == last_map_hover.y) {
@@ -2317,8 +2317,8 @@ NewmapCell* type_cell_adjuster::get_trigger_cell(NewmapCell* map_cell, int x, in
     if (x == advManager::HERO_VIEW_TILE_X && y == advManager::HERO_VIEW_TILE_Y
             && gpGame->getCurrHeroId() != -1) {
         mobile_hero = gpGame->getCurrHero();
-        if (mobile_hero && !mobile_hero->isOnMap()) {
-            mobile_hero->obscureCell();
+        if (mobile_hero && !mobile_hero->is_on_map()) {
+            mobile_hero->obscure_cell();
             return map_cell;
         }
         mobile_hero = NULL;
@@ -2331,10 +2331,10 @@ NewmapCell* type_cell_adjuster::get_trigger_cell(NewmapCell* map_cell, int x, in
     if (trigger_cell->type != map_cell->type) {
         if (trigger_cell->type == HERO) {
             obscuring_hero = gpGame->getHero(trigger_cell->m_extraInfo);
-            obscuring_hero->restoreCell();
+            obscuring_hero->restore_cell();
         } else if (trigger_cell->type == BOAT) {
             obscuring_boat = gpGame->getBoat(trigger_cell->m_extraInfo);
-            obscuring_boat->restoreCell();
+            obscuring_boat->restore_cell();
         }
     }
     return trigger_cell;
@@ -2348,15 +2348,15 @@ MAC_ADDRESS(0x00c0d4, 0x80)
 void type_cell_adjuster::restore_cell()
 {
     if (obscuring_hero) {
-        obscuring_hero->obscureCell();
+        obscuring_hero->obscure_cell();
         obscuring_hero = NULL;
     }
     if (obscuring_boat) {
-        obscuring_boat->obscureCell();
+        obscuring_boat->obscure_cell();
         obscuring_boat = NULL;
     }
     if (mobile_hero) {
-        mobile_hero->restoreCell();
+        mobile_hero->restore_cell();
         mobile_hero = NULL;
     }
 }
@@ -3437,7 +3437,7 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
         sprintf(temp, g_generalText->GetText(GENERAL_TEXT_SHRINE_SPELL_FORMAT),
                 akSpellTraits[spell].m_name);
         strcat(buffer, temp);
-        if (current_hero && current_hero->spellIsAvailable(spell)) {
+        if (current_hero && current_hero->SpellIsAvailable(spell)) {
             strcat(buffer, separator_2);
             strcat(buffer,
                    g_generalText->GetText(GENERAL_TEXT_KNOWN_SHRINE_SPELL));
@@ -3505,7 +3505,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
                 akSSkillTraits[skill].m_name);
         strcat(buffer, tempText);
         if (current_hero
-            && current_hero->getSecondarySkill(TSecondarySkill(skill))) {
+            && current_hero->get_secondary_skill(TSecondarySkill(skill))) {
             strcat(buffer, separator_2);
             strcat(buffer, g_generalText->GetText(
                 GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL));
@@ -3640,7 +3640,7 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 // not the separately owned viewing-player mask at 0x69ccbc.
 // Native source reads the current-hero id at each use; a cached local breaks
 // retail's shared DWORD tests. Keep GetHero for the level guard (DC line 4595)
-// and GetCurrHero/getLocation for the current-hero branch (4642/4645).
+// and GetCurrHero/get_location for the current-hero branch (4642/4645).
 // GetCell(last_map_hover) owns the parameter copy and second validity check.
 //
 // The no-hero/current-hero split is if/else. Cursor exits remain at their
@@ -3739,7 +3739,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 return 1;
             } else {
                 hero* currHero = gpGame->getCurrHero();
-                if (currHero->getLocation() == last_map_hover) {
+                if (currHero->get_location() == last_map_hover) {
                     gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
@@ -3919,7 +3919,7 @@ int advManager::ProcessSearch(int x, int y, int z)
         return 1;
     }
 
-    if (currHero->getNumberInBackpack(true)
+    if (currHero->get_number_in_backpack(true)
             == HERO_BACKPACK_CAPACITY) {
         if (!g_currentPlayer->IsHuman()) {
             type_point invalidPoint(-1, -1, -1);
@@ -3969,7 +3969,7 @@ int advManager::ProcessSearch(int x, int y, int z)
         && gpGame->ultimateY == y
         && gpGame->ultimateZ == z
         && gpGame->ultimateValid) {
-        if (currHero->getNumberInBackpack(true)
+        if (currHero->get_number_in_backpack(true)
                 >= HERO_BACKPACK_CAPACITY) {
             if (g_currentPlayer->IsHuman())
                 NormalDialog(
@@ -3995,13 +3995,13 @@ int advManager::ProcessSearch(int x, int y, int z)
                              -1, 0, -1, 0, -1, 0);
 
                 NormalDialog(type_artifact(eArtifactHolyGrail)
-                                 .getDescription().c_str(),
+                                 .get_description().c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
                 gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
 
-            currHero->giveArtifact(grail, 1, 1);
+            currHero->GiveArtifact(grail, 1, 1);
             gpGame->ultimateValid = 0;
         }
     } else if (g_currentPlayer->IsHuman()) {
@@ -4330,8 +4330,8 @@ int GetFlaggedObjectOwner(NewmapCell* thisCell)
 
     if (type == HERO) {
         hero* thisHero = gpGame->getHero(extraInfo);
-        type = thisHero->getObscuredType();
-        extraInfo = thisHero->getObscuredExtraInfo();
+        type = thisHero->get_obscured_type();
+        extraInfo = thisHero->get_obscured_extra_info();
     }
 
     switch (type) {
@@ -4377,53 +4377,53 @@ void advManager::DrawHeroPart(int part, TDrawParts& heroParts, int baseX,
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->getLocation());
+        NewmapCell* heroCell = GetCell(currHero->get_location());
 
         if (!heroCell->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
-                currHero->getStandSequence(),
+                currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
                 gpWindowManager->screenBitmap, baseX, baseY + 8,
-                currHero->getHflip());
+                currHero->GetHflip());
         }
 
         boatFlagIcons[currBoat->type][currBoat->playerOwner]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         boatIcons[currBoat->type]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
     } else if (currHero->playerOwner >= 0 && currHero->playerOwner < kNumPlayers) {
         flagIcons[currHero->playerOwner]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         cursorIcons[currHero->hero_class]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
     }
 }
 
@@ -4444,53 +4444,53 @@ void advManager::DrawHeroPartShadow(int part, TDrawParts& heroParts,
             return;
 
         boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->getLocation());
+        NewmapCell* heroCell = GetCell(currHero->get_location());
 
         if (!heroCell->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
-                currHero->getStandSequence(),
+                currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
                 gpWindowManager->screenBitmap, baseX, baseY + 8,
-                currHero->getHflip());
+                currHero->GetHflip());
         }
 
         boatFlagIcons[currBoat->type][currBoat->playerOwner]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         boatIcons[currBoat->type]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
     } else if (currHero->playerOwner >= 0 && currHero->playerOwner < kNumPlayers) {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         cursorIcons[currHero->hero_class]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currHero->getHflip());
+            currHero->GetHflip());
     }
 }
 
@@ -4505,24 +4505,24 @@ void advManager::DrawBoatPart(int part, TDrawParts& boatParts, int baseX,
     boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    if (!GetCell(currBoat->getLocation())->IsBeachBorder) {
+    if (!GetCell(currBoat->get_location())->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHero(
-            currBoat->getStandSequence(),
+            currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currBoat->getHflip());
+            currBoat->GetHflip());
     }
 
     boatIcons[currBoat->type]->DrawHero(
-        currBoat->getStandSequence(),
+        currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8,
-        currBoat->getHflip());
+        currBoat->GetHflip());
 }
 
 VA(0x004109b0, 0x24F)
@@ -4535,24 +4535,24 @@ void advManager::DrawBoatPartShadow(int part, TDrawParts& boatParts,
     boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    if (!GetCell(currBoat->getLocation())->IsBeachBorder) {
+    if (!GetCell(currBoat->get_location())->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHeroShadow(
-            currBoat->getStandSequence(),
+            currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            currBoat->getHflip());
+            currBoat->GetHflip());
     }
 
     boatIcons[currBoat->type]->DrawHeroShadow(
-        currBoat->getStandSequence(),
+        currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
         gpWindowManager->screenBitmap, baseX, baseY + 8,
-        currBoat->getHflip());
+        currBoat->GetHflip());
 }
 
 // E:\gamedcs\advmgr.cpp:5941
@@ -7228,7 +7228,7 @@ static TSkillMastery get_identify_level(type_point point)
     for (long i = 0; i < player.numHeroes; i++) {
         hero* const this_hero = gpGame->getHero(player.heroes[i]);
         if (this_hero->getIdentifyLevel() > result
-            && this_hero->isInIdentifyRange(point))
+            && this_hero->IsInIdentifyRange(point))
             result = this_hero->getIdentifyLevel();
     }
     return result;
@@ -7245,7 +7245,7 @@ void advManager::HeroQuickView(int heroId, int x, int y,
                                bool display_drop_shadow)
 {
     hero* theHero = gpGame->getHero(heroId);
-    type_point heroPoint = theHero->getLocation();
+    type_point heroPoint = theHero->get_location();
 
     TSkillMastery identifyLevel = get_identify_level(heroPoint);
 
@@ -7445,13 +7445,13 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
         {
             type_point point(map_origin.x + cellx, map_origin.y + celly,
                              map_origin.z);
-            inIdentifyRange = currHero->isInIdentifyRange(point);
+            inIdentifyRange = currHero->IsInIdentifyRange(point);
         }
         if ((inIdentifyRange
              && currHero->getIdentifyLevel() != eMasteryInvalid)
             || DebugViewAll) {
             int like = get_like_modifier(currHero, type);
-            const int diplomacy = currHero->getSecondarySkill(eSecSkillDiplomacy);
+            const int diplomacy = currHero->get_secondary_skill(eSecSkillDiplomacy);
             const float strengthRatio =
                 static_cast<float>(AI_approximate_strength(currHero))
                 / static_cast<float>(akCreatureTypeTraits[type].AI_value
@@ -7581,7 +7581,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
 }
 
 // Dreamcast lines 9455/9461/9470 name curr and cell and preserve the
-// getCurrHero, getLocation and updateScreen helper boundaries.
+// getCurrHero, get_location and updateScreen helper boundaries.
 // DC 9435..9450 are four separate guard returns, not one conjunction.
 VA(0x00417680, 0x1AF)
 DC_ADDRESS(0x01a520, 0x13c)
@@ -7601,9 +7601,9 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     bCurHeroMobile = 0;
     hero* curr = gpGame->getCurrHero();
     StopCursor(true);
-    curr->obscureCell();
+    curr->obscure_cell();
 
-    type_point point = curr->getLocation();
+    type_point point = curr->get_location();
     NewmapCell* cell = GetCell(point);
 
     curr->facing = cursorDirection;
@@ -7711,14 +7711,14 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     // DC 9570 reloads the selected player's current hero id after storing
     // it, then passes that member to GetHero.
     hero* curr = gpGame->getHero(player->m_currHeroId);
-    NewmapCell* cell = GetCell(curr->getLocation());
+    NewmapCell* cell = GetCell(curr->get_location());
 
     if (!waitingPlayer) {
         cursorType = (curr->flags & hero::HERO_FLAG_IN_BOAT)
                            ? BOAT
                            : HERO;
         cursorDirection = curr->facing;
-        cursorSequence = curr->getStandSequence();
+        cursorSequence = curr->GetStandSequence();
         cursorFrameCount = 0;
         if (gbRemoteOn && !g_followPlayerMode && !g_completeDrawMessageBypass) {
             if (g_currentPlayer->IsHuman()) {
@@ -7729,7 +7729,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
                     return;
             }
         }
-        curr->restoreCell();
+        curr->restore_cell();
     }
 
     unsigned char screenRedrawn = 0;
@@ -7768,7 +7768,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         && (status == STATUS_ACTIVE || g_currentPlayer->isLocalHuman())) {
         Reseed(0, 0);
         if (curr->targetX >= 0) {
-            type_point routeTarget = curr->getTarget();
+            type_point routeTarget = curr->get_target();
             SeedTo(routeTarget);
         }
         ShowRoute(0, 0, 1);
@@ -8266,7 +8266,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         return;
     }
 
-    SeedTo(curr->getTarget());
+    SeedTo(curr->get_target());
     steps = gpSearchArray->BuildPath(curr, 59999);
     if (gpSearchArray->get_path_steps() > 0 && steps > 0) {
         memset(pRouteArray, 0,
@@ -8274,7 +8274,7 @@ void advManager::ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton)
                    * sizeof(unsigned short));
         bShowRoute = 1;
         testMobility = curr->currMobility;
-        point = curr->getLocation();
+        point = curr->get_location();
         native_terrain = curr->heroArmy.GetNativeTerrain();
 
         for (i = gpSearchArray->get_path_steps() - 1; i >= 0; i--) {
@@ -8359,7 +8359,7 @@ void advManager::CheckDimHero()
 {
     if (!g_currentPlayer->isLocalHuman() || gpGame->getCurrHeroId() == -1)
         return;
-    if (!gpGame->getCurrHero()->isMobile()) {
+    if (!gpGame->getCurrHero()->IsMobile()) {
         ShowRoute(1, 0, 0);
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         gpAdvManager->CheckDimNextHeroBut();
@@ -8395,7 +8395,7 @@ void advManager::SeedTo(type_point target)
         return;
 
     hero* currentHero = gpGame->getCurrHero();
-    type_point start = currentHero->getLocation();
+    type_point start = currentHero->get_location();
 
     if (!seedingValid) {
         gpSearchArray->SeedPosition(currentHero, start, target,

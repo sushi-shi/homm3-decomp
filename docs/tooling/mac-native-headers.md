@@ -84,7 +84,7 @@ instruction-order difference as proof of a platform difference:
 | `philAI::GetTurnAIVars` | One bonus formula; signed-byte difficulty makes the quarter arithmetic exact. |
 | `NewfullMap::rebuildObjectTypeIndex` | One declaration order, comparison and unsigned-short conversion. |
 | `NewfullMap::readMonsterData` | One signed-short quantity, inherited monster fields, and switch without an invented default assignment. Windows rises from 97.3333% to 98.4017%. Both Complete builds explicitly clear bits 27..30. |
-| `hero::getLevel` | One ordinary helper. VC6 chooses to expand it without a compiler-specific `inline` keyword. |
+| `hero::GetLevel` | One ordinary helper. VC6 chooses to expand it without a compiler-specific `inline` keyword. |
 
 This removes thirteen `HOMM3_TARGET_MAC` conditionals and one `_MSC_VER` inline
 fork. The seven remaining Mac guards in source files cover four little-endian
@@ -101,7 +101,7 @@ With shared source, the Mac comparisons for `value_of_war_factory` and
 sequences still agree. Their Windows scores remain 99.4198% and 97.8723%.
 
 A real comparison through this path reproduced all 148 bytes of
-`hero::getHighestSchool`. This control does not validate all pairs or older
+`hero::GetHighestSchool`. This control does not validate all pairs or older
 scores. Native-library linkage names and references need current validation;
 missing mappings remain unavailable comparisons.
 
@@ -116,7 +116,7 @@ Other fixes add missing owning includes, use native MSL for the VC6 min/max
 fallback and CRT spelling differences, and keep VC6-only delete annotations in
 the VC6 branch. The platform boundary does not change game fields or virtual
 rosters. The source-evidenced CObject base restoration is described above.
-The unsupported `giveExperience` parameter fork was removed: neither the raw
+The unsupported `GiveExperience` parameter fork was removed: neither the raw
 PEF nor any expanded section contains the alleged retail symbol. Both compiler
 candidates now use the existing Windows/DC unsigned-char declaration.
 
@@ -170,7 +170,7 @@ serialization layer.
 A full comparison run after `95c00a90` rebuilt 78 affected VC6 units and
 refreshed all retail targets. Windows retains 4,304 / 4,781 exact MAX and
 97.20% weighted MAX. No exact function was lost and no MAX decreased;
-`hero::giveArtifact` MAX increased from 95.3644% to 95.4534%. All 4,781
+`hero::GiveArtifact` MAX increased from 95.3644% to 95.4534%. All 4,781
 reported function sizes stayed unchanged; two already-nonexact current scores
 moved. This is not a claim that every emitted instruction stayed identical.
 The existing Mac profiles compared all 66 admitted functions, with 13 exact.

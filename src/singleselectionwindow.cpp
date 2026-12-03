@@ -3834,7 +3834,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
                 CHeroDlg dlg(!saveGameMode && !loadMode);
                 dlg.CreateWin(HeroPix[displayFace], faceName,
                               heroSpecificAbility, heroId,
-                              theHero->getSpecificAbilityTextShort(),
+                              theHero->GetSpecificAbilityTextShort(),
                               theHero->getClassName());
                 dlg.doModal(false);
             }
@@ -3869,7 +3869,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
                     dlg.CreateWin(HeroPix[displayFace],
                                   GetHeroName(id - SSW_HERO_DETAIL_FIRST),
                                   heroSpecificAbility, heroNbr,
-                                  theHero->getSpecificAbilityTextShort(),
+                                  theHero->GetSpecificAbilityTextShort(),
                                   theHero->getClassName());
                     dlg.doModal(false);
                 }

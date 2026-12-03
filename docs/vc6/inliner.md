@@ -302,8 +302,8 @@ the budget-trace lane read out of C2 agrees: TViewArmyWindow's group
 constructor 1075, VWDrawShroud 497, VWDrawAdvObjShadow 946,
 DisplayLCWinLoss 523, calculate_demand 1132, AI_AttemptMove 1097,
 hero::initialize 848, readTownData 1243, NewSMapHeader::load 1436,
-CScenarioInfoDlg 4346, getMoraleDescription 1281, getLuckDescription 650,
-isWieldingArtifact 149.
+CScenarioInfoDlg 4346, get_morale_description 1281, get_luck_description 650,
+IsWieldingArtifact 149.
 
 ### 4.2 What each construct costs
 
@@ -548,8 +548,8 @@ carrier only where the cost the carrier supplies is at most that:
 | carrier | Dreamcast | as `assert` | without | verdict |
 |---|---|---|---|---|
 | TCSLock (mousemgr) | 292..293 unrecorded | 41 > 40: exact | 39: CheckUpdate 96.73 | assert |
-| hero::giveSS | 4628..4631 | exact | checkLevel 51.95, setSS 3.8, initialize | assert |
-| hero::getHeroSpellBonus (2) | 6429..6430 | exact | modifySpellDamage 32.59 | asserts |
+| hero::GiveSS | 4628..4631 | exact | CheckLevel 51.95, SetSS 3.8, initialize | assert |
+| hero::GetHeroSpellBonus (2) | 6429..6430 | exact | modify_spell_damage 32.59 | asserts |
 | CDPlayHeroes::CompressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
 | type_AI_creature_purchaser::do_purchase (2) | 2627..2628 | buy_creatures 51.62, value_of_hiring 79.17 | | VERIFY: the cost is expression-dependent |
 | game::saveString | 2532 only | saveSignPool 6.5, saveRumours 27.56 | | VERIFY; nothing proves a statement |
@@ -1840,7 +1840,7 @@ its ordinary body expands while `VWCompleteDraw` remains a call.
 
 ### Separate input/output cursors can identify a missing transform
 
-`hero::updateSpellList` (0x4d95d0) reached 81.04% with hand-written spell-grant
+`hero::update_spell_list` (0x4d95d0) reached 81.04% with hand-written spell-grant
 loops. Retail keeps an input cursor and a separately homed output cursor in
 each loop, alongside a bitset owner/offset. Its bounds check runs before the
 logical OR, although the bit value test can still short-circuit. A scalar
@@ -1977,7 +1977,7 @@ or as a separate statement produces identical bytes. Restoring the proven
 
 ### Loop scope and message-helper structure can jointly restore register roles
 
-`THeroScreenWindow::updateSlot` (0x4daf90) stopped at 81.7% with its saved
+`THeroScreenWindow::update_slot` (0x4daf90) stopped at 81.7% with its saved
 register permutation attributed to C1 handle state. The message helper had
 an unsupported inline keyword, redundant constructor stores, and its final
 `WIDGET_DRAWN` assignment moved outside the original branches. Restoring the
@@ -2063,8 +2063,8 @@ obsolete. The point-site depth pin and both drawing-helper pins are removed.
 With ordinary helpers, a single conditional expression for the DC `wStat`
 local reaches 96.3861%. Writing the two bitfield coordinate steps as `+=`
 then reaches 100%. Passive C2 traces show why: explicit `x = x + delta` gives
-the constructor in `getTarget` budget 62 against cost 59; compound updates
-give it 58, so it remains a call. The later `getLocation` constructor receives
+the constructor in `get_target` budget 62 against cost 59; compound updates
+give it 58, so it remains a call. The later `get_location` constructor receives
 66 and expands, exactly as retail requires. The prefix loop decrement is
 byte-flat. Both source forms have the same coordinate semantics, but different
 pre-inline costs; no dummy expression or artificial declaration is necessary.
@@ -2169,20 +2169,20 @@ source declarations and measure that collateral rather than restoring local
 variants to recover compiler state.
 
 
-The same recovered wrapper resolves `hero::updateStats` at `0x4e16d0`.
+The same recovered wrapper resolves `hero::UpdateStats` at `0x4e16d0`.
 Dreamcast `hero.cpp:4255/4262` explicitly calls `limit` after `GetLuck` and
 `GetMorale`. Replacing the former nested `cppMin(cppMax(...))` calls reaches
 100% from 86.0900%. The old reconstruction's extra intermediate load and
 store were evidence of a wrong source helper chain, rather than an
 unexplained branch-threading limitation.
 
-`hero::useSpell` also calls a by-value wrapper: Dreamcast line 1505 names
+`hero::UseSpell` also calls a by-value wrapper: Dreamcast line 1505 names
 `max`, which calls the reference selector `_cpp_max`. Using the canonical
 `homm3_minmax.h` wrapper preserves its 100% match while removing a local
 helper that returned a reference to one of its own by-value parameters.
 Include the wrapper header after Windows headers so its macro cleanup is
 still effective at the caller. Placing it before those headers lets the
-Windows `max` macro replace the source call: `useSpell` falls to 77.0690%,
+Windows `max` macro replace the source call: `UseSpell` falls to 77.0690%,
 and its expansion in `fly` falls from 32.6234% to 29.7013%. Correct ordering
 restores both previous scores. Every other hero function is byte-flat,
 including the two parked hero register-allocation cases.
@@ -2198,16 +2198,16 @@ visibility and object ownership must be checked together.
 
 ### Check overload resolution before changing inline budgets
 
-`hero::fly` (0x4e59a0) had fallen from 100% to 32.6234% even though its
+`hero::Fly` (0x4e59a0) had fallen from 100% to 32.6234% even though its
 two-statement source still agreed with Dreamcast. A non-const one-argument
-`getManaCost` facade shadowed the const facade proven by `Hero.h:707`.
+`GetManaCost` facade shadowed the const facade proven by `Hero.h:707`.
 The tree also carried separate ordinary non-const and inline const bodies
 for the three-argument operation. Retail x86 does not establish that
 constness distinction; Dreamcast proves one const interface.
 
 Consolidating those into one ordinary const body restores 96.6753%, keeps
 the retained mana-cost body at 100%, and restores the point-constructor and
-map-cell calls in `fly`. The remaining call was `getSpellSchoolLevel` where
+map-cell calls in `fly`. The remaining call was `GetSpellSchoolLevel` where
 retail retains `getSpellLevel`. Dreamcast lines 6074 and 6076 put mastery
 resolution and cost lookup in separate statements. Restoring that local
 recovers all 248 bytes of `fly` while the 239-byte mana-cost body stays exact.
@@ -2239,8 +2239,8 @@ as different behavior.
 
 ### Release-elided preconditions can retire small-helper overrides
 
-The `giveSS`, `get_normal_cursor`, `do_purchase`, `compressMsg` and
-`getHeroSpellBonus` controls in [the union/pragma audit](../reconstruction/union-pragma-audit.md#small-helpers-release-verification-recovery)
+The `GiveSS`, `get_normal_cursor`, `do_purchase`, `compressMsg` and
+`GetHeroSpellBonus` controls in [the union/pragma audit](../reconstruction/union-pragma-audit.md#small-helpers-release-verification-recovery)
 replace five `auto_inline(off)` regions with meaningful
 `HOMM3_RELEASE_VERIFY` input/array preconditions. Each has a possible leading
 CodeView gap and a deletion-only negative control. Their bodies remain exact;
@@ -2260,17 +2260,17 @@ VC6, whose optimization emits no code here. A macro that discards its argument
 before compilation cannot supply the same compiler input. Nor does a successful
 codegen control identify the historical macro spelling.
 
-The live byte-gated `checkLevel` traces under the old pin and the `giveSS`
+The live byte-gated `CheckLevel` traces under the old pin and the `GiveSS`
 verification both report caller CB 1452, budget 2904 and the same seven budget
-tests. Their `giveSS` candidate entries never reach a budget test. That rules
+tests. Their `GiveSS` candidate entries never reach a budget test. That rules
 out explaining this pair merely by a larger caller budget; it does not yet
 identify the complete upstream eligibility decision. Inspect named candidate
 sites and saved-body state before turning this observation into a general
 inliner rule.
 
 Byte-elided predicates can still perturb unrelated allocation: splitting
-`giveSS`'s combined range check, or combining `getHeroSpellBonus`'s separate
-bounds, changes an unrelated `giveArtifact` section without changing the
+`GiveSS`'s combined range check, or combining `GetHeroSpellBonus`'s separate
+bounds, changes an unrelated `GiveArtifact` section without changing the
 desired call boundary. Measure the full TU, preserve proven source scopes,
 and keep checks tied to actual invariants. Assertion spelling is a hypothesis
 constrained by source and retail evidence, not a generic substitute for a pin.
@@ -2310,11 +2310,11 @@ units, so a byte-exact callee can carry a wrong cost and misprice every
 caller's `budget < cb` test. Bracket the cost from the callers' retail
 decisions instead of the callee's bytes.
 
-`hero::isWieldingArtifact` (0x4d91f0) was exact at cost 133. `hero::getLuck`
+`hero::IsWieldingArtifact` (0x4d91f0) was exact at cost 133. `hero::GetLuck`
 (0x4e36c0) retail-calls its seventh site after six expansions (`1000 - 6*cb <
 cb`, so cb >= 143) and then calls `town::HasBuilding` (`1000 - 6*cb - 45 <
 68`, so cb >= 149); `hero::applyCreatureStatBonuses` (0x4e6120) still expands the copy
-nested inside `getHitPointBonus` (`449 - 2*cb >= cb`, so cb <= 149). An
+nested inside `get_hit_point_bonus` (`449 - 2*cb >= cb`, so cb <= 149). An
 if/else block (+8), a named combination index (+5) and a repeated traits
 lookup (+3) land exactly on 149 with the standalone body unchanged; getLuck
 closes from 88.0650% to 100% and applyCreatureStatBonuses stays exact, while 150
@@ -2330,7 +2330,7 @@ lookup, a function-scope loop counter -3 relative to a for-init one. Braces
 around a `return` inside a loop also change the inlined loop's CFG, and an
 if/return-0 tail lets C2 self-inline a recursive call, so check the
 standalone bytes and the callers' skeletons after every step. Sweep the
-callers' whole units: `hero::getLuckDescription` (93.7%, unproven) and
+callers' whole units: `hero::get_luck_description` (93.7%, unproven) and
 `town::BuildBuilding` moved with these costs, the exact rows did not.
 
 ### The save cliff decides "refused far below budget"
@@ -3169,7 +3169,7 @@ no library body, inline control, extra operation, or artificial scope changes.
 The final combat body agrees across all 448 bytes outside its 25 matching
 relocation sites. The adventure body agrees across 1,491 bytes and 89 matching
 relocation sites. The fast comparison's sole remaining difference is the
-queued `giveArtifact` pointer-to-const-reference symbol rename: one combat
+queued `GiveArtifact` pointer-to-const-reference symbol rename: one combat
 call and four adventure calls all target retail 0x4e3070. The kill-side body
 and every other preexisting emitted body in these three TUs are unchanged;
 the adventure TU additionally emits the retained string `_Tidy`. All 1,510

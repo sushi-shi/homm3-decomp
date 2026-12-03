@@ -423,7 +423,7 @@ unsigned char initialize_creature_bank_traits();
 unsigned char InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
 unsigned char InitializeExtraInfoText();
-unsigned char initializeHeroSpecificAbilitiesTable();
+unsigned char InitializeHeroSpecificAbilitiesTable();
 unsigned char initializeCampaignMusicTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
@@ -432,7 +432,7 @@ bool InitializeAdventureEventText();
 unsigned char InitializeSpellTraitsTable();
 unsigned char InitializeHeroTraitsTable();
 bool InitializeHeroClassTraitsTable();
-unsigned char initializeBallisticsTable();
+unsigned char initialize_ballistics_table();
 bool InitializeSSkillTraitsTable();
 bool InitializeArtifactTraitsTable();
 bool InitializeVCDescriptions();
@@ -2136,11 +2136,11 @@ bool type_normal_dialog_frame::handleClick(bool down_click,
             artifact.spell = HIWORD(m_qualifier);
 
             if (artifact.type == eArtifactSpellScroll)
-                NormalDialog(artifact.getDescription().c_str(),
+                NormalDialog(artifact.get_description().c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, artifact.spell, -1, 0, -1, 0, -1, 0);
             else
-                NormalDialog(artifact.getDescription().c_str(),
+                NormalDialog(artifact.get_description().c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
             break;
@@ -2314,7 +2314,7 @@ void PlayerDead(int iWhichPlayer)
     }
 
     for (i = player->numHeroes - 1; i >= 0; i--)
-        gpGame->getHero(player->heroes[i])->deallocate(true, false);
+        gpGame->getHero(player->heroes[i])->Deallocate(true, false);
 
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
@@ -3167,7 +3167,7 @@ MAC_ADDRESS(0x11513c, 0x1dc)
 void game::ShowMoraleInfo(hero* thisHero, int iMBType)
 {
     int icon;
-    int morale = thisHero->getMorale(NULL, false, true);
+    int morale = thisHero->GetMorale(NULL, false, true);
     std::string text;
 
     if (morale > 0) {
@@ -3181,7 +3181,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
         icon = RES_BAD_MORALE;
     }
 
-    std::string modifiers = thisHero->getMoraleDescription();
+    std::string modifiers = thisHero->get_morale_description();
     if (modifiers.length() == 0)
         text += g_moraleInfo[23];
     else
@@ -3197,7 +3197,7 @@ MAC_ADDRESS(0x115318, 0x130)
 void game::ShowLuckInfo(hero* thisHero, int iMBType)
 {
     int icon;
-    int luck = thisHero->getLuck(NULL, false, true);
+    int luck = thisHero->GetLuck(NULL, false, true);
 
     if (luck > 0) {
         sprintf(gText, g_luckInfo[3], g_luckInfo[0]);
@@ -3210,7 +3210,7 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
         icon = RES_BAD_LUCK;
     }
 
-    std::string modifiers = thisHero->getLuckDescription();
+    std::string modifiers = thisHero->get_luck_description();
     if (modifiers.length() == 0)
         strcat(gText, g_luckInfo[18]);
     else
@@ -3386,7 +3386,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!InitializeHeroClassTraitsTable())
         return 0;
-    if (!initializeBallisticsTable())
+    if (!initialize_ballistics_table())
         return 0;
     if (!InitializeSSkillTraitsTable())
         return 0;
@@ -3414,7 +3414,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!InitializeTownNameText())
         return 0;
-    if (!initializeHeroSpecificAbilitiesTable())
+    if (!InitializeHeroSpecificAbilitiesTable())
         return 0;
     if (!InitializeHeroBioText())
         return 0;
@@ -3907,7 +3907,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
                 currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
             if (currentHero) {
-                currentHero->setSS(
+                currentHero->SetSS(
                     (idItem - APP_MENU_SECONDARY_FIRST)
                         / APP_MENU_SECONDARY_LEVELS,
                     (idItem - APP_MENU_SECONDARY_FIRST)
@@ -3921,7 +3921,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             type_artifact artifact(
                 TArtifact(idItem - APP_MENU_ARTIFACT_FIRST));
             if (currentHero)
-                currentHero->giveArtifact(artifact, 0, 0);
+                currentHero->GiveArtifact(artifact, 0, 0);
         }
 
         else if (idItem >= APP_MENU_SPELL_ALL
@@ -3931,15 +3931,15 @@ int HandleAppSpecificMenuCommands(int idItem)
             if (currentHero) {
                 type_artifact artifact(eArtifactNone);
                 markGameAsCheated();
-                if (!currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+                if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                     artifact.type = TArtifact(eArtifactSpellbook);
-                    currentHero->giveArtifact(artifact, 1, 1);
+                    currentHero->GiveArtifact(artifact, 1, 1);
                 }
 
                 switch (idItem) {
                 case APP_MENU_SPELL_ALL: {
                     for (int spell = 0; spell < kNumSpells; spell++)
-                        currentHero->addSpell(spell);
+                        currentHero->AddSpell(spell);
                     break;
                 }
 
@@ -3950,7 +3950,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     for (int spell = 0; spell < kNumSpells; spell++) {
                         if (akSpellTraits[spell].m_schoolBits
                                 & (1 << (idItem - APP_MENU_SPELL_SCHOOL_FIRST)))
-                            currentHero->addSpell(spell);
+                            currentHero->AddSpell(spell);
                     }
                     break;
                 }
@@ -3963,7 +3963,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     for (int spell = 0; spell < kNumSpells; spell++) {
                         if (akSpellTraits[spell].m_level
                                 == idItem - APP_MENU_SPELL_LEVEL_BASE)
-                            currentHero->addSpell(spell);
+                            currentHero->AddSpell(spell);
                     }
                     break;
                 }
@@ -4041,7 +4041,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                         hero* currentHero = &gpGame->heroPool
                             [gpGame->player[g_netLocalGamePos].heroes[i]];
                         currentHero->maxMobility = currentHero->currMobility =
-                            currentHero->getMobility();
+                            currentHero->GetMobility();
                     }
                     for (i = 0; i < 2; i++) {
                         if (gpGame->player[g_netLocalGamePos].recruits[i]
@@ -4050,7 +4050,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                                 gpGame->player[g_netLocalGamePos]
                                     .recruits[i]);
                             currentHero->maxMobility = currentHero->currMobility =
-                                currentHero->getMobility();
+                                currentHero->GetMobility();
                         }
                     }
                     for (i = 0;
@@ -4062,7 +4062,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                             hero* currentHero =
                                 gpGame->getHero(currentTown->garrisonHero);
                             currentHero->maxMobility = currentHero->currMobility =
-                                currentHero->getMobility();
+                                currentHero->GetMobility();
                             currentHero->IsSleeping = 0;
                         }
                     }

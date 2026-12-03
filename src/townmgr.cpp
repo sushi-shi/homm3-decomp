@@ -2843,7 +2843,7 @@ int TThievesGuildWindow::windowHandler(message& msg)
                 case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
                 case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
                     if (gpGame->getLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
-                        heroView(g_heroWidgetMap[msg.codeY - HERO_P0], 1, 0, 1);
+                        HeroView(g_heroWidgetMap[msg.codeY - HERO_P0], 1, 0, 1);
                     return MESSAGE_DISPATCH_CONSUME;
                 case CREATURE_P0: case CREATURE_P1: case CREATURE_P2:
                 case CREATURE_P3: case CREATURE_P4: case CREATURE_P5:
@@ -3498,7 +3498,7 @@ void townManager::handle_mage_guild_click()
     else
         currentHero = gpGame->getHero(currTown->garrisonHero);
 
-    if (currentHero && !currentHero->hasArtifact(eArtifactSpellbook) && g_currentPlayer->isLocalHuman()) {
+    if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && g_currentPlayer->isLocalHuman()) {
         if (gbInCampaign
             && currentHero->id == eHeroSolmyr
             && gpGame->sCampaign.iCurrentCampaign
@@ -3520,7 +3520,7 @@ void townManager::handle_mage_guild_click()
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
         type_artifact spellbook(eArtifactSpellbook);
-        currentHero->giveArtifact(spellbook, 1, 1);
+        currentHero->GiveArtifact(spellbook, 1, 1);
         g_currentPlayer->resources[GOLD] -= 500;
     }
 
@@ -4175,7 +4175,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
 
     hero* visitor = gpGame->getHero(gpTownManager->currTown->occupyingHero);
     if (gpGame->player[gpGame->getLocalPlayerGamePos()].resources[GOLD] < cost
-        || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].type)) {
+        || visitor->HasArtifact(g_blacksmithArtifacts[m_townType].type)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
@@ -4209,7 +4209,7 @@ MAC_ADDRESS(0x1cdf9c, 0x9c)
 void TBlacksmithWindow::SetRightClickText(int codeY)
 {
     type_artifact artifact = g_blacksmithArtifacts[m_townType];
-    NormalDialog(artifact.getDescription().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
+    NormalDialog(artifact.get_description().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
                  -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
@@ -4324,7 +4324,7 @@ void DoBlacksmith(int heroID, int type)
     if (g_currentPlayer->isLocalHuman()
         && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
-        gpGame->getHero(heroID)->giveArtifact(
+        gpGame->getHero(heroID)->GiveArtifact(
             g_blacksmithArtifacts[type], 1, 1);
         const int* cost =
             akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
@@ -4753,14 +4753,14 @@ void townManager::handle_hall_click()
     else
         townHero = gpGame->getHero(currTown->garrisonHero);
 
-    if (townHero && townHero->hasArtifact(eArtifactHolyGrail)
+    if (townHero && townHero->HasArtifact(eArtifactHolyGrail)
         && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
         && g_currentPlayer->isLocalHuman()) {
         if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
             NormalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                townHero->removeArtifact(eArtifactHolyGrail);
+                townHero->remove_artifact(eArtifactHolyGrail);
                 BuildObj(HOLY_GRAIL_ID);
                 if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
                     CheckEndGame(0);
@@ -5641,15 +5641,15 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
 
     case TOWN_COMMAND_VIEW_HERO:
         if (isGarrison) {
-            heroView(destStrip->m_thisHero->id, 1, 0, 0);
+            HeroView(destStrip->m_thisHero->id, 1, 0, 0);
             gpAdvManager->RedrawAdvScreen(0, 0);
             garrisonWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
             gpWindowManager->UpdateScreen();
         } else if (!srcStrip->m_pos) {
-            heroView(currTown->garrisonHero, 1, 0, 0);
+            HeroView(currTown->garrisonHero, 1, 0, 0);
         } else {
-            heroView(currTown->occupyingHero, 1, 0, 0);
+            HeroView(currTown->occupyingHero, 1, 0, 0);
         }
         ResetStrips();
         break;
@@ -6690,8 +6690,8 @@ int TTavernWindow::windowHandler(message& msg)
 
                     g_tavernHero = gpGame->getHero(recruitId);
                     const hero* currentHero = g_tavernHero;
-                    int artifacts = g_tavernHero->getNumberInBackpack(false)
-                                  + currentHero->getEquippedArtifacts(false);
+                    int artifacts = g_tavernHero->get_number_in_backpack(false)
+                                  + currentHero->get_equipped_artifacts(false);
                     sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
                             g_tavernHero->name, g_tavernHero->Level,
                             g_tavernHero->getClassName(), artifacts);
@@ -6708,7 +6708,7 @@ int TTavernWindow::windowHandler(message& msg)
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                         VideoPause();
-                        heroView(player->recruits[m_selectedRecruit], 1, 0, 1);
+                        HeroView(player->recruits[m_selectedRecruit], 1, 0, 1);
                         VideoResume();
                     }
                 }
@@ -6841,8 +6841,8 @@ static unsigned char DoTavern()
     }
 
     if (g_tavernHero) {
-        int total = g_tavernHero->getNumberInBackpack(false)
-                  + g_tavernHero->getEquippedArtifacts(false);
+        int total = g_tavernHero->get_number_in_backpack(false)
+                  + g_tavernHero->get_equipped_artifacts(false);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernHero->name,
                 g_tavernHero->Level, g_tavernHero->getClassName(), total);
         if (total == 1) {
@@ -7021,8 +7021,8 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // Two edits each remove enough units to close this root (measured 100%):
 // town::HasBuilding as one conditional return (cb 62 -> 54), and dropping
 // the del_Spr_from_Cache call (4 root units plus the empty body's 12).
-// The first is refuted elsewhere: that helper form lowers hero::getLuck,
-// hero::getMoraleDescription, AI_enter_town, town::BuildBuilding and
+// The first is refuted elsewhere: that helper form lowers hero::GetLuck,
+// hero::get_morale_description, AI_enter_town, town::BuildBuilding and
 // town::give_event_reward, which all need cb 62. The second is applied:
 // removing all 31 such calls in the image changes no other function's bytes.
 // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): Dreamcast's
@@ -8173,7 +8173,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->getPrimarySkill(0));
+                    iBestHero->GetPrimarySkill(0));
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x18c, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8181,7 +8181,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->getPrimarySkill(1));
+                    iBestHero->GetPrimarySkill(1));
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x197, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8189,7 +8189,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->getPrimarySkill(2));
+                    iBestHero->GetPrimarySkill(2));
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x1a2, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8197,7 +8197,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->getPrimarySkill(3));
+                    iBestHero->GetPrimarySkill(3));
             Widgets.push_back(new textWidget(
                 66 * column + 0x102, 0x1ad, 0x35, 0x14, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
@@ -8314,8 +8314,8 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
                 value[i] = 0;
                 for (int h = 0; h < gpGame->player[i].numHeroes; h++) {
                     hero* thisHero = gpGame->getHero(gpGame->player[i].heroes[h]);
-                    value[i] += thisHero->getNumberInBackpack(true)
-                              + thisHero->getEquippedArtifacts(true);
+                    value[i] += thisHero->get_number_in_backpack(true)
+                              + thisHero->get_equipped_artifacts(true);
                 }
                 break;
             }

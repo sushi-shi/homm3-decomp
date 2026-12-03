@@ -786,7 +786,7 @@ dead duplicate read of the same member.
 
 The first occurrence of an entry-live pointer plus an unscaled index was a
 measured frontier for those particular source models, not a proof that no
-source reconstruction can match. `hero::getPrimarySkillTotal` and
+source reconstruction can match. `hero::get_primary_skill_total` and
 `CDiffFile::Apply` are now exact after recovering source facts. In `apply`,
 Dreamcast line 63 obtains the payload pointer immediately after allocation,
 before the three offset initializers. Caching that pointer recovers all three
@@ -871,7 +871,7 @@ scores. The full checkpoint leaves all other TUs unchanged.
 
 Keep the older flattening experiments as negative controls: converting only
 two combat-message sites scored 86.42%; rewriting four name sites in
-`modifySpellDamage` lost 16.2 points. Passing a constant count through the
+`modify_spell_damage` lost 16.2 points. Passing a constant count through the
 wrapper also failed to reproduce the desired decisions. None justifies
 pasting the lookup into a caller or removing the recorded wrapper call.
 
@@ -1674,7 +1674,7 @@ has SHA-256 `0db9e77505e353b05f2a08f719afd06ca5da16de4600205c4e0218c5323b6f55`.
 `type_AI_spellcaster::get_protection_value` (0x4396e0) provides a second
 control. Splitting mana-cost calculation from the comparison with current
 mana reaches 94.5232%; materializing the complete base damage before
-`modifySpellDamage` reaches 89.5106%. Together they reach 100%, restoring
+`modify_spell_damage` reaches 89.5106%. Together they reach 100%, restoring
 retail's ESI spell-offset lifetime and its reloads of the army parameter.
 Dreamcast ai_tactical.cpp:2035-2037 separates the mana-cost call and mana
 read; the retail damage calculation precedes its argument loads. Restoring
@@ -1865,7 +1865,7 @@ though the control-flow skeleton agreed.
 Consolidating the admitted artifact constants in `artifact_type.h` restores
 that domain without importing artifact traits or STL into army-only consumers.
 A full 95-TU rebuild improves the cheat handler from 89.4690% to 90.2966%,
-restores exact `hero::equipArtifact` and `townManager::handle_mage_guild_click`,
+restores exact `hero::equip_artifact` and `townManager::handle_mage_guild_click`,
 and improves the adventure cheat, crossover-hero and combat-command callers.
 No function score decreases. The spellbook caller bodies need no casts,
 new constructor overloads, or field-by-field workaround.
@@ -1983,7 +1983,7 @@ and destructor audit coverage gap remain explicit.
 ### Distinct object identities can retain identical code and data
 
 LossConditionStruct::CheckForDefeatedHeroLoss at 0x5f2a40 retained a mutable
-hero alias and const_cast after hero::hasArtifact had recovered its const
+hero alias and const_cast after hero::HasArtifact had recovered its const
 member declaration. DC victorylossconditions.cpp:463 proves the const hero*
 loser parameter. Using that parameter directly removes the obsolete cast
 without importing the older port's entry guard or loss-state writes.

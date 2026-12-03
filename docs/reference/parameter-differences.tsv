@@ -209,15 +209,15 @@ get_artifact_purchase_price	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifac
 getCampaignName	src/campaignbrief.cpp:1279	0x5ab48	count	<no type> __$ReturnUdt	
 getEstimatedDamage	src/drawing.cpp:149	0x833b4	count	<no type> __$ReturnUdt, const army *currArmy, army *target, unsigned char ranged, long distance	const army * currentArmy, army * targetArmy, bool ranged, long distance
 get_upgrade_cost	src/recruit.cpp:52	0x118adc	count	TCreatureType creature, long amount, long (&cost)[7]	TCreatureType creature, TCreatureType upgrade, long amount, long * cost
-hero::getBackpackError	src/hero.cpp:5073	0xd3c64	count	<no type> __$ReturnUdt, TArtifact artifact	TArtifact artifact
-hero::getHitPointBonus	src/hero.cpp:6160	0xd5508	count		int creatureType
-hero::getLuckDescription	src/hero.cpp:3058	0xce648	count	<no type> __$ReturnUdt	
-hero::getManaCost	src/hero.cpp:5946	0xd4f64	types	int iWhichSpell, const armyGroup *enemy, unsigned char is_on_magic_plains	int whichSpell, const armyGroup * enemy, int magicTerrain
-hero::getMoraleDescription	src/hero.cpp:2921	0xce260	count	<no type> __$ReturnUdt	
-hero::getSpellLevel	src/hero.cpp:5854	0xd4e4c	types	SpellID spell, unsigned char is_on_magic_plains	SpellID spell, int magicTerrain
-hero::getSpellSchoolLevel	src/hero.cpp:5865	0xd4e68	types	TSpellSchool school_mask, unsigned char is_on_magic_plains	TSpellSchool schoolMask, int magicTerrain
-hero::getTarget	include/hero.h:1127	0x1fd30	count	<no type> __$ReturnUdt	
-hero::giveArtifact	src/hero.cpp:5186	0xd3de4	types	const type_artifact &artifact, int bCheckEnd, unsigned char equip_it	const type_artifact & artifact, unsigned char announce, unsigned char checkEnd
+hero::get_backpack_error	src/hero.cpp:5073	0xd3c64	count	<no type> __$ReturnUdt, TArtifact artifact	TArtifact artifact
+hero::get_hit_point_bonus	src/hero.cpp:6160	0xd5508	count		int creatureType
+hero::get_luck_description	src/hero.cpp:3058	0xce648	count	<no type> __$ReturnUdt	
+hero::GetManaCost	src/hero.cpp:5946	0xd4f64	types	int iWhichSpell, const armyGroup *enemy, unsigned char is_on_magic_plains	int whichSpell, const armyGroup * enemy, int magicTerrain
+hero::get_morale_description	src/hero.cpp:2921	0xce260	count	<no type> __$ReturnUdt	
+hero::get_spell_level	src/hero.cpp:5854	0xd4e4c	types	SpellID spell, unsigned char is_on_magic_plains	SpellID spell, int magicTerrain
+hero::GetSpellSchoolLevel	src/hero.cpp:5865	0xd4e68	types	TSpellSchool school_mask, unsigned char is_on_magic_plains	TSpellSchool schoolMask, int magicTerrain
+hero::get_target	include/hero.h:1127	0x1fd30	count	<no type> __$ReturnUdt	
+hero::GiveArtifact	src/hero.cpp:5186	0xd3de4	types	const type_artifact &artifact, int bCheckEnd, unsigned char equip_it	const type_artifact & artifact, unsigned char announce, unsigned char checkEnd
 hero::initialize	src/hero.cpp:1153	0xb6c84	count	hero *current_hero, const HeroExtra *setup	const HeroExtra * setup
 hero::load	src/hero.cpp:812	0xcaf98	count	void *infile	TAbstractFile * infile, int saveVersion
 hero::LuckIncreaseValue	src/philai.cpp:2727	0x111c78	count	const hero *current_hero, int value	int value
@@ -238,7 +238,7 @@ loadVector	src/game.cpp:2566	0xc184c	types	void *infile, std::vector<enum TArtif
 loadVector	src/game.cpp:2566	0xc19e8	types	void *infile, std::vector<type_point,std::allocator<type_point> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 loadVector	src/game.cpp:2566	0xc1a68	types	void *infile, std::vector<long,std::allocator<long> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 loadVector	src/game.cpp:2566	0xc1ae8	types	void *infile, std::vector<type_university,std::allocator<type_university> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
-markSpells	src/hero.cpp:1469	0xcc360	count	unsigned char *spell_list, TSpellSchool school	TSpellSchool school
+mark_spells	src/hero.cpp:1469	0xcc360	count	unsigned char *spell_list, TSpellSchool school	TSpellSchool school
 match_puzzle	src/puzzlewindow.cpp:591	0x115be8	count	<no type> __$ReturnUdt, long player, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, type_AI_puzzle_tile (&)[19][17] puzzleMap
 MinimumTerrainCost	src/findpath.cpp:209	0x9f154	count	const NewmapCell *cell, int points_left, TSkillMastery iPathfinding, TSkillMastery flying, TSkillMastery water_walking	const NewmapCell * cell, int pointsLeft, long pathfinding, long flying, long waterWalking, unsigned char hasNomad
 mouseManager::RestoreUnderlying	src/mousemgr.cpp:478	0xff328	types	IDirectDrawSurface4 *surface, const tagRECT &dst_rect	IDirectDrawSurface * surface, const RECT & dstRect
@@ -275,7 +275,7 @@ type_AI_creature_purchaser::get_purchase_value	src/ai_player.cpp:2562	0x322f8	co
 type_AI_creature_swapper::do_swap	src/ai_player.cpp:2106	0x31808	count	hero *current_hero, armyGroup *source_army, hero *second_hero	hero * currentHero, armyGroup * sourceArmy, hero * secondHero, unsigned char newHasAngelicAlliance
 type_AI_creature_swapper::get_swap_value	src/ai_player.cpp:2131	0x31864	count	const hero *current_hero, const armyGroup *source_army, const hero *second_hero	const hero * currentHero, const armyGroup * sourceArmy, const hero * secondHero, unsigned char newHasAngelicAlliance
 type_AI_spellcaster::get_cancel_value	src/ai_tactical.cpp:1751	0x40248	types	army &current_army, unsigned char bad_spells_only	army * currentArmy, unsigned char badSpellsOnly
-type_artifact::getDescription	src/hero.cpp:2428	0xcd8b8	count	<no type> __$ReturnUdt	
+type_artifact::get_description	src/hero.cpp:2428	0xcd8b8	count	<no type> __$ReturnUdt	
 type_combat_sub_window::setRollover	src/combatcontrolsubwindow.cpp:160	0x64f60	count		const char *
 type_combat_sub_window::setRolloverButtons	src/combatcontrolsubwindow.cpp:165	0x64f64	count		long, long
 type_enchant_data::type_enchant_data	src/ai_tactical.cpp:619	0x3d524	types	SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration	ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration
@@ -285,7 +285,7 @@ type_func_button::type_func_button	src/button.cpp:469	0x57c4c	types	long _x, lon
 type_func_button::type_func_button	src/button.cpp:480	0x57cdc	types	const type_icon_definition &def, int _id, int (__shcall *_handler)(message &)	const type_icon_definition & def, int _id, handler_type handler
 type_garrison_purchaser::type_garrison_purchaser	src/ai_player.cpp:354	0x2dfb8	types	long new_player	int newPlayer
 type_monster_join_window::type_monster_join_window	src/townmgr.cpp:4005	0x172f34	count	hero *inHero, armyGroup &monsters	hero * inHero, armyGroup * monsters, unsigned char flags
-type_obscuring_object::getLocation	include/hero.h:131	0x1fb2c	count	<no type> __$ReturnUdt	
+type_obscuring_object::get_location	include/hero.h:131	0x1fb2c	count	<no type> __$ReturnUdt	
 type_record_claim_mine::load	src/event_record.cpp:276	0x8cbb4	count	void *infile	TAbstractFile * infile, int version
 type_record_erase::load	src/event_record.cpp:608	0x8d2bc	count	void *infile	TAbstractFile * infile, int version
 type_record_hide_boat::load	src/event_record.cpp:425	0x8cedc	count	void *infile	TAbstractFile * infile, int version

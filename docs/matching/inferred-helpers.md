@@ -49,7 +49,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | helper | result |
 | --- | --- |
 | `SCampaign::isCurrentScenario` | kept: folding the `hero::initialize(const HeroExtra*)` site drops it 100 -> 75.31 (its depth-1 candidate site) |
-| `game::getGameVersion` | kept: folding drops `type_sacrifice_window::backpack_click` 100 -> 89.03 (`updateAllSlots`'s cost stays at the `put_down_artifact` threshold only with the accessor site) |
+| `game::getGameVersion` | kept: folding drops `type_sacrifice_window::backpack_click` 100 -> 89.03 (`update_all_slots`'s cost stays at the `put_down_artifact` threshold only with the accessor site) |
 | `TCampaignBrief::CampaignHeaderStruct::getScenario` | folded to `m_scenarios[i]`; held |
 | `SCampaign::getScenarioInfo` (both) | folded to `m_mapScores[i]`; held |
 | `mouseManager::waitUntilIdle` | folded to the pre-helper `while (m_busy);` spin; DC `RobAppBlit` is a different body; held |
@@ -91,7 +91,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `CSprite::replacePalette` | DC CSprite.h:263/265, inside `SetPalette(TPalette16&)` |
 
 Folding `recordLoss` moves `CheckForDefeatedTownLoss` 100 -> 99.84: the
-target point and the `getLocation()` temporary exchange stack homes. Named
+target point and the `get_location()` temporary exchange stack homes. Named
 locals, a returned `true`, the store order, `const`, a braced guard and an
 explicit cast all keep 99.84; the store order costs more (97.97).
 `recordLoss` was restored on 2026-10-10 (CheckForDefeatedTownLoss 100 again):

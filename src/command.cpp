@@ -89,7 +89,7 @@ bool combatManager::automate_catapult()
 
     long count;
     hero* controller = currentArmy->get_controller();
-    TSkillMastery skill = controller->getSecondarySkill(
+    TSkillMastery skill = controller->get_secondary_skill(
         eSecSkillSiegeBallistics);
     if (!is_computer_action()) {
         if (skill > 0)
@@ -201,7 +201,7 @@ bool combatManager::automate_first_aid_tent()
     }
 
     if (!is_computer_action()) {
-        if (currentArmy->get_controller()->getSecondarySkill(
+        if (currentArmy->get_controller()->get_secondary_skill(
                 eSecSkillFirstAid) > 0)
             return false;
     }
@@ -714,7 +714,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return true;
         if (owner == NULL)
             return true;
-        if (owner->getSecondarySkill(eSecSkillBattlefieldBallistics) == 0)
+        if (owner->get_secondary_skill(eSecSkillBattlefieldBallistics) == 0)
             return true;
         if (g_goSolo && gbThisNetHasControl)
             return true;
@@ -724,7 +724,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return false;
         if (autoCombatOn && gConfig.AutoCatapult)
             return true;
-        if (owner->getSecondarySkill(eSecSkillSiegeBallistics) == 0)
+        if (owner->get_secondary_skill(eSecSkillSiegeBallistics) == 0)
             return true;
         if (g_goSolo && gbThisNetHasControl)
             return true;
@@ -734,7 +734,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return false;
         if (autoCombatOn && gConfig.AutoFirstAidTent)
             return true;
-        if (owner->getSecondarySkill(eSecSkillFirstAid) == 0)
+        if (owner->get_secondary_skill(eSecSkillFirstAid) == 0)
             return true;
         if (g_goSolo && gbThisNetHasControl)
             return true;
@@ -1706,15 +1706,15 @@ void combatManager::DoVictory(int winningGroup)
     int lastAliveSideIndex = 1 - winningGroup;
     if (lastAliveSideIndex == LAST_ALIVE_ATTACKER) {
         if (Heroes[0])
-            Heroes[0]->removeArtifact(eArtifactHolyGrail);
+            Heroes[0]->remove_artifact(eArtifactHolyGrail);
     } else if (lastAliveSideIndex == LAST_ALIVE_DEFENDER) {
         if (Heroes[1])
-            Heroes[1]->removeArtifact(eArtifactHolyGrail);
+            Heroes[1]->remove_artifact(eArtifactHolyGrail);
     } else if (lastAliveSideIndex == LAST_ALIVE_NEITHER) {
         if (Heroes[0])
-            Heroes[0]->removeArtifact(eArtifactHolyGrail);
+            Heroes[0]->remove_artifact(eArtifactHolyGrail);
         if (Heroes[1])
-            Heroes[1]->removeArtifact(eArtifactHolyGrail);
+            Heroes[1]->remove_artifact(eArtifactHolyGrail);
     }
 
     for (int side = 0; side < 2; side++) {
@@ -1741,7 +1741,7 @@ void combatManager::DoVictory(int winningGroup)
     // profits from killing something tougher than a skeleton.
     SkeletonsCreated = 0;
     if (winningGroup != -1 && Heroes[winningGroup]) {
-        float necromancyFactor = Heroes[winningGroup]->getNecromancyFactor(1);
+        float necromancyFactor = Heroes[winningGroup]->GetNecromancyFactor(1);
         if (necromancyFactor > 0.0f) {
             skeleton_type =
                 Heroes[winningGroup]->getNecromancyCreature();
@@ -1775,9 +1775,9 @@ void combatManager::DoVictory(int winningGroup)
     UpdateArmyGroup(0);
     UpdateArmyGroup(1);
     if (Heroes[1]) {
-        Heroes[1]->setPrimarySkill(ePriSkillAttack, OriginalAttackSkill);
-        Heroes[1]->setPrimarySkill(ePriSkillDefense, OriginalDefenseSkill);
-        Heroes[1]->setPrimarySkill(ePriSkillPower, OriginalPowerSkill);
+        Heroes[1]->SetPrimarySkill(ePriSkillAttack, OriginalAttackSkill);
+        Heroes[1]->SetPrimarySkill(ePriSkillDefense, OriginalDefenseSkill);
+        Heroes[1]->SetPrimarySkill(ePriSkillPower, OriginalPowerSkill);
         if (combatTown) {
             Heroes[1]->mana = min(original_mana, Heroes[1]->mana);
         }
@@ -1791,20 +1791,20 @@ void combatManager::DoVictory(int winningGroup)
             // The LOCAL human's experience is awarded later, beside the
             // results window; a remote or AI winner gets it here.
             if (!IsLocalHuman[winningGroup])
-                Heroes[winningGroup]->giveExperience(experience, 1, true);
+                Heroes[winningGroup]->GiveExperience(experience, 1, true);
             RaiseSkeletons(winningGroup);
             LearnSpellFromEagleEye(winningGroup);
             LootDeadHero(winningGroup, lootedArtifacts);
         }
         if (Heroes[winningGroup])
-            Heroes[winningGroup]->applyBattleWinTemps();
+            Heroes[winningGroup]->ApplyBattleWinTemps();
         if (Heroes[lastAliveSideIndex])
-            Heroes[lastAliveSideIndex]->applyBattleLossTemps();
+            Heroes[lastAliveSideIndex]->ApplyBattleLossTemps();
     } else {
         if (Heroes[0])
-            Heroes[0]->applyBattleLossTemps();
+            Heroes[0]->ApplyBattleLossTemps();
         if (Heroes[1])
-            Heroes[1]->applyBattleLossTemps();
+            Heroes[1]->ApplyBattleLossTemps();
     }
 
     FreeArmies();
@@ -1843,7 +1843,7 @@ void combatManager::DoVictory(int winningGroup)
             resultsWindow.DoModal();
         }
         if (Heroes[winningGroup]) {
-            Heroes[winningGroup]->giveExperience(
+            Heroes[winningGroup]->GiveExperience(
                 experience, !IsLocalHuman[winningGroup], true);
             show_eagle_eye(winningGroup, dialogtimeout);
             show_looted_artifacts(lootedArtifacts, dialogtimeout);
@@ -1882,7 +1882,7 @@ long combatManager::get_surrender_cost()
     }
 
     cost /= 2;
-    cost *= Heroes[currControl]->getSurrenderCostFactor();
+    cost *= Heroes[currControl]->GetSurrenderCostFactor();
     return cost;
 }
 
@@ -2217,7 +2217,7 @@ void combatManager::GetControl()
 
                 if ((!bSpellsCast[currControl] || DebugNoSpellLimit)
                         && Heroes[currControl]
-                        && Heroes[currControl]->isWieldingArtifact(zero)
+                        && Heroes[currControl]->IsWieldingArtifact(zero)
                         && !InPlacementPhase)
                     mainWindow->WidgetClearStatus(
                         0x7d8, 0x1000);
@@ -2337,7 +2337,7 @@ void combatManager::process_first_aid(army* current_army)
         army* targetArmy = cell[giNextActionGridIndex].get_army();
         int maximum = SRandom(
             1, static_cast<int>(
-                   current_army->get_controller()->getFirstAidFactor()
+                   current_army->get_controller()->GetFirstAidFactor()
                    * 25.0f));
         int result = targetArmy->residualDamage;
         result = min(maximum, result);
@@ -2485,8 +2485,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_RETREAT:
-        if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
-                || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
+        if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
+                || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
                     Heroes[currControl]->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
@@ -2499,8 +2499,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_SURRENDER:
-        if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
-                || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
+        if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))
+                || (Heroes[1] && Heroes[1]->IsWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
                     Heroes[currControl]->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,

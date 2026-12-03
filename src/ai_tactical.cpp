@@ -1655,12 +1655,12 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         if (akSpellTraits[i].m_level > level)
             continue;
-        if (!enemy_hero->spellIsAvailable(i))
+        if (!enemy_hero->SpellIsAvailable(i))
             continue;
         if (!gpCombatManager->ValidSpellTargetArmy(i, enemy_group, our_army, true, 0))
             continue;
-        mastery = enemy_hero->getSpellLevel(i, gpCombatManager->m_magicTerrain);
-        long manaCost = enemy_hero->getManaCost(
+        mastery = enemy_hero->get_spell_level(i, gpCombatManager->m_magicTerrain);
+        long manaCost = enemy_hero->GetManaCost(
             i, group, gpCombatManager->m_magicTerrain);
         if (manaCost > enemy_hero->mana)
             continue;
@@ -2899,19 +2899,19 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
     long duration = power;
     const armyGroup* enemyGroup = gpCombatManager->ArmyGroups[enemy_group];
     unsigned char inhibited = 0;
-    if (current_hero->isWieldingArtifact(eArtifactRecantersCloak))
+    if (current_hero->IsWieldingArtifact(eArtifactRecantersCloak))
         inhibited = 1;
     if (enemy_hero) {
-        if (enemy_hero->isWieldingArtifact(eArtifactRecantersCloak))
+        if (enemy_hero->IsWieldingArtifact(eArtifactRecantersCloak))
             inhibited = 1;
     }
     unsigned char healingOnly = spells_not_required();
     if (current_hero)
-        duration = current_hero->getSpellDurationBonus() + power;
+        duration = current_hero->GetSpellDurationBonus() + power;
     if (retreating)
         estimate.kills_only = true;
     for (long spell = 0; spell < kNumSpells; spell++) {
-        if (!current_hero->spellIsAvailable(spell))
+        if (!current_hero->SpellIsAvailable(spell))
             continue;
         if ((akSpellTraits[spell].m_flags & 1) == 0)
             continue;
@@ -2928,9 +2928,9 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
             if (akSpellTraits[spell].m_level > 2)
                 continue;
         }
-        TSkillMastery mastery = current_hero->getSpellLevel(
+        TSkillMastery mastery = current_hero->get_spell_level(
             spell, gpCombatManager->m_magicTerrain);
-        long cost = current_hero->getManaCost(spell, enemyGroup,
+        long cost = current_hero->GetManaCost(spell, enemyGroup,
                                           gpCombatManager->m_magicTerrain);
         if (cost > current_hero->mana)
             continue;

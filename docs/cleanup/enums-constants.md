@@ -175,7 +175,7 @@ image that compiles them, no MAX change.
 | AB movie count 57, default campaign cue 0x22 | Canonical (adopted, 226aaba2a) | `CAMPAIGN_MOVIE_COUNT_AB`, `CAMPAIGN_MUSIC_DEFAULT_CUE` at their table owners for the campaign editor. |
 | Prison text rows 102..104 | Canonical (new) | `ADV_EVENT_TEXT_PRISON_RESCUE/HERO_LIMIT/EMPTY` in events.h, the alphabetical slot between the power school and the pyramid; DoEventPrison's three local constants retire. |
 | `EGameResource` picture types | Reuse | CreatureBankEvent's `0x15`/`8`/`0x24` reward records are `RES_MONSTER`/`RES_ARTIFACT`/`RES_SMALL_GOLD`; DoEventScholar's `primary + 0x1f` is `primary + RES_PRIMARY_SKILL_ATTACK`. |
-| `TPrimarySkill` | Reuse | literal skills passed to `adjustPrimarySkill`/`getPrimarySkill`/`setPrimarySkill` in events, cmbtmgr and command. |
+| `TPrimarySkill` | Reuse | literal skills passed to `AdjustPrimarySkill`/`getPrimarySkill`/`setPrimarySkill` in events, cmbtmgr and command. |
 | Combat pending actions | Reuse | command.cpp's own `g_combatAction*` constants (ProcessNextAction's case labels) and `AI_ORDER_*` for every `m_nextAction` literal in command.cpp; cmbtmgr's viewArmy uses `AI_ORDER_CAST_SPELL`/`AI_ORDER_CREATURE_SPELL` (the file constants are command-local). The duplicate pairs (`g_combatActionCastHeroSpell` = `AI_ORDER_CAST_SPELL` = 1, `g_combatActionCastCreatureSpell` = `AI_ORDER_CREATURE_SPELL` = 10) remain a lead to merge at the header owner. |
 | `COMBAT_GRID_ROW_STRIDE` in InLineOfSight | Retire use | the 17 there is the samples-per-step count, the same divisor as `stepX /= 17.0f`; coincident with the grid stride. |
 | `creature_seqid` | Reuse | `cs_wait` for archers' idle sequence; `cs_range_ur/r/dr` for GetMissileStartingPosition's `*armyDir`. |
@@ -194,7 +194,7 @@ image that compiles them, no MAX change.
 | `NORMAL_DIALOG_POPUP/DEFAULT` | Reuse | the mage guild's `qualifier ? 4 : 1` dialog type. |
 | `GAME_VERSION_AB/SOD` | Reuse | `m_gameVersion`/`getGameVersion()` comparisons in exact hero, mapcell bodies. |
 | Recanter's Cloak 0x53 | Lead | four copies (`ai_spellvalue.h`, ai_combat.cpp, ai_tactical.cpp, spells.cpp; DC `eArtifactRecantersCloak`): an `ARTIFACT_RECANTERS_CLOAK` in artifact_type.h would retire them, like the Vial. |
-| Lighthouse mine type 100 | Lead | mapcell readMineData stores it, hero getMobility counts it; no name. |
+| Lighthouse mine type 100 | Lead | mapcell readMineData stores it, hero GetMobility counts it; no name. |
 
 ### Round 2, batch 7
 

@@ -458,9 +458,9 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
 {
     int luck = 0;
     if (magicTerrain != MAGIC_TERRAIN_CURSED_GROUND
-        && (!ownerHero || !ownerHero->isWieldingArtifact(
+        && (!ownerHero || !ownerHero->IsWieldingArtifact(
             eArtifactHourglassOfTheEvilHour))
-        && (!otherHero || !otherHero->isWieldingArtifact(
+        && (!otherHero || !otherHero->IsWieldingArtifact(
             eArtifactHourglassOfTheEvilHour))) {
         if (ownerGroup) {
             luck = ownerGroup->GetLuck(
@@ -524,13 +524,13 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
             value = 1;
         }
         if (ownerHero
-            && ownerHero->isWieldingArtifact(
+            && ownerHero->IsWieldingArtifact(
                 eArtifactSpiritOfOppression)
             && value > 0) {
             value = 0;
         }
         if (otherHero
-            && otherHero->isWieldingArtifact(
+            && otherHero->IsWieldingArtifact(
                 eArtifactSpiritOfOppression)
             && value > 0) {
             value = 0;
@@ -1119,7 +1119,7 @@ void army::range_attack(army* armyToAttack)
     CheckLuck();
     animate_missile(armyToAttack);
     if (!get_owner()
-        || !get_owner()->isWieldingArtifact(eArtifactAmmoCart))
+        || !get_owner()->IsWieldingArtifact(eArtifactAmmoCart))
         sMonInfo.numShots--;
     if (armyType == eCreatureMagog) {
         long effect = akSpellTraits[eSpellFireball].m_effect;
@@ -2075,7 +2075,7 @@ long army::get_adjusted_attack(const army* enemy,
             attack += 8;
             if (get_controller()) {
                 hero* castingHero = get_controller();
-                attack += castingHero->getHeroSpellBonus(eSpellSlayer, sMonInfo.level, 8);
+                attack += castingHero->GetHeroSpellBonus(eSpellSlayer, sMonInfo.level, 8);
             }
         }
     }
@@ -2256,7 +2256,7 @@ bool army::can_shoot(const army* excluded) const
         return false;
     hero* controller = get_controller();
     return ((controller
-             && controller->isWieldingArtifact(eArtifactBowOfTheSharpshooter))
+             && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
             || !enemy_is_adjacent(excluded))
            && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < 2);
 }
@@ -2308,11 +2308,11 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
     if (armyType == eCreatureBallista) {
         if (get_controller()) {
             if (get_controller()
-                    ->getSecondarySkill(eSecSkillBattlefieldBallistics) > 1)
+                    ->get_secondary_skill(eSecSkillBattlefieldBallistics) > 1)
                 attack = attack + attack;
             attack =
                 attack
-                * g_artilleryFactors[get_controller()->getSecondarySkill(
+                * g_artilleryFactors[get_controller()->get_secondary_skill(
                     eSecSkillBattlefieldBallistics)];
         }
     }
@@ -2438,8 +2438,8 @@ int army::ComputeBaseDamage(unsigned char simulate_only) const
     int high;
     if (armyType == eCreatureBallista) {
         const hero* shooter = get_controller();
-        low = (shooter->getPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageLowBound;
-        high = (shooter->getPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageHighBound;
+        low = (shooter->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageLowBound;
+        high = (shooter->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageHighBound;
     } else {
         low = sMonInfo.damageLowBound;
         high = sMonInfo.damageHighBound;
@@ -2552,16 +2552,16 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     if (controller != NULL) {
         if (isShooting)
             total = static_cast<long>(
-                controller->getArcheryFactor()
+                controller->GetArcheryFactor()
                     * static_cast<float>(baseDamage)
                 + static_cast<float>(bonus));
         else
             total = static_cast<long>(
-                controller->getOffenseFactor()
+                controller->GetOffenseFactor()
                     * static_cast<float>(baseDamage)
                 + static_cast<float>(bonus));
         if (spellInfluence[eSpellBless])
-            total += controller->getHeroSpellBonus(eSpellBless,
+            total += controller->GetHeroSpellBonus(eSpellBless,
                                                    sMonInfo.level,
                                                    baseDamage);
     }
@@ -2592,7 +2592,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
     case eCreatureBallista: {
         hero* controlling = get_controller();
         long mastery =
-            controlling->getSecondarySkill(eSecSkillBattlefieldBallistics);
+            controlling->get_secondary_skill(eSecSkillBattlefieldBallistics);
         if (!simulate_only
             && SRandom(1, 100) <= g_artilleryDoubleChances[mastery]) {
             result += base_damage;
@@ -2709,7 +2709,7 @@ double army::ComputeDefenderDamageReduction(bool is_shooting) const
         reduction *= 0.5;
     hero* castingHero = get_controller();
     if (castingHero)
-        reduction *= castingHero->getDefenseFactor();
+        reduction *= castingHero->GetDefenseFactor();
     return reduction;
 }
 
@@ -3119,19 +3119,19 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
     case eSpellBloodLust:
         bloodlustBonus = amount;
         if (castingHero)
-            bloodlustBonus += castingHero->getHeroSpellBonus(
+            bloodlustBonus += castingHero->GetHeroSpellBonus(
                 spell, sMonInfo.level, amount);
         break;
     case eSpellPrecision:
         precisionBonus = amount;
         if (castingHero)
-            precisionBonus += castingHero->getHeroSpellBonus(
+            precisionBonus += castingHero->GetHeroSpellBonus(
                 spell, sMonInfo.level, amount);
         break;
     case eSpellWeakness:
         weaknessPenalty = amount;
         if (castingHero)
-            weaknessPenalty += castingHero->getHeroSpellBonus(
+            weaknessPenalty += castingHero->GetHeroSpellBonus(
                 spell, sMonInfo.level, amount);
         if (sMonInfo.attackSkill < weaknessPenalty)
             weaknessPenalty = sMonInfo.attackSkill;
@@ -3140,14 +3140,14 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
     case eSpellStoneSkin:
         toughskinBonus = amount;
         if (castingHero)
-            toughskinBonus += castingHero->getHeroSpellBonus(
+            toughskinBonus += castingHero->GetHeroSpellBonus(
                 spell, sMonInfo.level, amount);
         sMonInfo.defenseSkill = sMonInfo.defenseSkill + toughskinBonus;
         break;
     case eSpellPrayer:
         prayerBonus = amount;
         if (castingHero)
-            prayerBonus += castingHero->getHeroSpellBonus(
+            prayerBonus += castingHero->GetHeroSpellBonus(
                 spell, sMonInfo.level, amount);
         sMonInfo.attackSkill = sMonInfo.attackSkill + prayerBonus;
         sMonInfo.defenseSkill = sMonInfo.defenseSkill + prayerBonus;
@@ -3163,7 +3163,7 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
     case eSpellFortune:
         fortuneBonus = amount;
         if (castingHero)
-            fortuneBonus += castingHero->getHeroSpellBonus(
+            fortuneBonus += castingHero->GetHeroSpellBonus(
                 spell, sMonInfo.level, amount);
         break;
     case eSpellMisfortune:
@@ -3174,7 +3174,7 @@ void army::SetSpellInfluence(int spell, int power, int mastery,
             CancelIndividualSpell(eSpellSlow);
             tailwindBonus = amount;
             if (castingHero)
-                tailwindBonus += castingHero->getHeroSpellBonus(
+                tailwindBonus += castingHero->GetHeroSpellBonus(
                     spell, sMonInfo.level, amount);
             sMonInfo.speed = sMonInfo.speed + tailwindBonus;
             sMonFrameInfo.iWalkCycleTime =
@@ -3553,7 +3553,7 @@ void army::AttackWall(int iTargetGridIndex)
     long level;
     switch (armyType) {
     case eCreatureCatapult:
-        level = controller->getSecondarySkill(eSecSkillSiegeBallistics);
+        level = controller->get_secondary_skill(eSecSkillSiegeBallistics);
         break;
 
     case eCreatureCyclops:
@@ -3780,7 +3780,7 @@ void army::Cure(int level, int iSpellPower, const hero* casting_hero)
     int healed = akSpellTraits[eSpellCure].m_mastery_bonus[level]
                  + akSpellTraits[eSpellCure].m_power_factor * iSpellPower;
     if (casting_hero)
-        healed += casting_hero->getHeroSpellBonus(eSpellCure, sMonInfo.level,
+        healed += casting_hero->GetHeroSpellBonus(eSpellCure, sMonInfo.level,
                                                   healed);
     residualDamage -= healed;
     if (residualDamage < 0)
@@ -4126,7 +4126,7 @@ void army::new_turn()
                  & creatureAlive)
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]
-                       ->isWieldingArtifact(eArtifactElixirOfLife))) {
+                       ->IsWieldingArtifact(eArtifactElixirOfLife))) {
             long heal = residualDamage;
             long amount = heal > 50 ? 50 : heal;
             residualDamage = heal - amount;
@@ -4442,7 +4442,7 @@ bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case eSpellMagicMirror: {
         hero* enemyHero = gpCombatManager->Heroes[1 - side];
         return enemyHero
-               && enemyHero->isWieldingArtifact(eArtifactSpellbook);
+               && enemyHero->IsWieldingArtifact(eArtifactSpellbook);
     }
     case eSpellCure:
         return target->residualDamage > 0;

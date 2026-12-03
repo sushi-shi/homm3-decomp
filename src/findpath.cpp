@@ -229,13 +229,13 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
     NewmapCell* dest = gpGame->getCell(to);
     long flying = current_hero->flightLevel;
     long waterWalking = current_hero->waterWalkLevel;
-    if (current_hero->isWieldingArtifact(eArtifactAngelWings))
+    if (current_hero->IsWieldingArtifact(eArtifactAngelWings))
         flying = eMasteryExpert;
-    if (current_hero->isWieldingArtifact(eArtifactBootsOfLevitation))
+    if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
         waterWalking = eMasteryExpert;
     if (current_hero->flags & hero::HERO_FLAG_IN_BOAT)
         waterWalking = flying = eMasteryInvalid;
-    long mastery = current_hero->getSecondarySkill(eSecSkillPathfinding);
+    long mastery = current_hero->get_secondary_skill(eSecSkillPathfinding);
     return CalcTerrainCost(from, direction, move_left, mastery,
                            dest->RoadSet, flying, waterWalking,
                            current_hero->heroArmy.GetNativeTerrain(),
@@ -501,7 +501,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
 // Restore those lifetimes and semantic names (corner_1/2 -> corner1/2).
 // Both the flag-order-only and complete native-local restorations are
 // byte-flat at 99.2%; all other findpath Windows/Mac scores are unchanged.
-// Mac's extra getSpecialTerrain calls are nested in getSpellLevel(spell),
+// Mac's extra get_special_terrain calls are nested in getSpellLevel(spell),
 // not missing caller operations; its Nomad predicate follows the terrain
 // read and uses the retained canonical getCreatureTotal(eCreatureNomad).
 // Original TestPossibleDirections public at DC file 0x5e7d0b encodes
@@ -680,7 +680,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
 
         if (destCell->type == HERO && destCell->is_trigger) {
             hero* other = gpGame->getHero(destCell->m_extraInfo);
-            if (other->obscuredIsTrigger() && other->getObscuredType() == SANCTUARY
+            if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
                     && other->playerOwner != current_hero->playerOwner) {
                 flyingRequired = 1;
                 dest.can_stop = 0;
@@ -710,7 +710,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 continue;
             dest.dimension_door = 1;
             dest.adjusted_cost += 500;
-            cost = current_hero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
+            cost = current_hero->get_spell_level(eSpellDimensionDoor) == eMasteryExpert
                 ? 200 : 300;
         }
 
@@ -724,7 +724,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.adjusted_cost += 500;
             if (can_cast_teleport) {
                 dest.dimension_door = 1;
-                cost = current_hero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
+                cost = current_hero->get_spell_level(eSpellDimensionDoor) == eMasteryExpert
                     ? 200 : 300;
             } else {
                 if (source.in_boat)
@@ -779,10 +779,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             if (can_cast_teleport) {
                 dest.adjusted_cost += 500;
                 dest.dimension_door = 1;
-                cost = current_hero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
+                cost = current_hero->get_spell_level(eSpellDimensionDoor) == eMasteryExpert
                     ? 200 : 300;
             } else if (flight_level <= water_walk_level) {
-                if (!current_hero->isWieldingArtifact(eArtifactBootsOfLevitation))
+                if (!current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
                     dest.adjusted_cost += 500;
                 dest.water_walking = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,
@@ -792,7 +792,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                        hasNomad);
                 dest.move_left = land_movement - cost;
             } else {
-                if (!current_hero->isWieldingArtifact(eArtifactAngelWings))
+                if (!current_hero->IsWieldingArtifact(eArtifactAngelWings))
                     dest.adjusted_cost += 500;
                 dest.flying = 1;
                 cost = CalcTerrainCost(srcCell, direction, turn_mobility,

@@ -293,7 +293,7 @@ that scores higher than the current one:
 | `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
 | `AICheckRetreat`, `purchase_building`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
 | `TSingleSelectionWindow` ctor, `GetHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
-| `AI_AttemptMove`, `giveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
+| `AI_AttemptMove`, `GiveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
 
 **Phase 0 mid-TU.** Seven functions are closer to retail with phase 0, and
 none of them is the first function in its TU. `AI_enter_town` is exact

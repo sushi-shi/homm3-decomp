@@ -276,53 +276,53 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->getLocation());
+        NewmapCell* heroCell = GetCell(currHero->get_location());
 
         if (!heroCell->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
-                currHero->getStandSequence(),
+                currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
                 memoryBuffer, 0, 0,
-                currHero->getHflip());
+                currHero->GetHflip());
         }
 
         boatFlagIcons[currBoat->type][currBoat->playerOwner]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         boatIcons[currBoat->type]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         cursorIcons[currHero->hero_class]->DrawHero(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
     }
 }
 
@@ -338,53 +338,53 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->getLocation());
+        NewmapCell* heroCell = GetCell(currHero->get_location());
 
         if (!heroCell->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
-                currHero->getStandSequence(),
+                currHero->GetStandSequence(),
                 animCtr
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
                 memoryBuffer, 0, 0,
-                currHero->getHflip());
+                currHero->GetHflip());
         }
 
         boatFlagIcons[currBoat->type][currBoat->playerOwner]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % boatFlagIcons[currBoat->type][currBoat->playerOwner]
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         boatIcons[currBoat->type]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
 
         cursorIcons[currHero->hero_class]->DrawHeroShadow(
-            currHero->getStandSequence(),
+            currHero->GetStandSequence(),
             animCtr
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currHero->getHflip());
+            currHero->GetHflip());
     }
 }
 
@@ -396,26 +396,26 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
     boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    NewmapCell* boatCell = GetCell(currBoat->getLocation());
+    NewmapCell* boatCell = GetCell(currBoat->get_location());
 
     if (!boatCell->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHero(
-            currBoat->getStandSequence(),
+            currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currBoat->getHflip());
+            currBoat->GetHflip());
     }
 
     boatIcons[currBoat->type]->DrawHero(
-        currBoat->getStandSequence(),
+        currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
         memoryBuffer, 0, 0,
-        currBoat->getHflip());
+        currBoat->GetHflip());
 }
 
 VA(0x005f7ef0, 0x1E1)
@@ -426,26 +426,26 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
     boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    NewmapCell* boatCell = GetCell(currBoat->getLocation());
+    NewmapCell* boatCell = GetCell(currBoat->get_location());
 
     if (!boatCell->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHeroShadow(
-            currBoat->getStandSequence(),
+            currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
             memoryBuffer, 0, 0,
-            currBoat->getHflip());
+            currBoat->GetHflip());
     }
 
     boatIcons[currBoat->type]->DrawHeroShadow(
-        currBoat->getStandSequence(),
+        currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
         memoryBuffer, 0, 0,
-        currBoat->getHflip());
+        currBoat->GetHflip());
 }
 
 VA(0x005f80e0, 0x1F6)

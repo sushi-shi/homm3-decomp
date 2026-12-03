@@ -61,7 +61,7 @@ SIZE(CampaignScenarioInfo, 0x14);
 // per-scenario retention flags and crossover artifact masks from the campaign
 // file. The fixed-table helpers have no storage-compatible desktop owner.
 // DC GetExpCap (CustomCampaign.h:225, dc 0xd5944) indexed that table; retail
-// hero::giveExperience (0x4e33b0) reads NewSMapHeader::m_maxHeroLevel and converts
+// hero::GiveExperience (0x4e33b0) reads NewSMapHeader::m_maxHeroLevel and converts
 // the level through getExperience. DC game::mark_campaign_map_won (0xbc384)
 // wrote three fixed progress arrays. Complete's SCampaign::completeCurrentMap
 // (0x489820) owns the dynamic scenario record, completion order and crossover

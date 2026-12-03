@@ -443,22 +443,22 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     m_backgroundWidget->SetPlayerPaletteColors(info.playerOwner);
     m_portrait->SetImage(akHeroTraits[info.portrait].m_large_portrait_name);
 
-    sprintf(buffer, "%d", info.getPrimarySkill(0));
+    sprintf(buffer, "%d", info.GetPrimarySkill(0));
     m_attackText->setText(buffer);
-    sprintf(buffer, "%d", info.getPrimarySkill(1));
+    sprintf(buffer, "%d", info.GetPrimarySkill(1));
     m_defenseText->setText(buffer);
-    sprintf(buffer, "%d", info.getPrimarySkill(2));
+    sprintf(buffer, "%d", info.GetPrimarySkill(2));
     m_powerText->setText(buffer);
-    sprintf(buffer, "%d", info.getPrimarySkill(3));
+    sprintf(buffer, "%d", info.GetPrimarySkill(3));
     m_knowledgeText->setText(buffer);
 
     m_moraleIcon->SetIconFrame(
-        mutableInfo.getMorale(otherHero, on_cursed_ground, true) + 3);
+        mutableInfo.GetMorale(otherHero, on_cursed_ground, true) + 3);
     m_luckIcon->SetIconFrame(
-        mutableInfo.getLuck(otherHero, on_cursed_ground, true) + 3);
+        mutableInfo.GetLuck(otherHero, on_cursed_ground, true) + 3);
 
     sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
-            mutableInfo.getMaxMana());
+            mutableInfo.GetMaxMana());
     m_manaText->setText(buffer);
 }
 

@@ -826,8 +826,8 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
     int low = traits.damageLowBound;
     int high = traits.damageHighBound;
     if (our_hero != NULL && ArmyType == eCreatureBallista) {
-        low *= our_hero->getPrimarySkill(ePriSkillAttack) + 1;
-        high *= our_hero->getPrimarySkill(ePriSkillAttack) + 1;
+        low *= our_hero->GetPrimarySkill(ePriSkillAttack) + 1;
+        high *= our_hero->GetPrimarySkill(ePriSkillAttack) + 1;
     }
 
     if (low == high)

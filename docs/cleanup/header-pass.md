@@ -95,7 +95,7 @@ Comment-only commits (token streams unchanged), one or two headers each:
   `hero` method notes, `cmbtmgr.h` per-side pairs and globals, `kb.h`
   MemError/giTotalHighMem, `army.h` yModify/iDrawPriority).
 - Wrong facts corrected: `kb.h`'s font-run cell order; "no DC layout exists
-  for combatManager"; "the 0x4d9b30 prompt" attached to heroScreenUpdate.
+  for combatManager"; "the 0x4d9b30 prompt" attached to HeroScreenUpdate.
 - Orphans removed: comments whose declaration moved to another header
   (colour names, direction table, CheckLevel names, ARRAYTXT runs) and two
   trailing lists of Dreamcast source-line markers in `armygrp.h`/`army.h`

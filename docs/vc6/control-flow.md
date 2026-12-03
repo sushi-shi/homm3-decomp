@@ -685,7 +685,7 @@ the inverted conditional around the update with that guard places the shared
 return at +0x79 and restores all fifteen direct `NormalDialog` calls. The
 six help arms had previously jumped to a shared dialog-call tail.
 
-The corrected caller also rereads the selected army slot after `updateArmies`
+The corrected caller also rereads the selected army slot after `UpdateArmies`
 and branches between two explicit status broadcasts. Guarding the later
 status-bar refresh with `!rightMouse`, proved by both DC 3822..3824 and retail,
 restores the single shared status-update call. The real hero-only build banks
@@ -791,7 +791,7 @@ neither alone establishes an uncontrollable register-allocation limitation.
 
 ## A retained reference can perturb layout after helper restoration
 
-`hero::getMobility` (0x4e4990) reached 100% from 81.7677% by restoring the
+`hero::GetMobility` (0x4e4990) reached 100% from 81.7677% by restoring the
 Dreamcast-proven ordinary Navigation and Logistics helpers, followed by the
 two `towns[t]` lookups in its Lighthouse condition. The helper boundaries
 alone recover retail's backward land-to-AI join and two returns, reaching
@@ -909,7 +909,7 @@ The expression restores retail's delayed callee-saved register pushes and
 subsequent pop order. Separate returns retain the old scores; assigning the
 clamped value first scores 95.4430% and 92.5625%. All nine joint candidates
 produce distinct, reproduced objects. The effect independently confirms the
-same source lifetime recovered in `hero::getMorale`.
+same source lifetime recovered in `hero::GetMorale`.
 
 ### Short player scan and max argument lifetime
 

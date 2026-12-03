@@ -160,8 +160,8 @@ static std::string get_estimated_damage(const army* currentArmy,
         low = high = currentArmy->ComputeBaseDamage(1);
     } else if (currentArmy->armyType == eCreatureBallista) {
         hero* controller = currentArmy->get_controller();
-        low *= controller->getPrimarySkill(ePriSkillAttack) + 1;
-        high *= controller->getPrimarySkill(ePriSkillAttack) + 1;
+        low *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
+        high *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
     }
 
     low = currentArmy->adjust_damage(targetArmy, low, ranged, true,
@@ -244,7 +244,7 @@ bool combatManager::show_creature_spell_error(
         }
         for (i = 0; i < 2; i++) {
             if (Heroes[i]
-                    && Heroes[i]->isWieldingArtifact(
+                    && Heroes[i]->IsWieldingArtifact(
                         eArtifactOrbOfInhibition)) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT),
                         akArtifactTraits[eArtifactOrbOfInhibition].m_name);

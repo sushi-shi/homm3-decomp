@@ -561,7 +561,7 @@ void recruitUnit::Update(bool new_monster, long slot)
 
     numAvail = available[slot];
     if (akCreatureTypeTraits[monsterType].attributes & creatureSiegeWeapon) {
-        *numAvail = 1 - thisHero->hasArtifact(
+        *numAvail = 1 - thisHero->HasArtifact(
             SiegeMonsterToSiegeArtifact(monsterType));
         if (*numAvail < 0)
             *numAvail = 0;
@@ -912,7 +912,7 @@ int recruitUnit::main(message& msg)
 
                 if (akCreatureTypeTraits[monsterType].attributes
                     & creatureSiegeWeapon) {
-                    if (thisHero->getNumberInBackpack(true) + numberToBuy
+                    if (thisHero->get_number_in_backpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
                         NormalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -922,11 +922,11 @@ int recruitUnit::main(message& msg)
 
                     for (int i = 0; i < numberToBuy; i++) {
                         if (monsterType == eCreatureBallista) {
-                            thisHero->giveArtifact(type_artifact(eArtifactBallista), 1, 1);
+                            thisHero->GiveArtifact(type_artifact(eArtifactBallista), 1, 1);
                         } else if (monsterType == eCreatureFirstAidTent) {
-                            thisHero->giveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
+                            thisHero->GiveArtifact(type_artifact(eArtifactFirstAidTent), 1, 1);
                         } else if (monsterType == eCreatureAmmoCart) {
-                            thisHero->giveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
+                            thisHero->GiveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
                         }
                     }
                 } else if (currArmyGroup->CanJoin(monsterType)) {

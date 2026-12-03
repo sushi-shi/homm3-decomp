@@ -115,7 +115,7 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     }
     // DC 151 reloads m_value after the factor call and multiplies in single
     // precision, as the compound form does.
-    value *= this_hero->getExperienceBonusFactor();
+    value *= this_hero->GetExperienceBonusFactor();
 }
 
 // E:\gamedcs\sacrifice_window.cpp:170
@@ -730,7 +730,7 @@ void type_sacrifice_window::update_experience()
 {
     std::string text;
     text = convert_with_commas(
-        hero::getExperience(current_hero->Level + 1)
+        hero::GetExperience(current_hero->Level + 1)
         - current_hero->experience);
     experience_widget->setText(text.c_str());
 
@@ -764,7 +764,7 @@ void type_sacrifice_window::update_slot(long slot)
 {
     TArtifactSlot artifactSlot;
     memcpy(&artifactSlot, &slot, sizeof artifactSlot);
-    type_artifact artifact = current_hero->getArtifact(artifactSlot);
+    type_artifact artifact = current_hero->get_artifact(artifactSlot);
 
     if (holding_artifact.type != eArtifactNone
         && current_hero->canReplaceArtifactInSlot(
@@ -819,14 +819,14 @@ void type_sacrifice_window::set_artifact_mode()
                     holding_artifact);
     sacrificing_artifacts = 1;
     empty_backpack_button->enable(
-        current_hero->getNumberInBackpack(true) > 0);
+        current_hero->get_number_in_backpack(true) > 0);
     sacrifice_button->enable(0);
     sacrifice_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_ARTIFACTS].Rollover,
         NULL, true);
     all_artifacts_button->enable(
-        current_hero->getNumberInBackpack(true) > 0
-        || current_hero->getEquippedArtifacts(true) > 0);
+        current_hero->get_number_in_backpack(true) > 0
+        || current_hero->get_equipped_artifacts(true) > 0);
     creatures_button->enable(can_sacrifice_creatures);
     update_experience();
 }
@@ -896,7 +896,7 @@ void type_sacrifice_window::update_creature_offering(
     } else {
         long totalHits = static_cast<long>(
             (sacrifice_value(creatureType) * creature.m_amount)
-            * current_hero->getExperienceBonusFactor());
+            * current_hero->GetExperienceBonusFactor());
         std::string result;
 
         creature.m_iconWidget->SetIconFrame(creatureType + 2);
@@ -1019,21 +1019,21 @@ MAC_ADDRESS(0x159d18, 0x1d4)
 void type_sacrifice_window::artifact_click(
     long slot, unsigned char rightClick)
 {
-    type_artifact old_artifact = current_hero->getArtifact(TArtifactSlot(slot));
+    type_artifact old_artifact = current_hero->get_artifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone)
             return;
 
         if (rightClick) {
-            current_hero->viewArtifact(old_artifact, rightClick);
+            current_hero->ViewArtifact(old_artifact, rightClick);
             return;
         }
 
         if (old_artifact.type == eArtifactSpellbook) {
             TSpellbookWindow spell_book_window(
                 *current_hero, NULL, TSpellbookWindow::eContextNeither,
-                current_hero->getSpecialTerrain());
+                current_hero->get_special_terrain());
             spell_book_window.doModal(false);
             return;
         }
@@ -1045,7 +1045,7 @@ void type_sacrifice_window::artifact_click(
             return;
         }
 
-        current_hero->removeArtifact(slot);
+        current_hero->remove_artifact(slot);
         update_slot(slot);
         pick_up_artifact(old_artifact, slot, 1);
         return;
@@ -1058,8 +1058,8 @@ void type_sacrifice_window::artifact_click(
         return;
 
     if (old_artifact.type != eArtifactNone)
-        current_hero->removeArtifact(slot);
-    current_hero->equipArtifact(holding_artifact, slot);
+        current_hero->remove_artifact(slot);
+    current_hero->equip_artifact(holding_artifact, slot);
     update_slot(slot);
     put_down_artifact(1);
     if (old_artifact.type != eArtifactNone)
@@ -1075,10 +1075,10 @@ void type_sacrifice_window::update_backpack()
 {
     for (unsigned long i = 0; i < backpack_widgets.size(); ++i)
         update_artifact_widget(backpack_widgets[i],
-                               current_hero->getBackpack(i));
+                               current_hero->get_backpack(i));
 
     unsigned char scrollBackpack =
-        current_hero->getLastBackpackIndex() + 1
+        current_hero->get_last_backpack_index() + 1
         > backpack_widgets.size();
     left_backpack_button->enable(scrollBackpack);
     right_backpack_button->enable(scrollBackpack);
@@ -1093,24 +1093,24 @@ MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
 void type_sacrifice_window::backpack_click(
     long slot, unsigned char right_click)
 {
-    type_artifact old_artifact = current_hero->getBackpack(slot);
+    type_artifact old_artifact = current_hero->get_backpack(slot);
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {
-                current_hero->viewArtifact(
+                current_hero->ViewArtifact(
                     old_artifact, right_click);
             } else {
-                current_hero->removeBackpackArtifact(slot);
+                current_hero->remove_backpack_artifact(slot);
                 update_backpack();
                 pick_up_artifact(old_artifact, SACRIFICE_BACKPACK_SOURCE_SLOT, 1);
             }
         }
     } else if (!right_click) {
-        if (!current_hero->addToBackpack(holding_artifact, slot)) {
+        if (!current_hero->add_to_backpack(holding_artifact, slot)) {
             NormalDialog(
                 current_hero
-                    ->getBackpackError(
+                    ->get_backpack_error(
                         holding_artifact.type)
                     .c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1146,7 +1146,7 @@ void type_sacrifice_window::offering_click(
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {
-                current_hero->viewArtifact(
+                current_hero->ViewArtifact(
                     old_artifact, right_click);
             } else {
                 artifact_offerings[slot].type = eArtifactNone;
@@ -1181,7 +1181,7 @@ int type_sacrifice_window::scroll_backpack_left(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        window->current_hero->rotateBackpackLeft();
+        window->current_hero->rotate_backpack_left();
         window->update_backpack();
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1207,7 +1207,7 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
-        window->current_hero->rotateBackpackRight();
+        window->current_hero->rotate_backpack_right();
         window->update_backpack();
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1249,17 +1249,17 @@ MAC_ADDRESS(0x15a4b4, 0x158)
 void type_sacrifice_window::empty_backpack()
 {
     type_artifact artifact;
-    while (current_hero->getNumberInBackpack(true) > 0) {
+    while (current_hero->get_number_in_backpack(true) > 0) {
         long i;
         for (i = 0; i < SACRIFICE_BACKPACK_ARTIFACT_COUNT; ++i) {
-            artifact = current_hero->getBackpack(i);
+            artifact = current_hero->get_backpack(i);
             if (artifact.type != eArtifactNone)
                 break;
         }
         if (!add_artifact(artifact,
                 TArtifactSlot(SACRIFICE_BACKPACK_SOURCE_SLOT)))
             break;
-        current_hero->removeBackpackArtifact(i);
+        current_hero->remove_backpack_artifact(i);
     }
     update_backpack();
 }
@@ -1292,10 +1292,10 @@ int type_sacrifice_window::empty_backpack(message& msg)
 // E:\gamedcs\sacrifice_window.cpp:1365
 // The all-artifacts callback first offers each of the sixteen admissible doll
 // slots, then expands empty_backpack to fill whatever offering slots remain.
-// all_artifacts inlines updateBackpack after emptyBackpack's nested
+// all_artifacts inlines UpdateBackpack after emptyBackpack's nested
 // add_artifact; the unbraced emptyBackpack loop body, `m_value *=` and the
 // const-reference update_offering keep set, update_artifact_offering and
-// updateBackpack's size call out of line there (docs/vc6/inliner.md).
+// UpdateBackpack's size call out of line there (docs/vc6/inliner.md).
 VA(0x00564340, 0x35f)
 DC_ADDRESS(0x1269ac, 0xc4)
 MAC_ADDRESS(0x15a6e0, 0x154)  // callback address-take + dc name/signature/order
@@ -1314,11 +1314,11 @@ int type_sacrifice_window::all_artifacts(message& msg)
             static_cast<type_sacrifice_window*>(msg.window);
         type_artifact artifact;
         for (long slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
-            artifact = window->current_hero->getArtifact(TArtifactSlot(slot));
+            artifact = window->current_hero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
                 if (!window->add_artifact(artifact, TArtifactSlot(slot)))
                     break;
-                window->current_hero->removeArtifact(slot);
+                window->current_hero->remove_artifact(slot);
                 window->update_slot(slot);
             }
         }
@@ -1384,7 +1384,7 @@ int type_sacrifice_window::sacrifice(message& msg)
 
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        window->current_hero->giveExperience(
+        window->current_hero->GiveExperience(
             window->total_experience, 1, true);
         window->total_experience = 0;
         window->update_experience();
@@ -1431,14 +1431,14 @@ void type_sacrifice_window::return_artifact(
     const type_artifact_offering& artifact)
 {
     if (artifact.source < kNumArtifactSlots + 1) {
-        if (current_hero->equipArtifact(artifact, artifact.source))
+        if (current_hero->equip_artifact(artifact, artifact.source))
             return;
-        if (current_hero->equipArtifact(artifact, -1))
+        if (current_hero->equip_artifact(artifact, -1))
             return;
     }
-    if (current_hero->addToBackpack(artifact, -1))
+    if (current_hero->add_to_backpack(artifact, -1))
         return;
-    current_hero->equipArtifact(artifact, -1);
+    current_hero->equip_artifact(artifact, -1);
 }
 
 // The Dreamcast line map places clear at source line 1521; inlined into
@@ -1499,9 +1499,9 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
     long value = sacrifice_value(creatureType);
     long oldExperience = static_cast<long>(
         (value * creature_offerings[slot].m_amount)
-        * current_hero->getExperienceBonusFactor());
+        * current_hero->GetExperienceBonusFactor());
     total_experience += static_cast<long>(
-        (value * new_amount) * current_hero->getExperienceBonusFactor())
+        (value * new_amount) * current_hero->GetExperienceBonusFactor())
         - oldExperience;
 
     creature_offerings[slot].m_amount = new_amount;

@@ -203,7 +203,7 @@ header) rather than per-function source.
      and 7 call `BlockMoveData`.
    - Callees that retail expands were declared `inline`, for example
      `type_event_record::load/save` and `isHumanTeam`.
-   - `getLastBackpackIndex` reads `m_backpack[slot]` directly instead of
+   - `get_last_backpack_index` reads `m_backpack[slot]` directly instead of
      calling `getBackpack(slot)`. This conflicts with the helper rule and
      needs review.
    - Expression shapes: `getIconIndex` uses `?:` (55.6 → 100);

@@ -57,7 +57,7 @@ enum ESwapSelectSide {
 // Dreamcast build. kSwapSplitLeft/Right are the two tsbtns.def split buttons
 // (onWidgetDeselect enters split mode). kSwapLeftArtifactUnderlay0 starts
 // the icons created beneath the paper-doll slots: while a dragged artifact
-// fits a slot, updateSlot shows the slot's artifact there and the highlight
+// fits a slot, update_slot shows the slot's artifact there and the highlight
 // frame in the slot itself; the right hero's band follows 19 ids later. The
 // two network ids retain their protocol values across both revisions.
 enum ESwapWidgetId {

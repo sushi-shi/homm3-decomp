@@ -233,7 +233,7 @@ canonical `NewfullMap::cell` call reproduce 100%, up from 90.4313%. The old
 unattested release-VERIFY budget carrier is removed. The unused intersection
 result and coordinates are explicit DC calculations, not invented padding.
 
-`equipArtifact` reaches 100% from 93.2051% by keeping exhaustion's return
+`equip_artifact` reaches 100% from 93.2051% by keeping exhaustion's return
 inside a head-tested loop and putting explicit-slot validation in an `else`.
 Changing only the loop had missed that coupled scope. Its component-capacity
 predicate keeps 92.9185% with a separate fit result and outer `continue`.
@@ -390,7 +390,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `SummonElemental` | 93.4375% | **99.0144%** |
 | Multiplayer widget handler | 97.4932% | **98.1199%** |
 | `StampObject` | 90.4313% | **100%** |
-| `hero::equipArtifact` | 93.2051% | **100%** |
+| `hero::equip_artifact` | 93.2051% | **100%** |
 
 The final search raises eight current scores and lowers none. Across the
 isolated worktree follow-ups, eighteen improve. One existing historical gap
@@ -424,7 +424,7 @@ The score report compares with `function_reloc_diffs=none`; exactness claims
 here use that project's metric. Strict named-call review also checks the actual
 helpers. `StampObject`'s six differently named calls resolve to folded POD
 `_Construct`/`_Ucopy`/`_Ufill` bodies, verified byte-for-byte against retail
-(9/47/38 bytes). `equipArtifact`'s unlabeled call is its raw x86 self-call.
+(9/47/38 bytes). `equip_artifact`'s unlabeled call is its raw x86 self-call.
 These label differences do not justify changing the recovered source types.
 
 The evidence establishes source simplification without current-score regressions.
@@ -810,7 +810,7 @@ contribution, including local data and every relocation kind/name/addend:
 | --- | ---: | --- | ---: | ---: |
 | `CampaignWindowHandler` | 2 | Breakable dispatch scope before common message stores | 621 / 43 | 84.4576% |
 | `GetBuildingInfo` | 1 | Separate Extra/Special tests in one `for`/`break` scope | 824 / 22 | 100% |
-| `advManager::do_event_witch_hut` | 1 | Learning returns after `giveSS`; rejection arms share an ordinary dialog tail | 424 / 20 | 100% |
+| `advManager::do_event_witch_hut` | 1 | Learning returns after `GiveSS`; rejection arms share an ordinary dialog tail | 424 / 20 | 100% |
 
 Campaign `do` and `for` scopes are identical. Moving only the selected-campaign
 fallthrough also works but leaves the keyboard goto, so the full scope is

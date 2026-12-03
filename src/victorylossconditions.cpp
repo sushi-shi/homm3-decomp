@@ -84,7 +84,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             hero* h = gpGame->getHero(g_currentPlayer->heroes[i]);
             for (std::vector<TArtifact>::iterator it = pieces.begin();
                  it != pieces.end();) {
-                if (h->hasArtifact(*it))
+                if (h->HasArtifact(*it))
                     it = pieces.erase(it);
                 else
                     ++it;
@@ -111,7 +111,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         int j;
         for (j = 0; j < g_currentPlayer->numHeroes; ++j) {
             if (gpGame->getHero(g_currentPlayer->heroes[j])
-                    ->hasArtifact(ArtifactNum)) {
+                    ->HasArtifact(ArtifactNum)) {
                 playerWinner = static_cast<signed char>(g_netLocalGamePos);
                 GameWon = 1;
                 return true;
@@ -129,7 +129,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             for (int i = 0;; ++i) {
                 int hasComponent = components.test(i);
                 if (hasComponent) {
-                    bool carriesComponent = h->hasArtifact(i);
+                    bool carriesComponent = h->HasArtifact(i);
                     if (!carriesComponent)
                         break;
                     if (--remaining == 0) {
@@ -456,7 +456,7 @@ unsigned char VictoryConditionStruct::CheckForArtifactTransportWin(
     if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
         type_point target(TownX, TownY, TownZ);
         if (target == town_loc) {
-            if (thisHero->hasArtifact(ArtifactNum)) {
+            if (thisHero->HasArtifact(ArtifactNum)) {
                 playerWinner = thisHero->playerOwner;
                 GameWon = 1;
                 return 1;
@@ -470,7 +470,7 @@ unsigned char VictoryConditionStruct::CheckForArtifactTransportWin(
             int remaining = components.count();
             for (int i = 0;; ++i) {
                 if (components.test(i)) {
-                    if (!thisHero->hasArtifact(i))
+                    if (!thisHero->HasArtifact(i))
                         return 0;
                     if (--remaining == 0) {
                         playerWinner = static_cast<signed char>(g_netLocalGamePos);
@@ -510,7 +510,7 @@ static const int g_map11 = 11;
 // ordinary lose-hero condition applies after those rules. DC's older body
 // writes the loss state here; Complete delegates those writes to heroKilled.
 // Original DC public CheckForDefeatedHeroLoss@@QAA_NPBVhero@@@Z proves bool
-// and const hero*. Keep that interface and the const hasArtifact calls.
+// and const hero*. Keep that interface and the const HasArtifact calls.
 //
 // Maps 3 and 4 are compared after the map-2 arm, with the map value kept
 // across the artifact calls. The final explicit ID branch and constant
@@ -561,22 +561,22 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             map = campaign.iCurMap;
             if (map == g_map2) {
-                if (loser->hasArtifact(eArtifactOrbOfTheFirmament)
-                    || loser->hasArtifact(eArtifactOrbOfDrivingRain)
-                    || loser->hasArtifact(eArtifactOrbOfSilt)
-                    || loser->hasArtifact(eArtifactOrbOfTempestuousFire)
-                    || loser->hasArtifact(eArtifactOrbOfInhibition)
-                    || loser->hasArtifact(eArtifactSwordOfHellfire))
+                if (loser->HasArtifact(eArtifactOrbOfTheFirmament)
+                    || loser->HasArtifact(eArtifactOrbOfDrivingRain)
+                    || loser->HasArtifact(eArtifactOrbOfSilt)
+                    || loser->HasArtifact(eArtifactOrbOfTempestuousFire)
+                    || loser->HasArtifact(eArtifactOrbOfInhibition)
+                    || loser->HasArtifact(eArtifactSwordOfHellfire))
                     return true;
             }
             if (map == g_map2 || map == g_map3 || map == g_map4) {
-                if (loser->hasArtifact(eArtifactAngelicAlliance))
+                if (loser->HasArtifact(eArtifactAngelicAlliance))
                     return true;
                 const std::bitset<kNumArtifacts>& components =
                     g_combinationArtifacts[0].m_components;
                 for (int i = 0; i < kNumArtifacts; ++i) {
                     if (components.test(i)
-                        && loser->hasArtifact(i))
+                        && loser->HasArtifact(i))
                         return true;
                 }
             }
@@ -588,11 +588,11 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 return true;
             if (map == g_map2
                 && (loser->id == eHeroClancy
-                    || loser->hasArtifact(eArtifactVampiresCowl)))
+                    || loser->HasArtifact(eArtifactVampiresCowl)))
                 return true;
             if (map == g_map3
                 && (loser->id == eHeroClancy
-                    || loser->hasArtifact(eArtifactDeadMansBoots)))
+                    || loser->HasArtifact(eArtifactDeadMansBoots)))
                 return true;
             break;
         case CAMPAIGN_SANDRO:

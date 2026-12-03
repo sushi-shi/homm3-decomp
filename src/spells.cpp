@@ -206,7 +206,7 @@ int combatManager::ViewSpells() const
 
     for (i = 0; i < 2; ++i) {
         if (Heroes[i]
-            && Heroes[i]->isWieldingArtifact(eArtifactOrbOfInhibition)) {
+            && Heroes[i]->IsWieldingArtifact(eArtifactOrbOfInhibition)) {
             NormalDialog(
                 format_string(
                     g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), Heroes[i]->name,
@@ -244,7 +244,7 @@ int combatManager::ViewSpells() const
     if (level > 2) {
         for (i = 0; i < 2; ++i) {
             if (Heroes[i]
-                && Heroes[i]->isWieldingArtifact(eArtifactRecantersCloak)) {
+                && Heroes[i]->IsWieldingArtifact(eArtifactRecantersCloak)) {
                 std::string message = format_string(
                     g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
@@ -377,7 +377,7 @@ void combatManager::InitiateSpell(ESpellId spellToCast, int creatureSpell)
     giNextActionGridIndex = -1;
     giNextActionGridIndex2 = -1;
 
-    TSkillMastery mastery = Heroes[currControl]->getSpellLevel(spellToCast,
+    TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
                                                         m_magicTerrain);
     switch (spellToCast) {
     case eSpellQuicksand:
@@ -601,7 +601,7 @@ void combatManager::InitiateSpell(ESpellId spellToCast, int creatureSpell)
         } else {
             hero* castingHero = Heroes[side];
             const char* gender;
-            if (castingHero->isMale())
+            if (castingHero->IsMale())
                 gender = g_generalText->GetText(GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN);
             else
                 gender = g_generalText->GetText(GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN);
@@ -641,7 +641,7 @@ static int updateSpellTarget(long hex)
     if (!castingHero)
         mastery = eMasteryNone;
     else
-        mastery = castingHero->getSpellLevel(spell, manager->m_magicTerrain);
+        mastery = castingHero->get_spell_level(spell, manager->m_magicTerrain);
 
     if ((spellFlags & SPELL_TARGET_MARK_AREA) == SPELL_TARGET_MARK_AREA
             || spell == eSpellBerserk)
@@ -836,7 +836,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     TSkillMastery mastery;
     if (!isMonsterSpell) {
-        mastery = castingHero->getSpellLevel(spellId, m_magicTerrain);
+        mastery = castingHero->get_spell_level(spellId, m_magicTerrain);
     } else {
         mastery = monsterSkill;
         if (m_magicTerrain == MAGIC_TERRAIN_MAGIC_PLAINS)
@@ -853,20 +853,20 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
 
         if (otherHero
-            && otherHero->getSecondarySkill(eSecSkillEagleEye) > eMasteryNone
-            && !otherHero->isInSpellbook(spellId)
-            && otherHero->getSecondarySkill(eSecSkillEagleEye) + 1
+            && otherHero->get_secondary_skill(eSecSkillEagleEye) > eMasteryNone
+            && !otherHero->is_in_spellbook(spellId)
+            && otherHero->get_secondary_skill(eSecSkillEagleEye) + 1
                 >= traits->m_level) {
             if (SRandom(1, 100)
-                <= static_cast<int>(otherHero->getEagleEyeChance()
+                <= static_cast<int>(otherHero->GetEagleEyeChance()
                                     * 100.0f))
                 EagleEyeSpellLearned[otherSide].insert(spellId);
         }
 
-        manaCost = castingHero->getManaCost(spellId,
+        manaCost = castingHero->GetManaCost(spellId,
                                               ArmyGroups[otherSide],
                                               m_magicTerrain);
-        castingHero->useSpell(manaCost);
+        castingHero->UseSpell(manaCost);
         bSpellsCast[currControl] = 1;
         if (gpGame->isHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !IsQuickCombat())
@@ -899,7 +899,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     if (!isMonsterSpell) {
         power = iSideSpellPower[currControl];
         if (traits->m_flags & SPELL_FLAG_DURATION)
-            power += castingHero->getSpellDurationBonus();
+            power += castingHero->GetSpellDurationBonus();
     } else {
         power = monsterPower;
     }
@@ -1611,7 +1611,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         const int previousSkill = target->sMonInfo.defenseSkill;
         target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
         if (castingHero) {
-            target->sMonInfo.defenseSkill -= castingHero->getHeroSpellBonus(
+            target->sMonInfo.defenseSkill -= castingHero->GetHeroSpellBonus(
                 eSpellDisruptingRay, target->sMonInfo.level,
                 traits->m_mastery_bonus[mastery]);
         }
@@ -1933,7 +1933,7 @@ static int handle_sacrifice_beneficiary(message& msg)
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex == g_sacrificeBeneficiaryLastIndex)
             break;
-        TSkillMastery mastery = castingHero->getSpellLevel(
+        TSkillMastery mastery = castingHero->get_spell_level(
             eSpellSacrifice, gpCombatManager->m_magicTerrain);
         g_sacrificeBeneficiaryLastIndex = hex;
         if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
@@ -1993,7 +1993,7 @@ static int HandleCastSacrifice(message& msg)
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex == g_sacrificeLastIndex)
             break;
-        TSkillMastery mastery = castingHero->getSpellLevel(
+        TSkillMastery mastery = castingHero->get_spell_level(
             eSpellSacrifice, gpCombatManager->m_magicTerrain);
         g_sacrificeLastIndex = hex;
         if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
@@ -2124,7 +2124,7 @@ static int HandleCastWallSpell(message& msg)
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
         if (hex == g_castWallIndexToCastOn)
             break;
-        TSkillMastery mastery = castingHero->getSpellLevel(
+        TSkillMastery mastery = castingHero->get_spell_level(
             spell, gpCombatManager->m_magicTerrain);
         if (gpCombatManager->ValidSpellTarget(static_cast<ESpellId>(spell), mastery, hex,
                                               gpCombatManager->currControl,
@@ -2207,7 +2207,7 @@ static int HandleCastTeleport(message& msg)
             gpCombatManager->Heroes[gpCombatManager->currControl];
         if (gpCombatManager->ValidSpellTarget(
                 eSpellTeleport,
-                currentHero->getSpellLevel(eSpellTeleport,
+                currentHero->get_spell_level(eSpellTeleport,
                                               gpCombatManager->m_magicTerrain),
                 hex, gpCombatManager->currControl, true, 0)) {
             g_castTeleportArmyHex = hex;
@@ -2262,7 +2262,7 @@ bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
     int mastery;
     hero* castingHero = Heroes[currControl];
     if (castingHero)
-        mastery = castingHero->getSpellLevel(eSpellTeleport, m_magicTerrain);
+        mastery = castingHero->get_spell_level(eSpellTeleport, m_magicTerrain);
     else
         mastery = 0;
 
@@ -3042,7 +3042,7 @@ void combatManager::Armageddon(int level, int power)
                 // A siege weapon (creatureSiegeWeapon) killed here also
                 // destroys the artifact its owner carries it as.
                 if (currentArmy->Is(creatureSiegeWeapon))
-                    Heroes[side]->destroySiegeWeaponArtifact(
+                    Heroes[side]->DestroySiegeWeaponArtifact(
                         currentArmy->armyType);
                 deaths = 1;
             }
@@ -3948,7 +3948,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
             if (bEffected[side][i] && stack.numTroops == 0) {
                 stack.ProcessDeath(0);
                 if (stack.Is(creatureSiegeWeapon))
-                    Heroes[side]->destroySiegeWeaponArtifact(
+                    Heroes[side]->DestroySiegeWeaponArtifact(
                         stack.armyType);
                 anyDied = 1;
             }
@@ -4022,7 +4022,7 @@ void combatManager::MirrorImage(int targetIndex, int level)
                                         army* mirror = cell[hex].get_army();
                                         mirror->sMonInfo.attributes |= creatureSummoned;
                                         mirror->iRoundsLeftBeforeVanish =
-                                            Heroes[currControl]->getSpellDurationBonus()
+                                            Heroes[currControl]->GetSpellDurationBonus()
                                             + iSideSpellPower[currControl];
                                         source->iMirrorDestIndex = mirror->index;
                                         mirror->iMirrorSourceIndex = source->index;
@@ -4320,7 +4320,7 @@ inline void combatManager::Resurrect(ESpellId spell, int targetHex,
         long hitPointsResurrected =
             akSpellTraits[spell].m_mastery_bonus[mastery]
             + akSpellTraits[spell].m_power_factor * power;
-        hitPointsResurrected += castingHero->getHeroSpellBonus(
+        hitPointsResurrected += castingHero->GetHeroSpellBonus(
             spell, targetArmy->sMonInfo.level, hitPointsResurrected);
         bool temporary =
             spell == eSpellResurrection && mastery < eMasteryAdvanced;
@@ -4390,7 +4390,7 @@ long combatManager::ModifySpellDamage(long baseDamage, SpellID spellType,
 {
     long damage = baseDamage;
     if (castingHero)
-        damage = const_cast<hero*>(castingHero)->modifySpellDamage(
+        damage = const_cast<hero*>(castingHero)->modify_spell_damage(
             spellType, baseDamage, targetArmy);
     if (targetArmy) {
         // Native ModifySpellDamage keeps its int spell formal; the creature
@@ -4598,16 +4598,16 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
         return 0.0f;
     if (traits->m_level > 2) {
         if ((Heroes[0]
-             && Heroes[0]->isWieldingArtifact(eArtifactRecantersCloak))
+             && Heroes[0]->IsWieldingArtifact(eArtifactRecantersCloak))
             || (Heroes[1]
-                && Heroes[1]->isWieldingArtifact(eArtifactRecantersCloak)))
+                && Heroes[1]->IsWieldingArtifact(eArtifactRecantersCloak)))
             return 0.0f;
     }
     if (spell == eSpellDispel) {
         if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
+            && targetHero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
-        int mastery = castingHero->getSpellLevel(eSpellDispel, m_magicTerrain);
+        int mastery = castingHero->get_spell_level(eSpellDispel, m_magicTerrain);
         if (mastery < eMasteryAdvanced && target->get_owning_side() != side)
             return 0.0f;
         if (mastery < eMasteryExpert) {
@@ -4621,7 +4621,7 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
     }
     if (spell == eSpellDispelHelpful) {
         if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
+            && targetHero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
             if (target->get_spell_time(i) && akSpellTraits[i].m_karma > 0)
@@ -4652,12 +4652,12 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
 
     switch (spell) {
     case eSpellHypnotize: {
-        int mastery = castingHero->getSpellLevel(eSpellHypnotize,
+        int mastery = castingHero->get_spell_level(eSpellHypnotize,
                                                     m_magicTerrain);
         int value = iSideSpellPower[side]
                 * akSpellTraits[eSpellHypnotize].m_power_factor
             + akSpellTraits[eSpellHypnotize].m_mastery_bonus[mastery];
-        value += castingHero->getHeroSpellBonus(eSpellHypnotize,
+        value += castingHero->GetHeroSpellBonus(eSpellHypnotize,
                                                  target->sMonInfo.level, value);
         if (target->get_spell_time(eSpellMagicMirror)
             || target->sMonInfo.hitPoints * target->numTroops > value)
@@ -4666,7 +4666,7 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
     }
     case eSpellArmageddon:
         if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactArmageddonsBlade))
+            && targetHero->IsWieldingArtifact(eArtifactArmageddonsBlade))
             return 0.0f;
         break;
     case eSpellAntiMagic:
@@ -4678,7 +4678,7 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
             return 0.0f;
         if (target->sMonInfo.level + 1
             > akSpellTraits[eSpellClone].m_mastery_bonus[
-                  castingHero->getSpellLevel(eSpellClone, m_magicTerrain)])
+                  castingHero->get_spell_level(eSpellClone, m_magicTerrain)])
             return 0.0f;
         break;
     case eSpellResurrection:
@@ -4691,10 +4691,10 @@ float combatManager::SpellCastWorkChance(SpellID spell, long side,
             else
                 value = caster->numTroops * 50;
         } else {
-            int mastery = castingHero->getSpellLevel(spell, m_magicTerrain);
+            int mastery = castingHero->get_spell_level(spell, m_magicTerrain);
             value = iSideSpellPower[side] * akSpellTraits[spell].m_power_factor
                 + akSpellTraits[spell].m_mastery_bonus[mastery];
-            value += castingHero->getHeroSpellBonus(spell,
+            value += castingHero->GetHeroSpellBonus(spell,
                                                      target->sMonInfo.level,
                                                      value);
         }
