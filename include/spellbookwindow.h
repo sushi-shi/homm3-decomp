@@ -116,7 +116,7 @@ public:
     DC_ADDRESS(0x14d32c, 0x10)
     void setSchool(TSpellSchool school)
     {
-        m_school = school;
+        School = school;
         s_lastSchool = school;
     }
 
@@ -124,7 +124,7 @@ public:
     DC_ADDRESS(0x14d33c, 0x6)
     unsigned getSchool() const
     {
-        return m_school;
+        return School;
     }
 
     // E:\gamedcs\SpellbookWindow.h:236
@@ -132,9 +132,9 @@ public:
     void setContext(TSpellContext context)
     {
         if (context == eContextAdventure)
-            m_contextMask = eAdventureContextMask;
+            ContextMask = eAdventureContextMask;
         else
-            m_contextMask = eCombatContextMask;
+            ContextMask = eCombatContextMask;
         s_lastContext = context;
     }
 
@@ -142,7 +142,7 @@ public:
     DC_ADDRESS(0x14d364, 0x6)
     unsigned getContextMask() const
     {
-        return m_contextMask;
+        return ContextMask;
     }
     void gotoPage(int page);
     int getPage();
@@ -151,42 +151,42 @@ public:
     DC_ADDRESS(0x14d36c, 0x1c)
     void previousPage()
     {
-        gotoPage(m_page - 1);
+        gotoPage(Page - 1);
     }
 
     // E:\gamedcs\SpellbookWindow.h:264
     DC_ADDRESS(0x14d388, 0x1c)
     void nextPage()
     {
-        gotoPage(m_page + 1);
+        gotoPage(Page + 1);
     }
     static void reset();
     virtual int windowHandler(message& msg);
 
 private:
-    const TSpellContext m_allowedContext;       // +0x60
+    const TSpellContext AllowedContext;       // +0x60
     // Dreamcast CodeView: `const hero &Hero`, `const armyGroup * const
     // EnemyGroup`. The pointer's top-level const is not adopted: with it VC6
     // stops expanding a std::string copy that retail windowHandler 0x59d040
     // inlines (100 -> 98.91).
-    const hero& m_hero;                         // +0x64
-    const armyGroup* m_enemyGroup;              // +0x68
+    const hero& Hero;                         // +0x64
+    const armyGroup* EnemyGroup;              // +0x68
     // The battlefield's magic terrain kind, combatManager::m_magicTerrain,
     // handed to the mana-cost and spell-level queries. Dreamcast's byte here
     // was the OnMagicPlains flag; Complete widened it to the terrain kind.
     int m_magicTerrain;                         // +0x6c
-    TSpellSchool m_school;                      // +0x70
-    unsigned m_contextMask;                     // +0x74
-    int m_page;                                 // +0x78
-    SpellID m_spellMap[SPELLS_PER_PAGE];        // +0x7c
-    iconWidget** m_spellLevelWidgets;           // +0xac
-    iconWidget** m_spellIconWidgets;            // +0xb0
-    textWidget** m_spellNameWidgets;            // +0xb4
-    iconWidget* m_headingWidget;                // +0xb8
-    bitmapBorder* m_nextPageWidget;              // +0xbc
-    bitmapBorder* m_previousPageWidget;          // +0xc0
-    iconWidget* m_schoolTabsWidget;              // +0xc4
-    bitmapBackedTextWidget* m_rolloverWidget;    // +0xc8
+    TSpellSchool School;                      // +0x70
+    unsigned ContextMask;                     // +0x74
+    int Page;                                 // +0x78
+    SpellID SpellMap[SPELLS_PER_PAGE];        // +0x7c
+    iconWidget** SpellLevelWidgets;           // +0xac
+    iconWidget** SpellIconWidgets;            // +0xb0
+    textWidget** SpellNameWidgets;            // +0xb4
+    iconWidget* HeadingWidget;                // +0xb8
+    bitmapBorder* NextPageWidget;              // +0xbc
+    bitmapBorder* PreviousPageWidget;          // +0xc0
+    iconWidget* SchoolTabsWidget;              // +0xc4
+    bitmapBackedTextWidget* RolloverWidget;    // +0xc8
     static TSpellContext s_lastContext;
     static TSpellSchool s_lastSchool;
 
