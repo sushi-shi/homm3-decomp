@@ -1587,7 +1587,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     Sdef.type = EResourceType(LITTLE_ENDIAN_LONG(Sdef.type));
     Sdef.width = LITTLE_ENDIAN_LONG(Sdef.width);
     Sdef.height = LITTLE_ENDIAN_LONG(Sdef.height);
-    Sdef.m_numSequences = LITTLE_ENDIAN_LONG(Sdef.m_numSequences);
+    Sdef.numseqs = LITTLE_ENDIAN_LONG(Sdef.numseqs);
 
     sprite = new CSprite(
         name, Sdef.type, Sdef.width, Sdef.height);
@@ -1595,11 +1595,11 @@ CSprite* ResourceManager::GetSprite(const char* name)
         return NULL;
 
     TSpriteDataHeader* sequences =
-        new TSpriteDataHeader[Sdef.m_numSequences];
+        new TSpriteDataHeader[Sdef.numseqs];
 
     int sequenceIndex;
     for (sequenceIndex = 0;
-         sequenceIndex < Sdef.m_numSequences;
+         sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
         memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(TSpriteDataHeader));
         sequences[sequenceIndex].m_sequenceNumber = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].m_sequenceNumber);
@@ -1625,7 +1625,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     }
 
     for (sequenceIndex = 0;
-         sequenceIndex < Sdef.m_numSequences;
+         sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
         // Retail saves this value before allocateSeq and retains it through
         // frame acquisition; Mac 15421c/154410 likewise owns it in r22.
@@ -1713,14 +1713,14 @@ CSprite* ResourceManager::GetSprite(const char* name)
     }
 
     for (sequenceIndex = 0;
-         sequenceIndex < Sdef.m_numSequences;
+         sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
         delete[] sequences[sequenceIndex].m_frameNames;
         delete[] sequences[sequenceIndex].m_frameOffsets;
     }
     delete[] sequences;
 
-    TPalette24 palette24(Sdef.m_palette);
+    TPalette24 palette24(Sdef.pal);
     if (ResourceManager::SaturatedGraphicsEasterEgg)
         palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 

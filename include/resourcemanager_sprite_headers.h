@@ -10,8 +10,8 @@ struct SpriteDefHeader {
     EResourceType type;
     int width;
     int height;
-    int m_numSequences;
-    unsigned char m_palette[768];
+    int numseqs;
+    unsigned char pal[768];
 };
 SIZE(SpriteDefHeader, 0x310);
 
