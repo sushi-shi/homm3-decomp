@@ -1014,7 +1014,7 @@ public:
 class CRequestHeroFaceReplyMsg : public CNetMsg {
 public:
     int m_pos;   // +0x14
-    int m_face;  // +0x18
+    int m_heroFace;  // +0x18
 
     VA(0x0058e6c0, 0x31)  // retained retail body
     DC_ADDRESS(0x147e04, 0x38)
@@ -1023,7 +1023,7 @@ public:
                   sizeof(CRequestHeroFaceReplyMsg))
     {
         m_pos = pos;
-        m_face = face;
+        m_heroFace = face;
     }
 };
 
@@ -7386,7 +7386,7 @@ void TSingleSelectionWindow::onRequestHeroFaceReplyMsg(CNetMsg* netMsg, bool inP
         static_cast<CRequestHeroFaceReplyMsg*>(netMsg);
     CNetPlayerHandlerPlayer* p = m_players.getPlayerInPos(msg->m_pos);
     if (p) {
-        p->m_heroIndex = msg->m_face;
+        p->m_heroIndex = msg->m_heroFace;
         if (!inPopup) {
             drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             this->update();
