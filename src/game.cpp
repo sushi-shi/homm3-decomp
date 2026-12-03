@@ -9233,10 +9233,10 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
                     }
                 }
 
-                giMonthType = receivedMsg->m_monthType;
-                giMonthTypeExtra = receivedMsg->m_monthTypeExtra;
-                giWeekType = WeekType(receivedMsg->m_weekType);
-                giWeekTypeExtra = receivedMsg->m_weekTypeExtra;
+                giMonthType = receivedMsg->m_iMonthType;
+                giMonthTypeExtra = receivedMsg->m_iMonthTypeExtra;
+                giWeekType = WeekType(receivedMsg->m_iWeekType);
+                giWeekTypeExtra = receivedMsg->m_iWeekTypeExtra;
                 diffSize = receivedMsg->m_diffSize;
 
                 if (!waitingForRetransmit) {

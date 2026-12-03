@@ -402,10 +402,10 @@ SIZE(CGameTransmitConfirmEndMsg, 0x14);
 
 class CGameTransmitEndMsg : public CNetMsg {
 public:
-    int m_monthType;
-    int m_monthTypeExtra;
-    int m_weekType;
-    int m_weekTypeExtra;
+    int m_iMonthType;
+    int m_iMonthTypeExtra;
+    int m_iWeekType;
+    int m_iWeekTypeExtra;
     unsigned long m_diffSize;
 
     DC_ADDRESS(0x0bd20c, 0x4c)
@@ -413,10 +413,10 @@ public:
                         int weekType, int weekTypeExtra,
                         unsigned long diffSize)
         : CNetMsg(RS_GAME_TRANSMIT_END, sizeof(CGameTransmitEndMsg)),
-          m_monthType(monthType),
-          m_monthTypeExtra(monthTypeExtra),
-          m_weekType(weekType),
-          m_weekTypeExtra(weekTypeExtra),
+          m_iMonthType(monthType),
+          m_iMonthTypeExtra(monthTypeExtra),
+          m_iWeekType(weekType),
+          m_iWeekTypeExtra(weekTypeExtra),
           m_diffSize(diffSize)
     {
     }
