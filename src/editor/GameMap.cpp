@@ -3544,7 +3544,8 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 // Equivalently retail's nested insert needs (1000 - 75) / remain >= 64, at
 // most 14 root sites after _registerLinkable where this body has 17. A
 // _TPlayerBookkeeping reference for the owner block (as _onTownAdded
-// spells it) removes two and scores 74.79.
+// spells it) removes two and scores 74.79. The on-map flag goes through the
+// bitset subscript proxy, Loki's idiom for these masks (82.05 -> 83.27).
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {
@@ -3553,7 +3554,7 @@ void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool
     THeroID heroID = pHero->getHeroID();
     _m_pBookkeeping->m_paHeroRef->insert(map<THeroID, TMapObjectRef>::value_type(heroID,
                                                                                  TMapObjectRef(bSecondLayer, objID)));
-    _m_pBookkeeping->m_heroesOnMap.set(heroID, true);
+    _m_pBookkeeping->m_heroesOnMap[heroID] = true;
     TPlayer owner = pHero->getOwner();
     if (owner != ePlayerNone) {
         _m_apPlayerBookkeeping[owner]->m_paHeroID->insert(heroID);
