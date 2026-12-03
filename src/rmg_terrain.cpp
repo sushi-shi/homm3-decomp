@@ -990,7 +990,9 @@ inline void computeAdjacentDirs(
 // the offset walk takes ebx where retail uses edx and its x/y sums swap
 // registers (99.09, stable over 16 declaration offsets); the converting
 // constructor (90.57), point + offset (90.52), accessor origin (93.57) and
-// a named offset reference (back to 99.62) do not fix that.
+// a named offset reference (back to 99.62) do not fix that. Also flat at
+// 99.62 (2026-12-03): the neighbour test as an enclosing block instead of
+// `continue`, and the loop point direct-initialised from the sum.
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
