@@ -937,7 +937,7 @@ class CMapHeaderRequestMsg : public CNetMsg {
 public:
     unsigned char m_flag;  // +0x14
     char m_paddingBeforeNumber[3];
-    int m_number;          // +0x18
+    int m_nbr;          // +0x18
 
     // Retail widened the DC (nbr) ctor with the list-select flag; number is
     // stored before flag.
@@ -946,7 +946,7 @@ public:
     CMapHeaderRequestMsg(unsigned char flag, int number)
         : CNetMsg(RS_MAP_HEADER_REQUEST, sizeof(CMapHeaderRequestMsg))
     {
-        m_number = number;
+        m_nbr = number;
         m_flag = flag;
     }
 };
@@ -6767,10 +6767,10 @@ bool TSingleSelectionWindow::onMapHeaderRequestMsg(CNetMsg* netMsg)
 {
     CMapHeaderRequestMsg* msg = static_cast<CMapHeaderRequestMsg*>(netMsg);
     m_newPlayerUpdateMan->headerRequested(netMsg->m_dpidFrom,
-                                         msg->m_flag, msg->m_number);
+                                         msg->m_flag, msg->m_nbr);
     g_logFile.log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
                     "Header requested [%d] [%d] [%d]"),
-                 netMsg->m_dpidFrom, msg->m_flag, msg->m_number);
+                 netMsg->m_dpidFrom, msg->m_flag, msg->m_nbr);
     return true;
 }
 
