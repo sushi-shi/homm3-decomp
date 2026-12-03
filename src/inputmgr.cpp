@@ -46,7 +46,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
             gpInputManager->m_head++;
             gpInputManager->m_head %= 64;
         }
-        gpInputManager->m_extendFlag = 0;
+        gpInputManager->extendFlag = 0;
         if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
             if (gpAdvManager == NULL || gpAdvManager->advWindow == NULL
                 || gpAdvManager->advWindow->m_chatEdit->m_hasFocus == 0) {
@@ -72,9 +72,9 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
         return 1;
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
-    if (gpInputManager->m_bufferBusy != 0)
+    if (gpInputManager->bufferBusy != 0)
         return 1;
-    gpInputManager->m_bufferBusy = 1;
+    gpInputManager->bufferBusy = 1;
     e = &gpInputManager->m_buffer[gpInputManager->m_tail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     bool hasPosition = true;
@@ -126,7 +126,7 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
             gpInputManager->m_head %= 64;
         }
     }
-    gpInputManager->m_bufferBusy = 0;
+    gpInputManager->bufferBusy = 0;
     return e->id == 0;
 }
 
@@ -137,25 +137,25 @@ DC_ADDRESS(0x0dd97c, 0x68)
 MAC_ADDRESS(0x10e068, 0x7c)
 inputManager::inputManager()
 {
-    m_keyboardFilter = 1;
-    m_keyCodeType = 1;
+    keyboardFilter = 1;
+    keyCodeType = 1;
     status = 0;
-    m_bufferBusy = 0;
-    m_keyboardInstalled = 0;
-    m_mouseInstalled = 0;
-    m_currWidgetId = -1;
-    m_prevDialog = 0;
+    bufferBusy = 0;
+    keyboardInstalled = 0;
+    mouseInstalled = 0;
+    currWidgetID = -1;
+    prevDialog = 0;
 }
 
 VA(0x004ec4d0, 0x6D)
 DC_ADDRESS(0x0dd9e4, 0x4a)
 MAC_ADDRESS(0x10e10c, 0x78)
-int inputManager::open(int keyboardFilter)
+int inputManager::open(int kFilter)
 {
     memset(m_buffer, 0, sizeof(m_buffer));
     m_tail = 0;
     m_head = 0;
-    m_keyboardFilter = keyboardFilter;
+    keyboardFilter = kFilter;
     makeScanCodeTable();
     id = 4;
     priority = -1;
@@ -173,7 +173,7 @@ void inputManager::close()
         return;
     m_tail = 0;
     m_head = 0;
-    m_keyboardFilter = 0;
+    keyboardFilter = 0;
     status = 0;
 }
 
@@ -206,7 +206,7 @@ message inputManager::getEvent()
     if (status == STATUS_ACTIVE && m_head != m_tail) {
         msg = m_buffer[m_head];
         m_head = (m_head + 1) % 64;
-        if (msg.id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
+        if (msg.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             asciiConvert(&msg);
     } else {
         msg.id = 0;
@@ -228,7 +228,7 @@ message inputManager::peekEvent()
     if (status == STATUS_ACTIVE && m_head != m_tail) {
         msg = m_buffer[m_head];
         m_head = m_head % 64;
-        if (msg.id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
+        if (msg.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             asciiConvert(&msg);
     } else {
         msg.id = 0;
@@ -259,13 +259,13 @@ int inputManager::getCurrQuals()
 }
 
 // Original: inputManager::SetKeyCodeType; inputmgr.cpp:984
-// DC985 stores the mode and calls Flush. Complete retains m_keyCodeType
+// DC985 stores the mode and calls Flush. Complete retains keyCodeType
 // at +0x950 and tests it in GetEvent/PeekEvent. No retained setter VA or
 // new call site is asserted for this ordinary source API.
 DC_ADDRESS(0x0ddd4c, 0x12)
 void inputManager::setKeyCodeType(int newType)
 {
-    m_keyCodeType = newType;
+    keyCodeType = newType;
     flush();
 }
 
@@ -278,9 +278,9 @@ void inputManager::asciiConvert(message* msg)
 {
     if ((msg->codeX >= KEYCODE_F1 && msg->codeX <= KEYCODE_F10)
         || msg->codeX == KEYCODE_F11 || msg->codeX == KEYCODE_F12)
-        msg->codeX = m_scanCodeTable[msg->codeX];
+        msg->codeX = scanCodeTable[msg->codeX];
     else
-        msg->codeX = m_scanCodeTable[msg->codeX] & 0xff;
+        msg->codeX = scanCodeTable[msg->codeX] & 0xff;
     if ((msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
         if (msg->codeX > '@' && msg->codeX < '[')
             msg->codeX += 'a' - 'A';
@@ -314,96 +314,96 @@ DC_ADDRESS(0x0dde74, 0x1d0)
 void inputManager::makeScanCodeTable()
 {
     for (unsigned index = 0; index < 128; index++)
-        m_scanCodeTable[index] = static_cast<short>(index << 8);
-    m_scanCodeTable[0] = 0x00;
-    m_scanCodeTable[1] = 0x1b;
-    m_scanCodeTable[2] = '1';
-    m_scanCodeTable[3] = '2';
-    m_scanCodeTable[4] = '3';
-    m_scanCodeTable[5] = '4';
-    m_scanCodeTable[6] = '5';
-    m_scanCodeTable[7] = '6';
-    m_scanCodeTable[8] = '7';
-    m_scanCodeTable[9] = '8';
-    m_scanCodeTable[10] = '9';
-    m_scanCodeTable[11] = '0';
-    m_scanCodeTable[12] = '-';
-    m_scanCodeTable[13] = '=';
-    m_scanCodeTable[14] = 0x7f;
-    m_scanCodeTable[15] = 0x09;
-    m_scanCodeTable[16] = 'Q';
-    m_scanCodeTable[17] = 'W';
-    m_scanCodeTable[18] = 'E';
-    m_scanCodeTable[19] = 'R';
-    m_scanCodeTable[20] = 'T';
-    m_scanCodeTable[21] = 'Y';
-    m_scanCodeTable[22] = 'U';
-    m_scanCodeTable[23] = 'I';
-    m_scanCodeTable[24] = 'O';
-    m_scanCodeTable[25] = 'P';
-    m_scanCodeTable[26] = '[';
-    m_scanCodeTable[27] = ']';
-    m_scanCodeTable[28] = 0x0a;
-    m_scanCodeTable[29] = 0x1d00;
-    m_scanCodeTable[30] = 'A';
-    m_scanCodeTable[31] = 'S';
-    m_scanCodeTable[32] = 'D';
-    m_scanCodeTable[33] = 'F';
-    m_scanCodeTable[34] = 'G';
-    m_scanCodeTable[35] = 'H';
-    m_scanCodeTable[36] = 'J';
-    m_scanCodeTable[37] = 'K';
-    m_scanCodeTable[38] = 'L';
-    m_scanCodeTable[39] = ';';
-    m_scanCodeTable[40] = '\'';
-    m_scanCodeTable[41] = 0x2900;
-    m_scanCodeTable[42] = 0x2a00;
-    m_scanCodeTable[43] = '\\';
-    m_scanCodeTable[44] = 'Z';
-    m_scanCodeTable[45] = 'X';
-    m_scanCodeTable[46] = 'C';
-    m_scanCodeTable[47] = 'V';
-    m_scanCodeTable[48] = 'B';
-    m_scanCodeTable[49] = 'N';
-    m_scanCodeTable[50] = 'M';
-    m_scanCodeTable[51] = ',';
-    m_scanCodeTable[52] = '.';
-    m_scanCodeTable[53] = '/';
-    m_scanCodeTable[54] = 0x3600;
-    m_scanCodeTable[55] = '*';
-    m_scanCodeTable[56] = 0x3800;
-    m_scanCodeTable[57] = ' ';
-    m_scanCodeTable[58] = 0x3a00;
-    m_scanCodeTable[59] = 0x3b00;
-    m_scanCodeTable[60] = 0x3c00;
-    m_scanCodeTable[61] = 0x3d00;
-    m_scanCodeTable[62] = 0x3e00;
-    m_scanCodeTable[63] = 0x3f00;
-    m_scanCodeTable[64] = 0x4000;
-    m_scanCodeTable[65] = 0x4100;
-    m_scanCodeTable[66] = 0x4200;
-    m_scanCodeTable[67] = 0x4300;
-    m_scanCodeTable[68] = 0x4400;
-    m_scanCodeTable[69] = 0x4500;
-    m_scanCodeTable[70] = 0x4600;
-    m_scanCodeTable[71] = 0x4700;
-    m_scanCodeTable[72] = 0x4800;
-    m_scanCodeTable[73] = 0x4900;
-    m_scanCodeTable[74] = '-';
-    m_scanCodeTable[75] = 0x4b00;
-    m_scanCodeTable[76] = 0x4c00;
-    m_scanCodeTable[77] = 0x4d00;
-    m_scanCodeTable[78] = '+';
-    m_scanCodeTable[79] = 0x4f00;
-    m_scanCodeTable[80] = 0x5000;
-    m_scanCodeTable[81] = 0x5100;
-    m_scanCodeTable[82] = 0x5200;
-    m_scanCodeTable[83] = 0x5300;
-    m_scanCodeTable[84] = 0x5400;
-    m_scanCodeTable[85] = 0x5500;
-    m_scanCodeTable[86] = 0x5600;
-    m_scanCodeTable[87] = 0x5700;
-    m_scanCodeTable[88] = 0x5800;
+        scanCodeTable[index] = static_cast<short>(index << 8);
+    scanCodeTable[0] = 0x00;
+    scanCodeTable[1] = 0x1b;
+    scanCodeTable[2] = '1';
+    scanCodeTable[3] = '2';
+    scanCodeTable[4] = '3';
+    scanCodeTable[5] = '4';
+    scanCodeTable[6] = '5';
+    scanCodeTable[7] = '6';
+    scanCodeTable[8] = '7';
+    scanCodeTable[9] = '8';
+    scanCodeTable[10] = '9';
+    scanCodeTable[11] = '0';
+    scanCodeTable[12] = '-';
+    scanCodeTable[13] = '=';
+    scanCodeTable[14] = 0x7f;
+    scanCodeTable[15] = 0x09;
+    scanCodeTable[16] = 'Q';
+    scanCodeTable[17] = 'W';
+    scanCodeTable[18] = 'E';
+    scanCodeTable[19] = 'R';
+    scanCodeTable[20] = 'T';
+    scanCodeTable[21] = 'Y';
+    scanCodeTable[22] = 'U';
+    scanCodeTable[23] = 'I';
+    scanCodeTable[24] = 'O';
+    scanCodeTable[25] = 'P';
+    scanCodeTable[26] = '[';
+    scanCodeTable[27] = ']';
+    scanCodeTable[28] = 0x0a;
+    scanCodeTable[29] = 0x1d00;
+    scanCodeTable[30] = 'A';
+    scanCodeTable[31] = 'S';
+    scanCodeTable[32] = 'D';
+    scanCodeTable[33] = 'F';
+    scanCodeTable[34] = 'G';
+    scanCodeTable[35] = 'H';
+    scanCodeTable[36] = 'J';
+    scanCodeTable[37] = 'K';
+    scanCodeTable[38] = 'L';
+    scanCodeTable[39] = ';';
+    scanCodeTable[40] = '\'';
+    scanCodeTable[41] = 0x2900;
+    scanCodeTable[42] = 0x2a00;
+    scanCodeTable[43] = '\\';
+    scanCodeTable[44] = 'Z';
+    scanCodeTable[45] = 'X';
+    scanCodeTable[46] = 'C';
+    scanCodeTable[47] = 'V';
+    scanCodeTable[48] = 'B';
+    scanCodeTable[49] = 'N';
+    scanCodeTable[50] = 'M';
+    scanCodeTable[51] = ',';
+    scanCodeTable[52] = '.';
+    scanCodeTable[53] = '/';
+    scanCodeTable[54] = 0x3600;
+    scanCodeTable[55] = '*';
+    scanCodeTable[56] = 0x3800;
+    scanCodeTable[57] = ' ';
+    scanCodeTable[58] = 0x3a00;
+    scanCodeTable[59] = 0x3b00;
+    scanCodeTable[60] = 0x3c00;
+    scanCodeTable[61] = 0x3d00;
+    scanCodeTable[62] = 0x3e00;
+    scanCodeTable[63] = 0x3f00;
+    scanCodeTable[64] = 0x4000;
+    scanCodeTable[65] = 0x4100;
+    scanCodeTable[66] = 0x4200;
+    scanCodeTable[67] = 0x4300;
+    scanCodeTable[68] = 0x4400;
+    scanCodeTable[69] = 0x4500;
+    scanCodeTable[70] = 0x4600;
+    scanCodeTable[71] = 0x4700;
+    scanCodeTable[72] = 0x4800;
+    scanCodeTable[73] = 0x4900;
+    scanCodeTable[74] = '-';
+    scanCodeTable[75] = 0x4b00;
+    scanCodeTable[76] = 0x4c00;
+    scanCodeTable[77] = 0x4d00;
+    scanCodeTable[78] = '+';
+    scanCodeTable[79] = 0x4f00;
+    scanCodeTable[80] = 0x5000;
+    scanCodeTable[81] = 0x5100;
+    scanCodeTable[82] = 0x5200;
+    scanCodeTable[83] = 0x5300;
+    scanCodeTable[84] = 0x5400;
+    scanCodeTable[85] = 0x5500;
+    scanCodeTable[86] = 0x5600;
+    scanCodeTable[87] = 0x5700;
+    scanCodeTable[88] = 0x5800;
 }
 
 VA(0x004ecc00, 0xCA)
@@ -414,9 +414,9 @@ void inputManager::forceMouseMove()
     message* e;
     int quals;
 
-    if (m_bufferBusy)
+    if (bufferBusy)
         return;
-    m_bufferBusy = 1;
+    bufferBusy = 1;
     e = &m_buffer[m_tail];
     e->id = MESSAGE_MOUSE_MOVE;
     gpMouseManager->mouseCoords(e->codeX, e->codeY);
@@ -427,5 +427,5 @@ void inputManager::forceMouseMove()
     m_tail = (m_tail + 1) % 64;
     if (m_head == m_tail)
         m_head = (m_head + 1) % 64;
-    m_bufferBusy = 0;
+    bufferBusy = 0;
 }

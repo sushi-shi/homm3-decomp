@@ -128,25 +128,25 @@ public:
     message m_buffer[64];
     int m_head;
     int m_tail;
-    int m_bufferBusy;
-    int m_mouseInstalled;
+    int bufferBusy;
+    int mouseInstalled;
     // 128 SHORTS, not 256 bytes: AsciiConvert indexes it
     // `[ecx + 2*codeX + 0x848]` and reads the function-key band with
     // `movsx ...word ptr`, everything else with the low byte only.
     // The 0x848..0x947 span is unchanged.
-    short m_scanCodeTable[128];
-    int m_keyboardInstalled;
-    int m_keyboardFilter;
-    int m_keyCodeType;
-    int m_extendFlag;
+    short scanCodeTable[128];
+    int keyboardInstalled;
+    int keyboardFilter;
+    int keyCodeType;
+    int extendFlag;
     void makeScanCodeTable();
     void asciiConvert(message* msg);
-    int m_currWidgetId;
-    int m_prevDialog;
+    int currWidgetID;
+    int prevDialog;
 
     inputManager();
 
-    virtual int open(int keyboardFilter);        // slot 0, 0x4ec4d0
+    virtual int open(int kFilter);        // slot 0, 0x4ec4d0
     virtual void close();                 // slot 1, 0x4ec540
     virtual int main(message& msg);       // slot 2, 0x4ec560
     void flush();
