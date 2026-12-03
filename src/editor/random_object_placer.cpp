@@ -56,6 +56,11 @@ private:
 // Four remaining displacement bytes exchange the point-return and pair temporary
 // homes (-0x20/-0x18). Reusing loc, binding the point by const reference, and
 // make_pair leave that residual. Keep the canonical coordinate helper calls.
+// Retail gives the returned point the dead outer loc's slot (-0x18) and the
+// pair -0x20; ours gives that slot to the pair. Also unchanged: a named pair,
+// value_type, the position declared first or inside the loop; inlining the
+// properties lookup into new (95.02) or reading the location before the
+// type (93.68) reorders the calls.
 VA(0x004af463, 0x1df)
 t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress,
                                                int version)

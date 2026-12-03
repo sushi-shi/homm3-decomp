@@ -2295,7 +2295,10 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // (fill_n and the write in a one-argument helper) is vetoed here (13/9,
 // EH allowance spent) and stays a call (99.04 -> 98.14); with memset it
 // expands but calls the library memset (98.56). A bare block around the
-// reserved write leaves the frame 4 bytes short of retail's.
+// reserved write leaves the frame 4 bytes short of retail's. writeValue for
+// the object-type count is byte-identical, for the object count 98.86; a
+// named size_type timed-event count gives 99.40 (writeContainer's flagged
+// form, not adopted for a partial gain).
 VA(0x00423b20, 0xc10)
 void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 {
