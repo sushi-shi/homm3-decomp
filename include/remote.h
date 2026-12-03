@@ -447,22 +447,22 @@ class CMessageKill {
 public:
 
     DC_ADDRESS(0x070ac8, 0x6)
-    CMessageKill(CNetMsg* netMsg) : m_netMsg(netMsg) {}
+    CMessageKill(CNetMsg* netMsg) : m_pNetMsg(netMsg) {}
 
     VA(0x00474680, 0xC)
     DC_ADDRESS(0x070ad0, 0x1c)
     MAC_ADDRESS(0x0827b4, 0x5c)  // exact selected header COMDAT
     ~CMessageKill()
     {
-        if (m_netMsg)
-            destroyMsg(m_netMsg);
+        if (m_pNetMsg)
+            destroyMsg(m_pNetMsg);
     }
 
     DC_ADDRESS(0x070aec, 0x4)
-    void setMessage(CNetMsg* netMsg) { m_netMsg = netMsg; }
+    void setMessage(CNetMsg* netMsg) { m_pNetMsg = netMsg; }
 
 protected:
-    CNetMsg* m_netMsg;
+    CNetMsg* m_pNetMsg;
 };
 SIZE(CMessageKill, 0x4);
 
