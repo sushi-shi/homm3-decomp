@@ -1,5 +1,8 @@
 #include "va.h"
 
+#include <direct.h>
+#include <fcntl.h>
+#include <io.h>
 #include <stdarg.h>
 #include <stdlib.h>
 
@@ -379,16 +382,11 @@ void ReadPrefs()
 // order. One shared cbData is reused without being reset after every
 // call; only the three differently-sized values reset it. The first music
 // query is a probe, so it appears once in the guard and again in the normal
-// read run. Canonical source ends with strcpy(CDDrive, AppPath). Retail was
-// binary-patched there to a four-byte assignment plus a jump over 17 NOPs,
-// leaving the final five instructions of the old inline strcpy unreachable.
-// Residual (95.9319%): the canonical strcpy still emits its full inline
-// length scan and copy; retail instead executes the four-byte assignment
-// and jumps over seventeen NOPs plus the stranded copy tail. This is an
-// observed binary-patch boundary, not a source-level missing branch.
-// A direct four-byte C assignment control scored 91.136% and did not emit
-// the unreachable tail. Preserve the meaningful strcpy and the retail
-// evidence; do not manufacture dead code to imitate the patch bytes.
+// read run. An unreadable CDDrive value clears the path (LINK's bytes:
+// `test eax,eax; je` over an inline strcpy of the empty literal). The
+// pinned GOG image replaces that test after linking with a four-byte copy
+// of AppPath's first word and a jump over NOP fill
+// (config/retail/post-link-edits.tsv); the target is LINK's bytes.
 VA(0x0050b7b0, 0x657)  // anchor-callgraph (called by ReadPrefs)
 DC_ADDRESS(0x0fdbc0, 0x10)
 static void ReadPrefsFromRegistry()
@@ -559,10 +557,11 @@ static void ReadPrefsFromRegistry()
         }
 
         cbData = 350;
-        RegQueryValueExA(key, g_prefCdDrive, NULL, &type,
-            static_cast<BYTE*>(static_cast<void*>(gcRegCDRomPath)),
-            &cbData);
-        strcpy(gcRegCDRomPath, gcRegAppPath);
+        if (RegQueryValueExA(key, g_prefCdDrive, NULL, &type,
+                static_cast<BYTE*>(static_cast<void*>(gcRegCDRomPath)),
+                &cbData) != ERROR_SUCCESS)
+            strcpy(gcRegCDRomPath,
+                DATA_COMPGEN(0x00691210, cdDrivePathCleared, ""));
         RegCloseKey(key);
 
         if (gConfig.wc.winX > GetDesktopWidth() - 800)
@@ -705,16 +704,129 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
-// DC IsCDDrive (misc.cpp:603) accepts every drive; its caller SetupCDDrive
-// returns a fixed 7 as well. The pinned Complete entry is patched to that
-// result, with the overwritten drive-enumeration/MCI code left behind it.
-// See config/source/dc_only.tsv.
-VA(0x0050c1c0, 0x6)
+// smackmgr.cpp's: the drive letter of the selected install disc and the
+// path of its base video archive on that drive.
+extern char g_archiveDriveLetter;
+std::string getDriveArchivePath();
+
+// The drive root GetDriveTypeA classifies: IsCDDrive rewrites its letter.
+// Retail .data 0x67fb90, just ahead of g_randomSeed.
+DATA(0x0067fb90)
+static char g_driveRoot[] = "A:\\";
+
+// DC IsCDDrive (misc.cpp:603, `int IsCDDrive(int drive)`) returns 1 for
+// every drive. The Windows build classifies the drive (0 = A:): both of
+// SetupCDDrive's tests store the letter into the root and compare
+// GetDriveTypeA with DRIVE_CDROM. /Ob2 expands both calls and /OPT:REF
+// drops the unreferenced body, so retail keeps no standalone copy.
+// E:\gamedcs\misc.cpp:603
+DC_ADDRESS(0x0fe060, 0x4)
+int IsCDDrive(int drive)
+{
+    g_driveRoot[0] = static_cast<char>(drive + 'A');
+    return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
+}
+
+// The body LINK wrote (0x50c1c0..0x50c599). The pinned GOG image patches
+// its entry to `mov eax,7; ret` and three bytes inside it after linking
+// (config/retail/post-link-edits.tsv); its target is LINK's bytes. DC keeps
+// only the final return of CD_ROM_NOT_REQUIRED (misc.cpp:758) behind 123
+// unrecorded lines from 634; Mac scans its own volumes for the CD.
+// Find the data files (from the registered AppPath when the current
+// directory lacks them), then the disc: the registered CD drive first, else
+// every CD-ROM drive from C: on, each probed through MCI and tried for the
+// video archive twice, three seconds apart. The drive found is registered.
+// `_chdir` and `_lseek` keep their CRT spellings: retail pulls LIBCMT's
+// lseek.obj and chdir.obj in that order at misc.obj's place in the first
+// library pass (0x6193f8, 0x6194d0); the POSIX names resolve through
+// OLDNAMES and are pulled a pass later. open, close and read are pulled
+// with the other objects' POSIX references.
+VA(0x0050c1c0, 0x3d9)
 DC_ADDRESS(0x0fe064, 0x4)
 MAC_ADDRESS(0x13137c, 0x114)
 int SetupCDDrive()
 {
-    return CD_ROM_NOT_REQUIRED;
+    int count;
+    int attempt;
+    int file;
+    HKEY key;
+    char command[256];
+    char result[256];
+
+    strcpy(gText, DATA_COMPGEN(0x0067ff0c, cdCheckDataFile,
+        "DATA\\H3BITMAP.LOD"));
+    file = open(gText, _O_BINARY);
+    if (file == -1) {
+        if (_chdir(gcRegAppPath) == -1)
+            return CD_ROM_GAME_DIRECTORY_MISSING;
+        file = open(gText, _O_BINARY);
+        if (file == -1)
+            return CD_ROM_DATA_FILES_MISSING;
+    }
+    close(file);
+
+    DWORD drives = GetLogicalDrives();
+    if (strlen(gcRegCDRomPath)) {
+        g_archiveDriveLetter = gcRegCDRomPath[0];
+        int drive = toupper(gcRegCDRomPath[0]) - 'A';
+        if ((drives & (1 << drive)) && IsCDDrive(drive)) {
+            file = open(getDriveArchivePath().c_str(), _O_BINARY);
+            if (file != -1) {
+                close(file);
+                return CD_ROM_READY;
+            }
+        }
+    }
+
+    char cdDrives[26] = { 0 };
+    count = 0;
+    for (int drive = 2; drive < 26; drive++) {
+        if ((drives & (1 << drive)) && IsCDDrive(drive))
+            cdDrives[count++] = static_cast<char>(drive);
+    }
+
+    char numDrives = static_cast<char>(count);
+    for (attempt = 0; attempt < 2; attempt++) {
+        for (count = 0; count < numDrives; count++) {
+            char drive = cdDrives[count];
+            wsprintfA(command, DATA_COMPGEN(0x0067feec, cdOpenCommand,
+                "open %c: type cdaudio alias CD"), drive + 'A');
+            if (!mciSendStringA(command, result, 255, NULL)) {
+                wsprintfA(command, DATA_COMPGEN(0x0067fed8, cdUpcCommand,
+                    "info CD UPC wait"));
+                mciSendStringA(command, result, 255, NULL);
+                wsprintfA(command, DATA_COMPGEN(0x0067fec0, cdIdentityCommand,
+                    "info CD identity wait"));
+                mciSendStringA(command, result, 255, NULL);
+                wsprintfA(command, DATA_COMPGEN(0x0067feb4, cdCloseCommand,
+                    "close CD"));
+                mciSendStringA(command, result, 255, NULL);
+            }
+            g_archiveDriveLetter = static_cast<char>(drive + 'A');
+            file = open(getDriveArchivePath().c_str(), _O_BINARY);
+            if (file != -1) {
+                if (_lseek(file, 0, SEEK_END) != -1
+                        && _lseek(file, -100, SEEK_CUR) != -1)
+                    read(file, result, 100);
+                close(file);
+                key = NULL;
+                if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0,
+                        KEY_WRITE, &key) == ERROR_SUCCESS) {
+                    gcRegCDRomPath[0] = static_cast<char>(cdDrives[count] + 'A');
+                    gcRegCDRomPath[1] = ':';
+                    gcRegCDRomPath[2] = '\0';
+                    RegSetValueExA(key, g_prefCdDrive, 0, REG_SZ,
+                        static_cast<const BYTE*>(static_cast<const void*>(
+                            gcRegCDRomPath)),
+                        strlen(gcRegCDRomPath));
+                    RegCloseKey(key);
+                }
+                return CD_ROM_READY;
+            }
+        }
+        Sleep(3000);
+    }
+    return CD_ROM_DISC_MISSING;
 }
 
 VA(0x0050c5a0, 0x49)

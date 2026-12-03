@@ -464,19 +464,14 @@ static int CheckMem();
 // probe, the video and sound archives, the click sample and the process
 // variable reset.  Complete adds the object-type loader before
 // AI_initialize and expands both LoadGameData and InitVars in place.
-// Residual (99.82%): one opcode byte. Retail's guard at 0x4ed9df reads
-// `test eax, eax; push edi; jmp +0x70` (eb 70) where this source compiles
-// `jne +0x70` (75 70), and both scans follow the jump unreached: an
-// unconditional jump after a live test over reachable-looking code is a
-// post-link patch of the shipped image, so no source closes it.
+// The guard at 0x4ed9df is `jne +0x70` in LINK's bytes, as compiled here;
+// the pinned GOG image makes it `jmp` after linking (no-CD edit,
+// config/retail/post-link-edits.tsv), and the target is LINK's bytes.
 // Two explicit head-tested while(1) scans remove
 // four control labels and improve the 95.3801% goto version. The older
 // claim that an unconditional retail back edge proved source goto was
 // too strong. Changing these headers to conventional for-tests, including
 // the earlier found-result variant, scores 94.2515%.
-// Complete patches the guard to an unconditional jump over the CD scans
-// (0x4ed9df). Preserve SetupCDDrive's no-CD-required result while retaining
-// the legacy scan for actual CD modes, as in the startup fix from #78.
 // Checking each scan's exhaustion independently instead of taking its found
 // exit scores 99.0000% for the first scan, 92.4123% for the fallback, and
 // 91.8275% together, versus 99.5994%. Both must skip the version fallback

@@ -22,8 +22,8 @@ unsigned long get_available_disk_space();            // 0x50c7a0
 
 // SetupCDDrive's result, as the startup code keeps it. No Heroes III symbol
 // names the domain; Heroes II's debug symbols call the same startup global
-// iCDRomErr, and the values 1..4 keep their Heroes II meaning. The retained
-// retail body behind the patched entry (0x50c1c6..0x50c599) returns
+// iCDRomErr, and the values 1..4 keep their Heroes II meaning. The original
+// body LINK wrote (0x50c1c0..0x50c599, src/misc.cpp) returns
 //   0 with the disc found,
 //   2 when two rounds of MCI "open %c: type cdaudio" probes find no disc,
 //   3 when _chdir(AppPath) fails,
@@ -32,7 +32,7 @@ unsigned long get_available_disk_space();            // 0x50c7a0
 // unavailable notice). EarlySetup then turns 0 into 5 or 6 when the disc's
 // video archive lacks the Shadow of Death movie: 6 when it holds the
 // Armageddon's Blade movie, 5 otherwise, and the main menu names that
-// edition in its wrong-disc notice. 7 is the pinned image's patched result.
+// edition in its wrong-disc notice. 7: the GOG image's post-link patch.
 enum ECDRomSetupResult {
     CD_ROM_READY = 0,
     CD_ROM_DRIVE_UNAVAILABLE = 1,
