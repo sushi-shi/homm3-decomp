@@ -2686,14 +2686,14 @@ DC_ADDRESS(0x0bcd90, 0x70)
 MAC_ADDRESS(0x098064, 0xe8)
 SCampaign::SCampaign()
 {
-    m_isCheater = 0;
-    m_secretActive = 0;
+    bIsCheater = 0;
+    bSecretActive = 0;
     iCurMap = -1;
     NumMapRegions = -1;
     briefing_choice = -1;
     m_crossoverArrayIndex = -1;
     m_currentCampaign = CAMPAIGN_NONE;
-    memset(m_campaignCompleted, 0, sizeof(m_campaignCompleted));
+    memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
 }
 
 VA(0x00489590, 0x233)
@@ -2844,13 +2844,13 @@ void SCampaign::completeCurrentMap(
     getCrossoverArtifacts(m_crossoverArrayIndex).clear();
 
     if (campaignComplete()) {
-        m_campaignCompleted[m_currentCampaign] = 1;
+        bCampaignCompleted[m_currentCampaign] = 1;
         if (m_currentCampaign >= CAMPAIGN_AB
-            && m_currentCampaign < CAMPAIGN_CRAG && !m_isCheater) {
+            && m_currentCampaign < CAMPAIGN_CRAG && !bIsCheater) {
             // Mac completeCurrentMap +0x480 calls the retained getScore
             // body, then compares its result with 350.
             if (getScore() >= 350) {
-                m_secretActive = 1;
+                bSecretActive = 1;
             }
         }
     }
@@ -3076,18 +3076,18 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         infile->read(&saved, sizeof(saved));
 
         iCurMap = saved.m_currentMap;
-        m_isCheater = saved.m_isCheater;
+        bIsCheater = saved.m_isCheater;
         m_currentCampaign = saved.m_currentCampaign;
         NumMapRegions = -1;
         briefing_choice = saved.m_briefingChoice;
         m_crossoverArrayIndex = 0;
         CampaignFilename = saved.m_campaignFilename;
-        m_secretActive = false;
+        bSecretActive = false;
 
-        memset(m_campaignCompleted, 0, sizeof(m_campaignCompleted));
+        memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
         // Retail 0x48a406..0x48a41f copies 4+2+1 bytes: only the seven
         // built-in campaigns are promoted from the legacy eight-slot array.
-        memcpy(m_campaignCompleted, saved.m_campaignCompleted, 7);
+        memcpy(bCampaignCompleted, saved.m_campaignCompleted, 7);
 
         m_mapScores.resize(saved.m_numScenarios);
         for (i = 0; i < saved.m_numScenarios; ++i) {
@@ -3119,11 +3119,11 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         return;
     }
 
-    m_isCheater = readValue<unsigned char>(infile) != 0;
+    bIsCheater = readValue<unsigned char>(infile) != 0;
     if (saveVersion >= 26) {
-        m_secretActive = readValue<unsigned char>(infile) != 0;
+        bSecretActive = readValue<unsigned char>(infile) != 0;
     } else {
-        m_secretActive = false;
+        bSecretActive = false;
     }
     iCurMap = readValue<unsigned char>(infile);
     m_currentCampaign = readValue<unsigned char>(infile);
@@ -3136,11 +3136,11 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
 
     CampaignFilename = readLengthPrefixedString(infile);
     if (saveVersion >= 36) {
-        infile->read(m_campaignCompleted, sizeof(m_campaignCompleted));
+        infile->read(bCampaignCompleted, sizeof(bCampaignCompleted));
     } else {
-        infile->read(m_campaignCompleted, 14);
-        std::fill(m_campaignCompleted + 14,
-                  m_campaignCompleted + sizeof(m_campaignCompleted), 0);
+        infile->read(bCampaignCompleted, 14);
+        std::fill(bCampaignCompleted + 14,
+                  bCampaignCompleted + sizeof(bCampaignCompleted), 0);
     }
 
     int count = readValue<unsigned char>(infile);
@@ -3196,8 +3196,8 @@ void SCampaign::save(TAbstractFile* outfile)
 {
     unsigned int index;
 
-    writeValue<char>(outfile, m_isCheater);
-    writeValue<char>(outfile, m_secretActive);
+    writeValue<char>(outfile, bIsCheater);
+    writeValue<char>(outfile, bSecretActive);
     writeValue<char>(outfile, iCurMap);
     writeValue<char>(outfile, m_currentCampaign);
     writeValue<char>(outfile, NumMapRegions);
@@ -3206,7 +3206,7 @@ void SCampaign::save(TAbstractFile* outfile)
 
     writeValue<int>(outfile, CampaignFilename.length());
     outfile->write(CampaignFilename.c_str(), CampaignFilename.length());
-    outfile->write(m_campaignCompleted, sizeof(m_campaignCompleted));
+    outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
     writeValue<char>(outfile, m_mapScores.size());
     {

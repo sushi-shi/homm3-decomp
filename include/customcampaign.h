@@ -121,8 +121,8 @@ public:
     // Compatibility spelling for the already reconstructed vector helpers;
     // as a typedef it still gives VC6 the authoritative global element type.
     typedef CampaignScenarioInfo MapScore;
-    unsigned char m_isCheater;
-    unsigned char m_secretActive;
+    unsigned char bIsCheater;
+    unsigned char bSecretActive;
     // Before normalization (Dreamcast): iCurMap.
     signed char iCurMap;
     // The alignment gaps after currentMap, crossoverArrayIndex and
@@ -141,13 +141,13 @@ public:
     // after it moves.
     std::string CampaignFilename;
     std::string getCampaignFileName() const;
-    unsigned char m_campaignCompleted[21];
+    unsigned char bCampaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
     // this class, needs its thirteen tests to be inline candidates for
     // retail's ~vector<MapScore> call. Inferred accessor; name unproven.
     unsigned char isCampaignCompleted(int campaign) const
     {
-        return m_campaignCompleted[campaign];
+        return bCampaignCompleted[campaign];
     }
 
 private:

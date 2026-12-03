@@ -2025,7 +2025,7 @@ inline void markGameAsCheated()
 {
     gpGame->m_isCheater = 1;
     if (gbInCampaign)
-        gpGame->m_campaign.m_isCheater = 1;
+        gpGame->m_campaign.bIsCheater = 1;
 }
 
 // --- type_creature_bank ---

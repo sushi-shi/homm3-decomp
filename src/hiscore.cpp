@@ -436,7 +436,7 @@ int highScoreManager::addScoreToHighScore(int score, int days,
     HighScoreRec* scores = m_highScores[scoreType];
     int rank;
 
-    if (!scoreType && gpGame->m_campaign.m_isCheater) {
+    if (!scoreType && gpGame->m_campaign.bIsCheater) {
         cheater = 1;
         rank = 10;
     } else if (cheater) {
