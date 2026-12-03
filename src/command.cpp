@@ -249,7 +249,7 @@ void combatManager::finishCreaturePlacement()
     currArmyIndex = 0;
     turn_number = 0;
     if (!isQuickCombat())
-        mainWindow->endPlacementPhase();
+        mainWindow->EndPlacementPhase();
     resetRound();
 }
 
@@ -806,7 +806,7 @@ int combatManager::processCombatMsg(message& msg)
                 if (msg.codeY == 0 || msg.codeY == 1)
                     rightClick(lastCellIndex);
                 else
-                    mainWindow->processRightSelect(msg);
+                    mainWindow->ProcessRightSelect(msg);
             }
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -1009,7 +1009,7 @@ int combatManager::processCombatMsg(message& msg)
                                 "Obstacle name: %s, owner: %d, visible:%s",
                                 obstacle.m_shape->m_spriteName, obstacle.m_owner,
                                 obstacle.m_isVisible ? "true" : "false");
-                        mainWindow->combatMessage(gText, false, false);
+                        mainWindow->combat_message(gText, false, false);
                         lastCellIndex = gridIndex;
                         return MESSAGE_DISPATCH_CONSUME;
                     }
@@ -1071,11 +1071,11 @@ int combatManager::processCombatMsg(message& msg)
             break;
 
         case KEYCODE_KP_8:
-            mainWindow->scrollRollover(-1);
+            mainWindow->scroll_rollover(-1);
             break;
 
         case KEYCODE_KP_2:
-            mainWindow->scrollRollover(1);
+            mainWindow->scroll_rollover(1);
             break;
 
         case KEYCODE_F:
@@ -1188,7 +1188,7 @@ void combatManager::resetRound()
 
     if (!InPlacementPhase
             && !isQuickCombat()) {
-        mainWindow->combatMessage(
+        mainWindow->combat_message(
             (*g_generalText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
     }
     m_lastMovedArmy = NULL;
@@ -1809,7 +1809,7 @@ void combatManager::doVictory(int winningGroup)
 
     freeArmies();
     if (!isQuickCombat())
-        mainWindow->combatMessage("", false, false);
+        mainWindow->combat_message("", false, false);
     gpMouseManager->bNoChangePointer = 0;
     gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
     gpMouseManager->showPointer(false);
@@ -2266,7 +2266,7 @@ void combatManager::resetMouse()
             && gpGame->isHuman(iPlayer[currControl])) {
         lastCellIndex = -1;
         if (mainWindow)
-            mainWindow->clearCombatMessages();
+            mainWindow->ClearCombatMessages();
         gpInputManager->ForceMouseMove();
         return;
     }
@@ -2351,7 +2351,7 @@ void combatManager::processFirstAid(army* current_army)
             std::string text = formatString(
                 g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->getName(),
                 targetArmy->getName(), result);
-            mainWindow->combatMessage(text.c_str(), true, false);
+            mainWindow->combat_message(text.c_str(), true, false);
             spellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
             waitEndSample(sample, -1);
         }
@@ -2373,7 +2373,7 @@ MAC_ADDRESS(0x0871d0, 0xb3c)  // anchor-callee exhaustive + single-fn gap
 int combatManager::processNextAction(message& msg, bool automaticTurn)
 {
     if (!isQuickCombat()) {
-        mainWindow->clearCombatMessages();
+        mainWindow->ClearCombatMessages();
         mainWindow->m_heroSubWindows[0]->UnShow();
         mainWindow->m_heroSubWindows[1]->UnShow();
         mainWindow->m_creatureSubWindows[0]->UnShow();
@@ -2533,7 +2533,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
                     message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
                                             currentArmy->getName(),
                                             currentArmy->DefendBonus);
-                mainWindow->combatMessage(message.c_str(), true, false);
+                mainWindow->combat_message(message.c_str(), true, false);
             }
             currentArmy->sMonInfo.defenseSkill += currentArmy->DefendBonus;
         }
@@ -2552,7 +2552,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
             else
                 message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
                                         currentArmy->getName());
-            mainWindow->combatMessage(message.c_str(), true, false);
+            mainWindow->combat_message(message.c_str(), true, false);
         }
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         currentArmy->checkObstacleAttacks(false);

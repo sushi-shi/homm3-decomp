@@ -3147,7 +3147,7 @@ from the bitset leaves the readers' source and costs unchanged.
 
 ### Recover the shared operation after a string assignment
 
-`checkCombatCheatCode` (0x472010) and `checkAdvCheatCode` (0x402450)
+`CheckCombatCheatCode` (0x472010) and `checkAdvCheatCode` (0x402450)
 recover their complete retail instruction streams when their final game and
 campaign cheat marking uses one canonical `markGameAsCheated` helper. Mac
 expands the same operation at 0x908..0x930, 0x8004c..0x80074, and inside the

@@ -438,7 +438,7 @@ void combatManager::combatMessage(int command)
         if (showCreatureSpellError(gText, currentArmy))
             highPriority = true;
     }
-    mainWindow->combatMessage(gText, false, highPriority);
+    mainWindow->combat_message(gText, false, highPriority);
 }
 
 VA(0x004933d0, 0x27A)
@@ -1109,7 +1109,7 @@ void combatManager::drawFrame(bool update,
             drawWallAt(251, -1);
     }
 
-    mainWindow->drawChatText(0);
+    mainWindow->DrawChatText(0);
     if (gConfig.iCombatViewArmy)
         drawCreatureAndHeroSubwindows();
 

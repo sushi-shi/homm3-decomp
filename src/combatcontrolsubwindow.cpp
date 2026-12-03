@@ -184,7 +184,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
 
     m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
-        "ComSlide.def", TCombatWindow::scrollUp, 0, 1);
+        "ComSlide.def", TCombatWindow::scroll_up, 0, 1);
     m_logScrollUpButton->set_help_text(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollUpButton->set_disabled_frame(1);
@@ -193,7 +193,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
 
     m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
-        "ComSlide.def", TCombatWindow::scrollDown, 2, 3);
+        "ComSlide.def", TCombatWindow::scroll_down, 2, 3);
     m_logScrollDownButton->set_help_text(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollDownButton->set_hotkey(KEYCODE_KP_2);

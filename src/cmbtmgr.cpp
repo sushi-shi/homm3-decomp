@@ -1497,7 +1497,7 @@ void combatManager::checkApplyGoodMorale(int group, int index)
         spellEffect(20, stack, 100, false);
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
             stack->getName());
-        mainWindow->combatMessage(gText, true, false);
+        mainWindow->combat_message(gText, true, false);
         waitEndSample(sample, -1);
     }
     updateGrid(0, 1);
@@ -1520,7 +1520,7 @@ int combatManager::checkApplyBadMorale(int group, int index)
                     sprintf(gText,
                         g_generalText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
                         stack->getName());
-                    mainWindow->combatMessage(gText, true, false);
+                    mainWindow->combat_message(gText, true, false);
                     spellEffect(30, stack, 100, true);
                     waitEndSample(sample, -1);
                 }
@@ -1562,7 +1562,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
                 g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
                 GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->getName());
-        mainWindow->combatMessage(gText, true, false);
+        mainWindow->combat_message(gText, true, false);
         spellEffect(15, selected, 100, true);
         waitEndSample(sample, -1);
     }
@@ -1767,7 +1767,7 @@ void combatManager::setNextArmy(int group, int index)
                             stack->getName(),
                             drained->name);
                     if (mainWindow)
-                        mainWindow->combatMessage(result.c_str(), true, false);
+                        mainWindow->combat_message(result.c_str(), true, false);
                     spellEffect(77, stack, 100, false);
                     waitEndSample(sample, -1);
                 }
@@ -3631,7 +3631,7 @@ void combatManager::damageMessage(const char* attacker, long attacker_qty, long 
         message += deathText;
     }
 
-    mainWindow->combatMessage(message.c_str(), true, false);
+    mainWindow->combat_message(message.c_str(), true, false);
 }
 
 // Original ?IsInMoat@combatManager@@QAA_NHPAH@Z proves the bool result.

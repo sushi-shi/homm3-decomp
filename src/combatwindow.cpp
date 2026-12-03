@@ -35,7 +35,7 @@ DATA(0x00695000) static TCombatWindow* g_combatWindow;
 VA(0x00472010, 0x1C0)
 DC_ADDRESS(0x069638, 0x218)
 MAC_ADDRESS(0x07fef4, 0x198)  // anchor-caller SendChat + three cheat arms
-void checkCombatCheatCode(std::string& chatString)
+void CheckCombatCheatCode(std::string& chatString)
 {
     // Every cheat code is its own array in source order (the combat copies
     // of shared codes are separate objects).
@@ -159,7 +159,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
         return CChatEdit::onKeyPress(msg);
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
-        g_combatWindow->onChatActivate(1);
+        g_combatWindow->OnChatActivate(1);
         activated = 1;
         setFocus(true);
         parentWindow->setFocus(id);
@@ -179,7 +179,7 @@ void CCombatChatEdit::sendChat(const char* sChat, int toWho)
 {
     std::string chatString(sChat);
     if (!gpGame->isMultiplayer()) {
-        checkCombatCheatCode(chatString);
+        CheckCombatCheatCode(chatString);
     }
 
     activated = 0;
@@ -187,7 +187,7 @@ void CCombatChatEdit::sendChat(const char* sChat, int toWho)
     parentWindow->setFocus(-1);
     setFocus(false);
 
-    g_combatWindow->onChatActivate(0);
+    g_combatWindow->OnChatActivate(0);
 }
 
 VA(0x004727f0, 0x5E)
@@ -200,7 +200,7 @@ int CCombatChatEdit::onEscape(message msg)
     setFocus(false);
     draw();
 
-    g_combatWindow->onChatActivate(0);
+    g_combatWindow->OnChatActivate(0);
     return 1;
 }
 
@@ -288,7 +288,7 @@ inline int TCombatWindow::convertID2HelpID(int id)
 VA(0x00472a50, 0x124)
 DC_ADDRESS(0x069cdc, 0x7e)
 MAC_ADDRESS(0x080974, 0xb4)
-unsigned char TCombatWindow::processRightSelect(const message& msg)
+unsigned char TCombatWindow::ProcessRightSelect(const message& msg)
 {
     int helpID = convertID2HelpID(msg.codeY);
     if (helpID < 0)
@@ -309,7 +309,7 @@ unsigned char TCombatWindow::processRightSelect(const message& msg)
 // editor's +0x6d focus byte prove the two member types.
 DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
-inline void TCombatWindow::setRollover(const char* new_text)
+inline void TCombatWindow::set_rollover(const char* new_text)
 {
     if (m_controlSubWindow && !m_chatEdit->focus)
         m_controlSubWindow->setRollover(new_text);
@@ -327,21 +327,21 @@ void TCombatWindow::handleWidgetHover(widget* current_widget)
         return;
 
     if (!newText)
-        setRollover(DATA_COMPGEN(
+        set_rollover(DATA_COMPGEN(
             0x00691210, combatHoverRolloverEmptyText, ""));
     else
-        setRollover(newText);
+        set_rollover(newText);
 }
 
 VA(0x00472bf0, 0x36)
 DC_ADDRESS(0x069e00, 0x3a)
 MAC_ADDRESS(0x080adc, 0x6c)
-void TCombatWindow::clearCombatMessages()
+void TCombatWindow::ClearCombatMessages()
 {
     if (m_combatMessageCount
         && GameTime::ElapsedSince(m_combatMessageTime) >= 3000) {
         m_combatMessageCount = 0;
-        combatMessage(
+        combat_message(
             DATA_COMPGEN(0x00691210, combatRolloverEmptyText, ""), false, false);
     }
 }
@@ -349,7 +349,7 @@ void TCombatWindow::clearCombatMessages()
 VA(0x00472c30, 0x173)
 DC_ADDRESS(0x069e3c, 0xe8)
 MAC_ADDRESS(0x080b48, 0x110)
-void TCombatWindow::showMessages(long start)
+void TCombatWindow::show_messages(long start)
 {
     if (start < m_combatMessages.size()) {
         std::string result;
@@ -362,7 +362,7 @@ void TCombatWindow::showMessages(long start)
         if (m_controlSubWindow)
             m_controlSubWindow->setRolloverButtons(
                 start, m_combatMessages.size());
-        setRollover(result.c_str());
+        set_rollover(result.c_str());
         m_combatMessageTime = GameTime::get();
     }
 }
@@ -370,7 +370,7 @@ void TCombatWindow::showMessages(long start)
 VA(0x00472db0, 0x40)
 DC_ADDRESS(0x069f24, 0x46)
 MAC_ADDRESS(0x080c58, 0x58)
-void TCombatWindow::scrollRollover(long delta)
+void TCombatWindow::scroll_rollover(long delta)
 {
     if (m_controlSubWindow) {
         long start = m_combatMessageStart;
@@ -380,18 +380,18 @@ void TCombatWindow::scrollRollover(long delta)
             start = last;
         if (start < 0)
             start = 0;
-        showMessages(start);
+        show_messages(start);
     }
 }
 
 VA(0x00472df0, 0x50)
 DC_ADDRESS(0x069f6c, 0x26)
 MAC_ADDRESS(0x080cb0, 0x4c)
-int TCombatWindow::scrollUp(message& msg)
+int TCombatWindow::scroll_up(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        static_cast<TCombatWindow*>(msg.window)->scrollRollover(-1);
+        static_cast<TCombatWindow*>(msg.window)->scroll_rollover(-1);
         return 1;
     }
     return 0;
@@ -400,11 +400,11 @@ int TCombatWindow::scrollUp(message& msg)
 VA(0x00472e40, 0x50)
 DC_ADDRESS(0x069f94, 0x26)
 MAC_ADDRESS(0x080cfc, 0x4c)
-int TCombatWindow::scrollDown(message& msg)
+int TCombatWindow::scroll_down(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        static_cast<TCombatWindow*>(msg.window)->scrollRollover(1);
+        static_cast<TCombatWindow*>(msg.window)->scroll_rollover(1);
         return 1;
     }
     return 0;
@@ -413,7 +413,7 @@ int TCombatWindow::scrollDown(message& msg)
 VA(0x00472e90, 0x35E)
 DC_ADDRESS(0x069fbc, 0x242)
 MAC_ADDRESS(0x080d48, 0x400)
-void TCombatWindow::combatMessage(const char* new_text,
+void TCombatWindow::combat_message(const char* new_text,
                                    bool keep, bool priority)
 {
     if (gpCombatManager->isQuickCombat())
@@ -430,7 +430,7 @@ void TCombatWindow::combatMessage(const char* new_text,
                 && GameTime::ElapsedSince(m_combatMessageTime) < 3000
                 && !priority)
             return;
-        setRollover(new_text);
+        set_rollover(new_text);
         return;
     }
 
@@ -458,13 +458,13 @@ void TCombatWindow::combatMessage(const char* new_text,
         m_combatMessageCount = 2;
     if (!m_controlSubWindow)
         return;
-    showMessages(m_combatMessages.size() - m_combatMessageCount);
+    show_messages(m_combatMessages.size() - m_combatMessageCount);
 }
 
 VA(0x004731f0, 0x99)
 DC_ADDRESS(0x06a200, 0x62)
 MAC_ADDRESS(0x081148, 0xc0)
-void TCombatWindow::endPlacementPhase()
+void TCombatWindow::EndPlacementPhase()
 {
     if (m_controlSubWindow) {
         delete m_controlSubWindow;
@@ -478,7 +478,7 @@ void TCombatWindow::endPlacementPhase()
 VA(0x00473290, 0x52)
 DC_ADDRESS(0x06a264, 0x5c)
 MAC_ADDRESS(0x081208, 0x8c)
-void TCombatWindow::drawChatText(unsigned char update)
+void TCombatWindow::DrawChatText(unsigned char update)
 {
     if (m_chatWidget) {
         chatMan.updateWidget(m_chatWidget, true, 20);
@@ -494,7 +494,7 @@ void TCombatWindow::drawChatText(unsigned char update)
 // Original: TCombatWindow::DrawChatEdit; combatwindow.cpp:615
 DC_ADDRESS(0x06a2c0, 0x50)
 MAC_ADDRESS(0x081294, 0x84)
-void TCombatWindow::drawChatEdit(unsigned char update)
+void TCombatWindow::DrawChatEdit(unsigned char update)
 {
     if (m_chatEdit && m_chatEdit->focus) {
         m_chatEdit->draw();
@@ -512,14 +512,14 @@ MAC_ADDRESS(0x0813b0, 0x44)
 void TCombatWindow::drawWindow(bool update, int low, int high)
 {
     heroWindow::drawWindow(update, low, high);
-    drawChatEdit(update);
+    DrawChatEdit(update);
 }
 
 // E:\gamedcs\combatwindow.cpp:633..649. Original name: OnChatActivate.
 // DC calls this ordinary member from SendChat:189 and OnEscape:201; inlined.
 DC_ADDRESS(0x06a310, 0xb0)
 MAC_ADDRESS(0x081318, 0x98)
-void TCombatWindow::onChatActivate(unsigned char active)
+void TCombatWindow::OnChatActivate(unsigned char active)
 {
     if (!active) {
         if (m_controlSubWindow) {

@@ -1557,7 +1557,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                                               deadVampires);
                 }
                 if (!gpCombatManager->isQuickCombat()) {
-                    gpCombatManager->mainWindow->combatMessage(
+                    gpCombatManager->mainWindow->combat_message(
                         text.c_str(), true, false);
                     SAMPLE2 sample = loadPlaySample(
                         DATA_COMPGEN(0x00660a40, drainLifeSampleName,
@@ -1593,7 +1593,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                                          getName());
                 SAMPLE2 sample;
                 if (!gpCombatManager->isQuickCombat()) {
-                    gpCombatManager->mainWindow->combatMessage(
+                    gpCombatManager->mainWindow->combat_message(
                         text.c_str(), true, false);
                     sample = loadPlaySample(
                         akSpellTraits[eSpellDeathStare].m_sample);
@@ -1623,7 +1623,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                         text = formatString(
                             g_generalText->GetText(GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT),
                             target->getName());
-                        gpCombatManager->mainWindow->combatMessage(
+                        gpCombatManager->mainWindow->combat_message(
                             text.c_str(), true, false);
                         sample = loadPlaySample(
                             DATA_COMPGEN(0x00660a30,
@@ -2045,7 +2045,7 @@ inline void army::checkLuck()
                                        "goodluck.82m"),
                           -1, 3);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), getName());
-            gpCombatManager->mainWindow->combatMessage(gText, true, false);
+            gpCombatManager->mainWindow->combat_message(gText, true, false);
             gpCombatManager->spellEffect(
                 eSpellEffectFortune, this, 100, false);
         }
@@ -2540,7 +2540,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                             g_generalText->GetText(GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT),
                             getName(),
                             defender->getName());
-                    gpCombatManager->mainWindow->combatMessage(
+                    gpCombatManager->mainWindow->combat_message(
                         text.c_str(), true, false);
                 }
             }
@@ -2602,7 +2602,7 @@ int army::computeAttackerDamageBonuses(int base_damage,
                 creatureName = getName();
                 text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                      creatureName);
-                gpCombatManager->mainWindow->combatMessage(
+                gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
             }
         }
@@ -2620,7 +2620,7 @@ int army::computeAttackerDamageBonuses(int base_damage,
                 else
                     text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
                                          getName());
-                gpCombatManager->mainWindow->combatMessage(
+                gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
                 SAMPLE2 sample = loadPlaySample(
                     DATA_COMPGEN(0x00660a50, deathBlowSampleName,
@@ -4143,7 +4143,7 @@ void army::newTurn()
                     text = formatString(
                         (*g_generalText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
                         getName());
-                gpCombatManager->mainWindow->combatMessage(
+                gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
                 gpCombatManager->spellEffect(
                     eSpellEffectRegenerate, this, 100,
@@ -4290,7 +4290,7 @@ void army::chooseFaerieDragonSpell()
                                "The %s readies %s (press F to cast)")
                 : DATA_COMPGEN(0x00660aac, faerieReadyFormat,
                                "The %s ready %s (press F to cast)");
-        gpCombatManager->mainWindow->combatMessage(
+        gpCombatManager->mainWindow->combat_message(
             formatString(fmt, getName(),
                           akSpellTraits[m_faerieDragonSpell].m_name)
                 .c_str(),

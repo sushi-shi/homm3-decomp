@@ -1270,7 +1270,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                     castingHero, NULL, NULL, 0);
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
             }
-            mainWindow->combatMessage(gText, true, false);
+            mainWindow->combat_message(gText, true, false);
         }
         if (anyEffects)
             showMassSpell(ArmyEffected, traits->m_effect, true);
@@ -1315,7 +1315,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
                         damage);
             }
-            mainWindow->combatMessage(gText, true, false);
+            mainWindow->combat_message(gText, true, false);
             drawFrame(true, false, false, 0, true, false);
         }
         checkRebirth();
@@ -1623,7 +1623,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         if (!isQuickCombat()) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
                     previousSkill - target->sMonInfo.defenseSkill);
-            mainWindow->combatMessage(gText, true, false);
+            mainWindow->combat_message(gText, true, false);
         }
         break;
     }
@@ -1737,7 +1737,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         if (!isQuickCombat()) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
                     previousSkill - target->sMonInfo.defenseSkill);
-            mainWindow->combatMessage(
+            mainWindow->combat_message(
                 formatString(DATA_COMPGEN(
                                   0x00688450, acidBreathDefenseFormat,
                                   "Acid breath reduces the defense of the %s by %i"),
@@ -1828,7 +1828,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                         GetArmyName(eCreatureFamiliar, 2),
                                         manaRecovered);
                 }
-                mainWindow->combatMessage(msg.c_str(), true, false);
+                mainWindow->combat_message(msg.c_str(), true, false);
                 SAMPLE2 drainSample = loadPlaySample(DATA_COMPGEN(
                     0x00688430, magicChannelDrainSampleName,
                     "MagChDrn.wav"));
@@ -1903,7 +1903,7 @@ MAC_ADDRESS(0x193238, 0x70)
 void combatManager::displayFailureReason(ESpellId spell, const char* msg,
                                            long hex)
 {
-    mainWindow->combatMessage(getFailureReason(spell, msg, hex).c_str(),
+    mainWindow->combat_message(getFailureReason(spell, msg, hex).c_str(),
                                  false, false);
 }
 
@@ -2301,7 +2301,7 @@ static int handleGetTeleportDestination(message& msg)
         } else {
             g_teleportDestinationHex = -1;
             gpMouseManager->setPointer(SELECT_NULL, mouseManager::COMBAT_SET);
-            gpCombatManager->mainWindow->combatMessage(
+            gpCombatManager->mainWindow->combat_message(
                 (*g_generalText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
         }
         g_teleportHoverHex = hex;
@@ -3057,7 +3057,7 @@ void combatManager::armageddon(int level, int power)
         long totalDamage = computeSpellDamage(
             eSpellArmageddon, power, level, NULL, NULL, NULL, 0);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT], totalDamage);
-        mainWindow->combatMessage(gText, true, false);
+        mainWindow->combat_message(gText, true, false);
     }
     checkRebirth();
 }
@@ -4126,7 +4126,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType iMonType,
     }
     int count = akSpellTraits[spell].m_mastery_bonus[level] * iSpellPower;
     if (!isQuickCombat()) {
-        mainWindow->combatMessage(
+        mainWindow->combat_message(
             formatString((*g_generalText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
                           Heroes[currControl]->name, count,
                           GetArmyName(iMonType, count))
@@ -4202,7 +4202,7 @@ void combatManager::demonicResurrection(const army* caster, army* target)
         else
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT), raised,
                     demons->getName(raised));
-        mainWindow->combatMessage(gText, true, false);
+        mainWindow->combat_message(gText, true, false);
         waitEndSample(sound, -1);
     }
 }
@@ -4275,7 +4275,7 @@ void combatManager::resurrect(army* target_army, long hit_points_resurrected,
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT),
                     target_army->numTroops - oldCount,
                     target_army->getName(target_army->numTroops - oldCount));
-        mainWindow->combatMessage(gText, true, false);
+        mainWindow->combat_message(gText, true, false);
 
         int effect = akSpellTraits[eSpellResurrection].m_effect;
         loadSpellEffect(effect);
@@ -4345,7 +4345,7 @@ inline void combatManager::showSpellCastFailure(army* targetArmy, int spellId)
                 targetArmy->getName(),
                 targetArmy->numTroops == 1 ? g_generalText->GetText(145)
                                              : g_generalText->GetText(144));
-        mainWindow->combatMessage(gText, true, false);
+        mainWindow->combat_message(gText, true, false);
         spellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
         waitEndSample(sample, -1);
     }
@@ -4426,7 +4426,7 @@ long combatManager::modifySpellDamage(long baseDamage, SpellID spellType,
                         targetArmy->getName(),
                         delta);
             }
-            mainWindow->combatMessage(message.c_str(), true, false);
+            mainWindow->combat_message(message.c_str(), true, false);
         }
     }
     return damage;
@@ -4771,21 +4771,21 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
                     target->getName());
         }
-        mainWindow->combatMessage(gText, false, false);
+        mainWindow->combat_message(gText, false, false);
         return;
     case eSpellTeleport:
         // The destination half of the two-click teleport: once a source
         // stack is latched the rollover stops naming stacks and prints
         // the fixed "pick a destination" row instead.
         if (g_teleportSourcePicked) {
-            mainWindow->combatMessage((*g_generalText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
+            mainWindow->combat_message((*g_generalText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }
         target = tcell->get_army();
         break;
     case eSpellRemoveObstacle:
         strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
-        mainWindow->combatMessage(gText, false, false);
+        mainWindow->combat_message(gText, false, false);
         return;
     case eSpellResurrection:
         target = findResurrectionTarget(currControl, targetIndex, 0);
@@ -4811,7 +4811,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
                 target->getName());
     else
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_CAST_SPELL_FORMAT], akSpellTraits[spellId].m_name);
-    mainWindow->combatMessage(gText, false, false);
+    mainWindow->combat_message(gText, false, false);
 }
 
 // The line that goes up when a spell RESOLVES, and its first parameter
@@ -4980,7 +4980,7 @@ void combatManager::showSpellMessage(int bIsMonsterSpell, SpellID spellId,
                                     Heroes[currControl]->name, spellName);
         break;
     }
-    mainWindow->combatMessage(message.c_str(), true, false);
+    mainWindow->combat_message(message.c_str(), true, false);
 }
 
 // The spell-effect sprite cache: it keys on powSpellEffect, releases the held
