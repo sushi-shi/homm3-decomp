@@ -1809,7 +1809,7 @@ void combatManager::doVictory(int winningGroup)
     freeArmies();
     if (!isQuickCombat())
         mainWindow->combatMessage("", false, false);
-    gpMouseManager->m_noChangePointer = 0;
+    gpMouseManager->bNoChangePointer = 0;
     gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
     gpMouseManager->showPointer(false);
     // DC command.cpp:2710 follows ShowPointer with this header helper;

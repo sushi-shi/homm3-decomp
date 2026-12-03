@@ -179,20 +179,20 @@ void robAppBlit(tagRECT* combRect)
     ClientToScreen(g_hwndApp, &origin);
     OffsetRect(&screenRect, origin.x, origin.y);
 
-    if (gpMouseManager->m_savedRect.right > combRect->left
-        && combRect->right > gpMouseManager->m_savedRect.left
-        && gpMouseManager->m_savedRect.bottom > combRect->top
-        && combRect->bottom > gpMouseManager->m_savedRect.top) {
+    if (gpMouseManager->LastDraw.right > combRect->left
+        && combRect->right > gpMouseManager->LastDraw.left
+        && gpMouseManager->LastDraw.bottom > combRect->top
+        && combRect->bottom > gpMouseManager->LastDraw.top) {
         RECT pointerRect;
         RECT sourceRect;
         if (gpMouseManager) {
             while (gpMouseManager->Busy)
                 ;
             IntersectRect(&pointerRect, combRect,
-                          &gpMouseManager->m_savedRect);
+                          &gpMouseManager->LastDraw);
             sourceRect = pointerRect;
-            OffsetRect(&sourceRect, -gpMouseManager->m_savedRect.left,
-                       -gpMouseManager->m_savedRect.top);
+            OffsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
+                       -gpMouseManager->LastDraw.top);
             ddBlitOpaque(g_ddsMouseSaveSurface, sourceRect, g_ddsBack,
                          pointerRect);
             if (gpMouseManager->isVis() && gpMouseManager->Sprite

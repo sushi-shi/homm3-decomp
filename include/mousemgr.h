@@ -44,8 +44,8 @@ public:
         ARTIFACT_SET = 0x4,
         MAX_POINTER_SETS = 0x5
     };
-    int m_noChangePointer;
-    RECT m_savedRect;
+    int bNoChangePointer;
+    RECT LastDraw;
 
     EPointerSet Set;
     int Frame;

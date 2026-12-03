@@ -586,7 +586,7 @@ int combatManager::open(int newPriority)
 {
     SAMPLE2 sample;
 
-    gpMouseManager->m_noChangePointer = 1;
+    gpMouseManager->bNoChangePointer = 1;
     int savedShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
@@ -672,7 +672,7 @@ int combatManager::open(int newPriority)
         CheckMenuItem(g_activeMenu, 0xb79b, 0);
         gpWindowManager->updateScreen();
         gConfig.bCombatShowMouseHex = savedShowMouseHex;
-        gpMouseManager->m_noChangePointer = 0;
+        gpMouseManager->bNoChangePointer = 0;
         gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->showPointer(false);
         gpWindowManager->fadeScreen(0, 4, 0);

@@ -159,7 +159,7 @@ DC_ADDRESS(0x0fea80, 0x34)
 MAC_ADDRESS(0x216e8c, 0x88)
 int mouseManager::open(int newPriority)
 {
-    m_noChangePointer = 0;
+    bNoChangePointer = 0;
     reset();
     ShowCursor(0);
     SystemPointerIsOn = 0;
@@ -192,10 +192,10 @@ DC_ADDRESS(0x0feafc, 0x1a)
 MAC_ADDRESS(0x216f90, 0x28)
 void mouseManager::reset()
 {
-    m_savedRect.left = 0;
-    m_savedRect.top = 0;
-    m_savedRect.right = 0;
-    m_savedRect.bottom = 0;
+    LastDraw.left = 0;
+    LastDraw.top = 0;
+    LastDraw.right = 0;
+    LastDraw.bottom = 0;
     ImageX = 0;
     ImageY = 0;
     CurrentX = 0;
@@ -219,7 +219,7 @@ void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
         return;
-    if (m_noChangePointer != 0)
+    if (bNoChangePointer != 0)
         return;
     if (g_mouseSetPointerBusy)
         return;
@@ -312,10 +312,10 @@ void mouseManager::update(bool forceIt)
     if (newRect.bottom > 600)
         newRect.bottom = 600;
 
-    if (newRect.left >= m_savedRect.right
-            || newRect.right <= m_savedRect.left
-            || newRect.top >= m_savedRect.bottom
-            || newRect.bottom <= m_savedRect.top) {
+    if (newRect.left >= LastDraw.right
+            || newRect.right <= LastDraw.left
+            || newRect.top >= LastDraw.bottom
+            || newRect.bottom <= LastDraw.top) {
         RECT frontRect;
         frontRect = newRect;
         POINT windowOrigin;
@@ -344,17 +344,17 @@ void mouseManager::update(bool forceIt)
             g_ddsMouseScratchSurface, frontRect,
             ImageX + windowOrigin.x, ImageY + windowOrigin.y);
 
-        OffsetRect(&m_savedRect, windowOrigin.x, windowOrigin.y);
-        if (m_savedRect.left < 0)
-            m_savedRect.left = 0;
-        if (m_savedRect.right > static_cast<long>(surfaceDesc.dwWidth))
-            m_savedRect.right = surfaceDesc.dwWidth;
-        if (m_savedRect.top < 0)
-            m_savedRect.top = 0;
-        if (m_savedRect.bottom > static_cast<long>(surfaceDesc.dwHeight))
-            m_savedRect.bottom = surfaceDesc.dwHeight;
+        OffsetRect(&LastDraw, windowOrigin.x, windowOrigin.y);
+        if (LastDraw.left < 0)
+            LastDraw.left = 0;
+        if (LastDraw.right > static_cast<long>(surfaceDesc.dwWidth))
+            LastDraw.right = surfaceDesc.dwWidth;
+        if (LastDraw.top < 0)
+            LastDraw.top = 0;
+        if (LastDraw.bottom > static_cast<long>(surfaceDesc.dwHeight))
+            LastDraw.bottom = surfaceDesc.dwHeight;
         restoreUnderlying(g_ddsPrimary,
-            m_savedRect);
+            LastDraw);
 
         RECT copyRect;
         copyRect.left = 0;
@@ -363,10 +363,10 @@ void mouseManager::update(bool forceIt)
         copyRect.bottom = newRect.bottom - newRect.top;
         ddBlit(g_ddsMouseSaveSurface, copyRect,
             g_ddsMouseScratchSurface, copyRect, DDBLT_WAIT);
-        m_savedRect = newRect;
+        LastDraw = newRect;
     } else {
         RECT frontWorkRect;
-        UnionRect(&frontWorkRect, &newRect, &m_savedRect);
+        UnionRect(&frontWorkRect, &newRect, &LastDraw);
 
         POINT windowOrigin;
         windowOrigin.x = 0;
@@ -402,7 +402,7 @@ void mouseManager::update(bool forceIt)
             frontWorkRect, DDBLT_WAIT);
 
         RECT oldRect;
-        oldRect = m_savedRect;
+        oldRect = LastDraw;
         OffsetRect(&oldRect, -workRect.left, -workRect.top);
         restoreUnderlying(g_ddsMouseScratchSurface, oldRect);
 
@@ -417,7 +417,7 @@ void mouseManager::update(bool forceIt)
                 > static_cast<long>(surfaceDesc.dwHeight) - windowOrigin.y)
             newRect.bottom = surfaceDesc.dwHeight - windowOrigin.y;
 
-        m_savedRect = newRect;
+        LastDraw = newRect;
         OffsetRect(&newRect, -workRect.left, -workRect.top);
         saveAndDraw(g_ddsMouseScratchSurface, g_ddsMouseSaveSurface,
             newRect, ImageX - workRect.left,
