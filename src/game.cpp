@@ -9458,10 +9458,10 @@ void game::doNewTurn()
         if (giMonthType == g_monthEffectNormal) {
             sprintf(gText, g_newTurn[2], gMonthNames[giMonthTypeExtra]);
         } else if (giMonthType == g_monthEffectCreature) {
-            strcpy(temp, getArmyName(giMonthTypeExtra, 1));
+            strcpy(temp, GetArmyName(giMonthTypeExtra, 1));
             temp[0] = toupper(temp[0]);
             sprintf(gText, g_newTurn[3],
-                    getArmyName(giMonthTypeExtra, 1), temp);
+                    GetArmyName(giMonthTypeExtra, 1), temp);
         } else {
             strcpy(gText, g_newTurn[4]);
         }
@@ -9472,7 +9472,7 @@ void game::doNewTurn()
             break;
 
         case weekTypeCreature:
-            strcpy(temp, getArmyName(giWeekTypeExtra, 1));
+            strcpy(temp, GetArmyName(giWeekTypeExtra, 1));
             sprintf(gText, g_newTurn[6], temp, temp);
             break;
 

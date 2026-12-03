@@ -2177,7 +2177,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currHero->heroArmy.m_armies[
+                        GetArmyName(currHero->heroArmy.m_armies[
                             codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID],
                                     2));
                 break;
@@ -2190,7 +2190,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currHero->heroArmy.m_armies[
+                        GetArmyName(currHero->heroArmy.m_armies[
                                         codeY - OVERVIEW_HERO_ARMY_FIRST_ID],
                                     2));
                 break;
@@ -2338,7 +2338,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currTown->getArmy().m_armies[
+                        GetArmyName(currTown->getArmy().m_armies[
                             codeY
                             - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID],
                                     2));
@@ -2352,7 +2352,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currTown->getArmy().m_armies[
+                        GetArmyName(currTown->getArmy().m_armies[
                             codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID],
                                     2));
                 break;
@@ -2367,7 +2367,7 @@ void TOverviewWindow::doRollover(int codeY)
                 if (currTown->occupyingHero < 0)
                     break;
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(
+                        GetArmyName(
                             gpGame->getHero(currTown->occupyingHero)
                                 ->heroArmy.m_armies[
                                     codeY
@@ -2385,7 +2385,7 @@ void TOverviewWindow::doRollover(int codeY)
                 if (currTown->occupyingHero < 0)
                     break;
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(
+                        GetArmyName(
                             gpGame->getHero(currTown->occupyingHero)
                                 ->heroArmy.m_armies[
                                     codeY
@@ -2408,7 +2408,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 13:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID], 1));
+                        GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID:
@@ -2426,7 +2426,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID], 1));
+                        GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID:
@@ -2444,7 +2444,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID + 13:
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
-                        getArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID], 1));
+                        GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID:
@@ -2462,19 +2462,19 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 12:
             case OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID + 13:
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
-                        getArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID], 1));
+                        GetArmyName(gDwellingType[currTown->townType][codeY - OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID], 1));
                 break;
 
             case OVERVIEW_TOWN_SUMMONING_GROWTH_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_GROWTH_TEXT_ID:
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT),
-                        getArmyName(currTown->summoningType, 1));
+                        GetArmyName(currTown->summoningType, 1));
                 break;
 
             case OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID:
                 sprintf(gText, g_heroScreen[1],
-                        getArmyName(currTown->summoningType, 1));
+                        GetArmyName(currTown->summoningType, 1));
                 break;
 
             default:

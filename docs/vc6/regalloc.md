@@ -819,14 +819,14 @@ out of scope.
 
 ### 6d. Preserve the name forwarder; inspect its nested budget
 
-`army::getName()` delegates to the canonical `getArmyName` lookup. Both
+`army::getName()` delegates to the canonical `GetArmyName` lookup. Both
 inline declarations and that source call are proven by Dreamcast Army.h
 810/815. The drawing caller's higher score after bypassing the wrapper was
 an inlining diagnostic, not evidence that the original source bypassed it.
 
 The restored `combatMessage` has a measured pre-inline cost of 1062 and an
 initial budget of 2124. Its first three name-wrapper sites pass nested budgets
-70, 75 and 84 to a `getArmyName` body costing 86. All three leaf expansions
+70, 75 and 84 to a `GetArmyName` body costing 86. All three leaf expansions
 are rejected; later sites with budgets 96 and above expand. Retail calls the
 lookup in the walk arm and expands it in the fly arm. This is a specific
 nested-budget boundary to recover through the real helper and caller source.

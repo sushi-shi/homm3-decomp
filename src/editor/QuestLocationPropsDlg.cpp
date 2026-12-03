@@ -194,7 +194,7 @@ void TGetQuestDescFunc::visit(const TQuestDefeatMonster& quest)
     TTilePoint loc = layer.getObjectLoc(monsterRef.getObjectID()) - pMonster->getTriggerLoc();
     const char* monsterName;
     if (pMonster->getType() == MONSTER)
-        monsterName = getArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
+        monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
     else
         monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
     TFormattedString location(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), monsterRef.getBSecondLayer());
@@ -223,13 +223,13 @@ void TGetQuestDescFunc::visit(const TQuestBringCreatures& quest)
     const TQuestBringCreatures::TCreatures& creatures = quest.getCreatures();
     if (creatures.size() == 1) {
         TFormattedString creature("%d %s", creatures.begin()->second,
-                                  getArmyName(creatures.begin()->first, creatures.begin()->second));
+                                  GetArmyName(creatures.begin()->first, creatures.begin()->second));
         _m_desc.Format(kQuestReturnWithCreaturesFmtStr, (LPCTSTR)creature);
     } else {
         _m_desc = kQuestReturnWithTheFollowingStr;
         for (TQuestBringCreatures::TCreatures::const_iterator pCreature = creatures.begin();
              pCreature != creatures.end(); ++pCreature) {
-            TFormattedString line("%d %s", pCreature->second, getArmyName(pCreature->first, pCreature->second));
+            TFormattedString line("%d %s", pCreature->second, GetArmyName(pCreature->first, pCreature->second));
             _m_desc += "\r\n\t";
             _m_desc += line;
         }
@@ -371,7 +371,7 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestDefeatMonster& quest)
     CString monsterName;
     const TMonster* pMonster = dynamic_cast<const TMonster*>(layer.getPObject(monsterRef.getObjectID()));
     if (pMonster->getType() == MONSTER)
-        monsterName = getArmyName(pMonster->getCreatureType(), 0);
+        monsterName = GetArmyName(pMonster->getCreatureType(), 0);
     else
         monsterName = akAdvObjectTypeTraits[pMonster->getType()].m_name;
     TTilePoint loc = layer.getObjectLoc(monsterRef.getObjectID());
@@ -407,7 +407,7 @@ VA(0x004981ba, 0x18c)
 void TGetDefaultQuestMessageFunc::visit(const TQuestBringCreatures& quest)
 {
     TQuestBringCreatures::TCreatures::const_iterator pCreature = quest.getCreatures().begin();
-    CString creatures = TFormattedString("%d %s", pCreature->second, getArmyName(pCreature->first, pCreature->second));
+    CString creatures = TFormattedString("%d %s", pCreature->second, GetArmyName(pCreature->first, pCreature->second));
     ++pCreature;
     while (pCreature != quest.getCreatures().end()) {
         TCreatureType type = pCreature->first;
@@ -418,7 +418,7 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBringCreatures& quest)
             creatures += ' ';
         } else
             creatures += ", ";
-        creatures += TFormattedString("%d %s", quantity, getArmyName(type, quantity));
+        creatures += TFormattedString("%d %s", quantity, GetArmyName(type, quantity));
     }
     _m_text.Format(getQuestText(kBringCreaturesQuestTexts, _m_message, _m_column), (LPCTSTR)creatures);
 }

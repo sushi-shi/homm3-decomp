@@ -348,7 +348,7 @@ int recruitUnit::open(int newPriority)
     msg.extra = gpGame->getLocalPlayerGamePos();
     g_recruitWindow->broadcastMessage(msg);
 
-    const char* creatureName = getArmyName(monsterType, 2);
+    const char* creatureName = GetArmyName(monsterType, 2);
     sprintf(gText, "%s %s",
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
     msg.id = MESSAGE_WIDGET;
@@ -552,7 +552,7 @@ void recruitUnit::update(bool new_monster, long slot)
 
     sprintf(gText, "%s %s",
         (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
-        getArmyName(monsterType, 2));
+        GetArmyName(monsterType, 2));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
@@ -937,7 +937,7 @@ int recruitUnit::main(message& msg)
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
                         const char* creatureName =
-                            getArmyName(monsterType, numberToBuy);
+                            GetArmyName(monsterType, numberToBuy);
                         normalDialog(formatString(
                             (*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1203,7 +1203,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
     recruitWindow->broadcastMessage(msg);
 
     recruitWindow->addWidget(new textWidget(0, 20, 161, 20,
-        getArmyName(monType, 2),
+        GetArmyName(monType, 2),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_CREATURE_NAME_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);

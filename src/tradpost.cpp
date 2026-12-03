@@ -3944,7 +3944,7 @@ void TSellCreatureWindow::setRolloverText(int codeY)
     case MARKET_CREATURE_SLOT_6_ID: {
         int creatureType =
             g_marketHero->heroArmy.m_armies[codeY - MARKET_CREATURE_SLOT_0_ID];
-        sprintf(gText, getArmyName(creatureType, 2));
+        sprintf(gText, GetArmyName(creatureType, 2));
         break;
     }
     default:

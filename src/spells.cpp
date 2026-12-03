@@ -605,7 +605,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                 gender = g_generalText->GetText(GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN);
             else
                 gender = g_generalText->GetText(GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN);
-            const char* creatureNameText = getArmyName(SummonedElemental[side], 2);
+            const char* creatureNameText = GetArmyName(SummonedElemental[side], 2);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->name,
                     creatureNameText, gender);
             normalDialog(gText,
@@ -1821,11 +1821,11 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 std::string msg;
                 if (numFamiliars == 1) {
                     msg = formatString(g_generalText->GetText(GENERAL_TEXT_MANA_ABSORBED_ONE_FORMAT),
-                                        getArmyName(eCreatureFamiliar, 1),
+                                        GetArmyName(eCreatureFamiliar, 1),
                                         manaRecovered);
                 } else {
                     msg = formatString(g_generalText->GetText(GENERAL_TEXT_MANA_ABSORBED_MANY_FORMAT),
-                                        getArmyName(eCreatureFamiliar, 2),
+                                        GetArmyName(eCreatureFamiliar, 2),
                                         manaRecovered);
                 }
                 mainWindow->combatMessage(msg.c_str(), true, false);
@@ -4129,7 +4129,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType iMonType,
         mainWindow->combatMessage(
             formatString((*g_generalText)[GENERAL_TEXT_SUMMON_CREATURES_FORMAT],
                           Heroes[currControl]->name, count,
-                          getArmyName(iMonType, count))
+                          GetArmyName(iMonType, count))
                 .c_str(),
             true, false);
     }

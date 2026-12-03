@@ -54,7 +54,7 @@ inline int classifyTownAlignment(int townType)
 // (docs/vc6/inliner.md).
 VA(0x00440100, 0x3E)  // two-register /Gr ABI + trait lookup
 DC_ADDRESS(0x01ef94, 0x5c)
-inline const char* getArmyName(int type, int count)
+inline const char* GetArmyName(int type, int count)
 {
     if (type < 0 || type > g_creatureTypeLast) {
         return DATA_COMPGEN(0x00691210, emptyCreatureName, "");

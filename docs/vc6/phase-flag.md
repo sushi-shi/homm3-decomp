@@ -147,11 +147,11 @@ the current tree, so it starts with flag 0.
 * Its stage-0 sweep reads the flag ten times. Every read is a compare of two
   constants that feeds a conditional branch: `2 == 1`, `48 < 0` and
   `48 > 150` in repeating triples. These are the bounds and count tests of
-  `getArmyName(CREATURE_DEMON /*48*/, 2)` inlined into the
+  `GetArmyName(CREATURE_DEMON /*48*/, 2)` inlined into the
   `case CREATURE_PIT_LORD` (`sprintf(…,
-  getArmyName(DEMON, 2))`) and later arms.
+  GetArmyName(DEMON, 2))`) and later arms.
 * **Per-read forcing** (flag replaced for chosen read indices only):
-  forcing reads 2, 3 and 4 to 1, the three tests of one `getArmyName`
+  forcing reads 2, 3 and 4 to 1, the three tests of one `GetArmyName`
   expansion, is sufficient: the function then matches retail byte for byte.
   None of these alternatives produces retail: any single read; the pairs 2+3,
   3+4 and 4+5; the triples 3–5 and 4–6; the sets {1,2,3,5}, {1,2,4,5} and
@@ -167,7 +167,7 @@ the current tree, so it starts with flag 0.
   With flag 0, the plural name `[traits+0x15d8]` is pushed as soon as it is
   loaded, and the instruction stream is one byte shorter.
 * **Hypothesis for the final step:** with early folding, the remaining
-  `getArmyName` arm is merged into the `sprintf` block before the stage-1
+  `GetArmyName` arm is merged into the `sprintf` block before the stage-1
   per-block propagation. That pass then sees the name load and the other
   argument loads in one block. Without early folding, the name is still in
   its own block when that pass runs.

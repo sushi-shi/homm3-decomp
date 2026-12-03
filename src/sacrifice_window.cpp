@@ -931,7 +931,7 @@ void type_sacrifice_window::updateCreatureOffering(
     std::string helpText;
     helpText = formatString(
         (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE],
-        getArmyName(creatureType, 0));
+        GetArmyName(creatureType, 0));
     creature.m_sourceSelectionFrame->setHelpText(helpText.c_str(), NULL, true);
     creature.m_offeringSelectionFrame->setHelpText(helpText.c_str(), NULL, true);
 }
@@ -1663,7 +1663,7 @@ void type_sacrifice_window::creatureClick(
             std::string buffer;
             buffer = formatString(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE_NAME],
-                getArmyName(current_hero->heroArmy.armies[slot], 0));
+                GetArmyName(current_hero->heroArmy.armies[slot], 0));
             creature_name_widget->setText(buffer.c_str());
             creature_name_widget->setVisible(true);
             creature_offerings[slot].m_offeringSelectionFrame->setVisible(true);
@@ -1936,7 +1936,7 @@ void type_skeleton_window::update(long group, long index)
     }
 
     std::string result;
-    const char* name = getArmyName(
+    const char* name = GetArmyName(
         type, armies[group]->numTroops[index]);
 
     army_widget[group][index]->setIconFrame(type + 2);
@@ -1955,7 +1955,7 @@ void type_skeleton_window::update(long group, long index)
         if (transformed != type) {
             result = formatString(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE],
-                name, getArmyName(
+                name, GetArmyName(
                     transformed, armies[group]->numTroops[index]));
         } else if (armies[group]->numTroops[index] == 1) {
             result = formatString(

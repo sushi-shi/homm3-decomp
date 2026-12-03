@@ -30,14 +30,14 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
 
     if (view_level == ViewAll) {
         if (count < 1000) {
-            sprintf(gText, "%d %s", count, getArmyName(id, count));
+            sprintf(gText, "%d %s", count, GetArmyName(id, count));
         } else {
             sprintf(gText, "%dk %s", count / 1000,
-                    getArmyName(id, count));
+                    GetArmyName(id, count));
         }
     } else {
         sprintf(gText, "%s %s", armyGroup::getArmySizeName(count, 1),
-                getArmyName(id, 0));
+                GetArmyName(id, 0));
     }
 
     Widgets.push_back(new textWidget(

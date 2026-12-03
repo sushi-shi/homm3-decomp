@@ -1560,7 +1560,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
             0x0066ff88, fearSampleName, "Fear.wav"));
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
-                getArmyName(eCreatureAzureDragon, azureDragons),
+                GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->getName());
         mainWindow->combatMessage(gText, true, false);
         spellEffect(15, selected, 100, true);

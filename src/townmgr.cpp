@@ -1470,7 +1470,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
             creature = gDwellingType[currTown->townType][slot];
             long growth = akCreatureTypeTraits[creature].growthRate;
             offsetToMon = currTown->getGrowthRate(slot) - growth;
-            const char* name = getArmyName(creature, 1);
+            const char* name = GetArmyName(creature, 1);
 
             helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
             rightText = formatString((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
@@ -1579,7 +1579,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
         if (currTown->summoningType == eCreatureNone)
             currTown->setSummoningGenerator();
         if (currTown->summoningType != eCreatureNone) {
-            const char* name = getArmyName(currTown->summoningType, 1);
+            const char* name = GetArmyName(currTown->summoningType, 1);
 
             helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
             rightText = formatString((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
@@ -2177,7 +2177,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
 
     if (srcStrip == destStrip && srcIndex == destIndex) {
         int creatureType = srcStrip->m_group->m_armies[srcIndex];
-        sprintf(townText, g_townCommand[4], getArmyName(creatureType, 2));
+        sprintf(townText, g_townCommand[4], GetArmyName(creatureType, 2));
         command = 1;
         return;
     }
@@ -2193,7 +2193,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
     if (anchorId == selId && selOwner == destStrip->m_owner) {
         if (splitEnabled) {
             sprintf(townText, g_townCommand[0],
-                    getArmyName(selId, 1));
+                    GetArmyName(selId, 1));
             command = 5;
             return;
         }
@@ -2202,7 +2202,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
             return;
         }
         sprintf(townText, g_townCommand[2],
-                getArmyName(selId, 1));
+                GetArmyName(selId, 1));
         command = 2;
         return;
     }
@@ -2210,7 +2210,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
     if (splitEnabled) {
         if (anchorId == -1) {
             sprintf(townText, g_townCommand[3],
-                    getArmyName(selId, 1));
+                    GetArmyName(selId, 1));
             command = 5;
             return;
         }
@@ -2221,7 +2221,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
                 return;
             }
             sprintf(townText, g_townCommand[6],
-                    getArmyName(selId, 2));
+                    GetArmyName(selId, 2));
             command = 3;
             return;
         }
@@ -2232,7 +2232,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
         return;
     }
     sprintf(townText, g_townCommand[7],
-            getArmyName(selId, 2), getArmyName(anchorId, 2));
+            GetArmyName(selId, 2), GetArmyName(anchorId, 2));
     command = 3;
 }
 
@@ -2305,13 +2305,13 @@ void townManager::setCommandAndText(message& msg)
     case HORDE_ID:
     case HORDE_UPG_ID: {
         TCreatureType creature = gDwellingType[currTown->townType][g_hordeDwellingSlot[currTown->townType][code - HORDE_ID]];
-        sprintf(townText, g_townCommand[21], getArmyName(creature, 2));
+        sprintf(townText, g_townCommand[21], GetArmyName(creature, 2));
         break;
     }
     case HORDE_2_ID:
     case HORDE_2_UPG_ID: {
         TCreatureType creature = gDwellingType[currTown->townType][g_horde2DwellingSlot[currTown->townType][code - HORDE_2_ID]];
-        sprintf(townText, g_townCommand[21], getArmyName(creature, 2));
+        sprintf(townText, g_townCommand[21], GetArmyName(creature, 2));
         break;
     }
     case SPECIAL_BUILDING_ID:
@@ -2394,7 +2394,7 @@ void townManager::setCommandAndText(message& msg)
             strcpy(townText, g_townCommand[3]);
         } else {
             int creatureType = srcStrip->m_group->m_armies[srcIndex];
-            sprintf(townText, g_townCommand[0], getArmyName(creatureType, 2));
+            sprintf(townText, g_townCommand[0], GetArmyName(creatureType, 2));
         }
         break;
     case DWELLING_0_ID:
@@ -2412,7 +2412,7 @@ void townManager::setCommandAndText(message& msg)
     case DWELLING_5_UPG_ID:
     case DWELLING_6_UPG_ID: {
         TCreatureType creature = gDwellingType[currTown->townType][code - DWELLING_0_ID];
-        sprintf(townText, g_townCommand[21], getArmyName(creature, 2));
+        sprintf(townText, g_townCommand[21], GetArmyName(creature, 2));
         break;
     }
     case TTownScreenWindow::TOWN_0_ID:
@@ -2539,7 +2539,7 @@ void townManager::selectArmy(strip* whichStrip, long i,
         return;
     }
 
-    const char* name = getArmyName(
+    const char* name = GetArmyName(
         currStrip->m_group->m_armies[currIndex],
         currStrip->m_group->numTroops[currIndex]);
 
@@ -2757,7 +2757,7 @@ void TThievesGuildWindow::setRolloverText(int codeY)
         break;
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
-        strcpy(gText, getArmyName(
+        strcpy(gText, GetArmyName(
             g_creatureArmies[codeY - CREATURE_P0].m_armies[
                 g_creatureWidgetMap1[codeY - CREATURE_P0]], 2));
         break;
@@ -3833,7 +3833,7 @@ void type_garrison_base_window::setCommandAndText(message& msg)
         } else {
             int creature = mgr->srcStrip->m_group->m_armies[mgr->srcIndex];
             sprintf(mgr->townText, g_townCommand[0],
-                    getArmyName(creature, 2));
+                    GetArmyName(creature, 2));
         }
         break;
     }
@@ -4020,7 +4020,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
 
         title = formatString(
             g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT),
-            getArmyName(monsters->m_armies[i], monsters->numTroops[i]));
+            GetArmyName(monsters->m_armies[i], monsters->numTroops[i]));
     }
 
     widget* newWidget = new textWidget(0, 20, width, 30, title.c_str(),
@@ -7573,7 +7573,7 @@ void TCastleWindow::setRolloverText(message& msg)
         int dwelling = gpTownManager->currentDwellingIDOff[msg.codeY - 0x11];
         if (gpTownManager->currTown->hasBuilding(DWELLING_0_ID + dwelling, true)) {
             sprintf(gText, "%s %s", (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
-                    getArmyName(
+                    GetArmyName(
                         gDwellingType[gpTownManager->currTown->townType]
                                       [gpTownManager->currentDwellingIDOff[
                                            msg.codeY - 0x11]],
@@ -7881,7 +7881,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
         }
         msg.codeY = i + 0x19;
         strcpy(gText,
-               getArmyName(gDwellingType[currTown->townType]
+               GetArmyName(gDwellingType[currTown->townType]
                                          [currentDwellingIDOff[i]],
                            2));
         msg.m_extraText = gText;
@@ -7897,7 +7897,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
 
         msg.codeY = 0x20;
         strcpy(gText,
-               getArmyName(gpTownManager->currTown->summoningType, 2));
+               GetArmyName(gpTownManager->currTown->summoningType, 2));
         msg.m_extraText = gText;
         wellWin->broadcastMessage(msg);
     }

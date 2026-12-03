@@ -50,7 +50,7 @@ mac_section = 1
 mac_offset = 0x559d
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "Monster quest caption expands the canonical getArmyName guard: invalid creature type selects the one-byte empty string at section1+0x559d via TOC-relative addi at0x16616c; the valid path reads pluralName at0x166184. This exact pool address is independently pinned, without an ordinal alias."
+evidence = "Monster quest caption expands the canonical GetArmyName guard: invalid creature type selects the one-byte empty string at section1+0x559d via TOC-relative addi at0x16616c; the valid path reads pluralName at0x166184. This exact pool address is independently pinned, without an ordinal alias."
 
 [[constants]]
 units = ["seerhut"]

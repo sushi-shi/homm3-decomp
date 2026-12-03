@@ -1238,7 +1238,7 @@ rva	slot
 # object and compares the complete emitted body and its callees.
 # armygrp: getAngelicAllianceAlignments registers the bitset's empty destructor.
 0x4a4c0	-
-# creaturetype: initializeCreatureTypeTraits, three TAutoStrPtr arrays.
+# creaturetype: InitializeCreatureTypeTraits, three TAutoStrPtr arrays.
 0x7b7c0	-
 0x7b7e0	-
 0x7b800	-

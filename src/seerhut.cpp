@@ -771,7 +771,7 @@ VA(0x0056ea30, 0xF9)
 MAC_ADDRESS(0x165b7c, 0x54)
 std::string type_monster_quest::getRequirementText()
 {
-    return getArmyName(m_monsterId, 2);
+    return GetArmyName(m_monsterId, 2);
 }
 
 VA(0x0056eb30, 0x90)
@@ -780,7 +780,7 @@ std::string type_monster_quest::getQuestDescription()
 {
     return formatString(
         questTexts().m_text3.c_str(),
-        getArmyName(m_monsterId, 2));
+        GetArmyName(m_monsterId, 2));
 }
 
 VA(0x0056ebc0, 0x06)
@@ -891,7 +891,7 @@ void type_monster_quest::save(TAbstractFile* file)
 // and describes the point by map third (plus an underground suffix). Those
 // two strings are the varargs for each of the three localized text columns.
 // The packed-point lookup and guarded plural-name lookup are the existing
-// game::getCell and getArmyName helpers. Every arm of the nine-direction
+// game::getCell and GetArmyName helpers. Every arm of the nine-direction
 // if/else ladder is braced; the standalone guards stay unbraced. No
 // Dreamcast body exists for this Complete code.
 VA(0x0056ef20, 0x57C)
@@ -904,7 +904,7 @@ void type_monster_quest::setDefaultText()
 
     const TSeerHutQuestText& texts = questTexts();
     m_monsterId = gpGame->getCell(m_position)->objectIndex;
-    const char* monsterName = getArmyName(m_monsterId, 0);
+    const char* monsterName = GetArmyName(m_monsterId, 0);
 
     std::string direction;
     if (m_position.x < MAP_WIDTH / 3) {
@@ -1175,7 +1175,7 @@ std::string type_creature_quest::getRequirementText()
     for (unsigned i = 0; i < m_types.size(); ++i) {
         requirement = formatString(
             DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-            m_counts[i], getArmyName(m_types[i], m_counts[i]));
+            m_counts[i], GetArmyName(m_types[i], m_counts[i]));
         requirements.push_back(requirement);
     }
     return joinTextList(requirements);
@@ -1235,7 +1235,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
         if (currentHero->heroArmy.getCreatureTotal(m_types[i]) < m_counts[i]) {
             text = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_counts[i], getArmyName(m_types[i], m_counts[i]));
+                m_counts[i], GetArmyName(m_types[i], m_counts[i]));
             requirements.push_back(text);
 
             resource.resource = RES_MONSTER;
@@ -1279,7 +1279,7 @@ void type_creature_quest::doProposalDialog()
     for (unsigned i = 0; i < m_types.size(); ++i) {
         text = formatString(
             DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-            m_counts[i], getArmyName(m_types[i], m_counts[i]));
+            m_counts[i], GetArmyName(m_types[i], m_counts[i]));
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;

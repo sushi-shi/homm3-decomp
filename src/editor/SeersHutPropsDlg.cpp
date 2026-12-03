@@ -114,7 +114,7 @@ void TGetRewardDescFunc::visit(const TSeersHut::TRewardCreature& reward)
     const TCreatureStack& creatureStack = reward.getCreatureStack();
     TCreatureType type = creatureStack.getCreatureType();
     unsigned int quantity = creatureStack.getQuantity();
-    _m_desc.Format("%d %s", quantity, getArmyName(type, quantity));
+    _m_desc.Format("%d %s", quantity, GetArmyName(type, quantity));
 }
 
 VA(0x004b777c, 0x186)

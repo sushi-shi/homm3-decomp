@@ -998,7 +998,7 @@ BOOL TDefeatMonsterDlg::OnInitDialog()
             TTilePoint loc = _m_map.getObjectLoc(_m_aMonstersOnMap[i]) - pMonster->getTriggerLoc();
             const char* monsterName;
             if (pMonster->getType() == MONSTER)
-                monsterName = getArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
+                monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
             else
                 monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
             CString name;

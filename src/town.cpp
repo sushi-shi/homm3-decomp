@@ -1404,7 +1404,7 @@ static void showCreatureRewards(const town* this_town,
                 msg += ", ";
             msg += formatString("%d ", count);
         }
-        msg += getArmyName(creature, count);
+        msg += GetArmyName(creature, count);
     }
     long firstCount = rewards[0].qualifier >> 16;
     msg = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),

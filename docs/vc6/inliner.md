@@ -496,7 +496,7 @@ Where the original may have had such statements:
     Explicit /Ob2 for the campaign profile was byte-flat. Reusing zlibBytes
     for both constructor casts with the assertions measured campaign 89.25%;
     that alternative is not adopted. Dreamcast has no GzBuf compiland.
-  - getArmyName (CreatureType.h; DC 296..307 leaves 297..298
+  - GetArmyName (CreatureType.h; DC 296..307 leaves 297..298
     unrecorded): its assert costs combatMessage (0x492840) 100 -> 98.07.
 * Ported since, all byte-neutral: CSpriteFrame.cpp's 71 (the renderers'
   only inline callee, Clip, expands under every budget), TTextResource's

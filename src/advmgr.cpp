@@ -2281,13 +2281,13 @@ std::string getArmyHelpText(const armyGroup* source,
             result += armyGroup::getArmySizeName(
                 consolidatedArmy.numTroops[i], 2);
             result += " ";
-            result += getArmyName(consolidatedArmy.m_armies[i], 2);
+            result += GetArmyName(consolidatedArmy.m_armies[i], 2);
         }
     } else {
         int amount = consolidatedArmy.getCreatureTotal();
         const char* armyName;
         if (consolidatedArmy.m_armies[1] == eCreatureNone) {
-            armyName = getArmyName(consolidatedArmy.m_armies[0], 2);
+            armyName = GetArmyName(consolidatedArmy.m_armies[0], 2);
         } else {
             armyName = g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL);
         }
@@ -3028,7 +3028,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         if (testCell->is_trigger) {
             // DC 3918 calls GetArmyName(type, 2); retail expands the same
             // bounds check and plural-name selection. Preserve that helper.
-            const char* creatureName = getArmyName(testCell->objectIndex, 2);
+            const char* creatureName = GetArmyName(testCell->objectIndex, 2);
             // Mac d588..d594 reads the low twelve-bit monster quantity;
             // DC 3918 and retail retain its dword mask. Use the named view.
             sprintf(gText, DATA_COMPGEN(
@@ -7315,7 +7315,7 @@ void advManager::townQuickView(int townId, int x, int y,
                 first = 0;
                 msg += formatString(
                     "%i %s", thisTown->getArmy().numTroops[i],
-                    getArmyName(thisTown->getArmy().m_armies[i],
+                    GetArmyName(thisTown->getArmy().m_armies[i],
                                 thisTown->getArmy().numTroops[i]));
             }
         }

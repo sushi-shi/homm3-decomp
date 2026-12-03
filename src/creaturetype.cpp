@@ -205,7 +205,7 @@ DATA(0x006747b4) TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS]
       TCreatureType(119), TCreatureType(127), TCreatureType(123), TCreatureType(129), TCreatureType(125), TCreatureType(121), TCreatureType(131) }
 };
 
-static void initializeCreatureTypeTraits(int id,
+static void InitializeCreatureTypeTraits(int id,
     const std::vector<char*, std::allocator<char*> >& resource);
 
 // Provisional name: Mac retains this source helper immediately before
@@ -286,50 +286,50 @@ unsigned char InitializeCreatureTypeTraitsTable()
     int id = 0;
     int row = 2;
     for (; id < 14; id++, row++)
-        initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 6; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 14; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 13; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     row += 3;
     { for (int i = 0; i < 5; i++, id++, row++)
-            initializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     }
     ResourceManager::Dispose(traitsSheet);
     return 1;
@@ -369,7 +369,7 @@ private:
 VA(0x0047b480, 0x322)
 DC_ADDRESS(0x071b40, 0x350)
 MAC_ADDRESS(0x088dec, 0x320)
-static void initializeCreatureTypeTraits(int id,
+static void InitializeCreatureTypeTraits(int id,
     const std::vector<char*, std::allocator<char*> >& resource)
 {
     assert(id >= 0 && id <= g_creatureTypeLast);

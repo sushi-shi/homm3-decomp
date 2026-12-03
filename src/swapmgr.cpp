@@ -2113,7 +2113,7 @@ void swapManager::setRolloverText(int codeY)
             strcpy(gText, "");
         else
             sprintf(gText, g_heroScreen[1],
-                    getArmyName(m_heroes[0]->heroArmy.m_armies[
+                    GetArmyName(m_heroes[0]->heroArmy.m_armies[
                                     codeY - kSwapRolloverLeftArmy0], 2));
         break;
 
@@ -2125,7 +2125,7 @@ void swapManager::setRolloverText(int codeY)
             strcpy(gText, "");
         else
             sprintf(gText, g_heroScreen[1],
-                    getArmyName(m_heroes[1]->heroArmy.m_armies[
+                    GetArmyName(m_heroes[1]->heroArmy.m_armies[
                                     codeY - kSwapRolloverRightArmy0], 2));
         break;
 

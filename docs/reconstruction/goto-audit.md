@@ -200,7 +200,7 @@ A switch may need **more ordinary source statements** to produce fewer artificia
 joins. `TSellCreatureWindow::setRolloverText` gives each arm its original
 `strcpy`/`sprintf` and ends with `break`; VC6 then merges the appropriate copies.
 This removes five gotos and restores 100% from 90.2612%, while retaining
-`getArmyName`. Similarly, Dreamcast's dialog exit flags preserve exactness in
+`GetArmyName`. Similarly, Dreamcast's dialog exit flags preserve exactness in
 both dimension-door handlers where duplicated direct exits lose 16–18 points.
 
 

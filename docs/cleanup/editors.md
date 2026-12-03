@@ -465,7 +465,7 @@ Kept (each with its reason):
   through this header (restored).
 - GameMapHeader.h and Quest.h `artifact.h`: both use `TArtifact`. Narrowing
   them to `artifact_type.h` was not tried.
-- Monster.h `creaturetype_fwd.h`: `getArmyName` reads `g_creatureTypeLast`.
+- Monster.h `creaturetype_fwd.h`: `GetArmyName` reads `g_creatureTypeLast`.
 - stdafx.h `terrain.h`: deliberate (its comment: every editor object's
   static initializer builds the terrain masks). stdafx.h `exceptions.h`:
   the common header; more than 20 editor sources use

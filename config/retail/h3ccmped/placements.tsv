@@ -347,10 +347,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x0001c3b0	0x1e	func	??_GCComboBox@@UAEPAXI@Z	CampaignPropsDlg	external	vtable of CComboBox (RTTI) slot 1
 0x0001c3d0	0x1e	func	??_GCEdit@@UAEPAXI@Z	CampaignPropsDlg	external	vtable of CEdit (RTTI) slot 1
 0x0001ca80	0x1ad	func	?InitializeCreatureTypeTraitsTable@@YAEXZ	creaturetype	external	masked body (429 bytes, 14 relocations) unique at a census start
-0x0001cc30	0x31a	func	?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	creaturetype	internal	masked body (794 bytes, 52 relocations) unique at a census start
-0x0001cf50	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypeAbilities	creaturetype	external	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2b2
-0x0001cf70	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypePluralNames	creaturetype	external	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xe0
-0x0001cf90	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypeNames	creaturetype	external	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x4d
+0x0001cc30	0x31a	func	?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	creaturetype	internal	masked body (794 bytes, 52 relocations) unique at a census start
+0x0001cf50	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypeAbilities	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2b2
+0x0001cf70	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypePluralNames	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xe0
+0x0001cf90	0x17	func	__h3cg$creaturetype$static_dtor$creatureTypeNames	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x4d
 0x0001cfe0	0x1e	func	??_GT16bppDIBSection@@UAEPAXI@Z	DIBSection	external	vtable ??_7T16bppDIBSection@@6B?$T16bppBitmapBase@K@@@ stored by ??0T16bppDIBSection@@QAE@XZ slot 0
 0x0001d000	0x5b	func	??1?$T16bppBitmapBase@K@@UAE@XZ	DIBSection	external	masked prefix (63 fixed bytes agree, 91 compiled, 91 retail)
 0x0001d060	0x28	func	??0T16bppDIBSection@@QAE@XZ	DIBSection	external	masked body (40 bytes, 3 relocations) unique at a census start
@@ -434,8 +434,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000263d0	0x66	func	?InitializeHeroClassTraitsTable@@YA_NXZ	herodefs	external	masked body (102 bytes, 3 relocations) unique at a census start
 0x00026440	0x66	func	?InitializeSSkillTraitsTable@@YA_NXZ	herodefs	external	masked body (102 bytes, 3 relocations) unique at a census start
 0x000264b0	0x108	func	?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	herodefs	internal	masked body (264 bytes, 18 relocations) unique at a census start
-0x000265c0	0x9	func	??0TAutoStrPtr@?A0xf10867bd5b3ccba5@@QAE@XZ	creaturetype	external	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2f; ICF-folded with 2 identical bodies
-0x000265d0	0xa	func	??1TAutoStrPtr@?A0xf10867bd5b3ccba5@@QAE@XZ	creaturetype	external	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x28; ICF-folded with 2 identical bodies
+0x000265c0	0x9	func	??0TAutoStrPtr@?A0xf10867bd5b3ccba5@@QAE@XZ	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2f; ICF-folded with 2 identical bodies
+0x000265d0	0xa	func	??1TAutoStrPtr@?A0xf10867bd5b3ccba5@@QAE@XZ	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x28; ICF-folded with 2 identical bodies
 0x000265e0	0x17	func	__h3cg$herodefs$static_dtor$heroStrings	herodefs	external	referenced by ?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x49
 0x00026600	0x166	func	?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	herodefs	internal	masked body (358 bytes, 18 relocations) unique at a census start
 0x00026770	0x14	func	__h3cg$herodefs$static_dtor$heroClassStrings	herodefs	external	referenced by ?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x42
@@ -3374,7 +3374,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b2378	0xf	data	??_C@_0P@EJLK@CampainMusic01?$AA@	campaignmusic	external	referenced by ?g_campaignMusicCues@@3PAUSCampaignMusicCue@@A at +0x0
 0x000b2388	0xd	data	??_C@_0N@DAPP@CmpMusic?4txt?$AA@	campaignmusic	external	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x1d
 0x000b2418	0xe	data	??_C@_0O@JFIL@TCampaignView?$AA@	CampaignView	external	referenced by ?classTCampaignView@TCampaignView@@2UCRuntimeClass@@B at +0x0
-0x000b2488	0x43f8	data	?g_creatureTypeTraitsStorage@?A0xf10867bd5b3ccba5@@3PAUTCreatureTypeTraits@@A	creaturetype	external	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x19
+0x000b2488	0x43f8	data	?g_creatureTypeTraitsStorage@?A0xf10867bd5b3ccba5@@3PAUTCreatureTypeTraits@@A	creaturetype	external	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x19
 0x000b6880	0x4	data	?akCreatureTypeTraits@@3AAY0JG@$$CBUTCreatureTypeTraits@@A	creaturetype	external	referenced by 0x00033210 at +0x10
 0x000b6a7c	0xb	data	??_C@_0L@CABM@smcart?4def?$AA@	creaturetype	external	referenced by 0x000b2488 at +0x431c
 0x000b6a88	0x5	data	??_C@_04MIFP@cart?$AA@	creaturetype	external	referenced by 0x000b2488 at +0x4318
@@ -4203,10 +4203,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c7568	0x1	data	_?$S22@?4??initializeCampaignMovieTraitsTable@@YAEXZ@4EA	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0x7c
 0x000c7570	0x8	data	_?campaignMusicTracks@?4??initializeCampaignMusicTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0xa0
 0x000c7578	0x1	data	_?$S22@?4??initializeCampaignMusicTable@@YAEXZ@4EA	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0x7c
-0x000c7584	0x258	data	_?creatureTypeNames@?1??initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x3d
-0x000c77dc	0x258	data	_?creatureTypePluralNames@?1??initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xd0
-0x000c7a34	0x258	data	_?creatureTypeAbilities@?1??initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2a2
-0x000c7c8c	0x1	data	_?$S27@?1??initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	creaturetype	internal	referenced by ?initializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1f
+0x000c7584	0x258	data	_?creatureTypeNames@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x3d
+0x000c77dc	0x258	data	_?creatureTypePluralNames@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xd0
+0x000c7a34	0x258	data	_?creatureTypeAbilities@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xf10867bd5b3ccba5@@A	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x2a2
+0x000c7c8c	0x1	data	_?$S27@?1??InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	creaturetype	internal	referenced by ?InitializeCreatureTypeTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1f
 0x000c7c90	0x8	data	_?pNames@?1??InitializeGameResourceTypeTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	GameResource	internal	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0x2d
 0x000c7c98	0x1c	data	?aGameResourceTypeTraitsImp@?A0xc148638cd7b7ed3f@@3PAUTGameResourceTypeTraits@@A	GameResource	external	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0x198
 0x000c7cb4	0x1	data	_?$S221@?1??InitializeGameResourceTypeTraitsTable@@YAXXZ@4EA	GameResource	internal	referenced by ?InitializeGameResourceTypeTraitsTable@@YAXXZ at +0xf

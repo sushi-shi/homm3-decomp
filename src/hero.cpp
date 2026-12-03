@@ -2497,39 +2497,39 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
         if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
             if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
                 sprintf(gText, g_heroScreen[10],
-                        getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                        GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
                 strcpy(gText, g_heroScreen[11]);
         } else if (giHeroScreenSrcIndex == slot) {
             sprintf(gText, g_heroScreen[10],
-                    getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                    GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
         } else if (castleOpen != 0) {
             if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
                 sprintf(gText, g_heroScreen[10],
-                        getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                        GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
             else
                 strcpy(gText, g_heroScreen[11]);
         } else if (g_currentHero->heroArmy.m_armies[slot] == eCreatureNone) {
             if (g_heroScreenArmyStripLive)
                 sprintf(gText, g_heroScreen[20],
-                        getArmyName(g_currentHero->heroArmy.m_armies[
+                        GetArmyName(g_currentHero->heroArmy.m_armies[
                                         giHeroScreenSrcIndex],
                                     2));
             else
                 sprintf(gText, g_heroScreen[12],
-                        getArmyName(g_currentHero->heroArmy.m_armies[
+                        GetArmyName(g_currentHero->heroArmy.m_armies[
                                         giHeroScreenSrcIndex],
                                     2));
         } else if (g_currentHero->heroArmy.m_armies[slot]
                    == g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex]) {
             sprintf(gText, g_heroScreen[19],
-                    getArmyName(g_currentHero->heroArmy.m_armies[slot], 2));
+                    GetArmyName(g_currentHero->heroArmy.m_armies[slot], 2));
         } else {
             sprintf(gText, g_heroScreen[13],
-                    getArmyName(g_currentHero->heroArmy.m_armies[
+                    GetArmyName(g_currentHero->heroArmy.m_armies[
                                     giHeroScreenSrcIndex],
                                 1),
-                    getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
+                    GetArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
         }
         break;
     }

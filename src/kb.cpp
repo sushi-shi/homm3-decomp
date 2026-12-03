@@ -2599,7 +2599,7 @@ bool displayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (bGameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_CREATURE_COUNT_VICTORY_FORMAT),
                         VictoryCondition.NumCreatures,
-                        getArmyName(VictoryCondition.CreatureType,
+                        GetArmyName(VictoryCondition.CreatureType,
                                     VictoryCondition.NumCreatures));
             } else {
                 if (remoteCheck) {
@@ -2607,18 +2607,18 @@ bool displayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_CREATURE_COUNT_VICTORY_FORMAT), names,
                                 VictoryCondition.NumCreatures,
-                                getArmyName(VictoryCondition.CreatureType,
+                                GetArmyName(VictoryCondition.CreatureType,
                                             VictoryCondition.NumCreatures));
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_CREATURE_COUNT_VICTORY_FORMAT), names,
                                 VictoryCondition.NumCreatures,
-                                getArmyName(VictoryCondition.CreatureType,
+                                GetArmyName(VictoryCondition.CreatureType,
                                             VictoryCondition.NumCreatures));
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_CREATURE_COUNT_VICTORY_FORMAT),
                             VictoryCondition.NumCreatures,
-                            getArmyName(VictoryCondition.CreatureType,
+                            GetArmyName(VictoryCondition.CreatureType,
                                         VictoryCondition.NumCreatures));
                 }
             }
@@ -3728,7 +3728,7 @@ static void showCongrats(int hsType)
     }
 
     int monType = highScoreManager::getMonType(score, hsType);
-    sprintf(temp, getArmyName(monType, 1));
+    sprintf(temp, GetArmyName(monType, 1));
     if (gpGame->bIsCheater)
         strcpy(temp, (*g_generalText)[GENERAL_TEXT_CHEATER]);
     temp[0] = static_cast<char>(toupper(temp[0]));
@@ -4097,7 +4097,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     // length-first, then pointer-first seven times).
     // RES_MONSTER closes it. Dreamcast 0xe561c/0xe5632/0xe5660 and Mac
     // 0x116c74/0x116c90/0x116d08 cache only the count and read the creature
-    // id from m_qualifier again at each getArmyName call; VC6 folds the
+    // id from m_qualifier again at each GetArmyName call; VC6 folds the
     // re-reads to the same bytes, but without the local C2's expression
     // symbols differ, and with them that operand order. They raise cb from 2094 to
     // 2099, outside the 2070..2094 window in which the /Ob2 replay keeps
@@ -4231,9 +4231,9 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         if (count != 0) {
             m_text = formatString(
                 DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
-                count, getArmyName(LOWORD(m_qualifier), count));
+                count, GetArmyName(LOWORD(m_qualifier), count));
         } else {
-            m_text = getArmyName(LOWORD(m_qualifier), 2);
+            m_text = GetArmyName(LOWORD(m_qualifier), 2);
         }
         m_spriteName = DATA_COMPGEN(
             0x006601e0, dialogCreatureSprite, "twcrport.def");

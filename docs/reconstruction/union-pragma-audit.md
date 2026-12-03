@@ -421,7 +421,7 @@ constructor's `army_type` parameter remain int. Restoring the field type
 removes three local union definitions and one redundant declarator from the
 remaining upgrade union. The battle constructor calls `army::getName` (DC
 line 70) and appends both help strings (98/107); the group constructor calls
-`getArmyName(m_armyType, 2)` (159) and retains its own help-string assignments.
+`GetArmyName(m_armyType, 2)` (159) and retains its own help-string assignments.
 These are canonical helper/operator boundaries, not pasted lookup code.
 
 The 32-state popup family crosses field ownership, both name calls, the battle

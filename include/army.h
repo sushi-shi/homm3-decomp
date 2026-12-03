@@ -17,7 +17,7 @@ class town;
 class sample;
 class CSprite;
 
-inline const char* getArmyName(int type, int count);
+inline const char* GetArmyName(int type, int count);
 
 // Combat-grid directions as path.cpp's walkers consume them: 0..5 are
 // the six hex neighbours (combatManager::adjacentCells columns); 6/7
@@ -1144,14 +1144,14 @@ inline int army::getControllingSide() const
 DC_ADDRESS(0x04ca0c, 0x20)
 inline const char* army::getName() const
     {
-        return getArmyName(armyType, numTroops);
+        return GetArmyName(armyType, numTroops);
     }
 
     // E:\gamedcs\Army.h:815
 DC_ADDRESS(0x04ca2c, 0x18)
 inline const char* army::getName(int count) const
     {
-        return getArmyName(armyType, count);
+        return GetArmyName(armyType, count);
     }
 
     // SpellID is still represented by its retail-width int domain here.

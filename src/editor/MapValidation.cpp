@@ -580,8 +580,8 @@ void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
             if ((vc.getBAppliesToComputer() || abTeamMayBeHuman[team]) && aNumTeamCreatures[team] >= vc.getQuantity()) {
                 CString note;
                 note.Format(kSVCAccumCreaturePlayerAlreadyHasEnoughCreaturesFmtStr, vc.getQuantity(),
-                            getArmyName(vc.getCreatureType(), vc.getQuantity()), (LPCTSTR)_createTeamStr(team),
-                            aNumTeamCreatures[team], getArmyName(vc.getCreatureType(), aNumTeamCreatures[team]));
+                            GetArmyName(vc.getCreatureType(), vc.getQuantity()), (LPCTSTR)_createTeamStr(team),
+                            aNumTeamCreatures[team], GetArmyName(vc.getCreatureType(), aNumTeamCreatures[team]));
                 _addNote(note);
             }
         }
@@ -592,8 +592,8 @@ void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
                 && aNumCreatures[player] >= vc.getQuantity()) {
                 CString note;
                 note.Format(kSVCAccumCreaturePlayerAlreadyHasEnoughCreaturesFmtStr, vc.getQuantity(),
-                            getArmyName(vc.getCreatureType(), vc.getQuantity()), akPlayerTraits[player].m_pName,
-                            aNumCreatures[player], getArmyName(vc.getCreatureType(), aNumCreatures[player]));
+                            GetArmyName(vc.getCreatureType(), vc.getQuantity()), akPlayerTraits[player].m_pName,
+                            aNumCreatures[player], GetArmyName(vc.getCreatureType(), aNumCreatures[player]));
                 _addNote(note);
             }
         }

@@ -215,7 +215,7 @@ change, max-drops 0), and committed with its ledger rows.
 | --- | --- | --- |
 | `ESpellTargetFlags`, `ESpellValueClass`, ai_combat's `g_aiSpell*` | merged into `ESpellTraitFlags` (armygrp.h) | all mask or switch `TSpellTraits::m_flags`; the AI class bits are `SPELL_FLAG_AI_*`, IsMindSpell's 0x400 is `SPELL_FLAG_MIND`. Open: `SPELL_TARGET_MARK_AREA` (0x280) contains `SPELL_FLAG_DAMAGE` (0x200) |
 | `EAdvmgrRetailObjectType` | merged into `TAdventureObjectType` | 15 shared declarations (`NewmapCell::m_type`, the object records' type, `akAdvObjectTypeTraits[]`, the editor's tables); the two value ranges interleave. `retailobjecttype.h` is now only an include of `adventureobjecttype.h` |
-| `army::EArmyCreatureId` | merged into `TCreatureType` | `army::m_creatureType`, `akCreatureTypeTraits[]`, `getArmyName`; each value is the `TCreatureType` member of the same name |
+| `army::EArmyCreatureId` | merged into `TCreatureType` | `army::m_creatureType`, `akCreatureTypeTraits[]`, `GetArmyName`; each value is the `TCreatureType` member of the same name |
 | `TOWN_TYPE_COUNT`, `TOWN_BUILDING_SLOTS` | second names of `kNumTownTypes` and `MAX_BUILDING_TYPE` | the extents and bounds of the same per-town-type and per-building arrays; `TOWN_TYPE_COUNT` stays as an alias for `tools/homm3-rmg-data`'s export; `THeroClassTraits::m_foundInTownType` takes `kNumTownTypes` |
 | hero.cpp's `g_keyCode*Shift` | merged into `EKeyCodes` | `message::m_codeX` of a key message |
 | game.cpp's general-text rows | merged into `EGeneralTextIndex` | `g_generalText->GetText`'s index; 431 was a copy, 10, 209, 213, 264, 265 new rows |

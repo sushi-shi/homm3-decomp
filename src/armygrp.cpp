@@ -1261,7 +1261,7 @@ std::string armyGroup::getMoraleDescription(
         if (isMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
         result += formatString(g_moraleInfo[32],
-                                getArmyName(angel_type, 2));
+                                GetArmyName(angel_type, 2));
     }
 
     if (other_group) {
@@ -1273,7 +1273,7 @@ std::string armyGroup::getMoraleDescription(
         if (dragonType != eCreatureNone)
             result += formatString(
                 g_moraleInfo[33],
-                getArmyName(dragonType, 2));
+                GetArmyName(dragonType, 2));
     }
 
     if (ownerTown) {
@@ -1290,7 +1290,7 @@ std::string armyGroup::getMoraleDescription(
         || creature == eCreatureMinotaurKing) {
         if (currentMorale < 1) {
             result += formatString(g_moraleInfo[35],
-                                    getArmyName(creature, 2));
+                                    GetArmyName(creature, 2));
             currentMorale = 1;
         }
     }
@@ -1364,7 +1364,7 @@ std::string armyGroup::getLuckDescription(
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
             result += formatString(g_moraleInfo[33],
-                                    getArmyName(devilType, 2));
+                                    GetArmyName(devilType, 2));
     }
 
     if (ourTown) {
@@ -1378,7 +1378,7 @@ std::string armyGroup::getLuckDescription(
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
         result += formatString("%s are always lucky",
-                                getArmyName(creature, 2));
+                                GetArmyName(creature, 2));
         currentLuck = 1;
     }
 

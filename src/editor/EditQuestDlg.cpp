@@ -676,7 +676,7 @@ void TQuestDefeatMonsterDlg::_addMonster(const TMonster* pMonster, bool bSecondL
 {
     const char* monsterName;
     if (pMonster->getType() == MONSTER)
-        monsterName = getArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
+        monsterName = GetArmyName(pMonster->getCreatureType(), pMonster->getQuantity());
     else
         monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
     TFormattedString item(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), bSecondLayer);

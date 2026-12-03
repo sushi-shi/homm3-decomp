@@ -68,7 +68,7 @@ mac_section = 1
 mac_offset = 0x5401
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "The source-owned inline getArmyName fallback selects a one-byte empty string. Mac update takes direct TOC address 1+0x5401 at 0:0x14f4fc; that byte is NUL and 12 other recruit-family sites use the same address."
+evidence = "The source-owned inline GetArmyName fallback selects a one-byte empty string. Mac update takes direct TOC address 1+0x5401 at 0:0x14f4fc; that byte is NUL and 12 other recruit-family sites use the same address."
 
 [[constants]]
 units = ["recruit"]

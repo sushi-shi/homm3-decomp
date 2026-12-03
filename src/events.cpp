@@ -822,8 +822,8 @@ void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
         updBottomView(0, 1, 1);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                 armyGroup::getArmySizeName(amount, 2),
-                getArmyName(monster_type, 2),
-                getArmyName(monster_type, 2));
+                GetArmyName(monster_type, 2),
+                GetArmyName(monster_type, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
@@ -948,7 +948,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
                 long numArmies = guardList.getNumArmies();
                 firstGuardAmount =
                     armyGroup::getArmySizeName(guardList.numTroops[0], 2);
-                guards = getArmyName(guardList.m_armies[0], 2);
+                guards = GetArmyName(guardList.m_armies[0], 2);
                 firstGuard = guards;
                 if (numArmies > 1) {
                     firstGuard = (*g_generalText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
@@ -960,7 +960,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
                         guards += armyGroup::getArmySizeName(
                             guardList.numTroops[i], 2);
                         guards += " ";
-                        guards += getArmyName(guardList.m_armies[i], 2);
+                        guards += GetArmyName(guardList.m_armies[i], 2);
                     }
                 }
                 msg = formatString((*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
@@ -1374,11 +1374,11 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             if (amount == 1)
                 alternate = formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_CREATURE_JOINS_FORMAT),
-                    getArmyName(type, 1), current_hero->name);
+                    GetArmyName(type, 1), current_hero->name);
             else
                 alternate = formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT),
-                    getArmyName(type, 2), current_hero->name);
+                    GetArmyName(type, 2), current_hero->name);
             addReward(msg, alternate, rewards, RES_MONSTER,
                        MAKELONG(type, amount));
         }
@@ -1723,7 +1723,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 prompt = formatString(
                     (*g_generalText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
                     armyGroup::getArmySizeName(guardQty, 2),
-                    getArmyName(guardType, 2));
+                    GetArmyName(guardType, 2));
                 normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
@@ -1745,15 +1745,15 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
             if (generatorCount == CREATURE_GENERATOR_4) {
                 sprintf(gText, (*g_adventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
                         generatorName,
-                        getArmyName(currentGenerator.type[0], 2),
-                        getArmyName(currentGenerator.type[1], 2),
-                        getArmyName(currentGenerator.type[2], 2),
-                        getArmyName(currentGenerator.type[3], 2));
+                        GetArmyName(currentGenerator.type[0], 2),
+                        GetArmyName(currentGenerator.type[1], 2),
+                        GetArmyName(currentGenerator.type[2], 2),
+                        GetArmyName(currentGenerator.type[3], 2));
             }
         } else {
             sprintf(gText, (*g_adventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
                     generatorName,
-                    getArmyName(currentGenerator.type[0], 2));
+                    GetArmyName(currentGenerator.type[0], 2));
         }
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
@@ -1780,12 +1780,12 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                                creature, currentGenerator.population[i],
                                -1)) {
                     result += formatString((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
-                        getArmyName(creature,
+                        GetArmyName(creature,
                                     currentGenerator.population[i]));
                 } else {
                     result += formatString((*g_generalText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
                         currentGenerator.population[i],
-                        getArmyName(creature,
+                        GetArmyName(creature,
                                     currentGenerator.population[i]));
                     currentGenerator.population[i] = 0;
                 }
@@ -2883,7 +2883,7 @@ void advManager::doEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
                 gQuickViewText[cell->type],
-                getArmyName(cell->objectIndex, 2));
+                GetArmyName(cell->objectIndex, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -3748,7 +3748,7 @@ void advManager::monstersFlee(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_FLEE_FORMAT],
-                getArmyName(type, 2));
+                GetArmyName(type, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -3786,7 +3786,7 @@ bool advManager::monstersJoin(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_JOIN_FORMAT],
-                getArmyName(monType, 2));
+                GetArmyName(monType, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
@@ -3840,13 +3840,13 @@ bool advManager::monstersSellOut(hero* current_hero, NewmapCell* cell,
         if (numMons == 1) {
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_ONE_FORMAT],
-                    getArmyName(monType, 1), cost);
+                    GetArmyName(monType, 1), cost);
         } else {
             char text[300];
             strcpy(gText, (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_PREFIX]);
             sprintf(text,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_MANY_FORMAT],
-                    numMons, getArmyName(monType, 2), cost);
+                    numMons, GetArmyName(monType, 2), cost);
             strcat(gText, text);
         }
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost, -1, 0,
@@ -5414,7 +5414,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
             } else if (!who->heroArmy.add(creature,
                                       currentGenerator.population[i], -1)) {
                 result += formatString((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
-                    getArmyName(creature, currentGenerator.population[i]));
+                    GetArmyName(creature, currentGenerator.population[i]));
             } else {
                 currentGenerator.population[i] = 0;
             }
@@ -5505,7 +5505,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             result = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 bank.reward_creatures,
-                getArmyName(bank.reward_creature, bank.reward_creatures));
+                GetArmyName(bank.reward_creature, bank.reward_creatures));
             rewardStrings.push_back(result);
         }
 
@@ -5552,7 +5552,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         std::string rewardText;
         rewardText = formatString(
             (*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_REWARD_FORMAT],
-            getArmyName(leaderMonster, creatureCount), result.c_str());
+            GetArmyName(leaderMonster, creatureCount), result.c_str());
         extendedDialog(rewardText.c_str(), resources, -1, -1, 0);
     }
 
@@ -6342,11 +6342,11 @@ combatFinished:
         SAMPLE2 sample = loadPlaySample(gText);
         if (gpCombatManager->SkeletonsCreated == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT),
-                    getArmyName(gpCombatManager->skeleton_type, 1));
+                    GetArmyName(gpCombatManager->skeleton_type, 1));
         } else {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT),
                     gpCombatManager->SkeletonsCreated,
-                    getArmyName(gpCombatManager->skeleton_type, 2));
+                    GetArmyName(gpCombatManager->skeleton_type, 2));
         }
         normalDialog(
             gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,

@@ -266,7 +266,7 @@ bool combatManager::showCreatureSpellError(
         case eCreaturePitLord: {
             if (!(targetArmy->is(creatureAlive))) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT),
-                        getArmyName(eCreatureDemon, 2));
+                        GetArmyName(eCreatureDemon, 2));
                 return true;
             }
             if (current_army->getResurrectionSize(targetArmy) > 0) {
@@ -274,10 +274,10 @@ bool combatManager::showCreatureSpellError(
             }
             if (targetArmy->numTroops == 1) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT), targetArmy->getName(),
-                        getArmyName(eCreatureDemon, 2));
+                        GetArmyName(eCreatureDemon, 2));
             } else {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT), targetArmy->getName(),
-                        getArmyName(eCreatureDemon, 2));
+                        GetArmyName(eCreatureDemon, 2));
             }
             return true;
         }

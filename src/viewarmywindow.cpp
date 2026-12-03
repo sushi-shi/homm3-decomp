@@ -285,7 +285,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     createBackgroundWidget(thisHero);
 
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
-    createNameWidget(getArmyName(ArmyType, 2));
+    createNameWidget(GetArmyName(ArmyType, 2));
 
     int townType = gpGame->getAlignment(ArmyType);
     createPortraitWidget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
