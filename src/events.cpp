@@ -1196,28 +1196,28 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     alternate = formatString((*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_REWARD_FORMAT],
                               currentHero->name);
 
-    if (blackBox->m_experienceBonus > 0) {
+    if (blackBox->ExperienceBonus > 0) {
         experienceGained = currentHero->getExperienceBonusFactor()
-              * blackBox->m_experienceBonus;
+              * blackBox->ExperienceBonus;
         if (humanPlayer)
             addReward(msg, alternate, rewards, RES_EXPERIENCE, experienceGained);
         rewardGiven = true;
     }
 
     for (i = 0; i < kNumPrimarySkills; i++) {
-        if (blackBox->m_primarySkillBonus[i] > 0) {
+        if (blackBox->PrimarySkillBonus[i] > 0) {
             if (humanPlayer)
                 addReward(msg, alternate, rewards,
                           EGameResource(RES_PRIMARY_SKILL_ATTACK + i),
-                           blackBox->m_primarySkillBonus[i]);
-            currentHero->adjustPrimarySkill(i, blackBox->m_primarySkillBonus[i]);
+                           blackBox->PrimarySkillBonus[i]);
+            currentHero->adjustPrimarySkill(i, blackBox->PrimarySkillBonus[i]);
             rewardGiven = true;
         }
     }
 
-    for (i = 0; i < blackBox->m_secondarySkills.size(); i++) {
-        TSecondarySkill skill = blackBox->m_secondarySkills[i].m_type;
-        TSkillMastery level = blackBox->m_secondarySkills[i].m_level;
+    for (i = 0; i < blackBox->SecondarySkills.size(); i++) {
+        TSecondarySkill skill = blackBox->SecondarySkills[i].m_type;
+        TSkillMastery level = blackBox->SecondarySkills[i].m_level;
         unsigned char skillGiven = 0;
         if (currentHero->SSLevel[skill] == 0
             && currentHero->numSSs < kNumSecSkillsPerHero) {
@@ -1237,7 +1237,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
         rewardGiven = true;
     }
 
-    long amount = blackBox->m_manaBonus;
+    long amount = blackBox->ManaBonus;
     if (amount != 0) {
         if (currentHero->mana + amount > 999) {
             amount = 999 - currentHero->mana;
@@ -1255,72 +1255,72 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
         rewardGiven = true;
     }
 
-    if (blackBox->m_moraleBonus != 0) {
+    if (blackBox->MoraleBonus != 0) {
         if (humanPlayer) {
-            if (blackBox->m_moraleBonus < 0) {
+            if (blackBox->MoraleBonus < 0) {
                 addReward(msg, formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_MORALE_FORMAT),
                     currentHero->name), rewards, RES_BAD_MORALE,
-                           blackBox->m_moraleBonus);
+                           blackBox->MoraleBonus);
             } else {
                 addReward(msg, formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_MORALE_FORMAT),
                     currentHero->name), rewards, RES_GOOD_MORALE,
-                           blackBox->m_moraleBonus);
+                           blackBox->MoraleBonus);
             }
         }
-        currentHero->moraleBonus += blackBox->m_moraleBonus;
+        currentHero->moraleBonus += blackBox->MoraleBonus;
         rewardGiven = true;
     }
 
-    if (blackBox->m_luckBonus != 0) {
+    if (blackBox->LuckBonus != 0) {
         if (humanPlayer) {
-            if (blackBox->m_luckBonus < 0) {
+            if (blackBox->LuckBonus < 0) {
                 addReward(msg, formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_LUCK_FORMAT),
                     currentHero->name), rewards, RES_BAD_LUCK,
-                           blackBox->m_luckBonus);
+                           blackBox->LuckBonus);
             } else {
                 addReward(msg, formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_LUCK_FORMAT),
                     currentHero->name), rewards, RES_GOOD_LUCK,
-                           blackBox->m_luckBonus);
+                           blackBox->LuckBonus);
             }
         }
-        currentHero->luckBonus += blackBox->m_luckBonus;
+        currentHero->luckBonus += blackBox->LuckBonus;
         rewardGiven = true;
     }
     showRewards(msg, rewards, 1);
 
     for (i = 0; i < NUM_RESOURCES; i++) {
-        if (blackBox->m_resQty[i] != 0) {
+        if (blackBox->ResQty[i] != 0) {
             if (humanPlayer) {
-                if (blackBox->m_resQty[i] > 0)
+                if (blackBox->ResQty[i] > 0)
                     addReward(msg, formatString(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                         currentHero->name), rewards, EGameResource(i),
-                               blackBox->m_resQty[i]);
+                               blackBox->ResQty[i]);
                 else
                     addReward(msg, formatString(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_TREASURE_FORMAT),
                         currentHero->name), rewards, EGameResource(i),
-                               blackBox->m_resQty[i] - 100000);
+                               blackBox->ResQty[i] - 100000);
             }
-            currentHero->giveResource(i, blackBox->m_resQty[i]);
+            currentHero->giveResource(i, blackBox->ResQty[i]);
             rewardGiven = true;
         }
     }
     showRewards(msg, rewards, 1);
 
     type_artifact artifact(eArtifactNone);
-    for (i = 0; i < blackBox->m_artifacts.size(); i++) {
+    for (i = 0; i < blackBox->Artifacts.size(); i++) {
         if (currentHero->getNumberInBackpack(true) < HERO_BACKPACK_CAPACITY) {
             if (humanPlayer)
                 addReward(msg, formatString(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                     currentHero->name), rewards, RES_ARTIFACT,
-                           blackBox->m_artifacts[i]);
-            artifact.type = blackBox->m_artifacts[i];
+                           blackBox->Artifacts[i]);
+            artifact.type = blackBox->Artifacts[i];
             currentHero->giveArtifact(artifact, 1, 1);
             if (!humanPlayer)
                 aiEquipArtifacts(currentHero);
@@ -1330,10 +1330,10 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     showRewards(msg, rewards, 1);
 
     if (currentHero->isWieldingArtifact(eArtifactSpellbook)) {
-        for (i = 0; i < blackBox->m_spells.size(); i++) {
-            if (akSpellTraits[blackBox->m_spells[i]].m_level
+        for (i = 0; i < blackBox->Spells.size(); i++) {
+            if (akSpellTraits[blackBox->Spells[i]].m_level
                     <= currentHero->SSLevel[eSecSkillWisdom] + 2
-                && !currentHero->isInSpellbook(blackBox->m_spells[i])) {
+                && !currentHero->isInSpellbook(blackBox->Spells[i])) {
                 if (humanPlayer) {
                     // Mac 0xab3c8..0xab3e8 assigns the returned string
                     // directly. A named copy adds a CodeWarrior copy ctor
@@ -1347,9 +1347,9 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
                     addReward(msg, formatString(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELL_FORMAT),
                         currentHero->name), rewards, RES_SPELL,
-                               blackBox->m_spells[i]);
+                               blackBox->Spells[i]);
                 }
-                currentHero->addSpell(blackBox->m_spells[i]);
+                currentHero->addSpell(blackBox->Spells[i]);
                 rewardGiven = true;
             }
         }
@@ -1357,7 +1357,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     showRewards(msg, rewards, 1);
 
     bool joinDialogNeeded = false;
-    armyGroup newCreatures = blackBox->m_creatures;
+    armyGroup newCreatures = blackBox->Creatures;
     // The retail loop-back uses signed jl; an unsigned index emits jb.
     // DC events.cpp:1062 (0x91a02..0x91a08) stores the creature quantity
     // into the same procedure-local long amount at sp+0x24 used for mana;

@@ -640,26 +640,26 @@ public:
     // is int and would select a different vector specialization.
     typedef std::vector<ESpellId> TSpellList;
 
-    unsigned char m_hasCustomTreasure;  // +0x4c
-    int m_experienceBonus;  // +0x50
-    int m_manaBonus;  // +0x54
-    signed char m_moraleBonus;  // +0x58
-    signed char m_luckBonus;  // +0x59
-    int m_resQty[NUM_RESOURCES];  // +0x5c
-    signed char m_primarySkillBonus[kNumPrimarySkills];  // +0x78
-    std::vector<SecondarySkillData> m_secondarySkills;  // +0x7c
+    unsigned char HasCustomTreasure;  // +0x4c
+    int ExperienceBonus;  // +0x50
+    int ManaBonus;  // +0x54
+    signed char MoraleBonus;  // +0x58
+    signed char LuckBonus;  // +0x59
+    int ResQty[NUM_RESOURCES];  // +0x5c
+    signed char PrimarySkillBonus[kNumPrimarySkills];  // +0x78
+    std::vector<SecondarySkillData> SecondarySkills;  // +0x7c
     // CodeView preserves vector<TArtifact> and vector<SpellID>.
     // loadBlackBox widens the serialized identifiers at the read boundary.
-    std::vector<TArtifact> m_artifacts;  // +0x8c
-    TSpellList m_spells;  // +0x9c
-    armyGroup m_creatures;  // +0xac
+    std::vector<TArtifact> Artifacts;  // +0x8c
+    TSpellList Spells;  // +0x9c
+    armyGroup Creatures;  // +0xac
 
     // loadBlackBoxList's resize temp proves the constructor: after the
     // TreasureData base and the three vectors have run their own, the only
     // remaining store is a zero into +0x4c.
     // E:\gamedcs\MapCell.h:364
     DC_ADDRESS(0x0f47cc, 0xf0)
-    BlackBoxData() : m_hasCustomTreasure(0) {}
+    BlackBoxData() : HasCustomTreasure(0) {}
 
     // Implicit destructor; CodeView dc 0xf4bfc compgenx.
 };

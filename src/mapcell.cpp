@@ -1620,8 +1620,8 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    thisBox.m_hasCustomTreasure = charBuffer != 0;
-    if (thisBox.m_hasCustomTreasure) {
+    thisBox.HasCustomTreasure = charBuffer != 0;
+    if (thisBox.HasCustomTreasure) {
         if (readTreasureData(infile, &thisBox) != 0)
             return -1;
     }
@@ -1630,34 +1630,34 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     if (count < sizeof(intBuffer))
         return -1;
     DECODE_LITTLE_ENDIAN_LONG(intBuffer);
-    thisBox.m_experienceBonus = intBuffer;
+    thisBox.ExperienceBonus = intBuffer;
     count = infile->read(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer))
         return -1;
     DECODE_LITTLE_ENDIAN_LONG(intBuffer);
-    thisBox.m_manaBonus = intBuffer;
+    thisBox.ManaBonus = intBuffer;
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    thisBox.m_moraleBonus = charBuffer;
+    thisBox.MoraleBonus = charBuffer;
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    thisBox.m_luckBonus = charBuffer;
+    thisBox.LuckBonus = charBuffer;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
         count = infile->read(&intBuffer, sizeof(intBuffer));
         if (count < sizeof(intBuffer))
             return -1;
         DECODE_LITTLE_ENDIAN_LONG(intBuffer);
-        thisBox.m_resQty[x] = intBuffer;
+        thisBox.ResQty[x] = intBuffer;
     }
     for (x = 0; x < kNumPrimarySkills; ++x) {
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        thisBox.m_primarySkillBonus[x] = charBuffer;
+        thisBox.PrimarySkillBonus[x] = charBuffer;
     }
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
@@ -1665,22 +1665,22 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         return -1;
     number = charBuffer;
     if (number == 0) {
-        thisBox.m_secondarySkills.clear();
+        thisBox.SecondarySkills.clear();
     } else {
-        thisBox.m_secondarySkills.resize(number);
+        thisBox.SecondarySkills.resize(number);
         for (x = 0; x < number; ++x) {
             count = infile->read(&charBuffer, sizeof(charBuffer));
             if (count < sizeof(charBuffer))
                 return -1;
             // Mac 0x121b14..0x121b68 directly stores each decoded enum word.
             int skillType = charBuffer;
-            thisBox.m_secondarySkills[x].m_type =
+            thisBox.SecondarySkills[x].m_type =
                 H3_ENUM_DECODE(TSecondarySkill, skillType);
             count = infile->read(&charBuffer, sizeof(charBuffer));
             if (count < sizeof(charBuffer))
                 return -1;
             int skillLevel = charBuffer;
-            thisBox.m_secondarySkills[x].m_level =
+            thisBox.SecondarySkills[x].m_level =
                 H3_ENUM_DECODE(TSkillMastery, skillLevel);
         }
     }
@@ -1690,18 +1690,18 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         return -1;
     number = charBuffer;
     if (number == 0) {
-        thisBox.m_artifacts.clear();
+        thisBox.Artifacts.clear();
     } else {
-        thisBox.m_artifacts.resize(number);
+        thisBox.Artifacts.resize(number);
         for (x = 0; x < number; ++x) {
             if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-                thisBox.m_artifacts[x] =
+                thisBox.Artifacts[x] =
                     TArtifact(readValue<signed char>(infile));
             } else {
                 short wide;
                 wide = readLittleEndianValue<short>(infile);
-                thisBox.m_artifacts[x] = TArtifact(wide);
+                thisBox.Artifacts[x] = TArtifact(wide);
             }
         }
     }
@@ -1715,14 +1715,14 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         // just as the two preceding empty-list arms do.
         // Mac clear 0xbed64 is also called by the scholar spell-vector
         // destructor 0xbe748; resize 0x128e9c is the same enum family.
-        thisBox.m_spells.clear();
+        thisBox.Spells.clear();
     } else {
-        thisBox.m_spells.resize(number);
+        thisBox.Spells.resize(number);
         for (x = 0; x < number; ++x) {
             count = infile->read(&charBuffer, sizeof(charBuffer));
             if (count < sizeof(charBuffer))
                 return -1;
-            thisBox.m_spells[x] = H3_ENUM_DECODE(ESpellId, charBuffer);
+            thisBox.Spells[x] = H3_ENUM_DECODE(ESpellId, charBuffer);
         }
     }
 
@@ -1730,16 +1730,16 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.m_creatures.initialize();
+    thisBox.Creatures.initialize();
     for (x = 0; x < number; ++x) {
-        thisBox.m_creatures.m_armies[x] =
+        thisBox.Creatures.m_armies[x] =
             readMapCreatureId(infile, mapVersion);
 
         count = infile->read(&shortBuffer, sizeof(shortBuffer));
         if (count < sizeof(shortBuffer))
             return -1;
         DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-        thisBox.m_creatures.numTroops[x] = shortBuffer;
+        thisBox.Creatures.numTroops[x] = shortBuffer;
     }
 
     char padding[8];
@@ -1817,79 +1817,79 @@ DC_ADDRESS(0x0eebdc, 0x4c2)
 MAC_ADDRESS(0x1221bc, 0x4b0)
 int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
 {
-    unsigned char value = thisBox->m_hasCustomTreasure;
+    unsigned char value = thisBox->HasCustomTreasure;
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
 
-    if (thisBox->m_hasCustomTreasure) {
+    if (thisBox->HasCustomTreasure) {
         if (saveTreasureData(outfile, thisBox) < 0)
             return -1;
     }
 
-    int dwordValue = thisBox->m_experienceBonus;
+    int dwordValue = thisBox->ExperienceBonus;
     if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
         return -1;
-    dwordValue = thisBox->m_manaBonus;
+    dwordValue = thisBox->ManaBonus;
     if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
         return -1;
 
-    value = thisBox->m_moraleBonus;
+    value = thisBox->MoraleBonus;
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
-    value = thisBox->m_luckBonus;
+    value = thisBox->LuckBonus;
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
 
     int i;
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        dwordValue = thisBox->m_resQty[i];
+        dwordValue = thisBox->ResQty[i];
         if (static_cast<unsigned>(outfile->write(&dwordValue, 4)) < 4)
             return -1;
     }
     for (i = 0; i < kNumPrimarySkills; ++i) {
-        value = thisBox->m_primarySkillBonus[i];
+        value = thisBox->PrimarySkillBonus[i];
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
     }
 
-    value = thisBox->m_secondarySkills.size();
+    value = thisBox->SecondarySkills.size();
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
-    for (i = 0; i < thisBox->m_secondarySkills.size(); ++i) {
-        value = thisBox->m_secondarySkills[i].m_type;
+    for (i = 0; i < thisBox->SecondarySkills.size(); ++i) {
+        value = thisBox->SecondarySkills[i].m_type;
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
-        value = thisBox->m_secondarySkills[i].m_level;
+        value = thisBox->SecondarySkills[i].m_level;
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
     }
 
-    value = thisBox->m_artifacts.size();
+    value = thisBox->Artifacts.size();
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
-    for (i = 0; i < thisBox->m_artifacts.size(); ++i) {
-        value = thisBox->m_artifacts[i];
+    for (i = 0; i < thisBox->Artifacts.size(); ++i) {
+        value = thisBox->Artifacts[i];
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
     }
 
-    value = thisBox->m_spells.size();
+    value = thisBox->Spells.size();
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
-    for (i = 0; i < thisBox->m_spells.size(); ++i) {
-        value = thisBox->m_spells[i];
+    for (i = 0; i < thisBox->Spells.size(); ++i) {
+        value = thisBox->Spells[i];
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
     }
 
-    int numArmies = thisBox->m_creatures.getNumArmies();
+    int numArmies = thisBox->Creatures.getNumArmies();
     value = numArmies;
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
     for (i = 0; i < numArmies; ++i) {
-        short creature = thisBox->m_creatures.m_armies[i];
+        short creature = thisBox->Creatures.m_armies[i];
         outfile->write(&creature, 2);
-        short count = thisBox->m_creatures.numTroops[i];
+        short count = thisBox->Creatures.numTroops[i];
         if (static_cast<unsigned>(outfile->write(&count, 2)) < 2)
             return -1;
     }
@@ -1959,8 +1959,8 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    thisBox.m_hasCustomTreasure = charBuffer != 0;
-    if (thisBox.m_hasCustomTreasure) {
+    thisBox.HasCustomTreasure = charBuffer != 0;
+    if (thisBox.HasCustomTreasure) {
         if (loadTreasureData(infile, thisBox) != 0)
             return -1;
     }
@@ -1968,50 +1968,50 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     count = infile->read(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer))
         return -1;
-    thisBox.m_experienceBonus = intBuffer;
+    thisBox.ExperienceBonus = intBuffer;
     count = infile->read(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer))
         return -1;
-    thisBox.m_manaBonus = intBuffer;
+    thisBox.ManaBonus = intBuffer;
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    thisBox.m_moraleBonus = charBuffer;
+    thisBox.MoraleBonus = charBuffer;
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    thisBox.m_luckBonus = charBuffer;
+    thisBox.LuckBonus = charBuffer;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
         count = infile->read(&intBuffer, sizeof(intBuffer));
         if (count < sizeof(intBuffer))
             return -1;
-        thisBox.m_resQty[x] = intBuffer;
+        thisBox.ResQty[x] = intBuffer;
     }
     for (x = 0; x < kNumPrimarySkills; ++x) {
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        thisBox.m_primarySkillBonus[x] = charBuffer;
+        thisBox.PrimarySkillBonus[x] = charBuffer;
     }
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.m_secondarySkills.resize(number);
+    thisBox.SecondarySkills.resize(number);
     for (x = 0; x < number; ++x) {
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
         // Mac 0x12298c..0x1229d8 stores enum words directly after each read.
-        thisBox.m_secondarySkills[x].m_type =
+        thisBox.SecondarySkills[x].m_type =
             H3_ENUM_DECODE(TSecondarySkill, charBuffer);
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        thisBox.m_secondarySkills[x].m_level =
+        thisBox.SecondarySkills[x].m_level =
             H3_ENUM_DECODE(TSkillMastery, charBuffer);
     }
 
@@ -2019,35 +2019,35 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.m_artifacts.resize(number);
+    thisBox.Artifacts.resize(number);
     for (x = 0; x < number; ++x) {
-        thisBox.m_artifacts[x] = TArtifact(readValue<unsigned char>(infile));
+        thisBox.Artifacts[x] = TArtifact(readValue<unsigned char>(infile));
     }
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.m_spells.resize(number);
+    thisBox.Spells.resize(number);
     for (x = 0; x < number; ++x) {
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        thisBox.m_spells[x] = H3_ENUM_DECODE(ESpellId, charBuffer);
+        thisBox.Spells[x] = H3_ENUM_DECODE(ESpellId, charBuffer);
     }
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.m_creatures.initialize();
+    thisBox.Creatures.initialize();
     for (x = 0; x < number; ++x) {
-        thisBox.m_creatures.m_armies[x] =
+        thisBox.Creatures.m_armies[x] =
             readSavedCreatureId(infile, saveVersion);
         count = infile->read(&shortBuffer, sizeof(shortBuffer));
         if (count < sizeof(shortBuffer))
             return -1;
-        thisBox.m_creatures.numTroops[x] = shortBuffer;
+        thisBox.Creatures.numTroops[x] = shortBuffer;
     }
     return 0;
 }

@@ -1047,29 +1047,29 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
             currentHero, NULL, blackBox->m_guardians, NULL, cell);
     }
 
-    if (blackBox->m_experienceBonus > 0) {
-        value += blackBox->m_experienceBonus
+    if (blackBox->ExperienceBonus > 0) {
+        value += blackBox->ExperienceBonus
             * currentHero->turnExperienceToRVRatio;
     }
 
     // Mac 0:0x142378 retains the player-id wrapper.
-    value += aiResourceCost(currentHero->playerOwner, blackBox->m_resQty);
+    value += aiResourceCost(currentHero->playerOwner, blackBox->ResQty);
 
     int primarySkillValue = static_cast<int>(
         static_cast<float>(currentHero->getExperienceIncrement())
         * currentHero->turnExperienceToRVRatio);
     for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
-        if (blackBox->m_primarySkillBonus[skill] > 0)
-            value += blackBox->m_primarySkillBonus[skill]
+        if (blackBox->PrimarySkillBonus[skill] > 0)
+            value += blackBox->PrimarySkillBonus[skill]
                 * primarySkillValue;
     }
 
     for (unsigned int secondaryIndex = 0;
-         secondaryIndex < blackBox->m_secondarySkills.size();
+         secondaryIndex < blackBox->SecondarySkills.size();
          ++secondaryIndex) {
         TSecondarySkill skill =
-            blackBox->m_secondarySkills[secondaryIndex].m_type;
-        int level = blackBox->m_secondarySkills[secondaryIndex].m_level;
+            blackBox->SecondarySkills[secondaryIndex].m_type;
+        int level = blackBox->SecondarySkills[secondaryIndex].m_level;
         if (currentHero->getSecondarySkill(skill) == 0
             && currentHero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;
@@ -1079,25 +1079,25 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
                 * primarySkillValue;
     }
 
-    value += blackBox->m_artifacts.size()
+    value += blackBox->Artifacts.size()
         * g_currentPlayer->ai.m_turnValueOfAvgArtifact;
 
     if (currentHero->isWieldingArtifact(
             eArtifactSpellbook)) {
         for (unsigned int spell = 0;
-             spell < blackBox->m_spells.size(); ++spell) {
-            value += valueOfLearning(currentHero, blackBox->m_spells[spell]);
+             spell < blackBox->Spells.size(); ++spell) {
+            value += valueOfLearning(currentHero, blackBox->Spells[spell]);
         }
     }
 
     // DC 2038..2039 skip an empty slot with its own if (dc 0x1107be) before
     // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        int creature = blackBox->m_creatures.m_armies[slot];
+        int creature = blackBox->Creatures.m_armies[slot];
         if (creature == eCreatureNone)
             continue;
         if (currentHero->heroArmy.canJoin(creature)) {
-            value += blackBox->m_creatures.numTroops[slot]
+            value += blackBox->Creatures.numTroops[slot]
                 * akCreatureTypeTraits[creature].AI_value;
         }
     }
