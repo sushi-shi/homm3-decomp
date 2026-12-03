@@ -2077,8 +2077,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     bitmapBorder16* tempBack16 = new bitmapBorder16(
         0, 0, 800, 600, 100, gText, 0x800);
     Widgets.push_back(tempBack16);
-    tempBack16->m_image->Draw(0, 0, tempBack16->m_image->GetWidth(),
-        tempBack16->m_image->GetHeight(), gpWindowManager->screenBitmap,
+    tempBack16->borderBitmap16->Draw(0, 0, tempBack16->borderBitmap16->GetWidth(),
+        tempBack16->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
         tempBack16->x + x, tempBack16->y + y, false);
 
     // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden

@@ -360,9 +360,9 @@ bitmapBorder16::bitmapBorder16(int x, int y, int w, int h, int id,
 {
     initialize(x, y, w, h, id, style);
     if (image)
-        m_image = ResourceManager::GetBitmap16(image);
+        borderBitmap16 = ResourceManager::GetBitmap16(image);
     else
-        m_image = NULL;
+        borderBitmap16 = NULL;
 }
 
 VA_COMPGEN(0x00450720, 0x21, SCALAR_DELETING_DTOR, bitmapBorder16)
@@ -372,8 +372,8 @@ DC_ADDRESS(0x054b68, 0x3c)
 MAC_ADDRESS(0x05ec80, 0x7c)
 bitmapBorder16::~bitmapBorder16()
 {
-    if (m_image)
-        ResourceManager::Dispose(m_image);
+    if (borderBitmap16)
+        ResourceManager::Dispose(borderBitmap16);
 }
 
 // Original: bitmapBorder16::zBufferDraw; border.cpp:415
@@ -386,9 +386,9 @@ DC_ADDRESS(0x054ba8, 0x48)
 MAC_ADDRESS(0x05ed00, 0x8c)
 void bitmapBorder16::draw() const
 {
-    if (m_image) {
+    if (borderBitmap16) {
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-        m_image->Draw(0, 0, width, height, screen,
+        borderBitmap16->Draw(0, 0, width, height, screen,
             x + parentWindow->x, y + parentWindow->y, false);
     }
 }
@@ -398,9 +398,9 @@ DC_ADDRESS(0x054bf0, 0x3a)
 MAC_ADDRESS(0x05ed8c, 0x78)
 void bitmapBorder16::draw2() const
 {
-    if (m_image) {
+    if (borderBitmap16) {
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-        m_image->Draw(0, 0, width, height, screen, x, y, false);
+        borderBitmap16->Draw(0, 0, width, height, screen, x, y, false);
     }
 }
 
@@ -411,7 +411,7 @@ DC_ADDRESS(0x054c2c, 0x20)
 MAC_ADDRESS(0x05ee04, 0x1c)
 int bitmapBorder16::getRealWidth() const
 {
-    return m_image ? m_image->GetWidth() : 0;
+    return borderBitmap16 ? borderBitmap16->GetWidth() : 0;
 }
 
 // Original: bitmapBorder16::GetRealHeight; border.cpp:436
@@ -420,7 +420,7 @@ DC_ADDRESS(0x054c4c, 0x20)
 MAC_ADDRESS(0x05ee20, 0x1c)
 int bitmapBorder16::getRealHeight() const
 {
-    return m_image ? m_image->GetHeight() : 0;
+    return borderBitmap16 ? borderBitmap16->GetHeight() : 0;
 }
 
 // E:\gamedcs\border.cpp:441 - bitmapBorder::SetImage one class up with the
@@ -429,12 +429,12 @@ DC_ADDRESS(0x054c6c, 0x2c)
 MAC_ADDRESS(0x05ee3c, 0x74)
 void bitmapBorder16::setImage(const char* bitmapName)
 {
-    if (m_image != NULL) {
-        if (strcmp(m_image->get_Name(), bitmapName) == 0)
+    if (borderBitmap16 != NULL) {
+        if (strcmp(borderBitmap16->get_Name(), bitmapName) == 0)
             return;
-        ResourceManager::Dispose(m_image);
+        ResourceManager::Dispose(borderBitmap16);
     }
-    m_image = ResourceManager::GetBitmap16(bitmapName);
+    borderBitmap16 = ResourceManager::GetBitmap16(bitmapName);
 }
 
 // E:\gamedcs\border.cpp:449 - bitmapBorder::Main one class up, arm for arm.

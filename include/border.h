@@ -84,7 +84,7 @@ class Bitmap16Bit;
 class bitmapBorder16 : public border {
 public:
     // Before normalization (Dreamcast): borderBitmap16.
-    Bitmap16Bit* m_image;
+    Bitmap16Bit* borderBitmap16;
     bitmapBorder16(int x, int y, int w, int h, int id,
                    const char* image, int style);
     virtual ~bitmapBorder16();
