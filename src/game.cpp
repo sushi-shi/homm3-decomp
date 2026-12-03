@@ -5022,11 +5022,11 @@ VA(0x004c2360, 0x27)
 DC_ADDRESS(0x0bcac8, 0x74)
 void ExtraInfoUnion::setWagon(EGameResource resource, short amount)
 {
-    m_wagonInfo.m_resource = resource;
-    m_wagonInfo.m_resourceAmount = amount;
-    m_wagonInfo.m_full = 1;
-    m_wagonInfo.m_hasArtifact = 0;
-    m_wagonInfo.m_visitedBits = 0;
+    m_wagonInfo.resource = resource;
+    m_wagonInfo.resource_amount = amount;
+    m_wagonInfo.full = 1;
+    m_wagonInfo.has_artifact = 0;
+    m_wagonInfo.visited_bits = 0;
 }
 
 // CodeView marks this destructor compiler-generated (dc 0xbd58c).

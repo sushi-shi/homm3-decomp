@@ -1075,13 +1075,13 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     case WAGON:
         legacy.m_value = cell->m_extraInfo;
-        cell->m_wagonInfo.m_artifact =
+        cell->m_wagonInfo.artifact =
             legacy.m_wagonInfo.m_artifact;
-        cell->m_wagonInfo.m_full = legacy.m_wagonInfo.m_full;
-        cell->m_wagonInfo.m_hasArtifact = legacy.m_wagonInfo.m_hasArtifact;
-        cell->m_wagonInfo.m_resource =
+        cell->m_wagonInfo.full = legacy.m_wagonInfo.m_full;
+        cell->m_wagonInfo.has_artifact = legacy.m_wagonInfo.m_hasArtifact;
+        cell->m_wagonInfo.resource =
             legacy.m_wagonInfo.m_resource;
-        cell->m_wagonInfo.m_resourceAmount =
+        cell->m_wagonInfo.resource_amount =
             legacy.m_wagonInfo.m_resourceAmount;
         cell->m_cellVisitedInfo.m_visited = legacy.m_wagonInfo.m_visitedBits;
         break;

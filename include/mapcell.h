@@ -383,12 +383,12 @@ SIZE(type_pyramid_info, 4);
 // The linked artifact field type is unresolved, but its original getter and
 // setter both name TArtifact. Complete widens that lane from 8 to 10 bits.
 struct WagonInfo {
-    unsigned int m_resourceAmount : 5;
-    unsigned int m_visitedBits : 8;
-    unsigned int m_full : 1;
-    unsigned int m_hasArtifact : 1;
-    TArtifact m_artifact : 10;
-    EGameResource m_resource : 4;
+    unsigned int resource_amount : 5;
+    unsigned int visited_bits : 8;
+    unsigned int full : 1;
+    unsigned int has_artifact : 1;
+    TArtifact artifact : 10;
+    EGameResource resource : 4;
 };
 SIZE(WagonInfo, 4);
 
@@ -1602,25 +1602,25 @@ inline WiseTreePrices ExtraInfoUnion::getTreePrice() const
 }
 
 DC_ADDRESS(0x09c950, 0xc)
-inline void ExtraInfoUnion::emptyWagon() { m_wagonInfo.m_full = 0; }
+inline void ExtraInfoUnion::emptyWagon() { m_wagonInfo.full = 0; }
 
 DC_ADDRESS(0x09c95c, 0x8)
-inline short ExtraInfoUnion::getWagonAmount() const { return m_wagonInfo.m_resourceAmount; }
+inline short ExtraInfoUnion::getWagonAmount() const { return m_wagonInfo.resource_amount; }
 
 DC_ADDRESS(0x09c964, 0xa)
 inline TArtifact ExtraInfoUnion::getWagonArtifact() const
 {
-    return m_wagonInfo.m_artifact;
+    return m_wagonInfo.artifact;
 }
 
 DC_ADDRESS(0x09c970, 0xc)
 inline enum EGameResource ExtraInfoUnion::getWagonResource() const
 {
-    return H3_ENUM_DECODE(EGameResource, m_wagonInfo.m_resource);
+    return H3_ENUM_DECODE(EGameResource, m_wagonInfo.resource);
 }
 
 DC_ADDRESS(0x09c97c, 0xa)
-inline bool ExtraInfoUnion::wagonHasArtifact() const { return m_wagonInfo.m_hasArtifact; }
+inline bool ExtraInfoUnion::wagonHasArtifact() const { return m_wagonInfo.has_artifact; }
 
 // The wagon's six MapCell.h accessors, all six named and decorated by
 // the Dreamcast line table over DoEventWagon (dc 0x96784):
@@ -1629,7 +1629,7 @@ inline bool ExtraInfoUnion::wagonHasArtifact() const { return m_wagonInfo.m_hasA
 // GetWagonResource `?AW4EGameResource`, GetWagonAmount `F` (short) and
 // EmptyWagon `void ()`. GetWagonArtifact returns its DC TArtifact.
 DC_ADDRESS(0x09c988, 0xe)
-inline bool ExtraInfoUnion::wagonIsFull() const { return m_wagonInfo.m_full; }
+inline bool ExtraInfoUnion::wagonIsFull() const { return m_wagonInfo.full; }
 
 // setWagon(EGameResource, short) is defined in src/game.cpp for now; see the
 // FLAGGED FOR CLEANUP note there. The Dreamcast line table owns its body here
@@ -1643,10 +1643,10 @@ VA(0x004c2390, 0x21)
 DC_ADDRESS(0x0bcb3c, 0x58)
 inline void ExtraInfoUnion::setWagon(TArtifact artifact)
 {
-    m_wagonInfo.m_artifact = artifact;
-    m_wagonInfo.m_full = 1;
-    m_wagonInfo.m_hasArtifact = 1;
-    m_wagonInfo.m_visitedBits = 0;
+    m_wagonInfo.artifact = artifact;
+    m_wagonInfo.full = 1;
+    m_wagonInfo.has_artifact = 1;
+    m_wagonInfo.visited_bits = 0;
 }
 
 DC_ADDRESS(0x09c998, 0xa)
