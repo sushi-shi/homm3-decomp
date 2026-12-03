@@ -8,7 +8,6 @@
 
 #include "bitmap16.h"
 #include "message.h"
-#include "terrain.h"
 #include "window.h"
 #include "winmgr.h"
 

@@ -11,6 +11,7 @@
 #include "rmg_terrain.h"
 #include "lineplacement.h"
 #include "tiles.h"
+#include "terrain.h"
 
 DATA(0x006411AC)
 static const int g_rmgRoadPatterns[17] = {

@@ -91,6 +91,22 @@ game_o2_mt_gr_windows = [
   "/FInew",
 ]
 
+game_o2_mt_gr_windows_yx = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Ob2",
+  "/Oy-",
+  "/Op",
+  "/MT",
+  "/Gr",
+  "/GX",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/FInew",
+  "/YX",
+]
+
 # Bitmap16.cpp, Bitmap24.cpp and Bitmap816.cpp include no standard-library
 # header, yet each game object ends with the <string> guard
 # (std::ctype<wchar_t>::id; 0x44ed00, 0x44f790, 0x44fec0), as it shows
@@ -867,19 +883,19 @@ flags = "game_o2_mt_gr_windows"
 unit = "rmg_river"
 module = "rmg"
 source = "src/rmg_river.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_road"
 module = "rmg"
 source = "src/rmg_road.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_voronoi"
 module = "rmg"
 source = "src/rmg_voronoi.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_support"

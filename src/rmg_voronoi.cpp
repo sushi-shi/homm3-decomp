@@ -10,6 +10,7 @@
 
 #include "exceptions.h"
 #include "rmg.h"
+#include "terrain.h"
 
 VA(0x005fceb0, 0x39)
 MAC_ADDRESS(0x25c018, 0x64)

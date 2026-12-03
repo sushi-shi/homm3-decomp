@@ -1032,21 +1032,24 @@ build build/objdiff/base/rmg_river.obj: cl src/rmg_river.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /YX
   unit = rmg_river
 build rmg_river: phony build/objdiff/base/rmg_river.obj
 build build/objdiff/base/rmg_road.obj: cl src/rmg_road.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /YX
   unit = rmg_road
 build rmg_road: phony build/objdiff/base/rmg_road.obj
 build build/objdiff/base/rmg_voronoi.obj: cl src/rmg_voronoi.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /YX
   unit = rmg_voronoi
 build rmg_voronoi: phony build/objdiff/base/rmg_voronoi.obj
 build build/objdiff/base/rmg_support.obj: cl src/rmg_support.cpp | $
