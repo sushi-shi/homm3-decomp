@@ -116,6 +116,19 @@ class LinkDiffTest(unittest.TestCase):
                                    name="??1T@?%Z:\\src\\objecttype.cpp1637@@UAE@XZ")
         self.assertEqual(link_diff.unplaced_key(c), ("objecttype", "??1T@?%anon@@UAE@XZ"))
 
+    def test_anonymous_namespace_identity_ignores_the_build_path(self):
+        retail = "??_GT@?%C:\\Dev\\Heroes 3 Exp 2\\Editor\\FindDlg.cpp@@UAEPAXI@Z"
+        ours = "??_GT@?%Z:\\home\\src\\editor\\FindDlg.cpp6@@UAEPAXI@Z"
+        self.assertEqual(link_diff.anonymous_key(retail), link_diff.anonymous_key(ours))
+        ids = link_diff.Identities.__new__(link_diff.Identities)
+        ids.by_unit = {("FindDlg", retail): {0x1d6c6}}
+        ids.by_name = {retail: {0x1d6c6}}
+        ids.by_anonymous = {("FindDlg", link_diff.anonymous_key(retail)): {0x1d6c6}}
+        self.assertEqual(ids.lookup("FindDlg", ours), {0x1d6c6})
+        self.assertEqual(ids.lookup("FindDlg", ours, static=True), {0x1d6c6})
+        self.assertEqual(ids.lookup("MapDoc", ours), set(), "only within its own unit")
+        self.assertEqual(ids.lookup("FindDlg", retail), {0x1d6c6})
+
     def test_uninitialized_symbols_are_placed_by_their_references(self):
         # A code section references two .bss symbols A (+0) and B (+4) of its
         # own object; retail laid the section out B, A. A third field reaches

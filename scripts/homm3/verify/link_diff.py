@@ -397,10 +397,14 @@ class Identities:
         from homm3.retail_labels.providers import placements
         self.by_unit: dict[tuple[str, str], set[int]] = defaultdict(set)
         self.by_name: dict[str, set[int]] = defaultdict(set)
+        #: by (unit, name with its anonymous namespace's build path dropped)
+        self.by_anonymous: dict[tuple[str, str], set[int]] = defaultdict(set)
 
         def add(unit: str, name: str, rva: int) -> None:
             self.by_unit[(unit, name)].add(rva)
             self.by_name[name].add(rva)
+            if "?%" in name:
+                self.by_anonymous[(unit, anonymous_key(name))].add(rva)
 
         for claim in [*all_claims(), *placements()]:
             add(claim.unit, claim.name, claim.rva)
@@ -424,11 +428,22 @@ class Identities:
                     self.by_name[row["name"]].add(int(row["rva"], 16))
 
     def lookup(self, unit: str, name: str, static: bool = False) -> set[int]:
-        """A static symbol is known only by its own unit's claims."""
+        """A static symbol is known only by its own unit's claims. A name in
+        an anonymous namespace is also known by its unit's claims under any
+        build path: VC6 spells the compiland's path into `?%...@@`, so an
+        editor's placements say `?%C:\\Dev\\Heroes 3 Exp 2\\Editor\\...` where
+        the candidate says this checkout's path."""
         found = self.by_unit.get((unit, name))
+        if not found and "?%" in name:
+            found = self.by_anonymous.get((unit, anonymous_key(name)))
         if found or static:
             return found or set()
         return self.by_name.get(name, set())
+
+
+def anonymous_key(name: str) -> str:
+    """`name` with every anonymous namespace's build path and hash dropped."""
+    return _ANONYMOUS.sub("?%anon", name)
 
 
 def runtime_symbol_rva(row: dict, members: dict[tuple[str, str], object]) -> int:
