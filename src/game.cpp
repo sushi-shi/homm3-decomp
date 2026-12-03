@@ -2371,6 +2371,90 @@ int game::loadRumours(TAbstractFile* infile)
     return 1;
 }
 
+// E:\gamedcs\Game.h:1301
+VA(0x004bc0e0, 0x251)
+DC_ADDRESS(0x0bceb4, 0x4c)
+MAC_ADDRESS(0x0cf490, 0x260)
+SavedGameHeader::SavedGameHeader()
+{
+    memset(m_id, 0, sizeof(m_id));
+    strcpy(m_id, "H3SVG");
+    m_version = 42;
+}
+
+// E:\gamedcs\Game.h:1312
+VA(0x004bc350, 0x271)
+DC_ADDRESS(0x0bcf00, 0x6c)
+MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
+void SavedGameHeader::reset()
+{
+    if (gbInCampaign)
+        strcpy(m_id, "H3SVC");
+    else
+        strcpy(m_id, "H3SVG");
+
+    m_version = 42;
+    m_gameVersion = gpGame->m_gameVersion;
+
+    m_campaign = gpGame->m_campaign;
+
+    m_mapHeader = gpGame->m_mapHeader;
+
+    m_currentPlayer = g_netLocalGamePos;
+    m_mapSetup = gpGame->m_setup;
+    m_campaignGame = gbInCampaign;
+    m_fileName = gpGame->m_saveFileName;
+    m_difficultyRating = gpGame->difficultyRating;
+    m_numDeadPlayers = gpGame->numDeadPlayers;
+    memcpy(m_deadPlayer, gpGame->m_playerDisabled, sizeof(m_deadPlayer));
+
+    int* human = m_humanPlayer;
+    for (int i = 0; i < NUM_PLAYERS; ++i)
+        *human++ = gpGame->player[i].IsHuman();
+}
+
+// Complete serializes the expanded snapshot through its abstract stream.
+// E:\gamedcs\Game.h:1325
+VA(0x004bc5d0, 0x17A)
+DC_ADDRESS(0x0bcf6c, 0x78)
+MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
+int SavedGameHeader::save(TAbstractFile* outfile)
+{
+    char fileNameBuffer[0x15f];
+    char compatibilityBuffer[32];
+
+    outfile->write(m_id, sizeof(m_id));
+
+    writeValue<int>(outfile, m_version);
+    writeValue<int>(outfile, m_gameVersion);
+
+    // Retail quirk: the 32 reserved bytes are written uninitialised, and so
+    // is the file-name buffer's tail below.
+    if (outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer)) <
+        sizeof(compatibilityBuffer))
+        return -1;
+
+    if (m_mapHeader.save(outfile) < 0)
+        return -1;
+    if (m_mapSetup.save(outfile) < 0)
+        return -1;
+
+    writeValue<short>(outfile, m_campaignGame);
+    if (m_campaignGame)
+        m_campaign.save(outfile);
+
+    strcpy(fileNameBuffer, m_fileName.c_str());
+    outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
+
+    writeValue<short>(outfile, m_difficultyRating);
+    writeValue<char>(outfile, m_numDeadPlayers);
+    outfile->write(m_deadPlayer, sizeof(m_deadPlayer));
+    outfile->write(m_humanPlayer, sizeof(m_humanPlayer));
+    writeValue<int>(outfile, m_currentPlayer);
+
+    return 0;
+}
+
 // E:\gamedcs\game.cpp:2975
 // Rebuilds the per-player shipyard indices after loading a map. DC
 // constructs location before the two obscurer pointers and names
@@ -2586,90 +2670,6 @@ bool type_creature_bank::save(void* output)
     outfile->write(&reward_creature, sizeof(reward_creature));
     outfile->write(&reward_creatures, sizeof(reward_creatures));
     return saveVector(outfile, artifacts);
-}
-
-// E:\gamedcs\Game.h:1301
-VA(0x004bc0e0, 0x251)
-DC_ADDRESS(0x0bceb4, 0x4c)
-MAC_ADDRESS(0x0cf490, 0x260)
-SavedGameHeader::SavedGameHeader()
-{
-    memset(m_id, 0, sizeof(m_id));
-    strcpy(m_id, "H3SVG");
-    m_version = 42;
-}
-
-// E:\gamedcs\Game.h:1312
-VA(0x004bc350, 0x271)
-DC_ADDRESS(0x0bcf00, 0x6c)
-MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
-void SavedGameHeader::reset()
-{
-    if (gbInCampaign)
-        strcpy(m_id, "H3SVC");
-    else
-        strcpy(m_id, "H3SVG");
-
-    m_version = 42;
-    m_gameVersion = gpGame->m_gameVersion;
-
-    m_campaign = gpGame->m_campaign;
-
-    m_mapHeader = gpGame->m_mapHeader;
-
-    m_currentPlayer = g_netLocalGamePos;
-    m_mapSetup = gpGame->m_setup;
-    m_campaignGame = gbInCampaign;
-    m_fileName = gpGame->m_saveFileName;
-    m_difficultyRating = gpGame->difficultyRating;
-    m_numDeadPlayers = gpGame->numDeadPlayers;
-    memcpy(m_deadPlayer, gpGame->m_playerDisabled, sizeof(m_deadPlayer));
-
-    int* human = m_humanPlayer;
-    for (int i = 0; i < NUM_PLAYERS; ++i)
-        *human++ = gpGame->player[i].IsHuman();
-}
-
-// Complete serializes the expanded snapshot through its abstract stream.
-// E:\gamedcs\Game.h:1325
-VA(0x004bc5d0, 0x17A)
-DC_ADDRESS(0x0bcf6c, 0x78)
-MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
-int SavedGameHeader::save(TAbstractFile* outfile)
-{
-    char fileNameBuffer[0x15f];
-    char compatibilityBuffer[32];
-
-    outfile->write(m_id, sizeof(m_id));
-
-    writeValue<int>(outfile, m_version);
-    writeValue<int>(outfile, m_gameVersion);
-
-    // Retail quirk: the 32 reserved bytes are written uninitialised, and so
-    // is the file-name buffer's tail below.
-    if (outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer)) <
-        sizeof(compatibilityBuffer))
-        return -1;
-
-    if (m_mapHeader.save(outfile) < 0)
-        return -1;
-    if (m_mapSetup.save(outfile) < 0)
-        return -1;
-
-    writeValue<short>(outfile, m_campaignGame);
-    if (m_campaignGame)
-        m_campaign.save(outfile);
-
-    strcpy(fileNameBuffer, m_fileName.c_str());
-    outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
-
-    writeValue<short>(outfile, m_difficultyRating);
-    writeValue<char>(outfile, m_numDeadPlayers);
-    outfile->write(m_deadPlayer, sizeof(m_deadPlayer));
-    outfile->write(m_humanPlayer, sizeof(m_humanPlayer));
-    writeValue<int>(outfile, m_currentPlayer);
-
-    return 0;
 }
 
 // Complete reading belongs to SavedGameHeader::load. The caller tests
