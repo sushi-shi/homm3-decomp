@@ -59,8 +59,11 @@ void backupGameHeaders(game* dest, game* src);
 
 // Complete-only arrow callbacks. AddBonusIcons takes 0x457f70 for the
 // left arrow and 0x457fc0 for the right; each responds to left release.
-static int decreaseCampaignDifficulty(message& msg);
-static int increaseCampaignDifficulty(message& msg);
+// Both have external linkage: retail links them in source order between
+// select and updateAllyEnemyFlags (as Mac does), where a file-static body
+// would follow its first address-taker, AddBonusIcons.
+int decreaseCampaignDifficulty(message& msg);
+int increaseCampaignDifficulty(message& msg);
 
 // E:\gamedcs\campaignbrief.cpp:392
 // Complete adds the game-setup / map-header copy into gpGame (skipped in
@@ -124,7 +127,7 @@ void TCampaignBrief::select(int which)
 // Complete-only.
 VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
-static int decreaseCampaignDifficulty(message& msg)
+int decreaseCampaignDifficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -141,7 +144,7 @@ static int decreaseCampaignDifficulty(message& msg)
 // Complete-only.
 VA(0x00457fc0, 0x49)
 MAC_ADDRESS(0x064308, 0x94)
-static int increaseCampaignDifficulty(message& msg)
+int increaseCampaignDifficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {

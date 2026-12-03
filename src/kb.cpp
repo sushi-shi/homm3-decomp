@@ -825,9 +825,11 @@ static void setupCDRom()
     gbNoSound = oldNoSound;
 }
 
+// External linkage: retail links it in source order before lostGame
+// (0x4ee1b0); a file-static body would follow its first caller.
 VA(0x004ee1b0, 0xF6)
 MAC_ADDRESS(0x10f960, 0x19c)
-static void playFramedVideo(int videoId, const char* frameName)
+void playFramedVideo(int videoId, const char* frameName)
 {
     Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
 

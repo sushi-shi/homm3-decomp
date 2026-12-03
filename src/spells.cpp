@@ -259,6 +259,71 @@ int combatManager::viewSpells() const
     return gpWindowManager->dialogReturn;
 }
 
+// E:\gamedcs\spells.cpp:2061
+// THE AREA-SPELL ROLLOVER. The stack pass (Dreamcast line 2081's
+// ValidSpellTargetArmy, inlined) flags every stack whose SpellCastWorkChance
+// answers > 0, reading the collector's own
+// `effected` byte back for each (a hit that CHANGES the flag is what
+// earns the redraw). The hex pass only runs behind the "Show Combat
+// Mouse Hex" preference, drops every hex whose stack was not flagged,
+// and always redraws.
+
+// The army-side collector call is the SpellID overload two screens below;
+// the hex-side one is written out longhand, as the Dreamcast lines
+// 2094..2102 have it. DC 2081/2082 and 2109/2110 prove independent
+// rejection/invalid-hex continue scopes. Dreamcast emits mark_area_highlights
+// as an S_LPROC32 file-static procedure, after HandleCastSacrifice; Complete
+// moved it up: Mac retains it at 0x18f2b0 between viewSpells and
+// updateSpellTarget, and retail links the deferred file-static body right
+// behind its first caller updateSpellTarget (0x59f700, 0x59f8a0).
+VA(0x0059f8a0, 0x293)
+DC_ADDRESS(0x152240, 0x242)
+MAC_ADDRESS(0x18f2b0, 0x288)  // retail caller+CFG role
+static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
+{
+    std::vector<army*> targets;
+    unsigned char changed = 0;
+    gpCombatManager->markAreaEffect(spell, hex, mastery, targets);
+    for (int side = 0; side < 2; side++) {
+        army* thisArmy = gpCombatManager->Armies[side];
+        for (int i = 0; i < gpCombatManager->numArmies[side];
+             i++, thisArmy++) {
+            if (thisArmy->is(creatureImmobilized))
+                continue;
+            if (!gpCombatManager->validSpellTargetArmy(
+                    spell, gpCombatManager->currControl, thisArmy, true, 0))
+                continue;
+            if (thisArmy->setInsideAreaEffect(
+                    gpCombatManager->ArmyEffected[side][i]))
+                changed = 1;
+        }
+    }
+    if (gConfig.bCombatShowMouseHex) {
+        std::vector<long> hexes;
+        if (spell == eSpellBerserk) {
+            gpCombatManager->markBerserkAreaEffect(hex, mastery, hexes);
+        } else {
+            long radius = spell == eSpellInferno ? 2 : 1;
+            unsigned char includeCenter = spell != eSpellFrostRing;
+            gpCombatManager->markAreaEffect(hex, radius, includeCenter,
+                                              hexes);
+        }
+        int i = hexes.size();
+        while (i--) {
+            if (!combatManager::validHex(hexes[i]))
+                continue;
+            army* target = gpCombatManager->cell[hexes[i]].getArmy();
+            if (target && !target->isInAreaHighlight())
+                hexes.erase(hexes.begin() + i);
+        }
+        gpCombatManager->updateMouseGrid(hex, hexes, 1);
+        changed = 1;
+    }
+    gpCombatManager->clearEffects();
+    if (changed)
+        gpCombatManager->drawFrame(true, true, false, 0, true, false);
+}
+
 // Retail reaches GetGridIndex through the global gpCombatManager at both
 // of initiateSpell's mouse-pick sites (`mov ecx,[0x6993d0]` at 0x59ee4f
 // and 0x59eff6) rather than through `this`.
@@ -611,12 +676,6 @@ static int updateSpellTarget(long hex)
             hex);
     return result;
 }
-
-// Emitted before CastSpell; the function stays at its Dreamcast-proven
-// source location below.
-VA(0x0059f8a0, 0x293)
-MAC_ADDRESS(0x18f2b0, 0x288)  // retail caller+CFG role
-static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex);
 
 VA(0x0059fb40, 0x182)
 DC_ADDRESS(0x14f51c, 0x18e)
@@ -1977,66 +2036,6 @@ static int handleCastSacrifice(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
-}
-
-// E:\gamedcs\spells.cpp:2061
-// THE AREA-SPELL ROLLOVER. The stack pass (Dreamcast line 2081's
-// ValidSpellTargetArmy, inlined) flags every stack whose SpellCastWorkChance
-// answers > 0, reading the collector's own
-// `effected` byte back for each (a hit that CHANGES the flag is what
-// earns the redraw). The hex pass only runs behind the "Show Combat
-// Mouse Hex" preference, drops every hex whose stack was not flagged,
-// and always redraws.
-
-// The army-side collector call is the SpellID overload two screens below;
-// the hex-side one is written out longhand, as the Dreamcast lines
-// 2094..2102 have it. DC 2081/2082 and 2109/2110 prove independent
-// rejection/invalid-hex continue scopes. Dreamcast emits mark_area_highlights
-// as an S_LPROC32 file-static procedure.
-DC_ADDRESS(0x152240, 0x242)
-static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
-{
-    std::vector<army*> targets;
-    unsigned char changed = 0;
-    gpCombatManager->markAreaEffect(spell, hex, mastery, targets);
-    for (int side = 0; side < 2; side++) {
-        army* thisArmy = gpCombatManager->Armies[side];
-        for (int i = 0; i < gpCombatManager->numArmies[side];
-             i++, thisArmy++) {
-            if (thisArmy->is(creatureImmobilized))
-                continue;
-            if (!gpCombatManager->validSpellTargetArmy(
-                    spell, gpCombatManager->currControl, thisArmy, true, 0))
-                continue;
-            if (thisArmy->setInsideAreaEffect(
-                    gpCombatManager->ArmyEffected[side][i]))
-                changed = 1;
-        }
-    }
-    if (gConfig.bCombatShowMouseHex) {
-        std::vector<long> hexes;
-        if (spell == eSpellBerserk) {
-            gpCombatManager->markBerserkAreaEffect(hex, mastery, hexes);
-        } else {
-            long radius = spell == eSpellInferno ? 2 : 1;
-            unsigned char includeCenter = spell != eSpellFrostRing;
-            gpCombatManager->markAreaEffect(hex, radius, includeCenter,
-                                              hexes);
-        }
-        int i = hexes.size();
-        while (i--) {
-            if (!combatManager::validHex(hexes[i]))
-                continue;
-            army* target = gpCombatManager->cell[hexes[i]].getArmy();
-            if (target && !target->isInAreaHighlight())
-                hexes.erase(hexes.begin() + i);
-        }
-        gpCombatManager->updateMouseGrid(hex, hexes, 1);
-        changed = 1;
-    }
-    gpCombatManager->clearEffects();
-    if (changed)
-        gpCombatManager->drawFrame(true, true, false, 0, true, false);
 }
 
 // E:\gamedcs\spells.cpp:2133
