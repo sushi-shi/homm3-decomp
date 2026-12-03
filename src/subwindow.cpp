@@ -16,7 +16,7 @@ DC_ADDRESS(0x158d34, 0x78)
 MAC_ADDRESS(0x19b838, 0x90)
 TSubWindow::TSubWindow()
     : X(0), Y(0), Width(0), Height(0), ParentWindow(NULL),
-      m_lowId(0xffff), m_highId(0xffff0001), Background(NULL)
+      FirstWidgetID(0xffff), LastWidgetID(0xffff0001), Background(NULL)
 {
 }
 
@@ -27,7 +27,7 @@ DC_ADDRESS(0x158dac, 0x66)
 MAC_ADDRESS(0x19b8c8, 0x94)
 TSubWindow::TSubWindow(int inX, int inY, int w, int h, heroWindow* parentWindow)
     : X(inX), Y(inY), Width(w), Height(h), ParentWindow(parentWindow),
-      m_lowId(0xffff), m_highId(0xffff0001), Background(NULL)
+      FirstWidgetID(0xffff), LastWidgetID(0xffff0001), Background(NULL)
 {
 }
 
@@ -59,10 +59,10 @@ void TSubWindow::addWidget(widget* newWidget, int newPriority)
 {
     newWidget->x += static_cast<short>(X);
     newWidget->y += static_cast<short>(Y);
-    if (newWidget->id < m_lowId)
-        m_lowId = newWidget->id;
-    if (newWidget->id > m_highId)
-        m_highId = newWidget->id;
+    if (newWidget->id < FirstWidgetID)
+        FirstWidgetID = newWidget->id;
+    if (newWidget->id > LastWidgetID)
+        LastWidgetID = newWidget->id;
     ParentWindow->addWidget(newWidget, newPriority);
 }
 
@@ -79,9 +79,9 @@ MAC_ADDRESS(0x19ba74, 0xa4)
 void TSubWindow::draw(unsigned char update, int lowID, int highID)
 {
     if (lowID == WINDOW_ALL_WIDGETS_LOW)
-        lowID = m_lowId;
+        lowID = FirstWidgetID;
     if (highID == WINDOW_ALL_WIDGETS_HIGH)
-        highID = m_highId;
+        highID = LastWidgetID;
     ParentWindow->drawWindow(false, lowID, highID);
     if (update) {
         // DC selects a full combat refresh for its combat-mode branch;
