@@ -912,9 +912,9 @@ class CMapFileNameMsg : public CNetMsg {
 public:
     unsigned char m_flag;         // +0x14
     char m_paddingBeforeNumber[3];
-    int m_number;                 // +0x18
-    char m_fileName[0x40];        // +0x1c
-    TTownType m_townTypes[8];     // +0x5c; original m_townType is TTownType[8]
+    int m_nbr;                 // +0x18
+    char m_mapFileName[0x40];        // +0x1c
+    TTownType m_townType[8];     // +0x5c; original m_townType is TTownType[8]
     FileTime m_fileTime;          // +0x7c
 
     // Complete adds the transfer-list flag at +0x14 before the DC payload.
@@ -925,10 +925,10 @@ public:
         : CNetMsg(RS_MAP_FILE_NAME, sizeof(CMapFileNameMsg))
     {
         m_flag = flag;
-        m_number = number;
-        strncpy(m_fileName, fileName, 0x3c);
+        m_nbr = number;
+        strncpy(m_mapFileName, fileName, 0x3c);
         m_fileTime = fileTime;
-        memcpy(m_townTypes, townTypes, sizeof(m_townTypes));
+        memcpy(m_townType, townTypes, sizeof(m_townType));
     }
 };
 
@@ -6725,10 +6725,10 @@ bool TSingleSelectionWindow::onMapFileNameMsg(CNetMsg* netMsg)
     MacFileAdapter file;
     if (file.open(static_cast<const MacDirectoryAdapter*>(
                       static_cast<const void*>(getHeaderDirectory())),
-                  mapFileNameMsg->m_fileName, 0, 0, false) == 0)
+                  mapFileNameMsg->m_mapFileName, 0, 0, false) == 0)
 #else
     chdir(getHeaderDirectory());
-    if (access(mapFileNameMsg->m_fileName, 0) == 0)
+    if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
 #endif
     {
 #if !defined(HOMM3_TARGET_MAC)
@@ -6736,24 +6736,24 @@ bool TSingleSelectionWindow::onMapFileNameMsg(CNetMsg* netMsg)
 #endif
         GameSelectionHeadersStruct temp;
         getHeader(getHeaderDirectory(),
-                  mapFileNameMsg->m_fileName, &temp);
+                  mapFileNameMsg->m_mapFileName, &temp);
         if (memcmp(&temp.m_fileTime, &mapFileNameMsg->m_fileTime, sizeof(FileTime)) == 0) {
-            memcpy(temp.m_setup.alignment, mapFileNameMsg->m_townTypes,
-                   sizeof(mapFileNameMsg->m_townTypes));
+            memcpy(temp.m_setup.alignment, mapFileNameMsg->m_townType,
+                   sizeof(mapFileNameMsg->m_townType));
             if (mapFileNameMsg->m_flag)
-                m_transferHeaders[mapFileNameMsg->m_number] = temp;
+                m_transferHeaders[mapFileNameMsg->m_nbr] = temp;
             else
-                m_headersA[mapFileNameMsg->m_number] = temp;
-            SelectionHeaders[mapFileNameMsg->m_number] = temp;
+                m_headersA[mapFileNameMsg->m_nbr] = temp;
+            SelectionHeaders[mapFileNameMsg->m_nbr] = temp;
         } else {
-            CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_number);
+            CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
             transmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
 #if !defined(HOMM3_TARGET_MAC)
         chdir("..");
 #endif
-        CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_number);
+        CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
         transmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
     return true;
