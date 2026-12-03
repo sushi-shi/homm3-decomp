@@ -1,5 +1,5 @@
 // Seven DC procedures: five retained Complete bodies and two canonical
-// findFlyerAttackCell overloads expanded in validFlight. Retail validFlight
+// findFlyerAttackCell overloads expanded in ValidFlight. Retail ValidFlight
 // starts at 0x4b46c0; the old 0x4b4420 correlation is a bitset initializer.
 #include "va.h"
 
@@ -44,7 +44,7 @@
 // E:\gamedcs\fly.cpp:35
 DC_ADDRESS(0x0a1360, 0x88)
 MAC_ADDRESS(0x0c7f1c, 0xcc)
-bool army::findFlyerAttackCell(int start, int target) const
+bool army::find_flyer_attack_cell(int start, int target) const
 {
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
         long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
@@ -60,12 +60,12 @@ bool army::findFlyerAttackCell(int start, int target) const
 // E:\gamedcs\fly.cpp:58
 DC_ADDRESS(0x0a13e8, 0x46)
 MAC_ADDRESS(0x0c7fe8, 0x88)
-bool army::findFlyerAttackCell(int target) const
+bool army::find_flyer_attack_cell(int target) const
 {
-    if (findFlyerAttackCell(gridIndex, target))
+    if (find_flyer_attack_cell(gridIndex, target))
         return true;
     if (is(creatureDoubleWide)
-            && findFlyerAttackCell(getSecondGridIndex(), target))
+            && find_flyer_attack_cell(getSecondGridIndex(), target))
         return true;
     return false;
 }
@@ -73,7 +73,7 @@ bool army::findFlyerAttackCell(int target) const
 VA(0x004b46c0, 0x2F9)
 DC_ADDRESS(0x0a1430, 0xe4)
 MAC_ADDRESS(0x0c8070, 0x14c)
-bool army::validFlight(int destIndex, bool bLiteralTest) const
+bool army::ValidFlight(int destIndex, bool bLiteralTest) const
 {
     if (!combatManager::validHex(destIndex))
         return false;
@@ -87,9 +87,9 @@ bool army::validFlight(int destIndex, bool bLiteralTest) const
     } else {
         const army* enemy = &gpCombatManager->Armies[groupToAttack][indexToAttack];
         long enemyHex = enemy->gridIndex;
-        if (!findFlyerAttackCell(enemyHex)) {
+        if (!find_flyer_attack_cell(enemyHex)) {
             if (!enemy->is(creatureDoubleWide)
-                    || !findFlyerAttackCell(
+                    || !find_flyer_attack_cell(
                     enemy->getSecondGridIndex()))
                 return false;
         }
@@ -100,13 +100,13 @@ bool army::validFlight(int destIndex, bool bLiteralTest) const
 VA(0x004b49c0, 0x76)
 DC_ADDRESS(0x0a1514, 0x7c)
 MAC_ADDRESS(0x0c81bc, 0xe4)
-int army::flyTo(int destIndex, bool restore_facing)
+int army::FlyTo(int destIndex, bool restore_facing)
 {
     if (combatManager::validHex(destIndex)) {
         int oldFacing = facing;
         removeAura();
         removeBinding();
-        fly(destIndex);
+        Fly(destIndex);
         addAura();
         if (facing != oldFacing && restore_facing)
             this->turn(true);
@@ -131,7 +131,7 @@ int army::flyTo(int destIndex, bool restore_facing)
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
 MAC_ADDRESS(0x0c82a0, 0x5dc)
-int army::fly(int destIndex)
+int army::Fly(int destIndex)
 {
     unsigned char turn;
     int sourceX = combatManager::gridX(gridIndex);
@@ -243,13 +243,13 @@ int army::fly(int destIndex)
 VA(0x004b4e90, 0x76)
 DC_ADDRESS(0x0a19a0, 0xdc)
 MAC_ADDRESS(0x0c887c, 0xe4)
-int army::teleportTo(int destIndex, bool restore_facing)
+int army::TeleportTo(int destIndex, bool restore_facing)
 {
     if (combatManager::validHex(destIndex)) {
         int oldFacing = facing;
         removeAura();
         removeBinding();
-        teleport(destIndex);
+        Teleport(destIndex);
         addAura();
         if (facing != oldFacing && restore_facing)
             this->turn(true);
@@ -263,7 +263,7 @@ int army::teleportTo(int destIndex, bool restore_facing)
 VA(0x004b4f10, 0x102)
 DC_ADDRESS(0x0a1a7c, 0x12c)
 MAC_ADDRESS(0x0c8960, 0x1bc)
-int army::teleport(int destIndex)
+int army::Teleport(int destIndex)
 {
     unsigned char turn;
     int sourceX = combatManager::gridX(gridIndex);

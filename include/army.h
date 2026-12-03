@@ -754,10 +754,10 @@ public:
     // bool flags/results. FlyTo/TeleportTo retain int results (QAAHH_N).
     void walk(int direction, bool end_walk, bool initial_walk);
     bool walkTo(int destIndex, bool restore_facing);
-    int fly(int destIndex);
-    int flyTo(int destIndex, bool restore_facing);
-    int teleport(int destIndex);
-    int teleportTo(int destIndex, bool restore_facing);
+    int Fly(int destIndex);
+    int FlyTo(int destIndex, bool restore_facing);
+    int Teleport(int destIndex);
+    int TeleportTo(int destIndex, bool restore_facing);
     long adjustDamage(army* enemy, long base_damage, bool bIsShot,
                        bool simulated, long distance,
                        long* fire_damage) const;
@@ -873,7 +873,7 @@ public:
     void resetPath();
     unsigned char validPath(int destIndex, unsigned char bLiteralTest);
     // Original ValidFlight@@QBA_NH_N.
-    bool validFlight(int destIndex, bool bLiteralTest) const;
+    bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int validRange(int destIndex);
     inline long damageEnemy(army* enemy, int* iDamage, int* iKilled,
                             bool bIsShot);
@@ -972,8 +972,8 @@ private:
                         int total_life);
     void doHydraAttack(int direction);
     // DC find_flyer_attack_cell parameters are start/target and target.
-    bool findFlyerAttackCell(int start, int target) const;
-    bool findFlyerAttackCell(int target) const;
+    bool find_flyer_attack_cell(int start, int target) const;
+    bool find_flyer_attack_cell(int target) const;
     bool leavesNoBody() const;
     // Original simple_move@@AAA_NH_N: private, bool result and flag.
     bool simpleMove(int hex, bool restore_facing);

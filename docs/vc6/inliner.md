@@ -3082,7 +3082,7 @@ score history follows the retail RVA across the regenerated labels.
 
 ### Windows viewport helpers and cross-TU visibility
 
-`army::fly` (0x4b4a40) reaches 100% with one canonical Windows renderer
+`army::Fly` (0x4b4a40) reaches 100% with one canonical Windows renderer
 implementation visible through cmbtmgr.h. The CE renderer scrolls, clips and
 translates a viewport; Complete presents the accumulated screen rectangle
 without those operations. Preserve the extent-to-four-int

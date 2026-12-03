@@ -2599,7 +2599,7 @@ void combatManager::raiseDoor()
 }
 
 // E:\gamedcs\cmbtmgr.cpp:3426 The occupancy guards, then the animation;
-// walkTo, flyTo, teleportTo and processNextAction all call it.
+// walkTo, FlyTo, teleportTo and processNextAction all call it.
 VA(0x004672e0, 0x177)
 DC_ADDRESS(0x0610e0, 0x7e)
 MAC_ADDRESS(0x07357c, 0x94)

@@ -3396,17 +3396,17 @@ bool army::simpleMove(int hex, bool restore_facing)
     bool moved;
     if (is(creatureFlyingArmy)) {
         targetCellIndex = hex;
-        moved = validFlight(hex, false);
+        moved = ValidFlight(hex, false);
         if (moved) {
-            flyTo(targetCellIndex, restore_facing);
+            FlyTo(targetCellIndex, restore_facing);
             moved = true;
         }
     } else if (armyType == eCreatureDevil
                || armyType == eCreatureArchDevil) {
         targetCellIndex = hex;
-        moved = validFlight(hex, false);
+        moved = ValidFlight(hex, false);
         if (moved) {
-            teleportTo(targetCellIndex, restore_facing);
+            TeleportTo(targetCellIndex, restore_facing);
             moved = true;
         }
     } else {
