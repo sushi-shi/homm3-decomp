@@ -3224,8 +3224,8 @@ DC_ADDRESS(0x0e3a04, 0x60)
 MAC_ADDRESS(0x11505c, 0xe0)
 static void initVars()
 {
-    NULL_SAMPLE2.m_resSample = NULL;
-    NULL_SAMPLE2.m_playSample = NULL;
+    NULL_SAMPLE2.resSample = NULL;
+    NULL_SAMPLE2.playSample = NULL;
     gGameCommand = -1;
     gPalette = NULL;
     gpGame->viewFrame = 0;

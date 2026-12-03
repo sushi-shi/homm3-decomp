@@ -607,7 +607,7 @@ void advManager::teleportTo(hero* who, type_point destination,
     setHeroContext(who->id, 0, false, drawChanges);
 
     SAMPLE2 teleportSample;
-    teleportSample.m_playSample = NULL;
+    teleportSample.playSample = NULL;
     if (drawChanges || g_currentPlayer->isLocalHuman()) {
         teleportSample = loadPlaySample(sampleName);
         completeDraw(false);
@@ -653,7 +653,7 @@ void advManager::teleportTo(hero* who, type_point destination,
             gpWindowManager->saveFizzleSourceX(8, 8, 0x250, 0x220);
             gpAdvManager->redrawAdvScreen(0, 0);
             gpWindowManager->fizzleForwardX(8, 8, 0x250, 0x220, -1);
-            if (teleportSample.m_playSample != NULL)
+            if (teleportSample.playSample != NULL)
                 waitEndSample(teleportSample, -1);
         }
     } else {

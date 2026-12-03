@@ -562,14 +562,14 @@ DC_ADDRESS(0x14b65c, 0x3a)
 MAC_ADDRESS(0x218f08, 0x50)
 void clearMemSample(SAMPLE2 sample2)
 {
-    if (!sample2.m_resSample)
+    if (!sample2.resSample)
         return;
     if (g_shutDownDone)
         return;
     // soundManager::StopSample on the global, written out: guard trio,
     // section, AIL_end_sample, section.
-    gpSoundManager->stopSample(sample2.m_playSample);
-    sample2.m_resSample->dispose();
+    gpSoundManager->stopSample(sample2.playSample);
+    sample2.resSample->dispose();
 }
 
 VA(0x0059a470, 0x43)
@@ -584,8 +584,8 @@ SAMPLE2 loadPlaySample(const char* sampleName)
         return NULL_SAMPLE2;
     loaded->memSample.memCindex = 2;
     SAMPLE2 played;
-    played.m_resSample = loaded;
-    played.m_playSample = gpSoundManager->memorySample(loaded);
+    played.resSample = loaded;
+    played.playSample = gpSoundManager->memorySample(loaded);
     return played;
 }
 
@@ -597,8 +597,8 @@ void waitEndSample(SAMPLE2 sample2, int milliWait)
     if (milliWait < 0)
         milliWait = 4000;
     unsigned long deadline = GameTime::get() + milliWait;
-    while (sample2.m_playSample && gpSoundManager->getSampleInfo(
-               sample2.m_playSample, soundManager::SAMPLE_INFO_PLAYING)) {
+    while (sample2.playSample && gpSoundManager->getSampleInfo(
+               sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)) {
         if (GameTime::isPast(deadline))
             break;
         process1WindowsMessage();
@@ -625,15 +625,15 @@ void launchSample(const char* sampleName, int maxTime, int channel)
     if (maxTime < 0)
         maxTime = 10000;
     LaunchedSample* launched = new LaunchedSample;
-    launched->m_sample2.m_resSample = ResourceManager::GetSample(sampleName);
+    launched->m_sample2.resSample = ResourceManager::GetSample(sampleName);
     launched->m_maxTime = maxTime;
-    if (!launched->m_sample2.m_resSample) {
+    if (!launched->m_sample2.resSample) {
         delete launched;
         return;
     }
-    launched->m_sample2.m_resSample->memSample.memCindex = channel;
-    launched->m_sample2.m_playSample =
-        gpSoundManager->memorySample(launched->m_sample2.m_resSample);
+    launched->m_sample2.resSample->memSample.memCindex = channel;
+    launched->m_sample2.playSample =
+        gpSoundManager->memorySample(launched->m_sample2.resSample);
     gpSoundManager->serviceSounds();
     if (!g_shutDownDone)
         _beginthread(waitEndSampleThread, 0, launched);
@@ -651,9 +651,9 @@ void __cdecl waitEndSampleThread(void* arglist)
     ++g_sampleWorkerCount;
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
     int elapsed = 0;
-    if (launched->m_sample2.m_playSample) {
+    if (launched->m_sample2.playSample) {
         while (!g_shutDownDone && gpSoundManager->getSampleInfo(
-                   launched->m_sample2.m_playSample, soundManager::SAMPLE_INFO_PLAYING)
+                   launched->m_sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
                && elapsed < launched->m_maxTime) {
             Sleep(100);
             elapsed += 100;

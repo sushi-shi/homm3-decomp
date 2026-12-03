@@ -23,8 +23,8 @@ class sample;
 // Dreamcast record; retail hands it straight to AIL_sample_status /
 // AIL_end_sample, so it is typed as the handle here.
 struct SAMPLE2 {
-    sample* m_resSample;
-    ds_memsample* m_playSample;
+    sample* resSample;
+    ds_memsample* playSample;
 };
 
 // The 12-byte packet launch_sample heap-allocates (`new`, push 0xc) and
