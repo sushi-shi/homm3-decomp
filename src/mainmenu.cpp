@@ -91,7 +91,7 @@ TMainMenu::TMainMenu()
             getWidget(HIGH_SCORE_ID)->hide();
             getWidget(CREDITS_ID)->hide();
         }
-        g_lastDiskSpaceCheck = GameTime::get();
+        g_lastDiskSpaceCheck = GameTime::Get();
     }
 }
 

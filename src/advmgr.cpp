@@ -745,12 +745,12 @@ int advManager::open(int newPriority)
 
     if (!g_currentPlayer->isLocalHuman()) {
         gpGame->turnOnAIMusic();
-        setNoDialogMenus(0);
+        SetNoDialogMenus(0);
     } else {
-        setNoDialogMenus(1);
+        SetNoDialogMenus(1);
     }
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
-        GameTime::get() + ADVENTURE_ANIMATION_INTERVAL;
+        GameTime::Get() + ADVENTURE_ANIMATION_INTERVAL;
     bShowIt = g_currentPlayer->isLocalHuman();
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     showProgressBar();
@@ -778,7 +778,7 @@ int advManager::open(int newPriority)
         gDefaultMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x6f));
         gCombatMenu = LoadMenuA(g_instance, MAKEINTRESOURCE(0x71));
     }
-    kbChangeMenu(gDefaultMenu);
+    KBChangeMenu(gDefaultMenu);
 
     if (iMPNetProtocol == MP_HOTSEAT) {
         gbBlackoutPlayer = 1;
@@ -1079,7 +1079,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                     break;
 
                 if (!currHero->isFlying(true) && !currHero->canWalkOnWater(true)) {
-                    process1WindowsMessage();
+                    Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
                         if (msg.id == MESSAGE_KEY_DOWN
@@ -1090,7 +1090,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                             stopCursor(true);
                             break;
                         }
-                        process1WindowsMessage();
+                        Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                     }
                     if (interrupted)
@@ -1878,7 +1878,7 @@ void advManager::processRadarSelect(const message* msg)
     message dragMsg;
     message event;
     do {
-        process1WindowsMessage();
+        Process1WindowsMessage();
         event = gpInputManager->GetEvent();
         dragMsg = event;
         while (event.id != MESSAGE_LEFT_BUTTON_UP) {
@@ -1886,7 +1886,7 @@ void advManager::processRadarSelect(const message* msg)
                 break;
             if (event.id == MESSAGE_MOUSE_MOVE)
                 dragMsg = event;
-            process1WindowsMessage();
+            Process1WindowsMessage();
             event = gpInputManager->GetEvent();
         }
 
@@ -4040,7 +4040,7 @@ void advManager::updateScreen(int bAllowIntermediateMouse, int bForceDraw)
                                   ADVENTURE_SCREEN_WIDTH,
                                   ADVENTURE_SCREEN_HEIGHT);
 
-    unsigned long curTime = GameTime::get();
+    unsigned long curTime = GameTime::Get();
     if (GameTime::Elapsed(
             curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
         && !animCtrPaused) {
@@ -4050,7 +4050,7 @@ void advManager::updateScreen(int bAllowIntermediateMouse, int bForceDraw)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
     }
-    process1WindowsMessage();
+    Process1WindowsMessage();
 }
 
 VA(0x0040f2f0, 0xF8)
@@ -4161,7 +4161,7 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
     if (DebugShowFPS) {
         if (g_completeDrawFpsFrame >= 0) {
-            unsigned long currentTime = GameTime::get();
+            unsigned long currentTime = GameTime::Get();
             g_completeDrawFpsTimes[g_completeDrawFpsFrame] =
                 currentTime - g_completeDrawFpsLastTime;
             int elapsedTime = 0;
@@ -4172,7 +4172,7 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
                     100.0 / (elapsedTime * 0.001));
             g_completeDrawFpsLastTime = currentTime;
         } else {
-            g_completeDrawFpsLastTime = GameTime::get();
+            g_completeDrawFpsLastTime = GameTime::Get();
         }
 
         g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1)
@@ -7020,7 +7020,7 @@ void advManager::overrideBottomView(advManager::EBottomViewType view, int time)
                 break;
             }
         }
-        BottomViewOverrideEndTime = GameTime::get() + time;
+        BottomViewOverrideEndTime = GameTime::Get() + time;
     }
 }
 
@@ -8445,7 +8445,7 @@ void advManager::screenScroll(int iDir, int bChangeMouse)
     int scrollInc = g_scrollSpeedInc[gConfig.WindowScrollSpeed];
     int newMapOriginX = map_origin.x;
     int newMapOriginY = map_origin.y;
-    g_lastMapScrollTime = GameTime::get();
+    g_lastMapScrollTime = GameTime::Get();
 
     switch (iDir) {
     case ADV_SCROLL_NORTH - ADV_SCROLL_POINTER:
@@ -8539,7 +8539,7 @@ void advManager::checkScreenScroll()
         }
     }
     if (dir != noScrollDirection) {
-        unsigned long now = GameTime::get();
+        unsigned long now = GameTime::Get();
         if (now - g_lastMapScrollTime < 70)
             return;
         g_lastMapScrollTime += 70;
@@ -8554,7 +8554,7 @@ void advManager::checkScreenScroll()
             && origX == map_origin.x && origY == map_origin.y)
             gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else {
-        g_lastMapScrollTime = GameTime::get();
+        g_lastMapScrollTime = GameTime::Get();
     }
 }
 
@@ -8718,7 +8718,7 @@ void advManager::startLocalPlayerTurn()
         gpSoundManager->m_playSounds = 1;
         startAITheme();
         gpSoundManager->m_playSounds = 0;
-        giForceSwitchMusic = GameTime::get();
+        giForceSwitchMusic = GameTime::Get();
     }
     gpGame->doNewTurn();
 

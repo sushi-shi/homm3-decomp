@@ -1114,7 +1114,7 @@ void combatManager::drawFrame(bool update,
         drawCreatureAndHeroSubwindows();
 
     if (bDoDelayTil) {
-        GameTime::delayTil(glTimers[0]);
+        GameTime::DelayTil(glTimers[0]);
         glTimers[0] = GameTime::NextFrameTime(
             glTimers[0],
             static_cast<long>(
@@ -1907,7 +1907,7 @@ void combatManager::cycleCombatScreen()
                         >= stack->stdIcon->GetNumFrames(cs_fidget)) {
                     stack->currFrameType = cs_wait;
                     stack->currFrameIndex = 0;
-                    stack->iLastFidgetTime = GameTime::get();
+                    stack->iLastFidgetTime = GameTime::Get();
                     if (stack->sMonFrameInfo.iFidgetFrequency > 0) {
                         stack->iLastFidgetTime = static_cast<unsigned long>(
                             stack->iLastFidgetTime
@@ -1933,7 +1933,7 @@ void combatManager::cycleCombatScreen()
                            cmbtHeroFrameType[side])) {
                 cmbtHeroFrameType[side] = chs_stand;
                 cmbtHeroFrameIndex[side] = 0;
-                cmbtHeroLastFidgetTime[side] = GameTime::get();
+                cmbtHeroLastFidgetTime[side] = GameTime::Get();
             }
         }
     }
@@ -1942,7 +1942,7 @@ void combatManager::cycleCombatScreen()
     g_systemPalette->Cycle(96, 103, -1);
     g_systemPalette->Cycle(112, 119, -1);
     drawFrame(true, true, false, 0, true, false);
-    GameTime::get();
+    GameTime::Get();
     glTimers[8] =
         GameTime::NextFrameTime(glTimers[8], 100);
 }

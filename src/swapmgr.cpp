@@ -922,7 +922,7 @@ int swapManager::open(int newPriority)
     update();
 
     gpWindowManager->addWindow(m_parent, -1, true);
-    kbChangeMenu(gDefaultMenu);
+    KBChangeMenu(gDefaultMenu);
     m_border = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00688524, swapTradeSelectorBitmapName,
                      "TradeSel.pcx"));

@@ -153,7 +153,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
             AddWidget(*it, -1);
     }
 
-    m_lastStepTime = GameTime::get();
+    m_lastStepTime = GameTime::Get();
 }
 
 VA_COMPGEN(0x004510f0, 0x21, SCALAR_DELETING_DTOR, TBottomViewNewTurn)
@@ -182,7 +182,7 @@ void TBottomViewNewTurn::animate()
     m_icon->draw();
     m_backdrop->draw();
     m_icon->force_update();
-    m_lastStepTime = GameTime::get();
+    m_lastStepTime = GameTime::Get();
 }
 
 // E:\gamedcs\bottomviewsubwindow.cpp:146
@@ -893,7 +893,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     for (unsigned int w = 0; w < Widgets.size(); w++)
         AddWidget(Widgets[w], -1);
 
-    m_lastStepTime = GameTime::get();
+    m_lastStepTime = GameTime::Get();
 }
 
 VA_COMPGEN(0x00453640, 0x21, SCALAR_DELETING_DTOR, TBottomViewEnemyTurn)
@@ -935,7 +935,7 @@ void TBottomViewEnemyTurn::animate()
 
     int numFrames = m_hourGlass->Sprite->GetNumFrames(0);
 
-    m_lastStepTime = GameTime::get();
+    m_lastStepTime = GameTime::Get();
 
     if (m_lastPlayerPos != g_netLocalGamePos) {
         m_lastPlayerPos = g_netLocalGamePos;

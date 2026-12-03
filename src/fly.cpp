@@ -217,7 +217,7 @@ int army::Fly(int destIndex)
                 bool scrolled = gpCombatManager->scrollTo(
                     gpCombatManager->Extent, true, true, true);
                 ttlExtent.Include(gpCombatManager->Extent);
-                GameTime::delayTil(glTimers[0]);
+                GameTime::DelayTil(glTimers[0]);
                 glTimers[0] = GameTime::NextFrameTime(glTimers[0], flyPeriod);
                 if (!scrolled)
                     gpCombatManager->updateCombatArea(ttlExtent);

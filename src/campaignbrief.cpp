@@ -1028,7 +1028,7 @@ static int CampaignBriefHandler(message& msg)
         g_campaignBriefFlashLeft = 6;
         g_campaignBriefReady = 0;
         g_campaignBriefFlashTime =
-            GameTime::NextFrameTime(GameTime::get(), 125);
+            GameTime::NextFrameTime(GameTime::Get(), 125);
     }
 
     if (g_campaignBriefFlashLeft) {

@@ -458,7 +458,7 @@ void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorInd
 {
     if (GameTime::IsPast(glTimers[0])) {
         cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);
-        glTimers[0] = GameTime::get() + 360;
+        glTimers[0] = GameTime::Get() + 360;
     }
 
     if (inCursorIndex > 0)

@@ -285,7 +285,7 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 
     if (dstSurface == g_ddsPrimary) {
         RECT region = dstRect;
-        GameTime::get();
+        GameTime::Get();
         while (1) {
             if (g_ddsPrimary->Blt(&region,
                     srcSurface,
@@ -312,7 +312,7 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 
     if (srcSurface == g_ddsPrimary) {
         RECT region = srcRect;
-        GameTime::get();
+        GameTime::Get();
         while (1) {
             if (dstSurface->Blt(const_cast<RECT*>(&dstRect),
                     g_ddsPrimary,
@@ -337,7 +337,7 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
         }
     }
 
-    GameTime::get();
+    GameTime::Get();
     while (1) {
         if (dstSurface->Blt(const_cast<RECT*>(&dstRect), srcSurface,
                 const_cast<RECT*>(&srcRect), flags, NULL)
@@ -409,7 +409,7 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect)
         gConfig.wc.bFullScreen = 1;
         SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
-        kbChangeMenu(NULL);
+        KBChangeMenu(NULL);
         result = g_directDraw->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
@@ -1426,7 +1426,7 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
 
     resizeWindow(gConfig.wc.winX, gConfig.wc.winY);
 
-    kbChangeMenu(NULL);
+    KBChangeMenu(NULL);
     videoRealignBuffers();
     if (MP3stream)
         AIL_pause_stream(MP3stream, 0);

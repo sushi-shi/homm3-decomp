@@ -1351,7 +1351,7 @@ void game::playRecordedEvents()
                 || msg.id == MESSAGE_WIDGET)
                 interrupted = 1;
             else
-                process1WindowsMessage();
+                Process1WindowsMessage();
         }
     }
 

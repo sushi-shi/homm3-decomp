@@ -225,7 +225,7 @@ int button::main(message& msg)
                     Deselect(msg);
                 }
             }
-            process1WindowsMessage();
+            Process1WindowsMessage();
             pollSound();
             msg = gpInputManager->GetEvent();
             if (msg.id == MESSAGE_LEFT_BUTTON_UP)
@@ -294,7 +294,7 @@ int button::Select(message& msg)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
     msg.codeY = id;
-    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::get() + BUTTON_REPEAT_DELAY_TICKS;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + BUTTON_REPEAT_DELAY_TICKS;
     g_leftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
     return 2;
 }

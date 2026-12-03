@@ -117,7 +117,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
     m_selected = 0;
     addWidgetsToMessageStream();
     loadCampaignList();
-    m_lastClickTime = GameTime::get();
+    m_lastClickTime = GameTime::Get();
 }
 
 VA_COMPGEN(0x00482ee0, 0x21, SCALAR_DELETING_DTOR, TCustomCampaignWindow)
@@ -252,7 +252,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
             return 1;
         }
     }
-    m_lastClickTime = GameTime::get();
+    m_lastClickTime = GameTime::Get();
     updateList();
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     return 1;

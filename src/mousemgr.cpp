@@ -540,9 +540,9 @@ void mouseManager::checkUpdate()
     // long function statics (NB11 owner record 5144).
     DATA_COMPGEN_GUARD(0x0069ca20, mouseTimersGuard, updateTime)
     DATA(0x0069ca18)
-    static unsigned long updateTime = GameTime::get() + 33;
+    static unsigned long updateTime = GameTime::Get() + 33;
     DATA(0x0069ca1c)
-    static unsigned long animateTime = GameTime::get() + 100;
+    static unsigned long animateTime = GameTime::Get() + 100;
     // DC 986..999 tests the off-screen case first (showSystemCursor(1)) and
     // keeps the on-screen reset in a separate else block.
     if (IsIconic(hwndApp))

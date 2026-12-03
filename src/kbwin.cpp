@@ -27,11 +27,11 @@
 // IAT form from mmsystem.h via <windows.h> and must never see
 // winmm_thunks.h's plain declaration (see that header).
 
-static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw);
+static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw);
 // DC AppWndProc and SetMenus are (static) procedures of this file.
-static LRESULT CALLBACK appWndProc(HWND window, UINT message,
+static LRESULT CALLBACK AppWndProc(HWND window, UINT message,
     WPARAM messageParam, LPARAM messageData);
-static void setMenus(HMENU menu, int enabled);
+static void SetMenus(HMENU menu, int enabled);
 
 VA(0x004f7a30, 0x1CF)
 DC_ADDRESS(0x0e7c90, 0x8e)
@@ -59,7 +59,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
     timeBeginPeriod(1);
     if (!earlySetup())
         return 0;
-    if (!appInit(instance, previousInstance, sw))
+    if (!AppInit(instance, previousInstance, sw))
         return 0;
     oldmain();
     return 0;
@@ -70,7 +70,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
 // DC uses wide WinCE APIs and its own DirectInput/sound initialization.
 // Inlined into WinMain.
 DC_ADDRESS(0x0e7d20, 0x118)
-static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
+static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
 {
     WNDCLASSA appClass;
     RECT windowRect;
@@ -84,7 +84,7 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         appClass.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
         appClass.hInstance = instance;
         appClass.style = CS_BYTEALIGNCLIENT | CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW;
-        appClass.lpfnWndProc = appWndProc;
+        appClass.lpfnWndProc = AppWndProc;
         appClass.cbWndExtra = 0;
         appClass.cbClsExtra = 0;
         if (!RegisterClassA(&appClass))
@@ -116,12 +116,12 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
 // AppWndProc retains its AppCommand call at +0x359 without an inline fence.
 VA(0x004f7c00, 0x394)
 DC_ADDRESS(0x0e7e38, 0x180)
-static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
+static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
 {
     switch (message) {
         case WM_CREATE:
-            // GameTime::get before srand (timeGetTime on Windows).
-            srand(GameTime::get());
+            // GameTime::Get before srand (timeGetTime on Windows).
+            srand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
         case WM_ACTIVATE:
@@ -214,7 +214,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_ERASEBKGND:
             return 1;
         case WM_COMMAND:
-            return appCommand(window, message, messageParam, messageData);
+            return AppCommand(window, message, messageParam, messageData);
         default:
             return DefWindowProcA(window, message, messageParam, messageData);
     }
@@ -223,7 +223,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
 
 VA(0x004f7fa0, 0xA)
 DC_ADDRESS(0x0e7fb8, 0x18)
-void appExit()
+void AppExit()
 {
     cleanUpWinGraphics();
     cleanUpMenus();
@@ -234,7 +234,7 @@ void appExit()
 VA(0x004f7fb0, 0xAA)
 DC_ADDRESS(0x0e7fd0, 0x42)
 MAC_ADDRESS(0x20f90c, 0x350)
-void process1WindowsMessage()
+void Process1WindowsMessage()
 {
     MSG winMsg;
     g_inMessageLoop = 1;
@@ -264,7 +264,7 @@ void process1WindowsMessage()
 // template is the ordinal 0x67 (homm2 passed the string "HEROES").
 VA(0x004f8060, 0xD4)
 DC_ADDRESS(0x0e8014, 0x4)
-LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
+LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messageData)
 {
     int command;
 
@@ -300,7 +300,7 @@ LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
 // The released menu-update hook has an empty body; the adjacent procedure
 // is the four-argument About callback, not this one-argument hook.
 DC_ADDRESS(0x0e8018, 0x4)
-void updateDfltMenu(HMENU menu)
+void UpdateDfltMenu(HMENU menu)
 {
 }
 
@@ -324,7 +324,7 @@ BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM me
 
 VA(0x004f8180, 0x5C)
 DC_ADDRESS(0x0e801c, 0x4)
-void kbChangeMenu(HMENU newMenu)
+void KBChangeMenu(HMENU newMenu)
 {
     if (!newMenu)
         newMenu = g_currMenu;
@@ -345,7 +345,7 @@ void kbChangeMenu(HMENU newMenu)
 VA(0x004f81e0, 0x31)
 DC_ADDRESS(0x0e8020, 0x34)
 MAC_ADDRESS(0x20ff48, 0x38)
-void setNoDialogMenus(int bEnabled)
+void SetNoDialogMenus(int bEnabled)
 {
     if (g_menusSuppressed && !bEnabled)
         return;
@@ -354,12 +354,12 @@ void setNoDialogMenus(int bEnabled)
     if (!g_activeMenu)
         return;
     g_menusSuppressed = 1 - bEnabled;
-    setMenus(g_activeMenu, bEnabled);
+    SetMenus(g_activeMenu, bEnabled);
 }
 
 VA(0x004f8220, 0xB2)
 DC_ADDRESS(0x0e8054, 0x4)
-static void setMenus(HMENU menu, int enabled)
+static void SetMenus(HMENU menu, int enabled)
 {
     int count;
     unsigned int commandId;
@@ -372,7 +372,7 @@ static void setMenus(HMENU menu, int enabled)
     for (index = 0; index < count; index++) {
         commandId = GetMenuItemID(menu, index);
         if (commandId == static_cast<unsigned int>(-1)) {
-            setMenus(GetSubMenu(menu, index), enabled);
+            SetMenus(GetSubMenu(menu, index), enabled);
             disableFlag = 0;
         } else {
             disableFlag = 0;
@@ -401,7 +401,7 @@ static void setMenus(HMENU menu, int enabled)
 VA(0x004f82e0, 0x6)
 DC_ADDRESS(0x0e8058, 0x12)
 MAC_ADDRESS(0x20fc5c, 0xc)
-unsigned long GameTime::get()
+unsigned long GameTime::Get()
 {
     return timeGetTime();
 }
@@ -409,10 +409,10 @@ unsigned long GameTime::get()
 VA(0x004f82f0, 0xCD)
 DC_ADDRESS(0x0e806c, 0x2c)
 MAC_ADDRESS(0x20fc68, 0x40)
-void GameTime::delayTil(unsigned long time)
+void GameTime::DelayTil(unsigned long time)
 {
     while (!GameTime::IsPast(time)) {
-        process1WindowsMessage();
+        Process1WindowsMessage();
         pollSound();
     }
 }
@@ -420,16 +420,16 @@ void GameTime::delayTil(unsigned long time)
 VA(0x004f83c0, 0xD0)
 DC_ADDRESS(0x0e8098, 0x1a)
 MAC_ADDRESS(0x20fca8, 0x34)
-void GameTime::delay(int interval)
+void GameTime::Delay(int interval)
 {
-    GameTime::delayTil(GameTime::get() + interval);
+    GameTime::DelayTil(GameTime::Get() + interval);
 }
 
 // Original: InitVideo; kbwin.cpp:851
 // Empty hook; heroWindowManager::open still calls it.
 DC_ADDRESS(0x0e80b4, 0x30)
 MAC_ADDRESS(0x20fcdc, 0x4)
-void initVideo()
+void InitVideo()
 {
 }
 

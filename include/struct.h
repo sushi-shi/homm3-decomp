@@ -211,9 +211,9 @@ SIZE(CNetPlayerInfo, 32);
 // are LF_PROCEDURE; static class members in the same corpus use @@SA and
 // member-function records. GameTime has no object type or instance users.
 namespace GameTime {
-    unsigned long get();             // 0x4f82e0
-    void delayTil(unsigned long time);  // 0x4f82f0
-    void delay(int interval);        // 0x4f83c0
+    unsigned long Get();             // 0x4f82e0
+    void DelayTil(unsigned long time);  // 0x4f82f0
+    void Delay(int interval);        // 0x4f83c0
 
     // DC struct.h:411 / :419 - the other two header inlines of the same
     // family, inlined everywhere. The deadline is tested by the SIGN of the
@@ -228,7 +228,7 @@ namespace GameTime {
     DC_ADDRESS(0x01eed4, 0x30)
     inline long ElapsedSince(unsigned long time)
     {
-        return Elapsed(get(), time);
+        return Elapsed(Get(), time);
     }
 
     // DC public ?IsPast@GameTime@@YA_NK@Z proves native bool although

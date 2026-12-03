@@ -1107,7 +1107,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             if (SmackManager::g_playingSmack.m_smack == NULL)
                 break;
             pollSound();
-            process1WindowsMessage();
+            Process1WindowsMessage();
             message msg = gpInputManager->GetEvent();
             switch (msg.id) {
                 case MESSAGE_KEY_DOWN:

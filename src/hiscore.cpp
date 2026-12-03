@@ -583,7 +583,7 @@ THighScoreWindow::THighScoreWindow()
 
     bIsStandard = gpHighScoreManager->m_highScoreType == 1;
     iCreatureFrame = 0;
-    lLastServe = GameTime::get();
+    lLastServe = GameTime::Get();
     g_highScoreWindow = this;
 
     Widgets.reserve(18);
@@ -864,7 +864,7 @@ static int HighScoreWindowHandler(message& msg)
 
     }
     else {
-        unsigned long now = GameTime::get();
+        unsigned long now = GameTime::Get();
         if (GameTime::Elapsed(now, g_highScoreWindow->lLastServe) <= 200)
             return MESSAGE_DISPATCH_CONSUME;
 

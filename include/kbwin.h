@@ -5,13 +5,13 @@
 
 #include "struct.h"
 
-void appExit();                         // 0x4f7fa0
-void process1WindowsMessage();          // 0x4f7fb0
-void kbChangeMenu(HMENU newMenu);       // 0x4f8180, fastcall under /Gr
-void setNoDialogMenus(int bEnabled);     // 0x4f81e0, fastcall under /Gr
+void AppExit();                         // 0x4f7fa0
+void Process1WindowsMessage();          // 0x4f7fb0
+void KBChangeMenu(HMENU newMenu);       // 0x4f8180, fastcall under /Gr
+void SetNoDialogMenus(int bEnabled);     // 0x4f81e0, fastcall under /Gr
 BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);                // 0x4f8140
-LRESULT appCommand(HWND window, UINT message, WPARAM messageParam,
+LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam,
     LPARAM messageData);                // 0x4f8060, fastcall under /Gr
 
 // The three surviving menu commands (homm2 kbwin.h values; homm3
@@ -86,6 +86,6 @@ extern SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT];
 // The video bring-up hook. Retail's body is EMPTY - it ICF-folded onto the
 // image's shared one-byte `ret` - but the CALL survives in
 // heroWindowManager::Open.
-void initVideo();                                        // 0x5bc690 (ICF)
+void InitVideo();                                        // 0x5bc690 (ICF)
 
 #endif  /* HOMM3_KBWIN_H */

@@ -209,10 +209,10 @@ jumps with false returns scored only 68.3889%. A positive initial scope, direct
 returns from target rejection and ordinary switch breaks together reproduce
 100%, up from 92.3889%. Its CFG, instructions and named 14-call stream agree.
 
-The old `process1WindowsMessage` comment claimed that its top-tested peek
+The old `Process1WindowsMessage` comment claimed that its top-tested peek
 back edge proved source goto. An outer event loop with `continue` reproduces
 all 170 bytes and its import decisions, including the exact expansions in
-`GameTime::delay` and `delayTil`. A nested `while (PeekMessageA(...))` does rotate
+`GameTime::Delay` and `delayTil`. A nested `while (PeekMessageA(...))` does rotate
 and hoist the import, losing 16.7692 points in the pump and 19–23 in its callers.
 This is evidence against that nested form, not against structured loops.
 

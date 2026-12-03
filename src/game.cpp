@@ -7013,7 +7013,7 @@ void game::nextPlayer()
         gpMouseManager->setPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->hideRoute(1, 0, 1);
         turnOnAIMusic();
-        setNoDialogMenus(0);
+        SetNoDialogMenus(0);
         gpAdvManager->overrideBottomView(advManager::BVTYPE_HOLD, -1);
         showComputerScreen();
         bShowIt = 0;
@@ -7045,7 +7045,7 @@ void game::nextPlayer()
         }
         gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
     } else {
-        setNoDialogMenus(1);
+        SetNoDialogMenus(1);
         gpInputManager->Flush();
         g_mapVisibilityBit = g_curPlayerBit;
         giCurWatchPlayer = g_netLocalGamePos;
@@ -8889,7 +8889,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
 
     unsigned char playerDone[kNumPlayers];
     memset(playerDone, 0, sizeof(playerDone));
-    int dataTimeOutStart = GameTime::get();
+    int dataTimeOutStart = GameTime::Get();
     int retryCount = 0;
 
     while (!done) {
@@ -8940,7 +8940,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 }
             }
 
-            dataTimeOutStart = GameTime::get();
+            dataTimeOutStart = GameTime::Get();
             for (int i = 0; i < kNumPlayers; ++i) {
                 if (player[i].IsHuman() && !playerDone[i]
                         && i != gpGame->getLocalPlayerGamePos()) {
@@ -8953,7 +8953,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         } else if (pConfirmMsg) {
 
             ++numMsgs;
-            dataTimeOutStart = GameTime::get();
+            dataTimeOutStart = GameTime::Get();
             switch (pConfirmMsg->m_subType) {
             case RS_GAME_TRANSMIT_REQ: {
                 CGameTransmitReqMsg* receivedMsg =
@@ -8979,7 +8979,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
             }
 
             case RS_GAME_TRANSMIT_ACK:
-                dataTimeOutStart = GameTime::get();
+                dataTimeOutStart = GameTime::Get();
                 break;
 
             case RS_PLAYER_DROPPED:
@@ -9046,7 +9046,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
 
-    int lastDataReceiveTime = GameTime::get();
+    int lastDataReceiveTime = GameTime::Get();
     int changeSounds = gpSoundManager->m_currentTerrainMusic;
     char soundWasEnabled = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
@@ -9102,7 +9102,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                lastDataReceiveTime = GameTime::get();
+                lastDataReceiveTime = GameTime::Get();
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
                         logFile.log(DATA_COMPGEN(
@@ -9143,7 +9143,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         netMsg = GetRemoteData(true, NULL);
 
         if (netMsg) {
-            lastDataReceiveTime = GameTime::get();
+            lastDataReceiveTime = GameTime::Get();
             switch (netMsg->m_subType) {
             case RS_GAME_TRANSMIT_MAIN: {
                 CGameTransmitMainMsg* receivedMsg =

@@ -51,9 +51,9 @@ int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
             if (gpAdvManager == NULL || gpAdvManager->advWindow == NULL
                 || gpAdvManager->advWindow->chatEdit->focus == 0) {
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
-                    appCommand(hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
+                    AppCommand(hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
-                    appCommand(hwndApp, WM_COMMAND, KBWIN_MENU_FULLSCREEN, 0);
+                    AppCommand(hwndApp, WM_COMMAND, KBWIN_MENU_FULLSCREEN, 0);
             }
         }
     }
@@ -190,7 +190,7 @@ DC_ADDRESS(0x0dda54, 0x20)
 MAC_ADDRESS(0x10e1b0, 0x38)
 void inputManager::Flush()
 {
-    process1WindowsMessage();
+    Process1WindowsMessage();
     iTail = 0;
     iHead = 0;
 }

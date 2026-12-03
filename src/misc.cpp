@@ -19,7 +19,7 @@ static void readPrefsFromRegistry();
 // Initial contents recovered from the pinned Complete image.
 
 // Use the timer during video playback so the game RNG sequence stays unchanged.
-// GameTime::get is timeGetTime() on Windows, inlined here.
+// GameTime::Get is timeGetTime() on Windows, inlined here.
 VA(0x0050b1d0, 0x54)
 DC_ADDRESS(0x0fd81c, 0x4c)
 MAC_ADDRESS(0x130c68, 0x8c)
@@ -31,7 +31,7 @@ int safeRandom(int min, int max)
         return max;
     if (max < min)
         return min;
-    return min + static_cast<int>(GameTime::get()
+    return min + static_cast<int>(GameTime::Get()
                                   % static_cast<unsigned>(max - min + 1));
 }
 
@@ -58,11 +58,11 @@ void generateUniqueSystemID()
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    value = random(1, 999999) + GameTime::get();
+    value = random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[2] = characters[value % 36];
-    value += random(1, 999999) + GameTime::get();
+    value += random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[1] = characters[value % 36];
-    value += random(1, 999999) + GameTime::get();
+    value += random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
 }
 

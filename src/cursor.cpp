@@ -288,7 +288,7 @@ NewmapCell* advManager::endMoveHero(hero* curr, NewmapCell* returnCell, bool bIs
     }
 
     if (g_currentPlayer->isLocalHuman())
-        setNoDialogMenus(1);
+        SetNoDialogMenus(1);
     return returnCell;
 }
 
@@ -364,7 +364,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
 
             for (int i = 0; i < iterations; ++i) {
                 unsigned long nextFrameTime;
-                nextFrameTime = GameTime::get() + scrollDelayValue;
+                nextFrameTime = GameTime::Get() + scrollDelayValue;
 
                 if (walkSpeed == CURSOR_IRREGULAR_STEP_PIXELS && i == 1) {
                     scrollX -= xInc * CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS;
@@ -376,7 +376,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
 
                 completeDraw(false);
                 gpWindowManager->updateScreen(0, 8, 608, 544);
-                GameTime::delayTil(nextFrameTime);
+                GameTime::DelayTil(nextFrameTime);
             }
         }
     }
@@ -413,7 +413,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     boat* oldBoat;
 
     if (g_currentPlayer->isLocalHuman())
-        setNoDialogMenus(0);
+        SetNoDialogMenus(0);
 
     gbHitEvent = 0;
     *bFoughtBattle = 0;

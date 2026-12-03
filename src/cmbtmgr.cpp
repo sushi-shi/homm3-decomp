@@ -665,8 +665,8 @@ int combatManager::open(int newPriority)
         drawFrame(true, false, false, 0, true, false);
         mainWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
-        glTimers[0] = GameTime::get();
-        kbChangeMenu(gCombatMenu);
+        glTimers[0] = GameTime::Get();
+        KBChangeMenu(gCombatMenu);
         CheckMenuItem(g_activeMenu, 0xb798, 0);
         CheckMenuItem(g_activeMenu, 0xb79c, 0);
         CheckMenuItem(g_activeMenu, 0xb79b, 0);
@@ -685,7 +685,7 @@ int combatManager::open(int newPriority)
         gpSoundManager->startMP3(music, 0, 1);
     }
 
-    glTimers[8] = GameTime::get();
+    glTimers[8] = GameTime::Get();
     resetCycleTimers();
     gpInputManager->Flush();
     resetMouse();
@@ -2821,7 +2821,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
-        unsigned long nextFrameTime = GameTime::get() + missilePeriod;
+        unsigned long nextFrameTime = GameTime::Get() + missilePeriod;
         if (step != 0) {
             updateArea = SLimitData(
                 x, y, x + width - 1, y + height - 1);
@@ -2843,7 +2843,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
         ++frame;
         if (frame >= missile->GetNumFrames(0))
             frame = 0;
-        GameTime::delayTil(nextFrameTime);
+        GameTime::DelayTil(nextFrameTime);
     }
 }
 
@@ -2919,7 +2919,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
-        unsigned long nextFrameTime = GameTime::get() + arrowDelay;
+        unsigned long nextFrameTime = GameTime::Get() + arrowDelay;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
                        gpWindowManager->screenBitmap, x, y, false);
@@ -2940,7 +2940,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
         ++frame;
         if (frame >= missile->GetNumFrames(0))
             frame = 0;
-        GameTime::delayTil(nextFrameTime);
+        GameTime::DelayTil(nextFrameTime);
     }
 
     saved.Draw(0, 0, width, height,
@@ -3032,7 +3032,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
         combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
     for (int step = 0; step < nframes; step++) {
-        unsigned long nextFrameTime = GameTime::get() + arrowDelay;
+        unsigned long nextFrameTime = GameTime::Get() + arrowDelay;
         if (step != 0) {
             saved.Draw(0, 0, width, height,
                        gpWindowManager->screenBitmap, x, y, false);
@@ -3049,7 +3049,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
                  true, true, true);  // DC 4016
         updateArea.Clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);  // DC 4022
-        GameTime::delayTil(nextFrameTime);
+        GameTime::DelayTil(nextFrameTime);
     }
 
     saved.Draw(0, 0, width, height,

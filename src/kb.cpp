@@ -363,9 +363,9 @@ void pollSound()
             const int fastCycleType = 3;
             if (giCycleType == 1
                 || giCycleType == fastCycleType)
-                glTimers[7] = GameTime::get() + 110;
+                glTimers[7] = GameTime::Get() + 110;
             else
-                glTimers[7] = GameTime::get() + 200;
+                glTimers[7] = GameTime::Get() + 200;
             if (ColorCyclingEnabled) {
                 if (gpAdvManager->groundTileset[8]) {
                     gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
@@ -387,7 +387,7 @@ void pollSound()
             }
         }
         if (GameTime::IsPast(glTimers[5])) {
-            glTimers[5] = GameTime::get() + 60;
+            glTimers[5] = GameTime::Get() + 60;
             pollRemote();
             g_turnDuration.checkForWarning();
         }
@@ -627,7 +627,7 @@ void creditsWait()
         if (!videoPlaying())
             break;
         pollSound();
-        process1WindowsMessage();
+        Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -846,7 +846,7 @@ void playFramedVideo(int videoId, const char* frameName)
             break;
 
         bool done = false;
-        process1WindowsMessage();
+        Process1WindowsMessage();
         message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
@@ -890,7 +890,7 @@ void lostGame()
     while (1) {
         if (!videoPlaying())
             break;
-        process1WindowsMessage();
+        Process1WindowsMessage();
         message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
@@ -1091,7 +1091,7 @@ int oldmain()
     if (gpExec->InitSystem())
         shutDown("Initialization failed!");
 
-    kbChangeMenu(gDefaultMenu);
+    KBChangeMenu(gDefaultMenu);
 
     g_systemPalette = ResourceManager::GetPalette("game.pal");
     gPlayerPalette = ResourceManager::GetPalette("Players.pal");
@@ -3300,7 +3300,7 @@ void shutDown(const char* cInExitMessage)
         }
         deleteMainClasses();
         ResourceManager::Close();
-        appExit();
+        AppExit();
         timeEndPeriod(1);
         bInShutDown = false;
         exit(0);
@@ -3596,7 +3596,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                                   WINDOW_SCREEN_HEIGHT);
     while (!smk && videoPlaying()) {
         pollSound();
-        process1WindowsMessage();
+        Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -4674,18 +4674,18 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
         dialog_info.timeout = 0;
 
     if (dialog_info.timeout > 1 && dialog_info.timeout < 20000)
-        giDialogTimeout = GameTime::get() + dialog_info.timeout;
+        giDialogTimeout = GameTime::Get() + dialog_info.timeout;
     else
         giDialogTimeout = dialog_info.timeout;
 
     if (!giDialogTimeout) {
         if (g_turnDuration.isClose(15000))
-            giDialogTimeout = GameTime::get() + 15000;
+            giDialogTimeout = GameTime::Get() + 15000;
 
         if (!giDialogTimeout && g_dPlay) {
             CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
             if (netMsgHandler && netMsgHandler->getAbortPopupMsg())
-                giDialogTimeout = GameTime::get() + 15000;
+                giDialogTimeout = GameTime::Get() + 15000;
         }
     }
 
@@ -4695,7 +4695,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     int saveNormalDialogType;
     int saveNormalDialogSelection;
     TDialogBox* saveNormalDialogWindow;
-    giNormalDialogStart = GameTime::get();
+    giNormalDialogStart = GameTime::Get();
     saveNormalDialogWindow = g_normalDialogWindow;
     saveNormalDialogType = giNormalDialogMBType;
     saveNormalDialogSelection = g_normalDialogSelection;
@@ -4932,7 +4932,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
 
     videoPause();
     if (g_goSolo)
-        giDialogTimeout = GameTime::get() + 2000;
+        giDialogTimeout = GameTime::Get() + 2000;
 
     if (dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_6
             || dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_5) {

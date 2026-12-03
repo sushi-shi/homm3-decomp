@@ -363,7 +363,7 @@ void TCombatWindow::show_messages(long start)
             m_controlSubWindow->setRolloverButtons(
                 start, m_combatMessages.size());
         set_rollover(result.c_str());
-        m_combatMessageTime = GameTime::get();
+        m_combatMessageTime = GameTime::Get();
     }
 }
 
@@ -436,7 +436,7 @@ void TCombatWindow::combat_message(const char* new_text,
 
     std::string temp(new_text);
     unsigned int split = temp.find('\n');
-    m_combatMessageTime = GameTime::get();
+    m_combatMessageTime = GameTime::Get();
     m_combatMessageCount++;
 
     if (split == std::string::npos) {

@@ -3458,7 +3458,7 @@ void combatManager::doBolt(int bHandleResets, int iSourceX, int iSourceY,
     iDelay = static_cast<long>(
         static_cast<float>(iDelay)
         * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
-    unsigned long delayTil = GameTime::get() + iDelay;
+    unsigned long delayTil = GameTime::Get() + iDelay;
     int maxBolt = 1;
 
     long i;
@@ -3509,7 +3509,7 @@ void combatManager::doBolt(int bHandleResets, int iSourceX, int iSourceY,
             if (updBRY > 555)
                 updBRY = 555;
 
-            GameTime::delayTil(delayTil);
+            GameTime::DelayTil(delayTil);
             delayTil = GameTime::NextFrameTime(delayTil, iDelay);
             // DC 0x154ed8/0x154eec retain these facades.
             if (!gpCombatManager->scrollTo(updTLX, updTLY,
@@ -3757,7 +3757,7 @@ void combatManager::chainLightning(int index, int level, int power)
                            0);
                     curX = destX;
                     curY = destY;
-                    GameTime::delay(static_cast<long>(
+                    GameTime::Delay(static_cast<long>(
                         combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
                         * 100.0f));
                     drawFrame(true, false, false, 0, true, false);
@@ -4495,14 +4495,14 @@ void combatManager::earthquake(int level)
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
-                unsigned long shakeTil = GameTime::get() + shakeDelay;
+                unsigned long shakeTil = GameTime::Get() + shakeDelay;
                 pollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->screenBitmap,
                                  g_earthquakeShakeOffsets[step][0],
                                  g_earthquakeShakeOffsets[step][1], false);
                 updateCombatArea();
-                GameTime::delayTil(shakeTil);
+                GameTime::DelayTil(shakeTil);
             }
         }
         bBackgroundDrawn = 0;
@@ -4542,7 +4542,7 @@ void combatManager::earthquake(int level)
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launchSample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
-            unsigned long frameTil = GameTime::get() + frameDelay;
+            unsigned long frameTil = GameTime::Get() + frameDelay;
             drawFrame(false, false, true, 0, false, false);
             for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
@@ -4568,7 +4568,7 @@ void combatManager::earthquake(int level)
                 if (!gpCombatManager->scrollTo(Extent, true, true, true))
                     gpCombatManager->updateCombatArea(Extent);
             }
-            GameTime::delayTil(frameTil);
+            GameTime::DelayTil(frameTil);
         }
         ResourceManager::Dispose(blast);
         drawFrame(true, false, false, 0, true, false);

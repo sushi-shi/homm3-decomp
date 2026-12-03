@@ -341,7 +341,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
             if (g_playingBink.m_bink == NULL)
                 break;
             pollSound();
-            process1WindowsMessage();
+            Process1WindowsMessage();
             message msg = gpInputManager->GetEvent();
             switch (msg.id) {
                 case MESSAGE_KEY_DOWN:

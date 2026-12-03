@@ -145,7 +145,7 @@ void army::initClean()
     numSpellInfluences = 0;
     memset(spellInfluence, 0, sizeof(spellInfluence));
     SpellInfluenceQueue.clear();
-    iLastFidgetTime = GameTime::get();
+    iLastFidgetTime = GameTime::Get();
     stdIcon = NULL;
     image_height = 0;
     bShowPowEffect = 0;
@@ -1029,7 +1029,7 @@ void army::animateMissile(army* armyToAttack)
     if (armyType == eCreatureEnchanter) {
         gpCombatManager->animateMagicArrow(startX, startY, armyToAttack);
     } else if (is(creatureShootsRay)) {
-        GameTime::delay(static_cast<long>(
+        GameTime::Delay(static_cast<long>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 115.0f));
         long color;
         switch (armyType) {
@@ -1076,7 +1076,7 @@ void army::animateMissile(army* armyToAttack)
         if (nframes > 0) {
             for (; frame < nframes; frame++) {
                 unsigned long nextFrameTime =
-                    GameTime::get() + missileperiod;
+                    GameTime::Get() + missileperiod;
                 if (frame != 0) {
                     saved.Draw(0, 0, width, height,
                                gpWindowManager->screenBitmap, x, y, false);
@@ -1094,7 +1094,7 @@ void army::animateMissile(army* armyToAttack)
                 // DC army.cpp:1335/1336 retains the extent calls.
                 if (!gpCombatManager->scrollTo(updateArea, true, true, true))
                     gpCombatManager->updateCombatArea(updateArea);
-                GameTime::delayTil(nextFrameTime);
+                GameTime::DelayTil(nextFrameTime);
             }
         }
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
@@ -1880,7 +1880,7 @@ void army::doAttack(int direction)
     joustBonus = 0;
     if (armyToAttack->numTroops > 0
         && armyToAttack->canRetaliate(*this) && !killed) {
-        GameTime::delay(static_cast<int>(
+        GameTime::Delay(static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         gpCombatManager->currControl = 1 - gpCombatManager->currControl;
         armyToAttack->doAttack(this, counterDirection);
@@ -1891,7 +1891,7 @@ void army::doAttack(int direction)
     armyToAttack->residualParalyze = 0;
     if (is(creatureTwoAttacks) && armyToAttack->numTroops > 0 && !is(creatureShootingArmy)
         && !isIncapacitated() && numTroops > 0) {
-        GameTime::delay(static_cast<int>(
+        GameTime::Delay(static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         doAttack(armyToAttack, direction);
     }
@@ -4020,7 +4020,7 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->LimitToExtent = 1;
         gpCombatManager->drawFrame(false, false, false, 0, false, false);
         gpCombatManager->LimitToExtent = 0;
-        GameTime::delayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
+        GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);

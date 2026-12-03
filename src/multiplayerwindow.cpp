@@ -717,7 +717,7 @@ void TMultiPlayerWindow::RefreshSessions()
         pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
-    sessTimer = GameTime::get();
+    sessTimer = GameTime::Get();
     gameSlider->UpdateResolution(
         pSessions->GetCount() - 12);
     update();
@@ -731,7 +731,7 @@ void TMultiPlayerWindow::CheckSessions()
     if (sessTimer
         && GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
         RefreshSessions();
-        sessTimer = GameTime::get();
+        sessTimer = GameTime::Get();
     }
 }
 
@@ -1463,7 +1463,7 @@ bool TMultiPlayerWindow::onTCP()
         pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
-    sessTimer = GameTime::get();
+    sessTimer = GameTime::Get();
     gameSlider->UpdateResolution(
         pSessions->GetCount() - 12);
     update();

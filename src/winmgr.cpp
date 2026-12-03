@@ -56,7 +56,7 @@ DC_ADDRESS(0x19a840, 0x11a)
 MAC_ADDRESS(0x20d1a8, 0x10c)
 int heroWindowManager::open(int newPriority)
 {
-    initVideo();
+    InitVideo();
 
     screenBitmap = new Bitmap16Bit(0, 0);
     if (screenBitmap == NULL)
@@ -238,7 +238,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
     int endFlag;
 
     if (g_dialogNestCount++ == 0)
-        setNoDialogMenus(0);
+        SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
         try {
@@ -264,7 +264,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     msg.window = NULL;
                     while (!endFlag) {
                         pollSound();
-                        process1WindowsMessage();
+                        Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->main(msg);
@@ -306,11 +306,11 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
         gbInDialog = 0;
     } catch (...) {
         if (--g_dialogNestCount == 0)
-            setNoDialogMenus(1);
+            SetNoDialogMenus(1);
         throw;
     }
     if (--g_dialogNestCount == 0)
-        setNoDialogMenus(1);
+        SetNoDialogMenus(1);
     return 0;
 }
 
@@ -331,7 +331,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
     int endFlag;
 
     if (g_dialogNestCount++ == 0)
-        setNoDialogMenus(0);
+        SetNoDialogMenus(0);
     try {
         gbInDialog = 1;
         try {
@@ -358,7 +358,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                     dialogReturn = -1;
                     while (!endFlag) {
                         pollSound();
-                        process1WindowsMessage();
+                        Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->main(msg);
@@ -406,11 +406,11 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
         gbInDialog = 0;
     } catch (...) {
         if (--g_dialogNestCount == 0)
-            setNoDialogMenus(1);
+            SetNoDialogMenus(1);
         throw;
     }
     if (--g_dialogNestCount == 0)
-        setNoDialogMenus(1);
+        SetNoDialogMenus(1);
     return 0;
 }
 
@@ -429,7 +429,7 @@ void heroWindowManager::doQuickView(heroWindow* window)
                 for (;;) {
                     message msg;
                     pollSound();
-                    process1WindowsMessage();
+                    Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     unsigned char done =
                         msg.id == MESSAGE_RIGHT_BUTTON_UP
@@ -626,7 +626,7 @@ void heroWindowManager::fizzleForward(int startX, int startY, int width,
     Bitmap16Bit target(width, height);
     target.Grab(screenBitmap, startX, startY);
     for (int frame = 0; frame < 4; ++frame) {
-        unsigned long nextFrameTime = GameTime::get() + iFadeTime;
+        unsigned long nextFrameTime = GameTime::Get() + iFadeTime;
         const int factor = (frame << 16) / 4;
         Bitmap16ConstMapPointer source;
         source.m_pixels = target.GetMap(0, 0);
@@ -659,7 +659,7 @@ void heroWindowManager::fizzleForward(int startX, int startY, int width,
         }
         pollSound();
         blitToScreenWithPointer(startX, startY, width, height);
-        GameTime::delayTil(nextFrameTime);
+        GameTime::DelayTil(nextFrameTime);
     }
     target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     blitToScreenWithPointer(startX, startY, width, height);
@@ -718,7 +718,7 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
             destination.Grab(screenBitmap, startX, startY);
 
             for (int frame = 0; frame < 8; frame++) {
-                unsigned long deadline = GameTime::get() + iFadeTime;
+                unsigned long deadline = GameTime::Get() + iFadeTime;
                 const int alpha = (frame << 16) / 8;
 
                 Bitmap16ConstMapPointer target;
@@ -761,7 +761,7 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
 
                 pollSound();
                 blitToScreenWithPointer(startX, startY, width, height);
-                GameTime::delayTil(deadline);
+                GameTime::DelayTil(deadline);
             }
 
             destination.Draw(0, 0, width, height, screenBitmap,
@@ -790,10 +790,10 @@ DC_ADDRESS(0x19bbd4, 0x80)
 void heroWindowManager::nextFlashFrame(int startX, int startY, int width,
                                       int height, int iFadeTime)
 {
-    unsigned long next_frame_time = GameTime::get() + iFadeTime;
+    unsigned long next_frame_time = GameTime::Get() + iFadeTime;
     pollSound();
     blitToScreenWithPointer(startX, startY, width, height);
-    GameTime::delayTil(next_frame_time);
+    GameTime::DelayTil(next_frame_time);
 }
 
 // Original: heroWindowManager::Flash; winmgr.cpp:1463
@@ -870,7 +870,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
     savedDest.Grab(screenBitmap, dx, dy);
     const unsigned short* sourcePalette = src_bmp->GetPalette().Palette;
     for (int frame = 1; frame <= nframes; ++frame) {
-        unsigned long nextFrameTime = GameTime::get() + period;
+        unsigned long nextFrameTime = GameTime::Get() + period;
         const int factor = (frame << 16) / nframes;
         const unsigned char* source = src_bmp->GetMap(sx, sy);
         Bitmap16MapPointer destination;
@@ -931,7 +931,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
             }
         }
         updateScreen(dx, dy, sw, sh);
-        GameTime::delayTil(nextFrameTime);
+        GameTime::DelayTil(nextFrameTime);
     }
 }
 
@@ -967,8 +967,8 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
     gpMouseManager->disable();
 
     for (int shift = 0; shift < 3; shift++) {
-        unsigned long nextFadeTime = GameTime::get() + fadePeriod;
-        unsigned long time1 = GameTime::get();
+        unsigned long nextFadeTime = GameTime::Get() + fadePeriod;
+        unsigned long time1 = GameTime::Get();
         Bitmap16MapPointer dst;
         dst.m_pixels = screenBitmap->GetMap(0, 0);
         Bitmap16ConstMapPointer src;
@@ -991,9 +991,9 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
         }
         blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
-        if (GameTime::get() - time1 > fadePeriod)
+        if (GameTime::Get() - time1 > fadePeriod)
             break;
-        GameTime::delayTil(nextFadeTime);
+        GameTime::DelayTil(nextFadeTime);
     }
 
     screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
@@ -1033,8 +1033,8 @@ void heroWindowManager::fadeFromBlack(int speed)
     fadeFrom.Grab(screenBitmap, 0, 0);
 
     for (int shift = 2; shift > 0; shift--) {
-        unsigned long deadline = GameTime::get() + fadePeriod;
-        unsigned long started = GameTime::get();
+        unsigned long deadline = GameTime::Get() + fadePeriod;
+        unsigned long started = GameTime::Get();
         Bitmap16MapPointer dst;
         dst.m_pixels = screenBitmap->GetMap(0, 0);
         Bitmap16ConstMapPointer src;
@@ -1057,9 +1057,9 @@ void heroWindowManager::fadeFromBlack(int speed)
         }
         blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                                 WINDOW_SCREEN_HEIGHT);
-        if (GameTime::get() - started > fadePeriod)
+        if (GameTime::Get() - started > fadePeriod)
             break;
-        GameTime::delayTil(deadline);
+        GameTime::DelayTil(deadline);
     }
 
     fadeFrom.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,

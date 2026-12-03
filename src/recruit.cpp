@@ -433,7 +433,7 @@ int recruitUnit::open(int newPriority)
     }
 
     g_recruitSavedMenu = g_currMenu;
-    kbChangeMenu(gDefaultMenu);
+    KBChangeMenu(gDefaultMenu);
 
     priority = newPriority;
     id = 0x4000;
@@ -466,7 +466,7 @@ void recruitUnit::close()
         gpTownManager->townBank->Update(true, false);
     }
     status = 0;
-    kbChangeMenu(g_recruitSavedMenu);
+    KBChangeMenu(g_recruitSavedMenu);
 }
 
 // E:\gamedcs\recruit.cpp:492
@@ -762,7 +762,7 @@ int recruitUnit::main(message& msg)
         }
     }
 
-    long elapsed = GameTime::get()
+    long elapsed = GameTime::Get()
                    - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
     if (elapsed >= 0) {
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
@@ -1053,7 +1053,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison
     available[1] = _numMon2;
     available[2] = _numMon3;
     available[3] = _numMon4;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
     UpdateCost();
 }
 
@@ -1089,7 +1089,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     available[1] = _numMon2;
     available[2] = _numMon3;
     available[3] = _numMon4;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
     UpdateCost();
 }
 
@@ -1119,7 +1119,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
         MonType2 = gDwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
         available[1] = numAvail;
     }
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
     UpdateCost();
 }
 

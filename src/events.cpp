@@ -4634,7 +4634,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                             completeDraw(false);
                             updateRadar(1, 1, 0, 0, 0);
                             updateScreen(0, 0);
-                            GameTime::delayTil(GameTime::get() + 2000);
+                            GameTime::DelayTil(GameTime::Get() + 2000);
                         }
                     }
                 }
@@ -6386,9 +6386,9 @@ combatFinished:
         if (!gbRemoteOn)
             gpGame->showComputerScreen();
         gpGame->turnOnAIMusic();
-        setNoDialogMenus(0);
+        SetNoDialogMenus(0);
     } else {
-        setNoDialogMenus(1);
+        SetNoDialogMenus(1);
     }
     mobilizeCurrHero(0, false, true);
     if (bFinishHeroes) {

@@ -1824,13 +1824,13 @@ void combatManager::doVictory(int winningGroup)
 
     int dialogtimeout = 15000;
     if (gbRemoteOn && !gbThisNetGotAdventureControl) {
-        giDialogTimeout = GameTime::get() + dialogtimeout;
+        giDialogTimeout = GameTime::Get() + dialogtimeout;
     } else {
         giDialogTimeout = 0;
         dialogtimeout = 0;
     }
     if (g_goSolo)
-        giDialogTimeout = GameTime::get() + 2000;
+        giDialogTimeout = GameTime::Get() + 2000;
 
     if (winningGroup != -1 && iPlayer[winningGroup] != -1
         && gpGame->isLocalHuman(iPlayer[winningGroup])) {
@@ -2396,7 +2396,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
             && iPlayer[0] >= 0 && iPlayer[1] >= 0
             && gpGame->isHuman(iPlayer[1])
             && gpGame->isHuman(iPlayer[0])) {
-        int seed = GameTime::get();
+        int seed = GameTime::Get();
         sRand(seed);
         CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
@@ -2625,12 +2625,12 @@ void combatManager::resetCyclingCreatures()
                 if (!stack->is(creatureImmobilized)) {
                     stack->currFrameType = cs_wait;
                     stack->currFrameIndex = 0;
-                    stack->iLastFidgetTime = GameTime::get();
+                    stack->iLastFidgetTime = GameTime::Get();
                 }
             }
         }
         cmbtHeroLastFidgetTime[0] =
-            cmbtHeroLastFidgetTime[1] = GameTime::get();
+            cmbtHeroLastFidgetTime[1] = GameTime::Get();
         drawFrame(true, true, false, 0, true, false);
     }
 }
@@ -2640,7 +2640,7 @@ DC_ADDRESS(0x0702bc, 0xda)
 MAC_ADDRESS(0x087e70, 0xa4)
 void combatManager::resetCycleTimers()
 {
-    unsigned long now = GameTime::get();
+    unsigned long now = GameTime::Get();
     cmbtHeroLastFidgetTime[0] = now;
     cmbtHeroLastFidgetTime[1] = now;
 

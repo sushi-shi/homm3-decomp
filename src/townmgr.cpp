@@ -1624,7 +1624,7 @@ int townManager::open(int newPriority)
     if (!townWindow)
         memError();
 
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 150;
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 150;
     objToBuild = -1;
     dialogWindow = NULL;
     townBank = NULL;
@@ -4186,7 +4186,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     }
 
     m_field68 = 0;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
+    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
 }
 
 VA_COMPGEN(0x005d1a00, 0x21, SCALAR_DELETING_DTOR, TBlacksmithWindow)
@@ -4274,7 +4274,7 @@ int TBlacksmithWindow::windowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::get()
+    long elapsed = GameTime::Get()
                    - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
     if (elapsed >= 0) {
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
@@ -4503,7 +4503,7 @@ int TShipWindow::windowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::get()
+    long elapsed = GameTime::Get()
                    - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
     if (elapsed >= 0) {
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
@@ -4896,7 +4896,7 @@ int townManager::main(message& msg)
 
     // DC 5917 calls Get on its own line at function scope; 5918 and 5920
     // each subtract the timer from it again, so the difference is unnamed.
-    unsigned long now = GameTime::get();
+    unsigned long now = GameTime::Get();
     if (GameTime::Elapsed(now, glTimers[0]) >= 0) {
         // DC townmgr.cpp:5920 calls max; retail 0x5d33c2 selects
         // the larger interval, keeping panorama updates 150 ms apart.
@@ -5019,7 +5019,7 @@ int townManager::main(message& msg)
                     castleWin->CastleBank->Update(true, false);
                     castleWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                           heroWindow::MAX_WIDGET_ID);
-                    glTimers[0] = GameTime::get() + 100;
+                    glTimers[0] = GameTime::Get() + 100;
                     if (pNetMsgHandler)
                         pNetMsgHandler->setResourceDisplay(
                             castleWin->CastleBank);
@@ -6257,14 +6257,14 @@ void townManager::cycleOutline(const int objectIndex, const int x, const int y,
     unsigned short saved = pal.Palette[96];
 
     for (int i = 128; i < 135; i++) {
-        unsigned long nextFrame = GameTime::get() + 100;
+        unsigned long nextFrame = GameTime::Get() + 100;
         pal.Palette[96] = g_systemPalette->Palette[i];
 
         drawTown(0, 1, true);
 
         gpWindowManager->updateScreen(x, y, w, h);
         pollSound();
-        GameTime::delayTil(nextFrame);
+        GameTime::DelayTil(nextFrame);
     }
 
     pal.Palette[96] = saved;
@@ -7807,7 +7807,7 @@ int TCastleWindow::windowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::get()
+    long elapsed = GameTime::Get()
                    - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
     if (elapsed >= 0) {
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=

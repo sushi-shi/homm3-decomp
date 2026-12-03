@@ -1773,13 +1773,13 @@ int TViewWorldWindow::windowHandler(message& msg)
             }
             updateRadar(msg.mouseX, msg.mouseY, radarDivisor);
             do {
-                process1WindowsMessage();
+                Process1WindowsMessage();
                 rSaveMsg = rMsg = gpInputManager->GetEvent();
                 while (rMsg.id != MESSAGE_LEFT_BUTTON_UP
                        && rMsg.id != MESSAGE_NONE) {
                     if (rMsg.id == MESSAGE_MOUSE_MOVE)
                         rSaveMsg = rMsg;
-                    process1WindowsMessage();
+                    Process1WindowsMessage();
                     rMsg = gpInputManager->GetEvent();
                 }
                 if (rSaveMsg.id == MESSAGE_MOUSE_MOVE)

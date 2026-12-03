@@ -117,9 +117,9 @@ advManager::get_mouse_map_point	src/advmgr.cpp:941	0x7a04	count	<no type> __$Ret
 AI_attempt_puzzle_guess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player
 aiRecruitRefugees	src/philai.cpp:2745	0x112208	types	hero *current_hero, TCreatureType type, short &number	hero * currentHero, TCreatureType type, short * number
 aiVisitUniversity	src/philai.cpp:1829	0x113cbc	types	hero *current_hero, NewmapCell *cell	hero * currentHero, type_university * university
-appCommand	src/kbwin.cpp:267	0xe8014	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
-appInit	src/kbwin.cpp:73	0xe7d20	types	void *hInst, void *hPrev, int sw	HINSTANCE instance, HINSTANCE previousInstance, int sw
-appWndProc	src/kbwin.cpp:119	0xe7e38	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
+AppCommand	src/kbwin.cpp:267	0xe8014	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
+AppInit	src/kbwin.cpp:73	0xe7d20	types	void *hInst, void *hPrev, int sw	HINSTANCE instance, HINSTANCE previousInstance, int sw
+AppWndProc	src/kbwin.cpp:119	0xe7e38	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
 army::doFireShield	src/army.cpp:1472	0x464e0	deferred	int damage	int damageAmount (takes damage once army::damage becomes Damage: the body calls the method)
 army::setLuck	src/army.cpp:455	0x44318	types	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain
 army::setMorale	src/army.cpp:490	0x443b4	count	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain, unsigned char groupAlignments
@@ -233,7 +233,7 @@ iconWidget::iconWidget	src/iconwdgt.cpp:33	0xd9350	count	int x, int y, int w, in
 iconWidget::zBufferDraw	src/iconwdgt.cpp:184	0xd96e4	count		unsigned short * zBuffer, int id
 inputManager::GetEvent	src/inputmgr.cpp:201	0xdda74	count	message *__$ReturnUdt	
 inputManager::PeekEvent	src/inputmgr.cpp:223	0xddc14	count	message *__$ReturnUdt	
-kbChangeMenu	src/kbwin.cpp:327	0xe801c	count		HMENU newMenu
+KBChangeMenu	src/kbwin.cpp:327	0xe801c	count		HMENU newMenu
 loadObjectVector	src/game.cpp:2605	0xc1950	types	void *infile, std::vector<generator,std::allocator<generator> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 loadObjectVector	src/game.cpp:2605	0xc1b6c	types	void *infile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 loadVector	src/game.cpp:2566	0xc184c	types	void *infile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
@@ -259,7 +259,7 @@ saveVector	src/game.cpp:2587	0xc18cc	types	void *outfile, std::vector<enum TArti
 saveVector	src/game.cpp:2587	0xc1dd4	types	void *outfile, std::vector<type_point,std::allocator<type_point> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
 saveVector	src/game.cpp:2587	0xc1e58	types	void *outfile, std::vector<long,std::allocator<long> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
 saveVector	src/game.cpp:2587	0xc1edc	types	void *outfile, std::vector<type_university,std::allocator<type_university> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
-setMenus	src/kbwin.cpp:362	0xe8054	count		HMENU menu, int enabled
+SetMenus	src/kbwin.cpp:362	0xe8054	count		HMENU menu, int enabled
 slider::zBufferDraw	src/slider.cpp:469	0x14a6ac	count		unsigned short * zBuffer, int id
 splitArmy	src/ai_player.cpp:2781	0x325bc	types	armyGroup &current_army, short index, short limit, short open_slots	armyGroup * currentArmy, short index, short limit, short openSlots
 split_slot	src/creature_bank.cpp:150	0x71218	types	armyGroup &army_group, long slot, long groups	armyGroup * currentArmyGroup, long slot, long groups
@@ -302,6 +302,6 @@ type_sacrifice_window::pickUpArtifact	src/sacrifice_window.cpp:979	0x1261e4	type
 type_spell_choice::type_spell_choice	src/ai_tactical.cpp:652	0x3d5b0	types	SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration	ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration
 type_town_threat_checker::type_town_threat_checker	src/ai_player.cpp:250	0x2dd40	types	long new_player	int newPlayer
 type_university_window::type_university_window	src/university_window.cpp:99	0x18e790	count	hero *new_hero, const type_university *university	hero * newHero, const type_university * university, unsigned char townUniversity
-updateDfltMenu	src/kbwin.cpp:303	0xe8018	count		HMENU menu
+UpdateDfltMenu	src/kbwin.cpp:303	0xe8018	count		HMENU menu
 videoOpen	src/smackmgr.cpp:290	0x14ac3c	count		int id, int x, int y, int w, int h, int loop, bool autoDraw, bool advance
 videoSoundOnOff	src/smackmgr.cpp:237	0x14ac30	count		int on

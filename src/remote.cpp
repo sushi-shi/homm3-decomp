@@ -482,7 +482,7 @@ bool CDPlayHeroes::sendIt(CNetMsg* pMsg, unsigned long dpidTo,
             logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
                         errorDescription);
-            GameTime::delay(200);
+            GameTime::Delay(200);
         }
 
         if (sent)
@@ -846,7 +846,7 @@ void CChatManager::killOldChat()
 {
     chatKilled = 0;
     if (msgCount != 0) {
-        GameTime::get();
+        GameTime::Get();
         unsigned long killTime = msgArray[currMsg].m_killTime;
         if (static_cast<unsigned long>(GameTime::ElapsedSince(killTime))
                 > 20000) {
@@ -881,7 +881,7 @@ void CChatManager::updateNewChat()
     int msgNbr = currMsg;
     for (int i = 0; i < msgCount; ++i) {
         if (msgArray[msgNbr].m_killTime == 0)
-            msgArray[msgNbr].m_killTime = GameTime::get();
+            msgArray[msgNbr].m_killTime = GameTime::Get();
         msgNbr = getNextMsgNbr(msgNbr);
     }
 }
@@ -940,7 +940,7 @@ DC_ADDRESS(0x11c9fc, 0x18)
 MAC_ADDRESS(0x211ef0, 0x30)
 void CChatManager::pauseTimeOuts()
 {
-    pauseTime = GameTime::get();
+    pauseTime = GameTime::Get();
 }
 
 VA(0x00554060, 0x4B)
@@ -1215,10 +1215,10 @@ void pollRemote()
 
     if (g_currentPlayer && g_currentPlayer->isLocalHuman()) {
         if (g_lastActiveUpdate == 0) {
-            g_lastActiveUpdate = GameTime::get();
+            g_lastActiveUpdate = GameTime::Get();
         } else if (GameTime::ElapsedSince(g_lastActiveUpdate)
                    > g_playerActiveUpdateInterval) {
-            g_lastActiveUpdate = GameTime::get();
+            g_lastActiveUpdate = GameTime::Get();
             CPlayerActiveMsg msg;
             transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, false);
         }
@@ -1243,7 +1243,7 @@ void sendChat(const char* cChat, int toWho)
                 gpGame->getPlayerName(toWho));
         }
 
-        CPingMsg msg(GameTime::get(), RS_PING);
+        CPingMsg msg(GameTime::Get(), RS_PING);
         transmitRemoteData(&msg, toWho, false, false);
         return;
     }
@@ -1421,7 +1421,7 @@ DC_ADDRESS(0x11d56c, 0x70)
 MAC_ADDRESS(0x2133e0, 0xf0)
 void CAnimatedDlg::tickAnimation()
 {
-    unsigned long currentTime = GameTime::get();
+    unsigned long currentTime = GameTime::Get();
     unsigned long lastTick = m_lastTick;
     if (GameTime::ElapsedSince(lastTick) >= 200) {
         m_spriteFrame = (m_spriteFrame + 1)
@@ -1468,7 +1468,7 @@ CWaitForReadyPlayersDlg::CWaitForReadyPlayersDlg()
 DC_ADDRESS(0x11f928, 0xc8)
 void CWaitForReadyPlayersDlg::wait()
 {
-    startTime = GameTime::get();
+    startTime = GameTime::Get();
     sRand(startTime);
 
     int creature = sRandom(0, 111);
@@ -1541,7 +1541,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
             CReadyToPlayMsg readyMsg;
             transmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
-            lastMsg = GameTime::get();
+            lastMsg = GameTime::Get();
         }
     }
 
@@ -2184,7 +2184,7 @@ MAC_ADDRESS(0x2147a0, 0xd4)
 void CLevelPickWaitDlg::waitForLevels(int fromWho)
 {
     m_fromWho = fromWho;
-    sRand(GameTime::get());
+    sRand(GameTime::Get());
 
     int creature = sRandom(0, 111);
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
@@ -2705,7 +2705,7 @@ void CTurnDuration::checkForWarning()
     if (m_pauseTime > 0)
         return;
 
-    unsigned long currTime = GameTime::get();
+    unsigned long currTime = GameTime::Get();
     unsigned long lastWarned = m_lastWarned;
     if (GameTime::ElapsedSince(lastWarned) < m_nextWarning)
         return;
@@ -2760,7 +2760,7 @@ bool CTurnDuration::isClose(unsigned long howClose)
         return false;
     if (m_pauseTime != 0)
         return false;
-    if (GameTime::get() + howClose <= m_turnStartTime + m_currDuration)
+    if (GameTime::Get() + howClose <= m_turnStartTime + m_currDuration)
         return false;
     return true;
 }
@@ -2788,7 +2788,7 @@ MAC_ADDRESS(0x215afc, 0x6c)
 void CTurnDuration::start()
 {
     if (isOn()) {
-        m_lastWarned = m_turnStartTime = GameTime::get();
+        m_lastWarned = m_turnStartTime = GameTime::Get();
         m_nextWarning = 0;
         if (m_currDuration > 60000)
             m_nextWarning = m_currDuration / 4;
@@ -2812,7 +2812,7 @@ MAC_ADDRESS(0x215b84, 0x3c)
 void CTurnDuration::pause()
 {
     if (m_turnStartTime != 0)
-        m_pauseTime = GameTime::get();
+        m_pauseTime = GameTime::Get();
 }
 
 VA(0x00557df0, 0x31)

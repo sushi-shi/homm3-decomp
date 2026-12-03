@@ -139,20 +139,20 @@ void checkDoMain(int bForceMouseCheck, int bMouseOnly)
 {
     if (!(g_mainLoopInitFlags & 1)) {
         g_mainLoopInitFlags |= 1;
-        g_lastFrameRateTimer = GameTime::get();
+        g_lastFrameRateTimer = GameTime::Get();
     }
 
     if (GameTime::ElapsedSince(g_lastFrameRateTimer) > 15
         || GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
-        process1WindowsMessage();
+        Process1WindowsMessage();
         pollSound();
         if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
             if (!bMouseOnly)
                 bSpecialHideCursor = 0;
             glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
-                GameTime::get() + 180;
+                GameTime::Get() + 180;
         }
-        g_lastFrameRateTimer = GameTime::get();
+        g_lastFrameRateTimer = GameTime::Get();
     }
 }
 

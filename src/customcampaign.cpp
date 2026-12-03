@@ -2445,7 +2445,7 @@ void TCampaignBrief::MapTextStruct::play()
     unsigned char speechStarted = 0;
     int mp3Started = 0;
     int savedVolume = gConfig.musicOn;
-    long nextScroll = GameTime::get() + g_campaignScrollInterval;
+    long nextScroll = GameTime::Get() + g_campaignScrollInterval;
     int textHeight = bigFont->LineLength(m_subtitles.c_str(),
                                             g_campaignSubtitleWidth)
                       * bigFont->fs.height;
@@ -2498,7 +2498,7 @@ void TCampaignBrief::MapTextStruct::play()
         textDone = 0;
     } else {
         textDone = 1;
-        textEnd = GameTime::get();
+        textEnd = GameTime::Get();
     }
 
     unsigned char speechDone;
@@ -2507,18 +2507,18 @@ void TCampaignBrief::MapTextStruct::play()
         speechDone = 1;
     } else {
         speechDone = 0;
-        speechEnd = GameTime::get();
+        speechEnd = GameTime::Get();
     }
 
     long videoEnd;
     if (!SmackManager::g_playingSmack.m_smack2) {
         videoDone = 1;
-        videoEnd = GameTime::get();
+        videoEnd = GameTime::Get();
     }
 
     do {
         pollSound();
-        process1WindowsMessage();
+        Process1WindowsMessage();
         if (videoNeedsUpdate())
             videoDrawRects();
 
@@ -2554,7 +2554,7 @@ void TCampaignBrief::MapTextStruct::play()
                                     gpWindowManager->screenBitmap->GetPitch(), false);
                     } else {
                         if (!textDone)
-                            textEnd = GameTime::get();
+                            textEnd = GameTime::Get();
                         textDone = 1;
                         strip->Draw(0, scrollY, g_campaignSubtitleWidth,
                                     g_campaignSubtitleHeight,
@@ -2587,7 +2587,7 @@ void TCampaignBrief::MapTextStruct::play()
                                       g_campaignSpeechSampleStatus)
                                   == 0;
                     if (speechDone)
-                        speechEnd = GameTime::get();
+                        speechEnd = GameTime::Get();
                 }
             } else if (music && AIL_stream_status(MP3stream)
                                     != AIL_STREAM_PLAYING) {
@@ -2600,9 +2600,9 @@ void TCampaignBrief::MapTextStruct::play()
                 redraw = 1;
             if (!videoDone && !SmackManager::g_playingSmack.m_smack) {
                 videoDone = 1;
-                videoEnd = GameTime::get();
+                videoEnd = GameTime::Get();
             }
-            nextScroll = GameTime::get() + g_campaignScrollInterval;
+            nextScroll = GameTime::Get() + g_campaignScrollInterval;
 
             if (speechDone
                 && GameTime::ElapsedSince(speechEnd)

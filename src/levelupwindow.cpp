@@ -50,7 +50,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     g_levelUpWindow = this;
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman())
-        giDialogTimeout = GameTime::get() + 15000;
+        giDialogTimeout = GameTime::Get() + 15000;
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bitmapBorder* bb = new bitmapBorder(
@@ -167,9 +167,9 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     if (g_turnDuration.isOn()
             && g_turnDuration.isClose(15000))
-        giDialogTimeout = GameTime::get() + 15000;
+        giDialogTimeout = GameTime::Get() + 15000;
     if (g_goSolo)
-        giDialogTimeout = GameTime::get() + 2000;
+        giDialogTimeout = GameTime::Get() + 2000;
 }
 
 VA_COMPGEN(0x004f9700, 0x21, SCALAR_DELETING_DTOR, TLevelUpWindow)

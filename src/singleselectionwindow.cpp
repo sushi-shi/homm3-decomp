@@ -798,7 +798,7 @@ public:
     void wait(unsigned long forWho, const char* text)
     {
         m_waitForDPID = forWho;
-        sRand(GameTime::get());
+        sRand(GameTime::Get());
         int creature;
         do {
             creature = sRandom(0, 111);
@@ -1594,7 +1594,7 @@ void t_map_list_update::tick()
         requestConfirmation();
     }
 
-    m_lastSendTime = GameTime::get();
+    m_lastSendTime = GameTime::Get();
 }
 
 VA(0x00578010, 0x272)
@@ -1703,7 +1703,7 @@ void CNewPlayerUpdateProc::tick()
         requestConfirmation();
     }
 
-    m_lastSendTime = GameTime::get();
+    m_lastSendTime = GameTime::Get();
 }
 
 // Canonical body and VA: include/singleselectionwindow.h.
@@ -2105,7 +2105,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     inScenarioOptions = 0;
     m_inFilterOptions = 0;
     m_randomMapSelected = 0;
-    clickTime = GameTime::get();
+    clickTime = GameTime::Get();
 
     int i;
     if (!saveGameMode) {
@@ -5962,7 +5962,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             if (GameTime::ElapsedSince(lastClick) < 400) {
                 *exitFlag = onBeginGame();
             } else {
-                clickTime = GameTime::get();
+                clickTime = GameTime::Get();
                 if (SelectionHeaders.size() > map
                         && (!gbRemoteOn || isHost()))
                     setCurrentMap(map, true);
@@ -7262,7 +7262,7 @@ inline void TSingleSelectionWindow::sendChat(
 {
     if (strcmpi(cChat,
                  g_generalText->GetText(GENERAL_TEXT_CHAT_PING_COMMAND)) == 0) {
-        CPingMsg msg(GameTime::get(), RS_SETUP_PING);
+        CPingMsg msg(GameTime::Get(), RS_SETUP_PING);
         transmitRemoteDataDPID(&msg, dpid, false, false);
         return;
     }

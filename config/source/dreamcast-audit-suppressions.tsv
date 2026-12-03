@@ -455,12 +455,12 @@ mapcell.obj	0xf36b0	0838e25f0fb2	10	Complete exact decorated symbol ?stampObject
 mapcell.obj	0xf36b0	b6904189b70c	10	Complete exact decorated symbol ?stampObject@NewfullMap@@QAEXPAVNewmapCell@@PAUTObjectCell@2@@Z encodes NewmapCell::TObjectCell *; Dreamcast records NewmapCell::TObjectCell &, so this is a versioned ABI difference.
 mapcell.obj	0xf3a24	0838e25f0fb2	10	Complete exact decorated symbol ?calcCellExtra@NewfullMap@@AAEXPAVNewmapCell@@E@Z encodes NewmapCell *; Dreamcast records NewmapCell &, so this is a versioned ABI difference.
 mapcell.obj	0xf42f0	0838e25f0fb2	10	Complete exact decorated symbol ?calculateCellExtra@NewfullMap@@QAEXPAVNewmapCell@@E@Z encodes NewmapCell *; Dreamcast records NewmapCell &, so this is a versioned ABI difference.
-kbwin.obj	0xe7e38	5c8107310441	10	Complete exact decorated symbol ?appWndProc@@YGJPAUHWND__@@IIJ@Z encodes LRESULT; Dreamcast records long, so this is a versioned ABI difference.
-kbwin.obj	0xe7e38	eecdd67b9679	10	Complete exact decorated symbol ?appWndProc@@YGJPAUHWND__@@IIJ@Z encodes struct HWND__ *; Dreamcast records void *, so this is a versioned ABI difference.
-kbwin.obj	0xe8014	5c8107310441	10	Complete exact decorated symbol ?appCommand@@YIJPAUHWND__@@IIJ@Z encodes LRESULT; Dreamcast records long, so this is a versioned ABI difference.
-kbwin.obj	0xe8014	eecdd67b9679	10	Complete exact decorated symbol ?appCommand@@YIJPAUHWND__@@IIJ@Z encodes struct HWND__ *; Dreamcast records void *, so this is a versioned ABI difference.
-kbwin.obj	0xe801c	9c070d8fc8fb	10	Complete exact decorated symbol ?kbChangeMenu@@YIXPAUHMENU__@@@Z encodes struct HMENU__ *; Dreamcast records void *, so this is a versioned ABI difference.
-kbwin.obj	0xe8054	9c070d8fc8fb	10	Complete exact decorated symbol ?setMenus@@YIXPAUHMENU__@@H@Z encodes struct HMENU__ *; Dreamcast records void *, so this is a versioned ABI difference.
+kbwin.obj	0xe7e38	5c8107310441	10	Complete exact decorated symbol ?AppWndProc@@YGJPAUHWND__@@IIJ@Z encodes LRESULT; Dreamcast records long, so this is a versioned ABI difference.
+kbwin.obj	0xe7e38	eecdd67b9679	10	Complete exact decorated symbol ?AppWndProc@@YGJPAUHWND__@@IIJ@Z encodes struct HWND__ *; Dreamcast records void *, so this is a versioned ABI difference.
+kbwin.obj	0xe8014	5c8107310441	10	Complete exact decorated symbol ?AppCommand@@YIJPAUHWND__@@IIJ@Z encodes LRESULT; Dreamcast records long, so this is a versioned ABI difference.
+kbwin.obj	0xe8014	eecdd67b9679	10	Complete exact decorated symbol ?AppCommand@@YIJPAUHWND__@@IIJ@Z encodes struct HWND__ *; Dreamcast records void *, so this is a versioned ABI difference.
+kbwin.obj	0xe801c	9c070d8fc8fb	10	Complete exact decorated symbol ?KBChangeMenu@@YIXPAUHMENU__@@@Z encodes struct HMENU__ *; Dreamcast records void *, so this is a versioned ABI difference.
+kbwin.obj	0xe8054	9c070d8fc8fb	10	Complete exact decorated symbol ?SetMenus@@YIXPAUHMENU__@@H@Z encodes struct HMENU__ *; Dreamcast records void *, so this is a versioned ABI difference.
 hiscore.obj	0xd8d2c	a38f48419157	10	Complete exact decorated symbol ??0CHighScoreEdit@@QAE@HHHHHPAD0W4TColor@font@@W4EJustify@2@0HHHHHH@Z encodes font::TColor; Dreamcast records int, so this is a versioned ABI difference.
 hero.obj	0xcc220	8cdc92891831	10	Complete exact decorated symbol ?hasArtifact@hero@@QBEEH@Z encodes unsigned char; Dreamcast records int, so this is a versioned ABI difference.
 hero.obj	0xcc26c	8cdc92891831	10	Complete exact decorated symbol ?isWieldingArtifact@hero@@QBEEH@Z encodes unsigned char; Dreamcast records int, so this is a versioned ABI difference.

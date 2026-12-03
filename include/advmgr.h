@@ -760,7 +760,7 @@ public:
         ADVENTURE_SCREEN_WIDTH = 608,
         ADVENTURE_SCREEN_HEIGHT = 544,
         // Milliseconds between two adventure animation frames: the timer
-        // is set to `GameTime::get() + 180` and advanced by
+        // is set to `GameTime::Get() + 180` and advanced by
         // `max(180, elapsed)`, so it is the least step, not a ceiling.
         ADVENTURE_ANIMATION_INTERVAL = 180
     };

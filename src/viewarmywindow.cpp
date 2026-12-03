@@ -470,7 +470,7 @@ MAC_ADDRESS(0x2007bc, 0xa8)
 void TViewArmyWindow::doModal()
 {
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
-        GameTime::get() + VIEW_ARMY_DELAY;
+        GameTime::Get() + VIEW_ARMY_DELAY;
 
     if (!g_currentPlayer->isLocalHuman()) {
         widget* action = getWidget(UPGRADE_ID);

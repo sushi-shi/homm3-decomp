@@ -209,7 +209,7 @@ void executive::CallManager(baseManager* newManager)
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->sleepAllWidgets(0);
             gpAdvManager->redrawAdvScreen(1, 0);
-            kbChangeMenu(gDefaultMenu);
+            KBChangeMenu(gDefaultMenu);
             gpAdvManager->forceNewHover();
             gpAdvManager->overrideBottomView(
                 advManager::BVTYPE_NONE, -1);
@@ -239,7 +239,7 @@ void executive::MainLoop()
         return;
     gpInputManager->Flush();
     while (!done) {
-        process1WindowsMessage();
+        Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         dispatch = 1;
         currentManager = headManager;
