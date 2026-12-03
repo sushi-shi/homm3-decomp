@@ -60,7 +60,8 @@ TRmgHalfEdge::TRmgHalfEdge(
 }
 
 // Replacing the second pointer exchange with std::swap leaves this body exact
-// but lowers the Voronoi constructor through expansion.
+// but lowers the Voronoi constructor through expansion. Graphics Gems order
+// (other's next read first) is byte-identical in both images' constructors.
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void TRmgHalfEdge::splice(TRmgHalfEdge* other)
@@ -396,6 +397,8 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
 // secondSide/perpendicular dot receivers and thirdSide argument copies.
 // Map residual: VC6 adds the denominator early and spills the
 // numerator, while retail keeps it in EAX through both scaled components.
+// A named scaled vector (perpendicular * dot) scores 87.35%; a named
+// offset (scaled / denominator) is flat: the denominator is still summed first.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
 VA_AT(h3maped, 0x004ccd69, 0x93)
 static TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
