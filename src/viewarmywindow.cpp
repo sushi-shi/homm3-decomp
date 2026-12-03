@@ -212,7 +212,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
                    == gpCombatManager->currControl
             && thisArmy->armyType == eCreatureFaerieDragon
             && stackTraits->m_hasSpell > 0
-            && !gpCombatManager->m_creaturePlacement) {
+            && !gpCombatManager->InPlacementPhase) {
         Widgets.push_back(new bitmapBorder(
             74, 236, 48, 34, -1,
             "Box46x32.pcx",  // pooled with create_upgrade_widget's 0x68c664

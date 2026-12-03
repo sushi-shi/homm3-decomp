@@ -47,7 +47,7 @@ MAC_ADDRESS(0x0c7f1c, 0xcc)
 bool army::findFlyerAttackCell(int start, int target) const
 {
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
-        long adjacent = gpCombatManager->m_adjacentCells[target][dir];
+        long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
         long hex = adjacent - start + gridIndex;
         if (adjacent >= 0 && combatManager::validHex(hex)
                 && combatManager::getDistance(start, adjacent) <= getSpeed()
@@ -80,7 +80,7 @@ bool army::validFlight(int destIndex, bool literalTest) const
 
     if (literalTest || groupToAttack == -1 || indexToAttack == -1) {
         if (combatManager::getDistance(gridIndex, destIndex) > getSpeed()
-                && !gpCombatManager->m_creaturePlacement)
+                && !gpCombatManager->InPlacementPhase)
             return false;
         if (!canFit(destIndex, 0, NULL))
             return false;

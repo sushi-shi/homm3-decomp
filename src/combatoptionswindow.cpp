@@ -38,7 +38,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", 0x800);
     backgroundBorder->setPlayerPaletteColors(
-        gpCombatManager->m_playerIds[gpCombatManager->currControl]);
+        gpCombatManager->iPlayer[gpCombatManager->currControl]);
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new button(

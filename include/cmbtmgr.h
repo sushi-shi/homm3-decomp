@@ -325,17 +325,17 @@ extern const TCombatHeroSprite g_combatHeroSprites[9][2];
 // 20 per side - plus one spare making the 0x6ee8 side stride); the
 // army array base 0x54cc and the 0x548 record stride are byte-proven
 // by hexcell::get_army/get_dead_army, which index side*21 + slot.
-// The pending-order CODES combatManager::m_nextAction carries. All three
+// The pending-order CODES combatManager::giNextAction carries. All three
 // rungs below are byte-witnessed, and the two writers corroborate each
 // other:
 //   - army::berserk_attack (0x4222c0) stores 6 on BOTH of its melee
 //     paths and 12 on the path where it gives up, and it is also the
-//     writer that fills the (m_nextActionExtra, m_nextActionGridIndex)
-//     pair the m_nextActionExtra comment describes as "(where I go, what I hit)" - so 6 is the
+//     writer that fills the (giNextActionExtra, giNextActionGridIndex)
+//     pair the giNextActionExtra comment describes as "(where I go, what I hit)" - so 6 is the
 //     move-and-strike order;
 //   - army::GoBerserk (0x4456d0) stores 7 on the branch it takes for a
 //     ballista, an arrow tower or a stack with shots left, writing only
-//     m_nextActionGridIndex, and 12 when the target list comes back empty.
+//     giNextActionGridIndex, and 12 when the target list comes back empty.
 // ai_tactical's consider_teleport (0x43aa60) reads the pair back and
 // accepts a teleport only while the code is 6, which is the third
 // witness for that rung.
@@ -626,19 +626,19 @@ public:
     // Dreamcast member, string or roster entry reaches either slot.
     // Project-inferred boundary for the pending-action protocol. Original
     // field access is unknown; preserve the four existing slots in place.
-    int m_nextAction;  // +0x3c
+    int giNextAction;  // +0x3c
     // The order's FIRST hex slot. berserk_attack (0x4222c0) writes the
     // acting stack's own gridIndex here when the target is already
     // adjacent and the next step of the path when it is not, with
-    // m_nextActionGridIndex taking the target's hex in both cases - so the
+    // giNextActionGridIndex taking the target's hex in both cases - so the
     // pair is (where I go, what I hit).
-    int m_nextActionExtra;  // +0x40
-    int m_nextActionGridIndex;  // +0x44
+    int giNextActionExtra;  // +0x40
+    int giNextActionGridIndex;  // +0x44
     // The order's fourth slot. ai_tactical's cast_spell (0x43c800)
-    // stamps the chosen spell into m_nextActionExtra, its target hex into
-    // m_nextActionGridIndex and the choice's own +0x18 field here, all
-    // three behind m_nextAction = 1.
-    int m_nextActionGridIndex2;  // +0x48
+    // stamps the chosen spell into giNextActionExtra, its target hex into
+    // giNextActionGridIndex and the choice's own +0x18 field here, all
+    // three behind giNextAction = 1.
+    int giNextActionGridIndex2;  // +0x48
 public:
     // Two 187-byte per-hex rows, both cleared by Open (0x462a20) with
     // `mov ecx,0x2e / xor eax,eax / rep stosd / stosw / stosb` - 0x2e
@@ -646,8 +646,8 @@ public:
     // 0x4c + 0xbb == 0x107 and 0x107 + 0xbb == 0x1c2 closes the band
     // exactly against `cells`. Same shape as the 187-byte row at
     // +0x14031. No reader is decoded for either, so both stay ordinals.
-    unsigned char m_lastDrawGridShade[COMBAT_GRID_CELLS];  // +0x4c
-    unsigned char m_curDrawGridShade[COMBAT_GRID_CELLS];  // +0x107
+    unsigned char iLastDrawGridShade[COMBAT_GRID_CELLS];  // +0x4c
+    unsigned char iCurDrawGridShade[COMBAT_GRID_CELLS];  // +0x107
     // The 187-byte current-shading array ends at +0x1c2; retail
     // ValidAttack places the four-byte-aligned cell array at +0x1c4.
     // Dreamcast retains the same two-byte gap at +0x1d2.
@@ -692,10 +692,10 @@ public:
     Bitmap16Bit* SaveScreenPostGrid;
     Bitmap16Bit* combatMouseBackground;
     // CombatSystemOptions clears this dword after the modal dialog closes.
-    int m_backgroundDrawn;  // +0x53b8
+    int bBackgroundDrawn;  // +0x53b8
     // Adventure-map cell under the battlefield. DetermineCombatTerrain
     // reads its terrain, object and special-terrain state.
-    NewmapCell* m_combatCell;  // +0x53bc
+    NewmapCell* EventCell;  // +0x53bc
     // can_cast_spells (0x41f890) refuses a CREATURE cast (hero_spell
     // clear) while this word reads 2, and refuses every cast at all
     // while the byte below is set. Both names await a writer.
@@ -781,7 +781,7 @@ public:
     // each value and reads that player's +0xe4 quickCombat preference;
     // UpdateArmyGroup applies its creatureId bit-22 exclusion only while
     // the selected id is not -1.
-    int m_playerIds[2];  // +0x54a8
+    int iPlayer[2];  // +0x54a8
     unsigned char m_artifactCast[2];  // +0x54b0
     // Passed as the final, byte-wide SetMorale input for every stack
     // controlled by the indexed side. Its meaning and public name are
@@ -794,7 +794,7 @@ public:
     // genrltxt entry 129 instead, while the acting side's word is set
     // and DebugNoSpellLimit is clear. Name role-derived - no roster
     // or string reaches the pair.
-    int m_spellsCast[2];  // +0x54b4
+    int bSpellsCast[2];  // +0x54b4
     // Live stack count per side; every ai_tactical walk of armies[side]
     // bounds itself with it (type_AI_spellcaster ctor 0x4369c0,
     // set_melee_enemies 0x43bf20).
@@ -908,9 +908,9 @@ public:
     // LoadSpellEffect (0x5a92f0) disposes/refills the sprite and caches
     // the effect ID; PowEffect (0x468990) queries its frame count and
     // advances the frame index, proving this three-member sequence.
-    CSprite* m_powSprite;  // +0x132e8
-    int m_powSpellEffect;  // +0x132ec
-    int m_powFrameIndex;  // +0x132f0
+    CSprite* gCurLoadedSpellIcon;  // +0x132e8
+    int gCurLoadedSpellEffect;  // +0x132ec
+    int gCurSpellEffectFrame;  // +0x132f0
     // Original public fortificationLevel. HexIsBlocked and door routing
     // use the same tier that selects the defending town's wall targets.
     TFortificationLevel fortificationLevel;  // +0x132f4
@@ -958,11 +958,11 @@ public:
     // GetBackgroundName()'s answer here as its very last act; the pointer
     // is into the .rdata name tables that method selects from, so it is
     // never owned or freed.
-    const char* m_backgroundName;  // +0x13464
+    const char* cBkgName;  // +0x13464
     // Adjacency table [cell][direction] of int16 cell indexes (-1 =
     // off-grid); path.cpp's whole direction system reads it. Slots
     // 6/7 are resolved to real directions by facing first.
-    short m_adjacentCells[COMBAT_GRID_CELLS][COMBAT_DIRECTION_COUNT];  // +0x13468
+    short gAdjacentIndex[COMBAT_GRID_CELLS][COMBAT_DIRECTION_COUNT];  // +0x13468
     bool SaveBiggestExtent;        // +0x13d2c
     // Dreamcast SaveBiggestExtent is one byte before the LimitToExtent
     // dword; retail preserves this alignment boundary at +0x13d2c/30.
@@ -997,7 +997,7 @@ public:
     // to 99 while it is set. Name provisional.
     // Original InPlacementPhase; boolean result set by Main and forwarded
     // directly to the original _N SeedCombatPosition/FindCombatPath flags.
-    bool m_creaturePlacement;  // +0x13d68
+    bool InPlacementPhase;  // +0x13d68
     // Dreamcast InPlacementPhase is a byte followed by turn_number;
     // retail preserves the three-byte integer-alignment gap at +0x13d69.
     char m_paddingBeforeTurnNumber[0x3];
@@ -1008,7 +1008,7 @@ public:
     // two side limits as 2*n+1 and 2*n+15 respectively.
     int BattleTacticsAdvantage;  // +0x13d70
     // Second half of DoCommand's spell-book gate: the dialog only fires
-    // while m_spellsCast[currentSide] is set AND this byte is clear, so it
+    // while bSpellsCast[currentSide] is set AND this byte is clear, so it
     // reads as a "casting restriction lifted" latch. Name role-derived -
     // nothing else decoded reaches it.
     unsigned char DebugNoSpellLimit;  // +0x13d74

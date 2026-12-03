@@ -604,30 +604,30 @@ void combatManager::setupGridForArmy(const army* thisArmy)
     if (thisArmy->armyType == eCreatureArrowTower)
         return;
     // DC 0x842c8 tests gConfig+0x6c, the shade preference.
-    if (!gConfig.iCombatGridLevel && !m_creaturePlacement)
+    if (!gConfig.iCombatGridLevel && !InPlacementPhase)
         return;
 
     thisArmy->getAttackMask(thisArmy->gridIndex, 2, -1);
-    memset(m_curDrawGridShade, 0, sizeof(m_curDrawGridShade));
+    memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
 
     int side = thisArmy->getControllingSide();
     gpSearchArray->seedCombatPosition(thisArmy, side, thisArmy->getSpeed(),
-                                      m_creaturePlacement, -1);
+                                      InPlacementPhase, -1);
 
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
         if (i == thisArmy->gridIndex) {
-            m_curDrawGridShade[i] = 1;
+            iCurDrawGridShade[i] = 1;
         } else if (thisArmy->is(creatureDoubleWide)
                    && i == thisArmy->gridIndex
                        + thisArmy->offsetToFront(-1)) {
-            m_curDrawGridShade[i] = 1;
+            iCurDrawGridShade[i] = 1;
         } else if (cell[i].bValidMove || cell[i].front_move) {
             if (cell[i].hasArmy()) {
                 if (cell[i].getArmy()->getOwningSide()
                         != thisArmy->getControllingSide())
-                    m_curDrawGridShade[i] = 1;
+                    iCurDrawGridShade[i] = 1;
             } else
-                m_curDrawGridShade[i] = 3;
+                iCurDrawGridShade[i] = 3;
         }
     }
 }
@@ -644,7 +644,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
     if (setupGrid) {
         if (isComputerAction()
                 || !IsLocalHuman[currentArmy->getControllingSide()])
-            memset(m_curDrawGridShade, 0, sizeof(m_curDrawGridShade));
+            memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
         else
             setupGridForArmy(currentArmy);
     }
@@ -652,7 +652,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
     if (postGridIsClean)
         g_combatGridPosted = 0;
 
-    if (!gConfig.iCombatGridLevel && !m_creaturePlacement
+    if (!gConfig.iCombatGridLevel && !InPlacementPhase
             && !gConfig.bCombatShowEntireGrid && !DebugShowBlockedHexes)
         return 0;
 
@@ -669,27 +669,27 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
         }
     }
 
-    if (gConfig.iCombatGridLevel || m_creaturePlacement) {
+    if (gConfig.iCombatGridLevel || InPlacementPhase) {
         unsigned char newGrid = 0;
         unsigned char oldGrid = 0;
         unsigned char changed = 0;
         int i;
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
-            if (m_lastDrawGridShade[i] != m_curDrawGridShade[i]) {
+            if (iLastDrawGridShade[i] != iCurDrawGridShade[i]) {
                 changed = 1;
                 break;
             }
         }
 
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
-            if (m_curDrawGridShade[i]) {
+            if (iCurDrawGridShade[i]) {
                 newGrid = 1;
                 break;
             }
         }
 
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
-            if (m_lastDrawGridShade[i]) {
+            if (iLastDrawGridShade[i]) {
                 oldGrid = 1;
                 break;
             }
@@ -703,8 +703,8 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
                 SLimitData updateLimits =
                     heroWindowManager::s_nullLimits;
                 for (i = 0; i < COMBAT_GRID_CELLS; i++) {
-                    if (m_lastDrawGridShade[i] != m_curDrawGridShade[i]
-                            || m_curDrawGridShade[i]) {
+                    if (iLastDrawGridShade[i] != iCurDrawGridShade[i]
+                            || iCurDrawGridShade[i]) {
                         updateLimits.include(cell[i].limits());
                     }
                 }
@@ -723,7 +723,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
 
         if (newGrid) {
             for (i = 0; i < COMBAT_GRID_CELLS; i++) {
-                if (m_curDrawGridShade[i]) {
+                if (iCurDrawGridShade[i]) {
                     SaveScreenPostGrid->Darken(
                         cell[i].hexULX, cell[i].hexULY, 45, 52,
                         CombatCellShaded, 0, 0);
@@ -747,7 +747,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
         g_combatGridPosted = 1;
     }
 
-    memcpy(m_lastDrawGridShade, m_curDrawGridShade, sizeof(m_lastDrawGridShade));
+    memcpy(iLastDrawGridShade, iCurDrawGridShade, sizeof(iLastDrawGridShade));
     return update;
 }
 
@@ -758,10 +758,10 @@ void combatManager::drawBackground()
 {
     if (isQuickCombat())
         return;
-    if (m_backgroundDrawn)
+    if (bBackgroundDrawn)
         return;
 
-    ResourceManager::GetBackdrop(m_backgroundName, SaveScreenPostGrid);
+    ResourceManager::GetBackdrop(cBkgName, SaveScreenPostGrid);
 
     int index = m_largeObstacleId;
     if (index >= 0) {
@@ -798,7 +798,7 @@ void combatManager::drawBackground()
     updateGrid(1, 0);
     SaveScreenPostGrid->Draw(0, 0, 800, 556,
                      gpWindowManager->screenBitmap, 0, 0, false);
-    m_backgroundDrawn = 1;
+    bBackgroundDrawn = 1;
 }
 
 // E:\gamedcs\drawing.cpp:982
@@ -970,7 +970,7 @@ void combatManager::drawFrame(bool update,
 
     if (g_chatMan.chatChanged()) {
         limitCreatureEffect = limitDraw = LimitToExtent = 0;
-        if (m_backgroundDrawn) {
+        if (bBackgroundDrawn) {
             SaveScreenPostGrid->Draw(
                 mainWindow->m_chatWidget->x,
                 mainWindow->m_chatWidget->y,
@@ -983,7 +983,7 @@ void combatManager::drawFrame(bool update,
             drawBackground();
         }
     } else if (refreshBackground) {
-        if (m_backgroundDrawn) {
+        if (bBackgroundDrawn) {
             if (limitCreatureEffect || limitDraw || LimitToExtent) {
                 SaveScreenPostGrid->Draw(
                     Extent.iMinX, Extent.iMinY,
@@ -1845,7 +1845,7 @@ void combatManager::cycleCombatScreen()
             bHeroEffect[side] = 1;
         } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
                    && !DohPlayedThisRound[side] && PlayDoh[side]) {
-            int player = m_playerIds[currControl];
+            int player = iPlayer[currControl];
             if (player != -1 && gpGame->isLocalHuman(player)) {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
@@ -1862,7 +1862,7 @@ void combatManager::cycleCombatScreen()
             }
         } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
                    && !YeahPlayedThisRound[side] && PlayYeah[side]) {
-            int player = m_playerIds[currControl];
+            int player = iPlayer[currControl];
             if (player != -1 && gpGame->isLocalHuman(player)) {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
@@ -1975,22 +1975,22 @@ void combatManager::spellEffect(int effect, army* targetArmy, int delay,
         targetArmy->currFrameType = cs_wince;
         while (frame < targetArmy->stdIcon->GetNumFrames(cs_wince)) {
             targetArmy->currFrameIndex = frame;
-            if (frame < m_powSprite->GetNumFrames(cs_walk))
-                m_powFrameIndex = frame;
+            if (frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk))
+                gCurSpellEffectFrame = frame;
             else
-                m_powFrameIndex = m_powSprite->GetNumFrames(cs_walk);
+                gCurSpellEffectFrame = gCurLoadedSpellIcon->GetNumFrames(cs_walk);
             drawFrame(true, false, false, 100, true, true);
             frame++;
         }
         targetArmy->currFrameType = cs_wait;
         targetArmy->currFrameIndex = 0;
-        if (frame >= m_powSprite->GetNumFrames(cs_walk))
+        if (frame >= gCurLoadedSpellIcon->GetNumFrames(cs_walk))
             drawFrame(true, false, false, 0, true, false);
     }
 
     playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
-    while (frame < m_powSprite->GetNumFrames(cs_walk)) {
-        m_powFrameIndex = frame;
+    while (frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk)) {
+        gCurSpellEffectFrame = frame;
         drawFrame(true, false, false, delay, true, true);
         frame++;
     }
@@ -2023,30 +2023,30 @@ void combatManager::spellEffect(int effect, int hex, int delay,
     int y;
     switch (traits.m_flags & 0xf) {
     case SPELL_EFFECT_PLACE_OVERHEAD:
-        x = cell[hex].refX - m_powSprite->GetWidth() / 2;
-        y = cell[hex].hexULY - m_powSprite->GetHeight() + 52;
+        x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
+        y = cell[hex].hexULY - gCurLoadedSpellIcon->GetHeight() + 52;
         break;
     case SPELL_EFFECT_PLACE_CENTERED:
-        x = cell[hex].refX - m_powSprite->GetWidth() / 2;
-        y = cell[hex].refY - m_powSprite->GetHeight() / 2 - 37;
+        x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
+        y = cell[hex].refY - gCurLoadedSpellIcon->GetHeight() / 2 - 37;
         break;
     case SPELL_EFFECT_PLACE_HEX:
         x = cell[hex].hexULX;
-        y = cell[hex].hexULY - m_powSprite->GetHeight() + 52;
+        y = cell[hex].hexULY - gCurLoadedSpellIcon->GetHeight() + 52;
         break;
     }
 
     playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
-    for (int frame = 0; frame < m_powSprite->GetNumFrames(cs_walk); frame++) {
+    for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk); frame++) {
         drawFrame(false, false, false, delay, true, true);
 
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-        m_powSprite->DrawSpellEffect(
-            0, frame, 0, 0, m_powSprite->GetWidth(), m_powSprite->GetHeight(),
+        gCurLoadedSpellIcon->DrawSpellEffect(
+            0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
             screen, x, y, false, (traits.m_flags >> 8) & 1);
         // DC drawing.cpp:2650 uses the CSprite bitmap overload; 2653/2654
         // update only when ScrollTo did not redraw the viewport.
-        if (!scrollTo(x, y, m_powSprite->GetWidth(), m_powSprite->GetHeight(),
+        if (!scrollTo(x, y, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
                       true, true, true))
             updateCombatArea();
     }

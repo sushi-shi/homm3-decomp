@@ -14,7 +14,7 @@ int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char moveUnlimi
     if (!combatManager::validHex(fpTargetCellIndex))
         return 0;
     int moves;
-    if (!gpCombatManager->m_creaturePlacement && !moveUnlimited)
+    if (!gpCombatManager->InPlacementPhase && !moveUnlimited)
         moves = getSpeed();
     else
         moves = 99;
@@ -23,7 +23,7 @@ int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char moveUnlimi
         moves = 0;
     int group = getControllingSide();
     return gpSearchArray->findCombatPath(this, group, fpTargetCellIndex,
-        gpCombatManager->m_creaturePlacement, moves, -1);
+        gpCombatManager->InPlacementPhase, moves, -1);
 }
 
 VA(0x00523a70, 0xA8)
@@ -128,7 +128,7 @@ int army::getAdjacentCellIndex(int currIndex, int direction) const
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = (facing == FACING_DEFENDER)
             ? COMBAT_DIRECTION_SOUTHWEST : COMBAT_DIRECTION_SOUTHEAST;
-    return gpCombatManager->m_adjacentCells[currIndex][direction];
+    return gpCombatManager->gAdjacentIndex[currIndex][direction];
 }
 
 VA(0x00523df0, 0x86)
@@ -162,7 +162,7 @@ int getAdjacentCellIndexNoArmy(int currIndex, int direction)
         direction = COMBAT_DIRECTION_NORTHWEST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
         direction = COMBAT_DIRECTION_SOUTHWEST;
-    return gpCombatManager->m_adjacentCells[currIndex][direction];
+    return gpCombatManager->gAdjacentIndex[currIndex][direction];
 }
 
 VA(0x00523ec0, 0x1F)

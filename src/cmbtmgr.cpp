@@ -612,13 +612,13 @@ int combatManager::open(int newPriority)
     initNonVisualVars();
     setupAndLoadObstacles();
 
-    memset(m_lastDrawGridShade, 0, COMBAT_GRID_CELLS);
-    memset(m_curDrawGridShade, 0, COMBAT_GRID_CELLS);
+    memset(iLastDrawGridShade, 0, COMBAT_GRID_CELLS);
+    memset(iCurDrawGridShade, 0, COMBAT_GRID_CELLS);
 
-    m_backgroundDrawn = 0;
+    bBackgroundDrawn = 0;
     giCycleType = iCombatCycleType;
-    m_powSprite = NULL;
-    m_powSpellEffect = -1;
+    gCurLoadedSpellIcon = NULL;
+    gCurLoadedSpellEffect = -1;
 
     int leftTactics = Heroes[0]
         ? Heroes[0]->getSecondarySkill(eSecSkillBattleTactics) : 0;
@@ -626,10 +626,10 @@ int combatManager::open(int newPriority)
         ? Heroes[1]->getSecondarySkill(eSecSkillBattleTactics) : 0;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
-    m_creaturePlacement = BattleTacticsAdvantage != 0 && !IsSurrounded;
-    if (m_creaturePlacement && !isQuickCombat() && IsHuman[tacticsSide]
+    InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
+    if (InPlacementPhase && !isQuickCombat() && IsHuman[tacticsSide]
             && !(Heroes[tacticsSide]->formation & 2))
-        m_creaturePlacement = false;
+        InPlacementPhase = false;
 
     turn_number = 0;
     currControl = 1;
@@ -641,7 +641,7 @@ int combatManager::open(int newPriority)
     if (isQuickCombat()) {
         mainWindow = NULL;
     } else {
-        mainWindow = new TCombatWindow(m_creaturePlacement);
+        mainWindow = new TCombatWindow(InPlacementPhase);
         if (!mainWindow)
             memError();
         gpWindowManager->addWindow(mainWindow, -1, true);
@@ -649,9 +649,9 @@ int combatManager::open(int newPriority)
 
     updateArmyLuckAndMorale();
     in_second_phase = 0;
-    if (m_creaturePlacement && !isQuickCombat()) {
+    if (InPlacementPhase && !isQuickCombat()) {
         currControl = BattleTacticsAdvantage <= 0;
-        if (!gpGame->isLocalHuman(m_playerIds[currControl])) {
+        if (!gpGame->isLocalHuman(iPlayer[currControl])) {
             mainWindow->widgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
@@ -697,15 +697,15 @@ int combatManager::open(int newPriority)
     strcpy(cMgrName,
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
-    if (m_creaturePlacement
-            && gpGame->isLocalHuman(m_playerIds[currControl])
-            && gpGame->player[m_playerIds[currControl]]
+    if (InPlacementPhase
+            && gpGame->isLocalHuman(iPlayer[currControl])
+            && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !isQuickCombat()) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        gpGame->player[m_playerIds[currControl]].placement_help_enabled = 0;
+        gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
     g_chatMan.resumeTimeOuts();
@@ -785,7 +785,7 @@ void combatManager::loadIcons()
                 ? DATA_COMPGEN(0x0066ff04, leftFlagSpriteName, "CmFlagL.def")
                 : DATA_COMPGEN(0x0066fef8, rightFlagSpriteName, "CmFlagR.def"));
             setPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
-                m_playerIds[side]);
+                iPlayer[side]);
         } else {
             cmbtHero[side] = NULL;
             cmbtHeroFlag[side] = NULL;
@@ -982,30 +982,30 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
     g_combatSeed = seed;
     sRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
-    m_combatCell = gpAdvManager->getCell(point);
+    EventCell = gpAdvManager->getCell(point);
     auto_retreat_on = 1;
     if (leftHero)
-        m_playerIds[0] = leftHero->playerOwner;
+        iPlayer[0] = leftHero->playerOwner;
     else
-        m_playerIds[0] = -1;
-    m_playerIds[1] = rightPlayer;
+        iPlayer[0] = -1;
+    iPlayer[1] = rightPlayer;
     Heroes[0] = leftHero;
     ArmyGroups[0] = leftArmyGroup;
     Heroes[1] = rightHero;
     ArmyGroups[1] = rightArmyGroup;
     for (int side = 0; side < 2; side++) {
-        if (m_playerIds[side] >= 0) {
-            IsHuman[side] = gpGame->isHuman(m_playerIds[side]);
-            IsLocalHuman[side] = gpGame->isLocalHuman(m_playerIds[side]);
+        if (iPlayer[side] >= 0) {
+            IsHuman[side] = gpGame->isHuman(iPlayer[side]);
+            IsLocalHuman[side] = gpGame->isLocalHuman(iPlayer[side]);
             m_hasAngelicAlliance[side] =
-                gpGame->player[m_playerIds[side]].hasGivenArtifact(eArtifactAngelicAlliance);
+                gpGame->player[iPlayer[side]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
             IsHuman[side] = 0;
             IsLocalHuman[side] = 0;
             m_hasAngelicAlliance[side] = 0;
         }
         m_artifactCast[side] = 1;
-        m_spellsCast[side] = 0;
+        bSpellsCast[side] = 0;
         m_turnSinceLastEnchanter[side] = 30000;
     }
     if (rightTown) {
@@ -1040,7 +1040,7 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
     }
     determineCombatTerrain();
     IsSurrounded = isSurrounded;
-    m_backgroundName = getBackgroundName();
+    cBkgName = getBackgroundName();
 }
 
 // E:\gamedcs\cmbtmgr.cpp:1348
@@ -1136,7 +1136,7 @@ void combatManager::initNonVisualVars()
     EagleEyeSpellLearned[0].clear();
     EagleEyeSpellLearned[1].clear();
 
-    m_nextAction = 0;
+    giNextAction = 0;
     SummonedElemental[0] = -1;
     SummonedElemental[1] = -1;
     lastCellIndex = -1;
@@ -1175,7 +1175,7 @@ void combatManager::setupAdjacencyArray()
                 direction++) {
             // DC cmbtmgr.cpp:1541 names InInvisibleColumn here.
             if (inInvisibleColumn(hex)) {
-                m_adjacentCells[hex][direction] = -1;
+                gAdjacentIndex[hex][direction] = -1;
                 if (column == 0) {
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         continue;
@@ -1209,12 +1209,12 @@ void combatManager::setupAdjacencyArray()
                 int adjacentColumn = gridX(adjacent);
                 if (adjacentColumn != 0
                         && adjacentColumn != COMBAT_GRID_LAST_COLUMN) {
-                    m_adjacentCells[hex][direction] =
+                    gAdjacentIndex[hex][direction] =
                         static_cast<short>(adjacent);
                     continue;
                 }
             }
-            m_adjacentCells[hex][direction] = -1;
+            gAdjacentIndex[hex][direction] = -1;
         }
     }
 }
@@ -1236,7 +1236,7 @@ void combatManager::updateArmyGroup(int whichSide)
 
         if (current.is(creatureImmobilized))
             continue;
-        if (m_playerIds[whichSide] != -1) {
+        if (iPlayer[whichSide] != -1) {
             if (current.is(creatureSummoned))
                 continue;
         }
@@ -1299,31 +1299,31 @@ void combatManager::determineCombatTerrain()
         terrain = combatTown->getNativeTerrain();
     } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
             || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
-            || (m_combatCell->getMapObject() == SHIPWRECK
-                && m_combatCell->is_trigger)
-            || (m_combatCell->getMapObject() == DERELICT_SHIP
-                && m_combatCell->is_trigger)) {
+            || (EventCell->getMapObject() == SHIPWRECK
+                && EventCell->is_trigger)
+            || (EventCell->getMapObject() == DERELICT_SHIP
+                && EventCell->is_trigger)) {
         terrain = eTerrainWater;
         OnBoats = 1;
     } else if (map_point.z > 0) {
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
-    } else if (m_combatCell->getMapObject() == MINE
-            && m_combatCell->is_trigger
-            && (gpGame->getMine(m_combatCell->getMapExtraInfo())->type
+    } else if (EventCell->getMapObject() == MINE
+            && EventCell->is_trigger
+            && (gpGame->getMine(EventCell->getMapExtraInfo())->type
                     == COMBAT_MINE_TYPE_6
-                || gpGame->getMine(m_combatCell->getMapExtraInfo())->type
+                || gpGame->getMine(EventCell->getMapExtraInfo())->type
                     == COMBAT_MINE_TYPE_4
-                || gpGame->getMine(m_combatCell->getMapExtraInfo())->is_abandoned)) {
+                || gpGame->getMine(EventCell->getMapExtraInfo())->is_abandoned)) {
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
-    } else if (m_combatCell->m_flags0011 & 0x200) {
+    } else if (EventCell->m_flags0011 & 0x200) {
         m_magicTerrain = 0;
         terrain = COMBAT_TERRAIN_SAND;
     } else {
-        terrain = m_combatCell->GroundSet;
+        terrain = EventCell->GroundSet;
     }
     combatTerrain = terrain;
 
-    switch (m_combatCell->getSpecialTerrain()) {
+    switch (EventCell->getSpecialTerrain()) {
     case MAGIC_PLAINS:
         m_magicTerrain = 1;
         break;
@@ -1352,7 +1352,7 @@ void combatManager::determineCombatTerrain()
         m_magicTerrain = 9;
         break;
     case GARRISON:
-        OnAntiMagicGarrison = m_combatCell->objectIndex == 1;
+        OnAntiMagicGarrison = EventCell->objectIndex == 1;
         break;
     }
 }
@@ -1474,7 +1474,7 @@ void combatManager::checkApplyGoodMorale(int group, int index)
     if (index < 0)
         return;
     army* stack = &Armies[group][index];
-    if (m_creaturePlacement)
+    if (InPlacementPhase)
         return;
     if (stack->is(creatureDefending))
         return;
@@ -1620,11 +1620,11 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                         continue;
                     if (stack->reset_this_round && stack->isIncapacitated())
                         continue;
-                    if (m_creaturePlacement) {
+                    if (InPlacementPhase) {
                         if (!stack->sMonInfo.speed)
                             continue;
                     }
-                    if (m_creaturePlacement) {
+                    if (InPlacementPhase) {
                         if (BattleTacticsAdvantage > 0 && side != 0)
                             continue;
                         if (BattleTacticsAdvantage < 0 && side != 1)
@@ -1632,7 +1632,7 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                     }
                     if (stack->armyType == eCreatureAmmoCart)
                         continue;
-                    if (m_creaturePlacement && stack->is(creatureSiegeWeapon))
+                    if (InPlacementPhase && stack->is(creatureSiegeWeapon))
                         continue;
                     if (best && actsBefore(best, stack))
                         continue;
@@ -1644,7 +1644,7 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                     best->newTurn();
                 if (best->isIncapacitated())
                     continue;
-                if (checkingForBadMorale && !m_creaturePlacement
+                if (checkingForBadMorale && !InPlacementPhase
                     && !in_second_phase) {
                     if (checkApplyBadMorale(best->group, best->index))
                         continue;
@@ -1707,7 +1707,7 @@ void combatManager::setNextArmy(int group, int index)
     currArmyGroup = group;
     currArmyIndex = index;
     currControl = stack->getControllingSide();
-    if (!m_creaturePlacement) {
+    if (!InPlacementPhase) {
         if (m_artifactCast[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {
@@ -2055,11 +2055,11 @@ void combatManager::chooseArrowTowerAction()
 
     int target = chooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
     if (target < 0) {
-        m_nextAction = AI_ORDER_NONE;
+        giNextAction = AI_ORDER_NONE;
         return;
     }
-    m_nextAction = AI_ORDER_SHOOT;
-    m_nextActionGridIndex = Armies[0][target].gridIndex;
+    giNextAction = AI_ORDER_SHOOT;
+    giNextActionGridIndex = Armies[0][target].gridIndex;
 }
 
 // Original: combatManager::ComputeDamageModifier; cmbtmgr.cpp:2727
@@ -2641,7 +2641,7 @@ bool combatManager::isAdjacent(int first, int second) const
 {
     if (validHex(first) && validHex(second)) {
         for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-            if (m_adjacentCells[first][i] == second)
+            if (gAdjacentIndex[first][i] == second)
                 return true;
         }
     }
@@ -3058,7 +3058,7 @@ void combatManager::combatSystemOptions()
 {
     TCombatOptionsWindow options;
     options.doModal();
-    m_backgroundDrawn = 0;
+    bBackgroundDrawn = 0;
     updateGrid(0, 1);
     drawFrame(true, false, false, 0, true, false);
 }
@@ -3127,8 +3127,8 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
             if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
                 initiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                if (m_nextAction == AI_ORDER_CAST_SPELL)
-                    m_nextAction = AI_ORDER_CREATURE_SPELL;
+                if (giNextAction == AI_ORDER_CAST_SPELL)
+                    giNextAction = AI_ORDER_CREATURE_SPELL;
             }
         }
         delete view;
@@ -3201,7 +3201,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
 
         int numFrames = 0;
         if (showSomePowEffect)
-            numFrames = m_powSprite->GetNumFrames(0);
+            numFrames = gCurLoadedSpellIcon->GetNumFrames(0);
 
         int attackFrames = 0;
         int winceFrames = 0;
@@ -3296,8 +3296,8 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int resetLimitCreature
             }
 
             if (showSomePowEffect
-                    && frameCount < m_powSprite->GetNumFrames(0))
-                m_powFrameIndex = frameCount;
+                    && frameCount < gCurLoadedSpellIcon->GetNumFrames(0))
+                gCurSpellEffectFrame = frameCount;
 
             drawFrame(false, true, false, 100, true, true);
             // DC cmbtmgr.cpp:4389 retains this rectangle helper.
@@ -3433,7 +3433,7 @@ bool combatManager::enemyIsAdjacent(const army* currentArmy, int gridIndex,
                                     const army* excluded) const
 {
     for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int hex = m_adjacentCells[gridIndex][i];
+        int hex = gAdjacentIndex[gridIndex][i];
         if (hex >= 0) {
             army* a = cell[hex].getArmy();
             if (currentArmy->isEnemy(a) && a != excluded)
@@ -3823,8 +3823,8 @@ bool combatManager::isQuickCombat() const
     if (!gbRemoteOn || !IsHuman[0] || !IsHuman[1])
         return gConfig.QuickCombat != 0;
 
-    const playerData& firstPlayer = gpGame->player[m_playerIds[0]];
-    const playerData& secondPlayer = gpGame->player[m_playerIds[1]];
+    const playerData& firstPlayer = gpGame->player[iPlayer[0]];
+    const playerData& secondPlayer = gpGame->player[iPlayer[1]];
     if (firstPlayer.quickCombat && secondPlayer.quickCombat)
         return true;
     return false;

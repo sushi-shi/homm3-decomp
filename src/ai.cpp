@@ -282,7 +282,7 @@ bool combatManager::aiCheckRetreat()
             if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
-                artifact, m_playerIds[currControl]);
+                artifact, iPlayer[currControl]);
             artifactsValue += max(
                 artifactValue,
                 static_cast<long>(
@@ -294,7 +294,7 @@ bool combatManager::aiCheckRetreat()
             if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
-                artifact, m_playerIds[currControl]);
+                artifact, iPlayer[currControl]);
             artifactsValue += max(
                 artifactValue,
                 static_cast<long>(
@@ -544,9 +544,9 @@ bool combatManager::chooseCyclopsAction(long bestValue, long side, type_AI_comba
                 break;
         }
     }
-    m_nextAction = 9;
-    m_nextActionGridIndex = s_wallTargets[walls[target]].m_targetHex;
-    m_nextActionExtra = -1;
+    giNextAction = 9;
+    giNextActionGridIndex = s_wallTargets[walls[target]].m_targetHex;
+    giNextActionExtra = -1;
     return true;
 }
 
@@ -565,15 +565,15 @@ void combatManager::chooseShooterAction(const army* currentArmy, bool simulated,
             && chooseCyclopsAction(bestValue, side, data))
         return;
     if (actionValue < 0) {
-        m_nextAction = 3;
+        giNextAction = 3;
         return;
     }
     if (data.kills_only && !bestValue) {
         data.kills_only = false;
         actionValue = chooseShooterTarget(currentArmy, data, bestValue);
     }
-    m_nextAction = AI_ORDER_SHOOT;
-    m_nextActionGridIndex = actionValue;
+    giNextAction = AI_ORDER_SHOOT;
+    giNextActionGridIndex = actionValue;
 }
 
 // E:\gamedcs\ai.cpp:597 - combatManager::find_move_order's std::sort
@@ -720,9 +720,9 @@ bool combatManager::moveToward(const army* currentArmy, long targetHex, const lo
 {
     if (!currentArmy->getSpellTime(eSpellBind) && currentArmy->getSpeed()) {
         gpSearchArray->findCombatPath(currentArmy, currControl, targetHex,
-                                      m_creaturePlacement, 0x7f, -1);
+                                      InPlacementPhase, 0x7f, -1);
         if (static_cast<long>(gpSearchArray->getPathSteps()) > 0) {
-            m_nextAction = 2;
+            giNextAction = 2;
             long moveLeft = currentArmy->getSpeed();
             long pathIndex = gpSearchArray->getPathSteps() - 1;
             long step;
@@ -734,10 +734,10 @@ bool combatManager::moveToward(const army* currentArmy, long targetHex, const lo
 
             bestDanger = 0;
             startDanger = 0;
-            m_nextActionGridIndex = hex;
-            if (m_creaturePlacement)
+            giNextActionGridIndex = hex;
+            if (InPlacementPhase)
                 moveLeft = pathIndex + 1;
-            if (m_creaturePlacement || in_second_phase)
+            if (InPlacementPhase || in_second_phase)
                 considerWaiting = 0;
             if (gpGame->m_setup.difficulty < 2 && !IsHuman[currentArmy->group])
                 considerWaiting = 0;
@@ -771,10 +771,10 @@ bool combatManager::moveToward(const army* currentArmy, long targetHex, const lo
                                     && enemyAttacks != NULL)
                                 || (enemyAttacks[hex] >= bestDanger
                                     && enemyAttacks[secondHex] >= bestDanger)) {
-                            if (!m_creaturePlacement
+                            if (!InPlacementPhase
                                     || !isOutsidePlacementBoundry(
                                             currentArmy->group, hex)) {
-                                m_nextActionGridIndex = hex;
+                                giNextActionGridIndex = hex;
                                 committed = 1;
                                 if (enemyAttacks != NULL) {
                                     bestDanger = enemyAttacks[hex];
@@ -795,11 +795,11 @@ bool combatManager::moveToward(const army* currentArmy, long targetHex, const lo
                 }
             }
 
-            if (considerWaiting && m_nextActionGridIndex != hex
+            if (considerWaiting && giNextActionGridIndex != hex
                     && bestDanger >= startDanger)
-                m_nextAction = 8;
-            if (m_nextActionGridIndex == currentArmy->gridIndex)
-                m_nextAction = considerWaiting ? 8 : 3;
+                giNextAction = 8;
+            if (giNextActionGridIndex == currentArmy->gridIndex)
+                giNextAction = considerWaiting ? 8 : 3;
             return 1;
         }
     }
@@ -1129,7 +1129,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
                     continue;
                 if (gpSearchArray->isMoat(static_cast<short>(hex)))
                     continue;
-                long adjacent = m_adjacentCells[hex][direction];
+                long adjacent = gAdjacentIndex[hex][direction];
                 if (!validHex(adjacent))
                     continue;
                 const pathCell* other = gpSearchArray->getHex(adjacent);
@@ -1181,7 +1181,7 @@ bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client
         const pathCell* path = currentSearchArray->getHex(hex);
         if (!path->visited)
             continue;
-        long travelTime = m_creaturePlacement
+        long travelTime = InPlacementPhase
                 ? 1
                 : currentSearchArray->getTravelTime(currentArmy, hex);
         long hexesCovered;
@@ -1240,7 +1240,7 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
         if (!chooseDefenseHex(currentArmy, client, &hex, &openHexes,
                                 currentSearchArray))
             continue;
-        long time = m_creaturePlacement
+        long time = InPlacementPhase
                 ? 1
                 : currentSearchArray->getTravelTime(currentArmy, hex);
         long value = client->getTotalCombatValue(estimate->lowest_attack,
@@ -1261,7 +1261,7 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
     if (bestClient == NULL)
         return false;
     if (hex == currentArmy->gridIndex) {
-        m_nextAction = 3;
+        giNextAction = 3;
         return true;
     }
     moveToward(currentArmy, bestHex, NULL, 0);
@@ -1441,8 +1441,8 @@ bool combatManager::chooseCreatureSpell(const army* currentArmy, long& bestValue
     }
     if (bestHex < 0)
         return false;
-    m_nextAction = AI_ORDER_CREATURE_SPELL;
-    m_nextActionGridIndex = bestHex;
+    giNextAction = AI_ORDER_CREATURE_SPELL;
+    giNextActionGridIndex = bestHex;
     return true;
 }
 
@@ -1477,8 +1477,8 @@ bool combatManager::chooseFaerieDragonSpellTarget(
     }
     if (bestHex < 0)
         return false;
-    m_nextAction = AI_ORDER_CREATURE_SPELL;
-    m_nextActionGridIndex = bestHex;
+    giNextAction = AI_ORDER_CREATURE_SPELL;
+    giNextActionGridIndex = bestHex;
     return true;
 }
 
@@ -1567,8 +1567,8 @@ bool combatManager::chooseResurrectAction(const army* currentArmy, long& bestVal
     }
     if (bestTargetHex < 0)
         return false;
-    m_nextActionGridIndex = bestTargetHex;
-    m_nextAction = AI_ORDER_CREATURE_SPELL;
+    giNextActionGridIndex = bestTargetHex;
+    giNextAction = AI_ORDER_CREATURE_SPELL;
     return true;
 }
 
@@ -1577,7 +1577,7 @@ DC_ADDRESS(0x026464, 0x96)
 MAC_ADDRESS(0x023278, 0x148)
 bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, type_AI_combat_parameters* estimate)
 {
-    if (m_creaturePlacement)
+    if (InPlacementPhase)
         return false;
     if (!canCastSpells(estimate->getGroup(), false))
         return false;
@@ -1708,8 +1708,8 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 
 // Things worth knowing about the transcription:
 //   * the two AI_ORDER_MOVE_AND_ATTACK exits store in DIFFERENT orders -
-//     the teleport one writes m_nextAction, m_nextActionExtra,
-//     m_nextActionGridIndex, the commit one m_nextActionExtra first.
+//     the teleport one writes giNextAction, giNextActionExtra,
+//     giNextActionGridIndex, the commit one giNextActionExtra first.
 //   * DC 2119..2138 puts the defensive action in its own positive scope
 //     after the fortification arm.
 //   * the moat-row walk is the fortification arm's last resort: index
@@ -1758,7 +1758,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         gpSearchArray->markTeleport(currentArmy, ourGroup);
     else
         gpSearchArray->seedCombatPosition(currentArmy, ourGroup, budget,
-                                          m_creaturePlacement, -1);
+                                          InPlacementPhase, -1);
     unsigned char stayingInCastle = shouldStayInCastle(&estimate);
 
     for (long i = 0; i < numArmies[enemyGroup]; i++) {
@@ -1861,15 +1861,15 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
     actionValue = max(bestValue, bestHexValue);
     if (teleport) {
         if (bestTarget != NULL && actionValue >= 0) {
-            m_nextAction = AI_ORDER_MOVE_AND_ATTACK;
-            m_nextActionExtra = bestHex;
-            m_nextActionGridIndex = bestTarget->gridIndex;
+            giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+            giNextActionExtra = bestHex;
+            giNextActionGridIndex = bestTarget->gridIndex;
             return true;
         }
-        m_nextAction = 3;
+        giNextAction = 3;
         return true;
     }
-    if (!estimate.simulated && !m_creaturePlacement
+    if (!estimate.simulated && !InPlacementPhase
             && chooseSpellAction(currentArmy, &actionValue, &estimate))
         return true;
     if (bestIsBlockingAction) {
@@ -1901,7 +1901,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
                 moveToward(currentArmy, hex, enemyAttacks, 0);
                 return true;
             }
-            m_nextAction = 3;
+            giNextAction = 3;
             return true;
         }
     }
@@ -1926,10 +1926,10 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
     }
 
     actionValue = bestValue;
-    if (bestTime <= 1 && !m_creaturePlacement) {
-        m_nextActionExtra = bestHex;
-        m_nextAction = AI_ORDER_MOVE_AND_ATTACK;
-        m_nextActionGridIndex = bestTarget->gridIndex;
+    if (bestTime <= 1 && !InPlacementPhase) {
+        giNextActionExtra = bestHex;
+        giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+        giNextActionGridIndex = bestTarget->gridIndex;
         return true;
     }
     if (bestHex == currentArmy->gridIndex)
@@ -1957,10 +1957,10 @@ long combatManager::chooseMeleeAction(const army* currentArmy, bool teleport, bo
     if (!simulated && chooseSpellAction(currentArmy, &actionValue, &data))
         return actionValue;
     if (!in_second_phase && (gpGame->m_setup.difficulty >= 2 || IsHuman[side])) {
-        m_nextAction = 8;
+        giNextAction = 8;
         return 0;
     }
-    m_nextAction = 3;
+    giNextAction = 3;
     return 0;
 }
 
@@ -1974,13 +1974,13 @@ void combatManager::placeShooter(const army* currentArmy)
     long newHex;
     if (!currentArmy->getSpeed() ||
         (!gpGame->m_setup.difficulty && !IsHuman[currControl])) {
-        m_nextAction = 8;
+        giNextAction = 8;
         return;
     }
     bestHex = currentArmy->gridIndex;
     bestOpenHexes = 100;
     gpSearchArray->seedCombatPosition(currentArmy, currControl, 127,
-                                      m_creaturePlacement, -1);
+                                      InPlacementPhase, -1);
     for (newHex = 0; newHex < COMBAT_GRID_CELLS; newHex++) {
         if (!validHex(newHex) || isOutsidePlacementBoundry(currControl, newHex))
             continue;
@@ -2009,11 +2009,11 @@ void combatManager::placeShooter(const army* currentArmy)
         bestOpenHexes = value;
     }
     if (bestHex == currentArmy->gridIndex) {
-        m_nextAction = 8;
+        giNextAction = 8;
         return;
     }
-    m_nextAction = 2;
-    m_nextActionGridIndex = bestHex;
+    giNextAction = 2;
+    giNextActionGridIndex = bestHex;
     return;
 }
 
@@ -2050,9 +2050,9 @@ void combatManager::doCompAI(int whichGroup)
         action = 2;
     else
         action = 3;
-    m_nextAction = 3;
+    giNextAction = 3;
     if (action == 1) {
-        if (m_creaturePlacement)
+        if (InPlacementPhase)
             placeShooter(currentArmy);
         else
             chooseShooterAction(currentArmy, false, currControl);
@@ -2083,16 +2083,16 @@ void combatManager::berserkAttack(army* currentArmy, const army* target)
     long hex = target->gridIndex;
     if (inInvisibleColumn(hex) && target->is(creatureDoubleWide))
         hex = target->getSecondGridIndex();
-    gpSearchArray->findCombatPath(currentArmy, -1, hex, m_creaturePlacement,
+    gpSearchArray->findCombatPath(currentArmy, -1, hex, InPlacementPhase,
                                   127, -1);
     if (gpSearchArray->getPathSteps() == 0) {
-        m_nextAction = AI_ORDER_NONE;
+        giNextAction = AI_ORDER_NONE;
         return;
     }
     if (gpSearchArray->getPathSteps() == 1) {
-        m_nextAction = AI_ORDER_MOVE_AND_ATTACK;
-        m_nextActionExtra = currentArmy->gridIndex;
-        m_nextActionGridIndex = target->gridIndex;
+        giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+        giNextActionExtra = currentArmy->gridIndex;
+        giNextActionGridIndex = target->gridIndex;
         if (target->group == currentArmy->group)
             PlayDoh[target->group] = 1;
         return;
@@ -2105,9 +2105,9 @@ void combatManager::berserkAttack(army* currentArmy, const army* target)
         moveToward(currentArmy, step, NULL, 0);
         return;
     }
-    m_nextAction = AI_ORDER_MOVE_AND_ATTACK;
-    m_nextActionExtra = step;
-    m_nextActionGridIndex = target->gridIndex;
+    giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+    giNextActionExtra = step;
+    giNextActionGridIndex = target->gridIndex;
     if (target->group == currentArmy->group)
         PlayDoh[target->group] = 1;
 }
@@ -2211,7 +2211,7 @@ MAC_ADDRESS(0x024cb8, 0x140)
 void combatManager::simulateMeleeAttack(army* currentArmy, army* target,
                                           long ourGroup)
 {
-    long hex = m_nextActionExtra;
+    long hex = giNextActionExtra;
     if (!validHex(hex))
         return;
 
@@ -2251,15 +2251,15 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
         unsigned char shooting = currentArmy->canShoot(NULL);
         if (shooting) {
             chooseShooterAction(currentArmy, true, ourGroup);
-            if (m_nextAction != AI_ORDER_SHOOT)
+            if (giNextAction != AI_ORDER_SHOOT)
                 continue;
         } else {
             chooseMeleeAction(currentArmy, false, true, ourGroup);
-            if (m_nextAction != AI_ORDER_MOVE_AND_ATTACK)
+            if (giNextAction != AI_ORDER_MOVE_AND_ATTACK)
                 continue;
         }
 
-        long hex = m_nextActionGridIndex;
+        long hex = giNextActionGridIndex;
         if (!validHex(hex))
             continue;
         army* target = cell[hex].getArmy();
@@ -2280,10 +2280,10 @@ MAC_ADDRESS(0x025024, 0xdc)
 void combatManager::simulateCombat(long ourGroup, unsigned char checkingSurrender)
 {
     std::vector<army*> order;
-    long savedAction = m_nextAction;
-    long savedExtra = m_nextActionExtra;
-    long savedGridIndex = m_nextActionGridIndex;
-    long savedGridIndex2 = m_nextActionGridIndex2;
+    long savedAction = giNextAction;
+    long savedExtra = giNextActionExtra;
+    long savedGridIndex = giNextActionGridIndex;
+    long savedGridIndex2 = giNextActionGridIndex2;
 
     findMoveOrder(&order);
     for (unsigned i = 0; i < order.size(); i++)
@@ -2292,10 +2292,10 @@ void combatManager::simulateCombat(long ourGroup, unsigned char checkingSurrende
     if (checkingSurrender)
         simulateActions(order, stoppedAt, 1 - ourGroup);
 
-    m_nextAction = savedAction;
-    m_nextActionExtra = savedExtra;
-    m_nextActionGridIndex = savedGridIndex;
-    m_nextActionGridIndex2 = savedGridIndex2;
+    giNextAction = savedAction;
+    giNextActionExtra = savedExtra;
+    giNextActionGridIndex = savedGridIndex;
+    giNextActionGridIndex2 = savedGridIndex2;
 }
 
 // E:\gamedcs\ai.cpp:2608..2693: separate outer/inner pointer inductions, a
@@ -2345,10 +2345,10 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
         if (!shooter) {
             if (meleeOnly)
                 currentSearchArray->seedCombatPosition(
-                    ours, ourGroup, ours->getSpeed(), m_creaturePlacement, -1);
+                    ours, ourGroup, ours->getSpeed(), InPlacementPhase, -1);
             else
                 currentSearchArray->seedCombatPosition(
-                    ours, ourGroup, 0x7f, m_creaturePlacement, -1);
+                    ours, ourGroup, 0x7f, InPlacementPhase, -1);
         }
 
         theirs = Armies[enemyGroup];
@@ -2385,15 +2385,15 @@ DC_ADDRESS(0x027b18, 0x15c)
 MAC_ADDRESS(0x0253d4, 0x170)
 bool combatManager::doSpellAI()
 {
-    m_nextAction = 0;
-    if (m_spellsCast[currControl])
+    giNextAction = 0;
+    if (bSpellsCast[currControl])
         return false;
-    if (m_creaturePlacement)
+    if (InPlacementPhase)
         return false;
     if (getCurrentArmy()->is(creatureSiegeWeapon))
         return false;
-    if (m_playerIds[currControl] >= 0
-        && gpGame->isHuman(m_playerIds[currControl])
+    if (iPlayer[currControl] >= 0
+        && gpGame->isHuman(iPlayer[currControl])
         && !((autoCombatOn || g_goSolo)
              && gConfig.AutoSpells)
         && !isQuickCombat())
@@ -2405,7 +2405,7 @@ bool combatManager::doSpellAI()
     type_AI_spellcaster caster(this, currControl, 0);
     if (caster.castSpell(aiCheckRetreat()))
         return true;
-    m_nextAction = 0;
+    giNextAction = 0;
     return false;
 }
 

@@ -716,34 +716,34 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
     }
 
     if (bShowPowEffect != 0 && numBoxOnly == 0) {
-        if (gpCombatManager->m_powFrameIndex
-            < gpCombatManager->m_powSprite->GetNumFrames(0)) {
+        if (gpCombatManager->gCurSpellEffectFrame
+            < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames(0)) {
             // The effect flags reuse x too.
-            x = g_spellEffectTraits[gpCombatManager->m_powSpellEffect]
+            x = g_spellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                     .m_flags;
             switch (x & 0xf) {
             case SPELL_EFFECT_PLACE_OVERHEAD:
-                powX = midX() - gpCombatManager->m_powSprite->GetWidth() / 2;
-                powY = bottomY() - gpCombatManager->m_powSprite->GetHeight();
+                powX = midX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
+                powY = bottomY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight();
                 break;
             case SPELL_EFFECT_PLACE_CENTERED:
-                powX = midX() - gpCombatManager->m_powSprite->GetWidth() / 2;
-                powY = midY() - gpCombatManager->m_powSprite->GetHeight() / 2;
+                powX = midX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
+                powY = midY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight() / 2;
                 break;
             case SPELL_EFFECT_PLACE_ABOVE:
-                powX = midX() - gpCombatManager->m_powSprite->GetWidth() / 2;
-                powY = topY() - gpCombatManager->m_powSprite->GetHeight();
+                powX = midX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
+                powY = topY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight();
                 break;
             case SPELL_EFFECT_PLACE_FLANK:
                 powX = frontX();
                 if (facing == 0)
-                    powX -= gpCombatManager->m_powSprite->GetWidth();
-                powY = midY() - gpCombatManager->m_powSprite->GetHeight() / 2;
+                    powX -= gpCombatManager->gCurLoadedSpellIcon->GetWidth();
+                powY = midY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight() / 2;
                 break;
             }
             gpCombatManager->drawSpellEffect(
-                gpCombatManager->m_powSprite,
-                gpCombatManager->m_powFrameIndex, powX, powY, facing == 0,
+                gpCombatManager->gCurLoadedSpellIcon,
+                gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,
                 (static_cast<unsigned long>(x) >> 8) & 1);
         }
     }
@@ -1950,7 +1950,7 @@ bool army::walkTo(int destIndex, bool restoreFacing)
     removeBinding();
     bool succeeded = true;
     long stop;
-    if (!gpCombatManager->m_creaturePlacement) {
+    if (!gpCombatManager->InPlacementPhase) {
         stop = gpSearchArray->getPathSteps() - getSpeed();
         if (stop < 0)
             stop = 0;
@@ -3317,13 +3317,13 @@ void army::goBerserk()
     getBerserkTargets(berserkTargets);
     int count = berserkTargets.size();
     if (count == 0) {
-        gpCombatManager->m_nextAction = AI_ORDER_NONE;
+        gpCombatManager->giNextAction = AI_ORDER_NONE;
         return;
     }
     army* target = berserkTargets[random(0, count - 1)];
     if (canShoot(NULL)) {
-        gpCombatManager->m_nextAction = AI_ORDER_SHOOT;
-        gpCombatManager->m_nextActionGridIndex = target->gridIndex;
+        gpCombatManager->giNextAction = AI_ORDER_SHOOT;
+        gpCombatManager->giNextActionGridIndex = target->gridIndex;
         if (target->getOwningSide() == getOwningSide())
             gpCombatManager->PlayDoh[getOwningSide()] = 1;
         return;
@@ -3963,7 +3963,7 @@ void army::setupAnimation()
     gpWindowManager->screenBitmap->Draw(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
-    gpCombatManager->m_backgroundDrawn = 0;
+    gpCombatManager->bBackgroundDrawn = 0;
 }
 
 // Run one animation sequence to the screen, frame by frame, pacing
@@ -4115,7 +4115,7 @@ void army::newTurn()
         sMonInfo.defenseSkill -= DefendBonus;
         sMonInfo.attributes &= ~creatureDefending;
     }
-    if (gpCombatManager->m_creaturePlacement != 0)
+    if (gpCombatManager->InPlacementPhase != 0)
         return;
     if (residualDamage > 0) {
         // Not getOwner(): DC NewTurn has no get_owner call.
@@ -4178,7 +4178,7 @@ void army::resetRound()
     reset_this_round = 0;
     setRetaliationCount();
 
-    if (gpCombatManager->m_creaturePlacement)
+    if (gpCombatManager->InPlacementPhase)
         return;
 
     decrementSpellRounds();

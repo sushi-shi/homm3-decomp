@@ -71,7 +71,7 @@ bool combatManager::automateCatapult()
         return false;
 
     if (fortificationLevel == eFortificationNone) {
-        m_nextAction = AI_ORDER_NONE;
+        giNextAction = AI_ORDER_NONE;
         return true;
     }
 
@@ -82,7 +82,7 @@ bool combatManager::automateCatapult()
             break;
     }
     if (target == kNumWallTargets) {
-        m_nextAction = AI_ORDER_NONE;
+        giNextAction = AI_ORDER_NONE;
         return true;
     }
 
@@ -152,16 +152,16 @@ bool combatManager::automateCatapult()
     }
 
 issueCatapultOrder:
-    m_nextAction = g_combatActionAttackWall;
-    m_nextActionGridIndex = s_wallTargets[target].m_targetHex;
-    m_nextActionExtra = -1;
+    giNextAction = g_combatActionAttackWall;
+    giNextActionGridIndex = s_wallTargets[target].m_targetHex;
+    giNextActionExtra = -1;
     return true;
 }
 
 // Original automate_first_aid_tent@@AAA_NXZ proves bool.
 // E:\gamedcs\command.cpp:193. The DC signature and sole local identify the
 // current-stack scan. The final two stores follow DC's separate statement
-// groups: store the target grid first, then clear m_nextActionExtra. The
+// groups: store the target grid first, then clear giNextActionExtra. The
 // Complete-only pointer overload of is_computer_action is used here.
 VA(0x00473ea0, 0x196)
 DC_ADDRESS(0x06b12c, 0x13c)
@@ -195,7 +195,7 @@ bool combatManager::automateFirstAidTent()
     }
 
     if (bestIndex < 0) {
-        m_nextAction = g_combatActionDefend;
+        giNextAction = g_combatActionDefend;
         return true;
     }
 
@@ -205,9 +205,9 @@ bool combatManager::automateFirstAidTent()
             return false;
     }
 
-    m_nextAction = g_combatActionFirstAid;
-    m_nextActionGridIndex = Armies[side][bestIndex].gridIndex;
-    m_nextActionExtra = -1;
+    giNextAction = g_combatActionFirstAid;
+    giNextActionGridIndex = Armies[side][bestIndex].gridIndex;
+    giNextActionExtra = -1;
     return true;
 }
 
@@ -241,9 +241,9 @@ void combatManager::doAnimations()
 MAC_ADDRESS(0x082384, 0x78)
 void combatManager::finishCreaturePlacement()
 {
-    if (!m_creaturePlacement)
+    if (!InPlacementPhase)
         return;
-    m_creaturePlacement = false;
+    InPlacementPhase = false;
     currArmyGroup = 1;
     currArmyIndex = 0;
     turn_number = 0;
@@ -281,7 +281,7 @@ int combatManager::main(message& msg)
         }
     }
 
-    if (!m_creaturePlacement && m_nextAction == 0 && gbThisNetHasControl) {
+    if (!InPlacementPhase && giNextAction == 0 && gbThisNetHasControl) {
         automaticTurn = automateFirstAidTent();
 
         automaticTurn |= automateTower();
@@ -307,14 +307,14 @@ int combatManager::main(message& msg)
             case RS_COMBAT_MAIN: {
                 CCombatMainMsg* combatMsg =
                     static_cast<CCombatMainMsg*>(netMsg);
-                m_nextAction = combatMsg->m_nextAction;
-                m_nextActionExtra = combatMsg->m_nextActionExtra;
-                m_nextActionGridIndex = combatMsg->m_nextActionGridIndex;
-                m_nextActionGridIndex2 = combatMsg->m_nextActionGridIndex2;
+                giNextAction = combatMsg->m_nextAction;
+                giNextActionExtra = combatMsg->m_nextActionExtra;
+                giNextActionGridIndex = combatMsg->m_nextActionGridIndex;
+                giNextActionGridIndex2 = combatMsg->m_nextActionGridIndex2;
                 g_logFile.log(
                     DATA_COMPGEN(0x00670218, receivedCombatActionLog,
                                  "Received action [%d]--> [%d,%d,%d]"),
-                    m_nextAction, m_nextActionExtra, m_nextActionGridIndex, m_nextActionGridIndex2);
+                    giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
                 sRand(combatMsg->m_seed);
                 goto process_action;
             }
@@ -354,7 +354,7 @@ int combatManager::main(message& msg)
     }
 
 process_action:
-    if (m_nextAction == 0) {
+    if (giNextAction == 0) {
         if (isComputerAction()) {
             checkGetAIMove();
         } else {
@@ -362,7 +362,7 @@ process_action:
         }
     }
 
-    if (m_nextAction != 0)
+    if (giNextAction != 0)
         result = processNextAction(msg, automaticTurn);
 
     return result;
@@ -417,7 +417,7 @@ void combatManager::setCombatDirections(int hex)
     for (attackAngle = COMBAT_ATTACK_ANGLE_0;
          attackAngle < COMBAT_ATTACK_ANGLE_COUNT; attackAngle++) {
         targetIndex = attackAngle / 2;
-        firstHex = m_adjacentCells[hex][targetIndex];
+        firstHex = gAdjacentIndex[hex][targetIndex];
         if (!validHex(firstHex))
             continue;
         firstIsValid = cell[firstHex].bValidMove
@@ -707,7 +707,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
     switch (currentArmy->armyType) {
     case eCreatureBallista:
     case eCreatureArrowTower:
-        if (m_creaturePlacement)
+        if (InPlacementPhase)
             return false;
         if (autoCombatOn && gConfig.AutoBallista)
             return true;
@@ -719,7 +719,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
             return true;
         break;
     case eCreatureCatapult:
-        if (m_creaturePlacement)
+        if (InPlacementPhase)
             return false;
         if (autoCombatOn && gConfig.AutoCatapult)
             return true;
@@ -729,7 +729,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
             return true;
         break;
     case eCreatureFirstAidTent:
-        if (m_creaturePlacement)
+        if (InPlacementPhase)
             return false;
         if (autoCombatOn && gConfig.AutoFirstAidTent)
             return true;
@@ -747,7 +747,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
     }
 
     int side = currentArmy->getControllingSide();
-    int player = m_playerIds[side];
+    int player = iPlayer[side];
     return player == -1 || !gpGame->isHuman(player);
 }
 
@@ -840,7 +840,7 @@ int combatManager::processCombatMsg(message& msg)
                 break;
 
             case TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID:
-                m_nextAction = g_combatActionDefend;
+                giNextAction = g_combatActionDefend;
                 break;
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_2_ID:
@@ -864,21 +864,21 @@ int combatManager::processCombatMsg(message& msg)
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    m_nextAction = g_combatActionRetreat;
+                    giNextAction = g_combatActionRetreat;
                 resetMouse();
                 return MESSAGE_DISPATCH_CONSUME;
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_0_ID:
                 if (doSurrender()) {
-                    if (gpGame->player[m_playerIds[currControl]].resources[GOLD]
+                    if (gpGame->player[iPlayer[currControl]].resources[GOLD]
                             < g_surrenderCost) {
                         normalDialog(
                             (*g_generalText)[GENERAL_TEXT_COMBAT_NOT_ENOUGH_GOLD],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                             -1, 0);
                     } else {
-                        m_nextAction = g_combatActionSurrender;
-                        m_nextActionExtra = g_surrenderCost;
+                        giNextAction = g_combatActionSurrender;
+                        giNextActionExtra = g_surrenderCost;
                     }
                 }
                 resetMouse();
@@ -886,7 +886,7 @@ int combatManager::processCombatMsg(message& msg)
 
             case TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID:
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID:
-                m_nextAction = g_combatActionWait;
+                giNextAction = g_combatActionWait;
                 break;
 
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID:
@@ -899,7 +899,7 @@ int combatManager::processCombatMsg(message& msg)
                 }
                 finishCreaturePlacement();
                 nextArmy(true);
-                m_backgroundDrawn = 0;
+                bBackgroundDrawn = 0;
                 drawFrame(true, false, false, 0, true, false);
                 break;
             }
@@ -1078,7 +1078,7 @@ int combatManager::processCombatMsg(message& msg)
             break;
 
         case KEYCODE_F:
-            if (m_creaturePlacement)
+            if (InPlacementPhase)
                 break;
             if ((autoCombatOn || g_goSolo)
                     && isComputerAction())
@@ -1089,14 +1089,14 @@ int combatManager::processCombatMsg(message& msg)
                         && currentArmy->sMonInfo.m_hasSpell) {
                     initiateSpell(
                         static_cast<ESpellId>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                    if (m_nextAction == g_combatActionCastHeroSpell)
-                        m_nextAction = g_combatActionCastCreatureSpell;
+                    if (giNextAction == g_combatActionCastHeroSpell)
+                        giNextAction = g_combatActionCastCreatureSpell;
                 }
             }
             break;
 
         case KEYCODE_T:
-            if (m_creaturePlacement)
+            if (InPlacementPhase)
                 break;
             mainWindow->m_heroSubWindows[0]->unShow();
             mainWindow->m_heroSubWindows[1]->unShow();
@@ -1133,7 +1133,7 @@ MAC_ADDRESS(0x083e10, 0x274)  // unique retail body + order-map
 void combatManager::resetRound()
 {
     turn_number++;
-    if (m_creaturePlacement && isComputerAction()
+    if (InPlacementPhase && isComputerAction()
             && (!any_action_taken || turn_number >= 3)) {
         finishCreaturePlacement();
 
@@ -1159,7 +1159,7 @@ void combatManager::resetRound()
         YeahPlayedThisRound[side] = 0;
         PlayDoh[side] = 0;
         PlayYeah[side] = 0;
-        m_spellsCast[side] = 0;
+        bSpellsCast[side] = 0;
         m_turnSinceLastEnchanter[side]++;
         for (int slot = 0; slot < 20; slot++) {
             army* stack = &Armies[side][slot];
@@ -1185,7 +1185,7 @@ void combatManager::resetRound()
         }
     }
 
-    if (!m_creaturePlacement
+    if (!InPlacementPhase
             && !isQuickCombat()) {
         mainWindow->combatMessage(
             (*g_generalText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
@@ -1211,7 +1211,7 @@ void combatManager::autoResolveCombat()
         localArmies[side] = *ArmyGroups[side];
 
     aiAutoCombat(Heroes[0], Heroes[1], localArmies[0], localArmies[1],
-                   combatTown, m_combatCell);
+                   combatTown, EventCell);
 
     for (side = 0; side < 2; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
@@ -1353,7 +1353,7 @@ int combatManager::getCommand(int newIndex)
     if (fortificationLevel >= eFortificationCastle
             && newIndex == UPPER_TOWER_GRIDINDEX) {
         if (currentArmy->is(creatureCatapult) && currControl == 0
-                && !m_creaturePlacement
+                && !InPlacementPhase
                 && validWallTarget(eTargetUpperTower)) {
             currentArmy->indexToAttack = newIndex;
             currentArmy->groupToAttack = -1;
@@ -1365,7 +1365,7 @@ int combatManager::getCommand(int newIndex)
     if (fortificationLevel >= eFortificationCitadel
             && newIndex == MAIN_BUILDING_GRIDINDEX) {
         if (currentArmy->is(creatureCatapult) && currControl == 0
-                && !m_creaturePlacement
+                && !InPlacementPhase
                 && validWallTarget(eTargetMainBuilding)) {
             currentArmy->indexToAttack = newIndex;
             currentArmy->groupToAttack = -1;
@@ -1387,7 +1387,7 @@ int combatManager::getCommand(int newIndex)
         army* target = tcell->getArmy();
         targetSide = target->getOwningSide();
 
-        if (m_creaturePlacement)
+        if (InPlacementPhase)
             return SELECT_ARMY_INFO;
         if (target == currentArmy)
             return SELECT_ARMY_INFO;
@@ -1428,7 +1428,7 @@ int combatManager::getCommand(int newIndex)
     if (currentArmy->is(creatureCatapult)
             && fortificationLevel > eFortificationNone
             && currControl == 0
-            && !m_creaturePlacement) {
+            && !InPlacementPhase) {
         // The counter is TWallTargetId-typed: it is a wall-target id
         // everywhere it is used.
         for (TWallTargetId wall = eTargetUpperTower; wall < kNumWallTargets;
@@ -1444,15 +1444,15 @@ int combatManager::getCommand(int newIndex)
         }
     }
 
-    if (!m_creaturePlacement && currentArmy->canCastResurrect(newIndex))
+    if (!InPlacementPhase && currentArmy->canCastResurrect(newIndex))
         return SELECT_CREATURE_SPELL;
 
-    if (!m_creaturePlacement
+    if (!InPlacementPhase
             || !isOutsidePlacementBoundry(currentArmy->getOwningSide(),
                                              newIndex)) {
         gpSearchArray->seedCombatPosition(currentArmy, currControl,
                                           currentArmy->sMonInfo.speed,
-                                          m_creaturePlacement, -1);
+                                          InPlacementPhase, -1);
         if (cell[newIndex].bValidMove || cell[newIndex].front_move)
             return (currentArmy->is(creatureFlyingArmy)) ? SELECT_FLY
                                                          : SELECT_MOVE;
@@ -1517,8 +1517,8 @@ int combatManager::rightClick(int newIndex)
 }
 
 // THE FIVE ORDER CASES all write the same (what, where, how) triple -
-// m_nextAction the order code, m_nextActionGridIndex the target hex and
-// m_nextActionExtra the companion hex - and only the melee case has a real
+// giNextAction the order code, giNextActionGridIndex the target hex and
+// giNextActionExtra the companion hex - and only the melee case has a real
 // second hex (lastMoveToIndex); the rest park -1 there. The move/fly
 // arm's extra step is the wide-stack shift: when the destination cell's
 // front_move marks it as a tail hex, the anchor moves one column against
@@ -1533,40 +1533,40 @@ void combatManager::doCommand(int command)
     switch (command) {
     case SELECT_MOVE:
     case SELECT_FLY:
-        m_nextAction = g_combatActionMove;
-        m_nextActionGridIndex = lastCellIndex;
+        giNextAction = g_combatActionMove;
+        giNextActionGridIndex = lastCellIndex;
         if (currentArmy->is(creatureDoubleWide) && cell[lastCellIndex].front_move)
-            m_nextActionGridIndex = lastCellIndex - currentArmy->offsetToFront(-1);
-        m_nextActionExtra = -1;
+            giNextActionGridIndex = lastCellIndex - currentArmy->offsetToFront(-1);
+        giNextActionExtra = -1;
         break;
 
     case SELECT_SPECIAL_ATTACK:
     case SELECT_SPECIAL_ATTACK_BROKEN:
-        m_nextAction = AI_ORDER_SHOOT;
-        m_nextActionGridIndex = lastCellIndex;
-        m_nextActionExtra = -1;
+        giNextAction = AI_ORDER_SHOOT;
+        giNextActionGridIndex = lastCellIndex;
+        giNextActionExtra = -1;
         break;
 
     case SELECT_CREATURE_SPELL:
-        m_nextAction = g_combatActionCastCreatureSpell;
-        m_nextActionGridIndex = lastCellIndex;
-        m_nextActionExtra = -1;
+        giNextAction = g_combatActionCastCreatureSpell;
+        giNextActionGridIndex = lastCellIndex;
+        giNextActionExtra = -1;
         break;
 
     case SELECT_ATTACK:
-        m_nextActionGridIndex = lastCellIndex;
-        m_nextAction = AI_ORDER_MOVE_AND_ATTACK;
-        m_nextActionExtra = lastMoveToIndex;
+        giNextActionGridIndex = lastCellIndex;
+        giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+        giNextActionExtra = lastMoveToIndex;
         break;
 
     case SELECT_TENT:
-        if (m_creaturePlacement)
+        if (InPlacementPhase)
             break;
         {
             int spell = viewSpells();
             if (spell == -1)
                 break;
-            if (m_spellsCast[currControl] && !DebugNoSpellLimit) {
+            if (bSpellsCast[currControl] && !DebugNoSpellLimit) {
                 normalDialog(
                     g_generalText->GetText(GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1599,15 +1599,15 @@ void combatManager::doCommand(int command)
         break;
 
     case SELECT_ATTACK_WALL:
-        m_nextAction = g_combatActionAttackWall;
-        m_nextActionGridIndex = lastCellIndex;
-        m_nextActionExtra = -1;
+        giNextAction = g_combatActionAttackWall;
+        giNextActionGridIndex = lastCellIndex;
+        giNextActionExtra = -1;
         break;
 
     case SELECT_FIRST_AID:
-        m_nextAction = g_combatActionFirstAid;
-        m_nextActionGridIndex = lastCellIndex;
-        m_nextActionExtra = -1;
+        giNextAction = g_combatActionFirstAid;
+        giNextActionGridIndex = lastCellIndex;
+        giNextActionExtra = -1;
         break;
     }
 }
@@ -1831,8 +1831,8 @@ void combatManager::doVictory(int winningGroup)
     if (g_goSolo)
         giDialogTimeout = GameTime::get() + 2000;
 
-    if (winningGroup != -1 && m_playerIds[winningGroup] != -1
-        && gpGame->isLocalHuman(m_playerIds[winningGroup])) {
+    if (winningGroup != -1 && iPlayer[winningGroup] != -1
+        && gpGame->isLocalHuman(iPlayer[winningGroup])) {
         {
             TCombatResultsWindow resultsWindow(
                 Heroes[0], Heroes[1], winningGroup, winningGroup,
@@ -2037,7 +2037,7 @@ inline bool combatManager::automateTower()
 
     if (wallLevel[wall] == 0) {
         currentArmy->sMonInfo.attributes |= creatureImmobilized;
-        m_nextAction = AI_ORDER_NONE;
+        giNextAction = AI_ORDER_NONE;
         return true;
     }
     if (!isComputerAction())
@@ -2057,11 +2057,11 @@ MAC_ADDRESS(0x086388, 0x3c4)  // exhaustive command order-map + call graph
 void combatManager::checkGetAIMove()
 {
     unsigned char isHuman = 0;
-    if (m_playerIds[currControl] >= 0
-            && gpGame->isHuman(m_playerIds[currControl]))
+    if (iPlayer[currControl] >= 0
+            && gpGame->isHuman(iPlayer[currControl]))
         isHuman = 1;
 
-    if (!m_creaturePlacement && aiCheckRetreat()) {
+    if (!InPlacementPhase && aiCheckRetreat()) {
         unsigned char proceed = 1;
         if (isHuman) {
             if (auto_retreat_on) {
@@ -2093,7 +2093,7 @@ void combatManager::checkGetAIMove()
 
                 g_surrenderCost = getSurrenderCost();
                 if ((!combatTown || currControl == 0)
-                        && gpGame->player[m_playerIds[currControl]].resources[GOLD]
+                        && gpGame->player[iPlayer[currControl]].resources[GOLD]
                             >= g_surrenderCost + 2500
                         && combatValue > g_surrenderCost + 2500) {
                     std::string msg;
@@ -2106,15 +2106,15 @@ void combatManager::checkGetAIMove()
                                      -1, 0);
                         if (gpWindowManager->dialogReturn
                                 == DIALOG_RETURN_ACCEPT) {
-                            m_nextAction = g_combatActionSurrender;
-                            m_nextActionExtra = g_surrenderCost;
+                            giNextAction = g_combatActionSurrender;
+                            giNextActionExtra = g_surrenderCost;
                             return;
                         }
                     }
                 }
             }
 
-            m_nextAction = g_combatActionRetreat;
+            giNextAction = g_combatActionRetreat;
             return;
         }
     }
@@ -2144,13 +2144,13 @@ void combatManager::getControl()
     int zero = 0;
 
     if (gbRemoteOn != zero
-            && m_playerIds[0] != -1
-            && m_playerIds[1] != -1
-            && gpGame->isHuman(m_playerIds[1])
-            && (gpGame->isHuman(m_playerIds[0]) || m_playerIds[1] != zero)
-            && m_playerIds[currControl] >= zero
-            && gpGame->isHuman(m_playerIds[currControl])
-            && !gpGame->isLocalHuman(m_playerIds[currControl]))
+            && iPlayer[0] != -1
+            && iPlayer[1] != -1
+            && gpGame->isHuman(iPlayer[1])
+            && (gpGame->isHuman(iPlayer[0]) || iPlayer[1] != zero)
+            && iPlayer[currControl] >= zero
+            && gpGame->isHuman(iPlayer[currControl])
+            && !gpGame->isLocalHuman(iPlayer[currControl]))
         gbThisNetHasControl = zero;
     else
         gbThisNetHasControl = 1;
@@ -2166,11 +2166,11 @@ void combatManager::getControl()
                 mainWindow->widgetSetStatus(
                     0x7d4, 0x10);
             }
-        } else if (m_playerIds[currControl] >= zero
-                && gpGame->isLocalHuman(m_playerIds[currControl])) {
+        } else if (iPlayer[currControl] >= zero
+                && gpGame->isLocalHuman(iPlayer[currControl])) {
             mainWindow->broadcastMessage(
                 MESSAGE_WIDGET, 0x0d,
-                0x7d0, m_playerIds[currControl]);
+                0x7d0, iPlayer[currControl]);
 
             if (!Heroes[1 - currControl] || !Heroes[currControl]
                     || (combatTown && currControl == 1))
@@ -2203,7 +2203,7 @@ void combatManager::getControl()
                 mainWindow->widgetClearStatus(
                     0x7d4, 0x1000);
 
-            if (m_creaturePlacement) {
+            if (InPlacementPhase) {
                 mainWindow->widgetClearStatus(
                     0x8fc, 0x1000);
                 mainWindow->widgetClearStatus(
@@ -2214,24 +2214,24 @@ void combatManager::getControl()
                 mainWindow->widgetClearStatus(
                     0x7d7, 0x1000);
 
-                if ((!m_spellsCast[currControl] || DebugNoSpellLimit)
+                if ((!bSpellsCast[currControl] || DebugNoSpellLimit)
                         && Heroes[currControl]
                         && Heroes[currControl]->isWieldingArtifact(zero)
-                        && !m_creaturePlacement)
+                        && !InPlacementPhase)
                     mainWindow->widgetClearStatus(
                         0x7d8, 0x1000);
                 else
                     mainWindow->widgetSetStatus(
                         0x7d8, 0x1000);
 
-                if (isInSecondPhase() || m_creaturePlacement)
+                if (isInSecondPhase() || InPlacementPhase)
                     mainWindow->widgetSetStatus(
                         0x7d9, 0x1000);
                 else
                     mainWindow->widgetClearStatus(
                         0x7d9, 0x1000);
 
-                if (m_creaturePlacement)
+                if (InPlacementPhase)
                     mainWindow->widgetSetStatus(
                         0x7d9, 0x1000);
                 else
@@ -2249,7 +2249,7 @@ void combatManager::getControl()
     }
 
     resetMouse();
-    m_nextAction = zero;
+    giNextAction = zero;
     doSpellAI();
 }
 
@@ -2261,8 +2261,8 @@ void combatManager::resetMouse()
     if (isQuickCombat())
         return;
 
-    if (gbThisNetHasControl && m_playerIds[currControl] >= 0
-            && gpGame->isHuman(m_playerIds[currControl])) {
+    if (gbThisNetHasControl && iPlayer[currControl] >= 0
+            && gpGame->isHuman(iPlayer[currControl])) {
         lastCellIndex = -1;
         if (mainWindow)
             mainWindow->clearCombatMessages();
@@ -2286,21 +2286,21 @@ unsigned char combatManager::processMoveThenAttack(message& msg)
 
     resetCyclingCreatures();
     currentArmy->joustBonus = 0;
-    if (m_nextActionExtra != -1 && oldGridIndex != m_nextActionExtra) {
-        if (currentArmy->moveTo(m_nextActionExtra, false)) {
+    if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
+        if (currentArmy->moveTo(giNextActionExtra, false)) {
             if (!currentArmy->is(creatureImmobilized))
-                currentArmy->attackHex(m_nextActionGridIndex, false);
+                currentArmy->attackHex(giNextActionGridIndex, false);
         }
     } else {
         if (!currentArmy->is(creatureImmobilized))
-            currentArmy->attackHex(m_nextActionGridIndex, false);
+            currentArmy->attackHex(giNextActionGridIndex, false);
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
         currentArmy->checkObstacleAttacks(false);
     }
 
     currentArmy->sMonInfo.attributes |= creatureDone;
     currentArmy->joustBonus = 0;
-    if (m_nextActionExtra != -1 && oldGridIndex != m_nextActionExtra
+    if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
             && (currentArmy->armyType == eCreatureHarpy
                 || currentArmy->armyType
                        == eCreatureHarpyHag)
@@ -2332,8 +2332,8 @@ DC_ADDRESS(0x06f824, 0x160)
 MAC_ADDRESS(0x086fa4, 0x22c)
 void combatManager::processFirstAid(army* currentArmy)
 {
-    if (validHex(m_nextActionGridIndex)) {
-        army* targetArmy = cell[m_nextActionGridIndex].getArmy();
+    if (validHex(giNextActionGridIndex)) {
+        army* targetArmy = cell[giNextActionGridIndex].getArmy();
         int maximum = sRandom(
             1, static_cast<int>(
                    currentArmy->getController()->getFirstAidFactor()
@@ -2383,26 +2383,26 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
 
     gbProcessingCombatAction = 1;
     if (!isQuickCombat()) {
-        if (m_nextAction)
+        if (giNextAction)
             gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         updateMouseGrid(-1, 1);
-        memset(m_curDrawGridShade, 0, sizeof(m_curDrawGridShade));
+        memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
         if (updateGrid(0, 0))
             drawFrame(true, false, false, 0, true, false);
     }
 
     if (gbThisNetHasControl && gbRemoteOn
-            && m_playerIds[0] >= 0 && m_playerIds[1] >= 0
-            && gpGame->isHuman(m_playerIds[1])
-            && gpGame->isHuman(m_playerIds[0])) {
+            && iPlayer[0] >= 0 && iPlayer[1] >= 0
+            && gpGame->isHuman(iPlayer[1])
+            && gpGame->isHuman(iPlayer[0])) {
         int seed = GameTime::get();
         sRand(seed);
-        CCombatMainMsg combatMsg(m_nextAction, m_nextActionExtra, m_nextActionGridIndex, m_nextActionGridIndex2,
+        CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
         g_logFile.log(
             DATA_COMPGEN(0x00670278, sendingCombatActionLog,
                          "Sending action [%d]--> [%d,%d,%d]"),
-            m_nextAction, m_nextActionExtra, m_nextActionGridIndex, m_nextActionGridIndex2);
+            giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
         if (!transmitRemoteData(&combatMsg,
                                 iCombatControlNetPos[1 - currControl],
                                 false, true))
@@ -2418,14 +2418,14 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         return 1;
     }
 
-    switch (m_nextAction) {
+    switch (giNextAction) {
     case g_combatActionCastHeroSpell:
         any_action_taken = 1;
         resetCyclingCreatures();
         // The pending-action payload is an int slot (DC CCombatMainMsg
-        // m_nextActionExtra) crossing into CastSpell's DC-proven SpellID.
-        castSpell(static_cast<SpellID>(m_nextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-                  m_nextActionGridIndex, 0, m_nextActionGridIndex2, eMasteryNone, 3);
+        // giNextActionExtra) crossing into CastSpell's DC-proven SpellID.
+        castSpell(static_cast<SpellID>(giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+                  giNextActionGridIndex, 0, giNextActionGridIndex2, eMasteryNone, 3);
         if (currentArmy->numTroops <= 0)
             returnValue = 1;
         resetCycleTimers();
@@ -2434,7 +2434,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     case g_combatActionMove:
         any_action_taken = 1;
         resetCyclingCreatures();
-        currentArmy->moveTo(m_nextActionGridIndex, true);
+        currentArmy->moveTo(giNextActionGridIndex, true);
         currentArmy->joustBonus = 0;
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (checkWin(&msg)) {
@@ -2450,7 +2450,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     case AI_ORDER_SHOOT:
         any_action_taken = 1;
         resetCyclingCreatures();
-        currentArmy->attackHex(m_nextActionGridIndex, true);
+        currentArmy->attackHex(giNextActionGridIndex, true);
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (checkWin(&msg)) {
             gbProcessingCombatAction = 0;
@@ -2469,7 +2469,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     case g_combatActionCastCreatureSpell:
         any_action_taken = 1;
         resetCyclingCreatures();
-        currentArmy->castSpell(m_nextActionGridIndex);
+        currentArmy->castSpell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         checkApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
@@ -2507,8 +2507,8 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         } else {
             any_action_taken = 1;
             SideSurrendered[currControl] = 1;
-            gpGame->player[m_playerIds[currControl]].resources[GOLD] -= m_nextActionExtra;
-            gpGame->player[m_playerIds[1 - currControl]].resources[GOLD] += m_nextActionExtra;
+            gpGame->player[iPlayer[currControl]].resources[GOLD] -= giNextActionExtra;
+            gpGame->player[iPlayer[1 - currControl]].resources[GOLD] += giNextActionExtra;
             resetCycleTimers();
         }
         break;
@@ -2516,7 +2516,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     case g_combatActionDefend:
         if (!currentArmy->is(creatureDone | creatureDefending)) {
             currentArmy->sMonInfo.attributes |= creatureDone;
-            if (m_creaturePlacement || currentArmy->is(creatureSiegeWeapon))
+            if (InPlacementPhase || currentArmy->is(creatureSiegeWeapon))
                 currentArmy->DefendBonus = 0;
             else {
                 std::string message;
@@ -2543,7 +2543,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
 
     case g_combatActionWait:
         currentArmy->sMonInfo.attributes |= creatureWaiting;
-        if (!m_creaturePlacement) {
+        if (!InPlacementPhase) {
             std::string message;
             if (currentArmy->numTroops == 1)
                 message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
@@ -2561,7 +2561,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     case g_combatActionAttackWall:
         resetCyclingCreatures();
         any_action_taken = 1;
-        currentArmy->attackWall(m_nextActionGridIndex);
+        currentArmy->attackWall(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         checkApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
@@ -2579,7 +2579,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         break;
     }
 
-    m_nextAction = 0;
+    giNextAction = 0;
     if (checkWin(&msg)) {
         gbProcessingCombatAction = 0;
         resetMouse();
@@ -2685,7 +2685,7 @@ void combatManager::setCombatGrid(int combatShowEntireGrid,
     gConfig.bCombatShowMouseHex = combatShowMouseHex;
     gConfig.iCombatGridLevel = combatGridLevel;
 
-    m_backgroundDrawn = 0;
+    bBackgroundDrawn = 0;
     if (combatGridLevel)
         setupGridForArmy(getCurrentArmy());
     if (drawItNow)
@@ -2799,12 +2799,12 @@ bool combatManager::handleCombatPlayerDrop(unsigned long dpid, message& msg)
     if (gamePos == -1)
         return false;
 
-    if (gamePos != m_playerIds[0] && gamePos != m_playerIds[1]) {
+    if (gamePos != iPlayer[0] && gamePos != iPlayer[1]) {
         handlePlayerDrop(dpid);
         return false;
     }
 
-    if (gamePos == m_playerIds[0]) {
+    if (gamePos == iPlayer[0]) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED),
             NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);

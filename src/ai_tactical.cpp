@@ -371,7 +371,7 @@ long type_AI_attack_hex_chooser::getHexAttackValue(long hex, long& checked)
         && !gpCombatManager->IsHuman[estimate.getGroup()])
         return 0;
     for (long direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-        long index = gpCombatManager->m_adjacentCells[hex][direction];
+        long index = gpCombatManager->gAdjacentIndex[hex][direction];
         if (!gpCombatManager->validHex(index))
             continue;
         army* neighbor = gpCombatManager->cell[index].getArmy();
@@ -444,7 +444,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
     long checked;
     long turns;
     for (direction = startDirection; direction < stopDirection; direction++) {
-        long hex = gpCombatManager->m_adjacentCells[enemyHex][direction];
+        long hex = gpCombatManager->gAdjacentIndex[enemyHex][direction];
         if (!gpCombatManager->validHex(hex))
             continue;
         const pathCell* cell = search_array->getHex(hex);
@@ -598,11 +598,11 @@ unsigned char type_AI_attack_hex_chooser::findAttackHex()
                 && offset == enemy->offsetToFront(-1))
             hex = enemy->getSecondGridIndex();
         if (offset < 0) {
-            long second = gpCombatManager->m_adjacentCells[hex][4];
+            long second = gpCombatManager->gAdjacentIndex[hex][4];
             if (gpCombatManager->validHex(second))
                 checkAdjacentHexes(second, 3, COMBAT_DIRECTION_COUNT);
         } else {
-            long second = gpCombatManager->m_adjacentCells[hex][1];
+            long second = gpCombatManager->gAdjacentIndex[hex][1];
             if (gpCombatManager->validHex(second))
                 checkAdjacentHexes(second, 0, 3);
         }
@@ -2070,10 +2070,10 @@ void type_AI_spellcaster::considerEnchantment(type_spell_choice& choice, long gr
 // choose_melee_action what the stack is worth staying put (melee_only
 // 0) and what it would be worth allowed to relocate (melee_only 1), and
 // take the difference. The two calls leave combatManager's scratch
-// answer behind, which is why the body then reads m_nextAction,
-// m_nextActionGridIndex and m_nextActionExtra rather than anything it
+// answer behind, which is why the body then reads giNextAction,
+// giNextActionGridIndex and giNextActionExtra rather than anything it
 // computed itself: AI_ORDER_MOVE_AND_ATTACK is the order that relocates,
-// m_nextActionGridIndex is the hex chosen, and m_nextActionExtra is what
+// giNextActionGridIndex is the hex chosen, and giNextActionExtra is what
 // lands in choice.second_target_hex.
 
 // Those calls also PERTURB the AI target state for both sides, so the
@@ -2107,15 +2107,15 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
         long before = gpCombatManager->chooseMeleeAction(ourArmy, false, false, our_group);
         long gain = gpCombatManager->chooseMeleeAction(ourArmy, true, false, our_group)
                     - before;
-        if (gpCombatManager->m_nextAction != AI_ORDER_MOVE_AND_ATTACK)
+        if (gpCombatManager->giNextAction != AI_ORDER_MOVE_AND_ATTACK)
             continue;
-        if (gpCombatManager->m_nextActionGridIndex == ourArmy->gridIndex)
+        if (gpCombatManager->giNextActionGridIndex == ourArmy->gridIndex)
             continue;
         if (gain <= choice.value)
             continue;
         choice.value = gain;
         choice.target_hex = ourArmy->gridIndex;
-        choice.second_target_hex = gpCombatManager->m_nextActionExtra;
+        choice.second_target_hex = gpCombatManager->giNextActionExtra;
         choice.cast_now =
             ourArmy == gpCombatManager->getCurrentArmy()
             || ourArmy->isIncapacitated()
@@ -2954,10 +2954,10 @@ bool type_AI_spellcaster::castSpell(bool retreating)
     }
     if (best.spell != eSpellNone) {
         if (best.cast_now || retreating) {
-            gpCombatManager->m_nextAction = AI_ORDER_CAST_SPELL;
-            gpCombatManager->m_nextActionExtra = best.spell;
-            gpCombatManager->m_nextActionGridIndex = best.target_hex;
-            gpCombatManager->m_nextActionGridIndex2 = best.second_target_hex;
+            gpCombatManager->giNextAction = AI_ORDER_CAST_SPELL;
+            gpCombatManager->giNextActionExtra = best.spell;
+            gpCombatManager->giNextActionGridIndex = best.target_hex;
+            gpCombatManager->giNextActionGridIndex2 = best.second_target_hex;
             return true;
         }
     }

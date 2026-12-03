@@ -184,7 +184,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY = 127,
     GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL = 128,
     // combatManager::DoCommand (0x476bd0) shows this entry instead of
-    // opening the spell book while the acting side's m_spellsCast latch
+    // opening the spell book while the acting side's bSpellsCast latch
     // is set - i.e. the hero has already cast this round. The NAME
     // describes that consumer, which is this enum's stated convention;
     // the index is retail-byte-proven (a folded [Text._First + 0x204]).

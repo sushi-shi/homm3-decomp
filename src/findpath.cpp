@@ -827,7 +827,7 @@ DC_ADDRESS(0x0a02c8, 0xc6)
 unsigned char searchArray::validMoveAdjacent(const army* currentArmy, int hex)
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-        int adjacent = gpCombatManager->m_adjacentCells[hex][i];
+        int adjacent = gpCombatManager->gAdjacentIndex[hex][i];
         if (combatManager::validHex(adjacent)
             && gpCombatManager->cell[adjacent].bValidMove
             && !isMoat(adjacent))

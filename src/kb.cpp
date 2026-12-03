@@ -3874,7 +3874,7 @@ int handleAppSpecificMenuCommands(int idItem)
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_CHECKED);
         else
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
-        gpCombatManager->m_backgroundDrawn = 0;
+        gpCombatManager->bBackgroundDrawn = 0;
         gpCombatManager->drawFrame(true, false, false, 0, true, false);
         break;
 
