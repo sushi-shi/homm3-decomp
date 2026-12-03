@@ -252,7 +252,7 @@ int advManager::getMoveShowIt(hero* currHero, int direction)
     int yInc = normalDirTable[direction].m_y;
 
     if ((g_currentPlayer->isLocalHuman()
-         || !gConfig.m_blackoutComputer)
+         || !gConfig.BlackoutComputer)
         && (mapExtraPosAndAdjacentsSet(currHero->mapX, currHero->mapY,
                                        currHero->mapZ, g_mapVisibilityBit)
             || mapExtraPosAndAdjacentsSet(currHero->mapX + xInc,
@@ -338,7 +338,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
 
     if (bShowIt) {
         int speedIndex;
-        speedIndex = gConfig.m_walkSpeed[g_currentPlayer->isLocalHuman()];
+        speedIndex = gConfig.walkSpeed[g_currentPlayer->isLocalHuman()];
 
         map_origin.x = curr->mapX - 9;
         map_origin.y = curr->mapY - 8;

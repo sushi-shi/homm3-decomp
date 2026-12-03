@@ -6919,7 +6919,7 @@ void game::nextPlayer()
         g_turnDuration.clear();
     g_curHourGlassPhase = 0;
 
-    if (g_currentPlayer->isLocalHuman() && gConfig.m_autosave) {
+    if (g_currentPlayer->isLocalHuman() && gConfig.AutoSave) {
         humans = 0;
         for (i = 0; i < NUM_PLAYERS; ++i) {
             if (!m_playerDisabled[i] && isHuman(i))
@@ -8404,7 +8404,7 @@ void game::showComputerScreen()
 {
     setComputerScreenWidgetsEnabled(0);
 
-    if (gConfig.m_blackoutComputer && !g_currentPlayer->IsHuman()) {
+    if (gConfig.BlackoutComputer && !g_currentPlayer->IsHuman()) {
         unsigned char wasLocalHuman = g_currentPlayer->isLocalHuman();
         g_currentPlayer->isLocal = 1;
         gbAllBlack = 1;

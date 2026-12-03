@@ -482,8 +482,8 @@ void CAdventurMapChatEdit::sendChat(const char* chat, int toWho)
         gConfig.m_combatFirstAidTent = 1;
         gConfig.m_combatAutoSpells = 1;
         gConfig.m_combatSpeed = 2;
-        gConfig.m_walkSpeed[0] = 4;
-        gConfig.m_walkSpeed[1] = 4;
+        gConfig.walkSpeed[0] = 4;
+        gConfig.walkSpeed[1] = 4;
     }
 
     ::sendChat(chatString.c_str(), toWho);

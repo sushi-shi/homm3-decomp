@@ -2469,7 +2469,7 @@ void TCampaignBrief::MapTextStruct::play()
 
     gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
 
-    if (m_subtitles.length() > 0 && (gConfig.m_videoSubtitles || !speechName)) {
+    if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < g_campaignSubtitleHeight)
             textHeight = g_campaignSubtitleHeight;
         strip = new Bitmap16Bit(g_campaignSubtitleWidth,
@@ -2596,7 +2596,7 @@ void TCampaignBrief::MapTextStruct::play()
                 mp3Started = 1;
             }
 
-            if (gConfig.m_videoSubtitles)
+            if (gConfig.VideoSubtitles)
                 redraw = 1;
             if (!videoDone && !SmackManager::g_playingSmack.m_smack) {
                 videoDone = 1;

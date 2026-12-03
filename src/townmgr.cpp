@@ -926,7 +926,7 @@ DC_ADDRESS(0x16a224, 0x42)
 MAC_ADDRESS(0x1b9020, 0x70)
 void townObject::drawOutline()
 {
-    if (objOutline && gConfig.m_townOutlines)
+    if (objOutline && gConfig.TownOutlines)
         objOutline->Draw(0, 0, w, h,
                            gpWindowManager->screenBitmap, x, y, true);
 }

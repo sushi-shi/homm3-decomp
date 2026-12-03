@@ -211,7 +211,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         widget::WIDGET_SET_ICON_FRAME,
         gConfig.m_combatArmyInfoLevel == CREATURE_INFO_LEVEL_COMPACT);
     getWidget(ANIMATE_SPELLBOOK_ID)->sendMessage(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.m_animateSpellBook);
+        widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
 
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
 }
@@ -387,7 +387,7 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_animateSpellBook);
+                        gConfig.AnimateSpellBook);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
@@ -445,7 +445,7 @@ static int combatOptionsWindowHandler(message& msg)
                         break;
                     }
                     gConfig.m_soundVolume = id - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
-                    gConfig.m_lastSoundVolume = gConfig.m_soundVolume;
+                    gConfig.lastSoundVolume = gConfig.m_soundVolume;
                     for (int effects = TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
                          effects <= TCombatOptionsWindow::EFFECTS_VOLUME_9_ID;
                          ++effects)
@@ -464,11 +464,11 @@ static int combatOptionsWindowHandler(message& msg)
                 }
 
                 case TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID:
-                    gConfig.m_animateSpellBook ^= 1;
+                    gConfig.AnimateSpellBook ^= 1;
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_animateSpellBook);
+                        gConfig.AnimateSpellBook);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;

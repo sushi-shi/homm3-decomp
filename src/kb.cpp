@@ -1390,8 +1390,8 @@ int oldmain()
 
                 if (gbRemoteOn) {
                     waitForReadyToPlayMsg();
-                    gpGame->getLocalPlayer()->quickCombat = gConfig.m_quickCombat;
-                    CCombatTypeMsg combatTypeMsg(gConfig.m_quickCombat);
+                    gpGame->getLocalPlayer()->quickCombat = gConfig.QuickCombat;
+                    CCombatTypeMsg combatTypeMsg(gConfig.QuickCombat);
                     transmitRemoteData(&combatTypeMsg, 0x7f, false, true);
                 }
 

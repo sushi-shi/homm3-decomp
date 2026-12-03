@@ -726,7 +726,7 @@ int advManager::open(int newPriority)
         soundArray[i].m_priority = 0x7f;
         touchedSounds = 0;
     }
-    getCursorSampleSet(gConfig.m_walkSpeed[1]);
+    getCursorSampleSet(gConfig.walkSpeed[1]);
 
     if (!g_currentPlayer->isLocalHuman()) {
         gpGame->turnOnAIMusic();
@@ -1037,7 +1037,7 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         if (gpSearchArray->getPathSteps() > 0) {
             savedShowRoute = m_showRoute;
             mobilizeCurrHero(1, false, false);
-            if (gConfig.m_showRoute || savedShowRoute) {
+            if (gConfig.ShowRoute || savedShowRoute) {
                 showRoute(1, 0, 1);
             } else if (m_showRoute && advCommand != ADV_COMMAND_WALK_ROUTE) {
                 hideRoute(1, 0, 1);
@@ -1085,9 +1085,9 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
             reseed(0, 0);
             if ((i <= 0 && currHero->mapX == currHero->targetX
                  && currHero->mapY == currHero->targetY)
-                || (interrupted && !gConfig.m_showRoute) || eventCell) {
+                || (interrupted && !gConfig.ShowRoute) || eventCell) {
                 hideRoute(0, 1, 1);
-            } else if (advCommand == ADV_COMMAND_WALK_ROUTE || gConfig.m_showRoute) {
+            } else if (advCommand == ADV_COMMAND_WALK_ROUTE || gConfig.ShowRoute) {
                 showRoute(0, 1, 1);
             }
 
@@ -1733,7 +1733,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::END_TURN_ID:
         if (!gpGame->is_tutorial && g_currentPlayer->hasMobileHero()
-            && gConfig.m_moveReminder) {
+            && gConfig.MoveReminder) {
             // Row 56 is the "you still have heroes who can move" confirm;
             // its enum name describes that role.
             normalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
@@ -1999,7 +1999,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
             if (g_currentPlayer->isLocalHuman() && pathAt && pathAt->visited) {
                 if (!heroMobile
                     || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
-                    || (gConfig.m_showRoute
+                    || (gConfig.ShowRoute
                         && (currHero->targetX != last_map_hover.x
                             || currHero->targetY != last_map_hover.y))) {
                     currHero->targetX = last_map_hover.x;
@@ -7718,7 +7718,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     }
 
     unsigned char screenRedrawn = 0;
-    if ((player->isLocalHuman() || !gConfig.m_blackoutComputer)
+    if ((player->isLocalHuman() || !gConfig.BlackoutComputer)
         && mapExtraPosAndAdjacentsSet(curr->mapX, curr->mapY, curr->mapZ,
                                       g_mapVisibilityBit)) {
         if (drawChanges)
@@ -8424,10 +8424,10 @@ DC_ADDRESS(0x01c7e4, 0x324)
 MAC_ADDRESS(0x019c48, 0x208)  // anchor-callee
 void advManager::screenScroll(int dir, int changeMouse)
 {
-    gConfig.m_windowScrollSpeed =
-        limit(0, gConfig.m_windowScrollSpeed, 2);
+    gConfig.WindowScrollSpeed =
+        limit(0, gConfig.WindowScrollSpeed, 2);
 
-    int inc = g_scrollSpeedInc[gConfig.m_windowScrollSpeed];
+    int inc = g_scrollSpeedInc[gConfig.WindowScrollSpeed];
     int x = map_origin.x;
     int y = map_origin.y;
     g_lastMapScrollTime = GameTime::get();
@@ -9092,7 +9092,7 @@ bool advManager::doSystemOptions()
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     unsigned char saveMobile = m_curHeroMobile;
-    int walkSpeed = gConfig.m_walkSpeed[1];
+    int walkSpeed = gConfig.walkSpeed[1];
     demobilizeCurrHero(false, true);
 
     {
@@ -9122,11 +9122,11 @@ bool advManager::doSystemOptions()
     if (saveMobile)
         mobilizeCurrHero(0, false, true);
 
-    if (gConfig.m_walkSpeed[1] != walkSpeed) {
+    if (gConfig.walkSpeed[1] != walkSpeed) {
         int i;
         for (i = 0; i < kNumTerrainTypes; i++)
             cursorSamples[i]->dispose();
-        getCursorSampleSet(gConfig.m_walkSpeed[1]);
+        getCursorSampleSet(gConfig.walkSpeed[1]);
     }
 
     // Retail repeats the remobilization; the first call normally leaves the

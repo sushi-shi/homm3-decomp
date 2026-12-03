@@ -612,7 +612,7 @@ void advManager::teleportTo(hero* who, type_point destination,
         teleportSample = loadPlaySample(sampleName);
         completeDraw(false);
         if (drawChanges && !g_currentPlayer->isLocalHuman()) {
-            if ((gConfig.m_blackoutComputer == 0
+            if ((gConfig.BlackoutComputer == 0
                  && mapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                                g_mapVisibilityBit))
                 || mapExtraPosAndAdjacentsSet(destination.x, destination.y,

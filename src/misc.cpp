@@ -79,14 +79,14 @@ DC_ADDRESS(0x0fd958, 0x134)
 MAC_ADDRESS(0x130e60, 0x21c)  // body + sole retail caller
 void checkConfigFile()
 {
-    gConfig.m_animateSpellBook &= 1;
-    gConfig.m_showRoute &= 1;
-    gConfig.m_moveReminder &= 1;
-    gConfig.m_quickCombat &= 1;
-    gConfig.m_videoSubtitles &= 1;
-    gConfig.m_townOutlines &= 1;
+    gConfig.AnimateSpellBook &= 1;
+    gConfig.ShowRoute &= 1;
+    gConfig.MoveReminder &= 1;
+    gConfig.QuickCombat &= 1;
+    gConfig.VideoSubtitles &= 1;
+    gConfig.TownOutlines &= 1;
     // DC and Mac both retain this second mask.
-    gConfig.m_animateSpellBook &= 1;
+    gConfig.AnimateSpellBook &= 1;
     gConfig.m_showCombatGrid &= 1;
     gConfig.m_showCombatMouseHex &= 1;
     gConfig.m_combatShadeLevel &= 1;
@@ -95,8 +95,8 @@ void checkConfigFile()
     gConfig.m_combatCatapult &= 1;
     gConfig.m_combatBallista &= 1;
     gConfig.m_combatFirstAidTent &= 1;
-    gConfig.m_autosave &= 1;
-    gConfig.m_blackoutComputer &= 1;
+    gConfig.AutoSave &= 1;
+    gConfig.BlackoutComputer &= 1;
     gConfig.m_windowConfig.m_showMenu &= 1;
     gConfig.m_windowConfig.m_fullScreen &= 1;
     gbFirstTimeThrough &= 1;
@@ -108,15 +108,15 @@ void checkConfigFile()
     if (gConfig.m_combatSpeed < 0 ||
             gConfig.m_combatSpeed > 2)
         gConfig.m_combatSpeed = 0;
-    if (gConfig.m_windowScrollSpeed < 0 ||
-            gConfig.m_windowScrollSpeed > 2)
-        gConfig.m_windowScrollSpeed = 1;
-    if (gConfig.m_walkSpeed[0] < 2 ||
-            gConfig.m_walkSpeed[0] > 5)
-        gConfig.m_walkSpeed[0] = 3;
-    if (gConfig.m_walkSpeed[1] <= 0 ||
-            gConfig.m_walkSpeed[1] > 4)
-        gConfig.m_walkSpeed[1] = 2;
+    if (gConfig.WindowScrollSpeed < 0 ||
+            gConfig.WindowScrollSpeed > 2)
+        gConfig.WindowScrollSpeed = 1;
+    if (gConfig.walkSpeed[0] < 2 ||
+            gConfig.walkSpeed[0] > 5)
+        gConfig.walkSpeed[0] = 3;
+    if (gConfig.walkSpeed[1] <= 0 ||
+            gConfig.walkSpeed[1] > 4)
+        gConfig.walkSpeed[1] = 2;
     if (gConfig.m_musicVolume < 0 ||
             gConfig.m_musicVolume > 9)
         gConfig.m_musicVolume = 5;
@@ -124,8 +124,8 @@ void checkConfigFile()
             gConfig.m_soundVolume > 9)
         gConfig.m_soundVolume = 5;
 
-    gConfig.m_lastMusicVolume = gConfig.m_musicVolume;
-    gConfig.m_lastSoundVolume = gConfig.m_soundVolume;
+    gConfig.lastMusicVolume = gConfig.m_musicVolume;
+    gConfig.lastSoundVolume = gConfig.m_soundVolume;
     if (strlen(gConfig.cUniqueSystemID) < 3)
         generateUniqueSystemID();
 }
@@ -140,15 +140,15 @@ DC_ADDRESS(0x0fdb78, 0x20)
 MAC_ADDRESS(0x131144, 0x3c)
 void setDefaultSystemOptions()
 {
-    gConfig.m_animateSpellBook = 1;
-    gConfig.m_showRoute = 1;
-    gConfig.m_moveReminder = 1;
-    gConfig.m_quickCombat = 0;
-    gConfig.m_videoSubtitles = 1;
-    gConfig.m_townOutlines = 1;
-    gConfig.m_windowScrollSpeed = 1;
-    gConfig.m_walkSpeed[0] = 3;
-    gConfig.m_walkSpeed[1] = 2;
+    gConfig.AnimateSpellBook = 1;
+    gConfig.ShowRoute = 1;
+    gConfig.MoveReminder = 1;
+    gConfig.QuickCombat = 0;
+    gConfig.VideoSubtitles = 1;
+    gConfig.TownOutlines = 1;
+    gConfig.WindowScrollSpeed = 1;
+    gConfig.walkSpeed[0] = 3;
+    gConfig.walkSpeed[1] = 2;
 }
 
 // E:\gamedcs\misc.cpp:403
@@ -305,15 +305,15 @@ MAC_ADDRESS(0x13107c, 0xc8)
 void setGameDefaults()
 {
     gConfig.m_musicVolume = 5;
-    gConfig.m_lastMusicVolume = 5;
+    gConfig.lastMusicVolume = 5;
     gConfig.m_soundVolume = 5;
-    gConfig.m_lastSoundVolume = 5;
+    gConfig.lastSoundVolume = 5;
     gConfig.m_windowConfig.m_x = 10;
     gConfig.m_windowConfig.m_y = 10;
     setDefaultSystemOptions();
     setDefaultCombatOptions();
-    gConfig.m_autosave = 1;
-    gConfig.m_blackoutComputer = 0;
+    gConfig.AutoSave = 1;
+    gConfig.BlackoutComputer = 0;
     gConfig.m_windowConfig.m_showMenu = 1;
     gConfig.m_windowConfig.m_fullScreen = 1;
     gbFirstTimeThrough = 1;
@@ -340,7 +340,7 @@ DC_ADDRESS(0x0fdb98, 0x28)
 MAC_ADDRESS(0x131180, 0x3c)
 void setDefaultCombatOptions()
 {
-    gConfig.m_animateSpellBook = 1;
+    gConfig.AnimateSpellBook = 1;
     gConfig.m_showCombatGrid = 0;
     gConfig.m_showCombatMouseHex = 0;
     gConfig.m_combatShadeLevel = 0;
@@ -435,40 +435,40 @@ static void readPrefsFromRegistry()
                 &gConfig.m_soundVolume)), &cbData);
         RegQueryValueExA(key, g_prefLastMusicVolume, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_lastMusicVolume)), &cbData);
+                &gConfig.lastMusicVolume)), &cbData);
         RegQueryValueExA(key, g_prefLastSoundVolume, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_lastSoundVolume)), &cbData);
+                &gConfig.lastSoundVolume)), &cbData);
         RegQueryValueExA(key, g_prefWalkSpeed, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_walkSpeed[1])), &cbData);
+                &gConfig.walkSpeed[1])), &cbData);
         RegQueryValueExA(key, g_prefComputerWalkSpeed, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_walkSpeed[0])), &cbData);
+                &gConfig.walkSpeed[0])), &cbData);
         RegQueryValueExA(key, g_prefShowRoute, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_showRoute)), &cbData);
+                &gConfig.ShowRoute)), &cbData);
         RegQueryValueExA(key, g_prefMoveReminder, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_moveReminder)), &cbData);
+                &gConfig.MoveReminder)), &cbData);
         RegQueryValueExA(key, g_prefQuickCombat, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_quickCombat)), &cbData);
+                &gConfig.QuickCombat)), &cbData);
         RegQueryValueExA(key, g_prefVideoSubtitles, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_videoSubtitles)), &cbData);
+                &gConfig.VideoSubtitles)), &cbData);
         RegQueryValueExA(key, g_prefTownOutlines, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_townOutlines)), &cbData);
+                &gConfig.TownOutlines)), &cbData);
         RegQueryValueExA(key, g_prefAnimateSpellBook, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_animateSpellBook)), &cbData);
+                &gConfig.AnimateSpellBook)), &cbData);
         RegQueryValueExA(key, g_prefWindowScrollSpeed, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_windowScrollSpeed)), &cbData);
+                &gConfig.WindowScrollSpeed)), &cbData);
         RegQueryValueExA(key, g_prefBlackoutComputer, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_blackoutComputer)), &cbData);
+                &gConfig.BlackoutComputer)), &cbData);
         RegQueryValueExA(key, g_prefFirstTime, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 &gbFirstTimeThrough)), &cbData);
@@ -499,7 +499,7 @@ static void readPrefsFromRegistry()
         cbData = 4;
         RegQueryValueExA(key, g_prefAutosave, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_autosave)), &cbData);
+                &gConfig.AutoSave)), &cbData);
         RegQueryValueExA(key, g_prefShowCombatGrid, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 &gConfig.m_showCombatGrid)), &cbData);
@@ -594,43 +594,43 @@ void writePrefsToRegistry()
                 &gConfig.m_soundVolume)), 4);
         RegSetValueExA(key, g_prefLastMusicVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_lastMusicVolume)), 4);
+                &gConfig.lastMusicVolume)), 4);
         RegSetValueExA(key, g_prefLastSoundVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_lastSoundVolume)), 4);
+                &gConfig.lastSoundVolume)), 4);
         RegSetValueExA(key, g_prefWalkSpeed, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_walkSpeed[1])), 4);
+                &gConfig.walkSpeed[1])), 4);
         RegSetValueExA(key, g_prefComputerWalkSpeed, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_walkSpeed[0])), 4);
+                &gConfig.walkSpeed[0])), 4);
         RegSetValueExA(key, g_prefShowRoute, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_showRoute)), 4);
+                &gConfig.ShowRoute)), 4);
         RegSetValueExA(key, g_prefMoveReminder, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_moveReminder)), 4);
+                &gConfig.MoveReminder)), 4);
         RegSetValueExA(key, g_prefQuickCombat, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_quickCombat)), 4);
+                &gConfig.QuickCombat)), 4);
         RegSetValueExA(key, g_prefVideoSubtitles, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_videoSubtitles)), 4);
+                &gConfig.VideoSubtitles)), 4);
         RegSetValueExA(key, g_prefTownOutlines, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_townOutlines)), 4);
+                &gConfig.TownOutlines)), 4);
         RegSetValueExA(key, g_prefAnimateSpellBook, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_animateSpellBook)), 4);
+                &gConfig.AnimateSpellBook)), 4);
         RegSetValueExA(key, g_prefWindowScrollSpeed, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_windowScrollSpeed)), 4);
+                &gConfig.WindowScrollSpeed)), 4);
         RegSetValueExA(key, g_prefBinkVideo, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.m_binkVideo)), 4);
         RegSetValueExA(key, g_prefBlackoutComputer, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_blackoutComputer)), 4);
+                &gConfig.BlackoutComputer)), 4);
         RegSetValueExA(key, g_prefFirstTime, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gbFirstTimeThrough)), 4);
@@ -651,7 +651,7 @@ void writePrefsToRegistry()
                 gConfig.m_networkDefaultName)), sizeof(gConfig.m_networkDefaultName));
         RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_autosave)), 4);
+                &gConfig.AutoSave)), 4);
         RegSetValueExA(key, g_prefShowCombatGrid, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.m_showCombatGrid)), 4);

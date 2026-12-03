@@ -29,20 +29,20 @@ struct configStruct {
     // Original DC member: int walkSpeed[2]. Index 0 is "Computer Walk
     // Speed" and 1 is "Walk Speed"; animateMove indexes it with the local
     // human flag (`[eax*4+0x698758]`).
-    int m_walkSpeed[2];             // +0x00
+    int walkSpeed[2];             // +0x00
     int m_musicVolume;              // +0x08  "Music Volume"
     int m_soundVolume;              // +0x0c  "Sound Volume"
-    int m_lastMusicVolume;          // +0x10  "Last Music Volume"
-    int m_lastSoundVolume;          // +0x14  "Last Sound Volume"
-    int m_autosave;                 // +0x18  "Autosave"
-    int m_showRoute;                // +0x1c  "Show Route"
-    int m_moveReminder;             // +0x20  "Move Reminder"
-    int m_quickCombat;              // +0x24  "Quick Combat"
-    int m_videoSubtitles;           // +0x28  "Video Subtitles"
-    int m_townOutlines;             // +0x2c  "Town Outlines"
-    int m_animateSpellBook;         // +0x30  "Animate SpellBook"
-    int m_windowScrollSpeed;        // +0x34  "Window Scroll Speed"
-    int m_blackoutComputer;         // +0x38  "Blackout Computer"
+    int lastMusicVolume;          // +0x10  "Last Music Volume"
+    int lastSoundVolume;          // +0x14  "Last Sound Volume"
+    int AutoSave;                 // +0x18  "Autosave"
+    int ShowRoute;                // +0x1c  "Show Route"
+    int MoveReminder;             // +0x20  "Move Reminder"
+    int QuickCombat;              // +0x24  "Quick Combat"
+    int VideoSubtitles;           // +0x28  "Video Subtitles"
+    int TownOutlines;             // +0x2c  "Town Outlines"
+    int AnimateSpellBook;         // +0x30  "Animate SpellBook"
+    int WindowScrollSpeed;        // +0x34  "Window Scroll Speed"
+    int BlackoutComputer;         // +0x38  "Blackout Computer"
     int m_combatAutoCreatures;      // +0x3c  "Combat Auto Creatures"
     int m_combatAutoSpells;         // +0x40  "Combat Auto Spells"
     int m_combatCatapult;           // +0x44  "Combat Catapult"

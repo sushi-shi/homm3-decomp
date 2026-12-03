@@ -3821,7 +3821,7 @@ bool combatManager::isQuickCombat() const
     if (gpGame->is_tutorial)
         return false;
     if (!gbRemoteOn || !IsHuman[0] || !IsHuman[1])
-        return gConfig.m_quickCombat != 0;
+        return gConfig.QuickCombat != 0;
 
     const playerData& firstPlayer = gpGame->player[m_playerIds[0]];
     const playerData& secondPlayer = gpGame->player[m_playerIds[1]];
