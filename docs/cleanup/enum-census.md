@@ -354,9 +354,14 @@ Merges and respellings (each one commit; resets listed there):
 | game `ECampaignBonusType` / campaign editor `TScenarioBonusType` | one `TScenarioBonusType` in `campaignmap.h`, editor spelling | one h3c byte: the editor's writer and reader, the game's list reader at 0x485190; the batch 2 rule for `TScenarioOptionsType` |
 | tradpost's six id sets | retain apart | per-window id spaces (the buy-artifact window reuses the trade pane's 0x3f..0x45) |
 
-Leads not taken: Dreamcast `SpellID` (`eSpellSummonBoat` ...) against the
-tree's `ESpellId` (`SPELL_*`: 1,089 references in 35 files; the type name
-appears in 106 places, some in compared signatures; 13 ids carry Dreamcast
-beta names, as `TCreatureType`'s did); the campaign bonus hero and resource
-sentinels (game `ECampaignBonusHero` -2 "first" against the editor's
-`kGeneratedHero`: which reading is right is not settled).
+Second round (ledger 337 pending, 356 retain, 119 canonical, 49 reuse):
+
+| Family | Decision | Evidence |
+| --- | --- | --- |
+| `ESpellId` members | `SPELL_X` -> Dreamcast's `SpellID` spellings for 59 ids, NH3API names in `eSpell` style for the 21 beta-named ids and `eSpellAcidBreathDefense` | the coordinator's decision (TCreatureType's rules); `armygrp.h` lists the beta spellings. The type name stays `ESpellId`: `SpellID` is already the tree's `typedef int` (195 uses), and making it the enum is a typing change |
+| `TLevelUpWindow::ESelectionKeys` | merged into `EKeyCodes` (`KEYCODE_1` added, `KEYCODE_2`) | cases on a key message's `m_codeX` |
+| `EArmageddonsBladeCampaignGuard` | campaign 7 -> `CAMPAIGN_AB`, hero 148 -> `eHeroGelu`; the map ordinal stays | `isCurrentScenario`'s campaign and `hero::id` |
+| `ADVENTURE_OBJECT_TRAIT_COUNT` | retain | `TAdventureObjectType`'s count beside its traits table (no count member; Rust export) |
+| 88 map and campaign editor blocks | retain | per-class input limits, UI state and each program's resource.h ids |
+| game `ECampaignBonusHero`/`ECampaignBonusResource` | pending, merge decided | one h3c field with the campaign editor's `TScenarioHeroBonus`/`TScenarioBonusResource` constants; -2 is the hero generated at the main town (`getCampaignBonusHero` takes `heroes[0]`; the editor tests `getBGenerateHeroAtMainTown`) |
+| rmg.cpp `ERmgRoadType`/`ERmgRiverType` | pending | copies of the editor's Dreamcast-proven `TRoadType`/`TRiverType`; `tools/homm3-rmg` imports the `RMG_*` names |
