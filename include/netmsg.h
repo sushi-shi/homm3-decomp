@@ -154,7 +154,7 @@ public:
     // Original: CNetMsg::IsCompressed; netmsg.h:179. The native public
     // ?IsCompressed@CNetMsg@@QAA_NXZ proves bool despite lowered CV 0x20.
     DC_ADDRESS(0x11f5f4, 0x16)
-    bool isCompressed()
+    bool IsCompressed()
     {
         return m_UncompressedSize && m_UncompressedSize != m_size;
     }
@@ -346,7 +346,7 @@ public:
     unsigned long m_blockSize;
 
     DC_ADDRESS(0x0bd13c, 0x48)
-    static CGameTransmitMainMsg* createMsg(unsigned long maxSize)
+    static CGameTransmitMainMsg* CreateMsg(unsigned long maxSize)
     {
         // DC netmsg.h:325..333 records pTemp first, then pMsg; neither the
         // removed `size` local nor a direct typed allocation exists there.
@@ -360,7 +360,7 @@ public:
     }
 
     DC_ADDRESS(0x0bd184, 0x44)
-    void update(unsigned char* pData, unsigned long blockSize)
+    void Update(unsigned char* pData, unsigned long blockSize)
     {
         m_blockSize = blockSize;
         // DC netmsg.h:342 exposes this source local and its lifetime. The
@@ -370,14 +370,14 @@ public:
             static_cast<unsigned char*>(static_cast<void*>(this))
             + sizeof(CGameTransmitMainMsg);
         memcpy(pTemp, pData, blockSize);
-        m_size = getSize();
+        m_size = GetSize();
     }
 
     DC_ADDRESS(0x0bd1c8, 0xe)
-    unsigned long getSize() { return m_blockSize + sizeof(*this); }
+    unsigned long GetSize() { return m_blockSize + sizeof(*this); }
 
     DC_ADDRESS(0x0bd1d8, 0xc)
-    unsigned char* getData()
+    unsigned char* GetData()
     {
         return static_cast<unsigned char*>(static_cast<void*>(this))
             + sizeof(*this);
@@ -433,12 +433,12 @@ public:
         : CNetMsg(RS_CHAT_MSG, 0)
     {
         strncpy(m_sMsg, sMsg, 127);
-        m_size = getSize();
+        m_size = GetSize();
     }
 
     // The wire extent; readers consume only the address of m_text.
     DC_ADDRESS(0x11f690, 0x18)
-    unsigned long getSize()
+    unsigned long GetSize()
     {
         return strlen(m_sMsg) + sizeof(CNetMsg) + 1;
     }

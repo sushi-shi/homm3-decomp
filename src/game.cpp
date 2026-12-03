@@ -8729,7 +8729,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     gpAdvManager->trimLoopingSounds(4);
 
     CGameTransmitMainMsg* gameTransmitMainMsg =
-        CGameTransmitMainMsg::createMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
+        CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
     bool isDiff = false;
     unsigned long diffSize = 0;
     int changeSounds = gpSoundManager->m_playSounds;
@@ -8867,7 +8867,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                                   / static_cast<float>(totalBlocks));
 
             gameTransmitMainMsg->m_blockNbr = curBlock;
-            gameTransmitMainMsg->update(current,
+            gameTransmitMainMsg->Update(current,
                                          gameTransmitMainMsg->m_blockSize);
             transmitRemoteData(gameTransmitMainMsg, iToWho,
                                false, useGuaranteed);
@@ -8967,7 +8967,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                     gameTransmitMainMsg->m_blockSize = GAME_TRANSMIT_PAYLOAD_SIZE;
                 else
                     gameTransmitMainMsg->m_blockSize = bytesLeft;
-                gameTransmitMainMsg->update(current, gameTransmitMainMsg->m_blockSize);
+                gameTransmitMainMsg->Update(current, gameTransmitMainMsg->m_blockSize);
                 logFile.log(DATA_COMPGEN(
                                 0x00677f08, xferResendLog,
                                 "Transmitting resend %d size %d (offset=%d)"),
@@ -9151,7 +9151,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 unsigned char* blockData = data + receivedMsg->m_blockNbr
                                                  * GAME_TRANSMIT_PAYLOAD_SIZE;
                 memcpy(blockData,
-                       receivedMsg->getData(), receivedMsg->m_blockSize);
+                       receivedMsg->GetData(), receivedMsg->m_blockSize);
 
                 if (!waitingForRetransmit) {
                     transferSmack->setPercentage(

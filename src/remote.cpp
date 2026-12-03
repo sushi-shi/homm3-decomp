@@ -327,7 +327,7 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
         if (removeFromQueue)
             msgQueue.pop_front();
 
-        if (netMsg->isCompressed()) {
+        if (netMsg->IsCompressed()) {
             CNetMsg* uncompressedMsg = uncompressMsg(netMsg);
             if (!uncompressedMsg) {
                 destroyMsg(netMsg);
