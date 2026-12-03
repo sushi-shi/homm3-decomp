@@ -394,7 +394,9 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 // writeValue<long>, 98.42% (the October form). Each writeValue site is free
 // to the root where each vetoed operator<< charges 71, which leaves the
 // budget for the map's begin()/end(). Return to it if native evidence for a
-// value-taking write helper turns up.
+// value-taking write helper turns up. At 98.42% the residue is retail's
+// store of the copy's target iterator position to the frame (frame 0x28 vs
+// 0x2c); TBitsetIterator const-constructor sources give 98.40%.
 VA(0x0043b6c8, 0x3ee)
 void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
 {

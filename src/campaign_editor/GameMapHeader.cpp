@@ -143,7 +143,10 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // budget there at 40 (ours 44 and 41): about 95 less root cost or seven more
 // later sites. The map editor twin's spellings (heroes[i].m_name, a named
 // TCustomHero, long counts, the town location after the if) and a file-static
-// player-slot reader lower it.
+// player-slot reader lower it. Inline replay (2026-12-03): retail's calls fit
+// exactly with TBitsetIterator::operator!= free (a friend non-member form costs
+// 40, neutral in h3maped) plus a root cb of 1405..1420 (now 1516); the free
+// != alone scores 86.78%. No natural source of the -100 root tuples is known.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
