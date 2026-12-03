@@ -624,7 +624,7 @@ type_obscuring_object::type_obscuring_object()
 DC_ADDRESS(0x0caac8, 0x3a)
 mine* type_obscuring_object::getObscuredMine() const
 {
-    if (valid && m_obscuredType == MINE && was_trigger)
+    if (valid && type == MINE && was_trigger)
         return gpGame->getMine(extra_info);
     return NULL;
 }
@@ -634,7 +634,7 @@ DC_ADDRESS(0x0cab04, 0x36)
 MAC_ADDRESS(0x0f2244, 0x60)
 town* type_obscuring_object::getObscuredTown() const
 {
-    if (valid && m_obscuredType == TOWN && was_trigger)
+    if (valid && type == TOWN && was_trigger)
         return gpGame->getTown(extra_info);
     return NULL;
 }
@@ -648,7 +648,7 @@ void type_obscuring_object::initialize()
     mapY = -1;
     mapZ = -1;
     valid = false;
-    m_obscuredType = NOTHING;
+    type = NOTHING;
     was_trigger = false;
     extra_info = 0;
 }
@@ -670,8 +670,8 @@ bool type_obscuring_object::load(void* inputHandle)
     if (infile->read(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
-    if (infile->read(&m_obscuredType, sizeof(m_obscuredType))
-            < sizeof(m_obscuredType))
+    if (infile->read(&type, sizeof(type))
+            < sizeof(type))
         return false;
     if (infile->read(&was_trigger, sizeof(was_trigger))
             < sizeof(was_trigger))
@@ -691,14 +691,14 @@ void type_obscuring_object::obscureCell(TAdventureObjectType newType, long id)
         obscured_location = getLocation();
         NewmapCell* cell = gpGame->getCell(obscured_location);
         valid = true;
-        m_obscuredType = cell->type;
+        type = cell->type;
         was_trigger = cell->is_trigger;
         extra_info = cell->m_extraInfo;
         cell->is_trigger = 1;
         cell->type = newType;
         cell->m_extraInfo = id;
 
-        if (m_obscuredType == TOWN && was_trigger)
+        if (type == TOWN && was_trigger)
             gpGame->getTown(extra_info)->occupyingHero = id;
     }
 }
@@ -712,11 +712,11 @@ void type_obscuring_object::restoreCell()
     if (valid) {
         NewmapCell* cell = gpGame->getCell(obscured_location);
         valid = false;
-        cell->type = m_obscuredType;
+        cell->type = type;
         cell->is_trigger = was_trigger;
         cell->m_extraInfo = extra_info;
 
-        if (m_obscuredType == TOWN && was_trigger)
+        if (type == TOWN && was_trigger)
             gpGame->getTown(extra_info)->occupyingHero = -1;
     }
 }
@@ -738,8 +738,8 @@ bool type_obscuring_object::save(void* outputHandle)
     if (outfile->write(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
-    if (outfile->write(&m_obscuredType, sizeof(m_obscuredType))
-            < sizeof(m_obscuredType))
+    if (outfile->write(&type, sizeof(type))
+            < sizeof(type))
         return false;
     if (outfile->write(&was_trigger, sizeof(was_trigger))
             < sizeof(was_trigger))

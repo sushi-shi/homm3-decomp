@@ -79,7 +79,7 @@ private:
 
 public:
     char m_paddingBeforeObscuredType;
-    TAdventureObjectType m_obscuredType;  // +0x0c (DC type)
+    TAdventureObjectType type;  // +0x0c (DC type)
 
 private:
     bool was_trigger;  // +0x10
@@ -93,7 +93,7 @@ public:
 
     // Original: type_obscuring_object::get_obscured_type; Hero.h:116
     DC_ADDRESS(0x01fb04, 0xc)
-    TAdventureObjectType getObscuredType() const { return m_obscuredType; }
+    TAdventureObjectType getObscuredType() const { return type; }
 
     // E:\gamedcs\hero.h:117. The Dreamcast tiny helper is the direct byte
     // accessor; inlined at its callers.
@@ -121,7 +121,7 @@ public:
     TAdventureObjectType getObscuredObject() const
     {
         if (valid)
-            return m_obscuredType;
+            return type;
         return NOTHING;
     }
 
@@ -139,7 +139,7 @@ public:
     // Original public: obscures_town@type_obscuring_object@@QBA_NXZ.
     bool obscuresTown() const
     {
-        return valid && was_trigger && m_obscuredType == TOWN;
+        return valid && was_trigger && type == TOWN;
     }
 
     // Original: type_obscuring_object::get_obscured_trigger; Hero.h:167
