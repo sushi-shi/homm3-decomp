@@ -12,9 +12,9 @@
 // byte at +0x5c, followed by alignment to the 0x60-byte object size.
 class CAdvPopup : public CHeroWindowEx {
 protected:
-    int m_exitId;
-    int m_exitCodeX;
-    int m_exitCommand;
+    int exitId;
+    int exitCodeX;
+    int exitCommand;
     // Complete-only: ctor 0x41b040 saves the handler's popup state and
     // dtor 0x41b120 restores it. This byte does not overlap exitCommand.
     bool m_savedPlayerState;

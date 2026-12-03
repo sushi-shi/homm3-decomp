@@ -120,7 +120,7 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     broadcastMessage(msg);
 
-    m_exitCommand = -1;
+    exitCommand = -1;
 }
 
 VA_COMPGEN(0x005c2340, 0x21, SCALAR_DELETING_DTOR, TTownGateWindow)

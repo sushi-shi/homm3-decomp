@@ -9220,9 +9220,9 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
                      unsigned winType)
     : CHeroWindowEx(winX, winY, winWidth, winHeight, winType)
 {
-    m_exitId = MESSAGE_WIDGET;
-    m_exitCodeX = widget::WIDGET_END_DIALOG;
-    m_exitCommand = DIALOG_RETURN_CANCEL;
+    exitId = MESSAGE_WIDGET;
+    exitCodeX = widget::WIDGET_END_DIALOG;
+    exitCommand = DIALOG_RETURN_CANCEL;
     m_savedPlayerState = 0;
 
     if (gbRemoteOn) {
@@ -9261,9 +9261,9 @@ DC_ADDRESS(0x01ec80, 0x32)
 MAC_ADDRESS(0x01befc, 0x30)  // CAdvPopup vtable 0x63a6a8 slot 14
 int CAdvPopup::exitDialog(message& msg)
 {
-    gpWindowManager->dialogReturn = m_exitCommand;
-    msg.id = m_exitId;
-    msg.codeX = m_exitCodeX;
+    gpWindowManager->dialogReturn = exitCommand;
+    msg.id = exitId;
+    msg.codeX = exitCodeX;
     msg.codeY = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
