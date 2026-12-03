@@ -309,7 +309,7 @@ public:
     // Native IsHuman public: QAA_NXZ (DC file 0x5fdce3).
     bool isHuman()
     {
-        if (m_dpid)
+        if (dpid)
             return true;
         return false;
     }
@@ -318,7 +318,7 @@ public:
     DC_ADDRESS(0x1475f0, 0x20)
     void clear()
     {
-        m_dpid = 0;
+        dpid = 0;
         m_playerPos = -1;
         m_townIndex = -1;
         m_heroIndex = -1;

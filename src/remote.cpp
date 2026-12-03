@@ -203,7 +203,7 @@ bool CDPlayHeroes::pollRemote()
     while (1) {
         if (!Receive(&fromId, &toId, &m_dpMsg, 1))
             break;
-        if (fromId == g_thisNetPlayerInfo.m_dpid)
+        if (fromId == g_thisNetPlayerInfo.dpid)
             continue;
         if (!fromId)
             continue;
@@ -291,7 +291,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* netMsg)
             g_logFile.log("Recieved RS_DESTROY_PLAYER from %d [kill %d]",
                           netMsg->m_dpidFrom, dpid);
 #endif
-            if (dpid == g_thisNetPlayerInfo.m_dpid) {
+            if (dpid == g_thisNetPlayerInfo.dpid) {
                 remoteCleanup();
                 normalDialog(
                     g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
@@ -430,7 +430,7 @@ bool CDPlayHeroes::transmitRemoteDataDPID(CNetMsg* msg,
 {
     msg->m_from = giThisGamePos;
     CNetMsg* compressedMsg = NULL;
-    msg->m_dpidFrom = g_thisNetPlayerInfo.m_dpid;
+    msg->m_dpidFrom = g_thisNetPlayerInfo.dpid;
     if (compressMsg) {
         compressedMsg = this->compressMsg(msg);
         if (compressedMsg)
@@ -461,7 +461,7 @@ bool CDPlayHeroes::sendIt(CNetMsg* msg, unsigned long dpidTo,
     int retries = 0;
 
     while (!sent && retries <= 5) {
-        sent = Send(msg, msg->m_size, g_thisNetPlayerInfo.m_dpid,
+        sent = Send(msg, msg->m_size, g_thisNetPlayerInfo.dpid,
                     dpidTo, guaranteed);
         if ((!sent
              && getLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER)
@@ -1173,8 +1173,8 @@ void remoteCleanup()
 
     if (gbRemoteOn) {
         if (g_dPlay) {
-            if (g_thisNetPlayerInfo.m_dpid)
-                g_dPlay->DestroyPlayer(g_thisNetPlayerInfo.m_dpid);
+            if (g_thisNetPlayerInfo.dpid)
+                g_dPlay->DestroyPlayer(g_thisNetPlayerInfo.dpid);
             g_dPlay->CloseSession();
             delete g_dPlay;
             g_dPlay = NULL;
@@ -1801,9 +1801,9 @@ unsigned char handleMPlayerLaunch()
     initRemote(MP_TCP, gConfig.m_networkDefaultName);
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
+    g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
         gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
-    if (!g_thisNetPlayerInfo.m_dpid)
+    if (!g_thisNetPlayerInfo.dpid)
         return 0;
 
     g_thisNetPlayerInfo.m_version = version;
@@ -1890,9 +1890,9 @@ unsigned char lobbyLaunchConnect()
     iMPBaseType = 1;
     initRemote(MP_TCP, gConfig.m_networkDefaultName);
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
+    g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
         gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
-    if (!g_thisNetPlayerInfo.m_dpid)
+    if (!g_thisNetPlayerInfo.dpid)
         return 0;
     g_thisNetPlayerInfo.m_version = version;
     return 1;
@@ -1991,7 +1991,7 @@ void handlePlayerDrop(unsigned long dpid)
                 g_logFile.log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
                                 "Host [%d] was last player... time to recover..."),
-                            g_thisNetPlayerInfo.m_dpid);
+                            g_thisNetPlayerInfo.dpid);
                 onPlayerDropUpdateMsg(dpid);
             } else {
                 g_logFile.log(DATA_COMPGEN(
@@ -2921,7 +2921,7 @@ unsigned char getQueueSize(int toWho, unsigned long& numMsgs,
     unsigned long dpidTo = 0;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
         dpidTo = gpGame->player[toWho].dpid;
-    if (!g_dPlay->GetSendQueueSize(g_thisNetPlayerInfo.m_dpid, dpidTo,
+    if (!g_dPlay->GetSendQueueSize(g_thisNetPlayerInfo.dpid, dpidTo,
                                  numMsgs, queueSize))
         return 0;
     return 1;

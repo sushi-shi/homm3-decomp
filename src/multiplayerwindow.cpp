@@ -964,7 +964,7 @@ bool TMultiPlayerWindow::joinSession(CDPlaySession* session, const char* passwor
         return false;
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
+    g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
         gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
     strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
     g_thisNetPlayerInfo.m_version = version;
@@ -999,16 +999,16 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
         return false;
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.m_dpid = g_dPlay->createPlayer(
+    g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
         gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
-    if (!g_thisNetPlayerInfo.m_dpid)
+    if (!g_thisNetPlayerInfo.dpid)
         return false;
 
     strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
     g_thisNetPlayerInfo.m_version = version;
 
     if (iMPNetProtocol == MP_TCP)
-        g_dPlay->GetIPAddress(g_thisNetPlayerInfo.m_dpid, localIPAddress);
+        g_dPlay->GetIPAddress(g_thisNetPlayerInfo.dpid, localIPAddress);
 
     return true;
 }

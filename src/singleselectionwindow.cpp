@@ -1324,13 +1324,13 @@ bool CNetPlayerHandler::addNewPlayer(CNetPlayerInfo* netPlayer)
 {
     if (m_playersCount >= NUM_PLAYERS)
         return false;
-    if (playerExists(netPlayer->m_dpid))
+    if (playerExists(netPlayer->dpid))
         return true;
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (m_humanPlayers[i].m_dpid == 0) {
+        if (m_humanPlayers[i].dpid == 0) {
             m_humanPlayers[i].clear();
             strcpy(m_humanPlayers[i].m_name, netPlayer->m_name);
-            m_humanPlayers[i].m_dpid = netPlayer->m_dpid;
+            m_humanPlayers[i].dpid = netPlayer->dpid;
             m_humanPlayers[i].m_version = netPlayer->m_version;
             return true;
         }
@@ -1383,7 +1383,7 @@ MAC_ADDRESS(0x16f130, 0x38)
 CNetPlayerHandlerPlayer* CNetPlayerHandler::getPlayer(unsigned long dpid)
 {
     for (int i = 0; i < NUM_PLAYERS; ++i)
-        if (m_humanPlayers[i].m_dpid == dpid)
+        if (m_humanPlayers[i].dpid == dpid)
             return &m_humanPlayers[i];
     return NULL;
 }
@@ -1413,7 +1413,7 @@ MAC_ADDRESS(0x16f20c, 0x34)
 int CNetPlayerHandler::getNetPos(unsigned long dpid)
 {
     for (int i = 0; i < NUM_PLAYERS; ++i)
-        if (m_humanPlayers[i].m_dpid == dpid)
+        if (m_humanPlayers[i].dpid == dpid)
             return i;
     return -1;
 }
@@ -3060,13 +3060,13 @@ void TSingleSelectionWindow::setupLoadGameMode()
             CNetPlayerInfo player(g_hotSeatMan->getName(i), i + 1);
             setNewPlayerSlot(&player);
         }
-        g_thisNetPlayerInfo.m_dpid = 1;
+        g_thisNetPlayerInfo.dpid = 1;
         strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].m_name);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
     } else {
-        g_thisNetPlayerInfo.m_dpid = 1;
+        g_thisNetPlayerInfo.dpid = 1;
         strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         setNewPlayerSlot(&g_thisNetPlayerInfo);
@@ -3122,13 +3122,13 @@ void TSingleSelectionWindow::setupNewGameMode()
             CNetPlayerInfo player(g_hotSeatMan->getName(i), i + 1);
             setNewPlayerSlot(&player);
         }
-        g_thisNetPlayerInfo.m_dpid = 1;
+        g_thisNetPlayerInfo.dpid = 1;
         strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].m_name);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
     } else {
-        g_thisNetPlayerInfo.m_dpid = 1;
+        g_thisNetPlayerInfo.dpid = 1;
         strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         setNewPlayerSlot(&g_thisNetPlayerInfo);
@@ -6120,7 +6120,7 @@ int TSingleSelectionWindow::exitDialog(message& msg)
             if (player)
                 g_logFile.log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
                                 "Player[%d]=[%s],dpid=[%d]"),
-                            i, player->m_name, player->m_dpid);
+                            i, player->m_name, player->dpid);
         }
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player)
@@ -6295,7 +6295,7 @@ DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
 inline int TSingleSelectionWindow::getThisPlayerGamePos()
 {
-    return m_players.getGamePos(g_thisNetPlayerInfo.m_dpid);
+    return m_players.getGamePos(g_thisNetPlayerInfo.dpid);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:6301
@@ -7064,7 +7064,7 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* netMsg)
     CNewPlayerMsg* msg = static_cast<CNewPlayerMsg*>(netMsg);
     g_logFile.log(DATA_COMPGEN(0x0068392c, onNewPlayerLog,
                              "OnNewPlayerMsg (%d)"),
-                msg->m_playerInfo.m_dpid);
+                msg->m_playerInfo.dpid);
     if (isHost()) {
         if (!isVersionCompatible(msg->m_version)) {
             g_logFile.log(
@@ -7077,7 +7077,7 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* netMsg)
             return true;
         }
     }
-    if (!m_players.getPlayer(msg->m_playerInfo.m_dpid))
+    if (!m_players.getPlayer(msg->m_playerInfo.dpid))
         setNewPlayerSlot(&msg->m_playerInfo);
     if (chatShowing)
         turnChatOn(true);
@@ -7325,7 +7325,7 @@ void TSingleSelectionWindow::getHeroFace(int which, CNetPlayerHandlerPlayer* pla
             }
         } while (m_players.isFaceTaken(
                      player->m_availableHeroes[currFace],
-                     m_players.getGamePos(player->m_dpid)));
+                     m_players.getGamePos(player->dpid)));
     } else {
         do {
             if (currFace < player->m_availableHeroesCount - 1 && currFace >= 0)
@@ -7338,7 +7338,7 @@ void TSingleSelectionWindow::getHeroFace(int which, CNetPlayerHandlerPlayer* pla
             }
         } while (m_players.isFaceTaken(
                      player->m_availableHeroes[currFace],
-                     m_players.getGamePos(player->m_dpid)));
+                     m_players.getGamePos(player->dpid)));
     }
     player->m_heroIndex = currFace;
 }
@@ -7373,7 +7373,7 @@ CNetPlayerHandlerPlayer* TSingleSelectionWindow::getThisPlayer()
     CNetPlayerHandlerPlayer* player;
     if (iMPNetProtocol == MP_HOTSEAT)
         return &m_players.m_humanPlayers[0];
-    player = m_players.getPlayer(g_thisNetPlayerInfo.m_dpid);
+    player = m_players.getPlayer(g_thisNetPlayerInfo.dpid);
     return player;
 }
 
@@ -7419,7 +7419,7 @@ bool TSingleSelectionWindow::onSetAsHostMsg(CNetMsg* netMsg)
 {
     g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
     displayChat();
-    CNewHostMsg msg(g_thisNetPlayerInfo.m_dpid);
+    CNewHostMsg msg(g_thisNetPlayerInfo.dpid);
     transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     scenarioOptionsStarted = 0;
     inScenarioOptions = 0;
@@ -7431,9 +7431,9 @@ bool TSingleSelectionWindow::onSetAsHostMsg(CNetMsg* netMsg)
     fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (m_players.m_humanPlayers[i].isHuman()
-                && m_players.m_humanPlayers[i].m_dpid
-                       != g_thisNetPlayerInfo.m_dpid)
-            m_newPlayerUpdateMan->newPlayer(m_players.m_humanPlayers[i].m_dpid);
+                && m_players.m_humanPlayers[i].dpid
+                       != g_thisNetPlayerInfo.dpid)
+            m_newPlayerUpdateMan->newPlayer(m_players.m_humanPlayers[i].dpid);
     }
     // DC line 7408 names this helper; inlined here.
     updateMainWindow();
@@ -7564,11 +7564,11 @@ void TSingleSelectionWindow::onUpdatePlayerPosMsg(CNetMsg* netMsg)
     for (i = 0; i < NUM_PLAYERS; ++i) {
         CNetPlayerHandlerPlayer* rec = &msg->m_netPlayer[i];
         if (rec->isHuman()) {
-            CNetPlayerHandlerPlayer* p = m_players.getPlayer(rec->m_dpid);
+            CNetPlayerHandlerPlayer* p = m_players.getPlayer(rec->dpid);
             if (!p) {
                 setNewPlayerSlot(rec);
                 updateNameLists();
-                p = m_players.getPlayer(rec->m_dpid);
+                p = m_players.getPlayer(rec->dpid);
             }
             if (p)
                 *p = *rec;
@@ -8016,7 +8016,7 @@ bool TSingleSelectionWindow::canChooseTown(int gamePos)
         player = m_players.getCompPlayerInPos(gamePos);
     if (!isHotSeat) {
         if (player->isHuman()
-                && player->m_dpid != g_thisNetPlayerInfo.m_dpid)
+                && player->dpid != g_thisNetPlayerInfo.dpid)
             return 0;
         if (!player->isHuman() && !isHost())
             return 0;
@@ -8040,7 +8040,7 @@ bool TSingleSelectionWindow::canChooseHero(int gamePos)
     unsigned char isHotSeat =
         iMPNetProtocol == MP_HOTSEAT;
     if (!isHotSeat && player->isHuman()
-            && player->m_dpid != g_thisNetPlayerInfo.m_dpid)
+            && player->dpid != g_thisNetPlayerInfo.dpid)
         return 0;
     if (getDisplayTown(gamePos) == -1)
         return 0;
@@ -8773,7 +8773,7 @@ int TSingleSelectionWindow::getCommonGameVersion()
     std::bitset<4> features = ~std::bitset<4>();
     CNetPlayerHandlerPlayer* player = m_players.m_humanPlayers;
     { for (int i = NUM_PLAYERS; i != 0; i--, player++) {
-            if (player->m_dpid)
+            if (player->dpid)
                 features &= g_gameContextFeatures[player->m_version];
         }
     }

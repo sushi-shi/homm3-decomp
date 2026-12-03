@@ -1171,7 +1171,7 @@ MAC_ADDRESS(0x0cc6e0, 0x4c)
 void playerData::assignNetInfo(CNetPlayerInfo* netPlayerInfo)
 {
     setName(netPlayerInfo->m_name);
-    dpid = netPlayerInfo->m_dpid;
+    dpid = netPlayerInfo->dpid;
     isHuman = 1;
 }
 
@@ -1180,7 +1180,7 @@ DC_ADDRESS(0x0a5138, 0x2e)
 void playerData::getNetInfo(CNetPlayerInfo* netPlayerInfo)
 {
     strcpy(netPlayerInfo->m_name, m_name);
-    netPlayerInfo->m_dpid = dpid;
+    netPlayerInfo->dpid = dpid;
 }
 
 VA(0x004ba170, 0x4E)

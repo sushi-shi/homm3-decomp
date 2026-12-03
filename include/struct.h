@@ -181,7 +181,7 @@ SIZE(SLimitData, 0x10);
 // retail's seat-record constructor proves the same base initialization.
 class CNetPlayerInfo {
 public:
-    unsigned long m_dpid;  // +0x00
+    unsigned long dpid;  // +0x00
     char m_name[24];  // +0x04
     int m_version;
 
@@ -189,16 +189,16 @@ public:
     DC_ADDRESS(0x11f5e4, 0xe)
     CNetPlayerInfo()
     {
-        m_dpid = 0;
+        dpid = 0;
         m_name[0] = 0;
         m_version = g_videoGameState;
     }
 
     // E:\gamedcs\struct.h:346
     DC_ADDRESS(0x1473cc, 0x2c)
-    CNetPlayerInfo(char* name, unsigned long dpid)
+    CNetPlayerInfo(char* name, unsigned long _dpid)
     {
-        m_dpid = dpid;
+        dpid = _dpid;
         strcpy(m_name, name);
         m_version = g_videoGameState;
     }
