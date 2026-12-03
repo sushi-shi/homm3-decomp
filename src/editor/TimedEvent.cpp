@@ -30,11 +30,13 @@ TTimedEvent::TTimedEvent()
 {
 }
 
+// Loki's subscript assignment (Loki TimedEvent.cpp 75-76): the proxy's
+// bitset pointer is what read() hoists out of its loop.
 VA(0x004c0235, 0x13)
 void TTimedEvent::setBApplyToPlayer(TPlayer player, bool bApply)
 {
     assert(player >= 0 && player < kNumPlayers);
-    _m_bApplyToPlayer.set(player, bApply);
+    _m_bApplyToPlayer[player] = bApply;
 }
 
 VA(0x004c0248, 0xa)
@@ -56,10 +58,13 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
 // reads them into locals (Loki TimedEvent.cpp 153-158). Retail reuses the
 // byte/short extraction slots, as the value-returning reads do. Keep the
 // player mask as an addressable byte: retail tests its stack slot each
-// iteration. Residual: VC6 retains zero in EBX rather than hoisting the
-// player-mask address; naming the loop bool is flat, and reading the players
-// through readValue holds the mask in a register instead. Passing the flag
-// reads to the bool setters without `!= 0` is byte-identical.
+// iteration. Passing the flag reads without `!= 0` is byte-identical.
+// Loki's operator>> is a friend and goes through every setter; this member
+// assigns the two unchecked flags directly and keeps the asserted setters.
+// Through the flag setters (three more sites after the loop) the player
+// setter's nested budget is 69 and its proxy assignment (cost 43) stays a
+// call (below 97.66); `.set` in the setter instead keeps retail's call but
+// not its hoisted mask address (97.66).
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)
 {
@@ -76,11 +81,11 @@ void TTimedEvent::read(TRawIStream* pIStream, int version)
     for (unsigned int player = 0; player < kNumPlayers; player++)
         setBApplyToPlayer(TPlayer(player), (players & 1 << player) != 0);
     if (version >= 28) {
-        setBApplyToHuman(readValue<signed char>(*pIStream) != 0);
+        _m_bApplyToHuman = readValue<signed char>(*pIStream) != 0;
     } else {
-        setBApplyToHuman(true);
+        _m_bApplyToHuman = true;
     }
-    setBApplyToComputer(readValue<signed char>(*pIStream) != 0);
+    _m_bApplyToComputer = readValue<signed char>(*pIStream) != 0;
     setFirstOccurence(readValue<short>(*pIStream));
     setSubsequentInterval(readValue<short>(*pIStream));
     signed char aReserved[kNumTimedEventReserved];
