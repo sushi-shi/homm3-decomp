@@ -44,8 +44,8 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", 0x800);
     backgroundBorder->setPlayerPaletteColors(
-        thisTown->m_owner != -1
-            ? thisTown->m_owner
+        thisTown->playerOwner != -1
+            ? thisTown->playerOwner
             : gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 

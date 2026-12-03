@@ -2041,7 +2041,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
             return;
         town* clickedTown = gpGame->getTown(clickedIndex);
         bool waitingPlayer = !g_currentPlayer->isLocalHuman();
-        if (gpGame->onSameTeam(giCurWatchPlayer, clickedTown->m_owner)
+        if (gpGame->onSameTeam(giCurWatchPlayer, clickedTown->playerOwner)
             || DebugViewAll)
             setTownContext(clickedIndex, waitingPlayer, true);
         return;
@@ -2087,7 +2087,7 @@ void advManager::processMapSelect2(const message& msg, type_point& triggerPoint,
         } else if (tempId != -1) {
             town* currentTown = gpGame->getTown(tempId);
             bool waiting = !g_currentPlayer->isLocalHuman();
-            if (gpGame->onSameTeam(giCurWatchPlayer, currentTown->m_owner)
+            if (gpGame->onSameTeam(giCurWatchPlayer, currentTown->playerOwner)
                 || DebugViewAll)
                 setTownContext(tempId, waiting, true);
         }
@@ -3534,7 +3534,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
             switch (currCell->m_type) {
             case TOWN: {
                 class town* town = gpGame->getTown(currCell->m_extraInfo);
-                if (gpGame->isLocalHuman(town->m_owner)) {
+                if (gpGame->isLocalHuman(town->playerOwner)) {
                     advCommand = thisPlayer->m_currTownId == -1
                         ? ADV_COMMAND_SELECT_TOWN
                         : ADV_COMMAND_VIEW_TOWN;
@@ -3692,7 +3692,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 if (currCell->m_type == TOWN) {
                     currentTown = gpGame->getTown(
                         currCell->getTriggerCell()->getMapExtraInfo());
-                    if (gpGame->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
+                    if (gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                         || DebugViewAll) {
                         gpMouseManager->setPointer(ADV_TOWN_INFO_POINTER,
                                                    mouseManager::ADVENTURE_SET);
@@ -3734,7 +3734,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     if (currCell->m_type == TOWN) {
                         currentTown = gpGame->getTown(
                             currCell->getTriggerCell()->getMapExtraInfo());
-                        if (gpGame->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
+                        if (gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                             || DebugViewAll) {
                             gpMouseManager->setPointer(ADV_TOWN_INFO_POINTER,
                                                        mouseManager::ADVENTURE_SET);
@@ -3830,7 +3830,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     case TOWN: {
                         currentTown = gpGame->getTown(currCell->m_extraInfo);
                         if (currCell->m_isTrigger
-                            && !gpGame->onSameTeam(currentTown->m_owner, g_netLocalGamePos)
+                            && !gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                             && currentTown->hasGarrison())
                             new_cursor = ADV_SWORD_POINTER;
                         else
@@ -4322,7 +4322,7 @@ int getFlaggedObjectOwner(NewmapCell* thisCell)
     switch (type) {
     case RANDOM_TOWN:
     case TOWN:
-        owner = gpGame->townPool[extraInfo].m_owner;
+        owner = gpGame->townPool[extraInfo].playerOwner;
         break;
     case LIGHTHOUSE:
     case MINE:
@@ -5623,7 +5623,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                             NewmapCell* trigger_cell = currCell->getTriggerCell();
                             if (trigger_cell) {
                                 int owner = gpGame->townPool[
-                                    trigger_cell->getMapExtraInfo()].m_owner;
+                                    trigger_cell->getMapExtraInfo()].playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
@@ -7279,9 +7279,9 @@ void advManager::townQuickView(int townId, int x, int y,
     const town* const thisTown = gpGame->getTown(townId);
     TSkillMastery identifyLevel = getIdentifyLevel(thisTown->getLocation());
 
-    if (DebugViewAll && thisTown->m_owner != g_netLocalGamePos) {
+    if (DebugViewAll && thisTown->playerOwner != g_netLocalGamePos) {
         std::string msg;
-        playerData& enemyPlayer = gpGame->player[thisTown->m_owner];
+        playerData& enemyPlayer = gpGame->player[thisTown->playerOwner];
         unsigned char first = 1;
 
         msg = thisTown->m_name;
@@ -7347,7 +7347,7 @@ void advManager::townQuickView(int townId, int x, int y,
     }
 
     TQuickTownWindow::TViewLevel viewLevel;
-    if (gpGame->onSameTeam(thisTown->m_owner, player)
+    if (gpGame->onSameTeam(thisTown->playerOwner, player)
         || identifyLevel == eMasteryExpert)
         viewLevel = TQuickTownWindow::ViewAll;
     else if (gpGame->getNumThievesGuilds(player) >= 2)

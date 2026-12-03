@@ -1497,7 +1497,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                     offsetToMon -= currTown->getCastleGrowthBonus(creature);
                 }
 
-                if (currTown->m_owner >= 0) {
+                if (currTown->playerOwner >= 0) {
                     long legionBonus = currTown->getAssembledLegionBonus(slot);
                     if (legionBonus > 0) {
                         rightText += formatString(
@@ -1992,7 +1992,7 @@ void townManager::newStrips()
         garrisonStrip = new strip(
             0xf1, 0x183, 0, 0xa2,
             gpGame->getHero(currTown->garrisonHero)->portrait,
-            currTown->m_owner,
+            currTown->playerOwner,
             garrisonHero, &garrisonHero->heroArmy,
             0x64, 0, townWindow);
         if (!garrisonStrip)
@@ -2000,7 +2000,7 @@ void townManager::newStrips()
     } else {
         garrisonStrip = new strip(
             0xf1, 0x183, 0, 0xa1,
-            currTown->m_owner, currTown->m_owner, NULL,
+            currTown->playerOwner, currTown->playerOwner, NULL,
             &currTown->getArmy(),
             0x64, 0, townWindow);
         if (!garrisonStrip)
@@ -2142,7 +2142,7 @@ void townManager::setHeroCommand()
             return;
         }
     } else {
-        if (visitingHero->playerOwner == currTown->m_owner) {
+        if (visitingHero->playerOwner == currTown->playerOwner) {
             if (currTown->garrisonHero == -1) {
                 sprintf(townText, g_townCommand[6], visitingHero->name);
                 command = 7;
@@ -3349,11 +3349,11 @@ void TMageGuildWindow::setRolloverText(int codeY)
             && (thisTown->hasBuilding(HOLY_GRAIL_ID, true))) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
                     getBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID));
-        } else if (slot >= thisTown->m_mageGuildSpellCounts[level]) {
+        } else if (slot >= thisTown->maxTownSpellAvailable[level]) {
             strcpy(gText, "");
         } else {
             strcpy(gText,
-                   akSpellTraits[thisTown->m_mageGuildSpells[level][slot]].m_name);
+                   akSpellTraits[thisTown->townSpells[level][slot]].m_name);
         }
     } else if (codeY == DIALOG_RETURN_CLOSE) {
         strcpy(gText, g_generalText->GetText(GENERAL_TEXT_EXIT_MAGE_GUILD));
@@ -3435,9 +3435,9 @@ int TMageGuildWindow::windowHandler(message& msg)
                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     return 1;
                 }
-                if (column >= thisTown->m_mageGuildSpellCounts[level])
+                if (column >= thisTown->maxTownSpellAvailable[level])
                     return 1;
-                int spell = thisTown->m_mageGuildSpells[level][column];
+                int spell = thisTown->townSpells[level][column];
                 normalDialog(akSpellTraits[spell].m_description[0],
                              qualifier ? NORMAL_DIALOG_POPUP
                                        : NORMAL_DIALOG_DEFAULT,
@@ -5084,7 +5084,7 @@ int townManager::main(message& msg)
                 if (rclick)
                     goto building_popup;
                 else if (g_currentPlayer->isLocalHuman()
-                           && currTown->m_owner == g_netLocalGamePos) {
+                           && currTown->playerOwner == g_netLocalGamePos) {
                     doMarketplace();
                     townBank->update(true, true);
                     resetStrips();
@@ -5702,7 +5702,7 @@ DC_ADDRESS(0x176bf0, 0x108)
 MAC_ADDRESS(0x1d20f0, 0x108)
 void townManager::moveHeroToGarrison()
 {
-    playerData* player = &gpGame->player[currTown->m_owner];
+    playerData* player = &gpGame->player[currTown->playerOwner];
 
     if (!g_currentPlayer->isLocalHuman())
         return;
@@ -5733,7 +5733,7 @@ DC_ADDRESS(0x176cf8, 0x1b8)
 MAC_ADDRESS(0x1d21f8, 0x1d4)
 void townManager::moveHeroFromGarrison()
 {
-    playerData* player = &gpGame->player[currTown->m_owner];
+    playerData* player = &gpGame->player[currTown->playerOwner];
 
     if (!g_currentPlayer->isLocalHuman())
         return;
@@ -5881,7 +5881,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
     }
 
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman()
-        || gpTownManager->currTown->m_owner != g_netLocalGamePos)
+        || gpTownManager->currTown->playerOwner != g_netLocalGamePos)
         getWidget(DIALOG_RETURN_OK)->enable(0);
 
     setPrerequisiteText(gpTownManager->currTown, m_buildingId);
@@ -5967,7 +5967,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
     }
 
     if (building == HALL_CAPITOL_ID) {
-        if (gpGame->player[currentTown->m_owner].hasCapitol()) {
+        if (gpGame->player[currentTown->playerOwner].hasCapitol()) {
             m_rolloverText->setText(g_hallInfo[0]);
             return;
         }
@@ -6434,7 +6434,7 @@ void townManager::setupMage(heroWindow* mageWin)
             storage = level;
             if (!currTown->isLegalBuilding(type_building_id(storage)))
                 state = 0;
-            if (slot < currTown->m_mageGuildSpellCounts[level])
+            if (slot < currTown->maxTownSpellAvailable[level])
                 state = 0;
             else
                 state = slot < state ? MAGE_SLOT_EMPTY : MAGE_SLOT_ABSENT;
@@ -6465,7 +6465,7 @@ void townManager::setupMage(heroWindow* mageWin)
                     && (currTown->hasBuilding(HOLY_GRAIL_ID, true)))
                     msg.m_extra = 70;
                 else
-                    msg.m_extra = currTown->m_mageGuildSpells[level][slot];
+                    msg.m_extra = currTown->townSpells[level][slot];
                 mageWin->broadcastMessage(msg);
             }
         }
@@ -8285,7 +8285,7 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
             switch (whichCat) {
             case TG_STAT_TOWNS: {
                 for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
-                    if (gpGame->townPool[t].m_owner == i)
+                    if (gpGame->townPool[t].playerOwner == i)
                         total++;
                 }
                 value[i] = total;

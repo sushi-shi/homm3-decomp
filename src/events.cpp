@@ -5127,12 +5127,12 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
     town* thisTown = gpGame->getTown(
         gpGame->getTownId(point.x, point.y, point.z));
     hero* currentHero = gpGame->getCurrHero();
-    int oldOwner = thisTown->m_owner;
+    int oldOwner = thisTown->playerOwner;
 
     demobilizeCurrHero(false, true);
 
-    if (gpGame->onSameTeam(thisTown->m_owner, g_netLocalGamePos)) {
-        if (thisTown->m_owner == g_netLocalGamePos
+    if (gpGame->onSameTeam(thisTown->playerOwner, g_netLocalGamePos)) {
+        if (thisTown->playerOwner == g_netLocalGamePos
                 && gpGame->m_mapHeader.m_victoryCondition
                        .checkForArtifactTransportWin(currentHero, point))
         {
@@ -5195,7 +5195,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         }
 
         if (doCombat(point, currentHero, &currentHero->heroArmy,
-                     thisTown->m_owner, thisTown, defender, defendingArmy,
+                     thisTown->playerOwner, thisTown, defender, defendingArmy,
                      -1, true, false) == 0) {
             thisTown->garrisonHero = -1;
             gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);

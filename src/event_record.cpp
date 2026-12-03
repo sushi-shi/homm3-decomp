@@ -341,7 +341,7 @@ type_record_claim_town::type_record_claim_town(long id,
 {
     m_id = id;
     m_newOwner = newOwner;
-    m_oldOwner = gpGame->townPool[id].m_owner;
+    m_oldOwner = gpGame->townPool[id].playerOwner;
 }
 
 // E:\gamedcs\event_record.cpp:339
@@ -367,7 +367,7 @@ DC_ADDRESS(0x08cdd8, 0x70)
 MAC_ADDRESS(0x0bfc0c, 0xac)
 void type_record_claim_town::replay(bool draw)
 {
-    gpGame->townPool[m_id].m_owner = m_newOwner;
+    gpGame->townPool[m_id].playerOwner = m_newOwner;
     if (draw) {
         town& claimed = gpGame->townPool[m_id];
         if (getMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
@@ -383,7 +383,7 @@ DC_ADDRESS(0x08ce48, 0x2a)
 MAC_ADDRESS(0x0bfcb8, 0x28)
 void type_record_claim_town::undo()
 {
-    gpGame->townPool[m_id].m_owner = m_oldOwner;
+    gpGame->townPool[m_id].playerOwner = m_oldOwner;
 }
 
 // E:\gamedcs\event_record.cpp:376

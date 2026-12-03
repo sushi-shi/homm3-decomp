@@ -1306,7 +1306,7 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
                             bool* prohibitedCreatures,
                             int* extraCost)
 {
-    playerData* player = &gpGame->player[currentTown->m_owner];
+    playerData* player = &gpGame->player[currentTown->playerOwner];
     switch (building) {
     case CASTLE_CITADEL_ID:
     case CASTLE_CASTLE_ID:
@@ -1718,7 +1718,7 @@ static long valueOfHall(town* currentTown, type_building_id building)
         && building >= gpGame->m_mapHeader.m_victoryCondition.HallLevel
                            + HALL_TOWN_ID)
         value = 5000000;
-    playerData* player = &gpGame->player[currentTown->m_owner];
+    playerData* player = &gpGame->player[currentTown->playerOwner];
     switch (building) {
     case HALL_VILLAGE_ID:
         return static_cast<long>(
@@ -3029,7 +3029,7 @@ static void unblockLith(hero* currentHero,
     }
     if (cell->m_type == TOWN) {
         town* currentTown = gpGame->getTown(cell->m_extraInfo);
-        if (currentTown->m_owner == currentHero->playerOwner) {
+        if (currentTown->playerOwner == currentHero->playerOwner) {
             if (wasOnMap)
                 currentHero->obscureCell();
             return;
@@ -4366,8 +4366,8 @@ MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_ar
 static long valueOfHiring(town* currentTown, hero* candidate,
                           searchArray& currentSearchArray)
 {
-    short playerId = currentTown->m_owner;
-    playerData* player = &gpGame->player[currentTown->m_owner];
+    short playerId = currentTown->playerOwner;
+    playerData* player = &gpGame->player[currentTown->playerOwner];
     armyGroup heroArmy = candidate->heroArmy;
     armyGroup townArmy = currentTown->getArmy();
     type_AI_creature_purchaser purchaser(playerId, currentTown);

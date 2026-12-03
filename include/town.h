@@ -400,7 +400,7 @@ public:
     // Dreamcast types id, playerOwner and townType as signed char.
     signed char id;
     // Owning player, -1 when unowned (Deallocate stores -1 here).
-    signed char m_owner;
+    signed char playerOwner;
     // can_build's first gate: nonzero in gpGame->towns[id] refuses
     // every build. Dreamcast's inline game::TownAlreadyBuiltOn reads it.
     unsigned char builtThisTurn;
@@ -439,7 +439,7 @@ public:
     // and guards them with `cmp cl,1 / jl`.
     signed char mageLevel;
     short population[14];
-    char m_isGrouped;
+    char bIsGrouped;
     unsigned char ManaVortexFull;
     // UNSIGNED, byte-proven by game::calculate_production's special-
     // building arm: retail tests it `mov al,[esi+0x34] / test al,al /
@@ -467,8 +467,8 @@ public:
     // +0xbc; five rows close exactly at that count band.
     // DC town records 0x1aa3/0x61b5/0x631f: townSpells is SpellID[5][6]
     // (arrays 0x3f11/0x1efc, canonical signed enum 0x1b61).
-    ESpellId m_mageGuildSpells[5][6];
-    signed char m_mageGuildSpellCounts[5];
+    ESpellId townSpells[5][6];
+    signed char maxTownSpellAvailable[5];
     // +0xc1..+0xc3 alignment padding (retail's ??4town copies the five
     // count bytes and goes straight to the string assign).
     // Retail's Dinkumware string: town::town initializes the allocator byte
@@ -484,7 +484,7 @@ public:
     std::bitset<70> SpellDisabledMask;
     // The town's own troops (ctor constructs an armyGroup at +0xe0 and
     // then fills the seven type slots with -1).
-    armyGroup m_garrison;
+    armyGroup town_army;
 
 protected:
     // DC town records generator_bonus as long[14] (at +0x10c there).

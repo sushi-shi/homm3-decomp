@@ -547,7 +547,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             // DC expands GetTown (game.h:1016..1018) once for the owner test
             // and again for HasGarrison; there is no town local.
             if (!gpGame->onSameTeam(
-                    gpGame->getTown(destCell->m_extraInfo)->m_owner,
+                    gpGame->getTown(destCell->m_extraInfo)->playerOwner,
                     g_netLocalGamePos)
                 && gpGame->getTown(destCell->m_extraInfo)->hasGarrison())
                 return handleStopOnTrigger(

@@ -556,10 +556,10 @@ void game::calculateProduction()
     long townId;
     for (townId = 0; townId < townPool.size(); ++townId) {
         town& currentTown = townPool[townId];
-        if (currentTown.m_owner < 0)
+        if (currentTown.playerOwner < 0)
             continue;
 
-        playerData& currentPlayer = player[currentTown.m_owner];
+        playerData& currentPlayer = player[currentTown.playerOwner];
         long* production = currentPlayer.ai.turnProductionResource;
         if (currentTown.hasBuilding(MARKETPLACE_SILO_ID, false)) {
             int* siloIncome = currentTown.getSiloIncome();
@@ -570,7 +570,7 @@ void game::calculateProduction()
         // Mac calculateProduction calls the mutable getArmy at 0xcac1c.
         // Windows folds both overload bodies at 0x5c1460.
         if (currentTown.getArmy().getCreatureTotal(eCreatureCrystalDragon) > 0)
-            crystalDragonIncome[currentTown.m_owner] = 1;
+            crystalDragonIncome[currentTown.playerOwner] = 1;
 
         if (currentTown.townType == TOWN_RAMPART && day == 1) {
             if ((currentTown.getBuildingMask() & bitNumber[EXTRA_1_ID]) != 0)
@@ -3512,7 +3512,7 @@ MAC_ADDRESS(0x0d5000, 0x13c)
 void game::giveTroopsToNeutralTowns()
 {
     for (int i = 0; i < townPool.size(); ++i) {
-        if (townPool[i].m_owner < 0) {
+        if (townPool[i].playerOwner < 0) {
             if (townPool[i].isCastle()) {
                 if (random(0, 100)
                     < g_neutralTownFortifiedReinforcementChance)
@@ -3646,7 +3646,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
     if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
         town* thisTown = getTown(getTownId(
             m_mapHeader.m_victoryCondition.TownX, m_mapHeader.m_victoryCondition.TownY, m_mapHeader.m_victoryCondition.TownZ));
-        if (isHumanTeam(getTeam(thisTown->m_owner)))
+        if (isHumanTeam(getTeam(thisTown->playerOwner)))
             m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     }
 
@@ -3684,8 +3684,8 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 ++numHumanTeams;
         }
         if (numHumanTeams > 1
-            || isComputerTeam(getTeam(thisTown->m_owner))
-            || thisTown->m_owner == -1)
+            || isComputerTeam(getTeam(thisTown->playerOwner))
+            || thisTown->playerOwner == -1)
             m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
     }
 }
@@ -6599,7 +6599,7 @@ MAC_ADDRESS(0x0dc98c, 0x3dc)
 void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool checkEndGame)
 {
     town* thisTown = &townPool[townId];
-    long oldOwner = thisTown->m_owner;
+    long oldOwner = thisTown->playerOwner;
     long i;
     if (oldOwner == newPlayerOwner)
         return;
@@ -6607,7 +6607,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
     if (!gbInNewGameSetup && !isRemoteMove)
         recordClaimTown(townId, newPlayerOwner);
 
-    thisTown->m_isGrouped = 0;
+    thisTown->bIsGrouped = 0;
 
     if (!isRemoteMove) {
         for (i = 0; i < m_generators.size(); i++) {
@@ -6617,19 +6617,19 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
         }
     }
 
-    if (thisTown->m_owner != -1) {
-        if (isComputerTeam(getTeam(thisTown->m_owner))
+    if (thisTown->playerOwner != -1) {
+        if (isComputerTeam(getTeam(thisTown->playerOwner))
             && isHumanTeam(getTeam(newPlayerOwner)))
             thisTown->builtThisTurn = 0;
         gpGame->getTown(townId)->deallocate();
     }
 
-    thisTown->m_owner = newPlayerOwner;
+    thisTown->playerOwner = newPlayerOwner;
     if (isRemoteMove)
         return;
 
     thisTown->getArmy().initialize();
-    if (thisTown->m_owner != -1) {
+    if (thisTown->playerOwner != -1) {
         player[newPlayerOwner].m_townIds[player[newPlayerOwner].numTowns] =
             static_cast<char>(townId);
         player[newPlayerOwner].numTowns++;
@@ -6805,8 +6805,8 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
     }
 
     if (thisTown) {
-        if (thisTown->m_owner >= 0)
-            hasAngelicAlliance = player[thisTown->m_owner]
+        if (thisTown->playerOwner >= 0)
+            hasAngelicAlliance = player[thisTown->playerOwner]
                                      .hasGivenArtifact(eArtifactAngelicAlliance);
     } else if (thisHero) {
         if (thisHero->playerOwner >= 0)
@@ -7095,7 +7095,7 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
     }
 
     for (i = 0; i < townPool.size(); ++i) {
-        if (townPool[i].m_owner == whichPlayer) {
+        if (townPool[i].playerOwner == whichPlayer) {
             gold += townPool[i].getGoldIncome(includeSilo);
             if (townPool[i].garrisonHero >= 0)
                 gold += getHero(townPool[i].garrisonHero)->getEstatesBonus();
@@ -7140,7 +7140,7 @@ bool game::growCoverOfDarkness()
         if (townPool[i].townType == TOWN_NECROPOLIS
             && townPool[i].hasBuilding(SPECIAL_BUILDING_ID, false)) {
             gpGame->resetVisibility(townPool[i].mapX, townPool[i].mapY,
-                                    townPool[i].mapZ, townPool[i].m_owner,
+                                    townPool[i].mapZ, townPool[i].playerOwner,
                                     20);
             changed = true;
         }
@@ -7168,17 +7168,17 @@ void game::resetAllPlayerVisibility()
             range = 20;
         }
 
-        if (townPool[i].m_owner != -1) {
+        if (townPool[i].playerOwner != -1) {
             setVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
-                          townPool[i].m_owner, range, 0);
+                          townPool[i].playerOwner, range, 0);
             if (day == 1 && week == 1 && month == 1
                 && townPool[i].townType == TOWN_TOWER
                 && townPool[i].hasBuilding(HOLY_GRAIL_ID, false)) {
                 setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
-                              townPool[i].m_owner, MAP_WIDTH, 0);
+                              townPool[i].playerOwner, MAP_WIDTH, 0);
                 if (getNumMapLevels() > 1) {
                     setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
-                                  townPool[i].m_owner, MAP_WIDTH, 0);
+                                  townPool[i].playerOwner, MAP_WIDTH, 0);
                 }
             }
         }
@@ -7245,7 +7245,7 @@ void game::perDay()
     int i;
     for (i = 0; i < townPool.size(); ++i) {
         if (gpGame->m_setup.difficulty >= 2
-            || isHumanAlly(townPool[i].m_owner)
+            || isHumanAlly(townPool[i].playerOwner)
             || !townAlreadyBuiltOn(i)) {
             townPool[i].builtThisTurn = 0;
         } else {
@@ -9876,7 +9876,7 @@ MAC_ADDRESS(0x0e5044, 0x84)
 void game::giveTownEventReward(const TTownEvent& thisEvent)
 {
     town* thisTown = getTown(thisEvent.TownNum);
-    if (g_netLocalGamePos == thisTown->m_owner) {
+    if (g_netLocalGamePos == thisTown->playerOwner) {
         giveTimeEventReward(&thisEvent);
         thisTown->giveEventReward(thisEvent);
     }

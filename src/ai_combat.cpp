@@ -1369,8 +1369,8 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     if (defendingHero
         && defendingHero->belongsToHuman())
         humanCombat = 1;
-    if ((defendingTown && defendingTown->m_owner >= 0
-         && gpGame->isHuman(defendingTown->m_owner))
+    if ((defendingTown && defendingTown->playerOwner >= 0
+         && gpGame->isHuman(defendingTown->playerOwner))
         || humanCombat)
         defenderLuck = g_defenseEstimates[gpGame->m_setup.difficulty];
 
@@ -1406,7 +1406,7 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
         if (defendingHero)
             defenderPlayer = defendingHero->playerOwner;
         if (defendingTown)
-            defenderPlayer = defendingTown->m_owner;
+            defenderPlayer = defendingTown->playerOwner;
         value = static_cast<long>(
             static_cast<float>(defendingArmy.getAIValue())
             * type_AI_player::getAttackBonus(defenderPlayer)

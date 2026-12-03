@@ -396,7 +396,7 @@ int THallWindow::windowHandler(message& msg)
                             getBuildingName(gpTownManager->currTown->townType, building));
                 } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
-                        if (gpGame->player[gpTownManager->currTown->m_owner].hasCapitol()) {
+                        if (gpGame->player[gpTownManager->currTown->playerOwner].hasCapitol()) {
                             strcpy(gText, g_hallInfo[0]);
                             break;
                         }

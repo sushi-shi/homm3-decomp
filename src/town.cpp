@@ -180,7 +180,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    m_owner = charBuffer;
+    playerOwner = charBuffer;
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
@@ -214,7 +214,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
         return -1;
     boatY = ucharBuffer;
 
-    if (m_garrison.load(infile) < 0)
+    if (town_army.load(infile) < 0)
         return -1;
 
     garrisonHero = loadHeroId(infile, saveVersion);
@@ -227,7 +227,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    m_isGrouped = charBuffer;
+    bIsGrouped = charBuffer;
 
     if (saveVersion >= g_saveVersionTownNameString) {
         unsigned short nameLength = readLittleEndianValue<unsigned short>(infile);
@@ -243,8 +243,8 @@ int town::load(TAbstractFile* infile, int saveVersion)
     if (count < sizeof(population))
         return -1;
     infile->read(generator_bonus, sizeof(generator_bonus));
-    count = infile->read(m_mageGuildSpellCounts, sizeof(m_mageGuildSpellCounts));
-    if (count < sizeof(m_mageGuildSpellCounts))
+    count = infile->read(maxTownSpellAvailable, sizeof(maxTownSpellAvailable));
+    if (count < sizeof(maxTownSpellAvailable))
         return -1;
     count = infile->read(&populationMask, sizeof(populationMask));
     if (count < sizeof(populationMask))
@@ -255,8 +255,8 @@ int town::load(TAbstractFile* infile, int saveVersion)
     count = infile->read(&legal_buildings, sizeof(legal_buildings));
     if (count < sizeof(legal_buildings))
         return -1;
-    count = infile->read(m_mageGuildSpells, sizeof(m_mageGuildSpells));
-    if (count < sizeof(m_mageGuildSpells))
+    count = infile->read(townSpells, sizeof(townSpells));
+    if (count < sizeof(townSpells))
         return -1;
 
     count = infile->read(inBuf, sizeof(inBuf));
@@ -300,7 +300,7 @@ int town::save(TAbstractFile* outfile)
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
-    charBuffer = m_owner;
+    charBuffer = playerOwner;
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
@@ -337,7 +337,7 @@ int town::save(TAbstractFile* outfile)
         < sizeof(posBuffer))
         return -1;
 
-    if (m_garrison.save(outfile) < 0)
+    if (town_army.save(outfile) < 0)
         return -1;
 
     charBuffer = garrisonHero;
@@ -352,7 +352,7 @@ int town::save(TAbstractFile* outfile)
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
-    charBuffer = m_isGrouped;
+    charBuffer = bIsGrouped;
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
@@ -364,8 +364,8 @@ int town::save(TAbstractFile* outfile)
     if (outfile->write(population, sizeof(population)) < sizeof(population))
         return -1;
     outfile->write(generator_bonus, sizeof(generator_bonus));
-    if (outfile->write(m_mageGuildSpellCounts, sizeof(m_mageGuildSpellCounts))
-        < sizeof(m_mageGuildSpellCounts))
+    if (outfile->write(maxTownSpellAvailable, sizeof(maxTownSpellAvailable))
+        < sizeof(maxTownSpellAvailable))
         return -1;
     if (outfile->write(&populationMask, sizeof(populationMask)) < sizeof(populationMask))
         return -1;
@@ -373,8 +373,8 @@ int town::save(TAbstractFile* outfile)
         return -1;
     if (outfile->write(&legal_buildings, sizeof(legal_buildings)) < sizeof(legal_buildings))
         return -1;
-    if (outfile->write(m_mageGuildSpells, sizeof(m_mageGuildSpells))
-        < sizeof(m_mageGuildSpells))
+    if (outfile->write(townSpells, sizeof(townSpells))
+        < sizeof(townSpells))
         return -1;
 
     memset(spellBuf, 0, sizeof(spellBuf));
@@ -429,7 +429,7 @@ void town::setSummoningGenerator()
     int i;
 
     for (i = 0; i < gpGame->m_generators.size(); ++i) {
-        if (gpGame->m_generators[i].getOwner() == m_owner)
+        if (gpGame->m_generators[i].getOwner() == playerOwner)
             generators.push_back(i);
     }
 
@@ -470,7 +470,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
         && hasBuilding(EXTRA_0_ID, false)) {
         int maxMana = townHero->getMaxMana() * 2;
         if (townHero->mana < maxMana) {
-            if (gpGame->isLocalHuman(m_owner))
+            if (gpGame->isLocalHuman(playerOwner))
                 normalDialog((*g_generalText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                              -1, 0);
@@ -564,10 +564,10 @@ town::town()
     populationMask = bitNumber[HALL_VILLAGE_ID];
     full_building_mask = populationMask;
     mageLevel = 0;
-    m_owner = -1;
+    playerOwner = -1;
     garrisonHero = -1;
     int slot;
-    MEMSET(m_garrison.m_armies, -1, sizeof(m_garrison.m_armies), slot);
+    MEMSET(town_army.m_armies, -1, sizeof(town_army.m_armies), slot);
     summoningType = eCreatureNone;
     builtThisTurn = 0;
     ManaVortexFull = 1;
@@ -652,9 +652,9 @@ void town::giveSpells(hero* forceHero) const
                                  && level <= mageLevel;
                              ++level) {
                             for (int slot = 0;
-                                 slot < m_mageGuildSpellCounts[level]; ++slot)
+                                 slot < maxTownSpellAvailable[level]; ++slot)
                                 currentHero->addSpell(
-                                    m_mageGuildSpells[level][slot]);
+                                    townSpells[level][slot]);
                         }
                     }
                 }
@@ -699,7 +699,7 @@ DC_ADDRESS(0x166720, 0x10c)
 MAC_ADDRESS(0x1b3768, 0x134)
 void town::deallocate()
 {
-    playerData* player = &gpGame->player[m_owner];
+    playerData* player = &gpGame->player[playerOwner];
     int slot = -1;
     for (int i = 0; i < player->numTowns; i++) {
         if (player->m_townIds[i] == id)
@@ -712,8 +712,8 @@ void town::deallocate()
         player->m_currTownId = -1;
     player->numTowns--;
     gpAdvManager->advWindow->updateTownLocators(0, true, true);
-    gpGame->townPool[id].m_owner = -1;
-    m_owner = -1;
+    gpGame->townPool[id].playerOwner = -1;
+    playerOwner = -1;
 }
 
 // Dreamcast town.cpp:1106 calls town::PlaceInMap after moving the garrison
@@ -726,7 +726,7 @@ void town::removeGarrisonHero()
     if (garrisonHero < 0)
         return;
     hero* pGarrisonHero = gpGame->getHero(garrisonHero);
-    int player = m_owner;
+    int player = playerOwner;
     occupyingHero = garrisonHero;
     garrisonHero = -1;
     placeInMap(pGarrisonHero->id, player, false);
@@ -774,7 +774,7 @@ void town::swapHeroes()
     }
 
     // Dreamcast town.cpp:1143 retains the ordinary town::PlaceInMap call.
-    int player = currentTown->m_owner;
+    int player = currentTown->playerOwner;
     currentTown->placeInMap(pGarrisonHero->id, player, false);
 }
 
@@ -803,7 +803,7 @@ void town::initializeSpells(const TownExtra* townSetup)
                     totalWeight +=
                         akSpellTraits[spell].m_townGetsItChance[townType];
                     if (townSetup->m_fixedSpells[spell]) {
-                        m_mageGuildSpells[level - 1][slot] =
+                        townSpells[level - 1][slot] =
                             static_cast<ESpellId>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                         prohibited[spell] = true;
                         break;
@@ -814,7 +814,7 @@ void town::initializeSpells(const TownExtra* townSetup)
             if (spell < hero::NUM_SPELLS)
                 continue;
             if (totalWeight == 0) {
-                m_mageGuildSpells[level - 1][slot] = eSpellNone;
+                townSpells[level - 1][slot] = eSpellNone;
                 continue;
             }
             int roll = random(1, totalWeight);
@@ -826,7 +826,7 @@ void town::initializeSpells(const TownExtra* townSetup)
                         break;
                 }
             }
-            m_mageGuildSpells[level - 1][slot] =
+            townSpells[level - 1][slot] =
                 static_cast<ESpellId>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
             prohibited[spell] = true;
         }
@@ -846,15 +846,15 @@ DC_ADDRESS(0x166b64, 0xa4)
 MAC_ADDRESS(0x1b3d54, 0xe8)
 void town::setSpellsAvailable()
 {
-    memset(m_mageGuildSpellCounts, 0, sizeof(m_mageGuildSpellCounts));
+    memset(maxTownSpellAvailable, 0, sizeof(maxTownSpellAvailable));
     for (int level = 1; level <= mageLevel; level++) {
         int count = gSpellLimits[level - 1];
         if (townType == TOWN_TOWER && hasBuilding(EXTRA_1_ID, true))
             count++;
         while (count > 0
-               && m_mageGuildSpells[level - 1][count - 1] == -1)
+               && townSpells[level - 1][count - 1] == -1)
             count--;
-        m_mageGuildSpellCounts[level - 1] = count;
+        maxTownSpellAvailable[level - 1] = count;
     }
 }
 
@@ -931,8 +931,8 @@ DC_ADDRESS(0x166ed8, 0xf0)
 MAC_ADDRESS(0x1b41dc, 0x1c8)
 void town::destroyExtraCapitol()
 {
-    if (isCapitol() && m_owner >= 0) {
-        playerData* player = &gpGame->player[m_owner];
+    if (isCapitol() && playerOwner >= 0) {
+        playerData* player = &gpGame->player[playerOwner];
         int townCount = player->numTowns;
 
         for (int slot = 0; slot < townCount; ++slot) {
@@ -995,7 +995,7 @@ type_building_id town::buildBuilding(int buildingId,
 
     if (setBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
         if (gpGame->m_setup.difficulty >= 2
-            || gpGame->isHumanAlly(m_owner)) {
+            || gpGame->isHumanAlly(playerOwner)) {
             builtThisTurn = 1;
         } else {
             builtThisTurn = 2;
@@ -1023,14 +1023,14 @@ type_building_id town::buildBuilding(int buildingId,
 
     if (townType == TOWN_TOWER) {
         if (buildingId == EXTRA_0_ID) {
-            gpGame->setVisibility(mapX, mapY, mapZ, m_owner, 20, 0);
+            gpGame->setVisibility(mapX, mapY, mapZ, playerOwner, 20, 0);
         }
         if (buildingId == HOLY_GRAIL_ID) {
-            gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, m_owner,
+            gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
                                   MAP_WIDTH, 0);
             if (gpGame->getNumMapLevels() > 1)
                 gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
-                                      m_owner, MAP_WIDTH, 0);
+                                      playerOwner, MAP_WIDTH, 0);
         }
     }
 
@@ -1072,14 +1072,14 @@ DC_ADDRESS(0x167274, 0x102)
 MAC_ADDRESS(0x1b4948, 0x224)
 bool town::buyBuilding(type_building_id building)
 {
-    if (m_owner < 0)
+    if (playerOwner < 0)
         return false;
     if (!canBuild(building))
         return false;
     int* costs = getBuildCostArray(building);
-    playerData* player = &gpGame->player[m_owner];
+    playerData* player = &gpGame->player[playerOwner];
     if (!player->IsHuman()) {
-        tradePlayerResources(m_owner, costs, 1);
+        tradePlayerResources(playerOwner, costs, 1);
         if (builtThisTurn)
             return false;
     }
@@ -1194,7 +1194,7 @@ MAC_ADDRESS(0x1b5060, 0xc0)
 long town::getAssembledLegionBonus(long dwelling) const
 {
     long bonus = 0;
-    if (m_owner >= 0 && gpGame->player[m_owner].hasGivenArtifact(eArtifactStatueOfLegion)) {
+    if (playerOwner >= 0 && gpGame->player[playerOwner].hasGivenArtifact(eArtifactStatueOfLegion)) {
         TCreatureType creature = g_dwellingType[townType][dwelling];
         long growth = akCreatureTypeTraits[creature].growthRate;
         bonus = getCastleGrowthBonus(creature);
@@ -1289,7 +1289,7 @@ short town::getGrowthRate(short dwelling) const
     short growth = akCreatureTypeTraits[creature].growthRate;
     growth += getCastleGrowthBonus(creature);
 
-    if (m_owner >= 0) {
+    if (playerOwner >= 0) {
         growth += getAssembledLegionBonus(dwellingIndex);
         growth += getLegionBonus(dwellingIndex);
     }
@@ -1322,7 +1322,7 @@ void town::increasePopulation(TCreatureType bonusCreature,
                 g_dwellingType[townType][dwelling];
             if (creature == bonusCreature || creature == alternateBonus)
                 growth += bonusAmount;
-            if (m_owner == -1)
+            if (playerOwner == -1)
                 growth = growth / 2;
             population[dwelling] += growth;
         }
@@ -1379,7 +1379,7 @@ static void showBuildingRewards(const town* thisTown,
     text = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
                          thisTown->m_name.c_str(), text.c_str());
     if (g_currentPlayer->isLocalHuman()
-        && g_netLocalGamePos == thisTown->m_owner)
+        && g_netLocalGamePos == thisTown->playerOwner)
         extendedDialog(text.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
@@ -1410,7 +1410,7 @@ static void showCreatureRewards(const town* thisTown,
     msg = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
                          firstCount, msg.c_str(), thisTown->m_name.c_str());
     if (g_currentPlayer->isLocalHuman()
-        && g_netLocalGamePos == thisTown->m_owner)
+        && g_netLocalGamePos == thisTown->playerOwner)
         extendedDialog(msg.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
@@ -1550,7 +1550,7 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
     currentTown->setLegalBuildings(disabledBuildings);
     if (townSetup->HasFort)
         currentTown->createBuilding(CASTLE_FORT_ID);
-    if (currentTown->m_owner >= 0) {
+    if (currentTown->playerOwner >= 0) {
         currentTown->createBuilding(TAVERN_ID);
         if (currentTown->hasBuilding(CASTLE_FORT_ID, false)) {
             currentTown->createBuilding(DWELLING_0_ID);
@@ -1596,7 +1596,7 @@ static void initializeArmy(town* currentTown, const TownExtra* townSetup)
             currentTown->getArmy().m_armies[slot] = -1;
             currentTown->getArmy().numTroops[slot] = 0;
         }
-        if (currentTown->m_owner < 0) {
+        if (currentTown->playerOwner < 0) {
             for (int tier = 0; tier < 4; tier++) {
                 if (random(1, 100) <= g_townInitArmyChance[tier]) {
                     int creature = g_dwellingType[currentTown->townType][tier];
@@ -1615,7 +1615,7 @@ MAC_ADDRESS(0x1b6638, 0xbc)
 void town::initialize(const TownExtra* townSetup)
 {
     townType = townSetup->townType;
-    m_owner = -1;
+    playerOwner = -1;
     memset(generator_bonus, 0, sizeof(generator_bonus));
     gpGame->claimTown(id, townSetup->playerOwner, false, false);
     initializeArmy(this, townSetup);
@@ -1686,7 +1686,7 @@ bool town::canBuild(short buildingId) const
             if (buildingId == DOCK_ID)
                 return canBuildDock();
             if (buildingId == HALL_CAPITOL_ID)
-                return !gpGame->player[m_owner].hasCapitol();
+                return !gpGame->player[playerOwner].hasCapitol();
             char thisTownType = townType;
             __int64 requirements = gHierarchyMask[thisTownType][buildingId];
             __int64 buildingMask = getBuildingMask();
@@ -1713,7 +1713,7 @@ bool town::canEverBuild(int buildingId) const
         if (buildingId == DOCK_ID)
             return canBuildDock();
         if (!(buildingId == HALL_CAPITOL_ID
-              && gpGame->player[m_owner].hasCapitol())) {
+              && gpGame->player[playerOwner].hasCapitol())) {
             __int64 requirements = gHierarchyMask[townType][buildingId];
             if (((getBuildingMask() | legal_buildings) & requirements) == requirements)
                 return true;
@@ -1743,7 +1743,7 @@ __int64 town::getBuildableMask() const
     mask &= legal_buildings;
     if (!canBuildDock())
         mask &= ~bitNumber[DOCK_ID];
-    if (gpGame->player[m_owner].hasCapitol())
+    if (gpGame->player[playerOwner].hasCapitol())
         mask &= ~bitNumber[HALL_CAPITOL_ID];
     return mask;
 }
@@ -1891,7 +1891,7 @@ MAC_ADDRESS(0x1b6fdc, 0x44)
 armyGroup& town::getArmy()
 {
     if (garrisonHero < 0)
-        return m_garrison;
+        return town_army;
     return gpGame->getHero(garrisonHero)->heroArmy;
 }
 
@@ -1901,7 +1901,7 @@ MAC_ADDRESS(0x1b7020, 0x44)
 const armyGroup& town::getArmy() const
 {
     if (garrisonHero < 0)
-        return m_garrison;
+        return town_army;
     return gpGame->getHero(garrisonHero)->heroArmy;
 }
 

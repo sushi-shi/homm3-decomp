@@ -252,7 +252,7 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
                              type_search_type searchType)
 {
     const town* ourTown = gpGame->getTown(startTown);
-    if (!gpGame->onSameTeam(ourTown->m_owner, currentHero->playerOwner))
+    if (!gpGame->onSameTeam(ourTown->playerOwner, currentHero->playerOwner))
         return;
     if (ourTown->townType != TOWN_INFERNO)
         return;

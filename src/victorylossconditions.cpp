@@ -206,7 +206,7 @@ unsigned char VictoryConditionStruct::checkForUpgradedTown()
     unsigned char castleOk = 0;
     town* checkedTown =
         gpGame->getTown(gpGame->getTownId(TownX, TownY, TownZ));
-    signed char owner = checkedTown->m_owner;
+    signed char owner = checkedTown->playerOwner;
     if (owner == -1)
         return 0;
 
@@ -265,7 +265,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
                 if (isGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))
                     hasGrail = thisTown->hasBuilding(HOLY_GRAIL_ID, true);
                 if (hasGrail) {
-                    playerWinner = thisTown->m_owner;
+                    playerWinner = thisTown->playerOwner;
                     GameWon = 1;
                     return 1;
                 }
@@ -338,7 +338,7 @@ unsigned char VictoryConditionStruct::checkForTownCaptureWin()
         return 0;
 
     town* capturedTown = gpGame->getTown(townId);
-    playerWinner = capturedTown->m_owner;
+    playerWinner = capturedTown->playerOwner;
     GameWon = 1;
     return 1;
 }

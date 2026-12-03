@@ -412,7 +412,7 @@ DC_ADDRESS(0x10dcc4, 0x1e2)
 MAC_ADDRESS(0x13ed50, 0x324)
 static void buySpecialBuilding(const hero* currentHero, town* currentTown)
 {
-    if (currentHero->playerOwner != currentTown->m_owner
+    if (currentHero->playerOwner != currentTown->playerOwner
         || gpGame->townAlreadyBuiltOn(currentTown->id))
         return;
     switch (currentTown->townType) {
@@ -1967,7 +1967,7 @@ void aiEnterTown(hero* currentHero, town* currentTown)
     if (currentTown->garrisonHero != -1)
         garrisonHero = gpGame->getHero(currentTown->garrisonHero);
 
-    if (currentHero->playerOwner == currentTown->m_owner) {
+    if (currentHero->playerOwner == currentTown->playerOwner) {
         considerGarrisoning(currentHero, currentTown);
         if (currentHero->currMobility > 0) {
             g_aiPlayers[currentHero->playerOwner].buyCreatures(
@@ -1988,7 +1988,7 @@ void aiEnterTown(hero* currentHero, town* currentTown)
     currentTown->giveSpells(currentHero);
 
     if (currentHero->currMobility > 0
-        && currentHero->playerOwner == currentTown->m_owner) {
+        && currentHero->playerOwner == currentTown->playerOwner) {
         upgradeCreatures(currentHero, currentTown);
         buySpecialBuilding(currentHero, currentTown);
 
@@ -2264,7 +2264,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
         if (townId >= 0) {
             town* currentTown = gpGame->getTown(townId);
             gpAdvManager->demobilizeCurrHero(false, true);
-            if (currentTown->m_owner == currentHero->playerOwner) {
+            if (currentTown->playerOwner == currentHero->playerOwner) {
                 if (currentTown->garrisonHero < 0) {
                     player->addGarrisonHero(currentTown);
                 } else {
@@ -2993,7 +2993,7 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
     }
 
     townValue = static_cast<long>(
-        (type_AI_player::getAttackBonus(enemyTown->m_owner) + 1.0f)
+        (type_AI_player::getAttackBonus(enemyTown->playerOwner) + 1.0f)
         * townValue);
     if (player->numTowns == 0)
         townValue += 5000000;
@@ -3356,8 +3356,8 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         return 0;
 
     town* currentTown = gpGame->getTown(townId);
-    if (currentTown->m_owner != currentHero->playerOwner) {
-        if (onMySide(currentTown->m_owner))
+    if (currentTown->playerOwner != currentHero->playerOwner) {
+        if (onMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(currentHero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
@@ -3510,9 +3510,9 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
                 if (level > currentTown->mageLevel)
                     break;
                 for (int slot = 0;
-                     slot < currentTown->m_mageGuildSpellCounts[level];
+                     slot < currentTown->maxTownSpellAvailable[level];
                      slot++) {
-                    int spell = currentTown->m_mageGuildSpells[level][slot];
+                    int spell = currentTown->townSpells[level][slot];
                     if (!currentHero->isInSpellbook(SpellID(spell)))
                         value += aiGetSpellValue(currentHero, spell);
                 }
