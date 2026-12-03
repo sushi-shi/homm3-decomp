@@ -5062,19 +5062,19 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
         return;
 
     CObject* object = &map->Objects[objectIndex];
-    CObjectType* objectType = &map->ObjectTypes[object->m_typeIndex];
+    CObjectType* objectType = &map->ObjectTypes[object->TypeID];
 
     if (record)
         gpGame->recordEraseObject(thisCell, point);
 
     for (int iy = 0; iy < objectType->m_height; iy++) {
-        if (object->m_y - iy < 0 || object->m_y - iy >= MAP_HEIGHT)
+        if (object->y - iy < 0 || object->y - iy >= MAP_HEIGHT)
             continue;
         for (int ix = 0; ix < objectType->m_width; ix++) {
-            if (object->m_x - ix < 0 || object->m_x - ix >= MAP_WIDTH)
+            if (object->x - ix < 0 || object->x - ix >= MAP_WIDTH)
                 continue;
-            NewmapCell* cell = map->cell(object->m_x - ix,
-                                             object->m_y - iy, object->m_z);
+            NewmapCell* cell = map->cell(object->x - ix,
+                                             object->y - iy, object->z);
             for (NewmapCell::TObjectCell* entry = cell->m_objects.begin();
                  entry != cell->m_objects.end(); entry++) {
                 if (entry->m_objectIndex == objectIndex) {

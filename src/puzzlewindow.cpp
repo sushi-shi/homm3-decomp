@@ -331,8 +331,8 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
         CObject& cellObject =
             gpGame->worldMap.Objects[cell->object_type_index];
         m_objectType = cellObject.getType();
-        m_objectX = cellObject.m_x - point.x;
-        m_objectY = cellObject.m_y - point.y;
+        m_objectX = cellObject.x - point.x;
+        m_objectY = cellObject.y - point.y;
     }
 }
 

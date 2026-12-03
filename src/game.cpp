@@ -8061,7 +8061,7 @@ void game::convertObject(NewmapCell* tempCell)
     short objectToConvert = tempCell->object_type_index;
     CObject* object = &worldMap.Objects[objectToConvert];
 
-    worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->m_typeIndex]);
+    worldMap.ObjectTypes.push_back(worldMap.ObjectTypes[object->TypeID]);
     CObjectType* objectType = &worldMap.ObjectTypes.back();
 
     TAdventureObjectType type = NOTHING;
@@ -8109,17 +8109,17 @@ void game::convertObject(NewmapCell* tempCell)
     worldMap.Sprites.push_back(tempSprite);
 
     for (int vert = 0; vert < objectType->m_height; vert++) {
-        if (object->m_y - vert < 0 || object->m_y - vert >= MAP_HEIGHT)
+        if (object->y - vert < 0 || object->y - vert >= MAP_HEIGHT)
             continue;
         for (int horiz = 0; horiz < objectType->m_width; horiz++) {
-            if (object->m_x - horiz < 0 || object->m_x - horiz >= MAP_WIDTH)
+            if (object->x - horiz < 0 || object->x - horiz >= MAP_WIDTH)
                 continue;
-            NewmapCell* newCell = worldMap.cell(object->m_x - horiz,
-                                                object->m_y - vert, object->m_z);
+            NewmapCell* newCell = worldMap.cell(object->x - horiz,
+                                                object->y - vert, object->z);
             for (NewmapCell::TObjectCell* thisObj = newCell->m_objects.begin();
                  thisObj != newCell->m_objects.end(); thisObj++) {
                 if (thisObj->m_objectIndex == objectToConvert) {
-                    object->m_typeIndex = static_cast<unsigned short>(
+                    object->TypeID = static_cast<unsigned short>(
                         worldMap.ObjectTypes.size() - 1);
                     if (newCell->m_type == oldType && !newCell->m_isTrigger)
                         newCell->m_type = type;

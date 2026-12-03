@@ -551,14 +551,14 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 if (objCell->m_layer == row) {
                     CObjectType* objType =
                         &map->ObjectTypes[
-                            map->Objects[objCell->m_objectIndex].m_typeIndex];
+                            map->Objects[objCell->m_objectIndex].TypeID];
                     CSprite* sprPtr = map->Sprites[
-                        map->Objects[objCell->m_objectIndex].m_typeIndex];
+                        map->Objects[objCell->m_objectIndex].TypeID];
                     // Dreamcast line 620 performs this third CObject lookup as a
                     // standalone source statement. Its value is optimized out of
                     // Complete, but the statement is part of the original shape.
                     unsigned short objectTypeIndex =
-                        map->Objects[objCell->m_objectIndex].m_typeIndex;
+                        map->Objects[objCell->m_objectIndex].TypeID;
 
                     if (!explored
                         && (!g_vwTerrains
@@ -810,9 +810,9 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
         CObjectType* objType =
             &map->ObjectTypes[
-                map->Objects[objCell->m_objectIndex].m_typeIndex];
+                map->Objects[objCell->m_objectIndex].TypeID];
         CSprite* sprPtr = map->Sprites[
-            map->Objects[objCell->m_objectIndex].m_typeIndex];
+            map->Objects[objCell->m_objectIndex].TypeID];
 
         if (!explored
             && (!g_vwTerrains
@@ -1101,9 +1101,9 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
             CObjectType* objType =
                 &map->ObjectTypes[
-                    map->Objects[objCell->m_objectIndex].m_typeIndex];
+                    map->Objects[objCell->m_objectIndex].TypeID];
             CSprite* sprPtr = map->Sprites[
-                map->Objects[objCell->m_objectIndex].m_typeIndex];
+                map->Objects[objCell->m_objectIndex].TypeID];
 
             if (objType->m_isUnderlay) {
                 drewSomething = 1;

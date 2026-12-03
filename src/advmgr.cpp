@@ -4607,9 +4607,9 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 NewmapCell::TObjectCell* objCell = &thisCell->m_objects[numObj];
                 if (objCell->m_layer == row) {
                     CObjectType* objType = &map->ObjectTypes[
-                        map->Objects[objCell->m_objectIndex].m_typeIndex];
+                        map->Objects[objCell->m_objectIndex].TypeID];
                     CSprite* sprite = map->Sprites[
-                        map->Objects[objCell->m_objectIndex].m_typeIndex];
+                        map->Objects[objCell->m_objectIndex].TypeID];
                     if (objType->m_drawCells[CObjectType::_getBitPos(
                             objCell->m_cellX, objCell->m_cellY)]
                         && !objType->m_isUnderlay) {
@@ -4835,9 +4835,9 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
     for (int numObj = 0; numObj < thisCell->m_objects.size(); ++numObj) {
         NewmapCell::TObjectCell* objCell = &thisCell->m_objects[numObj];
         CObjectType* objType = &map->ObjectTypes[
-            map->Objects[objCell->m_objectIndex].m_typeIndex];
+            map->Objects[objCell->m_objectIndex].TypeID];
         CSprite* sprite = map->Sprites[
-            map->Objects[objCell->m_objectIndex].m_typeIndex];
+            map->Objects[objCell->m_objectIndex].TypeID];
 
         if (!objType->m_shadowCells[CObjectType::_getBitPos(
                 objCell->m_cellX, objCell->m_cellY)] || objType->m_isUnderlay)
@@ -5269,9 +5269,9 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
             CObjectType* objType;
             objCell = &thisCell->m_objects[numObj];
             objType = &map->ObjectTypes[
-                map->Objects[objCell->m_objectIndex].m_typeIndex];
+                map->Objects[objCell->m_objectIndex].TypeID];
             sprite = map->Sprites[
-                map->Objects[objCell->m_objectIndex].m_typeIndex];
+                map->Objects[objCell->m_objectIndex].TypeID];
             if (!objType->m_isUnderlay)
                 continue;
 

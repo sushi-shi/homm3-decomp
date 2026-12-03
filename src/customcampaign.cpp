@@ -1462,7 +1462,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     object->findTrigger(triggerX, triggerY);
     currentHero->mapX = static_cast<short>(triggerX);
     currentHero->mapY = static_cast<short>(triggerY);
-    currentHero->mapZ = object->m_z;
+    currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     currentHero->hero_class = sourceHero->hero_class;
     currentHero->patrolRadius = -1;
@@ -1639,7 +1639,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     object->findTrigger(triggerX, triggerY);
     currentHero->mapX = static_cast<short>(triggerX);
     currentHero->mapY = static_cast<short>(triggerY);
-    currentHero->mapZ = object->m_z;
+    currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     gpGame->setRandomHeroArmies(currentHero->id, 0, false);
     currentHero->maxMobility = currentHero->currMobility
@@ -1781,7 +1781,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
                 CObject* object = placeholder->m_object;
                 object->findTrigger(triggerX, triggerY);
                 if (triggerX == lossHero.x && triggerY == lossHero.y
-                    && object->m_z == lossHero.z) {
+                    && object->z == lossHero.z) {
                     placeStartingHero(placeholder);
                     return;
                 }

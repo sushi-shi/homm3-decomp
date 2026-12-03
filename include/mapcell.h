@@ -796,12 +796,12 @@ SIZE(CObjectType, 0x44);
 // at +0xa. Complete's readers/writers use the same payload and offsets.
 class CObject : public ExtraInfoUnion {
 public:
-    unsigned char m_x;
-    unsigned char m_y;
-    unsigned char m_z;
+    unsigned char x;
+    unsigned char y;
+    unsigned char z;
     unsigned char m_paddingBeforeTypeId;
     // Before normalization (Dreamcast): TypeID.
-    unsigned short m_typeIndex;
+    unsigned short TypeID;
     unsigned char m_animationOffset;
     unsigned char m_paddingAfterFrameOffset;
     void findTrigger(int& resultX, int& resultY) const;
@@ -816,7 +816,7 @@ public:
     // loadMapObjects' vector resize expands the distinct default ctor;
     // the recorded overload is not a five-argument ctor with defaults.
     DC_ADDRESS(0x0f4944, 0x60)
-    CObject() : m_x(0xff), m_y(0xff), m_z(0xff), m_typeIndex(0xffff)
+    CObject() : x(0xff), y(0xff), z(0xff), TypeID(0xffff)
     {
         m_extraInfo = 0xffffffff;
         m_animationOffset = static_cast<unsigned char>(random(0, 255));
@@ -828,10 +828,10 @@ public:
     CObject(unsigned char newX, unsigned char newY, unsigned char newZ,
             unsigned short newType, unsigned long newExtraInfo)
     {
-        m_x = newX;
-        m_y = newY;
-        m_z = newZ;
-        m_typeIndex = newType;
+        x = newX;
+        y = newY;
+        z = newZ;
+        TypeID = newType;
         m_extraInfo = newExtraInfo;
         m_animationOffset = static_cast<unsigned char>(random(0, 255));
     }
