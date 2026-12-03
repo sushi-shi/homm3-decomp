@@ -153,17 +153,17 @@ TCombatWindow::TCombatWindow(unsigned char do_placement)
 VA(0x00472600, 0xA5)
 DC_ADDRESS(0x06a484, 0x4)
 MAC_ADDRESS(0x08146c, 0x118)
-int CCombatChatEdit::onKeyPress(message* msg)
+int CCombatChatEdit::OnKeyPress(message* msg)
 {
     if (activated)
-        return CChatEdit::onKeyPress(msg);
+        return CChatEdit::OnKeyPress(msg);
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
         g_combatWindow->OnChatActivate(1);
         activated = 1;
-        setFocus(true);
+        SetFocus(true);
         parentWindow->SetFocus(id);
-        draw();
+        Draw();
         gpWindowManager->UpdateScreen(
             x + parentWindow->x, y + parentWindow->y, width, height);
         return 1;
@@ -175,7 +175,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
 VA(0x004726b0, 0x131)
 DC_ADDRESS(0x06a488, 0xb8)
 MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
-void CCombatChatEdit::sendChat(const char* sChat, int toWho)
+void CCombatChatEdit::SendChat(const char* sChat, int toWho)
 {
     std::string chatString(sChat);
     if (!gpGame->IsMultiplayer()) {
@@ -185,7 +185,7 @@ void CCombatChatEdit::sendChat(const char* sChat, int toWho)
     activated = 0;
     ::SendChat(chatString.c_str(), toWho);
     parentWindow->SetFocus(-1);
-    setFocus(false);
+    SetFocus(false);
 
     g_combatWindow->OnChatActivate(0);
 }
@@ -193,12 +193,12 @@ void CCombatChatEdit::sendChat(const char* sChat, int toWho)
 VA(0x004727f0, 0x5E)
 DC_ADDRESS(0x06a540, 0x50)
 MAC_ADDRESS(0x081634, 0x78)
-int CCombatChatEdit::onEscape(message msg)
+int CCombatChatEdit::OnEscape(message msg)
 {
     activated = 0;
     parentWindow->SetFocus(-1);
-    setFocus(false);
-    draw();
+    SetFocus(false);
+    Draw();
 
     g_combatWindow->OnChatActivate(0);
     return 1;
@@ -207,10 +207,10 @@ int CCombatChatEdit::onEscape(message msg)
 VA(0x00472850, 0x3D)
 DC_ADDRESS(0x06a590, 0x4c)
 MAC_ADDRESS(0x0816ac, 0x78)
-void CCombatChatEdit::updateScreen()
+void CCombatChatEdit::UpdateScreen()
 {
     if (activated) {
-        draw();
+        Draw();
         gpWindowManager->UpdateScreen(
             x + parentWindow->x, y + parentWindow->y, width, height);
     }
@@ -482,7 +482,7 @@ void TCombatWindow::DrawChatText(unsigned char update)
 {
     if (m_chatWidget) {
         chatMan.UpdateWidget(m_chatWidget, true, 20);
-        m_chatWidget->draw();
+        m_chatWidget->Draw();
         if (update) {
             gpWindowManager->UpdateScreen(
                 m_chatWidget->x, m_chatWidget->y,
@@ -497,7 +497,7 @@ MAC_ADDRESS(0x081294, 0x84)
 void TCombatWindow::DrawChatEdit(unsigned char update)
 {
     if (m_chatEdit && m_chatEdit->focus) {
-        m_chatEdit->draw();
+        m_chatEdit->Draw();
         if (update) {
             gpWindowManager->UpdateScreen(
                 m_chatEdit->x, m_chatEdit->y,

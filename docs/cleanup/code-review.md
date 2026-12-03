@@ -106,7 +106,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 | `questlogwindow.cpp:164`, `:211`; `strip.cpp` | visible-row count 16, slider id 17, strip widget-id families 100..147 | need new header enumerators; `.cpp`-local enums are ratcheted |
 | `include/resourcedisplay.h:51` | `m_resourceWidgets[7]` is `NUM_RESOURCES` | header edit not batched this round |
 | `mainmenu.cpp` `g_lastDiskSpaceCheck` | is the lobby-launch timestamp (comment added) | renaming a `DATA` global in the lever TU deferred |
-| `widget.cpp` `widget::main` returns 1/2 | equal to `MESSAGE_DISPATCH_*` | same values; domain not proven |
+| `widget.cpp` `widget::Main` returns 1/2 | equal to `MESSAGE_DISPATCH_*` | same values; domain not proven |
 | widget style 8, `bitmapBorder` style `0x800`, `textEntryWidget` style `0x100` | no name exists | needs evidence for a new domain |
 
 ## Levers and pins seen
@@ -189,7 +189,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 | `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::ReceiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
 | `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
 | `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::CallManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
-| `include/{remote,netmsg}.h` `DestroyMsg`; `{advmgr,kb}.h` `GetMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `sendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `VideoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
+| `include/{remote,netmsg}.h` `DestroyMsg`; `{advmgr,kb}.h` `GetMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `SendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `VideoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
 | `include/army.h:869/873/969` (`resetPath`, `validRange`, `doHydraAttack`), `game.h:2143` (`TCheatCode::getCode`), `spellbookwindow.h:148` (`getPage`), `campaignbrief.h:482` | declared, never defined or called | no DC procedure matches; removing declarations is known to shift C1 handles (`seerhut.h`'s note), so left for a measured pass |
 | `events.cpp:757/1081/3619`, `dxplay.cpp:27..31`, `philai.cpp`, `kb.cpp`, `singleselectionwindow.cpp`, `advmgr.cpp` | TU-local redeclarations of header functions | dxplay's are needed (the header only has friend declarations); the rest are in non-exact or lever TUs or carry a documented reason |
 | `bitmap816.cpp:293` | `800, 600, 1600` screen extent and pitch | shared library unit without `window.h`; adding the include is an include-set change |
@@ -233,7 +233,7 @@ adopted after all, together with one home per duplicated declaration:
 | `artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (NH3API); hero.cpp's and rmg.cpp's file constants take it as initializer. |
 | `creaturetype.h`, `campaignmovie.h` | owner declarations of `InitializeCreatureTypeTraitsTable` and `initializeCampaignMovieTraitsTable`; kb.cpp's copy of the first goes. |
 | `campaignmovie.h`, `campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` for the campaign editor. |
-| `remote.h`/`netmsg.h`, `kb.h`/`advmgr.h`, `remote.h`/`adventuremapwindow.h`, `armygrp.h`/`spelldefs.h`, `smackmgr.h`/`advmgr.h` | one declaration each for `DestroyMsg`, `GetMapExtra`, `sendChat`, `SpellTargetsASingleArmy`, `VideoPause`/`VideoResume` (the first header named keeps it). |
+| `remote.h`/`netmsg.h`, `kb.h`/`advmgr.h`, `remote.h`/`adventuremapwindow.h`, `armygrp.h`/`spelldefs.h`, `smackmgr.h`/`advmgr.h` | one declaration each for `DestroyMsg`, `GetMapExtra`, `SendChat`, `SpellTargetsASingleArmy`, `VideoPause`/`VideoResume` (the first header named keeps it). |
 | `game.h` | keeps the Immersion hooks (forcefeedback.h would drag the IFC SDK into five callers), with a corrected comment; `random` keeps both declarations (mapcell.h's `__fastcall` copy is what non-/Gr consumers need). |
 
 Still out: `kNumRoECreatureTypes` in `armygrp.h` and the `artifact.h`
@@ -342,7 +342,7 @@ by the renamed enumerators; its CUR held.
 - singleselectionwindow: nine TU-local redeclarations whose owner headers
   are included were removed (random/SRand twice, ShowProgressBar,
   UnloadProgressBar, WritePrefs, ShutDown, PollSound, RemoteCleanup,
-  SaveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
+  SaveValid); this also returned `CEnterNameEdit::OnKillFocus` to CUR 100
   (MAX was already 100). town: the file-local `extended_dialog` prototype.
 - Comments: orphaned declaration notes, stale "@stub"/"carcass" and
   field_NN references, truncated sentences, and the selection-window
@@ -542,7 +542,7 @@ changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
   reinterpret 24, casts to enum 32, .cpp-local enums 48).
 - CUR movements seen on unchanged source (not a gate): rmg
   `type_quest_creature_def::generate` 99.73 and
-  `CEnterNameEdit::onKeyPress`/`onKillFocus` 99.89/99.87, all MAX 100;
+  `CEnterNameEdit::OnKeyPress`/`OnKillFocus` 99.89/99.87, all MAX 100;
   `game::TransmitSaveGame` is back at 100.
 - Still to do in this lane: the game.cpp read (lines 1..330 were read
   for leads only), the shared sources (resourcemanager, herodefs,

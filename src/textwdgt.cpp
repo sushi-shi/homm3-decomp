@@ -80,7 +80,7 @@ void textWidget::initialize(int x, int y, int w, int h, int id, int style,
 VA(0x005bc440, 0x1AD)
 DC_ADDRESS(0x164dd4, 0x1a8)
 MAC_ADDRESS(0x1b15d0, 0x260)  // vtable 0x642db0 slot 2 + widget-message protocol
-int textWidget::main(message& msg)
+int textWidget::Main(message& msg)
 {
     if (m_sleepCount > 0) {
         return 0;
@@ -88,7 +88,7 @@ int textWidget::main(message& msg)
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET) {
-            return widget::main(msg);
+            return widget::Main(msg);
         } else {
             return 0;
         }
@@ -103,7 +103,7 @@ int textWidget::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_TEXT:
             if (msg.codeY == id) {
-                setText(msg.m_extraText);
+                SetText(msg.m_extraText);
                 return MESSAGE_DISPATCH_CONSUME;
             }
             break;
@@ -165,7 +165,7 @@ int textWidget::main(message& msg)
 
     }
 
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 DC_ADDRESS(0x164f7c, 0x4)
@@ -176,7 +176,7 @@ void textWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x005bc5f0, 0x92)
 DC_ADDRESS(0x164f80, 0xb2)
 MAC_ADDRESS(0x1b1834, 0xfc)
-void textWidget::draw() const
+void textWidget::Draw() const
 {
     if (status & WIDGET_DRAWN) {
         int drawX = x + parentWindow->x;
@@ -200,7 +200,7 @@ void textWidget::draw() const
 VA(0x005bc690, 0x1)
 DC_ADDRESS(0x165034, 0x4)
 MAC_ADDRESS(0x1b1930, 0x4)
-void textWidget::dim() const
+void textWidget::Dim() const
 {
 }
 
@@ -229,14 +229,14 @@ void iconBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
 // Original: iconBackedTextWidget::Draw; textwdgt.cpp:299
 DC_ADDRESS(0x165114, 0x6e)
-void iconBackedTextWidget::draw() const
+void iconBackedTextWidget::Draw() const
 {
     int drawX = x + parentWindow->x;
     int drawY = y + parentWindow->y;
     Background->DrawInterface(BackgroundFrame, 0, 0,
         Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
-    textWidget::draw();
+    textWidget::Draw();
 }
 
 // Original: bitmapBackedTextWidget::bitmapBackedTextWidget; textwdgt.cpp:319
@@ -287,7 +287,7 @@ void bitmapBackedTextWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x005bc7f0, 0x7c)
 DC_ADDRESS(0x165258, 0x9c)
 MAC_ADDRESS(0x1b19ac, 0xd0)
-void bitmapBackedTextWidget::draw() const
+void bitmapBackedTextWidget::Draw() const
 {
     int drawX = x + parentWindow->x;
     int drawY = y + parentWindow->y;
@@ -295,5 +295,5 @@ void bitmapBackedTextWidget::draw() const
     int blitHeight = min(Background->GetHeight(), height);
     Background->Draw(0, 0, blitWidth, blitHeight,
                 gpWindowManager->screenBitmap, drawX, drawY, false);
-    textWidget::draw();
+    textWidget::Draw();
 }

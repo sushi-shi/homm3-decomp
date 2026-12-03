@@ -1766,7 +1766,7 @@ symbols, and the spellings are period-style guesses that VC6 confirms.
 
 ### Sprite crop accessors and widget extent lifetimes
 
-`iconWidget::draw` (0x4eab40) remains exact with its original `GetWidth`,
+`iconWidget::Draw` (0x4eab40) remains exact with its original `GetWidth`,
 `GetHeight`, `GetCroppedWidth`, `GetCroppedX`, resource-type accessor and
 bitmap drawing facades. Restoring those calls initially exposed a 99.3129%
 sequence/frame-chain register difference in the creature crop arm. Ten
@@ -1785,7 +1785,7 @@ restoration has explicit caller inlining residuals in the hero-part renderers.
 
 ### Shared message tails determine status-register allocation
 
-`textWidget::main` (0x5bc440) reaches 100% from 98.4931% when the right/left
+`textWidget::Main` (0x5bc440) reaches 100% from 98.4931% when the right/left
 button-down branches share the message-id, widget-id and return tail.
 Dreamcast textwdgt.cpp:180..188 places the qualifier/command and status/command
 updates in separate arms, followed by those common statements at 191..194.
@@ -2332,7 +2332,7 @@ restored all five to 100% without a source edit. A header-recovery validation
 must refresh the affected consumers' targets after recompiling them, as well
 as the TUs that own renamed public symbols.
 
-`CEnterNameEdit::onKillFocus` (`0x57cee0`) had a real difference: the inlined
+`CEnterNameEdit::OnKillFocus` (`0x57cee0`) had a real difference: the inlined
 `OnEnter` expansion exchanged the stack slots for `this` and the player index,
 then reloaded EDI/ESI in the opposite order after `WritePrefs`. Calls and
 references agreed. Dreamcast lines 1831 and 1833 prove the existing two calls;

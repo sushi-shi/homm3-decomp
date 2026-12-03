@@ -61,8 +61,8 @@ The RMG vtables provide concrete examples in the pinned Complete executable
 
 | RMG use | Vtable / slot | Retail body | Existing matched name |
 | --- | --- | --- | --- |
-| `TRockTraits::isTileSpecial(int)` | 0x642cb0 / 2 | 0x5543f0, false / ret 4 | `CChatEdit::ignoreKey` |
-| `TRmgObject::releaseReservation()` | 0x640a74 / 1 | 0x5bc690, ret | `textWidget::dim` |
+| `TRockTraits::isTileSpecial(int)` | 0x642cb0 / 2 | 0x5543f0, false / ret 4 | `CChatEdit::IgnoreKey` |
+| `TRmgObject::releaseReservation()` | 0x640a74 / 1 | 0x5bc690, ret | `textWidget::Dim` |
 | `TRmgObject::completePlacement()` | 0x640a74 / 2 | 0x484620, true / ret | `TCampaignBuildingBonus::usesBitmapIcon` |
 | `TRmgTreasureDef::isTerrainDependent()` | 0x640b64 / 2 | 0x484d50, false / ret | `TCampaignBonus::usesBitmapIcon` |
 
@@ -135,7 +135,7 @@ Five method-property findings remain visible after review:
 
 | Declaration | Evidence for the authored property |
 | --- | --- |
-| `widget::open` | Complete widget vtable 0x643c90 slot 1 is 0x5fe4d0; DC's method is ordinary. |
+| `widget::Open` | Complete widget vtable 0x643c90 slot 1 is 0x5fe4d0; DC's method is ordinary. |
 | `hero::GetExperienceIncrement() const` | DC's LF_METHOD marks both overloads static, but the nullary LF_MFUNCTION and dc 0x2e60 have a const receiver and read its level. The one-argument overload is static. |
 | `sample::~sample` | Complete vtable 0x6416d0 has the deleting destructor in slot 0. |
 | `Bitmap816::zBufferDraw` with eleven arguments | Complete's four-slot vtable 0x63ba14 contains only the eight-argument screen wrapper at 0x44fdf0; the raw-buffer body 0x44fba0 has no slot. |

@@ -172,7 +172,7 @@ void TCustomCampaignWindow::loadCampaignList()
               CampaignHeaderPointerLess());
     if (m_campaignHeaders.size() > CAMPAIGN_LIST_ROWS) {
         m_campaignSlider->show();
-        m_campaignSlider->setResolution(
+        m_campaignSlider->SetResolution(
             m_campaignHeaders.size() - (CAMPAIGN_LIST_ROWS - 1));
     }
     updateList();
@@ -200,8 +200,8 @@ void TCustomCampaignWindow::updateList()
                 && i < m_campaignHeaders.size() + m_firstVisible; i++) {
         TCampaignBrief::CampaignHeaderStruct* const header =
             m_campaignHeaders[m_firstVisible + i];
-        m_nameWidgets[i]->setText(header->getCampaignName().c_str());
-        m_countWidgets[i]->setText(
+        m_nameWidgets[i]->SetText(header->getCampaignName().c_str());
+        m_countWidgets[i]->SetText(
             format_string(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
                                        "%i"),
                           header->getNumMaps()).c_str());
@@ -226,7 +226,7 @@ void TCustomCampaignWindow::updateList()
         m_description->setText("");
     } else {
         TCampaignBrief::CampaignHeaderStruct* header = m_campaignHeaders[index];
-        m_selectedName->setText(header->getCampaignName().c_str());
+        m_selectedName->SetText(header->getCampaignName().c_str());
         m_description->setText(header->getCampaignDescription().c_str());
     }
 }

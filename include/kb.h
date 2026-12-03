@@ -92,7 +92,7 @@ public:
 
     type_normal_dialog_frame(long _x, long _y, long _w, long _h, long _id,
                              EGameResource resource, long qualifier);
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 };
 SIZE(type_normal_dialog_frame, 0x40);

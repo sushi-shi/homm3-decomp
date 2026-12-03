@@ -709,7 +709,7 @@ claim migrates the initializer's existing RVA with 100% CUR/MAX/HIST.
 
 Full shared-header verification also matters: the overall build remains 96.39%
 linked / 96.13% whole executable, but two unchanged-source callers move slightly.
-`CEnterNameEdit::onKeyPress` is 100% → 99.8868% (two spill slots exchanged), and
+`CEnterNameEdit::OnKeyPress` is 100% → 99.8868% (two spill slots exchanged), and
 `army::do_attack` is 99.9424% → 99.9040% (address-register allocation). Their MAX
 and HIST remain intact; the full build reports no source-caused MAX reset.
 This is measured collateral, not a loss-free or whole-TU exactness claim.
@@ -827,7 +827,7 @@ Initial audit checkpoint: 4061/4752 exact functions, versus 4059 before cleanup;
 linked fuzzy score 96.29% versus 96.28%; whole-image score 96.03% versus 96.02%.
 All source/layout/claim/cleanliness/banked-row gates pass. Besides the six
 improving callers, shared-header collateral recovers `initialize_game_data`
-(90.1620% → 100%) and `CEnterNameEdit::onKillFocus` (99.8710% → 100%).
+(90.1620% → 100%) and `CEnterNameEdit::OnKillFocus` (99.8710% → 100%).
 The only lower current score is unchanged-source header collateral in
 `TCampaignBrief::CampaignHeaderStruct::load`: 53.9868% → 53.9715%; its MAX/HIST
 remain banked. No authored function finishes below its preceding MAX.
@@ -1188,7 +1188,7 @@ that atomic interface edit is byte-identical in all four header consumers.
 
 The [four-state receive family and 32-state deletion follow-up](../vc6/source-families.md#lobby-map-header-receiver-and-dispatcher-overrides)
 reproduce every state. The helper recovery raises the dispatcher **89.7408%
-to 90.0449%**, restores `CEnterNameEdit::onKillFocus` **99.871% to 100%**, and
+to 90.0449%**, restores `CEnterNameEdit::OnKillFocus` **99.871% to 100%**, and
 leaves all other tracked current scores unchanged. The ordinary helper
 expands naturally and its first **62 instruction bytes** agree with retail;
 the remaining destructor expansion is documented beside the dispatcher.

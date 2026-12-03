@@ -129,7 +129,7 @@ void button::initialize(int x, int y, int w, int h, int id,
 VA(0x00456190, 0x6CF)
 DC_ADDRESS(0x0572d0, 0x460)
 MAC_ADDRESS(0x062f68, 0x554)  // linkorder bracket; Select/widget-Main/manager callees byte-proven
-int button::main(message& msg)
+int button::Main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
@@ -141,7 +141,7 @@ int button::main(message& msg)
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id != MESSAGE_WIDGET)
             return 0;
-        return widget::main(msg);
+        return widget::Main(msg);
     }
     unsigned char isDisabled = 0;
     if (status & WIDGET_DISABLED)
@@ -265,7 +265,7 @@ int button::main(message& msg)
             return 0;
         break;
     }
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 // E:\gamedcs\button.cpp:366
@@ -289,7 +289,7 @@ int button::Select(message& msg)
         gpSoundManager->MemorySample(click_sample);
         gpSoundManager->m_playSounds = saved;
     }
-    draw();
+    Draw();
     gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SELECT;
@@ -308,7 +308,7 @@ int button::Deselect(message& msg)
     if (!(status & WIDGET_SELECTED))
         return 0;
     status &= ~WIDGET_SELECTED;
-    draw();
+    Draw();
     gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
@@ -326,14 +326,14 @@ int button::Deselect(message& msg)
 // These distinct source overrides share iconWidget's bodies, claimed by
 // iconwdgt.cpp.
 DC_ADDRESS(0x057910, 0x12)
-int button::getRealWidth() const
+int button::GetRealWidth() const
 {
     return buttonIcon->GetWidth();
 }
 
 // E:\gamedcs\button.cpp:435
 DC_ADDRESS(0x057924, 0x12)
-int button::getRealHeight() const
+int button::GetRealHeight() const
 {
     return buttonIcon->GetHeight();
 }
@@ -352,7 +352,7 @@ void button::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x00456940, 0x99)
 DC_ADDRESS(0x05793c, 0xe6)
 MAC_ADDRESS(0x0636d4, 0x110)  // vtable-slot 4 of button (0x63bb54)
-void button::draw() const
+void button::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
         return;
@@ -375,10 +375,10 @@ void button::draw() const
 }
 
 // E:\gamedcs\button.cpp:471
-// DC57a24 is empty (textWidget's body). Inheriting widget::dim instead
+// DC57a24 is empty (textWidget's body). Inheriting widget::Dim instead
 // would introduce its screen-darkening operation.
 DC_ADDRESS(0x057a24, 0x4)
-void button::dim() const
+void button::Dim() const
 {
 }
 
@@ -437,11 +437,11 @@ textButton::~textButton()
 VA(0x00456ca0, 0x82)
 DC_ADDRESS(0x057b98, 0xb4)
 MAC_ADDRESS(0x0639a4, 0xf4)
-void textButton::draw() const
+void textButton::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
         return;
-    button::draw();
+    button::Draw();
     short buttonStatus = status;
     int color = textColor;
     if (buttonStatus & (WIDGET_DIMMED | WIDGET_DISABLED))
@@ -501,9 +501,9 @@ type_func_button::~type_func_button()
 VA(0x00456e50, 0x44)
 DC_ADDRESS(0x057d48, 0x5c)
 MAC_ADDRESS(0x063b04, 0x90)  // vtable-slot 2 of type_func_button (0x63bbbc)
-int type_func_button::main(message& msg)
+int type_func_button::Main(message& msg)
 {
-    int result = button::main(msg);
+    int result = button::Main(msg);
     if (result != 1 && (status & WIDGET_ACTIVE) && m_sleepCount <= 0
         && msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         msg.window = parentWindow;

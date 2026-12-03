@@ -47,12 +47,12 @@ public:
                int frame, int sequence, bool flipped,
                unsigned backColor, int style);
     virtual ~iconWidget();  // retail 0x4ea7b0
-    virtual int main(message& msg);
+    virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;
-    virtual int getRealHeight() const;
-    virtual int getRealWidth() const;
-    virtual bool handleClick(bool down_click,
+    virtual void Draw() const;
+    virtual int GetRealHeight() const;
+    virtual int GetRealWidth() const;
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 
     void SetIconFrame(int newFrame);

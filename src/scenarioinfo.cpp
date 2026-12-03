@@ -100,9 +100,9 @@ public:
     }
 
     virtual ~CScenarioPlayerInfoWidget();
-    virtual int main(message& msg) { return widget::main(msg); }
+    virtual int Main(message& msg) { return widget::Main(msg); }
     virtual void zBufferDraw(unsigned short*, int) const {}
-    virtual void draw() const;
+    virtual void Draw() const;
 };
 SIZE(CScenarioPlayerInfoWidget, 0x60);
 
@@ -278,7 +278,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     slider* durationSlider = new slider(
         55, 551, 194, 16, 338, 11, NULL, slider::BLUE, 0, false);
-    durationSlider->setState(gpGame->sSetup.turnDuration);
+    durationSlider->SetState(gpGame->sSetup.turnDuration);
     Widgets.push_back(durationSlider);
 
     Widgets.push_back(new textWidget(
@@ -390,7 +390,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 // The player name uses smallFont and every later label tinyFont.
 VA(0x005693a0, 0x394)
 MAC_ADDRESS(0x160de8, 0x4cc)
-void CScenarioPlayerInfoWidget::draw() const
+void CScenarioPlayerInfoWidget::Draw() const
 {
     int windowX = parentWindow->x;
     int windowY = parentWindow->y;

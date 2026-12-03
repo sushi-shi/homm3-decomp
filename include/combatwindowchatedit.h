@@ -15,10 +15,10 @@ public:
                     font::EJustify justification, char* backgroundIcon,
                     int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                     int insetX, int insetY);
-    virtual int onKeyPress(message* msg);              // slot 15
-    virtual void updateScreen();                       // slot 19
-    virtual int onEscape(message msg);                 // slot 21
-    virtual void sendChat(const char* sChat, int toWho); // slot 24
+    virtual int OnKeyPress(message* msg);              // slot 15
+    virtual void UpdateScreen();                       // slot 19
+    virtual int OnEscape(message msg);                 // slot 21
+    virtual void SendChat(const char* sChat, int toWho); // slot 24
 };
 SIZE(CCombatChatEdit, 0x74);
 

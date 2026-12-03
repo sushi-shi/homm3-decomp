@@ -2405,7 +2405,7 @@ reproduces the logged budgets at 117,033 of 117,318 sites. All 285
 mismatches fall in 14 of 6211 roots, mostly `_Sort` copies and map-header
 readers. Only one byte-exact root changes a decision, so the baseline has
 one false contradiction. Each hypothesis below fixes some of
-hero::initialize, `type_skill_quest::setDefaultText`, `sendChat` and the
+hero::initialize, `type_skill_quest::setDefaultText`, `SendChat` and the
 two `type_quest` string loaders. The final count is the exact roots it
 would change:
 
@@ -2422,7 +2422,7 @@ would change:
 Every retained retail `basic_string` member is byte-exact, so its code
 cannot differ from the pinned SP3 `<xstring>` either. Each wall therefore
 needs its own source fact. One free, saved depth-1 candidate after the
-assignment fixes hero::initialize, setDefaultText and sendChat. Two after
+assignment fixes hero::initialize, setDefaultText and SendChat. Two after
 the first temporary's destructor fix both `type_quest` loaders. In each
 function, these changes flip only the retail boundaries. A candidate before
 the site does not work: it raises earlier remaining counts and leaves the

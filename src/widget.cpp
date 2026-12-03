@@ -83,7 +83,7 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
 VA(0x005fe4d0, 0x17)
 DC_ADDRESS(0x196cbc, 0xe)
 MAC_ADDRESS(0x20a66c, 0x14)
-int widget::open(int newPriority, heroWindow* parent)
+int widget::Open(int newPriority, heroWindow* parent)
 {
     priority = newPriority;
     parentWindow = parent;
@@ -101,7 +101,7 @@ void widget::Close()
 VA(0x005fe4f0, 0x2C8)
 DC_ADDRESS(0x196cd0, 0x2b8)
 MAC_ADDRESS(0x20a684, 0x388)
-int widget::main(message& msg)
+int widget::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
@@ -125,10 +125,10 @@ int widget::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_DRAW:
             if (status & WIDGET_DRAWN)
-                draw();
+                Draw();
             if ((status & (WIDGET_DRAWN | WIDGET_DIMMED))
                 == (WIDGET_DRAWN | WIDGET_DIMMED))
-                dim();
+                Dim();
             break;
         case WIDGET_SET_STATUS:
             if (msg.codeY != id)
@@ -141,8 +141,8 @@ int widget::main(message& msg)
             if (msg.extra == WIDGET_DISABLED)
                 return 1;
             if (status & WIDGET_DIMMED) {
-                draw();
-                dim();
+                Draw();
+                Dim();
             }
             if (status & WIDGET_UPDATE) {
                 gpWindowManager->UpdateScreen(
@@ -160,7 +160,7 @@ int widget::main(message& msg)
             }
             status &= ~flags;
             if (flags & WIDGET_DIMMED)
-                draw();
+                Draw();
             if (flags & WIDGET_UPDATE)
                 gpWindowManager->UpdateScreen(
                     x + parentWindow->x, y + parentWindow->y, width, height);
@@ -198,13 +198,13 @@ int widget::send_message(widget::ECommands command, int extra)
     msg.codeY = id;
     msg.extra = extra;
     msg.window = parentWindow;
-    return main(msg);
+    return Main(msg);
 }
 
 VA(0x005fe800, 0x32)
 DC_ADDRESS(0x196fc8, 0x34)
 MAC_ADDRESS(0x20aa80, 0x54)
-void widget::dim() const
+void widget::Dim() const
 {
     gpWindowManager->screenBitmap->Darken(
         x + parentWindow->x, y + parentWindow->y, width, height);

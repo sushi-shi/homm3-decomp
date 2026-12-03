@@ -1799,8 +1799,8 @@ public:
     {
     }
 
-    virtual void setResolution(int num);  // slot 13
-    virtual void setState(int state);     // slot 14
+    virtual void SetResolution(int num);  // slot 13
+    virtual void SetState(int state);     // slot 14
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:1618
@@ -1846,7 +1846,7 @@ public:
     }
 
     virtual ~CChatWidget();
-    virtual void draw() const;  // slot 4
+    virtual void Draw() const;  // slot 4
 
     // Original: CChatWidget::SaveBackground;
     // singleselectionwindow.cpp:1685. DC1686/1687 is the
@@ -1895,8 +1895,8 @@ public:
     {
     }
 
-    virtual void sendChat(const char* text, int toWho);
-    virtual unsigned char ignoreKey(message* msg);
+    virtual void SendChat(const char* text, int toWho);
+    virtual unsigned char IgnoreKey(message* msg);
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:1805
@@ -1921,8 +1921,8 @@ public:
     {
     }
 
-    virtual void onKillFocus();            // slot 11
-    virtual int onKeyPress(message* msg);  // slot 15
+    virtual void OnKillFocus();            // slot 11
+    virtual int OnKeyPress(message* msg);  // slot 15
     int OnEnter();
 };
 
@@ -1961,8 +1961,8 @@ public:
     {
     }
 
-    virtual int onKeyPress(message* msg);           // slot 15
-    virtual unsigned char ignoreKey(message* msg);  // slot 16
+    virtual int OnKeyPress(message* msg);           // slot 15
+    virtual unsigned char IgnoreKey(message* msg);  // slot 16
 };
 
 // DC and Mac show no accessor calls in either body. SendSetupInfo copies
@@ -2401,8 +2401,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         chatSlider = new CChatSlider(
             733, 133, 16, 126, 336, 0, SliderChatWindow,
             slider::BLUE, 0);
-        chatSlider->setResolution(0);
-        chatSlider->setState(0);
+        chatSlider->SetResolution(0);
+        chatSlider->SetState(0);
         chatMan.UpdateWidget(chatWidget, false, 5);
         chatMan.SetPosition(-1);
 
@@ -2431,7 +2431,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(chatEdit);
         Widgets.push_back(nameList1);
         Widgets.push_back(nameList2);
-        chatEdit->setFocus(true);
+        chatEdit->SetFocus(true);
     }
 
     if ((!loadMode && !saveGameMode) || (loadMode && IsMultiPlayer())) {
@@ -2591,7 +2591,7 @@ CNewPlayerUpdateMan::CNewPlayerUpdateMan()
 VA(0x0057c9d0, 0x2A)
 DC_ADDRESS(0x148ad8, 0x44)
 MAC_ADDRESS(0x1866fc, 0x38)
-void CChatSlider::setResolution(int num)
+void CChatSlider::SetResolution(int num)
 {
     if (num > 0)
         numStates = num;
@@ -2606,7 +2606,7 @@ void CChatSlider::setResolution(int num)
 VA(0x0057ca00, 0x43)
 DC_ADDRESS(0x148b1c, 0x7c)
 MAC_ADDRESS(0x186734, 0x60)
-void CChatSlider::setState(int state)
+void CChatSlider::SetState(int state)
 {
     int n = numStates;
     if (state >= n)
@@ -2631,13 +2631,13 @@ VA_COMPGEN(0x0057ca80, 0x05, IMPLICIT_DTOR, CChatSlider)
 VA(0x0057ca90, 0xA9)
 DC_ADDRESS(0x148df4, 0x54)
 MAC_ADDRESS(0x186874, 0xfc)
-void CChatWidget::draw() const
+void CChatWidget::Draw() const
 {
     if (!m_save->IsSaved())
         SaveBackground();
     else
         RestoreBackground();
-    textWidget::draw();
+    textWidget::Draw();
 }
 
 VA_COMPGEN(0x0057cb40, 0x21, SCALAR_DELETING_DTOR, CChatSave)
@@ -2656,7 +2656,7 @@ CChatWidget::~CChatWidget()
 VA(0x0057CC00, 0xF5)
 DC_ADDRESS(0x149054, 0x2c)
 MAC_ADDRESS(0x186624, 0x2c)
-void CSingleSelectionChatEdit::sendChat(const char* sChat, int toWho)
+void CSingleSelectionChatEdit::SendChat(const char* sChat, int toWho)
 {
     g_singleSelectionWindow->SendChat(NET_BROADCAST_DPID, sChat);
 }
@@ -2664,7 +2664,7 @@ void CSingleSelectionChatEdit::sendChat(const char* sChat, int toWho)
 VA(0x0057CD00, 0x85)
 DC_ADDRESS(0x149080, 0x50)
 MAC_ADDRESS(0x186650, 0x4c)
-unsigned char CSingleSelectionChatEdit::ignoreKey(message* msg)
+unsigned char CSingleSelectionChatEdit::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
     case KEYCODE_ESCAPE:
@@ -2686,11 +2686,11 @@ VA_COMPGEN(0x0057cd90, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0057cdc0, 0x11D)
 DC_ADDRESS(0x1491e0, 0x58)
 MAC_ADDRESS(0x1869d0, 0x88)
-int CEnterNameEdit::onKeyPress(message* msg)
+int CEnterNameEdit::OnKeyPress(message* msg)
 {
     if (GetCharPressed(msg) == KEYCODE_ENTER)
         return OnEnter();
-    return textEntryWidget::onKeyPress(msg);
+    return textEntryWidget::OnKeyPress(msg);
 }
 
 // The native two-call body is retained. After DirectPlay interface recovery,
@@ -2701,10 +2701,10 @@ int CEnterNameEdit::onKeyPress(message* msg)
 VA(0x0057cee0, 0xFD)
 DC_ADDRESS(0x149290, 0x28)
 MAC_ADDRESS(0x186a58, 0x64)
-void CEnterNameEdit::onKillFocus()
+void CEnterNameEdit::OnKillFocus()
 {
     OnEnter();
-    textEntryWidget::onKillFocus();
+    textEntryWidget::OnKillFocus();
 }
 
 // Replacing the shared rejection with a direct return (keeping GetKeyState)
@@ -2712,7 +2712,7 @@ void CEnterNameEdit::onKillFocus()
 VA(0x0057cfe0, 0xCF)
 DC_ADDRESS(0x1493c8, 0x14c)
 MAC_ADDRESS(0x186b1c, 0xec)
-unsigned char CSaveGameEdit::ignoreKey(message* msg)
+unsigned char CSaveGameEdit::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
     case KEYCODE_KP_DECIMAL:
@@ -2751,9 +2751,9 @@ unsigned char CSaveGameEdit::ignoreKey(message* msg)
 VA(0x0057d0b0, 0x50)
 DC_ADDRESS(0x149514, 0x7c)
 MAC_ADDRESS(0x186c08, 0x68)
-int CSaveGameEdit::onKeyPress(message* msg)
+int CSaveGameEdit::OnKeyPress(message* msg)
 {
-    int ret = textEntryWidget::onKeyPress(msg);
+    int ret = textEntryWidget::OnKeyPress(msg);
     if (strcmpi(Text.c_str(),
                  g_newGameFileName) != 0
             && g_singleSelectionWindow->currentMap != -1)
@@ -3361,7 +3361,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
         UpdateAllyEnemyFlags(true);
         widget* w = GetWidget(186);
         w->enable(1);
-        w->draw();
+        w->Draw();
     }
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
@@ -3410,11 +3410,11 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
         ShowWidget(i + 142);
 
     fileSlider->show();
-    fileSlider->setResolution(
+    fileSlider->SetResolution(
         SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     randomMaps = IsHost();
     fileSlider->enable(randomMaps);
-    fileSlider->setState(currentIndex);
+    fileSlider->SetState(currentIndex);
 
     ShowWidget(137);
     ShowWidget(138);
@@ -3551,8 +3551,8 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     GetWidget(m_townHeadingId)->show();
     GetWidget(343)->show();
     GetWidget(344)->show();
-    durationSlider->setState(durationIndex);
-    durationSlider->setState(durationIndex);
+    durationSlider->SetState(durationIndex);
+    durationSlider->SetState(durationIndex);
 
     if (mapChanged) {
         for (int i = 0; i < kNumPlayers; ++i) {
@@ -3649,7 +3649,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             strNbr = 1;
         else
             strNbr = 2;
-        static_cast<textWidget*>(typeText)->setText(
+        static_cast<textWidget*>(typeText)->SetText(
             HumanCPU[strNbr]);
         ++nextColor;
     }
@@ -4085,7 +4085,7 @@ void TSingleSelectionWindow::setMapHeaders(
     SortMaps(2, false, false);
 
     if (SelectionHeaders.size()) {
-        fileSlider->setResolution(
+        fileSlider->SetResolution(
             SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
         if (saveGameMode || loadMode)
             b = HighlightFile(
@@ -4737,7 +4737,7 @@ void TSingleSelectionWindow::doModal(bool fade)
     // DC4425 calls the ordinary IsMultiPlayer helper.
     if ((loadMode == 0 && saveGameMode == 0)
             || (loadMode != 0 && IsMultiPlayer()))
-        durationSlider->setState(11);
+        durationSlider->SetState(11);
     gpWindowManager->DoDialogDraw(this,
         heroWindow::HeroWindowHandler, ::Update, 0);
 }
@@ -4968,7 +4968,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
     }
     if (SelectionHeaders.size() != 0)
         UpdateGameVars();
-    fileSlider->setState(currentIndex);
+    fileSlider->SetState(currentIndex);
     if (bUpdate) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
@@ -5102,7 +5102,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
             lastDiff = m_currentHeader->m_setup.difficulty;
             durationIndex = m_currentHeader->m_setup.turnDuration;
             if (durationSlider)
-                durationSlider->setState(durationIndex);
+                durationSlider->SetState(durationIndex);
         } else {
             strcpy(g_mapFileName,
                    m_currentHeader->m_setup.m_filename);
@@ -5117,8 +5117,8 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         SetHumanSlot();
         MakeHeroFilter();
         if (saveGameMode) {
-            saveGameEdit->setText(g_newGameFileName);
-            saveGameEdit->draw();
+            saveGameEdit->SetText(g_newGameFileName);
+            saveGameEdit->Draw();
         }
         msg.id = MESSAGE_WIDGET;
         msg.codeY = 189;
@@ -5164,7 +5164,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                 w->enable(0);
             else
                 w->enable(1);
-            w->draw();
+            w->Draw();
         }
     }
     if (loadMode || saveGameMode) {
@@ -5176,15 +5176,15 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         } else {
             widget* temp = GetWidget(101);
             if (temp->status & widget::WIDGET_ACTIVE) {
-                temp->draw();
-                GetWidget(361)->draw();
+                temp->Draw();
+                GetWidget(361)->Draw();
                 drawWindow(false, 137, 141);
                 drawWindow(false, 190, 195);
                 drawWindow(false, fileSlider->id, fileSlider->id);
             }
             if (saveGameMode) {
-                GetWidget(388)->draw();
-                saveGameEdit->draw();
+                GetWidget(388)->Draw();
+                saveGameEdit->Draw();
             }
         }
         this->Update();
@@ -5263,7 +5263,7 @@ void TSingleSelectionWindow::SetFilter(int size)
         break;
     }
     BroadcastMessage(msg);
-    fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
@@ -5288,7 +5288,7 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
     select.extra = widget::WIDGET_HIGHLIGHTED;
     for (int i = SSW_DIFFICULTY_FIRST; i <= SSW_DIFFICULTY_LAST; ++i) {
         select.codeY = i;
-        GetWidget(i)->main(select);
+        GetWidget(i)->Main(select);
     }
     select.codeX = widget::WIDGET_SET_STATUS;
     select.codeY = SSW_DIFFICULTY_FIRST + gpGame->sSetup.difficulty;
@@ -6210,7 +6210,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                     int newMap = currentMap - 1;
                     if (newMap < currentIndex) {
                         currentIndex = newMap;
-                        fileSlider->setState(newMap);
+                        fileSlider->SetState(newMap);
                     }
                     drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
@@ -6228,7 +6228,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                                 > SelectionHeaders.size() - g_scenarioListVisibleRows)
                             currentIndex =
                                 SelectionHeaders.size() - g_scenarioListVisibleRows;
-                        fileSlider->setState(currentIndex);
+                        fileSlider->SetState(currentIndex);
                     }
                     drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
@@ -6242,7 +6242,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                     if (newTop < 0)
                         newTop = 0;
                     currentIndex = newTop;
-                    fileSlider->setState(newTop);
+                    fileSlider->SetState(newTop);
                     drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
                     SetCurrentMap(currentIndex + offset, true);
@@ -6256,7 +6256,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                         if (newTop > SelectionHeaders.size() - g_scenarioListVisibleRows)
                             newTop = SelectionHeaders.size() - g_scenarioListVisibleRows;
                         currentIndex = newTop;
-                        fileSlider->setState(newTop);
+                        fileSlider->SetState(newTop);
                         drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
                         SetCurrentMap(currentIndex + offset, true);
@@ -6896,7 +6896,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
     receivingMaps = false;
     if (chatShowing)
         GetWidget(179)->show();
-    fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     if (SelectionHeaders.size() > 0)
         UpdateGameVars();
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -6912,7 +6912,7 @@ bool TSingleSelectionWindow::OnScrollMsg(CNetMsg* pNetMsg)
 {
     CScrollMsg* pMsg = static_cast<CScrollMsg*>(pNetMsg);
     currentIndex = pMsg->m_currentIndex;
-    fileSlider->setState(currentIndex);
+    fileSlider->SetState(currentIndex);
     SetCurrentMap(pMsg->m_currentMap, true);
     return true;
 }
@@ -6989,7 +6989,7 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     m_randomMapOptions.m_waterContent = msg->m_waterContent;
     m_randomMapOptions.m_monsterStrength = msg->m_monsterStrength;
     durationIndex = gpGame->sSetup.turnDuration;
-    durationSlider->setState(durationIndex);
+    durationSlider->SetState(durationIndex);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
     return true;
@@ -7298,11 +7298,11 @@ void TSingleSelectionWindow::DisplayChat()
 {
     if (gbRemoteOn) {
         chatMan.UpdateWidget(chatWidget, false, 8);
-        chatSlider->setResolution(chatMan.GetCount());
-        chatSlider->setState(chatMan.GetPosition());
+        chatSlider->SetResolution(chatMan.GetCount());
+        chatSlider->SetState(chatMan.GetPosition());
         if (chatShowing) {
-            chatWidget->draw();
-            chatSlider->draw();
+            chatWidget->Draw();
+            chatSlider->Draw();
             drawWindow(true, chatWidget->id, chatWidget->id);
             drawWindow(true, chatSlider->id, chatSlider->id);
         }
@@ -7432,7 +7432,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;
     SetCurrentMap(0, false);
-    fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     for (int i = 0; i < kNumPlayers; ++i) {
         if (m_players.m_humanPlayers[i].IsHuman()
                 && m_players.m_humanPlayers[i].dpid
@@ -7496,12 +7496,12 @@ void TSingleSelectionWindow::OnNameClick(int pos)
                           w->width, w->height,
                           gpWindowManager->screenBitmap, 57,
                           128 + colorPos * 50, true);
-        w->setText(player->sName);
+        w->SetText(player->sName);
         w->show();
         w = static_cast<textWidget*>(GetWidget(pos + 345));
         if (w)
             w->hide();
-        w->setText(player->sName);
+        w->SetText(player->sName);
         SetFocus(pos + 353);
     }
 }
@@ -7899,7 +7899,7 @@ void TSingleSelectionWindow::UpdateNameLists()
             strcat(names, line);
         }
     }
-    nameList1->setText(names);
+    nameList1->SetText(names);
     names[0] = 0;
     for (i = 4; i < kNumPlayers; ++i) {
         if (m_players.m_humanPlayers[i].IsHuman()) {
@@ -7907,7 +7907,7 @@ void TSingleSelectionWindow::UpdateNameLists()
             strcat(names, line);
         }
     }
-    nameList2->setText(names);
+    nameList2->SetText(names);
 }
 
 VA(0x0058ca80, 0x162)
@@ -8191,7 +8191,7 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
         WritePrefs();
     }
     textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + 345));
-    w->setText(player->sName);
+    w->SetText(player->sName);
     DrawHeroAdvancedOption(gamePos, 1, -1);
 }
 
@@ -8207,9 +8207,9 @@ void TSingleSelectionWindow::UpdateNames()
         CNetPlayerHandlerPlayer* player = m_players.GetPlayerInPos(i);
         textWidget* name = static_cast<textWidget*>(GetWidget(i + 345));
         if (!player)
-            name->setText(g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+            name->SetText(g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
         else
-            name->setText(player->sName);
+            name->SetText(player->sName);
     }
 }
 
@@ -8229,7 +8229,7 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
                 currentIndex = SelectionHeaders.size() - g_scenarioListVisibleRows;
             if (currentIndex < 0)
                 currentIndex = 0;
-            fileSlider->setState(currentIndex);
+            fileSlider->SetState(currentIndex);
             return 1;
         }
         ++i;
@@ -8252,13 +8252,13 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 {
     if (position == -1)
         position = CalcPosition(playerPos);
-    GetWidget(playerPos + 263)->draw();
+    GetWidget(playerPos + 263)->Draw();
     Panels[playerPos]->Draw(0, 0, Panels[0]->GetWidth(),
                                  Panels[0]->GetHeight(),
                                  gpWindowManager->screenBitmap, 57,
                                  position * 50 + 128, true);
-    GetWidget(playerPos + 199)->draw();
-    GetWidget(playerPos + 207)->draw();
+    GetWidget(playerPos + 199)->Draw();
+    GetWidget(playerPos + 207)->Draw();
     CNetPlayerHandlerPlayer* p = m_players.GetPlayerInPos(playerPos);
     if (p == NULL)
         p = m_players.GetCompPlayerInPos(playerPos);
@@ -8321,8 +8321,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->enable(1);
             left->show();
             rite->show();
-            left->draw();
-            rite->draw();
+            left->Draw();
+            rite->Draw();
         } else {
             left->enable(0);
             rite->enable(0);
@@ -8353,8 +8353,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->enable(1);
             left->show();
             rite->show();
-            left->draw();
-            rite->draw();
+            left->Draw();
+            rite->Draw();
         } else {
             left->enable(0);
             rite->enable(0);
@@ -8440,8 +8440,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->enable(1);
             left->show();
             rite->show();
-            left->draw();
-            rite->draw();
+            left->Draw();
+            rite->Draw();
         } else {
             left->enable(0);
             rite->enable(0);
@@ -8451,9 +8451,9 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
     }
     widget* nameText = GetWidget(playerPos + 345);
     nameText->show();
-    nameText->draw();
+    nameText->Draw();
     if (!IsMultiPlayer())
-        GetWidget(playerPos + 353)->draw();
+        GetWidget(playerPos + 353)->Draw();
     if (update)
         gpWindowManager->UpdateScreen(13, position * 50 + 127, 382, 54);
 }
@@ -8519,7 +8519,7 @@ void TSingleSelectionWindow::OnDeleteFile()
     }
     SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);
     m_headersA.erase(m_headersA.begin() + i);
-    fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     if (SelectionHeaders.size() != 0) {
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
         SetCurrentMap(0, true);

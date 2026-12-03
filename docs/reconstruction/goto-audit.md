@@ -258,18 +258,18 @@ evidence against replacing every goto mechanically.
 | Adventure options handler | Direct consume returns | 100% | 87.4684% |
 | `advManager::GetSoundId` | Direct invalid returns | 96.9031% | 94.5074% |
 | `get_ranged_attack_value` | Direct quotient returns | 100% | 88.1132% |
-| `border::main` | Direct zero returns | 94.9505% | 91.7822% |
+| `border::Main` | Direct zero returns | 94.9505% | 91.7822% |
 | Combat options handler | Direct consume returns | 83.3598% | 81.7140% |
 | `combatManager::IsWinner` | Direct winning returns | 100% | 81.9178% |
 | `combatManager::HexIsBlocked` | Direct zero returns | 100% | 75.6098% |
 | `show_creature_spell_error` | Direct false returns | 92.3889% | 68.3889% |
-| `iconWidget::main` | Direct zero returns | 95.7040% | 89.5668% |
+| `iconWidget::Main` | Direct zero returns | 95.7040% | 89.5668% |
 | `NewfullMap::Load` | Direct failure returns | 56.7217% | 53.5994% |
 | `ResourceManager::GetBitmap816` | Direct cached-result return | 94.5542% | 91.6626% |
 | `hasMultipleAdjSimilarSpans` | Direct false returns | 100% | 99.7458% |
-| `slider::main` | Direct base calls/returns | 100% | 89.6667% |
+| `slider::Main` | Direct base calls/returns | 100% | 89.6667% |
 | System options handler | Direct consume returns | 94.3957% | 92.3189% |
-| `CSaveGameEdit::ignoreKey` | Direct return, retaining `GetKeyState` | 100% | 97.5397% |
+| `CSaveGameEdit::IgnoreKey` | Direct return, retaining `GetKeyState` | 100% | 97.5397% |
 | `armyGroup::GetArmyLuck` | Break from all terrain-switch arms | 100% | 78.6737% |
 | `advManager::DrawShroud` | Combined lookup guard and `else` | 100% | 47.7198% |
 | `CreditsWait` | Switch completion flag | 100% | 99.0393% |
@@ -285,7 +285,7 @@ evidence against replacing every goto mechanically.
 | Campaign handler | Shared exit flag | 84.4576% | 83.7571% |
 | System options handler | Full exit/redraw-flag rewrite | 94.3957% | 85.1339% |
 | Main menu | Set update flag before quit confirmation | 93.1746% | 92.2451% |
-| `slider::main` | Direct handled-message return after break recovery | 100% | 99.9877% |
+| `slider::Main` | Direct handled-message return after break recovery | 100% | 99.9877% |
 | `checkSetMouseDirection` | Direct rejection return | 97.6434% | 93.7273% |
 | `DoAdvCommand` | Guarded decrementing do/while | 83.3621% | 80.0299% |
 | `EarlySetup` | Conventional for scans or found flag | 95.3801% | 94.2515% |
@@ -338,7 +338,7 @@ revisit when new source, lifetime or compiler-state evidence appears.
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `check_host_join_screen` (Failed Host) | An owned host/join-screen check scores 91.2643% vs 98.1199%; keep this distinct failure route. Grouping Host/Join while retaining their calls gives 96.9836% or 93.6403%; result/cleanup combinations also lose. |
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `return_to_main_menu` (Join from host/join screen) | An owned menu action scores 88.8147% vs 98.1199%; menu/host/result combinations also lose. Selective menu results reach 89.3733% (Cancel) or 87.9836% (Join/both); combined success/menu scopes also lose. |
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `exit_dialog` (Successful Search) | An owned successful exit scores 94.0872% vs 98.1199%; preserve OnSearch and the existing result tail. Shared success flags reach 97.6022% for Host alone and 97.9836% for Search/both; width, lifetime and actual-helper-result controls stay lower. |
-| [`CSaveGameEdit::ignoreKey`](../../src/singleselectionwindow.cpp) | `ignore` (Shift-period rejection) | Direct return 97.5397%, do/continue 97.8413%, period fallthrough 97.8571%, against 100%. Rejection-default flags reach 93.6905%/94.1667%. Every form retains the live GetKeyState call. |
+| [`CSaveGameEdit::IgnoreKey`](../../src/singleselectionwindow.cpp) | `ignore` (Shift-period rejection) | Direct return 97.5397%, do/continue 97.8413%, period fallthrough 97.8571%, against 100%. Rejection-default flags reach 93.6905%/94.1667%. Every form retains the live GetKeyState call. |
 | [`combatManager::DoBolt`](../../src/spells.cpp) | `done` (All bolts completed) | DC bComplete governs the draw pass. Inner break plus outer break/guard/continue scores 96.4526%; completed-arm ownership of the sole cleanup/reset/return reaches 97.6170%, against 100%. Reproduced after MirrorImage changed. |
 | [`swapManager::Main`](../../src/swapmgr.cpp) | `show_secondary_skill` (Left secondary-skill popup) | Separate left/right assignments plus a shared skill-requested flag score 71.6782%. Combined selector 80.3929%, conditional left/right 83.6259%/83.4984%, against 84.0502%; preserve DC constructor/helper order. |
 | [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Hall popup) | An independently owned popup scores 86.6755% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
@@ -409,7 +409,7 @@ retail targets or an accepted loss of the canonical helper:
   does, and retaining an explicit final `else` raises 98.8868% to 99.9424%.
 - Name-entry's DC line 1824 calls ordinary `OnNameChange`. That missing member
   owns the player lookup, focus reset, preference stores and widget refresh.
-  Capturing the text before loading the window receiver restores `onKeyPress`
+  Capturing the text before loading the window receiver restores `OnKeyPress`
   to 100% while retaining `hide`, `getText` and `OnNameChange`. Passing the
   accessor directly remains at 99.8868%; all four header consumers were scored.
 
@@ -452,7 +452,7 @@ comparison. The movement includes `DoAdvCommand` at 80.8250% (destination
 76.9004%) and `army::do_attack` at 99.9040% (destination 98.8868%, audit 99.9424%).
 The earlier isolated percentages describe their own compiler context.
 
-One integration-specific loss was recovered: `CEnterNameEdit::onKeyPress`
+One integration-specific loss was recovered: `CEnterNameEdit::OnKeyPress`
 initially scored 99.8868%. A new 12-state family (six distinct objects)
 reproduces 100% with the canonical `GetText()` call passed directly to
 `OnNameChange`. The separate text local that was exact in the isolated tree
@@ -569,8 +569,8 @@ jumps, with three labels syntactically beginning a terminal return.
 | Function or group | Removed | Retained source form |
 | --- | ---: | --- |
 | `get_spell_work_chance` | 7 | Separate canonical artifact calls, corrected switch routing and shared hero resistance; header `IsMindSpell` |
-| `border::main` | 3 | Negative inactive-widget arm with dispatch in `else`, positive mouse-hit and selected scopes |
-| `iconWidget::main` | 5 | Positive mouse-hit and selected scopes, direct zero exits and ordinary `setPalette` |
+| `border::Main` | 3 | Negative inactive-widget arm with dispatch in `else`, positive mouse-hit and selected scopes |
+| `iconWidget::Main` | 5 | Positive mouse-hit and selected scopes, direct zero exits and ordinary `setPalette` |
 | `searchArray::FindCombatPath` | 3 | Direction index propagates the successful scan through ordinary breaks |
 | `downgradedCreatureType` | 3 | One breakable lookup failure scope |
 | `combatManager::CastSpell` | 2 | Guarded redraw loops and separate exhaustion checks for Quicksand/Land Mine |
@@ -583,7 +583,7 @@ jumps, with three labels syntactically beginning a terminal return.
 | **Total** | **31** | **12 functions** |
 
 The widget results refute the earlier claimed return-merging limit. In
-`border::main`, merely replacing each goto with a return had scored 91.7822%.
+`border::Main`, merely replacing each goto with a return had scored 91.7822%.
 The positive selected scope first restores 100%; the negative inactive-widget
 scope then removes the last goto without changing any of the 461 retail bytes.
 Reversing the outer polarity instead gives 76.7079%. The icon handler reaches
@@ -644,9 +644,9 @@ The full build preserves all 4,752 identities, historical peaks and
 | Function | Before | Current |
 | --- | ---: | ---: |
 | `get_spell_work_chance` | 88.5071% | **96.6018%** |
-| `border::main` | 94.9505% | **100%** |
+| `border::Main` | 94.9505% | **100%** |
 | `searchArray::FindCombatPath` | 90.2669% | **92.2920%** |
-| `iconWidget::main` | 95.7040% | **99.9639%** |
+| `iconWidget::Main` | 95.7040% | **99.9639%** |
 
 Exact functions increase from 4,063 to 4,064. The full build passes at 96.40%
 fuzzy and 96.14% executable matched. The baseline's 221 inlining pins remain
@@ -716,7 +716,7 @@ their retail code remains authoritative.
 | `PowEffect` | 1 | Positive attack-threshold arm with `else continue` | 96.2927% |
 | `HillFortWindowHandler` | 1 | OK arm owns the existing message stores and forward return | 91.9430% |
 | `hasMultipleAdjSimilarSpans` | 1 | Initial all-matching scan returns false directly | 100% |
-| `slider::main` | 1 | Widget-state handled result after the inner switch | 100% |
+| `slider::Main` | 1 | Widget-state handled result after the inner switch | 100% |
 | System-options handler | 1 | Default widget command returns consumed directly | 94.3957% |
 | **Total** | **9** | **Eight functions; six functions and three files cleared** | |
 

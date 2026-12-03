@@ -205,7 +205,7 @@ without inferring missing source text.
 On the current default-branch tip, the final full build passes all gates at
 **4,086 / 4,764 exact**, compared with incoming main's 4,078. All eight authored
 recoveries in the table above are exact, and the unchanged
-`CEnterNameEdit::onKeyPress` remains exact. All incoming retail rows and HIST
+`CEnterNameEdit::OnKeyPress` remains exact. All incoming retail rows and HIST
 peaks survive; the only current-score losses against main are the two documented
 adventure-manager source-fact corrections, while dialog sizing exceeds its
 incoming peak. Whole-executable fuzzy is 96.42% (main: 96.40%).

@@ -65,7 +65,7 @@ type_university_skill_button::type_university_skill_button(
 VA(0x005ef490, 0x6A)
 DC_ADDRESS(0x18e728, 0x66)
 MAC_ADDRESS(0x1fa6e8, 0xb4)  // vtable slot 13 + skill_click call
-bool type_university_skill_button::handleClick(
+bool type_university_skill_button::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
@@ -375,8 +375,8 @@ void type_university_window::skill_click(TSecondarySkill skill)
                              skillName, TUITION);
     selected_skill.m_skill = skill;
     selected_skill.m_button->set_skill(skill, true);
-    selected_skill.m_textWidget->setText(skillName);
-    purchase_text_widget->setText(newText.c_str());
+    selected_skill.m_textWidget->SetText(skillName);
+    purchase_text_widget->SetText(newText.c_str());
     newText = format_string(g_generalText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
     purchase_button->set_help_text(newText.c_str(), NULL, true);
     update_skill_button(selected_skill);
@@ -412,9 +412,9 @@ void type_university_window::handleWidgetHover(widget* current_widget)
     // DC 420 obtains the help pointer once before the 422..425 arms.
     const char* helpText = current_widget->get_help_text();
     if (!helpText)
-        rollover_widget->setText("");
+        rollover_widget->SetText("");
     else
-        rollover_widget->setText(helpText);
+        rollover_widget->SetText(helpText);
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 

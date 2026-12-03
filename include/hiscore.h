@@ -86,10 +86,10 @@ public:
                    char* backgroundIcon, int backgroundFrame, int textWidgetId,
                    int textWidgetStyle, int readType, int insetX, int insetY);
     // DC195 takes message&; the shared text-entry interface still uses message*.
-    virtual int onKeyPress(message* msg);  // slot 15, retail 0x4e9710
-    virtual void setFocus(bool state);  // inherited slot 14
-    virtual void onNextEdit();  // appended slot 19
-    virtual void onPrevEdit();  // appended slot 20
+    virtual int OnKeyPress(message* msg);  // slot 15, retail 0x4e9710
+    virtual void SetFocus(bool state);  // inherited slot 14
+    virtual void OnNextEdit();  // appended slot 19
+    virtual void OnPrevEdit();  // appended slot 20
 };
 SIZE(CHighScoreEdit, 0x78);
 

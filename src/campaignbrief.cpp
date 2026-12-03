@@ -825,18 +825,18 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         if (m_campaign->getScenario(drawIndex)->hasMap()) {
             if (gpGame->sCampaign.m_mapScores[drawIndex].m_completed) {
                 w = GetWidget(MAP_CONQUERED_1_ID + drawIndex);
-                mx = w->getRealWidth();
+                mx = w->GetRealWidth();
                 w->width = mx;
-                my = w->getRealHeight();
+                my = w->GetRealHeight();
                 w->height = my;
                 w->zBufferDraw(zBuffer,
                                MAP_CONQUERED_1_ID + drawIndex);
             }
             if (m_scenarios[drawIndex].isAvailable()) {
                 w = GetWidget(MAP_SELECTED_1_ID + drawIndex);
-                mx = w->getRealWidth();
+                mx = w->GetRealWidth();
                 w->width = mx;
-                my = w->getRealHeight();
+                my = w->GetRealHeight();
                 w->height = my;
                 // DC line 970 names set_visible in the older UI. Complete
                 // sends CLEAR_STATUS with ACTIVE|DRAWN here (6, 6);
@@ -844,9 +844,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                 w->hide();
 
                 w = GetWidget(MAP_ENABLED_1_ID + drawIndex);
-                mx = w->getRealWidth();
+                mx = w->GetRealWidth();
                 w->width = mx;
-                my = w->getRealHeight();
+                my = w->GetRealHeight();
                 w->height = my;
                 w->zBufferDraw(zBuffer, MAP_ENABLED_1_ID + drawIndex);
             }

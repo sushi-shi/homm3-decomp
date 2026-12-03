@@ -32,16 +32,16 @@ public:
                     const char* _text, const char* _font, font::TColor _color,
                     unsigned int _justify, unsigned char focusable);
     virtual ~textWidget();  // retail 0x5bc3b0
-    virtual int main(message& msg);
+    virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;
+    virtual void Draw() const;
     // Dreamcast textwdgt.cpp:257: empty Dim overrides widget dimming.
-    virtual void dim() const;
+    virtual void Dim() const;
 
     VA(0x0057C6D0, 0xAC)
     DC_ADDRESS(0x1473f8, 0x24)
     MAC_ADDRESS(0x005bcc, 0x4c)  // textWidget vtable slot 13 + DC header COMDAT
-    virtual void setText(const char* new_text) { Text = new_text; }
+    virtual void SetText(const char* new_text) { Text = new_text; }
 
     // E:\gamedcs\TextWdgt.h:67, class-inline; DC emits this header helper
     // out of line, while Complete inlines the c_str() access into its
@@ -66,7 +66,7 @@ public:
                          font::TColor color, int id, unsigned int justify,
                          int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;
+    virtual void Draw() const;
 private:
     CSprite* Background;
     int BackgroundFrame;
@@ -91,7 +91,7 @@ public:
                            int style);
     // Implicit destructor; CodeView dc 0x1653b0 compgenx.
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;  // slot 4, retail 0x5bc7f0
+    virtual void Draw() const;  // slot 4, retail 0x5bc7f0
 };
 
 #endif  /* HOMM3_TEXTWDGT_H */

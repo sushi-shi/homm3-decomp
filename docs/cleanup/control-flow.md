@@ -8,7 +8,7 @@ interfaces; verify the authored change with its configured retail compiler.
 
 The starting revision is `eb0115861`. The earlier H3
 [goto audit](../reconstruction/goto-audit.md) records prior probes, including
-`CSaveGameEdit::ignoreKey` direct-return and PCX shared-copy variants. Those
+`CSaveGameEdit::IgnoreKey` direct-return and PCX shared-copy variants. Those
 results belong to their stated compiler contexts, and are not overwritten
 by this review. The worktree and generated experiments
 are on the NVMe filesystem at `/tmp/homm3-cleanup-flow-20261102`.
@@ -30,7 +30,7 @@ declaration, ABI, scan order, or sentinel changes are retained.
 | Trial, not adopted | Starting MAX | Trial MAX | Disposition |
 | --- | ---: | ---: | --- |
 | `TObjectType::_setTriggerMask`: direct return from the nested search | 100% (`h3maped`) | 98.72% (`h3maped`); game remains 100% | Restored at integration; the game-only worker result did not cover the editor. |
-| `CSaveGameEdit::ignoreKey`: direct return instead of shared `ignore` label, keeping `GetKeyState` | 100% | 97.54% | Restored; reproduces the historical failed form in the current context. |
+| `CSaveGameEdit::IgnoreKey`: direct return instead of shared `ignore` label, keeping `GetKeyState` | 100% | 97.54% | Restored; reproduces the historical failed form in the current context. |
 | `loadpcx`: give the nibble case its own `memcpy` and `break` | 100% | 84.17% | Restored; the single shared row-copy body remains. |
 | `victorReadPcxPalette`: select the header read with `colors != victorPcxExtendedColors` | 100% | 98.12% | Restored; preserve the accepted extended-palette transfer. |
 | `TOverviewWindow` constructor: assignment followed by a separate field test | 99.56% | 93.19% | Restored; the new test adds another vector-index operation. |
@@ -48,7 +48,7 @@ but not edited; its guarded alignment read remains a separate lead.
 | `TRmgTerrainPainter::hasMultipleAdjSimilarSpans`, Windows `0x005b6810` | The ring traversal updates a direction modulo `TILE_DIR_COUNT` before comparing with the start. Put each update before its condition; preserve wrap and final-run order. |
 | `victorReadPcxPalette`, Windows `0x006043d0` | An accepted extended palette bypasses the header read. Preserve marker validation, the 16-color fallback, positive-handle condition, close/free behavior and conversion ordering when replacing the shared-copy jump. Retail-only library reconstruction. |
 | `loadpcx`, Windows `0x00603e00` | The nibble decode jumps to the indexed row copy; complete RGB planes also reach that copy while partial planes continue the enclosing loop. Preserve all three paths and the top-of-function C local declarations. |
-| `CSaveGameEdit::ignoreKey`, Windows `0x0057cfe0` | Period returns ignored in both shift states, but the existing `GetKeyState` call must remain. A source simplification must not silently remove that external call. |
+| `CSaveGameEdit::IgnoreKey`, Windows `0x0057cfe0` | Period returns ignored in both shift states, but the existing `GetKeyState` call must remain. A source simplification must not silently remove that external call. |
 | `mark_AI_puzzle`, DC `0x115838` | The assignment occurs only for a nonnegative player. Any separation must preserve that short circuit and the `-1` to zero fallback. This helper is expanded by Windows callers. |
 | `overview.cpp` generator listing | Windows assigns `CREATURE_GENERATOR_1` before the test; Mac compares. This is a documented platform difference, not permission to fix the Windows behavior by replacing `=` with `==`. |
 

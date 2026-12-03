@@ -157,7 +157,7 @@ void heroWindow::AddWidget(widget* newWidget, int newPriority)
         else
             newPriority = current->priority + 1;
     }
-    if (newWidget->open(newPriority, this))
+    if (newWidget->Open(newPriority, this))
         return;
     while (current && current->priority > newPriority)
         current = current->prevWidget;
@@ -245,13 +245,13 @@ int heroWindow::BroadcastMessage(message& msg)
     if (focusId != -1) {
         widget* focused = GetWidget(focusId);
         if (focused) {
-            result = focused->main(msg);
+            result = focused->Main(msg);
             if (result)
                 return result;
         }
     }
     while (current) {
-        result = current->main(msg);
+        result = current->Main(msg);
         if (result > 0 && result <= 2)
             return result;
         current = current->prevWidget;
@@ -316,9 +316,9 @@ void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
     while (current) {
         PollSound();
         if (iLowID == heroWindow::MIN_WIDGET_ID && iHighID == heroWindow::MAX_WIDGET_ID)
-            current->main(msg);
+            current->Main(msg);
         else if (iLowID <= current->id && current->id <= iHighID)
-            current->main(msg);
+            current->Main(msg);
         current = current->nextWidget;
     }
     if (update && !(type & BACKDROP)) {
@@ -509,13 +509,13 @@ void heroWindow::SetFocus(int id)
         widget* current = GetWidget(focusId);
         focusId = -1;
         if (current)
-            current->onKillFocus();
+            current->OnKillFocus();
     }
     focusId = id;
     if (id != -1) {
         widget* current = GetWidget(id);
         if (current)
-            current->onSetFocus();
+            current->OnSetFocus();
     }
 }
 
@@ -613,7 +613,7 @@ unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
         } else {
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         }
-        rollover->setText(text);
+        rollover->SetText(text);
         drawWindow(false, rollover->id, rollover->id);
         gpWindowManager->UpdateScreen(rollover->x + x, rollover->y + y,
                                       rollover->width, rollover->height);

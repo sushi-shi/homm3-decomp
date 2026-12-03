@@ -75,12 +75,12 @@ iconWidget::~iconWidget()
 // here.
 
 // DC 190..217 and 229..245 retain nested mouse-hit and selected scopes.
-// Mac retains three widget::main calls: inactive, unhandled disabled widget
+// Mac retains three widget::Main calls: inactive, unhandled disabled widget
 // message, and the shared active tail.
 VA(0x004ea810, 0x2F4)
 DC_ADDRESS(0x0d94a4, 0x212)
 MAC_ADDRESS(0x10c514, 0x33c)  // vtable 0x63ec48 slot 2
-int iconWidget::main(message& msg)
+int iconWidget::Main(message& msg)
 {
     if (m_sleepCount > 0) {
         return 0;
@@ -88,7 +88,7 @@ int iconWidget::main(message& msg)
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
-            return widget::main(msg);
+            return widget::Main(msg);
         return 0;
     }
 
@@ -122,7 +122,7 @@ int iconWidget::main(message& msg)
             }
         }
         if (isDisabled)
-            return widget::main(msg);
+            return widget::Main(msg);
         break;
 
     case MESSAGE_LEFT_BUTTON_DOWN:
@@ -134,7 +134,7 @@ int iconWidget::main(message& msg)
         short mouseY = msg.codeY - parentWindow->y;
         if (mouseX >= x && mouseY >= y && mouseX < x + width
             && mouseY < y + height) {
-            if (handleClick(true, messageId == MESSAGE_RIGHT_BUTTON_DOWN))
+            if (handle_click(true, messageId == MESSAGE_RIGHT_BUTTON_DOWN))
                 return 1;
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
@@ -160,7 +160,7 @@ int iconWidget::main(message& msg)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
             msg.codeY = id;
-            if (handleClick(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
+            if (handle_click(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
                 return 1;
             if (msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
@@ -174,7 +174,7 @@ int iconWidget::main(message& msg)
         break;
     }
 
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 // Original: iconWidget::zBufferDraw; iconwdgt.cpp:275
@@ -193,7 +193,7 @@ void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x004eab10, 0x5)
 DC_ADDRESS(0x0d96b8, 0x4)
 MAC_ADDRESS(0x10c850, 0x8)  // anchor-vtable (slot 13 of 0x63ec48)
-bool iconWidget::handleClick(bool down_click, bool right_click)
+bool iconWidget::handle_click(bool down_click, bool right_click)
 {
     return false;
 }
@@ -201,7 +201,7 @@ bool iconWidget::handleClick(bool down_click, bool right_click)
 VA(0x004eab20, 0x7)
 DC_ADDRESS(0x0d96bc, 0x12)
 MAC_ADDRESS(0x10c858, 0xc)
-int iconWidget::getRealWidth() const
+int iconWidget::GetRealWidth() const
 {
     return Sprite->GetWidth();
 }
@@ -209,7 +209,7 @@ int iconWidget::getRealWidth() const
 VA(0x004eab30, 0x7)
 DC_ADDRESS(0x0d96d0, 0x12)
 MAC_ADDRESS(0x10c864, 0xc)
-int iconWidget::getRealHeight() const
+int iconWidget::GetRealHeight() const
 {
     return Sprite->GetHeight();
 }
@@ -223,7 +223,7 @@ int iconWidget::getRealHeight() const
 VA(0x004eab40, 0x4B0)
 DC_ADDRESS(0x0d96e8, 0x592)
 MAC_ADDRESS(0x10c874, 0x6ec)
-void iconWidget::draw() const
+void iconWidget::Draw() const
 {
     int drawX = x + parentWindow->x;
     int drawY = y + parentWindow->y;

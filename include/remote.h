@@ -292,14 +292,14 @@ public:
               font::EJustify justification,
               char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
               int iReadType, int textInsetX, int textInsetY);
-    virtual int onKeyPress(message* msg);  // slot 15
-    virtual unsigned char ignoreKey(message* msg);  // slot 16
-    virtual void updateScreen();  // slot 19
+    virtual int OnKeyPress(message* msg);  // slot 15
+    virtual unsigned char IgnoreKey(message* msg);  // slot 16
+    virtual void UpdateScreen();  // slot 19
     virtual int OnEnter(message msg);  // slot 20
-    virtual int onEscape(message msg);  // slot 21
+    virtual int OnEscape(message msg);  // slot 21
     virtual int OnFunctionKey(message msg, int toWho);  // slot 22
     virtual bool IsOpen();  // slot 23
-    virtual void sendChat(const char* text, int toWho) = 0;  // slot 24
+    virtual void SendChat(const char* text, int toWho) = 0;  // slot 24
 };
 
 // Dreamcast remote.h proves this intermediate class. Retail constructors for
@@ -312,8 +312,8 @@ public:
                   font::EJustify justification, char* backgroundIconName,
                   int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
                   int textInsetX, int textInsetY);
-    virtual int onKeyPress(message* msg);
-    virtual int onEscape(message msg);
+    virtual int OnKeyPress(message* msg);
+    virtual int OnEscape(message msg);
     virtual void SendChatCleanup();
     virtual void Activate();
     unsigned char activated;
@@ -338,10 +338,10 @@ inline CGameChatEdit::CGameChatEdit(
 VA(0x004021f0, 0x42)
 DC_ADDRESS(0x0030c8, 0x48)
 MAC_ADDRESS(0x003f8c, 0x74)
-inline int CGameChatEdit::onKeyPress(message* msg)
+inline int CGameChatEdit::OnKeyPress(message* msg)
 {
     if (activated)
-        return CChatEdit::onKeyPress(msg);
+        return CChatEdit::OnKeyPress(msg);
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
         Activate();
@@ -354,12 +354,12 @@ inline int CGameChatEdit::onKeyPress(message* msg)
 VA(0x00402240, 0x3C)
 DC_ADDRESS(0x003110, 0x68)
 MAC_ADDRESS(0x004000, 0xd4)
-inline int CGameChatEdit::onEscape(message msg)
+inline int CGameChatEdit::OnEscape(message msg)
 {
     activated = 0;
     parentWindow->SetFocus(-1);
-    setFocus(false);
-    return CChatEdit::onEscape(msg);
+    SetFocus(false);
+    return CChatEdit::OnEscape(msg);
 }
 
 // E:\gamedcs\remote.h:471
@@ -369,9 +369,9 @@ MAC_ADDRESS(0x0040d4, 0x68)
 inline void CGameChatEdit::SendChatCleanup()
 {
     parentWindow->SetFocus(-1);
-    setFocus(false);
+    SetFocus(false);
     activated = 0;
-    draw();
+    Draw();
 }
 
 // E:\gamedcs\remote.h:479
@@ -381,10 +381,10 @@ MAC_ADDRESS(0x00413c, 0x78)
 inline void CGameChatEdit::Activate()
 {
     activated = 1;
-    setFocus(true);
+    SetFocus(true);
     parentWindow->SetFocus(id);
-    draw();
-    updateScreen();
+    Draw();
+    UpdateScreen();
 }
 
 // Retail's complete method family proves five unsigned-long lanes at

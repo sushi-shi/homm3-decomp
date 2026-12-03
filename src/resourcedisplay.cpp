@@ -126,7 +126,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
     BackgroundWidget->SetPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         sprintf(gText, "%d", player.resources[g_resourceDisplayOrder[i]]);
-        ResourceWidgets[i]->setText(gText);
+        ResourceWidgets[i]->SetText(gText);
     }
 
     const TTextResource* labels = g_generalText;
@@ -137,7 +137,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
         static_cast<unsigned short>(gpGame->week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
-    DayWidget->setText(gText);
+    DayWidget->SetText(gText);
     if (drawRequested)
         Draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
@@ -149,7 +149,7 @@ void TResourceDisplay::Clear()
 {
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
-        ResourceWidgets[i]->setText("");
+        ResourceWidgets[i]->SetText("");
 
     const TTextResource* labels = g_generalText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
@@ -159,6 +159,6 @@ void TResourceDisplay::Clear()
         static_cast<unsigned short>(gpGame->week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
-    DayWidget->setText(gText);
+    DayWidget->SetText(gText);
     Draw(1, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

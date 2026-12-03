@@ -422,7 +422,7 @@ all three source calls remain intact.
 
 ### A shared real loop index can change a string SIB tie
 
-`button::main` had an otherwise identical 94-block body and 30-call stream,
+`button::Main` had an otherwise identical 94-block body and 30-call stream,
 with `_Eos` in the `setText` expansion encoding `[eax+ecx]` where retail used
 `[ecx+eax]`. Reusing one unsigned index across the mutually exclusive key-down
 and key-up searches, each initialized to zero, reproduces the retail encoding.

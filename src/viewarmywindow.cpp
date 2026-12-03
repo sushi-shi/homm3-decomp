@@ -642,7 +642,7 @@ int TViewArmyWindow::windowHandler(message& msg)
             } else {
                 gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             }
-            RolloverWidget->setText(rollover);
+            RolloverWidget->SetText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(x + RolloverWidget->x,
                                           y + RolloverWidget->y,

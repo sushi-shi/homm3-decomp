@@ -63,16 +63,16 @@ public:
            bool hotKey);
     virtual ~slider();
 
-    virtual int main(message& msg);                 // slot 2
+    virtual int Main(message& msg);                 // slot 2
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void draw() const;                            // slot 4
-    virtual int getRealHeight() const;                    // slot 5
-    virtual int getRealWidth() const;                     // slot 6
+    virtual void Draw() const;                            // slot 4
+    virtual int GetRealHeight() const;                    // slot 5
+    virtual int GetRealWidth() const;                     // slot 6
     virtual void enable(unsigned char arg);          // slot 9
-    virtual void onSetFocus();                      // slot 10
-    virtual void onKillFocus();                     // slot 11
-    virtual void setResolution(int num);            // slot 13
-    virtual void setState(int state);               // slot 14
+    virtual void OnSetFocus();                      // slot 10
+    virtual void OnKillFocus();                     // slot 11
+    virtual void SetResolution(int num);            // slot 13
+    virtual void SetState(int state);               // slot 14
     virtual void UpdateResolution(int num);         // slot 15
 
 protected:

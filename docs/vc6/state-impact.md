@@ -121,7 +121,7 @@ Where each of the 18 functions' address constants are created:
 | --- | --- |
 | `initialize_game_data` | `town::included_buildings`, `gTownEligibleBuildMask`, `gHierarchyMask` (`town.h`); 19 file statics (`initialize.cpp`) |
 | `combatManager::GetCommand` | `wallTargets` (`cmbtmgr.h`) |
-| `CEnterNameEdit::OnEnter`/`onKeyPress`/`onKillFocus` | `gConfig` (`prefs.h`, the first include); `basic_string::_Nullstr`'s local static (instantiated at the end of the TU) |
+| `CEnterNameEdit::OnEnter`/`OnKeyPress`/`OnKillFocus` | `gConfig` (`prefs.h`, the first include); `basic_string::_Nullstr`'s local static (instantiated at the end of the TU) |
 | `AI_enter_town`, `town::initialize_spells` | `bitNumber` (and `gSpellLimits`) (`town.h`) |
 | `do_attack`, `monsters_sell_out`, `recruitUnit::Update` | `gText` (`kb.h`) plus string literals |
 | `TransmitSaveGame`, `oldmain`, `loadTemplates`, `writeMapHeader`, `create_artifact_widgets` | mostly string literals (created at first use, often in the function itself) |
@@ -190,7 +190,7 @@ Across 12 edits, 1,447 function comparisons hold with no misprediction:
 
 Two earlier model versions mispredicted. Both mispredictions changed the
 model:
-* `onKillFocus`: the immediate-operand test missed `mov [ebp-4], offset
+* `OnKillFocus`: the immediate-operand test missed `mov [ebp-4], offset
   _Nullstr`, and an unresolved handle was silently treated as unmoved. Both
   are fixed; an unresolved handle now counts as a mixed shift.
 * `readBlackBoxData` (second mapcell move): a pure group model missed that

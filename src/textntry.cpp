@@ -121,11 +121,11 @@ textEntryWidget::~textEntryWidget()
 VA(0x005bab50, 0x49)
 DC_ADDRESS(0x162b50, 0x6c)
 MAC_ADDRESS(0x1afa24, 0x7c)
-void textEntryWidget::setFocus(bool state)
+void textEntryWidget::SetFocus(bool state)
 {
     focus = state;
     if (autoDraw) {
-        draw();
+        Draw();
         gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
             width, height);
     }
@@ -215,11 +215,11 @@ char textEntryWidget::GetCharPressed(message* msg)
 VA(0x005bac50, 0x4FD)
 DC_ADDRESS(0x162c2c, 0x2fe)
 MAC_ADDRESS(0x1afb44, 0x38c)
-int textEntryWidget::onKeyPress(message* msg)
+int textEntryWidget::OnKeyPress(message* msg)
 {
     if (!focus)
         return 0;
-    if (ignoreKey(msg))
+    if (IgnoreKey(msg))
         return 0;
 
     cursorFlashOn = 1;
@@ -296,7 +296,7 @@ int textEntryWidget::onKeyPress(message* msg)
 
     SetupDisplayString(core, cursorIndex);
     if (autoDraw) {
-        draw();
+        Draw();
         gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);
     }
     gbTextEntryEscaped = 0;
@@ -309,7 +309,7 @@ int textEntryWidget::onKeyPress(message* msg)
 VA(0x005bb150, 0x2A6)
 DC_ADDRESS(0x162f2c, 0x222)
 MAC_ADDRESS(0x1afed0, 0x328)
-int textEntryWidget::main(message& msg)
+int textEntryWidget::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
@@ -323,7 +323,7 @@ int textEntryWidget::main(message& msg)
             if (disabled)
                 return 0;
             if ((status & WIDGET_DRAWN) && !(status & WIDGET_DIMMED))
-                return onKeyPress(&msg);
+                return OnKeyPress(&msg);
             break;
 
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -372,7 +372,7 @@ int textEntryWidget::main(message& msg)
                     break;
                 case WIDGET_SET_TEXT:
                     if (msg.codeY == id) {
-                        setText(msg.m_extraText);
+                        SetText(msg.m_extraText);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
@@ -385,9 +385,9 @@ int textEntryWidget::main(message& msg)
                 case WIDGET_SET_FOCUS:
                     if (msg.codeY == id) {
                         if (!focus)
-                            setFocus(true);
+                            SetFocus(true);
                     } else if (focus) {
-                        setFocus(false);
+                        SetFocus(false);
                     }
                     return 0;
             }
@@ -398,13 +398,13 @@ int textEntryWidget::main(message& msg)
                 return 0;
             break;
     }
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 VA(0x005bb400, 0x254)
 DC_ADDRESS(0x163150, 0x288)
 MAC_ADDRESS(0x1b01f8, 0x318)
-void textEntryWidget::draw() const
+void textEntryWidget::Draw() const
 {
     if (!(status & WIDGET_DRAWN))
         return;
@@ -491,16 +491,16 @@ void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorInd
 VA(0x005bb950, 0xD0)
 DC_ADDRESS(0x1635dc, 0x24)
 MAC_ADDRESS(0x1b0740, 0x58)
-void textEntryWidget::setText(const char* new_text)
+void textEntryWidget::SetText(const char* new_text)
 {
-    textWidget::setText(new_text);
+    textWidget::SetText(new_text);
     cursorIndex = static_cast<unsigned short>(Text.size());
 }
 
 VA(0x005bba20, 0x22)
 DC_ADDRESS(0x163600, 0x1e)
 MAC_ADDRESS(0x1b0798, 0x38)
-unsigned char textEntryWidget::ignoreKey(message* msg)
+unsigned char textEntryWidget::IgnoreKey(message* msg)
 {
     switch (msg->codeX) {
         case KEYCODE_ESCAPE:
@@ -514,17 +514,17 @@ unsigned char textEntryWidget::ignoreKey(message* msg)
 VA(0x005bba50, 0x8)
 DC_ADDRESS(0x163620, 0x16)
 MAC_ADDRESS(0x1b07d0, 0x30)
-void textEntryWidget::onSetFocus()
+void textEntryWidget::OnSetFocus()
 {
-    setFocus(true);
+    SetFocus(true);
 }
 
 VA(0x005bba60, 0x8)
 DC_ADDRESS(0x163638, 0x16)
 MAC_ADDRESS(0x1b0800, 0x30)
-void textEntryWidget::onKillFocus()
+void textEntryWidget::OnKillFocus()
 {
-    setFocus(false);
+    SetFocus(false);
 }
 
 VA(0x005bba70, 0x44)

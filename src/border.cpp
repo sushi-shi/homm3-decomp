@@ -48,14 +48,14 @@ void border::initialize(int x, int y, int w, int h, int id, int style,
 VA(0x0044ff60, 0x1CD)
 DC_ADDRESS(0x054440, 0x150)
 MAC_ADDRESS(0x05e34c, 0x230)
-int border::main(message& msg)
+int border::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
-            return widget::main(msg);
+            return widget::Main(msg);
     } else {
         unsigned char isDisabled = 0;
         if (status & WIDGET_DISABLED)
@@ -78,7 +78,7 @@ int border::main(message& msg)
                     status |= WIDGET_SELECTED;
                     msg.codeX = WIDGET_SELECT;
                 }
-                if (handleClick(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
+                if (handle_click(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
                     return 1;
                 msg.id = MESSAGE_WIDGET;
                 msg.codeY = id;
@@ -94,7 +94,7 @@ int border::main(message& msg)
         case MESSAGE_RIGHT_BUTTON_UP:
             if (status & WIDGET_SELECTED) {
                 status &= ~WIDGET_SELECTED;
-                if (handleClick(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
+                if (handle_click(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
                     return 1;
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = WIDGET_DESELECT;
@@ -105,7 +105,7 @@ int border::main(message& msg)
         default:
             break;
         }
-        return widget::main(msg);
+        return widget::Main(msg);
     }
 
     return 0;
@@ -115,7 +115,7 @@ int border::main(message& msg)
 // UAA_N_N0 signature proves native bool for the return and both
 // parameters. Shares iconWidget's body.
 DC_ADDRESS(0x054590, 0x4)
-bool border::handleClick(bool down_click, bool right_click)
+bool border::handle_click(bool down_click, bool right_click)
 {
     return false;
 }
@@ -128,7 +128,7 @@ void border::zBufferDraw(unsigned short* zBuffer, int id) const {}
 // Original: border::Draw; border.cpp:161
 // Shares the empty no-argument body.
 DC_ADDRESS(0x054598, 0x4)
-void border::draw() const {}
+void border::Draw() const {}
 
 // Original: coloredBorder::coloredBorder; border.cpp:174
 DC_ADDRESS(0x05459c, 0x78)
@@ -145,7 +145,7 @@ void coloredBorder::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
 // Original: coloredBorder::Draw; border.cpp:185
 DC_ADDRESS(0x054618, 0x38)
-void coloredBorder::draw() const
+void coloredBorder::Draw() const
 {
     gpWindowManager->screenBitmap->FillRect(x + parentWindow->x,
         y + parentWindow->y, width, height, color);
@@ -182,7 +182,7 @@ void coloredBorderFrame::zBufferDraw(unsigned short* zBuffer, int id) const {}
 VA(0x004501e0, 0x5B)
 DC_ADDRESS(0x0546d4, 0x6e)
 MAC_ADDRESS(0x05e618, 0xa4)
-void coloredBorderFrame::draw() const
+void coloredBorderFrame::Draw() const
 {
     if (colorize)
         gpWindowManager->screenBitmap->Colorize(x + parentWindow->x,
@@ -195,13 +195,13 @@ void coloredBorderFrame::draw() const
 VA(0x00450240, 0x82)
 DC_ADDRESS(0x054744, 0x7c)
 MAC_ADDRESS(0x05e6bc, 0xe4)
-int coloredBorderFrame::main(message& msg)
+int coloredBorderFrame::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
-            return border::main(msg);
+            return border::Main(msg);
         return 0;
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -219,7 +219,7 @@ int coloredBorderFrame::main(message& msg)
             break;
         }
     }
-    return border::main(msg);
+    return border::Main(msg);
 }
 
 VA(0x004502d0, 0x8C)
@@ -261,7 +261,7 @@ void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x00450450, 0x44)
 DC_ADDRESS(0x0548fc, 0x4a)
 MAC_ADDRESS(0x05e934, 0x70)
-void bitmapBorder::draw() const
+void bitmapBorder::Draw() const
 {
     if (borderBitmap)
         borderBitmap->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
@@ -286,7 +286,7 @@ void bitmapBorder::SetPalette(const char* palette_name)
 VA(0x004504a0, 0xE)
 DC_ADDRESS(0x054948, 0x20)
 MAC_ADDRESS(0x05e9a4, 0x1c)
-int bitmapBorder::getRealWidth() const
+int bitmapBorder::GetRealWidth() const
 {
     if (borderBitmap)
         return borderBitmap->GetWidth();
@@ -296,7 +296,7 @@ int bitmapBorder::getRealWidth() const
 VA(0x004504b0, 0xE)
 DC_ADDRESS(0x054968, 0x20)
 MAC_ADDRESS(0x05e9c0, 0x1c)
-int bitmapBorder::getRealHeight() const
+int bitmapBorder::GetRealHeight() const
 {
     if (borderBitmap)
         return borderBitmap->GetHeight();
@@ -328,13 +328,13 @@ void bitmapBorder::SetPlayerPaletteColors(int whichPlayer)
 VA(0x00450550, 0x132)
 DC_ADDRESS(0x054a20, 0x76)
 MAC_ADDRESS(0x05eb0c, 0xd8)
-int bitmapBorder::main(message& msg)
+int bitmapBorder::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
-            return border::main(msg);
+            return border::Main(msg);
         return 0;
     } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         switch (msg.codeX) {
@@ -349,7 +349,7 @@ int bitmapBorder::main(message& msg)
             return 1;
         }
     }
-    return border::main(msg);
+    return border::Main(msg);
 }
 
 VA(0x00450690, 0x8C)
@@ -384,7 +384,7 @@ void bitmapBorder16::zBufferDraw(unsigned short* zBuffer, int id) const {}
 VA(0x004507b0, 0x55)
 DC_ADDRESS(0x054ba8, 0x48)
 MAC_ADDRESS(0x05ed00, 0x8c)
-void bitmapBorder16::draw() const
+void bitmapBorder16::Draw() const
 {
     if (borderBitmap16) {
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
@@ -405,20 +405,20 @@ void bitmapBorder16::Draw2() const
 }
 
 // Original: bitmapBorder16::GetRealWidth; border.cpp:431
-// Shares bitmapBorder::getRealWidth: both bitmap types put Width at +0x24
+// Shares bitmapBorder::GetRealWidth: both bitmap types put Width at +0x24
 // after their resource base.
 DC_ADDRESS(0x054c2c, 0x20)
 MAC_ADDRESS(0x05ee04, 0x1c)
-int bitmapBorder16::getRealWidth() const
+int bitmapBorder16::GetRealWidth() const
 {
     return borderBitmap16 ? borderBitmap16->GetWidth() : 0;
 }
 
 // Original: bitmapBorder16::GetRealHeight; border.cpp:436
-// Shares bitmapBorder::getRealHeight.
+// Shares bitmapBorder::GetRealHeight.
 DC_ADDRESS(0x054c4c, 0x20)
 MAC_ADDRESS(0x05ee20, 0x1c)
-int bitmapBorder16::getRealHeight() const
+int bitmapBorder16::GetRealHeight() const
 {
     return borderBitmap16 ? borderBitmap16->GetHeight() : 0;
 }
@@ -445,13 +445,13 @@ void bitmapBorder16::SetImage(const char* bitmap_name)
 VA(0x00450860, 0xC6)
 DC_ADDRESS(0x054c98, 0x84)
 MAC_ADDRESS(0x05eeb0, 0xb0)
-int bitmapBorder16::main(message& msg)
+int bitmapBorder16::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
-            return border::main(msg);
+            return border::Main(msg);
         return 0;
     } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         switch (msg.codeX) {
@@ -462,5 +462,5 @@ int bitmapBorder16::main(message& msg)
             return 1;
         }
     }
-    return border::main(msg);
+    return border::Main(msg);
 }

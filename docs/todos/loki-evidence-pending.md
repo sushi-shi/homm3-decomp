@@ -72,7 +72,7 @@ likely unblock it.
   - *Why not:* declaring the nine in `resourcemanager.h` (what the
     cleanliness ratchet asks for) costs three functions:
     - `advManager::DoCombat` 95.53 → 95.36;
-    - `CEnterNameEdit::onKillFocus` 100 → 99.87;
+    - `CEnterNameEdit::OnKillFocus` 100 → 99.87;
     - `InitializeArtifactTraitsTable` 89.40 → 89.36.
 
     So the branch defines them inside `namespace ResourceManager` in
@@ -100,7 +100,7 @@ likely unblock it.
     Dreamcast's ResourcePtr.h leaves lines 45..67 free between the
     destructor (44) and `get` (68).
   - *Why not:* Complete never instantiates either, but adding the two
-    unused template members moves `CEnterNameEdit::onKillFocus`
+    unused template members moves `CEnterNameEdit::OnKillFocus`
     100 → 99.87 in a full build. This is name-keyed state.
   - *Unblock:* same as `TAutoArrayPtr`.
 
@@ -285,7 +285,7 @@ are image VAs; scores are CUR from full builds.
   and Dreamcast (events.cpp:6569) build `CHeroLevelUpdateMsg` from the
   hero's private stats array; `hero` befriends `advManager` and the
   provisional `hero::copyPrimarySkills` goes. Held back while its removed
-  declaration moved `CEnterNameEdit::onKeyPress`/`onKillFocus` (name-keyed);
+  declaration moved `CEnterNameEdit::OnKeyPress`/`OnKillFocus` (name-keyed);
   after the helper audit (4b94a4c58) the change is neutral everywhere else
   in all three images.
 
@@ -294,7 +294,7 @@ are image VAs; scores are CUR from full builds.
 - **DoCombat, Loki only:** a discarded `g_currentPlayer->isLocalHuman()` call
   after the right hero's `CheckLevel` (0x080f9c3a). DC has none; adding it
   gives 92.59.
-- **`CAdventurMapChatEdit::sendChat` (0x4022e0), 77.17.** Loki's body
+- **`CAdventurMapChatEdit::SendChat` (0x4022e0), 77.17.** Loki's body
   (0x082153c0) lies in the kept linkonce band, so RoE defined it inline.
   Declaring the Windows definition `inline` is flat (77.17). Its string is
   libstdc++'s bastring, so it says nothing about the Dinkumware `assign` site.
@@ -343,7 +343,7 @@ bases), record strides (spell traits 0x84 against 0x88, creature traits),
 counts (122 against 150 creatures, one resource case fewer) and flag
 values. Normal-form similarity, compiled against Loki:
 
-- **`CAdventurMapChatEdit::sendChat`, 98.92:** only `m_parentWindow` (+0x28
+- **`CAdventurMapChatEdit::SendChat`, 98.92:** only `m_parentWindow` (+0x28
   against +0x2c) and the `setFocus` slot (0x64 against 0x6c) differ; the
   Windows wall (77.17) is the Dinkumware string site, outside Loki's reach.
 - **`game::SetupPuzzlePieces`, 96.47; `type_dialog_icon::set`, 95.90;

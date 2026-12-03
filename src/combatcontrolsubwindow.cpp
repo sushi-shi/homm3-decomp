@@ -233,7 +233,7 @@ DC_ADDRESS(0x065274, 0x24)
 MAC_ADDRESS(0x078580, 0x5c)  // vtable 0x63d420 slot 1 + rollover widget at +0x34
 void TCombatControlSubWindow::set_rollover(const char* new_text)
 {
-    m_rolloverWidget->setText(new_text);
+    m_rolloverWidget->SetText(new_text);
     m_rolloverWidget->send_message(widget::WIDGET_DRAW, 0);
     m_rolloverWidget->force_update();
 }
@@ -444,13 +444,13 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     m_portrait->SetImage(akHeroTraits[info.portrait].m_large_portrait_name);
 
     sprintf(buffer, "%d", info.GetPrimarySkill(0));
-    m_attackText->setText(buffer);
+    m_attackText->SetText(buffer);
     sprintf(buffer, "%d", info.GetPrimarySkill(1));
-    m_defenseText->setText(buffer);
+    m_defenseText->SetText(buffer);
     sprintf(buffer, "%d", info.GetPrimarySkill(2));
-    m_powerText->setText(buffer);
+    m_powerText->SetText(buffer);
     sprintf(buffer, "%d", info.GetPrimarySkill(3));
-    m_knowledgeText->setText(buffer);
+    m_knowledgeText->SetText(buffer);
 
     m_moraleIcon->SetIconFrame(
         mutableInfo.GetMorale(otherHero, on_cursed_ground, true) + 3);
@@ -459,7 +459,7 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
 
     sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             mutableInfo.GetMaxMana());
-    m_manaText->setText(buffer);
+    m_manaText->SetText(buffer);
 }
 
 VA(0x0046cdf0, 0x74)
@@ -674,9 +674,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
         sprintf(buffer, "%d(%d)", normalTraits.attackSkill, attack);
-        m_attackText->setText(buffer);
+        m_attackText->SetText(buffer);
         sprintf(buffer, "%d(%d)", normalTraits.defenseSkill, defense);
-        m_defenseText->setText(buffer);
+        m_defenseText->SetText(buffer);
 
         if (info.sMonInfo.damageLowBound != info.sMonInfo.damageHighBound) {
             sprintf(buffer, "%d-%d", info.sMonInfo.damageLowBound,
@@ -684,10 +684,10 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         } else {
             sprintf(buffer, "%d", info.sMonInfo.damageLowBound);
         }
-        m_damageText->setText(buffer);
+        m_damageText->SetText(buffer);
 
         sprintf(buffer, "%d", info.sMonInfo.hitPoints);
-        m_speedText->setText(buffer);
+        m_speedText->SetText(buffer);
 
         m_moraleIcon->SetIconFrame(info.GetMorale(1) + 3);
         m_luckIcon->SetIconFrame(info.GetLuck(1) + 3);
@@ -696,7 +696,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         if (count == -1)
             count = info.numTroops;
         sprintf(buffer, "%d", count);
-        m_countText->setText(buffer);
+        m_countText->SetText(buffer);
     }
 
     unsigned int spell = max(
@@ -711,9 +711,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
     }
 
     if (info.SpellInfluenceQueue.size() == 0)
-        m_spellText->setText((*g_generalText)[GENERAL_TEXT_NO_ACTIVE_SPELLS]);
+        m_spellText->SetText((*g_generalText)[GENERAL_TEXT_NO_ACTIVE_SPELLS]);
     else
-        m_spellText->setText("");
+        m_spellText->SetText("");
 }
 
 VA(0x0046df00, 0x73)

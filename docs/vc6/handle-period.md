@@ -234,7 +234,7 @@ includes `rmg`.
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
   | same instructions, different order (scheduling only) | 7 | `GetCommand`, `do_attack`, `TransmitSaveGame`, `GiveArtifact` |
-  | different order and different registers, same length | 10 | `AI_enter_town`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
+  | different order and different registers, same length | 10 | `AI_enter_town`, `OnKeyPress`, `OnKillFocus`, `initialize_spells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `DoCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
   None of the differences was stack-displacement-only, inlining or call
@@ -248,9 +248,9 @@ includes `rmg`.
 
     | function | breaks at |
     | --- | --- |
-    | `CEnterNameEdit::onKillFocus` | +3 handles |
+    | `CEnterNameEdit::OnKillFocus` | +3 handles |
     | `GetCommand` | +14 |
-    | `CEnterNameEdit::onKeyPress` | ±15 |
+    | `CEnterNameEdit::OnKeyPress` | ±15 |
     | `monsters_sell_out` | +26 / -13 |
     | `town::initialize_spells` | +26 / -29 |
     | `TRmgQuestCreatureDef::generate` | -11 |
@@ -314,10 +314,10 @@ includes `rmg`.
   editor's object sprite table) moves `monsters_sell_out` 100 -> 99.9517
   (MAX held). Measured after it: retail is k = 2..25 or 32..62, the
   current state k = 0 (the edit cost the two handles from k = 62).
-  `onKillFocus` and initialize_game_data stay exact.
+  `OnKillFocus` and initialize_game_data stay exact.
 * 2026-10-10 (re-audit under the MAX rule): remote.h loses the nine
   duplicate prototypes 6da218611 had kept only for their handles. CUR-only,
-  MAX held: `onKillFocus` 99.87, `onKeyPress` 99.89, heroWindowManager's
+  MAX held: `OnKillFocus` 99.87, `OnKeyPress` 99.89, heroWindowManager's
   DoDialog/DoDialogDraw/DoQuickView 99.96..99.97, string `_Copy` 99.95 in
   adventuremapwindow, ReceiveHeroTownData 99.98, oldmain -0.002. Under the
   rule these dips are noise; do not re-add declarations to steer them back.
@@ -334,7 +334,7 @@ creation points**, modulo 64. It does not fix which declaration made them.
 
 **Fragile exact functions.** The six in §4 stay exact only while edits
 above their relevant handles keep the net count within their margins
-(`onKillFocus`: +3). A header refactor that changes the count by that much
+(`OnKillFocus`: +3). A header refactor that changes the count by that much
 breaks them, and so does a new local, block or literal in an earlier body.
 
 **Walls.** The other lane's 242 stable walls contain no function that needs

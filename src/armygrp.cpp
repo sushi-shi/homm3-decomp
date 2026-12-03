@@ -224,7 +224,7 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
         - g_splitWindow->m_minimumTransfer;
     g_splitWindow->BroadcastMessage(msg);
 
-    g_splitWindow->m_destinationEntry->setFocus(true);
+    g_splitWindow->m_destinationEntry->SetFocus(true);
     g_splitWindow->UpdateSplitArmy(0);
     g_splitWindow->doModal(false);
 
@@ -299,7 +299,7 @@ int TSplitWindow::windowHandler(message& msg)
                 m_sourceTroops = atoi(msg.m_extraText);
                 m_sourceTroops = limit(0, m_sourceTroops, m_totalTroops);
                 m_destinationTroops = m_totalTroops - m_sourceTroops;
-                m_destinationEntry->setFocus(false);
+                m_destinationEntry->SetFocus(false);
                 break;
 
             case SPLIT_WIDGET_DESTINATION_ENTRY:
@@ -307,12 +307,12 @@ int TSplitWindow::windowHandler(message& msg)
                 m_destinationTroops = limit(
                     0, m_destinationTroops, m_totalTroops);
                 m_sourceTroops = m_totalTroops - m_destinationTroops;
-                m_sourceEntry->setFocus(false);
+                m_sourceEntry->SetFocus(false);
                 break;
 
             }
 
-            m_splitSlider->setState(m_destinationTroops);
+            m_splitSlider->SetState(m_destinationTroops);
             updateArmy = true;
             break;
 

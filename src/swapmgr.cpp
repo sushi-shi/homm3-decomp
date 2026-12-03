@@ -674,7 +674,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
 VA(0x005ae370, 0x1D)
 DC_ADDRESS(0x15f13c, 0x28)
 MAC_ADDRESS(0x1aa048, 0x48)
-void CSwapManagerChatEdit::sendChat(const char* sChat, int toWho)
+void CSwapManagerChatEdit::SendChat(const char* sChat, int toWho)
 {
     ::SendChat(sChat, toWho);
     SendChatCleanup();

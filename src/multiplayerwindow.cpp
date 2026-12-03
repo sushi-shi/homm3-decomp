@@ -61,7 +61,7 @@ public:
                           textWidgetStyle, readType, insetX, insetY)
     {
     }
-    virtual int onKeyPress(message* msg);  // slot 15, retail 0x50ed60
+    virtual int OnKeyPress(message* msg);  // slot 15, retail 0x50ed60
 };
 
 // E:\gamedcs\multiplayerwindow.cpp:174
@@ -144,10 +144,10 @@ public:
     // E:\gamedcs\multiplayerwindow.cpp:274
     DC_ADDRESS(0x1020bc, 0x6)
     void SetPrevEdit(CMPEdit* pPrevEdit) { m_prevEdit = pPrevEdit; }
-    virtual void setFocus(bool state);
-    virtual int onKeyPress(message* msg);
-    virtual void onNextEdit();
-    virtual void onPrevEdit();                   // slot 20, retail 0x510870
+    virtual void SetFocus(bool state);
+    virtual int OnKeyPress(message* msg);
+    virtual void OnNextEdit();
+    virtual void OnPrevEdit();                   // slot 20, retail 0x510870
 };
 
 class CMPInputEdit : public CMPEdit {
@@ -166,7 +166,7 @@ public:
                   insetY)
     {
     }
-    virtual int onKeyPress(message* msg);         // slot 15, retail 0x50de50
+    virtual int OnKeyPress(message* msg);         // slot 15, retail 0x50de50
 };
 
 // This dialog-specific edit stays with the private CMPEdit hierarchy.
@@ -188,8 +188,8 @@ public:
                   textWidgetStyle, readType, insetX, insetY)
     {
     }
-    virtual void onKillFocus();
-    virtual int onKeyPress(message* msg);
+    virtual void OnKillFocus();
+    virtual int OnKeyPress(message* msg);
 };
 
 // CMPInputDlg - a CHeroWindowEx text-entry dialog (host name / password).
@@ -364,9 +364,9 @@ static void SliderGames(int state, heroWindow* parent_window);
 VA(0x0050de50, 0x8F)
 DC_ADDRESS(0x0ffac0, 0x2c)
 MAC_ADDRESS(0x219a1c, 0xc4)
-int CMPInputEdit::onKeyPress(message* msg)
+int CMPInputEdit::OnKeyPress(message* msg)
 {
-    int handled = CMPEdit::onKeyPress(msg);
+    int handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CMPInputDlg*>(parentWindow)->UpdateOK();
     return handled;
@@ -375,9 +375,9 @@ int CMPInputEdit::onKeyPress(message* msg)
 VA(0x0050dee0, 0x7F)
 DC_ADDRESS(0x0ffaec, 0x20)
 MAC_ADDRESS(0x219c18, 0xa0)
-void CHotSeatEdit::onKillFocus()
+void CHotSeatEdit::OnKillFocus()
 {
-    textEntryWidget::onKillFocus();
+    textEntryWidget::OnKillFocus();
     static_cast<CHotSeatDlg*>(parentWindow)->OnKillFocus(id);
 }
 
@@ -386,9 +386,9 @@ void CHotSeatEdit::onKillFocus()
 VA(0x0050df60, 0xEE)
 DC_ADDRESS(0x0ffb0c, 0x32)
 MAC_ADDRESS(0x219d28, 0x12c)
-int CHotSeatEdit::onKeyPress(message* msg)
+int CHotSeatEdit::OnKeyPress(message* msg)
 {
-    int handled = CMPEdit::onKeyPress(msg);
+    int handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(parentWindow)->UpdateOK();
     static_cast<CHotSeatDlg*>(parentWindow)->drawWindow(
@@ -487,7 +487,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     AddWidgetsToMessageStream();
     SetFocus(playerName->id);
-    gameSlider->setResolution(0);
+    gameSlider->SetResolution(0);
 
     pSessions = new CHeroSessions;
     sessTimer = 0;
@@ -512,12 +512,12 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 VA(0x0050ed60, 0x43)
 DC_ADDRESS(0x101e98, 0x50)
 MAC_ADDRESS(0x21d044, 0x74)
-int CMultiPlayerWindowEdit::onKeyPress(message* msg)
+int CMultiPlayerWindowEdit::OnKeyPress(message* msg)
 {
     if (GetCharPressed(msg) == KEYCODE_ENTER)
         return 0;
 
-    int result = textEntryWidget::onKeyPress(msg);
+    int result = textEntryWidget::OnKeyPress(msg);
     if (!result)
         return 0;
     g_multiPlayerWindow->Update();
@@ -676,9 +676,9 @@ void TMultiPlayerWindow::Update()
                 join->enable(0);
             if (host) {
                 host->enable(haveName);
-                host->draw();
+                host->Draw();
             }
-            join->draw();
+            join->Draw();
         } else {
             if (hostJoinScreen)
                 join->enable(haveName);
@@ -1093,9 +1093,9 @@ bool TMultiPlayerWindow::OnHost()
     strcpy(gConfig.cNetName, playerName->GetText());
 
     CMPInputDlg sessDlg(20, 20);
-    sessDlg.field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
-    sessDlg.header1->setText(gMPHelp[6].Rollover);
-    sessDlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
+    sessDlg.field1->SetText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
+    sessDlg.header1->SetText(gMPHelp[6].Rollover);
+    sessDlg.header2->SetText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
     sessDlg.field1->set_help_text(gMPHelp[4].Rollover, NULL, false);
     sessDlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
     sessDlg.doModal(false);
@@ -1128,30 +1128,30 @@ CMPEdit::CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, c
 
 VA(0x005107d0, 0x73)
 DC_ADDRESS(0x1020c4, 0x98)
-int CMPEdit::onKeyPress(message* msg)
+int CMPEdit::OnKeyPress(message* msg)
 {
     if (!focus)
         return 0;
 
     if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->codeX == KEYCODE_TAB)
         || msg->codeX == KEYCODE_KP_8) {
-        onPrevEdit();
+        OnPrevEdit();
         return 1;
     }
 
     if (msg->codeX == KEYCODE_TAB || msg->codeX == KEYCODE_ENTER
         || msg->codeX == KEYCODE_KP_2) {
-        onNextEdit();
+        OnNextEdit();
         return 1;
     }
 
-    return textEntryWidget::onKeyPress(msg);
+    return textEntryWidget::OnKeyPress(msg);
 }
 
 VA(0x00510850, 0x1B)
 DC_ADDRESS(0x10215c, 0x28)
 MAC_ADDRESS(0x219b98, 0x40)  // ; m_nextEdit/status/id + parent SetFocus
-void CMPEdit::onNextEdit()
+void CMPEdit::OnNextEdit()
 {
     if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
         parentWindow->SetFocus(m_nextEdit->id);
@@ -1160,7 +1160,7 @@ void CMPEdit::onNextEdit()
 VA(0x00510870, 0x1B)
 DC_ADDRESS(0x102184, 0x28)
 MAC_ADDRESS(0x219bd8, 0x40)  // ; m_prevEdit/status/id + parent SetFocus
-void CMPEdit::onPrevEdit()
+void CMPEdit::OnPrevEdit()
 {
     if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
         parentWindow->SetFocus(m_prevEdit->id);
@@ -1169,9 +1169,9 @@ void CMPEdit::onPrevEdit()
 VA(0x00510890, 0x10)
 DC_ADDRESS(0x1021ac, 0x18)
 MAC_ADDRESS(0x21cf54, 0x20)
-void CMPEdit::setFocus(bool state)
+void CMPEdit::SetFocus(bool state)
 {
-    textEntryWidget::setFocus(state);
+    textEntryWidget::SetFocus(state);
 }
 
 VA(0x005108a0, 0x4E)
@@ -1361,10 +1361,10 @@ bool TMultiPlayerWindow::OnJoin()
     const char* password = NULL;
     CMPInputDlg dlg(20, 20);
     if (session->IsPasswordProtected()) {
-        dlg.header1->setText(gMPHelp[6].Rollover);
-        dlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
+        dlg.header1->SetText(gMPHelp[6].Rollover);
+        dlg.header2->SetText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
         dlg.field1->enable(0);
-        dlg.field1->setText(sessName);
+        dlg.field1->SetText(sessName);
         dlg.drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         dlg.SetFocus(dlg.field2->id);
         dlg.field1->set_help_text(gMPHelp[6].Rollover, NULL, false);
@@ -1454,7 +1454,7 @@ bool TMultiPlayerWindow::OnTCP()
             Widgets.push_back(ipWidget);
             AddWidget(ipWidget, -1);
             sprintf(addressText, g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_FORMAT), ipAddress);
-            ipWidget->setText(addressText);
+            ipWidget->SetText(addressText);
         }
     }
 
@@ -1489,8 +1489,8 @@ DC_ADDRESS(0x10196c, 0x294)
 bool TMultiPlayerWindow::OnSearch()
 {
     CMPInputDlg searchDlg(20, 20);
-    searchDlg.header1->setText(g_generalText->GetText(GENERAL_TEXT_NETWORK_HOST_ADDRESS_PROMPT));
-    searchDlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD_OPTIONAL));
+    searchDlg.header1->SetText(g_generalText->GetText(GENERAL_TEXT_NETWORK_HOST_ADDRESS_PROMPT));
+    searchDlg.header2->SetText(g_generalText->GetText(GENERAL_TEXT_PASSWORD_OPTIONAL));
     searchDlg.field1->set_help_text(gMPHelp[7].Rollover, NULL, false);
     searchDlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
     searchDlg.DisableOK();
@@ -1621,7 +1621,7 @@ CHotSeatDlg::CHotSeatDlg()
     Widgets.push_back(m_rollover);
 
     AddWidgetsToMessageStream();
-    edit[0]->setText(g_multiPlayerWindow->playerName->GetText());
+    edit[0]->SetText(g_multiPlayerWindow->playerName->GetText());
     SetFocus(edit[0]->id);
     for (j = 0; j < 8; j++)
         edit[j]->SetAutoDraw(1);

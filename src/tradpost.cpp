@@ -1902,7 +1902,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
         SetWidgetOff(4);
         SetWidgetOff(3);
         SetWidgetOff(0xc);
-        m_resourceSlider->setState(0);
+        m_resourceSlider->SetState(0);
         SetWidgetDisabled(6);
     }
 
@@ -2095,7 +2095,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
         SetWidgetDisabled(MARKET_MAX_ID);
         SetWidgetOff(3);
         SetWidgetOff(13);
-        m_resourceSlider->setState(0);
+        m_resourceSlider->SetState(0);
         SetWidgetDisabled(6);
     }
 
@@ -2663,7 +2663,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
         SetWidgetOff(11);
         SetWidgetOff(12);
         SetWidgetOff(10);
-        m_creatureSlider->setState(0);
+        m_creatureSlider->SetState(0);
         SetWidgetDisabled(6);
     }
 
@@ -2985,7 +2985,7 @@ void TTradeResourceWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_selectedArtifact, g_leftResource,
         &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
-    m_resourceSlider->setResolution(g_maxTradeUnits + 1);
+    m_resourceSlider->SetResolution(g_maxTradeUnits + 1);
     g_rightAmount = 0;
 }
 
@@ -2996,7 +2996,7 @@ void TGiveResourceWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_selectedArtifact, g_leftResource,
         &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
-    m_resourceSlider->setResolution(g_maxTradeUnits + 1);
+    m_resourceSlider->SetResolution(g_maxTradeUnits + 1);
     g_rightAmount = 0;
 }
 
@@ -3028,7 +3028,7 @@ void TSellCreatureWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_selectedArtifact, g_leftResource,
         &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
-    m_creatureSlider->setResolution(g_maxTradeUnits + 1);
+    m_creatureSlider->SetResolution(g_maxTradeUnits + 1);
     g_rightAmount = 0;
 }
 
@@ -3124,7 +3124,7 @@ int TTradeResourceWindow::windowHandler(message& msg)
             break;
         case MARKET_MAX_ID:
             g_rightAmount = g_maxTradeUnits;
-            m_resourceSlider->setState(g_maxTradeUnits);
+            m_resourceSlider->SetState(g_maxTradeUnits);
             break;
         case MARKET_TAB_GIVE_ID:
         case MARKET_TAB_BUY_ARTIFACT_ID:
@@ -3307,7 +3307,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
             case MARKET_MAX_ID:
                 updateFlag = 1;
                 g_rightAmount = g_maxTradeUnits;
-                m_resourceSlider->setState(g_maxTradeUnits);
+                m_resourceSlider->SetState(g_maxTradeUnits);
                 break;
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_BUY_ARTIFACT_ID:
@@ -3835,7 +3835,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
 
             case MARKET_MAX_ID:
                 g_rightAmount = g_maxTradeUnits;
-                m_creatureSlider->setState(g_rightAmount);
+                m_creatureSlider->SetState(g_rightAmount);
                 break;
 
             case MARKET_TAB_TRADE_ID:

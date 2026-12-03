@@ -440,7 +440,7 @@ void TSpellbookWindow::GotoPage(int page)
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellIconWidgets[0]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        SpellNameWidgets[0]->setText(
+        SpellNameWidgets[0]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         SpellMap[0] = -1;
 
@@ -448,7 +448,7 @@ void TSpellbookWindow::GotoPage(int page)
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellIconWidgets[1]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        SpellNameWidgets[1]->setText(
+        SpellNameWidgets[1]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         SpellMap[1] = -1;
         widgetIndex = firstSlotAfterHeading;
@@ -491,7 +491,7 @@ void TSpellbookWindow::GotoPage(int page)
                     Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         }
-        SpellNameWidgets[widgetIndex]->setText(gText);
+        SpellNameWidgets[widgetIndex]->SetText(gText);
 
         if (Hero.GetManaCost(
                 displaySpell, EnemyGroup, m_magicTerrain) <= Hero.mana)
@@ -507,7 +507,7 @@ void TSpellbookWindow::GotoPage(int page)
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellIconWidgets[widgetIndex]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        SpellNameWidgets[widgetIndex]->setText(
+        SpellNameWidgets[widgetIndex]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         SpellMap[widgetIndex] = -1;
     }
@@ -789,7 +789,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             }
 
             textWidget* rolloverWidget = RolloverWidget;
-            rolloverWidget->setText(rollover.c_str());
+            rolloverWidget->SetText(rollover.c_str());
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(
                 x + rolloverWidget->x, y + rolloverWidget->y,

@@ -19,7 +19,7 @@ public:
                          font::EJustify justification, char* backgroundIcon,
                          int backgroundFrame, int textWidgetId, int textWidgetStyle,
                          int readType, int insetX, int insetY);
-    virtual void sendChat(const char* text, int toWho) OVERRIDE;
+    virtual void SendChat(const char* text, int toWho) OVERRIDE;
 };
 
 // Dreamcast proves the direct heroWindow base and contributes no additional

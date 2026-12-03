@@ -125,7 +125,7 @@ public:
     // bodies at 144/147 and 186/187 precede the text/status helpers below.
     virtual ~widget();  // slot 0
     void initialize(int _x, int _y, int _w, int _h, int _id, int _style);
-    virtual int open(int newPriority, heroWindow* parent);  // slot 1
+    virtual int Open(int newPriority, heroWindow* parent);  // slot 1
     // Non-virtual on DC and in retail: heroWindow::RemoveWidget calls
     // it DIRECTLY (0x5bc690 - a /Gy header-COMDAT the link kept from an
     // earlier obj, ICF-folded with other empty bodies). The ordinary
@@ -133,7 +133,7 @@ public:
     void Close();
     // DC Main(message&) is shared by the widget overrides; retail passes
     // the same address through slot 2.
-    virtual int main(message& msg) = 0;  // slot 2
+    virtual int Main(message& msg) = 0;  // slot 2
     // The formal DC type supplies the two draw arguments even where
     // optimized parameter records are empty. The shared representative
     // at 0x5bc7e0 is `ret 8`, and
@@ -141,19 +141,19 @@ public:
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const = 0;  // slot 3
     // Original Draw, zBufferDraw and Dim have const receivers in CodeView.
     // These hooks write to the destination bitmap through its pointer.
-    virtual void draw() const = 0;  // slot 4
+    virtual void Draw() const = 0;  // slot 4
 
     VA(0x004021d0, 0x5)
     DC_ADDRESS(0x002de4, 0x4)
     MAC_ADDRESS(0x0041b4, 0x8)  // vtable slot 5 + exact height read, retail-only
-    virtual int getRealHeight() const { return height; }  // slot 5
+    virtual int GetRealHeight() const { return height; }  // slot 5
 
     VA(0x004021e0, 0x5)
     DC_ADDRESS(0x002de8, 0x4)
     MAC_ADDRESS(0x0041bc, 0x8)  // vtable slot 6 + exact width read, retail-only
-    virtual int getRealWidth() const { return width; }  // slot 6
+    virtual int GetRealWidth() const { return width; }  // slot 6
     virtual void process_hover();  // slot 7
-    virtual void dim() const;  // slot 8
+    virtual void Dim() const;  // slot 8
     virtual void enable(unsigned char arg);  // slot 9
     // Original set_help_text@@QAAXPBD0_N proves Boolean text ownership.
     void set_help_text(const char* text, const char* rclick, bool copyText);
@@ -162,10 +162,10 @@ public:
     VA(0x00404df0, 0x1)
     DC_ADDRESS(0x054d1c, 0x4)
     MAC_ADDRESS(0x05ef60, 0x4)  // shared empty focus hook, vtable slots 10/11;
-    virtual void onSetFocus() {}  // slot 10
+    virtual void OnSetFocus() {}  // slot 10
 
     DC_ADDRESS(0x054d20, 0x4)
-    virtual void onKillFocus() {}  // slot 11
+    virtual void OnKillFocus() {}  // slot 11
 
     // DC Widget.h:225-226: static hover reset.
     DC_ADDRESS(0x12859c, 0xc)

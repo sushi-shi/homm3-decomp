@@ -901,10 +901,10 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         g_overviewTop[g_overviewType] = 0;
 
     if (g_overviewItemCounts[g_overviewType] > 4) {
-        g_overviewSlider->setResolution(g_overviewItemCounts[g_overviewType] - 3);
-        g_overviewSlider->setState(g_overviewTop[g_overviewType]);
+        g_overviewSlider->SetResolution(g_overviewItemCounts[g_overviewType] - 3);
+        g_overviewSlider->SetState(g_overviewTop[g_overviewType]);
     } else {
-        g_overviewSlider->setResolution(1);
+        g_overviewSlider->SetResolution(1);
     }
 
     // Dreamcast constructs this message after the slider branch; Complete
@@ -995,7 +995,7 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
         msg.extra = m_flaggableItems[g_overviewFlaggableTop + i].m_itemType;
         BroadcastMessage(msg);
 
-        m_flaggableCountWidgets[i]->setText(
+        m_flaggableCountWidgets[i]->SetText(
             format_string(
                 DATA_COMPGEN(0x006755b4, overviewFlaggableCountFormat, "%i"),
                 m_flaggableItems[g_overviewFlaggableTop + i].m_count).c_str());

@@ -102,7 +102,7 @@ slider::~slider()
 VA(0x005961E0, 0x4C)
 DC_ADDRESS(0x149bec, 0xa4)
 MAC_ADDRESS(0x1894b0, 0x68)
-void slider::setState(int state)
+void slider::SetState(int state)
 {
     if (state < 0)
         state = 0;
@@ -159,10 +159,10 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 
     switch (key) {
     case KEYCODE_KP_9:
-        setState(currentState - pageSize);
+        SetState(currentState - pageSize);
         break;
     case KEYCODE_KP_3:
-        setState(currentState + pageSize);
+        SetState(currentState + pageSize);
         break;
     case KEYCODE_KP_8:
         --currentState;
@@ -175,7 +175,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     }
 
     status &= ~WIDGET_SELECTED;
-    draw();
+    Draw();
     unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     while (GameTime::ElapsedSince(repeatTime) <= 0) {
         PollSound();
@@ -196,7 +196,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 VA(0x005964E0, 0x4A0)
 DC_ADDRESS(0x149f04, 0x47a)
 MAC_ADDRESS(0x189904, 0x620)
-int slider::main(message& msg)
+int slider::Main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
@@ -207,7 +207,7 @@ int slider::main(message& msg)
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id != MESSAGE_WIDGET)
             return 0;
-        return widget::main(msg);
+        return widget::Main(msg);
     }
 
     unsigned char isDisabled = 0;
@@ -326,14 +326,14 @@ int slider::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_SLIDER_STATE:
             if (msg.codeY == id) {
-                setState(msg.extra);
+                SetState(msg.extra);
                 handled = true;
                 break;
             }
             break;
         case WIDGET_SET_SLIDER_RESOLUTION:
             if (msg.codeY == id) {
-                setResolution(msg.extra);
+                SetResolution(msg.extra);
                 return 1;
             }
             break;
@@ -344,7 +344,7 @@ int slider::main(message& msg)
     }
     }
 
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 VA(0x00596980, 0x167)
@@ -359,11 +359,11 @@ int slider::Select(message* msg, unsigned char dragging)
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
                 if (click < knobPos)
-                    setState(currentState - pageSize);
+                    SetState(currentState - pageSize);
                 else if (click < knobPos + 16)
                     SetKnob(clickX);
                 else
-                    setState(currentState + pageSize);
+                    SetState(currentState + pageSize);
             } else {
                 SetKnob(clickX);
             }
@@ -373,9 +373,9 @@ int slider::Select(message* msg, unsigned char dragging)
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
                 if (click < knobPos)
-                    setState(currentState - pageSize);
+                    SetState(currentState - pageSize);
                 else if (click >= knobPos + knob_start)
-                    setState(currentState + pageSize);
+                    SetState(currentState + pageSize);
                 else
                     SetKnob(clickY);
             } else {
@@ -384,7 +384,7 @@ int slider::Select(message* msg, unsigned char dragging)
         }
     }
 
-    draw();
+    Draw();
     gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
     msg->id = MESSAGE_WIDGET;
@@ -435,7 +435,7 @@ int slider::Deselect(message* msg)
         }
     }
 
-    draw();
+    Draw();
     gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
     msg->id = MESSAGE_WIDGET;
@@ -456,11 +456,11 @@ int slider::Deselect(message* msg)
 // Original: slider::GetRealWidth; slider.cpp:602
 // These accessors share iconWidget's bodies.
 DC_ADDRESS(0x14a67c, 0x16)
-int slider::getRealWidth() const { return sliderSprite->GetWidth(); }
+int slider::GetRealWidth() const { return sliderSprite->GetWidth(); }
 
 // Original: slider::GetRealHeight; slider.cpp:606
 DC_ADDRESS(0x14a694, 0x16)
-int slider::getRealHeight() const { return sliderSprite->GetHeight(); }
+int slider::GetRealHeight() const { return sliderSprite->GetHeight(); }
 
 // Original: slider::zBufferDraw; slider.cpp:610
 // CodeView's formal type proves this two-argument const hook; it shares the
@@ -473,7 +473,7 @@ void slider::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x00596C40, 0x3D5)
 DC_ADDRESS(0x14a6b0, 0x3f0)
 MAC_ADDRESS(0x18a404, 0x5e0)
-void slider::draw() const
+void slider::Draw() const
 {
     if (width > height) {
         if ((status & WIDGET_SELECTED) && clickX - x < knob_start) {
@@ -582,14 +582,14 @@ void slider::UpdateResolution(int num)
             numStates = num;
         else
             numStates = 1;
-        setState(currentState);
+        SetState(currentState);
     }
 }
 
 VA(0x005970F0, 0x2A)
 DC_ADDRESS(0x14ab7c, 0x22)
 MAC_ADDRESS(0x18aafc, 0x30)
-void slider::setResolution(int num)
+void slider::SetResolution(int num)
 {
     knobPos = knob_start;
     oldState = 0;
@@ -603,7 +603,7 @@ void slider::setResolution(int num)
 VA(0x00597120, 0x5)
 DC_ADDRESS(0x14aba0, 0x8)
 MAC_ADDRESS(0x18ab2c, 0xc)
-void slider::onSetFocus()
+void slider::OnSetFocus()
 {
     scrolling = 1;
 }
@@ -611,7 +611,7 @@ void slider::onSetFocus()
 VA(0x00597130, 0x5)
 DC_ADDRESS(0x14aba8, 0x8)
 MAC_ADDRESS(0x18ab38, 0xc)
-void slider::onKillFocus()
+void slider::OnKillFocus()
 {
     scrolling = 0;
 }

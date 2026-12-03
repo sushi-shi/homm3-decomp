@@ -30,10 +30,10 @@ public:
                        const char* fontName, font::TColor color,
                        slider::EGraphics graphics);
     virtual ~type_text_scroller();
-    virtual int open(int newPriority, heroWindow* parent);
-    virtual int main(message& msg);
+    virtual int Open(int newPriority, heroWindow* parent);
+    virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;
+    virtual void Draw() const;
     void setText(const char* text);
     void refresh(int firstLine);
 

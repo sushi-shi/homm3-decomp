@@ -114,9 +114,9 @@ VA_COMPGEN(0x005BA2B0, 0x21, SCALAR_DELETING_DTOR, type_text_scroller)
 // when the text fits without scrolling.
 VA(0x005BA2E0, 0xC6)
 MAC_ADDRESS(0x25b444, 0xfc)
-int type_text_scroller::open(int newPriority, heroWindow* parent)
+int type_text_scroller::Open(int newPriority, heroWindow* parent)
 {
-    int result = widget::open(newPriority, parent);
+    int result = widget::Open(newPriority, parent);
     if (result)
         return result;
 
@@ -125,8 +125,8 @@ int type_text_scroller::open(int newPriority, heroWindow* parent)
     parent->AddWidget(m_textSlider, priority + m_lineImages.size() + 1);
 
     if (m_textLines.size() <= m_lineImages.size()) {
-        m_textSlider->setState(0);
-        m_textSlider->setResolution(1);
+        m_textSlider->SetState(0);
+        m_textSlider->SetResolution(1);
         m_textSlider->hide();
     }
     return 0;
@@ -147,7 +147,7 @@ type_text_scroller::~type_text_scroller()
 // every line and, when the text overflows, to the slider.
 VA(0x005BA4C0, 0x13D)
 MAC_ADDRESS(0x25b670, 0x144)
-int type_text_scroller::main(message& msg)
+int type_text_scroller::Main(message& msg)
 {
     if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -169,7 +169,7 @@ int type_text_scroller::main(message& msg)
             break;
         }
     }
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 // The repaint the slider's state-change hook drives: restore the grabbed
@@ -185,8 +185,8 @@ void type_text_scroller::refresh(int firstLine)
 
     for (unsigned int i = 0; i < m_lineImages.size(); i++) {
         textWidget* lineWidget = m_lineImages[i];
-        lineWidget->setText(m_textLines[firstLine + i].c_str());
-        lineWidget->draw();
+        lineWidget->SetText(m_textLines[firstLine + i].c_str());
+        lineWidget->Draw();
     }
 
     gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
@@ -212,19 +212,19 @@ void type_text_scroller::setText(const char* text)
         for (unsigned int pad = m_textLines.size();
              pad < m_lineImages.size(); pad++)
             m_textLines.push_back(std::string(""));
-        m_textSlider->setState(0);
-        m_textSlider->setResolution(1);
+        m_textSlider->SetState(0);
+        m_textSlider->SetResolution(1);
         m_textSlider->hide();
     } else {
         if (status & WIDGET_DRAWN)
             m_textSlider->show();
-        m_textSlider->setResolution(
+        m_textSlider->SetResolution(
             m_textLines.size() - m_lineImages.size() + 1);
-        m_textSlider->setState(0);
+        m_textSlider->SetState(0);
     }
 
     for (unsigned int i = 0; i < m_lineImages.size(); i++)
-        m_lineImages[i]->setText(m_textLines[i].c_str());
+        m_lineImages[i]->SetText(m_textLines[i].c_str());
     ResourceManager::Dispose(textFont);
 }
 
@@ -234,6 +234,6 @@ void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
 
-void type_text_scroller::draw() const
+void type_text_scroller::Draw() const
 {
 }

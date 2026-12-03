@@ -179,8 +179,8 @@ void TBottomViewNewTurn::animate()
 
     ++m_frame;
     m_icon->SetIconFrame(m_frame);
-    m_icon->draw();
-    m_backdrop->draw();
+    m_icon->Draw();
+    m_backdrop->Draw();
     m_icon->force_update();
     m_lastStepTime = GameTime::Get();
 }
@@ -940,7 +940,7 @@ void TBottomViewEnemyTurn::animate()
     if (m_lastPlayerPos != g_netLocalGamePos) {
         m_lastPlayerPos = g_netLocalGamePos;
         m_crest->SetIconFrame(g_netLocalGamePos);
-        m_crest->draw();
+        m_crest->Draw();
         m_crest->force_update();
         if (g_currentPlayer->IsHuman()) {
             m_hourGlass->set_visible(false);
@@ -980,11 +980,11 @@ void TBottomViewEnemyTurn::animate()
 
     m_hourGlass->SetIconFrame(m_step);
     m_sand->SetIconFrame(m_frame);
-    m_sand->draw();
-    m_hourGlass->draw();
+    m_sand->Draw();
+    m_hourGlass->Draw();
     m_hourGlass->force_update();
     m_crest->SetIconFrame(g_netLocalGamePos);
-    m_crest->draw();
+    m_crest->Draw();
     m_crest->force_update();
 }
 

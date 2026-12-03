@@ -231,5 +231,5 @@ MAC_ADDRESS(0x0a2370, 0x38)
 void CTextDialog::UpdateText(const char* cNewText)
 {
     if (pTextWidget)
-        pTextWidget->setText(cNewText);
+        pTextWidget->SetText(cNewText);
 }

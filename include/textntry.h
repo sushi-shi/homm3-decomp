@@ -89,16 +89,16 @@ public:
                     const char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
                     int textEntryWidgetStyle, int readType, int insetX, int insetY);
     virtual ~textEntryWidget();
-    virtual int main(message& msg);
-    virtual void draw() const;
+    virtual int Main(message& msg);
+    virtual void Draw() const;
     void SetupDisplayString(char* cCore, unsigned short inCursorIndex);
     char GetCharPressed(message* msg);
-    virtual void onSetFocus();
-    virtual void onKillFocus();
-    virtual void setText(const char* new_text);
-    virtual void setFocus(bool state);
-    virtual int onKeyPress(message* msg);
-    virtual unsigned char ignoreKey(message* msg);
+    virtual void OnSetFocus();
+    virtual void OnKillFocus();
+    virtual void SetText(const char* new_text);
+    virtual void SetFocus(bool state);
+    virtual int OnKeyPress(message* msg);
+    virtual unsigned char IgnoreKey(message* msg);
     virtual void SetAutoDraw(unsigned char b);
 
 protected:

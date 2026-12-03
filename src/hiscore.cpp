@@ -236,7 +236,7 @@ DATA(0x006991c0) THighScoreWindow* g_highScoreWindow;
 // Shares CMPEdit's two edit-link bodies, which have the same offsets.
 DC_ADDRESS(0x0d8e08, 0x28)
 MAC_ADDRESS(0x10c110, 0x40)
-void CHighScoreEdit::onNextEdit()
+void CHighScoreEdit::OnNextEdit()
 {
     if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
         parentWindow->SetFocus(m_nextEdit->id);
@@ -245,7 +245,7 @@ void CHighScoreEdit::onNextEdit()
 // Original: CHighScoreEdit::OnPrevEdit; hiscore.cpp:239
 DC_ADDRESS(0x0d8e30, 0x28)
 MAC_ADDRESS(0x10c150, 0x40)
-void CHighScoreEdit::onPrevEdit()
+void CHighScoreEdit::OnPrevEdit()
 {
     if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
         parentWindow->SetFocus(m_prevEdit->id);
@@ -255,9 +255,9 @@ void CHighScoreEdit::onPrevEdit()
 // Shares CMPEdit's forwarding body.
 DC_ADDRESS(0x0d8e58, 0x18)
 MAC_ADDRESS(0x10afb0, 0x20)
-void CHighScoreEdit::setFocus(bool state)
+void CHighScoreEdit::SetFocus(bool state)
 {
-    textEntryWidget::setFocus(state);
+    textEntryWidget::SetFocus(state);
 }
 
 // DC names the three CHeroWindowEx-tail pointers at +0x4c/+0x50/+0x54;
@@ -299,7 +299,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars1)
 
     AddWidgetsToMessageStream();
     SetFocus(field1->id);
-    field1->setFocus(true);
+    field1->SetFocus(true);
     field1->SetAutoDraw(1);
 }
 
@@ -459,7 +459,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
 
     {
         CHSInputDlg hsDlg(40);
-        hsDlg.field1->setText(gpGame->GetLocalPlayer()->GetName());
+        hsDlg.field1->SetText(gpGame->GetLocalPlayer()->GetName());
         hsDlg.doModal(false);
 
         memset(&scores[rank], 0, sizeof(scores[rank]));
@@ -497,12 +497,12 @@ CHighScoreEdit::CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, i
 VA(0x004e9710, 0x2C)
 DC_ADDRESS(0x0d8dcc, 0x3c)
 MAC_ADDRESS(0x10c0dc, 0x34)
-int CHighScoreEdit::onKeyPress(message* msg)
+int CHighScoreEdit::OnKeyPress(message* msg)
 {
     if (!focus)
         return 0;
     int shift = GetKeyState(VK_SHIFT);
-    return textEntryWidget::onKeyPress(msg);
+    return textEntryWidget::OnKeyPress(msg);
 }
 
 // DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,

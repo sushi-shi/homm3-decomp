@@ -163,7 +163,7 @@ inline type_artifact_offering_widget::type_artifact_offering_widget(
 VA(0x0055fce0, 0x26)
 DC_ADDRESS(0x123f88, 0x28)
 MAC_ADDRESS(0x15544c, 0x40)  // linkorder + iconWidget parent/+0x48 read
-bool type_doll_slot_widget::handleClick(
+bool type_doll_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
@@ -178,7 +178,7 @@ bool type_doll_slot_widget::handleClick(
 VA(0x0055fd10, 0x26)
 DC_ADDRESS(0x124028, 0x28)
 MAC_ADDRESS(0x15550c, 0x40)
-bool type_backpack_slot_widget::handleClick(
+bool type_backpack_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
@@ -193,7 +193,7 @@ bool type_backpack_slot_widget::handleClick(
 VA(0x0055fd40, 0x26)
 DC_ADDRESS(0x1240c4, 0x28)
 MAC_ADDRESS(0x1555b8, 0x40)
-bool type_artifact_offering_widget::handleClick(
+bool type_artifact_offering_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
@@ -219,7 +219,7 @@ VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0055fda0, 0x2a)
 DC_ADDRESS(0x12416c, 0x30)
 MAC_ADDRESS(0x155674, 0x44)  // linkorder + the +0x48/+0x4c pair
-bool type_army_slot_widget::handleClick(
+bool type_army_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
@@ -732,10 +732,10 @@ void type_sacrifice_window::update_experience()
     text = convert_with_commas(
         hero::GetExperience(current_hero->Level + 1)
         - current_hero->experience);
-    experience_widget->setText(text.c_str());
+    experience_widget->SetText(text.c_str());
 
     text = convert_with_commas(total_experience);
-    experience_total_widget->setText(text.c_str());
+    experience_total_widget->SetText(text.c_str());
     sacrifice_button->enable(total_experience > 0);
 }
 
@@ -849,7 +849,7 @@ static void update_offering(iconWidget* artifact_widget,
         value_widget->set_visible(false);
         value_widget->set_help_text(NULL, NULL, true);
     } else {
-        value_widget->setText(convert_with_commas(offering.value).c_str());
+        value_widget->SetText(convert_with_commas(offering.value).c_str());
         value_widget->set_visible(true);
         value_widget->set_help_text(
             gSacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].Rollover,
@@ -906,7 +906,7 @@ void type_sacrifice_window::update_creature_offering(
         } else {
             result = convert_with_commas(available);
         }
-        creature.m_creatureCountText->setText(result.c_str());
+        creature.m_creatureCountText->SetText(result.c_str());
         creature.m_creatureCountText->set_visible(true);
 
         creature.m_selectionWidget->SetIconFrame(creatureType + 2);
@@ -915,7 +915,7 @@ void type_sacrifice_window::update_creature_offering(
         result = format_string(
             (*g_generalText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE],
             result.c_str());
-        creature.m_experienceText->setText(result.c_str());
+        creature.m_experienceText->SetText(result.c_str());
         creature.m_experienceText->set_visible(creature.m_amount > 0);
     }
 
@@ -1376,8 +1376,8 @@ int type_sacrifice_window::sacrifice(message& msg)
             window->creature_name_widget->set_visible(false);
             window->all_creatures_button->enable(
                 army->get_creature_total() > 1);
-            window->creature_slider->setResolution(1);
-            window->creature_slider->setState(0);
+            window->creature_slider->SetResolution(1);
+            window->creature_slider->SetState(0);
             window->creature_slider->enable(0);
             window->max_creatures_button->enable(0);
         }
@@ -1554,7 +1554,7 @@ int type_sacrifice_window::all_creatures(message& msg)
         long slot = armyGroup::ARMY_GROUP_SLOT_COUNT;
         while (slot--)
             window->set_creature_sacrifice(slot, window->get_max_amount(slot));
-        window->creature_slider->setState(
+        window->creature_slider->SetState(
             window->creature_slider->get_maximum() - 1);
         window->update_experience();
         window->drawWindow(
@@ -1581,7 +1581,7 @@ int type_sacrifice_window::max_creatures(message& msg)
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
         int maximum = window->creature_slider->get_maximum() - 1;
-        window->creature_slider->setState(maximum);
+        window->creature_slider->SetState(maximum);
         creature_slider_change(maximum, window);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1664,15 +1664,15 @@ void type_sacrifice_window::creature_click(
             buffer = format_string(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE_NAME],
                 GetArmyName(current_hero->heroArmy.armies[slot], 0));
-            creature_name_widget->setText(buffer.c_str());
+            creature_name_widget->SetText(buffer.c_str());
             creature_name_widget->set_visible(true);
             creature_offerings[slot].m_offeringSelectionFrame->set_visible(true);
             creature_offerings[slot].m_sourceSelectionFrame->set_visible(true);
         }
 
         long maximum = get_max_amount(slot);
-        creature_slider->setResolution(maximum + 1);
-        creature_slider->setState(current_creature.m_amount);
+        creature_slider->SetResolution(maximum + 1);
+        creature_slider->SetState(current_creature.m_amount);
         creature_slider->enable(maximum > 0);
         max_creatures_button->enable(maximum > 0);
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1711,9 +1711,9 @@ MAC_ADDRESS(0x15b6e0, 0x8c)
 void type_sacrifice_window::handleWidgetHover(widget* current_widget)
 {
     if (!current_widget->get_help_text())
-        rollover_widget->setText("");
+        rollover_widget->SetText("");
     else
-        rollover_widget->setText(current_widget->get_help_text());
+        rollover_widget->SetText(current_widget->get_help_text());
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -1760,7 +1760,7 @@ VA_COMPGEN(0x005654b0, 0x5, IMPLICIT_DTOR, type_transformer_slot)  // dc 0x12876
 VA(0x005654c0, 0x2a)
 DC_ADDRESS(0x127598, 0x26)
 MAC_ADDRESS(0x15b8b8, 0x48)  // linkorder + the +0x48/+0x4c pair
-bool type_transformer_slot::handleClick(
+bool type_transformer_slot::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
@@ -1943,7 +1943,7 @@ void type_skeleton_window::update(long group, long index)
     result = format_string(
         DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
         armies[group]->numTroops[index]);
-    army_label[group][index]->setText(result.c_str());
+    army_label[group][index]->SetText(result.c_str());
     army_widget[group][index]->set_visible(true);
     army_label[group][index]->set_visible(true);
 
@@ -2000,7 +2000,7 @@ void type_skeleton_window::creature_click(
         selected_index = slot;
         selected_group = side;
         select_border[side][slot]->set_visible(true);
-        select_border[side][slot]->draw();
+        select_border[side][slot]->Draw();
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     } else {
         if (creatureType
@@ -2065,9 +2065,9 @@ MAC_ADDRESS(0x15cc70, 0x8c)
 void type_skeleton_window::handleWidgetHover(widget* current_widget)
 {
     if (!current_widget->get_help_text())
-        rollover_widget->setText("");
+        rollover_widget->SetText("");
     else
-        rollover_widget->setText(current_widget->get_help_text());
+        rollover_widget->SetText(current_widget->get_help_text());
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 

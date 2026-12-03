@@ -12,14 +12,14 @@ public:
     border();
     void initialize(int x, int y, int w, int h, int id, int style,
                     unsigned char focusable = 0);
-    virtual int main(message& msg);  // slot 2, retail 0x44ff60
+    virtual int Main(message& msg);  // slot 2, retail 0x44ff60
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;  // slot 4
+    virtual void Draw() const;  // slot 4
     // Slot 13, appended past widget's twelve-plus-_onSleepChange exactly as
     // iconWidget appends its own twin (see iconwdgt.h). Main dispatches
     // it through `call [vptr+0x34]`, i.e. 13*4, which is what fixes the
     // index; the 4-byte `return 0` body ICF-folded onto iconWidget's.
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
     virtual ~border();  // retail 0x44ff50
 };
@@ -31,7 +31,7 @@ public:
     int color;  // DC color; immediately after the platform's widget base.
     coloredBorder(int x, int y, int w, int h, int id, int color_, int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;
+    virtual void Draw() const;
 };
 
 // Complete vtable 0x63ba5c belongs to the frame variant; its Main handles
@@ -49,9 +49,9 @@ public:
     coloredBorderFrame(int x, int y, int w, int h, int id,
                        int color_, int style);
     // Implicit destructor; CodeView dc 0x54dd8 compgenx.
-    virtual int main(message& msg);
+    virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;  // slot 4, retail 0x4501e0
+    virtual void Draw() const;  // slot 4, retail 0x4501e0
 };
 SIZE(coloredBorderFrame, 0x38);
 
@@ -67,11 +67,11 @@ public:
     bitmapBorder(int x, int y, int w, int h, int id,
                  const char* image, int style);
     virtual ~bitmapBorder();
-    virtual void draw() const;
-    virtual int getRealHeight() const;
-    virtual int getRealWidth() const;
+    virtual void Draw() const;
+    virtual int GetRealHeight() const;
+    virtual int GetRealWidth() const;
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual int main(message& msg);
+    virtual int Main(message& msg);
     void SetImage(const char* bitmap_name);
     void SetPalette(const char* palette_name);
     void SetPlayerPaletteColors(int whichPlayer);
@@ -89,11 +89,11 @@ public:
                    const char* image, int style);
     virtual ~bitmapBorder16();
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
-    virtual void draw() const;
+    virtual void Draw() const;
     void Draw2() const;
-    virtual int getRealWidth() const;
-    virtual int getRealHeight() const;
-    virtual int main(message& msg);  // slot 2, retail 0x450860
+    virtual int GetRealWidth() const;
+    virtual int GetRealHeight() const;
+    virtual int Main(message& msg);  // slot 2, retail 0x450860
     // DC dc 0x54c6c. Retail has NO row for it: Main below is its only call
     // site, /Ob2 expanded it there and /OPT:REF then dropped the orphaned
     // COMDAT. Its inlined `return` is what gives Main retail's single

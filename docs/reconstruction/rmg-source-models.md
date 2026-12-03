@@ -737,7 +737,7 @@ decisions remain unchanged. Both constructors, comparator, insertion, bounds,
 find, repair and diagonals retain their complete code/relocation streams. The
 insertion cleanup thunk and 40-byte exception data also agree after resolving
 local label relocations; no function definition is added or lost in any consumer.
-Accessor-out alone restores the unrelated name-edit `onKillFocus` from 99.871%
+Accessor-out alone restores the unrelated name-edit `OnKillFocus` from 99.871%
 to 100%. That does not establish original RMG member placement, so no member
 ownership change is adopted. This closes the finite placement test without
 repeating the earlier accessor-expression or arbitrary source-order families.
@@ -2499,8 +2499,8 @@ actual header consumers, produce nine aggregate objects and reproduce all nine
 elites. Only two refresh bodies occur: 97.3461% with a copied selection and
 91.5154% with the original output or an alias to it. All six direct calls and
 ten CFG blocks hold. The accessor's own definition is the only addition; the
-only other changed raw bodies are the name-entry edit's `onKeyPress` and
-`onKillFocus` in singleselectionwindow, exchanging 100/99.8868% and
+only other changed raw bodies are the name-entry edit's `OnKeyPress` and
+`OnKillFocus` in singleselectionwindow, exchanging 100/99.8868% and
 99.871/100% respectively. An added declaration can perturb another consumer;
 that collateral is not evidence for a needed RMG accessor. Nothing is adopted.
 All 60 actual caller/helper forms pass the same traced semantic oracle and

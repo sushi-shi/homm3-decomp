@@ -1426,7 +1426,7 @@ int viewWorldSurfaceHandler(message& msg)
     window->origin.z = 0;
     window->m_surfaceButton->hide();
     window->m_undergroundButton->show();
-    window->m_undergroundButton->draw();
+    window->m_undergroundButton->Draw();
     window->draw_window();
     gpAdvManager->UpdateRadar(window->origin, true, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
@@ -1447,7 +1447,7 @@ int viewWorldUndergroundHandler(message& msg)
     window->origin.z = 1;
     window->m_surfaceButton->show();
     window->m_undergroundButton->hide();
-    window->m_surfaceButton->draw();
+    window->m_surfaceButton->Draw();
     window->draw_window();
     gpAdvManager->UpdateRadar(window->origin, true, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);

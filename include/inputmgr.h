@@ -10,7 +10,7 @@
 // row and smackmgr's video-abort filter read them). NH3API
 // interface/key_codes.hpp EKeyCodes spellings; only the byte-proven
 // consumers' values are listed - grow the roster as consumers land.
-// Mac CChatEdit::onKeyPress at 0x212248 proves Enter, Escape and F1..F8's
+// Mac CChatEdit::OnKeyPress at 0x212248 proves Enter, Escape and F1..F8's
 // native values through its key dispatch and literal recipient arms. Other
 // rows currently retain their Windows values until a Mac consumer proves them.
 enum EKeyCodes {
@@ -98,7 +98,7 @@ enum EKeyCodes {
     // when either is pressed or released.
     KEYCODE_LEFT_SHIFT = 0x2a,
     KEYCODE_RIGHT_SHIFT = 0x36,
-    // CSaveGameEdit::ignoreKey's Mac table entry 0x2c selects its ignore arm.
+    // CSaveGameEdit::IgnoreKey's Mac table entry 0x2c selects its ignore arm.
     KEYCODE_SLASH = H3_NATIVE_KEY_CODE(0x35, 0x2c),
     // The numpad Del/decimal key, one past KP_0 - the caret editor's
     // forward-delete arm. Its value is forced by the same dense jump

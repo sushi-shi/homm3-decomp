@@ -59,9 +59,9 @@ and bonus arms can become structured while neutral cases still preserve a
 separate compressed-table destination. Record that narrower limit explicitly.
 
 A positive release scope resolves another apparent return-merging limit.
-`border::main` becomes exact and loses all three gotos when the mouse-hit and
+`border::Main` becomes exact and loses all three gotos when the mouse-hit and
 selected bodies are positive scopes and inactive handling retains its negative
-arm. `iconWidget::main` uses the corresponding positive scopes and canonical
+arm. `iconWidget::Main` uses the corresponding positive scopes and canonical
 ordinary `setPalette`, removes five gotos, and reaches 99.9639%; only two
 scratch-register operands remain. Direct-return probes against the old negative
 release guard had missed both results. Keep the guard scopes in the family,

@@ -30,9 +30,9 @@ public:
     int m_frame;
 
     CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int spriteFrame);
-    virtual int main(message& msg);  // slot 2, retail 0x575a10
+    virtual int Main(message& msg);  // slot 2, retail 0x575a10
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void draw() const;             // slot 4, retail 0x575750
+    virtual void Draw() const;             // slot 4, retail 0x575750
 };
 SIZE(CSpriteWidget, 0x38);
 
@@ -45,9 +45,9 @@ public:
     Bitmap816* m_image;
 
     CBitmapWidget(int xPos, int yPos, Bitmap816* pImage);
-    virtual int main(message& msg);  // slot 2, folds onto 0x575a10
+    virtual int Main(message& msg);  // slot 2, folds onto 0x575a10
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void draw() const;             // slot 4, retail 0x575a20
+    virtual void Draw() const;             // slot 4, retail 0x575a20
 };
 
 class CNetMsgHandler;
@@ -120,7 +120,7 @@ public:
 class CHotspotWidget : public widget {
 public:
     CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId);
-    virtual int main(message& msg);  // slot 2
+    virtual int Main(message& msg);  // slot 2
 
     // Original: CHotspotWidget::zBufferDraw; singleselectionpopups.h:120
     DC_ADDRESS(0x12f010, 0x4)
@@ -128,7 +128,7 @@ public:
 
     // Original: CHotspotWidget::Draw; singleselectionpopups.h:121
     DC_ADDRESS(0x12f014, 0x4)
-    virtual void draw() const {}
+    virtual void Draw() const {}
 };
 
 // Original DC publics use _N for the base and derived constructor flags and

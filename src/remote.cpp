@@ -804,7 +804,7 @@ void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
     if (changed || widget != lastWidget) {
         lastWidget = widget;
         UpdateWidgetText(numLines, widget);
-        widget->setText(widgetText);
+        widget->SetText(widgetText);
         changed = 0;
     }
 }
@@ -1019,9 +1019,9 @@ CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int 
 VA(0x00554200, 0x36)
 DC_ADDRESS(0x11cbf4, 0x38)
 MAC_ADDRESS(0x2121e0, 0x68)
-void CChatEdit::updateScreen()
+void CChatEdit::UpdateScreen()
 {
-    draw();
+    Draw();
     gpWindowManager->UpdateScreen(
         x + parentWindow->x, y + parentWindow->y, width, height);
 }
@@ -1029,14 +1029,14 @@ void CChatEdit::updateScreen()
 VA(0x00554240, 0xEA)
 DC_ADDRESS(0x11cc2c, 0xe6)
 MAC_ADDRESS(0x212248, 0x59c)
-int CChatEdit::onKeyPress(message* msg)
+int CChatEdit::OnKeyPress(message* msg)
 {
     int key = GetCharPressed(msg);
     switch (key) {
         case KEYCODE_ENTER:
             return OnEnter(*msg);
         case KEYCODE_ESCAPE:
-            return onEscape(*msg);
+            return OnEscape(*msg);
 #if defined(HOMM3_TARGET_MAC)
         case KEYCODE_F1:
             return OnFunctionKey(*msg, 0);
@@ -1069,8 +1069,8 @@ int CChatEdit::onKeyPress(message* msg)
 #endif
     }
 
-    int result = textEntryWidget::onKeyPress(msg);
-    updateScreen();
+    int result = textEntryWidget::OnKeyPress(msg);
+    UpdateScreen();
     return result;
 }
 
@@ -1080,10 +1080,10 @@ MAC_ADDRESS(0x2127e4, 0x7c)
 int CChatEdit::OnFunctionKey(message msg, int toWho)
 {
     if (Text.size() > 0)
-        sendChat(GetText(), toWho);
+        SendChat(GetText(), toWho);
     SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
-    updateScreen();
+    UpdateScreen();
     return 1;
 }
 
@@ -1093,21 +1093,21 @@ MAC_ADDRESS(0x212860, 0x7c)
 int CChatEdit::OnEnter(message msg)
 {
     if (Text.size() > 0)
-        sendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
+        SendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
     SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
-    updateScreen();
+    UpdateScreen();
     return 1;
 }
 
 VA(0x005543c0, 0x1F)
 DC_ADDRESS(0x11cdb0, 0x2a)
 MAC_ADDRESS(0x2128dc, 0x4c)
-int CChatEdit::onEscape(message msg)
+int CChatEdit::OnEscape(message msg)
 {
     SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
-    updateScreen();
+    UpdateScreen();
     return 1;
 }
 
@@ -1124,7 +1124,7 @@ bool CChatEdit::IsOpen()
 VA(0x005543f0, 0x5)
 DC_ADDRESS(0x11cdf8, 0x4)
 MAC_ADDRESS(0x212944, 0x8)
-unsigned char CChatEdit::ignoreKey(message* msg)
+unsigned char CChatEdit::IgnoreKey(message* msg)
 {
     return 0;
 }

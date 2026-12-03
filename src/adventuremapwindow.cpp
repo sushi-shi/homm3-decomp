@@ -193,7 +193,7 @@ public:
         font::EJustify justification,
         char* backgroundIconName, int backgroundFrame, int textWidgetId,
         int textWidgetStyle, int iReadType, int textInsetX, int textInsetY);
-    virtual void sendChat(const char* text, int toWho);
+    virtual void SendChat(const char* text, int toWho);
 };
 
 DC_ADDRESS(0x003274, 0x98)
@@ -464,7 +464,7 @@ static void CheckAdvCheatCode(std::string& chatString);
 VA(0x004022e0, 0x167)
 DC_ADDRESS(0x00330c, 0x108)
 MAC_ADDRESS(0x003e74, 0x118)  // anchor-string("gosolo") + anchor-callee(CheckAdvCheatCode)
-void CAdventurMapChatEdit::sendChat(const char* sChat, int toWho)
+void CAdventurMapChatEdit::SendChat(const char* sChat, int toWho)
 {
     std::string chatString = sChat;
 
@@ -1020,7 +1020,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
                 && heroId == player->m_currHeroId) {
                 m_heroLocators[i]->set_visible(true);
                 m_heroLocators[i]->SetImage("hpsyyy.pcx");
-                m_heroLocators[i]->draw();
+                m_heroLocators[i]->Draw();
                 break;
             }
         }
@@ -1138,7 +1138,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
             && heroId == player->m_currHeroId) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
             m_heroLocators[which]->set_visible(true);
-            m_heroLocators[which]->draw();
+            m_heroLocators[which]->Draw();
         }
         if (update)
             gpWindowManager->UpdateScreen(0x261, 32 * which + 0xd4, 0x30, 0x20);
@@ -1205,7 +1205,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
             && heroId == player->m_currHeroId) {
             m_heroLocators[i]->set_visible(true);
             m_heroLocators[i]->SetImage("hpsyyy.pcx");
-            m_heroLocators[i]->draw();
+            m_heroLocators[i]->Draw();
             break;
         }
     }
@@ -1241,7 +1241,7 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
     widget* questButton = GetWidget(QUEST_LOG_ID);
     if (questButton) {
         questButton->enable(enabled);
-        questButton->draw();
+        questButton->Draw();
         if (update)
             gpWindowManager->UpdateScreen(questButton->x, questButton->y,
                 questButton->width, questButton->height);

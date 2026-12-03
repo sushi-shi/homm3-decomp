@@ -13,7 +13,7 @@ Fresh baseline and candidate `homm3 mac build adventuremapwindow` both completed
 | Scored-pair regressions | — | 0 |
 | Lost previously available comparisons | — | 0 |
 
-Every available pair retains precisely its baseline score. The three non-exact pairs remain `CGameChatEdit::onKeyPress` 99.1379%, `TAdventureMapWindow::ProcessRightSelect` 32.5581%, and `UpdateQuestLogButton` 26.5988%. The same sixteen emitted pairs remain unavailable. Counts exclude the older smackmgr result that the report retains from another unit's earlier invocation.
+Every available pair retains precisely its baseline score. The three non-exact pairs remain `CGameChatEdit::OnKeyPress` 99.1379%, `TAdventureMapWindow::ProcessRightSelect` 32.5581%, and `UpdateQuestLogButton` 26.5988%. The same sixteen emitted pairs remain unavailable. Counts exclude the older smackmgr result that the report retains from another unit's earlier invocation.
 
 **The edited constructor itself is unavailable in both states.** Windows VA `0x00401510`, `TAdventureMapWindow::TAdventureMapWindow`, cannot be scored because anonymous TOC literal `@1845` has zero reviewed payload matches. Thus this establishes preservation of the available siblings, not Mac exactness or preservation of the changed constructor. Its independent Windows result remains 98.4879% MAX → 100%; available Mac results neither contradict that source hypothesis nor fully verify it. No new TOC/data manifest was authored to manufacture coverage.
 

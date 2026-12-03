@@ -80,13 +80,13 @@ VA_COMPGEN(0x00575260, 0x21, SCALAR_DELETING_DTOR, CHotspotWidget)  // vtbl 0x64
 VA(0x00575290, 0x179)
 DC_ADDRESS(0x12dea8, 0x100)
 MAC_ADDRESS(0x16bab8, 0x1a4)  // anchor-vtable CHotspotWidget vtbl 0x6419a4 slot2 (Main override), ret 4
-int CHotspotWidget::main(message& msg)
+int CHotspotWidget::Main(message& msg)
 {
     if (m_sleepCount > 0)
         return 0;
 
     if (!(status & WIDGET_ACTIVE))
-        return widget::main(msg);
+        return widget::Main(msg);
 
     unsigned char isDisabled = 0;
     if (status & WIDGET_DISABLED)
@@ -129,7 +129,7 @@ int CHotspotWidget::main(message& msg)
         }
         return 0;
     }
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 // ============================================================================
@@ -169,7 +169,7 @@ bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const c
 VA(0x00575750, 0x54)
 DC_ADDRESS(0x12f0c8, 0x54)
 MAC_ADDRESS(0x16d230, 0x9c)
-void CSpriteWidget::draw() const
+void CSpriteWidget::Draw() const
 {
     m_sprite->Draw(0, m_frame, 0, 0, width, height,
         gpWindowManager->screenBitmap, x + parentWindow->x,
@@ -220,9 +220,9 @@ bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botT
 VA(0x00575a10, 0x10)
 DC_ADDRESS(0x12f0ac, 0x18)
 MAC_ADDRESS(0x16d20c, 0x20)
-int CSpriteWidget::main(message& msg)
+int CSpriteWidget::Main(message& msg)
 {
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 // ============================================================================
@@ -231,7 +231,7 @@ int CSpriteWidget::main(message& msg)
 VA(0x00575a20, 0x3e)
 DC_ADDRESS(0x12f1fc, 0x70)
 MAC_ADDRESS(0x16d144, 0x68)
-void CBitmapWidget::draw() const
+void CBitmapWidget::Draw() const
 {
     m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
         gpWindowManager->screenBitmap, x + parentWindow->x,
@@ -253,11 +253,11 @@ CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
 
 // E:\gamedcs\singleselectionpopups.cpp:121
 // Original: CBitmapWidget::Main; singleselectionpopups.cpp:93
-// Shares CSpriteWidget::main's body.
+// Shares CSpriteWidget::Main's body.
 DC_ADDRESS(0x12f1e0, 0x18)
-int CBitmapWidget::main(message& msg)
+int CBitmapWidget::Main(message& msg)
 {
-    return widget::main(msg);
+    return widget::Main(msg);
 }
 
 // Original: CBitmapWidget::zBufferDraw; singleselectionpopups.cpp:99

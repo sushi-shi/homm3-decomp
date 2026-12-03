@@ -483,7 +483,7 @@ static int CheckMem();
 // on success; those scoped alternatives do so but change the retail CFG.
 // The other differences exchange the 5/6 assignment blocks and one InitVars
 // store. The named InitLogFile mismatch resolves to the shared bare-ret
-// body represented by textWidget::dim at 0x5bc690, not a different action.
+// body represented by textWidget::Dim at 0x5bc690, not a different action.
 // Keeping the two explicit while(1) headers and adding a found result
 // removes both CD-version exits at 99.5994%: 1251 compiled bytes and 122
 // references/addends agree. Bool, byte and int results are identical; the
@@ -2093,7 +2093,7 @@ VA_COMPGEN(0x004f0b10, 0x5, IMPLICIT_DTOR, type_normal_dialog_frame)
 VA(0x004f0b20, 0x491)
 DC_ADDRESS(0x0e1e58, 0x214)
 MAC_ADDRESS(0x111f28, 0x4dc)  // anchor-vtable + jump-table domain
-bool type_normal_dialog_frame::handleClick(bool down_click,
+bool type_normal_dialog_frame::handle_click(bool down_click,
                                                      bool right_click)
 {
     if (down_click && right_click) {

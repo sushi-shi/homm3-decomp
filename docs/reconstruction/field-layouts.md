@@ -446,8 +446,8 @@ The first eighty-six evidence passes handle 312 of the starting declarations:
   names the +0xf0 pointer. CNetMsgHandler's original m_inPopup names the
   byte at +4; the former ordinal virtual slots are CheckHandleNet and
   GetAbortPopupMsg. CompleteDraw and DoQuickView now use these canonical
-  classes and interfaces. One full VC6 build passes; onKeyPress and
-  onKillFocus both recover 100% from 99.8868% and 99.8710%, respectively,
+  classes and interfaces. One full VC6 build passes; OnKeyPress and
+  OnKillFocus both recover 100% from 99.8868% and 99.8710%, respectively,
   with every other current score unchanged and no compiler noise added.
   There are now 3,755 exact linked functions.
 
@@ -458,9 +458,9 @@ The first eighty-six evidence passes handle 312 of the starting declarations:
   at +0x8c. Using the SDK directly preserves all original member names,
   packing and synchronization qualifiers at this external boundary,
   including the rest of the driver beyond the former partial view.
-  Vendor files remain unchanged. One full VC6 build passes; onKillFocus
+  Vendor files remain unchanged. One full VC6 build passes; OnKillFocus
   returns to 99.8710% after the shared-header change, with all other
-  current scores unchanged (onKeyPress remains exact). Historical MAX
+  current scores unchanged (OnKeyPress remains exact). Historical MAX
   remains preserved; there are now 3,754 exact linked functions.
 
 - The game's leading four-byte slot is restored as `m_newGameWin`.
@@ -532,8 +532,8 @@ batches. At that checkpoint, these scores differed from the 332-entry start:
 
 | Function | Starting | Current |
 | --- | ---: | ---: |
-| CEnterNameEdit::onKillFocus | 100% | 99.8710% |
-| CEnterNameEdit::onKeyPress | 100% | 99.8868% |
+| CEnterNameEdit::OnKillFocus | 100% | 99.8710% |
+| CEnterNameEdit::OnKeyPress | 100% | 99.8868% |
 | GameSelectionHeadersStruct constructor | 79.2582% | 73.1483% |
 | game::ProcessOnMapTowns | 80.3907% | 94.3642% |
 | army copy constructor | 66.4292% | 100% |
@@ -546,13 +546,13 @@ were missing, and 3,729 functions were exact. The temporary army::do_attack reco
 to its starting 98.8868% during the popup correction. These measurements check
 current reproduction separately from MAX/history retention.
 
-The onKillFocus change exchanges two saved-local stack slots and the order of two
+The OnKillFocus change exchanges two saved-local stack slots and the order of two
 independent register reloads inside the expanded `OnEnter` call. The CFG and
 call sequence agree. A disposable Gruntz forest search (baseline plus 16
 variants, seed 20260906) found two islands; nine variants reproduced the
 relocation-masked retail function bytes. No compiler-state noise is retained,
 and the current source still has the reported 99.8710% residual. The evidence
-is recorded beside `CEnterNameEdit::onKillFocus`.
+is recorded beside `CEnterNameEdit::OnKillFocus`.
 
 The selection-header constructor changed during the popup correction, in a
 string-helper expansion inside NewSMapHeader construction. Using natural
@@ -584,7 +584,7 @@ The source comment records the result; temporary details are in
 
 The canonical map-view consolidation changes the current rows shown above.
 It recovers create_artifact_widgets to 99.9983%, returns customcampaign 0x88880
-to 53.9715%, and leaves DoCombat at 98.5379%. New renderer/onKeyPress losses
+to 53.9715%, and leaves DoCombat at 98.5379%. New renderer/OnKeyPress losses
 and the renewed selection-header constructor dip require recovery work;
 previous island-search results do not prove current reproduction.
 
@@ -619,8 +619,8 @@ branch has nine current-score differences:
 | game::ProcessOnMapTowns | 80.3907% | 94.3642% |
 | TRmgGenerator::writeMapHeader | 94.1017% | 93.2864% |
 | GameSelectionHeadersStruct constructor | 79.2582% | 73.1483% |
-| CEnterNameEdit::onKeyPress | 100% | 99.8868% |
-| CEnterNameEdit::onKillFocus | 100% | 99.8710% |
+| CEnterNameEdit::OnKeyPress | 100% | 99.8868% |
+| CEnterNameEdit::OnKillFocus | 100% | 99.8710% |
 
 MAX/history takes the per-retail-address maximum of both inputs. Current
 scores above are freshly measured; preserving those historical numbers is
@@ -636,7 +636,7 @@ reproduced current peaks, not merely preserved historical scores. The
 writeMapHeader current score remains 93.2786% after batch 66; its recovery,
 the renderer, selection-header constructor, and army residuals remain open.
 
-Batch 69's SDK-header integration returns onKillFocus to 99.8710%, so its
+Batch 69's SDK-header integration returns OnKillFocus to 99.8710%, so its
 current recovery is open again. Batch 68 proves a prior current exact
 checkpoint; it does not imply the new compiler state still reproduces it.
 
@@ -665,9 +665,9 @@ partial correction of the original tail declaration.
 Batch 77 moves the full Miles SDK include from soundmgr.h to soundmgr.cpp,
 its sole field-accessing consumer. The header forwards the real _DIG_DRIVER
 type and keeps the same pointer alias, preserving the complete SDK definition
-at its owner. One full VC6 checkpoint passes and onKillFocus recovers from
+at its owner. One full VC6 checkpoint passes and OnKillFocus recovers from
 99.8710% to 100%. Every other current score is unchanged, including exact
-onKeyPress. There are again 3,755 exact linked functions. No compiler-state
+OnKeyPress. There are again 3,755 exact linked functions. No compiler-state
 noise is retained. The placeholder count remains 299 handled / 33 unresolved.
 
 The generator player-map recheck confirms nine -1 initializations at +0xee0,

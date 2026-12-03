@@ -1565,7 +1565,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
             growth_bonus_icon[count]->set_visible(1);
             sprintf(gText, DATA_COMPGEN(0x006817c0, plusDecimalFormat, "+%d"),
                     currTown->get_growth_rate(slot));
-            growth_bonus_text[count]->setText(gText);
+            growth_bonus_text[count]->SetText(gText);
             growth_bonus_text[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
             growth_bonus_text[count]->set_visible(1);
@@ -1589,7 +1589,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
             growth_bonus_icon[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
             growth_bonus_icon[count]->set_visible(1);
-            growth_bonus_text[count]->setText(
+            growth_bonus_text[count]->SetText(
                 DATA_COMPGEN(0x006817bc, plusZeroText, "+0"));
             growth_bonus_text[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
@@ -5968,26 +5968,26 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
 
     if (building == HALL_CAPITOL_ID) {
         if (gpGame->player[currentTown->playerOwner].HasCapitol()) {
-            m_rolloverText->setText(g_hallInfo[0]);
+            m_rolloverText->SetText(g_hallInfo[0]);
             return;
         }
     }
     if (building == DOCK_ID) {
         if (!gpTownManager->currTown->CanBuildDock()) {
-            m_rolloverText->setText(g_hallInfo[1]);
+            m_rolloverText->SetText(g_hallInfo[1]);
             return;
         }
     }
 
     if (!gpTownManager->currTown->can_ever_build(building)) {
-        m_rolloverText->setText(g_hallInfo[2]);
+        m_rolloverText->SetText(g_hallInfo[2]);
         return;
     }
 
     if (count != 0)
-        m_rolloverText->setText(gText);
+        m_rolloverText->SetText(gText);
     else
-        m_rolloverText->setText((*g_generalText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
+        m_rolloverText->SetText((*g_generalText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
 }
 
 // E:\gamedcs\townmgr.cpp:7354
@@ -6599,7 +6599,7 @@ void TTavernWindow::SetRolloverText(int codeY)
         break;
     }
 
-    m_rolloverText->setText(gText);
+    m_rolloverText->SetText(gText);
     drawWindow(false, 13, 14);
 }
 

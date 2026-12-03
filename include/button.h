@@ -97,13 +97,13 @@ public:
     // TAdvMenu::SetSleepImage retains this call in its source line table.
     DC_ADDRESS(0x002e30, 0x18)
     void clear_hotkeys() { hotKeyCodes.clear(); }
-    virtual int main(message& msg);  // slot 2, retail 0x456190
+    virtual int Main(message& msg);  // slot 2, retail 0x456190
 
-    virtual int getRealWidth() const;  // slot 6, folded retail 0x4eab20
-    virtual int getRealHeight() const; // slot 5, folded retail 0x4eab30
+    virtual int GetRealWidth() const;  // slot 6, folded retail 0x4eab20
+    virtual int GetRealHeight() const; // slot 5, folded retail 0x4eab30
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
-    virtual void draw() const;  // slot 4, retail 0x456940
-    virtual void dim() const;
+    virtual void Draw() const;  // slot 4, retail 0x456940
+    virtual void Dim() const;
 
     virtual ~button();
     // widget slot 12, overridden at 0x456a10 - the only override of it
@@ -126,7 +126,7 @@ public:
     DC_ADDRESS(0x14762c, 0x24)
     void SetText(const char* new_text) { Text = new_text; }
 
-    virtual void draw() const;    // slot 4, retail 0x456ca0
+    virtual void Draw() const;    // slot 4, retail 0x456ca0
 
     virtual ~textButton();  // retail 0x456bf0
 
@@ -148,7 +148,7 @@ public:
                      const char* image, handler_type newHandler,
                      int normal, int selected);
     type_func_button(const type_icon_definition& def, int _id, handler_type handler);
-    virtual int main(message& msg);  // slot 2, retail 0x456e50
+    virtual int Main(message& msg);  // slot 2, retail 0x456e50
 
     virtual ~type_func_button();  // retail 0x456db0
 };

@@ -896,7 +896,7 @@ targets also agree. No new alias normalization is used. The remaining
 instruction differences are register allocation and bitfield scheduling,
 not the former Grail inline mismatch.
 
-The header-only control independently raises `CEnterNameEdit::onKillFocus`
+The header-only control independently raises `CEnterNameEdit::OnKillFocus`
 from 99.8710% to 100%; no other tracked score changes outside the destination
 caller. Raw inspection is stronger and slightly different: **31 complete
 consumer objects** preserve all section bytes, function locations and
@@ -974,7 +974,7 @@ another owner. Its source position is after WindowHandler and before
 GetRolloverWidget.
 
 Shared-header collateral is small but real: quest-creature `generate` in
-rmg goes **99.7349% to 100%**, and `CEnterNameEdit::onKillFocus` goes **100%
+rmg goes **99.7349% to 100%**, and `CEnterNameEdit::OnKillFocus` goes **100%
 to 99.871%**. Both already have MAX/HIST 100%; their own source hashes are
 unchanged. Every other scored row is unchanged. The RMG change swaps two
 independent loads at +0xca/+0xcd; the focus handler exchanges EDI/ESI spill
@@ -1052,7 +1052,7 @@ tracked functions across four header consumers** are scored. The receiver
 with the adjacent override retained raises `HandleNetMsg` **89.7408% to
 90.0449%**. Removing that auto-inline override scores **85.9113%** with the
 old arm and **86.1394%** with the recovered arm. Both complete-receiver
-states restore `CEnterNameEdit::onKillFocus` **99.871% to 100%**. No other
+states restore `CEnterNameEdit::OnKillFocus` **99.871% to 100%**. No other
 tracked score moves. The retained ordinary helper has no false `inline`
 keyword, copied caller body or replacement override.
 
@@ -1063,7 +1063,7 @@ identities. Cleanup still expands two string `_Tidy` calls and
 `~CMapHeaderData`, whereas retail calls `~NewSMapHeader`. Across the four
 units, **811 existing executable sections are byte-identical**; the changed
 ones are the dispatcher and its EH cleanup plus four spill/reload operand
-bytes each in `onKillFocus` and the score-flat `kb::oldmain`. The latter
+bytes each in `OnKillFocus` and the score-flat `kb::oldmain`. The latter
 changes swap stack homes while preserving the corresponding reloads. The
 ordinary helper adds its own body and EH cleanup, not a duplicate retail
 claim. All four adopted production objects reproduce the selected candidate
@@ -1118,7 +1118,7 @@ across four header consumers**. Dispatcher percentages with the adjacent
 auto-inline override retained/removed are: old flattened control
 **90.0449/86.1394**, transfer helper only **87.0841/83.4366**, drop helper only
 **87.6740/83.4136**, and both recovered helpers **85.9516/82.2074**. The two
-drop-only states also move `onKeyPress` from 99.8868% to 100%; that gain does
+drop-only states also move `OnKeyPress` from 99.8868% to 100%; that gain does
 not justify retaining the flattened transfer arm. The adopted both-helper
 state changes no other tracked score and removes three depth-zero regions.
 
@@ -1256,7 +1256,7 @@ The full VC6 build passes every gate at **4091/4764 exact**, **96.45% linked**,
 regions remaining project-wide. Current collateral is recorded, not hidden:
 `handleLowLevelMsg` falls 100% to 82.7580% after the member-interface recovery;
 its call stream agrees but frame/cleanup/deque lowering differs. The unchanged
-`CEnterNameEdit::onKeyPress` recovers 99.8868% to 100%, while `onKillFocus`
+`CEnterNameEdit::OnKeyPress` recovers 99.8868% to 100%, while `OnKillFocus`
 moves 100% to 99.8710%. MAX/HIST retain both collateral 100% peaks.
 
 ## Palette channel lifetimes from DC line layout
@@ -1409,7 +1409,7 @@ parents, deduplicating to 61 choices in `88fa5370dc9a8dba6348`. Candidate
 `b6b839d0becb8fff58c7d6ce` reaches 92.9883% from 84.8995%. It retains all
 constructors, the direct highlight field store and the proven disabled-frame
 helper. The retired highlight setter is not restored. The only sibling
-movement is `CEnterNameEdit::onKeyPress` 100% -> 99.8868%, one matching byte;
+movement is `CEnterNameEdit::OnKeyPress` 100% -> 99.8868%, one matching byte;
 its source is unchanged, so MAX and HIST remain 100%. The best alternative
 with no sibling movement reaches 92.7301%; the selected source recovers more
 retail bytes overall. These are retail-only filter controls, so no Dreamcast
@@ -1566,7 +1566,7 @@ object matches its reproduced refinement object across 434 sections and
 Five CUR rows improve. Two unchanged-source rows move with the four required
 map-header declarations: `army::do_attack` 99.9424% -> 99.9040%, and
 `advManager::DoCombat` 98.5379% -> 98.1758%. Their MAX and HIST remain held.
-`CEnterNameEdit::onKillFocus` returns from 99.8710% to exact. All 4,752 ledger
+`CEnterNameEdit::OnKillFocus` returns from 99.8710% to exact. All 4,752 ledger
 rows and all historical peaks survive; no unchanged-source MAX is lowered.
 The existing 200 inline-depth pins are unchanged. These results preserve
 source structure through measured header collateral and leave the wider

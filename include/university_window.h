@@ -28,7 +28,7 @@ public:
     type_university_skill_button(long _x, long _y, long _width, long _height,
                                  long new_id, const char* _image,
                                  TSecondarySkill new_skill);
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
     void set_skill(TSecondarySkill new_skill, bool new_click);
 };

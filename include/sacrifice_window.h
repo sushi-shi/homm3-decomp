@@ -246,7 +246,7 @@ public:
 
     type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
 
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 };
 SIZE(type_doll_slot_widget, 0x4c);
@@ -258,7 +258,7 @@ public:
     type_backpack_slot_widget(const type_icon_definition& def,
                               long _slot, long _id);
 
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 };
 SIZE(type_backpack_slot_widget, 0x4c);
@@ -271,7 +271,7 @@ public:
                                   long new_item_number, long new_id,
                                   const char* image);
 
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 };
 SIZE(type_artifact_offering_widget, 0x4c);
@@ -289,7 +289,7 @@ public:
                           long new_slot, long new_id, const char* image,
                           unsigned char _left_pane);
 
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 };
 SIZE(type_army_slot_widget, 0x50);
@@ -353,7 +353,7 @@ public:
                           long new_group, long new_slot, long new_id,
                           const char* image);
 
-    virtual bool handleClick(bool down_click,
+    virtual bool handle_click(bool down_click,
                                        bool right_click);
 };
 SIZE(type_transformer_slot, 0x50);

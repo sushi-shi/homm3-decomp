@@ -421,7 +421,7 @@ int recruitUnit::Open(int newPriority)
         widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     gpWindowManager->AddWindow(g_recruitWindow, -1, true);
 
-    g_recruitWindow->m_quantitySlider->setResolution(maxAvail + 1);
+    g_recruitWindow->m_quantitySlider->SetResolution(maxAvail + 1);
     updateNeeded = 0;
     errorExit = 0;
     g_recruitWindow->m_acceptButton->enable(0);
@@ -597,8 +597,8 @@ void recruitUnit::Update(bool new_monster, long slot)
     }
 
     if (new_monster) {
-        g_recruitWindow->m_quantitySlider->setResolution(maxAvail + 1);
-        g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+        g_recruitWindow->m_quantitySlider->SetResolution(maxAvail + 1);
+        g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
     }
 
     sprintf(gText, "%d", numberToBuy);
@@ -808,7 +808,7 @@ int recruitUnit::Main(message& msg)
                     numberToBuy = 0;
                 if (numberToBuy > maxAvail)
                     numberToBuy = maxAvail;
-                g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 Update(false, -1);
                 break;
@@ -818,7 +818,7 @@ int recruitUnit::Main(message& msg)
                     selectedPosition = RECRUIT_SLOT_0;
                     monsterType = MonType1;
                     numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     Update(true, 0);
                 } else {
@@ -836,7 +836,7 @@ int recruitUnit::Main(message& msg)
                     selectedPosition = RECRUIT_SLOT_1;
                     monsterType = MonType2;
                     numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     Update(true, 1);
                 } else {
@@ -854,7 +854,7 @@ int recruitUnit::Main(message& msg)
                     selectedPosition = RECRUIT_SLOT_2;
                     monsterType = MonType3;
                     numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     Update(true, 2);
                 } else {
@@ -872,7 +872,7 @@ int recruitUnit::Main(message& msg)
                     selectedPosition = RECRUIT_SLOT_3;
                     monsterType = MonType4;
                     numberToBuy = 0;
-                    g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                    g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                     Update(true, 3);
                 } else {
@@ -895,7 +895,7 @@ int recruitUnit::Main(message& msg)
                 if (rightClick)
                     break;
                 numberToBuy = maxAvail;
-                g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
                 Update(false, -1);
                 g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
@@ -952,7 +952,7 @@ int recruitUnit::Main(message& msg)
                         resourcesPerTroop * numberToBuy;
                 *numAvail -= static_cast<short>(numberToBuy);
                 numberToBuy = 0;
-                g_recruitWindow->m_quantitySlider->setState(numberToBuy);
+                g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
 
                 if (MonType2 == eCreatureNone
