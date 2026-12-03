@@ -103,25 +103,25 @@ private:
     void boardBoat(const hero* currentHero, pathCell& cell);
     unsigned char validMoveAdjacent(const army* currentArmy, int hex);
     unsigned char validMoveAdjacent(const army* currentArmy, const army& enemy);
-    unsigned int m_maxQueueCount;
-    unsigned char m_payTransitionCosts;
-    long m_thisTurnsMovement;
-    long m_landMovement;
-    long m_seaMovement;
-    unsigned char m_canSummonBoat;
-    unsigned char m_canCastTeleport;
-    unsigned char m_canCastFlight;
-    unsigned char m_canCastWaterWalk;
-    TSkillMastery m_waterWalkLevel;
-    TSkillMastery m_flightLevel;
-    bool m_limitReached;
-    pathCell* m_cellData;
+    unsigned int maxQueueCount;
+    unsigned char pay_transition_costs;
+    long this_turns_movement;
+    long land_movement;
+    long sea_movement;
+    unsigned char can_summon_boat;
+    unsigned char can_cast_teleport;
+    unsigned char can_cast_flight;
+    unsigned char can_cast_water_walk;
+    TSkillMastery water_walk_level;
+    TSkillMastery flight_level;
+    bool limit_reached;
+    pathCell* cellData;
 
 public:
     // Dreamcast fieldlist: valid_rectangle at +0x28. Init fills the bounds;
     // the constructor leaves them uninitialized. Preserve the aggregate so
     // setRectangle keeps its original one-statement assignment.
-    tagRECT m_validRectangle;
+    tagRECT valid_rectangle;
 
 public:
     searchArray();
@@ -135,18 +135,18 @@ public:
     DC_ADDRESS(0x027fe8, 0x16)
     pathCell* getHex(long x) const
     {
-        if (m_cellData == NULL)
+        if (cellData == NULL)
             return NULL;
-        return &m_cellData[x];
+        return &cellData[x];
     }
 
     VA(0x0042ecc0, 0x62)  // hd-crossbuild + exact body/callers x2
     DC_ADDRESS(0x020064, 0x84)
     pathCell* getCell(type_point point, bool flying) const
     {
-        if (!m_cellData)
-            return m_cellData;
-        return &m_cellData[((point.z * 2 + flying) * MAP_HEIGHT + point.y)
+        if (!cellData)
+            return cellData;
+        return &cellData[((point.z * 2 + flying) * MAP_HEIGHT + point.y)
                          * MAP_WIDTH + point.x];
     }
     long getDangerValue(type_point point) const;  // 0x42ed30 (ai_player.obj)
@@ -162,7 +162,7 @@ public:
     DC_ADDRESS(0x0200e8, 0x20)
     void clearPath()
     {
-        m_result.clear();
+        result.clear();
     }
 
     // Dreamcast FindPath.h:216/226. Both const header helpers retain public
@@ -170,7 +170,7 @@ public:
     DC_ADDRESS(0x020108, 0x24)
     long getPathSteps() const
     {
-        return m_result.size();
+        return result.size();
     }
 
     // DC FindPath.h:221-223, get_step: the route direction is a byte result
@@ -178,22 +178,22 @@ public:
     DC_ADDRESS(0x02012c, 0x38)
     unsigned char getStep(long i) const
     {
-        return m_result[i]->direction;
+        return result[i]->direction;
     }
 
     DC_ADDRESS(0x028000, 0x18)
     const pathCell* getStepCell(long i) const
     {
-        return m_result[i];
+        return result[i];
     }
 
     // Dreamcast FindPath.h:231/236/257. These source helpers are all inlined
     // into ai_player.obj's destination chooser.
     DC_ADDRESS(0x037e4c, 0x18)
-    long getVisitedCount() const { return m_visitedPoints.size(); }
+    long getVisitedCount() const { return visited_points.size(); }
 
     DC_ADDRESS(0x037e64, 0x18)
-    pathCell* getVisitedCell(long index) { return m_visitedPoints[index]; }
+    pathCell* getVisitedCell(long index) { return visited_points[index]; }
     long getTravelTime(const army* currentArmy, long hex) const;
 
     // findpath.h:242 in the DC roster (ai.obj carries the only out-of-line
@@ -207,7 +207,7 @@ public:
     // AI_choose_destination. ?limit_was_reached@searchArray@@QBA_NXZ proves
     // bool; the flag it returns is typed to match (byte-flat).
     DC_ADDRESS(0x037e7c, 0x8)
-    bool limitWasReached() const { return m_limitReached; }
+    bool limitWasReached() const { return limit_reached; }
     // 0x4b3f10. Clears the two drawbridge hexes in the moat map.
     void lowerDoor();
     bool findCombatPath(const army* currentArmy, long currentGroup,
@@ -225,14 +225,14 @@ public:
     DC_ADDRESS(0x114be4, 0x6)
     void setDangerZones(long* dangerZoneMap)
     {
-        m_dangerZones = dangerZoneMap;
+        danger_zones = dangerZoneMap;
     }
 
     // E:\gamedcs\FindPath.h:257
     DC_ADDRESS(0x037e84, 0x12)
     void setRectangle(tagRECT& rect)
     {
-        m_validRectangle = rect;
+        valid_rectangle = rect;
     }
 
 private:
@@ -289,14 +289,14 @@ private:
     // Elements are pathCells BY VALUE: FindCombatPath (0x4b3400) pops
     // the back with `mov esi,[queue+8]; add esi,-0x1e; mov [queue+8],esi`
     // - a 30-byte stride on _Last, which only a by-value pathCell gives.
-    std::vector<pathCell> m_queue;
+    std::vector<pathCell> queue;
     // Element type proven: move_toward (0x41f580) walks
     // this vector's extent with `sar 2` (4-byte elements) and then
     // dereferences `[_First + 4*i]` at +4 to read a pathCell bitfield -
     // so the elements are pathCell pointers. FindCombatPath (0x4b3400) corroborates: it loads
     // `[result._First]` and immediately reads `word [that + 8]`,
     // pathCell::last_point.
-    std::vector<pathCell*> m_result;
+    std::vector<pathCell*> result;
     // Element type proven by PushPoint (0x4b1a70) - the one located body that
     // touches it. Its tail inserts into this vector with
     // the four-byte stride (`sub ecx,eax; sar ecx,2` for the capacity test,
@@ -307,14 +307,14 @@ private:
     // argument list at the comma; queue is pinned by its 30-byte stride,
     // result and this one by their 4-byte strides plus what retail stores
     // through them.
-    std::vector<pathCell*> m_visitedPoints;
+    std::vector<pathCell*> visited_points;
     // One byte per combat hex, indexed by a SIGN-EXTENDED hex
     // (`movsx edx, si; cmp byte [edx + eax], 0` in move_toward
     // 0x41f580) - a map, as the dtor's `delete` already implied.
     bool* m_isMoatSlowed;
     // +0x6c. `long*` (not void*) from get_danger_value's `[ecx + edx*4]`
     // load - the danger map is one signed word per cell.
-    long* m_dangerZones;
+    long* danger_zones;
 };
 
 // Original: get_danger_cell; E:\gamedcs\FindPath.h:265
@@ -330,9 +330,9 @@ VA(0x0042ed30, 0x4E)
 DC_ADDRESS(0x037eec, 0x64)
 inline long searchArray::getDangerValue(type_point point) const
 {
-    if (!m_dangerZones)
+    if (!danger_zones)
         return 0;
-    return getDangerCell(m_dangerZones, point);
+    return getDangerCell(danger_zones, point);
 }
 
 // Retail .bss 0x699284. The Mac AI view binds its zero-filled pointer

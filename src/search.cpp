@@ -35,35 +35,35 @@ int searchArray::buildPath(const hero* currentHero, long limit)
     pathCell* currentPathCell;
     bool flying = false;
     int previousCost = 0x30d400;
-    m_result.clear();
+    result.clear();
 
     while (dest != source) {
         if (!dest.isValid()) {
-            m_result.clear();
+            result.clear();
             break;
         }
 
         currentPathCell = getCell(dest, flying);
         if (currentPathCell->adjusted_cost > previousCost) {
-            m_result.clear();
+            result.clear();
             break;
         }
         previousCost = currentPathCell->adjusted_cost;
 
         if (*currentPathCell != dest) {
-            m_result.clear();
+            result.clear();
             break;
         }
         if (!currentPathCell->visited) {
-            m_result.clear();
+            result.clear();
             break;
         }
 
         if (currentPathCell->cost <= limit)
-            m_result.push_back(currentPathCell);
+            result.push_back(currentPathCell);
 
         if (currentPathCell->last_point == dest) {
-            m_result.clear();
+            result.clear();
             break;
         }
 
@@ -71,7 +71,7 @@ int searchArray::buildPath(const hero* currentHero, long limit)
         flying = !currentPathCell->last_can_stop;
     }
 
-    return m_result.size();
+    return result.size();
 }
 
 long aiValueOfEvent(const hero* currentHero, type_point point);
@@ -226,9 +226,9 @@ DC_ADDRESS(0x12b900, 0x88)
 MAC_ADDRESS(0x161f34, 0xf8)
 void searchArray::boardBoat(const hero* currentHero, pathCell& cell)
 {
-    if (m_payTransitionCosts && !cell.in_boat) {
+    if (pay_transition_costs && !cell.in_boat) {
         cell.cost += cell.move_left;
-        cell.move_left = m_seaMovement;
+        cell.move_left = sea_movement;
         cell.flying = 0;
         cell.water_walking = 0;
     }
@@ -578,86 +578,86 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
 {
     TSkillMastery pathfinding =
         currentHero->getSecondarySkill(eSecSkillPathfinding);
-    m_thisTurnsMovement = curTempMobility;
+    this_turns_movement = curTempMobility;
     // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
     // The native bool accessor returns its bool field without normalization.
     unsigned char wasOnMap = currentHero->isOnMap();
     currentHero->restoreCell();
 
-    m_limitReached = 0;
-    m_payTransitionCosts = 0;
-    m_canSummonBoat = 0;
-    m_canCastTeleport = 0;
-    m_canCastFlight = 0;
-    m_canCastWaterWalk = 0;
-    m_landMovement = currentHero->getMobility(false);
-    m_seaMovement = currentHero->getMobility(true);
-    m_flightLevel = currentHero->flightLevel;
-    m_waterWalkLevel = currentHero->waterWalkLevel;
+    limit_reached = 0;
+    pay_transition_costs = 0;
+    can_summon_boat = 0;
+    can_cast_teleport = 0;
+    can_cast_flight = 0;
+    can_cast_water_walk = 0;
+    land_movement = currentHero->getMobility(false);
+    sea_movement = currentHero->getMobility(true);
+    flight_level = currentHero->flightLevel;
+    water_walk_level = currentHero->waterWalkLevel;
 
     if (currentHero->isWieldingArtifact(eArtifactAngelWings))
-        m_flightLevel = eMasteryExpert;
+        flight_level = eMasteryExpert;
     if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
-        m_waterWalkLevel = eMasteryExpert;
+        water_walk_level = eMasteryExpert;
 
-    unsigned char flying = m_flightLevel > eMasteryInvalid && !isBoat;
+    unsigned char flying = flight_level > eMasteryInvalid && !isBoat;
     unsigned char waterWalking =
-        m_waterWalkLevel > eMasteryInvalid && !isBoat;
+        water_walk_level > eMasteryInvalid && !isBoat;
 
     if (searchType >= const_AI_search) {
-        m_payTransitionCosts = 1;
+        pay_transition_costs = 1;
         if (searchType == const_AI_search) {
             if (currentHero->spellIsAvailable(SPELL_DIMENSION_DOOR)
                 && currentHero->getManaCost(SPELL_DIMENSION_DOOR) + 20
                        <= currentHero->mana)
-                m_canCastTeleport = 1;
+                can_cast_teleport = 1;
 
-            m_canSummonBoat = checkSummonBoat(currentHero);
+            can_summon_boat = checkSummonBoat(currentHero);
 
             if (currentHero->isWieldingArtifact(eArtifactAngelWings)) {
-                m_canCastFlight = 1;
+                can_cast_flight = 1;
             } else {
-                m_canCastFlight =
+                can_cast_flight =
                     currentHero->spellIsAvailable(SPELL_FLY)
                     && currentHero->getManaCost(SPELL_FLY) + 20
                            <= currentHero->mana;
-                m_flightLevel = currentHero->getSpellLevel(SPELL_FLY);
+                flight_level = currentHero->getSpellLevel(SPELL_FLY);
             }
 
             if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation)) {
-                m_canCastWaterWalk = 1;
+                can_cast_water_walk = 1;
             } else {
-                m_canCastWaterWalk =
+                can_cast_water_walk =
                     currentHero->spellIsAvailable(SPELL_WATER_WALK)
                     && currentHero->getManaCost(SPELL_WATER_WALK) + 20
                            <= currentHero->mana;
-                m_waterWalkLevel =
+                water_walk_level =
                     currentHero->getSpellLevel(SPELL_WATER_WALK);
             }
 
             if (currentHero->flightLevel > eMasteryInvalid
-                && m_flightLevel > currentHero->flightLevel)
-                m_flightLevel = currentHero->flightLevel;
+                && flight_level > currentHero->flightLevel)
+                flight_level = currentHero->flightLevel;
             if (currentHero->waterWalkLevel > eMasteryInvalid
-                && m_waterWalkLevel > currentHero->waterWalkLevel)
-                m_waterWalkLevel = currentHero->waterWalkLevel;
+                && water_walk_level > currentHero->waterWalkLevel)
+                water_walk_level = currentHero->waterWalkLevel;
         }
     }
 
-    if (m_cellData == NULL)
+    if (cellData == NULL)
         init();
 
     if (!seedContinuation) {
         gpAdvManager->fullySeeded = 0;
         if (searchType == const_normal_search) {
-            clear(m_waterWalkLevel > eMasteryInvalid
-                      || m_flightLevel > eMasteryInvalid,
+            clear(water_walk_level > eMasteryInvalid
+                      || flight_level > eMasteryInvalid,
                   0, gpGame->getNumMapLevels());
         } else {
-            clear(m_waterWalkLevel > eMasteryInvalid
-                      || m_flightLevel > eMasteryInvalid
-                      || m_canCastTeleport || m_canCastFlight
-                      || m_canCastWaterWalk,
+            clear(water_walk_level > eMasteryInvalid
+                      || flight_level > eMasteryInvalid
+                      || can_cast_teleport || can_cast_flight
+                      || can_cast_water_walk,
                   0, gpGame->getNumMapLevels());
         }
     }
@@ -717,13 +717,13 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     pathCell nextCell;
     TTerrainType nativeTerrain = currentHero->heroArmy.getNativeTerrain();
 
-    while (m_queue.size()) {
-        cell = m_queue.back();
-        m_queue.pop_back();
+    while (queue.size()) {
+        cell = queue.back();
+        queue.pop_back();
         cell = *getCell(cell, !cell.can_stop);
 
-        if (m_queue.size()) {
-            nextCell = m_queue.back();
+        if (queue.size()) {
+            nextCell = queue.back();
             if (nextCell == cell
                 && nextCell.can_stop == cell.can_stop)
                 continue;
