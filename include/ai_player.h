@@ -158,14 +158,14 @@ SIZE(type_creature_source, 12);
 // base's tail are ordinary VC6 alignment and remain implicit.
 class type_AI_creature_swapper {
 protected:
-    armyGroup* m_army;
-    armyGroup* m_adjacentArmy;
+    armyGroup* army;
+    armyGroup* adjacent_army;
     unsigned char m_hasAngelicAlliance;
-    short m_morale;
-    short m_alignmentCount;
-    unsigned char m_alignments[10];
-    long m_armyValueIncrease;
-    short m_improvement;
+    short morale;
+    short alignment_count;
+    unsigned char alignments[10];
+    long army_value_increase;
+    short improvement;
     int normalizeAlignment(int alignment) const;
     void getAlignments();
 
@@ -190,7 +190,7 @@ public:
                         unsigned char newHasAngelicAlliance);
 
     DC_ADDRESS(0x114bd8, 0x4)
-    long getArmyIncrease() const { return m_armyValueIncrease; }
+    long getArmyIncrease() const { return army_value_increase; }
 };
 SIZE(type_AI_creature_swapper, 0x20);
 

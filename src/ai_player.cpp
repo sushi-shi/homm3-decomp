@@ -1957,11 +1957,11 @@ DC_ADDRESS(0x0315bc, 0x1a)
 MAC_ADDRESS(0x02f974, 0x1c)
 type_AI_creature_swapper::type_AI_creature_swapper()
 {
-    m_army = NULL;
-    m_adjacentArmy = NULL;
-    m_morale = 0;
-    m_alignmentCount = 0;
-    m_armyValueIncrease = 0;
+    army = NULL;
+    adjacent_army = NULL;
+    morale = 0;
+    alignment_count = 0;
+    army_value_increase = 0;
 }
 
 // Mac retains this Complete-era helper before getAlignments; VC6 inlines it
@@ -1987,19 +1987,19 @@ VA(0x0042c060, 0xC3)
 MAC_ADDRESS(0x02fa08, 0xc8)
 void type_AI_creature_swapper::getAlignments()
 {
-    m_alignmentCount = m_army->getAlignments(m_alignments);
+    alignment_count = army->getAlignments(alignments);
     if (!m_hasAngelicAlliance) {
         return;
     }
     for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
-        if (m_alignments[alignment + 1] != 0) {
+        if (alignments[alignment + 1] != 0) {
             int other = normalizeAlignment(alignment);
             if (other != alignment) {
-                if (m_alignments[other + 1] > 0) {
-                    --m_alignmentCount;
+                if (alignments[other + 1] > 0) {
+                    --alignment_count;
                 }
-                m_alignments[other + 1] += m_alignments[alignment + 1];
-                m_alignments[alignment + 1] = 0;
+                alignments[other + 1] += alignments[alignment + 1];
+                alignments[alignment + 1] = 0;
             }
         }
     }
@@ -2011,17 +2011,17 @@ MAC_ADDRESS(0x02fad0, 0xe0)
 void type_AI_creature_swapper::addCreatures(
     TCreatureType type, short amount, short slot)
 {
-    TCreatureType oldType = m_army->m_armyTypes[slot];
-    m_armyValueIncrease += akCreatureTypeTraits[type].AI_value * amount;
+    TCreatureType oldType = army->m_armyTypes[slot];
+    army_value_increase += akCreatureTypeTraits[type].AI_value * amount;
     if (oldType != type && oldType != eCreatureNone) {
-        m_armyValueIncrease -= akCreatureTypeTraits[oldType].AI_value
-            * static_cast<short>(m_army->numTroops[slot]);
-        short oldAmount = m_army->numTroops[slot];
+        army_value_increase -= akCreatureTypeTraits[oldType].AI_value
+            * static_cast<short>(army->numTroops[slot]);
+        short oldAmount = army->numTroops[slot];
 
-        moveCreatures(m_adjacentArmy, oldType, oldAmount);
-        m_army->dismiss(slot);
+        moveCreatures(adjacent_army, oldType, oldAmount);
+        army->dismiss(slot);
     }
-    m_army->add(type, amount, slot);
+    army->add(type, amount, slot);
 }
 
 VA(0x0042c280, 0x126)
@@ -2036,10 +2036,10 @@ long type_AI_creature_swapper::doBestSwap(bool canTakeAll)
     getAlignments();
 
     for (short source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
-        TCreatureType type = m_adjacentArmy->m_armyTypes[source];
+        TCreatureType type = adjacent_army->m_armyTypes[source];
         if (type == eCreatureNone)
             continue;
-        short count = m_adjacentArmy->numTroops[source];
+        short count = adjacent_army->numTroops[source];
         short slot;
         long value;
         if (canTakeAll) {
@@ -2057,7 +2057,7 @@ long type_AI_creature_swapper::doBestSwap(bool canTakeAll)
                 }
             }
         }
-        long weighted = m_improvement * value / 40;
+        long weighted = improvement * value / 40;
         if (weighted > bestValue) {
             bestValue = weighted;
             bestArmySlot = slot;
@@ -2069,12 +2069,12 @@ long type_AI_creature_swapper::doBestSwap(bool canTakeAll)
     if (bestValue <= 0)
         return bestValue;
 
-    TCreatureType swapType = m_adjacentArmy->m_armyTypes[bestSourceSlot];
-    if (static_cast<short>(m_adjacentArmy->numTroops[bestSourceSlot])
+    TCreatureType swapType = adjacent_army->m_armyTypes[bestSourceSlot];
+    if (static_cast<short>(adjacent_army->numTroops[bestSourceSlot])
         == bestAmount)
-        m_adjacentArmy->dismiss(bestSourceSlot);
+        adjacent_army->dismiss(bestSourceSlot);
     else
-        m_adjacentArmy->numTroops[bestSourceSlot] -= bestAmount;
+        adjacent_army->numTroops[bestSourceSlot] -= bestAmount;
     addCreatures(swapType, bestAmount, bestArmySlot);
     return bestValue;
 }
@@ -2109,15 +2109,15 @@ void type_AI_creature_swapper::doSwap(hero* currentHero,
                                       unsigned char newHasAngelicAlliance)
 {
     m_hasAngelicAlliance = newHasAngelicAlliance;
-    m_army = &currentHero->heroArmy;
-    m_adjacentArmy = sourceArmy;
-    m_morale = currentHero->getMorale(NULL, false, true);
-    m_improvement = calculateImprovement(currentHero, secondHero);
-    aiConsolidateArmy(*m_army);
+    army = &currentHero->heroArmy;
+    adjacent_army = sourceArmy;
+    morale = currentHero->getMorale(NULL, false, true);
+    improvement = calculateImprovement(currentHero, secondHero);
+    aiConsolidateArmy(*army);
     dumpExtraCreature();
     do {
-    } while (doBestSwap(m_adjacentArmy->getNumArmies() > 1) > 0);
-    aiArrangeArmy(*m_army);
+    } while (doBestSwap(adjacent_army->getNumArmies() > 1) > 0);
+    aiArrangeArmy(*army);
 }
 
 // E:\gamedcs\ai_player.cpp:2209. The two 56-byte locals, six helper
@@ -2137,17 +2137,17 @@ long type_AI_creature_swapper::getSwapValue(
     armyGroup localSource(*sourceArmy);
 
     m_hasAngelicAlliance = newHasAngelicAlliance;
-    m_army = &localArmy;
-    m_adjacentArmy = &localSource;
-    m_morale = currentHero->getMorale(NULL, false, true);
-    m_improvement = calculateImprovement(currentHero, secondHero);
+    army = &localArmy;
+    adjacent_army = &localSource;
+    morale = currentHero->getMorale(NULL, false, true);
+    improvement = calculateImprovement(currentHero, secondHero);
 
     aiConsolidateArmy(localArmy);
     dumpExtraCreature();
 
     long swapValue;
     do {
-        swapValue = doBestSwap(m_adjacentArmy->getNumArmies() > 1);
+        swapValue = doBestSwap(adjacent_army->getNumArmies() > 1);
         value += swapValue;
     } while (swapValue > 0);
     return value;
@@ -2158,33 +2158,33 @@ DC_ADDRESS(0x031924, 0xda)
 MAC_ADDRESS(0x02fffc, 0x11c)
 void type_AI_creature_swapper::dumpExtraCreature()
 {
-    if (!m_adjacentArmy
-        || m_adjacentArmy->getNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT
-        || m_army->getNumArmies() == 1)
+    if (!adjacent_army
+        || adjacent_army->getNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT
+        || army->getNumArmies() == 1)
         return;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = m_army->m_armyTypes[slot];
+        TCreatureType type = army->m_armyTypes[slot];
         if (type != eCreatureNone) {
-            if (m_adjacentArmy->getNumArmies()
+            if (adjacent_army->getNumArmies()
                     == armyGroup::ARMY_GROUP_SLOT_COUNT
-                || m_army->getNumArmies() == 1)
+                || army->getNumArmies() == 1)
                 return;
 
-            int count = m_army->numTroops[slot];
-            m_army->dismiss(slot);
+            int count = army->numTroops[slot];
+            army->dismiss(slot);
             getAlignments();
 
             short addSlot;
             if (valueOfAddingArmy(type, count, addSlot, false) <= 0) {
-                m_adjacentArmy->add(type, count, -1);
-                if (m_adjacentArmy->getNumArmies()
+                adjacent_army->add(type, count, -1);
+                if (adjacent_army->getNumArmies()
                         == armyGroup::ARMY_GROUP_SLOT_COUNT
-                    || m_army->getNumArmies() == 1)
+                    || army->getNumArmies() == 1)
                     return;
             } else {
-                m_army->m_armyTypes[slot] = type;
-                m_army->numTroops[slot] = count;
+                army->m_armyTypes[slot] = type;
+                army->numTroops[slot] = count;
             }
         }
     }
@@ -2213,7 +2213,7 @@ long type_AI_creature_swapper::chooseWeakestArmy(
     for (shooterSlot = 0;
          shooterSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
          ++shooterSlot) {
-        TCreatureType type = m_army->m_armyTypes[shooterSlot];
+        TCreatureType type = army->m_armyTypes[shooterSlot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             ++shooterCount;
@@ -2227,15 +2227,15 @@ long type_AI_creature_swapper::chooseWeakestArmy(
 
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (m_army->m_armyTypes[slot] == eCreatureNone)
+        if (army->m_armyTypes[slot] == eCreatureNone)
             continue;
 
         int groupedAlignment;
-        const TCreatureTypeTraits& traits = akCreatureTypeTraits[m_army->m_armyTypes[slot]];
+        const TCreatureTypeTraits& traits = akCreatureTypeTraits[army->m_armyTypes[slot]];
         if (checkAlignments) {
-            int alignment = gpGame->getAlignment(m_army->m_armyTypes[slot]);
+            int alignment = gpGame->getAlignment(army->m_armyTypes[slot]);
             groupedAlignment = normalizeAlignment(alignment);
-            if (m_alignments[groupedAlignment + 1] != 1)
+            if (alignments[groupedAlignment + 1] != 1)
                 continue;
         }
 
@@ -2244,7 +2244,7 @@ long type_AI_creature_swapper::chooseWeakestArmy(
         if (preserveShooter && (traits.attributes & creatureShootingArmy))
             continue;
 
-        long value = m_army->numTroops[slot] * traits.AI_value;
+        long value = army->numTroops[slot] * traits.AI_value;
         if (weakestSlot < 0 || value < weakestValue) {
             weakestValue = value;
             weakestSlot = slot;
@@ -2281,7 +2281,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     int alignment = gpGame->getAlignment(type);
     alignment = normalizeAlignment(alignment);
 
-    if (m_alignments[alignment + 1] == 0 && m_army->getNumArmies() > 0) {
+    if (alignments[alignment + 1] == 0 && army->getNumArmies() > 0) {
         // getAlignment carries Complete's version-0 elemental exception;
         // only a Necropolis stack needs the higher morale threshold. The Mac
         // body (0x30354..0x30390) has no game-version arm and re-expands
@@ -2292,13 +2292,13 @@ long type_AI_creature_swapper::valueOfAddingArmy(
         else
             minimumMorale = 1;
 
-        if (m_army->getMorale(NULL, NULL, NULL, NULL, false,
+        if (army->getMorale(NULL, NULL, NULL, NULL, false,
                            m_hasAngelicAlliance, false)
-                + m_morale < minimumMorale) {
+                + morale < minimumMorale) {
             int index;
             for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT;
                  ++index) {
-                TCreatureType current = m_army->m_armyTypes[index];
+                TCreatureType current = army->m_armyTypes[index];
                 if (current != eCreatureNone
                     && !(akCreatureTypeTraits[current].attributes
                          & creatureNoMorale)
@@ -2306,7 +2306,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
                     && current != eCreatureMinotaurKing) {
                     moraleArmyValue +=
                         akCreatureTypeTraits[current].AI_value
-                        * m_army->numTroops[index];
+                        * army->numTroops[index];
                 }
             }
             if (!(traits->attributes & creatureNoMorale)
@@ -2321,7 +2321,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     int slowestSpeed = 20;
     int index;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        TCreatureType current = m_army->m_armyTypes[index];
+        TCreatureType current = army->m_armyTypes[index];
         if (current != eCreatureNone) {
             slowestSpeed = min(
                 slowestSpeed, akCreatureTypeTraits[current].speed);
@@ -2330,7 +2330,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     if (slowestSpeed > traits->speed) {
         long oldMove = g_moveConstants.m_land[slowestSpeed];
         long newMove = g_moveConstants.m_land[traits->speed];
-        long armyValue = m_army->getAIValue() + 500;
+        long armyValue = army->getAIValue() + 500;
         value += static_cast<long>(
             static_cast<double>(newMove) * armyValue
             / static_cast<double>(oldMove)
@@ -2339,7 +2339,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
 
     slot = -1;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        if (m_army->m_armyTypes[index] == type) {
+        if (army->m_armyTypes[index] == type) {
             slot = index;
             if (mustReplaceCreature)
                 return -1;
@@ -2348,9 +2348,9 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     }
 
     if (!badMorale && !mustReplaceCreature
-        && (m_army->getNumArmies() < 6 || !m_adjacentArmy)) {
+        && (army->getNumArmies() < 6 || !adjacent_army)) {
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-            if (m_army->m_armyTypes[index] == eCreatureNone) {
+            if (army->m_armyTypes[index] == eCreatureNone) {
                 slot = index;
                 return value;
             }
@@ -2361,8 +2361,8 @@ long type_AI_creature_swapper::valueOfAddingArmy(
         (traits->attributes & creatureShootingArmy) != 0, badMorale);
     if (slot < 0)
         return 0;
-    return value - akCreatureTypeTraits[m_army->m_armyTypes[slot]].AI_value
-        * m_army->numTroops[slot];
+    return value - akCreatureTypeTraits[army->m_armyTypes[slot]].AI_value
+        * army->numTroops[slot];
 }
 
 VA(0x0042cb70, 0x2b9)
@@ -2533,9 +2533,9 @@ void type_AI_creature_purchaser::doPurchase(
 {
     HOMM3_RELEASE_VERIFY(newArmy != NULL);
     HOMM3_RELEASE_VERIFY(newFunds != NULL);
-    m_army = newArmy;
-    m_adjacentArmy = newAdjacentArmy;
-    m_morale = newMorale;
+    army = newArmy;
+    adjacent_army = newAdjacentArmy;
+    morale = newMorale;
     m_funds = newFunds;
     m_hasAngelicAlliance = newHasAngelicAlliance;
 
@@ -2555,7 +2555,7 @@ void type_AI_creature_purchaser::doPurchase(
 // armies and all seven resources are copied, so the valuation can run the
 // real purchaser loop without mutating caller-owned state; the adjacent
 // local is constructed even when the optional source pointer is null, and
-// m_adjacentArmy is assigned in each branch.
+// adjacent_army is assigned in each branch.
 VA(0x0042d780, 0xEF)
 DC_ADDRESS(0x0322f8, 0xc2)
 MAC_ADDRESS(0x030d4c, 0x194)  // DC method/locals + retail Complete tail;
@@ -2570,19 +2570,19 @@ long type_AI_creature_purchaser::getPurchaseValue(
     long value = 0;
     memcpy(localFunds, newFunds, sizeof localFunds);
 
-    m_army = &localArmy;
-    m_morale = newMorale;
+    army = &localArmy;
+    morale = newMorale;
     m_funds = localFunds;
     m_hasAngelicAlliance = newHasAngelicAlliance;
 
     if (!newAdjacentArmy) {
-        m_adjacentArmy = NULL;
+        adjacent_army = NULL;
     } else {
         localAdjacentArmy = *newAdjacentArmy;
-        m_adjacentArmy = &localAdjacentArmy;
+        adjacent_army = &localAdjacentArmy;
     }
 
-    aiConsolidateArmy(*m_army);
+    aiConsolidateArmy(*army);
     dumpExtraCreature();
     long purchase;
     do {
