@@ -221,11 +221,11 @@ int TTownEvent::read(TAbstractFile* infile, int mapVersion)
 
     if (infile->read(inBuf, sizeof(inBuf)) < sizeof(inBuf))
         return -1;
-    memcpy(&m_buildBuildings, inBuf, sizeof(inBuf));
+    memcpy(&BuildBuildings, inBuf, sizeof(inBuf));
 
-    if (infile->read(m_generatorBonuses,
-                     sizeof(m_generatorBonuses))
-        < sizeof(m_generatorBonuses))
+    if (infile->read(generatorBonuses,
+                     sizeof(generatorBonuses))
+        < sizeof(generatorBonuses))
         return -1;
 
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))
@@ -265,16 +265,16 @@ MAC_ADDRESS(0x11dfcc, 0xc0)
 int TTownEvent::save(TAbstractFile* outfile)
 {
     TTimedEvent::Save(outfile);
-    if (static_cast<unsigned>(outfile->write(&m_townNum, sizeof(m_townNum)))
-        < sizeof(m_townNum))
+    if (static_cast<unsigned>(outfile->write(&TownNum, sizeof(TownNum)))
+        < sizeof(TownNum))
         return -1;
-    if (static_cast<unsigned>(outfile->write(&m_buildBuildings,
-                                             sizeof(m_buildBuildings)))
-        < sizeof(m_buildBuildings))
+    if (static_cast<unsigned>(outfile->write(&BuildBuildings,
+                                             sizeof(BuildBuildings)))
+        < sizeof(BuildBuildings))
         return -1;
-    if (static_cast<unsigned>(outfile->write(m_generatorBonuses,
-                                             sizeof(m_generatorBonuses)))
-        < sizeof(m_generatorBonuses))
+    if (static_cast<unsigned>(outfile->write(generatorBonuses,
+                                             sizeof(generatorBonuses)))
+        < sizeof(generatorBonuses))
         return -1;
     return 0;
 }
@@ -304,16 +304,16 @@ MAC_ADDRESS(0x11e13c, 0xc0)
 int TTownEvent::load(TAbstractFile* infile, int saveVersion)
 {
     TTimedEvent::Load(infile, saveVersion);
-    if (static_cast<unsigned>(infile->read(&m_townNum, sizeof(m_townNum)))
-        < sizeof(m_townNum))
+    if (static_cast<unsigned>(infile->read(&TownNum, sizeof(TownNum)))
+        < sizeof(TownNum))
         return -1;
-    if (static_cast<unsigned>(infile->read(&m_buildBuildings,
-                                           sizeof(m_buildBuildings)))
-        < sizeof(m_buildBuildings))
+    if (static_cast<unsigned>(infile->read(&BuildBuildings,
+                                           sizeof(BuildBuildings)))
+        < sizeof(BuildBuildings))
         return -1;
-    if (static_cast<unsigned>(infile->read(m_generatorBonuses,
-                                           sizeof(m_generatorBonuses)))
-        < sizeof(m_generatorBonuses))
+    if (static_cast<unsigned>(infile->read(generatorBonuses,
+                                           sizeof(generatorBonuses)))
+        < sizeof(generatorBonuses))
         return -1;
     return 0;
 }
@@ -2730,7 +2730,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     for (x = 0; x < count; ++x) {
         TTownEvent thisEvent;
         thisEvent.read(infile, mapVersion);
-        thisEvent.m_townNum = gpGame->m_scenarioTowns.size();
+        thisEvent.TownNum = gpGame->m_scenarioTowns.size();
         TownEventList.push_back(thisEvent);
     }
 

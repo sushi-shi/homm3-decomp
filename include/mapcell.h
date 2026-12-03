@@ -698,9 +698,9 @@ SIZE(TTimedEvent, 0x34);
 // implicit so generated copies do not copy padding bytes.
 class TTownEvent : public TTimedEvent {
 public:
-    signed char m_townNum;
-    __int64 m_buildBuildings;
-    unsigned short m_generatorBonuses[7];
+    signed char TownNum;
+    __int64 BuildBuildings;
+    unsigned short generatorBonuses[7];
 
     // MapCell.h:400 in the DC roster - a header-inline default constructor.
     // loadTownEventList's resize temp proves its whole body: after the base
@@ -708,7 +708,7 @@ public:
     // nothing else, TownNum and the generator band staying uninitialized.
     // E:\gamedcs\MapCell.h:400
     DC_ADDRESS(0x0f48d8, 0x30)
-    TTownEvent() { m_buildBuildings = 0; }
+    TTownEvent() { BuildBuildings = 0; }
     // Complete forwards the additional version argument to the base reader.
     int read(TAbstractFile* infile, int mapVersion);
     int save(TAbstractFile* outfile);

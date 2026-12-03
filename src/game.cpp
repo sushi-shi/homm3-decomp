@@ -9875,7 +9875,7 @@ DC_ADDRESS(0x0baeb0, 0x44)
 MAC_ADDRESS(0x0e5044, 0x84)
 void game::giveTownEventReward(const TTownEvent& thisEvent)
 {
-    town* thisTown = getTown(thisEvent.m_townNum);
+    town* thisTown = getTown(thisEvent.TownNum);
     if (g_netLocalGamePos == thisTown->m_owner) {
         giveTimeEventReward(&thisEvent);
         thisTown->giveEventReward(thisEvent);

@@ -1430,7 +1430,7 @@ void town::giveEventReward(const TTownEvent& thisEvent)
     __int64 mask = getBuildingMask();
     int i;
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-        if (thisEvent.m_buildBuildings & bitNumber[i])
+        if (thisEvent.BuildBuildings & bitNumber[i])
             grantable |= bitNumber[g_eventBuildingIds[townType][i]];
     }
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
@@ -1461,19 +1461,19 @@ void town::giveEventReward(const TTownEvent& thisEvent)
         showBuildingRewards(this, rewards);
 
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        if (thisEvent.m_generatorBonuses[i] != 0) {
+        if (thisEvent.generatorBonuses[i] != 0) {
             if (hasBuilding(DWELLING_0_UPG_ID + i, true)) {
                 population[i + TOWN_DWELLING_COUNT] +=
-                    thisEvent.m_generatorBonuses[i];
+                    thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = (thisEvent.m_generatorBonuses[i] << 16)
+                reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
                           g_dwellingType[townType][i + TOWN_DWELLING_COUNT]);
                 rewards.push_back(reward);
             } else if (hasBuilding(DWELLING_0_ID + i, true)) {
-                population[i] += thisEvent.m_generatorBonuses[i];
+                population[i] += thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = (thisEvent.m_generatorBonuses[i] << 16)
+                reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
                           g_dwellingType[townType][i]);
                 rewards.push_back(reward);
