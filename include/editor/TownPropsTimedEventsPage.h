@@ -53,7 +53,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    int _addToEventList(unsigned int eventNum);
+    int _addToEventListBox(unsigned int eventNum);
     const TTown* _getOldTown() const;
     TTown* _getNewTown();
 

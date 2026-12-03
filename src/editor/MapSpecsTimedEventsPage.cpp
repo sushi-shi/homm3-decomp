@@ -45,7 +45,7 @@ TMapSpecsTimedEventsPage::~TMapSpecsTimedEventsPage()
 }
 
 VA(0x0047823a, 0xf2)
-int TMapSpecsTimedEventsPage::_addToEventList(unsigned int eventNum)
+int TMapSpecsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
 {
     const TTimedEvent& event = _m_events[eventNum];
     unsigned int firstOccurence = event.getFirstOccurence();
@@ -104,7 +104,7 @@ BOOL TMapSpecsTimedEventsPage::OnInitDialog()
     _m_events = _m_newMap.getTimedEvents();
     CPropertyPage::OnInitDialog();
     for (unsigned int i = 0; i < _m_events.size(); i++)
-        _addToEventList(i);
+        _addToEventListBox(i);
     _m_eventsList.SetCurSel(-1);
     _m_addButton.EnableWindow(_m_eventsList.GetCount() < s_kMaxNumEvents);
     _m_editButton.EnableWindow(FALSE);
@@ -130,7 +130,7 @@ void TMapSpecsTimedEventsPage::OnAddEventButton()
     if (sheet.DoModal() == IDOK) {
         unsigned int newEventNum = _m_events.size();
         _m_events.push_back(sheet.getEvent());
-        _m_eventsList.SetCurSel(_addToEventList(newEventNum));
+        _m_eventsList.SetCurSel(_addToEventListBox(newEventNum));
         OnSelChangeEventsList();
         if (_m_eventsList.GetCount() >= s_kMaxNumEvents)
             _m_addButton.EnableWindow(FALSE);
@@ -147,7 +147,7 @@ void TMapSpecsTimedEventsPage::OnEditEventButton()
     if (sheet.DoModal() == IDOK) {
         _m_events[eventNum] = sheet.getEvent();
         _m_eventsList.DeleteString(curSel);
-        _m_eventsList.SetCurSel(_addToEventList(eventNum));
+        _m_eventsList.SetCurSel(_addToEventListBox(eventNum));
         OnSelChangeEventsList();
     }
 }
@@ -244,7 +244,7 @@ void TMapSpecsTimedEventsPage::OnMoveUpButton()
     swap(_m_events[eventNum], _m_events[prevEventNum]);
     _m_eventsList.SetItemData(curSel - 1, eventNum);
     _m_eventsList.DeleteString(curSel);
-    _m_eventsList.SetCurSel(_addToEventList(prevEventNum));
+    _m_eventsList.SetCurSel(_addToEventListBox(prevEventNum));
     OnSelChangeEventsList();
 }
 
@@ -258,6 +258,6 @@ void TMapSpecsTimedEventsPage::OnMoveDownButton()
     swap(_m_events[eventNum], _m_events[nextEventNum]);
     _m_eventsList.SetItemData(curSel + 1, eventNum);
     _m_eventsList.DeleteString(curSel);
-    _m_eventsList.SetCurSel(_addToEventList(nextEventNum));
+    _m_eventsList.SetCurSel(_addToEventListBox(nextEventNum));
     OnSelChangeEventsList();
 }

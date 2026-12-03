@@ -51,7 +51,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    int _addToEventList(unsigned int eventNum);
+    int _addToEventListBox(unsigned int eventNum);
 
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
