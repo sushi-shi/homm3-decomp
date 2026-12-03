@@ -590,7 +590,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
     switch (id) {
     case SCENARIO_INFO_TEAM_ID: {
         CTeamAlignmentDlg dlg(false);
-        dlg.createWin();
+        dlg.CreateWin();
         dlg.doModal(false);
         return 1;
     }
@@ -607,7 +607,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             gpGame->sSetup.alignment[id - SCENARIO_INFO_TOWN_FIRST_ID];
         if (townType != -1) {
             CTownDlg dlg(false);
-            dlg.createWin(
+            dlg.CreateWin(
                 TownPix, townType * 2 + 2,
                 static_cast<TTownType>(townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             dlg.doModal(false);
@@ -631,7 +631,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
                     playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
             hero* startingHero = gpGame->getHero(heroId);
             CHeroDlg dlg(false);
-            dlg.createWin(row->m_heroPortrait, startingHero->name,
+            dlg.CreateWin(row->m_heroPortrait, startingHero->name,
                           heroSpecificAbility, heroId,
                           startingHero->getSpecificAbilityTextShort(),
                           startingHero->getClassName());
@@ -689,7 +689,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             break;
         }
 
-        dlg.createWin(title, bonusSprite, frame, botTitle, description);
+        dlg.CreateWin(title, bonusSprite, frame, botTitle, description);
         dlg.doModal(false);
         return 1;
     }

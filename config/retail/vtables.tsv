@@ -495,9 +495,9 @@ rva	function_count	class
 0x2419a4	13	CHotspotWidget
 # ??_7 site paired in order: 0x575410 ??0CBonusDlg@@QAE@E@Z
 0x2419d8	10	CBonusDlg
-# ??_7 site paired in order: 0x5754f0 ?createWin@CBonusDlg@@QAEEPBDPAVCSprite@@H00@Z; 0x575a90 ?createWin@CHeroDlg@@QAEEPAVBitmap816@@PBDPAVCSprite@@H11@Z (+1 more)
+# ??_7 site paired in order: 0x5754f0 ?CreateWin@CBonusDlg@@QAEEPBDPAVCSprite@@H00@Z; 0x575a90 ?CreateWin@CHeroDlg@@QAEEPAVBitmap816@@PBDPAVCSprite@@H11@Z (+1 more)
 0x241a00	13	CSpriteWidget
-# ??_7 site paired in order: 0x5757e0 ?createWin@CBonusDlg@@QAEEPBDPAVBitmap816@@00@Z; 0x575a90 ?createWin@CHeroDlg@@QAEEPAVBitmap816@@PBDPAVCSprite@@H11@Z
+# ??_7 site paired in order: 0x5757e0 ?CreateWin@CBonusDlg@@QAEEPBDPAVBitmap816@@00@Z; 0x575a90 ?CreateWin@CHeroDlg@@QAEEPAVBitmap816@@PBDPAVCSprite@@H11@Z
 0x241a34	13	CBitmapWidget
 # ??_7 site paired in order: 0x575a70 ??0CHeroDlg@@QAE@E@Z
 0x241a68	10	CHeroDlg

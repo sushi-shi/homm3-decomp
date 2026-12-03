@@ -149,16 +149,16 @@ VA_COMPGEN(0x005754c0, 0x21, SCALAR_DELETING_DTOR, CBonusDlg)  // dc 0x12f304
 VA(0x005754f0, 0x254)
 DC_ADDRESS(0x12dff0, 0x1dc)
 MAC_ADDRESS(0x16bcb0, 0x2a4)
-bool CBonusDlg::createWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description)
+bool CBonusDlg::CreateWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description)
 {
     if (!setup(300, 225, 200, 150))
         return false;
-    add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
+    Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CSpriteWidget((width - sprite->GetWidth()) / 2, 60, sprite, frame));
-    add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
+    Add(new CSpriteWidget((width - sprite->GetWidth()) / 2, 60, sprite, frame));
+    Add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new textWidget(15, 120, width - 30, height - 120, description,
+    Add(new textWidget(15, 120, width - 30, height - 120, description,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
     return true;
 }
@@ -203,16 +203,16 @@ VA_COMPGEN(0x005757b0, 0x21, SCALAR_DELETING_DTOR, CSpriteWidget)  // dc 0x12f11
 VA(0x005757e0, 0x226)
 DC_ADDRESS(0x12e1cc, 0x1d4)
 MAC_ADDRESS(0x16bf54, 0x25c)
-bool CBonusDlg::createWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description)
+bool CBonusDlg::CreateWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description)
 {
     if (!setup(300, 225, 200, 150))
         return false;
-    add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
+    Add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CBitmapWidget((width - pImage->GetWidth()) / 2, 60, pImage));
-    add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
+    Add(new CBitmapWidget((width - pImage->GetWidth()) / 2, 60, pImage));
+    Add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new textWidget(15, 120, width - 30, height - 120, description,
+    Add(new textWidget(15, 120, width - 30, height - 120, description,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
     return true;
 }
@@ -283,29 +283,29 @@ CHeroDlg::CHeroDlg(bool newGameMode)
 VA(0x00575a90, 0x380)
 DC_ADDRESS(0x12e3f0, 0x29e)
 MAC_ADDRESS(0x16c204, 0x3e4)
-bool CHeroDlg::createWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc)
+bool CHeroDlg::CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc)
 {
     char sTemp[256];
 
     if (!setup(250, 172, 300, 256))
         return false;
 
-    add(new textWidget(30, 26, width - 60, 36,
+    Add(new textWidget(30, 26, width - 60, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_STARTING_HERO_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
+    Add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
 
     sprintf(sTemp, DATA_COMPGEN(
         0x0066033c, rolloverOwnedObjectFormat, "%s - %s"), heroName, desc);
-    add(new textWidget(30, 91, width - 60, 18, sTemp,
+    Add(new textWidget(30, 91, width - 60, 18, sTemp,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
-    add(new textWidget(30, 122, width - 60, 36,
+    Add(new textWidget(30, 122, width - 60, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_HERO_SPECIALTY_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CSpriteWidget((width - specialtyIcon->GetWidth()) / 2, 149,
+    Add(new CSpriteWidget((width - specialtyIcon->GetWidth()) / 2, 149,
         specialtyIcon, frame));
-    add(new textWidget(30, specialtyIcon->GetHeight() + 151, width - 60, 36,
+    Add(new textWidget(30, specialtyIcon->GetHeight() + 151, width - 60, 36,
         specialtyName, "smalfont.fnt", font::PRIMARY, -1,
         font::CENTER_JUSTIFIED, 0, 8));
     return true;
@@ -340,19 +340,19 @@ VA_COMPGEN(0x00575e30, 0x21, SCALAR_DELETING_DTOR, CHeroDlg)  // vtbl 0x641a68/0
 VA(0x00575e60, 0x670)
 DC_ADDRESS(0x12e708, 0x3be)
 MAC_ADDRESS(0x16c63c, 0x52c)  // anchor-vtable CTownDlg::CreateWin inlines CSpriteWidget ctor (stores vtbl 0x641a00), ret 0xc (3 args)
-bool CTownDlg::createWin(CSprite* town, int frame, TTownType townType)
+bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 {
     if (!setup(272, 140, 256, 320))
         return false;
 
-    add(new textWidget(10, 26, width - 20, 36,
+    Add(new textWidget(10, 26, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_TOWN_ALIGNMENT_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CSpriteWidget((width - town->GetWidth()) / 2, 60, town, frame));
-    add(new textWidget(10, 95, width - 20, 18,
+    Add(new CSpriteWidget((width - town->GetWidth()) / 2, 60, town, frame));
+    Add(new textWidget(10, 95, width - 20, 18,
         townManager::getTownTypeName(townType), "smalfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new textWidget(10, 127, width - 20, 36,
+    Add(new textWidget(10, 127, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
@@ -366,9 +366,9 @@ bool CTownDlg::createWin(CSprite* town, int frame, TTownType townType)
         iconWidget* portrait = new iconWidget(
             iconX, iconY, 32, 32, slot, "cprsmall.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        add(portrait);
+        Add(portrait);
         portrait->SetIconFrame(creature + 2);
-        add(new textWidget(iconX - 10, textY, 52, 32,
+        Add(new textWidget(iconX - 10, textY, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
         iconX += 52;
@@ -382,9 +382,9 @@ bool CTownDlg::createWin(CSprite* town, int frame, TTownType townType)
         iconWidget* portrait = new iconWidget(
             iconX, iconY, 32, 32, slot, "cprsmall.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        add(portrait);
+        Add(portrait);
         portrait->SetIconFrame(creature + 2);
-        add(new textWidget(iconX - 10, textY, 52, 32,
+        Add(new textWidget(iconX - 10, textY, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
         iconX += 52;
@@ -402,7 +402,7 @@ CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
     : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
 {
-    getTeams();
+    GetTeams();
 }
 
 VA_COMPGEN(0x00576530, 0x5, IMPLICIT_DTOR, CTeamAlignmentDlg)  // dc 0x12b038
@@ -414,7 +414,7 @@ VA_COMPGEN(0x00576530, 0x5, IMPLICIT_DTOR, CTeamAlignmentDlg)  // dc 0x12b038
 VA(0x00576540, 0x3e8)
 DC_ADDRESS(0x12eb24, 0x256)
 MAC_ADDRESS(0x16cbcc, 0x2b0)  // anchor-vtable
-bool CTeamAlignmentDlg::createWin()
+bool CTeamAlignmentDlg::CreateWin()
 {
     int xStart;
     char tempText[256];
@@ -423,17 +423,17 @@ bool CTeamAlignmentDlg::createWin()
                dialogHeight))
         return false;
 
-    add(new textWidget(10, 20, width - 20, 36,
+    Add(new textWidget(10, 20, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
     for (int team = 0; team < teamCount; ++team) {
         int rowY = team * 50 + 56;
         sprintf(tempText, g_generalText->GetText(GENERAL_TEXT_TEAM_NUMBER_FORMAT), team + 1);
-        add(new textWidget(10, rowY, width - 20, 18, tempText,
+        Add(new textWidget(10, rowY, width - 20, 18, tempText,
             "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
-        int rowWidth = countNumPlayers(team) * 18 - 3;
+        int rowWidth = CountNumPlayers(team) * 18 - 3;
         xStart = (width - rowWidth) / 2;
         int xOffset = 0;
         for (int player = 0; player < kNumPlayers; ++player) {
@@ -442,7 +442,7 @@ bool CTeamAlignmentDlg::createWin()
                     xStart + xOffset * 18, rowY + 20, 15, 20, -1, "itgflags.def",
                     0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                 flag->sendMessage(widget::WIDGET_SET_ICON_FRAME, player);
-                add(flag);
+                Add(flag);
                 ++xOffset;
             }
         }
@@ -452,7 +452,7 @@ bool CTeamAlignmentDlg::createWin()
 
 DC_ADDRESS(0x12ed7c, 0x58)
 MAC_ADDRESS(0x16ce7c, 0xd4)
-int CTeamAlignmentDlg::countNumPlayers(int teamNbr)
+int CTeamAlignmentDlg::CountNumPlayers(int teamNbr)
 {
     int count = 0;
     for (int player = 0; player < kNumPlayers; ++player) {
@@ -465,7 +465,7 @@ int CTeamAlignmentDlg::countNumPlayers(int teamNbr)
 VA(0x00576930, 0xd1)
 DC_ADDRESS(0x12edd4, 0xd8)
 MAC_ADDRESS(0x16cf50, 0x170)
-void CTeamAlignmentDlg::getTeams()
+void CTeamAlignmentDlg::GetTeams()
 {
     unsigned char assigned[kNumPlayers] = { 0 };
     int player;

@@ -76,7 +76,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
   `giDialogTimeout`, the three mainmenu globals, `g_randomTavernText`) or
   removed (game.cpp's calendar-table note, button's carcass note); stale
   score narration removed where the function is now exact
-  (`campaignwindow` constructor, `CTeamAlignmentDlg::createWin`,
+  (`campaignwindow` constructor, `CTeamAlignmentDlg::CreateWin`,
   `create_requirement_masks`, a stale `/Ob2` note); duplicated DC line
   comments, a truncated comment, stale `field_NN` spellings and wrong
   link-order counts corrected. Failed-probe notes were kept.

@@ -71,7 +71,7 @@ public:
     // Inlined into every CreateWin: push the widget onto the window's vector
     // and register it with priority -1.
     DC_ADDRESS(0x12eef4, 0x34)
-    void add(widget* w)
+    void Add(widget* w)
     {
         Widgets.push_back(w);
         addWidget(w, -1);
@@ -88,19 +88,19 @@ public:
                 if (handler) {
                     handler->checkHandleNet(1, NULL);
                     if (handler->getAbortPopupMsg()) {
-                        return exitDialog(msg);
+                        return ExitDialog(msg);
                     }
                 }
             }
             return heroWindow::handleMessage(msg);
         }
-        return exitDialog(msg);
+        return ExitDialog(msg);
     }
 
     // Original: CSingleSelPopup::ExitDialog; singleselectionpopups.h:75
     // Inlined at both handleMessage exits with this message rewrite.
     DC_ADDRESS(0x12efc0, 0x1c)
-    int exitDialog(message& msg)
+    int ExitDialog(message& msg)
     {
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = msg.codeY;
@@ -147,20 +147,20 @@ public:
 class CBonusDlg : public CSingleSelPopup {
 public:
     CBonusDlg(bool newGameMode);
-    bool createWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description);
-    bool createWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description);
+    bool CreateWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description);
+    bool CreateWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description);
 };
 
 class CHeroDlg : public CSingleSelPopup {
 public:
     CHeroDlg(bool newGameMode);
-    bool createWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc);
+    bool CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc);
 };
 
 class CTownDlg : public CSingleSelPopup {
 public:
     CTownDlg(bool newGameMode);        // retail 0x575e10
-    bool createWin(CSprite* town, int frame, TTownType townType);
+    bool CreateWin(CSprite* town, int frame, TTownType townType);
 };
 
 // The team-alignment picker adds a team-mask table at +0x58 and a count at
@@ -172,11 +172,11 @@ public:
     int teamCount;
 
     CTeamAlignmentDlg(bool newGameMode);  // retail 0x5764d0
-    bool createWin();
+    bool CreateWin();
 
 protected:
-    void getTeams();
-    int countNumPlayers(int teamNbr);
+    void GetTeams();
+    int CountNumPlayers(int teamNbr);
 };
 
 // The modal progress bar retail raises around the generator run.  Vtable

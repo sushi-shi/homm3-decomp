@@ -3832,7 +3832,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
             if (displayFace != -1) {
                 hero* theHero = &gpGame->getHeroReference(heroId);
                 CHeroDlg dlg(!saveGameMode && !loadMode);
-                dlg.createWin(HeroPix[displayFace], faceName,
+                dlg.CreateWin(HeroPix[displayFace], faceName,
                               heroSpecificAbility, heroId,
                               theHero->getSpecificAbilityTextShort(),
                               theHero->getClassName());
@@ -3857,7 +3857,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
             int displayFace = getDisplayFace(id - SSW_HERO_DETAIL_FIRST);
             if (player->m_heroIndex == -1 && displayFace == -1) {
                 CBonusDlg dlg(!saveGameMode && !loadMode);
-                dlg.createWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
+                dlg.CreateWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
                               (*g_generalText)[GENERAL_TEXT_RANDOM_HERO],
                               (*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_DESCRIPTION]);
                 dlg.doModal(false);
@@ -3866,7 +3866,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
                 if (heroNbr != -1) {
                     hero* theHero = &gpGame->getHeroReference(heroNbr);
                     CHeroDlg dlg(!saveGameMode && !loadMode);
-                    dlg.createWin(HeroPix[displayFace],
+                    dlg.CreateWin(HeroPix[displayFace],
                                   getHeroName(id - SSW_HERO_DETAIL_FIRST),
                                   heroSpecificAbility, heroNbr,
                                   theHero->getSpecificAbilityTextShort(),
@@ -3899,13 +3899,13 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
 
         if (townType == -1) {
             CBonusDlg dlg(!saveGameMode && !loadMode);
-            dlg.createWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], randomTown,
+            dlg.CreateWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], randomTown,
                           (*g_generalText)[GENERAL_TEXT_RANDOM_HERO],
                           (*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_DESCRIPTION]);
             dlg.doModal(false);
         } else {
             CTownDlg dlg(!saveGameMode && !loadMode);
-            dlg.createWin(TownPix, townType * 2 + 2, townType);
+            dlg.CreateWin(TownPix, townType * 2 + 2, townType);
             dlg.doModal(false);
         }
         displayChat();
@@ -3976,7 +3976,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
             sprite = 0;
         }
 
-        dlg.createWin(header, Resource, sprite, bonusEx, desc);
+        dlg.CreateWin(header, Resource, sprite, bonusEx, desc);
         dlg.doModal(false);
         displayChat();
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -3986,7 +3986,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
 
     case SSW_TEAM_ALIGNMENT: {
         CTeamAlignmentDlg dlg(!saveGameMode && !loadMode);
-        dlg.createWin();
+        dlg.CreateWin();
         dlg.doModal(false);
         displayChat();
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

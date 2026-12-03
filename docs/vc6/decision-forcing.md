@@ -75,7 +75,7 @@ The six reached walls are:
   sites.
 * `NewfullMap::readBlackBox` 0x4ff6b0: the spell resize's
   erase -> _Destroy, +26 at depth 3.
-* `CTownDlg::createWin` 0x575e60: a nested size().
+* `CTownDlg::CreateWin` 0x575e60: a nested size().
 
 Twenty-nine walls are therefore inline-explained, in whole or in part.
 
