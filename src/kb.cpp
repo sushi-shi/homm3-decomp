@@ -3400,7 +3400,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!initializeExtraInfoText())
         return 0;
-    if (!combatManager::loadWallTraitsTable())
+    if (!combatManager::LoadWallTraitsTable())
         return 0;
     if (!InitializeHelpText())
         return 0;
@@ -3882,7 +3882,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_REBUILD_OBSTACLES:
         markGameAsCheated();
-        gpCombatManager->placeAllObstacles();
+        gpCombatManager->PlaceAllObstacles();
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
 

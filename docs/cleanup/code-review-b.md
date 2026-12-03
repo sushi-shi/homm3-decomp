@@ -248,7 +248,7 @@ Not applied:
 - drawing `getPrimarySkill(0)` (ballista attack): it is four lines from
   the other lane's `getSpellTime` edit, so it is left to avoid a rebase
   conflict.
-- findpath `lowerDoor` 0x5f/0x5e are the moat gate hexes, but naming them
+- findpath `LowerDoor` 0x5f/0x5e are the moat gate hexes, but naming them
   through the table would add a load.
 - adventuremapwindow's `@carcass` blocks are stale (their bodies now
   exist below), but the label tooling parses them.

@@ -146,7 +146,7 @@ DC-supported friendships include
 and `CNewPlayerUpdateProc` reading the lobby version for its outgoing message.
 They are documented at the owning declarations, not placed in an exclusion list.
 The specific `army::rangeAttack` friend is a separate retail-only hypothesis:
-Complete adds a tower arm calling private `keepAttack`, absent from DC's caller.
+Complete adds a tower arm calling private `KeepAttack`, absent from DC's caller.
 The call supports this narrowly scoped reconstruction, but cannot distinguish
 friendship from an unrecorded inline wrapper; the owning comment keeps that
 limit explicit.

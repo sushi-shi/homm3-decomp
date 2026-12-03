@@ -26,7 +26,7 @@ inline const char* GetArmyName(int type, int count);
 // table lookup (GetAdjacentCellIndex 0x523d90; GetAttackMask pre-sets
 // their mask bits for one-hex creatures; OppositeDirection pairs them
 // 6<->7). No DC/NH3API roster survives for the direction ids; the names
-// are the neighbour's compass position, from setupAdjacencyArray's offsets
+// are the neighbour's compass position, from SetupAdjacencyArray's offsets
 // (0 the row above on the right, 1 hex + 1, 2 the row below on the right,
 // 3 below left, 4 hex - 1, 5 above left) and corroborated by Dreamcast's
 // type_combat_cursor: an attacker standing on the target's neighbour d

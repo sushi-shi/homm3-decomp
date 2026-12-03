@@ -369,9 +369,9 @@ public:
     // drawing.cpp; its original ?ScrollTo@combatManager@@QAA_NHH_N00@Z proves
     // bool for result/flags.
     DC_ADDRESS(0x0841d4, 0x52)
-    bool scrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y)
+    bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y)
     {
-        return scrollTo(SLimitData(x, y, x + 1, y + 1), draw,
+        return ScrollTo(SLimitData(x, y, x + 1, y + 1), draw,
                         doscroll_x, doscroll_y);
     }
 
@@ -380,7 +380,7 @@ public:
     // expand this across translation units; Mac's contiguous drawing bodies
     // leave no retained coordinate facade. The Windows body is with the
     // other fixed-viewport definitions at the end of this header.
-    bool scrollTo(int x, int y, int width, int height, bool draw,
+    bool ScrollTo(int x, int y, int width, int height, bool draw,
                   bool doscrollX, bool doscrollY);
     // DC CmbtMgr.h's complete nested enum. Command's get_tower_string takes
     // this type by value; retail indexes the same eighteen wall rows.
@@ -513,7 +513,7 @@ public:
         // Dreamcast CodeView names this one-argument const member and fixes
         // its bool result; inlined in DrawFrame (bytes +0x9/+0xa).
         DC_ADDRESS(0x0a1144, 0x16)
-        bool isVisible(int side) const
+        bool IsVisible(int side) const
         {
             return side == m_owner || m_isVisible;
         }
@@ -531,7 +531,7 @@ public:
         TWallSection m_wall;            // +0x8
 
         DC_ADDRESS(0x027eac, 0x1c)
-        int getBlockedHex() const
+        int get_blocked_hex() const
         {
             if (m_blockedRow != -1)
                 return g_castleWallColumns[m_blockedRow];
@@ -1069,55 +1069,55 @@ public:
     unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];  // +0x14031
 
     combatManager();
-    unsigned char isWinner(int this_side) const;
-    unsigned char combatIsOver() const;
-    void resetHitByCreature();
+    unsigned char IsWinner(int this_side) const;
+    unsigned char CombatIsOver() const;
+    void ResetHitByCreature();
     // DC LF_MFUNCTION records have no this type: these are static helpers.
-    static TWallTargetId getTargetWallIndex(int grid_index);
-    static bool inCastle(int index);
-    static bool leftOfMoat(int index);
-    void damageWall(TWallTargetId target_wall, int damage);
+    static TWallTargetId GetTargetWallIndex(int grid_index);
+    static bool InCastle(int index);
+    static bool LeftOfMoat(int index);
+    void DamageWall(TWallTargetId target_wall, int damage);
     void HighlightHex(int hex);
     void HighlightHex(int x, int y);
     int ValidAttackHex(int hex);
     void GetHexXY(int hex, int& x, int& y);
     void SetCombatViewArmy(int iNewCombatViewArmy);
-    int getGridIndex(int x, int y) const;
+    int GetGridIndex(int x, int y) const;
     // The SGTWDEF explosion frame army::attack_wall (0x445fd0) lets
     // play before it lands the DamageWall - the wall visibly breaks
     // mid-animation, not on the last frame.
     enum { WALL_EXPLOSION_HIT_FRAME = 0x5 };
-    bool enemyIsAdjacent(const army* current_army, int grid_index,
+    bool enemy_is_adjacent(const army* current_army, int grid_index,
                          const army* excluded) const;
-    bool isAdjacent(int first, int second) const;
-    void viewArmy(army* thisArmy, int isQuickView);
-    void removeArmyFromGrid(const army& a);
-    void placeArmyInGrid(const army& a, int hex);
+    bool is_adjacent(int first, int second) const;
+    void ViewArmy(army* thisArmy, int isQuickView);
+    void RemoveArmyFromGrid(const army& a);
+    void PlaceArmyInGrid(const army& a, int hex);
     // Retail 0x59ec50 extends Dreamcast's one-argument spells.cpp:176
     // routine with the creature-cast selector passed by command.cpp.
     void InitiateSpell(ESpellId spellToCast, int creatureSpell);
-    unsigned char placeObstacle(int obstacle_id);
+    unsigned char place_obstacle(int obstacle_id);
     void beginObstacleTraversal(army* stack);  // 0x46a520
     bool checkObstacleAttacks(army* thisArmy, bool isWalking);
-    void lootDeadHero(int side,
+    void LootDeadHero(int side,
                       std::vector<type_artifact>& looted_artifacts);
-    void calculateGainedExperience(int side, int* experience_gained);
+    void CalculateGainedExperience(int side, int* experience_gained);
     bool check_fire_wall(long hex, army* current_army, bool is_walking);
     bool check_landmine(long hex, army* current_army, bool is_walking);
-    unsigned char shouldLowerDoor(army* this_army, long hex) const;
-    int experienceValueOfStack(int whichGroup);
-    void makeCreaturesVanish();
-    bool isQuickCombat() const;
+    unsigned char should_lower_door(army* this_army, long hex) const;
+    int ExperienceValueOfStack(int whichGroup);
+    void MakeCreaturesVanish();
+    bool IsQuickCombat() const;
     // ?show_eagle_eye@combatManager@@AAAXHH@Z (two ints),
     // ?DoVictory@combatManager@@QAAXH@Z (one int) and
     // ?show_looted_artifacts@combatManager@@AAAXAAV?$vector@Utype_artifact@@...@Z,
-    void freeArmies();
+    void FreeArmies();
     void close();
-    void initializeArchers();
-    void updateArmyLuckAndMorale();
+    void InitializeArchers();
+    void UpdateArmyLuckAndMorale();
     void DoVictory(int winningGroup);
-    int checkApplyBadMorale(int group, int index);
-    void checkApplyGoodMorale(int group, int index);
+    int CheckApplyBadMorale(int group, int index);
+    void CheckApplyGoodMorale(int group, int index);
     // Native LF_FIELDLIST entries 146..147, 149..159 keep the effect, door,
     // projectile and line-of-sight declarations together. Preserve the
     // current Complete signatures and the canonical effect-marking body.
@@ -1126,19 +1126,19 @@ public:
     void SpellEffect(int effect, army* target_army, int iDelay,
                      bool bDoWince);
     DC_ADDRESS(0x04cc74, 0x18)
-    void markCreatureEffect(int group, int index)
+    void MarkCreatureEffect(int group, int index)
     {
         if (Armies[group][index].armyType == eCreatureArrowTower)
             markTowerForEffect(&Armies[group][index]);
         else
             bCreatureEffect[group][index] = 1;
     }
-    void raiseDoor();
-    void testRaiseDoor();
-    void lowerDoor();
-    void shootMissile(int startX, int startY, int destX, int destY,
+    void RaiseDoor();
+    void TestRaiseDoor();
+    void LowerDoor();
+    void ShootMissile(int startX, int startY, int destX, int destY,
                       const float* angles, const CSprite* missile);
-    void shootAnimatedMissile(int startX, int startY, int destX, int destY,
+    void ShootAnimatedMissile(int startX, int startY, int destX, int destY,
                               int nsprites, const float* angles,
                               const char* const* file_names);
     // The three missile animators. Every pointer parameter's constness
@@ -1146,25 +1146,25 @@ public:
     // ?ShootMissile@combatManager@@QAAXHHHHPBMPBVCSprite@@@Z gives
     // `const float*` (PBM) and `const CSprite*` (PBVCSprite), and
     // ShootAnimatedMissile's PBQBD gives `const char* const*`.
-    void shootBallisticMissile(int startX, int startY, int destX, int destY,
+    void ShootBallisticMissile(int startX, int startY, int destX, int destY,
                                const CSprite* missile);
-    bool shotIsNotOptimal(const army* attacker,
+    bool ShotIsNotOptimal(const army* attacker,
                                    const army* defender) const;
-    unsigned char shotIsThroughWall(const army* shooter, int sourceIndex,
+    unsigned char ShotIsThroughWall(const army* shooter, int sourceIndex,
                                     int destIndex) const;
-    bool inLineOfSight(int sourceIndex, int destIndex) const;
-    static void getMissileStartingPosition(int army_type, int x, int y, int facing,
+    bool InLineOfSight(int sourceIndex, int destIndex) const;
+    static void GetMissileStartingPosition(int army_type, int x, int y, int facing,
                                           int dest_x, int dest_y,
                                           const CSprite* missile, int* start_x,
                                           int* start_y, int* army_dir,
                                           int* missile_frame);
-    bool hexIsBlocked(int index) const;
-    bool isInMoat(int hex, int* index);
+    bool HexIsBlocked(int index) const;
+    bool IsInMoat(int hex, int* index);
 
 private:
-    void loadIcons();
-    void freeIcons();
-    unsigned char doorCanBeLowered() const;
+    void LoadIcons();
+    void FreeIcons();
+    unsigned char DoorCanBeLowered() const;
 
 public:
     // Complete-only moat damage worker; its sole caller passes the entered
@@ -1172,27 +1172,27 @@ public:
     unsigned char applyMoatDamage(int hex, army* stack,
                                 unsigned char playSound);
     int open(int newPriority);
-    void initNonVisualVars();
-    void setupAndLoadObstacles();
-    void determineCombatTerrain();
-    const char* getBackgroundName();
-    void generateMap();
-    void combatSystemOptions();
-    void placeObstacle(const TObstacle& obstacle, int id, int hex,
+    void InitNonVisualVars();
+    void SetupAndLoadObstacles();
+    void DetermineCombatTerrain();
+    const char* GetBackgroundName();
+    void GenerateMap();
+    void CombatSystemOptions();
+    void PlaceObstacle(const TObstacle& obstacle, int id, int hex,
                        unsigned attributes);
-    void removeObstacle(int index);
-    void placeAllObstacles();
+    void RemoveObstacle(int index);
+    void PlaceAllObstacles();
 
 private:
-    void setupAdjacencyArray();
-    void updateArmyGroup(int whichSide);
+    void SetupAdjacencyArray();
+    void UpdateArmyGroup(int whichSide);
 
 public:
-    int placeLargeObstacle(unsigned terrainMask,
+    int PlaceLargeObstacle(unsigned terrainMask,
                            unsigned specialTerrainMask);
-    static unsigned char loadWallTraitsTable();
-    void raiseSkeletons(int side);
-    void learnSpellFromEagleEye(int side);
+    static unsigned char LoadWallTraitsTable();
+    void RaiseSkeletons(int side);
+    void LearnSpellFromEagleEye(int side);
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
     int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
@@ -1215,7 +1215,7 @@ public:
     // ScrollTo facades are visible above.
     void UpdateCombatArea(const SLimitData& area);
     void UpdateCombatArea(int x, int y, int width, int height);
-    bool scrollTo(SLimitData extent, bool draw,
+    bool ScrollTo(SLimitData extent, bool draw,
                   bool doscrollX, bool doscrollY);
     // Dreamcast's LF_FIELDLIST fixes this complete renderer band (entries
     // 197..212). Keep even the helpers which Complete inlines away: their
@@ -1233,7 +1233,7 @@ public:
     // ?ValidHex@combatManager@@SA_NH@Z: static bool. Inlined twice in
     // place_shooter, on the loop index and on the adjacent hex.
     DC_ADDRESS(0x027ec8, 0x12)
-    static bool validHex(int iHex)
+    static bool ValidHex(int iHex)
     {
         return iHex >= 0 && iHex < COMBAT_GRID_CELLS;
     }
@@ -1297,7 +1297,7 @@ private:
     // Dreamcast KeepAttack takes TArcherID. Complete instead receives the
     // victim's army slot: retail scales its argument by sizeof(army), while
     // the current army's grid index selects the actual archer.
-    void keepAttack(int towerPos);  // 0x465ad0
+    void KeepAttack(int towerPos);  // 0x465ad0
 
 public:
     void chooseArrowTowerAction();  // 0x465f20
@@ -1317,7 +1317,7 @@ public:
                                     const army* target,
                                     long target_hits) const;
     // (?damage_message@combatManager@@QAAXPBDJJPBVarmy@@J@Z) fixes both
-    void damageMessage(const char* attacker, long attacker_qty,
+    void damage_message(const char* attacker, long attacker_qty,
                         long damage, const army* defender,
                         long deaths);  // 0x469a90
     void find_move_order(std::vector<army*>* result);
@@ -1693,7 +1693,7 @@ public:
     inline void ShowSpellCastFailure(army* targetArmy, int spellId);
     // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
     // The enum uses the same int-wide retail argument slot.
-    void powEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
+    void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
 
     // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
     // Original DC ?find_resurrection_target@combatManager@@QAAPAVarmy@@
@@ -1711,7 +1711,7 @@ public:
     // DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
     // wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
     DC_ADDRESS(0x027edc, 0x20)
-    long getWallStrength(TWallTargetId target) const
+    long get_wall_strength(TWallTargetId target) const
     {
         return wallLevel[wallTargets[target].m_wall];
     }
@@ -1719,11 +1719,11 @@ public:
     // DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among
     // DoCompAI's callees. Inlined.
     DC_ADDRESS(0x027efc, 0x2c)
-    army* getCurrentArmy() { return &Armies[currArmyGroup][currArmyIndex]; }
+    army* get_current_army() { return &Armies[currArmyGroup][currArmyIndex]; }
 
     // Original: combatManager::get_current_army; CmbtMgr.h:1483
     DC_ADDRESS(0x1581b8, 0x2c)
-    const army* getCurrentArmy() const
+    const army* get_current_army() const
     {
         return &Armies[currArmyGroup][currArmyIndex];
     }
@@ -1734,7 +1734,7 @@ public:
     // DC has x/y only, no receiver: this is static. The original public
     // ?InCombatArea@combatManager@@SA_NHH@Z proves the bool result.
     DC_ADDRESS(0x070a2c, 0x2a)
-    static bool inCombatArea(int x, int y)
+    static bool InCombatArea(int x, int y)
     {
         return x >= 0 && x < 800 && y >= 0 && y < 556;
     }
@@ -1743,20 +1743,20 @@ public:
     // Its original ?is_in_second_phase@combatManager@@QBA_NXZ public
     // proves bool even though CodeView lowers the result to primitive 0x20.
     DC_ADDRESS(0x027f28, 0xc)
-    bool isInSecondPhase() const { return in_second_phase; }
+    bool is_in_second_phase() const { return in_second_phase; }
 
     // Dreamcast S_PUB32 fixes this entire inline band: GetHexIndex and GridX
     // are static int helpers, RowIsOdd is a const bool member, and
     // InInvisibleColumn is static bool. Their CodeView lines also fix this
     // definition order (1500, 1506, 1519, 1525, 1537, 1542).
     DC_ADDRESS(0x063a44, 0xa)
-    static int getHexIndex(int x, int y)
+    static int GetHexIndex(int x, int y)
     {
         return y * COMBAT_GRID_ROW_STRIDE + x;
     }
 
     DC_ADDRESS(0x063a50, 0xa)
-    bool rowIsOdd(int y) const
+    bool RowIsOdd(int y) const
     {
         return (y & 1) != 0;
     }
@@ -1764,10 +1764,10 @@ public:
     // LF_MFUNCTION has no this type: this is a static header helper.
     // E:\gamedcs\CmbtMgr.h:1513
     DC_ADDRESS(0x027f34, 0x18)
-    static int gridY(int index) { return index / COMBAT_GRID_ROW_STRIDE; }
+    static int GridY(int index) { return index / COMBAT_GRID_ROW_STRIDE; }
 
     DC_ADDRESS(0x027f4c, 0x18)
-    static int gridX(int index)
+    static int GridX(int index)
     {
         return index % COMBAT_GRID_ROW_STRIDE;
     }
@@ -1775,26 +1775,26 @@ public:
     // DC header inline (cmbtmgr.h:1525); inlined in mark_teleport. The
     // invisible edge columns are 0 and 16 of each 17-cell row.
     DC_ADDRESS(0x027f64, 0x3c)
-    static bool inInvisibleColumn(int index)
+    static bool InInvisibleColumn(int index)
     {
-        if (!validHex(index))
+        if (!ValidHex(index))
             return false;
-        int column = gridX(index);
+        int column = GridX(index);
         return column == 0 || column == COMBAT_GRID_LAST_COLUMN;
     }
 
     // Returns a REFERENCE on its own public
     // (?GetCell@combatManager@@QAAAAVhexcell@@HH@Z).
     DC_ADDRESS(0x063a5c, 0x2c)
-    hexcell& getCell(int x, int y)
+    hexcell& GetCell(int x, int y)
     {
-        return cell[getHexIndex(x, y)];
+        return cell[GetHexIndex(x, y)];
     }
 
     // DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
     // the accessor.
     DC_ADDRESS(0x027fa0, 0x34)
-    TObstacle& getObstacle(int index) { return Obstacles[index]; }
+    TObstacle& GetObstacle(int index) { return Obstacles[index]; }
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
     void mark_area_effect(SpellID spell, long hex, long mastery,
@@ -1806,25 +1806,25 @@ public:
                                   std::vector<army*>& targets);
     // DC ?SetupCombat@combatManager@@QAAXUtype_point@@PAVhero@@PAVarmyGroup@@
     // JPAVtown@@12HHH_N@Z - the S_PUB32 run proves the final flag bool.
-    void setupCombat(type_point point, hero* leftHero,
+    void SetupCombat(type_point point, hero* leftHero,
                      armyGroup* leftArmyGroup, long right_player,
                      town* rightTown, hero* rightHero,
                      armyGroup* rightArmyGroup, int x, int y, int iSeed,
                      bool is_surrounded);
     // Original public ?NextArmy@combatManager@@QAA_N_N@Z: bool result/flag.
-    bool nextArmy(bool checking_for_bad_morale);
-    void setNextArmy(int group, int index);
+    bool NextArmy(bool checking_for_bad_morale);
+    void SetNextArmy(int group, int index);
 
 private:
     // DC ?LoadArmies@combatManager@@AAAX_N@Z - PRIVATE on the Dreamcast
     // (`A` access), which costs nothing here and is recorded rather than
     // acted on: this header keeps one public block.
-    void loadArmies(unsigned char is_surrounded);
-    void checkNativeTerrain();
-    void combineGroups(armyGroup* src, armyGroup* dest);
+    void LoadArmies(unsigned char is_surrounded);
+    void CheckNativeTerrain();
+    void CombineGroups(armyGroup* src, armyGroup* dest);
 
 public:
-    static float computeDamageModifier(int attack, int defense);
+    static float ComputeDamageModifier(int attack, int defense);
     unsigned char applyAzureDragonFear(army* selected);
     unsigned char actsBefore(const army* incumbent, const army* candidate);
     virtual int main(message& msg);
@@ -2034,8 +2034,8 @@ extern const long g_castleWallGateTargets[5];   // 0x63abe0
 // than through the four-int overload, and the coordinate scrollTo facade
 // is a fixed-viewport stub like the extent one instead of building and
 // forwarding a rectangle. Each extra expansion level costs the missile
-// animators (shootBallisticMissile, shootAnimatedMissile, shootMissile,
-// army::animateMissile and attackWall, powEffect, DrawFrame,
+// animators (ShootBallisticMissile, ShootAnimatedMissile, ShootMissile,
+// army::animateMissile and attackWall, PowEffect, DrawFrame,
 // updateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
 // the stub in the class body instead perturbs events.cpp's doCombat.
 inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)
@@ -2048,7 +2048,7 @@ inline void combatManager::UpdateCombatArea(const SLimitData& area)
     gpWindowManager->UpdateScreen(area.iMinX, area.iMinY, area.Width(), area.Height());
 }
 
-inline bool combatManager::scrollTo(SLimitData, bool, bool, bool)
+inline bool combatManager::ScrollTo(SLimitData, bool, bool, bool)
 {
     return false;
 }
@@ -2056,7 +2056,7 @@ inline bool combatManager::scrollTo(SLimitData, bool, bool, bool)
 // The seven-coordinate facade of DC drawing.cpp:679/680; its Windows body is
 // the same fixed-viewport stub.
 DC_ADDRESS(0x084248, 0x60)
-inline bool combatManager::scrollTo(int x, int y, int width, int height, bool draw,
+inline bool combatManager::ScrollTo(int x, int y, int width, int height, bool draw,
                                     bool doscroll_x, bool doscroll_y)
 {
     return false;

@@ -1399,7 +1399,7 @@ vector's `push_back` supplies this nested call boundary. All four restored
 calls reproduce 93.9814%, up from 72.8210% and above HIST 93.3687%, in context
 `034c7ecf3f258f5bbaef`, candidate `eb22de398dcc8adf2e3cd0bf`. The complete
 obstacle locals, append-before-slot order, and original-record arguments to
-`placeObstacle` are unchanged. No container replacement or new helper is used.
+`PlaceObstacle` are unchanged. No container replacement or new helper is used.
 
 `generate-filter-widget-recovery-family.py` exhausted 54 allocation-result,
 button-binding, public append API and loop-scope choices in context
@@ -1672,7 +1672,7 @@ interface remains visible in the source carcass, not counted as a retail match.
 
 A separate emission audit found that 0x46aeb0 was incorrectly claimed as
 `objecttype`'s `vector<TImageInfo>::insert(ptr, count, const&)`. Its actual
-retail callers are `combatManager::placeObstacle` (0x466010) and `castSpell`
+retail callers are `combatManager::PlaceObstacle` (0x466010) and `castSpell`
 (0x59fe30), operating on the manager's TObstacle vector. The function also
 precedes cmbtmgr's native `_Ucopy`/`_Ufill` cluster. Both cmbtmgr and spells
 already emit the native TObstacle specialization: all **740 retail bytes**
@@ -1726,7 +1726,7 @@ of the matching score:
 | Retained body | Emitting consumer | Retail evidence |
 | --- | --- | --- |
 | String assign from pointer/count, 0x404150 | advmgr | Hero assignment and getArmyHelpText call it, as does SendChat. All 161 bytes agree outside four matching named calls. |
-| Vector size, 0x517750 | objecttype / TImageInfo | Image-cache insertion and setupAndLoadObstacles share the 24-byte element implementation. All 33 bytes agree with no relocations. |
+| Vector size, 0x517750 | objecttype / TImageInfo | Image-cache insertion and SetupAndLoadObstacles share the 24-byte element implementation. All 33 bytes agree with no relocations. |
 | Single string-vector insertion, 0x4af350 | seerhut | Five quest dialogs, creatureBankEvent and text scrolling call the same 387-byte retained body. |
 | String-vector destroy/copy, 0x4af500 / 0x4af800 | seerhut | The retained insertion calls these exact 77/56-byte specializations. |
 | String fill/copy_backward, 0x4af870 / 0x4af9d0 | seerhut | The insertion's shift/fill arms call these exact 340/357-byte loops. |

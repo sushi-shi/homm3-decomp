@@ -11,7 +11,7 @@ DC_ADDRESS(0x10c918, 0x8a)
 MAC_ADDRESS(0x13cd64, 0xe8)
 int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlimited, unsigned char bLiteralTarget)
 {
-    if (!combatManager::validHex(fpTargetCellIndex))
+    if (!combatManager::ValidHex(fpTargetCellIndex))
         return 0;
     int moves;
     if (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
@@ -31,7 +31,7 @@ DC_ADDRESS(0x10c9a4, 0x48)
 MAC_ADDRESS(0x13ce4c, 0x9c)
 unsigned char army::ValidPath(int destIndex, unsigned char bLiteralTest)
 {
-    if (!combatManager::validHex(destIndex))
+    if (!combatManager::ValidHex(destIndex))
         return 0;
     if (!FindPath(destIndex, getSpeed(), 0, bLiteralTest))
         return 0;
@@ -63,7 +63,7 @@ DC_ADDRESS(0x10ca6c, 0x18a)
 MAC_ADDRESS(0x13cf90, 0x240)
 int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIndex, int* testCellIndex) const
 {
-    if (!combatManager::validHex(currIndex))
+    if (!combatManager::ValidHex(currIndex))
         return 0;
     int other = currIndex;
     if (is(creatureDoubleWide)) {
@@ -93,7 +93,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
     } else {
         *testCellIndex = GetAdjacentCellIndex(currIndex, direction);
     }
-    if (!combatManager::validHex(*testCellIndex))
+    if (!combatManager::ValidHex(*testCellIndex))
         return 0;
     if (iLiteralIndex != -1 && *testCellIndex != iLiteralIndex)
         return 0;
@@ -120,7 +120,7 @@ DC_ADDRESS(0x10cbf8, 0x88)
 MAC_ADDRESS(0x13d1d0, 0x90)
 int army::GetAdjacentCellIndex(int currIndex, int direction) const
 {
-    if (!combatManager::validHex(currIndex))
+    if (!combatManager::ValidHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         direction = (facing == FACING_DEFENDER)
@@ -156,7 +156,7 @@ DC_ADDRESS(0x10ccdc, 0x4c)
 MAC_ADDRESS(0x13d2ec, 0x68)
 int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
 {
-    if (!combatManager::validHex(currIndex))
+    if (!combatManager::ValidHex(currIndex))
         return -1;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         direction = COMBAT_DIRECTION_NORTHWEST;
@@ -184,14 +184,14 @@ int OppositeDirection(int direction)
 DC_ADDRESS(0x10cd50, 0x4a8)
 int army::GetBestDirection(int currIndex, int destIndex, int currMask)
 {
-    if (!combatManager::validHex(currIndex)
-        || !combatManager::validHex(destIndex))
+    if (!combatManager::ValidHex(currIndex)
+        || !combatManager::ValidHex(destIndex))
         return -1;
 
-    int currX = combatManager::gridX(currIndex);
-    int currY = combatManager::gridY(currIndex);
-    int destX = combatManager::gridX(destIndex);
-    int destY = combatManager::gridY(destIndex);
+    int currX = combatManager::GridX(currIndex);
+    int currY = combatManager::GridY(currIndex);
+    int destX = combatManager::GridX(destIndex);
+    int destY = combatManager::GridY(destIndex);
     int up = 0;
     int down = 0;
     int left = 0;

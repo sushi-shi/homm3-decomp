@@ -6269,7 +6269,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     }
 
     bShowIt = 1;
-    gpCombatManager->setupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
+    gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
                                  rightTown, rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)

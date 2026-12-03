@@ -136,7 +136,7 @@ unpacker. The other changed code includes early setup and additional edits
 inside the retained CD-detection body; the entry replacement alone does not
 describe all differences.
 The three arithmetic changes are in `combatManager::ChooseBallistaTarget`
-(first two) and `combatManager::keepAttack` (third), respectively. They are
+(first two) and `combatManager::KeepAttack` (third), respectively. They are
 gameplay-code differences, not import-format changes. The pinned target remains
 authoritative for their reconstruction.
 

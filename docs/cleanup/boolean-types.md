@@ -43,7 +43,7 @@ their proven interfaces does not claim that Windows emits those methods.
 - Win32 `BOOL` APIs retain their platform declarations. Their nonzero results
   are explicitly compared with zero when converted to a game Boolean result.
 - Other byte-returning game interfaces need their own decorated public and
-  retail/caller review. A name such as `isWinner` is only a lead.
+  retail/caller review. A name such as `IsWinner` is only a lead.
 - The other normalized `File` method and field names are outside this predicate
   review; changing a proven original name requires refreshing the affected
   compared symbols and consumers together.

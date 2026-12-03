@@ -372,7 +372,7 @@ long type_AI_attack_hex_chooser::getHexAttackValue(long hex, long& checked)
         return 0;
     for (long direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
         long index = gpCombatManager->gAdjacentIndex[hex][direction];
-        if (!gpCombatManager->validHex(index))
+        if (!gpCombatManager->ValidHex(index))
             continue;
         army* neighbor = gpCombatManager->cell[index].get_army();
         if (!neighbor)
@@ -445,7 +445,7 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemy_hex, long start_d
     long turns;
     for (direction = start_direction; direction < stop_direction; direction++) {
         long hex = gpCombatManager->gAdjacentIndex[enemy_hex][direction];
-        if (!gpCombatManager->validHex(hex))
+        if (!gpCombatManager->ValidHex(hex))
             continue;
         const pathCell* cell = search_array->get_hex(hex);
         if (!cell->visited)
@@ -533,7 +533,7 @@ static long getMultiHeadBonus(long our_group, const army* our_army, long our_hex
         if ((validDirections & (1 << i)) == 0)
             continue;
         long hex = our_army->get_adjacent_hex(our_hex, i);
-        if (!gpCombatManager->validHex(hex))
+        if (!gpCombatManager->ValidHex(hex))
             continue;
         army* target = gpCombatManager->cell[hex].get_army();
         if (target == NULL)
@@ -562,7 +562,7 @@ static long getBreathBonus(long our_group, const army* our_army, long our_hex, l
     long direction = our_army->getAttackDirection(our_hex, enemy, enemy_hex);
     long breathHex = our_army->get_adjacent_hex(our_hex, direction);
     long hex = our_army->GetAdjacentCellIndex(breathHex, direction);
-    if (!gpCombatManager->validHex(hex))
+    if (!gpCombatManager->ValidHex(hex))
         return 0;
     army* target = gpCombatManager->cell[hex].get_army();
     if (target == NULL || target == enemy)
@@ -599,15 +599,15 @@ unsigned char type_AI_attack_hex_chooser::findAttackHex()
             hex = enemy->getSecondGridIndex();
         if (offset < 0) {
             long second = gpCombatManager->gAdjacentIndex[hex][4];
-            if (gpCombatManager->validHex(second))
+            if (gpCombatManager->ValidHex(second))
                 checkAdjacentHexes(second, 3, COMBAT_DIRECTION_COUNT);
         } else {
             long second = gpCombatManager->gAdjacentIndex[hex][1];
-            if (gpCombatManager->validHex(second))
+            if (gpCombatManager->ValidHex(second))
                 checkAdjacentHexes(second, 0, 3);
         }
     }
-    return combatManager::validHex(getBestHex());
+    return combatManager::ValidHex(getBestHex());
 }
 
 // E:\gamedcs\ai_tactical.cpp:744. Inlined in both type_spell_choice
@@ -736,7 +736,7 @@ DC_ADDRESS(0x03d7b0, 0x86)
 MAC_ADDRESS(0x03e528, 0xd8)
 unsigned char type_AI_spellcaster::isLastAction() const
 {
-    const army* current = gpCombatManager->getCurrentArmy();
+    const army* current = gpCombatManager->get_current_army();
     for (long j = 0; j < gpCombatManager->numArmies[our_group]; j++) {
         const army* other = &gpCombatManager->Armies[our_group][j];
         if (other->is(creatureSiegeWeapon | creatureImmobilized) || other->isIncapacitated())
@@ -758,7 +758,7 @@ unsigned char type_AI_spellcaster::shouldAttackNow(const army& enemy) const
         return 1;
     if (isLastAction())
         return 1;
-    const army* current = gpCombatManager->getCurrentArmy();
+    const army* current = gpCombatManager->get_current_army();
     if (current->getOwningSide() == our_group && current->getAITarget() == &enemy
         && current->getAITargetTime() == 1
         && !current->canShoot(NULL)
@@ -888,7 +888,7 @@ void type_AI_spellcaster::considerAreaEffect(type_spell_choice& choice) const
     long baseDamage = akSpellTraits[choice.spell].m_power_factor * choice.power
                        + choice.getMasteryValue();
     for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        if (combatManager::inInvisibleColumn(hex))
+        if (combatManager::InInvisibleColumn(hex))
             continue;
         long value = getAreaEffectValue(choice.spell, baseDamage,
                                            choice.mastery, hex);
@@ -925,7 +925,7 @@ long type_AI_spellcaster::getChainLightningValue(long power, TSkillMastery maste
                                              enemy_hero, target);
         gpCombatManager->ArmyEffected[target->getOwningSide()][target->index] = true;
         long hex = gpCombatManager->GetNextChainLightningTarget(target, 0);
-        if (!gpCombatManager->validHex(hex))
+        if (!gpCombatManager->ValidHex(hex))
             break;
         target = gpCombatManager->cell[hex].get_army();
         damage = damage / 2;
@@ -2021,7 +2021,7 @@ void type_AI_spellcaster::considerSingleEnchantment(type_spell_choice& choice, l
     if (best == NULL)
         return;
     if (group == our_group) {
-        choice.cast_now = best == gpCombatManager->getCurrentArmy()
+        choice.cast_now = best == gpCombatManager->get_current_army()
                 || isLastAction()
                 || (akSpellTraits[choice.spell].m_flags & SPELL_FLAG_AI_CAST_AT_ONCE);
     } else {
@@ -2117,7 +2117,7 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
         choice.target_hex = ourArmy->gridIndex;
         choice.second_target_hex = gpCombatManager->giNextActionExtra;
         choice.cast_now =
-            ourArmy == gpCombatManager->getCurrentArmy()
+            ourArmy == gpCombatManager->get_current_army()
             || ourArmy->isIncapacitated()
             || isLastAction();
     }
@@ -2200,7 +2200,7 @@ void type_AI_spellcaster::considerResurrect(type_spell_choice& choice) const
         choice.value = value;
         choice.target_hex = hex;
         choice.cast_now =
-            ourArmy == gpCombatManager->getCurrentArmy()
+            ourArmy == gpCombatManager->get_current_army()
             || win_likely
             || isLastAction();
     }
@@ -2263,7 +2263,7 @@ void type_AI_spellcaster::considerSacrifice(type_spell_choice& choice, const arm
         choice.target_hex = target_hex;
         choice.second_target_hex = victim->gridIndex;
         choice.cast_now =
-            healed_army == gpCombatManager->getCurrentArmy()
+            healed_army == gpCombatManager->get_current_army()
             || win_likely
             || isLastAction();
     }
@@ -2497,7 +2497,7 @@ void type_AI_spellcaster::considerEarthquake(type_spell_choice& choice) const
     long lowest = 0x7fff;
     long total = 0;
     for (long i = 0; i < kNumWallTargets; i++) {
-        long strength = gpCombatManager->getWallStrength(
+        long strength = gpCombatManager->get_wall_strength(
             static_cast<TWallTargetId>(i));
         total += strength;
         lowest = min(lowest, strength);
@@ -2511,7 +2511,7 @@ void type_AI_spellcaster::considerEarthquake(type_spell_choice& choice) const
             continue;
         if (enemy->armyType == eCreatureArrowTower)
             continue;
-        if (combatManager::inCastle(enemy->gridIndex))
+        if (combatManager::InCastle(enemy->gridIndex))
             break;
     }
     if (count < 0)
@@ -2534,7 +2534,7 @@ void type_AI_spellcaster::considerEarthquake(type_spell_choice& choice) const
         }
         if (!ourArmy->canShoot(NULL))
             continue;
-        if (!gpCombatManager->shotIsThroughWall(ourArmy, ourArmy->gridIndex,
+        if (!gpCombatManager->ShotIsThroughWall(ourArmy, ourArmy->gridIndex,
                                                 target->gridIndex))
             continue;
         value += ourArmy->getTotalCombatValue(estimate.lowest_attack,

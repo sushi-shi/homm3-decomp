@@ -1860,7 +1860,7 @@ are reconstructed from retail.
 
 `army::ValidAttack` (0x523bb0) stopped at 81.0407% with duplicated fragments
 of `GetAdjacentCellIndex`. The source had flattened three adjacency calls,
-the `validHex`/`hasArmy` predicates, and the output stores. Its comment called
+the `ValidHex`/`hasArmy` predicates, and the output stores. Its comment called
 retail's shared tail unreachable by VC6.
 
 Dreamcast path.cpp:159..223 writes each adjacency result through the output
@@ -1869,7 +1869,7 @@ the canonical calls reaches 95.4651%; C2 now shares the wide-direction tails.
 Dreamcast also initializes the adjacent-cell local before the wide-creature
 branch. Restoring that lifetime reaches 100%, including retail's earlier
 facing load. Replacing `GetAdjacentCellIndex`'s explicit bounds guards with
-its DC-proven `validHex` call leaves the caller bytes unchanged. Complete's
+its DC-proven `ValidHex` call leaves the caller bytes unchanged. Complete's
 `isEnemy` call remains: retail proves that revision of the enemy criterion.
 
 
@@ -2162,7 +2162,7 @@ conversion at the invented direct selector call. The recovered `int` and
 87.7439%. The one-army and group constructors improve from 90.1633/90.9521%
 to 91.2989/92.2569%; bypassing the wrapper gives 88.5008/90.1918%.
 
-Across the affected include closure, `checkApplyBadMorale` reaches 100% and
+Across the affected include closure, `CheckApplyBadMorale` reaches 100% and
 `SetupDynamicStuff` improves to 91.8605%. `townQuickView`'s unchanged body
 moves from 93.0922 to 92.8927%; its MAX/HIST remain 93.0922. Keep the shared
 source declarations and measure that collateral rather than restoring local
@@ -2366,7 +2366,7 @@ candidate site to C2's divisor even when it expands to nothing new:
 
 - `ExtraInfoUnion::getCampfireResource` returning the Dreamcast
   `EGameResource` (not `int`) is what crossed the campfire cliff.
-- `combatManager::freeIcons` pasted `->dispose()` where Dreamcast calls
+- `combatManager::FreeIcons` pasted `->dispose()` where Dreamcast calls
   `ResourceManager::Dispose`; the existing inline helper restores retail's
   retained `vector::_Destroy` call (94.33% -> 99.94%).
 - Passing a local `SLimitData` by value to `UpdateCombatArea` moved
@@ -3087,7 +3087,7 @@ implementation visible through cmbtmgr.h. The CE renderer scrolls, clips and
 translates a viewport; Complete presents the accumulated screen rectangle
 without those operations. Preserve the extent-to-four-int
 `UpdateCombatArea` call and give the Windows leaf its four-int Window call.
-The coordinate `scrollTo` facades are visible in cmbtmgr.h: Complete
+The coordinate `ScrollTo` facades are visible in cmbtmgr.h: Complete
 combat missile callers also preserve the seven-coordinate source call
 across translation units, with its fixed-viewport operation folded away.
 The older drawing.cpp:679/680 body constructs the extent and delegates;
@@ -3102,11 +3102,11 @@ expanded by-value `SLimitData` parameter still gets its own sixteen-byte
 copy, which moves the frame and callee-saved register roles. The Windows
 extent overload therefore takes `const SLimitData&` and calls
 `updateScreen` once instead of forwarding through the four-int overload,
-and the seven-argument coordinate `scrollTo` is a fixed-viewport stub
+and the seven-argument coordinate `ScrollTo` is a fixed-viewport stub
 like the extent one. Every extra expansion level in that chain costs the
 missile animators the budget for their final bitmap Draw's `getMap`.
 Together these reproduce the three combatManager missile animators,
-army::animateMissile, army::attackWall, powEffect, DrawFrame and
+army::animateMissile, army::attackWall, PowEffect, DrawFrame and
 updateMouseGrid (91-98.5% under the CE chain); earthquake rises
 89.14 -> 91.21% and Fly is unchanged. Defining the stub in the class body
 rather than with the other out-of-class Windows definitions perturbs

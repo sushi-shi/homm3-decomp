@@ -150,10 +150,10 @@ The final search adds these 25 removals:
 | Functions | Removed | Adopted source form |
 | --- | ---: | --- |
 | `splitArmies` | 6 | Scoped calculation with early breaks and existing arrangement calls |
-| `damageMessage`, combat-results handler | 2 | Wiped-out result and existing dialog exit flag |
+| `damage_message`, combat-results handler | 2 | Wiped-out result and existing dialog exit flag |
 | Dragon City event | 1 | Guard the AI appraisal before the shared creature-bank event |
 | `LODFile::pointAt` | 2 | Restored ordinary `getDataPtr` helper |
-| `SummonElemental` | 4 | Nested picker loops with explicit exhaustion and chosen-hex propagation; canonical `getHexIndex` |
+| `SummonElemental` | 4 | Nested picker loops with explicit exhaustion and chosen-hex propagation; canonical `GetHexIndex` |
 | `SummonBoat` | 1 | Water-search result flag |
 | Multiplayer widget handler | 2 | Original modem/direct failure cleanup and exit stores |
 | Monster quick view | 1 | Detail-view result flag preserving construction scopes |
@@ -177,7 +177,7 @@ the scan's success label. The helper's existing inline status is unchanged.
 Its early returns expand into the same shared assignment block that the copied
 body had represented with `healing_only_done`; the caller remains exact.
 
-`nextArmy` provides the complementary loop result. Five back edges resume the
+`NextArmy` provides the complementary loop result. Five back edges resume the
 same pass without advancing its counter. A nested `while (1)` with `continue`
 reproduces all 674 retail bytes, as does a nested `for (;;)`. The former comment
 claiming that a structured loop necessarily rotates was not supported by the
@@ -260,8 +260,8 @@ evidence against replacing every goto mechanically.
 | `getRangedAttackValue` | Direct quotient returns | 100% | 88.1132% |
 | `border::main` | Direct zero returns | 94.9505% | 91.7822% |
 | Combat options handler | Direct consume returns | 83.3598% | 81.7140% |
-| `combatManager::isWinner` | Direct winning returns | 100% | 81.9178% |
-| `combatManager::hexIsBlocked` | Direct zero returns | 100% | 75.6098% |
+| `combatManager::IsWinner` | Direct winning returns | 100% | 81.9178% |
+| `combatManager::HexIsBlocked` | Direct zero returns | 100% | 75.6098% |
 | `show_creature_spell_error` | Direct false returns | 92.3889% | 68.3889% |
 | `iconWidget::main` | Direct zero returns | 95.7040% | 89.5668% |
 | `NewfullMap::load` | Direct failure returns | 56.7217% | 53.5994% |
@@ -275,9 +275,9 @@ evidence against replacing every goto mechanically.
 | `CreditsWait` | Switch completion flag | 100% | 99.0393% |
 | Intro playback | Combined event condition and break | 100% | 84.6629% |
 | `CongratsWait` | Combined event condition and break | 100% | 73.4633% |
-| `placeLargeObstacle` | Break, then negative-ID guard | 100% | 83.0899% |
-| `placeLargeObstacle` | Negative-ID guard inside retry loop | 100% | 93.7079% |
-| `powEffect` | Inverted frame-count continue guard | 96.2927% | 96.2378% |
+| `PlaceLargeObstacle` | Break, then negative-ID guard | 100% | 83.0899% |
+| `PlaceLargeObstacle` | Negative-ID guard inside retry loop | 100% | 93.7079% |
+| `PowEffect` | Inverted frame-count continue guard | 96.2927% | 96.2378% |
 | Multiplayer widget handler | Duplicate exit-flag/return tail only | 97.4932% | 96.4714% |
 | `GetBuildingInfo` | Combined custom-building guard | 100% | 97.7551% |
 | `townManager::main` | Eleven per-arm popup bodies | 90.2738% | 73.3704% |
@@ -476,8 +476,8 @@ label syntactically begins a terminal return.
 | Function or group | Removed | Retained source form |
 | --- | ---: | --- |
 | Army-group luck and terrain-description helpers | 6 | Default `break`, per-arm adjustments and returns; preserve out-of-range town behavior |
-| `combatManager::isWinner` | 3 | Canonical `army::is` calls, first-scan result, guarded opponent scan |
-| `combatManager::hexIsBlocked` | 2 | Ordinary `doorCanBeLowered`, const `hexcell::HasArmy`, positive bridge guard and outer `else` |
+| `combatManager::IsWinner` | 3 | Canonical `army::is` calls, first-scan result, guarded opponent scan |
+| `combatManager::HexIsBlocked` | 2 | Ordinary `DoorCanBeLowered`, const `hexcell::HasArmy`, positive bridge guard and outer `else` |
 | `combatManager::automate_catapult` | 1 | Selected-target result before fallback selection |
 | `advManager::doTreasureDialog` | 2 | Choice result with the gold arm first and the separate explicit-gold return |
 | `oldmain` | 2 | Scored-campaign result and picker cancellation `break` |
@@ -492,7 +492,7 @@ lines 4675/4680/4686 prove the current-side check and two `HasArmy` calls.
 The latter's own const-this record corrects the existing accessor declaration.
 Restoring these canonical boundaries is neutral, and the structured caller
 reproduces all 128 retail bytes without a new inline declaration or pin.
-Likewise, `isWinner` restores five original `army::is` calls and the first
+Likewise, `IsWinner` restores five original `army::is` calls and the first
 scan's failure result. Its fully structured source reproduces all 188 bytes.
 
 Partial switch recovery also matters. The neutral terrain cases still need a
@@ -532,7 +532,7 @@ from 97.6325% to its unchanged CUR 94.5542%; HIST preserves both earlier peaks.
 Those resets are not current-score losses caused by these rewrites.
 
 Final retail review proves exact instructions, CFG and call streams for
-`isWinner` and `hexIsBlocked`. Catapult selection retains its 59-block CFG,
+`IsWinner` and `HexIsBlocked`. Catapult selection retains its 59-block CFG,
 four named calls and six scratch-register instruction differences. Treasure
 choice now retains the seven-block CFG and all nine named calls; register
 homes remain different. Map loading, bitmap loading and `oldmain` retain
@@ -713,7 +713,7 @@ their retail code remains authoritative.
 | `choose_melee_target` | 1 | Separate positive defensive scope before common commit stores | 91.6697% |
 | `applyLuckMagicTerrain` | 1 | Neutral-town return inside the existing ordinary helper | Caller 92.3623% |
 | `drawShroud` | 2 | One breakable cloud scope followed by the star fallback | 100% |
-| `powEffect` | 1 | Positive attack-threshold arm with `else continue` | 96.2927% |
+| `PowEffect` | 1 | Positive attack-threshold arm with `else continue` | 96.2927% |
 | `HillFortWindowHandler` | 1 | OK arm owns the existing message stores and forward return | 91.9430% |
 | `hasMultipleAdjSimilarSpans` | 1 | Initial all-matching scan returns false directly | 100% |
 | `slider::main` | 1 | Widget-state handled result after the inner switch | 100% |
@@ -870,7 +870,7 @@ inlining control, dummy operation or release-budget adjustment.
 | `armyGroup::GetArmyMorale` | 2 | Holy switch scope and full Evil Fog/elemental scope | 460 / 17 | 96.5625% |
 | `armyGroup::GetArmyLuck` | 1 | Clover switch scope with neutral continue and original default | 240 / 7 | 100% |
 | `applyMoraleMagicTerrain` | 1 | Ordinary helper keeps the good-town adjustment after a do/continue switch | 2108 / 126 | 93.1409% |
-| `combatManager::placeLargeObstacle` | 1 | Matching pick arm owns placement and return | 264 / 9 | 100% |
+| `combatManager::PlaceLargeObstacle` | 1 | Matching pick arm owns placement and return | 264 / 9 | 100% |
 | `advManager::doCombat` | 1 | Remote completion continues from a do scope, destroying the wait dialog before aftermath | 5444 / 220 | 98.5379% |
 | `game::validateVictoryLossConditions` | 2 | Failed town-team checks continue from one validation scope | 1791 / 5 | 90.0315% |
 | `EarlySetup` | 2 | Found result with the original two explicit head-tested scans | 1251 / 122 | 99.5994% |

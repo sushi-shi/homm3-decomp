@@ -177,8 +177,8 @@ image that compiles them, no MAX change.
 | `EGameResource` picture types | Reuse | creatureBankEvent's `0x15`/`8`/`0x24` reward records are `RES_MONSTER`/`RES_ARTIFACT`/`RES_SMALL_GOLD`; doEventScholar's `primary + 0x1f` is `primary + RES_PRIMARY_SKILL_ATTACK`. |
 | `TPrimarySkill` | Reuse | literal skills passed to `adjustPrimarySkill`/`getPrimarySkill`/`setPrimarySkill` in events, cmbtmgr and command. |
 | Combat pending actions | Reuse | command.cpp's own `g_combatAction*` constants (ProcessNextAction's case labels) and `AI_ORDER_*` for every `m_nextAction` literal in command.cpp; cmbtmgr's viewArmy uses `AI_ORDER_CAST_SPELL`/`AI_ORDER_CREATURE_SPELL` (the file constants are command-local). The duplicate pairs (`g_combatActionCastHeroSpell` = `AI_ORDER_CAST_SPELL` = 1, `g_combatActionCastCreatureSpell` = `AI_ORDER_CREATURE_SPELL` = 10) remain a lead to merge at the header owner. |
-| `COMBAT_GRID_ROW_STRIDE` in inLineOfSight | Retire use | the 17 there is the samples-per-step count, the same divisor as `stepX /= 17.0f`; coincident with the grid stride. |
-| `creature_seqid` | Reuse | `cs_wait` for archers' idle sequence; `cs_range_ur/r/dr` for getMissileStartingPosition's `*armyDir`. |
+| `COMBAT_GRID_ROW_STRIDE` in InLineOfSight | Retire use | the 17 there is the samples-per-step count, the same divisor as `stepX /= 17.0f`; coincident with the grid stride. |
+| `creature_seqid` | Reuse | `cs_wait` for archers' idle sequence; `cs_range_ur/r/dr` for GetMissileStartingPosition's `*armyDir`. |
 | `eArcher*`, `eSpellEffectNone`, `WINDOW_SCREEN_*`, `MESSAGE_WIDGET`, `MESSAGE_EXECUTIVE`, `NUM_PLAYERS`, `HERO_BACKPACK_CAPACITY`, `GOLD`, `CREATURE_*` | Reuse | each at sites where the indexed array, field or callee fixes the domain (see the commit messages). |
 
 ### Round 2, batch 5

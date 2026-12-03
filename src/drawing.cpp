@@ -47,7 +47,7 @@ static void get_creature_spell_message(char* buffer,
                                        const army* current_army,
                                        long current_hex)
 {
-    if (!combatManager::validHex(current_hex)) {
+    if (!combatManager::ValidHex(current_hex)) {
         buffer[0] = 0;
         return;
     }
@@ -186,7 +186,7 @@ MAC_ADDRESS(0x0a3f84, 0x724)
 bool combatManager::show_creature_spell_error(
     char* buffer, const army* current_army)
 {
-    if (validHex(lastCellIndex) && (current_army->armyType == eCreatureArchangel
+    if (ValidHex(lastCellIndex) && (current_army->armyType == eCreatureArchangel
             || current_army->armyType == eCreaturePitLord
             || current_army->armyType == eCreatureOgreMage)) {
         hexcell* tcell;
@@ -315,10 +315,10 @@ MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape
 void combatManager::CombatMessage(int command)
 {
     if (!bCombatShowIt
-            || isQuickCombat())
+            || IsQuickCombat())
         return;
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     army* targetArmy = NULL;
     // TCombatWindow's native bool parameter receives this flag directly.
     bool highPriority = false;
@@ -391,7 +391,7 @@ void combatManager::CombatMessage(int command)
         break;
 
     case SELECT_ARMY_INFO:
-        if (validHex(lastCellIndex)) {
+        if (ValidHex(lastCellIndex)) {
             army* viewedArmy = cell[lastCellIndex].get_army();
             if (viewedArmy)
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT),
@@ -473,7 +473,7 @@ DC_ADDRESS(0x083e58, 0x34)
 MAC_ADDRESS(0x0a4ef0, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:a5bce575ad68,100.0000): restore DC 0x83e80's coordinate update overload; Mac expands the same bounds, but the wrapper changes width/height instruction scheduling.
 void combatManager::UpdateCombatArea()
 {
-    if (!isQuickCombat()
+    if (!IsQuickCombat()
             && bCombatShowIt) {
         gpWindowManager->UpdateScreen(
             combatManager::CombatAreaLimits.iMinX,
@@ -599,7 +599,7 @@ DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
 void combatManager::SetupGridForArmy(const army* thisArmy)
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (thisArmy->armyType == eCreatureArrowTower)
         return;
@@ -637,10 +637,10 @@ DC_ADDRESS(0x084420, 0x3bc)
 MAC_ADDRESS(0x0a5134, 0x4b8)
 int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return 0;
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     if (bSetupGrid) {
         if (is_computer_action()
                 || !IsLocalHuman[currentArmy->getControllingSide()])
@@ -736,7 +736,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
     if (gConfig.bCombatShowEntireGrid
             && (!g_combatGridPosted || update)) {
         for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-            if (!inInvisibleColumn(i)) {
+            if (!InInvisibleColumn(i)) {
                 CombatCellGrid->Draw(
                     0, 0, CombatCellGrid->GetWidth(),
                     CombatCellGrid->GetHeight(), SaveScreenPostGrid,
@@ -756,7 +756,7 @@ DC_ADDRESS(0x0847dc, 0x1e8)
 MAC_ADDRESS(0x0a55ec, 0x230)
 void combatManager::DrawBackground()
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (bBackgroundDrawn)
         return;
@@ -823,7 +823,7 @@ void combatManager::UpdateMouseGrid(int newMouseGridIndex,
 
     if (bBattleOver)
         return;
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (!gConfig.bCombatShowMouseHex)
         return;
@@ -917,8 +917,8 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         return;
 
     std::vector<long> hexes;
-    if (validHex(iNewMouseGridIndex)
-            && !inInvisibleColumn(iNewMouseGridIndex)) {
+    if (ValidHex(iNewMouseGridIndex)
+            && !InInvisibleColumn(iNewMouseGridIndex)) {
         hexes.push_back(iNewMouseGridIndex);
     } else {
         iNewMouseGridIndex = -1;
@@ -956,7 +956,7 @@ void combatManager::DrawFrame(bool update,
 {
     if (bBattleOver)
         return;
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (!bCombatShowIt)
         return;
@@ -1004,9 +1004,9 @@ void combatManager::DrawFrame(bool update,
     int column;
     for (row = 0; row < 11; row++) {
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
-            hexcell& tcell = cell[getHexIndex(column, row)];
+            hexcell& tcell = cell[GetHexIndex(column, row)];
             if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-                TObstacle& obstacle = getObstacle(tcell.obstacleIndex);
+                TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
                 if (obstacle.m_shape->m_underlay) {
                     if (obstacle.m_isVisible
                             || (obstacle.m_owner == currControl
@@ -1075,7 +1075,7 @@ void combatManager::DrawFrame(bool update,
                 drawPriority++) {
             for (column = xStart; column != xStop;
                     column += xChange) {
-                const int hexIndex = getHexIndex(column, row);
+                const int hexIndex = GetHexIndex(column, row);
 
                 if (fortificationLevel > eFortificationNone
                         && drawPriority == DP_WALLS) {
@@ -1143,7 +1143,7 @@ void combatManager::DrawObstacleAt(int hex_index)
 {
     hexcell& tcell = cell[hex_index];
     if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-        TObstacle& obstacle = getObstacle(tcell.obstacleIndex);
+        TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
         if (!obstacle.m_shape->m_underlay) {
             if (obstacle.m_isVisible
                     || (obstacle.m_owner == currControl
@@ -1179,15 +1179,15 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                 || wall == eWallSectionGate)) {
             if (hex_index
                     == wallHex + dx * COMBAT_GRID_ROW_STRIDE
-                        - rowIsOdd(gridY(wallHex))
-                    || (hex_index == wallHex && !gridY(wallHex))) {
+                        - RowIsOdd(GridY(wallHex))
+                    || (hex_index == wallHex && !GridY(wallHex))) {
                 const int sw = cell[wallHex].hexULX - traits.m_x;
                 if (sw > 0)
                     DrawWall(image, 0, 0, sw, image->GetHeight(),
                              traits.m_x, traits.m_y);
             } else if (hex_index
                     == wallHex - dx * COMBAT_GRID_ROW_STRIDE
-                        - rowIsOdd(gridY(wallHex)) + 1) {
+                        - RowIsOdd(GridY(wallHex)) + 1) {
                 const hexcell& c = cell[wallHex];
                 const int sw = image->GetWidth() - c.hexULX + traits.m_x
                                - COMBAT_WALL_HEX_WIDTH;
@@ -1286,11 +1286,11 @@ MAC_ADDRESS(0x0a6b68, 0x194)
 void combatManager::DrawOccupant(int index, int iDrawPriority,
                                  int bNumBoxOnly)
 {
-    if (!validHex(index))
+    if (!ValidHex(index))
         return;
 
     const hexcell& hex = cell[index];
-    int row = gridY(index);
+    int row = GridY(index);
     army* occupant = hex.get_army();
     if (iDrawPriority != DP_ALL
             && iDrawPriority != occupant->iDrawPriority)
@@ -1455,7 +1455,7 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
 
     // DC drawing.cpp:1809 calls ScrollTo before extent accumulation; the
     // fixed-viewport helper emits no code.
-    scrollTo(limits, true, true, true);
+    ScrollTo(limits, true, true, true);
 
     if (SaveBiggestExtent) {
         Extent.Include(limits);
@@ -1540,7 +1540,7 @@ DC_ADDRESS(0x085f70, 0x64)
 MAC_ADDRESS(0x0a7724, 0x9c)
 int combatManager::DrawObstacle(const hexcell& c)
 {
-    TObstacle& obstacle = getObstacle(c.obstacleIndex);
+    TObstacle& obstacle = GetObstacle(c.obstacleIndex);
     int yOffset = 42 * (obstacle.m_shape->m_minRow - 1);
     return DrawSpriteObject(
         obstacle.m_sprite,
@@ -1819,19 +1819,19 @@ void combatManager::CycleCombatScreen()
                             && stack->stdIcon->GetNumFrames(cs_fidget) > 0
                             && GameTime::ElapsedSince(stack->iLastFidgetTime)
                                 > stack->sMonFrameInfo.iFidgetFrequency))) {
-                markCreatureEffect(side, slot);
+                MarkCreatureEffect(side, slot);
                 cyclingCreatures = 1;
                 cycleMonster[side][slot] = 1;
             }
             if (stack->isInAreaHighlight())
-                markCreatureEffect(side, slot);
+                MarkCreatureEffect(side, slot);
         }
     }
 
     if (selectorGroup != -1 && selectorIndex != -1)
-        markCreatureEffect(selectorGroup, selectorIndex);
+        MarkCreatureEffect(selectorGroup, selectorIndex);
     if (highlighterGroup != -1 && highlighterSlot != -1)
-        markCreatureEffect(highlighterGroup, highlighterSlot);
+        MarkCreatureEffect(highlighterGroup, highlighterSlot);
 
     int nextCmbtHeroFrameType[2];
     for (side = 0; side < 2; side++) {
@@ -1953,7 +1953,7 @@ MAC_ADDRESS(0x0a8c94, 0x29c)
 void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
                                 bool bDoWince)
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (effect == -1)
         return;
@@ -2004,7 +2004,7 @@ MAC_ADDRESS(0x0a8f30, 0x278)
 void combatManager::SpellEffect(int effect, int hex, int iDelay,
                                 bool leave_last_frame)
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (effect == -1)
         return;
@@ -2046,7 +2046,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
             screen, x, y, false, (traits.m_flags >> 8) & 1);
         // DC drawing.cpp:2650 uses the CSprite bitmap overload; 2653/2654
         // update only when ScrollTo did not redraw the viewport.
-        if (!scrollTo(x, y, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
+        if (!ScrollTo(x, y, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
                       true, true, true))
             UpdateCombatArea();
     }

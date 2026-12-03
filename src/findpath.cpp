@@ -828,13 +828,13 @@ unsigned char searchArray::valid_move_adjacent(const army* current_army, int hex
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
         int adjacent = gpCombatManager->gAdjacentIndex[hex][i];
-        if (combatManager::validHex(adjacent)
+        if (combatManager::ValidHex(adjacent)
             && gpCombatManager->cell[adjacent].bValidMove
             && !is_moat(adjacent))
             return 1;
         if (current_army->is(creatureDoubleWide)) {
             adjacent -= current_army->offsetToFront(-1);
-            if (combatManager::validHex(adjacent)
+            if (combatManager::ValidHex(adjacent)
                 && gpCombatManager->cell[adjacent].bValidMove
                 && !is_moat(adjacent))
                 return 1;
@@ -894,7 +894,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
             gpCombatManager->cell[i].bValidMove = 1;
             if (thisArmy->is(creatureDoubleWide) && !thisArmy->is(creatureSiegeWeapon)) {
                 long second = i + thisArmy->offsetToFront(-1);
-                if (!gpCombatManager->inInvisibleColumn(second)) {
+                if (!gpCombatManager->InInvisibleColumn(second)) {
                     if (in_placement_phase
                             && gpCombatManager->is_outside_placement_boundry(
                                     current_group, second))
@@ -934,7 +934,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
     for (long hex = 0; hex < COMBAT_GRID_CELLS; ++hex) {
         pathCell* cell = get_hex(hex);
         cell->x = static_cast<short>(hex);
-        if (!gpCombatManager->inInvisibleColumn(hex)
+        if (!gpCombatManager->InInvisibleColumn(hex)
                 && current_army->canFit(hex, 0, NULL)
                 && gpCombatManager->is_valid_teleport(current_army, hex)) {
             gpCombatManager->cell[hex].bValidMove = 1;
@@ -963,7 +963,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
             long direction = enemy->is(creatureDoubleWide) ? 8 : 6;
             while (direction-- > 0) {
                 long adjacent = enemy->get_adjacent_hex(direction);
-                if (gpCombatManager->validHex(adjacent)) {
+                if (gpCombatManager->ValidHex(adjacent)) {
                     pathCell* adjacentCell = get_hex(adjacent);
                     if (adjacentCell->visited)
                         break;
@@ -1013,8 +1013,8 @@ void searchArray::set_moat(const army* current_army)
     { for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
         if (gpCombatManager->cell[cell].attributes & hexcell::IS_QUICKSAND) {
             const combatManager::TObstacle* obstacle =
-                &gpCombatManager->getObstacle(gpCombatManager->cell[cell].obstacleIndex);
-            if (obstacle->isVisible(current_army->getOwningSide()))
+                &gpCombatManager->GetObstacle(gpCombatManager->cell[cell].obstacleIndex);
+            if (obstacle->IsVisible(current_army->getOwningSide()))
                 bIsMoatSlowed[cell] = true;
         }
     } }
@@ -1031,7 +1031,7 @@ MAC_ADDRESS(0x0c6bd8, 0x170)
 bool searchArray::build_combat_path(const army* current_army,
                                  int start_hex, int end_hex, int destination)
 {
-    if (!combatManager::validHex(destination))
+    if (!combatManager::ValidHex(destination))
         return false;
     if (current_army->groupToAttack != -1) {
         if (result.size() == 0)
@@ -1071,7 +1071,7 @@ MAC_ADDRESS(0x0c6da0, 0xd8)
 bool searchArray::check_enemy_armies(long hex, long cost,
                                   long current_group, long destination)
 {
-    if (!combatManager::validHex(hex))
+    if (!combatManager::ValidHex(hex))
         return false;
     const army* enemy = gpCombatManager->cell[hex].get_army();
     if (enemy == NULL)
@@ -1168,7 +1168,7 @@ bool searchArray::FindCombatPath(const army* current_army,
         if (cost > limit)
             continue;
 
-        if (combatManager::validHex(destination)
+        if (combatManager::ValidHex(destination)
                 && pc.flight_cost == 0) {
             long distance = combatManager::get_distance(pc.x, destination);
             if (distance < bestDistance) {
@@ -1184,7 +1184,7 @@ bool searchArray::FindCombatPath(const army* current_army,
         long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
             adjacent = current_army->GetAdjacentCellIndex(hex, direction);
-            if (!combatManager::validHex(adjacent))
+            if (!combatManager::ValidHex(adjacent))
                 continue;
 
             int flightCost = 0;
@@ -1262,7 +1262,7 @@ DC_ADDRESS(0x0a0f54, 0x15c)
 MAC_ADDRESS(0x0c7598, 0x194)
 void searchArray::PushCombatPoint(int index, int direction, int cost, int flight_cost, int limit)
 {
-    if (!combatManager::validHex(index))
+    if (!combatManager::ValidHex(index))
         return;
     if (cost > limit)
         return;

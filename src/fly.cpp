@@ -49,7 +49,7 @@ bool army::find_flyer_attack_cell(int start, int target) const
     for (long dir = 0; dir < COMBAT_DIRECTION_COUNT; dir++) {
         long adjacent = gpCombatManager->gAdjacentIndex[target][dir];
         long hex = adjacent - start + gridIndex;
-        if (adjacent >= 0 && combatManager::validHex(hex)
+        if (adjacent >= 0 && combatManager::ValidHex(hex)
                 && combatManager::get_distance(start, adjacent) <= getSpeed()
                 && canFit(hex, 0, NULL))
             return true;
@@ -75,7 +75,7 @@ DC_ADDRESS(0x0a1430, 0xe4)
 MAC_ADDRESS(0x0c8070, 0x14c)
 bool army::ValidFlight(int destIndex, bool bLiteralTest) const
 {
-    if (!combatManager::validHex(destIndex))
+    if (!combatManager::ValidHex(destIndex))
         return false;
 
     if (bLiteralTest || groupToAttack == -1 || indexToAttack == -1) {
@@ -102,7 +102,7 @@ DC_ADDRESS(0x0a1514, 0x7c)
 MAC_ADDRESS(0x0c81bc, 0xe4)
 int army::FlyTo(int destIndex, bool restore_facing)
 {
-    if (combatManager::validHex(destIndex)) {
+    if (combatManager::ValidHex(destIndex)) {
         int oldFacing = facing;
         removeAura();
         removeBinding();
@@ -112,7 +112,7 @@ int army::FlyTo(int destIndex, bool restore_facing)
             this->turn(true);
         playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
-        gpCombatManager->testRaiseDoor();
+        gpCombatManager->TestRaiseDoor();
     }
     return 0;
 }
@@ -134,8 +134,8 @@ MAC_ADDRESS(0x0c82a0, 0x5dc)
 int army::Fly(int destIndex)
 {
     unsigned char turn;
-    int sourceX = combatManager::gridX(gridIndex);
-    int destX = combatManager::gridX(destIndex);
+    int sourceX = combatManager::GridX(gridIndex);
+    int destX = combatManager::GridX(destIndex);
 
     if (sourceX > destX)
         turn = facing == FACING_DEFENDER;
@@ -144,11 +144,11 @@ int army::Fly(int destIndex)
     else
         turn = 0;
 
-    if (gpCombatManager->shouldLowerDoor(this, destIndex)) {
+    if (gpCombatManager->should_lower_door(this, destIndex)) {
         currFrameType = cs_wait;
         currFrameIndex = 0;
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
-        gpCombatManager->lowerDoor();
+        gpCombatManager->LowerDoor();
     }
 
     if (is(creatureDoubleWide) && turn)
@@ -176,12 +176,12 @@ int army::Fly(int destIndex)
                   / static_cast<float>(ttlLoops);
     int loop;
 
-    if (!gpCombatManager->isQuickCombat()) {
+    if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = 1;
         playSample(PRE_WALK_SAMPLE);
         playAnimation(cs_prewalk, -1, 0);
         playSample(WALK_SAMPLE);
-        gpCombatManager->removeArmyFromGrid(*this);
+        gpCombatManager->RemoveArmyFromGrid(*this);
 
         currFrameType = cs_walk;
         int numFlapFrames = stdIcon->GetNumFrames(cs_walk);
@@ -214,7 +214,7 @@ int army::Fly(int destIndex)
                 gpCombatManager->SaveBiggestExtent = true;
                 drawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;
-                bool scrolled = gpCombatManager->scrollTo(
+                bool scrolled = gpCombatManager->ScrollTo(
                     gpCombatManager->Extent, true, true, true);
                 ttlExtent.Include(gpCombatManager->Extent);
                 GameTime::DelayTil(glTimers[0]);
@@ -225,10 +225,10 @@ int army::Fly(int destIndex)
         }
     }
 
-    gpCombatManager->placeArmyInGrid(*this, destIndex);
+    gpCombatManager->PlaceArmyInGrid(*this, destIndex);
     gridIndex = destIndex;
 
-    if (!gpCombatManager->isQuickCombat()) {
+    if (!gpCombatManager->IsQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
         gpSoundManager->StopSample(armySample[WALK_SAMPLE]->memSample.memHSample);
         playAnimation(cs_postwalk, -1, 0);
@@ -245,7 +245,7 @@ DC_ADDRESS(0x0a19a0, 0xdc)
 MAC_ADDRESS(0x0c887c, 0xe4)
 int army::TeleportTo(int destIndex, bool restore_facing)
 {
-    if (combatManager::validHex(destIndex)) {
+    if (combatManager::ValidHex(destIndex)) {
         int oldFacing = facing;
         removeAura();
         removeBinding();
@@ -255,7 +255,7 @@ int army::TeleportTo(int destIndex, bool restore_facing)
             this->turn(true);
         playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
-        gpCombatManager->testRaiseDoor();
+        gpCombatManager->TestRaiseDoor();
     }
     return 0;
 }
@@ -266,8 +266,8 @@ MAC_ADDRESS(0x0c8960, 0x1bc)
 int army::Teleport(int destIndex)
 {
     unsigned char turn;
-    int sourceX = combatManager::gridX(gridIndex);
-    int destX = combatManager::gridX(destIndex);
+    int sourceX = combatManager::GridX(gridIndex);
+    int destX = combatManager::GridX(destIndex);
 
     if (sourceX > destX)
         turn = facing == FACING_DEFENDER;
@@ -283,21 +283,21 @@ int army::Teleport(int destIndex)
     if (turn)
         this->turn(true);
 
-    if (!gpCombatManager->isQuickCombat()) {
+    if (!gpCombatManager->IsQuickCombat()) {
         playSample(PRE_WALK_SAMPLE);
         playAnimation(cs_prewalk, -1, 0);
     }
 
-    gpCombatManager->removeArmyFromGrid(*this);
-    gpCombatManager->placeArmyInGrid(*this, destIndex);
+    gpCombatManager->RemoveArmyFromGrid(*this);
+    gpCombatManager->PlaceArmyInGrid(*this, destIndex);
     gridIndex = destIndex;
 
-    if (!gpCombatManager->isQuickCombat()) {
+    if (!gpCombatManager->IsQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
         playAnimation(cs_postwalk, -1, 0);
     }
 
-    if (!gpCombatManager->isQuickCombat())
+    if (!gpCombatManager->IsQuickCombat())
         playAnimation(cs_wait, 1, 0);
 
     cancelSpellType(0);

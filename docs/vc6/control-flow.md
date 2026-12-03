@@ -28,7 +28,7 @@ an unused declaration can affect VC6 register allocation elsewhere.
 The drawbridge example reaches the same conclusion from an exact starting
 body: restoring ordinary `DoorCanBeLowered` and const `hexcell::HasArmy`
 allows a positive gate guard and `else` to remove two jumps at 100%.
-`isWinner` restores its `army::is` calls and first-scan result, eliminating
+`IsWinner` restores its `army::is` calls and first-scan result, eliminating
 three jumps while retaining all 188 bytes. A failed direct-return probe alone
 had missed both forms.
 

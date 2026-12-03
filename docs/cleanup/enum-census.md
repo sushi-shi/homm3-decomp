@@ -376,7 +376,7 @@ Merges (each one commit):
 
 | Copy | Into | Evidence |
 | --- | --- | --- |
-| cmbtmgr.h `ECombatTerrainValue` (1/6) | `TTerrainType` `eTerrainSand`/`eTerrainSubterranean` | `determineCombatTerrain` stores them into the terrain int it also fills from `GetNativeTerrain`, `eTerrainWater` and `GroundSet` |
+| cmbtmgr.h `ECombatTerrainValue` (1/6) | `TTerrainType` `eTerrainSand`/`eTerrainSubterranean` | `DetermineCombatTerrain` stores them into the terrain int it also fills from `GetNativeTerrain`, `eTerrainWater` and `GroundSet` |
 | cmbtmgr.h `ECombatMineType` (4/6) | `EGameResource` `CRYSTAL`/`GOLD` | compared with `mine::type`, the mine's resource |
 | philai `AI_HERO_MOVE_SLEEP_DAY` | `EDayOfWeek::DAY_OF_WEEK_SUNDAY` | both compare `game::day` with 7 |
 | singleselectionwindow `EWaitDialogCreatures` | `TCreatureType` `eCreatureDevil`/`eCreatureArchDevil` | the rerolled creature indexes `akCreatureTypeTraits` |

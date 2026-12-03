@@ -67,7 +67,7 @@ bool combatManager::automate_catapult()
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     if (currentArmy->armyType != eCreatureCatapult)
         return false;
 
@@ -103,7 +103,7 @@ bool combatManager::automate_catapult()
     long index;
     count = 0;
     for (index = 0; index < 4; index++) {
-        if (getWallStrength(walls[index]) > 0)
+        if (get_wall_strength(walls[index]) > 0)
             count++;
     }
 
@@ -111,7 +111,7 @@ bool combatManager::automate_catapult()
         long weakest = 100;
         count = 0;
         for (index = 0; index < 4; index++) {
-            long strength = getWallStrength(walls[index]);
+            long strength = get_wall_strength(walls[index]);
             if (strength <= 0 || strength > weakest)
                 continue;
             if (strength < weakest)
@@ -124,7 +124,7 @@ bool combatManager::automate_catapult()
         long choice = SRandom(1, count);
         index = 0;
         for (; index < 4; index++) {
-            long strength = getWallStrength(walls[index]);
+            long strength = get_wall_strength(walls[index]);
             if (strength == weakest) {
                 --choice;
                 if (choice == 0)
@@ -169,7 +169,7 @@ DC_ADDRESS(0x06b12c, 0x13c)
 MAC_ADDRESS(0x0820fc, 0x1b8)  // anchor-callee: Main's other automate callee (no-Random sibling) + order-map
 bool combatManager::automate_first_aid_tent()
 {
-    const army* currentArmy = getCurrentArmy();
+    const army* currentArmy = get_current_army();
     int side = currentArmy->getControllingSide();
 
     if (currentArmy->armyType != eCreatureFirstAidTent)
@@ -217,7 +217,7 @@ DC_ADDRESS(0x06b268, 0xb0)
 MAC_ADDRESS(0x0822b4, 0xd0)
 void combatManager::do_animations()
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
 
     if (GameTime::IsPast(glTimers[0])) {
@@ -248,7 +248,7 @@ void combatManager::finishCreaturePlacement()
     currArmyGroup = 1;
     currArmyIndex = 0;
     turn_number = 0;
-    if (!isQuickCombat())
+    if (!IsQuickCombat())
         mainWindow->EndPlacementPhase();
     ResetRound();
 }
@@ -263,7 +263,7 @@ int combatManager::main(message& msg)
     do_animations();
 
     bool automaticTurn = false;
-    if (!isQuickCombat()
+    if (!IsQuickCombat()
             && gbThisNetHasControl && (autoCombatOn || g_goSolo)) {
         if (is_computer_action()) {
             while (msg.id != MESSAGE_KEY_DOWN
@@ -292,7 +292,7 @@ int combatManager::main(message& msg)
     if (CheckWin(&msg))
         return MESSAGE_DISPATCH_FORWARD;
 
-    if (!isQuickCombat()
+    if (!IsQuickCombat()
             && !automaticTurn) {
         // The retail command header retains the Dreamcast two-argument
         // prototype even though remote.cpp's Complete wrapper ignores the
@@ -327,7 +327,7 @@ int combatManager::main(message& msg)
 
             case RS_COMBAT_END_PLACEMENT:
                 finishCreaturePlacement();
-                nextArmy(true);
+                NextArmy(true);
                 break;
 
             case RS_PLAYER_DROPPED:
@@ -346,7 +346,7 @@ int combatManager::main(message& msg)
     }
 
     if (gbThisNetHasControl) {
-        army* currentArmy = getCurrentArmy();
+        army* currentArmy = get_current_army();
         if (currentArmy->getSpellTime(eSpellBerserk)) {
             currentArmy->goBerserk();
             if (CheckWin(&msg))
@@ -400,7 +400,7 @@ void combatManager::SetCombatDirections(int hex)
     long closest;
     long secondHex;
 
-    currentArmy = getCurrentArmy();
+    currentArmy = get_current_army();
     oldSide = currentArmy->groupToAttack;
     oldSlot = currentArmy->indexToAttack;
     currentArmy->groupToAttack = -1;
@@ -419,7 +419,7 @@ void combatManager::SetCombatDirections(int hex)
          attackAngle < COMBAT_ATTACK_ANGLE_COUNT; attackAngle++) {
         targetIndex = attackAngle / 2;
         firstHex = gAdjacentIndex[hex][targetIndex];
-        if (!validHex(firstHex))
+        if (!ValidHex(firstHex))
             continue;
         firstIsValid = cell[firstHex].bValidMove
                 && currentArmy->canFit(firstHex, 0, NULL)
@@ -522,7 +522,7 @@ void combatManager::HighlightHex(int hex)
 DC_ADDRESS(0x06be08, 0x1c)
 void combatManager::HighlightHex(int x, int y)
 {
-    HighlightHex(getGridIndex(x, y));
+    HighlightHex(GetGridIndex(x, y));
 }
 
 // Original: combatManager::ValidAttackHex; command.cpp:888
@@ -568,7 +568,7 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 // Initializing the vertical default before the guard scores 96.07%.
 // Separate numerator assignment followed by /= is also byte-flat in
 // Windows; the paired Mac compilation still has unresolved references.
-// Mac preserves (gridX - 1)*44 + 58 and the split 86/26 vertical
+// Mac preserves (GridX - 1)*44 + 58 and the split 86/26 vertical
 // border terms: these equal the Windows 14/112 offsets. This shared
 // decomposition is Windows-flat. yDifference preceding direction, named
 // float ratio components, and separate x-border subtraction recover every
@@ -593,10 +593,10 @@ unsigned char combatManager::checkSetMouseDirection(int x, int y, int hex)
 
     if (is_computer_action())
         return 0;
-    int xDifference = x - (gridX(hex) - 1) * 44;
+    int xDifference = x - (GridX(hex) - 1) * 44;
     xDifference -= 58;
-    int row = gridY(hex);
-    if (!rowIsOdd(row))
+    int row = GridY(hex);
+    if (!RowIsOdd(row))
         xDifference -= 22;
     xDifference -= 22;
     yDifference = y - 86 - row * 42;
@@ -659,9 +659,9 @@ MAC_ADDRESS(0x082ebc, 0x64)  // anchor-callee IsQuickCombat + current-army forwa
 // Original is_computer_action@@AAA_NXZ proves a private bool predicate.
 bool combatManager::is_computer_action()
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return true;
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     return is_computer_action(currentArmy);
 }
 
@@ -701,7 +701,7 @@ VA(0x00474bf0, 0x188)
 MAC_ADDRESS(0x082f20, 0x28c)  // anchor-global + retained nullary caller, retail-only overload
 bool combatManager::is_computer_action(const army* currentArmy)
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return true;
 
     hero* owner = currentArmy->getController();
@@ -845,7 +845,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 break;
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_2_ID:
-                combatSystemOptions();
+                CombatSystemOptions();
                 break;
 
             case TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID:
@@ -899,7 +899,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         false, true);
                 }
                 finishCreaturePlacement();
-                nextArmy(true);
+                NextArmy(true);
                 bBackgroundDrawn = 0;
                 DrawFrame(true, false, false, 0, true, false);
                 break;
@@ -918,10 +918,10 @@ int combatManager::ProcessCombatMsg(message& msg)
         if (msgTemp.id == MESSAGE_MOUSE_MOVE)
             break;
 
-        int gridIndex = getGridIndex(mouseX, mouseY);
+        int gridIndex = GetGridIndex(mouseX, mouseY);
         UpdateMouseGrid(gridIndex, 0);
 
-        if (!inCombatArea(mouseX, mouseY)) {
+        if (!InCombatArea(mouseX, mouseY)) {
             TurnOffHighlighter(true);
 
             mainWindow->m_heroSubWindows[0]->UnShow();
@@ -970,7 +970,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                                 == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
                         mainWindow->m_heroSubWindows[0]->Show();
                     }
-                } else if (validHex(gridIndex)) {
+                } else if (ValidHex(gridIndex)) {
                     if (cell[gridIndex].HasArmy()) {
                         army* stack = cell[gridIndex].get_army();
                         hero* owner = stack->getOwner();
@@ -1004,7 +1004,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                                && (cell[gridIndex].attributes & hexcell::IS_BLOCKED)
                                && cell[gridIndex].obstacleIndex != -1) {
                         TObstacle& obstacle =
-                            getObstacle(cell[gridIndex].obstacleIndex);
+                            GetObstacle(cell[gridIndex].obstacleIndex);
                         sprintf(gText,
                                 "Obstacle name: %s, owner: %d, visible:%s",
                                 obstacle.m_shape->m_spriteName, obstacle.m_owner,
@@ -1085,7 +1085,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                     && is_computer_action())
                 break;
             {
-                army* currentArmy = getCurrentArmy();
+                army* currentArmy = get_current_army();
                 if (currentArmy->armyType == eCreatureFaerieDragon
                         && currentArmy->sMonInfo.m_hasSpell) {
                     InitiateSpell(
@@ -1106,7 +1106,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-            viewArmy(getCurrentArmy(), 0);
+            ViewArmy(get_current_army(), 0);
             ResetMouse();
             break;
         }
@@ -1172,14 +1172,14 @@ void combatManager::ResetRound()
     }
 
     if (bSomeCreaturesVanish)
-        makeCreaturesVanish();
+        MakeCreaturesVanish();
 
     for (TObstacle* obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
         if (obstacle->m_duration > 0) {
             obstacle->m_duration--;
             if (obstacle->m_duration == 0) {
-                removeObstacle(obstacle - Obstacles.begin());
+                RemoveObstacle(obstacle - Obstacles.begin());
                 if (obstacle->m_dispelEffect != eSpellEffectNone)
                     SpellEffect(obstacle->m_dispelEffect, obstacle->m_hex, 100, false);
             }
@@ -1187,7 +1187,7 @@ void combatManager::ResetRound()
     }
 
     if (!InPlacementPhase
-            && !isQuickCombat()) {
+            && !IsQuickCombat()) {
         mainWindow->combat_message(
             (*g_generalText)[GENERAL_TEXT_COMBAT_ROUND], true, false);
     }
@@ -1234,18 +1234,18 @@ DC_ADDRESS(0x06d430, 0xd6)
 MAC_ADDRESS(0x0842bc, 0x15c)
 int combatManager::CheckWin(message* msg)
 {
-    if (isQuickCombat()
+    if (IsQuickCombat()
             && turn_number > 30)
         auto_resolve_combat();
 
-    if (!combatIsOver())
+    if (!CombatIsOver())
         return 0;
 
     bBattleOver = 1;
     winner = -1;
-    if (isWinner(currControl))
+    if (IsWinner(currControl))
         winner = currControl;
-    if (isWinner(1 - currControl)) {
+    if (IsWinner(1 - currControl)) {
         if (winner == -1)
             winner = 1 - currControl;
         else
@@ -1269,9 +1269,9 @@ MAC_ADDRESS(0x084418, 0x98)
 bool combatManager::is_outside_placement_boundry(int group, int index)
 {
     if (group == 0)
-        return gridX(index)
+        return GridX(index)
             > BattleTacticsAdvantage * 2 + 1;
-    return gridX(index)
+    return GridX(index)
         < BattleTacticsAdvantage * 2 + 15;
 }
 
@@ -1290,7 +1290,7 @@ bool combatManager::valid_wall_target(TWallTargetId wall)
     if (wall == eTargetMainBuilding
         && fortificationLevel < eFortificationCitadel)
         return false;
-    return getWallStrength(wall) > 0;
+    return get_wall_strength(wall) > 0;
 }
 
 // E:\gamedcs\command.cpp:1964
@@ -1349,7 +1349,7 @@ int combatManager::GetCommand(int newIndex)
         return SELECT_NULL;
     }
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
 
     if (fortificationLevel >= eFortificationCastle
             && newIndex == UPPER_TOWER_GRIDINDEX) {
@@ -1375,7 +1375,7 @@ int combatManager::GetCommand(int newIndex)
         return const_select_tower_info;
     }
 
-    if (!validHex(newIndex) || inInvisibleColumn(newIndex))
+    if (!ValidHex(newIndex) || InInvisibleColumn(newIndex))
         return SELECT_NULL;
 
     currentArmy->groupToAttack = -1;
@@ -1411,9 +1411,9 @@ int combatManager::GetCommand(int newIndex)
         if (currentArmy->canShoot(NULL)) {
             if (currentArmy->armyType == eCreatureArrowTower)
                 return SELECT_SPECIAL_ATTACK;
-            if (shotIsThroughWall(currentArmy, currentArmy->gridIndex,
+            if (ShotIsThroughWall(currentArmy, currentArmy->gridIndex,
                                   newIndex)
-                    || shotIsNotOptimal(currentArmy, target))
+                    || ShotIsNotOptimal(currentArmy, target))
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
@@ -1503,10 +1503,10 @@ int combatManager::RightClick(int newIndex)
         return 0;
     }
 
-    if (validHex(newIndex)
+    if (ValidHex(newIndex)
             && cell[newIndex].HasArmy()) {
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        viewArmy(cell[newIndex].get_army(), 1);
+        ViewArmy(cell[newIndex].get_army(), 1);
         ResetMouse();
         return 0;
     }
@@ -1529,7 +1529,7 @@ DC_ADDRESS(0x06db78, 0x2aa)
 MAC_ADDRESS(0x084cd8, 0x308)
 void combatManager::DoCommand(int command)
 {
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
 
     switch (command) {
     case SELECT_MOVE:
@@ -1593,9 +1593,9 @@ void combatManager::DoCommand(int command)
 
     case SELECT_ARMY_INFO:
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        if (!validHex(lastCellIndex))
+        if (!ValidHex(lastCellIndex))
             break;
-        viewArmy(cell[lastCellIndex].get_army(), 0);
+        ViewArmy(cell[lastCellIndex].get_army(), 0);
         ResetMouse();
         break;
 
@@ -1696,7 +1696,7 @@ void combatManager::show_looted_artifacts(
 }
 
 // DC command.cpp:2624 assigns min directly to the defender's mana.
-// Complete darkens the screen after freeArmies; the older port's earlier
+// Complete darkens the screen after FreeArmies; the older port's earlier
 // text drawing and extra results-dialog fade/surface setup are absent.
 VA(0x00477470, 0x58C)
 DC_ADDRESS(0x06e1c8, 0x6d0)
@@ -1772,8 +1772,8 @@ void combatManager::DoVictory(int winningGroup)
         }
     }
 
-    updateArmyGroup(0);
-    updateArmyGroup(1);
+    UpdateArmyGroup(0);
+    UpdateArmyGroup(1);
     if (Heroes[1]) {
         Heroes[1]->setPrimarySkill(ePriSkillAttack, OriginalAttackSkill);
         Heroes[1]->setPrimarySkill(ePriSkillDefense, OriginalDefenseSkill);
@@ -1787,14 +1787,14 @@ void combatManager::DoVictory(int winningGroup)
     std::vector<type_artifact> lootedArtifacts;
     if (winningGroup != -1) {
         if (Heroes[winningGroup]) {
-            calculateGainedExperience(winningGroup, &experience);
+            CalculateGainedExperience(winningGroup, &experience);
             // The LOCAL human's experience is awarded later, beside the
             // results window; a remote or AI winner gets it here.
             if (!IsLocalHuman[winningGroup])
                 Heroes[winningGroup]->giveExperience(experience, 1, true);
-            raiseSkeletons(winningGroup);
-            learnSpellFromEagleEye(winningGroup);
-            lootDeadHero(winningGroup, lootedArtifacts);
+            RaiseSkeletons(winningGroup);
+            LearnSpellFromEagleEye(winningGroup);
+            LootDeadHero(winningGroup, lootedArtifacts);
         }
         if (Heroes[winningGroup])
             Heroes[winningGroup]->applyBattleWinTemps();
@@ -1807,8 +1807,8 @@ void combatManager::DoVictory(int winningGroup)
             Heroes[1]->applyBattleLossTemps();
     }
 
-    freeArmies();
-    if (!isQuickCombat())
+    FreeArmies();
+    if (!IsQuickCombat())
         mainWindow->combat_message("", false, false);
     gpMouseManager->bNoChangePointer = 0;
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
@@ -1816,7 +1816,7 @@ void combatManager::DoVictory(int winningGroup)
     // DC command.cpp:2710 follows ShowPointer with this header helper;
     // Complete shares the pointer restoration before its result branches.
     gpMouseManager->Enable();
-    if (!isQuickCombat()) {
+    if (!IsQuickCombat()) {
         gpWindowManager->screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
                                                 WINDOW_SCREEN_HEIGHT);
         gpWindowManager->UpdateScreen();
@@ -1907,10 +1907,10 @@ DC_ADDRESS(0x06ea10, 0x108)
 MAC_ADDRESS(0x085d6c, 0xcc)
 void combatManager::CheckChangeSelector()
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     if (m_lastMovedArmy == currentArmy)
         return;
 
@@ -1935,7 +1935,7 @@ void combatManager::TurnOffSelector(bool draw_it)
     if (draw_it) {
         ResetLimitCreature();
         if (!m_lastMovedArmy->is(creatureImmobilized))
-            markCreatureEffect(m_lastMovedArmy->getOwningSide(),
+            MarkCreatureEffect(m_lastMovedArmy->getOwningSide(),
                                m_lastMovedArmy->index);
     }
 
@@ -1949,13 +1949,13 @@ DC_ADDRESS(0x06ebbc, 0x15c)
 MAC_ADDRESS(0x085f28, 0x258)
 void combatManager::CheckChangeHighlighter(int current_index)
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
     if (bBattleOver)
         return;
 
     army* currentArmy;
-    if (validHex(current_index) && cell[current_index].HasArmy())
+    if (ValidHex(current_index) && cell[current_index].HasArmy())
         currentArmy = cell[current_index].get_army();
     else
         currentArmy = NULL;
@@ -1966,7 +1966,7 @@ void combatManager::CheckChangeHighlighter(int current_index)
     ResetLimitCreature();
     if (highlighterOn) {
         if (cell[highlighterIndex].HasArmy())
-            markCreatureEffect(cell[highlighterIndex].armyGroup,
+            MarkCreatureEffect(cell[highlighterIndex].armyGroup,
                                cell[highlighterIndex].armyIndex);
         highlighterOn = 0;
         highlighterIndex = -1;
@@ -1984,7 +1984,7 @@ void combatManager::CheckChangeHighlighter(int current_index)
             currentArmy->currFrameIndex = 0;
         }
         int slot = currentArmy->index;
-        markCreatureEffect(currentArmy->getOwningSide(), slot);
+        MarkCreatureEffect(currentArmy->getOwningSide(), slot);
     }
 
     DrawFrame(true, true, false, 0, true, false);
@@ -2000,7 +2000,7 @@ void combatManager::TurnOffHighlighter(bool draw_it)
 
     if (draw_it) {
         ResetLimitCreature();
-        markCreatureEffect(cell[highlighterIndex].armyGroup,
+        MarkCreatureEffect(cell[highlighterIndex].armyGroup,
                            cell[highlighterIndex].armyIndex);
     }
 
@@ -2019,7 +2019,7 @@ inline bool combatManager::automateTower()
     if (fortificationLevel < eFortificationCitadel)
         return false;
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     if (currentArmy->armyType != eCreatureArrowTower)
         return false;
 
@@ -2136,7 +2136,7 @@ void combatManager::GetControl()
         gpInputManager->Flush();
 
     if (status == STATUS_ACTIVE
-            && !isQuickCombat())
+            && !IsQuickCombat())
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 
     CheckChangeSelector();
@@ -2225,7 +2225,7 @@ void combatManager::GetControl()
                     mainWindow->WidgetSetStatus(
                         0x7d8, 0x1000);
 
-                if (isInSecondPhase() || InPlacementPhase)
+                if (is_in_second_phase() || InPlacementPhase)
                     mainWindow->WidgetSetStatus(
                         0x7d9, 0x1000);
                 else
@@ -2259,7 +2259,7 @@ DC_ADDRESS(0x06f5f4, 0x70)
 MAC_ADDRESS(0x086cf8, 0xb4)
 void combatManager::ResetMouse()
 {
-    if (isQuickCombat())
+    if (IsQuickCombat())
         return;
 
     if (gbThisNetHasControl && iPlayer[currControl] >= 0
@@ -2281,7 +2281,7 @@ DC_ADDRESS(0x06f664, 0x1c0)
 MAC_ADDRESS(0x086dac, 0x1f8)
 unsigned char combatManager::process_move_then_attack(message& msg)
 {
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     int oldGridIndex = currentArmy->gridIndex;
     int oldFacing = currentArmy->facing;
 
@@ -2322,7 +2322,7 @@ unsigned char combatManager::process_move_then_attack(message& msg)
         return 1;
     }
 
-    checkApplyGoodMorale(currArmyGroup, currArmyIndex);
+    CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
     ResetCycleTimers();
     return 0;
 }
@@ -2333,7 +2333,7 @@ DC_ADDRESS(0x06f824, 0x160)
 MAC_ADDRESS(0x086fa4, 0x22c)
 void combatManager::process_first_aid(army* current_army)
 {
-    if (validHex(giNextActionGridIndex)) {
+    if (ValidHex(giNextActionGridIndex)) {
         army* targetArmy = cell[giNextActionGridIndex].get_army();
         int maximum = SRandom(
             1, static_cast<int>(
@@ -2344,7 +2344,7 @@ void combatManager::process_first_aid(army* current_army)
         targetArmy->residualDamage -= result;
         current_army->sMonInfo.attributes |= creatureDone;
 
-        if (!isQuickCombat()) {
+        if (!IsQuickCombat()) {
             SAMPLE2 sample = LoadPlaySample(
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
@@ -2363,7 +2363,7 @@ void combatManager::process_first_aid(army* current_army)
 // CheckChangeSelector are inlined here. GetName -> GetArmyName,
 // timer/selector calls and the text-resource getters stay; DC3653's max is
 // the library's reference selector (std::max). DC3625's extra FullUpdate in
-// the surrender-error arm is absent in Complete, and testRaiseDoor is
+// the surrender-error arm is absent in Complete, and TestRaiseDoor is
 // called here. Original DC public
 // ?ProcessNextAction@combatManager@@QAAHAAUmessage@@_N@Z proves bool
 // automaticTurn.
@@ -2372,7 +2372,7 @@ DC_ADDRESS(0x06f984, 0x82a)
 MAC_ADDRESS(0x0871d0, 0xb3c)  // anchor-callee exhaustive + single-fn gap
 int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 {
-    if (!isQuickCombat()) {
+    if (!IsQuickCombat()) {
         mainWindow->ClearCombatMessages();
         mainWindow->m_heroSubWindows[0]->UnShow();
         mainWindow->m_heroSubWindows[1]->UnShow();
@@ -2383,7 +2383,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     }
 
     gbProcessingCombatAction = 1;
-    if (!isQuickCombat()) {
+    if (!IsQuickCombat()) {
         if (giNextAction)
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         UpdateMouseGrid(-1, 1);
@@ -2410,7 +2410,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             ShutDown(NULL);
     }
 
-    army* currentArmy = getCurrentArmy();
+    army* currentArmy = get_current_army();
     int returnValue = 0;
 
     if (CheckWin(&msg)) {
@@ -2443,7 +2443,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             ResetMouse();
             return 2;
         }
-        checkApplyGoodMorale(currArmyGroup, currArmyIndex);
+        CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
         ResetCycleTimers();
         break;
@@ -2459,7 +2459,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             return 2;
         }
         if (currentArmy->armyType != eCreatureArrowTower) {
-            checkApplyGoodMorale(currArmyGroup, currArmyIndex);
+            CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
             memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
             currentArmy->checkObstacleAttacks(false);
         }
@@ -2472,7 +2472,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         currentArmy->castSpell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
-        checkApplyGoodMorale(currArmyGroup, currArmyIndex);
+        CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
         ResetCycleTimers();
         break;
@@ -2564,7 +2564,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         any_action_taken = 1;
         currentArmy->attackWall(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
-        checkApplyGoodMorale(currArmyGroup, currArmyIndex);
+        CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
         ResetCycleTimers();
         break;
@@ -2587,14 +2587,14 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         return 2;
     }
 
-    testRaiseDoor();
+    TestRaiseDoor();
     if (returnValue) {
-        while (!nextArmy(true)) {
+        while (!NextArmy(true)) {
             ResetRound();
         }
     }
     CheckChangeSelector();
-    updateArmyLuckAndMorale();
+    UpdateArmyLuckAndMorale();
     gbProcessingCombatAction = 0;
     ResetMouse();
     return 1;
@@ -2612,7 +2612,7 @@ void combatManager::ResetCyclingCreatures()
             if (!stack->is(creatureImmobilized)
                     && stack->currFrameType == cs_fidget) {
                 cyclingCreatures++;
-                markCreatureEffect(side, slot);
+                MarkCreatureEffect(side, slot);
             }
         }
     }
@@ -2688,7 +2688,7 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
 
     bBackgroundDrawn = 0;
     if (iCombatGridLevel)
-        SetupGridForArmy(getCurrentArmy());
+        SetupGridForArmy(get_current_army());
     if (draw_it_now)
         DrawFrame(true, false, false, 0, true, false);
     ResetMouse();
@@ -2736,9 +2736,9 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
         numArmies[iSide]++;
 
     if (bFizzleItIn
-            && !isQuickCombat()) {
+            && !IsQuickCombat()) {
         ResetLimitCreature();
-        markCreatureEffect(iSide, slot);
+        MarkCreatureEffect(iSide, slot);
         ComputeMaxExtent();
         gpWindowManager->SaveFizzleSourceX(Extent);
         DrawFrame(false, false, false, 0, true, false);

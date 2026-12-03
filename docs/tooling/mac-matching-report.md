@@ -763,7 +763,7 @@ no further source-backed edit adopted.
 `combatManager::chooseFaerieDragonSpellTarget` has a reviewed Mac body at
 0:0x22e64..0x22f94, located through its sole caller, four ordered spell and
 caster calls, loop bound, grid arithmetic and army fields. The shared
-canonical `gridX` and `inInvisibleColumn` inline bodies were exposed through
+canonical `GridX` and `InInvisibleColumn` inline bodies were exposed through
 their original `cmbtmgr.h` positions for the Mac view. The pair is admitted
 and scores 95.07% (289/304 bytes), with 4/4 Mac calls aligned and equal
 304-byte linked code spans after supported linker transforms. A focused AI

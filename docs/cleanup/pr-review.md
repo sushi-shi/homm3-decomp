@@ -175,7 +175,7 @@ is not proof of unique original C++ text.
 | #197 | Explicit `__fastcall` agrees with the documented ECX-first `/Gr` interface; per-element references retain `questActiveforPlayer` and insertion order. Header and all three calling units were checked. This does not establish a newly repaired ABI. |
 | #198 | Each legacy dword is captured before overlapping `NewmapCell`/`ExtraInfoUnion` writes. Existing bit widths and enum storage stay intact. Retail receives the cell in ECX and version in EDX. Unused `CurrentArtifactInfo`, `CurrentUpgradeWagonInfo`, and `CurrentVisitedInfo` declarations remain a separate cleanup lead. |
 | #199 | Moving path construction before `try` leaves stream construction, call, destruction and exception handler together. The retail EH store at `+0x50` occurs during path copying; scheduling does not prove all original path work was outside the exception region. No independent raw EH-data audit is claimed. |
-| #201 | Reused side/index values feed the same `markCreatureEffect` calls; all `getOwningSide` helpers and damage sequencing remain. Missing names in the older optimized DC local inventory do not disprove meaningful extra locals. |
+| #201 | Reused side/index values feed the same `MarkCreatureEffect` calls; all `getOwningSide` helpers and damage sequencing remain. Missing names in the older optimized DC local inventory do not disprove meaningful extra locals. |
 | #202 | Positive fixed countdowns preserve iteration counts and widget order. Row scopes already existed; this introduces no bare lifetime block. |
 | #203 | Every reused town pointer is assigned on its path; cursor offsets read initialized values. `path_cell` and `new_cursor` are native spellings, and cursor/trigger helpers remain. |
 | #205 | `game::getAlignment` owns the version-0 elemental exception and replaces duplicated logic correctly. Mac `0:0x2f990` supports alliance normalization's operation/helper path, not a unique count of scalar names. The native `_N` parameter evidence remains. |
@@ -249,7 +249,7 @@ six original PR hunks applied; no semantic hunk was omitted or rewritten.
 ### Corrected #191 and local integration
 
 The nine-state run also tested #191 with `needToTurn` restored and the GAME
-alias removed. `initNonVisualVars` reached 100 from 99.9631 and `ShowMassSpell`
+alias removed. `InitNonVisualVars` reached 100 from 99.9631 and `ShowMassSpell`
 reached 100 from 96.3708, but the remaining `SetCombatDirections` restructuring
 fell from 91.3686 to 91.0034. This was an edited-function loss, not unexplained
 unchanged-source CUR noise. It is recorded rather than hidden behind the two

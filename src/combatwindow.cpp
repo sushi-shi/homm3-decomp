@@ -416,7 +416,7 @@ MAC_ADDRESS(0x080d48, 0x400)
 void TCombatWindow::combat_message(const char* new_text,
                                    bool keep, bool priority)
 {
-    if (gpCombatManager->isQuickCombat())
+    if (gpCombatManager->IsQuickCombat())
         return;
     if (!m_controlSubWindow->m_rolloverWidget)
         return;

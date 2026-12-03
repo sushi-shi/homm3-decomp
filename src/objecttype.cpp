@@ -922,7 +922,7 @@ VA_COMPGEN(0x004b6be0, 0x4B, IMPLICIT_DTOR, runtime_error)
 // cmbtmgr's TObstacle specialization.
 VA_COMPGEN(0x00516c10, 0x20A, VECTOR_INSERT_SINGLE, _TImageInfo)
 
-// This insertion and setupAndLoadObstacles both call this folded size
+// This insertion and SetupAndLoadObstacles both call this folded size
 // helper.
 VA_COMPGEN(0x00517750, 0x21, VECTOR_SIZE, _TImageInfo)
 

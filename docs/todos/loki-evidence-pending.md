@@ -369,7 +369,7 @@ Four pairs the call graph had given to a neighbour were settled against
 the compiled bodies (`config/loki/game.toml [[pairs.reviewed]]`):
 `ValidSpellTarget` is 0x081a71c8 (0x081a797c is `HasValidSpellTarget`) and
 `updateRadar(type_point, ...)` is 0x0806511c (0x08065d04 is the `bool`
-overload). `combatManager::nextArmy`'s pair (0x08174190, a net-handler
+overload). `combatManager::NextArmy`'s pair (0x08174190, a net-handler
 setup) is wrong and has no candidate yet.
 
 ### Not paired yet

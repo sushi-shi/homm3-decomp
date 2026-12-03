@@ -290,8 +290,8 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | `events.cpp` `doEventShrine` | `result.c_str();` statement with no effect | retail shape, kept |
 | `events.cpp` `creatureBankEvent` | `j <= 6` loops over resources | `< NUM_RESOURCES` changes the compare; `<= GOLD` is possible but not clearer |
 | `events.cpp` | a third `do_monster_join_dialog(hero*, TCreatureType, int)` declaration before creatureBankEvent repeats the one at the monsters family | declaration removal not measured this batch |
-| `cmbtmgr.cpp` `combineGroups` (DC only, no retail RVA) | the inner loop has no break: one source stack is added to every empty destination slot (later adds pass the dismissed CREATURE_NONE) | DC behaviour; reported |
-| `cmbtmgr.cpp` `keepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
+| `cmbtmgr.cpp` `CombineGroups` (DC only, no retail RVA) | the inner loop has no break: one source stack is added to every empty destination slot (later adds pass the dismissed CREATURE_NONE) | DC behaviour; reported |
+| `cmbtmgr.cpp` `KeepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
 | `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
 | `remote.cpp` `CChatManager` | 20 hard-coded beside the configurable `m_maxLines` (addChat, resumeTimeOuts, clearChat, lineCounts) | retail |
 | `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::drawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
