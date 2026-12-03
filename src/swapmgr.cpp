@@ -1392,9 +1392,9 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
 
     if (gbInCampaign
         && oldArtifact.type == eArtifactArmageddonsBlade
-        && gpGame->m_campaign.isCurrentScenario(ARMAGEDDONS_BLADE_CAMPAIGN,
+        && gpGame->m_campaign.isCurrentScenario(CAMPAIGN_AB,
                                                 ARMAGEDDONS_BLADE_MAP)
-        && ourHero->id != ARMAGEDDONS_BLADE_EXEMPT_HERO) {
+        && ourHero->id != eHeroGelu) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

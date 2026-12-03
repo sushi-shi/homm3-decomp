@@ -203,12 +203,11 @@ enum ESwapRolloverWidgetId {
     kSwapNoRefreshWidget = 300,
 };
 
-// Complete's campaign-only guard in handle_artifact_click. Retail fixes the
-// scenario ordinals and the one exempt hero id directly.
+// Complete's campaign-only guard in handle_artifact_click: in the
+// Armageddon's Blade campaign (CAMPAIGN_AB) only Gelu (eHeroGelu) may take
+// the blade off in this map, the campaign's eighth (retail fixes 7).
 enum EArmageddonsBladeCampaignGuard {
-    ARMAGEDDONS_BLADE_CAMPAIGN = 7,
-    ARMAGEDDONS_BLADE_MAP = 7,
-    ARMAGEDDONS_BLADE_EXEMPT_HERO = 148
+    ARMAGEDDONS_BLADE_MAP = 7
 };
 
 class CTradeRequestDoneMsg : public CNetMsg {
