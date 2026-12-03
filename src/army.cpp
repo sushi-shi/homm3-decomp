@@ -3591,7 +3591,7 @@ void army::attackWall(TWallTargetId wall,
     long levels;
     int roll = sRandom(1, 100);
     for (levels = 0; levels < 2; levels++) {
-        roll -= ballistics.m_levelChance[levels];
+        roll -= ballistics.chance_to_inflict_damage[levels];
         if (roll <= 0)
             break;
     }

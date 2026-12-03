@@ -604,7 +604,7 @@ unsigned char initializeBallisticsTable()
         g_ballisticsTraits[i].shots = atoi(values[column++]);
         int level;
         for (level = 0; level < 3; ++level)
-            g_ballisticsTraits[i].m_levelChance[level] =
+            g_ballisticsTraits[i].chance_to_inflict_damage[level] =
                 atoi(values[column++]);
     }
 

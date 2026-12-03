@@ -122,7 +122,7 @@ struct type_ballistics_traits {
     // the answer is 0, 1 or 2. The ballist.txt parser independently
     // proves THREE source entries at +5..+7; only the first two need be
     // subtracted because falling through both already selects level 2.
-    signed char m_levelChance[3];       // +0x5
+    signed char chance_to_inflict_damage[3];       // +0x5
 };
 SIZE(type_ballistics_traits, 8);
 
