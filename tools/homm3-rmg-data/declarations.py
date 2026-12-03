@@ -225,7 +225,11 @@ def generate(sources):
     for filename, anchor in (
             ('src/rmg.cpp', 'type_random_map_generator::initializeObjectGenerators'),
             ('src/rmg_terrain.cpp', 'g_rmgTerrainPatterns'),
-            ('src/game.cpp', 'g_creatureGenerator1Types')):
+            # game.cpp's translation unit supplies the adventure-map domains
+            # (EMapDimension, ...); the generator table itself now lives in
+            # creaturetype.cpp, where retail places it in all three images.
+            ('src/game.cpp', 'g_mineProduction'),
+            ('src/creaturetype.cpp', 'g_creatureGenerator1Types')):
         sources.definition(filename, anchor)
         declarations.index(sources.units[filename][0])
     # Key colours remain source-owned even when no extracted TU uses that enum.
