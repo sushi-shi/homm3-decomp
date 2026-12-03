@@ -2375,10 +2375,10 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     m_funds = NULL;
     m_subtractCostMode = 1;
     for (short i = 0; i < 4; ++i) {
-        TCreatureType type = currentGenerator->m_type[i];
+        TCreatureType type = currentGenerator->type[i];
         if (type != eCreatureNone) {
             m_creatures.push_back(type_creature_source(
-                type, &currentGenerator->m_population[i],
+                type, &currentGenerator->population[i],
                 akCreatureTypeTraits[type].level == 0));
         }
     }

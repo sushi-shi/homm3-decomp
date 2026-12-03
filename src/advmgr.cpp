@@ -2598,7 +2598,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         generator& mapGenerator = gpGame->m_generators[testCell->m_extraInfo];
         int owner = mapGenerator.getOwner();
         // DC3324/3345 records int.
-        int generatorType = mapGenerator.m_genType;
+        int generatorType = mapGenerator.genType;
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
@@ -2614,7 +2614,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         generator& mapGenerator = gpGame->m_generators[testCell->m_extraInfo];
         int owner = mapGenerator.getOwner();
         // DC3324/3345 records int.
-        int generatorType = mapGenerator.m_genType;
+        int generatorType = mapGenerator.genType;
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
@@ -6149,7 +6149,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 break;
             case CREATURE_GENERATOR_1: {
                 int owner = gpGame->m_generators[testCell->m_extraInfo].getOwner();
-                int type = gpGame->m_generators[testCell->m_extraInfo].m_genType;
+                int type = gpGame->m_generators[testCell->m_extraInfo].genType;
                 if (owner != -1) {
                     sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
@@ -6164,7 +6164,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             }
             case CREATURE_GENERATOR_4: {
                 int owner = gpGame->m_generators[testCell->m_extraInfo].getOwner();
-                int type = gpGame->m_generators[testCell->m_extraInfo].m_genType;
+                int type = gpGame->m_generators[testCell->m_extraInfo].genType;
                 if (owner != -1) {
                     sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,

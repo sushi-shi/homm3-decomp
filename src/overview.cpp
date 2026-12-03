@@ -2005,14 +2005,14 @@ TOverviewWindow::TOverviewWindow()
         // Windows keeps the original assignment (see above); Mac 0x139bac
         // compares the class byte with 0x11.
 #ifdef HOMM3_TARGET_MAC
-        if (gpGame->m_generators[i].m_genClass == CREATURE_GENERATOR_1)
+        if (gpGame->m_generators[i].genClass == CREATURE_GENERATOR_1)
 #else
-        if (gpGame->m_generators[i].m_genClass = CREATURE_GENERATOR_1)
+        if (gpGame->m_generators[i].genClass = CREATURE_GENERATOR_1)
 #endif
         {
-            addFlaggableItem(gpGame->m_generators[i].m_genType);
+            addFlaggableItem(gpGame->m_generators[i].genType);
         } else {
-            switch (gpGame->m_generators[i].m_genType) {
+            switch (gpGame->m_generators[i].genType) {
             case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
                 addFlaggableItem('P');
                 break;

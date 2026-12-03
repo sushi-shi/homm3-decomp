@@ -1250,15 +1250,15 @@ int NewfullMap::readGeneratorData(
         return -1;
 
     CObjectType& objectType = ObjectTypes[generatorObject->m_typeIndex];
-    tempGenerator.m_genType = static_cast<char>(objectType.m_extra);
-    tempGenerator.m_genClass = static_cast<char>(objectType.m_objectType);
+    tempGenerator.genType = static_cast<char>(objectType.m_extra);
+    tempGenerator.genClass = static_cast<char>(objectType.m_objectType);
 
     int x;
     int y;
     generatorObject->findTrigger(x, y);
-    tempGenerator.m_mapX = static_cast<unsigned char>(x);
-    tempGenerator.m_mapY = static_cast<unsigned char>(y);
-    tempGenerator.m_mapZ = generatorObject->m_z;
+    tempGenerator.mapX = static_cast<unsigned char>(x);
+    tempGenerator.mapY = static_cast<unsigned char>(y);
+    tempGenerator.mapZ = generatorObject->m_z;
     tempGenerator.initialize(owner);
 
     gpGame->m_generators.push_back(tempGenerator);
@@ -3136,10 +3136,10 @@ void NewfullMap::resolveRandomDwellings()
         int generatorType;
         if (creature == eCreatureStoneGolem) {
             setObjectType(dwelling.m_object, CREATURE_GENERATOR_4, 1, -1);
-            newGenerator.m_genClass = CREATURE_GENERATOR_4;
+            newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = 1;
         } else {
-            newGenerator.m_genClass = CREATURE_GENERATOR_1;
+            newGenerator.genClass = CREATURE_GENERATOR_1;
             generatorType = 79;
             do {
             } while (g_creatureGenerator1Types[generatorType] != creature
@@ -3161,10 +3161,10 @@ void NewfullMap::resolveRandomDwellings()
 
         int triggerY;
         dwelling.m_object->findTrigger(x, triggerY);
-        newGenerator.m_genType = static_cast<char>(generatorType);
-        newGenerator.m_mapX = static_cast<unsigned char>(x);
-        newGenerator.m_mapY = static_cast<unsigned char>(triggerY);
-        newGenerator.m_mapZ = dwelling.m_object->m_z;
+        newGenerator.genType = static_cast<char>(generatorType);
+        newGenerator.mapX = static_cast<unsigned char>(x);
+        newGenerator.mapY = static_cast<unsigned char>(triggerY);
+        newGenerator.mapZ = dwelling.m_object->m_z;
         newGenerator.initialize(dwelling.m_owner);
 
         gpGame->m_generators.push_back(newGenerator);

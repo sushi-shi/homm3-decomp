@@ -443,18 +443,18 @@ void town::setSummoningGenerator()
 
     int creatureCount = 0;
     for (i = 0; i < 4; ++i) {
-        if (thisGenerator.m_type[i] != eCreatureNone)
+        if (thisGenerator.type[i] != eCreatureNone)
             ++creatureCount;
     }
 
     if (creatureCount) {
         int selectedCreature = rand() % creatureCount;
         for (i = 0; i < 4; ++i) {
-            if (thisGenerator.m_type[i] != eCreatureNone
+            if (thisGenerator.type[i] != eCreatureNone
                 && selectedCreature-- == 0)
                 break;
         }
-        summoningType = thisGenerator.m_type[i];
+        summoningType = thisGenerator.type[i];
         summoningPopulation =
             akCreatureTypeTraits[summoningType].growthRate;
     }

@@ -2901,9 +2901,9 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
                               g_netLocalGamePos))
         return 0;
     if (currentGenerator.getOwner() != g_netLocalGamePos
-        && currentGenerator.m_guards.hasCreatures()) {
+        && currentGenerator.guards.hasCreatures()) {
         value = aiValueOfCombat(currentHero, NULL,
-                                   currentGenerator.m_guards, NULL, cell);
+                                   currentGenerator.guards, NULL, cell);
     }
 
     if (value <= -500000000)
@@ -2933,7 +2933,7 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
                == VICTORY_CONDITION_FLAG_ALL_GENERATORS
         && !gpGame->onSameTeam(currentGenerator.getOwner(),
                                g_netLocalGamePos)
-        && gpGame->getAlignment(currentGenerator.m_type[0]) != -1) {
+        && gpGame->getAlignment(currentGenerator.type[0]) != -1) {
         value += 5000000 / gpGame->m_generators.size();
     }
     return value;

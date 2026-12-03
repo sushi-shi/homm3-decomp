@@ -542,22 +542,22 @@ SIZE(TownExtra, 0x88);
 // Dreamcast types genClass, genType, playerOwner and town_id as signed char.
 class generator {
 public:
-    signed char m_genClass;  // +0x00
-    signed char m_genType;  // +0x01
+    signed char genClass;  // +0x00
+    signed char genType;  // +0x01
     char m_paddingBeforeCreatureTypes[2];
-    TCreatureType m_type[4];  // +0x04  (DC 0x1CF0, 16 B)
+    TCreatureType type[4];  // +0x04  (DC 0x1CF0, 16 B)
     // +0x14. Four SHORTS, not two ints: the constructor's fused loop
     // walks `type` by 4 and this row by 2 over the same four
     // iterations.
-    short m_population[4];
-    armyGroup m_guards;  // +0x1c
-    unsigned char m_mapX;  // +0x54
-    unsigned char m_mapY;  // +0x55
-    unsigned char m_mapZ;  // +0x56
+    short population[4];
+    armyGroup guards;  // +0x1c
+    unsigned char mapX;  // +0x54
+    unsigned char mapY;  // +0x55
+    unsigned char mapZ;  // +0x56
 
 protected:
-    signed char m_playerOwner;  // +0x57
-    signed char m_townId;  // +0x58
+    signed char playerOwner;  // +0x57
+    signed char town_id;  // +0x58
 
 public:
     char m_paddingAfterTownId[3];
@@ -567,7 +567,7 @@ public:
     // Dreamcast's generator-event xref records three calls to get_owner;
     // inlined in retail.
     DC_ADDRESS(0x01feac, 0xe)
-    inline long getOwner() const { return m_playerOwner; }
+    inline long getOwner() const { return playerOwner; }
     // Raw DC publics for load/save return bool (QAA_N); Complete ports the file argument.
     bool load(TAbstractFile* infile);
     // update_bonus's negative twin. Retail has no retained row between

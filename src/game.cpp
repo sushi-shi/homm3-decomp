@@ -316,16 +316,16 @@ VA(0x004b8550, 0x48)
 DC_ADDRESS(0x0a2da0, 0xa6)
 MAC_ADDRESS(0x0ca11c, 0x88)
 generator::generator()
-    : m_genClass(-1), m_genType(-1)
+    : genClass(-1), genType(-1)
 {
-    m_playerOwner = -1;
-    m_mapX = -1;
-    m_mapY = -1;
-    m_mapZ = -1;
-    m_townId = -1;
+    playerOwner = -1;
+    mapX = -1;
+    mapY = -1;
+    mapZ = -1;
+    town_id = -1;
     for (int i = 0; i < 4; i++) {
-        m_type[i] = eCreatureNone;
-        m_population[i] = 0;
+        type[i] = eCreatureNone;
+        population[i] = 0;
     }
 }
 
@@ -334,33 +334,33 @@ DC_ADDRESS(0x0a2e48, 0x194)
 MAC_ADDRESS(0x0ca1a4, 0x200)
 bool generator::load(TAbstractFile* infile)
 {
-    if (infile->read(&m_playerOwner, sizeof(m_playerOwner)) !=
-        sizeof(m_playerOwner))
+    if (infile->read(&playerOwner, sizeof(playerOwner)) !=
+        sizeof(playerOwner))
         return false;
-    if (infile->read(&m_genClass, sizeof(m_genClass)) != sizeof(m_genClass))
+    if (infile->read(&genClass, sizeof(genClass)) != sizeof(genClass))
         return false;
-    if (infile->read(&m_genType, sizeof(m_genType)) != sizeof(m_genType))
+    if (infile->read(&genType, sizeof(genType)) != sizeof(genType))
         return false;
 
     for (int slot = 0; slot < 4; slot++) {
-        m_type[slot] = TCreatureType(readValue<unsigned char>(infile));
-        if (m_type[slot] == g_savedCreatureNone)
-            m_type[slot] = eCreatureNone;
+        type[slot] = TCreatureType(readValue<unsigned char>(infile));
+        if (type[slot] == g_savedCreatureNone)
+            type[slot] = eCreatureNone;
     }
 
-    if (infile->read(m_population, sizeof(m_population)) != sizeof(m_population))
+    if (infile->read(population, sizeof(population)) != sizeof(population))
         return false;
-    if (infile->read(&m_mapX, sizeof(m_mapX)) != sizeof(m_mapX))
+    if (infile->read(&mapX, sizeof(mapX)) != sizeof(mapX))
         return false;
-    if (infile->read(&m_mapY, sizeof(m_mapY)) != sizeof(m_mapY))
+    if (infile->read(&mapY, sizeof(mapY)) != sizeof(mapY))
         return false;
-    if (infile->read(&m_mapZ, sizeof(m_mapZ)) != sizeof(m_mapZ))
+    if (infile->read(&mapZ, sizeof(mapZ)) != sizeof(mapZ))
         return false;
-    if (m_guards.load(infile) == -1)
+    if (guards.load(infile) == -1)
         return false;
 
     bool success =
-        infile->read(&m_townId, sizeof(m_townId)) == sizeof(m_townId);
+        infile->read(&town_id, sizeof(town_id)) == sizeof(town_id);
     return success;
 }
 
@@ -369,21 +369,21 @@ DC_ADDRESS(0x0a2fdc, 0xe6)
 MAC_ADDRESS(0x0ca3a4, 0x188)
 bool generator::save(TAbstractFile* outfile)
 {
-    outfile->write(&m_playerOwner, sizeof(m_playerOwner));
-    outfile->write(&m_genClass, sizeof(m_genClass));
-    outfile->write(&m_genType, sizeof(m_genType));
+    outfile->write(&playerOwner, sizeof(playerOwner));
+    outfile->write(&genClass, sizeof(genClass));
+    outfile->write(&genType, sizeof(genType));
 
     for (int slot = 0; slot < 4; slot++) {
-        writeValue<char>(outfile, m_type[slot]);
+        writeValue<char>(outfile, type[slot]);
     }
 
-    outfile->write(m_population, sizeof(m_population));
-    outfile->write(&m_mapX, sizeof(m_mapX));
-    outfile->write(&m_mapY, sizeof(m_mapY));
-    outfile->write(&m_mapZ, sizeof(m_mapZ));
-    m_guards.save(outfile);
+    outfile->write(population, sizeof(population));
+    outfile->write(&mapX, sizeof(mapX));
+    outfile->write(&mapY, sizeof(mapY));
+    outfile->write(&mapZ, sizeof(mapZ));
+    guards.save(outfile);
     bool saved =
-        outfile->write(&m_townId, sizeof(m_townId)) == sizeof(m_townId);
+        outfile->write(&town_id, sizeof(town_id)) == sizeof(town_id);
     return saved;
 }
 
@@ -396,18 +396,18 @@ DC_ADDRESS(0x0a30c4, 0xb2)
 MAC_ADDRESS(0x0ca52c, 0xf8)
 void generator::removeBonus()
 {
-    if (m_playerOwner < 0)
+    if (playerOwner < 0)
         return;
 
-    playerData& player = gpGame->player[m_playerOwner];
-    int alignment = gpGame->getAlignment(m_type[0]);
+    playerData& player = gpGame->player[playerOwner];
+    int alignment = gpGame->getAlignment(type[0]);
     if (alignment == -1)
         return;
 
     for (long i = 0; i < player.numTowns; i++) {
         town* currentTown = gpGame->getTown(player.m_townIds[i]);
         if (currentTown->townType == alignment)
-            currentTown->changeGeneratorBonus(m_type[0], -1);
+            currentTown->changeGeneratorBonus(type[0], -1);
     }
 }
 
@@ -416,11 +416,11 @@ DC_ADDRESS(0x0a3178, 0xd8)
 MAC_ADDRESS(0x0ca624, 0xf8)
 inline void generator::updateBonus()
 {
-    if (m_playerOwner < 0)
+    if (playerOwner < 0)
         return;
 
-    playerData& player = gpGame->player[m_playerOwner];
-    int creature = m_type[0];
+    playerData& player = gpGame->player[playerOwner];
+    int creature = type[0];
     int townType = gpGame->getAlignment(creature);
     if (townType == -1)
         return;
@@ -428,7 +428,7 @@ inline void generator::updateBonus()
     for (int index = 0; index < player.numTowns; index++) {
         town* currentTown = gpGame->getTown(player.m_townIds[index]);
         if (currentTown->townType == townType)
-            currentTown->changeGeneratorBonus(m_type[0], 1);
+            currentTown->changeGeneratorBonus(type[0], 1);
     }
 }
 
@@ -437,11 +437,11 @@ DC_ADDRESS(0x0a3250, 0x38)
 MAC_ADDRESS(0x0ca71c, 0x5c)
 void generator::setOwner(long owner)
 {
-    if (owner == m_playerOwner)
+    if (owner == playerOwner)
         return;
 
     removeBonus();
-    m_playerOwner = owner;
+    playerOwner = owner;
     updateBonus();
 }
 
@@ -451,27 +451,27 @@ MAC_ADDRESS(0x0ca778, 0xf4)
 void generator::initialize(long newOwner)
 {
     for (int slot = 0; slot < 4; slot++) {
-        m_type[slot] = eCreatureNone;
-        m_population[slot] = 0;
+        type[slot] = eCreatureNone;
+        population[slot] = 0;
     }
-    m_guards.initialize();
+    guards.initialize();
 
     const TCreatureType* types;
     int typeCount;
-    if (m_genClass == CREATURE_GENERATOR_1) {
-        int generatorType = m_genType;
+    if (genClass == CREATURE_GENERATOR_1) {
+        int generatorType = genType;
         types = &g_creatureGenerator1Types[generatorType];
         typeCount = 1;
     } else {
-        int generatorType = m_genType;
+        int generatorType = genType;
         types = g_creatureGenerator4Types[generatorType];
         typeCount = 4;
     }
 
-    m_townId = -1;
-    m_playerOwner = -1;
+    town_id = -1;
+    playerOwner = -1;
     while (typeCount--) {
-        m_type[typeCount] = types[typeCount];
+        type[typeCount] = types[typeCount];
     }
 
     grow(1);
@@ -483,16 +483,16 @@ DC_ADDRESS(0x0a3320, 0xfc)
 MAC_ADDRESS(0x0ca86c, 0xa8)
 void generator::grow(int unusedArg)
 {
-    m_guards.initialize();
+    guards.initialize();
     for (long i = 0; i < 4; i++) {
-        if (m_type[i] != eCreatureNone) {
-            m_population[i] = akCreatureTypeTraits[m_type[i]].growthRate;
+        if (type[i] != eCreatureNone) {
+            population[i] = akCreatureTypeTraits[type[i]].growthRate;
             // DC game.cpp:614 records this traits assignment after the
             // population write.
             const TCreatureTypeTraits* traits =
-                &akCreatureTypeTraits[m_type[i]];
+                &akCreatureTypeTraits[type[i]];
             if (traits->level >= 4)
-                m_guards.add(m_type[i], m_population[i] * 3, -1);
+                guards.add(type[i], population[i] * 3, -1);
         }
     }
 }
@@ -2198,8 +2198,8 @@ MAC_ADDRESS(0x0cebdc, 0x5c)
 int game::getGeneratorId(int x, int y, int z)
 {
     for (unsigned i = 0; i < m_generators.size(); i++) {
-        if (m_generators[i].m_mapX == x && m_generators[i].m_mapY == y &&
-            m_generators[i].m_mapZ == z)
+        if (m_generators[i].mapX == x && m_generators[i].mapY == y &&
+            m_generators[i].mapZ == z)
             return i;
     }
     return -1;
@@ -6695,8 +6695,8 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
 
     currentGenerator.setOwner(newPlayerOwner);
     if (newPlayerOwner != -1) {
-        type_point location(currentGenerator.m_mapX, currentGenerator.m_mapY,
-                            currentGenerator.m_mapZ);
+        type_point location(currentGenerator.mapX, currentGenerator.mapY,
+                            currentGenerator.mapZ);
         setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
     }
@@ -7193,8 +7193,8 @@ void game::resetAllPlayerVisibility()
 
     for (i = 0; i < m_generators.size(); ++i) {
         if (m_generators[i].getOwner() != -1) {
-            setVisibility(m_generators[i].m_mapX, m_generators[i].m_mapY,
-                          m_generators[i].m_mapZ, m_generators[i].getOwner(),
+            setVisibility(m_generators[i].mapX, m_generators[i].mapY,
+                          m_generators[i].mapZ, m_generators[i].getOwner(),
                           3, 0);
         }
     }

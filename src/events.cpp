@@ -1707,17 +1707,17 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
     generator& currentGenerator = gpGame->m_generators[generatorId];
 
     if (!gpGame->onSameTeam(currentGenerator.getOwner(), g_netLocalGamePos)) {
-        if (currentGenerator.m_guards.hasCreatures()) {
+        if (currentGenerator.guards.hasCreatures()) {
             if (humanPlayer) {
                 std::string prompt;
                 int i;
                 for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (currentGenerator.m_guards.m_armies[i] != eCreatureNone)
+                    if (currentGenerator.guards.m_armies[i] != eCreatureNone)
                         break;
                 }
                 TCreatureType guardType =
-                    TCreatureType(currentGenerator.m_guards.m_armies[i]);
-                long guardQty = currentGenerator.m_guards.getCreatureTotal();
+                    TCreatureType(currentGenerator.guards.m_armies[i]);
+                long guardQty = currentGenerator.guards.getCreatureTotal();
                 overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
                 prompt = formatString(
@@ -1732,7 +1732,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                 return;
             }
             if (doCombat(point, currentHero, &currentHero->heroArmy, -1, NULL, NULL,
-                         &currentGenerator.m_guards, -1, true, false))
+                         &currentGenerator.guards, -1, true, false))
                 return;
         }
     }
@@ -1745,15 +1745,15 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
             if (generatorCount == CREATURE_GENERATOR_4) {
                 sprintf(gText, (*g_adventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
                         generatorName,
-                        getArmyName(currentGenerator.m_type[0], 2),
-                        getArmyName(currentGenerator.m_type[1], 2),
-                        getArmyName(currentGenerator.m_type[2], 2),
-                        getArmyName(currentGenerator.m_type[3], 2));
+                        getArmyName(currentGenerator.type[0], 2),
+                        getArmyName(currentGenerator.type[1], 2),
+                        getArmyName(currentGenerator.type[2], 2),
+                        getArmyName(currentGenerator.type[3], 2));
             }
         } else {
             sprintf(gText, (*g_adventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
                     generatorName,
-                    getArmyName(currentGenerator.m_type[0], 2));
+                    getArmyName(currentGenerator.type[0], 2));
         }
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
@@ -1764,7 +1764,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
             bool canRecruit = false;
             std::string result;
             for (int i = 0; i < 4; i++) {
-                TCreatureType creature = currentGenerator.m_type[i];
+                TCreatureType creature = currentGenerator.type[i];
                 if (creature == eCreatureNone)
                     continue;
 
@@ -1773,21 +1773,21 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                     continue;
                 }
 
-                if (currentGenerator.m_population[i] == 0) {
+                if (currentGenerator.population[i] == 0) {
                     result += formatString((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
                 } else if (!currentHero->heroArmy.add(
-                               creature, currentGenerator.m_population[i],
+                               creature, currentGenerator.population[i],
                                -1)) {
                     result += formatString((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                         getArmyName(creature,
-                                    currentGenerator.m_population[i]));
+                                    currentGenerator.population[i]));
                 } else {
                     result += formatString((*g_generalText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
-                        currentGenerator.m_population[i],
+                        currentGenerator.population[i],
                         getArmyName(creature,
-                                    currentGenerator.m_population[i]));
-                    currentGenerator.m_population[i] = 0;
+                                    currentGenerator.population[i]));
+                    currentGenerator.population[i] = 0;
                 }
             }
 
@@ -5399,7 +5399,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
         std::string result;
 
         for (int i = 0; i < 4; i++) {
-            TCreatureType creature = currentGenerator.m_type[i];
+            TCreatureType creature = currentGenerator.type[i];
             if (creature == eCreatureNone)
                 continue;
 
@@ -5408,15 +5408,15 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
                 continue;
             }
 
-            if (currentGenerator.m_population[i] == 0) {
+            if (currentGenerator.population[i] == 0) {
                 result += formatString((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                     akCreatureTypeTraits[creature].m_plural_name);
             } else if (!who->heroArmy.add(creature,
-                                      currentGenerator.m_population[i], -1)) {
+                                      currentGenerator.population[i], -1)) {
                 result += formatString((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
-                    getArmyName(creature, currentGenerator.m_population[i]));
+                    getArmyName(creature, currentGenerator.population[i]));
             } else {
-                currentGenerator.m_population[i] = 0;
+                currentGenerator.population[i] = 0;
             }
         }
 
@@ -5430,10 +5430,10 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
     }
 
     recruitUnit* manager = new recruitUnit(&who->heroArmy, 0,
-        currentGenerator.m_type[0], &currentGenerator.m_population[0],
-        currentGenerator.m_type[1], &currentGenerator.m_population[1],
-        currentGenerator.m_type[2], &currentGenerator.m_population[2],
-        currentGenerator.m_type[3], &currentGenerator.m_population[3]);
+        currentGenerator.type[0], &currentGenerator.population[0],
+        currentGenerator.type[1], &currentGenerator.population[1],
+        currentGenerator.type[2], &currentGenerator.population[2],
+        currentGenerator.type[3], &currentGenerator.population[3]);
     if (!manager)
         memError();
 
