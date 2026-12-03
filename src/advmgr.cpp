@@ -335,7 +335,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_PLAYER_DEAD: {
         CPlayerDeadMsg* msg = static_cast<CPlayerDeadMsg*>(netMsg);
-        handlePlayerDead(msg->m_gamePos, 1);
+        handlePlayerDead(msg->m_deadGuy, 1);
         break;
     }
     case RS_PLAYER_WON:

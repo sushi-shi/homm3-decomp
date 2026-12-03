@@ -504,7 +504,7 @@ SIZE(CPlayerDropUpdateMsg, 0x18);
 
 class CPlayerDeadMsg : public CNetMsg {
 public:
-    int m_gamePos;
+    int m_deadGuy;
 
     // kb.obj's HandleRemoteDeadPlayerExit builds this message at both of
     // its transmit sites: RS_PLAYER_DEAD, 0x18 bytes, the seat number at
@@ -512,7 +512,7 @@ public:
     DC_ADDRESS(0x0e6f34, 0x28)
     CPlayerDeadMsg(int gamePos)
         : CNetMsg(RS_PLAYER_DEAD, sizeof(CPlayerDeadMsg)),
-          m_gamePos(gamePos) {}
+          m_deadGuy(gamePos) {}
 };
 SIZE(CPlayerDeadMsg, 0x18);
 
