@@ -265,24 +265,24 @@ SIZE(CDPlayGroup, 0x104);
 class CDPlayAddressElement {
 public:
     GUID m_guid;  // +0x00
-    char* m_data;  // +0x10
+    char* m_pData;  // +0x10
 
     DC_ADDRESS(0x08be8c, 0x44)
     CDPlayAddressElement(const GUID* guid, const void* data,
         unsigned long dataSize)
     {
         m_guid = *guid;
-        m_dataSize = dataSize;
-        m_data = new char[dataSize];
-        memcpy(m_data, data, m_dataSize);
+        m_size = dataSize;
+        m_pData = new char[dataSize];
+        memcpy(m_pData, data, m_size);
     }
 
     DC_ADDRESS(0x08bed0, 0x18)
     ~CDPlayAddressElement()
     {
-        delete [] m_data;
+        delete [] m_pData;
     }
-    unsigned long m_dataSize;  // +0x14
+    unsigned long m_size;  // +0x14
 };
 
 // Dreamcast CodeView proves this complete virtual order. Retail's

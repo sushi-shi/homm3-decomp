@@ -1180,8 +1180,8 @@ CDPlayConnection* CDPlayLobby::createTCPIPConnection(
         while (count < addresses.getCount()) {
             CDPlayAddressElement* element = addresses.get(count);
             elements[count].guidDataType = element->m_guid;
-            elements[count].dwDataSize = element->m_dataSize;
-            elements[count].lpData = element->m_data;
+            elements[count].dwDataSize = element->m_size;
+            elements[count].lpData = element->m_pData;
             ++count;
         }
     }
@@ -1226,8 +1226,8 @@ CDPlayConnection* CDPlayLobby::createIPXConnection(char* name, CDPlayConnection*
         while (count < addresses.getCount()) {
             CDPlayAddressElement* elem = addresses.get(count);
             elements[count].guidDataType = elem->m_guid;
-            elements[count].dwDataSize = elem->m_dataSize;
-            elements[count].lpData = elem->m_data;
+            elements[count].dwDataSize = elem->m_size;
+            elements[count].lpData = elem->m_pData;
             ++count;
         }
     }
@@ -1405,7 +1405,7 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* ipAddress)
     for (unsigned long i = 0; i < addresses.getCount(); ++i) {
         CDPlayAddressElement* elem = addresses.get(i);
         if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
-            strcpy(ipAddress, elem->m_data);
+            strcpy(ipAddress, elem->m_pData);
             break;
         }
     }
