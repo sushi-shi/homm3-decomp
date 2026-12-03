@@ -205,7 +205,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // +0x7c3/+0x822 passes justify=4 for the victory/loss descriptions.
     Widgets.push_back(new textWidget(
         411, 448, 89, 48,
-        g_difficulty[mapHeader.m_difficulty], "smalfont.fnt",
+        g_difficulty[mapHeader.iDifficulty], "smalfont.fnt",
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(tempText, "%d%%",

@@ -387,9 +387,9 @@ public:
         // is provisional.
         void readMapPlayerSlot(TAbstractFile* infile, int mapVersion);
     };
-    int m_version;
+    int iVersion;
     unsigned char IsPlayable;
-    unsigned char m_difficulty;
+    unsigned char iDifficulty;
     unsigned char numPlayers;
     unsigned char minNumHumanPlayers;
     unsigned char maxNumHumanPlayers;
@@ -468,8 +468,8 @@ public:
     MAC_ADDRESS(0x067648, 0x104)  // retained retail body
     NewSMapHeader()
     {
-        m_version = 0;
-        m_difficulty = 0;
+        iVersion = 0;
+        iDifficulty = 0;
         numPlayers = 0;
         minNumHumanPlayers = 0;
         maxNumHumanPlayers = 0;

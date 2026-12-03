@@ -86,9 +86,9 @@ void game::initNewGame(int difficulty, int campaignMap,
 
     applyMapHeaderAvailability();
 
-    if (this->m_mapHeader.m_version != MAP_FORMAT_SHADOW_OF_DEATH
-            && this->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && this->m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE)
+    if (this->m_mapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && this->m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && this->m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return;
 
     setMapSize(this->m_mapHeader.Size, this->m_mapHeader.Size);

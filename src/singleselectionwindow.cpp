@@ -3285,13 +3285,13 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     header.m_lossCondition.Type = LOSS_CONDITION_NONE;
     header.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     header.HasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
-    header.m_difficulty = 1;
+    header.iDifficulty = 1;
     header.IsPlayable = 1;
     if (m_commonGameContext == GAME_CONTEXT_SOD
             || m_commonGameContext == GAME_CONTEXT_COMPLETE)
-        header.m_version = 28;
+        header.iVersion = 28;
     else
-        header.m_version = m_commonGameContext == GAME_CONTEXT_AB ? 21 : 14;
+        header.iVersion = m_commonGameContext == GAME_CONTEXT_AB ? 21 : 14;
     header.minNumHumanPlayers = 1;
     if (m_randomMapOptions.m_humanPlayerCount == -1)
         header.maxNumHumanPlayers = 8;
@@ -3498,10 +3498,10 @@ void TSingleSelectionWindow::setupAdvancedOptions()
             }
         } else if (!m_randomMapSelected) {
             int mapVersionClass;
-            if (gpGame->m_mapHeader.m_version > 21)
+            if (gpGame->m_mapHeader.iVersion > 21)
                 mapVersionClass = 2;
             else
-                mapVersionClass = gpGame->m_mapHeader.m_version > 14;
+                mapVersionClass = gpGame->m_mapHeader.iVersion > 14;
 
             if (m_commonGameContext < mapVersionClass) {
                 if (!isHost())
@@ -4149,16 +4149,16 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
         chdir("..");
 
     if (!loadMode && !saveGameMode) {
-        if (header->m_header.m_version == MAP_FORMAT_SHADOW_OF_DEATH
-            || header->m_header.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA
-            || header->m_header.m_version == MAP_FORMAT_ARMAGEDDONS_BLADE) {
+        if (header->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
+            || header->m_header.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
+            || header->m_header.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
             if (header->m_header.IsPlayable)
                 return gameFileProblem;
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_NOT_PLAYABLE));
         } else {
             header->m_header.m_lossCondition.Type = LOSS_CONDITION_NONE;
             header->m_header.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
-            header->m_header.m_difficulty = 0;
+            header->m_header.iDifficulty = 0;
             strcpy(header->m_title, g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
             strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_FORMAT_OUTDATED));
         }
@@ -4506,7 +4506,7 @@ void TSingleSelectionWindow::drawBasicMapInfo()
         smallFont->DrawBoundedString(dateBuf,
             gpWindowManager->screenBitmap, 422, 27, 278, 18, font::WHITE, font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
-    smallFont->DrawBoundedString(g_difficulty[hdr->m_difficulty],
+    smallFont->DrawBoundedString(g_difficulty[hdr->iDifficulty],
         gpWindowManager->screenBitmap, 414, 454, 89, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     char ratingBuf[256];
     sprintf(ratingBuf, DATA_COMPGEN(0x006831e4, percentFormat, "%d%%"),
@@ -4576,7 +4576,7 @@ int TSingleSelectionWindow::update()
                         GameSelectionHeadersStruct* hdr =
                             &SelectionHeaders[currentIndex + i];
                         int frame;
-                        switch (hdr->m_header.m_version) {
+                        switch (hdr->m_header.iVersion) {
                         case MAP_FORMAT_RESTORATION_OF_ERATHIA:
                             frame = 0;
                             break;
@@ -4584,7 +4584,7 @@ int TSingleSelectionWindow::update()
                             frame = 1;
                             break;
                         default:
-                            frame = hdr->m_header.m_version == MAP_FORMAT_SHADOW_OF_DEATH
+                            frame = hdr->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
                                 ? 2 : -1;
                             break;
                         }
@@ -5137,11 +5137,11 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
         widget* w = getWidget(186);
         if (w) {
             if (!loadMode && !saveGameMode
-                    && gpGame->m_mapHeader.m_version
+                    && gpGame->m_mapHeader.iVersion
                            != MAP_FORMAT_SHADOW_OF_DEATH
-                    && gpGame->m_mapHeader.m_version
+                    && gpGame->m_mapHeader.iVersion
                            != MAP_FORMAT_RESTORATION_OF_ERATHIA
-                    && gpGame->m_mapHeader.m_version
+                    && gpGame->m_mapHeader.iVersion
                            != MAP_FORMAT_ARMAGEDDONS_BLADE)
                 w->enable(0);
             else if (loadMode && m_headersA.size() == 0)
@@ -7652,9 +7652,9 @@ bool TSingleSelectionWindow::onBeginGame()
         applyHeaderToGame(&m_localHeader);
     }
 
-    if (!loadMode && gpGame->m_mapHeader.m_version != MAP_FORMAT_SHADOW_OF_DEATH
-            && gpGame->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && gpGame->m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE)
+    if (!loadMode && gpGame->m_mapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && gpGame->m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && gpGame->m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return 0;
 
     if (loadMode) {
@@ -7681,10 +7681,10 @@ bool TSingleSelectionWindow::onBeginGame()
         }
     } else {
         int mapVersionClass;
-        if (gpGame->m_mapHeader.m_version > MAP_FORMAT_ARMAGEDDONS_BLADE)
+        if (gpGame->m_mapHeader.iVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
             mapVersionClass = GAME_VERSION_SOD;
         else
-            mapVersionClass = gpGame->m_mapHeader.m_version
+            mapVersionClass = gpGame->m_mapHeader.iVersion
                 > MAP_FORMAT_RESTORATION_OF_ERATHIA;
 
         if (m_commonGameContext < mapVersionClass) {
@@ -8732,7 +8732,7 @@ void TSingleSelectionWindow::setNewPlayerSlot(CNetPlayerInfo* playerInfo)
     }
 
     if (!m_randomMapSelected) {
-        int mapVersion = gpGame->m_mapHeader.m_version;
+        int mapVersion = gpGame->m_mapHeader.iVersion;
         if (!g_gameContextFeatures[m_commonGameContext][
                 mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE ? 2 :
                 mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA])
@@ -8862,12 +8862,12 @@ VA(0x00591190, 0x180)
 bool TSortMapsByVersion::operator()(const GameSelectionHeadersStruct& a,
                                     const GameSelectionHeadersStruct& b) const
 {
-    if (a.m_header.m_version == b.m_header.m_version)
+    if (a.m_header.iVersion == b.m_header.iVersion)
         return TSortMapsByName::operator()(a, b);
 
     if (m_direction)
-        return b.m_header.m_version < a.m_header.m_version;
-    return a.m_header.m_version < b.m_header.m_version;
+        return b.m_header.iVersion < a.m_header.iVersion;
+    return a.m_header.iVersion < b.m_header.iVersion;
 }
 
 // BY_SIZE has NO out-of-line row: retail expands `header.Size` (+0x18) at

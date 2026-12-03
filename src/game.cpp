@@ -5120,9 +5120,9 @@ bool game::loadMap(TAbstractFile* mapFile)
         }
     }
 
-    if (m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
-        if (m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+        if (m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
             std::bitset<kNumArtifacts> serializedArtifacts = readPackedBits<kNumArtifacts>(mapFile);
             disabledArtifacts = serializedArtifacts;
         } else {
@@ -5142,8 +5142,8 @@ bool game::loadMap(TAbstractFile* mapFile)
                        m_artifactDisabled, std::logical_or<unsigned char>());
     }
 
-    if (m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+    if (m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+        && m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         std::bitset<hero::NUM_SPELLS> serializedSpells = readPackedBits<hero::NUM_SPELLS>(mapFile);
 
         for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
@@ -5196,8 +5196,8 @@ bool game::loadMap(TAbstractFile* mapFile)
         rit->m_unavailable = 0;
     }
 
-    if (m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+    if (m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+        && m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         for (std::map<int, type_map_hero_info>::iterator it =
                  m_mapHeader.m_heroPlayerSetups.begin();
              it != m_mapHeader.m_heroPlayerSetups.end(); ++it) {
@@ -5214,7 +5214,7 @@ bool game::loadMap(TAbstractFile* mapFile)
                 setupRecord->m_nameBuffer[sizeof(setupRecord->m_nameBuffer) - 1] = 0;
             }
         }
-        readMapHeroSetups(mapFile, m_mapHeader.m_version);
+        readMapHeroSetups(mapFile, m_mapHeader.iVersion);
     }
 
     for (long i = 0; i < 8; ++i) {
@@ -5227,7 +5227,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     m_monsterIdentifiers.clear();
 
     return worldMap.read(mapFile, m_mapHeader.Size, m_mapHeader.HasTwoLayers,
-                         m_mapHeader.m_version) >= 0;
+                         m_mapHeader.iVersion) >= 0;
 }
 
 // Complete appends one optional customization record for each of the 156
@@ -5326,7 +5326,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 
     switch (type) {
     case VICTORY_CONDITION_ARTIFACT: {
-        if (m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             int intBuffer;
             infile->read(&intBuffer, sizeof(char));
             m_victoryCondition.ArtifactNum =
@@ -5341,7 +5341,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
     }
 
     case VICTORY_CONDITION_TOTAL_CREATURES: {
-        if (m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             int intBuffer;
             infile->read(&intBuffer, sizeof(char));
             m_victoryCondition.CreatureType = TCreatureType(intBuffer & 0xff);
@@ -5958,12 +5958,12 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     m_mapName.erase();
     m_mapDescription.erase();
 
-    if (infile->read(&m_version, sizeof(m_version)) < sizeof(m_version))
+    if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
         return -1;
 
-    if (m_version != MAP_FORMAT_SHADOW_OF_DEATH
-        && m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+    if (iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+        && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+        && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         m_mapName = g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL);
         return -1;
     }
@@ -5993,9 +5993,9 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     if (infile->read(&ucharBuffer, sizeof(ucharBuffer))
         < sizeof(ucharBuffer))
         return -1;
-    m_difficulty = ucharBuffer;
+    iDifficulty = ucharBuffer;
 
-    if (m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_maxHeroLevel = readValue<char>(infile);
     } else {
         m_maxHeroLevel = 0;
@@ -6009,7 +6009,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
 
     TPlayerSlotAttributes* player = PlayerSlotAttributes;
     for (int i = 0; i < NUM_PLAYERS; ++i, ++player) {
-        player->readMapPlayerSlot(infile, m_version);
+        player->readMapPlayerSlot(infile, iVersion);
         if (player->m_canBeHuman && !player->m_canBeComputer)
             ++minNumHumanPlayers;
         if (player->m_canBeHuman)
@@ -6074,7 +6074,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
             teamInfo[i] = i;
     }
 
-    if (m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_availableHeroes.reset();
         std::bitset<g_mapHeaderLegacyHeroCount> availableHeroesMask =
             readPackedBits<g_mapHeaderLegacyHeroCount>(infile);
@@ -6098,7 +6098,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     }
 
     m_placeholders.clear();
-    if (m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         unsigned int count = readLittleEndianValue<unsigned int>(infile);
         while (count--)
             m_placeholders.push_back(
@@ -6106,8 +6106,8 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     }
 
     m_heroPlayerSetups.clear();
-    if (m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+    if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+        && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         unsigned int count = readValue<unsigned char>(infile);
         while (count > 0) {
             int heroKey = readValue<unsigned char>(infile);
@@ -6213,7 +6213,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     // DC NewSMapHeader::Save records sbyte_buffer as signed char.
     signed char sbyteBuffer;
 
-    if (outfile->write(&m_version, sizeof(m_version)) < sizeof(m_version))
+    if (outfile->write(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
         return -1;
 
     boolBuffer = IsPlayable;
@@ -6234,7 +6234,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     if (game::saveString(outfile, m_mapDescription) < 0)
         return -1;
 
-    enumBuffer = m_difficulty;
+    enumBuffer = iDifficulty;
     if (outfile->write(&enumBuffer, sizeof(enumBuffer))
         < sizeof(enumBuffer))
         return -1;
@@ -6377,7 +6377,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
     char boolBuffer;
     int x;
 
-    if (infile->read(&m_version, sizeof(m_version)) < sizeof(m_version))
+    if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
         return -1;
 
     if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
@@ -6400,7 +6400,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 
     if (infile->read(&enumBuffer, sizeof(enumBuffer)) < sizeof(enumBuffer))
         return -1;
-    m_difficulty = enumBuffer;
+    iDifficulty = enumBuffer;
 
     if (saveVersion >= g_saveVersionMaxHeroLevel) {
         m_maxHeroLevel = readValue<char>(infile);
