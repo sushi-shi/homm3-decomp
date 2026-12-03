@@ -390,7 +390,7 @@ CNetMsg* CDPlayHeroes::compressMsg(CNetMsg* netMsg)
 
     compressedMsg->m_size = compressedSize + sizeof(CNetMsg);
     unsigned long originalSize = netMsg->m_size;
-    compressedMsg->m_uncompressedSize = originalSize;
+    compressedMsg->m_UncompressedSize = originalSize;
     if (compressedMsg->m_size >= originalSize) {
         destroyMsg(compressedMsg);
         return NULL;
@@ -404,7 +404,7 @@ DC_ADDRESS(0x11bf40, 0xac)
 MAC_ADDRESS(0x210e28, 0xbc)
 CNetMsg* CDPlayHeroes::uncompressMsg(CNetMsg* netMsg)
 {
-    unsigned long destSize = netMsg->m_uncompressedSize + sizeof(CNetMsg);
+    unsigned long destSize = netMsg->m_UncompressedSize + sizeof(CNetMsg);
     CNetMsg* result = reinterpret_cast<CNetMsg*>(new char[destSize]);
     *result = *netMsg;
     destSize -= sizeof(CNetMsg);

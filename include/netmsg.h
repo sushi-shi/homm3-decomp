@@ -138,7 +138,7 @@ public:
     unsigned long m_dpidFrom;
     eRS_Messages m_subType;
     unsigned long m_size;
-    unsigned long m_uncompressedSize; // Original: m_UncompressedSize.
+    unsigned long m_UncompressedSize; // Original: m_UncompressedSize.
 
     VA(0x004f2930, 0x23)  // anchor-callee + exact body, retail-only slot
     DC_ADDRESS(0x02018c, 0x2a)
@@ -148,7 +148,7 @@ public:
         m_from = -1;
         this->m_size = size;
         m_dpidFrom = 0;
-        m_uncompressedSize = 0;
+        m_UncompressedSize = 0;
     }
 
     // Original: CNetMsg::IsCompressed; netmsg.h:179. The native public
@@ -156,7 +156,7 @@ public:
     DC_ADDRESS(0x11f5f4, 0x16)
     bool isCompressed()
     {
-        return m_uncompressedSize && m_uncompressedSize != m_size;
+        return m_UncompressedSize && m_UncompressedSize != m_size;
     }
 };
 SIZE(CNetMsg, 20);
