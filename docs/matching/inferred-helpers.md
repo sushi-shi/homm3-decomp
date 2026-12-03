@@ -48,7 +48,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 
 | helper | result |
 | --- | --- |
-| `SCampaign::isCurrentScenario` | kept: folding the `hero::initialize(const HeroExtra*)` site drops it 100 -> 75.31 (its depth-1 candidate site) |
+| `SCampaign::isCurrentScenario` | kept: folding the `hero::initialize(const HeroExtra*)` site drops it 100 -> 75.31 (its depth-1 candidate site). Mac retail branches on both fields at that site (0xf4970..0xf4990) and in `initializeCrossoverHero` (0x949e0..0x949f4) where the helper materializes a bool in the Mac candidate; the carry-over site is folded (96.16 -> 100) |
 | `game::getGameVersion` | kept: folding drops `type_sacrifice_window::backpack_click` 100 -> 89.03 (`update_all_slots`'s cost stays at the `put_down_artifact` threshold only with the accessor site) |
 | `TCampaignBrief::CampaignHeaderStruct::getScenario` | folded to `m_scenarios[i]`; held |
 | `SCampaign::getScenarioInfo` (both) | folded to `m_mapScores[i]`; held |

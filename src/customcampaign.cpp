@@ -1386,12 +1386,18 @@ void SCampaign::DoPreLoadCustomization()
 // stores, and the final append converts the THeroID member to
 // m_assignedCarryover's int element type.
 MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
-// Lost 100 at 894b545ab: hero::GetPrimarySkill's if/return floor (cb 87,
-// ternary 81) leaves the final push_back one _Construct call retail expands;
-// the replay needs root cb 2037..2080 (now 2025). Flat or worse (2026-12-03):
-// a short/int local in GetPrimarySkill (97.54/99.26 here, but drops apply()
-// and both bottom-view callers), an else-if chain (97.31), the Mac's
-// vector<THeroID> element type for assigned_carryover (91.76).
+// Mac retail tests the bonus scenario's campaign and map directly
+// (0x949e0..0x949f4 branches on each field), where SCampaign::
+// isCurrentScenario materializes a bool in the Mac candidate; it stores
+// GetMobility's result to both mobility fields from one register
+// (0x94f30). With those two forms the root reaches cb 2038, inside the
+// replay's 2037..2080 window for the final push_back's _Construct, and the
+// function is exact again (lost at 894b545ab when hero::GetPrimarySkill
+// took its if/return floor). Measured before: a short/int local in
+// GetPrimarySkill (97.54/99.26 here, but drops apply() and both bottom-view
+// callers), an else-if chain (97.31), the Mac's vector<THeroID> element
+// type for assigned_carryover (91.76), a type_artifact fill value (93.92
+// with the two forms above).
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
@@ -1477,8 +1483,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->portrait = sourceHero->portrait;
 
     if (gbInCampaign) {
-        if (currentCampaign->isCurrentScenario(g_crossoverBonusCampaign,
-                                               g_crossoverBonusScenario)
+        if (currentCampaign->iCurrentCampaign == g_crossoverBonusCampaign
+            && currentCampaign->iCurMap == g_crossoverBonusScenario
             && sourceHero->id == g_crossoverBonusHero) {
             currentHero->portrait = g_crossoverBonusPortrait;
             currentHero->SetPrimarySkill(
@@ -1574,8 +1580,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     currentHero->mana = static_cast<short>(currentHero->GetMaxMana());
-    currentHero->maxMobility = currentHero->currMobility
-        = currentHero->GetMobility();
+    int mobility = currentHero->GetMobility();
+    currentHero->currMobility = mobility;
+    currentHero->maxMobility = mobility;
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
@@ -1648,8 +1655,9 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
-    currentHero->maxMobility = currentHero->currMobility
-        = currentHero->GetMobility();
+    int mobility = currentHero->GetMobility();
+    currentHero->currMobility = mobility;
+    currentHero->maxMobility = mobility;
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
