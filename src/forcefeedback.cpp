@@ -23,35 +23,6 @@
 #include "imm_mouse.h"
 #include "resourcemanager.h"
 
-namespace force_feedback {
-
-// One tracked enclosure. Eight bytes - a `std::auto_ptr<CImmEnclosure>`,
-// whose `{ bool _Owns; _Ty* _Ptr; }` layout is exactly what the
-// constructor at 0x4b6a50 writes (`test eax,eax / setne cl / mov [esi],cl
-// / mov [esi+4],eax` is auto_ptr's `_Owns(_P != 0), _Ptr(_P)` verbatim)
-// and what the out-of-line auto_ptr destructor at 0x4b7020 reads back.
-class t_enclosure {
-public:
-    // `.?AVt_create_failure@t_enclosure@force_feedback@@` (0x65f2b0), a
-    // 28-byte runtime_error with no members of its own: its CatchableType
-    // array 0x64ce08 lists exactly {itself, runtime_error, exception} at
-    // sizes 28/28/12, and the throw at 0x4b6b8c hands the base a
-    // DEFAULT-constructed string.
-    class t_create_failure : public std::runtime_error {
-    public:
-        t_create_failure() : std::runtime_error(std::string()) {}
-    };
-
-    t_enclosure(const RECT* rect, long wallStiffness, unsigned long wallWidth,
-                unsigned long wallSaturation, unsigned char innerWalls,
-                unsigned char outerWalls);
-    ~t_enclosure();
-
-    std::auto_ptr<CImmEnclosure> m_enclosure;
-};
-
-}  // namespace force_feedback
-
 // Inlined into the holder's destructor as retail's only copy: the erase
 // runs unconditionally on the enclosure key, and the delete is the
 // auto_ptr member's own scope exit, guarded by the flag at +0.

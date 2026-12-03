@@ -230,7 +230,7 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
             m_immersion = effect;
             effect->start();
         }
-        catch (...) {
+        catch (const force_feedback::t_enclosure::t_create_failure&) {
         }
     }
     return result;
