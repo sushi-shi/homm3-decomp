@@ -213,6 +213,15 @@ public:
         MAX_SAMPLES = 8
     };
 
+    // Dreamcast CodeView army::__unnamed: OFFSET_X 196 and OFFSET_Y 267, the
+    // offset from a stack's screen anchor to its sprite's origin (army's
+    // own draw, its cropped-extent helpers and the castle archers drawn
+    // on the wall).
+    enum {
+        OFFSET_X = 196,
+        OFFSET_Y = 267
+    };
+
     // The five animation-state bytes that open the record, all proven by
     // combatManager::PowEffect (0x468990) and named from the Dreamcast
     // members.csv run army@0..army@4. PowEffect's first walk writes

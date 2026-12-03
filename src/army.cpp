@@ -357,7 +357,7 @@ void army::loadResources()
         ResourceManager::GetSprite(akCreatureTypeTraits[armyType]
                                        .m_sprite_name);
     stdIcon = icon;
-    image_height = 267 - stdIcon->GetFrame(cs_wait, 0)->GetCroppedY();
+    image_height = OFFSET_Y - stdIcon->GetFrame(cs_wait, 0)->GetCroppedY();
 
     if (is(creatureShootingArmy)) {
         const char* missileName;
@@ -653,8 +653,8 @@ void army::drawToBuffer(int x, int y, int bNumBoxOnly)
         }
 
         int drawX =
-            facing == 0 ? x - stdIcon->GetWidth() + 196 : x - 196;
-        long drawY = y - 267;
+            facing == 0 ? x - stdIcon->GetWidth() + OFFSET_X : x - OFFSET_X;
+        long drawY = y - OFFSET_Y;
         gpCombatManager->drawCreature(
             stdIcon, currFrameType, currFrameIndex, drawX, drawY, NULL,
             gridIndex, facing == 0, g_systemPalette->Palette[highlight]);
@@ -3828,10 +3828,10 @@ int army::rightX() const
 {
     int offset;
     if (facing == 0)
-        offset = 196 - stdIcon->GetCroppedX(cs_wait, 0);
+        offset = OFFSET_X - stdIcon->GetCroppedX(cs_wait, 0);
     else
         offset = stdIcon->GetCroppedX(cs_wait, 0)
-                 + stdIcon->GetCroppedWidth(cs_wait, 0) - 196;
+                 + stdIcon->GetCroppedWidth(cs_wait, 0) - OFFSET_X;
     return gpCombatManager->cell[gridIndex].refX + offset;
 }
 
@@ -3841,10 +3841,10 @@ int army::leftX() const
 {
     int offset;
     if (facing == 0)
-        offset = 196 - stdIcon->GetCroppedX(cs_wait, 0)
+        offset = OFFSET_X - stdIcon->GetCroppedX(cs_wait, 0)
                  - stdIcon->GetCroppedWidth(cs_wait, 0);
     else
-        offset = stdIcon->GetCroppedX(cs_wait, 0) - 196;
+        offset = stdIcon->GetCroppedX(cs_wait, 0) - OFFSET_X;
     return gpCombatManager->cell[gridIndex].refX + offset;
 }
 
@@ -3855,7 +3855,7 @@ MAC_ADDRESS(0x052808, 0x6c)
 int army::frontX() const
 {
     int offset = stdIcon->GetCroppedX(cs_wait, 0)
-                 + stdIcon->GetCroppedWidth(cs_wait, 0) - 196;
+                 + stdIcon->GetCroppedWidth(cs_wait, 0) - OFFSET_X;
     if (facing == 0)
         return gpCombatManager->cell[gridIndex].refX - offset;
     else

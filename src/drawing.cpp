@@ -1235,21 +1235,21 @@ void combatManager::drawWallAt(int hex_index, int dx)
                     int drawX;
                     if (!archer->m_facing) {
                         drawX = archer->m_x - archer->m_sprite->GetWidth();
-                        drawX += COMBAT_ARCHER_X_BIAS;
+                        drawX += army::OFFSET_X;
                         if (akCreatureTypeTraits[archer->m_type].attributes
                                 & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                             drawX += COMBAT_WALL_HEX_WIDTH;
                         if (archer->m_type == eCreatureMedusa)
                             drawX -= 5;
                     } else {
-                        drawX = archer->m_x - COMBAT_ARCHER_X_BIAS;
+                        drawX = archer->m_x - army::OFFSET_X;
                         if (akCreatureTypeTraits[archer->m_type].attributes
                                 & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                             drawX -= COMBAT_WALL_HEX_WIDTH;
                         if (archer->m_type == eCreatureMedusa)
                             drawX += 5;
                     }
-                    int drawY = archer->m_y - COMBAT_ARCHER_Y_BIAS;
+                    int drawY = archer->m_y - army::OFFSET_Y;
 
                     drawArcher(
                         archer->m_sprite, archer->m_sequence, archer->m_frame,
@@ -1711,14 +1711,14 @@ void combatManager::computeMaxExtent()
             int drawX;
             if (!archer.m_facing) {
                 drawX = archer.m_x - archer.m_sprite->GetWidth()
-                         + COMBAT_ARCHER_X_BIAS;
+                         + army::OFFSET_X;
                 if (akCreatureTypeTraits[archer.m_type].attributes
                         & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                     drawX += COMBAT_WALL_HEX_WIDTH;
                 if (archer.m_type == eCreatureMedusa)
                     drawX -= 5;
             } else {
-                drawX = archer.m_x - COMBAT_ARCHER_X_BIAS;
+                drawX = archer.m_x - army::OFFSET_X;
                 if (akCreatureTypeTraits[archer.m_type].attributes
                         & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                     drawX -= COMBAT_WALL_HEX_WIDTH;
@@ -1726,7 +1726,7 @@ void combatManager::computeMaxExtent()
                     drawX += 5;
             }
             drawArcher(archer.m_sprite, archer.m_sequence, archer.m_frame,
-                       drawX, archer.m_y - COMBAT_ARCHER_Y_BIAS, NULL,
+                       drawX, archer.m_y - army::OFFSET_Y, NULL,
                        !archer.m_facing, 0);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
