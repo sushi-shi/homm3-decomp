@@ -1244,7 +1244,7 @@ CNetPlayerHandler::CNetPlayerHandler()
     m_assignedPos = -1;
     for (int i = 0; i < NUM_PLAYERS; ++i) {
         m_humanPlayers[i].m_color = i;
-        strcpy(m_computerPlayers[i].m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+        strcpy(m_computerPlayers[i].sName, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
 }
 
@@ -1329,7 +1329,7 @@ bool CNetPlayerHandler::addNewPlayer(CNetPlayerInfo* netPlayer)
     for (int i = 0; i < NUM_PLAYERS; ++i) {
         if (m_humanPlayers[i].dpid == 0) {
             m_humanPlayers[i].clear();
-            strcpy(m_humanPlayers[i].m_name, netPlayer->m_name);
+            strcpy(m_humanPlayers[i].sName, netPlayer->sName);
             m_humanPlayers[i].dpid = netPlayer->dpid;
             m_humanPlayers[i].m_version = netPlayer->m_version;
             return true;
@@ -3061,13 +3061,13 @@ void TSingleSelectionWindow::setupLoadGameMode()
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].cName);
+        strcpy(g_thisNetPlayerInfo.sName, gpGame->player[0].cName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
     } else {
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gConfig.cNetName);
+        strcpy(g_thisNetPlayerInfo.sName, gConfig.cNetName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         setNewPlayerSlot(&g_thisNetPlayerInfo);
     }
@@ -3123,13 +3123,13 @@ void TSingleSelectionWindow::setupNewGameMode()
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].cName);
+        strcpy(g_thisNetPlayerInfo.sName, gpGame->player[0].cName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
     } else {
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gConfig.cNetName);
+        strcpy(g_thisNetPlayerInfo.sName, gConfig.cNetName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         setNewPlayerSlot(&g_thisNetPlayerInfo);
     }
@@ -6120,7 +6120,7 @@ int TSingleSelectionWindow::exitDialog(message& msg)
             if (player)
                 g_logFile.log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
                                 "Player[%d]=[%s],dpid=[%d]"),
-                            i, player->m_name, player->dpid);
+                            i, player->sName, player->dpid);
         }
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player)
@@ -6352,7 +6352,7 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
         strcpy(gpGame->player[i].cName, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
         CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
         if (player)
-            strcpy(gpGame->player[i].cName, player->m_name);
+            strcpy(gpGame->player[i].cName, player->sName);
         if (!player)
             player = m_players.getCompPlayerInPos(i);
         if (player) {
@@ -6824,7 +6824,7 @@ bool TSingleSelectionWindow::onPlayerDroppedMsg(CNetMsg* netMsg)
     m_commonGameContext = getCommonGameVersion();
     m_newPlayerUpdateMan->playerDropped(netMsg->m_dpidFrom);
     if (player)
-        g_chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->m_name);
+        g_chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
     updateNameLists();
     displayChat();
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -7098,7 +7098,7 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* netMsg)
     makeHeroFilter();
 #endif
     g_chatMan.playerEnterMsg((*g_generalText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
-                   msg->m_playerInfo.m_name);
+                   msg->m_playerInfo.sName);
     displayChat();
     return true;
 }
@@ -7264,7 +7264,7 @@ inline void TSingleSelectionWindow::sendChat(
     }
 
     g_chatMan.addChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
-            g_thisNetPlayerInfo.m_name, chat);
+            g_thisNetPlayerInfo.sName, chat);
     displayChat();
     CChatMsg msg(chat);
     transmitRemoteDataDPID(&msg, dpid, false, true);
@@ -7282,7 +7282,7 @@ void TSingleSelectionWindow::receiveChat(
         return;
     g_chatMan.addChat(
             DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
-            player->m_name, chat);
+            player->sName, chat);
     if (!inPopup)
         displayChat();
 }
@@ -7464,7 +7464,7 @@ void TSingleSelectionWindow::onNewHostMsg(CNetMsg* netMsg)
     CNetPlayerHandlerPlayer* p =
         m_players.getPlayer(static_cast<CNewHostMsg*>(netMsg)->m_dpidHost);
     if (p)
-        sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT), p->m_name);
+        sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT), p->sName);
     else
         sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT),
                 DATA_COMPGEN(0x00683958, unknownHostName, "????????????"));
@@ -7492,12 +7492,12 @@ void TSingleSelectionWindow::onNameClick(int pos)
                           w->width, w->height,
                           gpWindowManager->screenBitmap, 57,
                           128 + colorPos * 50, true);
-        w->setText(player->m_name);
+        w->setText(player->sName);
         w->show();
         w = static_cast<textWidget*>(getWidget(pos + 345));
         if (w)
             w->hide();
-        w->setText(player->m_name);
+        w->setText(player->sName);
         setFocus(pos + 353);
     }
 }
@@ -7891,7 +7891,7 @@ void TSingleSelectionWindow::updateNameLists()
     names[0] = 0;
     for (i = 0; i < 4; ++i) {
         if (m_players.m_humanPlayers[i].isHuman()) {
-            sprintf(line, "%s\n", m_players.m_humanPlayers[i].m_name);
+            sprintf(line, "%s\n", m_players.m_humanPlayers[i].sName);
             strcat(names, line);
         }
     }
@@ -7899,7 +7899,7 @@ void TSingleSelectionWindow::updateNameLists()
     names[0] = 0;
     for (i = 4; i < NUM_PLAYERS; ++i) {
         if (m_players.m_humanPlayers[i].isHuman()) {
-            sprintf(line, "%s\n", m_players.m_humanPlayers[i].m_name);
+            sprintf(line, "%s\n", m_players.m_humanPlayers[i].sName);
             strcat(names, line);
         }
     }
@@ -8182,12 +8182,12 @@ void TSingleSelectionWindow::onNameChange(int gamePos, const char* newName)
     CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(gamePos);
     setFocus(-1);
     if (player) {
-        strcpy(player->m_name, newName);
+        strcpy(player->sName, newName);
         strcpy(gConfig.cNetName, newName);
         writePrefs();
     }
     textWidget* w = static_cast<textWidget*>(getWidget(gamePos + 345));
-    w->setText(player->m_name);
+    w->setText(player->sName);
     drawHeroAdvancedOption(gamePos, 1, -1);
 }
 
@@ -8205,7 +8205,7 @@ void TSingleSelectionWindow::updateNames()
         if (!player)
             name->setText(g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
         else
-            name->setText(player->m_name);
+            name->setText(player->sName);
     }
 }
 

@@ -182,7 +182,7 @@ SIZE(SLimitData, 0x10);
 class CNetPlayerInfo {
 public:
     unsigned long dpid;  // +0x00
-    char m_name[24];  // +0x04
+    char sName[24];  // +0x04
     int m_version;
 
     VA(0x0057F720, 0x18)
@@ -190,7 +190,7 @@ public:
     CNetPlayerInfo()
     {
         dpid = 0;
-        m_name[0] = 0;
+        sName[0] = 0;
         m_version = g_videoGameState;
     }
 
@@ -199,7 +199,7 @@ public:
     CNetPlayerInfo(char* name, unsigned long _dpid)
     {
         dpid = _dpid;
-        strcpy(m_name, name);
+        strcpy(sName, name);
         m_version = g_videoGameState;
     }
 };

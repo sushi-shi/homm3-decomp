@@ -1155,7 +1155,7 @@ unsigned char initRemote(eNetGameType mpType, const char* userName)
     g_thisNetPlayerInfo = CNetPlayerInfo();
 
     strcpy(gConfig.cNetName, userName);
-    strcpy(g_thisNetPlayerInfo.m_name,
+    strcpy(g_thisNetPlayerInfo.sName,
            gConfig.cNetName);
     writePrefs();
     gbRemoteOn = 1;
@@ -1809,7 +1809,7 @@ unsigned char handleMPlayerLaunch()
     g_thisNetPlayerInfo.m_version = version;
     g_logFile.log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
-    strcpy(g_thisNetPlayerInfo.m_name,
+    strcpy(g_thisNetPlayerInfo.sName,
            gConfig.cNetName);
     return 1;
 }
