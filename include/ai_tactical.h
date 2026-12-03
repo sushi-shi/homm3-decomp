@@ -218,14 +218,14 @@ public:
     virtual ~type_AI_spellcaster();
     // +0x00 is the compiler's own vptr (vftable 0x63b7d8, one slot:
     // the scalar deleting destructor at 0x436bf0).
-    hero* m_ourHero;  // +0x04 combat->[0x53cc + side*4]
+    hero* current_hero;  // +0x04 combat->[0x53cc + side*4]
 
 protected:
     hero* enemy_hero;  // +0x08 combat->[0x53cc + enemy_side*4]
 
 public:
-    long m_side;  // +0x0c
-    long m_enemySide;  // +0x10
+    long our_group;  // +0x0c
+    long enemy_group;  // +0x10
     // Bitmask over army::index of the stacks this caster is allowed
     // to act against: should_attack_now (0x436c60) answers 0 outright
     // when the enemy's bit is clear. Name pending a writer.
