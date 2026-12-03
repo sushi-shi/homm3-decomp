@@ -4,13 +4,13 @@
 region	count
 headers	0
 rich	65
-imports	228
+imports	231
 rsrc	0
 code-exact	1400
-code-order	252
+code-order	245
 code-unplaced	656
-code-absent	681
-data	56
+code-absent	714
+data	60
 data-unplaced	252
 bss-conflicts	0
 untranslated	31
