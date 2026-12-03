@@ -52,9 +52,9 @@ MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.21
 bool VictoryConditionStruct::checkForArtifactWin()
 {
     SCampaign& campaign = gpGame->sCampaign;
-    if ((campaign.m_currentCampaign == g_armorOfTheDamnedCampaign
+    if ((campaign.iCurrentCampaign == g_armorOfTheDamnedCampaign
             && campaign.iCurMap == 1)
-        || (campaign.m_currentCampaign == g_angelicAllianceCampaign
+        || (campaign.iCurrentCampaign == g_angelicAllianceCampaign
             && (campaign.iCurMap
                     == g_angelicAllianceFirstMap
                 || campaign.iCurMap
@@ -66,7 +66,7 @@ bool VictoryConditionStruct::checkForArtifactWin()
         // spelling is unknown.
         std::vector<TArtifact> pieces;
         pieces.reserve(3);
-        if (campaign.m_currentCampaign == g_armorOfTheDamnedCampaign) {
+        if (campaign.iCurrentCampaign == g_armorOfTheDamnedCampaign) {
             pieces.push_back(eArtifactSwordOfHellfire);
             pieces.push_back(eArtifactShieldOfTheDamned);
             pieces.push_back(eArtifactBreastplateOfBrimstone);
@@ -525,7 +525,7 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
     if (gbInCampaign) {
         int map;
         const SCampaign& campaign = gpGame->sCampaign;
-        switch (campaign.m_currentCampaign) {
+        switch (campaign.iCurrentCampaign) {
         case CAMPAIGN_GOOD3:
             if (campaign.iCurMap == g_map2
                 && (loser->id == eHeroLordHaart

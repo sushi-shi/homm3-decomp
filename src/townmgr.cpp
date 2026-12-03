@@ -3501,7 +3501,7 @@ void townManager::handleMageGuildClick()
     if (currentHero && !currentHero->hasArtifact(eArtifactSpellbook) && g_currentPlayer->isLocalHuman()) {
         if (gbInCampaign
             && currentHero->id == eHeroSolmyr
-            && gpGame->sCampaign.m_currentCampaign
+            && gpGame->sCampaign.iCurrentCampaign
                    == CAMPAIGN_YOG) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

@@ -4590,7 +4590,7 @@ int TSingleSelectionWindow::update()
                         }
                         if ((saveGameMode != 0 || loadMode != 0)
                                 && hdr->m_saved.m_campaignGame != 0) {
-                            switch (hdr->m_saved.m_campaign.m_currentCampaign) {
+                            switch (hdr->m_saved.m_campaign.iCurrentCampaign) {
                             case CAMPAIGN_GOOD1:
                             case CAMPAIGN_GOOD2:
                             case CAMPAIGN_NEUTRAL1:

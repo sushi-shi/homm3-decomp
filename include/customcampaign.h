@@ -68,7 +68,7 @@ SIZE(CampaignScenarioInfo, 0x14);
 // pools, and is called directly by oldmain. These retired interfaces are
 // recorded individually in config/source/dc_only.tsv.
 
-// The campaign ordinal, SCampaign::m_currentCampaign. TCampaignWindow
+// The campaign ordinal, SCampaign::iCurrentCampaign. TCampaignWindow
 // selects a built-in campaign by its index into campaignwindow.cpp's
 // g_campaignFileNames (retail .data 0x66cadc), and the members are named
 // after those files: Restoration of Erathia's seven (0..6), Armageddon's
@@ -129,7 +129,7 @@ public:
     // campaignCompleted are deliberately IMPLICIT. Retail's generated
     // assignment does not copy them; naming them as char members created two
     // extra byte-copy loops in TCampaignWindow's constructor.
-    int m_currentCampaign;
+    int iCurrentCampaign;
     int NumMapRegions;
     signed char m_crossoverArrayIndex;
     int briefing_choice;
@@ -153,7 +153,7 @@ public:
 private:
     // +0x3c / +0x4c: the carry-over hero pools and the artifact pools
     // (proved by the two out-of-line operator=/destructor pairs above).
-    std::vector<std::vector<hero> > m_carryOverHeroes;
+    std::vector<std::vector<hero> > carryover_pool;
     std::vector<std::vector<type_artifact> > carryover_artifact;
 
 public:
@@ -161,7 +161,7 @@ public:
     // inferred.
     bool isCurrentScenario(int campaign, int map) const
     {
-        return m_currentCampaign == campaign && iCurMap == map;
+        return iCurrentCampaign == campaign && iCurMap == map;
     }
     // Native 0x93878/0x98ae4 expands these indexed pool lookups. Campaign
     // methods own the outer vectors; scenario handoff accesses one pool.
@@ -170,7 +170,7 @@ public:
     // expands the lookup; in-class definitions preserve that expansion.
     std::vector<hero>& getCrossoverHeroes(int pool)
     {
-        return m_carryOverHeroes[pool];
+        return carryover_pool[pool];
     }
     std::vector<type_artifact>& getCrossoverArtifacts(int pool)
     {

@@ -1443,11 +1443,11 @@ int oldmain()
                     gpGame->sCampaign.completeCurrentMap(&campaignBrief);
                     saveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
-                    if ((campaign.m_currentCampaign == CAMPAIGN_GOOD3
+                    if ((campaign.iCurrentCampaign == CAMPAIGN_GOOD3
                          && campaign.campaignComplete())
-                        || (campaign.m_currentCampaign == CAMPAIGN_FINAL
+                        || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
                             && campaign.campaignComplete())) {
-                        if (campaign.m_currentCampaign == CAMPAIGN_GOOD3)
+                        if (campaign.iCurrentCampaign == CAMPAIGN_GOOD3)
                             playFramedVideo(
                                 32,
                                 DATA_COMPGEN(0x0067f6d8,
@@ -1465,10 +1465,10 @@ int oldmain()
                 }
 
                 int nextCampaign;
-                if (campaign.m_currentCampaign < 7)
+                if (campaign.iCurrentCampaign < 7)
                     nextCampaign = 0;
                 else
-                    nextCampaign = (campaign.m_currentCampaign >= 13) + 1;
+                    nextCampaign = (campaign.iCurrentCampaign >= 13) + 1;
 
                 if (campaign.campaignComplete()
                     && giEndSequence
@@ -1478,7 +1478,7 @@ int oldmain()
                         gbShowHighScore = 0;
                         gpHighScoreManager->viewHiScore();
                     }
-                    if (campaign.m_currentCampaign != CAMPAIGN_CUSTOM) {
+                    if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
                         if (doCampaignWindow(false, nextCampaign)) {
                             gbGameOver = 0;
                             g_runStartEventsOnEntry = 1;
@@ -1488,7 +1488,7 @@ int oldmain()
                 } else if (giEndSequence
                                == g_gameResultCampaignMapScored
                            && campaign.campaignComplete()) {
-                    if (campaign.m_currentCampaign != CAMPAIGN_CUSTOM) {
+                    if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
                         doCampaignWindow(false, nextCampaign);
                     }
                 } else {
@@ -2534,15 +2534,15 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
 
             if (gbInCampaign
-                && gpGame->sCampaign.m_currentCampaign == CAMPAIGN_AB
+                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_AB
                 && gpGame->sCampaign.iCurMap == GAME_SCENARIO_1) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE));
             } else if (gbInCampaign
-                && gpGame->sCampaign.m_currentCampaign == CAMPAIGN_FINAL
+                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_FINAL
                 && gpGame->sCampaign.iCurMap == GAME_SCENARIO_8) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED));
             } else if (gbInCampaign
-                && gpGame->sCampaign.m_currentCampaign == CAMPAIGN_FINAL
+                && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_FINAL
                 && gpGame->sCampaign.iCurMap == GAME_SCENARIO_9) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED));
             } else {
