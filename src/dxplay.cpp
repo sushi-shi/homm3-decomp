@@ -375,7 +375,7 @@ bool CDPlay::Receive(unsigned long* fromID, unsigned long* toID, CDPlayMsg* msg,
 {
     if (!m_lpDP)
         return false;
-    unsigned long buffSize = msg->m_dataSize;
+    unsigned long buffSize = msg->dataSize;
     m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->m_data, &buffSize);
     for (;;) {
         if (m_hRes == DPERR_NOMESSAGES)
@@ -1154,9 +1154,9 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long appId, CDPlayMsg* msg)
         return false;
     do {
         m_hRes = m_lpLobby->ReceiveLobbyMessage(
-            0, appId, &flags, msg->m_data, &msg->m_dataSize);
+            0, appId, &flags, msg->m_data, &msg->dataSize);
         if (m_hRes == DPERR_BUFFERTOOSMALL)
-            msg->AllocSize(msg->m_dataSize);
+            msg->AllocSize(msg->dataSize);
         else if (m_hRes < 0)
             return false;
     } while (m_hRes == DPERR_BUFFERTOOSMALL);

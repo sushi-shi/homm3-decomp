@@ -153,7 +153,7 @@ SIZE(CDPlayConnection, 0x98);
 class CDPlayMsg {
 public:
     unsigned char* m_data;
-    unsigned long m_dataSize;
+    unsigned long dataSize;
 
     // Dreamcast dxplay.h:137 (dc 0x8bda8): the constructor's separate line
     // rows prove body assignments rather than an initializer list; inlined
@@ -162,7 +162,7 @@ public:
     CDPlayMsg()
     {
         m_data = NULL;
-        m_dataSize = 0;
+        dataSize = 0;
     }
 
     // Mac's CDPlayHeroes deleting destructor reads its data pointer at +0x0c
@@ -180,12 +180,12 @@ public:
     DC_ADDRESS(0x08bdcc, 0x40)
     bool AllocSize(unsigned long dSize)
     {
-        if (dSize < m_dataSize)
+        if (dSize < dataSize)
             return true;
         if (m_data)
             delete m_data;
         m_data = new unsigned char[dSize];
-        m_dataSize = dSize;
+        dataSize = dSize;
         return true;
     }
 
@@ -196,7 +196,7 @@ public:
             return false;
         delete m_data;
         m_data = NULL;
-        m_dataSize = 0;
+        dataSize = 0;
         return true;
     }
 
