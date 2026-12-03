@@ -48,7 +48,7 @@ public:
     void updateSystemOptions(bool firstUpdate);
 
 private:
-    int m_quickCombatSave;           // +0x64
+    int quickCombatSave;           // +0x64
 
 public:
     // Dreamcast EOtherWidgetIDs, verbatim; retail's handler independently

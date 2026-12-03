@@ -51,7 +51,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
       m_prefsChanged(0)
 {
-    m_quickCombatSave = gConfig.QuickCombat;
+    quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -318,7 +318,7 @@ void TSystemOptionsWindow::doModal()
 
     if (m_prefsChanged) {
         if (gbRemoteOn
-                && gConfig.QuickCombat != m_quickCombatSave) {
+                && gConfig.QuickCombat != quickCombatSave) {
             gpGame->getLocalPlayer()->quickCombat =
                 gConfig.QuickCombat;
             CCombatTypeMsg msg(gConfig.QuickCombat);
