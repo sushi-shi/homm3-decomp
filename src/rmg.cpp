@@ -1662,17 +1662,6 @@ void TRmgZone::decrementObjectCount(TAdventureObjectType objectType)
     --m_objectCountByType[objectType];
 }
 
-// Mac WriteMapHeader copies the primary-town coordinate through a separate
-// value at 0x24ebbc and 0x24ec20 before assigning each player entrance.
-// This is a value query; mine placement instead consumes the entrance XY
-// components directly (Mac 0x2492a4/0x2492b0). An assigned local result
-// shifts the writer's stack homes; keep the direct member result for these
-// whole-value reads.
-TRmgMapPosition TRmgZone::getPrimaryTownEntrance() const
-{
-    return m_primaryTownEntrance;
-}
-
 // Candidate placement loads all three coordinates before writing the zone,
 // consistent with passing the coordinate value through an ordinary setter.
 void TRmgZone::setLevelPosition(TRmgMapPosition position)
@@ -1860,14 +1849,6 @@ bool TRmgTemplate::hasPlayerSlots(s32 humanPlayers, s32 computerPlayers) const
     return playerSlots >= humanPlayers + computerPlayers;
 }
 #endif
-
-// Shipyard water probing copies all three fields from the object before
-// adding offsets. This ordinary value accessor models that copy boundary;
-// the source name is inferred from the Complete-only retail use.
-TRmgMapPosition type_object::getPosition() const
-{
-    return m_position;
-}
 
 #if defined(HOMM3_RMG_HOTFIX)
 TRmgMapPosition type_object::getEntrance() const
@@ -7036,35 +7017,6 @@ void type_random_map_generator::markBorderObjectArea(
     }
 }
 
-// Native ground (0x243c40), road (0x24c18c), object-score (0x24288c)
-// and coast (0x24ced0) callers copy both the full position and planar offset
-// before forming the returned coordinate. A free by-value addition preserves
-// those operands; the former member did not copy its position receiver.
-// Keep the ordinary three-coordinate constructor in the canonical body.
-// The ground, shipyard and road callers improve with it; object-score
-// propagation still needs its surrounding lowering recovered, so it is
-// lower there; do not flatten the addition.
-TRmgMapPosition operator+(TRmgMapPosition position, TRmgPoint offset)
-{
-    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
-}
-
-// Y-before-X leaves the shipyard residual. Explicit sum operands are
-// neutral; keep X-before-Y.
-TRmgMapPosition& TRmgMapPosition::operator+=(const TRmgPoint& offset)
-{
-    m_x += offset.m_x;
-    m_y += offset.m_y;
-    return *this;
-}
-
-TRmgMapPosition& TRmgMapPosition::operator-=(const TRmgPoint& offset)
-{
-    m_x -= offset.m_x;
-    m_y -= offset.m_y;
-    return *this;
-}
-
 // Native 0x243498 retains this guard-placement helper at all eight sites:
 // ground twice, shipyard once, gate twice, monolith twice and mine once.
 // The incoming value is r4 and the copied position is r5/r6/r7; preserve
@@ -8211,17 +8163,6 @@ TRmgPoint type_random_map::traceBranchEnd(TRmgPoint from, TRmgPoint toward, int 
             }
         }
     }
-}
-
-// Complete-only live map-domain query shared by both branch checks. Retail
-// tests X before loading the generator receiver, then reads its map dimensions
-// and forms the map address only for openPathPatch. Owning this ordinary query
-// on the generator reproduces that sequence; a map-owned query forms its
-// receiver too early. The name and source boundary remain provisional.
-bool type_random_map_generator::contains(const TRmgPoint& point) const
-{
-    return point.m_x >= 0 && point.m_x < m_map.getWidth()
-        && point.m_y >= 0 && point.m_y < m_map.getHeight();
 }
 
 // The eight-byte values are coordinate pairs: midpoint and perpendicular
@@ -9416,16 +9357,6 @@ TRmgMapItem* type_random_map::getMapItem(int x, int y)
     return &m_mapItems[index];
 }
 
-// Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
-// 0x2335cc before the surface indexing expansion. Preserve that point-valued
-// operation through the canonical scalar lookup. Its ordinary body belongs
-// with the RMG lookups; the retained ret-8 scalar body's ABI alone does not
-// independently establish whether the original interface took two integers.
-TRmgMapItem* type_random_map::getMapItem(TRmgPoint point)
-{
-    return getMapItem(point.getX(), point.getY());
-}
-
 VA_COMPGEN(0x00404200, 0x209, VECTOR_INSERT, Int)
 
 // The second overload returns an iterator (int*) rather than void.
@@ -9503,6 +9434,11 @@ VA_COMPGEN(0x0054ded0, 0x63, BITSET_SET, Bitset129)
 VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
 
 // Group objects have local XY coordinates; placement replaces the level.
+// Mac canPlaceTreasureGroup and commitTreasureGroup expand this where the
+// candidate calls it, which points to a header inline. Measured 2026-12-03 with
+// the position operators already inline: the game's rmg is byte-flat, but the
+// pair moves exact CEnterNameEdit::OnKeyPress (singleselectionwindow, includes
+// rmg.h) 100 -> 99.89 through TU state alone, so it stays out of line for now.
 TRmgMapPosition type_object::getPlacedGroupPosition(
     const TRmgMapPosition& groupPosition) const
 {

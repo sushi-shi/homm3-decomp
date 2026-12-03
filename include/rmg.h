@@ -663,6 +663,39 @@ inline TRmgVector operator-(TRmgPoint left, TRmgPoint right)
     return TRmgVector(left.m_x - right.m_x, left.m_y - right.m_y);
 }
 
+// Mac retail expands the three position operations below in every caller
+// (createMonolithConnection, canPlaceTreasureGroup, commitTreasureGroup,
+// addGuard, buildRoadCostMap, markRiverCoastTarget), where out-of-line
+// bodies are called: header inline definitions.
+// Native ground (0x243c40), road (0x24c18c), object-score (0x24288c)
+// and coast (0x24ced0) callers copy both the full position and planar offset
+// before forming the returned coordinate. A free by-value addition preserves
+// those operands; the former member did not copy its position receiver.
+// Keep the ordinary three-coordinate constructor in the canonical body.
+// The ground, shipyard and road callers improve with it; object-score
+// propagation still needs its surrounding lowering recovered, so it is
+// lower there; do not flatten the addition.
+inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgPoint offset)
+{
+    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
+}
+
+// Y-before-X leaves the shipyard residual. Explicit sum operands are
+// neutral; keep X-before-Y.
+inline TRmgMapPosition& TRmgMapPosition::operator+=(const TRmgPoint& offset)
+{
+    m_x += offset.m_x;
+    m_y += offset.m_y;
+    return *this;
+}
+
+inline TRmgMapPosition& TRmgMapPosition::operator-=(const TRmgPoint& offset)
+{
+    m_x -= offset.m_x;
+    m_y -= offset.m_y;
+    return *this;
+}
+
 // Complete-only Voronoi addSite 0x5fd790 passes whole site positions to
 // retained integer predicates. Aggregate-by-value arguments occupy the
 // stack under /Gr: orientation 0x5fdae0 returns with ret 0x18, distance
@@ -885,7 +918,12 @@ public:
     // object's bottom-right cell P. North is up.
     //   (2,1) (1,1) (0,1)
     //   (2,0) (1,0) (0,0)=P
-    TRmgMapPosition getPosition() const;
+    // Shipyard water probing copies all three fields from the object before
+    // adding offsets; this value accessor models that copy boundary. The
+    // name is inferred from the Complete-only retail use. Mac retail expands
+    // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
+    // addGuard) where an out-of-line body is called: a header inline.
+    TRmgMapPosition getPosition() const { return m_position; }
     TRmgMapPosition getPlacedGroupPosition(const TRmgMapPosition& groupPosition) const;
 #if defined(HOMM3_RMG_HOTFIX)
     TRmgMapPosition getEntrance() const;
@@ -1358,7 +1396,15 @@ public:
     int getNumberLevels() const { return m_numberLevels; }
 
     TRmgMapItem* getMapItem(int x, int y);
-    TRmgMapItem* getMapItem(TRmgPoint point);
+    // Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
+    // 0x2335cc before the surface indexing expansion, and expands this
+    // point-valued lookup where it calls nothing: a header inline through the
+    // canonical scalar lookup. The retained ret-8 scalar body's ABI alone does
+    // not establish whether the original interface took two integers.
+    TRmgMapItem* getMapItem(TRmgPoint point)
+    {
+        return getMapItem(point.getX(), point.getY());
+    }
     inline TRmgMapItem* getMapItem(int x, int y, int z)
     {
         return m_mapItems + (z * m_mapHeight + y) * m_mapWidth + x;
@@ -1593,7 +1639,16 @@ struct TRmgZone {
         return result;
     }
     void setLevelPosition(TRmgMapPosition position);
-    TRmgMapPosition getPrimaryTownEntrance() const;
+    // Mac WriteMapHeader copies the primary-town coordinate through a
+    // separate value at 0x24ebbc and 0x24ec20 before assigning each player
+    // entrance, with no call: a header-inline value query. Mine placement
+    // instead consumes the entrance XY components directly (Mac
+    // 0x2492a4/0x2492b0). An assigned local result shifts the writer's stack
+    // homes; keep the direct member result for these whole-value reads.
+    TRmgMapPosition getPrimaryTownEntrance() const
+    {
+        return m_primaryTownEntrance;
+    }
     int getBoundaryCount() const;
     int getEntranceCount() const;
     // Template slot radius; the position filter reads it through this
@@ -1975,7 +2030,18 @@ public:
     void connectZones();
     // Retail 0x543e20: random midpoint displacement, queued side branches,
     // then terrain and border cleanup. No Dreamcast RMG names survive.
-    bool contains(const TRmgPoint& point) const;
+    // Complete-only live map-domain query shared by both branch checks.
+    // Retail tests X before loading the generator receiver, then reads its
+    // map dimensions and forms the map address only for openPathPatch.
+    // Owning this query on the generator reproduces that sequence; a
+    // map-owned query forms its receiver too early. The name is provisional.
+    // Mac carveBranchingPaths expands both queries (0x247338..0x247364,
+    // 0x2474a8..0x2474d4) where an out-of-line body is called: header inline.
+    bool contains(const TRmgPoint& point) const
+    {
+        return point.m_x >= 0 && point.m_x < m_map.getWidth()
+            && point.m_y >= 0 && point.m_y < m_map.getHeight();
+    }
     void carveBranchingPaths();
     void repairWaterZoneBorders();
     // Complete-only roles proved by the predecessor walk at 0x5408e0 and
