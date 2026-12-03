@@ -263,8 +263,8 @@ public:
     // Retail stores the preceding flag as one byte; these three bytes
     // align the following integer payload to a four-byte boundary.
     char m_paddingBeforeNumber[3];
-    int m_number;                         // +0x1c
-    GameSelectionHeadersStruct m_header;  // +0x20
+    int m_nbr;                         // +0x1c
+    GameSelectionHeadersStruct m_headerInfo;  // +0x20
 
     CGameHeaderInfoMsg() {}
     CGameHeaderInfoMsg(unsigned char flag, int number,
@@ -740,9 +740,9 @@ unsigned char CGameHeaderInfoMsg::read(TAbstractFile* infile)
     {
         int number;
         infile->read(&number, 4);
-        m_number = number;
+        m_nbr = number;
     }
-    return m_header.read(infile);
+    return m_headerInfo.read(infile);
 }
 
 VA(0x00577950, 0xBE)
@@ -751,9 +751,9 @@ unsigned char CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
     unsigned char flag = m_flag;
     outfile->write(&flag, 1);
-    int number = m_number;
+    int number = m_nbr;
     outfile->write(&number, 4);
-    return const_cast<GameSelectionHeadersStruct&>(m_header).write(outfile);
+    return const_cast<GameSelectionHeadersStruct&>(m_headerInfo).write(outfile);
 }
 
 VA(0x00577A10, 0x1A)
@@ -1671,8 +1671,8 @@ CGameHeaderInfoMsg::CGameHeaderInfoMsg(
     : t_complex_net_message(RS_GAME_HEADER_INFO)
 {
     m_flag = flag;
-    m_number = number;
-    m_header = *header;
+    m_nbr = number;
+    m_headerInfo = *header;
 }
 
 VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
@@ -7186,20 +7186,20 @@ bool TSingleSelectionWindow::onGameHeaderInfoMsg(CNetMsg* netMsg)
     msg.readMessage(netMsg);
     g_logFile.log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
                              "Rec'd game header [%d]"),
-                msg.m_number);
+                msg.m_nbr);
     if (msg.m_flag) {
-        if (static_cast<unsigned int>(msg.m_number)
+        if (static_cast<unsigned int>(msg.m_nbr)
                 >= m_transferHeaders.size())
             return false;
-        m_transferHeaders[msg.m_number] = msg.m_header;
+        m_transferHeaders[msg.m_nbr] = msg.m_headerInfo;
     } else {
-        if (static_cast<unsigned int>(msg.m_number) >= m_headersA.size())
+        if (static_cast<unsigned int>(msg.m_nbr) >= m_headersA.size())
             return false;
-        m_headersA[msg.m_number] = msg.m_header;
+        m_headersA[msg.m_nbr] = msg.m_headerInfo;
     }
-    if (static_cast<unsigned int>(msg.m_number)
+    if (static_cast<unsigned int>(msg.m_nbr)
             < SelectionHeaders.size())
-        SelectionHeaders[msg.m_number] = msg.m_header;
+        SelectionHeaders[msg.m_nbr] = msg.m_headerInfo;
     return true;
 }
 
