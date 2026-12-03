@@ -263,22 +263,26 @@ void TRmgHalfEdge::flip()
 // field and keeps dx in a register. The edge's own fields, not its
 // accessors, keep this ordinary member's cost (185 with them) under C1XX's
 // 175 auto-inline save limit, so the game's addSite still expands it.
-// The edge length is computed first, as retail does (editor 59.01 -> 62.51),
-// and each endpoint distance is formed in its own test: retail computes the
-// second only after the first test fails (editor 62.51 -> 87.12; the game's
-// addSite is exact either way). Mac 0x25c3ec instead computes both endpoint
-// distances, then the edge, before either compare (GG's t1, t2, t3); that
-// order as locals stays at 62.51.
-// Editor residual: register homes in the distance prologue (retail org.y in
-// esi, opposite x in edx, org.x in edi copied to ebx). A by-value origin
-// (74.32) or opposite reference (72.32) are lower.
+// Statement order is GG's t1, t2, t3 as Mac 0x25c3ec has it: both endpoint
+// distances, then the edge, then the two compares. The game's addSite
+// proves it: its expansion keeps the three distance calls in that order
+// (point-origin, point-opposite, origin-opposite) and compares only after
+// the third. The editor's expansion computes the edge first and each
+// endpoint distance at its test; forming the distances in the tests after
+// an edge local reproduces that (editor 87.12) but calls the edge first in
+// the game, so addSite fell to 95.43 (5bef41cd9, 070c3cd92).
+// Editor residual (59.01): VC6 /O1 keeps the endpoint differences ahead of
+// the edge where retail forward-substitutes them into their tests. Reversed
+// compares (edge < first) 56.66, two separate if statements 51.74 (and the
+// game's addSite 56.93), the origin reference bound first is identical.
 MAC_ADDRESS(0x25c3ec, 0xf8)
 unsigned char TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 {
     TRmgPoint opposite = m_twin->m_sitePosition;
+    s32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
+    s32 secondDistance = getRmgSquaredDistance(point, opposite);
     s32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
-    if (getRmgSquaredDistance(point, m_sitePosition) > edgeDistance
-        || getRmgSquaredDistance(point, opposite) > edgeDistance)
+    if (firstDistance > edgeDistance || secondDistance > edgeDistance)
         return 0;
     const TRmgPoint& origin = m_sitePosition;
     s32 dx = opposite.m_x - origin.m_x;
