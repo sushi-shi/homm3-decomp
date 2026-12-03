@@ -972,25 +972,25 @@ public:
     // It latches the "the Grail cannot be built in this town" message:
     // townmgr's handle_hall_click (0x5d30d0) refuses to put the message up
     // a second time and sets the byte on the way out.
-    unsigned char m_grailAsked;
+    unsigned char bGrailAsked;
     // Alignment after the grailAsked byte and before the scenario-town
     // vector at +0x94; Dreamcast likewise aligns townExtraPool after it.
     char m_paddingBeforeScenarioTowns[3];
     // +0x94. NewfullMap::Read and ::Load clear it.
-    std::vector<TownExtra> m_scenarioTowns;
+    std::vector<TownExtra> townExtraPool;
     // +0xa4, the map's per-hero setup pool. readHeroData (0x5021c0)
     // addresses it with the multiply chain `lea edx,[ecx+4*ecx] /
     // lea eax,[ecx+8*edx] / lea eax,[eax+4*eax] / lea esi,[edx+4*eax+0xa4]`
     // = gpGame + 820*id + 0xa4, and 156 * 0x334 == 0x1f3b0 - 0xa4 + 0x1f3b0
     // lands exactly on difficultyRating.
-    HeroExtra m_heroSetup[kNumHeroes];
+    HeroExtra heroExtraPool[kNumHeroes];
     short difficultyRating;
     // Dreamcast difficultyRating is a short before aligned sCampaign.
     // Retail retains this two-byte alignment gap at +0x1f456.
     char m_paddingBeforeCampaign[2];
-    SCampaign m_campaign;  // +0x1f458
+    SCampaign sCampaign;  // +0x1f458
     // Dreamcast bNewCampaignStarted: signed char.
-    signed char m_newCampaignStarted;
+    signed char bNewCampaignStarted;
     // +0x1f4d5. game::SaveGame (0x4beea0)
     // strcpy's its `filename` argument here through gpGame whenever the
     // composed name is neither of the two general-text rows it screens
@@ -1002,7 +1002,7 @@ public:
     // OTHER SIDE: game::Load's header copy-out strcpy's
     // SavedGameHeader::fileName into this exact offset, so the writer
     // and the reader agree on what the field is.
-    char m_saveFileName[0x15f];
+    char cGameFilename[0x15f];
     // DC game::numPlayers is signed char in all four complete type records;
     // Windows thieves-guild bounds use movsx, and Mac uses extsb.
     signed char numPlayers;
@@ -1026,7 +1026,7 @@ public:
     short ultimateY;
     unsigned char ultimateZ;
     unsigned char ultimateRadius;
-    unsigned char m_ultimateArtifactPresent;
+    unsigned char ultimateValid;
     // The ultimate-artifact coordinate/radius/validity run ends with
     // a byte at +0x1f696; this byte aligns the PC dword at +0x1f698.
     char m_paddingAfterUltimateArtifactPresent;
@@ -1037,15 +1037,15 @@ public:
 
 public:
     // Dreamcast bIsCheater: signed char.
-    signed char m_isCheater;
+    signed char bIsCheater;
     // DC is_tutorial: retail SaveGame (0x418160) passes this byte directly
     // to the native bool determineSuffix parameter, with no normalization.
     bool is_tutorial;
     // Dreamcast bIsCheater/is_tutorial are adjacent bytes; retail
     // places them at +0x1f69c/d before setup at +0x1f6a0. This gap aligns it.
     char m_paddingBeforeSetup[2];
-    SGameSetupOptions m_setup;  // +0x1f6a0
-    NewSMapHeader m_mapHeader;  // +0x1f86c
+    SGameSetupOptions sSetup;  // +0x1f6a0
+    NewSMapHeader sMapHeader;  // +0x1f86c
     NewfullMap worldMap;  // +0x1fb70
     // Before normalization (Dreamcast): player.
     playerData player[NUM_PLAYERS];
@@ -1064,7 +1064,7 @@ public:
     hero heroPool[kNumHeroes];
     // Original game::heroAllocInfo is signed char[128] in all four DC
     // records. Complete extends the same status array to 156 heroes.
-    signed char m_heroAvailability[kNumHeroes];  // +0x4df18
+    signed char heroAllocInfo[kNumHeroes];  // +0x4df18
     // One eight-player eligibility mask per hero. GetStartingHeroId tests
     // the caller's player position through Dinkumware bitset::test(), and
     // the hero-placement path sets the same bit through bitset::set().
@@ -1089,7 +1089,7 @@ public:
     // Load/Save bracket note), GetGeneratorId reads the +0x4e39c /
     // +0x4e3a0 pair with a 92-byte stride, and GetHeroBoat the
     // +0x4e3bc / +0x4e3c0 pair with a 40-byte one.
-    std::vector<Sign> m_signs;  // +0x4e378
+    std::vector<Sign> signPool;  // +0x4e378
     // Before normalization (Dreamcast): minePool.
     std::vector<mine> minePool;  // +0x4e388
     std::vector<generator> generatorPool;  // +0x4e398
@@ -1110,13 +1110,13 @@ public:
     // +0x4e3e9, one signed byte of per-player visit bits per obelisk;
     // GetNumObelisks tests `(1 << player) & flags[i]` over exactly 48
     // entries.
-    signed char m_obeliskFlags[0x30];
-    char m_currentRumour[0x12d];  // +0x4e419
-    char m_rumourState[0x100];  // +0x4e546
+    signed char obeliskPool[0x30];
+    char cCurRumour[0x12d];  // +0x4e419
+    char rumourAllocInfo[0x100];  // +0x4e546
     // Dreamcast rumourAllocInfo[256] ends at +0x31ffe before MapRumours
     // at +0x32000; retail retains two alignment bytes before its vector.
     char m_paddingBeforeRumours[2];
-    std::vector<TRumour> m_rumours;  // +0x4e648
+    std::vector<TRumour> MapRumours;  // +0x4e648
     char m_ssDisabled[kNumSecSkills];
     // Dreamcast armyWindow: heroWindow*.
     heroWindow* armyWindow;
@@ -1154,7 +1154,7 @@ public:
     std::vector<long> underground_gate_exits;  // +0x4e79c
     // Recorded adventure actions. Retail clear/replay/load/save methods
     // prove the Dinkumware pointer-vector at +0x4e7ac.
-    std::vector<type_event_record*> m_eventRecords;
+    std::vector<type_event_record*> recorded_events;
     // +0x4e7bc, and it is the LAST member: game::~game (0x4ce5b0) opens
     // its teardown here, at the highest offset it touches, with the bare
     // `operator delete(_First)` plus the three-word zeroing that a
@@ -1441,7 +1441,7 @@ public:
     {
         if (player1 < 0 || player2 < 0)
             return false;
-        return m_mapHeader.teamInfo[player1] == m_mapHeader.teamInfo[player2];
+        return sMapHeader.teamInfo[player1] == sMapHeader.teamInfo[player2];
     }
     // Own the retained inline body here with the game interface. The selected
     // retail copy is in philai.obj; emission does not give that TU ownership.
@@ -1486,7 +1486,7 @@ public:
     {
         if (teamNum >= 0) {
             for (int playerPos = 0; playerPos < NUM_PLAYERS; ++playerPos) {
-                if (m_mapHeader.teamInfo[playerPos] == teamNum
+                if (sMapHeader.teamInfo[playerPos] == teamNum
                     && gpGame->isHuman(playerPos))
                     return true;
             }
@@ -1511,7 +1511,7 @@ public:
     {
         if (playerNum < 0)
             return playerNum;
-        return m_mapHeader.teamInfo[playerNum];
+        return sMapHeader.teamInfo[playerNum];
     }
 
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
@@ -1523,7 +1523,7 @@ public:
         if (playerNum >= 0 && playerNum < NUM_PLAYERS) {
             int team = getTeam(playerNum);
             for (int i = 0; i < NUM_PLAYERS; ++i) {
-                if (m_mapHeader.teamInfo[i] == team)
+                if (sMapHeader.teamInfo[i] == team)
                     mask |= 1 << i;
             }
         }
@@ -1540,7 +1540,7 @@ public:
         if (playerNum >= 0 && playerNum < NUM_PLAYERS) {
             int team = getTeam(playerNum);
             for (int i = 0; i < NUM_PLAYERS; ++i) {
-                if (m_mapHeader.teamInfo[i] == team)
+                if (sMapHeader.teamInfo[i] == team)
                     ++numAllies;
             }
         }
@@ -1562,7 +1562,7 @@ public:
             return;
         int team = getTeam(playerNum);
         for (int i = 0; i < NUM_PLAYERS; i++) {
-            if (m_mapHeader.teamInfo[i] == team)
+            if (sMapHeader.teamInfo[i] == team)
                 InfoFlags[flag] |= 1 << i;
         }
     }
@@ -1870,7 +1870,7 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
     int count;
 
     if (!inputWasProvided) {
-        openedName = gpGame->m_setup.m_filename;
+        openedName = gpGame->sSetup.m_filename;
         chdir("games");
         try {
             infile = new TGzFile(openedName.c_str(), "rb");
@@ -1964,7 +1964,7 @@ DC_ADDRESS(0x02000c, 0x58)
 inline TTownType game::getPlayerAlignment(int playerId) const
 {
     return playerId >= 0
-        ? m_setup.alignment[playerId] : eTownNeutral;
+        ? sSetup.alignment[playerId] : eTownNeutral;
 }
 
 // Game.h:1380; the out-of-line copy is ai_player.obj's, and DispatchEvent
@@ -2023,9 +2023,9 @@ inline bool game::townAlreadyBuiltOn(int townId) const
 // Dreamcast qualifier claim: the older DC callers spell these stores out.
 inline void markGameAsCheated()
 {
-    gpGame->m_isCheater = 1;
+    gpGame->bIsCheater = 1;
     if (gbInCampaign)
-        gpGame->m_campaign.bIsCheater = 1;
+        gpGame->sCampaign.bIsCheater = 1;
 }
 
 // --- type_creature_bank ---

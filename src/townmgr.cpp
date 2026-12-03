@@ -3501,7 +3501,7 @@ void townManager::handleMageGuildClick()
     if (currentHero && !currentHero->hasArtifact(eArtifactSpellbook) && g_currentPlayer->isLocalHuman()) {
         if (gbInCampaign
             && currentHero->id == eHeroSolmyr
-            && gpGame->m_campaign.m_currentCampaign
+            && gpGame->sCampaign.m_currentCampaign
                    == CAMPAIGN_YOG) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4740,7 +4740,7 @@ void townManager::doSkeletonTransformer()
 // already-built arm and the not-a-grail-carrier arm reach the page.
 
 // The town that cannot legally take the Grail gets a different message
-// and gets it ONCE: gpGame->m_grailAsked is the shown-once latch, read
+// and gets it ONCE: gpGame->bGrailAsked is the shown-once latch, read
 // before the dialog and set after it.
 VA(0x005d30d0, 0x168)
 DC_ADDRESS(0x174da0, 0x1be)
@@ -4762,15 +4762,15 @@ void townManager::handleHallClick()
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 townHero->removeArtifact(eArtifactHolyGrail);
                 buildObj(HOLY_GRAIL_ID);
-                if (gpGame->m_mapHeader.m_victoryCondition.checkForGrailBuildingWin())
+                if (gpGame->sMapHeader.m_victoryCondition.checkForGrailBuildingWin())
                     checkEndGame(0);
                 return;
             }
-        } else if (!gpGame->m_grailAsked) {
+        } else if (!gpGame->bGrailAsked) {
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_GRAIL_TOWN_LACKS_FAITH),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            gpGame->m_grailAsked = 1;
+            gpGame->bGrailAsked = 1;
         }
     }
     doHall();
@@ -6801,7 +6801,7 @@ static unsigned char doTavern()
 
     msg.m_extraText = gText;
     if (g_currentPlayer->isLocalHuman()) {
-        sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->m_currentRumour);
+        sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 2;
         g_tavernWindow->broadcastMessage(msg);

@@ -431,12 +431,12 @@ MAC_ADDRESS(0x10a980, 0x5b8)
 int highScoreManager::addScoreToHighScore(int score, int days,
     int difficulty, int scoreType, const char* land)
 {
-    unsigned char cheater = gpGame->m_isCheater == 1;
+    unsigned char cheater = gpGame->bIsCheater == 1;
     m_highScoreType = scoreType;
     HighScoreRec* scores = m_highScores[scoreType];
     int rank;
 
-    if (!scoreType && gpGame->m_campaign.bIsCheater) {
+    if (!scoreType && gpGame->sCampaign.bIsCheater) {
         cheater = 1;
         rank = 10;
     } else if (cheater) {

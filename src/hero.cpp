@@ -778,7 +778,7 @@ void hero::placeInMap(int playerId, type_point point, bool resetFlags)
 
     player->heroes[player->numHeroes] = id;
     ++player->numHeroes;
-    gpGame->m_heroAvailability[id] = static_cast<signed char>(playerId);
+    gpGame->heroAllocInfo[id] = static_cast<signed char>(playerId);
     gpGame->m_heroPoolMap[id][playerId] = true;
 
     playerOwner = static_cast<signed char>(playerId);
@@ -1238,7 +1238,7 @@ void hero::initialize(const HeroExtra* setup)
         // The one campaign that starts its hero at a level derived from
         // another scenario's hero.
         if (gbInCampaign
-            && gpGame->m_campaign.isCurrentScenario(g_startLevelCampaign,
+            && gpGame->sCampaign.isCurrentScenario(g_startLevelCampaign,
                                                     g_startLevelScenario)) {
             int level = gpGame->getHero(g_startLevelHeroId)->Level
                        + g_startLevelBonus;
@@ -1259,7 +1259,7 @@ MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
 {
     if (id == CLASS_NAME_OVERRIDE_HERO_ID && gbInCampaign &&
-        gpGame->m_campaign.m_currentCampaign == CAMPAIGN_GEM)
+        gpGame->sCampaign.m_currentCampaign == CAMPAIGN_GEM)
         return g_generalText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
     return akHeroClassTraits[hero_class].m_name;
 }
@@ -1278,7 +1278,7 @@ const char* hero::getBiography()
         return m_biography.c_str();
 
     if (gbInCampaign &&
-        gpGame->m_campaign.m_currentCampaign != CAMPAIGN_CUSTOM &&
+        gpGame->sCampaign.m_currentCampaign != CAMPAIGN_CUSTOM &&
         g_currentHero->portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
         return g_heroBio[156];
 
@@ -1809,7 +1809,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
             gpAdvManager->bCurHeroMobile = 0;
     }
     gpAdvManager->advWindow->updateHeroLocators(0, true, true);
-    gpGame->m_heroAvailability[id] = -1;
+    gpGame->heroAllocInfo[id] = -1;
 
     if (gbRetreatWin || gbSurrenderWin) {
         int slot = random(0, 1);
@@ -1819,23 +1819,23 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
                 slot = 1 - slot;
                 other = gpGame->player[playerOwner].recruits[slot];
             }
-            if (other != -1 && gpGame->m_heroAvailability[other] == HERO_AVAILABILITY_TAVERN_POOL)
-                gpGame->m_heroAvailability[other] = -1;
+            if (other != -1 && gpGame->heroAllocInfo[other] == HERO_AVAILABILITY_TAVERN_POOL)
+                gpGame->heroAllocInfo[other] = -1;
         }
         gpGame->player[playerOwner].recruits[slot] = id;
-        gpGame->m_heroAvailability[id] = HERO_AVAILABILITY_TAVERN_POOL;
+        gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_TAVERN_POOL;
         flags |= HERO_FLAG_FLED_TO_TAVERN;
     }
 
     if (gbInCampaign) {
-        switch (gpGame->m_campaign.m_currentCampaign) {
+        switch (gpGame->sCampaign.m_currentCampaign) {
         case CAMPAIGN_BLOOD:
             if (portrait == DEALLOCATE_KEPT_PORTRAIT)
-                gpGame->m_heroAvailability[id] = HERO_AVAILABILITY_TAVERN_POOL;
+                gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_TAVERN_POOL;
             break;
         case CAMPAIGN_FIRE:
             if (id == eHeroLordHaartLich)
-                gpGame->m_heroAvailability[eHeroLordHaartLich] =
+                gpGame->heroAllocInfo[eHeroLordHaartLich] =
                     HERO_AVAILABILITY_TAVERN_POOL;
             break;
         }
@@ -1983,7 +1983,7 @@ bool hero::isLevelUpCampaignOverride() const
 {
     if (!gbInCampaign)
         return false;
-    if (gpGame->m_campaign.m_currentCampaign != CAMPAIGN_YOG)
+    if (gpGame->sCampaign.m_currentCampaign != CAMPAIGN_YOG)
         return false;
     return id == eHeroSolmyr;
 }
@@ -4387,7 +4387,7 @@ void THeroScreenWindow::setupHeroView()
     int noDismiss = g_heroScreenNoDismiss;
     if (g_currentHero->obscuresTown())
         noDismiss = 1;
-    if (gpGame->m_mapHeader.m_lossCondition.checkForDefeatedHeroLoss(g_currentHero))
+    if (gpGame->sMapHeader.m_lossCondition.checkForDefeatedHeroLoss(g_currentHero))
         noDismiss = 1;
 
     playerData* localPlayer = gpGame->getLocalPlayer();
@@ -5228,7 +5228,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
             akArtifactTraits[artifact.type].m_comboType] = true;
 
     if (checkEnd
-        && gpGame->m_mapHeader.m_victoryCondition.checkForArtifactWin()) {
+        && gpGame->sMapHeader.m_victoryCondition.checkForArtifactWin()) {
         checkEndGame(0);
     }
     return 1;
@@ -5256,8 +5256,8 @@ int hero::giveExperience(int howMuch, int checkForLevelUp,
                          bool showCapWindow)
 {
     int entryLevel = Level;
-    if (gpGame->m_mapHeader.m_maxHeroLevel > 0) {
-        int cap = getExperience(gpGame->m_mapHeader.m_maxHeroLevel);
+    if (gpGame->sMapHeader.m_maxHeroLevel > 0) {
+        int cap = getExperience(gpGame->sMapHeader.m_maxHeroLevel);
         if (experience + howMuch > cap) {
             if (experience < cap) {
                 experience = cap;
@@ -5785,7 +5785,7 @@ int hero::getMobility(bool seaMovement) const
     // NUM_PLAYERS, so computer players 6 and 7 never get the hard-difficulty
     // movement bonus.
     if (playerOwner >= 0 && playerOwner < 6 && !gpGame->isHuman(playerOwner) &&
-        gpGame->m_setup.difficulty > 2) {
+        gpGame->sSetup.difficulty > 2) {
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
         // is no owner guard after isHuman.

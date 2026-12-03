@@ -623,7 +623,7 @@ void game::calculateProduction()
             player[playerId].ai.turnProductionResource[CRYSTAL] += 3;
     }
 
-    if (m_setup.difficulty > 2) {
+    if (sSetup.difficulty > 2) {
         for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
             if (isHuman(playerId) || playerDead[playerId])
                 continue;
@@ -635,7 +635,7 @@ void game::calculateProduction()
                 ORE, production[ORE] * 7 / 4, day);
             for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1)) {
-                long weeklyBonus = (m_setup.difficulty - 2) * production[resource];
+                long weeklyBonus = (sSetup.difficulty - 2) * production[resource];
                 production[resource] += getDayBonus(
                     resource, weeklyBonus, day);
             }
@@ -643,10 +643,10 @@ void game::calculateProduction()
     }
 
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (!m_setup.handicap[playerId] || playerDead[playerId])
+        if (!sSetup.handicap[playerId] || playerDead[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
-        playerHandicap = g_productionHandicap[m_setup.handicap[playerId]];
+        playerHandicap = g_productionHandicap[sSetup.handicap[playerId]];
         long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
         for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1))
@@ -673,16 +673,16 @@ int game::loadSignPool(TAbstractFile* infile)
     // writes it the same way), so more than 127 signs resize to a negative
     // count here. The mine, garrison, boat and town pools use an unsigned
     // byte.
-    m_signs.resize(charBuffer);
-    for (x = 0; x < m_signs.size(); ++x) {
-        count = loadString(infile, m_signs[x].signText);
+    signPool.resize(charBuffer);
+    for (x = 0; x < signPool.size(); ++x) {
+        count = loadString(infile, signPool[x].signText);
         if (count < 0)
             return -1;
 
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        m_signs[x].hasText = charBuffer != 0;
+        signPool[x].hasText = charBuffer != 0;
     }
     return 0;
 }
@@ -697,17 +697,17 @@ int game::saveSignPool(TAbstractFile* outfile)
     int x;
     char charBuffer;
 
-    charBuffer = m_signs.size();
+    charBuffer = signPool.size();
     count = outfile->write(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(char))
         return -1;
 
-    for (x = 0; x < m_signs.size(); ++x) {
-        count = saveString(outfile, m_signs[x].signText);
+    for (x = 0; x < signPool.size(); ++x) {
+        count = saveString(outfile, signPool[x].signText);
         if (count < 0)
             return -1;
 
-        charBuffer = m_signs[x].hasText;
+        charBuffer = signPool[x].hasText;
         count = outfile->write(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(char))
             return -1;
@@ -1026,8 +1026,8 @@ int game::loadObeliskPool(TAbstractFile* infile)
     if (count < sizeof(charBuffer))
         return -1;
     numObelisks = charBuffer;
-    count = readValue(infile, m_obeliskFlags);
-    if (count < sizeof(m_obeliskFlags))
+    count = readValue(infile, obeliskPool);
+    if (count < sizeof(obeliskPool))
         return -1;
     return 0;
 }
@@ -1043,8 +1043,8 @@ int game::saveObeliskPool(TAbstractFile* outfile)
     int count = outfile->write(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    count = outfile->write(m_obeliskFlags, sizeof(m_obeliskFlags));
-    if (count < sizeof(m_obeliskFlags))
+    count = outfile->write(obeliskPool, sizeof(obeliskPool));
+    if (count < sizeof(obeliskPool))
         return -1;
     return 0;
 }
@@ -1640,7 +1640,7 @@ int getNumObelisks(int whichPlayer)
     int numFound = 0;
 
     for (int i = 0; i < g_obeliskCount; i++) {
-        if (gpGame->m_obeliskFlags[i] & (1 << whichPlayer))
+        if (gpGame->obeliskPool[i] & (1 << whichPlayer))
             numFound++;
     }
     return numFound;
@@ -2009,7 +2009,7 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     int top = 0;
     int heroIndex;
     for (heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
-        if (m_heroAvailability[heroIndex] == -1
+        if (heroAllocInfo[heroIndex] == -1
             && m_heroPoolMap[heroIndex][playerPos]
             && (heroPool[heroIndex].hero_class == heroClass1
                 || heroPool[heroIndex].hero_class == heroClass2)) {
@@ -2019,7 +2019,7 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 
     if (top == 0) {
         for (heroIndex = 0; heroIndex < kNumHeroes; heroIndex++) {
-            if (m_heroAvailability[heroIndex] == -1
+            if (heroAllocInfo[heroIndex] == -1
                 && m_heroPoolMap[heroIndex][playerPos]) {
                 heroArray[top++] = THeroID(heroIndex);
             }
@@ -2075,7 +2075,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
     }
 
     for (heroId = THeroID(0); heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
-        if (m_heroAvailability[heroId] == -1
+        if (heroAllocInfo[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])) {
             totalCount++;
             heroClass = heroPool[heroId].hero_class;
@@ -2143,7 +2143,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
 
     choice = random(1, counts[heroClass]);
     for (heroId = THeroID(0); heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
-        if (m_heroAvailability[heroId] == -1
+        if (heroAllocInfo[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])
             && heroPool[heroId].hero_class == heroClass
             && --choice == 0) {
@@ -2313,23 +2313,23 @@ int game::saveRumours(TAbstractFile* outfile)
     int rumourListSize;
     int count;
     TRumour* rit;
-    std::string currentRumour(m_currentRumour);
+    std::string currentRumour(cCurRumour);
     char boolBuffer;
 
     count = saveString(outfile, currentRumour);
     if (count < 0)
         return -1;
 
-    count = outfile->write(m_rumourState, sizeof(m_rumourState));
+    count = outfile->write(rumourAllocInfo, sizeof(rumourAllocInfo));
     if (count < sizeof(int))
         return -1;
 
-    rumourListSize = m_rumours.size();
+    rumourListSize = MapRumours.size();
     count = writeScalar(outfile, rumourListSize);
     if (count < sizeof(rumourListSize))
         return -1;
 
-    for (rit = m_rumours.begin(); rit != m_rumours.end(); ++rit) {
+    for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         count = saveString(outfile, rit->m_text);
         if (count < 0)
             return -1;
@@ -2352,16 +2352,16 @@ int game::loadRumours(TAbstractFile* infile)
     if (loadString(infile, current) < 0)
         return -1;
 
-    strcpy(m_currentRumour, current.c_str());
-    if (infile->read(m_rumourState, sizeof(m_rumourState)) < sizeof(int))
+    strcpy(cCurRumour, current.c_str());
+    if (infile->read(rumourAllocInfo, sizeof(rumourAllocInfo)) < sizeof(int))
         return -1;
 
     int count;
     if (readValue(infile, count) < sizeof(count))
         return -1;
 
-    m_rumours.resize(count);
-    for (TRumour* it = m_rumours.begin(); it != m_rumours.end(); ++it) {
+    MapRumours.resize(count);
+    for (TRumour* it = MapRumours.begin(); it != MapRumours.end(); ++it) {
         if (loadString(infile, it->m_text) < 0)
             return -1;
         if (readValue(infile, value) < sizeof(value))
@@ -2687,11 +2687,11 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     // setup, again for campaign, again for the filename. Do not cache
     // what retail reloads.
     gpGame->m_gameVersion = saved.m_gameVersion;
-    gpGame->m_mapHeader = saved.m_mapHeader;
-    gpGame->m_setup = saved.m_mapSetup;
+    gpGame->sMapHeader = saved.m_mapHeader;
+    gpGame->sSetup = saved.m_mapSetup;
     gbInCampaign = saved.m_campaignGame;
-    gpGame->m_campaign = saved.m_campaign;
-    strcpy(gpGame->m_saveFileName, saved.m_fileName.c_str());
+    gpGame->sCampaign = saved.m_campaign;
+    strcpy(gpGame->cGameFilename, saved.m_fileName.c_str());
     gpGame->difficultyRating = saved.m_difficultyRating;
     gpGame->numDeadPlayers = saved.m_numDeadPlayers;
     memcpy(gpGame->playerDead, saved.m_deadPlayer,
@@ -2726,7 +2726,7 @@ int game::load(TAbstractFile* infile)
     clearEventRecords();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
     // plane.
-    setMapSize(m_mapHeader.Size, m_mapHeader.Size);
+    setMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (saved.version >= 41) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
@@ -2753,7 +2753,7 @@ int game::load(TAbstractFile* infile)
     if (loadBlackMarkets(infile) < 0)
         return -1;
 
-    if (worldMap.load(infile, m_mapHeader.Size, m_mapHeader.HasTwoLayers,
+    if (worldMap.load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                       saved.version) < 0)
         return -1;
     if (loadSignPool(infile) < 0)
@@ -2792,16 +2792,16 @@ int game::load(TAbstractFile* infile)
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
     if (saved.version >= 25) {
-        if (infile->read(m_heroAvailability, sizeof(m_heroAvailability))
-            < sizeof(m_heroAvailability))
+        if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
+            < sizeof(heroAllocInfo))
             return -1;
     } else {
-        if (infile->read(m_heroAvailability,
-                         g_mapHeaderLegacyHeroCount * sizeof(m_heroAvailability[0]))
-            < g_mapHeaderLegacyHeroCount * sizeof(m_heroAvailability[0]))
+        if (infile->read(heroAllocInfo,
+                         g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))
+            < g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))
             return -1;
-        std::fill(m_heroAvailability + g_mapHeaderLegacyHeroCount,
-                  m_heroAvailability + kNumHeroes,
+        std::fill(heroAllocInfo + g_mapHeaderLegacyHeroCount,
+                  heroAllocInfo + kNumHeroes,
                   static_cast<signed char>(hero::HERO_AVAILABILITY_TAVERN_POOL));
     }
 
@@ -2820,7 +2820,7 @@ int game::load(TAbstractFile* infile)
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
         return -1;
-    m_newCampaignStarted = byteValue;
+    bNewCampaignStarted = byteValue;
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
         return -1;
@@ -2847,7 +2847,7 @@ int game::load(TAbstractFile* infile)
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
         return -1;
-    m_ultimateArtifactPresent = byteValue != 0;
+    ultimateValid = byteValue != 0;
     // A separate guarded byte, read into the same slot again before the
     // version test; game::save's mirror writes m_gameVersion as its own
     // eighth scalar.
@@ -2860,7 +2860,7 @@ int game::load(TAbstractFile* infile)
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
         return -1;
-    m_isCheater = byteValue;
+    bIsCheater = byteValue;
 
     count = infile->read(&extraShortValue, sizeof(extraShortValue));
     if (count < sizeof(extraShortValue))
@@ -3071,7 +3071,7 @@ int game::save(TAbstractFile* outfile)
     if (saveBlackMarkets(outfile) < 0)
         return -1;
 
-    if (worldMap.save(outfile, m_mapHeader.Size, m_mapHeader.HasTwoLayers) < 0)
+    if (worldMap.save(outfile, sMapHeader.Size, sMapHeader.HasTwoLayers) < 0)
         return -1;
     // DC game.cpp:3515 names SaveSignPool; retail retains the call.
     // Restoring that helper's int result/index and separate char buffer
@@ -3104,8 +3104,8 @@ int game::save(TAbstractFile* outfile)
     if (saveHeroPool(outfile) < 0)
         return -1;
 
-    count = outfile->write(m_heroAvailability, sizeof(m_heroAvailability));
-    if (count < sizeof(m_heroAvailability)) {
+    count = outfile->write(heroAllocInfo, sizeof(heroAllocInfo));
+    if (count < sizeof(heroAllocInfo)) {
         return -1;
     }
 
@@ -3125,7 +3125,7 @@ int game::save(TAbstractFile* outfile)
     // (`mov dx, word ptr`) and stores 32 (`mov dword ptr [ebp-N], edx`),
     // which is VC6's narrow-local/widened-store idiom - an int local
     // would sign- or zero-extend on the load instead.
-    byteValue = m_newCampaignStarted;
+    byteValue = bNewCampaignStarted;
     count = outfile->write(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue)) {
         return -1;
@@ -3158,7 +3158,7 @@ int game::save(TAbstractFile* outfile)
         return -1;
     }
 
-    byteValue = m_ultimateArtifactPresent;
+    byteValue = ultimateValid;
     count = outfile->write(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue)) {
         return -1;
@@ -3169,7 +3169,7 @@ int game::save(TAbstractFile* outfile)
     if (count < sizeof(byteValue)) {
         return -1;
     }
-    byteValue = m_isCheater;
+    byteValue = bIsCheater;
     count = outfile->write(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue)) {
         return -1;
@@ -3315,7 +3315,7 @@ bool game::saveGame(const char* filename, bool determineSuffix,
         // a save under either of them does not become the remembered one.
         if (strnicmp(saveName, g_generalText->GetText(GENERAL_TEXT_AUTOSAVE_NAME), 8)
             && strnicmp(saveName, g_generalText->GetText(GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME), 8))
-            strcpy(gpGame->m_saveFileName, filename);
+            strcpy(gpGame->cGameFilename, filename);
     }
 
     const char* compression =
@@ -3354,10 +3354,10 @@ void game::setupOrigData()
     giMonthTypeExtra = 0;
     giWeekType = weekTypeNormal;
     giWeekTypeExtra = 0;
-    m_isCheater = 0;
+    bIsCheater = 0;
 
-    strncpy(m_saveFileName, g_generalText->GetText(GENERAL_TEXT_NEW_GAME_SAVE_NAME), sizeof(m_saveFileName));
-    m_saveFileName[sizeof(m_saveFileName) - 1] = 0;
+    strncpy(cGameFilename, g_generalText->GetText(GENERAL_TEXT_NEW_GAME_SAVE_NAME), sizeof(cGameFilename));
+    cGameFilename[sizeof(cGameFilename) - 1] = 0;
     MEMSET(playerDead, 0, sizeof(playerDead), i);
     memset(g_startingHeroOverrides, -1, sizeof(g_startingHeroOverrides));
 
@@ -3368,7 +3368,7 @@ void game::setupOrigData()
     week = 1;
     day = 1;
     ultimateRadius = 0x7f;
-    m_ultimateArtifactPresent = 0;
+    ultimateValid = 0;
 
     for (i = 0; i < NUM_PLAYERS; ++i)
         cUniqueSystemID[i][0] = 0;
@@ -3376,18 +3376,18 @@ void game::setupOrigData()
     numObelisks = 0;
     advManager* manager = gpAdvManager;
     manager->bCurHeroMobile = 0;
-    MEMSET(m_heroAvailability, -1, sizeof(m_heroAvailability), i);
+    MEMSET(heroAllocInfo, -1, sizeof(heroAllocInfo), i);
 
     std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
     for (i = 0; i < kNumHeroes; ++i)
         m_heroPoolMap[i] = allPlayers;
 
     for (i = 0; i < kNumHeroes; ++i) {
-        m_heroSetup[i].reset(i);
+        heroExtraPool[i].reset(i);
         heroPool[i].initialize(i);
     }
 
-    MEMSET(m_obeliskFlags, 0, sizeof(m_obeliskFlags), i);
+    MEMSET(obeliskPool, 0, sizeof(obeliskPool), i);
     MEMSET(spellAllocInfo, 0, sizeof(spellAllocInfo), i);
     MEMSET(m_spellDisabledInfo, 0, sizeof(m_spellDisabledInfo), i);
     MEMSET(cartographerFlags, 0, sizeof(cartographerFlags), i);
@@ -3564,19 +3564,19 @@ MAC_ADDRESS(0x0d513c, 0x960)  // order-map + whole-function identity
 void game::validateVictoryLossConditions(bool checkMapLocations)
 {
     int i;
-    if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_ARTIFACT
-        || m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_BUILD_GRAIL
-        || m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
+    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_ARTIFACT
+        || sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_BUILD_GRAIL
+        || sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
         int numLivingPlayers = 0;
         for (i = 0; i < NUM_PLAYERS; ++i) {
             if (!playerDead[i])
                 ++numLivingPlayers;
         }
 
-        const int map = m_campaign.iCurMap;
-        const int campaign = m_campaign.m_currentCampaign;
+        const int map = sCampaign.iCurMap;
+        const int campaign = sCampaign.m_currentCampaign;
         if (numLivingPlayers == 1) {
-            m_mapHeader.m_victoryCondition.AllowNormalVictory = 0;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
         } else if (gbInCampaign) {
             if ((campaign == CAMPAIGN_EVIL2 && map == GAME_SCENARIO_0)
                 || (campaign == CAMPAIGN_GOOD3 && map == GAME_SCENARIO_0)
@@ -3597,62 +3597,62 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_2)
                 || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_3)
                 || (campaign == CAMPAIGN_YOG && map == GAME_SCENARIO_4))
-                m_mapHeader.m_victoryCondition.AllowNormalVictory = 0;
+                sMapHeader.m_victoryCondition.AllowNormalVictory = 0;
             else
-                m_mapHeader.m_victoryCondition.AllowNormalVictory = 1;
+                sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
         } else {
-            m_mapHeader.m_victoryCondition.AllowNormalVictory = 1;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
         }
     }
 
-    if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO)
-        m_mapHeader.m_victoryCondition.AllowNormalVictory = 1;
+    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO)
+        sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
 
     if (!checkMapLocations)
         return;
 
-    if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO) {
-        type_point vcheroLoc(m_mapHeader.m_victoryCondition.HeroX, m_mapHeader.m_victoryCondition.HeroY,
-                            m_mapHeader.m_victoryCondition.HeroZ);
-        m_mapHeader.m_victoryCondition.HeroID = -1;
+    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO) {
+        type_point vcheroLoc(sMapHeader.m_victoryCondition.HeroX, sMapHeader.m_victoryCondition.HeroY,
+                            sMapHeader.m_victoryCondition.HeroZ);
+        sMapHeader.m_victoryCondition.HeroID = -1;
         for (i = 0; i < kNumHeroes; ++i) {
             type_point poolheroLoc(heroPool[i].mapX, heroPool[i].mapY,
                                    heroPool[i].mapZ);
             if (vcheroLoc == poolheroLoc) {
                 if (isHumanTeam(heroPool[i].playerOwner)) {
-                    m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+                    sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
                 } else {
-                    m_mapHeader.m_victoryCondition.HeroID = i;
+                    sMapHeader.m_victoryCondition.HeroID = i;
                 }
                 break;
             }
         }
-        if (m_mapHeader.m_victoryCondition.HeroID == -1)
-            m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+        if (sMapHeader.m_victoryCondition.HeroID == -1)
+            sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     }
 
-    if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_MONSTER) {
+    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_MONSTER) {
         const NewmapCell* thisCell = worldMap.cell(
-            m_mapHeader.m_victoryCondition.MonsterX, m_mapHeader.m_victoryCondition.MonsterY, m_mapHeader.m_victoryCondition.MonsterZ);
+            sMapHeader.m_victoryCondition.MonsterX, sMapHeader.m_victoryCondition.MonsterY, sMapHeader.m_victoryCondition.MonsterZ);
         if (thisCell->type != MONSTER || !thisCell->is_trigger) {
-            m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
-            m_mapHeader.m_victoryCondition.CreatureType = eCreatureNone;
-            m_mapHeader.m_victoryCondition.AllowNormalVictory = 1;
+            sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+            sMapHeader.m_victoryCondition.CreatureType = eCreatureNone;
+            sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
         } else {
-            m_mapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->objectIndex);
+            sMapHeader.m_victoryCondition.CreatureType = TCreatureType(thisCell->objectIndex);
         }
     }
 
-    if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
+    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
         town* thisTown = getTown(getTownId(
-            m_mapHeader.m_victoryCondition.TownX, m_mapHeader.m_victoryCondition.TownY, m_mapHeader.m_victoryCondition.TownZ));
+            sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
         if (isHumanTeam(getTeam(thisTown->playerOwner)))
-            m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+            sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
     }
 
-    if (m_mapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO) {
-        type_point lcheroLoc(m_mapHeader.m_lossCondition.HeroX, m_mapHeader.m_lossCondition.HeroY, m_mapHeader.m_lossCondition.HeroZ);
-        m_mapHeader.m_lossCondition.HeroID = -1;
+    if (sMapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO) {
+        type_point lcheroLoc(sMapHeader.m_lossCondition.HeroX, sMapHeader.m_lossCondition.HeroY, sMapHeader.m_lossCondition.HeroZ);
+        sMapHeader.m_lossCondition.HeroID = -1;
         for (i = 0; i < kNumHeroes; ++i) {
             type_point poolheroLoc(heroPool[i].mapX, heroPool[i].mapY,
                                    heroPool[i].mapZ);
@@ -3664,20 +3664,20 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 }
                 if (numHumanTeams > 1
                     || isComputerTeam(getTeam(heroPool[i].playerOwner))) {
-                    m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
+                    sMapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
                 } else {
-                    m_mapHeader.m_lossCondition.HeroID = i;
+                    sMapHeader.m_lossCondition.HeroID = i;
                 }
                 break;
             }
         }
-        if (m_mapHeader.m_lossCondition.HeroID == -1)
-            m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
+        if (sMapHeader.m_lossCondition.HeroID == -1)
+            sMapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
     }
 
-    if (m_mapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_TOWN) {
+    if (sMapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_TOWN) {
         town* thisTown = getTown(getTownId(
-            m_mapHeader.m_lossCondition.TownX, m_mapHeader.m_lossCondition.TownY, m_mapHeader.m_lossCondition.TownZ));
+            sMapHeader.m_lossCondition.TownX, sMapHeader.m_lossCondition.TownY, sMapHeader.m_lossCondition.TownZ));
         int numHumanTeams = 0;
         for (int team = 0; team < NUM_PLAYERS; ++team) {
             if (isHumanTeam(team))
@@ -3686,7 +3686,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         if (numHumanTeams > 1
             || isComputerTeam(getTeam(thisTown->playerOwner))
             || thisTown->playerOwner == -1)
-            m_mapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
+            sMapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
     }
 }
 
@@ -3708,9 +3708,9 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (gameVersion == -1 || gbInCampaign) {
         m_gameVersion = 2;
         if (gbInCampaign) {
-            if (m_campaign.m_currentCampaign < g_firstArmageddonsBladeCampaign)
+            if (sCampaign.m_currentCampaign < g_firstArmageddonsBladeCampaign)
                 m_gameVersion = 0;
-            else if (m_campaign.m_currentCampaign < g_firstShadowOfDeathCampaign)
+            else if (sCampaign.m_currentCampaign < g_firstShadowOfDeathCampaign)
                 m_gameVersion = 1;
         }
     } else {
@@ -3720,12 +3720,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (playerHeroFaces != NULL) {
         for (int facePlayer = 0; facePlayer < NUM_PLAYERS; ++facePlayer) {
             if (player[facePlayer].IsHuman()
-                && m_mapHeader.PlayerSlotAttributes[facePlayer].m_generateHero) {
+                && sMapHeader.PlayerSlotAttributes[facePlayer].m_generateHero) {
                 THeroID heroId = playerHeroFaces[facePlayer];
                 if (heroId != eHeroNone) {
-                    m_heroAvailability[heroId] = static_cast<signed char>(facePlayer);
-                    if (gpGame->m_setup.startingHero[facePlayer] == -1)
-                        gpGame->m_setup.startingHero[facePlayer] = heroId;
+                    heroAllocInfo[heroId] = static_cast<signed char>(facePlayer);
+                    if (gpGame->sSetup.startingHero[facePlayer] == -1)
+                        gpGame->sSetup.startingHero[facePlayer] = heroId;
                 }
             }
         }
@@ -3750,7 +3750,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     processOnMapTowns();
     aiExamineMap();
     if (campaignContext != NULL)
-        gpGame->m_campaign.doPreLoadCustomization();
+        gpGame->sCampaign.doPreLoadCustomization();
     processOnMapHeroes();
     if (campaignContext != NULL)
         campaignContext->placeCrossoverHeroes();
@@ -3772,12 +3772,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     validateVictoryLossConditions(true);
 
-    if (gbInCampaign && m_campaign.m_currentCampaign == CAMPAIGN_YOG) {
+    if (gbInCampaign && sCampaign.m_currentCampaign == CAMPAIGN_YOG) {
         hero* campaignHero = getHero(eHeroSolmyr);
         if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).type
             != eArtifactNone)
             campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
-        if (m_campaign.iCurMap == GAME_SCENARIO_2) {
+        if (sCampaign.iCurMap == GAME_SCENARIO_2) {
             type_artifact alliance(eArtifactAngelicAlliance);
             campaignHero->giveArtifact(alliance, 0, 0);
         }
@@ -3790,7 +3790,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (player[setupPlayer].IsHuman()) {
             player[setupPlayer].personality = 3;
             memcpy(player[setupPlayer].resources,
-                   gInitResourcesHuman[m_setup.difficulty],
+                   gInitResourcesHuman[sSetup.difficulty],
                    sizeof(player[setupPlayer].resources));
             if (is_tutorial)
                 memcpy(player[setupPlayer].resources,
@@ -3799,7 +3799,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         } else {
             player[setupPlayer].personality = random(0, 2);
             memcpy(player[setupPlayer].resources,
-                   gInitResourcesComputer[m_setup.difficulty],
+                   gInitResourcesComputer[sSetup.difficulty],
                    sizeof(player[setupPlayer].resources));
         }
 
@@ -3814,12 +3814,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 else
                     bonus = random(1, 2);
             }
-            gpGame->m_setup.startingBonus[setupPlayer] =
+            gpGame->sSetup.startingBonus[setupPlayer] =
                 static_cast<signed char>(bonus);
 
             switch (bonus) {
             case NEW_MAP_BONUS_ARTIFACT: {
-                int heroId = gpGame->m_setup.startingHero[setupPlayer];
+                int heroId = gpGame->sSetup.startingHero[setupPlayer];
                 if (heroId == -1)
                     heroId = player[setupPlayer].heroes[0];
                 if (heroId == -1)
@@ -3837,7 +3837,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 break;
             case NEW_MAP_BONUS_RESOURCE: {
                 int amount = random(3, 6);
-                switch (m_setup.alignment[setupPlayer]) {
+                switch (sSetup.alignment[setupPlayer]) {
                 case TOWN_CASTLE: {
                     amount = random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
@@ -3881,10 +3881,10 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             }
         }
 
-        if (m_setup.handicap[setupPlayer]) {
+        if (sSetup.handicap[setupPlayer]) {
             for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
                 double handicap;
-                if (m_setup.handicap[setupPlayer] == NEW_MAP_HANDICAP_MILD)
+                if (sSetup.handicap[setupPlayer] == NEW_MAP_HANDICAP_MILD)
                     handicap = 0.85;
                 else
                     handicap = 0.7;
@@ -4204,7 +4204,7 @@ MAC_ADDRESS(0x0d6dec, 0x270)
 void game::randomizeHolyGrail()
 {
     if (ultimateRadius == 0 && ultimateX != -1) {
-        m_ultimateArtifactPresent = 1;
+        ultimateValid = 1;
         return;
     }
 
@@ -4258,7 +4258,7 @@ void game::randomizeHolyGrail()
                 if (numValidCells == i) {
                     ultimateX = static_cast<short>(x);
                     ultimateY = static_cast<short>(y);
-                    m_ultimateArtifactPresent = 1;
+                    ultimateValid = 1;
                     return;
                 }
                 ++numValidCells;
@@ -5091,16 +5091,16 @@ DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
 bool game::loadMap(TAbstractFile* mapFile)
 {
-    if (m_mapHeader.read(mapFile, m_campaign.iCurMap) < 0) {
+    if (sMapHeader.read(mapFile, sCampaign.iCurMap) < 0) {
         return false;
     }
 
     applyMapHeaderAvailability();
-    setMapSize(m_mapHeader.Size, m_mapHeader.Size);
+    setMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (m_gameVersion < 1) {
         for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
-            m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         }
     }
 
@@ -5120,9 +5120,9 @@ bool game::loadMap(TAbstractFile* mapFile)
         }
     }
 
-    if (m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
-        if (m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+        if (sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
             std::bitset<kNumArtifacts> serializedArtifacts = readPackedBits<kNumArtifacts>(mapFile);
             disabledArtifacts = serializedArtifacts;
         } else {
@@ -5142,8 +5142,8 @@ bool game::loadMap(TAbstractFile* mapFile)
                        m_artifactDisabled, std::logical_or<unsigned char>());
     }
 
-    if (m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+    if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+        && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         std::bitset<hero::NUM_SPELLS> serializedSpells = readPackedBits<hero::NUM_SPELLS>(mapFile);
 
         for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
@@ -5183,9 +5183,9 @@ bool game::loadMap(TAbstractFile* mapFile)
         < sizeof(rumourListSize)) {
         return false;
     }
-    m_rumours.resize(rumourListSize);
+    MapRumours.resize(rumourListSize);
     TRumour* rit;
-    for (rit = m_rumours.begin(); rit != m_rumours.end(); ++rit) {
+    for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         std::string throwAway;
         int hr = NewSMapHeader::readString(mapFile, throwAway);
         if (hr < 0)
@@ -5196,12 +5196,12 @@ bool game::loadMap(TAbstractFile* mapFile)
         rit->m_unavailable = 0;
     }
 
-    if (m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-        && m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+    if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+        && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         for (std::map<int, type_map_hero_info>::iterator it =
-                 m_mapHeader.m_heroPlayerSetups.begin();
-             it != m_mapHeader.m_heroPlayerSetups.end(); ++it) {
-            HeroExtra* setupRecord = &m_heroSetup[it->first];
+                 sMapHeader.m_heroPlayerSetups.begin();
+             it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
+            HeroExtra* setupRecord = &heroExtraPool[it->first];
             type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
                 setupRecord->bCustomPortraitNumber = 1;
@@ -5214,7 +5214,7 @@ bool game::loadMap(TAbstractFile* mapFile)
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }
-        readMapHeroSetups(mapFile, m_mapHeader.iVersion);
+        readMapHeroSetups(mapFile, sMapHeader.iVersion);
     }
 
     for (long i = 0; i < 8; ++i) {
@@ -5226,8 +5226,8 @@ bool game::loadMap(TAbstractFile* mapFile)
     underground_gate_exits.clear();
     m_monsterIdentifiers.clear();
 
-    return worldMap.read(mapFile, m_mapHeader.Size, m_mapHeader.HasTwoLayers,
-                         m_mapHeader.iVersion) >= 0;
+    return worldMap.read(mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
+                         sMapHeader.iVersion) >= 0;
 }
 
 // Complete appends one optional customization record for each of the 156
@@ -5242,7 +5242,7 @@ MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset wa
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 {
     for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
-        HeroExtra* heroRecord = &m_heroSetup[heroId];
+        HeroExtra* heroRecord = &heroExtraPool[heroId];
 
         if (!readValue<char>(mapFile))
             continue;
@@ -6031,7 +6031,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         readVictoryCondition(x, infile);
 
     if (gbInCampaign) {
-        switch (gpGame->m_campaign.m_currentCampaign) {
+        switch (gpGame->sCampaign.m_currentCampaign) {
         case g_campaignVictoryOverrideFirst:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.Type = VICTORY_CONDITION_DEFEAT_ALL_MONSTERS;
@@ -6151,24 +6151,24 @@ MAC_ADDRESS(0x0db6b0, 0x154)  // sole new-map caller + map-header/member layout
 void game::applyMapHeaderAvailability()
 {
     for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
-        if (m_mapHeader.m_availableHeroes.test(heroId))
-            m_heroAvailability[heroId] = -1;
+        if (sMapHeader.m_availableHeroes.test(heroId))
+            heroAllocInfo[heroId] = -1;
         else
-            m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+            heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
     }
 
     for (std::map<int, type_map_hero_info>::iterator it =
-             m_mapHeader.m_heroPlayerSetups.begin();
-         it != m_mapHeader.m_heroPlayerSetups.end(); ++it) {
+             sMapHeader.m_heroPlayerSetups.begin();
+         it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
         std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
         if (it->second.m_players != allPlayers)
             m_heroPoolMap[it->first] = it->second.m_players;
     }
 
-    if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_ARTIFACT
-        || m_mapHeader.m_victoryCondition.Type
+    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_ARTIFACT
+        || sMapHeader.m_victoryCondition.Type
                == VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
-        m_artifactDisabled[m_mapHeader.m_victoryCondition.ArtifactNum] = 1;
+        m_artifactDisabled[sMapHeader.m_victoryCondition.ArtifactNum] = 1;
     }
 }
 
@@ -6635,8 +6635,8 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
         player[newPlayerOwner].numTowns++;
 
         if (checkEndGame
-            && m_mapHeader.m_victoryCondition.isTownCaptureTarget(thisTown)
-            && m_mapHeader.m_victoryCondition.checkForTownCaptureWin())
+            && sMapHeader.m_victoryCondition.isTownCaptureTarget(thisTown)
+            && sMapHeader.m_victoryCondition.checkForTownCaptureWin())
             ::checkEndGame(0);
 
         setVisibility(townPool[townId].mapX, townPool[townId].mapY,
@@ -6681,7 +6681,7 @@ void game::claimMine(int mineId, int newPlayerOwner, type_action_type actionType
         setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
 
-    if (actionType && m_mapHeader.m_victoryCondition.checkForFlaggedMineWin())
+    if (actionType && sMapHeader.m_victoryCondition.checkForFlaggedMineWin())
         checkEndGame(0);
 }
 
@@ -6701,7 +6701,7 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
                       newPlayerOwner, 3, 0);
     }
 
-    if (m_mapHeader.m_victoryCondition.checkForFlaggedGeneratorWin())
+    if (sMapHeader.m_victoryCondition.checkForFlaggedGeneratorWin())
         checkEndGame(0);
 }
 
@@ -6898,11 +6898,11 @@ void game::nextPlayer()
     int giCurPlayerSave;
     bool weekSave;
 
-    m_mapHeader.m_victoryCondition.checkForArtifactWin();
-    m_mapHeader.m_victoryCondition.checkForTotalCreatures();
-    m_mapHeader.m_victoryCondition.checkForTotalResources();
-    m_mapHeader.m_victoryCondition.checkForUpgradedTown();
-    m_mapHeader.m_victoryCondition.checkForGrailBuildingWin();
+    sMapHeader.m_victoryCondition.checkForArtifactWin();
+    sMapHeader.m_victoryCondition.checkForTotalCreatures();
+    sMapHeader.m_victoryCondition.checkForTotalResources();
+    sMapHeader.m_victoryCondition.checkForUpgradedTown();
+    sMapHeader.m_victoryCondition.checkForGrailBuildingWin();
     checkEndGame(0);
     if (gbGameOver)
         return;
@@ -6953,7 +6953,7 @@ void game::nextPlayer()
                 weekSave = true;
                 perDay();
                 if (gbRemoteOn) {
-                    m_mapHeader.m_lossCondition.checkForTimeLimitExpired();
+                    sMapHeader.m_lossCondition.checkForTimeLimitExpired();
                     ::checkEndGame(0);
                     if (gbGameOver)
                         return;
@@ -7113,17 +7113,17 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
         gold += getHero(p.heroes[i])->getEstatesBonus();
 
     if (!isHuman(whichPlayer)) {
-        if (m_setup.difficulty == g_gameDifficultyEasy)
+        if (sSetup.difficulty == g_gameDifficultyEasy)
             gold = static_cast<int>(gold * 0.75);
-        if (m_setup.difficulty == g_gameDifficultyExpert)
+        if (sSetup.difficulty == g_gameDifficultyExpert)
             gold = static_cast<int>(gold * 1.25);
-        if (m_setup.difficulty == g_gameDifficultyImpossible)
+        if (sSetup.difficulty == g_gameDifficultyImpossible)
             gold = static_cast<int>(gold * 1.5);
     }
 
-    if (m_setup.handicap[whichPlayer] == NEW_MAP_HANDICAP_MILD)
+    if (sSetup.handicap[whichPlayer] == NEW_MAP_HANDICAP_MILD)
         return static_cast<int>(gold * 0.85);
-    if (m_setup.handicap[whichPlayer] == NEW_MAP_HANDICAP_SEVERE)
+    if (sSetup.handicap[whichPlayer] == NEW_MAP_HANDICAP_SEVERE)
         return static_cast<int>(gold * 0.7);
     return gold;
 }
@@ -7244,7 +7244,7 @@ void game::perDay()
 
     int i;
     for (i = 0; i < townPool.size(); ++i) {
-        if (gpGame->m_setup.difficulty >= 2
+        if (gpGame->sSetup.difficulty >= 2
             || isHumanAlly(townPool[i].playerOwner)
             || !townAlreadyBuiltOn(i)) {
             townPool[i].builtThisTurn = 0;
@@ -7291,7 +7291,7 @@ void game::perDay()
         }
     }
 
-    if (m_mapHeader.m_victoryCondition.checkForTotalResources())
+    if (sMapHeader.m_victoryCondition.checkForTotalResources())
         checkEndGame(0);
 
     for (i = 0; i < kNumHeroes; ++i) {
@@ -7328,7 +7328,7 @@ void game::perDay()
         }
     }
 
-    m_grailAsked = 0;
+    bGrailAsked = 0;
 }
 
 // Original: game::clear_recruits; game.cpp:8266
@@ -7348,7 +7348,7 @@ void game::clearRecruits(THeroID recruits[2])
             oldHero = getHero(heroId);
             if (oldHero->flags & hero::HERO_FLAG_FLED_TO_TAVERN)
                 continue;
-            m_heroAvailability[heroId] = -1;
+            heroAllocInfo[heroId] = -1;
             recruits[recruit] = eHeroNone;
         }
     }
@@ -7358,7 +7358,7 @@ void game::clearRecruits(THeroID recruits[2])
 // result and hero_id loop local retain the native hero-ID domain.
 // Original bug: with no free hero of the class the result is kNumHeroes, not
 // eHeroNone, and setWeeklyRecruits (the tutorial's only caller) tests for -1:
-// it would store 156 as the recruit and write m_heroAvailability[156].
+// it would store 156 as the recruit and write heroAllocInfo[156].
 DC_ADDRESS(0x0b3e00, 0x5e)
 MAC_ADDRESS(0x0def98, 0x114)
 static THeroID getNewHero(THeroClass heroClass)
@@ -7366,7 +7366,7 @@ static THeroID getNewHero(THeroClass heroClass)
     THeroID heroId = THeroID(0);
     for (; heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
         if (gpGame->getHero(heroId)->hero_class == heroClass
-            && gpGame->m_heroAvailability[heroId] == -1)
+            && gpGame->heroAllocInfo[heroId] == -1)
             return heroId;
     }
     return heroId;
@@ -7417,7 +7417,7 @@ void game::setWeeklyRecruits(int playerPos)
         if (heroId == eHeroNone)
             continue;
 
-        m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+        heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         newHero = getHero(heroId);
         backpackSlot = HERO_BACKPACK_CAPACITY;
         while (backpackSlot--) {
@@ -7446,7 +7446,7 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
     THeroID heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     pPlayer->recruits[recruitSlot] = heroId;
     if (heroId != eHeroNone) {
-        m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
+        heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         heroPool[heroId].mana = static_cast<short>(heroPool[heroId].getMaxMana());
         setRandomHeroArmies(heroId, 0, true);
     }
@@ -7773,7 +7773,7 @@ TCreatureType game::getRandomMonster(int minLevel, int maxLevel)
         monsterOk[eCreatureEnchanter] = false;
         monsterOk[eCreatureSharpshooter] = false;
         if (gbInCampaign
-            && m_campaign.m_currentCampaign >= g_firstShadowOfDeathCampaign) {
+            && sCampaign.m_currentCampaign >= g_firstShadowOfDeathCampaign) {
             monsterOk[eCreaturePixie] = false;
             monsterOk[eCreatureSprite] = false;
             monsterOk[eCreaturePsychicElemental] = false;
@@ -7948,8 +7948,8 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
 
     if (gbInCampaign
         && heroId == eHeroSolmyr
-        && m_campaign.m_currentCampaign == CAMPAIGN_YOG
-        && m_campaign.iCurMap) {
+        && sCampaign.m_currentCampaign == CAMPAIGN_YOG
+        && sCampaign.iCurMap) {
         traits = &akHeroTraits[eHeroYog];
     }
 
@@ -8252,32 +8252,32 @@ void game::createTownHeroes(THeroID* startingHeroIds)
     int i;
 
     for (i = 0; i < NUM_PLAYERS; i++) {
-        if (!m_mapHeader.PlayerSlotAttributes[i].m_generateHero)
+        if (!sMapHeader.PlayerSlotAttributes[i].m_generateHero)
             continue;
 
         town* thisTown = getTown(
-            getTownId(m_mapHeader.PlayerSlotAttributes[i].m_castleLoc.x,
-                      m_mapHeader.PlayerSlotAttributes[i].m_castleLoc.y,
-                      m_mapHeader.PlayerSlotAttributes[i].m_castleLoc.z));
+            getTownId(sMapHeader.PlayerSlotAttributes[i].m_castleLoc.x,
+                      sMapHeader.PlayerSlotAttributes[i].m_castleLoc.y,
+                      sMapHeader.PlayerSlotAttributes[i].m_castleLoc.z));
 
         // Quirk: the campaign arm and the plain arm are the same call.
         if (startingHeroIds != NULL && player[i].IsHuman()
             && startingHeroIds[i] != eHeroNone)
             heroId = startingHeroIds[i];
         else if (gbInCampaign)
-            heroId = getStartingHeroId(m_setup.alignment[i], i, 0);
+            heroId = getStartingHeroId(sSetup.alignment[i], i, 0);
         else
-            heroId = getStartingHeroId(m_setup.alignment[i], i, 0);
+            heroId = getStartingHeroId(sSetup.alignment[i], i, 0);
 
-        if (m_setup.startingHero[i] == -1)
-            m_setup.startingHero[i] = heroId;
-        m_heroAvailability[heroId] = static_cast<signed char>(i);
+        if (sSetup.startingHero[i] == -1)
+            sSetup.startingHero[i] = heroId;
+        heroAllocInfo[heroId] = static_cast<signed char>(i);
         thisTown->placeInMap(heroId, i, true);
         thisTown->giveSpells(NULL);
 
         if (gbInCampaign
-            && gpGame->m_campaign.m_currentCampaign == g_startLevelCampaign
-            && gpGame->m_campaign.iCurMap == g_startLevelScenario)
+            && gpGame->sCampaign.m_currentCampaign == g_startLevelCampaign
+            && gpGame->sCampaign.iCurMap == g_startLevelScenario)
             heroPool[heroId].giveExperience(
                 hero::getExperience(gpGame->getHero(g_startLevelHeroId)->Level
                                     + g_startLevelBonus),
@@ -8574,10 +8574,10 @@ void game::processOnMapTowns()
 
     resetRandomTownNames();
 
-    townPool.resize(m_scenarioTowns.size());
+    townPool.resize(townExtraPool.size());
 
     numMapLayers = 1;
-    if (gpGame->m_mapHeader.HasTwoLayers)
+    if (gpGame->sMapHeader.HasTwoLayers)
         numMapLayers = 2;
 
     for (z = 0; z < numMapLayers; ++z) {
@@ -8588,7 +8588,7 @@ void game::processOnMapTowns()
                      || tempCell->type == RANDOM_TOWN)
                     && tempCell->is_trigger) {
                     townnum = tempCell->m_extraInfo;
-                    townExtra = &m_scenarioTowns[townnum];
+                    townExtra = &townExtraPool[townnum];
                     currTown = &townPool[townnum];
 
                     currTown->mapX = x;
@@ -8628,13 +8628,13 @@ void game::processOnMapHeroes()
     type_point townLoc;
 
     for (i = 0; i < kNumHeroes; ++i) {
-        heroExtra = &m_heroSetup[i];
+        heroExtra = &heroExtraPool[i];
         if (heroExtra->location.x >= 0) {
             townLoc = heroExtra->location;
             --townLoc.x;
             townCell = getCell(townLoc);
             if (townCell->type == TOWN && townCell->is_trigger
-                && m_heroAvailability[heroExtra->id]
+                && heroAllocInfo[heroExtra->id]
                     != hero::HERO_AVAILABILITY_PRISON) {
                 --heroExtra->location.x;
             }
@@ -8642,7 +8642,7 @@ void game::processOnMapHeroes()
             currHero = getHero(heroExtra->id);
             currHero->initialize(heroExtra);
 
-            if (m_heroAvailability[heroExtra->id]
+            if (heroAllocInfo[heroExtra->id]
                 != hero::HERO_AVAILABILITY_PRISON) {
                 player[currHero->playerOwner].heroes[
                     player[currHero->playerOwner].numHeroes] = currHero->id;
@@ -9404,9 +9404,9 @@ void game::doNewTurn()
     if (!g_currentPlayer->isLocalHuman())
         return;
 
-    m_mapHeader.m_lossCondition.checkForTimeLimitExpired();
-    m_mapHeader.m_victoryCondition.checkForTotalResources();
-    m_mapHeader.m_victoryCondition.checkForTimeSurvival();
+    sMapHeader.m_lossCondition.checkForTimeLimitExpired();
+    sMapHeader.m_victoryCondition.checkForTotalResources();
+    sMapHeader.m_victoryCondition.checkForTimeSurvival();
     checkEndGame(0);
     checkForTimeEvent();
     checkForTownEvent();
@@ -9623,28 +9623,28 @@ void game::setCannedRumour()
     int numValidRumours = 0;
     int x;
     for (x = 0; x < 256; x++) {
-        if (!m_rumourState[x])
+        if (!rumourAllocInfo[x])
             numValidRumours++;
     }
 
     if (!numValidRumours) {
         int rumourSlot;
-        MEMSET(m_rumourState, 0, sizeof(m_rumourState), rumourSlot);
+        MEMSET(rumourAllocInfo, 0, sizeof(rumourAllocInfo), rumourSlot);
         numValidRumours = 256;
     }
 
     int rumourIndex = random(1, numValidRumours);
     int seen = 0;
     for (x = 0; x < 256; x++) {
-        if (!m_rumourState[x])
+        if (!rumourAllocInfo[x])
             seen++;
         if (seen == rumourIndex) {
             // Original bug: the text is taken by the roll, not by the slot
             // x that was just marked (setMapRumour indexes with x). Row 0 is
             // never told, a roll of 256 reads one past the table, and the
             // used marks do not follow the rumours shown.
-            m_rumourState[x] = 1;
-            strcpy(m_currentRumour, g_cannedRumours[rumourIndex]);
+            rumourAllocInfo[x] = 1;
+            strcpy(cCurRumour, g_cannedRumours[rumourIndex]);
             return;
         }
     }
@@ -9659,30 +9659,30 @@ void game::setMapRumour()
     int x;
     int numValidRumours = 0;
 
-    if (m_rumours.size() == 0) {
+    if (MapRumours.size() == 0) {
         setCannedRumour();
         return;
     }
 
-    for (x = 0; x < m_rumours.size(); ++x) {
-        if (!m_rumours[x].m_unavailable)
+    for (x = 0; x < MapRumours.size(); ++x) {
+        if (!MapRumours[x].m_unavailable)
             ++numValidRumours;
     }
 
     if (!numValidRumours) {
-        for (x = 0; x < m_rumours.size(); ++x)
-            m_rumours[x].m_unavailable = 0;
-        numValidRumours = m_rumours.size();
+        for (x = 0; x < MapRumours.size(); ++x)
+            MapRumours[x].m_unavailable = 0;
+        numValidRumours = MapRumours.size();
     }
 
     rumourIndex = random(1, numValidRumours);
     numValidRumours = 0;
-    for (x = 0; x < m_rumours.size(); ++x) {
-        if (!m_rumours[x].m_unavailable)
+    for (x = 0; x < MapRumours.size(); ++x) {
+        if (!MapRumours[x].m_unavailable)
             ++numValidRumours;
         if (numValidRumours == rumourIndex) {
-            m_rumours[x].m_unavailable = 1;
-            strcpy(m_currentRumour, m_rumours[x].m_text.c_str());
+            MapRumours[x].m_unavailable = 1;
+            strcpy(cCurRumour, MapRumours[x].m_text.c_str());
             return;
         }
     }
@@ -9713,24 +9713,24 @@ void game::setSpecialRumour()
 
             if (value[0] != value[1]) {
                 if (roll2 == g_specialRumourFirstCategory) {
-                    sprintf(m_currentRumour,
+                    sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT),
                             getPlayerName(index[0]));
                 } else if (roll2
                            == g_specialRumourFirstCategory + 1) {
-                    sprintf(m_currentRumour,
+                    sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 1),
                             getPlayerName(index[0]));
                 } else if (roll2
                            == g_specialRumourFirstCategory + 2) {
-                    sprintf(m_currentRumour,
+                    sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 2),
                             getPlayerName(index[0]));
                 } else {
-                    sprintf(m_currentRumour,
+                    sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 3),
                             getPlayerName(index[0]));
@@ -9740,7 +9740,7 @@ void game::setSpecialRumour()
         }
     }
 
-    if (!m_ultimateArtifactPresent) {
+    if (!ultimateValid) {
         setCannedRumour();
         return;
     }
@@ -9755,47 +9755,47 @@ void game::setSpecialRumour()
         // be taken: 7 (north-west) for the western third, 3 (south-east)
         // for the eastern third, 8 (centre) otherwise.
         if (static_cast<double>(ultimateX)
-                    < static_cast<double>(m_mapHeader.Size) * 0.33
+                    < static_cast<double>(sMapHeader.Size) * 0.33
             && static_cast<double>(ultimateX)
-                   < static_cast<double>(m_mapHeader.Size) * 0.33)
+                   < static_cast<double>(sMapHeader.Size) * 0.33)
             loc = 7;
         else if (static_cast<double>(ultimateX)
-                         < static_cast<double>(m_mapHeader.Size) * 0.33
+                         < static_cast<double>(sMapHeader.Size) * 0.33
                      && static_cast<double>(ultimateX)
-                            > static_cast<double>(m_mapHeader.Size) * 0.66)
+                            > static_cast<double>(sMapHeader.Size) * 0.66)
             loc = 5;
         else if (static_cast<double>(ultimateX)
-                 < static_cast<double>(m_mapHeader.Size) * 0.33)
+                 < static_cast<double>(sMapHeader.Size) * 0.33)
             loc = 6;
         else if (static_cast<double>(ultimateX)
-                         > static_cast<double>(m_mapHeader.Size) * 0.66
+                         > static_cast<double>(sMapHeader.Size) * 0.66
                      && static_cast<double>(ultimateX)
-                            < static_cast<double>(m_mapHeader.Size) * 0.33)
+                            < static_cast<double>(sMapHeader.Size) * 0.33)
             loc = 1;
         else if (static_cast<double>(ultimateX)
-                         > static_cast<double>(m_mapHeader.Size) * 0.66
+                         > static_cast<double>(sMapHeader.Size) * 0.66
                      && static_cast<double>(ultimateX)
-                            > static_cast<double>(m_mapHeader.Size) * 0.66)
+                            > static_cast<double>(sMapHeader.Size) * 0.66)
             loc = 3;
         else if (static_cast<double>(ultimateX)
-                 > static_cast<double>(m_mapHeader.Size) * 0.66)
+                 > static_cast<double>(sMapHeader.Size) * 0.66)
             loc = 2;
         else if (static_cast<double>(ultimateX)
-                 < static_cast<double>(m_mapHeader.Size) * 0.33)
+                 < static_cast<double>(sMapHeader.Size) * 0.33)
             loc = 0;
         else if (static_cast<double>(ultimateX)
-                 > static_cast<double>(m_mapHeader.Size) * 0.66)
+                 > static_cast<double>(sMapHeader.Size) * 0.66)
             loc = 4;
         else
             loc = 8;
 
         if (!ultimateZ) {
-            sprintf(m_currentRumour,
+            sprintf(cCurRumour,
                     g_generalText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT),
                     g_directions[loc]);
         } else {
-            sprintf(m_currentRumour,
+            sprintf(cCurRumour,
                     g_generalText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT),
                     g_directions[loc]);
@@ -9804,7 +9804,7 @@ void game::setSpecialRumour()
         type_point point(ultimateX, ultimateY,
                                     ultimateZ);
         const NewmapCell* cell = gpAdvManager->getCell(point);
-        sprintf(m_currentRumour,
+        sprintf(cCurRumour,
                 g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
                 g_rumourTerrainDescriptions[cell->GroundSet]);
     }
@@ -9850,9 +9850,9 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
         if (gbInCampaign) {
             short currentTurn = getCurrentTurn();
             if (currentTurn == g_campaignPopulationEventDay
-                && m_campaign.m_currentCampaign
+                && sCampaign.m_currentCampaign
                     == g_campaignPopulationEventCampaign
-                && m_campaign.iCurMap
+                && sCampaign.iCurMap
                     == g_campaignPopulationEventScenario) {
                 for (i = 0; i < g_currentPlayer->numTowns; ++i) {
                     town* currentTown = getTown(g_currentPlayer->towns[i]);
@@ -10042,28 +10042,28 @@ MAC_ADDRESS(0x0e5784, 0x97c)  // anchor-global
 game::game()
 {
     difficultyRating = 0;
-    m_newCampaignStarted = 0;
-    std::fill_n(m_saveFileName, sizeof(m_saveFileName), static_cast<char>(0));
-    memset(&m_setup, 0, sizeof(m_setup));
+    bNewCampaignStarted = 0;
+    std::fill_n(cGameFilename, sizeof(cGameFilename), static_cast<char>(0));
+    memset(&sSetup, 0, sizeof(sSetup));
     std::fill_n(playerDead, sizeof(playerDead), 0);
     day = 0;
     week = 0;
     month = 0;
-    std::fill_n(m_heroAvailability, sizeof(m_heroAvailability), -1);
+    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
 
     std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
     std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), allPlayers);
     std::fill_n(m_artifactUsed, sizeof(m_artifactUsed), static_cast<unsigned char>(0));
     std::fill_n(m_artifactDisabled, sizeof(m_artifactDisabled), static_cast<unsigned char>(0));
-    std::fill_n(m_obeliskFlags, sizeof(m_obeliskFlags), static_cast<signed char>(0));
+    std::fill_n(obeliskPool, sizeof(obeliskPool), static_cast<signed char>(0));
     ultimateX = -1;
     ultimateY = -1;
     ultimateZ = -1;
     ultimateRadius = 0x7f;
-    m_ultimateArtifactPresent = 0;
+    ultimateValid = 0;
     m_gameVersion = 0;
-    m_isCheater = 0;
-    std::fill_n(m_currentRumour, sizeof(m_currentRumour), static_cast<char>(0));
+    bIsCheater = 0;
+    std::fill_n(cCurRumour, sizeof(cCurRumour), static_cast<char>(0));
     numObelisks = 0;
     std::fill_n(InfoFlags, sizeof(InfoFlags), 0);
     std::fill_n(GuardFlags, sizeof(GuardFlags), 0);
@@ -10074,9 +10074,9 @@ game::game()
     cartographerMask[1] = 0xbf;
     cartographerMask[2] = 1 << eTerrainSubterranean;
     initializeGameData();
-    std::fill_n(m_rumourState, sizeof(m_rumourState), static_cast<char>(0));
+    std::fill_n(rumourAllocInfo, sizeof(rumourAllocInfo), static_cast<char>(0));
     is_tutorial = false;
-    m_grailAsked = 0;
+    bGrailAsked = 0;
 }
 
 // E:\gamedcs\game.cpp:11746
@@ -10228,7 +10228,7 @@ void game::resetGame(int difficulty, int campaignMap,
     for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex)
         gpGame->player[playerIndex].init();
 
-    m_setup.bThisFileInitialized = 0;
+    sSetup.bThisFileInitialized = 0;
     gbGameOver = 0;
     g_buildAllBuildings = 0;
     setupOrigData();

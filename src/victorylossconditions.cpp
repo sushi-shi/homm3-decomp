@@ -51,7 +51,7 @@ DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
 bool VictoryConditionStruct::checkForArtifactWin()
 {
-    SCampaign& campaign = gpGame->m_campaign;
+    SCampaign& campaign = gpGame->sCampaign;
     if ((campaign.m_currentCampaign == g_armorOfTheDamnedCampaign
             && campaign.iCurMap == 1)
         || (campaign.m_currentCampaign == g_angelicAllianceCampaign
@@ -524,7 +524,7 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
 {
     if (gbInCampaign) {
         int map;
-        const SCampaign& campaign = gpGame->m_campaign;
+        const SCampaign& campaign = gpGame->sCampaign;
         switch (campaign.m_currentCampaign) {
         case CAMPAIGN_GOOD3:
             if (campaign.iCurMap == g_map2

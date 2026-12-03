@@ -473,14 +473,14 @@ void CTeamAlignmentDlg::getTeams()
     memset(teams, 0, sizeof(teams));
     teamCount = 0;
     for (player = 0; player < NUM_PLAYERS; ++player) {
-        if (gpGame->m_setup.playerPos[player] < 0)
+        if (gpGame->sSetup.playerPos[player] < 0)
             continue;
         if (assigned[player])
             continue;
         assigned[player] = 1;
         teams[teamCount] = 1 << player;
         for (int other = player + 1; other < NUM_PLAYERS; ++other) {
-            if (gpGame->m_setup.playerPos[other] < 0)
+            if (gpGame->sSetup.playerPos[other] < 0)
                 continue;
             if (gpGame->onSameTeam(player, other)) {
                 assigned[other] = 1;

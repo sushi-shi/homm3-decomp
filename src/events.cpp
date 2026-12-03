@@ -1501,9 +1501,9 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
         cell->m_extraInfo = 0;
         cell->m_typeValue = NOTHING;
     }
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForTotalCreatures())
         checkEndGame(0);
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalResources())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForTotalResources())
         checkEndGame(0);
 }
 
@@ -2698,7 +2698,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
                                type_point point, bool humanPlayer)
 {
     int heroID = cell->m_extraInfo;
-    if (gpGame->m_heroAvailability[heroID]
+    if (gpGame->heroAllocInfo[heroID]
             != hero::HERO_AVAILABILITY_PRISON) {
         if (humanPlayer)
             normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_PRISON_EMPTY],
@@ -2732,7 +2732,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     hero* prisoner = &gpGame->heroPool[heroID];
     gpGame->recordShowHero(prisoner, currentHero->playerOwner, point, 0);
     prisoner->playerOwner = currentHero->playerOwner;
-    gpGame->m_heroAvailability[heroID] = currentHero->playerOwner;
+    gpGame->heroAllocInfo[heroID] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[heroID][currentHero->playerOwner] = true;
     g_currentPlayer->heroes[g_currentPlayer->numHeroes] =
         static_cast<THeroID>(heroID);
@@ -3717,7 +3717,7 @@ void advManager::monstersFight(hero* currentHero, NewmapCell* cell,
 
     if (!survived) {
         monstersGiveReward(currentHero, cell, humanPlayer);
-        if (gpGame->m_mapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
+        if (gpGame->sMapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
                 currentHero, point))
             checkEndGame(0);
     }
@@ -3762,7 +3762,7 @@ void advManager::monstersFlee(hero* currentHero, NewmapCell* cell,
 
     gpGame->worldMap.notifyMonsterDefeated(point, currentHero->playerOwner);
     eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
+    if (gpGame->sMapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
             currentHero, point))
         checkEndGame(0);
 }
@@ -3964,7 +3964,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     short diplomacy = currentHero->getSecondarySkill(eSecSkillDiplomacy);
     short forceModifier = getForceModifier(strengthRatio);
 
-    if (!gpGame->m_setup.difficulty && humanPlayer) {
+    if (!gpGame->sSetup.difficulty && humanPlayer) {
         // DC 0x97466 retains min(int,int).
         int cappedDiplomacy = min(diplomacy + 1, 3);
         diplomacy = cappedDiplomacy;
@@ -3980,7 +3980,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     if (disposition <= likeModifier + diplomacy + 1) {
         if (monstersJoin(currentHero, cell, point, wantToFight,
                           humanPlayer)) {
-            if (gpGame->m_mapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
+            if (gpGame->sMapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
                     currentHero, point))
                 checkEndGame(0);
             return;
@@ -3988,7 +3988,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     } else if (disposition <= likeModifier + diplomacy * 2 + 1) {
         if (monstersSellOut(currentHero, cell, point, wantToFight,
                               humanPlayer)) {
-            if (gpGame->m_mapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
+            if (gpGame->sMapHeader.m_victoryCondition.checkForDefeatedMonsterWin(
                     currentHero, point))
                 checkEndGame(0);
             return;
@@ -4703,8 +4703,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         doEventOasis(currentHero, cell, humanPlayer);
         break;
     case OBELISK:
-        if (!(gpGame->m_obeliskFlags[cell->m_extraInfo] & g_curPlayerBit)) {
-            gpGame->m_obeliskFlags[cell->m_extraInfo]
+        if (!(gpGame->obeliskPool[cell->m_extraInfo] & g_curPlayerBit)) {
+            gpGame->obeliskPool[cell->m_extraInfo]
                 |= gpGame->getTeamMask(g_netLocalGamePos);
             if (humanPlayer) {
                 normalDialog((*g_adventureEventText)[
@@ -4758,8 +4758,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         int signIndex = cell->m_extraInfo;
         if (signIndex == -1)
             break;
-        if (gpGame->m_signs[signIndex].hasText) {
-            normalDialog(gpGame->m_signs[signIndex].signText.c_str(),
+        if (gpGame->signPool[signIndex].hasText) {
+            normalDialog(gpGame->signPool[signIndex].signText.c_str(),
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(g_randomSignText[point.x % 25],
@@ -4851,8 +4851,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         int signIndex = cell->m_extraInfo;
         if (signIndex == -1)
             break;
-        if (gpGame->m_signs[signIndex].hasText) {
-            normalDialog(gpGame->m_signs[signIndex].signText.c_str(),
+        if (gpGame->signPool[signIndex].hasText) {
+            normalDialog(gpGame->signPool[signIndex].signText.c_str(),
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(g_randomSignText[point.x % 25],
@@ -5031,9 +5031,9 @@ void advManager::doEvent(NewmapCell* eventCell, type_point point)
 
     if (!gpSoundManager->MP3Playing)
         gpSoundManager->resumeStream();
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForTotalCreatures())
         checkEndGame(0);
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalResources())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForTotalResources())
         checkEndGame(0);
 }
 
@@ -5133,7 +5133,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
 
     if (gpGame->onSameTeam(thisTown->playerOwner, g_netLocalGamePos)) {
         if (thisTown->playerOwner == g_netLocalGamePos
-                && gpGame->m_mapHeader.m_victoryCondition
+                && gpGame->sMapHeader.m_victoryCondition
                        .checkForArtifactTransportWin(currentHero, point))
         {
             checkEndGame(0);
@@ -5152,7 +5152,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         }
         gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
         thisTown->destroyExtraCapitol();
-        gpGame->m_mapHeader.m_lossCondition.checkForDefeatedTownLoss(oldOwner,
+        gpGame->sMapHeader.m_lossCondition.checkForDefeatedTownLoss(oldOwner,
                                                                  thisTown);
         checkEndGame(0);
         if (gbGameOver)
@@ -5160,7 +5160,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         updateRadar(true, true, false, false, false);
         advWindow->updateHeroLocators(-1, true, true);
         advWindow->updateTownLocators(-1, true, true);
-        if (gpGame->m_mapHeader.m_victoryCondition
+        if (gpGame->sMapHeader.m_victoryCondition
                 .checkForArtifactTransportWin(currentHero, point))
         {
             checkEndGame(0);
@@ -5200,7 +5200,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             thisTown->garrisonHero = -1;
             gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
             thisTown->destroyExtraCapitol();
-            if (gpGame->m_mapHeader.m_lossCondition.checkForDefeatedTownLoss(
+            if (gpGame->sMapHeader.m_lossCondition.checkForDefeatedTownLoss(
                     oldOwner, thisTown))
                 checkEndGame(0);
             if (gbGameOver)
@@ -5213,8 +5213,8 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
 
     thisTown->giveSpells(NULL);
     currentHero->checkLevel();
-    gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures();
-    gpGame->m_mapHeader.m_victoryCondition.checkForTotalResources();
+    gpGame->sMapHeader.m_victoryCondition.checkForTotalCreatures();
+    gpGame->sMapHeader.m_victoryCondition.checkForTotalResources();
     checkEndGame(0);
 }
 
@@ -5819,8 +5819,8 @@ void advManager::heroLoses(hero* who, int vanishSound)
 
     updateRadar(true, true, false, false, false);
     advWindow->updateHeroLocators(-1, true, true);
-    if (gpGame->m_mapHeader.m_lossCondition.heroKilled(who)) {
-        gpGame->m_mapHeader.m_lossCondition.playerLoser = owner;
+    if (gpGame->sMapHeader.m_lossCondition.heroKilled(who)) {
+        gpGame->sMapHeader.m_lossCondition.playerLoser = owner;
         checkEndGame(0);
     }
 }
@@ -5903,9 +5903,9 @@ void advManager::doAIEvent(NewmapCell* cell, hero* currentHero, type_point point
 
     if (currentHero->playerOwner != -1)
         currentHero->checkLevel();
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForTotalCreatures())
         checkEndGame(0);
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalResources())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForTotalResources())
         checkEndGame(0);
 }
 
@@ -6172,9 +6172,9 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         else
             winner = 1;
         if (winner == -1) {
-            if (gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
+            if (gpGame->sMapHeader.m_victoryCondition.checkForHeroDefeatWin(
                     leftPlayer, rightHero)
-                || gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
+                || gpGame->sMapHeader.m_victoryCondition.checkForHeroDefeatWin(
                        rightPlayer, leftHero))
                 checkEndGame(0);
         } else {
@@ -6185,7 +6185,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                 loser = leftHero;
                 winningPlayer = rightPlayer;
             }
-            if (gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
+            if (gpGame->sMapHeader.m_victoryCondition.checkForHeroDefeatWin(
                     winningPlayer, loser))
                 checkEndGame(0);
         }
@@ -6319,9 +6319,9 @@ combatFinished:
             gpGame->worldMap.notifyMonsterDefeated(point, leftPlayer);
     }
     if (winner == -1) {
-        if (gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
+        if (gpGame->sMapHeader.m_victoryCondition.checkForHeroDefeatWin(
                 leftPlayer, rightHero)
-            || gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
+            || gpGame->sMapHeader.m_victoryCondition.checkForHeroDefeatWin(
                    rightPlayer, leftHero))
             checkEndGame(0);
     } else {
@@ -6332,7 +6332,7 @@ combatFinished:
             loser = leftHero;
             winningPlayer = rightPlayer;
         }
-        gpGame->m_mapHeader.m_victoryCondition.checkForHeroDefeatWin(
+        gpGame->sMapHeader.m_victoryCondition.checkForHeroDefeatWin(
             winningPlayer, loser);
     }
 
@@ -6353,7 +6353,7 @@ combatFinished:
             MAKELONG(gpCombatManager->skeleton_type,
                      gpCombatManager->SkeletonsCreated),
             -1, 0, -1, 15000, -1, 0);
-        gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures();
+        gpGame->sMapHeader.m_victoryCondition.checkForTotalCreatures();
         clearMemSample(sample);
     }
 

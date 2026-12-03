@@ -492,7 +492,7 @@ void advManager::townGate(TSkillMastery level)
     who->currMobility = ::max(who->currMobility, 0);
     who->useSpell(who->getManaCost(eSpellTownPortal));
     advWindow->updateHeroLocator(-1, true, true);
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForArtifactTransportWin(
+    if (gpGame->sMapHeader.m_victoryCondition.checkForArtifactTransportWin(
             who, destination->getLocation())) {
         checkEndGame(0);
     }

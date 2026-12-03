@@ -1818,9 +1818,9 @@ VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
 unsigned char lobbyLaunchConnect()
 {
-    strcpy(gMapName, gpGame->m_setup.m_filename);
-    gpGame->m_mapHeader.get(
-        gpGame->m_setup.m_path, gpGame->m_setup.m_filename, 0);
+    strcpy(gMapName, gpGame->sSetup.m_filename);
+    gpGame->sMapHeader.get(
+        gpGame->sSetup.m_path, gpGame->sSetup.m_filename, 0);
 
     if (gbMPlayer) {
         if (handleMPlayerLaunch())
@@ -2120,7 +2120,7 @@ MAC_ADDRESS(0x2144bc, 0xb8)
 void handlePlayerWon(CNetMsg* netMsg)
 {
     CPlayerWonMsg* message = static_cast<CPlayerWonMsg*>(netMsg);
-    gpGame->m_mapHeader.m_victoryCondition = message->m_victoryConditionStruct;
+    gpGame->sMapHeader.m_victoryCondition = message->m_victoryConditionStruct;
 
     int gameLost;
     int gameWon;

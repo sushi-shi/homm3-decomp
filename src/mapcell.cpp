@@ -35,7 +35,7 @@ void ExtraInfoUnion::setCellVisited(short player)
     int team = gpGame->getTeam(player);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->m_mapHeader.teamInfo[i] == team)
+        if (gpGame->sMapHeader.teamInfo[i] == team)
             m_cellVisitedInfo.m_visited |= 1 << i;
     }
 }
@@ -600,8 +600,8 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
     TownEventList.clear();
     m_heroPlaceholders.clear();
     gpGame->townPool.clear();
-    gpGame->m_scenarioTowns.clear();
-    gpGame->m_signs.clear();
+    gpGame->townExtraPool.clear();
+    gpGame->signPool.clear();
     gpGame->minePool.clear();
     gpGame->generatorPool.clear();
     gpGame->garrisonPool.clear();
@@ -739,8 +739,8 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
     TimedEventList.clear();
     TownEventList.clear();
     gpGame->townPool.clear();
-    gpGame->m_scenarioTowns.clear();
-    gpGame->m_signs.clear();
+    gpGame->townExtraPool.clear();
+    gpGame->signPool.clear();
     gpGame->minePool.clear();
     gpGame->generatorPool.clear();
     gpGame->garrisonPool.clear();
@@ -1321,7 +1321,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 
     if (treasure->HasCustomGuardians) {
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (gpGame->m_mapHeader.iVersion
+            if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 signed char creature;
                 infile->read(&creature, sizeof(creature));
@@ -1532,7 +1532,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 // Two things separate it from the save-file reader.  readTreasureData is
 // CALLED where loadBlackBox inlines its twin, and the two narrow/wide width
 // tests read from DIFFERENT sources: the artifact ids consult
-// gpGame->m_mapHeader.iVersion while the creature ids consult the
+// gpGame->sMapHeader.iVersion while the creature ids consult the
 // mapVersion PARAMETER.  Both gates are retail's, and the asymmetry is the
 // same one readGarrisonData carries.
 
@@ -1694,7 +1694,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     } else {
         thisBox.Artifacts.resize(number);
         for (x = 0; x < number; ++x) {
-            if (gpGame->m_mapHeader.iVersion
+            if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 thisBox.Artifacts[x] =
                     TArtifact(readValue<signed char>(infile));
@@ -2372,8 +2372,8 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
     if (NewSMapHeader::readString(infile, tempSign.signText) > 0)
         tempSign.hasText = 1;
 
-    gpGame->m_signs.push_back(tempSign);
-    signObject->m_extraInfo = gpGame->m_signs.size() - 1;
+    gpGame->signPool.push_back(tempSign);
+    signObject->m_extraInfo = gpGame->signPool.size() - 1;
 
     if (static_cast<unsigned>(infile->read(padding, 4)) < 4)
         return -1;
@@ -2390,7 +2390,7 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 // Random(4,10), grade 4 is a flat 10, and anything past 4 passes the stream
 // byte through unchanged.
 
-// Two version tests, both on gpGame->m_mapHeader.iVersion rather than a
+// Two version tests, both on gpGame->sMapHeader.iVersion rather than a
 // parameter: the leading identifier dword is skipped entirely on the oldest
 // map format, and the custom record's artifact is a byte there and a short
 // after.
@@ -2413,7 +2413,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     monsterObject->m_extraInfo = 0;
 
     int identifier;
-    if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         identifier = 0;
     } else {
         // The else arm reads into its own local and assigns.
@@ -2474,7 +2474,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
             tempMonster.ResQty[i] = quantityRead;
         }
 
-        if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             signed char narrow;
             infile->read(&narrow, sizeof(narrow));
             tempMonster.Artifact = H3_ENUM_DECODE(TArtifact, narrow);
@@ -2604,7 +2604,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 
 // THREE version tests, and they do not read the same source.  The leading
 // identifier dword and the obligatory-spell mask consult
-// gpGame->m_mapHeader.iVersion; the creature field's WIDTH and the trailing
+// gpGame->sMapHeader.iVersion; the creature field's WIDTH and the trailing
 // alignment byte consult the mapVersion PARAMETER.  That asymmetry is
 // retail's, the same one readGarrisonData and readBlackBox carry.
 
@@ -2640,10 +2640,10 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     char charBuffer;
     unsigned char spellBuf[9];
 
-    townObject->m_extraInfo = gpGame->m_scenarioTowns.size();
+    townObject->m_extraInfo = gpGame->townExtraPool.size();
     tempTown.townType = ObjectTypes[townObject->TypeID].Extra;
 
-    if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
     } else {
         intBuffer = readLittleEndianValue<int>(infile);
@@ -2705,7 +2705,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         tempTown.HasFort = charBuffer;
     }
 
-    if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         memset(spellBuf, 0, sizeof(spellBuf));
     } else {
         infile->read(spellBuf, sizeof(spellBuf));
@@ -2730,7 +2730,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     for (x = 0; x < count; ++x) {
         TTownEvent thisEvent;
         thisEvent.read(infile, mapVersion);
-        thisEvent.TownNum = gpGame->m_scenarioTowns.size();
+        thisEvent.TownNum = gpGame->townExtraPool.size();
         TownEventList.push_back(thisEvent);
     }
 
@@ -2743,10 +2743,10 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
         if (alignmentPlayer != -1
-            && (gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer].m_canBeHuman
-                || gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer]
+            && (gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].m_canBeHuman
+                || gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
                        .m_canBeComputer)) {
-            tempTown.townType = gpGame->m_setup.alignment[alignmentPlayer];
+            tempTown.townType = gpGame->sSetup.alignment[alignmentPlayer];
         } else if (tempTown.playerOwner == -1) {
             // Eight town bits, widened to the ninth only for an
             // expansion-era scenario in the two game states that allow it.
@@ -2761,11 +2761,11 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                 legalAlignments = 0x1ff;
             tempTown.townType = pickAlignment(legalAlignments, false);
         } else {
-            tempTown.townType = gpGame->m_setup.alignment[tempTown.playerOwner];
+            tempTown.townType = gpGame->sSetup.alignment[tempTown.playerOwner];
         }
     }
 
-    gpGame->m_scenarioTowns.push_back(tempTown);
+    gpGame->townExtraPool.push_back(tempTown);
 
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
@@ -2781,7 +2781,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // THREE version gates, and they do not read the same source.  The leading
 // quest identifier and the experience block test the mapVersion PARAMETER;
 // the armies width tests the parameter again out of its stack home;
-// everything from the artifacts on tests gpGame->m_mapHeader.iVersion.  That is
+// everything from the artifacts on tests gpGame->sMapHeader.iVersion.  That is
 // readBlackBox's and readTownData's asymmetry again, not a slip.
 
 // EXACTLY ONE READ IS CHECKED - the sixteen trailing padding bytes, whose
@@ -2892,14 +2892,14 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             heroID = g_startingHeroOverrides[owner];
             g_startingHeroOverrides[owner] = eHeroNone;
         } else {
-            heroID = gpGame->getStartingHeroId(gpGame->m_setup.alignment[owner],
+            heroID = gpGame->getStartingHeroId(gpGame->sSetup.alignment[owner],
                 owner, experience);
         }
     }
-    if (gpGame->m_setup.startingHero[owner] == -1)
-        gpGame->m_setup.startingHero[owner] = heroID;
+    if (gpGame->sSetup.startingHero[owner] == -1)
+        gpGame->sSetup.startingHero[owner] = heroID;
 
-    heroData = &gpGame->m_heroSetup[heroID];
+    heroData = &gpGame->heroExtraPool[heroID];
     heroData->m_objRef = identifier;
     heroData->Owner = owner;
     heroData->id = heroID;
@@ -2961,10 +2961,10 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         heroData->bCustomArtifacts = 1;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
-        count = (gpGame->m_mapHeader.iVersion
+        count = (gpGame->sMapHeader.iVersion
                  == MAP_FORMAT_SHADOW_OF_DEATH) + 18;
         for (x = 0; x < count; ++x) {
-            if (gpGame->m_mapHeader.iVersion
+            if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
                 heroData->artifacts[x].type =
@@ -2979,7 +2979,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         shortBuffer = readLittleEndianValue<short>(infile);
         heroData->numInBackpack = static_cast<unsigned char>(shortBuffer);
         for (x = 0; x < heroData->numInBackpack; ++x) {
-            if (gpGame->m_mapHeader.iVersion
+            if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
                 heroData->backpack[x].type =
@@ -3000,7 +3000,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     charBuffer = readValue<char>(infile);
     heroData->PatrolRadius = charBuffer;
 
-    if (gpGame->m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         charBuffer = readValue<char>(infile);
         if (charBuffer) {
             heroData->m_hasCustomBiography = 1;
@@ -3012,7 +3012,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         if (intBuffer != -1)
             heroData->m_sex = intBuffer;
 
-        if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
+        if (gpGame->sMapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
             charBuffer = readValue<char>(infile);
             intBuffer = charBuffer;
             if (intBuffer != -2) {
@@ -3050,9 +3050,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // A prison hero is not owned and not in any tavern pool.
     if (ObjectTypes[heroObject->TypeID].Type == PRISON)
-        gpGame->m_heroAvailability[heroID] = 0x41;
+        gpGame->heroAllocInfo[heroID] = 0x41;
     else
-        gpGame->m_heroAvailability[heroID] = owner;
+        gpGame->heroAllocInfo[heroID] = owner;
 
     heroData->location = heroObject->getTrigger();
     return 0;
@@ -3087,7 +3087,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         newGarrison.garrisonArmy.numTroops[slot] = count;
     }
 
-    if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         newGarrison.m_removableTroops = 1;
     } else {
         newGarrison.m_removableTroops = readValue<unsigned char>(infile) != 0;
@@ -3120,13 +3120,13 @@ void NewfullMap::resolveRandomDwellings()
 
         int alignment;
         if (dwelling.m_castleId) {
-            int townIndex = gpGame->m_scenarioTowns.size();
+            int townIndex = gpGame->townExtraPool.size();
             while (townIndex--) {
-                if (gpGame->m_scenarioTowns[townIndex].m_objRef
+                if (gpGame->townExtraPool[townIndex].m_objRef
                     == dwelling.m_castleId)
                     break;
             }
-            alignment = gpGame->m_scenarioTowns[townIndex].townType;
+            alignment = gpGame->townExtraPool[townIndex].townType;
         } else {
             alignment = pickAlignment(dwelling.m_factionMask, false);
         }
@@ -3191,7 +3191,7 @@ void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
 MAC_ADDRESS(0x1257bc, 0x74)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
-    if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempObject->m_extraInfo = 0xefbf;
     } else {
         tempObject->m_extraInfo = readValue<int>(infile);

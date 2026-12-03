@@ -71,75 +71,75 @@ void game::initNewGame(int difficulty, int campaignMap,
 {
     int humanCount = 0;
 
-    m_setup.bThisFileInitialized = 0;
-    m_setup.curSelectedPlayer = -1;
-    m_setup.initializationNumHumans =
+    sSetup.bThisFileInitialized = 0;
+    sSetup.curSelectedPlayer = -1;
+    sSetup.initializationNumHumans =
         static_cast<signed char>(giNumHumanPlayers);
 
     if (mapHeader) {
-        this->m_mapHeader = *mapHeader;
+        this->sMapHeader = *mapHeader;
     } else if (infile) {
-        this->m_mapHeader.read(infile, campaignMap);
+        this->sMapHeader.read(infile, campaignMap);
     } else {
-        this->m_mapHeader.get(m_setup.m_path, m_setup.m_filename, campaignMap);
+        this->sMapHeader.get(sSetup.m_path, sSetup.m_filename, campaignMap);
     }
 
     applyMapHeaderAvailability();
 
-    if (this->m_mapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
-            && this->m_mapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
-            && this->m_mapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
+    if (this->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && this->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && this->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return;
 
-    setMapSize(this->m_mapHeader.Size, this->m_mapHeader.Size);
+    setMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
 
     int slot;
     for (slot = 0; slot < NUM_PLAYERS; slot++)
-        m_setup.color[slot] = static_cast<signed char>(slot);
+        sSetup.color[slot] = static_cast<signed char>(slot);
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
-        if (!this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.handicap[slot] = -1;
-            m_setup.alignment[slot] = eTownNeutral;
-            m_setup.playerPos[slot] = -1;
-            m_setup.canFlipFromToComputer[slot] = -1;
+        if (!this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+            sSetup.handicap[slot] = -1;
+            sSetup.alignment[slot] = eTownNeutral;
+            sSetup.playerPos[slot] = -1;
+            sSetup.canFlipFromToComputer[slot] = -1;
         } else {
-            m_setup.handicap[slot] = 0;
+            sSetup.handicap[slot] = 0;
 
-            m_setup.alignment[slot] = pickAlignment(
-                this->m_mapHeader.PlayerSlotAttributes[slot].m_legalAlignments, false);
-            m_setup.playerPos[slot] = -1;
-            m_setup.canFlipFromToComputer[slot] = -1;
+            sSetup.alignment[slot] = pickAlignment(
+                this->sMapHeader.PlayerSlotAttributes[slot].m_legalAlignments, false);
+            sSetup.playerPos[slot] = -1;
+            sSetup.canFlipFromToComputer[slot] = -1;
         }
     }
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
-        if (this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.canFlipFromToComputer[slot] = 0;
-            m_setup.playerPos[slot] = static_cast<signed char>(humanCount);
+        if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+            sSetup.canFlipFromToComputer[slot] = 0;
+            sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
-        } else if (!this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.playerPos[slot] = g_setupPlayerPosComputer;
-            m_setup.canFlipFromToComputer[slot] = 0;
-        } else if (this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.canFlipFromToComputer[slot] = 1;
+        } else if (!this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
+            sSetup.canFlipFromToComputer[slot] = 0;
+        } else if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+            sSetup.canFlipFromToComputer[slot] = 1;
         }
     }
 
     for (slot = 0; slot < NUM_PLAYERS; slot++) {
-        if (m_setup.playerPos[slot] != -1)
+        if (sSetup.playerPos[slot] != -1)
             continue;
 
-        if (humanCount < giNumHumanPlayers && this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeHuman) {
-            m_setup.playerPos[slot] = static_cast<signed char>(humanCount);
+        if (humanCount < giNumHumanPlayers && this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman) {
+            sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
-        } else if (this->m_mapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
-            m_setup.playerPos[slot] = g_setupPlayerPosComputer;
+        } else if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+            sSetup.playerPos[slot] = g_setupPlayerPosComputer;
         }
     }
 
-    m_setup.bThisFileInitialized = 1;
-    m_setup.difficulty = static_cast<signed char>(difficulty);
+    sSetup.bThisFileInitialized = 1;
+    sSetup.difficulty = static_cast<signed char>(difficulty);
 }
 
 VA(0x00513740, 0xBC)
@@ -165,7 +165,7 @@ void game::getLossConditionText(char* text)
 {
     // Dreamcast lines 646, 655 and 662 retain TTextResource::operator[]
     // for the hero, time-limit and standard-loss text lookups.
-    LossConditionStruct& loss = m_mapHeader.m_lossCondition;
+    LossConditionStruct& loss = sMapHeader.m_lossCondition;
     if (loss.Type != -1) {
         switch (loss.Type) {
         case LOSS_CONDITION_LOSE_TOWN: {
@@ -206,7 +206,7 @@ DC_ADDRESS(0x103a08, 0x5ac)
 MAC_ADDRESS(0x132a68, 0x820)
 void game::getVictoryConditionText(char* text)
 {
-    VictoryConditionStruct& victory = m_mapHeader.m_victoryCondition;
+    VictoryConditionStruct& victory = sMapHeader.m_victoryCondition;
     if (victory.Type != -1) {
         switch (victory.Type) {
         case VICTORY_CONDITION_CAPTURE_TOWN: {
@@ -261,7 +261,7 @@ void game::getVictoryConditionText(char* text)
             int monsterX = victory.MonsterX;
             int monsterY = victory.MonsterY;
             int monsterZ = victory.MonsterZ;
-            int size = m_mapHeader.Size;
+            int size = sMapHeader.Size;
             int direction;
             // Original bug: the north (0) and south (4) tests repeat the x
             // conditions already taken above instead of testing y, so they

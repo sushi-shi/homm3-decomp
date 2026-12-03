@@ -181,7 +181,7 @@ void aiEnterGarrison(hero* currentHero, garrison* ourGarrison)
         return;
     if (!ourGarrison->m_removableTroops)
         return;
-    if (gbInCampaign && gpGame->m_campaign.m_currentCampaign < CAMPAIGN_AB)
+    if (gbInCampaign && gpGame->sCampaign.m_currentCampaign < CAMPAIGN_AB)
         return;
 
     unsigned char hasAngelicAlliance =
@@ -522,7 +522,7 @@ MAC_ADDRESS(0x13f6d8, 0xac)
 static unsigned char shouldGarrisonTown(const hero* currentHero,
                                           const town* currentTown)
 {
-    VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
+    VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
         int townId = gpGame->getTownId(victory.TownX, victory.TownY,
                                         victory.TownZ);
@@ -802,7 +802,7 @@ static void moveAllHeroes(long playerId, long* dangerZones)
 {
     unsigned char isLastHero = 0;
     bool exploreMode = true;
-    if (!gpGame->m_setup.difficulty || !g_currentPlayer->numTowns)
+    if (!gpGame->sSetup.difficulty || !g_currentPlayer->numTowns)
         exploreMode = false;
     hero* currentHero;
     while ((currentHero = determineHeroToMove(playerId, &isLastHero)) != NULL) {
@@ -1174,7 +1174,7 @@ static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
     garrison* currentGarrison = gpGame->getGarrison(cell->m_extraInfo);
     if (currentGarrison->playerOwner == currentHero->playerOwner
         && currentGarrison->m_removableTroops) {
-        if (gbInCampaign && gpGame->m_campaign.m_currentCampaign < CAMPAIGN_AB)
+        if (gbInCampaign && gpGame->sCampaign.m_currentCampaign < CAMPAIGN_AB)
             return 0;
 
         unsigned char hasAngelicAlliance =
@@ -1311,7 +1311,7 @@ static long valueOfHeroEvent(const hero* currentHero,
             currentHero, currentTown, moveCost, cell) + value;
     }
 
-    if (!gpGame->m_setup.difficulty)
+    if (!gpGame->sSetup.difficulty)
         return 0;
 
     type_AI_creature_swapper swapper;
@@ -1887,7 +1887,7 @@ MAC_ADDRESS(0x13f074, 0x160)
 static long valueOfWarFactory(const hero* currentHero,
                                  TArtifact engine, long moveCost)
 {
-    if (currentHero->hasArtifact(engine) || !gpGame->m_setup.difficulty)
+    if (currentHero->hasArtifact(engine) || !gpGame->sSetup.difficulty)
         return 0;
 
     long artifactValue = aiGetValueOfArtifact(
@@ -1915,7 +1915,7 @@ MAC_ADDRESS(0x13f784, 0x158)
 void considerGarrisoning(hero* currentHero, town* currentTown)
 {
     if (g_currentPlayer->numHeroes < 2
-        || !gpGame->m_setup.difficulty
+        || !gpGame->sSetup.difficulty
         || currentTown->threatening_heroes > 0)
         return;
 
@@ -1959,7 +1959,7 @@ void aiEnterTown(hero* currentHero, town* currentTown)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)) {
         currentHero->removeArtifact(eArtifactHolyGrail);
         currentTown->buildBuilding(HOLY_GRAIL_ID, true, true);
-        if (gpGame->m_mapHeader.m_victoryCondition.checkForGrailBuildingWin())
+        if (gpGame->sMapHeader.m_victoryCondition.checkForGrailBuildingWin())
             checkEndGame(0);
     }
 
@@ -1994,7 +1994,7 @@ void aiEnterTown(hero* currentHero, town* currentTown)
 
         buyArtifacts(currentHero, currentTown);
 
-        if (gpGame->m_setup.difficulty) {
+        if (gpGame->sSetup.difficulty) {
             if (garrisonHero) {
                 aiSwapArtifacts(currentHero, garrisonHero);
                 aiSwapArtifacts(garrisonHero, currentHero);
@@ -2245,7 +2245,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
             memset(dangerZones, 0,
                    MAP_WIDTH * MAP_HEIGHT * gpGame->getNumMapLevels()
                        * sizeof(long));
-            if (gpGame->m_setup.difficulty > 0
+            if (gpGame->sSetup.difficulty > 0
                 || gpGame->isHumanAlly(g_netLocalGamePos))
                 aiMarkDangerZones(currentHero, dangerZones);
         }
@@ -2614,7 +2614,7 @@ void philAI::getTurnAIVars(int whichPlayer)
         static_cast<float>((numerator = static_cast<double>(totalArtifactValue))
                            / static_cast<double>(artifactCount));
 
-    signed char difficulty = gpGame->m_setup.difficulty;
+    signed char difficulty = gpGame->sSetup.difficulty;
     if (!difficulty) {
         type_AI_player::setAttackBonuses(1.0f, -0.4f);
         return;
@@ -2927,9 +2927,9 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
     value += purchaseValue;
 
     if (static_cast<unsigned char>(
-            gpGame->m_mapHeader.m_victoryCondition.appliesToPlayer(
+            gpGame->sMapHeader.m_victoryCondition.appliesToPlayer(
                 g_netLocalGamePos))
-        && gpGame->m_mapHeader.m_victoryCondition.Type
+        && gpGame->sMapHeader.m_victoryCondition.Type
                == VICTORY_CONDITION_FLAG_ALL_GENERATORS
         && !gpGame->onSameTeam(currentGenerator.getOwner(),
                                g_netLocalGamePos)
@@ -3000,7 +3000,7 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
     else
         townValue += 5000000 / gpGame->townPool.size();
 
-    LossConditionStruct& loss = gpGame->m_mapHeader.m_lossCondition;
+    LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
     if (loss.Type == LOSS_CONDITION_LOSE_TOWN
         && loss.TownX == enemyTown->mapX
         && loss.TownY == enemyTown->mapY
@@ -3055,7 +3055,7 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
         * (type_AI_player::getAttackBonus(currentMine->playerOwner)
            + 1.0f));
 
-    if (gpGame->m_mapHeader.m_victoryCondition.Type
+    if (gpGame->sMapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_FLAG_ALL_MINES)
         value += 5000000 / gpGame->minePool.size();
     return value;
@@ -3075,7 +3075,7 @@ static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_poin
     if (value <= -500000000)
         return value;
 
-    VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
+    VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (victory.Type == VICTORY_CONDITION_DEFEAT_MONSTER
         && victory.MonsterX == point.x
         && victory.MonsterY == point.y
@@ -3094,9 +3094,9 @@ DC_ADDRESS(0x111d68, 0xae)
 MAC_ADDRESS(0x1441e0, 0x104)
 static int valueOfObelisk(NewmapCell* cell, long playerId)
 {
-    if (gpGame->m_obeliskFlags[cell->m_extraInfo] & (1 << playerId))
+    if (gpGame->obeliskPool[cell->m_extraInfo] & (1 << playerId))
         return 0;
-    if (!gpGame->m_ultimateArtifactPresent)
+    if (!gpGame->ultimateValid)
         return 0;
 
     playerData* player = &gpGame->player[playerId];
@@ -3374,7 +3374,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         const_cast<hero*>(currentHero), currentTown, moveCost);
     value += valueOfTownVisitBonuses(currentHero, currentTown);
 
-    VictoryConditionStruct& victory = gpGame->m_mapHeader.m_victoryCondition;
+    VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (currentHero->hasArtifact(eArtifactHolyGrail)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)) {
@@ -3427,7 +3427,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         }
     }
 
-    if (g_currentPlayer->numHeroes > 1 && gpGame->m_setup.difficulty > 0
+    if (g_currentPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
         && (!garrisonHero
             || garrisonHero->getPrimarySkillTotal() * 5 / 4
                    < const_cast<hero*>(currentHero)

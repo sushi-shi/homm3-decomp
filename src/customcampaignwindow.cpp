@@ -267,7 +267,7 @@ bool TCustomCampaignWindow::acceptSelection()
     int index = m_selected + m_firstVisible;
     if (index >= m_campaignHeaders.size())
         return false;
-    gpGame->m_campaign.selectCampaign(
+    gpGame->sCampaign.selectCampaign(
         20, m_campaignHeaders[index]->getFileName().c_str());
     return true;
 }

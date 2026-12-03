@@ -1359,8 +1359,8 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     double defenderLuck = 1.25;
     unsigned char humanCombat = 0;
 
-    if (gpGame->m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
-        && gpGame->m_mapHeader.m_victoryCondition.HeroID == attackingHero->id)
+    if (gpGame->sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
+        && gpGame->sMapHeader.m_victoryCondition.HeroID == attackingHero->id)
         aggression *= 0.5;
 
     if (attackingHero
@@ -1372,7 +1372,7 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
     if ((defendingTown && defendingTown->playerOwner >= 0
          && gpGame->isHuman(defendingTown->playerOwner))
         || humanCombat)
-        defenderLuck = g_defenseEstimates[gpGame->m_setup.difficulty];
+        defenderLuck = g_defenseEstimates[gpGame->sSetup.difficulty];
 
     type_AI_combat_data attacker(attackingHero, &localArmy, aggression,
                                  defendingHero, defendingTown, cell);
@@ -1413,14 +1413,14 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
             + static_cast<float>(value));
 
         if (defendingHero) {
-            if (gpGame->m_mapHeader.m_victoryCondition.Type
+            if (gpGame->sMapHeader.m_victoryCondition.Type
                     == VICTORY_CONDITION_DEFEAT_HERO
-                && gpGame->m_mapHeader.m_victoryCondition.HeroID == defendingHero->id
-                && static_cast<unsigned char>(gpGame->m_mapHeader.m_victoryCondition
+                && gpGame->sMapHeader.m_victoryCondition.HeroID == defendingHero->id
+                && static_cast<unsigned char>(gpGame->sMapHeader.m_victoryCondition
                     .appliesToPlayer(g_netLocalGamePos)))
                 value += 5000000;
-            if (gpGame->m_mapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO
-                && gpGame->m_mapHeader.m_lossCondition.HeroID == defendingHero->id)
+            if (gpGame->sMapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO
+                && gpGame->sMapHeader.m_lossCondition.HeroID == defendingHero->id)
                 value += 5000000;
         }
     }

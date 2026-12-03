@@ -184,14 +184,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE, 386,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
 
-    NewSMapHeader& mapHeader = gpGame->m_mapHeader;
+    NewSMapHeader& mapHeader = gpGame->sMapHeader;
     // DC locals and lines 299..300 prove pointers, with initialization
     // before the map-name widget. Retail keeps both addresses until icons.
     // Initialize from the game fields independently of the map-header alias:
     // retail +0x5b8..+0x5c9 materializes both addresses here. Deriving them
     // from mapHeader postpones that work and drops 98.2671% to 98.0916%.
-    VictoryConditionStruct* vc = &gpGame->m_mapHeader.m_victoryCondition;
-    LossConditionStruct* lc = &gpGame->m_mapHeader.m_lossCondition;
+    VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
+    LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
     Widgets.push_back(new textWidget(
         419, 39, 324, 30, mapHeader.Name.c_str(),
@@ -209,7 +209,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(tempText, "%d%%",
-            g_difficultyRatingPercent[gpGame->m_setup.difficulty]);
+            g_difficultyRatingPercent[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
         663, 448, 83, 48, tempText, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -278,7 +278,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     slider* durationSlider = new slider(
         55, 551, 194, 16, 338, 11, NULL, slider::BLUE, 0, false);
-    durationSlider->setState(gpGame->m_setup.turnDuration);
+    durationSlider->setState(gpGame->sSetup.turnDuration);
     Widgets.push_back(durationSlider);
 
     Widgets.push_back(new textWidget(
@@ -286,7 +286,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::HEADING_HIGHLIGHT, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        253, 550, 134, 18, g_turnDurationText[gpGame->m_setup.turnDuration],
+        253, 550, 134, 18, g_turnDurationText[gpGame->sSetup.turnDuration],
         "smalfont.fnt", font::WHITE, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -298,16 +298,16 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // Retail +0xf86 reads hero traits +0x30 (small portrait), not +0x34.
     int rowPosition = 0;
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->m_setup.playerPos[i] < 0)
+        if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
         int playerType;
         // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
-        if (gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeHuman)
+        if (gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeHuman)
             playerType =
-                gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeComputer
+                gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeComputer
                     ? 0 : 1;
-        else if (gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeComputer)
+        else if (gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeComputer)
             playerType = 2;
         else
             continue;
@@ -316,15 +316,15 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         // still contains getHero's inner check. CodeWarrior -O3 reproduces
         // that pair for this guarded call, unlike a plain call or ternary.
         hero* startingHero = NULL;
-        int startingHeroId = gpGame->m_setup.startingHero[i];
+        int startingHeroId = gpGame->sSetup.startingHero[i];
         if (startingHeroId != -1)
             startingHero = gpGame->getHero(startingHeroId);
         CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
         row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
-            g_handiText[gpGame->m_setup.handicap[i]], g_humanCpu[playerType],
-            Panels[i], Flags[i], gpGame->m_setup.alignment[i],
-            bonusSprite, gpGame->m_setup.startingBonus[i], startingHero);
+            g_handiText[gpGame->sSetup.handicap[i]], g_humanCpu[playerType],
+            Panels[i], Flags[i], gpGame->sSetup.alignment[i],
+            bonusSprite, gpGame->sSetup.startingBonus[i], startingHero);
         Widgets.push_back(row);
 
         int rowY = 124 + rowPosition * 50;
@@ -367,7 +367,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     updateAllyEnemyFlags();
 
     int mapSizeFrame;
-    switch (gpGame->m_mapHeader.Size) {
+    switch (gpGame->sMapHeader.Size) {
     case MAP_DIMENSION_SMALL:       mapSizeFrame = 0; break;
     case MAP_DIMENSION_MEDIUM:      mapSizeFrame = 1; break;
     case MAP_DIMENSION_LARGE:       mapSizeFrame = 2; break;
@@ -545,7 +545,7 @@ void CScenarioInfoDlg::updateAllyEnemyFlags()
         flag = getWidget(i + SCENARIO_INFO_ALLY_FIRST_ID);
         flag->hide();
 
-        if (gpGame->m_setup.playerPos[i] >= 0) {
+        if (gpGame->sSetup.playerPos[i] >= 0) {
             if (gpGame->onSameTeam(i, localPlayer)) {
                 flag = getWidget(nextAlly);
                 flag->show();
@@ -577,7 +577,7 @@ void CScenarioInfoDlg::setDifficultyHiLite()
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.codeY = gpGame->m_setup.difficulty + 107;
+    msg.codeY = gpGame->sSetup.difficulty + 107;
     msg.m_extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg);
 }
@@ -604,7 +604,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
     case SCENARIO_INFO_TOWN_FIRST_ID + 6:
     case SCENARIO_INFO_TOWN_FIRST_ID + 7: {
         int townType =
-            gpGame->m_setup.alignment[id - SCENARIO_INFO_TOWN_FIRST_ID];
+            gpGame->sSetup.alignment[id - SCENARIO_INFO_TOWN_FIRST_ID];
         if (townType != -1) {
             CTownDlg dlg(false);
             dlg.createWin(
@@ -624,7 +624,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
     case SCENARIO_INFO_HERO_FIRST_ID + 6:
     case SCENARIO_INFO_HERO_FIRST_ID + 7: {
         int playerPosition = id - SCENARIO_INFO_HERO_FIRST_ID;
-        int heroId = gpGame->m_setup.startingHero[playerPosition];
+        int heroId = gpGame->sSetup.startingHero[playerPosition];
         if (heroId != -1) {
             CScenarioPlayerInfoWidget* row =
                 static_cast<CScenarioPlayerInfoWidget*>(getWidget(
@@ -658,7 +658,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
         const char* description =
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, "");
 
-        switch (gpGame->m_setup.startingBonus[playerPosition]) {
+        switch (gpGame->sSetup.startingBonus[playerPosition]) {
         case NEW_MAP_BONUS_ARTIFACT:
             frame = 9;
             title = g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BONUS);
@@ -674,13 +674,13 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             // Conflux shares Inferno's icon frame exactly as it shares
             // Inferno's text row in GetResourceBonusCaption.
             frame = TOWN_INFERNO;
-            if (gpGame->m_setup.alignment[playerPosition] != TOWN_CONFLUX)
-                frame = gpGame->m_setup.alignment[playerPosition];
+            if (gpGame->sSetup.alignment[playerPosition] != TOWN_CONFLUX)
+                frame = gpGame->sSetup.alignment[playerPosition];
             title = g_generalText->GetText(GENERAL_TEXT_RESOURCE_BONUS);
             botTitle = getResourceBonusCaption(
-                gpGame->m_setup.alignment[playerPosition]);
+                gpGame->sSetup.alignment[playerPosition]);
             description = getResourceBonusDescription(
-                gpGame->m_setup.alignment[playerPosition]);
+                gpGame->sSetup.alignment[playerPosition]);
             break;
         case NEW_MAP_BONUS_RANDOM:
             frame = 10;

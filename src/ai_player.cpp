@@ -806,7 +806,7 @@ void type_AI_player::startTurn()
 
     gpGame->calculateProduction();
     magus_hut_value = findMagusHutValue(
-        team, gpGame->m_setup.difficulty > 0 && player->numTowns > 0);
+        team, gpGame->sSetup.difficulty > 0 && player->numTowns > 0);
 
     type_garrison_purchaser garrisonPurchaser(team);
     garrisonPurchaser.checkTowns();
@@ -954,7 +954,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
 
     long localGrowth = 0;
     humanStrength = 0;
-    if (gpGame->m_setup.difficulty == 0) {
+    if (gpGame->sSetup.difficulty == 0) {
         if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
             for (i = 0; i < NUM_PLAYERS; ++i) {
                 if (!gpGame->playerDead[i]
@@ -975,7 +975,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
                 prohibited[creature] = true;
         }
 
-        if (gpGame->m_setup.difficulty == 0) {
+        if (gpGame->sSetup.difficulty == 0) {
             if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
                 if (akCreatureTypeTraits[creature].level
                         == TOWN_DWELLING_COUNT - 1)
@@ -1644,13 +1644,13 @@ MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.56
 static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
 {
     long value = 0;
-    if (gpGame->m_mapHeader.m_victoryCondition.Type
+    if (gpGame->sMapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && gpGame->m_mapHeader.m_victoryCondition.TownX == currentTown->mapX
-        && gpGame->m_mapHeader.m_victoryCondition.TownY == currentTown->mapY
-        && gpGame->m_mapHeader.m_victoryCondition.TownZ == currentTown->mapZ
+        && gpGame->sMapHeader.m_victoryCondition.TownX == currentTown->mapX
+        && gpGame->sMapHeader.m_victoryCondition.TownY == currentTown->mapY
+        && gpGame->sMapHeader.m_victoryCondition.TownZ == currentTown->mapZ
         && !currentTown->hasBuilding(
-            CASTLE_FORT_ID + gpGame->m_mapHeader.m_victoryCondition.CastleLevel,
+            CASTLE_FORT_ID + gpGame->sMapHeader.m_victoryCondition.CastleLevel,
             true))
         value = 5000000;
     if (gpGame->day >= 5) {
@@ -1710,12 +1710,12 @@ static long valueOfHall(town* currentTown, type_building_id building)
     long value = 0;
     if (currentTown->threatening_heroes > 0)
         return -1;
-    if (gpGame->m_mapHeader.m_victoryCondition.Type
+    if (gpGame->sMapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_UPGRADE_TOWN
-        && gpGame->m_mapHeader.m_victoryCondition.TownX == currentTown->mapX
-        && gpGame->m_mapHeader.m_victoryCondition.TownY == currentTown->mapY
-        && gpGame->m_mapHeader.m_victoryCondition.TownZ == currentTown->mapZ
-        && building >= gpGame->m_mapHeader.m_victoryCondition.HallLevel
+        && gpGame->sMapHeader.m_victoryCondition.TownX == currentTown->mapX
+        && gpGame->sMapHeader.m_victoryCondition.TownY == currentTown->mapY
+        && gpGame->sMapHeader.m_victoryCondition.TownZ == currentTown->mapZ
+        && building >= gpGame->sMapHeader.m_victoryCondition.HallLevel
                            + HALL_TOWN_ID)
         value = 5000000;
     playerData* player = &gpGame->player[currentTown->playerOwner];
@@ -1827,7 +1827,7 @@ void type_AI_player::buyCreatures(hero* currentHero, town* currentTown)
     // neither probe is retained.
     if (gpGame->townAlreadyBuiltOn(currentTown->id))
         return;
-    if (!gpGame->m_setup.difficulty
+    if (!gpGame->sSetup.difficulty
         && !gpGame->isHumanAlly(g_netLocalGamePos))
         return;
     short amount;
@@ -2909,7 +2909,7 @@ static void checkHolyGrail(
                 * MAP_WIDTH
             + point.x])
         return;
-    if (gpGame->m_mapHeader.m_victoryCondition.Type
+    if (gpGame->sMapHeader.m_victoryCondition.Type
         == VICTORY_CONDITION_BUILD_GRAIL) {
         // Windows0x42f4f4 and Mac0x31edc/0x31ee0
         // store the five-million victory objective value.
@@ -4213,7 +4213,7 @@ bool type_AI_player::hireHeroes()
         return false;
     if (player->resources[GOLD] < gHeroGoldCost)
         return false;
-    if (player->numHeroes >= g_heroLimits[gpGame->m_setup.difficulty])
+    if (player->numHeroes >= g_heroLimits[gpGame->sSetup.difficulty])
         return false;
 
     long globalHeroes = 0;
@@ -4224,7 +4224,7 @@ bool type_AI_player::hireHeroes()
         }
     }
     if (player->numHeroes > 0
-        && globalHeroes >= g_globalLimits[gpGame->m_setup.difficulty]) {
+        && globalHeroes >= g_globalLimits[gpGame->sSetup.difficulty]) {
         return false;
     }
 
@@ -5090,10 +5090,10 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
 
     const std::vector<type_artifact_effect*>& effects =
         g_constArtifactEffects[artifact.type];
-    signed char victoryType = gpGame->m_mapHeader.m_victoryCondition.Type;
+    signed char victoryType = gpGame->sMapHeader.m_victoryCondition.Type;
     if ((victoryType == VICTORY_CONDITION_ARTIFACT
          || victoryType == VICTORY_CONDITION_TRANSPORT_ARTIFACT)
-        && gpGame->m_mapHeader.m_victoryCondition.ArtifactNum
+        && gpGame->sMapHeader.m_victoryCondition.ArtifactNum
                == artifact.type) {
         value = 5000000;
     }

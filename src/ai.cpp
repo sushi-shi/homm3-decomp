@@ -239,16 +239,16 @@ bool combatManager::aiCheckRetreat()
     if (!Heroes[currControl])
         return false;
     if (!IsHuman[currControl]) {
-        if (!gpGame->m_setup.difficulty)
+        if (!gpGame->sSetup.difficulty)
             return false;
-        if (gpGame->m_setup.difficulty == 1 && random(1, 100) <= 50)
+        if (gpGame->sSetup.difficulty == 1 && random(1, 100) <= 50)
             return false;
     }
     if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
         || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar)))
         return false;
-    if (gpGame->m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
-        && gpGame->m_mapHeader.m_victoryCondition.HeroID
+    if (gpGame->sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
+        && gpGame->sMapHeader.m_victoryCondition.HeroID
            == Heroes[currControl]->id)
         return false;
     long sideFV = currControl;
@@ -356,7 +356,7 @@ bool combatManager::aiCheckRetreat()
         threshold += 0.05f;
     else if (artifactsValue > 0)
         threshold += 0.04f;
-    threshold -= (4 - gpGame->m_setup.difficulty) * 0.015;
+    threshold -= (4 - gpGame->sSetup.difficulty) * 0.015;
     float experienceBonus =
         Heroes[currControl]->experience / 200000;
     if (experienceBonus > 0.03)
@@ -739,7 +739,7 @@ bool combatManager::moveToward(const army* currentArmy, long targetHex, const lo
                 moveLeft = pathIndex + 1;
             if (InPlacementPhase || in_second_phase)
                 considerWaiting = 0;
-            if (gpGame->m_setup.difficulty < 2 && !IsHuman[currentArmy->group])
+            if (gpGame->sSetup.difficulty < 2 && !IsHuman[currentArmy->group])
                 considerWaiting = 0;
             if (enemyAttacks == NULL) {
                 considerWaiting = 0;
@@ -1104,7 +1104,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
         }
         if (j < numArmies[side]) {
             dangerousEnemies |= 1 << enemy->index;
-            if (enemy->is(creatureMultiHeaded) && gpGame->m_setup.difficulty >= 2
+            if (enemy->is(creatureMultiHeaded) && gpGame->sSetup.difficulty >= 2
                     && !IsHuman[side])
                 markMultiheadedEnemy(ourArmy, enemy, enemyAttacks,
                                        floorValue, gpSearchArray, estimate);
@@ -1273,7 +1273,7 @@ DC_ADDRESS(0x025c80, 0x178)
 MAC_ADDRESS(0x02277c, 0x248)
 bool combatManager::chooseToRun(const army* ourArmy, const long* enemyAttacks, const searchArray* currentSearchArray)
 {
-    if (gpGame->m_setup.difficulty < 2
+    if (gpGame->sSetup.difficulty < 2
         && !IsHuman[ourArmy->group])
         return false;
 
@@ -1745,10 +1745,10 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
     markFirewalls(currentArmy, enemyAttacks, &estimate);
     if (gpGame->m_gameVersion >= 2)
         markMoat(currentArmy, enemyAttacks, &estimate);
-    if (gpGame->m_setup.difficulty > 0 || IsHuman[ourGroup])
+    if (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup])
         markEnemyAttacks(currentArmy, enemyAttacks, markedEnemies,
                            estimate);
-    if (gpGame->m_setup.difficulty >= 2 || IsHuman[ourGroup])
+    if (gpGame->sSetup.difficulty >= 2 || IsHuman[ourGroup])
         markFriendlyArmies(currentArmy, enemyAttacks, markedEnemies,
                              estimate);
 
@@ -1782,7 +1782,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         long change = 0;
         unsigned char isBlockingAction = 0;
         if (cell[enemy->gridIndex].bValidMove
-                && (gpGame->m_setup.difficulty >= 2 || IsHuman[ourGroup])
+                && (gpGame->sSetup.difficulty >= 2 || IsHuman[ourGroup])
                 && !currentArmy->cannotAttack()
                 && !enemy->is(creatureMultiHeaded)) {
             const pathCell* reach = gpSearchArray->getHex(enemy->gridIndex);
@@ -1804,7 +1804,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
         }
 
         if (chooser.getHexValue() <= 0 || currentArmy->is(creatureSummoned)
-                || (gpGame->m_setup.difficulty == 0 && !IsHuman[ourGroup])) {
+                || (gpGame->sSetup.difficulty == 0 && !IsHuman[ourGroup])) {
             change += chooser.getHexValue();
         } else if (currentArmy->armyType == eCreatureHarpy
                    || currentArmy->armyType == eCreatureHarpyHag) {
@@ -1819,7 +1819,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
             change += chooser.getHexValue();
         }
         if (change < 0
-                && (gpGame->m_setup.difficulty > 0 || IsHuman[ourGroup])
+                && (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup])
                 && chooser.getHexValue() < enemyAttacks[chooser.getBestHex()])
             continue;
 
@@ -1908,7 +1908,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
     if (bestTarget == NULL
             || (bestValue < 0 && bestValue < bestHexValue
                 && !currentArmy->is(creatureSummoned)
-                && (gpGame->m_setup.difficulty > 0 || IsHuman[ourGroup])
+                && (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup])
                 && hasRangedAdvantage(estimate))) {
         actionValue = 0;
         if (!estimate.simulated
@@ -1956,7 +1956,7 @@ long combatManager::chooseMeleeAction(const army* currentArmy, bool teleport, bo
         return actionValue;
     if (!simulated && chooseSpellAction(currentArmy, &actionValue, &data))
         return actionValue;
-    if (!in_second_phase && (gpGame->m_setup.difficulty >= 2 || IsHuman[side])) {
+    if (!in_second_phase && (gpGame->sSetup.difficulty >= 2 || IsHuman[side])) {
         giNextAction = 8;
         return 0;
     }
@@ -1973,7 +1973,7 @@ void combatManager::placeShooter(const army* currentArmy)
     long bestOpenHexes;
     long newHex;
     if (!currentArmy->getSpeed() ||
-        (!gpGame->m_setup.difficulty && !IsHuman[currControl])) {
+        (!gpGame->sSetup.difficulty && !IsHuman[currControl])) {
         giNextAction = 8;
         return;
     }
@@ -2220,7 +2220,7 @@ void combatManager::simulateMeleeAttack(army* currentArmy, army* target,
                           ourGroup);
 
     if (target->canRetaliate(*currentArmy)
-        && (gpGame->m_setup.difficulty > 0 || IsHuman[ourGroup]))
+        && (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup]))
         simulateMeleeAttack(target, target->gridIndex, currentArmy, hex,
                               1 - ourGroup);
 

@@ -385,7 +385,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         return true;
     }
     case HERO:
-        if (gpGame->onSameTeam(gpGame->m_heroAvailability[mapCell->m_extraInfo],
+        if (gpGame->onSameTeam(gpGame->heroAllocInfo[mapCell->m_extraInfo],
                                current_hero->playerOwner))
             return false;
         if (search_type == const_AI_enemy_search)

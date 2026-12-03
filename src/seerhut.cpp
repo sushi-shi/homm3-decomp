@@ -2476,7 +2476,7 @@ VA(0x00574610, 0x480)
 MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seerhut..singleselectionpopups
 void TSeerHut::read(TAbstractFile* infile)
 {
-    if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+    if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         int textRow = rand() % 3;
         // The signed serialized ordinal is promoted before the sentinel guard
         // and kept for the artifact constructor.
@@ -2542,7 +2542,7 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     case eRewardArtifact:
-        if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_dwords[0] = readValue<unsigned char>(infile);
         } else {
             m_reward.m_value.m_dwords[0] = readLittleEndianValue<short>(infile);
@@ -2555,7 +2555,7 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     case eRewardCreature: {
-        if (gpGame->m_mapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
+        if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_creature.m_creatureType =
                 readValue<unsigned char>(infile);
         } else {

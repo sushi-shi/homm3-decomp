@@ -1292,14 +1292,14 @@ int oldmain()
                 playerSave[i] = gpGame->player[i];
 
             TTownType alignment[8];
-            memcpy(alignment, gpGame->m_setup.alignment, sizeof(alignment));
+            memcpy(alignment, gpGame->sSetup.alignment, sizeof(alignment));
 
             if (gbInCampaign)
-                gpGame->resetGame(gpGame->m_setup.difficulty,
-                                  gpGame->m_campaign.iCurMap,
-                                  &gpGame->m_mapHeader);
+                gpGame->resetGame(gpGame->sSetup.difficulty,
+                                  gpGame->sCampaign.iCurMap,
+                                  &gpGame->sMapHeader);
             else
-                gpGame->resetGame(gpGame->m_setup.difficulty, 0, NULL);
+                gpGame->resetGame(gpGame->sSetup.difficulty, 0, NULL);
 
             if (gbInCampaign) {
                 // Original lifetime defect: retail +0x10dd destroys the
@@ -1309,13 +1309,13 @@ int oldmain()
                 // Preserve that source lifetime; the later scoring path
                 // intentionally keeps its temporary through construction.
                 const char* campaignFilename =
-                    gpGame->m_campaign.getCampaignFileName().c_str();
+                    gpGame->sCampaign.getCampaignFileName().c_str();
                 TCampaignBrief::CampaignHeaderStruct campaignBrief(
                     campaignFilename);
-                int briefingChoice = gpGame->m_campaign.briefing_choice;
-                int currentMap = gpGame->m_campaign.iCurMap;
+                int briefingChoice = gpGame->sCampaign.briefing_choice;
+                int currentMap = gpGame->sCampaign.iCurMap;
                 campaignBrief.load();
-                gpGame->m_campaign.applyBriefingChoice(briefingChoice);
+                gpGame->sCampaign.applyBriefingChoice(briefingChoice);
                 int playerPos =
                     campaignBrief.m_scenarios[currentMap]
                         ->getStartOptions()->getPlayer(briefingChoice);
@@ -1328,21 +1328,21 @@ int oldmain()
             } else {
                 for (int j = 0; j < NUM_PLAYERS; ++j) {
                     if ((1 << alignment[j])
-                        & gpGame->m_mapHeader.PlayerSlotAttributes[j]
+                        & gpGame->sMapHeader.PlayerSlotAttributes[j]
                               .m_legalAlignments) {
-                        gpGame->m_setup.alignment[j] = alignment[j];
+                        gpGame->sSetup.alignment[j] = alignment[j];
                         g_startingHeroOverrides[j] =
-                            THeroID(gpGame->m_setup.startingHero[j]);
+                            THeroID(gpGame->sSetup.startingHero[j]);
                     }
                     strcpy(gpGame->player[j].cName, playerSave[j].cName);
                     gpGame->player[j].isLocal = playerSave[j].isLocal;
                     gpGame->player[j].isHuman = playerSave[j].isHuman;
-                    g_newMapStartingBonus[j] = gpGame->m_setup.startingBonus[j];
+                    g_newMapStartingBonus[j] = gpGame->sSetup.startingBonus[j];
                 }
 
                 incProgressBar(true);
                 gpGame->setupFirstPlayer();
-                gpGame->newMap(gpGame->m_setup.m_path, gpGame->m_setup.m_filename,
+                gpGame->newMap(gpGame->sSetup.m_path, gpGame->sSetup.m_filename,
                                g_startingHeroOverrides, gpGame->m_gameVersion);
             }
             incProgressBar(true);
@@ -1375,7 +1375,7 @@ int oldmain()
             gpSoundManager->stopAllSamples(1);
 
             if (gbInCampaign
-                && gpGame->m_campaign.m_mapScores[gpGame->m_campaign.iCurMap]
+                && gpGame->sCampaign.m_mapScores[gpGame->sCampaign.iCurMap]
                        .m_completed) {
                 progressCount = 20;
                 showProgressBar();
@@ -1432,7 +1432,7 @@ int oldmain()
             if (!giEndSequence) {
                 lostGame();
             } else if (gbInCampaign) {
-                SCampaign& campaign = gpGame->m_campaign;
+                SCampaign& campaign = gpGame->sCampaign;
 
                 if (giEndSequence != g_gameResultCampaignMapScored) {
                     TCampaignBrief::CampaignHeaderStruct campaignBrief(
@@ -1440,7 +1440,7 @@ int oldmain()
                     campaignBrief.load();
                     // Complete reloads gpGame here (+0x1572), after the
                     // header load; the following epilogue keeps cached ESI.
-                    gpGame->m_campaign.completeCurrentMap(&campaignBrief);
+                    gpGame->sCampaign.completeCurrentMap(&campaignBrief);
                     saveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
                     if ((campaign.m_currentCampaign == CAMPAIGN_GOOD3
@@ -1596,9 +1596,9 @@ static int doNewGame()
             showProgressBar();
             incProgressBar(true);
 
-            strcpy(gpGame->m_setup.m_path,
+            strcpy(gpGame->sSetup.m_path,
                    DATA_COMPGEN(0x006772d0, oldMainMapsDir, "maps"));
-            strcpy(gpGame->m_setup.m_filename,
+            strcpy(gpGame->sSetup.m_filename,
                    DATA_COMPGEN(0x0067f6e8, oldMainTutorialMap,
                                 "tutorial.tut"));
             gConfig.bCombatShowMouseHex = 1;
@@ -1613,15 +1613,15 @@ static int doNewGame()
 
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 g_newMapStartingBonus[i] = 3;
-                gpGame->m_setup.startingBonus[i] = 3;
-                gpGame->m_setup.startingHero[i] = -1;
+                gpGame->sSetup.startingBonus[i] = 3;
+                gpGame->sSetup.startingHero[i] = -1;
             }
-            gpGame->m_setup.turnDuration = 10;
+            gpGame->sSetup.turnDuration = 10;
             giThisGamePos = 0;
             gpGame->setupFirstPlayer();
 
-            if (gpGame->newMap(gpGame->m_setup.m_path,
-                               gpGame->m_setup.m_filename, NULL, -1)) {
+            if (gpGame->newMap(gpGame->sSetup.m_path,
+                               gpGame->sSetup.m_filename, NULL, -1)) {
                 incProgressBar(true);
                 incProgressBar(true);
                 exitNewGame = 1;
@@ -1798,10 +1798,10 @@ static int doSinglePlayerWindow()
 
     case DIALOG_RETURN_OK: {
         game* currentGame = gpGame;
-        if (!currentGame->m_mapHeader.get(currentGame->m_setup.m_path,
-                                        currentGame->m_setup.m_filename, 0)
-            && gpGame->m_mapHeader.minNumHumanPlayers <= giNumHumanPlayers)
-            strcpy(gMapName, gpGame->m_setup.m_filename);
+        if (!currentGame->sMapHeader.get(currentGame->sSetup.m_path,
+                                        currentGame->sSetup.m_filename, 0)
+            && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers)
+            strcpy(gMapName, gpGame->sSetup.m_filename);
         break;
     }
     }
@@ -2316,9 +2316,9 @@ void playerDead(int whichPlayer)
 
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
-        if (recruitId != -1 && gpGame->m_heroAvailability[recruitId] ==
+        if (recruitId != -1 && gpGame->heroAllocInfo[recruitId] ==
                 hero::HERO_AVAILABILITY_TAVERN_POOL)
-            gpGame->m_heroAvailability[recruitId] = -1;
+            gpGame->heroAllocInfo[recruitId] = -1;
     }
 
     if (gbRemoteOn) {
@@ -2460,8 +2460,8 @@ void sendPlayerWon()
 {
     if (gbRemoteOn) {
         CPlayerWonMsg msg(
-            gpGame->m_mapHeader.m_victoryCondition.playerWinner,
-            gpGame->m_mapHeader.m_victoryCondition);
+            gpGame->sMapHeader.m_victoryCondition.playerWinner,
+            gpGame->sMapHeader.m_victoryCondition);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
@@ -2479,8 +2479,8 @@ MAC_ADDRESS(0x11312c, 0xdc)
 void sendPlayerLost()
 {
     if (gbRemoteOn) {
-        CPlayerLostMsg msg(gpGame->m_mapHeader.m_lossCondition.playerLoser,
-                           gpGame->m_mapHeader.m_lossCondition);
+        CPlayerLostMsg msg(gpGame->sMapHeader.m_lossCondition.playerLoser,
+                           gpGame->sMapHeader.m_lossCondition);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
@@ -2534,16 +2534,16 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
             }
 
             if (gbInCampaign
-                && gpGame->m_campaign.m_currentCampaign == CAMPAIGN_AB
-                && gpGame->m_campaign.iCurMap == GAME_SCENARIO_1) {
+                && gpGame->sCampaign.m_currentCampaign == CAMPAIGN_AB
+                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_1) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE));
             } else if (gbInCampaign
-                && gpGame->m_campaign.m_currentCampaign == CAMPAIGN_FINAL
-                && gpGame->m_campaign.iCurMap == GAME_SCENARIO_8) {
+                && gpGame->sCampaign.m_currentCampaign == CAMPAIGN_FINAL
+                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_8) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED));
             } else if (gbInCampaign
-                && gpGame->m_campaign.m_currentCampaign == CAMPAIGN_FINAL
-                && gpGame->m_campaign.iCurMap == GAME_SCENARIO_9) {
+                && gpGame->sCampaign.m_currentCampaign == CAMPAIGN_FINAL
+                && gpGame->sCampaign.iCurMap == GAME_SCENARIO_9) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED));
             } else {
                 if (gameWon) {
@@ -3093,16 +3093,16 @@ void checkEndGame(int forceWin)
     gameWon = 0;
     gameLost = 0;
     int standardVictoryAllowed = 1;
-    if (displayVCWinLoss(gpGame->m_mapHeader.m_victoryCondition, gameWon,
+    if (displayVCWinLoss(gpGame->sMapHeader.m_victoryCondition, gameWon,
                          gameLost, false)) {
         conditionHandled = true;
     }
     if (!conditionHandled) {
-        displayLCWinLoss(gpGame->m_mapHeader.m_lossCondition, gameWon,
+        displayLCWinLoss(gpGame->sMapHeader.m_lossCondition, gameWon,
                          gameLost, false);
     }
-    if (gpGame->m_mapHeader.m_victoryCondition.Type != VICTORY_CONDITION_NONE
-        && !gpGame->m_mapHeader.m_victoryCondition.AllowNormalVictory)
+    if (gpGame->sMapHeader.m_victoryCondition.Type != VICTORY_CONDITION_NONE
+        && !gpGame->sMapHeader.m_victoryCondition.AllowNormalVictory)
         standardVictoryAllowed = 0;
     if (gameLost) {
         gbGameOver = 1;
@@ -3229,9 +3229,9 @@ static void initVars()
     gGameCommand = -1;
     gPalette = NULL;
     gpGame->viewFrame = 0;
-    strcpy(gpGame->m_setup.m_filename,
+    strcpy(gpGame->sSetup.m_filename,
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
-    gpGame->m_setup.bThisFileInitialized = 0;
+    gpGame->sSetup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;
     memset(glTimers, 0, sizeof(glTimers));
     if (gbCheatMenus) {
@@ -3574,7 +3574,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                 "%d"), base);
             break;
         case CONGRATS_COLUMN_DIFFICULTY:
-            strcpy(temp, g_difficulty[gpGame->m_setup.difficulty]);
+            strcpy(temp, g_difficulty[gpGame->sSetup.difficulty]);
             break;
         case CONGRATS_COLUMN_SCORE:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
@@ -3626,7 +3626,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                         break;
                     case CONGRATS_COLUMN_DIFFICULTY:
                         strcpy(temp,
-                               g_difficulty[gpGame->m_setup.difficulty]);
+                               g_difficulty[gpGame->sSetup.difficulty]);
                         break;
                     case CONGRATS_COLUMN_SCORE:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,
@@ -3679,7 +3679,7 @@ short game::getMapScore() const
 {
     short baseScore = getBaseMapScore();
     return static_cast<short>(static_cast<float>(baseScore)
-                              * g_mapScoreDifficultyFactor[m_setup.difficulty]);
+                              * g_mapScoreDifficultyFactor[sSetup.difficulty]);
 }
 
 std::string getCampaignName();
@@ -3715,19 +3715,19 @@ static void showCongrats(int hsType)
         score = gpGame->getMapScore();
         dayz = gpGame->getCurrentTurn();
         rating = static_cast<int>(
-            g_mapScoreDifficultyFactor[gpGame->m_setup.difficulty] * 100.0f);
-        landName = gpGame->m_mapHeader.Name.c_str();
+            g_mapScoreDifficultyFactor[gpGame->sSetup.difficulty] * 100.0f);
+        landName = gpGame->sMapHeader.Name.c_str();
     } else {
-        score = gpGame->m_campaign.getScore();
+        score = gpGame->sCampaign.getScore();
         baseScore = score;
-        dayz = gpGame->m_campaign.getTotalTime();
+        dayz = gpGame->sCampaign.getTotalTime();
         rating = 100;
         landName = getCampaignName();
     }
 
     int monType = highScoreManager::getMonType(score, hsType);
     sprintf(temp, getArmyName(monType, 1));
-    if (gpGame->m_isCheater)
+    if (gpGame->bIsCheater)
         strcpy(temp, (*g_generalText)[GENERAL_TEXT_CHEATER]);
     temp[0] = static_cast<char>(toupper(temp[0]));
     videoOpen(0x23, 0, 0, 0, 0, 1, false, true);

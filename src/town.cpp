@@ -994,7 +994,7 @@ type_building_id town::buildBuilding(int buildingId,
     built = createBuilding(type_building_id(buildingId));
 
     if (setBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
-        if (gpGame->m_setup.difficulty >= 2
+        if (gpGame->sSetup.difficulty >= 2
             || gpGame->isHumanAlly(playerOwner)) {
             builtThisTurn = 1;
         } else {
@@ -1018,7 +1018,7 @@ type_building_id town::buildBuilding(int buildingId,
     {
         gpGame->convertObject(gpGame->worldMap.cell(mapX, mapY, mapZ));
     }
-    if (gpGame->m_mapHeader.m_victoryCondition.checkForUpgradedTown())
+    if (gpGame->sMapHeader.m_victoryCondition.checkForUpgradedTown())
         checkEndGame(0);
 
     if (townType == TOWN_TOWER) {
@@ -1501,9 +1501,9 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
     currentTown->createBuilding(HALL_VILLAGE_ID);
 
     __int64 disabledBuildings = 0;
-    if (gpGame->m_mapHeader.m_victoryCondition.Type
+    if (gpGame->sMapHeader.m_victoryCondition.Type
             == VICTORY_CONDITION_BUILD_GRAIL
-        && !gpGame->m_mapHeader.m_victoryCondition.isGrailTarget(currentTown))
+        && !gpGame->sMapHeader.m_victoryCondition.isGrailTarget(currentTown))
         disabledBuildings = bitNumber[HOLY_GRAIL_ID];
 
     currentTown->boatX = -1;

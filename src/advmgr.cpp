@@ -3065,7 +3065,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     case OBELISK: {
         strcpy(gText, g_quickViewText[testCell->type]);
         if (testCell->is_trigger) {
-            visited = (gpGame->m_obeliskFlags[testCell->m_extraInfo] & playerBit);
+            visited = (gpGame->obeliskPool[testCell->m_extraInfo] & playerBit);
             if (visited) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -3953,7 +3953,7 @@ int advManager::processSearch(int x, int y, int z)
     if (gpGame->ultimateX == x
         && gpGame->ultimateY == y
         && gpGame->ultimateZ == z
-        && gpGame->m_ultimateArtifactPresent) {
+        && gpGame->ultimateValid) {
         if (currHero->getNumberInBackpack(true)
                 >= HERO_BACKPACK_CAPACITY) {
             if (g_currentPlayer->IsHuman())
@@ -3987,7 +3987,7 @@ int advManager::processSearch(int x, int y, int z)
             }
 
             currHero->giveArtifact(grail, 1, 1);
-            gpGame->m_ultimateArtifactPresent = 0;
+            gpGame->ultimateValid = 0;
         }
     } else if (g_currentPlayer->IsHuman()) {
         normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND],
@@ -5590,7 +5590,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                 } else if (currCell->type == HERO
                            && currCell->is_trigger) {
                     color = g_systemPalette->Palette[64 +
-                        gpGame->m_heroAvailability[currCell->m_extraInfo]];
+                        gpGame->heroAllocInfo[currCell->m_extraInfo]];
                 } else {
                     switch (currCell->getMapObject()) {
                     case TERRAIN_CACTUS:
@@ -6655,7 +6655,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             case OBELISK: {
                 strcpy(gText, g_quickViewText[testCell->type]);
                 if (testCell->is_trigger) {
-                    visited = gpGame->m_obeliskFlags[testCell->m_extraInfo]
+                    visited = gpGame->obeliskPool[testCell->m_extraInfo]
                         & playerBit;
                     if (visited) {
                         sprintf(tempText,
@@ -8714,7 +8714,7 @@ void advManager::startLocalPlayerTurn()
     gpAdvManager->forceNewHover();
 
     gpSoundManager->m_playSounds = 1;
-    if (gpGame->m_isCheater && !g_lastCheaterState) {
+    if (gpGame->bIsCheater && !g_lastCheaterState) {
         g_lastCheaterState = 1;
         sprintf(gText, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
                 g_generalText->GetText(GENERAL_TEXT_CHEAT_DETECTED));
