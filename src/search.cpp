@@ -363,7 +363,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         // Falls through: the guard then answers as its gate.
     case BORDER_GATE: {
         bool visited =
-            (gpGame->m_borderTentVisitFlags[mapCell->objectIndex]
+            (gpGame->GuardFlags[mapCell->objectIndex]
              & g_curPlayerBit)
             != 0;
         return visited;

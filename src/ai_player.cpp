@@ -264,7 +264,7 @@ void type_town_threat_checker::checkTowns()
     for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         const playerData& player = gpGame->player[playerId];
         if (!gpGame->onSameTeam(playerId, current_player_id)
-            && !gpGame->m_playerDisabled[playerId]) {
+            && !gpGame->playerDead[playerId]) {
             for (int heroIndex = 0; heroIndex < player.numHeroes;
                  ++heroIndex) {
                 hero* enemyHero = gpGame->getHero(player.heroes[heroIndex]);
@@ -606,7 +606,7 @@ void type_AI_player::endTurn()
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true)) {
             for (short playerId = 0; playerId < NUM_PLAYERS; playerId++) {
-                if (!gpGame->m_playerDisabled[playerId]
+                if (!gpGame->playerDead[playerId]
                     && playerId != team
                     && gpGame->onSameTeam(playerId, team)
                     && !gpGame->player[playerId].IsHuman())
@@ -614,7 +614,7 @@ void type_AI_player::endTurn()
             }
             for (short humanPlayerId = 0; humanPlayerId < NUM_PLAYERS;
                  humanPlayerId++) {
-                if (!gpGame->m_playerDisabled[humanPlayerId]
+                if (!gpGame->playerDead[humanPlayerId]
                     && humanPlayerId != team
                     && gpGame->onSameTeam(humanPlayerId, team)
                     && gpGame->player[humanPlayerId].IsHuman())
@@ -957,7 +957,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
     if (gpGame->m_setup.difficulty == 0) {
         if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
             for (i = 0; i < NUM_PLAYERS; ++i) {
-                if (!gpGame->m_playerDisabled[i]
+                if (!gpGame->playerDead[i]
                     && gpGame->isHuman(i)) {
                     humanStrength = max(humanStrength, sumPlayerDwellings(i));
                 }
@@ -2849,7 +2849,7 @@ void aiMarkDangerZones(hero* currentHero, long* dangerZones)
     for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         const playerData& player = gpGame->player[playerId];
         if (!gpGame->onSameTeam(playerId, currentHero->playerOwner)
-            && !gpGame->m_playerDisabled[playerId]) {
+            && !gpGame->playerDead[playerId]) {
             for (int heroIndex = 0; heroIndex < player.numHeroes;
                  ++heroIndex) {
                 hero* enemyHero = gpGame->getHero(player.heroes[heroIndex]);
@@ -4218,7 +4218,7 @@ bool type_AI_player::hireHeroes()
 
     long globalHeroes = 0;
     for (long playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (!gpGame->m_playerDisabled[playerId]
+        if (!gpGame->playerDead[playerId]
             && !gpGame->isHuman(playerId)) {
             globalHeroes += gpGame->player[playerId].numHeroes;
         }

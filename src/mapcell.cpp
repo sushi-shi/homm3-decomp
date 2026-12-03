@@ -603,11 +603,11 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
     gpGame->m_scenarioTowns.clear();
     gpGame->m_signs.clear();
     gpGame->minePool.clear();
-    gpGame->m_generators.clear();
+    gpGame->generatorPool.clear();
     gpGame->garrisonPool.clear();
     gpGame->boatPool.clear();
     gpGame->BlackMarkets.clear();
-    gpGame->m_universities.clear();
+    gpGame->university_pool.clear();
     gpGame->creature_banks.clear();
 
     if (readMapObjects(infile, mapVersion) < 0)
@@ -742,10 +742,10 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
     gpGame->m_scenarioTowns.clear();
     gpGame->m_signs.clear();
     gpGame->minePool.clear();
-    gpGame->m_generators.clear();
+    gpGame->generatorPool.clear();
     gpGame->garrisonPool.clear();
     gpGame->boatPool.clear();
-    gpGame->m_universities.clear();
+    gpGame->university_pool.clear();
     gpGame->creature_banks.clear();
 
     count = loadMapObjects(infile);
@@ -1261,8 +1261,8 @@ int NewfullMap::readGeneratorData(
     tempGenerator.mapZ = generatorObject->z;
     tempGenerator.initialize(owner);
 
-    gpGame->m_generators.push_back(tempGenerator);
-    generatorObject->m_extraInfo = gpGame->m_generators.size() - 1;
+    gpGame->generatorPool.push_back(tempGenerator);
+    generatorObject->m_extraInfo = gpGame->generatorPool.size() - 1;
     return 0;
 }
 
@@ -1276,9 +1276,9 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
         return -1;
-    gpGame->m_ultimateArtifactX = grailObject->x;
-    gpGame->m_ultimateArtifactY = grailObject->y;
-    gpGame->m_ultimateArtifactZ = grailObject->z;
+    gpGame->ultimateX = grailObject->x;
+    gpGame->ultimateY = grailObject->y;
+    gpGame->ultimateZ = grailObject->z;
     gpGame->ultimateRadius = charBuffer;
 
     char padding[3];
@@ -3167,8 +3167,8 @@ void NewfullMap::resolveRandomDwellings()
         newGenerator.mapZ = dwelling.m_object->z;
         newGenerator.initialize(dwelling.m_owner);
 
-        gpGame->m_generators.push_back(newGenerator);
-        dwelling.m_object->m_extraInfo = gpGame->m_generators.size() - 1;
+        gpGame->generatorPool.push_back(newGenerator);
+        dwelling.m_object->m_extraInfo = gpGame->generatorPool.size() - 1;
     }
 }
 

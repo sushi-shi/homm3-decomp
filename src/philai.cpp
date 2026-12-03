@@ -2894,7 +2894,7 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
     generator currentGenerator;
     long value = 0;
     short generatorId = gpGame->getGeneratorId(x, y, z);
-    currentGenerator = gpGame->m_generators[generatorId];
+    currentGenerator = gpGame->generatorPool[generatorId];
 
     if (currentGenerator.getOwner() != g_netLocalGamePos
         && gpGame->onSameTeam(currentGenerator.getOwner(),
@@ -2934,7 +2934,7 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
         && !gpGame->onSameTeam(currentGenerator.getOwner(),
                                g_netLocalGamePos)
         && gpGame->getAlignment(currentGenerator.type[0]) != -1) {
-        value += 5000000 / gpGame->m_generators.size();
+        value += 5000000 / gpGame->generatorPool.size();
     }
     return value;
 }
@@ -3100,10 +3100,10 @@ static int valueOfObelisk(NewmapCell* cell, long playerId)
         return 0;
 
     playerData* player = &gpGame->player[playerId];
-    if (player->puzzle_guess.x == gpGame->m_ultimateArtifactX
-        && player->puzzle_guess.y == gpGame->m_ultimateArtifactY
+    if (player->puzzle_guess.x == gpGame->ultimateX
+        && player->puzzle_guess.y == gpGame->ultimateY
         && player->puzzle_guess.z
-            == static_cast<short>(gpGame->m_ultimateArtifactZ))
+            == static_cast<short>(gpGame->ultimateZ))
         return 0;
 
     type_artifact grailArtifact(eArtifactHolyGrail);
@@ -3777,7 +3777,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         return valueOfBlackMarket(currentHero, cell);
 
     case BORDER_TENT:
-        if (gpGame->m_borderTentVisitFlags[cell->objectIndex]
+        if (gpGame->GuardFlags[cell->objectIndex]
             & g_curPlayerBit)
             return 0;
         return 5000;

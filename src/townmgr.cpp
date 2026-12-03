@@ -8074,7 +8074,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
     int i;
     int index2;
     for (i = 0; i < NUM_PLAYERS; i++)
-        if (gpGame->m_playerDisabled[i])
+        if (gpGame->playerDead[i])
             numDeadPlayers++;
 
     for (i = 7 - numDeadPlayers; i < 7; i++)
@@ -8102,7 +8102,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
             int group = 1;
             while (last + 1 < gpGame->numPlayers
                    && value[last + 1] == value[last]
-                   && !gpGame->m_playerDisabled[index[last + 1]]) {
+                   && !gpGame->playerDead[index[last + 1]]) {
                 group++;
                 last++;
             }
@@ -8127,7 +8127,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
     int iBestMonsterValue;
     int playerIndex = 0;
     for (int column = 0; column < NUM_PLAYERS; column++) {
-        while (playerIndex < NUM_PLAYERS && gpGame->m_playerDisabled[playerIndex])
+        while (playerIndex < NUM_PLAYERS && gpGame->playerDead[playerIndex])
             playerIndex++;
         if (playerIndex == TTownScreenWindow::GUILD_PLAYER_COLUMNS)
             break;
@@ -8279,7 +8279,7 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
     for (int i = 0; i < gpGame->numPlayers; i++) {
         long total = 0;
         index[i] = static_cast<signed char>(i);
-        if (gpGame->m_playerDisabled[i]) {
+        if (gpGame->playerDead[i]) {
             value[i] = -1;
         } else {
             switch (whichCat) {

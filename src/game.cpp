@@ -530,7 +530,7 @@ void game::calculateProduction()
     // Widen the ordinal locally without adding a conversion call boundary.
     double playerHandicap;
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (!m_playerDisabled[playerId]) {
+        if (!playerDead[playerId]) {
             long (&production)[NUM_RESOURCES] =
                 player[playerId].ai.turnProductionResource;
             MEMSET(production, 0, sizeof(production), i);
@@ -582,7 +582,7 @@ void game::calculateProduction()
     }
 
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (m_playerDisabled[playerId])
+        if (playerDead[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
         long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
@@ -625,7 +625,7 @@ void game::calculateProduction()
 
     if (m_setup.difficulty > 2) {
         for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-            if (isHuman(playerId) || m_playerDisabled[playerId])
+            if (isHuman(playerId) || playerDead[playerId])
                 continue;
             playerData& currentPlayer = player[playerId];
             long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
@@ -643,7 +643,7 @@ void game::calculateProduction()
     }
 
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
-        if (!m_setup.handicap[playerId] || m_playerDisabled[playerId])
+        if (!m_setup.handicap[playerId] || playerDead[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
         playerHandicap = g_productionHandicap[m_setup.handicap[playerId]];
@@ -2197,9 +2197,9 @@ DC_ADDRESS(0x0a71b4, 0xc2)
 MAC_ADDRESS(0x0cebdc, 0x5c)
 int game::getGeneratorId(int x, int y, int z)
 {
-    for (unsigned i = 0; i < m_generators.size(); i++) {
-        if (m_generators[i].mapX == x && m_generators[i].mapY == y &&
-            m_generators[i].mapZ == z)
+    for (unsigned i = 0; i < generatorPool.size(); i++) {
+        if (generatorPool[i].mapX == x && generatorPool[i].mapY == y &&
+            generatorPool[i].mapZ == z)
             return i;
     }
     return -1;
@@ -2694,8 +2694,8 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     strcpy(gpGame->m_saveFileName, saved.m_fileName.c_str());
     gpGame->difficultyRating = saved.m_difficultyRating;
     gpGame->numDeadPlayers = saved.m_numDeadPlayers;
-    memcpy(gpGame->m_playerDisabled, saved.m_deadPlayer,
-           sizeof(gpGame->m_playerDisabled));
+    memcpy(gpGame->playerDead, saved.m_deadPlayer,
+           sizeof(gpGame->playerDead));
     g_netLocalGamePos = saved.m_currentPlayer;
     memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
 }
@@ -2761,7 +2761,7 @@ int game::load(TAbstractFile* infile)
     if (loadMinePool(infile, saved.version) < 0)
         return -1;
 
-    if (!loadObjectVector(infile, m_generators))
+    if (!loadObjectVector(infile, generatorPool))
         return -1;
 
     if (loadGarrisonPool(infile, saved.version) < 0)
@@ -2829,16 +2829,16 @@ int game::load(TAbstractFile* infile)
     count = infile->read(&shortValue, sizeof(shortValue));
     if (count < sizeof(shortValue))
         return -1;
-    m_ultimateArtifactX = shortValue;
+    ultimateX = shortValue;
     count = infile->read(&shortValue, sizeof(shortValue));
     if (count < sizeof(shortValue))
         return -1;
-    m_ultimateArtifactY = shortValue;
+    ultimateY = shortValue;
 
     count = infile->read(&extraByteValue, sizeof(extraByteValue));
     if (count < sizeof(extraByteValue))
         return -1;
-    m_ultimateArtifactZ = extraByteValue;
+    ultimateZ = extraByteValue;
     count = infile->read(&extraByteValue, sizeof(extraByteValue));
     if (count < sizeof(extraByteValue))
         return -1;
@@ -2876,7 +2876,7 @@ int game::load(TAbstractFile* infile)
     month = extraShortValue;
 
     // Retail asks for all 32 bytes but accepts an eight-byte return here.
-    count = infile->read(m_uniqueSystemId, sizeof(m_uniqueSystemId));
+    count = infile->read(cUniqueSystemID, sizeof(cUniqueSystemID));
     if (count < 8U)
         return -1;
     count = infile->read(marketArtifacts, sizeof(marketArtifacts));
@@ -2885,8 +2885,8 @@ int game::load(TAbstractFile* infile)
     count = infile->read(InfoFlags, sizeof(InfoFlags));
     if (count < sizeof(InfoFlags))
         return -1;
-    count = infile->read(m_borderTentVisitFlags, sizeof(m_borderTentVisitFlags));
-    if (count < sizeof(m_borderTentVisitFlags))
+    count = infile->read(GuardFlags, sizeof(GuardFlags));
+    if (count < sizeof(GuardFlags))
         return -1;
     count = infile->read(cartographerMask, sizeof(cartographerMask));
     if (count < sizeof(cartographerMask))
@@ -2917,7 +2917,7 @@ int game::load(TAbstractFile* infile)
     loadVector(infile, whirlpools);
     loadVector(infile, underground_gates);
     loadVector(infile, underground_gate_exits);
-    loadVector(infile, m_universities);
+    loadVector(infile, university_pool);
     loadObjectVector(infile, creature_banks);
 
     if (!loadRecordedEvents(infile, saved.version))
@@ -3083,7 +3083,7 @@ int game::save(TAbstractFile* outfile)
     if (saveMinePool(outfile) < 0)
         return -1;
 
-    if (!saveObjectVector(outfile, m_generators))
+    if (!saveObjectVector(outfile, generatorPool))
         return -1;
 
     int i;
@@ -3136,18 +3136,18 @@ int game::save(TAbstractFile* outfile)
         return -1;
     }
 
-    shortValue = m_ultimateArtifactX;
+    shortValue = ultimateX;
     count = outfile->write(&shortValue, sizeof(shortValue));
     if (count < sizeof(shortValue)) {
         return -1;
     }
-    shortValue = m_ultimateArtifactY;
+    shortValue = ultimateY;
     count = outfile->write(&shortValue, sizeof(shortValue));
     if (count < sizeof(shortValue)) {
         return -1;
     }
 
-    extraByteValue = m_ultimateArtifactZ;
+    extraByteValue = ultimateZ;
     count = outfile->write(&extraByteValue, sizeof(extraByteValue));
     if (count < sizeof(extraByteValue)) {
         return -1;
@@ -3192,13 +3192,13 @@ int game::save(TAbstractFile* outfile)
     }
 
     // Six array writes. The first is retail's own inconsistency: it ASKS
-    // for sizeof(m_uniqueSystemId) == 0x20 and accepts 8. The compare is
+    // for sizeof(cUniqueSystemID) == 0x20 and accepts 8. The compare is
     // unsigned (`jae`), so the bound has to be an unsigned expression;
-    // sizeof(m_borderTentVisitFlags) is the one in scope that equals 8.
+    // sizeof(GuardFlags) is the one in scope that equals 8.
     // The original expression is not recoverable from the bytes - only
     // its value and its unsignedness are.
-    count = outfile->write(m_uniqueSystemId, sizeof(m_uniqueSystemId));
-    if (count < sizeof(m_borderTentVisitFlags)) {
+    count = outfile->write(cUniqueSystemID, sizeof(cUniqueSystemID));
+    if (count < sizeof(GuardFlags)) {
         return -1;
     }
     count = outfile->write(marketArtifacts, sizeof(marketArtifacts));
@@ -3209,8 +3209,8 @@ int game::save(TAbstractFile* outfile)
     if (count < sizeof(InfoFlags)) {
         return -1;
     }
-    count = outfile->write(m_borderTentVisitFlags, sizeof(m_borderTentVisitFlags));
-    if (count < sizeof(m_borderTentVisitFlags)) {
+    count = outfile->write(GuardFlags, sizeof(GuardFlags));
+    if (count < sizeof(GuardFlags)) {
         return -1;
     }
     count = outfile->write(cartographerMask, sizeof(cartographerMask));
@@ -3251,7 +3251,7 @@ int game::save(TAbstractFile* outfile)
     saveVector(outfile, whirlpools);
     saveVector(outfile, underground_gates);
     saveVector(outfile, underground_gate_exits);
-    saveVector(outfile, m_universities);
+    saveVector(outfile, university_pool);
     saveObjectVector(outfile, creature_banks);
 
     // Retail calls ~SavedGameHeader out of line at both final exits. The
@@ -3358,12 +3358,12 @@ void game::setupOrigData()
 
     strncpy(m_saveFileName, g_generalText->GetText(GENERAL_TEXT_NEW_GAME_SAVE_NAME), sizeof(m_saveFileName));
     m_saveFileName[sizeof(m_saveFileName) - 1] = 0;
-    MEMSET(m_playerDisabled, 0, sizeof(m_playerDisabled), i);
+    MEMSET(playerDead, 0, sizeof(playerDead), i);
     memset(g_startingHeroOverrides, -1, sizeof(g_startingHeroOverrides));
 
-    m_ultimateArtifactX = -1;
-    m_ultimateArtifactY = -1;
-    m_ultimateArtifactZ = -1;
+    ultimateX = -1;
+    ultimateY = -1;
+    ultimateZ = -1;
     month = 1;
     week = 1;
     day = 1;
@@ -3371,7 +3371,7 @@ void game::setupOrigData()
     m_ultimateArtifactPresent = 0;
 
     for (i = 0; i < NUM_PLAYERS; ++i)
-        m_uniqueSystemId[i][0] = 0;
+        cUniqueSystemID[i][0] = 0;
 
     numObelisks = 0;
     advManager* manager = gpAdvManager;
@@ -3569,7 +3569,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         || m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
         int numLivingPlayers = 0;
         for (i = 0; i < NUM_PLAYERS; ++i) {
-            if (!m_playerDisabled[i])
+            if (!playerDead[i])
                 ++numLivingPlayers;
         }
 
@@ -3761,9 +3761,9 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         worldMap.m_mapObjectData[mapDataIndex]->setDefaultText();
     }
 
-    std::fill_n(m_playerDisabled, 8, false);
+    std::fill_n(playerDead, 8, false);
     for (int disabledPlayer = 0; disabledPlayer < NUM_PLAYERS; ++disabledPlayer)
-        m_playerDisabled[disabledPlayer] =
+        playerDead[disabledPlayer] =
             player[disabledPlayer].numHeroes == 0
             && player[disabledPlayer].numTowns == 0;
 
@@ -3784,7 +3784,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     }
 
     for (int setupPlayer = 0; setupPlayer < NUM_PLAYERS; ++setupPlayer) {
-        if (m_playerDisabled[setupPlayer])
+        if (playerDead[setupPlayer])
             continue;
 
         if (player[setupPlayer].IsHuman()) {
@@ -4160,10 +4160,10 @@ void game::randomizeUniversity(NewmapCell* cell)
 
     const unsigned long universityIndexBits = 0x01ffe000;
     cell->clearVisitedBits();
-    unsigned long universityIndex = m_universities.size() & 0xfff;
+    unsigned long universityIndex = university_pool.size() & 0xfff;
     cell->m_extraInfo = (cell->m_extraInfo & ~universityIndexBits)
         | (universityIndex << 13);
-    m_universities.push_back(university);
+    university_pool.push_back(university);
 }
 
 // E:\gamedcs\game.cpp:4804. Inlined in RandomizeEvents. DC proves the
@@ -4203,25 +4203,25 @@ DC_ADDRESS(0x0ac1a4, 0x2ee)
 MAC_ADDRESS(0x0d6dec, 0x270)
 void game::randomizeHolyGrail()
 {
-    if (ultimateRadius == 0 && m_ultimateArtifactX != -1) {
+    if (ultimateRadius == 0 && ultimateX != -1) {
         m_ultimateArtifactPresent = 1;
         return;
     }
 
-    if (m_ultimateArtifactX == -1) {
+    if (ultimateX == -1) {
         if (numObelisks <= 0)
             return;
-        m_ultimateArtifactX = MAP_WIDTH / 2;
-        m_ultimateArtifactY = MAP_HEIGHT / 2;
-        m_ultimateArtifactZ = random(1, getNumMapLevels()) - 1;
+        ultimateX = MAP_WIDTH / 2;
+        ultimateY = MAP_HEIGHT / 2;
+        ultimateZ = random(1, getNumMapLevels()) - 1;
         ultimateRadius = 0x7f;
     }
 
     int numValidCells = 0;
-    int ultimateXLow = m_ultimateArtifactX - ultimateRadius;
-    int ultimateXHigh = m_ultimateArtifactX + ultimateRadius;
-    int ultimateYLow = m_ultimateArtifactY - ultimateRadius;
-    int ultimateYHigh = m_ultimateArtifactY + ultimateRadius;
+    int ultimateXLow = ultimateX - ultimateRadius;
+    int ultimateXHigh = ultimateX + ultimateRadius;
+    int ultimateYLow = ultimateY - ultimateRadius;
+    int ultimateYHigh = ultimateY + ultimateRadius;
 
     if (ultimateXLow < 10)
         ultimateXLow = 10;
@@ -4237,14 +4237,14 @@ void game::randomizeHolyGrail()
         for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
             for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
                 NewmapCell* tempCell =
-                    worldMap.cell(x, y, m_ultimateArtifactZ);
+                    worldMap.cell(x, y, ultimateZ);
                 if (tempCell->isDiggable())
                     ++numValidCells;
             }
         }
         if (numValidCells > 0)
             break;
-        m_ultimateArtifactZ = 1 - m_ultimateArtifactZ;
+        ultimateZ = 1 - ultimateZ;
     }
 
     // Quirk: with no diggable cell in range this rolls random(0, -1), and on
@@ -4253,11 +4253,11 @@ void game::randomizeHolyGrail()
     numValidCells = 0;
     for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
         for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
-            NewmapCell* tempCell = worldMap.cell(x, y, m_ultimateArtifactZ);
+            NewmapCell* tempCell = worldMap.cell(x, y, ultimateZ);
             if (tempCell->isDiggable()) {
                 if (numValidCells == i) {
-                    m_ultimateArtifactX = static_cast<short>(x);
-                    m_ultimateArtifactY = static_cast<short>(y);
+                    ultimateX = static_cast<short>(x);
+                    ultimateY = static_cast<short>(y);
                     m_ultimateArtifactPresent = 1;
                     return;
                 }
@@ -4618,7 +4618,7 @@ void game::randomizeEvents()
 
                 case CREATURE_GENERATOR_1:
                     id = getGeneratorId(x, y, z);
-                    claimGenerator(id, m_generators[id].getOwner());
+                    claimGenerator(id, generatorPool[id].getOwner());
                     break;
 
                 case g_retailCreatureGenerator2:
@@ -4643,7 +4643,7 @@ void game::randomizeEvents()
 
                 case CREATURE_GENERATOR_4:
                     id = getGeneratorId(x, y, z);
-                    claimGenerator(id, m_generators[id].getOwner());
+                    claimGenerator(id, generatorPool[id].getOwner());
                     break;
 
                 case DEAD_GUY:
@@ -6610,10 +6610,10 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
     thisTown->bIsGrouped = 0;
 
     if (!isRemoteMove) {
-        for (i = 0; i < m_generators.size(); i++) {
-            if (m_generators[i].getOwner() == oldOwner
-                || m_generators[i].getOwner() == newPlayerOwner)
-                m_generators[i].removeBonus();
+        for (i = 0; i < generatorPool.size(); i++) {
+            if (generatorPool[i].getOwner() == oldOwner
+                || generatorPool[i].getOwner() == newPlayerOwner)
+                generatorPool[i].removeBonus();
         }
     }
 
@@ -6657,10 +6657,10 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
         }
     }
 
-    for (i = 0; i < m_generators.size(); i++) {
-        if (m_generators[i].getOwner() == oldOwner
-            || m_generators[i].getOwner() == newPlayerOwner)
-            m_generators[i].updateBonus();
+    for (i = 0; i < generatorPool.size(); i++) {
+        if (generatorPool[i].getOwner() == oldOwner
+            || generatorPool[i].getOwner() == newPlayerOwner)
+            generatorPool[i].updateBonus();
     }
 }
 
@@ -6690,7 +6690,7 @@ DC_ADDRESS(0x0b1828, 0x15e)
 MAC_ADDRESS(0x0dce74, 0x11c)
 void game::claimGenerator(int generatorId, int newPlayerOwner)
 {
-    generator& currentGenerator = m_generators[generatorId];
+    generator& currentGenerator = generatorPool[generatorId];
     sendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
 
     currentGenerator.setOwner(newPlayerOwner);
@@ -6922,7 +6922,7 @@ void game::nextPlayer()
     if (g_currentPlayer->isLocalHuman() && gConfig.AutoSave) {
         humans = 0;
         for (i = 0; i < NUM_PLAYERS; ++i) {
-            if (!m_playerDisabled[i] && isHuman(i))
+            if (!playerDead[i] && isHuman(i))
                 ++humans;
         }
         gpAdvManager->drawRolloverText(
@@ -6941,7 +6941,7 @@ void game::nextPlayer()
     weekSave = false;
     do {
         while (++g_netLocalGamePos < NUM_PLAYERS) {
-            if (!m_playerDisabled[g_netLocalGamePos]
+            if (!playerDead[g_netLocalGamePos]
                 && static_cast<unsigned char>(
                        player[g_netLocalGamePos].IsHuman())
                        == lastWasHuman)
@@ -7191,10 +7191,10 @@ void game::resetAllPlayerVisibility()
         }
     }
 
-    for (i = 0; i < m_generators.size(); ++i) {
-        if (m_generators[i].getOwner() != -1) {
-            setVisibility(m_generators[i].mapX, m_generators[i].mapY,
-                          m_generators[i].mapZ, m_generators[i].getOwner(),
+    for (i = 0; i < generatorPool.size(); ++i) {
+        if (generatorPool[i].getOwner() != -1) {
+            setVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
+                          generatorPool[i].mapZ, generatorPool[i].getOwner(),
                           3, 0);
         }
     }
@@ -7283,7 +7283,7 @@ void game::perDay()
 
     calculateProduction();
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        if (!m_playerDisabled[i]) {
+        if (!playerDead[i]) {
             long (&production)[NUM_RESOURCES] = player[i].ai.turnProductionResource;
             long (&resources)[NUM_RESOURCES] = player[i].resources;
             for (int j = 0; j < NUM_RESOURCES; ++j)
@@ -7463,7 +7463,7 @@ void game::setRecruits()
     for (i = 0; i < NUM_PLAYERS; ++i)
         clearRecruits(player[i].recruits);
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        if (m_playerDisabled[i])
+        if (playerDead[i])
             continue;
         setWeeklyRecruits(i);
     }
@@ -7558,8 +7558,8 @@ void game::perWeek()
 
     setRecruits();
 
-    for (i = 0; i < m_generators.size(); ++i) {
-        generator* currentGenerator = &m_generators[i];
+    for (i = 0; i < generatorPool.size(); ++i) {
+        generator* currentGenerator = &generatorPool[i];
         currentGenerator->grow(0);
     }
 
@@ -9381,7 +9381,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
         gpSoundManager->m_playSounds = restoreSoundWasEnabled;
     }
 
-    if (inGame && m_playerDisabled[g_netLocalGamePos])
+    if (inGame && playerDead[g_netLocalGamePos])
         nextPlayer();
 
     return 1;
@@ -9589,7 +9589,7 @@ MAC_ADDRESS(0x0e4488, 0xe4)
 void game::setSummoningGenerators()
 {
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (!m_playerDisabled[i]) {
+        if (!playerDead[i]) {
             playerData* pPlayer = &player[i];
             for (int j = 0; j < pPlayer->numTowns; ++j) {
                 town* currentTown = getTown(pPlayer->towns[j]);
@@ -9749,47 +9749,47 @@ void game::setSpecialRumour()
     if (roll2 <= g_specialRumourLocationChance) {
         int loc;
 
-        // Original bug: every test reads m_ultimateArtifactX; the y
+        // Original bug: every test reads ultimateX; the y
         // coordinate is never consulted (type_monster_quest's direction
         // chain in seerhut.cpp is the intended shape). Only three arms can
         // be taken: 7 (north-west) for the western third, 3 (south-east)
         // for the eastern third, 8 (centre) otherwise.
-        if (static_cast<double>(m_ultimateArtifactX)
+        if (static_cast<double>(ultimateX)
                     < static_cast<double>(m_mapHeader.Size) * 0.33
-            && static_cast<double>(m_ultimateArtifactX)
+            && static_cast<double>(ultimateX)
                    < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 7;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                          < static_cast<double>(m_mapHeader.Size) * 0.33
-                     && static_cast<double>(m_ultimateArtifactX)
+                     && static_cast<double>(ultimateX)
                             > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 5;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                  < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 6;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                          > static_cast<double>(m_mapHeader.Size) * 0.66
-                     && static_cast<double>(m_ultimateArtifactX)
+                     && static_cast<double>(ultimateX)
                             < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 1;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                          > static_cast<double>(m_mapHeader.Size) * 0.66
-                     && static_cast<double>(m_ultimateArtifactX)
+                     && static_cast<double>(ultimateX)
                             > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 3;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                  > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 2;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                  < static_cast<double>(m_mapHeader.Size) * 0.33)
             loc = 0;
-        else if (static_cast<double>(m_ultimateArtifactX)
+        else if (static_cast<double>(ultimateX)
                  > static_cast<double>(m_mapHeader.Size) * 0.66)
             loc = 4;
         else
             loc = 8;
 
-        if (!m_ultimateArtifactZ) {
+        if (!ultimateZ) {
             sprintf(m_currentRumour,
                     g_generalText->GetText(
                         GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT),
@@ -9801,8 +9801,8 @@ void game::setSpecialRumour()
                     g_directions[loc]);
         }
     } else {
-        type_point point(m_ultimateArtifactX, m_ultimateArtifactY,
-                                    m_ultimateArtifactZ);
+        type_point point(ultimateX, ultimateY,
+                                    ultimateZ);
         const NewmapCell* cell = gpAdvManager->getCell(point);
         sprintf(m_currentRumour,
                 g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
@@ -10045,7 +10045,7 @@ game::game()
     m_newCampaignStarted = 0;
     std::fill_n(m_saveFileName, sizeof(m_saveFileName), static_cast<char>(0));
     memset(&m_setup, 0, sizeof(m_setup));
-    std::fill_n(m_playerDisabled, sizeof(m_playerDisabled), 0);
+    std::fill_n(playerDead, sizeof(playerDead), 0);
     day = 0;
     week = 0;
     month = 0;
@@ -10056,9 +10056,9 @@ game::game()
     std::fill_n(m_artifactUsed, sizeof(m_artifactUsed), static_cast<unsigned char>(0));
     std::fill_n(m_artifactDisabled, sizeof(m_artifactDisabled), static_cast<unsigned char>(0));
     std::fill_n(m_obeliskFlags, sizeof(m_obeliskFlags), static_cast<signed char>(0));
-    m_ultimateArtifactX = -1;
-    m_ultimateArtifactY = -1;
-    m_ultimateArtifactZ = -1;
+    ultimateX = -1;
+    ultimateY = -1;
+    ultimateZ = -1;
     ultimateRadius = 0x7f;
     m_ultimateArtifactPresent = 0;
     m_gameVersion = 0;
@@ -10066,7 +10066,7 @@ game::game()
     std::fill_n(m_currentRumour, sizeof(m_currentRumour), static_cast<char>(0));
     numObelisks = 0;
     std::fill_n(InfoFlags, sizeof(InfoFlags), 0);
-    std::fill_n(m_borderTentVisitFlags, sizeof(m_borderTentVisitFlags), 0);
+    std::fill_n(GuardFlags, sizeof(GuardFlags), 0);
     std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
     // One terrain mask per cartographer: the sea, the surface land (every
     // terrain below water but subterranean) and the underground.
@@ -10160,12 +10160,12 @@ DC_ADDRESS(0x0bc0c0, 0x13a)
 MAC_ADDRESS(0x0e6d54, 0xe0)
 type_point game::getPuzzleOrigin() const
 {
-    type_point result(m_ultimateArtifactX - 9,
-                      m_ultimateArtifactY - 8,
-                      m_ultimateArtifactZ);
+    type_point result(ultimateX - 9,
+                      ultimateY - 8,
+                      ultimateZ);
 
-    sRand(m_ultimateArtifactY * 81901
-          + m_ultimateArtifactX * 67843 + 79451);
+    sRand(ultimateY * 81901
+          + ultimateX * 67843 + 79451);
     // DC lines 11822/11823 call sRandom.
     result.x += sRandom(-2, 2);
     result.y += sRandom(-2, 2);
@@ -10236,7 +10236,7 @@ void game::resetGame(int difficulty, int campaignMap,
     g_turnDuration.clear();
     gbThisNetGotAdventureControl = 0;
     TSpellbookWindow::reset();
-    memset(m_borderTentVisitFlags, 0, sizeof(m_borderTentVisitFlags));
+    memset(GuardFlags, 0, sizeof(GuardFlags));
 }
 
 VA(0x004ced40, 0x1D0)
@@ -10501,7 +10501,7 @@ bool loadObjectVector(TAbstractFile* infile,
 // The retained template instances share the active definitions above.
 #if 0  // @carcass -- claim-only template instances
 
-MAC_ADDRESS(0x0e7494, 0xbc)  // game::save m_generators; elements call generator::save
+MAC_ADDRESS(0x0e7494, 0xbc)  // game::save generatorPool; elements call generator::save
 bool saveObjectVector(TAbstractFile* outfile, std::vector<generator>& srcVector)
 {
     // @stub

@@ -428,8 +428,8 @@ void town::setSummoningGenerator()
     generator thisGenerator;
     int i;
 
-    for (i = 0; i < gpGame->m_generators.size(); ++i) {
-        if (gpGame->m_generators[i].getOwner() == playerOwner)
+    for (i = 0; i < gpGame->generatorPool.size(); ++i) {
+        if (gpGame->generatorPool[i].getOwner() == playerOwner)
             generators.push_back(i);
     }
 
@@ -438,7 +438,7 @@ void town::setSummoningGenerator()
         return;
     }
 
-    thisGenerator = gpGame->m_generators[
+    thisGenerator = gpGame->generatorPool[
         generators[random(0, generators.size() - 1)]];
 
     int creatureCount = 0;

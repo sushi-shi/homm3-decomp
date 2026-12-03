@@ -103,7 +103,7 @@ bool VictoryConditionStruct::checkForArtifactWin()
     }
     if (!g_currentPlayer)
         return false;
-    if (gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (gpGame->playerDead[g_netLocalGamePos])
         return false;
 
     int team = gpGame->getTeam(g_netLocalGamePos);
@@ -152,7 +152,7 @@ unsigned char VictoryConditionStruct::checkForTotalCreatures()
 {
     if (Type == VICTORY_CONDITION_TOTAL_CREATURES) {
         long total = 0;
-        if (g_currentPlayer && !gpGame->m_playerDisabled[g_netLocalGamePos]) {
+        if (g_currentPlayer && !gpGame->playerDead[g_netLocalGamePos]) {
             if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
                 int i;
                 for (i = 0; i < g_currentPlayer->numHeroes; ++i)
@@ -179,7 +179,7 @@ unsigned char VictoryConditionStruct::checkForTotalResources()
 {
     if (Type == VICTORY_CONDITION_TOTAL_RESOURCES
         && g_currentPlayer
-        && !gpGame->m_playerDisabled[g_netLocalGamePos]) {
+        && !gpGame->playerDead[g_netLocalGamePos]) {
         if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
             if (g_currentPlayer->resources[ResourceType] >= NumResources) {
                 playerWinner = static_cast<signed char>(g_netLocalGamePos);
@@ -199,7 +199,7 @@ unsigned char VictoryConditionStruct::checkForUpgradedTown()
     if (Type != VICTORY_CONDITION_UPGRADE_TOWN) {
         return 0;
     }
-    if (!g_currentPlayer || gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
         return 0;
 
     unsigned char hallOk = 0;
@@ -248,7 +248,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
     if (Type != VICTORY_CONDITION_BUILD_GRAIL) {
         return 0;
     }
-    if (!g_currentPlayer || gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
         return 0;
 
     // DC records the target and wildcard locals at the same outer lifetime.
@@ -286,7 +286,7 @@ bool VictoryConditionStruct::checkForHeroDefeatWin(
     if (Type == VICTORY_CONDITION_DEFEAT_HERO
         && loser
         && g_currentPlayer
-        && !gpGame->m_playerDisabled[g_netLocalGamePos]
+        && !gpGame->playerDead[g_netLocalGamePos]
         && loser->id == HeroID) {
         playerWinner = winningPlayer;
         GameWon = 1;
@@ -327,7 +327,7 @@ unsigned char VictoryConditionStruct::checkForTownCaptureWin()
     if (Type != VICTORY_CONDITION_CAPTURE_TOWN) {
         return 0;
     }
-    if (!g_currentPlayer || gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
         return 0;
 
     if (!gpGame->isHumanAlly(g_netLocalGamePos) && !AppliesToComputer)
@@ -367,7 +367,7 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
     }
     if (Type == VICTORY_CONDITION_DEFEAT_MONSTER
         && g_currentPlayer
-        && !gpGame->m_playerDisabled[g_netLocalGamePos]) {
+        && !gpGame->playerDead[g_netLocalGamePos]) {
         type_point pos(MonsterX, MonsterY, MonsterZ);
         if (monsterLoc == pos) {
             playerWinner = thisHero->playerOwner;
@@ -386,14 +386,14 @@ unsigned char VictoryConditionStruct::checkForFlaggedGeneratorWin()
     if (Type != VICTORY_CONDITION_FLAG_ALL_GENERATORS) {
         return 0;
     }
-    if (!g_currentPlayer || gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
         return 0;
 
     if (!gpGame->isHumanAlly(g_netLocalGamePos) && !AppliesToComputer)
         return 0;
 
-    for (unsigned int i = 0; i < gpGame->m_generators.size(); ++i) {
-        int owner = gpGame->m_generators[i].getOwner();
+    for (unsigned int i = 0; i < gpGame->generatorPool.size(); ++i) {
+        int owner = gpGame->generatorPool[i].getOwner();
         if (!gpGame->onSameTeam(owner, g_netLocalGamePos))
             return 0;
     }
@@ -410,7 +410,7 @@ unsigned char VictoryConditionStruct::checkForFlaggedMineWin()
     if (Type != VICTORY_CONDITION_FLAG_ALL_MINES) {
         return 0;
     }
-    if (!g_currentPlayer || gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
         return 0;
 
     if (!gpGame->isHumanAlly(g_netLocalGamePos) && !AppliesToComputer)
@@ -450,7 +450,7 @@ unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
     if (Type != VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
         return 0;
     }
-    if (!g_currentPlayer || gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
         return 0;
 
     if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {

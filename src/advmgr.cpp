@@ -251,7 +251,7 @@ DC_ADDRESS(0x0058bc, 0x34)
 MAC_ADDRESS(0x005fe4, 0x20)
 type_university* ExtraInfoUnion::getUniversity() const
 {
-    return &gpGame->m_universities[m_universityInfo.index];
+    return &gpGame->university_pool[m_universityInfo.index];
 }
 
 VA(0x00405e30, 0x64B)
@@ -2531,7 +2531,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
             g_borderColorNames[testCell->objectIndex],
             g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
-            visited = (gpGame->m_borderTentVisitFlags[testCell->objectIndex] & playerBit);
+            visited = (gpGame->GuardFlags[testCell->objectIndex] & playerBit);
             if (visited) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -2595,7 +2595,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     case CREATURE_GENERATOR_1: {
         // DC3321/3342 records generator&.
-        generator& mapGenerator = gpGame->m_generators[testCell->m_extraInfo];
+        generator& mapGenerator = gpGame->generatorPool[testCell->m_extraInfo];
         int owner = mapGenerator.getOwner();
         // DC3324/3345 records int.
         int generatorType = mapGenerator.genType;
@@ -2611,7 +2611,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     case CREATURE_GENERATOR_4: {
         // DC3321/3342 records generator&.
-        generator& mapGenerator = gpGame->m_generators[testCell->m_extraInfo];
+        generator& mapGenerator = gpGame->generatorPool[testCell->m_extraInfo];
         int owner = mapGenerator.getOwner();
         // DC3324/3345 records int.
         int generatorType = mapGenerator.genType;
@@ -3950,9 +3950,9 @@ int advManager::processSearch(int x, int y, int z)
 
     gpGame->insertObject(x, y, z, TERRAIN_HOLE, -1, -1);
 
-    if (gpGame->m_ultimateArtifactX == x
-        && gpGame->m_ultimateArtifactY == y
-        && gpGame->m_ultimateArtifactZ == z
+    if (gpGame->ultimateX == x
+        && gpGame->ultimateY == y
+        && gpGame->ultimateZ == z
         && gpGame->m_ultimateArtifactPresent) {
         if (currHero->getNumberInBackpack(true)
                 >= HERO_BACKPACK_CAPACITY) {
@@ -3998,7 +3998,7 @@ int advManager::processSearch(int x, int y, int z)
         waitEndSample(digSample, -1);
 
     for (player = 0; player < NUM_PLAYERS; player++) {
-        if (!gpGame->m_playerDisabled[player])
+        if (!gpGame->playerDead[player])
             computeUALoc(player);
     }
 
@@ -4333,7 +4333,7 @@ int getFlaggedObjectOwner(NewmapCell* thisCell)
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        owner = gpGame->m_generators[extraInfo].getOwner();
+        owner = gpGame->generatorPool[extraInfo].getOwner();
         break;
     case SHIPYARD:
         owner = extraInfo << 24 >> 24;
@@ -5644,7 +5644,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                         if (!currCell->m_passable || currCell->m_isTrigger) {
                             NewmapCell* trigger_cell = currCell->getTriggerCell();
                             if (trigger_cell) {
-                                int owner = gpGame->m_generators[
+                                int owner = gpGame->generatorPool[
                                     trigger_cell->getMapExtraInfo()].getOwner();
                                 color = g_systemPalette->Palette[64 + owner];
                             }
@@ -6075,7 +6075,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                     g_borderColorNames[testCell->objectIndex],
                     g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
-                    visited = gpGame->m_borderTentVisitFlags[
+                    visited = gpGame->GuardFlags[
                         testCell->objectIndex] & playerBit;
                     if (visited) {
                         sprintf(tempText,
@@ -6148,8 +6148,8 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                     DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"), 1);
                 break;
             case CREATURE_GENERATOR_1: {
-                int owner = gpGame->m_generators[testCell->m_extraInfo].getOwner();
-                int type = gpGame->m_generators[testCell->m_extraInfo].genType;
+                int owner = gpGame->generatorPool[testCell->m_extraInfo].getOwner();
+                int type = gpGame->generatorPool[testCell->m_extraInfo].genType;
                 if (owner != -1) {
                     sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
@@ -6163,8 +6163,8 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 break;
             }
             case CREATURE_GENERATOR_4: {
-                int owner = gpGame->m_generators[testCell->m_extraInfo].getOwner();
-                int type = gpGame->m_generators[testCell->m_extraInfo].genType;
+                int owner = gpGame->generatorPool[testCell->m_extraInfo].getOwner();
+                int type = gpGame->generatorPool[testCell->m_extraInfo].genType;
                 if (owner != -1) {
                     sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
@@ -7797,7 +7797,7 @@ bool saveGame(bool campaignWinMode)
     if (!campaignWinMode) {
         gpAdvManager->disableButtons();
         for (int i = 0; i < NUM_PLAYERS; i++) {
-            if (!gpGame->m_playerDisabled[i] && gpGame->isHuman(i))
+            if (!gpGame->playerDead[i] && gpGame->isHuman(i))
                 humanCount++;
         }
     }
@@ -8666,7 +8666,7 @@ DC_ADDRESS(0x01d30c, 0x3e0)
 MAC_ADDRESS(0x01a4b8, 0x39c)
 void advManager::startLocalPlayerTurn()
 {
-    if (gpGame->m_playerDisabled[g_netLocalGamePos])
+    if (gpGame->playerDead[g_netLocalGamePos])
         computeAdvNetControl();
 
     if (g_currentPlayer->isLocalHuman()) {
@@ -8936,10 +8936,10 @@ void computeAdvNetControl()
 
     int lastHuman = -1;
     int player;
-    if (gpGame->m_playerDisabled[g_netLocalGamePos]) {
+    if (gpGame->playerDead[g_netLocalGamePos]) {
         player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
         while (player != g_netLocalGamePos) {
-            if (!gpGame->m_playerDisabled[player] && gpGame->isHuman(player)) {
+            if (!gpGame->playerDead[player] && gpGame->isHuman(player)) {
                 gbThisNetGotAdventureControl = gpGame->isLocalHuman(player);
                 return;
             }
@@ -8950,7 +8950,7 @@ void computeAdvNetControl()
     player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
     while (player != g_netLocalGamePos) {
         player = (player + 1) % NUM_PLAYERS;
-        if (!gpGame->m_playerDisabled[player] && gpGame->isHuman(player))
+        if (!gpGame->playerDead[player] && gpGame->isHuman(player))
             lastHuman = player;
     }
     gbThisNetGotAdventureControl = gpGame->isLocalHuman(lastHuman);
@@ -9006,7 +9006,7 @@ void advManager::viewPuzzle()
         gpWindowManager->saveFizzleSourceX(8, 8, 592, 544);
         type_point centre = gpGame->getPuzzleOrigin();
         puzzleDraw(centre.x, centre.y, centre.z,
-                   gpGame->m_ultimateArtifactX, gpGame->m_ultimateArtifactY);
+                   gpGame->ultimateX, gpGame->ultimateY);
         gpWindowManager->screenBitmap->Colorize(8, 8, 592, 544, 0.625f,
                                                 0.0f);
         int revealed = puzzle.updatePuzzle(0);

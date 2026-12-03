@@ -323,9 +323,9 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     road = cell->RoadSet;
     diggable = cell->isDiggable();
 
-    has_grail = point.x == gpGame->m_ultimateArtifactX &&
-                point.y == gpGame->m_ultimateArtifactY &&
-                point.z == gpGame->m_ultimateArtifactZ;
+    has_grail = point.x == gpGame->ultimateX &&
+                point.y == gpGame->ultimateY &&
+                point.z == gpGame->ultimateZ;
 
     if (cell->object_type_index >= 0) {
         CObject& cellObject =
@@ -415,7 +415,7 @@ static unsigned char markAIPuzzle(long player, unsigned char* visible)
     long puzzle;
     if (player < 0 || (puzzle = gpGame->m_setup.alignment[player]) == -1)
         puzzle = 0;
-    if (gpGame->m_ultimateArtifactX < 0 || !gpGame->m_ultimateArtifactPresent)
+    if (gpGame->ultimateX < 0 || !gpGame->m_ultimateArtifactPresent)
         return 0;
     if (!gpGame->setupPuzzlePieces(player, 0))
         return 0;
@@ -444,7 +444,7 @@ static void createAIPuzzleMap(long player, unsigned char* visible,
                             type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     type_point point;
-    point.z = gpGame->m_ultimateArtifactZ;
+    point.z = gpGame->ultimateZ;
 
     for (int row = 0; row < 17; ++row) {
         point.y = puzzleY + row;

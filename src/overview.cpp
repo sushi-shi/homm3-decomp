@@ -1998,21 +1998,21 @@ TOverviewWindow::TOverviewWindow()
         }
     }
 
-    for (i = 0; i < gpGame->m_generators.size(); ++i) {
-        if (gpGame->m_generators[i].getOwner() != localPlayer)
+    for (i = 0; i < gpGame->generatorPool.size(); ++i) {
+        if (gpGame->generatorPool[i].getOwner() != localPlayer)
             continue;
 
         // Windows keeps the original assignment (see above); Mac 0x139bac
         // compares the class byte with 0x11.
 #ifdef HOMM3_TARGET_MAC
-        if (gpGame->m_generators[i].genClass == CREATURE_GENERATOR_1)
+        if (gpGame->generatorPool[i].genClass == CREATURE_GENERATOR_1)
 #else
-        if (gpGame->m_generators[i].genClass = CREATURE_GENERATOR_1)
+        if (gpGame->generatorPool[i].genClass = CREATURE_GENERATOR_1)
 #endif
         {
-            addFlaggableItem(gpGame->m_generators[i].genType);
+            addFlaggableItem(gpGame->generatorPool[i].genType);
         } else {
-            switch (gpGame->m_generators[i].genType) {
+            switch (gpGame->generatorPool[i].genType) {
             case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
                 addFlaggableItem('P');
                 break;

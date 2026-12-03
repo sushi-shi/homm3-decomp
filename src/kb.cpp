@@ -2278,7 +2278,7 @@ void playerDead(int whichPlayer)
     gbSurrenderWin = 0;
 
     playerData* player = &gpGame->player[whichPlayer];
-    gpGame->m_playerDisabled[whichPlayer] = 1;
+    gpGame->playerDead[whichPlayer] = 1;
 
     for (level = 0; level < gpGame->getNumMapLevels(); level++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
@@ -2301,8 +2301,8 @@ void playerDead(int whichPlayer)
             gpGame->claimMine(i, -1, const_normal_action);
     }
 
-    for (i = 0; i < gpGame->m_generators.size(); i++) {
-        if (gpGame->m_generators[i].getOwner() == whichPlayer)
+    for (i = 0; i < gpGame->generatorPool.size(); i++) {
+        if (gpGame->generatorPool[i].getOwner() == whichPlayer)
             gpGame->claimGenerator(i, -1);
     }
 
@@ -2356,7 +2356,7 @@ static void checkPlayerLoss()
     }
 
     for (int i = 0; i < NUM_PLAYERS; i++) {
-        if (gpGame->m_playerDisabled[i])
+        if (gpGame->playerDead[i])
             continue;
         playerData& player = gpGame->player[i];
         if (player.numHeroes == 0
@@ -2416,7 +2416,7 @@ unsigned char getTeamNames(int player, char* names)
     int i;
 
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        if ((teamMask & (1 << i)) && !gpGame->m_playerDisabled[i])
+        if ((teamMask & (1 << i)) && !gpGame->playerDead[i])
             ++numPlayers;
     }
 
@@ -2428,7 +2428,7 @@ unsigned char getTeamNames(int player, char* names)
     names[0] = 0;
     int numPlayersAdded = 0;
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        if ((teamMask & (1 << i)) && !gpGame->m_playerDisabled[i]) {
+        if ((teamMask & (1 << i)) && !gpGame->playerDead[i]) {
             strcat(names, gpGame->getPlayerName(i));
             ++numPlayersAdded;
             if (numPlayersAdded < numPlayers) {
@@ -2951,7 +2951,7 @@ int getEnemyCount()
     int enemyCount = 0;
     int teamMask = gpGame->getTeamMask(gpGame->getLocalPlayerGamePos());
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (!gpGame->m_playerDisabled[i]) {
+        if (!gpGame->playerDead[i]) {
             int playerBit = 1 << i;
             if (!(teamMask & playerBit))
                 ++enemyCount;
@@ -3125,7 +3125,7 @@ void checkEndGame(int forceWin)
                      -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
         for (i = 0; i < NUM_PLAYERS; i++)
-            if (!gpGame->m_playerDisabled[i] && gpGame->isLocalHuman(i))
+            if (!gpGame->playerDead[i] && gpGame->isLocalHuman(i))
                 break;
         if (i == NUM_PLAYERS) {
             gbGameOver = 1;
@@ -4002,7 +4002,7 @@ int getNextHumanPlayer(int start)
     int originalStart = start;
     start = (start + 1) % NUM_PLAYERS;
 
-    while (!gpGame->isHuman(start) || gpGame->m_playerDisabled[start]) {
+    while (!gpGame->isHuman(start) || gpGame->playerDead[start]) {
         start = (start + 1) % NUM_PLAYERS;
         ++checked;
         if (checked >= NUM_PLAYERS) {

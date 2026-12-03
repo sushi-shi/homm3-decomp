@@ -335,7 +335,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_MISCELLANEOUS = 262,
     GENERAL_TEXT_BACKPACK = 263,
     // game::setSpecialRumour's grail direction, above ground or below
-    // (m_ultimateArtifactZ), formatted with the compass direction.
+    // (ultimateZ), formatted with the compass direction.
     GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT = 264,
     GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT = 265,
     GENERAL_TEXT_CREATURE_BONUSES = 266,

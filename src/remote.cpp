@@ -1981,7 +1981,7 @@ void handlePlayerDrop(unsigned long dpid)
     updateCurrentPlayers();
 
     if (g_playerTurn == playerPos
-        && !gpGame->m_playerDisabled[playerPos]) {
+        && !gpGame->playerDead[playerPos]) {
         int priorPlayer = getPriorPlayer(g_playerTurn);
         g_netLocalGamePos = priorPlayer;
         g_playerTurn = priorPlayer;
@@ -2084,7 +2084,7 @@ DC_ADDRESS(0x11e39c, 0xf6)
 MAC_ADDRESS(0x214310, 0x1ac)
 void handlePlayerDead(int deadGuy, unsigned char showMsg)
 {
-    gpGame->m_playerDisabled[deadGuy] = 1;
+    gpGame->playerDead[deadGuy] = 1;
 
     if (deadGuy == giThisGamePos) {
         remoteCleanup();

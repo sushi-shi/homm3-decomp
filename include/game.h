@@ -1009,7 +1009,7 @@ public:
     signed char numDeadPlayers;
     // Eight per-player disabled/dead flags. type_AI_player::end_turn
     // skips a gift candidate when the indexed byte is nonzero.
-    signed char m_playerDisabled[NUM_PLAYERS];  // +0x1f636; DC playerDead is signed char[8].
+    signed char playerDead[NUM_PLAYERS];  // +0x1f636; DC playerDead is signed char[8].
     // The calendar. calculate_demand gates on the day: from day five on,
     // current dwelling population is augmented by one growth cycle.
     // DC game type variants record all three calendar words as unsigned short.
@@ -1017,14 +1017,14 @@ public:
     unsigned short week;
     unsigned short month;
     // Dreamcast cUniqueSystemID[8][4]: four bytes per player.
-    char m_uniqueSystemId[NUM_PLAYERS][4];
+    char cUniqueSystemID[NUM_PLAYERS][4];
     TArtifact marketArtifacts[7];
     // NH3API global.hpp confirms the PC vector at +0x1f680. Map loading
     // appends each black market and stores its index in the map cell.
     std::vector<TBlackMarket> BlackMarkets;
-    short m_ultimateArtifactX;
-    short m_ultimateArtifactY;
-    unsigned char m_ultimateArtifactZ;
+    short ultimateX;
+    short ultimateY;
+    unsigned char ultimateZ;
     unsigned char ultimateRadius;
     unsigned char m_ultimateArtifactPresent;
     // The ultimate-artifact coordinate/radius/validity run ends with
@@ -1074,7 +1074,7 @@ public:
 
     // Before normalization (Dreamcast): InfoFlags.
     unsigned char InfoFlags[32];
-    unsigned char m_borderTentVisitFlags[8]; // per EKeyColor (keycolor.h)
+    unsigned char GuardFlags[8]; // per EKeyColor (keycolor.h)
     unsigned short cartographerMask[3];
     unsigned char cartographerFlags[3];
     // The three cartographerFlags bytes end at +0x4e375; retail
@@ -1092,12 +1092,12 @@ public:
     std::vector<Sign> m_signs;  // +0x4e378
     // Before normalization (Dreamcast): minePool.
     std::vector<mine> minePool;  // +0x4e388
-    std::vector<generator> m_generators;  // +0x4e398
+    std::vector<generator> generatorPool;  // +0x4e398
     // Before normalization (Dreamcast): garrisonPool.
     std::vector<garrison> garrisonPool;  // +0x4e3a8
     // Before normalization (Dreamcast): boatPool.
     std::vector<boat> boatPool;  // +0x4e3b8
-    std::vector<type_university> m_universities;  // +0x4e3c8
+    std::vector<type_university> university_pool;  // +0x4e3c8
     std::vector<type_creature_bank> creature_banks;  // +0x4e3d8
     // +0x4e3e8, the map's obelisk count. Plain (i.e. signed) char:
     // SetupPuzzlePieces (0x4baf00) reads it with

@@ -1704,7 +1704,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
         generatorName = g_creatureGenerator4RolloverNames[index];
 
     int generatorId = gpGame->getGeneratorId(point.x, point.y, point.z);
-    generator& currentGenerator = gpGame->m_generators[generatorId];
+    generator& currentGenerator = gpGame->generatorPool[generatorId];
 
     if (!gpGame->onSameTeam(currentGenerator.getOwner(), g_netLocalGamePos)) {
         if (currentGenerator.guards.hasCreatures()) {
@@ -2014,7 +2014,7 @@ inline void advManager::doEventBorderGuard(type_point point, NewmapCell* cell,
                                            unsigned char humanPlayer)
 {
     unsigned char visitedFlags =
-        gpGame->m_borderTentVisitFlags[cell->objectIndex];
+        gpGame->GuardFlags[cell->objectIndex];
     if (visitedFlags & g_curPlayerBit) {
         if (humanPlayer) {
             normalDialog(
@@ -2037,7 +2037,7 @@ MAC_ADDRESS(0x0abe24, 0x9c)
 void advManager::doEventBorderGate(type_point, NewmapCell* cell,
                                    unsigned char humanPlayer)
 {
-    if (!(gpGame->m_borderTentVisitFlags[cell->objectIndex]
+    if (!(gpGame->GuardFlags[cell->objectIndex]
           & g_curPlayerBit)) {
         if (humanPlayer)
             normalDialog(
@@ -2051,7 +2051,7 @@ MAC_ADDRESS(0x0abec0, 0x130)
 inline void advManager::doEventBorderTent(NewmapCell* cell,
                                           unsigned char humanPlayer)
 {
-    if (gpGame->m_borderTentVisitFlags[cell->objectIndex]
+    if (gpGame->GuardFlags[cell->objectIndex]
         & g_curPlayerBit) {
         if (humanPlayer)
             normalDialog(
@@ -2062,7 +2062,7 @@ inline void advManager::doEventBorderTent(NewmapCell* cell,
             normalDialog(
                 g_adventureEventText->GetText(ADV_EVENT_TEXT_BORDER_TENT),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        gpGame->m_borderTentVisitFlags[cell->objectIndex] |= g_curPlayerBit;
+        gpGame->GuardFlags[cell->objectIndex] |= g_curPlayerBit;
     }
 }
 
@@ -5392,7 +5392,7 @@ MAC_ADDRESS(0x0b89bc, 0x2ec)
 void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point point)
 {
     int id = gpGame->getGeneratorId(point.x, point.y, point.z);
-    generator& currentGenerator = gpGame->m_generators[id];
+    generator& currentGenerator = gpGame->generatorPool[id];
 
     if (currentGenerator.getOwner() == g_netLocalGamePos) {
         bool canRecruit = false;

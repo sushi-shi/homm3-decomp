@@ -594,9 +594,9 @@ void backupGameHeaders(game* dest, game* src)
     std::copy(src->m_saveFileName,
               src->m_saveFileName + sizeof(src->m_saveFileName),
               dest->m_saveFileName);
-    std::copy(src->m_playerDisabled,
-              src->m_playerDisabled + sizeof(src->m_playerDisabled),
-              dest->m_playerDisabled);
+    std::copy(src->playerDead,
+              src->playerDead + sizeof(src->playerDead),
+              dest->playerDead);
 }
 
 // Dreamcast names both globals in this TU. Retail independently fixes their
@@ -3564,7 +3564,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         int strNbr = 0;
         if (gpGame->m_setup.playerPos[i] < 0)
             continue;
-        if (loadMode && gpGame->m_playerDisabled[i])
+        if (loadMode && gpGame->playerDead[i])
             continue;
 
         typeText = getWidget(i + 199);
@@ -4286,7 +4286,7 @@ void TSingleSelectionWindow::updateGameVars()
     if (loadMode) {
         // SetText can run widget code; retail resolves this row afterwards.
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
-        memcpy(gpGame->m_playerDisabled, savedDeadPlayers(loaded.m_saved),
+        memcpy(gpGame->playerDead, savedDeadPlayers(loaded.m_saved),
                sizeof(loaded.m_saved.m_deadPlayer));
         memcpy(g_wasHuman, savedHumanPlayers(loaded.m_saved),
                sizeof(loaded.m_saved.m_humanPlayer));
@@ -4310,7 +4310,7 @@ void TSingleSelectionWindow::makeHeroFilter()
     for (i = 0; i < NUM_PLAYERS; ++i) {
         if (gpGame->m_setup.playerPos[i] < 0)
             continue;
-        if (loadMode && gpGame->m_playerDisabled[i])
+        if (loadMode && gpGame->playerDead[i])
             continue;
         player = m_players.getPlayerInPos(i);
         if (!player)
@@ -4692,7 +4692,7 @@ int TSingleSelectionWindow::update()
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 if (gpGame->m_setup.playerPos[i] >= 0
                         && (loadMode == 0
-                            || gpGame->m_playerDisabled[i] == 0)) {
+                            || gpGame->playerDead[i] == 0)) {
                     drawHeroAdvancedOption(i, 0, pos);
                     ++pos;
                 }
@@ -4769,7 +4769,7 @@ void TSingleSelectionWindow::setHumanSlot()
     mp = &gpGame->m_mapHeader;
     for (i = 0; i < NUM_PLAYERS; ++i) {
         m_players.m_humanPlayers[i].m_playerPos = -1;
-        if (loadMode && gpGame->m_playerDisabled[i])
+        if (loadMode && gpGame->playerDead[i])
             mp->PlayerSlotAttributes[i].m_canBeHuman = 0;
     }
     if (isMultiPlayer()) {
@@ -7040,7 +7040,7 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
             continue;
         if (!gpGame->m_mapHeader.PlayerSlotAttributes[pos].m_canBeHuman)
             continue;
-        if (loadMode && gpGame->m_playerDisabled[pos])
+        if (loadMode && gpGame->playerDead[pos])
             continue;
         player->m_playerPos = pos;
         return true;
@@ -8467,7 +8467,7 @@ inline int TSingleSelectionWindow::calcPosition(int playerPos)
     for (int i = 0; i < playerPos; ++i) {
         if (gpGame->m_setup.playerPos[i] < 0)
             continue;
-        if (loadMode && gpGame->m_playerDisabled[i])
+        if (loadMode && gpGame->playerDead[i])
             continue;
         ++nextColor;
     }
