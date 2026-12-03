@@ -1175,7 +1175,7 @@ CDPlayConnection* CDPlayLobby::createTCPIPConnection(
     CAutoArray<CDPlayAddressElement> addresses;
     unsigned long count = 0;
     if (append) {
-        if (!EnumAddress(append->m_connection, append->m_size, &addresses))
+        if (!EnumAddress(append->m_connection, append->size, &addresses))
             return NULL;
         while (count < addresses.getCount()) {
             CDPlayAddressElement* element = addresses.get(count);
@@ -1221,7 +1221,7 @@ CDPlayConnection* CDPlayLobby::createIPXConnection(char* name, CDPlayConnection*
     unsigned long count = 0;
     CAutoArray<CDPlayAddressElement> addresses;
     if (connAppend) {
-        if (!EnumAddress(connAppend->m_connection, connAppend->m_size, &addresses))
+        if (!EnumAddress(connAppend->m_connection, connAppend->size, &addresses))
             return NULL;
         while (count < addresses.getCount()) {
             CDPlayAddressElement* elem = addresses.get(count);

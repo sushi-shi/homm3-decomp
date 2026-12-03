@@ -122,19 +122,19 @@ SIZE(CDPlaySession, 0x10c);
 // owned connection buffer at +0x10 and the trivial non-virtual destructor.
 class CDPlayConnection {
 public:
-    GUID m_guidSp;  // +0x00
+    GUID guidSP;  // +0x00
     unsigned char* m_connection;  // +0x10
     char m_name[128];  // +0x14
-    unsigned long m_size;  // +0x94
+    unsigned long size;  // +0x94
 
     DC_ADDRESS(0x08bd2c, 0x64)
     CDPlayConnection(const GUID* guid, unsigned long connSize, void* conn,
         char* name)
     {
-        m_guidSp = *guid;
-        m_size = connSize;
+        guidSP = *guid;
+        size = connSize;
         m_connection = new unsigned char[connSize];
-        memcpy(m_connection, conn, m_size);
+        memcpy(m_connection, conn, size);
         strcpy(m_name, name);
     }
 
