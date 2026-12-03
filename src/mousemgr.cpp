@@ -114,15 +114,15 @@ public:
     DC_ADDRESS(0x0ff7e0, 0x20)
     TCSLock(CRITICAL_SECTION* criticalSection) {
         assert(criticalSection != 0);
-        m_section = criticalSection;
-        EnterCriticalSection(m_section);
+        m_lpCriticalSection = criticalSection;
+        EnterCriticalSection(m_lpCriticalSection);
     }
 
     VA(0x0050cd80, 0xA)  // anchor-import (__imp__LeaveCriticalSection@4)
     DC_ADDRESS(0x0ff800, 0x18)
-    ~TCSLock() { LeaveCriticalSection(m_section); }
+    ~TCSLock() { LeaveCriticalSection(m_lpCriticalSection); }
 
-    CRITICAL_SECTION* m_section;
+    CRITICAL_SECTION* m_lpCriticalSection;
 };
 
 VA(0x0050cb50, 0x6F)
