@@ -676,7 +676,7 @@ void town::View(int bAlreadyFaded)
     else if (threshold > 0x320)
         gAdvDisposeLevel = 1;
 
-    gpTownManager->setTown(this);
+    gpTownManager->SetTown(this);
     gpExec->CallManager(gpTownManager);
 
     town* viewedTown = gpTownManager->currTown;
@@ -1872,7 +1872,7 @@ DC_ADDRESS(0x168ba0, 0x16)
 MAC_ADDRESS(0x1b6fa4, 0x1c)
 TTerrainType town::GetNativeTerrain() const
 {
-    return townManager::getNativeTerrain(townType);
+    return townManager::GetNativeTerrain(townType);
 }
 
 VA(0x005c1450, 0xC)
@@ -1880,7 +1880,7 @@ DC_ADDRESS(0x168bb8, 0x16)
 MAC_ADDRESS(0x1b6fc0, 0x1c)
 const char* town::GetTypeName() const
 {
-    return townManager::getTownTypeName(townType);
+    return townManager::GetTownTypeName(townType);
 }
 
 // Original: town::get_army; town.cpp:2375

@@ -1944,7 +1944,7 @@ is byte-identical as well.
 
 ### Restore an accessor before diagnosing distant intrinsic-copy joins
 
-`TTavernWindow::setRolloverText` (0x5d7920) stopped at 81.4136% with a folded
+`TTavernWindow::SetRolloverText` (0x5d7920) stopped at 81.4136% with a folded
 hero/name address and a different shared `strcpy` expansion. Restoring the
 portrait's Dreamcast-proven `game::getHero` call alone reaches 100%, including
 the split `lea hero; add 0x23` and retail's gold/rumour/default copy join.

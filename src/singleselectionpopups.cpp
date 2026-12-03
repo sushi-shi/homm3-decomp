@@ -350,7 +350,7 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         -1, font::CENTER_JUSTIFIED, 0, 8));
     Add(new CSpriteWidget((width - town->GetWidth()) / 2, 60, town, frame));
     Add(new textWidget(10, 95, width - 20, 18,
-        townManager::getTownTypeName(townType), "smalfont.fnt", font::PRIMARY,
+        townManager::GetTownTypeName(townType), "smalfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
     Add(new textWidget(10, 127, width - 20, 36,
         g_generalText->GetText(GENERAL_TEXT_SCENARIO_ASSOCIATED_CREATURES_CAPTION), "medfont.fnt", font::PRIMARY,

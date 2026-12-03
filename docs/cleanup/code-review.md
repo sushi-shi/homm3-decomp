@@ -289,7 +289,7 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | `events.cpp` `giveBlackBoxReward` | mana cap 999 | no game-side name (the editor has `TBlackBox::TContents::s_kMaxManaBonus`) |
 | `events.cpp` `doEventShrine` | `result.c_str();` statement with no effect | retail shape, kept |
 | `events.cpp` `creatureBankEvent` | `j <= 6` loops over resources | `< NUM_RESOURCES` changes the compare; `<= GOLD` is possible but not clearer |
-| `events.cpp` | a third `doMonsterJoinDialog(hero*, TCreatureType, int)` declaration before creatureBankEvent repeats the one at the monsters family | declaration removal not measured this batch |
+| `events.cpp` | a third `do_monster_join_dialog(hero*, TCreatureType, int)` declaration before creatureBankEvent repeats the one at the monsters family | declaration removal not measured this batch |
 | `cmbtmgr.cpp` `combineGroups` (DC only, no retail RVA) | the inner loop has no break: one source stack is added to every empty destination slot (later adds pass the dismissed CREATURE_NONE) | DC behaviour; reported |
 | `cmbtmgr.cpp` `keepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
 | `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
@@ -448,15 +448,15 @@ only by these enumerator renames; its CUR held.
 | `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `mineTypesOwned(owner, 100)`) | no named view or constant |
 | `ai_tactical.cpp` | `m_flags & 0x200` (damage spells), `& 1`, `& 0x4000`, `& 0x70` (= the three spelldefs.h target flags) | spelldefs.h is not included; see the header proposal for `SPELL_FLAG_DAMAGE` |
 | `ai_tactical.cpp` `getDiseaseValue` | prices resistance with `SPELL_WEAKNESS`; `getBacklashValue` copies an army it never uses | retail |
-| `townmgr.cpp` setCommandAndText | assignment inside the panorama condition; case labels inside if/else arms of the hall/castle icon cases | exact; control-flow change not attempted |
+| `townmgr.cpp` SetCommandAndText | assignment inside the panorama condition; case labels inside if/else arms of the hall/castle icon cases | exact; control-flow change not attempted |
 
 ### Coverage after batch 5
 
 - Read in full: ai_tactical, mapcell (VA_COMPGEN tail skimmed), hero
   (constructor widget table skimmed; windowHandler comments only).
-- townmgr read through `doMonsterJoinDialog` (line ~4110 of 8468);
+- townmgr read through `do_monster_join_dialog` (line ~4110 of 8468);
   widget-table constructors skimmed; the rest (blacksmith onwards,
-  including the non-exact main, buyBuild, setupThievesGuild and the
+  including the non-exact main, BuyBuild, SetupThievesGuild and the
   TCastleWindow lever) remains.
 - Not reached: advmgr, game, kb; the shared sources; the item 2 header
   proposals; the header pass.

@@ -12,7 +12,7 @@
 
 struct type_point;
 
-void doMapTavern(type_point point);
+void DoMapTavern(type_point point);
 
 // The nine columns of the thieves' guild table, in the order
 // SetupThievesGuild builds them and GetCategoryStats dispatches them.
@@ -125,10 +125,10 @@ public:
     // Retail 0x5c2ff0 (dc 0x16a2b0), reconstructed in townmgr.cpp.
     // CycleOutline's two expansions of the town-redraw block are the
     // arity evidence: thiscall plus two pushed 1s.
-    void drawOutline();
-    void drawHotspot();
+    void DrawOutline();
+    void DrawHotspot();
     // DC public ?Draw@townObject@@QAAXH_N@Z proves the bool parameter.
-    void draw(int incFrame, bool drawHotspots);
+    void Draw(int incFrame, bool drawHotspots);
 };
 SIZE(townObject, 0x30);
 
@@ -338,17 +338,17 @@ public:
     TCreatureType bonus_creatures[8];
     TTownScreenWindow();
     virtual ~TTownScreenWindow();
-    void updateTownLocators();
+    void UpdateTownLocators();
     // Original DC public ?DoTownKnob@TTownScreenWindow@@QAAX_N@Z proves bool up.
-    void doTownKnob(bool up);
-    void bonusRightClick(long id);
+    void DoTownKnob(bool up);
+    void bonus_right_click(long id);
     // Retail 0x5c5b40 (dc 0x16ad04). The faction-bonus panel of the
     // page's bottom row. townManager::UpdateTownInfo 0x5c66d0 is its
     // only caller in the image and hands it the town being shown.
-    void setBonusDisplay(town* currTown);
+    void set_bonus_display(town* currTown);
 
 private:
-    void updateTownLocator(int i);
+    void UpdateTownLocator(int i);
 };
 
 class TThievesGuildWindow : public CAdvPopup {
@@ -385,16 +385,16 @@ public:
     // `new TResourceDisplay(this, 1)` stored here and Update(0,0)'d -
     // and the destructor deletes it through slot 0 before the widget
     // list.
-    // Role-derived name: setupThievesGuild creates TResourceDisplay
+    // Role-derived name: SetupThievesGuild creates TResourceDisplay
     // here, and the destructor deletes that same resource-strip object.
     TResourceDisplay* m_resourceDisplay;
     TThievesGuildWindow(int num_guilds);
     virtual ~TThievesGuildWindow();
     // Retail 0x5dda10, the compiland's second largest body and the
     // constructor's last statement.
-    void setupThievesGuild(int iThievesGuilds);
+    void SetupThievesGuild(int iThievesGuilds);
     // Retail 0x5c9710 (dc 0x16e2f4). The page's rollover line.
-    void setRolloverText(int codeY);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5c9930
 
 };
@@ -427,7 +427,7 @@ class TMageGuildWindow : public CAdvPopup {
 public:
     TMageGuildWindow();
     virtual ~TMageGuildWindow();
-    void setRolloverText(int codeY);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5ce370
 };
 
@@ -483,9 +483,9 @@ protected:
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d0910
     // Retail 0x5d05f0 (dc 0x172af0). The dialog's status line, and the
     // town page's pending command with it.
-    void setCommandAndText(message& msg);
-    void showText();
-    void viewArmy();
+    void SetCommandAndText(message& msg);
+    void ShowText();
+    void ViewArmy();
 };
 
 // The two derived garrison windows have EMPTY destructors: retail inlines
@@ -531,8 +531,8 @@ public:
 
     TBlacksmithWindow(int heroID, int townType);
     virtual ~TBlacksmithWindow();
-    void setRightClickText(int codeY);
-    void setRolloverText(int codeY);
+    void SetRightClickText(int codeY);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d1c60
 };
 
@@ -551,8 +551,8 @@ public:
 
     TShipWindow(int townType);
     virtual ~TShipWindow();
-    void setRightClickText(int codeY);
-    void setRolloverText(int codeY);
+    void SetRightClickText(int codeY);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d25a0
 };
 
@@ -564,7 +564,7 @@ public:
 class TBuyBuildWindow : public CAdvPopup {
 public:
     // The two buttons the constructor and the handler share are
-    // DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK (buyBuild returns
+    // DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK (BuyBuild returns
     // `dialogReturn == DIALOG_RETURN_OK`); the rest of this dialog's
     // widgets are numbered 1..9 and stay literal.
     textWidget* m_rolloverText;  // +0x60
@@ -572,9 +572,9 @@ public:
 
     TBuyBuildWindow(int x2, int y2, int Id);
     virtual ~TBuyBuildWindow();
-    void setRolloverText(int codeY);
-    void setRightClickText(int codeY);
-    void setPrerequisiteText(const town* currentTown, int building);
+    void SetRolloverText(int codeY);
+    void SetRightClickText(int codeY);
+    void set_prerequisite_text(const town* currentTown, int building);
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d6810
 };
 
@@ -616,7 +616,7 @@ public:
 
     TTavernWindow(int x2, int y2);
     virtual ~TTavernWindow();
-    void setRolloverText(int id);
+    void SetRolloverText(int id);
     virtual int open(int newPriority, bool update);  // slot 1
     virtual void close(unsigned char update);            // slot 2
     virtual int windowHandler(message& msg) OVERRIDE;    // slot 9, 0x5d7b30
@@ -685,10 +685,10 @@ private:
     // Retail 0x5dcbf0. NOT virtual: 0x5dcbf0 appears in no vtable and in
     // no .rdata cell image-wide, and its one caller (the page's own
     // WindowHandler at 0x5dd2f9) reaches it with a direct call.
-    void showText();
-    void setRolloverText(message& msg);
+    void ShowText();
+    void SetRolloverText(message& msg);
     // Retail 0x5dce50, the fort page's buy button for row `i`.
-    void recruit(int i);
+    void Recruit(int i);
 };
 
 class town;
@@ -721,7 +721,7 @@ public:
     // Original: townManager::SetTown; TownMgr.h:686
     // Inlined in town::View (Complete's +0x38 field).
     DC_ADDRESS(0x168e24, 0x6)
-    void setTown(town* townToView) { currTown = townToView; }
+    void SetTown(town* townToView) { currTown = townToView; }
 
     // Original: townManager::TownNativeTerrains; ten entries including
     // the neutral town type -1. Complete retains the table at 0x643694.
@@ -729,14 +729,14 @@ public:
 
     // Original: townManager::GetTownTypeName; TownMgr.h:738
     DC_ADDRESS(0x020280, 0x18)
-    static const char* getTownTypeName(int type)
+    static const char* GetTownTypeName(int type)
     {
         return gTownTypeNames[type + 1];
     }
 
     // Original: townManager::GetNativeTerrain; TownMgr.h:745
     DC_ADDRESS(0x04cc8c, 0x10)
-    static TTerrainType getNativeTerrain(int type)
+    static TTerrainType GetNativeTerrain(int type)
     {
         return TownNativeTerrains[type + 1];
     }
@@ -772,9 +772,9 @@ public:
     TTownScreenWindow* townWindow;  // +0x118
     // Dreamcast garrisonStrip/heroStrip/currStrip/currIndex/srcStrip/
     // srcIndex/destStrip/destIndex are the consecutive +0x128..+0x144
-    // slots; retail retains this sequence at +0x11c..+0x138. newStrips
-    // (0x5c6e10) binds garrison and visiting armies. selectArmy (0x5c8080)
-    // records the current pair; doCommand (0x5d4c10) latches the source
+    // slots; retail retains this sequence at +0x11c..+0x138. NewStrips
+    // (0x5c6e10) binds garrison and visiting armies. select_army (0x5c8080)
+    // records the current pair; DoCommand (0x5d4c10) latches the source
     // and merges/splits/swaps it into the destination pair.
     strip* garrisonStrip;  // +0x11c
     strip* heroStrip;  // +0x120
@@ -811,7 +811,7 @@ public:
     int lastHover;  // +0x194  ctor -1
     int lastQualifier;  // +0x198  ctor -1
     // Dreamcast command at +0x1a8 maps to PC +0x19c; Main and the
-    // garrison handler pass this action code directly to doCommand.
+    // garrison handler pass this action code directly to DoCommand.
     int command;  // +0x19c  ctor -1
     // +0x1a0/+0x1a8: Dreamcast townManager fields `canBuyMask` and
     // `canBuildMask`, both T_QUAD. SetupCastle independently proves the
@@ -847,7 +847,7 @@ public:
     CNetMsgHandler* pNetMsgHandlerSave;
     int objToBuild;  // +0x1b8  ctor -1
     // +0x1bc: the town's current modal page. DoHall 0x5d27b0 stores its
-    // `new THallWindow(townToView->type)` here and handleMageGuildClick
+    // `new THallWindow(townToView->type)` here and handle_mage_guild_click
     // its TMageGuildWindow, each driving the whole modal run - DrawWindow,
     // DoModal, delete - through it; THallWindow's handler broadcasts to it.
     // Original Dreamcast dialogWindow, typed CAdvPopup* there; both pages
@@ -858,16 +858,16 @@ public:
     int divideStatus;  // +0x1c4  ResetStrips
     char recruitSelected[0x4];  // +0x1c8  untouched by the retail bodies
     // Retail 0x5d8480 (dc 0x17b318). Inferno's Castle Gate.
-    void doTownGate();
-    void moveHero(town* fromTown, town* toTown);
-    void updateTownInfo();
-    void moveHeroFromGarrison();
+    void DoTownGate();
+    void MoveHero(town* fromTown, town* toTown);
+    void UpdateTownInfo();
+    void MoveHeroFromGarrison();
     // DC public ?DrawTown@townManager@@QAAXHH_N@Z; NB11 lowers bool to a byte.
-    void drawTown(int update, int incFrame, bool drawHotspots);
-    void newStrips();
-    void armyCommand(strip* whichStrip, int i, int shift, unsigned char join_dialog);
-    void swapHeroes();
-    void moveHeroToGarrison();
+    void DrawTown(int update, int incFrame, bool drawHotspots);
+    void NewStrips();
+    void ArmyCommand(strip* whichStrip, int i, int shift, unsigned char join_dialog);
+    void SwapHeroes();
+    void MoveHeroToGarrison();
     // +0x1cc, seven bytes - the dwelling slot each of the fort page's
     // seven base rows is currently showing. TCastleWindow's
     // constructor uses each byte as the column of this town's 14-wide
@@ -876,24 +876,24 @@ public:
     // under the same 0x10 shift that puts divideStatus/recruitSelected
     // at +0x1c4/+0x1c8.
     unsigned char currentDwellingIDOff[7];
-    void resetStrips();
-    void setCommandAndText(message& msg);
-    void showText();
-    void setArmyCommand(int splitEnabled, unsigned char join_dialog);
-    void doCommand(int inCommand, unsigned char isGarrison,
+    void ResetStrips();
+    void SetCommandAndText(message& msg);
+    void ShowText();
+    void SetArmyCommand(int splitEnabled, unsigned char join_dialog);
+    void DoCommand(int inCommand, unsigned char isGarrison,
                    type_garrison_base_window* garrisonWindow);
-    void cycleOutline(const int objectIndex, const int x, const int y,
+    void CycleOutline(const int objectIndex, const int x, const int y,
                       const int w, const int h);
     // Retail 0x5d5f30. Prices `buildingId`, puts up TBuyBuildWindow over
     // the town page and, if the player confirms, debits the cost.
     // `bQuickView` shows the panel read-only through DoQuickView instead
     // of running the dialog, and makes the result unconditionally 0.
-    int buyBuild(int buildingId, int infoOnly, int bQuickView);
+    int BuyBuild(int buildingId, int infoOnly, int bQuickView);
     // Retail 0x5d6a80. Commits a purchase to the town: builds it,
     // re-syncs every panorama object's visibility, fizzles the new
     // building in over the saved rectangle and cycles its outline.
-    void buildObj(int buildingId);
-    void redrawTownScreen();
+    void BuildObj(int buildingId);
+    void RedrawTownScreen();
     // castle.obj's, retail 0x461190 (dc 0x5c278) - the carve row
     // directly after castle.cpp's two claimed ones, and DoHall is its
     // only caller in the image. Declared here, defined over there.
@@ -902,24 +902,24 @@ public:
     // names, populations and creature names, and the six creature-stat
     // columns. Takes the page it is filling, because it broadcasts every
     // one of those through the window rather than through the manager.
-    void setupWell(TCastleWindow* wellWin);
-    void setupMage(heroWindow* mageWin);
+    void SetupWell(TCastleWindow* wellWin);
+    void SetupMage(heroWindow* mageWin);
 
     townManager();
-    void unloadTown();
+    void UnloadTown();
     // Original publics SetupTown/ChangeTown are QAAX_N@Z, independently
     // proving bool fade despite the lowered byte record. Complete retains
-    // the same Boolean domain; setupTown owns the full retail 0x5c6870 body.
-    void setupTown(bool fade);
-    void setupExtraStuff();
-    void changeTown(bool fade);
-    void createPopupBank(heroWindow* parent);
-    void doPortalOfSummoning();
+    // the same Boolean domain; SetupTown owns the full retail 0x5c6870 body.
+    void SetupTown(bool fade);
+    void SetupExtraStuff();
+    void ChangeTown(bool fade);
+    void create_popup_bank(heroWindow* parent);
+    void DoPortalOfSummoning();
 
 private:
-    void doSkeletonTransformer();
-    void doHall();
-    void selectArmy(strip* whichStrip, long i, unsigned char join_dialog);
+    void DoSkeletonTransformer();
+    void DoHall();
+    void select_army(strip* whichStrip, long i, unsigned char join_dialog);
     void showBuildingInfo(int buildingId, unsigned char rightClick);
 
 public:
@@ -929,20 +929,20 @@ public:
     // university window over the four elemental schools or the
     // building's own description when there is no hero to teach.
     void doUniversity();
-    void handleMageGuildClick();
-    void setHeroCommand();
+    void handle_mage_guild_click();
+    void SetHeroCommand();
     virtual int open(int newPriority) OVERRIDE;  // slot 0, 0x5c63c0
     virtual void close() OVERRIDE;  // slot 1, 0x5c71b0
     virtual int main(message& msg) OVERRIDE;
-    void doTownTavern();
+    void DoTownTavern();
 
 private:
-    void handleHallClick();
+    void handle_hall_click();
 };
 
 extern townManager* gpTownManager;
 
-void doShipyard(int type);
+void DoShipyard(int type);
 
 // --- type_monster_join_window ---
 

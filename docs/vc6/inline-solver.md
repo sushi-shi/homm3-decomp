@@ -310,7 +310,7 @@ edits, 3 only a root-cb shift, 7 only a library-body change, 9 only the
 removal of a call whose count must change, and 41 nothing within two edits.
 Leads worth native evidence:
 
-- `townManager::main`: `doSkeletonTransformer` costs 167 and is expanded at
+- `townManager::main`: `DoSkeletonTransformer` costs 167 and is expanded at
   budget 8377; only a body of 175 or more (never saved) leaves retail's
   call, i.e. retail's helper is at least 8 tuples heavier.
 - `oldmain`: about eleven free candidate calls after `ShowProgressBar();`

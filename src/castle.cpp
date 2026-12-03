@@ -522,7 +522,7 @@ int THallWindow::windowHandler(message& msg)
                     if (gpTownManager->objects[i]->objId == building)
                         break;
                 }
-                closeRequested = gpTownManager->buyBuild(building,
+                closeRequested = gpTownManager->BuyBuild(building,
                         gpTownManager->currTown->HasBuilding(building, true)
                             || !(gpTownManager->canBuildMask & bitNumber[building])
                             || !(gpTownManager->canBuyMask & bitNumber[building]),

@@ -462,7 +462,7 @@ void recruitUnit::close()
     gpWindowManager->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (type == RECRUIT_SOURCE_TOWN && updateNeeded && bInTownMainScreen) {
-        gpTownManager->resetStrips();
+        gpTownManager->ResetStrips();
         gpTownManager->townBank->Update(true, false);
     }
     status = 0;

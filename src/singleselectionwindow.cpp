@@ -8267,7 +8267,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
         TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
                         TownPix->GetHeight(), gpWindowManager->screenBitmap,
                         176, position * 50 + 130, false, true);
-        tinyFont->DrawBoundedString(townManager::getTownTypeName(townType),
+        tinyFont->DrawBoundedString(townManager::GetTownTypeName(townType),
             gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         int face = getDisplayFace(playerPos);
         if (face != -1) {
@@ -8340,7 +8340,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
             TownPix->Draw(0, town * 2 + 2, 0, 0, TownPix->GetWidth(),
                 TownPix->GetHeight(), gpWindowManager->screenBitmap, 176,
                 position * 50 + 130, false, true);
-            tinyFont->DrawBoundedString(townManager::getTownTypeName(town),
+            tinyFont->DrawBoundedString(townManager::GetTownTypeName(town),
                 gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }

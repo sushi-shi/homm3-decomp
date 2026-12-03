@@ -1865,7 +1865,7 @@ though the control-flow skeleton agreed.
 Consolidating the admitted artifact constants in `artifact_type.h` restores
 that domain without importing artifact traits or STL into army-only consumers.
 A full 95-TU rebuild improves the cheat handler from 89.4690% to 90.2966%,
-restores exact `hero::equipArtifact` and `townManager::handleMageGuildClick`,
+restores exact `hero::equipArtifact` and `townManager::handle_mage_guild_click`,
 and improves the adventure cheat, crossover-hero and combat-command callers.
 No function score decreases. The spellbook caller bodies need no casts,
 new constructor overloads, or field-by-field workaround.

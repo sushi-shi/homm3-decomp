@@ -25,7 +25,7 @@
 
 void aiEquipArtifacts(hero* currentHero);
 void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
-void doMonsterJoinDialog(hero* currentHero, TCreatureType creature,
+void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
                             int amount);
 
 // DC dialog ownership changed with the quest representation. In the old
@@ -2307,7 +2307,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
             if (humanPlayer) {
                 TCreatureType creature;
                 creature = TCreatureType(m_value.m_creature.m_creatureType);
-                doMonsterJoinDialog(currentHero, creature,
+                do_monster_join_dialog(currentHero, creature,
                     m_value.m_creature.m_count);
             } else {
                 TCreatureType creature;

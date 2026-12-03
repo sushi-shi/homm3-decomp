@@ -1399,7 +1399,7 @@ TTerrainType armyGroup::GetNativeTerrain() const
         if (m_armies[i] == eCreatureNone)
             continue;
         int alignment = gpGame->getAlignment(m_armies[i]);
-        TTerrainType terrain = townManager::getNativeTerrain(alignment);
+        TTerrainType terrain = townManager::GetNativeTerrain(alignment);
         if (native != eTerrainNone) {
             if (terrain != native)
                 return eTerrainNone;

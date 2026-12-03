@@ -21,7 +21,7 @@ struct spell_level_order {
 // because townmgr.h rides in recruit.cpp's closure and one declarator there
 // costs recruitUnit::Update (the known include-set-sensitive row, and
 // recruit.cpp's own +0x1b0 note records the same trade).
-void doEventGarrison(hero* inHero, garrison* thisGarrison);
+void DoEventGarrison(hero* inHero, garrison* thisGarrison);
 
 // Retail .data 0x691208; original DC public ?gbGoSoloTest@@3_NA.
 // DoCombat uses both GoSolo flags to select the replay path.

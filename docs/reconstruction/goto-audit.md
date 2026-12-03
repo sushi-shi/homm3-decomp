@@ -279,7 +279,7 @@ evidence against replacing every goto mechanically.
 | `placeLargeObstacle` | Negative-ID guard inside retry loop | 100% | 93.7079% |
 | `powEffect` | Inverted frame-count continue guard | 96.2927% | 96.2378% |
 | Multiplayer widget handler | Duplicate exit-flag/return tail only | 97.4932% | 96.4714% |
-| `getBuildingInfo` | Combined custom-building guard | 100% | 97.7551% |
+| `GetBuildingInfo` | Combined custom-building guard | 100% | 97.7551% |
 | `townManager::main` | Eleven per-arm popup bodies | 90.2738% | 73.3704% |
 | Resource-trade update | Decimal format in both conditional arms | 88.5391% | 86.8941% |
 | Campaign handler | Shared exit flag | 84.4576% | 83.7571% |
@@ -809,7 +809,7 @@ contribution, including local data and every relocation kind/name/addend:
 | Function | Removed | Retained source form | Bytes / references | Score |
 | --- | ---: | --- | ---: | ---: |
 | `CampaignWindowHandler` | 2 | Breakable dispatch scope before common message stores | 621 / 43 | 84.4576% |
-| `getBuildingInfo` | 1 | Separate Extra/Special tests in one `for`/`break` scope | 824 / 22 | 100% |
+| `GetBuildingInfo` | 1 | Separate Extra/Special tests in one `for`/`break` scope | 824 / 22 | 100% |
 | `advManager::doEventWitchHut` | 1 | Learning returns after `giveSS`; rejection arms share an ordinary dialog tail | 424 / 20 | 100% |
 
 Campaign `do` and `for` scopes are identical. Moving only the selected-campaign

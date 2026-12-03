@@ -96,7 +96,7 @@ Ledger after the batch: 831 pending, 7 retain, 6 canonical, 1 reuse.
 | --- | --- | --- |
 | `CNetPlayerHandler::MAX_PLAYERS` / `EPlayerCount::NUM_PLAYERS` | merged | the class constant was initialised from `NUM_PLAYERS` and bounds the per-seat arrays; 32 uses take `NUM_PLAYERS` |
 | `CHotSeatMan::MAX_PLAYERS` | pending, reuse decided | same eight seats; `remote.h` does not reach `game.h` |
-| townmgr `EXIT/CANCEL/BUY_BUTTON_ID` (seven blocks) | pending, reuse of `DIALOG_RETURN_CLOSE/CANCEL/OK` decided | `m_dialogReturn = TTownScreenWindow::EXIT_BUTTON_ID` and `m_dialogReturn == TBuyBuildWindow::BUY_BUTTON_ID`: the button id is the reply. Three blocks are blocked by `townManager::main` and `buyBuild` (below 100); the other four wait for one batch |
+| townmgr `EXIT/CANCEL/BUY_BUTTON_ID` (seven blocks) | pending, reuse of `DIALOG_RETURN_CLOSE/CANCEL/OK` decided | `m_dialogReturn = TTownScreenWindow::EXIT_BUTTON_ID` and `m_dialogReturn == TBuyBuildWindow::BUY_BUTTON_ID`: the button id is the reply. Three blocks are blocked by `townManager::main` and `BuyBuild` (below 100); the other four wait for one batch |
 | `EMapSize` / `EMapDimension` | pending, reuse decided | both case the map header's size field; `EMapSize`'s only uses are in the non-exact `TCampaignBrief::Select` |
 | `ECampaignStartOptionType` / editor `TScenarioOptionsType` | pending | one h3c field; the game's uses are in the non-exact `ScenarioStruct::read` |
 | `ScholarAwards` / editor `TScholar::TRewardType` | retain | Dreamcast-proven game enum; the editor declares the same h3m field in its own spelling |
@@ -376,7 +376,7 @@ Merges (each one commit):
 
 | Copy | Into | Evidence |
 | --- | --- | --- |
-| cmbtmgr.h `ECombatTerrainValue` (1/6) | `TTerrainType` `eTerrainSand`/`eTerrainSubterranean` | `determineCombatTerrain` stores them into the terrain int it also fills from `getNativeTerrain`, `eTerrainWater` and `GroundSet` |
+| cmbtmgr.h `ECombatTerrainValue` (1/6) | `TTerrainType` `eTerrainSand`/`eTerrainSubterranean` | `determineCombatTerrain` stores them into the terrain int it also fills from `GetNativeTerrain`, `eTerrainWater` and `GroundSet` |
 | cmbtmgr.h `ECombatMineType` (4/6) | `EGameResource` `CRYSTAL`/`GOLD` | compared with `mine::type`, the mine's resource |
 | philai `AI_HERO_MOVE_SLEEP_DAY` | `EDayOfWeek::DAY_OF_WEEK_SUNDAY` | both compare `game::day` with 7 |
 | singleselectionwindow `EWaitDialogCreatures` | `TCreatureType` `eCreatureDevil`/`eCreatureArchDevil` | the rerolled creature indexes `akCreatureTypeTraits` |

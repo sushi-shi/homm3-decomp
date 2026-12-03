@@ -660,7 +660,7 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
         return;
     }
 
-    doShipyard(0);
+    DoShipyard(0);
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK
         && gpGame->createBoat(
                cell->m_shipyardInfo.boatX,
@@ -1093,7 +1093,7 @@ void advManager::doEventArtifact(hero* current_hero, NewmapCell* cell,
 // monsters_* family below.
 void aiJoinDecision(hero* current_hero, TCreatureType creature,
                     short amount);
-void doMonsterJoinDialog(hero* inHero, armyGroup* monsters, int flag);
+void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
 
 // DC and Mac
 // place showRewards before addReward and giveBlackBoxReward. Restoring
@@ -1397,7 +1397,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     }
     if (joinDialogNeeded) {
-        doMonsterJoinDialog(current_hero, &newCreatures, 0);
+        do_monster_join_dialog(current_hero, &newCreatures, 0);
     }
     if (experienceGained > 0)
         current_hero->giveExperience(experienceGained, 1, true);
@@ -2547,7 +2547,7 @@ void advManager::doEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
     }
 }
 
-void doMonsterJoinDialog(hero* inHero, armyGroup* monsters, int flag);
+void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
 
 VA(0x004a39a0, 0x21D)
 DC_ADDRESS(0x094314, 0x1c0)
@@ -2558,7 +2558,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
     mine* currentMine = gpGame->getMine(cell->m_extraInfo);
     if (gpGame->onSameTeam(currentMine->playerOwner, g_netLocalGamePos)) {
         if (currentMine->playerOwner == g_netLocalGamePos && human)
-            doMonsterJoinDialog(current_hero, &currentMine->m_guards, 1);
+            do_monster_join_dialog(current_hero, &currentMine->m_guards, 1);
         return;
     }
 
@@ -3730,7 +3730,7 @@ void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
 unsigned char aiBribeMonsters(const hero* current_hero, NewmapCell* cell,
                               TCreatureType type, short amount,
                               long gold_cost);
-void doMonsterJoinDialog(hero* inHero, TCreatureType type, int amount);
+void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // EraseAndFizzle is inlined here exactly as in monsters_fight.
 
@@ -3801,7 +3801,7 @@ bool advManager::monstersJoin(hero* current_hero, NewmapCell* cell,
     gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
     if (!current_hero->heroArmy.Add(monType, numMons, -1)) {
         if (human_player)
-            doMonsterJoinDialog(current_hero, monType, numMons);
+            do_monster_join_dialog(current_hero, monType, numMons);
         else
             aiJoinDecision(current_hero, monType, numMons);
     }
@@ -3864,7 +3864,7 @@ bool advManager::monstersSellOut(hero* current_hero, NewmapCell* cell,
     gpGame->player[current_hero->playerOwner].resources[GOLD] -= cost;
     if (!current_hero->heroArmy.Add(monType, numMons, -1)) {
         if (human_player)
-            doMonsterJoinDialog(current_hero, monType, numMons);
+            do_monster_join_dialog(current_hero, monType, numMons);
         else
             aiJoinDecision(current_hero, monType, numMons);
     }
@@ -4587,7 +4587,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!human_player)
             aiEnterGarrison(current_hero, thisGarrison);
         else
-            doEventGarrison(current_hero, thisGarrison);
+            DoEventGarrison(current_hero, thisGarrison);
         break;
     }
     case HERO:
@@ -4876,7 +4876,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (heroPos != point) {
             gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
             gpMouseManager->ShowPointer(1);
-            doMapTavern(point);
+            DoMapTavern(point);
             advWindow->UpdateHeroLocators(-1, 1, 1);
         }
         break;
@@ -5446,7 +5446,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
 // townmgr.obj's creature-type join report (0x5d11d0, reconstructed there),
 // repeated for the creature-bank joiner arm; monstersJoin and
 // monstersSellOut use the declaration above.
-void doMonsterJoinDialog(hero* inHero, TCreatureType type, int amount);
+void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // E:\gamedcs\events.cpp:5661
 // DC proves the original cText parameter is char*, even though this version
@@ -5560,7 +5560,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         if (!who->heroArmy.Add(bank.reward_creature, bank.reward_creatures,
                            -1)) {
             if (human_player)
-                doMonsterJoinDialog(
+                do_monster_join_dialog(
                     who, bank.reward_creature,
                     bank.reward_creatures);
             else

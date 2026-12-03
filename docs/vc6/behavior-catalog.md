@@ -1180,7 +1180,7 @@ reproduces the compact selector table and reaches 100%; the full build loses
 no MAX. Equal case results do not establish shared source labels, and a case
 equal to the default can still affect VC6 table construction.
 
-`townManager::setCommandAndText` (0x5c77a0) has another equal-default
+`townManager::SetCommandAndText` (0x5c77a0) has another equal-default
 case group: Mac sends both no-hotspot (-1) and panorama (147) to 0x1bfe04,
 separate from default at 0x1c057c. Separating only -1 lowers the score;
 restoring both labels raises 99.03 → 99.7496. Native strip-before-index

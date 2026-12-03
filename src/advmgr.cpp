@@ -2119,7 +2119,7 @@ MAC_ADDRESS(0x00ae24, 0x6c)
 void setTownHelp(char* buffer, const NewmapCell* cell)
 {
     const town* mapTown = gpGame->getTown(cell->m_extraInfo);
-    const char* townTypeName = townManager::getTownTypeName(cell->objectIndex);
+    const char* townTypeName = townManager::GetTownTypeName(cell->objectIndex);
     const char* townName = mapTown->m_name.c_str();
     sprintf(buffer, DATA_COMPGEN(
         0x0065f3d4, rolloverTownFormat, "%s, %s"),

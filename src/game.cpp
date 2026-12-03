@@ -9701,8 +9701,8 @@ void game::setSpecialRumour()
         while (iRetries++ < g_specialRumourAttempts) {
             int iRoll2 = Random(g_specialRumourFirstCategory,
                                   g_specialRumourLastCategory);
-            getCategoryStats(iRoll2, value, index);
-            sortStats(value, index);
+            GetCategoryStats(iRoll2, value, index);
+            SortStats(value, index);
 
             if (value[0] != value[1]) {
                 if (iRoll2 == g_specialRumourFirstCategory) {
