@@ -461,7 +461,7 @@ void recruitUnit::close()
     // uses.
     gpWindowManager->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-    if (type == RECRUIT_SOURCE_TOWN && updateNeeded && m_inTownMainScreen) {
+    if (type == RECRUIT_SOURCE_TOWN && updateNeeded && bInTownMainScreen) {
         gpTownManager->resetStrips();
         gpTownManager->m_resourceDisplay->update(true, false);
     }
@@ -932,7 +932,7 @@ int recruitUnit::main(message& msg)
                 } else if (currArmyGroup->canJoin(monsterType)) {
                     currArmyGroup->add(monsterType, numberToBuy, -1);
                 } else {
-                    if (m_currArmyGroupIsTownGarrison) {
+                    if (bCurrArmyGroupIsTownGarrison) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
@@ -1038,10 +1038,10 @@ recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
 {
     type = RECRUIT_SOURCE_NONE;
     view_only = 0;
-    m_inTownMainScreen = 0;
+    bInTownMainScreen = 0;
     thisHero = NULL;
     currArmyGroup = newGroup;
-    m_currArmyGroupIsTownGarrison = groupIsTownGarrison;
+    bCurrArmyGroupIsTownGarrison = groupIsTownGarrison;
     monsterType = monType1;
     numAvail = numMon1;
     selectedPosition = 0;
@@ -1074,10 +1074,10 @@ recruitUnit::recruitUnit(hero* _thisHero,
     // baseManager construction.
     type = RECRUIT_SOURCE_NONE;
     view_only = 0;
-    m_inTownMainScreen = 0;
+    bInTownMainScreen = 0;
     thisHero = _thisHero;
     currArmyGroup = NULL;
-    m_currArmyGroupIsTownGarrison = 0;
+    bCurrArmyGroupIsTownGarrison = 0;
     monsterType = monType1;
     numAvail = numMon1;
     selectedPosition = 0;
@@ -1098,13 +1098,13 @@ DC_ADDRESS(0x11ae58, 0xca)
 MAC_ADDRESS(0x15093c, 0x130)
 recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainScreen)
 {
-    m_inTownMainScreen = inInTownMainScreen;
+    bInTownMainScreen = inInTownMainScreen;
     type = RECRUIT_SOURCE_TOWN;
     thisHero = NULL;
     monsterType = g_dwellingType[newTown->townType][newDwellingIndex];
     numAvail = &newTown->population[newDwellingIndex];
     currArmyGroup = &newTown->getArmy();
-    m_currArmyGroupIsTownGarrison = 1;
+    bCurrArmyGroupIsTownGarrison = 1;
     view_only = newTown->m_owner != g_netLocalGamePos;
     MonType2 = eCreatureNone;
     MonType3 = eCreatureNone;

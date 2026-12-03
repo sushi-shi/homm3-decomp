@@ -174,11 +174,11 @@ public:
     long goldPerTroop;
     int altResource;
     int resourcesPerTroop;
-    int m_inTownMainScreen;
+    int bInTownMainScreen;
     // Dreamcast pointer 0x4811 and NH3API: heroWindow* at +0x94.
     heroWindow* errorWin;
     armyGroup* currArmyGroup;
-    unsigned char m_currArmyGroupIsTownGarrison;
+    unsigned char bCurrArmyGroupIsTownGarrison;
     // Naturally aligned at +0xa0 between the +0x9c flag and +0xa4 updateNeeded.
     int addIndex;
 
