@@ -639,10 +639,10 @@ MAC_ADDRESS(0x03e254, 0x58)
 type_spell_choice::type_spell_choice()
     : type_enchant_data(SPELL_NONE, eMasteryNone, 0, 0)
 {
-    m_value = 0;
+    value = 0;
     m_target = -1;
-    m_secondTargetHex = -1;
-    m_castNow = 0;
+    second_target_hex = -1;
+    cast_now = 0;
 }
 
 VA(0x00436980, 0x35)
@@ -652,10 +652,10 @@ MAC_ADDRESS(0x03e2ac, 0x48)
 type_spell_choice::type_spell_choice(ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration)
     : type_enchant_data(newSpell, newMastery, newPower, newDuration)
 {
-    m_value = 0;
+    value = 0;
     m_target = -1;
-    m_secondTargetHex = -1;
-    m_castNow = 0;
+    second_target_hex = -1;
+    cast_now = 0;
 }
 
 // Original: type_AI_spellcaster::initialize; ai_tactical.cpp:779
@@ -892,10 +892,10 @@ void type_AI_spellcaster::considerAreaEffect(type_spell_choice& choice) const
             continue;
         long value = getAreaEffectValue(choice.spell, baseDamage,
                                            choice.mastery, hex);
-        if (value > choice.m_value) {
+        if (value > choice.value) {
             choice.m_target = hex;
-            choice.m_value = value;
-            choice.m_castNow = 1;
+            choice.value = value;
+            choice.cast_now = 1;
         }
     }
 }
@@ -948,10 +948,10 @@ void type_AI_spellcaster::considerChainLightning(type_spell_choice& choice) cons
                                                    creatureCast)) {
             long value = getChainLightningValue(choice.power,
                                                     choice.mastery, target);
-            if (value > choice.m_value) {
-                choice.m_value = value;
+            if (value > choice.value) {
+                choice.value = value;
                 choice.m_target = target->gridIndex;
-                choice.m_castNow = 1;
+                choice.cast_now = 1;
             }
         }
     }
@@ -972,8 +972,8 @@ void type_AI_spellcaster::considerMassDamage(
                                                m_enemySide, enemy_hero);
     long friendlyDamage = getGroupDamageValue(choice.spell, baseDamage,
                                                   m_side, m_ourHero);
-    choice.m_value = getMassDamageEffect(enemyDamage, friendlyDamage);
-    choice.m_castNow = 1;
+    choice.value = getMassDamageEffect(enemyDamage, friendlyDamage);
+    choice.cast_now = 1;
 }
 
 VA(0x004373f0, 0x34)
@@ -2012,23 +2012,23 @@ void type_AI_spellcaster::considerSingleEnchantment(type_spell_choice& choice, l
                 && group != m_side && value > 0
                 && choice.spell != SPELL_DISPEL)
             value = (50 - target->getMagicMirrorChance()) * value * 2 / 100;
-        if (value > choice.m_value) {
+        if (value > choice.value) {
             best = target;
-            choice.m_value = value;
+            choice.value = value;
             choice.m_target = target->gridIndex;
         }
     }
     if (best == NULL)
         return;
     if (group == m_side) {
-        choice.m_castNow = best == gpCombatManager->getCurrentArmy()
+        choice.cast_now = best == gpCombatManager->getCurrentArmy()
                 || isLastAction()
                 || (akSpellTraits[choice.spell].m_flags & SPELL_FLAG_AI_CAST_AT_ONCE);
     } else {
-        choice.m_castNow = shouldAttackNow(*best);
+        choice.cast_now = shouldAttackNow(*best);
     }
     if (choice.spell == SPELL_HASTE)
-        choice.m_castNow = 1;
+        choice.cast_now = 1;
 }
 
 // The per-stack value goes through get_enchantment_function's
@@ -2060,8 +2060,8 @@ void type_AI_spellcaster::considerEnchantment(type_spell_choice& choice, long gr
                                             creatureCast))
             value += (this->*valueOf)(target, choice);
     }
-    choice.m_castNow = 1;
-    choice.m_value = value;
+    choice.cast_now = 1;
+    choice.value = value;
 }
 
 // E:\gamedcs\ai_tactical.cpp:2553
@@ -2074,7 +2074,7 @@ void type_AI_spellcaster::considerEnchantment(type_spell_choice& choice, long gr
 // m_nextActionGridIndex and m_nextActionExtra rather than anything it
 // computed itself: AI_ORDER_MOVE_AND_ATTACK is the order that relocates,
 // m_nextActionGridIndex is the hex chosen, and m_nextActionExtra is what
-// lands in choice.m_secondTargetHex.
+// lands in choice.second_target_hex.
 
 // Those calls also PERTURB the AI target state for both sides, so the
 // body latches a flag the first time it commits to one and re-runs
@@ -2111,12 +2111,12 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
             continue;
         if (gpCombatManager->m_nextActionGridIndex == ourArmy->gridIndex)
             continue;
-        if (gain <= choice.m_value)
+        if (gain <= choice.value)
             continue;
-        choice.m_value = gain;
+        choice.value = gain;
         choice.m_target = ourArmy->gridIndex;
-        choice.m_secondTargetHex = gpCombatManager->m_nextActionExtra;
-        choice.m_castNow =
+        choice.second_target_hex = gpCombatManager->m_nextActionExtra;
+        choice.cast_now =
             ourArmy == gpCombatManager->getCurrentArmy()
             || ourArmy->isIncapacitated()
             || isLastAction();
@@ -2142,7 +2142,7 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
 // live value ahead and the odds ladder at its bottom rung) doubles the
 // value.
 
-// The trailing choice.m_castNow is consider_teleport's test once more,
+// The trailing choice.cast_now is consider_teleport's test once more,
 // here with win_likely standing in for its isIncapacitated call.
 
 // DC lines 2674-2675 call get_current_army and is_last_action in one
@@ -2195,11 +2195,11 @@ void type_AI_spellcaster::considerResurrect(type_spell_choice& choice) const
             * healable);
         if (estimate.awake_friendly_value > estimate.awake_enemy_value && estimate.rounds_left <= 1)
             value += value;
-        if (value <= choice.m_value)
+        if (value <= choice.value)
             continue;
-        choice.m_value = value;
+        choice.value = value;
         choice.m_target = hex;
-        choice.m_castNow =
+        choice.cast_now =
             ourArmy == gpCombatManager->getCurrentArmy()
             || win_likely
             || isLastAction();
@@ -2257,12 +2257,12 @@ void type_AI_spellcaster::considerSacrifice(type_spell_choice& choice, const arm
             continue;
         if (estimate.awake_friendly_value > estimate.awake_enemy_value && estimate.rounds_left <= 1)
             value += value;
-        if (value <= choice.m_value)
+        if (value <= choice.value)
             continue;
-        choice.m_value = value;
+        choice.value = value;
         choice.m_target = targetHex;
-        choice.m_secondTargetHex = victim->gridIndex;
-        choice.m_castNow =
+        choice.second_target_hex = victim->gridIndex;
+        choice.cast_now =
             healedArmy == gpCombatManager->getCurrentArmy()
             || win_likely
             || isLastAction();
@@ -2541,8 +2541,8 @@ void type_AI_spellcaster::considerEarthquake(type_spell_choice& choice) const
                                                   estimate.lowest_defense)
                  * damage / (total * 3);
     }
-    choice.m_value = value;
-    choice.m_castNow = 1;
+    choice.value = value;
+    choice.cast_now = 1;
 }
 
 // E:\gamedcs\ai_tactical.cpp:3093
@@ -2558,12 +2558,12 @@ void type_AI_spellcaster::considerSummon(type_spell_choice& choice) const
         return;
     long power = choice.getMasteryValue() * choice.power;
     if (estimate.kills_only) {
-        choice.m_value = power * 1000;
+        choice.value = power * 1000;
     } else {
         TCreatureType summoned = getElementalType(choice.spell);
-        choice.m_value = akCreatureTypeTraits[summoned].AI_value * power;
+        choice.value = akCreatureTypeTraits[summoned].AI_value * power;
     }
-    choice.m_castNow = 1;
+    choice.cast_now = 1;
 }
 
 VA(0x0043bb20, 0x3FC)
@@ -2591,7 +2591,7 @@ void type_AI_spellcaster::considerSpell(type_spell_choice& choice) const
         if (choice.mastery == eMasteryExpert) {
             type_spell_choice mirror = choice;
             considerEnchantment(mirror, m_enemySide);
-            choice.m_value += mirror.m_value;
+            choice.value += mirror.value;
         }
         break;
     }
@@ -2750,7 +2750,7 @@ long type_AI_spellcaster::getOgreMageValue(const army* target) const
     if (spellTargetsASingleArmy(SPELL_BLOODLUST, mastery))
         return getBloodLustValue(target, choice);
     considerEnchantment(choice, m_side);
-    return choice.m_value;
+    return choice.value;
 }
 
 VA(0x0043c4a0, 0x180)
@@ -2776,7 +2776,7 @@ long type_AI_spellcaster::getCaliphValue(const army* target) const
                 total += (this->*valueOf)(target, choice);
             } else {
                 considerEnchantment(choice, m_side);
-                total += choice.m_value;
+                total += choice.value;
             }
         }
     }
@@ -2941,23 +2941,23 @@ bool type_AI_spellcaster::castSpell(bool retreating)
         type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                   mastery, power, duration);
         considerSpell(choice);
-        if (choice.m_value <= 0)
+        if (choice.value <= 0)
             continue;
         if (m_ourHero->mana >= cost * 7)
-            choice.m_value = choice.m_value * 5 / 2;
+            choice.value = choice.value * 5 / 2;
         else
-            choice.m_value = static_cast<long>(
-                sqrt(static_cast<double>(m_ourHero->mana / cost)) * choice.m_value);
-        choice.m_value = random(75, 100) * choice.m_value / 100;
-        if (choice.m_value > best.m_value)
+            choice.value = static_cast<long>(
+                sqrt(static_cast<double>(m_ourHero->mana / cost)) * choice.value);
+        choice.value = random(75, 100) * choice.value / 100;
+        if (choice.value > best.value)
             best = choice;
     }
     if (best.spell != SPELL_NONE) {
-        if (best.m_castNow || retreating) {
+        if (best.cast_now || retreating) {
             gpCombatManager->m_nextAction = AI_ORDER_CAST_SPELL;
             gpCombatManager->m_nextActionExtra = best.spell;
             gpCombatManager->m_nextActionGridIndex = best.m_target;
-            gpCombatManager->m_nextActionGridIndex2 = best.m_secondTargetHex;
+            gpCombatManager->m_nextActionGridIndex2 = best.second_target_hex;
             return true;
         }
     }

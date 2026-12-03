@@ -443,7 +443,7 @@ void type_AI_combat_data::getChainLightningValue(type_spell_choice& choice, cons
         target = getNextChainLightningTarget(excluded, defender, target, damage);
         if (target < 0)
             break;
-        choice.m_value += defender.creatures[target].getSpellDamage(
+        choice.value += defender.creatures[target].getSpellDamage(
             choice.spell, current_hero, defender.current_hero, damage);
         excluded |= 1 << target;
     }
@@ -462,7 +462,7 @@ void type_AI_combat_data::getAreaValue(type_spell_choice& choice, const type_AI_
                                                            defender.current_hero, damage);
         if (value <= 0)
             continue;
-        choice.m_value += value;
+        choice.value += value;
         if (--extraTargets == 0)
             break;
     }
@@ -482,12 +482,12 @@ void type_AI_combat_data::getDamageSpellValue(type_spell_choice& choice, const t
     for (long i = defender.creatures.size(); i-- > 0; ) {
         long value = defender.creatures[i].getSpellDamage(choice.spell, current_hero,
                                                            defender.current_hero, damage);
-        if (value > choice.m_value) {
+        if (value > choice.value) {
             choice.m_target = i;  // Target before value, as in DC 569/570.
-            choice.m_value = value;
+            choice.value = value;
         }
     }
-    if (choice.m_value <= 0)
+    if (choice.value <= 0)
         return;
     switch (choice.spell) {
     case SPELL_CHAIN_LIGHTNING:
@@ -607,7 +607,7 @@ void type_AI_combat_data::getMassDamageValue(
     long ownDamage = getMassDamageValue(choice, current_hero);
     long defenderDamage = defender.getMassDamageValue(choice, current_hero);
     if (ownDamage < total_combat_value && ownDamage < defenderDamage)
-        choice.m_value = defenderDamage - ownDamage;
+        choice.value = defenderDamage - ownDamage;
 }
 
 // E:\gamedcs\ai_combat.cpp:747
@@ -645,10 +645,10 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, const h
         const type_monster_data& monster = creatures[i];
         long value = monster.getEnchantmentValue(choice, castingHero, current_hero);
         if (mass) {
-            choice.m_value += value;
-        } else if (choice.m_value < value) {
+            choice.value += value;
+        } else if (choice.value < value) {
             choice.m_target = i;
-            choice.m_value = value;
+            choice.value = value;
         }
     }
 }
@@ -679,9 +679,9 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, type_AI
         defender.getEnchantmentValue(choice, current_hero);
         if (choice.mastery != eMasteryAdvanced)
             return;
-        if (ourChoice.m_value >= choice.m_value)
+        if (ourChoice.value >= choice.value)
             return;
-        choice.m_secondTargetHex = choice.m_target;
+        choice.second_target_hex = choice.m_target;
         choice.m_target = -1;
         return;
     }
@@ -718,8 +718,8 @@ void type_AI_combat_data::castEnchantment(type_spell_choice& choice, type_AI_com
     if (choice.spell == SPELL_DISPEL) {
         if (choice.mastery < eMasteryExpert) {
             if (choice.m_target < 0) {
-                if (choice.m_secondTargetHex >= 0) {
-                    choice.m_target = choice.m_secondTargetHex;
+                if (choice.second_target_hex >= 0) {
+                    choice.m_target = choice.second_target_hex;
                     defender.castEnchantment(choice, current_hero, 0);
                 }
             } else {
@@ -756,8 +756,8 @@ void type_AI_combat_data::getSummoningValue(type_spell_choice& choice) const
         for (long i = creatures.size(); i-- > 0; ) {
             const type_monster_data& monster = creatures[i];
             long value = monster.getResurrectionValue(choice, current_hero);
-            if (value > choice.m_value) {
-                choice.m_value = value;
+            if (value > choice.value) {
+                choice.value = value;
                 choice.m_target = i;
             }
         }
@@ -849,7 +849,7 @@ void type_AI_combat_data::castSpell(
             break;
         }
 
-        if (choice.m_value > bestChoice.m_value) {
+        if (choice.value > bestChoice.value) {
             bestChoice = choice;
             bestManaCost = manaCost;
         }

@@ -73,9 +73,9 @@ public:
     // get_area_value's accumulator (0x424ce7). The ctors seed
     // -1/-1/0/0.
     long m_target;  // +0x14 (-1)
-    long m_secondTargetHex;  // +0x18 (-1)
-    long m_value;  // +0x1c (0)
-    unsigned char m_castNow;  // +0x20 (0)
+    long second_target_hex;  // +0x18 (-1)
+    long value;  // +0x1c (0)
+    unsigned char cast_now;  // +0x20 (0)
 
     type_spell_choice();
     type_spell_choice(ESpellId newSpell, TSkillMastery newMastery,
