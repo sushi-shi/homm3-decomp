@@ -240,7 +240,7 @@ public:
 // independently by both retail virtual bodies and their construction sites.
 class CNewMapHeaderInfoMsg : public t_complex_net_message {
 public:
-    NewSMapHeader m_header;  // +0x18
+    NewSMapHeader m_mapHeader;  // +0x18
 
     // Complete's receive arm constructs the complex-message base and header
     // before deserialization (HandleNetMsg +0x310, vtable 0x641d30).
@@ -760,14 +760,14 @@ VA(0x00577A10, 0x1A)
 MAC_ADDRESS(0x16e748, 0x38)
 unsigned char CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    return !m_header.load(infile, 42);
+    return !m_mapHeader.load(infile, 42);
 }
 
 VA(0x00577A30, 0x18)
 MAC_ADDRESS(0x16e780, 0x34)
 unsigned char CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
-    return !const_cast<NewSMapHeader&>(m_header).save(outfile);
+    return !const_cast<NewSMapHeader&>(m_mapHeader).save(outfile);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:429
@@ -899,7 +899,7 @@ inline CNewMapHeaderInfoMsg::CNewMapHeaderInfoMsg(
     NewSMapHeader* mapHeader)
     : t_complex_net_message(RS_NEW_MAP_HEADER_INFO)
 {
-    m_header = *mapHeader;
+    m_mapHeader = *mapHeader;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:587
