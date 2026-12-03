@@ -5193,7 +5193,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
         if (gpGame->getGameVersion() >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
-            if (targetCombo != -1 && playerOwner >= 0 && playerOwner < 8
+            if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
                 && hasCombinationArtifactComponents(targetCombo)) {
                 playerData& player = gpGame->player[playerOwner];
                 if (announce) {

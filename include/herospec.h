@@ -7,6 +7,7 @@
 
 #include "secondaryskill.h"
 #include "creaturetype_fwd.h"
+#include "heroid.h"
 
 // Five TSecondarySkill values are independently retail-proven here:
 // hero.obj's specialty factor getters each read hero::skillLevel at a fixed
@@ -141,6 +142,6 @@ struct THeroSpecificAbility {
 };
 SIZE(THeroSpecificAbility, 40);
 
-extern const THeroSpecificAbility (&g_heroSpecificAbilities)[156];
+extern const THeroSpecificAbility (&g_heroSpecificAbilities)[kNumHeroes];
 
 #endif  /* HOMM3_HEROSPEC_H */

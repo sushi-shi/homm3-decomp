@@ -42,7 +42,7 @@ DATA(0x006412e8) static const long g_rowSize[5] = {5, 5, 5, 5, 2};
 // Skeleton transformer targets, indexed by creature type; retail .rdata
 // 0x6412fc directly after the row sizes (read by update, creatureClick,
 // allCreatures and sacrifice).
-DATA(0x006412fc) static const TCreatureType g_deathCreature[145] = {
+DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] = {
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,

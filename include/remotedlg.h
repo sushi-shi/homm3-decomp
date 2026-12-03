@@ -98,7 +98,7 @@ public:
     bool allPlayersReady();
 
 protected:
-    unsigned char playerReady[8];  // +0x90
+    unsigned char playerReady[kNumPlayers];  // +0x90
 
     int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
 };
