@@ -199,13 +199,13 @@ int army::fly(int destIndex)
                 x += stepX / static_cast<float>(numFlapFrames);
                 y += stepY / static_cast<float>(numFlapFrames);
                 gpCombatManager->SaveScreenPostGrid->Draw(
-                           gpCombatManager->Extent.m_minX,
-                           gpCombatManager->Extent.m_minY,
+                           gpCombatManager->Extent.iMinX,
+                           gpCombatManager->Extent.iMinY,
                            gpCombatManager->Extent.width(),
                            gpCombatManager->Extent.height(),
                            gpWindowManager->screenBitmap->GetMap(0, 0),
-                           gpCombatManager->Extent.m_minX,
-                           gpCombatManager->Extent.m_minY,
+                           gpCombatManager->Extent.iMinX,
+                           gpCombatManager->Extent.iMinY,
                            gpWindowManager->screenBitmap->GetWidth(),
                            gpWindowManager->screenBitmap->GetHeight(),
                            gpWindowManager->screenBitmap->GetPitch(),

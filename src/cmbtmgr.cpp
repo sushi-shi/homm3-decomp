@@ -2501,8 +2501,8 @@ void combatManager::makeCreaturesVanish()
             }
         }
         computeMaxExtent();
-        x = Extent.m_minX;
-        y = Extent.m_minY;
+        x = Extent.iMinX;
+        y = Extent.iMinY;
         width = Extent.width();
         height = Extent.height();
     }

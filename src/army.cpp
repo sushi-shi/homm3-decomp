@@ -3997,11 +3997,11 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
          currFrameIndex < nframes + startFrame; currFrameIndex++) {
         SLimitData frame = bounds;
         gpCombatManager->SaveScreenPostGrid->Draw(
-            frame.m_minX, frame.m_minY,
+            frame.iMinX, frame.iMinY,
             frame.width(),
             frame.height(),
             gpWindowManager->screenBitmap,
-            frame.m_minX, frame.m_minY, false);
+            frame.iMinX, frame.iMinY, false);
 
         gpCombatManager->Extent = heroWindowManager::s_nullLimits;
         gpCombatManager->SaveBiggestExtent = true;
@@ -4011,8 +4011,8 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
         gpCombatManager->ComputeExtentOnly = 0;
         gpCombatManager->SaveBiggestExtent = false;
 
-        gpCombatManager->Extent.m_minX -= 17;
-        gpCombatManager->Extent.m_maxX += 17;
+        gpCombatManager->Extent.iMinX -= 17;
+        gpCombatManager->Extent.iMaxX += 17;
         bounds = gpCombatManager->Extent;
         frame.include(bounds);
         gpCombatManager->Extent = frame;
@@ -4025,7 +4025,7 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
             = GameTime::nextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);
         gpWindowManager->updateScreen(
-            frame.m_minX, frame.m_minY,
+            frame.iMinX, frame.iMinY,
             frame.width(),
             frame.height());
     }

@@ -121,7 +121,7 @@ public:
     DC_ADDRESS(0x0230bc, 0x48)
     void saveFizzleSource(const SLimitData& limits)
     {
-        saveFizzleSource(limits.m_minX, limits.m_minY,
+        saveFizzleSource(limits.iMinX, limits.iMinY,
                          limits.width(), limits.height());
     }
 
@@ -129,7 +129,7 @@ public:
     DC_ADDRESS(0x023104, 0x50)
     void fizzleForward(const SLimitData& limits, int fadeTime)
     {
-        fizzleForward(limits.m_minX, limits.m_minY,
+        fizzleForward(limits.iMinX, limits.iMinY,
                       limits.width(), limits.height(), fadeTime);
     }
 
@@ -139,14 +139,14 @@ public:
     DC_ADDRESS(0x070af0, 0x50)
     void fizzleForwardX(const SLimitData& limits, int fadeTime)
     {
-        fizzleForwardX(limits.m_minX, limits.m_minY,
+        fizzleForwardX(limits.iMinX, limits.iMinY,
                        limits.width(), limits.height(), fadeTime);
     }
 
     DC_ADDRESS(0x070b40, 0x48)
     void saveFizzleSourceX(const SLimitData& limits)
     {
-        saveFizzleSourceX(limits.m_minX, limits.m_minY,
+        saveFizzleSourceX(limits.iMinX, limits.iMinY,
                           limits.width(), limits.height());
     }
     // 0x6030c0, the fizzle buffer's release. Order-mapped between

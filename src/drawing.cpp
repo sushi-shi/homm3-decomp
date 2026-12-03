@@ -476,8 +476,8 @@ void combatManager::updateCombatArea()
     if (!isQuickCombat()
             && bCombatShowIt) {
         gpWindowManager->updateScreen(
-            combatManager::s_combatAreaLimits.m_minX,
-            combatManager::s_combatAreaLimits.m_minY,
+            combatManager::s_combatAreaLimits.iMinX,
+            combatManager::s_combatAreaLimits.iMinY,
             combatManager::s_combatAreaLimits.width(),
             combatManager::s_combatAreaLimits.height());
     }
@@ -712,10 +712,10 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
                 updateLimits.clip(combatManager::s_gridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
-                    updateLimits.m_minX - 58,
-                    updateLimits.m_minY - 86,
+                    updateLimits.iMinX - 58,
+                    updateLimits.iMinY - 86,
                     updateLimits.width(), updateLimits.height(),
-                    SaveScreenPostGrid, updateLimits.m_minX, updateLimits.m_minY,
+                    SaveScreenPostGrid, updateLimits.iMinX, updateLimits.iMinY,
                     false);
                 update = 1;
             }
@@ -890,10 +890,10 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
 
     Extent.clip(combatManager::s_combatAreaLimits);
     SaveScreenPostGrid->Draw(
-        Extent.m_minX, Extent.m_minY,
+        Extent.iMinX, Extent.iMinY,
         Extent.width(), Extent.height(),
         gpWindowManager->screenBitmap,
-        Extent.m_minX, Extent.m_minY, false);
+        Extent.iMinX, Extent.iMinY, false);
     drawFrame(false, false, false, 0, true, false);
     updateCombatArea(Extent);
 
@@ -986,10 +986,10 @@ void combatManager::drawFrame(bool update,
         if (m_backgroundDrawn) {
             if (limitCreatureEffect || limitDraw || LimitToExtent) {
                 SaveScreenPostGrid->Draw(
-                    Extent.m_minX, Extent.m_minY,
+                    Extent.iMinX, Extent.iMinY,
                     Extent.width(), Extent.height(),
                     gpWindowManager->screenBitmap,
-                    Extent.m_minX, Extent.m_minY, false);
+                    Extent.iMinX, Extent.iMinY, false);
             } else {
                 SaveScreenPostGrid->Draw(0, 0, 800, 556,
                                  gpWindowManager->screenBitmap,
@@ -1471,7 +1471,7 @@ int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
 
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->DrawSpellEffect(
-        0, frame, 0, 0, sprite->GetWidth(), limits.m_maxY - y + 1,
+        0, frame, 0, 0, sprite->GetWidth(), limits.iMaxY - y + 1,
         screen, x, y, isFlipped, isAlpha);
     return 1;
 }
@@ -1502,7 +1502,7 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
 
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
     sprite->Draw(
-        0, frame, 0, 0, sprite->GetWidth(), limits.m_maxY - y + 1,
+        0, frame, 0, 0, sprite->GetWidth(), limits.iMaxY - y + 1,
         screen, x, y, isFlipped, true);
     return 1;
 }
@@ -1570,7 +1570,7 @@ int combatManager::drawWall(const Bitmap816* image, int x, int y,
             return 0;
     }
 
-    image->Draw(x, y, width, limits.m_maxY - dy + 1,
+    image->Draw(x, y, width, limits.iMaxY - dy + 1,
                 gpWindowManager->screenBitmap, dx, dy, true);
     return 1;
 }
@@ -1598,7 +1598,7 @@ int combatManager::drawObject(const Bitmap816* image, int x, int y)
             return 0;
     }
 
-    image->Draw(0, 0, image->GetWidth(), limits.m_maxY - y + 1,
+    image->Draw(0, 0, image->GetWidth(), limits.iMaxY - y + 1,
                 gpWindowManager->screenBitmap, x, y, true);
     return 1;
 }
@@ -1635,24 +1635,24 @@ int combatManager::drawMoatOverlay(int index)
         return 0;
 
     int sourceX;
-    if (traits.m_x < moatExtent.m_minX)
-        sourceX = moatExtent.m_minX - traits.m_x;
+    if (traits.m_x < moatExtent.iMinX)
+        sourceX = moatExtent.iMinX - traits.m_x;
     else {
         sourceX = 0;
-        moatExtent.m_minX = traits.m_x;
+        moatExtent.iMinX = traits.m_x;
     }
     int sourceY;
-    if (traits.m_y < moatExtent.m_minY)
-        sourceY = moatExtent.m_minY - traits.m_y;
+    if (traits.m_y < moatExtent.iMinY)
+        sourceY = moatExtent.iMinY - traits.m_y;
     else {
         sourceY = 0;
-        moatExtent.m_minY = traits.m_y;
+        moatExtent.iMinY = traits.m_y;
     }
 
     image->Draw(sourceX, sourceY,
                 moatExtent.width(), moatExtent.height(),
                 gpWindowManager->screenBitmap,
-                moatExtent.m_minX, moatExtent.m_minY, true);
+                moatExtent.iMinX, moatExtent.iMinY, true);
     return 1;
 }
 
@@ -1749,18 +1749,18 @@ void combatManager::computeExtent(const CSprite* sprite, int sequence,
         limits = &dummy;
 
     if (isFlipped) {
-        limits->m_minX = x + sprite->GetWidth()
+        limits->iMinX = x + sprite->GetWidth()
             - sprite->GetCroppedX(sequence, frame)
             - sprite->GetCroppedWidth(sequence, frame);
-        limits->m_maxX = x + sprite->GetWidth()
+        limits->iMaxX = x + sprite->GetWidth()
             - sprite->GetCroppedX(sequence, frame) - 1;
     } else {
-        limits->m_minX = x + sprite->GetCroppedX(sequence, frame);
-        limits->m_maxX = x + sprite->GetCroppedX(sequence, frame)
+        limits->iMinX = x + sprite->GetCroppedX(sequence, frame);
+        limits->iMaxX = x + sprite->GetCroppedX(sequence, frame)
             + sprite->GetCroppedWidth(sequence, frame) - 1;
     }
-    limits->m_minY = y + sprite->GetCroppedY(sequence, frame);
-    limits->m_maxY = y + sprite->GetCroppedY(sequence, frame)
+    limits->iMinY = y + sprite->GetCroppedY(sequence, frame);
+    limits->iMaxY = y + sprite->GetCroppedY(sequence, frame)
         + sprite->GetCroppedHeight(sequence, frame) - 1;
 
     limits->clip(combatManager::s_combatAreaLimits);

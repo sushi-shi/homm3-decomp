@@ -106,31 +106,31 @@ enum EMapDirection {
 // retail's combat drawing wrappers read the same four dwords in this order.
 struct SLimitData {
 public:
-    int m_minX;
-    int m_minY;
-    int m_maxX;
-    int m_maxY;
+    int iMinX;
+    int iMinY;
+    int iMaxX;
+    int iMaxY;
 
     DC_ADDRESS(0x0639e8, 0x4)
     SLimitData() {}
 
     DC_ADDRESS(0x01ee9c, 0x26)
     SLimitData(int minx, int miny, int maxx, int maxy)
-        : m_minX(minx), m_minY(miny), m_maxX(maxx), m_maxY(maxy) {}
+        : iMinX(minx), iMinY(miny), iMaxX(maxx), iMaxY(maxy) {}
 
     DC_ADDRESS(0x023014, 0xa)
-    int width() const { return m_maxX - m_minX + 1; }
+    int width() const { return iMaxX - iMinX + 1; }
 
     DC_ADDRESS(0x023020, 0xa)
-    int height() const { return m_maxY - m_minY + 1; }
+    int height() const { return iMaxY - iMinY + 1; }
 
     DC_ADDRESS(0x0872a8, 0x32)
     bool intersects(const SLimitData& limits) const
     {
-        return m_minX <= limits.m_maxX
-            && m_maxX >= limits.m_minX
-            && m_minY <= limits.m_maxY
-            && m_maxY >= limits.m_minY;
+        return iMinX <= limits.iMaxX
+            && iMaxX >= limits.iMinX
+            && iMinY <= limits.iMaxY
+            && iMaxY >= limits.iMinY;
     }
 
     // Original: SLimitData::Contains; struct.h:293. Its native DC public
@@ -138,40 +138,40 @@ public:
     DC_ADDRESS(0x0639ec, 0x2a)
     bool contains(int x, int y) const
     {
-        return m_minX <= x && x <= m_maxX
-            && m_minY <= y && y <= m_maxY;
+        return iMinX <= x && x <= iMaxX
+            && iMinY <= y && y <= iMaxY;
     }
 
     DC_ADDRESS(0x0872dc, 0x16)
     bool isEmpty() const
     {
-        return m_maxX < m_minX || m_maxY < m_minY;
+        return iMaxX < iMinX || iMaxY < iMinY;
     }
 
     DC_ADDRESS(0x02302c, 0x2c)
     void clip(const SLimitData& limits)
     {
-        if (m_minX < limits.m_minX)
-            m_minX = limits.m_minX;
-        if (m_minY < limits.m_minY)
-            m_minY = limits.m_minY;
-        if (m_maxX > limits.m_maxX)
-            m_maxX = limits.m_maxX;
-        if (m_maxY > limits.m_maxY)
-            m_maxY = limits.m_maxY;
+        if (iMinX < limits.iMinX)
+            iMinX = limits.iMinX;
+        if (iMinY < limits.iMinY)
+            iMinY = limits.iMinY;
+        if (iMaxX > limits.iMaxX)
+            iMaxX = limits.iMaxX;
+        if (iMaxY > limits.iMaxY)
+            iMaxY = limits.iMaxY;
     }
 
     DC_ADDRESS(0x04c968, 0x2c)
     void include(const SLimitData& limits)
     {
-        if (m_minX > limits.m_minX)
-            m_minX = limits.m_minX;
-        if (m_minY > limits.m_minY)
-            m_minY = limits.m_minY;
-        if (m_maxX < limits.m_maxX)
-            m_maxX = limits.m_maxX;
-        if (m_maxY < limits.m_maxY)
-            m_maxY = limits.m_maxY;
+        if (iMinX > limits.iMinX)
+            iMinX = limits.iMinX;
+        if (iMinY > limits.iMinY)
+            iMinY = limits.iMinY;
+        if (iMaxX < limits.iMaxX)
+            iMaxX = limits.iMaxX;
+        if (iMaxY < limits.iMaxY)
+            iMaxY = limits.iMaxY;
     }
 };
 SIZE(SLimitData, 0x10);
