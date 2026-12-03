@@ -3073,8 +3073,10 @@ static void convertLegacyCampaignHero(hero& newHero,
 // already selected record. The assigned-list reader is an ordinary private
 // campaign member; only load calls it, and its list belongs to that receiver.
 // They preserve the scalar read order and widths; no DC declaration or
-// retained retail procedure proves these names or interfaces.
-void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
+// retained retail procedure proves these names or interfaces. Mac load
+// expands the reader (0x99510..0x99584) where the Mac candidate calls an
+// out-of-line body, so it is an inline definition (Windows-flat).
+inline void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
 {
     assigned_carryover.resize(count);
     for (int assignedIndex = 0; assignedIndex < count; ++assignedIndex) {
