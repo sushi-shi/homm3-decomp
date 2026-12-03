@@ -16,13 +16,13 @@ executables.
 **Windows `HEROES3.EXE`: 99.75% matched (MAX)**
 
 - Functions exact: 4,707 / 4,785 (98.4%)
-- Linked executable: code 99.5% (199,488 bytes sit in functions that are not yet exact; 9,323 of those bytes differ), data 99.9% of retail bytes in place
+- Linked executable: code 99.5% (199,356 bytes sit in functions that are not yet exact; 9,177 of those bytes differ), data 99.9% of retail bytes in place
 
 <details><summary>Details</summary>
 
 Weighted by size over 1,999,585 bytes of code. CUR 4,699 exact (99.73%), HIST 4,715 exact (99.78%).
 
-**Linked executable vs retail:** code 99.5% (12,093 of 2,328,058 bytes differ or are misplaced; 199,488 bytes sit in functions that are not yet exact, and 9,323 of those bytes differ when each function is aligned with retail's instruction by instruction (72,283 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 99.9% (312 of 358,684 initialized bytes), resources exact; 245 code-order breaks, 231 import differences, 1 unpaired static initializers, 31 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.5% (11,947 of 2,328,058 bytes differ or are misplaced; 199,356 bytes sit in functions that are not yet exact, and 9,177 of those bytes differ when each function is aligned with retail's instruction by instruction (70,253 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 99.9% (312 of 358,684 initialized bytes), resources exact; 245 code-order breaks, 231 import differences, 1 unpaired static initializers, 31 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module         | Units | Functions exact MAX | Fuzzy MAX |
 | :------------- | ----: | ------------------: | --------: |
