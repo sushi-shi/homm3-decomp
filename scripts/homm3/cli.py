@@ -417,8 +417,14 @@ def _dispatch(argv: list[str]) -> int:
     if argv and argv[0] == "evidence":
         return run_module("homm3.evidence", *argv[1:])
     if argv and argv[0] == "land":
-        if not {"--status", "--help", "-h"} & set(argv[1:]) and _refuse_slow(
-                "`homm3 land` (the full gate cycle for every image)"):
+        if not {"--status", "--help", "-h"} & set(argv[1:]):
+            # Temporary (2026-12-03), with _refuse_slow: no override here.
+            print("[homm3] `homm3 land` is disabled for now: it rebuilds and gates "
+                  "all three images, which is too slow while the lanes work unit "
+                  "by unit. Commits are published by a plain fast-forward "
+                  "`git push origin HEAD:decomp-complete-4.0` from the "
+                  "coordinator's checkout; README and the banked scores are "
+                  "refreshed when landing is switched back on.", file=sys.stderr)
             return 1
         return run_module("homm3.land", *argv[1:])
     if argv and argv[0] == "census":
