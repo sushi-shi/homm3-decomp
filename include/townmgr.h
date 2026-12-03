@@ -316,26 +316,26 @@ public:
     };
     // Dreamcast TTownScreenWindow::topTown at +0x44 shifts to PC
     // +0x4c. Locator indexing and both scroll buttons corroborate the role.
-    int m_topTown;  // +0x4c  town-list scroll offset (UpdateTownLocators)
+    int topTown;  // +0x4c  town-list scroll offset (UpdateTownLocators)
     // +0x50: the panorama's hotspot buffer, one word per pixel, freed
     // with plain operator delete. DC name and type (zBuffer,
     // T_32PUSHORT); SetCommandAndText reads the word under the mouse
     // as the building hotspot id.
-    unsigned short* m_zBuffer;
+    unsigned short* zBuffer;
     // +0x54 and +0x74: the growth-bonus row the constructor builds in one
     // eight-iteration loop, each widget kept by the window as it is made.
     // Names are the DC field list's (growth_bonus_icon / growth_bonus_text
     // at DC offsets 76/108; the old resourceIcons/resourceTexts names were
     // invented).
-    iconWidget* m_growthBonusIcon[8];
-    textWidget* m_growthBonusText[8];
+    iconWidget* growth_bonus_icon[8];
+    textWidget* growth_bonus_text[8];
     // +0x94: the creature shown in each bonus slot, seeded -1 and written
     // by set_bonus_display (DC `bonus_creatures`, offset 140). BYTE-PROVEN
     // by townManager::Open's `push 0xb4` operator-new size (the class ends
     // at 0x94 without it) and by set_bonus_display's eight-dword -1 fill
     // at +0x94. Preserve the native TCreatureType[8] declaration from the
     // owning armygrp.h, with the same 32-byte extent.
-    TCreatureType m_bonusCreatures[8];
+    TCreatureType bonus_creatures[8];
     TTownScreenWindow();
     virtual ~TTownScreenWindow();
     void updateTownLocators();

@@ -939,7 +939,7 @@ void townObject::drawHotspot()
     if (objHotspot)
         objHotspot->zBufferDraw(
             0, 0, w, h,
-            gpTownManager->townWindow->m_zBuffer,
+            gpTownManager->townWindow->zBuffer,
             x, y, objId + 1);
 }
 
@@ -1110,14 +1110,14 @@ MAC_ADDRESS(0x1b994c, 0x3a7c)
 TTownScreenWindow::TTownScreenWindow()
     : heroWindow(0, 0, 800, 600, WINDOW_FLAG_FIXED_LAYER)
 {
-    m_topTown = gpGame->getLocalPlayer()->findTown(gpTownManager->currTown->id) - 1;
-    if (m_topTown > gpGame->getLocalPlayer()->numTowns - 3)
-        m_topTown = gpGame->getLocalPlayer()->numTowns - 3;
-    if (m_topTown < 0)
-        m_topTown = 0;
+    topTown = gpGame->getLocalPlayer()->findTown(gpTownManager->currTown->id) - 1;
+    if (topTown > gpGame->getLocalPlayer()->numTowns - 3)
+        topTown = gpGame->getLocalPlayer()->numTowns - 3;
+    if (topTown < 0)
+        topTown = 0;
 
-    m_zBuffer = new unsigned short[height * width];
-    ZeroMemory(m_zBuffer, height * width * sizeof(m_zBuffer[0]));
+    zBuffer = new unsigned short[height * width];
+    ZeroMemory(zBuffer, height * width * sizeof(zBuffer[0]));
 
     Widgets.reserve(96);
 
@@ -1165,15 +1165,15 @@ TTownScreenWindow::TTownScreenWindow()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     for (int i = 0; i < 8; i++) {
-        m_growthBonusIcon[i] = new iconWidget(
+        growth_bonus_icon[i] = new iconWidget(
             g_resourceIconPos[i][0], g_resourceIconPos[i][1], 32, 32, 164 + i,
             "cprsmall.def", 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        Widgets.push_back(m_growthBonusIcon[i]);
-        m_growthBonusText[i] = new textWidget(
+        Widgets.push_back(growth_bonus_icon[i]);
+        growth_bonus_text[i] = new textWidget(
             g_resourceIconPos[i][0], g_resourceIconPos[i][1] + 32, 32, 20,
             "", "smalfont.fnt", font::WHITE, 172 + i,
             font::CENTER_JUSTIFIED, 0, 8);
-        Widgets.push_back(m_growthBonusText[i]);
+        Widgets.push_back(growth_bonus_text[i]);
     }
 
     Widgets.push_back(new iconWidget(305, 387, 58, 64, 101, "twcrport.def",
@@ -1357,9 +1357,9 @@ TTownScreenWindow::~TTownScreenWindow()
         if (*it)
             delete *it;
     }
-    if (m_zBuffer) {
-        delete[] m_zBuffer;
-        m_zBuffer = NULL;
+    if (zBuffer) {
+        delete[] zBuffer;
+        zBuffer = NULL;
     }
 }
 
@@ -1390,7 +1390,7 @@ void TTownScreenWindow::updateTownLocator(int i)
         return;
     }
 
-    int townId = player->m_townIds[i + m_topTown];
+    int townId = player->m_townIds[i + topTown];
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_ACTIVE;
     broadcastMessage(msg);
@@ -1399,7 +1399,7 @@ void TTownScreenWindow::updateTownLocator(int i)
     msg.m_extra = gpGame->getTown(townId)->getPortraitFrame(true);
     broadcastMessage(msg);
 
-    if (i + m_topTown != g_currentTownIndex)
+    if (i + topTown != g_currentTownIndex)
         return;
 
     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -1422,14 +1422,14 @@ void TTownScreenWindow::updateTownLocators()
     for (int i = 0; i < 3; ++i)
         updateTownLocator(i);
 
-    if (m_topTown == 0)
+    if (topTown == 0)
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x98,
                          widget::WIDGET_DIMMED_NODRAW);
     else
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x98,
                          widget::WIDGET_DIMMED_NODRAW);
 
-    if (m_topTown >= gpGame->getLocalPlayer()->numTowns - 3)
+    if (topTown >= gpGame->getLocalPlayer()->numTowns - 3)
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x99,
                          widget::WIDGET_DIMMED_NODRAW);
     else
@@ -1458,7 +1458,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
     TCreatureType creature;
     int offsetToMon;
 
-    memset(m_bonusCreatures, eCreatureNone, sizeof(m_bonusCreatures));
+    memset(bonus_creatures, eCreatureNone, sizeof(bonus_creatures));
 
     int i;
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
@@ -1559,17 +1559,17 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                         offsetToMon);
             }
 
-            m_growthBonusIcon[count]->setIconFrame(creature + 2);
-            m_growthBonusIcon[count]->setHelpText(helpText.c_str(),
+            growth_bonus_icon[count]->setIconFrame(creature + 2);
+            growth_bonus_icon[count]->setHelpText(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            m_growthBonusIcon[count]->setVisible(1);
+            growth_bonus_icon[count]->setVisible(1);
             sprintf(gText, DATA_COMPGEN(0x006817c0, plusDecimalFormat, "+%d"),
                     currTown->getGrowthRate(slot));
-            m_growthBonusText[count]->setText(gText);
-            m_growthBonusText[count]->setHelpText(helpText.c_str(),
+            growth_bonus_text[count]->setText(gText);
+            growth_bonus_text[count]->setHelpText(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            m_growthBonusText[count]->setVisible(1);
-            m_bonusCreatures[count] = creature;
+            growth_bonus_text[count]->setVisible(1);
+            bonus_creatures[count] = creature;
             count++;
         }
     }
@@ -1584,27 +1584,27 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
             helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
             rightText = formatString((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
 
-            m_growthBonusIcon[count]->setIconFrame(
+            growth_bonus_icon[count]->setIconFrame(
                 currTown->summoningType + 2);
-            m_growthBonusIcon[count]->setHelpText(helpText.c_str(),
+            growth_bonus_icon[count]->setHelpText(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            m_growthBonusIcon[count]->setVisible(1);
-            m_growthBonusText[count]->setText(
+            growth_bonus_icon[count]->setVisible(1);
+            growth_bonus_text[count]->setText(
                 DATA_COMPGEN(0x006817bc, plusZeroText, "+0"));
-            m_growthBonusText[count]->setHelpText(helpText.c_str(),
+            growth_bonus_text[count]->setHelpText(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            m_growthBonusText[count]->setVisible(1);
-            m_bonusCreatures[count] = currTown->summoningType;
+            growth_bonus_text[count]->setVisible(1);
+            bonus_creatures[count] = currTown->summoningType;
             count++;
         }
     }
 
     for (i = count; i < 8; i++) {
-        m_growthBonusIcon[i]->setVisible(0);
-        m_growthBonusIcon[i]->setHelpText("",
+        growth_bonus_icon[i]->setVisible(0);
+        growth_bonus_icon[i]->setHelpText("",
                                             "", 1);
-        m_growthBonusText[i]->setVisible(0);
-        m_growthBonusText[i]->setHelpText("",
+        growth_bonus_text[i]->setVisible(0);
+        growth_bonus_text[i]->setHelpText("",
                                             "", 1);
     }
 }
@@ -1763,11 +1763,11 @@ void TTownScreenWindow::doTownKnob(bool up)
 {
     playerData* player = gpGame->getLocalPlayer();
     if (up) {
-        if (m_topTown > 0)
-            m_topTown--;
+        if (topTown > 0)
+            topTown--;
     } else {
-        if (m_topTown < player->numTowns - 3)
-            m_topTown++;
+        if (topTown < player->numTowns - 3)
+            topTown++;
     }
     updateTownLocators();
 }
@@ -1780,9 +1780,9 @@ DC_ADDRESS(0x16b084, 0x62)
 MAC_ADDRESS(0x1bd804, 0xcc)
 void TTownScreenWindow::bonusRightClick(long id)
 {
-    int creature = m_bonusCreatures[id];
+    int creature = bonus_creatures[id];
     if (creature != -1) {
-        widget* w = m_growthBonusIcon[id];
+        widget* w = growth_bonus_icon[id];
         // DC 0x16b0b2 calls widget::get_rclick_text; retail Main expands
         // the same right-click/rollover fallback at both bonus arms.
         int popupX = w->x + w->width;
@@ -2256,7 +2256,7 @@ void townManager::setCommandAndText(message& msg)
     int code = msg.codeY;
     if (code >= 0 && code <= DWELLING_6_UPG_ID
         && (code = townWindow
-                       ->m_zBuffer[msg.mouseY * 800 + msg.mouseX] - 1) >= 0
+                       ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1) >= 0
         && code <= DWELLING_6_UPG_ID) {
         g_outlinedTownObjectId = code;
         playImmEffect(DATA_COMPGEN(0x0068c210, guiPopEffectName, "GuiPop"), 1);
@@ -2420,7 +2420,7 @@ void townManager::setCommandAndText(message& msg)
     case TTownScreenWindow::TOWN_2_ID: {
         sprintf(m_statusText, g_townCommand[4],
                 gpGame->getTownName(gpGame->getLocalPlayer()->m_townIds[
-                    townWindow->m_topTown
+                    townWindow->topTown
                     + code - TTownScreenWindow::TOWN_0_ID]));
         break;
     }
@@ -2433,7 +2433,7 @@ void townManager::setCommandAndText(message& msg)
     case TTownScreenWindow::BONUS_6_ID:
         strcpy(m_statusText,
                townWindow
-                   ->m_growthBonusIcon[code - TTownScreenWindow::BONUS_0_ID]
+                   ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
                    ->getHelpText());
         break;
     case TTownScreenWindow::HALL_ICON_ID:
@@ -2474,7 +2474,7 @@ void townManager::setCommandAndText(message& msg)
     case TTownScreenWindow::BONUS_6_TEXT_ID:
         strcpy(m_statusText,
                townWindow
-                   ->m_growthBonusIcon[code
+                   ->growth_bonus_icon[code
                                        - TTownScreenWindow::BONUS_0_TEXT_ID]
                    ->getHelpText());
         break;
@@ -4823,9 +4823,9 @@ MAC_ADDRESS(0x1d25c4, 0xb8)
 void townManager::drawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
-        ZeroMemory(townWindow->m_zBuffer,
+        ZeroMemory(townWindow->zBuffer,
                    WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
-                       * sizeof(townWindow->m_zBuffer[0]));
+                       * sizeof(townWindow->zBuffer[0]));
     panorama->draw2();
     pollSound();
     for (int i = 0; i < m_townObjectCount; i++) {
@@ -4911,7 +4911,7 @@ int townManager::main(message& msg)
         case widget::WIDGET_RIGHT_SELECT: {
             int code = (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
                 ? townWindow
-                      ->m_zBuffer[msg.mouseY * 800 + msg.mouseX] - 1
+                      ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1
                 : msg.codeY;
             g_outlinedTownObjectId = -1;
             switch (code) {
@@ -5230,7 +5230,7 @@ building_popup:
                 if (rclick) {
                     int townId = g_currentPlayer->m_townIds[
                         townWindow
-                            ->m_topTown
+                            ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID];
                     town* t = gpGame->getTown(townId);
                     TQuickTownWindow infowin(
@@ -5241,7 +5241,7 @@ building_popup:
                 } else {
                     int index =
                         townWindow
-                            ->m_topTown
+                            ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID;
                     if (g_currentTownIndex != index) {
                         g_currentTownIndex = index;
@@ -5496,7 +5496,7 @@ building_popup:
         int hover = msg.codeY;
         if (hover >= 0 && hover <= DWELLING_6_UPG_ID)
             hover = townWindow
-                        ->m_zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+                        ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
         if (hover != lastHover || msg.qualifier != lastQualifier) {
             lastHover = hover;
             lastQualifier = msg.qualifier;
