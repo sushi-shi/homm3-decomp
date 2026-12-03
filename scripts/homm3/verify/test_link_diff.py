@@ -750,6 +750,28 @@ class LinkStateTest(unittest.TestCase):
         self.assertIn("3 code-order breaks, 2 import differences, "
                       "5 unpaired static initializers", line)
 
+    def test_write_state_flag_and_the_new_regions_in_the_line(self):
+        report = link_diff.Report(dict(self.COUNTS, untranslated=7, **{"bss-conflicts": 0}),
+                                  {})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "c.exe").write_bytes(b"")
+            state = root / "link_state.tsv"
+            with mock.patch.object(link_diff, "measure", return_value=report), \
+                    mock.patch.object(link_diff, "STATE", state), \
+                    mock.patch.object(link_diff, "ROOT", root), \
+                    mock.patch.object(link_diff, "read_ceiling", return_value={}), \
+                    mock.patch.object(link_diff, "read_unplaced", return_value={}), \
+                    mock.patch("builtins.print"):
+                link_diff.main(["--candidate", str(root / "c.exe")])
+                self.assertFalse(state.exists(), "only on request")
+                link_diff.main(["--candidate", str(root / "c.exe"), "--write-state"])
+            written = link_diff.read_state(state)
+        self.assertEqual((written["untranslated"], written["code-exact"]), (7, 10))
+        line = link_diff.readme_line(written)
+        self.assertIn("7 address fields not comparable yet", line)
+        self.assertNotIn("conflicting references", line, "a zero is not listed")
+
     def test_summary_is_the_headline_share(self):
         self.assertEqual(link_diff.readme_summary(self.COUNTS), "code 80.0%, data 80.0%")
 

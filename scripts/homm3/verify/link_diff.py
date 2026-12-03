@@ -2019,7 +2019,12 @@ def readme_line(state: dict[str, int]) -> str | None:
         parts.append("resources exact" if rsrc == 0 else f"resources {rsrc:,} bytes off")
     extras = [f"{state[name]:,} {label}" for name, label in
               (("code-order", "code-order breaks"), ("imports", "import differences"),
-               ("initializers", "unpaired static initializers")) if name in state]
+               ("initializers", "unpaired static initializers"),
+               ("untranslated", "address fields not comparable yet (their target is "
+                                "unplaced; not in the percentages)"),
+               ("bss-conflicts", "conflicting references to uninitialized data"))
+              if name in state and (state[name] or name not in ("untranslated",
+                                                                  "bss-conflicts"))]
     return (", ".join(parts) + "; " + ", ".join(extras) + ". "
             "Counted per contribution at its retail address "
             "([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical "
@@ -2084,6 +2089,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="bank the current gated counts as the ceiling")
     parser.add_argument("--detail", action="append", default=[],
                         help="print one region's findings (repeatable)")
+    parser.add_argument("--write-state", action="store_true",
+                        help="record the counts for the README's linked-executable line "
+                             "(config/link_state[.<image>].tsv), as a full build does")
     args = parser.parse_args(argv)
     if not args.candidate.is_file():
         print(f"[link-diff] no candidate at {args.candidate}; run `homm3 link`",
@@ -2112,6 +2120,9 @@ def main(argv: list[str] | None = None) -> int:
     for name in args.detail:
         for line in report.details.get(name, []):
             print(f"  {name}: {line}")
+    if args.write_state:
+        write_state(report, STATE)
+        print(f"[link-diff] state written to {STATE.relative_to(ROOT)}")
     if args.update:
         if report.details.get("edits"):
             for line in report.details["edits"]:
